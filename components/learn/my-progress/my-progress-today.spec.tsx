@@ -24,12 +24,17 @@ const { myProgress, myProgressEmpty } = await import('@/lib/learn/__fixtures__/m
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
 
+/** The day the stored markup was drawn: today as the route says it, in the person's own zone. */
+const DRAWN_ON = '2026-11-27';
+
 /** The page once the person's progress is in: Interviews answers that it is closed to them. */
 async function markupOf(progress: unknown): Promise<string> {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path: string) =>
-      path.startsWith('/api/me/interviews/') ? json({ open: false, home: null }) : json({ progress, signedOut: false }),
+      path.startsWith('/api/me/interviews/')
+        ? json({ open: false, home: null })
+        : json({ progress, today: DRAWN_ON, signedOut: false }),
     ),
   );
   const host = document.createElement('div');
@@ -47,8 +52,9 @@ async function markupOf(progress: unknown): Promise<string> {
 }
 
 describe("My progress without Interviews' row", () => {
-  // The calendar of days runs up to today: the clock is held at the day the stored markup was drawn, so the page does
-  // not gain a day each night. Only the date is held; timers and promises run as usual.
+  // The calendar of days runs up to today: the route answers the day the stored markup was drawn, as the real route
+  // answers the person's day, and the clock is held on it too, so the page does not gain a day each night, whatever the
+  // machine's time zone. Only the date is held; timers and promises run as usual.
   beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-27T12:00:00.000Z') });
   });

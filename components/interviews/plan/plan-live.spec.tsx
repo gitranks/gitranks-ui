@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/link', () => ({
@@ -222,5 +223,33 @@ describe("the person's read of a plan", () => {
       next: null,
     });
     expect(planMineOf(seniorInProgress)).toEqual(seniorInProgress);
+  });
+});
+
+describe("a plan's page drawn ahead of any request", () => {
+  // Next.js draws the page before a request comes, Client Components included, and refuses a read of the clock there:
+  // the page would then answer an error on a full load. The clock is read only once the page is up in the browser.
+  it('reads no clock while it is drawn', () => {
+    const RealDate = Date;
+    const reads: string[] = [];
+    class WatchedDate extends RealDate {
+      constructor(...args: ConstructorParameters<typeof Date> | []) {
+        if (args.length === 0) reads.push('new Date()');
+        // @ts-expect-error: passing the arguments through as they came.
+        super(...args);
+      }
+      static now() {
+        reads.push('Date.now()');
+        return RealDate.now();
+      }
+    }
+    vi.stubGlobal('Date', WatchedDate);
+    try {
+      const html = renderToString(<PlanLive plan={northwindSeniorPlan} />);
+      expect(html).toContain(northwindSeniorPlan.name);
+    } finally {
+      vi.stubGlobal('Date', RealDate);
+    }
+    expect(reads).toEqual([]);
   });
 });

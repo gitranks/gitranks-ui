@@ -262,8 +262,11 @@ export type PlanBoxProps = {
   plan: InterviewPlanPage;
   box: PlanBoxState;
   marks: readonly BoxMark[];
-  /** Now, for "started today"; and the time zone days are said in (the browser's own when none). */
-  now: Date;
+  /**
+   * Now, for "started today", once the page is up in the browser (null before: the page is drawn ahead of any request,
+   * when the clock may not be read); and the time zone days are said in (the browser's own when none).
+   */
+  now: Date | null;
   zone?: string;
   /** Signs in with GitHub, coming back to the plan to start it. */
   onSignIn: () => Promise<boolean>;

@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.mock('server-only', () => ({}));
 
 const { companyCardResponse, interviewsCardResponse, planCardResponse } = await import('./card-response');

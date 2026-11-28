@@ -8,6 +8,14 @@ import { INTERVIEWS_MINE_METADATA, interviewsAboutMetadataOf } from './mine-abou
 import { interviewPlanMetadata } from './plan-seo';
 import { companyCardUrlOf, interviewsCardUrlOf, planCardUrlOf } from './share-card';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://example.test';
 });

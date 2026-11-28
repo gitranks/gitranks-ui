@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { INTERVIEWS_OPEN_TO_EVERYONE } from './interviews-parts';
+// Interviews closed to everyone, unless a case opens it.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('./interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 import { COURSE_NOT_READ, isInterviewsSectionCourse, withInterviewsSectionNoindex } from './learn-noindex';
 
 describe("Learn's courses of the section Interviews and search engines", () => {
@@ -16,7 +23,6 @@ describe("Learn's courses of the section Interviews and search engines", () => {
   });
 
   it('says noindex on its pages while Interviews is not open to everyone, and changes nothing else', () => {
-    expect(INTERVIEWS_OPEN_TO_EVERYONE).toBe(false);
     expect(withInterviewsSectionNoindex(metadata, { kind: 'TOPIC', section: 'INTERVIEWS' })).toEqual({
       ...metadata,
       robots: { index: false, follow: false },
@@ -30,5 +36,15 @@ describe("Learn's courses of the section Interviews and search engines", () => {
       ...metadata,
       robots: { index: false, follow: false },
     });
+  });
+
+  it('changes nothing once Interviews is open to everyone', () => {
+    interviewsParts.everyone = true;
+    try {
+      expect(withInterviewsSectionNoindex(metadata, { kind: 'TOPIC', section: 'INTERVIEWS' })).toBe(metadata);
+      expect(withInterviewsSectionNoindex(metadata, COURSE_NOT_READ)).toBe(metadata);
+    } finally {
+      interviewsParts.everyone = false;
+    }
   });
 });

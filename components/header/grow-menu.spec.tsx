@@ -24,6 +24,8 @@ vi.mock('next/link', () => ({
 }));
 const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+// Interviews closed to everyone, as today's header is drawn: `grow-menu-open.spec.tsx` draws it once open.
+vi.mock('@/lib/interviews/interviews-parts', () => ({ INTERVIEWS_OPEN_TO_EVERYONE: false }));
 
 const { MainMenu } = await import('./components/main-menu');
 const { BUILD_READ_WAIT_MS, resetBuildViewer } = await import('@/components/build/build-viewer');

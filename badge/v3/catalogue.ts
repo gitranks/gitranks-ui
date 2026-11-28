@@ -10,7 +10,7 @@ import {
   yearOverYearChange,
 } from '@/app/package/[registry]/[...name]/utils/package-downloads';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
-import { downloadsUnitOf, registryHasDownloads } from '@/lib/packages/registries';
+import { registryHasDownloads } from '@/lib/packages/registries';
 import { UserRankProp } from '@/types/ranking.types';
 
 /** Extras a shield can show after its value (spec §3.1); contributor keys for the contributors shield. */
@@ -325,17 +325,16 @@ function orgAvailability(org: OrgFacts, id: string, params: BadgeParams): Availa
   }
 }
 
-/** Year over year needs the 52 weeks before the last 52 (on a registry counted a month at a time, 24 months). */
+/** Year over year needs 24 whole months: the last 12 against the 12 before. */
 export const packageGrowthOf = (pkg: PackageFacts): number | null =>
-  pkg.downloads ? yearOverYearChange(pkg.downloads, downloadsUnitOf(pkg.registry) ?? undefined) : null;
+  pkg.downloads ? yearOverYearChange(pkg.downloads) : null;
 
-/** The last 12 months' downloads: on a registry counted a month at a time, once its history holds 12 months. */
+/** The last 12 months' downloads, once the history holds 12 whole months. */
 export const packageYearOf = (pkg: PackageFacts): number | null => {
-  const unit = downloadsUnitOf(pkg.registry);
-  return pkg.downloads && unit ? yearOfDownloads(unit, pkg.downloads) : null;
+  return pkg.downloads && registryHasDownloads(pkg.registry) ? yearOfDownloads(pkg.downloads) : null;
 };
 
-/** Downloads a week per star needs a publishing repository with stars. */
+/** Downloads a month per star needs a publishing repository with stars. */
 export const packagePerStarOf = (pkg: PackageFacts): number | null => downloadsPerStar(pkg.downloads, pkg.repo);
 
 /** The badges that read a package's downloads: never offered for a registry that publishes no download counts. */
@@ -355,10 +354,6 @@ const PACKAGE_DOWNLOADS_BADGES: ReadonlySet<string> = new Set([
 function packageAvailability(pkg: PackageFacts, id: string): Availability {
   const used = pkg.dependentsCount > 0;
   if (PACKAGE_DOWNLOADS_BADGES.has(id) && !registryHasDownloads(pkg.registry)) {
-    return 'never';
-  }
-  // Downloads a week per star: a registry counted a month at a time has no week.
-  if (id === 'downloads-per-star' && downloadsUnitOf(pkg.registry) !== 'week') {
     return 'never';
   }
   switch (id) {

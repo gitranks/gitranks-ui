@@ -15,10 +15,10 @@ import { formatCompact } from '@/badge/v3/format';
 import type { EntityKind } from '@/badge/v3/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { monthShort } from '@/lib/packages/downloads-month';
 import {
   anyRegistryPackageText,
   DEFAULT_REGISTRY,
-  DOWNLOADS_UNIT_TEXT,
   downloadsCountOf,
   downloadsUnitOf,
   REGISTRIES,
@@ -111,16 +111,15 @@ const INVALID: Record<Scope, string> = {
   package: `Enter ${A_PACKAGE}’s name`,
 };
 
-/** A found package's downloads in its registry's unit: " · 1.2M downloads a week"; nothing before they are read. */
+/** A found package's downloads in its newest month: " · 1.2M downloads in Nov 2026"; nothing before a month is read. */
 function PackageDownloads({ facts }: Readonly<{ facts: PackageFacts }>) {
-  const unit = downloadsUnitOf(facts.registry);
-  const counted = downloadsCountOf(unit, facts.downloads);
-  if (!counted || !unit) return null;
+  const counted = downloadsCountOf(downloadsUnitOf(facts.registry), facts.downloads);
+  if (!counted) return null;
   return (
     <span className="text-muted-foreground">
       {' '}
       · {formatCompact(counted.last)}
-      {` downloads ${DOWNLOADS_UNIT_TEXT[unit].per}`}
+      {` downloads in ${monthShort(counted.month)}`}
     </span>
   );
 }

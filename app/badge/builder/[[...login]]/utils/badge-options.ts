@@ -11,6 +11,7 @@ import { contributorCount } from '@/badge/v3/contributors';
 import { type EntityFacts, packageBadgeName, wallOf } from '@/badge/v3/facts';
 import { type BadgeParams, BadgeParamsError, resolveParams, schemesOf } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';
+import { packageDownloadsFact } from '@/badge/v3/tiles';
 import type { BadgeFormat, By, ContributorKey, Scheme, Segment, WallOrder } from '@/badge/v3/types';
 
 /** A badge the builder offers, with the options it starts from (a developer ranked only by contributions starts there). */
@@ -102,7 +103,11 @@ export const entityName = (entity: EntityFacts) =>
 export function badgeAlt(entity: EntityFacts, badge: BadgeDefinition, style: Style, now: Date): string {
   if (badge.id === 'contribute') return 'GitRanks Contribute';
   const params = paramsOf(badge, style);
-  const fact = (params && badge.format === 'shield' && shieldText(entity, badge, params, now)) || badge.title;
+  // The downloads shield names its month in full.
+  const fact =
+    entity.kind === 'package' && badge.id === 'downloads'
+      ? packageDownloadsFact(entity)
+      : (params && badge.format === 'shield' && shieldText(entity, badge, params, now)) || badge.title;
   return `${entity.kind === 'package' ? entity.name : entityName(entity)} on GitRanks: ${fact}`;
 }
 

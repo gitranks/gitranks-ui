@@ -1,5 +1,5 @@
 import { availabilityOf, type BadgeDefinition, countSeries, findBadge, isUserRankedIn, rankPropOf } from './catalogue';
-import { type EntityFacts, wallOf } from './facts';
+import { type EntityFacts, type PackageFacts, wallOf } from './facts';
 import { formatCompact, formatFull } from './format';
 import { type BadgeEntityPath, badgeImagePath } from './links';
 import { type BadgeParams, BadgeParamsError, resolveParams } from './params';
@@ -104,11 +104,20 @@ function panelFact(entity: EntityFacts, badge: BadgeDefinition, params: BadgePar
       if (badge.id === 'used-by-card' || badge.id === 'used-by-chart') return `used by ${used}`;
       const counted = downloadsCountOf(downloadsUnitOf(entity.registry), entity.downloads);
       if (badge.id === 'downloads-card' && counted) {
-        return `${formatCompact(counted.last)} ${registryDownloadsText(entity.registry)}`;
+        return `${formatCompact(counted.last)} ${registryDownloadsText(entity.registry, counted.month)}`;
       }
       return badge.title;
     }
   }
+}
+
+/**
+ * The downloads shield's fact in an alt text, its month in full: "npm downloads in November 2026: 2.7k"; "npm
+ * downloads: 0" before the package's first month.
+ */
+export function packageDownloadsFact(pkg: PackageFacts): string {
+  const counted = downloadsCountOf(downloadsUnitOf(pkg.registry), pkg.downloads);
+  return `${registryDownloadsText(pkg.registry, counted?.month)}: ${counted ? formatCompact(counted.last) : '0'}`;
 }
 
 /** The image's alt text: the entity and the fact it shows, "acme/fastqueue on GitRanks: repo rank #41,206 · top 1%". */
@@ -116,7 +125,9 @@ export function badgeAlt(entity: EntityFacts, badge: BadgeDefinition, params: Ba
   // Says nothing about its repository: its name, as the maintainers page writes it.
   if (badge.id === 'contribute') return 'GitRanks Contribute';
   let fact = badge.title;
-  if (badge.format === 'shield') {
+  if (entity.kind === 'package' && badge.id === 'downloads') {
+    fact = packageDownloadsFact(entity);
+  } else if (badge.format === 'shield') {
     const content = shieldContent(entity, badge, params, now);
     if (content) {
       const extra = segmentText(content.extra);

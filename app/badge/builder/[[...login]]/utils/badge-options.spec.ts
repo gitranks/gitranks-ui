@@ -34,7 +34,7 @@ import {
 import { resolveParams } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';
 
-const badge = (kind: 'user' | 'org' | 'repo', id: string) => findBadge(kind, id)!;
+const badge = (kind: 'user' | 'org' | 'repo' | 'package', id: string) => findBadge(kind, id)!;
 const ids = (entity: Parameters<typeof offeredBadges>[0]) => offeredBadges(entity, NOW).map(({ badge }) => badge.id);
 
 describe('offeredBadges', () => {
@@ -201,12 +201,19 @@ describe('badgeAlt', () => {
     );
   });
 
+  it("names a package's downloads month in full in its alt text", () => {
+    expect(badgeAlt(packageBig, badge('package', 'downloads'), {}, NOW)).toBe(
+      'react-resize-detector on GitRanks: npm downloads in November 2026: 7.7M',
+    );
+  });
+
   it("keeps every other shield's label in its alt text", () => {
     for (const entity of [repoHero, userBig, orgBig, packageBig]) {
       const name =
         entity.kind === 'package' ? entity.name : entity.kind === 'repo' ? entity.nameWithOwner : entity.login;
       for (const each of badgesOf(entity.kind)) {
         if (each.format !== 'shield' || each.id === 'contribute' || each.id === 'unsung-hero') continue;
+        if (entity.kind === 'package' && each.id === 'downloads') continue;
         const content = shieldContent(entity, each, resolveParams(each, new URLSearchParams()), NOW);
         if (!content) continue;
         const text = (segment: typeof content.value | undefined) => segment?.runs.map((run) => run.text).join('') ?? '';

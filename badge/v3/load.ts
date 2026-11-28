@@ -436,18 +436,11 @@ export function toPackageFacts({ package: pkg }: BadgePackageQuery): PackageFact
     })),
     downloads: downloads
       ? {
-          through: String(downloads.through),
-          lastWeek: downloads.lastWeek ?? null,
-          previousWeek: downloads.previousWeek ?? null,
-          last30Days: downloads.last30Days,
-          previous30Days: downloads.previous30Days,
-          last52Weeks: downloads.last52Weeks,
-          previous52Weeks: downloads.previous52Weeks ?? null,
+          month: downloads.month
+            ? { month: downloads.month.month, count: downloads.month.count, prev: downloads.month.prev ?? null }
+            : null,
+          nextAt: downloads.nextAt ? String(downloads.nextAt) : null,
           perStar: downloads.perStar ?? null,
-          weeks: (downloads.weeks ?? []).map(({ start, downloads: count }) => ({
-            start: String(start),
-            downloads: count,
-          })),
           months: (downloads.months ?? []).map(({ start, downloads: count }) => ({
             start: String(start),
             downloads: count,

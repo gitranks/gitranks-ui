@@ -71,18 +71,17 @@ describe('the package catalogue', () => {
     expect(availabilityOf(packageNew, 'downloads-per-star', params, NOW)).toBe('never');
     expect(shieldText(packageNew, 'downloads-growth')).toBeNull();
     expect(shieldText(packageNew, 'downloads-per-star')).toBeNull();
-    expect(ids(availableBadges(packageNew, params, NOW))).toEqual([
-      'downloads',
-      'downloads-year',
-      'downloads-card',
-      'package-card',
-    ]);
+    // Five months of history: no year yet either.
+    expect(ids(availableBadges(packageNew, params, NOW))).toEqual(['downloads', 'downloads-card', 'package-card']);
   });
 
-  it('keeps the downloads shields with a dash until the downloads are read', () => {
+  it('keeps the downloads shield at 0 until a month is read', () => {
     const params = resolveParams(badgesOf('package')[0], {});
     expect(availabilityOf(packageUnread, 'downloads', params, NOW)).toBe('neutral');
-    expect(shieldText(packageUnread, 'downloads')).toBe('npm downloads · –');
+    expect(shieldText(packageUnread, 'downloads')).toBe('npm downloads · 0');
+    expect(shieldText({ ...packageNew, downloads: { ...packageNew.downloads!, month: null } }, 'downloads')).toBe(
+      'npm downloads · 0',
+    );
     expect(availabilityOf(packageUnread, 'downloads-card', params, NOW)).toBe('never');
     expect(ids(availableBadges(packageUnread, params, NOW))).toEqual(['package-card']);
   });
@@ -92,10 +91,10 @@ describe('package shields', () => {
   it('say what the board says', () => {
     expect(shieldText(packageBig, 'used-by')).toBe('used by · 16 repos with 100+ stars');
     expect(shieldText(packageBig, 'dependents-stars')).toBe('used by · 16.4k ★ across 16 repos');
-    expect(shieldText(packageBig, 'downloads')).toBe('npm downloads · 1.8M a week');
-    expect(shieldText(packageBig, 'downloads-year')).toMatch(/^npm downloads · 7\d\.\dM last 12 months$/);
-    expect(shieldText(packageBig, 'downloads-growth')).toBe('downloads · +18% year over year');
-    expect(shieldText(packageBig, 'downloads-per-star')).toBe('per star · 1,380 weekly downloads');
+    expect(shieldText(packageBig, 'downloads')).toBe('npm downloads · 7.7M · Nov 2026');
+    expect(shieldText(packageBig, 'downloads-year')).toMatch(/^npm downloads · 8\d\.\dM last 12 months$/);
+    expect(shieldText(packageBig, 'downloads-growth')).toBe('downloads · +19% year over year');
+    expect(shieldText(packageBig, 'downloads-per-star')).toBe('per star · 5,924 downloads a month');
   });
 
   it('say one repo, a fall, and per star below 10 with a decimal', () => {
@@ -104,10 +103,14 @@ describe('package shields', () => {
     expect(shieldText(one, 'dependents-stars')).toBe('used by · 812 ★ across 1 repo');
     const fall: PackageFacts = {
       ...packageBig,
-      downloads: { ...packageBig.downloads!, last52Weeks: 97, previous52Weeks: 100, perStar: 2.44 },
+      downloads: {
+        ...packageBig.downloads!,
+        months: packageBig.downloads!.months.map((point, i) => ({ ...point, downloads: i < 12 ? 100 : 97 })),
+        perStar: 2.44,
+      },
     };
     expect(shieldText(fall, 'downloads-growth')).toBe('downloads · −3% year over year');
-    expect(shieldText(fall, 'downloads-per-star')).toBe('per star · 2.4 weekly downloads');
+    expect(shieldText(fall, 'downloads-per-star')).toBe('per star · 2.4 downloads a month');
   });
 
   it('count repositories exactly under 1,000 and compactly from 1,000', () => {
@@ -123,37 +126,38 @@ describe('package shields', () => {
   });
 });
 
-describe("a PyPI project's badges, counted a month at a time", () => {
+describe("a PyPI project's badges, by calendar month", () => {
   const params = (id: string) => resolveParams(badgesOf('package').find((badge) => badge.id === id)!, {});
   const youngMonths = { ...packagePypi.downloads!, months: packagePypi.downloads!.months.slice(-5) };
   const young: PackageFacts = { ...packagePypi, downloads: youngMonths };
 
-  it("say last month's downloads, and the last 12 months once the history holds them", () => {
-    expect(shieldText(packagePypi, 'downloads')).toBe('PyPI downloads · 51M last month');
+  it("say the month's downloads, and the last 12 months once the history holds them", () => {
+    expect(shieldText(packagePypi, 'downloads')).toBe('PyPI downloads · 51M · Nov 2026');
     expect(shieldText(packagePypi, 'downloads-year')).toBe('PyPI downloads · 546M last 12 months');
     expect(availabilityOf(packagePypi, 'downloads-year', params('downloads-year'), NOW)).toBe('available');
     expect(availabilityOf(young, 'downloads-year', params('downloads-year'), NOW)).toBe('neutral');
     expect(shieldText(young, 'downloads-year')).toBe('PyPI downloads · –');
   });
 
-  it('offer no week per star, and year over year only with 24 months', () => {
+  it('offer per star only with a figure for it, and year over year only with 24 months', () => {
     expect(availabilityOf(packagePypi, 'downloads-per-star', params('downloads-per-star'), NOW)).toBe('never');
     expect(availabilityOf(packagePypi, 'downloads-growth', params('downloads-growth'), NOW)).toBe('never');
     const months = Array.from({ length: 24 }, (_, i) => ({
-      start: new Date(Date.UTC(2024, 9 + i, 1)).toISOString(),
+      start: new Date(Date.UTC(2024, 11 + i, 1)).toISOString(),
       downloads: i < 12 ? 100 : 120,
     }));
     const twoYears = { ...packagePypi, downloads: { ...packagePypi.downloads!, months } };
     expect(shieldText(twoYears, 'downloads-growth')).toBe('downloads · +20% year over year');
   });
 
-  it("name last month's downloads on the cards and in the alt text", () => {
-    const tiles = badgeTiles(packagePypi, [{ id: 'downloads-card' }, { id: 'package-card' }], NOW);
-    expect(tiles[0].alt).toBe('zope-interface on GitRanks: 51M PyPI downloads last month');
+  it("name the month's downloads on the cards and, in full, in the alt text", () => {
+    const tiles = badgeTiles(packagePypi, [{ id: 'downloads-card' }, { id: 'package-card' }, { id: 'downloads' }], NOW);
+    expect(tiles[0].alt).toBe('zope-interface on GitRanks: 51M PyPI downloads in November 2026');
+    expect(tiles[2].alt).toBe('zope-interface on GitRanks: PyPI downloads in November 2026: 51M');
     expect(tiles[0].src.light).toBe('/badge/package/pypi/zope-interface/downloads-card.svg?theme=light');
   });
 
-  it('maps the API answer with no week and its months', () => {
+  it('maps the API answer: its month, the next update and its months', () => {
     const facts = toPackageFacts({
       package: {
         registry: 'PYPI',
@@ -162,15 +166,9 @@ describe("a PyPI project's badges, counted a month at a time", () => {
         repo: null,
         repositoryName: null,
         downloads: {
-          through: '2026-10-31T00:00:00.000Z',
-          lastWeek: null,
-          previousWeek: null,
-          last30Days: 4_400_000,
-          previous30Days: 4_300_000,
-          last52Weeks: 0,
-          previous52Weeks: null,
+          month: { month: '2026-10', count: 4_400_000, prev: 4_300_000 },
+          nextAt: '2026-12-03T07:30:00.000Z',
           perStar: null,
-          weeks: [],
           months: [{ start: '2026-10-01T00:00:00.000Z', downloads: 4_400_000 }],
         },
         dependentsCount: 0,
@@ -179,10 +177,10 @@ describe("a PyPI project's badges, counted a month at a time", () => {
       },
     });
     expect(facts?.registry).toBe('pypi');
-    expect(facts?.downloads).toMatchObject({
-      lastWeek: null,
-      last30Days: 4_400_000,
-      previous30Days: 4_300_000,
+    expect(facts?.downloads).toEqual({
+      month: { month: '2026-10', count: 4_400_000, prev: 4_300_000 },
+      nextAt: '2026-12-03T07:30:00.000Z',
+      perStar: null,
       months: [{ start: '2026-10-01T00:00:00.000Z', downloads: 4_400_000 }],
     });
   });

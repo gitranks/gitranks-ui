@@ -23,6 +23,7 @@ import {
   type LearnLesson,
   type LearnLessonMine,
   lessonPlaceOf,
+  mineOutsideSettingOf,
 } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
 import type { LearnCourseLessonMine } from '@/lib/learn/lesson-page.documents';
@@ -175,6 +176,19 @@ export function LessonLive({
   // The setting the lesson was opened in (an interview plan), when the part that opened it provides one.
   const settingState = use(LessonSettingContext);
   const setting = settingState?.setting ?? null;
+  // Whether the read of the setting found none: the lesson is then on its own page, as without a setting.
+  const [noSetting, setNoSetting] = useState(false);
+  useEffect(() => {
+    setNoSetting(false);
+    if (!settingState) return;
+    let live = true;
+    settingState.settled().then((found) => {
+      if (live) setNoSetting(found === null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [settingState]);
   const [personal, setPersonal] = useState<Personal>({ kind: 'pending' });
   // The person's side as their last saved answer left it: fresher than any read.
   const [saved, setSaved] = useState<LearnLessonMine | null>(null);
@@ -221,15 +235,35 @@ export function LessonLive({
     };
   }, [slug, course, question]);
 
+  // On its own page (no setting, or one the person is not in), a lesson held by a setting is drawn as new: an answer
+  // here starts its course. Inside the setting it is drawn as learned, with the setting's line.
+  const ownPage = settingState === null || noSetting;
+  const heldNew = ownPage && personal.kind === 'member' && personal.viewer.mine.held === true;
   // A member's side, with their last saved answer over it; before their side comes, the saved answer alone.
-  const viewer: LessonViewer | null =
+  const read: LessonViewer | null =
     personal.kind === 'member'
       ? saved
         ? { ...personal.viewer, mine: saved }
-        : personal.viewer
+        : { ...personal.viewer, mine: heldNew ? mineOutsideSettingOf(personal.viewer.mine) : personal.viewer.mine }
       : saved
         ? { mine: saved, depths: {} }
         : null;
+  // Inside a setting, the squares of its part show what the person learned there: Learn's count of the course leaves
+  // out a lesson the setting holds until its course is started.
+  const viewer: LessonViewer | null =
+    read && setting?.learned.length
+      ? {
+          ...read,
+          depths: {
+            ...read.depths,
+            ...Object.fromEntries(
+              setting.learned
+                .filter((one) => (read.depths[one] ?? 'NONE') === 'NONE')
+                .map((one) => [one, 'LEARNED' as const]),
+            ),
+          },
+        }
+      : read;
   const touch = () => {
     touched.current = true;
   };
@@ -304,7 +338,7 @@ export function LessonLive({
       <div className="contents" onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
         <LessonPlayer
           // Drawn again once, when the person's side first arrives before they touched it.
-          key={`${lessonPlayerKeyOf(lesson)}:${redrawn ? 'mine' : 'public'}`}
+          key={`${lessonPlayerKeyOf(lesson)}:${redrawn ? 'mine' : 'public'}${heldNew ? ':held-new' : ''}`}
           lesson={lesson}
           group={group}
           viewer={viewer}

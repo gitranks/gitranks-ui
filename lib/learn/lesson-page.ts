@@ -101,10 +101,20 @@ export type LearnLessonMine = {
   feedbackGood: boolean | null;
   /**
    * Learned in another setting (an interview plan) in a course the person has not started: not repeated until they
-   * start it. Read only by an answer sent with that setting; absent otherwise.
+   * start it. Outside that setting, the lesson is drawn as new, so an answer on it starts the course.
    */
   held?: boolean;
 };
+
+/**
+ * The person's side of a lesson as the lesson's own page draws it, outside the setting it was learned in: a held
+ * lesson is drawn as new (its question open, nothing picked), so an answer here starts its course as Learn's own
+ * answer does. Any other side is drawn as it is.
+ */
+export function mineOutsideSettingOf(mine: LearnLessonMine): LearnLessonMine {
+  if (!mine.held) return mine;
+  return { ...mine, depth: 'NONE', learnedAt: null, dueAt: null, picked: null, tries: null };
+}
 
 /**
  * One example's codes as the server highlighted them, one entry a language; a quote of a project's code carries its

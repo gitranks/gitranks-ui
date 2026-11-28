@@ -32,4 +32,9 @@ export type LessonSetting = {
    * outside it and its card is hidden.
    */
   neighbourOf: (slug: string) => Route | null;
+  /**
+   * The lessons of the setting's part the person learned there, for the strip's squares: Learn's own count of the
+   * course leaves out a lesson held by the setting until the course is started.
+   */
+  learned: readonly string[];
 };

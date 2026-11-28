@@ -144,6 +144,7 @@ export function lessonSettingOf(
     back: { label: 'Back to the plan', href: planPath },
     held: inPlan.held,
     // Previous and next stay in the part: a lesson of it opens inside the plan, any other is hidden.
+    learned: lessons.filter((lesson) => lesson.done).map((lesson) => lesson.slug),
     neighbourOf: (one) =>
       lessons.some((lesson) => lesson.slug === one) ? interviewLessonPath(one, company, plan) : null,
   };

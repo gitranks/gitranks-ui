@@ -63,7 +63,7 @@ export const LearnAddressDocument = doc<{ learnAddress: LearnAddress | null }, {
 
 /** The signed-in person's side of a lesson; null when Learn is not open to them. */
 export const LearnLessonMineDocument = doc<{ learnLessonMine: LearnLessonMineRead | null }, { slug: string }>(
-  `query LearnLessonMine($slug: String!) { learnLessonMine(slug: $slug) { ${MINE} } }`,
+  `query LearnLessonMine($slug: String!) { learnLessonMine(slug: $slug) { ${MINE} held } }`,
 );
 
 /** A lesson of the signed-in person's side of a course: its depth, for the squares. */

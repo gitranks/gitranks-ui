@@ -196,7 +196,7 @@ describe("a plan's page for a visitor", () => {
       null,
     );
     expect([...host.querySelectorAll('[data-plan-after-thin]')].map(text)).toEqual([
-      'Thin: the recent reports on this round all come from one site.',
+      'Thin: only one site has recent reports on this round.',
     ]);
   });
 

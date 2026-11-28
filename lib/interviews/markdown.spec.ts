@@ -198,7 +198,7 @@ describe("a plan's copy", () => {
       ...northwindSeniorPlan,
       after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest],
     });
-    expect(after).toMatch(/- Hiring committee: .* Thin: the recent reports on this round all come from one site\.\n/);
+    expect(after).toMatch(/- Hiring committee: .* Thin: only one site has recent reports on this round\.\n/);
   });
 
   it('says a thin round after the interviews is thin, as a thin round says it', () => {

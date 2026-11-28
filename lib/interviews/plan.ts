@@ -162,7 +162,7 @@ const numberWordOf = (count: number) => NUMBER_WORDS[count] ?? String(count);
 /** The line of a round made thin by its sources' dates, by the reason the API gives. */
 export const THIN_REASON_WORDS: Record<InterviewThinReason, string> = {
   aged: 'Thin: the reports on this round are more than two years old.',
-  one_site: 'Thin: the recent reports on this round all come from one site.',
+  one_site: 'Thin: only one site has recent reports on this round.',
 };
 
 /**

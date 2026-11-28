@@ -43,7 +43,7 @@ export type InterviewFact = {
 
 /**
  * Why a thin round is thin, when its sources' dates made it so: its reports are more than two years old (`aged`), or
- * its recent reports all come from one site (`one_site`). Null for any other thin round, and for a round not thin.
+ * only one site has its recent reports (`one_site`). Null for any other thin round, and for a round not thin.
  */
 export type InterviewThinReason = 'aged' | 'one_site';
 

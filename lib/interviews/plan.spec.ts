@@ -157,7 +157,7 @@ describe("a round's words", () => {
       'Thin: the reports on this round are more than two years old.',
     );
     expect(thinWordsOf({ ...values, thinReason: 'one_site' }, northwindSources)).toBe(
-      'Thin: the recent reports on this round all come from one site.',
+      'Thin: only one site has recent reports on this round.',
     );
     expect(thinWordsOf({ ...values, thinReason: null }, northwindSources)).toBe('Thin: this round rests on one guide.');
     // A reason this page does not know, or a name every object has, falls back to the sources.

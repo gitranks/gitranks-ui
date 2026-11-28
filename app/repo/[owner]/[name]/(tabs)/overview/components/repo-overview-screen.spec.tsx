@@ -49,7 +49,7 @@ describe('RepoOverviewScreen', () => {
     expect(html).toContain(sections);
     expect(html.indexOf(sections)).toBeLessThan(html.indexOf('<h2>Used by</h2>'));
     expect(text(html)).toContain(
-      'Used by 231 repositories with 100+ stars depend on its 3 npm packages, 527k downloads a week. All 231',
+      'Used by 231 repositories with 100+ stars depend on its 3 npm packages, 527k downloads in November 2026 on npm. All 231',
     );
     expect(html).toContain('href="/repo/nebula/ui/used-by"');
     expect(html.match(/<tr /g)).toHaveLength(6);
@@ -59,7 +59,7 @@ describe('RepoOverviewScreen', () => {
 
   it('names its only package', () => {
     expect(text(screen({ packages: onePackage }))).toContain(
-      'depend on its npm package @nebula/ui, 413k downloads a week',
+      'depend on its npm package @nebula/ui, 413k downloads in November 2026 on npm',
     );
   });
 

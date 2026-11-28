@@ -27,13 +27,8 @@ import { QuestionsBlock } from '@/components/questions-block/questions-block';
 import { Button } from '@/components/ui/button';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import type { RepoPackages, RepoUsedBy } from '@/graphql/repo-packages';
-import {
-  DEFAULT_REGISTRY,
-  DOWNLOADS_UNIT_TEXT,
-  downloadsUnitOf,
-  REGISTRIES,
-  spelledNameOf,
-} from '@/lib/packages/registries';
+import { dependentsReadText } from '@/lib/packages/downloads-month';
+import { DEFAULT_REGISTRY, downloadsUnitOf, REGISTRIES, REGISTRY_IDS, spelledNameOf } from '@/lib/packages/registries';
 import { packagePath } from '@/utils/package-paths';
 
 type UsedByScreenProps = {
@@ -44,12 +39,14 @@ type UsedByScreenProps = {
   firstPage: RepoUsedBy | Unavailable | null;
   /** The tab's JSON-LD, but its questions' (the Questions block draws those). */
   jsonLd?: object[];
+  /** The time the tab is drawn at: a next update or read whose date has passed is in progress. */
+  now: Date;
 };
 
 /**
- * "from npm, weekly", "from npm, weekly, and from PyPI, monthly": where the downloads the tab shows come from and how
- * often each is counted, for the registries of the repository's packages that count them (the default registry while
- * its packages are not known); `null` when none of them counts downloads.
+ * "from npm by calendar month", "from npm and PyPI by calendar month": where the downloads the tab shows come from, for
+ * the registries of the repository's packages that count them (the default registry while its packages are not known);
+ * `null` when none of them counts downloads.
  */
 function downloadsFromText(packages: RepoPackages | null): string | null {
   const listed = packages ? [...new Set(packages.items.map(registryOfRepoPackage))] : [];
@@ -59,12 +56,9 @@ function downloadsFromText(packages: RepoPackages | null): string | null {
   if (listed.length && !counted.length) return null;
   // Packages not known (they could not be read): the default registry's, as the tab always said.
   const ids = counted.length ? counted : [DEFAULT_REGISTRY];
-  return (['week', 'month'] as const)
-    .flatMap((unit) => {
-      const labels = ids.filter((id) => downloadsUnitOf(id) === unit).map((id) => REGISTRIES[id].label);
-      return labels.length ? [`from ${listText(labels)}, ${DOWNLOADS_UNIT_TEXT[unit].adjective}`] : [];
-    })
-    .join(', and ');
+  // In the registry table's order.
+  const labels = REGISTRY_IDS.filter((id) => ids.includes(id)).map((id) => REGISTRIES[id].label);
+  return `from ${listText(labels)} by calendar month`;
 }
 
 function introOf(packages: RepoPackages | null): string {
@@ -97,8 +91,12 @@ const PackagesBlock: FC<{ packages: RepoPackages }> = ({ packages }) => {
   return <PackagesTable packages={packages} />;
 };
 
-/** No repository with 100+ stars depends on it yet: when the next read is, Follow, and its package's page. */
-const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackages }> = ({ nameWithOwner, packages }) => {
+/** No repository with 100+ stars depends on it yet: when it was read and is read next, Follow, and its package's page. */
+const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackages; now: Date }> = ({
+  nameWithOwner,
+  packages,
+  now,
+}) => {
   const one = packages.total === 1 ? packages.items[0] : null;
 
   return (
@@ -108,6 +106,9 @@ const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackages }> = ({ n
       </span>
       <span className="font-medium">{noDependentsTitle(packages)}</span>
       <p className="text-sm text-muted-foreground">{noDependentsNote(packages)}</p>
+      <p className="text-xs text-muted-foreground">
+        {dependentsReadText(packages.dependentsReadAt, packages.nextDependentsReadAt, now)}
+      </p>
       <div className="flex flex-wrap justify-center gap-2">
         <FollowSlot
           packages={(one ? [one] : packages.items).map(repoPackageRefOf)}
@@ -132,7 +133,7 @@ const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackages }> = ({ n
  * by how many packages it has (one, two or three, more) and with none yet; or the one state while package data cannot
  * be read.
  */
-export const UsedByScreen: FC<UsedByScreenProps> = ({ nameWithOwner, packages, firstPage, jsonLd }) => {
+export const UsedByScreen: FC<UsedByScreenProps> = ({ nameWithOwner, packages, firstPage, jsonLd, now }) => {
   if (packages === 'unavailable' || firstPage === 'unavailable' || (packages.dependents > 0 && !firstPage)) {
     return (
       <>
@@ -151,10 +152,10 @@ export const UsedByScreen: FC<UsedByScreenProps> = ({ nameWithOwner, packages, f
     <>
       {!!jsonLd?.length && <JsonLd payloads={jsonLd} />}
       <Heading packages={packages} />
-      <ProfileSummary parts={buildUsedBySummary(nameWithOwner, packages, rows)} />
+      <ProfileSummary parts={buildUsedBySummary(nameWithOwner, packages, rows, now)} />
       {(packages.dependents > 0 || packages.total > 1) && <PackagesBlock packages={packages} />}
       {packages.dependents === 0 || !firstPage ? (
-        <NoDependents nameWithOwner={nameWithOwner} packages={packages} />
+        <NoDependents nameWithOwner={nameWithOwner} packages={packages} now={now} />
       ) : (
         <UsedByList nameWithOwner={nameWithOwner} packages={packages.items} total={packages.total} initial={firstPage}>
           {questions.length > 0 && (

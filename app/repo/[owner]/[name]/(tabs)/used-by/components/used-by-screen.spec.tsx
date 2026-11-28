@@ -36,7 +36,13 @@ const headers = (html: string) => [...html.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g
 
 const screen = (props: Partial<Parameters<typeof UsedByScreen>[0]> = {}) =>
   renderToStaticMarkup(
-    <UsedByScreen nameWithOwner="nebula/ui" packages={threePackages} firstPage={firstPage} {...props} />,
+    <UsedByScreen
+      nameWithOwner="nebula/ui"
+      packages={threePackages}
+      firstPage={firstPage}
+      now={new Date('2026-12-05T00:00:00Z')}
+      {...props}
+    />,
   );
 
 describe('UsedByScreen', () => {
@@ -90,11 +96,11 @@ describe('UsedByScreen', () => {
     expect(text(html)).not.toContain('Hide archived');
   });
 
-  it('draws the empty state without a dependent: the next read, Follow and the package page', () => {
+  it('draws the empty state without a dependent: the read and the next one, Follow and the package page', () => {
     const html = screen({ packages: noDependents, firstPage: null });
 
     expect(text(html)).toContain('No repository with 100+ stars uses @nebula/ui directly yet');
-    expect(text(html)).toContain('The next read is on December 16, 2026.');
+    expect(text(html)).toContain('Next read starts December 17');
     expect(html).toContain('data-follow="used-by-empty"');
     expect(text(html)).toContain('Package page');
     expect(html).not.toContain('<table');
@@ -104,7 +110,7 @@ describe('UsedByScreen', () => {
   it('draws one state while package data cannot be read', () => {
     for (const html of [screen({ packages: 'unavailable', firstPage: null }), screen({ firstPage: 'unavailable' })]) {
       expect(text(html)).toBe(
-        "Used by Repositories with 100+ stars that depend directly on a package this repository publishes. Forks, lockfiles and example folders don't count. Read monthly; downloads from npm, weekly. Package data is not available right now. Try again in a few minutes.",
+        "Used by Repositories with 100+ stars that depend directly on a package this repository publishes. Forks, lockfiles and example folders don't count. Read monthly; downloads from npm by calendar month. Package data is not available right now. Try again in a few minutes.",
       );
     }
   });

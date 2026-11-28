@@ -70,6 +70,7 @@ export default async function RepoUsedByPage({ params }: PageProps<'/repo/[owner
       packages={shown}
       firstPage={firstPage}
       jsonLd={buildUsedBySEO(repo, shown, rows).jsonLd}
+      now={new Date()}
     />
   );
 }

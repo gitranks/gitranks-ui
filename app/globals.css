@@ -45,7 +45,7 @@
   --tag-position: oklch(0.95 0.035 20);
   --tag-position-foreground: oklch(0.45 0.13 20);
   /* The square a company's logo sits on: the muted grey. */
-  --logo-square: oklch(0.967 0.001 286.375);
+  --logo-square: var(--muted);
   /* Ranking signals */
   /* Tiers run Rookie (1) to Legend (7). Text-safe values: 4.5:1 or better on background and card. */
   --positive: #15803d;

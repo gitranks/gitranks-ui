@@ -326,3 +326,22 @@ describe('days, as the box says them', () => {
     expect(daysWordsOf(null, null, 'UTC')).toBeNull();
   });
 });
+
+describe('a fact of how the company hires, after the interviews', () => {
+  it('says its note alone, never the bare research value', () => {
+    expect(
+      factTextOf({
+        key: 'process/hiring-committee',
+        value: 'yes',
+        note: 'A group of people who did not interview you decides.',
+      }),
+    ).toBe('A group of people who did not interview you decides.');
+    expect(factTextOf({ key: 'process/team-matching', value: 'video-with-one-step-in-person', note: null })).toBe(
+      'Video with one step in person.',
+    );
+    // A round after the interviews keeps its value, which carries its size.
+    expect(factTextOf({ key: 'software-engineer/senior/rounds/6', value: '1 meeting', note: 'A group decides.' })).toBe(
+      '1 meeting. A group decides.',
+    );
+  });
+});

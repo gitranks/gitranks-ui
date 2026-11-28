@@ -199,6 +199,16 @@ describe("a plan's copy", () => {
     expect(after).toMatch(/- Hiring committee: .* Thin: only one site has recent reports on this round\.\n/);
   });
 
+  it('writes a fact of how the company hires after the interviews as its note alone', () => {
+    const [committee, team, ...rest] = northwindSeniorPlan.after;
+    const text = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      after: [committee, { ...team, value: 'yes', note: 'One or two calls with teams that have an opening.' }, ...rest],
+    });
+    expect(text).toContain('- Team match: One or two calls with teams that have an opening. Candidates report.');
+    expect(text).not.toMatch(/Team match: yes/i);
+  });
+
   it('says a thin round after the interviews is thin, as a thin round says it', () => {
     const [committee, ...rest] = northwindSeniorPlan.after;
     const text = interviewPlanMarkdownOf({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] });

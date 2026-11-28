@@ -235,7 +235,7 @@ export const tallgrassSrePlan: InterviewPlanPage = {
       number: 2,
       kind: 'take_home',
       title: 'Take-home project',
-      count: '0-1',
+      count: 'Up to 1',
       minutes: null,
       ai: 'allowed',
       checks: 'Whether you fix a small broken service and explain what you changed.',

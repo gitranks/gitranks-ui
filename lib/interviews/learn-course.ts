@@ -4,8 +4,7 @@ import {
   INTERVIEWS_MINE_PATH,
   INTERVIEWS_RESEARCH_PATH,
   interviewCompanyPath,
-  interviewLessonPath,
-  interviewPlanPath,
+  rowNextPathOf,
 } from './paths';
 import { dayWordsOf } from './sources';
 import type {
@@ -158,9 +157,7 @@ export function learnPlanRowOf(home: InterviewsMyHome | null | undefined): Learn
     title: `${company.name} · ${planRowNameOf(row.plan)}`,
     round,
     next,
-    href: row.next.lesson
-      ? interviewLessonPath(row.next.lesson, company.slug, slug)
-      : interviewPlanPath(company.slug, slug),
+    href: rowNextPathOf(company.slug, slug, row.next),
     more: others > 0 ? `${others} more ${others === 1 ? 'plan' : 'plans'}` : '',
     moreHref: INTERVIEWS_MINE_PATH,
   };

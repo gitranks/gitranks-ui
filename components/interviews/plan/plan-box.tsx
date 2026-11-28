@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { interviewCompanyPath, interviewLessonPath } from '@/lib/interviews/paths';
+import { interviewCompanyPath } from '@/lib/interviews/paths';
 import {
   type BoxMark,
   type BoxNext,
+  boxNextHrefOf,
   countWordsOf,
   daysWordsOf,
   type PlanBox as PlanBoxState,
@@ -254,9 +255,8 @@ function StartAction({
   );
 }
 
-/** The next thing's link: the lesson to open, inside the plan. */
-const nextHrefOf = (plan: InterviewPlanPage, next: BoxNext) =>
-  interviewLessonPath(next.lesson, plan.company.slug, plan.slug);
+/** The next thing's link: the lesson to open, inside the plan, or the project's page in Build. */
+const nextHrefOf = (plan: InterviewPlanPage, next: BoxNext) => boxNextHrefOf(plan, next);
 
 export type PlanBoxProps = {
   plan: InterviewPlanPage;
@@ -332,18 +332,26 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
         >
           <Where marks={marks}>
             {next ? (
-              next.started ? (
+              next.item.type === 'project' ? (
                 <>
                   Next:{' '}
                   <Link href={nextHrefOf(plan, next)} className="font-medium text-link hover:underline">
-                    {next.item.type === 'lessons' ? `${next.item.group.name} · ${next.item.course.name}` : ''}
+                    {next.item.project.name}
+                  </Link>
+                  , a project
+                </>
+              ) : next.started ? (
+                <>
+                  Next:{' '}
+                  <Link href={nextHrefOf(plan, next)} className="font-medium text-link hover:underline">
+                    {`${next.item.group.name} · ${next.item.course.name}`}
                   </Link>
                 </>
               ) : (
                 <>
                   Next:{' '}
                   <Link href={nextHrefOf(plan, next)} className="font-medium text-link hover:underline">
-                    {next.item.type === 'lessons' ? next.item.group.name : ''}
+                    {next.item.group.name}
                   </Link>
                   {countWordsOf(next.lessons, 'lesson', 'lessons') &&
                     `, ${countWordsOf(next.lessons, 'lesson', 'lessons')}`}
@@ -351,10 +359,14 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
               )
             ) : null}
           </Where>
-          {next && next.item.type === 'lessons' && (
+          {next && (
             <Actions>
               <Main href={nextHrefOf(plan, next)}>
-                {next.started ? `Continue with ${next.item.group.name}` : `Start with ${next.item.group.name}`}
+                {next.item.type === 'project'
+                  ? `Open ${next.item.project.name}`
+                  : next.started
+                    ? `Continue with ${next.item.group.name}`
+                    : `Start with ${next.item.group.name}`}
               </Main>
             </Actions>
           )}
@@ -369,10 +381,11 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
       const { done, next } = box;
       const upcoming = plan.rounds.find((round) => round.number === box.here);
       const learned = countWordsOf(roundLessonsOf(done), 'lesson learned', 'lessons learned');
-      const startsWith =
-        next && next.item.type === 'lessons'
-          ? ` It starts with ${next.item.group.name}${next.lessons > 0 ? `, ${countWordsOf(next.lessons, 'lesson', 'lessons')}` : ''}.`
-          : '';
+      const startsWith = !next
+        ? ''
+        : next.item.type === 'project'
+          ? ` It starts with ${next.item.project.name}, a project.`
+          : ` It starts with ${next.item.group.name}${next.lessons > 0 ? `, ${countWordsOf(next.lessons, 'lesson', 'lessons')}` : ''}.`;
       return (
         <Frame kind="round" title={`Round ${done.number} done: ${done.title}`} aside={learned}>
           <Where marks={marks}>
@@ -385,7 +398,9 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
               <Main href={nextHrefOf(plan, next)}>Start round {box.here}</Main>
             </Actions>
           )}
-          <Quiet onStop={askStop}>{next ? 'The button opens the first lesson at once.' : null}</Quiet>
+          <Quiet onStop={askStop}>
+            {next?.item.type === 'lessons' ? 'The button opens the first lesson at once.' : null}
+          </Quiet>
         </Frame>
       );
     }

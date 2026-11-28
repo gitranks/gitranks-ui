@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { lowerFirst } from './home-search';
-import { interviewLessonPath, interviewPlanPath } from './paths';
+import { interviewPlanPath, isProjectKey, rowNextPathOf } from './paths';
 import type {
   InterviewCompanyCard,
   InterviewPlanCard,
@@ -105,8 +105,13 @@ export function planBoxOf(row: InterviewPlanRow): PlanBox {
   const next = row.next
     ? {
         name: row.next.itemName,
-        lessons: row.next.lessons ? count(row.next.lessons, 'lesson', 'lessons') : '',
-        href: row.next.lesson ? interviewLessonPath(row.next.lesson, company.slug, slug) : plan,
+        // A project is named as one, as the row on Learn home and My interviews do.
+        lessons: isProjectKey(row.next.item)
+          ? 'a project'
+          : row.next.lessons
+            ? count(row.next.lessons, 'lesson', 'lessons')
+            : '',
+        href: rowNextPathOf(company.slug, slug, row.next),
       }
     : null;
   return {

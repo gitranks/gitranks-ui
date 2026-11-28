@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
-import { interviewLessonPath } from '@/lib/interviews/paths';
+import { interviewLessonPath, interviewProjectPath } from '@/lib/interviews/paths';
 import {
+  buildLineOf,
   countWordsOf,
   type ItemStanding,
   itemNamesOf,
@@ -144,6 +145,7 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
 
   if (!open) {
     const learn = learnLineOf(round);
+    const build = buildLineOf(round);
     return (
       <button
         type="button"
@@ -165,6 +167,12 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
           <span className="text-sm">
             <span className="text-muted-foreground">Learn: </span>
             {learn}
+          </span>
+        )}
+        {build && (
+          <span className="text-sm">
+            <span className="text-muted-foreground">Build: </span>
+            {build}
           </span>
         )}
       </button>
@@ -206,14 +214,18 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
       <ul className="m-0 flex list-none flex-col overflow-hidden rounded-lg border bg-background p-0">
         {round.items.map((item) => {
           const own = items.get(item.key);
-          const lesson = item.type === 'lessons' ? (own?.next ?? item.first) : null;
+          // A part of lessons opens its next lesson inside the plan; a project opens its page in Build.
+          const href =
+            item.type === 'lessons'
+              ? interviewLessonPath(own?.next ?? item.first, company, plan.slug)
+              : interviewProjectPath(item.project.slug);
           return (
             <ItemRow
               key={item.key}
               item={item}
               standing={itemStandingOf(item, own)}
               here={nextItem === item.key}
-              href={lesson ? interviewLessonPath(lesson, company, plan.slug) : null}
+              href={href}
             />
           );
         })}

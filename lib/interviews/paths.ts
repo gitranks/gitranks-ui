@@ -38,6 +38,32 @@ export const interviewLessonPath = (lesson: string, company: string, plan: strin
 /** A Learn course a plan uses. */
 export const interviewCoursePath = (course: string) => `/learn/courses/${encodeURIComponent(course)}` as Route;
 
+/** A Build project a plan offers: its page in Build. */
+export const interviewProjectPath = (project: string) => `/build/${encodeURIComponent(project)}` as Route;
+
+/** The key of a plan's project item: `project/<slug>`. */
+export const PROJECT_KEY_PREFIX = 'project/';
+
+/** Whether an item's key is a project's. */
+export const isProjectKey = (key: string | null | undefined): key is string => !!key?.startsWith(PROJECT_KEY_PREFIX);
+
+/**
+ * Where a plan row's next thing opens: a project's page in Build, else its lesson inside the plan, else the plan.
+ */
+export const rowNextPathOf = (
+  company: string,
+  plan: string,
+  next: { item: string; lesson: string | null } | null,
+): Route =>
+  projectPathOfKey(next?.item) ??
+  (next?.lesson ? interviewLessonPath(next.lesson, company, plan) : interviewPlanPath(company, plan));
+
+/** The project's page for a project item's key; null for any other key. */
+export const projectPathOfKey = (key: string | null | undefined): Route | null =>
+  isProjectKey(key) && key.length > PROJECT_KEY_PREFIX.length
+    ? interviewProjectPath(key.slice(PROJECT_KEY_PREFIX.length))
+    : null;
+
 /*
  * Where the browser reads the signed-in person's side of each page, and sends their writes. Every route answers for
  * the session's own person and is never kept.

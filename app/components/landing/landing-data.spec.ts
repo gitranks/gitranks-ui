@@ -82,33 +82,73 @@ describe('fetchLandingPackages', () => {
     fetchPackageRankingFacts.mockReset();
   });
 
-  it("reads the first page of each npm ranking, keeps its top five, with the facts' count and day", async () => {
+  const FACTS = {
+    ranked: 110_548,
+    dependentsReadAt: '2026-11-16T04:12:00.000Z',
+    nextDependentsReadAt: '2026-12-17T04:00:00.000Z',
+    downloadsMonth: '2026-11',
+    downloadsNextAt: '2027-01-03T07:30:00.000Z',
+    ranksAt: '2026-12-03T07:40:00.000Z',
+  };
+
+  it("reads the first page of each listed registry's rankings, keeps its top five, with its facts' count and dates", async () => {
     fetchPackageRankings.mockResolvedValue(page);
-    fetchPackageRankingFacts.mockResolvedValue({ ranked: 110_548, downloadsThrough: '2026-11-18T00:00:00.000Z' });
+    fetchPackageRankingFacts.mockResolvedValue(FACTS);
 
     const got = await fetchLandingPackages();
 
     expect(fetchPackageRankingFacts).toHaveBeenCalledWith(PackageRegistry.Npm);
-    expect(fetchPackageRankings.mock.calls.map(([props]) => props)).toEqual([
+    expect(fetchPackageRankingFacts).toHaveBeenCalledWith(PackageRegistry.Go);
+    expect(fetchPackageRankings.mock.calls.map(([props]) => props).slice(0, 3)).toEqual([
       { registry: PackageRegistry.Npm, by: PackageRankingType.Downloads, offset: 0 },
       { registry: PackageRegistry.Npm, by: PackageRankingType.DependentsStars, offset: 0 },
       { registry: PackageRegistry.Npm, by: PackageRankingType.Dependents, offset: 0 },
     ]);
-    expect(got?.boards.map(({ order }) => order)).toEqual(['downloads', 'dependents-stars', 'dependents']);
-    expect(got?.boards.every(({ rows }) => rows.length === 5)).toBe(true);
-    expect(got?.ranked).toBe(110_548);
-    expect(got?.downloadsTo).toBe('November 18, 2026');
+    expect(got?.registries.map(({ registry }) => registry)).toEqual([
+      'npm',
+      'pypi',
+      'go',
+      'crates',
+      'pub',
+      'packagist',
+      'maven',
+      'nuget',
+      'rubygems',
+    ]);
+    const [npm] = got?.registries ?? [];
+    expect(npm.boards.map(({ order }) => order)).toEqual(['downloads', 'dependents-stars', 'dependents']);
+    expect(npm.boards.every(({ rows }) => rows.length === 5)).toBe(true);
+    expect(npm.ranked).toBe(110_548);
+    expect(npm.dates).toEqual({
+      downloadsMonth: '2026-11',
+      downloadsNextAt: '2027-01-03T07:30:00.000Z',
+      dependentsReadAt: '2026-11-16T04:12:00.000Z',
+      nextDependentsReadAt: '2026-12-17T04:00:00.000Z',
+      ranksAt: '2026-12-03T07:40:00.000Z',
+    });
+    // Go has no downloads: its boards open on dependents' stars.
+    expect(got?.registries[2].boards.map(({ order }) => order)).toEqual(['dependents-stars', 'dependents']);
+    expect(typeof got?.readAt).toBe('string');
+    expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 3_600 }));
   });
 
-  it('leaves out a ranking that cannot be read now or has no rows', async () => {
-    fetchPackageRankings.mockResolvedValueOnce(undefined).mockResolvedValueOnce([]).mockResolvedValueOnce(page);
+  it('leaves out a ranking that cannot be read now or has no rows, and a registry with none', async () => {
+    // npm: downloads not readable, dependents' stars empty, dependents read; every other registry not readable.
+    const npm: Record<string, unknown> = {
+      [PackageRankingType.DependentsStars]: [],
+      [PackageRankingType.Dependents]: page,
+    };
+    fetchPackageRankings.mockImplementation(async ({ registry, by }) =>
+      registry === PackageRegistry.Npm ? npm[by] : undefined,
+    );
     fetchPackageRankingFacts.mockResolvedValue(undefined);
 
     const got = await fetchLandingPackages();
 
-    expect(got?.boards.map(({ order }) => order)).toEqual(['dependents']);
-    expect(got?.ranked).toBeNull();
-    expect(got?.downloadsTo).toBeNull();
+    expect(got?.registries.map(({ registry }) => registry)).toEqual(['npm']);
+    expect(got?.registries[0].boards.map(({ order }) => order)).toEqual(['dependents']);
+    expect(got?.registries[0].ranked).toBeNull();
+    expect(got?.registries[0].dates).toBeNull();
   });
 
   it('gives null when no ranking can be read', async () => {

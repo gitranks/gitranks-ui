@@ -3,6 +3,14 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
 vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
@@ -95,6 +103,19 @@ describe('what the list of all courses shows of Interviews, as this browser know
     await draw();
     expect(seen.at(-1)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing once Interviews is open to everyone, even with nothing served', async () => {
+    interviewsParts.everyone = true;
+    try {
+      hint.present = true;
+      routes(true);
+      await draw();
+      expect(seen.at(-1)).toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      interviewsParts.everyone = false;
+    }
   });
 
   it('asks nothing more for a person Interviews is not open to, past whether it is', async () => {

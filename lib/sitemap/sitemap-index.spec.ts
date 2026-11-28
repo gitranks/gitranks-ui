@@ -11,6 +11,14 @@ import { fetchOrgSitemapParts } from '@/graphql/helpers/fetch-org-sitemap-parts'
 import { fetchRepoSitemapParts } from '@/graphql/helpers/fetch-repo-sitemap-parts';
 import { PackageRegistry, RepoSitemapTab } from '@/types/generated/graphql';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.mock('@/graphql/helpers/fetch-repo-sitemap-parts', () => ({ fetchRepoSitemapParts: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-org-sitemap-parts', () => ({ fetchOrgSitemapParts: vi.fn() }));
 vi.mock('./package-sitemap-data', () => ({ fetchPackageSitemapParts: vi.fn(), fetchRepoTabSitemapParts: vi.fn() }));

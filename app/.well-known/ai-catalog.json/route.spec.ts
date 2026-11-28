@@ -3,6 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { GET, OPTIONS } from './route';
 import { loadInterviewsHome } from '@/lib/interviews/home.data';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 // While Interviews is not open to everyone the catalog reads nothing of it.
 vi.mock('@/lib/interviews/home.data', () => ({ loadInterviewsHome: vi.fn() }));
 

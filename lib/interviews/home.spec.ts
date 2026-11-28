@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   northwindCard,
@@ -24,6 +24,14 @@ import {
   roundOfLine,
 } from './home';
 import { INTERVIEWS_HOME_DESCRIPTION, INTERVIEWS_HOME_METADATA, INTERVIEWS_HOME_TITLE } from './home-seo';
+
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
 
 describe('interviewsHomeViewOf', () => {
   it('is the landing for no read, a failed one, one of another shape, and no plan in progress', () => {

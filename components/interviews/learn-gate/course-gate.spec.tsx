@@ -4,6 +4,14 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
 vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
@@ -301,6 +309,19 @@ describe("a lesson's sentence", () => {
     await draw('trees', undefined);
     expect(fetchMock.mock.calls.map(([path]) => path)).toEqual(['/api/me/interviews/open']);
     expect(host.innerHTML).toBe('');
+  });
+
+  it('asks nothing once Interviews is open to everyone: the server draws it, or there is nothing', async () => {
+    interviewsParts.everyone = true;
+    try {
+      hint.present = true;
+      fetchMock.mockImplementation(async () => Response.json({ open: true }));
+      await draw('trees', undefined);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(host.innerHTML).toBe('');
+    } finally {
+      interviewsParts.everyone = false;
+    }
   });
 
   it('reads the course from the person’s route once Interviews is open to them', async () => {

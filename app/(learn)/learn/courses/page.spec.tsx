@@ -1,6 +1,14 @@
 import { isValidElement, type ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 const { loadInterviewsForCourses, loadLearnCourses, loadLearnLessons } = vi.hoisted(() => ({
   loadInterviewsForCourses: vi.fn(),
   loadLearnCourses: vi.fn(),

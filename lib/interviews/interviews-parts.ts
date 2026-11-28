@@ -8,4 +8,4 @@
  * only a person Interviews is open to sees them, once their browser read `/api/me/interviews/open`; everyone else gets
  * today's page, unchanged.
  */
-export const INTERVIEWS_OPEN_TO_EVERYONE = false;
+export const INTERVIEWS_OPEN_TO_EVERYONE = true;

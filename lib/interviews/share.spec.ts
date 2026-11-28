@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { northwindPage } from './__fixtures__/companies';
 import {
@@ -7,6 +7,14 @@ import {
   interviewNotServedResponse,
   interviewShareStateOf,
 } from './share';
+
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
 
 describe("a company's or a plan's state, as its picture and its copy find it", () => {
   it('is live with the page, whatever the address says', () => {

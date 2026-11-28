@@ -305,6 +305,22 @@ describe('a smaller company', () => {
     );
   });
 
+  it("gives the reason in a thin round's details when its sources' dates made it thin", async () => {
+    const plan = {
+      ...tallgrassSrePlan,
+      rounds: tallgrassSrePlan.rounds.map((round) =>
+        round.number === 3 ? { ...round, thinReason: 'aged' as const } : round,
+      ),
+    };
+    await draw(plan, null);
+    const systems = row(3) ?? undefined;
+    await press(text(systems?.querySelector('button')), systems);
+    await press('Details and sources', systems);
+    expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
+      'Thin: the reports on this round are more than two years old.',
+    );
+  });
+
   it("keeps a thin round's notes, with the thin line after them", async () => {
     const plan = {
       ...tallgrassSrePlan,

@@ -160,6 +160,12 @@ describe("a round's words", () => {
       'Thin: the recent reports on this round all come from one site.',
     );
     expect(thinWordsOf({ ...values, thinReason: null }, northwindSources)).toBe('Thin: this round rests on one guide.');
+    // A reason this page does not know, or a name every object has, falls back to the sources.
+    for (const unknown of ['old_and_few', 'constructor', 'toString']) {
+      expect(thinWordsOf({ ...values, thinReason: unknown as 'aged' }, northwindSources)).toBe(
+        'Thin: this round rests on one guide.',
+      );
+    }
   });
 
   it("says an item's standing: lessons to come, started, or learned", () => {

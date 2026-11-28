@@ -174,7 +174,11 @@ export function thinWordsOf(
   round: Pick<InterviewRound, 'sources'> & { thinReason?: InterviewThinReason | null },
   sources: readonly InterviewSource[],
 ): string {
-  const reason = round.thinReason ? THIN_REASON_WORDS[round.thinReason] : undefined;
+  // A reason this page does not know falls back to the line written from the sources.
+  const reason =
+    round.thinReason && Object.hasOwn(THIN_REASON_WORDS, round.thinReason)
+      ? THIN_REASON_WORDS[round.thinReason]
+      : undefined;
   if (reason) return reason;
   const byId = new Map(sources.map((source) => [source.id, source]));
   const counts = new Map<InterviewSource['kind'], number>();

@@ -229,7 +229,7 @@ describe("the person's read of a plan", () => {
 describe("a plan's page drawn ahead of any request", () => {
   // Next.js draws the page before a request comes, Client Components included, and refuses a read of the clock there:
   // the page would then answer an error on a full load. The clock is read only once the page is up in the browser.
-  it('reads no clock while it is drawn', () => {
+  it('reads no clock and no random value while it is drawn', () => {
     const RealDate = Date;
     const reads: string[] = [];
     class WatchedDate extends RealDate {
@@ -244,6 +244,10 @@ describe("a plan's page drawn ahead of any request", () => {
       }
     }
     vi.stubGlobal('Date', WatchedDate);
+    // A random value is refused there too.
+    const random = vi.spyOn(Math, 'random');
+    const uuid = vi.spyOn(globalThis.crypto, 'randomUUID');
+    const values = vi.spyOn(globalThis.crypto, 'getRandomValues');
     try {
       const html = renderToString(<PlanLive plan={northwindSeniorPlan} />);
       expect(html).toContain(northwindSeniorPlan.name);
@@ -251,5 +255,11 @@ describe("a plan's page drawn ahead of any request", () => {
       vi.stubGlobal('Date', RealDate);
     }
     expect(reads).toEqual([]);
+    expect(random).not.toHaveBeenCalled();
+    expect(uuid).not.toHaveBeenCalled();
+    expect(values).not.toHaveBeenCalled();
+    random.mockRestore();
+    uuid.mockRestore();
+    values.mockRestore();
   });
 });

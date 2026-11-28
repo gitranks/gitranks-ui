@@ -218,6 +218,7 @@ export function CourseView({
               mine={own}
               visible={visible}
               openCard={drawn.openCard ?? null}
+              interviews={interviews ?? null}
             />
           </div>
         </>

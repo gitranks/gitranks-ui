@@ -27,4 +27,9 @@ export type LessonSetting = {
   back: { label: string; href: Route };
   /** Whether the lesson was held when the setting was read: the line before any new answer. */
   held: boolean;
+  /**
+   * Where a previous or next card leads inside the setting: the lesson's address in it, or null when the lesson is
+   * outside it and its card is hidden.
+   */
+  neighbourOf: (slug: string) => Route | null;
 };

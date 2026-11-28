@@ -2,7 +2,7 @@
 
 import { Check, Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { Fragment, type KeyboardEvent, type RefObject, useState } from 'react';
+import { Fragment, type KeyboardEvent, type ReactNode, type RefObject, useState } from 'react';
 
 import { CountLine } from './course-header';
 import { CourseMark, SquareCard } from './course-marks';
@@ -26,7 +26,11 @@ import {
   SQUARE_WORDS,
   squareLabelOf,
 } from '@/lib/learn/course';
-import { type CourseInterviews, courseGroupInterviewsOf } from '@/lib/learn/course-interviews';
+import {
+  type CourseInterviews,
+  type CourseInterviewsGroup,
+  courseGroupInterviewsOf,
+} from '@/lib/learn/course-interviews';
 import type { LearnCourseGroup, LearnGroupLesson } from '@/lib/learn/lesson-page';
 import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
@@ -323,6 +327,20 @@ export function CourseList({
 }
 
 /**
+ * The end of a group's row in the Squares view: "Asked at" with its logos when candidates report the group's topic,
+ * as in the list, then the count. With no "Asked at" it is the count alone, as before.
+ */
+function SquaresGroupEnd({ asked, count }: { asked: CourseInterviewsGroup | null; count: ReactNode }) {
+  if (!asked) return <span className="text-sm whitespace-nowrap text-muted-foreground">{count}</span>;
+  return (
+    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
+      <GroupAskedAt entry={asked} />
+      <span>{count}</span>
+    </span>
+  );
+}
+
+/**
  * The Squares view: one row a group, one square a lesson, in order. A square the search or the filter leaves out
  * fades, so nothing moves, and it leaves the keyboard's order and what a screen reader reads: only the squares found
  * are reached. Pointing at a square, or reaching it with the keyboard, shows its card over the page; Esc pressed
@@ -334,6 +352,7 @@ export function CourseSquares({
   mine,
   visible,
   openCard = null,
+  interviews = null,
 }: {
   groups: LearnCourseGroup[];
   squareOf: (lesson: LearnGroupLesson) => CourseSquare;
@@ -341,6 +360,8 @@ export function CourseSquares({
   visible: (lesson: LearnGroupLesson) => boolean;
   /** A square whose card shows open, as a board draws it. */
   openCard?: string | null;
+  /** What Interviews shows on the course: "Asked at" on each group whose topic candidates report, as the list does. */
+  interviews?: CourseInterviews | null;
 }) {
   // The square pointed at or reached, and whether Esc hid its card.
   const [pointed, setPointed] = useState<string | null>(null);
@@ -405,9 +426,10 @@ export function CourseSquares({
                 );
               })}
             </span>
-            <span className="text-sm whitespace-nowrap text-muted-foreground">
-              <CountLine parts={[groupSquaresCountOf(groupStandingOf(group, mine))]} />
-            </span>
+            <SquaresGroupEnd
+              asked={courseGroupInterviewsOf(interviews, group.slug)}
+              count={<CountLine parts={[groupSquaresCountOf(groupStandingOf(group, mine))]} />}
+            />
           </li>
         ))}
       </ul>

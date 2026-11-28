@@ -24,6 +24,11 @@ describe('the line of a plan in progress', () => {
     ]);
   });
 
+  it('names a next project by its name, never by a count of lessons', () => {
+    const next = { ...seniorRow.next!, item: 'project/rate-limiter', itemName: 'Build a rate limiter', lessons: 4 };
+    expect(progressLineOf({ ...seniorRow, next })).toEqual(['Round 3 of 5', 'Next: Build a rate limiter, a project']);
+  });
+
   it('says a round just done, and one lesson in the singular', () => {
     expect(progressLineOf(justDoneRow)).toEqual(['Round 2 of 5 is done', 'Next: Graphs, 1 lesson']);
   });

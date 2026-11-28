@@ -69,7 +69,9 @@ export function lessonPartsOf({
   const place = lessonPlaceOf(group, lesson.slug, null);
   return {
     article: <LessonArticle lesson={lesson} examples={examples} mainLanguage={mainLanguage} end={articleEnd} />,
-    more: <LessonNeighbours lesson={lesson} place={place} />,
+    more: (
+      <LessonNeighbours lesson={{ previous: lesson.previous, next: lesson.next, group: lesson.group }} place={place} />
+    ),
     footer: <LessonFooter changedAt={lesson.changedAt} links={links} />,
   };
 }

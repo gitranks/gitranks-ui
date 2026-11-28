@@ -11,7 +11,14 @@ import {
   shortDayOf,
 } from './plan';
 import { hereOf, type RoundLineMark, roundLineOf } from './round-line';
-import type { InterviewItemMine, InterviewNext, InterviewPlanMine, InterviewPlanPage, InterviewRound } from './types';
+import type {
+  InterviewItem,
+  InterviewItemMine,
+  InterviewNext,
+  InterviewPlanMine,
+  InterviewPlanPage,
+  InterviewRound,
+} from './types';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /*
@@ -55,6 +62,11 @@ export type NextStrip = {
   round: InterviewRound | null;
   parts: boolean[];
   words: { number: number | null; tail: string };
+  /**
+   * The part just done, as the phone's strip names it ("Northwind interview / Graphs"), with its lessons ("11 of 11
+   * learned"); null when the plan holds no such part.
+   */
+  part: { name: string; words: { number: number | null; tail: string } } | null;
 };
 
 /** Everything the connecting screen draws. */
@@ -231,6 +243,26 @@ function stripWordsOf(parts: readonly boolean[]): NextStrip['words'] {
     : { number: null, tail: `${parts.length} ${noun}` };
 }
 
+/** The phone strip's words for the part just done: "11 of 11 learned", "11 lessons" with none learned (never a zero). */
+function stripPartWordsOf(item: InterviewItem, own: InterviewItemMine | undefined): NextStrip['words'] {
+  const of = own && own.of > 0 ? own.of : item.type === 'lessons' ? item.lessons : 0;
+  const done = own ? Math.min(own.done, of) : 0;
+  if (done > 0) return { number: done, tail: ` of ${of} learned` };
+  return { number: null, tail: countWordsOf(of, 'lesson', 'lessons') ?? '' };
+}
+
+/** The part just done, by its key, as the phone's strip names it. */
+function stripPartOf(
+  round: InterviewRound | undefined,
+  after: string,
+  owns: ReadonlyMap<string, InterviewItemMine>,
+): NextStrip['part'] {
+  const item = round?.items.find((one) => one.key === after);
+  if (!item) return null;
+  const name = item.type === 'lessons' ? item.group.name : item.project.name;
+  return { name, words: stripPartWordsOf(item, owns.get(item.key)) };
+}
+
 /**
  * The connecting screen for the person, after the part `after` (its key): `next` is their read. The round of that
  * part names the strip; with no round holding it, the round the person is in, else the first.
@@ -251,7 +283,7 @@ export function nextScreenOf(plan: InterviewPlanPage, next: InterviewNext, after
   const hereRound = here === null ? null : plan.rounds.find((one) => one.number === here);
   return {
     head: headOf(plan, next, round ?? null),
-    strip: { round: round ?? null, parts, words: stripWordsOf(parts) },
+    strip: { round: round ?? null, parts, words: stripWordsOf(parts), part: stripPartOf(round, after, owns) },
     marks: roundLineOf(plan.rounds, mine, { after: false }),
     panels: plan.rounds.map((one) => panelOf(plan, mine, one)),
     caption: hereRound

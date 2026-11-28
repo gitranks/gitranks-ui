@@ -99,19 +99,20 @@ describe("pub.dev before its first month's download count is read", () => {
       registry: 'PUB',
       name: 'http',
       dependents: 214,
-      downloadsLastWeek: null,
-      downloadsLastMonth: 1_200_000,
+      downloadsMonth: { month: '2026-11', count: 1_200_000 },
     };
-    const packages = { ...onePackage, items: [pkg], downloadsLastWeek: 0, downloadsLastMonth: 1_200_000 };
+    const packages = { ...onePackage, items: [pkg], downloadsMonth: { month: '2026-11', count: 1_200_000 } };
     const page = text(
-      renderToStaticMarkup(<UsedByScreen nameWithOwner="dart-lang/http" packages={packages} firstPage={firstPage} />),
+      renderToStaticMarkup(
+        <UsedByScreen nameWithOwner="dart-lang/http" packages={packages} firstPage={firstPage} now={new Date()} />,
+      ),
     );
     expect(page).toContain("Forks, lockfiles and example folders don't count. Read monthly.");
     expect(page).not.toMatch(/download/i);
     // The Overview's line ends after the packages.
     const line = usedByCardLine(packages);
     expect(line.downloads).toBeNull();
-    expect(line.downloadsLastMonth).toBeUndefined();
+    expect(line.downloadsPer).toBeNull();
     expect(line.what).toMatch(/\.$/);
   });
 

@@ -1,6 +1,7 @@
 import { parse } from 'graphql';
 
 import type { PackageRegistry } from '@/graphql/repo-packages';
+import type { DownloadsMonth } from '@/lib/packages/registries';
 import type { DailyUpdateReason } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -15,27 +16,18 @@ const doc = <TData, TVariables extends Record<string, unknown>>(source: string) 
 /** `READ`: the registry's facts are in; `NOT_READ`: a valid name nobody has read yet (every other field empty). */
 export type PackageState = 'READ' | 'NOT_READ';
 
-/** One point of a download history: the week's Monday, or the month's first day (UTC). */
+/** One point of a download history: the month's first day (UTC). */
 export type PackageDownloadsPoint = { start: string; downloads: number };
 
 /**
- * A package's downloads up to `through`, the last day counted. A registry counted a month at a time (PyPI) has no week:
- * its `lastWeek` and `previousWeek` are `null`, `last30Days` is the month just ended and `previous30Days` the month
- * before, and its history is in `months` alone.
+ * A package's downloads by calendar month: `month` is the newest whole month counted (`2026-11`), with its count and the
+ * month before's; `nextAt` is when the next month's counts arrive. `null` fields until the first month is read.
  */
 export type PackageDownloads = {
-  through: string;
-  lastWeek: number | null;
-  previousWeek: number | null;
-  last30Days: number;
-  previous30Days: number;
-  last52Weeks: number;
-  /** `null` until the history reaches back that far. */
-  previous52Weeks?: number | null;
-  /** Last week's downloads per star of the publishing repository; `null` without one, and on a registry with no week. */
+  month?: DownloadsMonth | null;
+  nextAt?: string | null;
+  /** The month's downloads per star of the publishing repository; `null` without one. */
   perStar?: number | null;
-  /** Weekly totals, oldest first, 104 at most. */
-  weeks?: PackageDownloadsPoint[] | null;
   /** Whole calendar months, oldest first, 25 at most. */
   months?: PackageDownloadsPoint[] | null;
 };
@@ -150,18 +142,13 @@ export const PackagePageDocument = doc<PackagePageQuery, PackagePageQueryVariabl
       nextDependentsReadAt
       refreshedAt
       downloads {
-        through
-        lastWeek
-        previousWeek
-        last30Days
-        previous30Days
-        last52Weeks
-        previous52Weeks
-        perStar
-        weeks {
-          start
-          downloads
+        month {
+          month
+          count
+          prev
         }
+        nextAt
+        perStar
         months {
           start
           downloads

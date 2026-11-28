@@ -61,7 +61,7 @@ describe('the five registries in the table', () => {
   it('each has its label, its API name, its unit, its file, its icon, and examples its own rule takes', () => {
     expect(BATCH.map((id) => [REGISTRIES[id].label, REGISTRIES[id].api, REGISTRIES[id].downloads])).toEqual([
       ['Go', 'GO', null],
-      ['crates.io', 'CRATES', 'week'],
+      ['crates.io', 'CRATES', 'month'],
       ['pub.dev', 'PUB', 'month'],
       ['Packagist', 'PACKAGIST', 'month'],
       ['Maven Central', 'MAVEN', null],
@@ -324,11 +324,13 @@ describe('Go and Maven Central publish no download counts', () => {
       registry: 'GO',
       name: 'github.com/gin-gonic/gin',
       dependents: 214,
-      downloadsLastWeek: null,
+      downloadsMonth: null,
     };
-    const packages = { ...onePackage, items: [module], downloadsLastWeek: 0, downloadsLastMonth: 0 };
+    const packages = { ...onePackage, items: [module], downloadsMonth: null };
     const page = text(
-      renderToStaticMarkup(<UsedByScreen nameWithOwner="gin-gonic/gin" packages={packages} firstPage={firstPage} />),
+      renderToStaticMarkup(
+        <UsedByScreen nameWithOwner="gin-gonic/gin" packages={packages} firstPage={firstPage} now={new Date()} />,
+      ),
     );
     expect(page).toContain("Forks, lockfiles and example folders don't count. Read monthly.");
     expect(page).not.toMatch(/download/i);

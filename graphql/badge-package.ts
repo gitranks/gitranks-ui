@@ -1,6 +1,7 @@
 import { parse } from 'graphql';
 
 import type { PackageRegistry } from '@/graphql/repo-packages';
+import type { DownloadsMonth } from '@/lib/packages/registries';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**
@@ -21,17 +22,11 @@ export type BadgePackageDependent = {
   archived: boolean;
 };
 
-/** As a package page's downloads: `lastWeek` and `previousWeek` are `null` on a registry counted a month at a time. */
+/** As a package page's downloads: by calendar month, with the month's count and when the next month arrives. */
 export type BadgePackageDownloads = {
-  through: string;
-  lastWeek: number | null;
-  previousWeek: number | null;
-  last30Days: number;
-  previous30Days: number;
-  last52Weeks: number;
-  previous52Weeks?: number | null;
+  month?: DownloadsMonth | null;
+  nextAt?: string | null;
   perStar?: number | null;
-  weeks?: { start: string; downloads: number }[] | null;
   months?: { start: string; downloads: number }[] | null;
 };
 
@@ -63,18 +58,13 @@ export const BadgePackageDocument = doc<BadgePackageQuery, BadgePackageQueryVari
       }
       repositoryName
       downloads {
-        through
-        lastWeek
-        previousWeek
-        last30Days
-        previous30Days
-        last52Weeks
-        previous52Weeks
-        perStar
-        weeks {
-          start
-          downloads
+        month {
+          month
+          count
+          prev
         }
+        nextAt
+        perStar
         months {
           start
           downloads

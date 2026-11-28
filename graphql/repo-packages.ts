@@ -23,14 +23,12 @@ export type RepoPackage = {
   displayName?: string | null;
   /** Distinct repositories with 100+ stars that depend on it directly. */
   dependents: number;
-  /** `null` on a registry counted a month at a time, which has no week. */
-  downloadsLastWeek: number | null;
-  /**
-   * The month just ended, on a registry counted a month at a time (PyPI); `null` on one counted by the week, and before
-   * its first month is read.
-   */
-  downloadsLastMonth?: number | null;
+  /** Its downloads in the newest calendar month counted (`2026-11`); `null` before its first month is read. */
+  downloadsMonth?: RepoDownloadsMonth | null;
 };
+
+/** Downloads in one calendar month: the month (`2026-11`) and the count. */
+export type RepoDownloadsMonth = { month: string; count: number };
 
 /** What a repository publishes, summed over its packages. */
 export type RepoPackages = {
@@ -41,10 +39,13 @@ export type RepoPackages = {
   /** Distinct repositories with 100+ stars that depend on at least one of them. */
   dependents: number;
   dependentsArchived: number;
-  /** Last week's downloads of the packages on registries counted by the week, added up. */
-  downloadsLastWeek: number;
-  /** Last month's downloads of the packages on registries counted a month at a time, added up. */
-  downloadsLastMonth: number;
+  /**
+   * The packages' downloads in the newest month among them, added up (a package still on an older month is left out);
+   * `null` before any month is read.
+   */
+  downloadsMonth?: RepoDownloadsMonth | null;
+  /** When the next month's counts arrive. */
+  downloadsNextAt?: string | null;
   dependentsReadAt?: string | null;
   nextDependentsReadAt?: string | null;
   downloadsReadAt?: string | null;
@@ -64,13 +65,18 @@ export const RepoPackagesDocument = doc<RepoPackagesQuery, RepoPackagesQueryVari
           name
           displayName
           dependents
-          downloadsLastWeek
-          downloadsLastMonth
+          downloadsMonth {
+            month
+            count
+          }
         }
         dependents
         dependentsArchived
-        downloadsLastWeek
-        downloadsLastMonth
+        downloadsMonth {
+          month
+          count
+        }
+        downloadsNextAt
         dependentsReadAt
         nextDependentsReadAt
         downloadsReadAt

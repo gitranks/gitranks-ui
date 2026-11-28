@@ -23,7 +23,7 @@ export const FACT = 'key name value note basis sources';
 /** One thing a round offers, lessons or a project. */
 export const ITEM = 'type key course { slug name } group { slug name } lessons first project { slug name } steps';
 /** One round of a plan. */
-export const ROUND = `number kind title count minutes ai checks format notes basis sources thin key items { ${ITEM} }`;
+export const ROUND = `number kind title count minutes ai checks format notes basis sources thin thinReason key items { ${ITEM} }`;
 /** A plan as a card or a row shows it. */
 export const PLAN_CARD = `company { ${COMPANY_REF} } slug name position { ${POSITION} } levels levelNames roundCount
   lessons projects`;

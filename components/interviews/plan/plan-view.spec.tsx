@@ -189,6 +189,17 @@ describe("a plan's page for a visitor", () => {
     expect(host.querySelector(`[data-plan-after="${committee.key}"] [data-plan-after-thin]`)).not.toBeNull();
   });
 
+  it("says why a round after the interviews is thin when its sources' dates made it so", async () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    await draw(
+      { ...northwindSeniorPlan, after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest] },
+      null,
+    );
+    expect([...host.querySelectorAll('[data-plan-after-thin]')].map(text)).toEqual([
+      'Thin: only one site has recent reports on this round.',
+    ]);
+  });
+
   it('opens a closed round in place, with its items and its details', async () => {
     await draw(northwindSeniorPlan, null);
     await press(text(row(3)?.querySelector('button')), row(3) ?? undefined);
@@ -291,6 +302,22 @@ describe('a smaller company', () => {
     await press('Details and sources', systems);
     expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
       'Thin: this round rests on one report and one guide.',
+    );
+  });
+
+  it("gives the reason in a thin round's details when its sources' dates made it thin", async () => {
+    const plan = {
+      ...tallgrassSrePlan,
+      rounds: tallgrassSrePlan.rounds.map((round) =>
+        round.number === 3 ? { ...round, thinReason: 'aged' as const } : round,
+      ),
+    };
+    await draw(plan, null);
+    const systems = row(3) ?? undefined;
+    await press(text(systems?.querySelector('button')), systems);
+    await press('Details and sources', systems);
+    expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
+      'Thin: the reports on this round are more than two years old.',
     );
   });
 

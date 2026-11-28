@@ -152,6 +152,22 @@ describe("a round's words", () => {
     expect(thinWordsOf({ sources: [] }, northwindSources)).toBe('Thin: this round rests on few sources.');
   });
 
+  it("says why a round is thin when its sources' dates made it so, in place of its sources", () => {
+    expect(thinWordsOf({ ...values, thinReason: 'aged' }, northwindSources)).toBe(
+      'Thin: the reports on this round are more than two years old.',
+    );
+    expect(thinWordsOf({ ...values, thinReason: 'one_site' }, northwindSources)).toBe(
+      'Thin: only one site has recent reports on this round.',
+    );
+    expect(thinWordsOf({ ...values, thinReason: null }, northwindSources)).toBe('Thin: this round rests on one guide.');
+    // A reason this page does not know, or a name every object has, falls back to the sources.
+    for (const unknown of ['old_and_few', 'constructor', 'toString']) {
+      expect(thinWordsOf({ ...values, thinReason: unknown as 'aged' }, northwindSources)).toBe(
+        'Thin: this round rests on one guide.',
+      );
+    }
+  });
+
   it("says an item's standing: lessons to come, started, or learned", () => {
     expect(itemStandingOf(graphs, undefined)).toEqual({ kind: 'to_come', words: '11 lessons' });
     const mine = seniorInProgress.rounds[2].items[0];

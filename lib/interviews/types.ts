@@ -42,10 +42,16 @@ export type InterviewFact = {
 };
 
 /**
- * A fact of what happens after the interviews. `thin`: a round after the interviews that rests on fewer sources than a
- * fact needs, drawn as a thin round is; always false for a fact of how the company hires.
+ * Why a thin round is thin, when its sources' dates made it so: its reports are more than two years old (`aged`), or
+ * only one site has its recent reports (`one_site`). Null for any other thin round, and for a round not thin.
  */
-export type InterviewAfterFact = InterviewFact & { thin: boolean };
+export type InterviewThinReason = 'aged' | 'one_site';
+
+/**
+ * A fact of what happens after the interviews. `thin`: a round after the interviews that rests on fewer sources than a
+ * fact needs, drawn as a thin round is, with its reason; always false for a fact of how the company hires.
+ */
+export type InterviewAfterFact = InterviewFact & { thin: boolean; thinReason: InterviewThinReason | null };
 
 /** A Learn course or group, or a Build project, as a plan names it. */
 export type InterviewNamed = { slug: string; name: string };
@@ -78,6 +84,7 @@ export type InterviewRound = {
   basis: InterviewBasis;
   sources: string[];
   thin: boolean;
+  thinReason: InterviewThinReason | null;
   key: string;
   items: InterviewItem[];
 };

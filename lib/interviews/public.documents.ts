@@ -33,7 +33,7 @@ export const InterviewPlanDocument = doc<
   { company: string; plan: string }
 >(
   `query InterviewPlan($company: String!, $plan: String!) { interviewPlan(company: $company, plan: $plan) {
-    ${PLAN_CARD} line checkedAt rounds { ${ROUND} } after { ${FACT} thin } timeline { ${FACT} } sources { ${SOURCE} }
+    ${PLAN_CARD} line checkedAt rounds { ${ROUND} } after { ${FACT} thin thinReason } timeline { ${FACT} } sources { ${SOURCE} }
     others { ${PLAN_CARD} }
   } }`,
 );

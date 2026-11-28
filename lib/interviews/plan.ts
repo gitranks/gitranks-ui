@@ -13,6 +13,7 @@ import type {
   InterviewPlanPage,
   InterviewRound,
   InterviewSource,
+  InterviewThinReason,
 } from './types';
 
 /*
@@ -158,11 +159,27 @@ const KIND_COUNT_WORDS: Record<InterviewSource['kind'], [string, string]> = {
 const NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const numberWordOf = (count: number) => NUMBER_WORDS[count] ?? String(count);
 
+/** The line of a round made thin by its sources' dates, by the reason the API gives. */
+export const THIN_REASON_WORDS: Record<InterviewThinReason, string> = {
+  aged: 'Thin: the reports on this round are more than two years old.',
+  one_site: 'Thin: only one site has recent reports on this round.',
+};
+
 /**
- * The line of a round that rests on fewer sources than a fact needs, written from its own sources: "Thin: this round
- * rests on one guide and one report." With no source it says so plainly.
+ * The line of a round that rests on fewer sources than a fact needs. When its sources' dates made it thin, the reason
+ * ("Thin: the reports on this round are more than two years old."); otherwise written from its own sources: "Thin:
+ * this round rests on one guide and one report." With no source it says so plainly.
  */
-export function thinWordsOf(round: Pick<InterviewRound, 'sources'>, sources: readonly InterviewSource[]): string {
+export function thinWordsOf(
+  round: Pick<InterviewRound, 'sources'> & { thinReason?: InterviewThinReason | null },
+  sources: readonly InterviewSource[],
+): string {
+  // A reason this page does not know falls back to the line written from the sources.
+  const reason =
+    round.thinReason && Object.hasOwn(THIN_REASON_WORDS, round.thinReason)
+      ? THIN_REASON_WORDS[round.thinReason]
+      : undefined;
+  if (reason) return reason;
   const byId = new Map(sources.map((source) => [source.id, source]));
   const counts = new Map<InterviewSource['kind'], number>();
   for (const id of new Set(round.sources)) {

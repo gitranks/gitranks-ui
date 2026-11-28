@@ -185,6 +185,22 @@ describe("a plan's copy", () => {
     expect(text).not.toMatch(/- Hiring committee:.*Thin:/);
   });
 
+  it("says why a round is thin when its sources' dates made it so", () => {
+    const plan = {
+      ...northwindSeniorPlan,
+      rounds: northwindSeniorPlan.rounds.map((one) => (one.thin ? { ...one, thinReason: 'aged' as const } : one)),
+    };
+    const text = interviewPlanMarkdownOf(plan);
+    expect(text).toContain('Thin: the reports on this round are more than two years old.');
+    expect(text).not.toContain('Thin: this round rests on');
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    const after = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest],
+    });
+    expect(after).toMatch(/- Hiring committee: .* Thin: only one site has recent reports on this round\.\n/);
+  });
+
   it('says a thin round after the interviews is thin, as a thin round says it', () => {
     const [committee, ...rest] = northwindSeniorPlan.after;
     const text = interviewPlanMarkdownOf({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] });

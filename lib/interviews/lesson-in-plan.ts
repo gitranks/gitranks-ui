@@ -41,7 +41,8 @@ export const isLessonPlace = (place: Partial<Record<keyof LessonPlace, unknown>>
 
 /**
  * A lesson inside the person's plan: the plan, the round and the part that hold it, the part's lessons in order with
- * which are learned, and whether the lesson is held (learned in the plan and not repeated).
+ * which are learned, and whether the lesson is not repeated inside the plan: held already (learned in the plan, in a
+ * course not started), or new in a course not started, which a right answer in the plan holds.
  */
 export type LessonInPlan = {
   company: InterviewCompanyRef;

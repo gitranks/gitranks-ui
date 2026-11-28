@@ -181,10 +181,16 @@ describe('the section Interviews with many companies', () => {
     expect(new Set(opened).size).toBe(101);
   });
 
-  it('shows every course up to twelve, and with a search', () => {
+  it("shows every course up to twelve companies' courses, and with a search", () => {
     expect(INTERVIEWS_SECTION_SHOWN_UP_TO).toBe(12);
     const twelve = found.slice(0, 12);
     expect(interviewsSectionShownOf(twelve, hundredCompanies, { searched: false })).toBe(twelve);
+    // Topic courses do not count: Interview skills and twelve companies' courses all show.
+    const thirteen = found.slice(0, 13);
+    const companies = sectionCompaniesOf(hundredCompanies);
+    expect(thirteen.filter(({ course }) => companies.has(course.slug))).toHaveLength(12);
+    expect(interviewsSectionShownOf(thirteen, hundredCompanies, { searched: false })).toBe(thirteen);
+    expect(interviewsSectionShownOf(found.slice(0, 14), hundredCompanies, { searched: false })).toHaveLength(6);
     expect(interviewsSectionShownOf(found, hundredCompanies, { searched: true })).toBe(found);
     expect(hundredCards).toHaveLength(101);
   });

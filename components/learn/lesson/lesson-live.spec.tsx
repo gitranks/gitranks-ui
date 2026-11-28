@@ -222,6 +222,44 @@ describe("a lesson's page for a signed-in person, by the Learn sign", () => {
     expect(answerLearnLessonAction).toHaveBeenCalledOnce();
   });
 
+  it('replays a kept answer on a lesson held by an interview plan: on its own page the lesson is new', async () => {
+    signedIn();
+    keep();
+    routes({ ...mineLearned, held: true });
+    answerLearnLessonAction.mockResolvedValue(saved);
+    await draw();
+    expect(answerLearnLessonAction).toHaveBeenCalledOnce();
+    expect(answerLearnLessonAction.mock.calls[0][0]).not.toHaveProperty('plan');
+    expect(window.localStorage.getItem(KEPT_ANSWER_KEY)).toBeNull();
+  });
+
+  it("keeps a pick made before the person's side comes, when the lesson is held by an interview plan", async () => {
+    signedIn();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    fetchMock.mockImplementation(async (path: string) => {
+      await gate;
+      const body = path.endsWith('/real-world')
+        ? NO_LESSON_REAL
+        : path.startsWith('/api/me/learn/lessons/')
+          ? { mine: { ...mineLearned, held: true }, learnOnboarded: true }
+          : { course: { slug: 'algorithms', lessons: [] } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    await draw();
+    // A pick as a person makes it: the pointer goes down on the option, then it is clicked.
+    await act(async () => {
+      option(1).dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      option(1).click();
+    });
+    expect((option(1) as HTMLInputElement).checked).toBe(true);
+    await act(async () => release());
+    expect((option(1) as HTMLInputElement).checked).toBe(true);
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).not.toBe('done');
+  });
+
   it('removes a kept answer unsaved when the lesson is answered, its question changed, or it is an hour old', async () => {
     for (const [mine, ago, question] of [
       [mineLearned, 60_000, setLesson.question.id],

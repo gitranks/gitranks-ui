@@ -133,11 +133,11 @@ describe("a company's facts", () => {
     const reported = { basis: 'reported' as const };
     const official = { basis: 'official' as const };
     expect(valuesLineOf([reported, reported, reported, reported, official], 'Google')).toBe(
-      'The four things candidates say every interviewer rates, and one thing Google states itself.',
+      'The four things candidates say Google looks for, and one thing Google states itself.',
     );
-    expect(valuesLineOf([reported], 'Google')).toBe('One thing candidates say every interviewer rates.');
+    expect(valuesLineOf([reported], 'Google')).toBe('One thing candidates say Google looks for.');
     expect(valuesLineOf([reported, official, official], 'Google')).toBe(
-      'One thing candidates say every interviewer rates, and two things Google states itself.',
+      'One thing candidates say Google looks for, and two things Google states itself.',
     );
     expect(valuesLineOf(northwindPage.values, 'Northwind')).toBe('The two things Northwind states it looks for.');
     expect(valuesLineOf([official], 'Northwind')).toBe('One thing Northwind states it looks for.');

@@ -157,7 +157,7 @@ export const HOME_QUESTIONS: { question: string; answer: string }[] = [
   {
     question: 'How do you know what a company asks?',
     answer:
-      'We read the company’s own pages and what candidates report in public. A fact from candidates is used only when at least two reports from different places say it. Every fact says who states it and opens its sources.',
+      'We read the company’s own pages and what candidates report in public. A fact from candidates is used only when at least two reports from the last two years, from different places, say it. Every fact says who states it and opens its sources.',
   },
   {
     question: 'Does anyone see which interview I prepare for?',

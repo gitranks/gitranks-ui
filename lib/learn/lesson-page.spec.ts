@@ -23,6 +23,7 @@ import {
   isLastOfGroup,
   lessonPlaceOf,
   mainLabelOf,
+  mineOutsideSettingOf,
   reviewWordsOf,
   sentenceCountOf,
   storedAnswerOf,
@@ -270,5 +271,35 @@ describe('the footer', () => {
     expect(lessonMistakeHref('A + B')).toBe(
       'mailto:hello@gitranks.com?subject=A%20mistake%20in%20the%20lesson%20%22A%20%2B%20B%22',
     );
+  });
+});
+
+describe("a lesson's side outside the setting it was learned in", () => {
+  const learned = {
+    depth: 'LEARNED' as const,
+    known: false,
+    learnedAt: '2026-11-20T10:00:00Z',
+    dueAt: null,
+    picked: [1],
+    language: 'python',
+    tries: 1,
+    feedbackGood: true,
+  };
+
+  it('draws a held lesson as new, keeping its language and rating', () => {
+    expect(mineOutsideSettingOf({ ...learned, held: true })).toEqual({
+      ...learned,
+      held: true,
+      depth: 'NONE',
+      learnedAt: null,
+      dueAt: null,
+      picked: null,
+      tries: null,
+    });
+  });
+
+  it('draws any other side as it is', () => {
+    expect(mineOutsideSettingOf(learned)).toBe(learned);
+    expect(mineOutsideSettingOf({ ...learned, held: false })).toEqual({ ...learned, held: false });
   });
 });

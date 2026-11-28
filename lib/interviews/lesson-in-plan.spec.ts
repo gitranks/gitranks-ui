@@ -136,6 +136,13 @@ describe('what the lesson page does inside the plan', () => {
     expect(setting.next.href).toBe('/learn/lessons/graphs-2?plan=northwind/senior-software-engineer');
   });
 
+  it("names the part's lessons the person learned, for the strip's squares", () => {
+    // Every lesson of the part but the last is learned there.
+    const all = graphsLastInPlan.lessons.map((one) => one.slug);
+    expect(lessonSettingOf(graphsLastInPlan, all[0], graphsTitles).learned).toEqual(all.slice(0, -1));
+    expect(lessonSettingOf({ ...graphsInPlan, lessons: [] }, 'graphs-4', graphsTitles).learned).toEqual([]);
+  });
+
   it("leads previous and next to the part's lessons inside the plan, and nowhere else", () => {
     const setting = lessonSettingOf(graphsInPlan, 'graphs-4', graphsTitles);
     expect(setting.neighbourOf('graphs-3')).toBe('/learn/lessons/graphs-3?plan=northwind/senior-software-engineer');

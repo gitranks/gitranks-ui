@@ -19,6 +19,8 @@ const LANGUAGES = {
   python: () => import('shiki/langs/python.mjs'),
   javascript: () => import('shiki/langs/javascript.mjs'),
   typescript: () => import('shiki/langs/typescript.mjs'),
+  // A React course's examples are TypeScript with JSX, in files of their own.
+  tsx: () => import('shiki/langs/tsx.mjs'),
   go: () => import('shiki/langs/go.mjs'),
   rust: () => import('shiki/langs/rust.mjs'),
   java: () => import('shiki/langs/java.mjs'),

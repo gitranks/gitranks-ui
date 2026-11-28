@@ -54,6 +54,7 @@ const setting: LessonSetting = {
   lineOf: (held) => (held ? HELD : null),
   back: { label: 'Back to the plan', href: PLAN_HREF },
   held: false,
+  learned: [],
   // The part holds the next lesson only: the previous one is in another group.
   neighbourOf: (slug) =>
     slug === setLesson.next?.slug ? (`/learn/lessons/${slug}?plan=northwind/senior-software-engineer` as Route) : null,
@@ -188,6 +189,30 @@ describe('a lesson opened in another setting', () => {
     expect($('[data-setting-back]')!.getAttribute('href')).toBe('/interviews/northwind/senior-software-engineer');
   });
 
+  it('opens a lesson held by the setting as learned inside it', async () => {
+    routes({ ...mineLearned, held: true });
+    await draw(inSetting());
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).toBe('done');
+  });
+
+  it("counts on the strip the part's lessons learned in the setting, which Learn's count of the course leaves out", async () => {
+    // Learn's side of the course counts none of the group as learned: every lesson of it is held by the plan.
+    fetchMock.mockImplementation(async (path: string) => {
+      const body = path.endsWith('/real-world')
+        ? NO_LESSON_REAL
+        : path.startsWith('/api/me/learn/lessons/')
+          ? { mine: mineNew, learnOnboarded: true }
+          : { course: { slug: 'algorithms', lessons: setGroup.map(({ slug }) => ({ slug, depth: 'NONE' })) } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    const learned = setGroup
+      .slice(0, 4)
+      .map(({ slug }) => slug)
+      .filter((slug) => slug !== setLesson.slug);
+    await draw(inSetting({ ...setting, learned }));
+    expect($('[data-lesson-run]')!.textContent).toBe(`${learned.length} of ${setGroup.length} learned`);
+  });
+
   it("keeps the lesson's own line when it is not held, with the way back in place of Fix a real issue", async () => {
     routes(mineNew, lessonRealIssues);
     answerLearnLessonAction.mockResolvedValue({ ok: true, data: { right: true, mine: mineLearned, next: null } });
@@ -266,5 +291,32 @@ describe('previous and next inside a setting', () => {
   it('draws no cards when both would leave the part', async () => {
     await drawCards(inSetting({ ...setting, neighbourOf: () => null }));
     expect($('[data-lesson-neighbours]')).toBeNull();
+  });
+});
+
+describe('a lesson held by a setting, on its own page', () => {
+  it('shows it learned while the setting is read, then new once the read finds none, the player untouched', async () => {
+    routes({ ...mineLearned, held: true });
+    let over: (value: LessonSetting | null) => void = () => {};
+    const read = new Promise<LessonSetting | null>((resolve) => {
+      over = resolve;
+    });
+    await draw({ setting: null, settled: () => read });
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).toBe('done');
+    await act(async () => over(null));
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).not.toBe('done');
+  });
+
+  it.each([
+    ['no setting is provided', null],
+    ['the setting read finds none', inSetting(null)],
+  ])('opens as new when %s, and its answer goes without the setting, which starts its course', async (_, state) => {
+    routes({ ...mineLearned, held: true });
+    answerLearnLessonAction.mockResolvedValue({ ok: true, data: { right: true, mine: mineLearned, next: null } });
+    await draw(state);
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).not.toBe('done');
+    await answerRight();
+    expect(answerLearnLessonAction).toHaveBeenCalledTimes(1);
+    expect(answerLearnLessonAction.mock.calls[0][0]).not.toHaveProperty('plan');
   });
 });

@@ -60,6 +60,8 @@ const LANGUAGE_NAMES: Record<string, string> = {
   python: 'Python',
   javascript: 'JavaScript',
   typescript: 'TypeScript',
+  // TypeScript with JSX (a React course); the page calls it TypeScript.
+  tsx: 'TypeScript',
   go: 'Go',
   rust: 'Rust',
   java: 'Java',

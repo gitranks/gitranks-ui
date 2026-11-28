@@ -189,6 +189,17 @@ describe("a plan's page for a visitor", () => {
     expect(host.querySelector(`[data-plan-after="${committee.key}"] [data-plan-after-thin]`)).not.toBeNull();
   });
 
+  it("says why a round after the interviews is thin when its sources' dates made it so", async () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    await draw(
+      { ...northwindSeniorPlan, after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest] },
+      null,
+    );
+    expect([...host.querySelectorAll('[data-plan-after-thin]')].map(text)).toEqual([
+      'Thin: the recent reports on this round all come from one site.',
+    ]);
+  });
+
   it('opens a closed round in place, with its items and its details', async () => {
     await draw(northwindSeniorPlan, null);
     await press(text(row(3)?.querySelector('button')), row(3) ?? undefined);

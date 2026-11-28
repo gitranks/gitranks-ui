@@ -69,9 +69,12 @@ export const northwindValuesGroup = lessons(
 );
 export const processes = lessons(LINUX, ['processes', 'Processes'], 10, 'what-a-process-is');
 
-const round = (fields: Omit<InterviewRound, 'notes' | 'thin'> & Partial<InterviewRound>): InterviewRound => ({
+const round = (
+  fields: Omit<InterviewRound, 'notes' | 'thin' | 'thinReason'> & Partial<InterviewRound>,
+): InterviewRound => ({
   notes: null,
   thin: false,
+  thinReason: null,
   ...fields,
 });
 
@@ -164,6 +167,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       basis: 'both',
       sources: ['o1', 'r1'],
       thin: false,
+      thinReason: null,
     },
     {
       key: 'process/team-matching',
@@ -173,6 +177,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       basis: 'reported',
       sources: ['r1', 'r2'],
       thin: false,
+      thinReason: null,
     },
     {
       key: 'process/offer',
@@ -182,6 +187,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       basis: 'reported',
       sources: ['r1', 'r2'],
       thin: false,
+      thinReason: null,
     },
   ],
   timeline: {

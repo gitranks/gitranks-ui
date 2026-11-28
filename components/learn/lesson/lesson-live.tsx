@@ -98,7 +98,8 @@ export async function replayKeptAnswer(
     kept,
     slug: lesson.slug,
     question: lesson.question,
-    answered: viewer.mine.depth !== 'NONE',
+    // A lesson held by an interview plan is new on its own page, where a kept answer comes back: it is replayed.
+    answered: viewer.mine.depth !== 'NONE' && viewer.mine.held !== true,
     sign: onboarded,
     now: Date.now(),
   });
@@ -239,6 +240,14 @@ export function LessonLive({
   // here starts its course. Inside the setting it is drawn as learned, with the setting's line.
   const ownPage = settingState === null || noSetting;
   const heldNew = ownPage && personal.kind === 'member' && personal.viewer.mine.held === true;
+  // A held lesson already drawn as learned (its side came while the setting was read, and the read found none) is drawn
+  // again as new, once, while the person has not touched the player. Drawn new from the start, it needs nothing.
+  const [heldRedrawn, setHeldRedrawn] = useState(false);
+  const shownLearned = useRef(false);
+  useEffect(() => {
+    if (personal.kind === 'member' && !heldNew && personal.viewer.mine.depth !== 'NONE') shownLearned.current = true;
+    if (heldNew && shownLearned.current && !touched.current) setHeldRedrawn(true);
+  }, [personal, heldNew]);
   // A member's side, with their last saved answer over it; before their side comes, the saved answer alone.
   const read: LessonViewer | null =
     personal.kind === 'member'
@@ -338,7 +347,7 @@ export function LessonLive({
       <div className="contents" onPointerDownCapture={touch} onKeyDownCapture={touch} onFocusCapture={touch}>
         <LessonPlayer
           // Drawn again once, when the person's side first arrives before they touched it.
-          key={`${lessonPlayerKeyOf(lesson)}:${redrawn ? 'mine' : 'public'}${heldNew ? ':held-new' : ''}`}
+          key={`${lessonPlayerKeyOf(lesson)}:${redrawn ? 'mine' : 'public'}${heldRedrawn ? ':held-new' : ''}`}
           lesson={lesson}
           group={group}
           viewer={viewer}

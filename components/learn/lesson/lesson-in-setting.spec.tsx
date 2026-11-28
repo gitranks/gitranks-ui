@@ -295,6 +295,18 @@ describe('previous and next inside a setting', () => {
 });
 
 describe('a lesson held by a setting, on its own page', () => {
+  it('shows it learned while the setting is read, then new once the read finds none, the player untouched', async () => {
+    routes({ ...mineLearned, held: true });
+    let over: (value: LessonSetting | null) => void = () => {};
+    const read = new Promise<LessonSetting | null>((resolve) => {
+      over = resolve;
+    });
+    await draw({ setting: null, settled: () => read });
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).toBe('done');
+    await act(async () => over(null));
+    expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).not.toBe('done');
+  });
+
   it.each([
     ['no setting is provided', null],
     ['the setting read finds none', inSetting(null)],

@@ -40,6 +40,14 @@ describe('highlightCodes', () => {
     expect(code.lines[0].length).toBeGreaterThan(1);
   }, 20_000);
 
+  it('highlights TypeScript with JSX, telling the tags from the code', async () => {
+    const [code] = await highlightCodes([{ language: 'tsx', code: 'const b = <button onClick={go}>Save</button>;\n' }]);
+    expect(code.language).toBe('tsx');
+    expect(text(code.lines)).toEqual(['const b = <button onClick={go}>Save</button>;']);
+    const tag = code.lines[0].find((token) => token.text.includes('button'));
+    expect(tag?.light).toMatch(/^#[0-9a-f]{6}$/);
+  }, 20_000);
+
   it('sends a language it does not know as plain lines', async () => {
     const highlighted = await highlightCodes([{ language: 'cobol', code: 'DISPLAY "HI".\nSTOP RUN.' }]);
     expect(highlighted).toEqual([{ language: 'cobol', lines: [[{ text: 'DISPLAY "HI".' }], [{ text: 'STOP RUN.' }]] }]);

@@ -176,7 +176,7 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
         )}
         {build && (
           <span className="text-sm">
-            <span className="text-muted-foreground">Build: </span>
+            <span className="text-muted-foreground">Project: </span>
             {build}
           </span>
         )}

@@ -196,7 +196,7 @@ function nextThingOf(plan: InterviewPlanPage, next: InterviewNext): NextThing | 
       kind: 'lessons',
       title: name,
       sub: steps ? `A project of ${steps}, with your agent` : 'A project, with your agent',
-      label: `Open ${name}`,
+      label: 'Open the project',
       href,
       note: null,
       project: true,

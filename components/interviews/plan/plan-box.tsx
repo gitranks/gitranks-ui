@@ -367,7 +367,7 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
             <Actions>
               <Main href={nextHrefOf(plan, next)}>
                 {next.item.type === 'project'
-                  ? `Open ${next.item.project.name}`
+                  ? 'Open the project'
                   : next.started
                     ? `Continue with ${next.item.group.name}`
                     : `Start with ${next.item.group.name}`}

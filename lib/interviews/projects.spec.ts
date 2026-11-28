@@ -104,7 +104,7 @@ describe('the connecting screen when a project comes next', () => {
       kind: 'lessons',
       title: 'Build a rate limiter',
       sub: 'A project of 12 steps, with your agent',
-      label: 'Open Build a rate limiter',
+      label: 'Open the project',
       href: '/build/rate-limiter',
       note: null,
       project: true,

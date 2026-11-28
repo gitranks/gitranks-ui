@@ -253,7 +253,7 @@ export const learnLineOf = (round: Pick<InterviewRound, 'items'>): string =>
     .map((item) => itemNamesOf(item).name)
     .join(', ');
 
-/** The projects a round lists on its closed card, after its lessons: "Build: Build a route finder". */
+/** The projects a round lists on its closed card, after its lessons: "Project: Build a route finder". */
 export const buildLineOf = (round: Pick<InterviewRound, 'items'>): string =>
   round.items
     .filter((item) => item.type === 'project')

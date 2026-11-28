@@ -43,11 +43,11 @@ const readNext = (after = 'algorithms%2Fgraphs') =>
     params: Promise.resolve(PLAN),
   });
 
-/** The API's answers: the person's plan, and whether the lesson is held. */
-function api({ mine = seniorInProgress as unknown, held = false } = {}) {
+/** The API's answers: the person's plan, whether the lesson is held, and whether its course is started. */
+function api({ mine = seniorInProgress as unknown, held = false, started = true } = {}) {
   graphqlDirect.mockImplementation(async (document: unknown) => {
     if (document === InterviewPlanMineDocument) return { interviewPlanMine: mine };
-    if (document === LessonHeldDocument) return { learnLessonMine: { held } };
+    if (document === LessonHeldDocument) return { learnLessonMine: { held }, learnCourseMine: { started } };
     if (document === InterviewNextDocument) return { interviewNext: nextAfterPart };
     throw new Error('not asked here');
   });
@@ -88,6 +88,11 @@ describe('/api/me/interviews/lesson', () => {
     }
     api({ held: true });
     expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: true } });
+    // A new lesson of a course not started: a right answer inside the plan holds it, so it reads as held at once.
+    api({ held: false, started: false });
+    expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: true } });
+    const [, asked] = graphqlDirect.mock.calls.find(([document]) => document === LessonHeldDocument) ?? [];
+    expect(asked).toEqual({ slug: 'graphs-4', course: 'algorithms' });
   });
 
   it('is null when the plan is not in progress or not read, and keeps the place when only the held read fails', async () => {

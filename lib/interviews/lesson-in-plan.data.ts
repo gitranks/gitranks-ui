@@ -10,16 +10,30 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * A lesson opened from a plan, for the signed-in person: asked for that person alone, never kept.
  */
 
-/** Whether the person's lesson is held: learned in a plan, in a course they have not started, and not repeated. */
-export const LessonHeldDocument = doc<{ learnLessonMine: { held: boolean } | null }, { slug: string }>(
-  'query LessonHeld($slug: String!) { learnLessonMine(slug: $slug) { held } }',
+/**
+ * Whether the person's lesson is held (learned in a plan, in a course they have not started, and not repeated), and
+ * whether its course is started.
+ */
+export const LessonHeldDocument = doc<
+  { learnLessonMine: { held: boolean } | null; learnCourseMine: { started: boolean } | null },
+  { slug: string; course: string }
+>(
+  'query LessonHeld($slug: String!, $course: String!) { learnLessonMine(slug: $slug) { held } learnCourseMine(slug: $course) { started } }',
 );
 
-/** Whether the lesson is held for the person; false on any failure, which leaves Learn's own line. */
-async function loadLessonHeld(githubLogin: string, slug: string): Promise<boolean> {
+/**
+ * Whether the lesson is not repeated for the person inside the plan: held already, or new in a course they have not
+ * started, which a right answer inside the plan holds. So the line under a right answer is the plan's at once, before
+ * the answer's save comes back. False on any failure, which leaves Learn's own line.
+ */
+async function loadLessonHeld(githubLogin: string, lesson: LessonPlace): Promise<boolean> {
   try {
-    const { learnLessonMine } = await graphqlDirect(LessonHeldDocument, { slug }, { source: 'ssr', githubLogin });
-    return learnLessonMine?.held === true;
+    const { learnLessonMine, learnCourseMine } = await graphqlDirect(
+      LessonHeldDocument,
+      { slug: lesson.slug, course: lesson.course },
+      { source: 'ssr', githubLogin },
+    );
+    return learnLessonMine?.held === true || learnCourseMine?.started === false;
   } catch {
     return false;
   }
@@ -38,7 +52,7 @@ export async function loadLessonInPlan(
   const [page, mine, held] = await Promise.all([
     loadInterviewPlan(address.company, address.plan),
     loadInterviewPlanMine(githubLogin, address.company, address.plan),
-    loadLessonHeld(githubLogin, lesson.slug),
+    loadLessonHeld(githubLogin, lesson),
   ]);
   return page && mine ? lessonInPlanOf(page, mine, lesson, held) : null;
 }

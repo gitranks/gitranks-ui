@@ -11,7 +11,6 @@ import {
   LEARN_LANDING_MARKDOWN_PATH,
 } from '@/lib/learn/paths';
 import {
-  DOWNLOADS_UNIT_TEXT,
   downloadsUnitOf,
   isDownloadsPending,
   REGISTRY_IDS,
@@ -22,7 +21,7 @@ import { CONTRIBUTE_LANDING_MARKDOWN_PATH } from '@/lib/workspace/paths';
 import { packageRankingPath } from '@/utils/package-paths';
 
 /**
- * A registry's lines in the packages section: its rankings (by downloads in its own unit; by dependents alone where it
+ * A registry's lines in the packages section: its rankings (by downloads in each calendar month; by dependents alone where it
  * publishes no download counts, or its first count is not read yet: then nothing is said of downloads), the address
  * of a package's page, with the form of its name there (`{groupId}/{artifactId}`) and its spelling where the registry
  * takes several as one, and of its facts.
@@ -32,11 +31,11 @@ function registryPackageLines(registry: RegistryId, url: (path: string) => strin
   const downloads = downloadsUnitOf(registry);
   const uncounted = downloads || isDownloadsPending(registry) ? '' : ` ${label} publishes no download counts.`;
   const first = downloads ? 'downloads' : 'dependents-stars';
-  const rankedBy = `${downloads ? `${DOWNLOADS_UNIT_TEXT[downloads].adjective} downloads, by ` : ''}the stars of the repositories that use them, and by how many do`;
+  const rankedBy = `${downloads ? 'downloads in each calendar month, by ' : ''}the stars of the repositories that use them, and by how many do`;
   const name = nameInAddress ? ` (${addressPattern} ${nameInAddress})` : '';
   return [
     `- [${label} package rankings](${url(packageRankingPath(first, 1, registry))}): ${label} packages ranked by ${rankedBy}. Beta.${uncounted}`,
-    `- Package page: ${url(`/package/${registry}/${addressPattern}`)}${name} — who uses ${article} ${label} package: every repository with 100+ stars that depends on it directly, with ${downloads ? 'downloads and ' : ''}ranks.`,
+    `- Package page: ${url(`/package/${registry}/${addressPattern}`)}${name} — who uses ${article} ${label} package: every repository with 100+ stars that depends on it directly, with ${downloads ? 'its downloads by calendar month and ' : ''}ranks.`,
     `- Package facts in markdown: ${url(`/package/${registry}/${addressPattern}/facts.md`)} — the same as the package page, for agents: dependents${downloads ? ', downloads' : ''} and ranks, each with its link.`,
   ];
 }

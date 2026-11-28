@@ -59,25 +59,42 @@ describe('how package rankings work', () => {
     );
     // pub.dev counts downloads: it is not said to publish none, and its month is not ranked before its first is read.
     expect(text).toContain(
-      "pub.dev's first monthly download count comes in early December 2026; until then it has no downloads ranking.",
+      "pub.dev's first month of downloads comes in early December 2026; until then it has no downloads ranking.",
     );
     expect(text).toContain(
-      "NuGet's first monthly download count comes in early January 2027; until then it has no downloads ranking.",
+      "NuGet's first month of downloads comes in early January 2027; until then it has no downloads ranking.",
     );
     expect(text).toContain(
-      "RubyGems' first monthly download count comes in early January 2027; until then it has no downloads ranking.",
+      "RubyGems' first month of downloads comes in early January 2027; until then it has no downloads ranking.",
     );
     expect(text).toContain("NuGet reads ids without case, so GitRanks' addresses use the lower-case form.");
     expect(text).not.toContain('pub.dev publishes no download counts');
     expect(text).not.toContain('NuGet publishes no download counts');
     expect(text).not.toContain('RubyGems publishes no download counts');
     expect(text).not.toContain('Go and pub.dev');
-    expect(text).toContain('over the last whole calendar month on PyPI and Packagist;');
+    expect(text).toContain(
+      'Downloads in the last whole calendar month, the same on every registry that publishes counts; the ranking names its month.',
+    );
+    expect(text).not.toMatch(/7 days|weekly|a week/);
     expect(text).toContain('Zope.Interface, zope.interface and zope-interface as one name');
     expect(text).toContain('crates.io takes Serde-JSON and serde_json as one name');
     expect(text).toContain('packagist.org, with its downloads counted a month at a time, past months included');
     expect(text).toContain(
-      'npm and crates.io: vs last week, against the 7 days before. PyPI and Packagist: vs the month before.',
+      'vs the month before by its name (vs October on a ranking of November): against the month before',
+    );
+    // One section a registry, with an anchor the ranking pages link to: what we count, where from, when we update.
+    for (const id of ['npm', 'pypi', 'go', 'crates', 'pub', 'packagist', 'maven', 'nuget', 'rubygems']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    expect(text).toContain(
+      'What we count. Downloads in each calendar month, and the repositories with 100+ stars that depend on a package directly.',
+    );
+    expect(text).toContain('npm gives downloads by the day; GitRanks adds them up into whole calendar months.');
+    expect(text).toContain(
+      "When we update. Each month's downloads are read in the first days of the next month, and the site shows them, ranks included, from the 3rd.",
+    );
+    expect(text).toContain(
+      'When we update. Dependents are read once a month; ranks are worked out again after each read.',
     );
     expect(text).toContain('This month: against the monthly read before');
   });

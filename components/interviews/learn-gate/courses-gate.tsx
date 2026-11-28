@@ -36,9 +36,9 @@ export function useCoursesInterviews(served: CoursesInterviews | null): CoursesI
   return served ?? read;
 }
 
-/** A company's tag: its logo and its name, blue, in both themes, as Interviews' search draws a company. */
+/** A company's tag: its logo and its name, blue, as Interviews' search draws a company. */
 const COMPANY_TAG =
-  'inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 pr-2 pl-1 text-xs font-semibold bg-[oklch(0.95_0.03_250)] text-[oklch(0.42_0.12_250)] dark:bg-[oklch(0.32_0.07_250)] dark:text-[oklch(0.9_0.05_250)]';
+  'inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 pr-2 pl-1 text-xs font-semibold bg-tag-company text-tag-company-foreground';
 
 /** A company's tag, with its logo. */
 function CompanyTag({ company }: Readonly<{ company: CoursesCompany }>) {

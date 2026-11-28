@@ -117,9 +117,11 @@ describe('the connecting screen after a part', () => {
     expect(links(main).at(-1)).toEqual(['Back to the plan', PLAN_PATH]);
   });
 
-  it('says on a phone where the person is in one caption, and the strip in short', async () => {
+  it('says on a phone where the person is in one caption, and the strip names the part with its lessons', async () => {
     await draw(<NextView plan={northwindSeniorPlan} screen={partScreen} />);
-    expect(text('[data-next-strip] nav.sm\\:hidden')).toBe('Northwind interview / Round 3 · Coding interviews');
+    expect(text('[data-next-strip] nav.sm\\:hidden')).toBe('Northwind interview / Graphs');
+    expect(text('[data-next-part-words]')).toMatch(/^\d+ of \d+ learned$/);
+    expect($('[data-next-parts]')!.className).toContain('max-sm:hidden');
     expect($('main h1 + p span')!.className).toContain('max-sm:hidden');
     expect(text('[data-rounds-glance] .sm\\:hidden')).toContain('Round 3 of 5 · Coding interviews');
   });

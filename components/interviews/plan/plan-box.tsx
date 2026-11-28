@@ -336,7 +336,7 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
                 <>
                   Next:{' '}
                   <Link href={nextHrefOf(plan, next)} className="font-medium text-link hover:underline">
-                    {next.item.type === 'lessons' ? `${next.item.course.name} · ${next.item.group.name}` : ''}
+                    {next.item.type === 'lessons' ? `${next.item.group.name} · ${next.item.course.name}` : ''}
                   </Link>
                 </>
               ) : (

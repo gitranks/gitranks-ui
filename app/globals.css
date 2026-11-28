@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* GitRanks design tokens. Names follow shadcn/ui, so stock components pick them up; the GitRanks extras
-   (brand-soft, brand-mark, link, positive, negative, warning, tier-*, series-*) sit beside them. */
+   (brand-soft, brand-mark, link, positive, negative, warning, tag-*, tier-*, series-*) sit beside them. */
 :root {
   --radius: 0.625rem;
   /* Surfaces */
@@ -38,6 +38,12 @@
   --warning: #b45309;
   --warning-soft: #fffbeb;
   --warning-soft-foreground: #78350f;
+  /* Tags: a company (blue) and a position (rose), as Interviews' search and Learn's Courses draw them. Each pair is a
+     pill's fill and its text, 6.7:1 or better. */
+  --tag-company: oklch(0.95 0.03 250);
+  --tag-company-foreground: oklch(0.42 0.12 250);
+  --tag-position: oklch(0.95 0.035 20);
+  --tag-position-foreground: oklch(0.45 0.13 20);
   /* Ranking signals */
   /* Tiers run Rookie (1) to Legend (7). Text-safe values: 4.5:1 or better on background and card. */
   --positive: #15803d;
@@ -123,6 +129,12 @@
   --warning: #f59e0b;
   --warning-soft: #211008;
   --warning-soft-foreground: #fde68a;
+  /* Tags: their hues follow the dark tiers' blue (tier-4) and rose (tier-6), so they sit with the rest of the dark
+     palette. A deep fill and a light text, 9.2:1 or better. */
+  --tag-company: oklch(0.3 0.075 255);
+  --tag-company-foreground: oklch(0.87 0.065 255);
+  --tag-position: oklch(0.3 0.08 13);
+  --tag-position-foreground: oklch(0.87 0.065 13);
   /* Ranking signals */
   /* Tiers run Rookie (1) to Legend (7). Text-safe values: 4.5:1 or better on background and card. */
   --positive: #22c55e;
@@ -211,6 +223,10 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-tag-company: var(--tag-company);
+  --color-tag-company-foreground: var(--tag-company-foreground);
+  --color-tag-position: var(--tag-position);
+  --color-tag-position-foreground: var(--tag-position-foreground);
   --color-tier-1-strong: var(--tier-1-strong);
   --color-tier-2-strong: var(--tier-2-strong);
   --color-tier-3-strong: var(--tier-3-strong);

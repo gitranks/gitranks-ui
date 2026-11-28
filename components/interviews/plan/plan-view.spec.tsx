@@ -322,7 +322,7 @@ describe('the box, in each state', () => {
     await draw(northwindSeniorPlan, seniorInProgress);
     expect(boxKind()).toBe('progress');
     expect(text(box())).toBe(
-      'You are on round 3 of 5 started 20 Nov Next: Algorithms and data structures · Graphs Continue with Graphs 18 of 65 lessons learned. Your interview plans are not publicly visible. · Stop this plan',
+      'You are on round 3 of 5 started 20 Nov Next: Graphs · Algorithms and data structures Continue with Graphs 18 of 65 lessons learned. Your interview plans are not publicly visible. · Stop this plan',
     );
     expect(linkNamed('Continue with Graphs')?.getAttribute('href')).toBe(
       '/learn/lessons/graphs-4?plan=northwind/senior-software-engineer',

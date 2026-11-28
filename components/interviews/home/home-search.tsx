@@ -39,12 +39,10 @@ import { interviewCompanyPath, interviewPlanPath } from '@/lib/interviews/paths'
 import type { InterviewsHome } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
-/** The two kinds of tag, each in its own colour: a company blue, a position rose, in both themes. */
+/** The two kinds of tag, each in its own colour: a company blue, a position rose, with hues of their own in dark. */
 const TAG_LOOK: Record<HomeTag['kind'], string> = {
-  company:
-    'bg-[oklch(0.95_0.03_250)] text-[oklch(0.42_0.12_250)] dark:bg-[oklch(0.32_0.07_250)] dark:text-[oklch(0.9_0.05_250)]',
-  position:
-    'bg-[oklch(0.95_0.035_20)] text-[oklch(0.45_0.13_20)] dark:bg-[oklch(0.32_0.07_20)] dark:text-[oklch(0.9_0.05_20)]',
+  company: 'bg-tag-company text-tag-company-foreground',
+  position: 'bg-tag-position text-tag-position-foreground',
 };
 const TAG = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full py-0.5 text-xs font-semibold';
 /** The list's section: hidden in its place while a position the address keeps is not read yet (4s at the most). */

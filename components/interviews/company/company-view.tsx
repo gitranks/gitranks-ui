@@ -32,13 +32,7 @@ import {
   interviewOrgPath,
   interviewPlanPath,
 } from '@/lib/interviews/paths';
-import {
-  dayWordsOf,
-  publishedWordsOf,
-  SEARCH_SUMMARY_WORDS,
-  sourcesOfFacts,
-  sourceTitleOf,
-} from '@/lib/interviews/sources';
+import { dayWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceTitleOf } from '@/lib/interviews/sources';
 import type {
   InterviewCompanyPage,
   InterviewFact,
@@ -224,8 +218,33 @@ function CourseDoor({ page }: Readonly<{ page: InterviewCompanyPage }>) {
 }
 
 /**
- * A section of facts: its heading, its facts, and the line under them that opens their sources and "This is wrong"
- * in place, with the section's key. `after`: the sentence on what the sources disagree on, under the last section.
+ * The page's one line of sources: "21 sources" opens every source of the page in place, the same number as the foot
+ * line, and "This is wrong" opens the short form, keyed by the section it sits under. `after`: the sentence on what
+ * the sources disagree on.
+ */
+function PageSources({
+  page,
+  fact,
+  after,
+}: Readonly<{ page: InterviewCompanyPage; fact: SourcesSection; after: string | null }>) {
+  const { company } = page;
+  return (
+    <SourcesInPlace
+      sources={page.sources}
+      company={company.name}
+      report={{ company: company.slug, plan: null, fact }}
+      label={fact === 'official' ? 'What is wrong with these pages?' : 'What is wrong with these facts?'}
+      after={after}
+    />
+  );
+}
+
+/** The sections the page's one line of sources can sit under. */
+type SourcesSection = 'process' | 'values' | 'official';
+
+/**
+ * A section of facts: its heading and its facts. `sources`: the page's one line of sources sits under them (under
+ * "How <Company> hires", or the first section drawn when the company has no such facts).
  */
 function FactsSection({
   page,
@@ -233,7 +252,7 @@ function FactsSection({
   title,
   line,
   facts,
-  after,
+  sources,
   children,
 }: Readonly<{
   page: InterviewCompanyPage;
@@ -241,7 +260,7 @@ function FactsSection({
   title: string;
   line: string | null;
   facts: readonly InterviewFact[];
-  after: string | null;
+  sources: ReactNode;
   children?: ReactNode;
 }>) {
   const id = useId();
@@ -252,13 +271,7 @@ function FactsSection({
       {facts.length > 0 && (
         <>
           <FactList facts={facts} company={company.name} />
-          <SourcesInPlace
-            sources={sourcesOfFacts(facts, page.sources)}
-            company={company.name}
-            report={{ company: company.slug, plan: null, fact }}
-            label="What is wrong with these facts?"
-            after={after}
-          />
+          {sources}
         </>
       )}
       {children}
@@ -274,7 +287,7 @@ const officialLineOf = (source: InterviewSource): string[] => [
 ];
 
 /** What the company itself publishes about its interviews, each page with its date and its one line. */
-function OfficialSection({ page }: Readonly<{ page: InterviewCompanyPage }>) {
+function OfficialSection({ page, sources }: Readonly<{ page: InterviewCompanyPage; sources: ReactNode }>) {
   const id = useId();
   const { company, official } = page;
   if (!official.length) return null;
@@ -304,12 +317,7 @@ function OfficialSection({ page }: Readonly<{ page: InterviewCompanyPage }>) {
           </li>
         ))}
       </ul>
-      <SourcesInPlace
-        sources={[]}
-        company={company.name}
-        report={{ company: company.slug, plan: null, fact: 'official' }}
-        label="What is wrong with these pages?"
-      />
+      {sources}
     </section>
   );
 }
@@ -366,9 +374,16 @@ export function CompanyView({ page, mine, reading = false }: CompanyViewProps) {
   const hires = page.timeline ? [...page.process, page.timeline] : page.process;
   const values = page.values;
   const disagreements = disagreementsWordsOf(page.disagreements);
-  // The line on disagreements closes the sources of the last section of facts that has sources to open.
-  const valuesHaveSources = sourcesOfFacts(values, page.sources).length > 0;
-  const disagreementsIn = values.length && valuesHaveSources ? 'values' : 'process';
+  // One line of sources on the page, under "How <Company> hires"; with no such facts, under the first section drawn.
+  const sourcesIn: SourcesSection | null = hires.length
+    ? 'process'
+    : values.length
+      ? 'values'
+      : page.official.length
+        ? 'official'
+        : null;
+  const sourcesOf = (section: SourcesSection) =>
+    sourcesIn === section ? <PageSources page={page} fact={section} after={disagreements} /> : null;
   const checked = dayWordsOf(page.checkedAt);
   return (
     <main data-interview-company={company.slug} className={INTERVIEWS_COLUMN}>
@@ -392,7 +407,7 @@ export function CompanyView({ page, mine, reading = false }: CompanyViewProps) {
             title={`How ${company.name} hires`}
             line="True for every interview there, whatever the position."
             facts={hires}
-            after={disagreementsIn === 'process' ? disagreements : null}
+            sources={sourcesOf('process')}
           >
             {!values.length && <CourseDoor page={page} />}
           </FactsSection>
@@ -404,12 +419,12 @@ export function CompanyView({ page, mine, reading = false }: CompanyViewProps) {
             title={`What ${company.name} looks for`}
             line={valuesLineOf(values, company.name)}
             facts={values}
-            after={disagreementsIn === 'values' ? disagreements : null}
+            sources={sourcesOf('values')}
           >
             <CourseDoor page={page} />
           </FactsSection>
         )}
-        <OfficialSection page={page} />
+        <OfficialSection page={page} sources={sourcesOf('official')} />
         <OnGitRanksSection page={page} />
         <p className="m-0 text-xs text-muted-foreground" data-company-foot="">
           <Dotted

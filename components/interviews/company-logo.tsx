@@ -12,7 +12,7 @@ import type { InterviewCompanyRef } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /**
- * A company's logo before its name: its picture on a white square with a thin border, in both themes; with no logo,
+ * A company's logo before its name: its picture on a muted square with a thin border, in both themes; with no logo,
  * its first letter in the same square. A file that does not load (taken down since, or a failed read) draws the
  * letter too, never an empty square. It only marks the name beside it, so screen readers skip it.
  */
@@ -46,7 +46,7 @@ export function CompanyLogo({
         data-company-logo={company.slug}
         onError={() => setFailed(true)}
         style={square}
-        className={cn('inline-block shrink-0 bg-white object-cover align-middle ring-1 ring-border', className)}
+        className={cn('inline-block shrink-0 bg-muted object-cover align-middle ring-1 ring-border', className)}
       />
     );
   }

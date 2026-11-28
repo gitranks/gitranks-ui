@@ -297,7 +297,9 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
     case 'visitor':
       return (
         <Frame kind="visitor" title="Prepare for this interview" aside={size}>
-          <Words>Follow the rounds in order. Lessons you learned before count at once.</Words>
+          <Words>
+            Follow the rounds in order.{plan.lessons > 0 ? ' Lessons you learned before count at once.' : ''}
+          </Words>
           <StartAction label="Sign in with GitHub to start" onPress={onSignIn} />
           <Quiet>Free. {PRIVATE}</Quiet>
         </Frame>
@@ -309,7 +311,9 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
             Follow the rounds in order.{' '}
             {box.learnedBefore > 0
               ? `You already learned ${box.learnedBefore} of these lessons.`
-              : 'Lessons you learned before count at once.'}
+              : plan.lessons > 0
+                ? 'Lessons you learned before count at once.'
+                : ''}
           </Words>
           <StartAction label="Start this plan" onPress={onStart} />
           <Quiet>Free. {PRIVATE}</Quiet>

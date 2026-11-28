@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Check, ChevronRight, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Package, X } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
@@ -46,7 +46,11 @@ function Panel({ panel }: { panel: RoundPanel }) {
                 href={part.href}
                 className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-accent max-sm:min-h-11"
               >
-                <BookOpen aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                {part.project ? (
+                  <Package aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                ) : (
+                  <BookOpen aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                )}
                 <span className="min-w-0 flex-1 font-medium">{part.name}</span>
                 {part.words && <span className="text-xs whitespace-nowrap text-muted-foreground">{part.words}</span>}
                 {part.done && (

@@ -93,7 +93,10 @@ export type PlanBox = {
   round: string;
   /** "Round 2 is done." when the person just finished one; empty otherwise. */
   done: string;
-  /** The next thing: its name, how many lessons ("11 lessons", empty at zero) and where it opens. None when unknown. */
+  /**
+   * The next thing: its name, how many lessons ("11 lessons", empty at zero, "a project" for a project) and where it
+   * opens. None when unknown.
+   */
   next: { name: string; lessons: string; href: Route } | null;
   plan: Route;
 };

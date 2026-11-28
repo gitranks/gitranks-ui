@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { interviewPlanPath } from './paths';
+import { interviewPlanPath, isProjectKey } from './paths';
 import type { InterviewCompanyRef, InterviewPlanRow, InterviewsMine } from './types';
 
 /*
@@ -87,7 +87,7 @@ export function progressLineOf(row: InterviewPlanRow): string[] {
   else if (rounds > 0 && row.here && row.here > 0) line.push(`Round ${row.here} of ${rounds}`);
   if (row.next && isText(row.next.itemName)) {
     // A project (its key `project/<slug>`) is named as one, never by a count of lessons.
-    const project = row.next.item?.startsWith('project/');
+    const project = isProjectKey(row.next.item);
     line.push(
       project
         ? `Next: ${row.next.itemName}, a project`

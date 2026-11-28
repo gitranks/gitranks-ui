@@ -4,6 +4,7 @@ import {
   INTERVIEWS_MINE_PATH,
   INTERVIEWS_RESEARCH_PATH,
   interviewCompanyPath,
+  isProjectKey,
   rowNextPathOf,
 } from './paths';
 import { dayWordsOf } from './sources';
@@ -117,7 +118,7 @@ export type LearnPlanRow = {
    * round "System design, round 4".
    */
   next: string;
-  /** The next thing: its first lesson inside the plan, else the plan. */
+  /** The next thing: its first lesson inside the plan, a project's page in Build, else the plan. */
   href: string;
   /** "2 more plans", "1 more plan"; empty with one plan. */
   more: string;
@@ -147,7 +148,7 @@ export function learnPlanRowOf(home: InterviewsMyHome | null | undefined): Learn
       : '';
   const lessons = row.next.lessons > 0 ? `${row.next.lessons} ${row.next.lessons === 1 ? 'lesson' : 'lessons'}` : '';
   // A project (its key `project/<slug>`) is named as one; a group of lessons with its count.
-  const item = row.next.item?.startsWith('project/') ? 'a project' : lessons;
+  const item = isProjectKey(row.next.item) ? 'a project' : lessons;
   const next = justDone
     ? [row.next.roundName, row.here ? `round ${row.here}` : ''].filter(Boolean).join(', ')
     : [row.next.itemName, item].filter(Boolean).join(', ');

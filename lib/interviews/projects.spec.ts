@@ -4,6 +4,7 @@ import { projectRow, seniorNextProject } from './__fixtures__/mine';
 import { northwindWithProject, rateLimiter } from './__fixtures__/plans';
 import { planBoxOf as homeBoxOf } from './home';
 import { learnPlanRowOf } from './learn-course';
+import { interviewPlanMarkdownOf } from './markdown';
 import { progressLineOf } from './mine';
 import { nextScreenOf } from './next';
 import { isProjectKey, projectPathOfKey, rowNextPathOf } from './paths';
@@ -106,6 +107,7 @@ describe('the connecting screen when a project comes next', () => {
       label: 'Open Build a rate limiter',
       href: '/build/rate-limiter',
       note: null,
+      project: true,
     });
     const panel = screen.panels.find((one) => one.number === 4);
     expect(panel?.parts[0]).toEqual({
@@ -114,6 +116,7 @@ describe('the connecting screen when a project comes next', () => {
       words: '12 steps',
       done: false,
       href: '/build/rate-limiter',
+      project: true,
     });
   });
 
@@ -148,5 +151,29 @@ describe('the plan rows when a project comes next', () => {
     const learn = learnPlanRowOf({ plans: [projectRow] });
     expect(learn?.next).toBe('Build a rate limiter, a project');
     expect(learn?.href).toBe('/build/rate-limiter');
+  });
+});
+
+describe('a round that holds only a project, on the connecting screen', () => {
+  const onlyProject = {
+    ...northwindWithProject,
+    rounds: northwindWithProject.rounds.map((one) => (one.number === 4 ? { ...one, items: [rateLimiter] } : one)),
+  };
+  it('says it holds a project, never a count of nothing', () => {
+    const screen = nextScreenOf(
+      onlyProject,
+      { done: { kind: 'part', name: 'Thinking aloud', lessons: 5 }, mine: seniorNextProject },
+      'interview-skills/thinking-aloud',
+    );
+    expect(screen.panels.find((one) => one.number === 4)?.aside).toBe('a project');
+    expect(screen.phone.find((one) => one.number === 4)?.words).toBe('you are here');
+  });
+});
+
+describe("a plan's Markdown copy with a project", () => {
+  it('links the project to its page in Build, with its steps', () => {
+    expect(interviewPlanMarkdownOf(northwindWithProject)).toMatch(
+      /- \[Build a rate limiter\]\(\S*\/build\/rate-limiter\) · a project, with your agent · 12 steps\n/,
+    );
   });
 });

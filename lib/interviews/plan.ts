@@ -423,15 +423,15 @@ export function shortDayOf(iso: string | null, zone?: string): string | null {
 }
 
 /** "started today", "started 24 Nov"; null with no day. */
-export function startedWordsOf(iso: string | null, now: Date, zone?: string): string | null {
+export function startedWordsOf(iso: string | null, now: Date | null, zone?: string): string | null {
   const day = shortDayOf(iso, zone);
   if (!day || !iso) return null;
-  return dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone) ? 'started today' : `started ${day}`;
+  return now && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone) ? 'started today' : `started ${day}`;
 }
 
-/** Whether the plan was started on the day `now` falls on. */
-export const startedTodayOf = (iso: string | null, now: Date, zone?: string): boolean =>
-  !!iso && !Number.isNaN(new Date(iso).getTime()) && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone);
+/** Whether the plan was started on the day `now` falls on; never before `now` is known. */
+export const startedTodayOf = (iso: string | null, now: Date | null, zone?: string): boolean =>
+  !!now && !!iso && !Number.isNaN(new Date(iso).getTime()) && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone);
 
 /** "2 Nov to 26 Nov"; one day alone when both are the same, null with neither. */
 export function daysWordsOf(from: string | null, to: string | null, zone?: string): string | null {

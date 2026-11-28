@@ -359,8 +359,6 @@ export type CompanyViewProps = {
   page: InterviewCompanyPage;
   /** The person's plans in progress at this company, the one worked on last first; none for a visitor. */
   mine: readonly InterviewPlanRow[];
-  /** A browser with a session is reading the person's side: what may change stays hidden in its place. */
-  reading?: boolean;
 };
 
 /**
@@ -369,7 +367,7 @@ export type CompanyViewProps = {
  * for, with the door to its own course; its own pages; the company on GitRanks; the foot line. A section with nothing
  * in it is not drawn.
  */
-export function CompanyView({ page, mine, reading = false }: CompanyViewProps) {
+export function CompanyView({ page, mine }: CompanyViewProps) {
   const { company } = page;
   const hires = page.timeline ? [...page.process, page.timeline] : page.process;
   const values = page.values;
@@ -391,14 +389,7 @@ export function CompanyView({ page, mine, reading = false }: CompanyViewProps) {
         <CompanyHead page={page} />
         {mine[0] && <CompanyBox row={mine[0]} />}
       </div>
-      <div
-        data-company-held={reading ? '' : undefined}
-        aria-busy={reading || undefined}
-        className={cn(
-          'flex flex-col gap-10',
-          reading && '[html[data-has-session]_&]:invisible [html[data-has-session]_&]:animate-build-reveal',
-        )}
-      >
+      <div className="flex flex-col gap-10">
         <PlansSection page={page} mine={mine} />
         {(hires.length > 0 || (!values.length && page.course)) && (
           <FactsSection

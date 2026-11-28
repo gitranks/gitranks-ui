@@ -68,7 +68,7 @@ export const hundredForCourses: InterviewsForCourses = {
   companies: hundred.map((n) => ({
     company: companyAt(n),
     otherNames: [],
-    courses: [{ slug: `interviewing-at-company-${n}`, rounds: ['Values interview'], lessons: 4 }],
+    courses: [{ slug: `interviewing-at-company-${n}`, rounds: ['Values interview'], everyRound: false, lessons: 4 }],
   })),
   section: [
     { slug: 'interview-skills', name: 'Interview skills', lessons: 11, company: null },

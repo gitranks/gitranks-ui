@@ -163,6 +163,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: 'A group that did not interview you decides, and at which level.',
       basis: 'both',
       sources: ['o1', 'r1'],
+      thin: false,
     },
     {
       key: 'process/team-matching',
@@ -171,6 +172,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: null,
       basis: 'reported',
       sources: ['r1', 'r2'],
+      thin: false,
     },
     {
       key: 'process/offer',
@@ -179,6 +181,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: null,
       basis: 'reported',
       sources: ['r1', 'r2'],
+      thin: false,
     },
   ],
   timeline: {

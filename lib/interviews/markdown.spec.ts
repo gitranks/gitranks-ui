@@ -182,6 +182,13 @@ describe("a plan's copy", () => {
       '- Hiring committee: 1 meeting. A group that did not interview you decides, and at which level. Northwind and candidates. Sources: 1 and 4.',
     );
     expect(text).toContain('- Offer: A call with the recruiter, then the offer in writing. Candidates report.');
+    expect(text).not.toMatch(/- Hiring committee:.*Thin:/);
+  });
+
+  it('says a thin round after the interviews is thin, as a thin round says it', () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    const text = interviewPlanMarkdownOf({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] });
+    expect(text).toMatch(/- Hiring committee: .* Sources: 1 and 4\. Thin: this round rests on .+\.\n/);
   });
 
   it('draws a round with nothing to prepare as facts, a count from zero as "Up to", and nothing after when none', () => {

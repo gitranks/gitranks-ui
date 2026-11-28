@@ -23,6 +23,7 @@ import {
   planFactsOf,
   planNoticeOf,
   roundSizeOf,
+  thinWordsOf,
 } from '@/lib/interviews/plan';
 import { roundLineOf } from '@/lib/interviews/round-line';
 import { dayWordsOf } from '@/lib/interviews/sources';
@@ -126,6 +127,11 @@ function PlanRounds({ plan, mine }: { plan: InterviewPlanPage; mine: InterviewPl
                     <BasisChip basis={fact.basis} company={plan.company.name} />
                   </div>
                   {factTextOf(fact) && <span className="text-sm text-muted-foreground">{factTextOf(fact)}</span>}
+                  {fact.thin && (
+                    <span data-plan-after-thin="" className="text-xs text-muted-foreground">
+                      {thinWordsOf(fact, plan.sources)}
+                    </span>
+                  )}
                 </div>
               </RoundLineAfterRow>
             ))}

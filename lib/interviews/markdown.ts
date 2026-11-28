@@ -275,7 +275,13 @@ export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
       .join('\n'),
   ];
   if (plan.rounds.length) sections.push('## The rounds', ...plan.rounds.map((round) => roundOf(round, plan, numbers)));
-  const after = plan.after.map((fact) => factLineOf(fact, company, numbers)).filter((line): line is string => !!line);
+  const after = plan.after
+    .map((fact) => {
+      const line = factLineOf(fact, company, numbers);
+      // A thin round after the interviews says so, as a thin round does.
+      return line && fact.thin ? `${line} ${thinWordsOf(fact, plan.sources)}` : line;
+    })
+    .filter((line): line is string => !!line);
   if (after.length) {
     sections.push('## After the interviews', 'Nothing to prepare: it is what happens next.', after.join('\n'));
   }

@@ -177,6 +177,15 @@ describe("a plan's page for a visitor", () => {
     );
   });
 
+  it('marks a thin round after the interviews as a thin round is marked, written from its own sources', async () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    await draw({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] }, null);
+    const thin = [...host.querySelectorAll('[data-plan-after-thin]')].map(text);
+    expect(thin).toHaveLength(1);
+    expect(thin[0]).toMatch(/^Thin: this round rests on .+\.$/);
+    expect(host.querySelector(`[data-plan-after="${committee.key}"] [data-plan-after-thin]`)).not.toBeNull();
+  });
+
   it('opens a closed round in place, with its items and its details', async () => {
     await draw(northwindSeniorPlan, null);
     await press(text(row(3)?.querySelector('button')), row(3) ?? undefined);

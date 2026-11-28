@@ -1,3 +1,6 @@
+import type { Route } from 'next';
+
+import { interviewLessonPath, interviewProjectPath, isProjectKey } from './paths';
 import { hereOf } from './round-line';
 import { dayWordsOf } from './sources';
 import type {
@@ -183,11 +186,15 @@ export const itemsMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null): Map
 export const roundMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null, number: number) =>
   mine?.rounds.find((round) => round.number === number) ?? null;
 
+/** The person's items of lessons, a project's left out: a project is built, not learned, and holds no lessons. */
+export const lessonItemsMineOf = <T extends Pick<InterviewItemMine, 'key'>>(items: readonly T[]): T[] =>
+  items.filter((item) => !isProjectKey(item.key));
+
 /** How many lessons the person learned of a plan, or of some of its rounds. */
 export function lessonsLearnedOf(mine: Pick<InterviewPlanMine, 'rounds'> | null, numbers?: readonly number[]): number {
   return (mine?.rounds ?? [])
     .filter((round) => !numbers || numbers.includes(round.number))
-    .reduce((sum, round) => sum + round.items.reduce((items, item) => items + item.done, 0), 0);
+    .reduce((sum, round) => sum + lessonItemsMineOf(round.items).reduce((items, item) => items + item.done, 0), 0);
 }
 
 /** How many lessons a round's items hold. */
@@ -218,7 +225,13 @@ export type ItemStanding =
   | { kind: 'done'; words: string | null };
 
 export function itemStandingOf(item: InterviewItem, mine: InterviewItemMine | undefined): ItemStanding {
-  const lessons = item.type === 'lessons' ? item.lessons : 0;
+  // A project is built or not: one of the person's builds of it is Built. Before that, its size in steps.
+  if (item.type === 'project') {
+    return mine && mine.of > 0 && mine.done >= mine.of
+      ? { kind: 'done', words: 'built' }
+      : { kind: 'to_come', words: countWordsOf(item.steps, 'step', 'steps') };
+  }
+  const lessons = item.lessons;
   if (mine && mine.of > 0 && mine.done >= mine.of) {
     return { kind: 'done', words: countWordsOf(mine.of, 'lesson learned', 'lessons learned') };
   }
@@ -240,6 +253,13 @@ export const learnLineOf = (round: Pick<InterviewRound, 'items'>): string =>
     .map((item) => itemNamesOf(item).name)
     .join(', ');
 
+/** The projects a round lists on its closed card, after its lessons: "Project: Build a route finder". */
+export const buildLineOf = (round: Pick<InterviewRound, 'items'>): string =>
+  round.items
+    .filter((item) => item.type === 'project')
+    .map((item) => itemNamesOf(item).name)
+    .join(', ');
+
 /** A round's progress on its head, once started out of order: "8 of 16 lessons learned". */
 export function roundProgressWordsOf(
   round: InterviewRound,
@@ -247,8 +267,9 @@ export function roundProgressWordsOf(
 ): string | null {
   const own = roundMineOf(mine, round.number);
   if (own?.state !== 'started') return null;
-  const done = own.items.reduce((sum, item) => sum + item.done, 0);
-  const of = own.items.reduce((sum, item) => sum + item.of, 0);
+  const lessons = lessonItemsMineOf(own.items);
+  const done = lessons.reduce((sum, item) => sum + item.done, 0);
+  const of = lessons.reduce((sum, item) => sum + item.of, 0);
   return done > 0 && of > 0 ? `${done} of ${of} lessons learned` : null;
 }
 
@@ -263,14 +284,23 @@ export function jumpedAheadOf(mine: Pick<InterviewPlanMine, 'rounds' | 'state' |
 
 /* The box "what to do now". */
 
-/** The next thing, as the box names it: the item, its round, its first lesson to open, and whether it was started. */
+/**
+ * The next thing, as the box names it: the item, its round, its first lesson to open (none for a project), and whether
+ * it was started.
+ */
 export type BoxNext = {
   round: InterviewRound;
   item: InterviewItem;
-  lesson: string;
+  lesson: string | null;
   started: boolean;
   lessons: number;
 };
+
+/** Where the next thing opens: its lesson inside the plan, or a project's page in Build. */
+export const boxNextHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, next: BoxNext): Route =>
+  next.item.type === 'project'
+    ? interviewProjectPath(next.item.project.slug)
+    : interviewLessonPath(next.lesson ?? next.item.first, plan.company.slug, plan.slug);
 
 /**
  * The box's state. `visitor`: no session (sign in to start). `start`: signed in, the plan not started or stopped
@@ -298,8 +328,9 @@ export function boxNextOf(plan: InterviewPlanPage, mine: InterviewPlanMine): Box
   if (!mine.next) return null;
   const round = plan.rounds.find((one) => one.key === mine.next?.round);
   const item = round?.items.find((one) => one.key === mine.next?.item);
-  if (!round || !item || item.type !== 'lessons') return null;
+  if (!round || !item) return null;
   const own = itemsMineOf(mine).get(item.key);
+  if (item.type === 'project') return { round, item, lesson: null, started: false, lessons: 0 };
   return {
     round,
     item,

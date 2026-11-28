@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { countWordsOf, type RoundMark, roundMarksOf, roundOfWordsOf } from '@/lib/interviews/company';
-import { interviewLessonPath, interviewPlanPath } from '@/lib/interviews/paths';
+import { interviewPlanPath, isProjectKey, rowNextPathOf } from '@/lib/interviews/paths';
 import type { InterviewPlanRow } from '@/lib/interviews/types';
 
 /** How each round's mark is drawn: passed, the one the person is in, still to come. */
@@ -33,7 +33,8 @@ export function CompanyBox({ row }: Readonly<{ row: InterviewPlanRow }>) {
   const { plan, next } = row;
   const company = plan.company.slug;
   const planHref = interviewPlanPath(company, plan.slug);
-  const nextHref = next?.lesson ? interviewLessonPath(next.lesson, company, plan.slug) : planHref;
+  const nextHref = next ? rowNextPathOf(company, plan.slug, next) : planHref;
+  const project = isProjectKey(next?.item);
   const roundOf = roundOfWordsOf(row);
   return (
     <section
@@ -53,7 +54,7 @@ export function CompanyBox({ row }: Readonly<{ row: InterviewPlanRow }>) {
             <Link href={nextHref} className="font-medium text-link hover:underline">
               {next.itemName}
             </Link>
-            {next.lessons > 0 && `, ${countWordsOf(next.lessons, 'lesson')}`}
+            {project ? ', a project' : next.lessons > 0 && `, ${countWordsOf(next.lessons, 'lesson')}`}
           </span>
         )}
       </div>

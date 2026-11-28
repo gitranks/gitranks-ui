@@ -52,8 +52,8 @@ export type InterviewNamed = { slug: string; name: string };
 
 /**
  * One thing a round offers. `key`: the part's identifier, `<course>/<group>` or `project/<slug>`. Lessons: a Learn
- * group, its number of live lessons and its first lesson's slug. A project (not drawn yet): a Build project and its
- * number of steps.
+ * group, its number of live lessons and its first lesson's slug. A project: a Build project and its number of
+ * steps.
  */
 export type InterviewItem =
   | { type: 'lessons'; key: string; course: InterviewNamed; group: InterviewNamed; lessons: number; first: string }

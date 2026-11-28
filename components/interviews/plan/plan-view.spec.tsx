@@ -27,7 +27,10 @@ vi.mock('next-auth/react', () => ({ signIn }));
 const { PlanView } = await import('./plan-view');
 const { PLAN_SEND_FAILED } = await import('./plan-box');
 const { planBoxOf } = await import('@/lib/interviews/plan');
-const { northwindSeniorPlan, tallgrassSrePlan } = await import('@/lib/interviews/__fixtures__/plans');
+const { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } = await import(
+  '@/lib/interviews/__fixtures__/plans'
+);
+const { seniorNextProject } = await import('@/lib/interviews/__fixtures__/mine');
 const {
   seniorFinished,
   seniorFinishedReviewDue,
@@ -477,5 +480,30 @@ describe('stopping a plan', () => {
     await draw(northwindSeniorPlan, { ...stopped, rounds: tallgrassStarted.rounds.slice(0, 0) }, { stoppedNow: true });
     expect(text(box())).toBe('You stopped this plan 27 Nov It is no longer among your plans. Start this plan again');
     expectCleanCopy();
+  });
+});
+
+describe('a plan with a project item', () => {
+  it('draws the project as a row of its round, which opens its page in Build', async () => {
+    await draw(northwindWithProject, seniorNextProject);
+    const item = host.querySelector('[data-round-item="project/rate-limiter"]');
+    expect(text(item)).toContain('Build a rate limiter');
+    expect(text(item)).toContain('a project, with your agent');
+    expect(text(item)).toContain('12 steps');
+    expect(item?.querySelector('a')?.getAttribute('href')).toBe('/build/rate-limiter');
+  });
+
+  it("lists a closed round's project after its lessons, as 'Project:'", async () => {
+    await draw(northwindWithProject, null);
+    expect(text(row(4))).toContain('Project: Build a rate limiter');
+    expect(text(row(4))).not.toContain('Build: ');
+  });
+
+  it('names the project next in the box, and its one button opens it in Build', async () => {
+    await draw(northwindWithProject, seniorNextProject);
+    const box = host.querySelector('[aria-label="What to do now"]');
+    expect(text(box)).toContain('Next: Build a rate limiter, a project Open the project');
+    const open = [...(box?.querySelectorAll('a') ?? [])].find((link) => link.textContent === 'Open the project');
+    expect(open?.getAttribute('href')).toBe('/build/rate-limiter');
   });
 });

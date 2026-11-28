@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
-import { interviewLessonPath } from '@/lib/interviews/paths';
+import { interviewLessonPath, interviewProjectPath } from '@/lib/interviews/paths';
 import {
+  buildLineOf,
   countWordsOf,
   type ItemStanding,
   itemNamesOf,
@@ -36,7 +37,10 @@ export const HereChip = () => (
   </span>
 );
 
-/** One item of a round: its name first and its course second, how far the person is, and the lesson it opens. */
+/**
+ * One item of a round: its name first and where it comes from second, how far the person is, and where it opens (its
+ * lesson inside the plan, or a project's page in Build).
+ */
 function ItemRow({
   item,
   standing,
@@ -119,7 +123,9 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
   const toggle = () => setOpened((was) => !was);
 
   if (!open && size === 'row') {
-    const learned = countWordsOf(roundLessonsOf(round), 'lesson learned', 'lessons learned');
+    // A round that holds only projects says they are built.
+    const learned =
+      countWordsOf(roundLessonsOf(round), 'lesson learned', 'lessons learned') ?? (round.items.length ? 'built' : null);
     return (
       <button
         type="button"
@@ -144,6 +150,7 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
 
   if (!open) {
     const learn = learnLineOf(round);
+    const build = buildLineOf(round);
     return (
       <button
         type="button"
@@ -165,6 +172,12 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
           <span className="text-sm">
             <span className="text-muted-foreground">Learn: </span>
             {learn}
+          </span>
+        )}
+        {build && (
+          <span className="text-sm">
+            <span className="text-muted-foreground">Project: </span>
+            {build}
           </span>
         )}
       </button>
@@ -206,14 +219,21 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
       <ul className="m-0 flex list-none flex-col overflow-hidden rounded-lg border bg-background p-0">
         {round.items.map((item) => {
           const own = items.get(item.key);
+          // A part of lessons opens its next lesson inside the plan; a project opens its page in Build.
           const lesson = item.type === 'lessons' ? (own?.next ?? item.first) : null;
+          const href =
+            item.type === 'project'
+              ? interviewProjectPath(item.project.slug)
+              : lesson
+                ? interviewLessonPath(lesson, company, plan.slug)
+                : null;
           return (
             <ItemRow
               key={item.key}
               item={item}
               standing={itemStandingOf(item, own)}
               here={nextItem === item.key}
-              href={lesson ? interviewLessonPath(lesson, company, plan.slug) : null}
+              href={href}
             />
           );
         })}

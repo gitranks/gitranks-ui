@@ -260,3 +260,20 @@ export const tallgrassSrePlan: InterviewPlanPage = {
   sources: tallgrassSources,
   others: [],
 };
+
+/** A Build project as a plan's item: the rate limiter, in the system design round. */
+export const rateLimiter: InterviewItem = {
+  type: 'project',
+  key: 'project/rate-limiter',
+  project: { slug: 'rate-limiter', name: 'Build a rate limiter' },
+  steps: 12,
+};
+
+/** Northwind's senior plan with the rate limiter first in its system design round (round 4). */
+export const northwindWithProject: InterviewPlanPage = {
+  ...northwindSeniorPlan,
+  projects: 1,
+  rounds: northwindSeniorPlan.rounds.map((one) =>
+    one.number === 4 ? { ...one, items: [rateLimiter, ...one.items] } : one,
+  ),
+};

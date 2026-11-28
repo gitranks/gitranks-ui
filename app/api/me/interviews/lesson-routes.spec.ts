@@ -25,7 +25,7 @@ type Route = (req: NextRequest, ctx?: unknown) => Promise<Response>;
 const { GET: lessonMine } = (await import('./lesson/route')) as unknown as { GET: Route };
 const { GET: nextMine } = (await import('./next/[company]/[plan]/route')) as unknown as { GET: Route };
 const { InterviewNextDocument, InterviewPlanMineDocument } = await import('@/lib/interviews/mine.documents');
-const { LessonHeldDocument } = await import('@/lib/interviews/lesson-in-plan.data');
+const { CourseStartedDocument, LessonHeldDocument } = await import('@/lib/interviews/lesson-in-plan.data');
 const { graphsInPlan } = await import('@/lib/interviews/__fixtures__/lesson-in-plan');
 const { nextAfterPart, seniorInProgress, seniorStopped } = await import('@/lib/interviews/__fixtures__/mine');
 const { northwindSeniorPlan } = await import('@/lib/interviews/__fixtures__/plans');
@@ -44,10 +44,11 @@ const readNext = (after = 'algorithms%2Fgraphs') =>
   });
 
 /** The API's answers: the person's plan, whether the lesson is held, and whether its course is started. */
-function api({ mine = seniorInProgress as unknown, held = false, started = true } = {}) {
+function api({ mine = seniorInProgress as unknown, held = false, started = true as boolean | null } = {}) {
   graphqlDirect.mockImplementation(async (document: unknown) => {
     if (document === InterviewPlanMineDocument) return { interviewPlanMine: mine };
-    if (document === LessonHeldDocument) return { learnLessonMine: { held }, learnCourseMine: { started } };
+    if (document === LessonHeldDocument) return { learnLessonMine: { held } };
+    if (document === CourseStartedDocument) return { learnCourseMine: started === null ? null : { started } };
     if (document === InterviewNextDocument) return { interviewNext: nextAfterPart };
     throw new Error('not asked here');
   });
@@ -82,17 +83,30 @@ describe('/api/me/interviews/lesson', () => {
     signedIn();
     api();
     expect(await (await readLesson()).json()).toEqual({ lesson: graphsInPlan });
-    for (const [, variables, options] of graphqlDirect.mock.calls) {
+    for (const [document, variables, options] of graphqlDirect.mock.calls) {
       expect(options).toMatchObject({ githubLogin: 'octocat' });
-      expect(variables).toEqual(expect.objectContaining(variables.slug ? { slug: 'graphs-4' } : PLAN));
+      const expected =
+        document === CourseStartedDocument ? { slug: 'algorithms' } : variables.slug ? { slug: 'graphs-4' } : PLAN;
+      expect(variables).toEqual(expect.objectContaining(expected));
     }
     api({ held: true });
     expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: true } });
     // A new lesson of a course not started: a right answer inside the plan holds it, so it reads as held at once.
+    graphqlDirect.mockClear();
     api({ held: false, started: false });
     expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: true } });
-    const [, asked] = graphqlDirect.mock.calls.find(([document]) => document === LessonHeldDocument) ?? [];
-    expect(asked).toEqual({ slug: 'graphs-4', course: 'algorithms' });
+    const [, asked] = graphqlDirect.mock.calls.find(([document]) => document === CourseStartedDocument) ?? [];
+    expect(asked).toEqual({ slug: 'algorithms' });
+    // A course read with no answer (Learn not open, an unknown course) reads as not held.
+    api({ held: false, started: null });
+    expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: false } });
+    // The course read failing leaves a held lesson held.
+    graphqlDirect.mockImplementation(async (document: unknown) => {
+      if (document === InterviewPlanMineDocument) return { interviewPlanMine: seniorInProgress };
+      if (document === LessonHeldDocument) return { learnLessonMine: { held: true } };
+      throw new Error('down');
+    });
+    expect(await (await readLesson()).json()).toMatchObject({ lesson: { held: true } });
   });
 
   it('is null when the plan is not in progress or not read, and keeps the place when only the held read fails', async () => {

@@ -187,7 +187,8 @@ describe('the section Interviews with many companies', () => {
     expect(interviewsSectionShownOf(twelve, hundredCompanies, { searched: false })).toBe(twelve);
     // Topic courses do not count: Interview skills and twelve companies' courses all show.
     const thirteen = found.slice(0, 13);
-    expect(thirteen.filter(({ course }) => course.slug.startsWith('interviewing-at-'))).toHaveLength(12);
+    const companies = sectionCompaniesOf(hundredCompanies);
+    expect(thirteen.filter(({ course }) => companies.has(course.slug))).toHaveLength(12);
     expect(interviewsSectionShownOf(thirteen, hundredCompanies, { searched: false })).toBe(thirteen);
     expect(interviewsSectionShownOf(found.slice(0, 14), hundredCompanies, { searched: false })).toHaveLength(6);
     expect(interviewsSectionShownOf(found, hundredCompanies, { searched: true })).toBe(found);

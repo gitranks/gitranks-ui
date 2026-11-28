@@ -30,7 +30,6 @@ import {
   courseBarOf,
   courseBoxesOf,
   courseCardStandingOf,
-  courseCountLineOf,
   courseFinishedOf,
   courseLessonsFactOf,
   courseNotStartedOf,
@@ -82,11 +81,6 @@ describe("a course's public numbers", () => {
     expect(goodShareOf({ learners: null, goodShare: null })).toBeNull();
     expect(goodShareOf({ learners: null, goodShare: 94 })).toBe(94);
     expect(goodShareOf({ learners: null, goodShare: 101 })).toBeNull();
-  });
-
-  it("counts a course's lessons and groups", () => {
-    expect(courseCountLineOf(algorithmsCourse)).toBe('86 lessons in 9 groups. Each one takes about two minutes.');
-    expect(courseCountLineOf(goCourse)).toBe('104 lessons in 1 group. Each one takes about two minutes.');
   });
 
   it("writes the lessons and groups of a course's row of facts, with no group count for one group", () => {
@@ -558,7 +552,6 @@ describe('all courses', () => {
 describe('the words of these pages', () => {
   it('never hold a long dash', () => {
     const words = [
-      courseCountLineOf(algorithmsCourse),
       courseLessonsFactOf(algorithmsCourse),
       learnersWords(1240),
       squareLabelOf('x', { kind: 'known', due: true }),

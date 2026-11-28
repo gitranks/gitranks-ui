@@ -136,6 +136,12 @@ describe('what the lesson page does inside the plan', () => {
     expect(setting.next.href).toBe('/learn/lessons/graphs-2?plan=northwind/senior-software-engineer');
   });
 
+  it("leads previous and next to the part's lessons inside the plan, and nowhere else", () => {
+    const setting = lessonSettingOf(graphsInPlan, 'graphs-4', graphsTitles);
+    expect(setting.neighbourOf('graphs-3')).toBe('/learn/lessons/graphs-3?plan=northwind/senior-software-engineer');
+    expect(setting.neighbourOf('dynamic-programming-1')).toBeNull();
+  });
+
   it('says "Next lesson" when the next one has no title on the page', () => {
     expect(lessonSettingOf(graphsInPlan, 'graphs-4', []).next.label).toBe('Next lesson');
   });

@@ -218,6 +218,11 @@ describe('the review box', () => {
     expect(firstReviewTitleOf(null)).toBe('Your first review comes soon');
   });
 
+  it('promises no first review when none is planned: the lessons learned are all held by interview plans', () => {
+    const held = { ...homeFirstDays, nextReviewAt: null, nextReviewLessons: 0 };
+    expect(reviewBoxOf(held, now, null)).toEqual({ kind: 'nothing', next: null });
+  });
+
   it('has nothing to repeat before a lesson is learned', () => {
     expect(reviewBoxOf(homeNewLearner, now, null)).toEqual({ kind: 'none-learned' });
   });

@@ -91,6 +91,14 @@ describe('the Interviews lines of "How long we keep it" and "Removing your data"
     expect(plain).toContain(KEPT);
     expect(plain).toContain(REMOVAL_OPEN);
     expect(plain.indexOf('Learn data: until you delete it')).toBeLessThan(plain.indexOf(KEPT));
+    // The words as a reader sees them, tags taken out with no space added: every space around a link is the page's.
+    const read = renderToStaticMarkup(<Privacy />)
+      .replace(/<[^>]+>/g, '')
+      .replaceAll('&quot;', '"');
+    expect(read).toContain('remove your data (see GitRanks Interviews).');
+    expect(read).toContain(
+      'your Contribute data (see GitRanks Contribute), your Learn data (see GitRanks Learn) and your Interviews data: your interview plans and your "This is wrong" reports (see GitRanks Interviews). Your badges stop working.',
+    );
   });
 });
 

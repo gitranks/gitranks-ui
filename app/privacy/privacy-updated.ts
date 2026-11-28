@@ -1,8 +1,11 @@
-/** The day the Privacy policy last changed (YYYY-MM-DD), its GitRanks Interviews section aside. */
+/**
+ * The day the Privacy policy last changed (YYYY-MM-DD), its Interviews parts aside: the GitRanks Interviews section and
+ * its lines in "How long we keep it" and "Removing your data".
+ */
 export const PRIVACY_UPDATED = '2026-11-25';
 
 /**
- * The day the GitRanks Interviews section first shows (YYYY-MM-DD). Set it on the day Interviews opens to everyone; a
+ * The day the Interviews parts of the policy first show (YYYY-MM-DD). Set it on the day Interviews opens to everyone; a
  * spec fails while it is open without one.
  */
 export const INTERVIEWS_PRIVACY_UPDATED: string | null = null;

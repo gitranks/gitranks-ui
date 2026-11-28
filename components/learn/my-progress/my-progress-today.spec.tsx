@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn(), readMoreLearnFixes: vi.fn() }));
 vi.mock('@/lib/workspace/masked-issue.actions', () => ({
@@ -47,6 +47,15 @@ async function markupOf(progress: unknown): Promise<string> {
 }
 
 describe("My progress without Interviews' row", () => {
+  // The calendar of days runs up to today: the clock is held at the day the stored markup was drawn, so the page does
+  // not gain a day each night. Only the date is held; timers and promises run as usual.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-27T12:00:00.000Z') });
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it("is today's page", async () => {
     const pages = [
       `<!-- progress -->\n${await markupOf(myProgress)}\n`,

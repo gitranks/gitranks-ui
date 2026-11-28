@@ -7,6 +7,7 @@ import { COURSES_INTERVIEWS_MINE_PATH, coursesInterviewsFrom } from './courses-i
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
+import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { INTERVIEWS_HOME_PATH, interviewCompanyPath } from '@/lib/interviews/paths';
 import type { CourseCompanyUse, CoursesCompany, CoursesInterviews } from '@/lib/learn/courses-interviews';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,8 @@ import { cn } from '@/lib/utils';
 export function useCoursesInterviews(served: CoursesInterviews | null): CoursesInterviews | null {
   const [read, setRead] = useState<CoursesInterviews | null>(null);
   useEffect(() => {
-    if (served) return;
+    // Once Interviews is open to everyone the server draws these parts: a list with nothing served asks for nothing.
+    if (served || INTERVIEWS_OPEN_TO_EVERYONE) return;
     let live = true;
     void interviewsOpenForDocument().then(async (open) => {
       if (!open || !live) return;

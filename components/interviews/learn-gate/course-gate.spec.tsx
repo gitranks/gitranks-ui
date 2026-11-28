@@ -311,6 +311,19 @@ describe("a lesson's sentence", () => {
     expect(host.innerHTML).toBe('');
   });
 
+  it('asks nothing once Interviews is open to everyone: the server draws it, or there is nothing', async () => {
+    interviewsParts.everyone = true;
+    try {
+      hint.present = true;
+      fetchMock.mockImplementation(async () => Response.json({ open: true }));
+      await draw('trees', undefined);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(host.innerHTML).toBe('');
+    } finally {
+      interviewsParts.everyone = false;
+    }
+  });
+
   it('reads the course from the person’s route once Interviews is open to them', async () => {
     hint.present = true;
     fetchMock.mockImplementation(async (path: string) =>

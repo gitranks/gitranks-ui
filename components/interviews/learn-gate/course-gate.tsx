@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
+import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import {
   askedAtHrefOf,
   askedAtOf,
@@ -38,7 +39,8 @@ export function useCourseInterviews(course: string, served?: ServedCourseIntervi
   const [read, setRead] = useState<{ course: string; interviews: CourseInterviews | null } | null>(null);
   const serving = served !== undefined;
   useEffect(() => {
-    if (serving) return;
+    // Once Interviews is open to everyone the server draws these parts: a page with nothing served asks for nothing.
+    if (serving || INTERVIEWS_OPEN_TO_EVERYONE) return;
     let live = true;
     void interviewsOpenForDocument().then(async (open) => {
       if (!open || !live) return;

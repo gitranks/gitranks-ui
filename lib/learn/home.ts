@@ -265,6 +265,9 @@ export function reviewBoxOf(home: LearnHomeRead, now: Date, timeZone: string | n
   const next = nextReviewWordsOf(home, now, timeZone);
   if (home.repeatedToday > 0) return { kind: 'done-today', repeated: home.repeatedToday, next };
   if (home.learned <= 0) return { kind: 'none-learned' };
+  // No review planned at all: every lesson learned is held by an interview plan in a course not started, and held
+  // lessons are not repeated. No first review is coming, so none is promised.
+  if (!home.nextReviewAt) return { kind: 'nothing', next: null };
   // Nothing has come back yet: every lesson is still at its first depth.
   if (home.practised <= 0 && home.mastered <= 0) {
     return { kind: 'first', days: daysUntil(home.nextReviewAt, now, timeZone) };

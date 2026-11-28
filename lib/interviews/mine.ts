@@ -77,7 +77,8 @@ const lessonsWords = (count: number) => `${count} ${count === 1 ? 'lesson' : 'le
 
 /**
  * The line of a plan in progress: where the person stands ("Round 3 of 5", or "Round 3 of 5 is done" right after
- * it), then what comes next ("Next: Graphs, 11 lessons"). A part the API does not know is left out.
+ * it), then what comes next ("Next: Graphs, 11 lessons"; a project by its name, "Next: Build a rate limiter, a
+ * project", as the row on Learn home says it). A part the API does not know is left out.
  */
 export function progressLineOf(row: InterviewPlanRow): string[] {
   const rounds = roundsIn(row);
@@ -85,10 +86,14 @@ export function progressLineOf(row: InterviewPlanRow): string[] {
   if (rounds > 0 && row.justDone && row.justDone > 0) line.push(`Round ${row.justDone} of ${rounds} is done`);
   else if (rounds > 0 && row.here && row.here > 0) line.push(`Round ${row.here} of ${rounds}`);
   if (row.next && isText(row.next.itemName)) {
+    // A project (its key `project/<slug>`) is named as one, never by a count of lessons.
+    const project = row.next.item?.startsWith('project/');
     line.push(
-      row.next.lessons > 0
-        ? `Next: ${row.next.itemName}, ${lessonsWords(row.next.lessons)}`
-        : `Next: ${row.next.itemName}`,
+      project
+        ? `Next: ${row.next.itemName}, a project`
+        : row.next.lessons > 0
+          ? `Next: ${row.next.itemName}, ${lessonsWords(row.next.lessons)}`
+          : `Next: ${row.next.itemName}`,
     );
   }
   return line;

@@ -25,6 +25,7 @@ vi.mock('@/lib/learn/setup.actions', () => ({
 }));
 
 const { LessonLive } = await import('./lesson-live');
+const { LessonNeighbours } = await import('./lesson-neighbours');
 const { LessonSettingContext } = await import('@/components/workspace/player/lesson-setting');
 const { mineLearned, mineNew, setDepths, setGroup, setLesson } = await import('@/lib/learn/__fixtures__/lesson-page');
 const { NO_LESSON_REAL } = await import('@/lib/learn/real-issues');
@@ -53,6 +54,9 @@ const setting: LessonSetting = {
   lineOf: (held) => (held ? HELD : null),
   back: { label: 'Back to the plan', href: PLAN_HREF },
   held: false,
+  // The part holds the next lesson only: the previous one is in another group.
+  neighbourOf: (slug) =>
+    slug === setLesson.next?.slug ? (`/learn/lessons/${slug}?plan=northwind/senior-software-engineer` as Route) : null,
 };
 
 let root: Root;
@@ -221,5 +225,46 @@ describe('a lesson opened in another setting', () => {
     expect($('[data-fix-real-issue]')).not.toBeNull();
     await click(main());
     expect(push).toHaveBeenCalledWith(`/learn/lessons/${setLesson.next!.slug}`);
+  });
+});
+
+describe('previous and next inside a setting', () => {
+  const lesson = {
+    ...setLesson,
+    previous: { slug: 'graphs-9', title: 'The last lesson of Graphs' },
+    next: setLesson.next!,
+  };
+  const drawCards = (state: { setting: LessonSetting | null; settled: () => Promise<LessonSetting | null> } | null) =>
+    act(async () => {
+      root.render(
+        <LessonSettingContext value={state}>
+          <LessonNeighbours lesson={lesson} place={{ index: 0, count: 5 }} />
+        </LessonSettingContext>,
+      );
+    });
+
+  it('keeps both cards on the plain lesson, to the plain addresses', async () => {
+    await drawCards(null);
+    expect($('[data-lesson-previous]')?.getAttribute('href')).toBe('/learn/lessons/graphs-9');
+    expect($('[data-lesson-next]')?.getAttribute('href')).toBe(`/learn/lessons/${lesson.next.slug}`);
+  });
+
+  it('keeps the cards as on the plain lesson while the setting is read', async () => {
+    await drawCards({ setting: null, settled: () => new Promise(() => {}) });
+    expect($('[data-lesson-previous]')).not.toBeNull();
+    expect($('[data-lesson-next]')).not.toBeNull();
+  });
+
+  it('leads a card inside the part with the setting, and hides a card that would leave it', async () => {
+    await drawCards(inSetting());
+    expect($('[data-lesson-previous]')).toBeNull();
+    expect($('[data-lesson-next]')?.getAttribute('href')).toBe(
+      `/learn/lessons/${lesson.next.slug}?plan=northwind/senior-software-engineer`,
+    );
+  });
+
+  it('draws no cards when both would leave the part', async () => {
+    await drawCards(inSetting({ ...setting, neighbourOf: () => null }));
+    expect($('[data-lesson-neighbours]')).toBeNull();
   });
 });

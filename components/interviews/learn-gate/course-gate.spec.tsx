@@ -90,6 +90,28 @@ describe('a course many plans use', () => {
     expect(textOf(host, 'main > p:last-child')).toBe(textOf(today, 'main > p:last-child'));
   });
 
+  it('marks the same groups with "Asked at" in the Squares view, before the count', () => {
+    const squares = page({
+      interviews: courseInterviewsOf(forAlgorithmsCourse),
+      mine: freshMine,
+      drawn: { view: 'squares' },
+    });
+    const rows = squares.querySelector('.max-sm\\:hidden ul')!;
+    const trees = rows.querySelector('[data-asked-at="trees"]')!;
+    expect(trees.getAttribute('href')).toBe('/interviews');
+    expect(read(trees.parentElement)).toMatch(/^Asked atNorthwind, Tallgrass, Company 3·/);
+    expect(rows.querySelector('[data-asked-at="linked-lists"]')).toBeNull();
+    // A row nobody reports keeps today's end, the count alone.
+    const today = page({ mine: freshMine, drawn: { view: 'squares' } }).querySelector('.max-sm\\:hidden ul')!;
+    const endOf = (list: Element, index: number) =>
+      list.querySelectorAll(':scope > li')[index]?.lastElementChild?.outerHTML;
+    const linked = [...rows.querySelectorAll(':scope > li')].findIndex((row) =>
+      row.textContent?.includes('Linked lists'),
+    );
+    expect(linked).toBeGreaterThanOrEqual(0);
+    expect(endOf(rows, linked)).toBe(endOf(today, linked));
+  });
+
   it('names one company alone, and a course no plan uses has no line', () => {
     expect(textOf(page({ interviews: courseInterviewsOf(forAlgorithmsOneCompany) }), '[data-course-plans]')).toBe(
       'In the interview plans of Tallgrass.',

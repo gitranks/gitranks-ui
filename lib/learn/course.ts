@@ -176,12 +176,6 @@ export function courseLessonsFactOf(course: Pick<LearnCourse, 'lessons' | 'group
   return groups > 1 ? `${lessons} in ${countWords(groups)} groups` : lessons;
 }
 
-/** The Markdown copy's count: "86 lessons in 9 groups. Each one takes about two minutes." */
-export function courseCountLineOf(course: Pick<LearnCourse, 'lessons' | 'groups'>): string {
-  const groups = course.groups.length;
-  return `${lessonsWords(course.lessons)} in ${countWords(groups)} ${groups === 1 ? 'group' : 'groups'}. Each one takes about two minutes.`;
-}
-
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* A lesson's square                                                                                                  */
 /* ------------------------------------------------------------------------------------------------------------------ */

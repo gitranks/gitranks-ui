@@ -1,6 +1,6 @@
 import {
   COURSE_KIND_LABELS,
-  courseCountLineOf,
+  courseLessonsFactOf,
   courseSectionsOf,
   goodShareOf,
   goodShareWords,
@@ -44,7 +44,7 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 /** A line that ends as a sentence does. */
 const sentence = (text: string) => (/[.!?]$/.test(oneLine(text)) ? oneLine(text) : `${oneLine(text)}.`);
 
-/** A course's public numbers, each only when it is worth showing; null when none is. */
+/** A course's public numbers, as its card in the list shows them, each only when it is worth showing; null when none is. */
 function numbersLineOf(course: Pick<LearnCourseCard, 'numbers'>): string | null {
   const learners = learnersOf(course.numbers);
   const good = goodShareOf(course.numbers);
@@ -53,13 +53,19 @@ function numbersLineOf(course: Pick<LearnCourseCard, 'numbers'>): string | null 
   return shown.length ? `${shown.join(' · ')}.` : null;
 }
 
-/** A course's kind and languages, as its page says them under its name. */
+/** A course's learners, as its page's head shows them (the rating stays on its card in the list); null when not shown. */
+function learnersLineOf(course: Pick<LearnCourseCard, 'numbers'>): string | null {
+  const learners = learnersOf(course.numbers);
+  return learners !== null ? `${learnersWords(learners)}.` : null;
+}
+
+/** A course's kind and languages, as its head says them: "Topic course, with examples in Python, Go." */
 function kindLineOf(course: Pick<LearnCourse, 'kind' | 'languages'>): string {
   if (course.kind !== 'TOPIC') return `${courseCardSubOf(course)}.`;
   const languages = course.languages.map(languageNameOf);
   return languages.length
-    ? `${COURSE_KIND_LABELS.TOPIC}: it works in any language, with examples in ${languages.join(', ')}.`
-    : `${COURSE_KIND_LABELS.TOPIC}: it works in any language.`;
+    ? `${COURSE_KIND_LABELS.TOPIC}, with examples in ${languages.join(', ')}.`
+    : `${COURSE_KIND_LABELS.TOPIC}.`;
 }
 
 /**
@@ -98,7 +104,7 @@ export function learnCourseMarkdownOf(
       '\n',
     ),
     course.about.trim(),
-    [kindLineOf(course), courseCountLineOf(course), numbersLineOf(course)].filter(Boolean).join('\n'),
+    [kindLineOf(course), `${courseLessonsFactOf(course)}.`, learnersLineOf(course)].filter(Boolean).join('\n'),
     projectLinesOf(course, openIssues) ?? '',
   ];
   for (const group of course.groups) {

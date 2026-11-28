@@ -13,9 +13,12 @@ describe("a course's Markdown copy", () => {
       text.startsWith(`# Algorithms and data structures\n\nThe page: ${absoluteUrl('/learn/courses/algorithms')}\n`),
     ).toBe(true);
     expect(text).toContain(algorithmsCourse.about);
-    expect(text).toContain('Topic course: it works in any language, with examples in Python, JavaScript, Go');
-    expect(text).toContain('86 lessons in 9 groups. Each one takes about two minutes.');
-    expect(text).toContain('1,240 learners · 94% rate it good.');
+    expect(text).toContain(
+      'Topic course, with examples in Python, JavaScript, Go, Rust, Java, PHP, Ruby.\n86 lessons in 9 groups.\n1,240 learners.\n\n',
+    );
+    // What the shorter course head dropped, the copy drops too.
+    expect(text).not.toMatch(/any language|two minutes|rate it good|in 1 group/);
+    expect(learnCourseMarkdownOf(goCourse)).toContain('\n104 lessons.\n');
     expect(text).toContain('## Big-O');
     const first = lessonAt('1-1');
     expect(text).toContain(`1. [${first.title}](${absoluteUrl(`/learn/lessons/${first.slug}.md`)}) · Easy`);

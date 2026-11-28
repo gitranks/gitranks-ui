@@ -254,9 +254,9 @@ describe("a lesson's page for a signed-in person, by the Learn sign", () => {
       option(1).dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
       option(1).click();
     });
-    expect(option(1).checked).toBe(true);
+    expect((option(1) as HTMLInputElement).checked).toBe(true);
     await act(async () => release());
-    expect(option(1).checked).toBe(true);
+    expect((option(1) as HTMLInputElement).checked).toBe(true);
     expect($('[data-answer-part]')!.getAttribute('data-answer-phase')).not.toBe('done');
   });
 

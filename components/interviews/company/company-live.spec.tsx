@@ -99,16 +99,13 @@ describe("a company's page as it lives in the browser", () => {
     }
   });
 
-  it('keeps the sections hidden while it reads, and shows them after the time limit', async () => {
-    vi.useFakeTimers();
+  it('draws the public part at once while it reads, and never waits for the person', async () => {
     hint.present = true;
     fetchMock.mockImplementation(() => new Promise(() => {}));
     await draw();
-    expect(held()?.getAttribute('aria-busy')).toBe('true');
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(3_000);
-    });
     expect(held()).toBeNull();
+    expect(host.querySelector('[data-company-section="plans"]')).not.toBeNull();
+    expect(host.querySelector('[data-company-section="process"]')).not.toBeNull();
     expect(host.querySelector('[data-company-box]')).toBeNull();
   });
 });

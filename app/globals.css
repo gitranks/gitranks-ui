@@ -44,6 +44,8 @@
   --tag-company-foreground: oklch(0.42 0.12 250);
   --tag-position: oklch(0.95 0.035 20);
   --tag-position-foreground: oklch(0.45 0.13 20);
+  /* The square a company's logo sits on: the muted grey. */
+  --logo-square: oklch(0.967 0.001 286.375);
   /* Ranking signals */
   /* Tiers run Rookie (1) to Legend (7). Text-safe values: 4.5:1 or better on background and card. */
   --positive: #15803d;
@@ -135,6 +137,9 @@
   --tag-company-foreground: oklch(0.87 0.065 255);
   --tag-position: oklch(0.3 0.08 13);
   --tag-position-foreground: oklch(0.87 0.065 13);
+  /* The logo's square stays a light muted grey in dark: a company's dark glyph (OpenAI, Amazon) would vanish on the
+     dark muted. 13:1 against a black glyph, and soft beside the dark card. */
+  --logo-square: oklch(0.9 0.004 286);
   /* Ranking signals */
   /* Tiers run Rookie (1) to Legend (7). Text-safe values: 4.5:1 or better on background and card. */
   --positive: #22c55e;
@@ -227,6 +232,7 @@
   --color-tag-company-foreground: var(--tag-company-foreground);
   --color-tag-position: var(--tag-position);
   --color-tag-position-foreground: var(--tag-position-foreground);
+  --color-logo-square: var(--logo-square);
   --color-tier-1-strong: var(--tier-1-strong);
   --color-tier-2-strong: var(--tier-2-strong);
   --color-tier-3-strong: var(--tier-3-strong);

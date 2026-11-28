@@ -84,9 +84,7 @@ describe("a company's copy", () => {
 
   it('says who states each fact, and which numbered sources it rests on', () => {
     const text = interviewCompanyMarkdownOf(northwindPage);
-    expect(text).toContain(
-      '- Help from AI: Not allowed in live rounds. Northwind says any use ends the interview. Northwind states. Source: 2.',
-    );
+    expect(text).toContain('- Help from AI: Northwind says any use ends the interview. Northwind states. Source: 2.');
     expect(text).toContain('Northwind and candidates. Sources: 1 and 4.');
     expect(text).toContain('- How long it takes: 4 to 8 weeks. From the first call to the offer. Candidates report.');
     expect(text).toContain(

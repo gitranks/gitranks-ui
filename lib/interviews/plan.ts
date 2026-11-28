@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import { interviewLessonPath, interviewProjectPath, isProjectKey } from './paths';
 import { hereOf } from './round-line';
-import { dayWordsOf } from './sources';
+import { dayWordsOf, processFactWordsOf } from './sources';
 import type {
   InterviewAi,
   InterviewFact,
@@ -138,7 +138,9 @@ export function planSizeWordsOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'le
 }
 
 /** A fact as one line: its value and its note, each a sentence. */
-export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'>): string {
+export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string {
+  const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
+  if (process) return process;
   return [fact.value, fact.note]
     .map((part) => part?.trim() ?? '')
     .filter(Boolean)

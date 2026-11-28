@@ -113,9 +113,7 @@ describe("a company's page for a visitor (the full case)", () => {
       'process/team-matching',
       'timeline',
     ]);
-    expect(facts[0].textContent).toBe(
-      'Help from AINorthwind statesNot allowed in live rounds. Northwind says any use ends the interview.',
-    );
+    expect(facts[0].textContent).toBe('Help from AINorthwind statesNorthwind says any use ends the interview.');
     expect(facts[2].querySelector('[data-basis]')?.textContent).toBe('Northwind and candidates');
     expect(facts[4].textContent).toBe(
       'How long it takesCandidates report4 to 8 weeks. From the first call to the offer.',

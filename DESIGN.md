@@ -49,6 +49,8 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
   for errors and destructive actions, not a falling rank. `warning` + `warning-soft` for notices.
 - **Tags:** `tag-company` (blue) and `tag-position` (rose), each with its `-foreground`, for the pills that name a
   company or a position (Interviews' search, Learn's Courses). Dark has hues of its own, the dark tiers' blue and rose.
+- **Company logos:** `logo-square` behind a company's logo picture: the light muted grey, kept light in dark so a dark
+  glyph stays seen.
 - **Developer tiers:** `tier-1` Rookie (bottom 50%), `tier-2` Skilled (25%), `tier-3` Pro (13%), `tier-4` Expert (6%),
   `tier-5` Master (3%), `tier-6` Elite (2%), `tier-7` Legend (top 1%). Text or icon colour, or a 10–15% fill with the
   `tier-N-strong` text. The tier name is always written next to the colour. Repositories have their own ladder

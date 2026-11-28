@@ -5,6 +5,7 @@ import { formatPackageDate, PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/a
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import { LEARN_COURSES_TAG } from '@/lib/learn/paths';
@@ -59,7 +60,9 @@ export const fetchHomeLearnCourses = async (): Promise<CourseInLine[]> => {
   cacheLife(HOURLY);
 
   try {
-    const { learnCourses: courses } = await graphqlDirect(LearnCoursesDocument, {}, { source: 'ssr' });
+    const { learnCourses } = await graphqlDirect(LearnCoursesDocument, {}, { source: 'ssr' });
+    // A course with no published lesson is not counted, as no list shows it.
+    const courses = listedCoursesOf(learnCourses);
     if (!courses.length) cacheLife('minutes');
     return courses.map(({ slug, name }) => ({ slug, name }));
   } catch {

@@ -131,8 +131,10 @@ describe('fetchHomeLearnCourses', () => {
       learnCourses: [
         { slug: 'algorithms', name: 'Algorithms and data structures', kind: 'TOPIC', lessons: 99 },
         { slug: 'python', name: 'Python', kind: 'LANGUAGE', lessons: 89 },
+        { slug: 'drafts', name: 'Inside a project', kind: 'REPOSITORY', lessons: 0 },
       ],
     });
+    // A course with no published lesson is left out.
     await expect(fetchHomeLearnCourses()).resolves.toEqual([
       { slug: 'algorithms', name: 'Algorithms and data structures' },
       { slug: 'python', name: 'Python' },

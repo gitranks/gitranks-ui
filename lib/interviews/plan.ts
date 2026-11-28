@@ -25,6 +25,9 @@ import type {
 
 /** A range as the research writes it, `"2-3"` or `"45"`: its two ends, the same number twice for one value. */
 function rangeOf(value: string | null): [number, number] | null {
+  // The content writes a count from zero as "Up to 1" (never with a zero): the same as "0-1".
+  const upTo = value ? /^\s*up to\s+(\d+)\s*$/i.exec(value) : null;
+  if (upTo) return [0, Number(upTo[1])];
   const match = value ? /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(value) : null;
   if (!match) return null;
   const low = Number(match[1]);

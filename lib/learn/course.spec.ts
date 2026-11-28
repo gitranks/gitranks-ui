@@ -50,6 +50,7 @@ import {
   isProjectCourse,
   learnersOf,
   learnersWords,
+  listedCoursesOf,
   markedTextOf,
   mineBySlugOf,
   passesFilter,
@@ -588,5 +589,14 @@ describe("whether a course is the person's own", () => {
     expect(courseBoxesOf(algorithmsCourse, planOnly).middle).toEqual({ kind: 'check' });
     // Started, the same lessons keep the review's place.
     expect(courseBoxesOf(algorithmsCourse, { ...planOnly, started: true }).middle).toEqual({ kind: 'review-none' });
+  });
+});
+
+describe('the courses a list shows', () => {
+  it('leaves out a course with no published lesson yet, so no list says "0 lessons"', () => {
+    const drafts = { slug: 'inside-a-project', lessons: 0 };
+    const live = { slug: 'algorithms', lessons: 86 };
+    expect(listedCoursesOf([live, drafts])).toEqual([live]);
+    expect(listedCoursesOf([])).toEqual([]);
   });
 });

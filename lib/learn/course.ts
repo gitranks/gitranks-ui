@@ -948,3 +948,10 @@ export function courseBarLabelOf(
   ].filter((part) => part !== null);
   return `${countWords(mine.learned)}${of} learned${more.length ? `: ${more.join(', ')}` : ''}`;
 }
+
+/**
+ * The courses a list shows: a course with no published lesson yet (every lesson a draft) is left out until one is
+ * published, so no list says "0 lessons". Its own page still answers.
+ */
+export const listedCoursesOf = <T extends Pick<LearnCourseCard, 'lessons'>>(courses: readonly T[]): T[] =>
+  courses.filter((course) => course.lessons > 0);

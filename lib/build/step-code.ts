@@ -15,7 +15,7 @@ const BY_EXTENSION: Record<string, string> = {
   ts: 'typescript',
   mts: 'typescript',
   cts: 'typescript',
-  tsx: 'typescript',
+  tsx: 'tsx',
   js: 'javascript',
   mjs: 'javascript',
   cjs: 'javascript',

@@ -251,8 +251,8 @@ describe('previous and next inside a setting', () => {
 
   it('keeps the cards as on the plain lesson while the setting is read', async () => {
     await drawCards({ setting: null, settled: () => new Promise(() => {}) });
-    expect($('[data-lesson-previous]')).not.toBeNull();
-    expect($('[data-lesson-next]')).not.toBeNull();
+    expect($('[data-lesson-previous]')?.getAttribute('href')).toBe('/learn/lessons/graphs-9');
+    expect($('[data-lesson-next]')?.getAttribute('href')).toBe(`/learn/lessons/${lesson.next.slug}`);
   });
 
   it('leads a card inside the part with the setting, and hides a card that would leave it', async () => {

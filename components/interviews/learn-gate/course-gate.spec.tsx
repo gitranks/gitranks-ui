@@ -101,15 +101,12 @@ describe('a course many plans use', () => {
     expect(trees.getAttribute('href')).toBe('/interviews');
     expect(read(trees.parentElement)).toMatch(/^Asked atNorthwind, Tallgrass, Company 3·/);
     expect(rows.querySelector('[data-asked-at="linked-lists"]')).toBeNull();
-    // A row nobody reports keeps today's end, the count alone.
-    const today = page({ mine: freshMine, drawn: { view: 'squares' } }).querySelector('.max-sm\\:hidden ul')!;
-    const endOf = (list: Element, index: number) =>
-      list.querySelectorAll(':scope > li')[index]?.lastElementChild?.outerHTML;
-    const linked = [...rows.querySelectorAll(':scope > li')].findIndex((row) =>
-      row.textContent?.includes('Linked lists'),
-    );
-    expect(linked).toBeGreaterThanOrEqual(0);
-    expect(endOf(rows, linked)).toBe(endOf(today, linked));
+    // A row nobody reports keeps the end it had before "Asked at" came to the Squares view: one span, the count alone.
+    const linked = [...rows.querySelectorAll(':scope > li')].find((row) => row.textContent?.includes('Linked lists'));
+    const end = linked?.lastElementChild;
+    expect(end?.tagName).toBe('SPAN');
+    expect(end?.getAttribute('class')).toBe('text-sm whitespace-nowrap text-muted-foreground');
+    expect(end?.querySelector('a, [data-asked-at]')).toBeNull();
   });
 
   it('names one company alone, and a course no plan uses has no line', () => {

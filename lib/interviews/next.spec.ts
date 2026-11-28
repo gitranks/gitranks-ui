@@ -39,6 +39,9 @@ describe('the connecting screen after a part, with lessons next', () => {
     expect(screen.strip.round?.number).toBe(3);
     expect(screen.strip.parts).toEqual([true, false, false]);
     expect(screen.strip.words).toEqual({ number: 1, tail: ' of 3 parts done' });
+    // A phone names the part just done, with its lessons.
+    expect(screen.strip.part?.name).toBe('Graphs');
+    expect(screen.strip.part?.words.tail).toMatch(/^ of \d+ learned$/);
   });
 
   it('draws the rounds on one line: two passed, the one the person is in, the rest ahead', () => {

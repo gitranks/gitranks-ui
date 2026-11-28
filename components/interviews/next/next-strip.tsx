@@ -39,14 +39,28 @@ function Crumbs({ crumbs, className }: { crumbs: readonly Crumb[]; className?: s
   );
 }
 
+/** The strip's words: a number in figures, then the rest ("3 of 4 parts done", "11 of 11 learned"). */
+function StripWords({ words, className }: { words: NextStripState['words']; className?: string }) {
+  return (
+    <span className={cn('whitespace-nowrap', className)}>
+      {words.number === null ? null : (
+        <span className="font-mono font-semibold text-foreground tabular-nums">{words.number}</span>
+      )}
+      {words.tail}
+    </span>
+  );
+}
+
 /**
  * The strip of the connecting screen, under the site's header: the way back (Interviews, the plan, the round of the
  * part just done) and, on the right, the round's parts as squares with how many are done. On a phone the way back is
- * short ("Northwind interview / Round 3 · Coding interviews") and the squares give way to the words.
+ * short and names the part just done ("Northwind interview / Graphs"), with its lessons ("11 of 11 learned").
  */
 export function NextStrip({ plan, strip }: { plan: InterviewPlanPage; strip: NextStripState | null }) {
   const planPath = interviewPlanPath(plan.company.slug, plan.slug);
   const here: Crumb[] = strip?.round ? [{ label: `Round ${strip.round.number} · ${strip.round.title}` }] : [];
+  // A phone names the part just done; with no such part, the round.
+  const phone: Crumb[] = strip?.part ? [{ label: strip.part.name }] : here;
   return (
     <div className="border-b bg-background" data-player-strip="" data-next-strip="">
       <div className="mx-auto flex min-h-11 w-full max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2.5">
@@ -60,10 +74,18 @@ export function NextStrip({ plan, strip }: { plan: InterviewPlanPage; strip: Nex
         />
         <Crumbs
           className="sm:hidden"
-          crumbs={[{ label: `${plan.company.name} interview`, href: here.length ? planPath : undefined }, ...here]}
+          crumbs={[{ label: `${plan.company.name} interview`, href: phone.length ? planPath : undefined }, ...phone]}
         />
+        {strip?.part?.words.tail ? (
+          <span className="text-sm text-muted-foreground sm:hidden" data-next-part-words="">
+            <StripWords words={strip.part.words} />
+          </span>
+        ) : null}
         {strip?.parts.length ? (
-          <span className="flex items-center gap-3 text-sm text-muted-foreground" data-next-parts="">
+          <span
+            className={cn('flex items-center gap-3 text-sm text-muted-foreground', strip.part && 'max-sm:hidden')}
+            data-next-parts=""
+          >
             <span className="flex items-center gap-1.5 max-sm:hidden" aria-hidden="true">
               {strip.parts.map((done, index) => (
                 // Squares never move: the index is the part.
@@ -74,12 +96,7 @@ export function NextStrip({ plan, strip }: { plan: InterviewPlanPage; strip: Nex
                 />
               ))}
             </span>
-            <span className="whitespace-nowrap">
-              {strip.words.number === null ? null : (
-                <span className="font-mono font-semibold text-foreground tabular-nums">{strip.words.number}</span>
-              )}
-              {strip.words.tail}
-            </span>
+            <StripWords words={strip.words} />
           </span>
         ) : null}
       </div>

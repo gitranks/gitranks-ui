@@ -120,8 +120,10 @@ describe("a company's page for a visitor (the full case)", () => {
     expect(facts[4].textContent).toBe(
       'How long it takesCandidates report4 to 8 weeks. From the first call to the offer.',
     );
-    expect(buttonIn(hires, '4 sources')).not.toBeNull();
+    // The page's one line of sources: every source of the page, the foot line's number.
+    expect(buttonIn(hires, '8 sources')).not.toBeNull();
     expect(buttonIn(hires, 'This is wrong')).not.toBeNull();
+    expect(host.querySelectorAll('[data-sources-in-place]')).toHaveLength(1);
     expect(hires.querySelector('[data-company-door]')).toBeNull();
   });
 
@@ -151,7 +153,7 @@ describe("a company's page for a visitor (the full case)", () => {
       'Using AI in our interviewscareers.northwind.example · Feb 2026AI tools are not allowed in live rounds.',
     ]);
     expect(official.querySelector('[data-source="o1"] a')?.getAttribute('target')).toBe('_blank');
-    expect(buttonIn(official, 'This is wrong')).not.toBeNull();
+    expect(buttonIn(official, 'This is wrong')).toBeNull();
   });
 
   it("leads to Learn's courses with the name typed, and to its open-source projects", async () => {
@@ -185,35 +187,40 @@ describe("a company's page for a visitor (the full case)", () => {
 });
 
 describe('the sources and "This is wrong" in place', () => {
-  it('opens the sources under their section, and the line on what they disagree on under the last section of facts', async () => {
+  it('opens every source of the page under how the company hires, with the line on what they disagree on', async () => {
     await draw(northwindPage);
     const hires = section('process') as HTMLElement;
-    await press(buttonIn(hires, '4 sources'));
+    await press(buttonIn(hires, '8 sources'));
     expect(hires.textContent).toContain('Where these facts come from');
+    expect(hires.querySelectorAll('[data-source-row], li').length).toBeGreaterThan(0);
     expect(hires.textContent).toContain('We read these on 26 Nov 2026 and wrote the facts in our own words.');
-    expect(hires.textContent).not.toContain('Sources disagree');
-    const values = section('values') as HTMLElement;
-    await press(buttonIn(values, '2 sources'));
-    expect(values.textContent).toContain(
+    expect(hires.textContent).toContain(
       'Sources disagree on 3 points, for example whether the team match comes before or after the decision.',
     );
+    for (const name of ['values', 'official']) {
+      const other = section(name) as HTMLElement;
+      expect(
+        [...other.querySelectorAll('button')].some((button) => /sources?$|wrong$/.test(button.textContent ?? '')),
+      ).toBe(false);
+    }
   });
 
-  it('puts the line on disagreements under how the company hires when the values name no source to open', async () => {
-    await draw({ ...northwindPage, values: northwindPage.values.map((value) => ({ ...value, sources: ['nowhere'] })) });
-    const values = section('values') as HTMLElement;
-    expect(buttonIn(values, 'This is wrong')).not.toBeNull();
-    expect([...values.querySelectorAll('button')].some((button) => /sources?$/.test(button.textContent ?? ''))).toBe(
-      false,
-    );
-    const hires = section('process') as HTMLElement;
-    await press(buttonIn(hires, '4 sources'));
-    expect(hires.textContent).toContain('Sources disagree on 3 points');
+  it('moves the line under what the company looks for when it states nothing on how it hires', async () => {
+    await draw({ ...northwindPage, process: [], timeline: null });
+    expect(host.querySelectorAll('[data-sources-in-place]')).toHaveLength(1);
+    expect(buttonIn(section('values') as HTMLElement, '8 sources')).not.toBeNull();
+  });
+
+  it("moves the line under the company's own pages when it has no facts at all", async () => {
+    await draw({ ...northwindPage, process: [], timeline: null, values: [], course: null });
+    expect(host.querySelectorAll('[data-sources-in-place]')).toHaveLength(1);
+    expect(host.querySelector('[data-sources-in-place="official"]')).not.toBeNull();
+    expect(buttonIn(section('official') as HTMLElement, 'This is wrong')).not.toBeNull();
   });
 
   it('draws the sources line quiet while closed and strong while open', async () => {
     await draw(northwindPage);
-    const toggle = buttonIn(section('process') as HTMLElement, '4 sources');
+    const toggle = buttonIn(section('process') as HTMLElement, '8 sources');
     expect(toggle?.className).toContain('text-muted-foreground');
     expect(toggle?.className).not.toContain('font-semibold');
     await press(toggle);
@@ -221,11 +228,11 @@ describe('the sources and "This is wrong" in place', () => {
   });
 
   it.each([
-    ['process', 'process'],
-    ['values', 'values'],
-    ['official', 'official'],
-  ])('sends a report from the %s section with its key and no plan', async (name, fact) => {
-    await draw(northwindPage);
+    ['process', 'process', northwindPage],
+    ['values', 'values', { ...northwindPage, process: [], timeline: null }],
+    ['official', 'official', { ...northwindPage, process: [], timeline: null, values: [], course: null }],
+  ])('sends a report from under the %s section with its key and no plan', async (name, fact, page) => {
+    await draw(page);
     const part = section(name) as HTMLElement;
     await press(buttonIn(part, 'This is wrong'));
     const field = part.querySelector('textarea') as HTMLTextAreaElement;
@@ -257,7 +264,7 @@ describe("a company's page, the small case", () => {
       '/learn/courses?q=Tallgrass',
     );
     expect(text()).toContain('Tallgrass states');
-    expect(text()).toContain('1 source');
+    expect(buttonIn(section('process') as HTMLElement, '3 sources')).not.toBeNull();
   });
 
   it("moves the course's door under how the company hires when there are no values", async () => {

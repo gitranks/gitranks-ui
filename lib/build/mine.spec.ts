@@ -235,7 +235,9 @@ describe('My builds: the lists', () => {
   it('names the optional parts built, and when the gold test opens', () => {
     const [row] = viewOf(mineBoardGoldOpensOn).built;
     expect(row.meta).toEqual(['TypeScript', 'built 26 Nov', '9 of 10 in the test', '2 of 5 optional parts']);
-    expect(row.gold).toBe('The gold test opens on 3 Dec. We will email you that day, unless your Build reminders are off.');
+    expect(row.gold).toBe(
+      'The gold test opens on 3 Dec. We will email you that day, unless your Build reminders are off.',
+    );
     const one = viewOf({ ...mineBoardGoldOpensOn, built: [{ ...mineBoardGoldOpensOn.built[0], partsOf: 1 }] });
     expect(one.built[0].meta.at(-1)).toBe('the optional part built');
   });
@@ -244,7 +246,9 @@ describe('My builds: the lists', () => {
     const [row] = viewOf(mineBoardNoMark).built;
     expect(row.meta).toEqual(['Python', 'built 20 Nov', '7 of 10 in the test']);
     expect([row.repeated, row.answeredEveryStep]).toEqual([false, false]);
-    expect(row.gold).toBe('The gold test opens on 27 Nov. We will email you that day, unless your Build reminders are off.');
+    expect(row.gold).toBe(
+      'The gold test opens on 27 Nov. We will email you that day, unless your Build reminders are off.',
+    );
   });
 
   it('gives a project built and repeated both marks', () => {

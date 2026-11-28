@@ -46,8 +46,8 @@ export const ABOUT_FACTS: readonly { title: string; text: string }[] = [
     text: 'We write every fact in our own words. We do not copy interview questions.',
   },
   {
-    title: 'Checked again',
-    text: 'We check the facts again regularly. Every page of a company says the day its facts were last checked, and a fact whose newest source is more than two years old is taken down.',
+    title: 'The day of the check',
+    text: 'Every page of a company says the day its facts were last checked. A fact whose newest source is more than two years old leaves the page.',
   },
   {
     title: 'Not official',
@@ -57,7 +57,7 @@ export const ABOUT_FACTS: readonly { title: string; text: string }[] = [
 
 /** What is kept about the person, in one paragraph. */
 export const ABOUT_KEPT =
-  'We keep which plans you started and what you finished in them. Your interview plans are not publicly visible. They are not on your profile, on your Skills page or in a share picture.';
+  'We keep the plans you started and when, when you finished or stopped one and why you stopped it, if you said, and each “This is wrong” you sent, with its note. When you learn a lesson inside a plan, Learn keeps which plan it was in. We keep these until you remove them. Your interview plans are not publicly visible. They are not on your profile, on your Skills page or in a share picture, and a report never shows your name.';
 
 /** The questions, each opening its answer in place. */
 export const ABOUT_QUESTIONS: readonly { question: string; answer: string }[] = [
@@ -74,7 +74,7 @@ export const ABOUT_QUESTIONS: readonly { question: string; answer: string }[] = 
   {
     question: 'Do the lessons of a plan count in Learn?',
     answer:
-      'Yes. A lesson you learn in a plan is learned in Learn too. It is not repeated while its course is not started. When you start that course, these lessons come back to repeat three days later.',
+      'Yes, once you start their course in Learn. Until then the course looks new there, and these lessons are not repeated. When you start it, they count as learned and come back to repeat three days later.',
   },
   {
     question: 'What if a fact is wrong?',

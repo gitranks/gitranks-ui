@@ -7,6 +7,7 @@ import type {
   HeroStatus,
   HeroWeek,
 } from './admin.types';
+import { monthShort } from '@/lib/packages/downloads-month';
 import { REGISTRIES, registryOfApi } from '@/lib/packages/registries';
 import { type ApiHeroUsageFacts, type HeroUsage, heroUsageOf } from '@/lib/unsung-hero/hero-usage';
 
@@ -87,11 +88,17 @@ export function usageCell(usage: HeroUsage): string {
   return usage.dependents ? `used by ${full(usage.dependents)}` : '—';
 }
 
-/** The downloads column's header for one registry's rows: by their period, or none for a registry with no counts. */
-export function downloadsHeader(usages: readonly HeroUsage[]): string | null {
+/**
+ * The downloads column's header for one registry's rows: by their period, the month named where the registry's ranking
+ * gives it ("Downloads in Nov 2026"), or none for a registry with no counts.
+ */
+export function downloadsHeader(usages: readonly HeroUsage[], month?: string | null): string | null {
   const periods = new Set(usages.map(({ downloadsPer }) => downloadsPer));
   if (periods.size === 1 && periods.has('week')) return 'Weekly downloads';
-  if (periods.size === 1 && periods.has('month')) return 'Monthly downloads';
+  if (periods.size === 1 && periods.has('month')) {
+    const short = monthShort(month);
+    return short ? `Downloads in ${short}` : 'Monthly downloads';
+  }
   if (periods.size === 1 && periods.has(null)) return null;
   return 'Downloads';
 }

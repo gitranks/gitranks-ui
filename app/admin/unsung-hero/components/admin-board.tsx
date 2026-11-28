@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import type { DownloadsMonths } from '../admin.types';
 import type { AdminNotice, AdminState } from '../admin-state';
 import { ApplicationsTable } from './applications';
 import { OptOutsTable, PastTable } from './past';
@@ -43,8 +44,11 @@ export function AdminBoard({
   onScheduleApplication,
   dialog,
   tab = 'shortlist',
+  downloadsMonths = {},
 }: Readonly<{
   state: AdminState;
+  /** The month each registry's downloads ranking is of, for the downloads columns' heads. */
+  downloadsMonths?: DownloadsMonths;
   action?: PressAction;
   pending?: boolean;
   onSchedule?: (repoGithubId: string) => void;
@@ -87,6 +91,7 @@ export function AdminBoard({
             action={action}
             pending={pending}
             onSchedule={onSchedule}
+            downloadsMonths={downloadsMonths}
           />
         </TabsContent>
         <TabsContent value="applications">

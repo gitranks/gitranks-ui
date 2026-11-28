@@ -283,6 +283,16 @@ describe('the board', () => {
       <ShortlistTable shortlist={board.shortlist.filter(({ package: p }) => p.registry === 'PYPI')} builtAt={null} />,
     );
     expect(text(pypiRows)).toContain('Monthly downloads');
+    // With the month its ranking is of, the column names it.
+    const named = renderToStaticMarkup(
+      <ShortlistTable
+        shortlist={board.shortlist.filter(({ package: p }) => p.registry === 'PYPI')}
+        builtAt={null}
+        downloadsMonths={{ PYPI: '2026-11' }}
+      />,
+    );
+    expect(text(named)).toContain('Downloads in Nov 2026');
+    expect(text(named)).not.toContain('Monthly downloads');
     expect(text(pypiRows)).toContain('py-dev/zope-interface PyPI · zope.interface');
     expect(text(pypiRows)).toContain('4.5M a month');
   });

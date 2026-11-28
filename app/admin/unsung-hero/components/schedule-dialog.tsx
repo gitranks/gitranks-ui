@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { HeroCandidate, HeroLiveCheck } from '../admin.types';
+import type { DownloadsMonths, HeroCandidate, HeroLiveCheck } from '../admin.types';
 import {
   compact,
   downloadsCell,
@@ -37,7 +37,7 @@ const yesNo = (value: boolean | null, yes: string, no: string, unknown = 'Not kn
   value === null ? unknown : value ? yes : no;
 
 /** What the live check read, line by line. */
-export function CheckFacts({ check }: Readonly<{ check: HeroLiveCheck }>) {
+export function CheckFacts({ check, month }: Readonly<{ check: HeroLiveCheck; month?: string | null }>) {
   if (check.outcome !== 'FOUND') {
     return (
       <p className="text-sm">{refusalText(check.outcome === 'MISSING' ? 'REPOSITORY_GONE' : 'GITHUB_UNAVAILABLE')}</p>
@@ -65,7 +65,7 @@ export function CheckFacts({ check }: Readonly<{ check: HeroLiveCheck }>) {
       'GitHub links the package',
       check.lookupAnswered ? yesNo(check.linked, 'Yes', 'No') : 'The package lookup did not answer',
     ],
-    [downloadsHeader([usage]) ?? 'Downloads', downloadsCell(usage)],
+    [downloadsHeader([usage], month) ?? 'Downloads', downloadsCell(usage)],
     ['Used by (100+★)', full(check.dependents)],
     ['Opted out before', check.optedOut ? 'Yes' : 'No'],
   ];
@@ -151,6 +151,7 @@ export function ScheduleDialog({
   action,
   pending,
   onClose,
+  downloadsMonths = {},
 }: Readonly<{
   candidate: HeroCandidate;
   /** Scheduling from an application: the live check is kept on it, and Schedule marks it Scheduled. */
@@ -164,6 +165,8 @@ export function ScheduleDialog({
   action?: PressAction;
   pending?: boolean;
   onClose: () => void;
+  /** The month each registry's downloads ranking is of, for the downloads line's name. */
+  downloadsMonths?: DownloadsMonths;
 }>) {
   const check = lastCheck?.check ?? candidate.liveCheck;
   const [packageName, setPackageName] = useState(check?.package.name ?? candidate.package.name);
@@ -232,7 +235,7 @@ export function ScheduleDialog({
             <p className="text-xs text-muted-foreground">
               Checked {stamp(check.at)} for {check.package.name}
             </p>
-            <CheckFacts check={check} />
+            <CheckFacts check={check} month={downloadsMonths[check.package.registry]} />
             <MissLabels
               misses={
                 headsUp

@@ -1,4 +1,4 @@
-import type { HeroCandidate, HeroMiss, HeroSlot } from '../admin.types';
+import type { DownloadsMonths, HeroCandidate, HeroMiss, HeroSlot } from '../admin.types';
 import {
   byRegistryOrder,
   downloadsCell,
@@ -88,8 +88,15 @@ export function registryGroupsOf(shortlist: readonly HeroCandidate[]): { registr
  * (`slots`, by repository) shows the slot's state and week instead, dimmed, with Schedule off. The downloads column
  * follows the registry's period, and is left out for a registry with no download counts.
  */
-function CandidateRows({ rows, slots, action, pending, onSchedule }: Readonly<RowProps & { rows: HeroCandidate[] }>) {
-  const downloadsTitle = downloadsHeader(rows.map(usageOfRow));
+function CandidateRows({
+  rows,
+  slots,
+  action,
+  pending,
+  onSchedule,
+  month,
+}: Readonly<RowProps & { rows: HeroCandidate[]; month?: string | null }>) {
+  const downloadsTitle = downloadsHeader(rows.map(usageOfRow), month);
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
@@ -213,10 +220,13 @@ export function ShortlistTable({
   action,
   pending,
   onSchedule,
+  downloadsMonths = {},
 }: Readonly<
   RowProps & {
     shortlist: HeroCandidate[];
     builtAt: string | null;
+    /** The month each registry's downloads ranking is of, for the downloads column's head. */
+    downloadsMonths?: DownloadsMonths;
   }
 >) {
   const groups = registryGroupsOf(shortlist);
@@ -250,12 +260,12 @@ export function ShortlistTable({
           </div>
           {groups.map(({ registry, rows }) => (
             <TabsContent key={registry} value={registry}>
-              <CandidateRows rows={rows} {...rowProps} />
+              <CandidateRows rows={rows} month={downloadsMonths[registry]} {...rowProps} />
             </TabsContent>
           ))}
         </Tabs>
       ) : groups.length ? (
-        <CandidateRows rows={groups[0].rows} {...rowProps} />
+        <CandidateRows rows={groups[0].rows} month={downloadsMonths[groups[0].registry]} {...rowProps} />
       ) : (
         <p className="px-4 pb-4 text-sm text-muted-foreground">Nobody on the shortlist.</p>
       )}

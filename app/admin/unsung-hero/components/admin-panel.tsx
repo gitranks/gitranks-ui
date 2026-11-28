@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 
 import { pressAdmin } from '../actions';
+import type { DownloadsMonths } from '../admin.types';
 import type { AdminState } from '../admin-state';
 import { weekOptionsOf } from '../admin-weeks';
 import { AdminBoard } from './admin-board';
@@ -25,7 +26,14 @@ function subjectOf(state: AdminState, scheduling: Scheduling | null) {
 }
 
 /** The board in the browser: what the page read, then what each press answered; and the Schedule dialog. */
-export function AdminPanel({ initial }: Readonly<{ initial: AdminState }>) {
+export function AdminPanel({
+  initial,
+  downloadsMonths = {},
+}: Readonly<{
+  initial: AdminState;
+  /** The month each registry's downloads ranking is of, for the downloads columns' heads. */
+  downloadsMonths?: DownloadsMonths;
+}>) {
   const [state, action, pending] = useActionState(pressAdmin, initial);
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
   // The state when the dialog opened: a notice from before it belongs to another press.
@@ -49,6 +57,7 @@ export function AdminPanel({ initial }: Readonly<{ initial: AdminState }>) {
       candidate={candidate}
       applicationId={applicationId}
       lastCheck={sameCheck ? state.check : null}
+      downloadsMonths={downloadsMonths}
       notice={state === openedWith ? null : state.notice}
       weeks={weekOptionsOf(state.board)}
       weeksWithoutHeadsUp={weekOptionsOf(state.board, { headsUp: false })}
@@ -61,6 +70,7 @@ export function AdminPanel({ initial }: Readonly<{ initial: AdminState }>) {
   return (
     <AdminBoard
       state={state}
+      downloadsMonths={downloadsMonths}
       action={action}
       pending={pending}
       onSchedule={(repoGithubId) => {

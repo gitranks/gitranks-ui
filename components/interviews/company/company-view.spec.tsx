@@ -192,7 +192,10 @@ describe('the sources and "This is wrong" in place', () => {
     const hires = section('process') as HTMLElement;
     await press(buttonIn(hires, '8 sources'));
     expect(hires.textContent).toContain('Where these facts come from');
-    expect(hires.querySelectorAll('[data-source-row], li').length).toBeGreaterThan(0);
+    // The first four show, then "4 more sources" opens the rest: all eight of the page.
+    expect(hires.querySelectorAll('[data-source]')).toHaveLength(4);
+    await press(buttonIn(hires, '4 more sources'));
+    expect(hires.querySelectorAll('[data-source]')).toHaveLength(8);
     expect(hires.textContent).toContain('We read these on 26 Nov 2026 and wrote the facts in our own words.');
     expect(hires.textContent).toContain(
       'Sources disagree on 3 points, for example whether the team match comes before or after the decision.',

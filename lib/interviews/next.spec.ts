@@ -44,6 +44,24 @@ describe('the connecting screen after a part, with lessons next', () => {
     expect(screen.strip.part?.words.tail).toMatch(/^ of \d+ learned$/);
   });
 
+  it("counts the part's lessons on a phone when none is learned, and names no part the plan does not hold", () => {
+    const mine = {
+      ...nextAfterPart.mine,
+      rounds: nextAfterPart.mine.rounds.map((round) => ({
+        ...round,
+        items: round.items.map((item) => (item.key === 'algorithms/graphs' ? { ...item, done: 0 } : item)),
+      })),
+    };
+    const fresh = nextScreenOf(northwindSeniorPlan, { ...nextAfterPart, mine }, 'algorithms/graphs');
+    const graphs = northwindSeniorPlan.rounds[2].items.find((item) => item.key === 'algorithms/graphs');
+    expect(fresh.strip.part?.words).toEqual({
+      number: null,
+      tail: `${graphs?.type === 'lessons' ? graphs.lessons : 0} lessons`,
+    });
+    // A part the plan does not hold: the phone keeps the round.
+    expect(nextScreenOf(northwindSeniorPlan, nextAfterPart, 'algorithms/trees').strip.part).toBeNull();
+  });
+
   it('draws the rounds on one line: two passed, the one the person is in, the rest ahead', () => {
     expect(screen.marks.map((mark) => mark.point)).toEqual(['done', 'done', 'here', 'plain', 'plain']);
     expect(screen.marks.slice(0, -1).map((mark) => mark.below)).toEqual(['solid', 'solid', 'grey', 'grey']);

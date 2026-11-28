@@ -213,7 +213,7 @@ export type RefreshDialogKind = keyof typeof REFRESH_MESSAGES;
 export const PACKAGE_DEAL: RefreshMessage = {
   ...REFRESH_MESSAGES.deal,
   closing: [
-    'Then we refresh {name} now and every day for the next 7 days: downloads, releases, and the stars of the repositories that use it.',
+    'Then we refresh {name} now and every day for the next 7 days: releases, and the stars of the repositories that use it.',
     'You can also update up to 3 repos or packages daily.',
   ],
   note: 'Don’t want to star? Add a GitRanks badge to the README of {repository}. While the badge is there, we update this package every day. No sign-in, no 7-day limit.',

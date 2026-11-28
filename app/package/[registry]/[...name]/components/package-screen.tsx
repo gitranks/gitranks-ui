@@ -9,7 +9,7 @@ import { buildPackageSummary, formatCountLong } from '../utils/package-summary';
 import DownloadsChart from './downloads-chart';
 import { PackageBadgeSection } from './package-badge-section';
 import { PackageDependentsList } from './package-dependents-list';
-import { PackageDownloadsCard } from './package-downloads-card';
+import { hasDownloadsMonth, PackageDownloadsCard } from './package-downloads-card';
 import { hasRanks, PackageRanksCard } from './package-ranks-card';
 import { PackageUpdatesButton } from './package-updates-button';
 import { ProfileCard, ProfileCardsGrid, ProfileSection } from '@/app/profile/[login]/components/profile-card';
@@ -20,7 +20,7 @@ import {
   PageContainer,
 } from '@/app/profile/[login]/components/profile-page-backbone';
 import { ProfileSummary } from '@/app/profile/[login]/components/profile-summary';
-import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
+import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
@@ -28,15 +28,8 @@ import { FollowSlot } from '@/components/package-follow/follow-slot';
 import { Pill } from '@/components/pill/pill';
 import { RepoLink } from '@/components/repo-link/repo-link';
 import type { PackagePage } from '@/graphql/package-page';
-import {
-  DOWNLOADS_UNIT_TEXT,
-  type DownloadsUnit,
-  downloadsUnitOf,
-  REGISTRIES,
-  type RegistryId,
-  registryOf,
-  spelledNameOf,
-} from '@/lib/packages/registries';
+import { dependentsReadText, downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
+import { downloadsUnitOf, REGISTRIES, type RegistryId, registryOf, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 
@@ -208,10 +201,9 @@ const EmptyState: FC<{ title?: string; text: string }> = ({ title, text }) => (
   </ProfileCard>
 );
 
-/** Who uses it, before anybody with 100+ stars does: when the next read is, and Follow to hear when one starts. */
-const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg }) => {
+/** Who uses it, before anybody with 100+ stars does: when it was read and is read next, and Follow to hear when one starts. */
+const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
   const spelled = spelledNameOf(pkg);
-  const next = formatDay(pkg.nextDependentsReadAt);
   return (
     <ProfileCard className="flex-row flex-wrap items-center justify-between gap-4">
       <div className="flex min-w-0 flex-[1_1_18rem] items-start gap-3">
@@ -221,7 +213,10 @@ const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, 
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="font-medium [overflow-wrap:anywhere]">{`No repository with 100+ stars uses ${spelled} directly yet`}</p>
           <p className="text-sm text-muted-foreground">
-            {`We read every repository with 100+ stars once a month${next ? `; the next read is on ${next}` : ''}. Follow to hear when one starts using it.`}
+            We read every repository with 100+ stars once a month. Follow to hear when one starts using it.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {dependentsReadText(pkg.dependentsReadAt, pkg.nextDependentsReadAt, now)}
           </p>
         </div>
       </div>
@@ -233,21 +228,21 @@ const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, 
 const DEPENDENTS_NOT_LOADED = 'Could not load the repositories. Try again in a few minutes.';
 
 const COUNTED =
-  "Counted from each repository's own manifests, workspaces included. Lockfiles, forks, and examples, docs or test folders don't count. We read every repository with 100+ stars once a month";
+  "Counted from each repository's own manifests, workspaces included. Lockfiles, forks, and examples, docs or test folders don't count. We read every repository with 100+ stars once a month.";
 
 /**
  * Who uses it: how many and their stars in the title, "Hide archived" beside it, the list with "Show more" and how it is
  * counted; with none yet, when the next read is and Follow.
  */
-const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg }) => {
+const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
   const { manifest } = registryOf(registry);
   const { name, dependentsCount: count, dependentsStars: stars, dependents } = pkg;
-  const read = shortDate(pkg.dependentsReadAt);
+  const read = dependentsReadText(pkg.dependentsReadAt, pkg.nextDependentsReadAt, now);
 
   if (count === 0) {
     return (
       <ProfileSection id="used-by" title="Used by">
-        <UsedByNone registry={registry} pkg={pkg} />
+        <UsedByNone registry={registry} pkg={pkg} now={now} />
       </ProfileSection>
     );
   }
@@ -288,8 +283,7 @@ const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg 
       intro={intro}
       footer={
         <p className="text-xs text-muted-foreground">
-          {COUNTED}
-          {read ? `; last read ${read}.` : '.'}{' '}
+          {`${COUNTED} ${read}.`}{' '}
           <Link href={PACKAGE_METHODOLOGY_PATH} prefetch={false} className="text-link underline">
             How we count
           </Link>
@@ -299,22 +293,19 @@ const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg 
   );
 };
 
-/**
- * Its downloads over the last year in its registry's unit, with their total: weekly over the last 52 weeks, or monthly
- * over the last 12 months (the months read so far, on a shorter history).
- */
+/** Its downloads by calendar month over the last year, with their total, and when the next month arrives. */
 const Downloads: FC<{
   registry: RegistryId;
-  unit: DownloadsUnit;
   downloads: NonNullable<PackagePage['downloads']>;
-}> = ({ registry, unit, downloads }) => {
-  const { points, total, totalLabel, range } = downloadsHistoryOf(unit, downloads);
-  const adjective = DOWNLOADS_UNIT_TEXT[unit].adjective;
-  const from = `${adjective[0].toUpperCase()}${adjective.slice(1)} downloads from ${REGISTRIES[registry].label}`;
+  now: Date;
+}> = ({ registry, downloads, now }) => {
+  const { points, total, totalLabel, range } = downloadsHistoryOf(downloads);
+  const from = `Downloads from ${REGISTRIES[registry].label} by calendar month`;
+  const next = downloadsNextUpdateText(downloads.nextAt, now);
   return (
     <ProfileCard className="gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-base font-semibold">{`Downloads by ${unit}`}</h2>
+        <h2 className="text-base font-semibold">Downloads by month</h2>
         <p className="text-sm">
           <span className="font-mono font-semibold tabular-nums">{formatCountLong(total)}</span>{' '}
           <span className="text-muted-foreground">{totalLabel}</span>
@@ -324,38 +315,43 @@ const Downloads: FC<{
         <div className="h-[220px]">
           <DownloadsChart
             points={points}
-            unit={unit}
             label={`${from}${range ? `, ${range}` : ''}: ${formatCountLong(total)} ${totalLabel}`}
           />
         </div>
       )}
       {range && (
         <p className="text-xs text-muted-foreground">
-          {`${from}, `}
-          {range}.
+          {`${from}, ${range}`}
+          {next ? ` · ${next}` : ''}
         </p>
       )}
     </ProfileCard>
   );
 };
 
-/** "Downloads from npm through Nov 16, 2026 · Dependents read Nov 16, 2026, next read Dec 1, 2026". */
-function dataLineOf(registry: RegistryId, pkg: PackagePage): string {
-  // A registry with no download counts has no downloads to date.
-  const through = downloadsUnitOf(registry) && pkg.downloads && shortDate(pkg.downloads.through);
-  const read = shortDate(pkg.dependentsReadAt);
-  const next = shortDate(pkg.nextDependentsReadAt);
+/**
+ * "Downloads from npm in November 2026 · Next update January 3, 2027 · Dependents read November 16, 2026 · Next read
+ * starts December 17".
+ */
+function dataLineOf(registry: RegistryId, pkg: PackagePage, now: Date): string {
+  // A registry with no download counts has no month of downloads.
+  const month = downloadsUnitOf(registry) ? monthLong(pkg.downloads?.month?.month) : null;
+  const next = month ? downloadsNextUpdateText(pkg.downloads?.nextAt, now) : null;
+  const read = shortDate(pkg.dependentsReadAt)
+    ? dependentsReadText(pkg.dependentsReadAt, pkg.nextDependentsReadAt, now)
+    : null;
   return [
-    through && `Downloads from ${REGISTRIES[registry].label} through ${through}`,
-    read && `Dependents read ${read}${next ? `, next read ${next}` : ''}`,
+    month && `Downloads from ${REGISTRIES[registry].label} in ${month}`,
+    next,
+    read && `Dependents ${read.charAt(0).toLowerCase()}${read.slice(1)}`,
   ]
     .filter(Boolean)
     .join(' · ');
 }
 
 /** The package in plain sentences, last: what a reader without the cards learns, and when its data was read. */
-const About: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg }) => {
-  const dataLine = dataLineOf(registry, pkg);
+const About: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
+  const dataLine = dataLineOf(registry, pkg, now);
   return (
     <section aria-labelledby="about" className="flex flex-col gap-2 border-t pt-6">
       <h2 id="about" className="text-base font-semibold [overflow-wrap:anywhere]">
@@ -374,9 +370,9 @@ const About: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg }
 
 /**
  * A package's page from its data: on the left its name, Follow, Refresh beside the registry's mark, and its facts; on
- * the right its ranks (once ranked) and downloads, who uses it, its downloads by week (by month on a registry counted
- * so), its badge, and last the package in sentences. A package nobody has read yet shows its name, Refresh and one empty state; while package data cannot
- * be read, one line says so.
+ * the right its ranks (once ranked) and the month's downloads, who uses it, its downloads by month, its badge, and last
+ * the package in sentences. A package nobody has read yet shows its name, Refresh and one empty state; while package
+ * data cannot be read, one line says so.
  */
 export const PackageScreen: FC<PackageScreenProps> = ({ registry, name, pkg, jsonLd, now }) => {
   if (pkg === 'unavailable') {
@@ -431,9 +427,8 @@ export const PackageScreen: FC<PackageScreenProps> = ({ registry, name, pkg, jso
   }
 
   const ranked = hasRanks(pkg.ranks, registry);
-  const unit = downloadsUnitOf(registry);
-  // The downloads card, only on a registry that counts downloads.
-  const downloads = unit ? pkg.downloads : null;
+  // The downloads card and history, only on a registry that counts downloads, once its first month is read.
+  const downloads = downloadsUnitOf(registry) && hasDownloadsMonth(pkg.downloads) ? pkg.downloads : null;
 
   return (
     <Frame
@@ -456,13 +451,15 @@ export const PackageScreen: FC<PackageScreenProps> = ({ registry, name, pkg, jso
       {(ranked || downloads) && (
         <ProfileCardsGrid className="grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]">
           {ranked && <PackageRanksCard registry={registry} ranks={pkg.ranks} />}
-          {downloads && <PackageDownloadsCard registry={registry} downloads={downloads} repo={pkg.repo} />}
+          {downloads && (
+            <PackageDownloadsCard registry={registry} name={pkg.name} downloads={downloads} repo={pkg.repo} now={now} />
+          )}
         </ProfileCardsGrid>
       )}
-      <UsedBy registry={registry} pkg={pkg} />
-      {pkg.downloads && unit && <Downloads registry={registry} unit={unit} downloads={pkg.downloads} />}
+      <UsedBy registry={registry} pkg={pkg} now={now} />
+      {downloads && <Downloads registry={registry} downloads={downloads} now={now} />}
       <PackageBadgeSection registry={registry} name={pkg.name} now={now} />
-      <About registry={registry} pkg={pkg} />
+      <About registry={registry} pkg={pkg} now={now} />
     </Frame>
   );
 };

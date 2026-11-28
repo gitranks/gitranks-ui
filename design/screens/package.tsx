@@ -7,6 +7,7 @@ import {
   onBadge,
   quietPackage,
   rankedPackage,
+  spelledPackage,
 } from '@/app/package/[registry]/[...name]/__fixtures__/package';
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import type { PackageFacts } from '@/badge/v3/facts';
@@ -14,6 +15,7 @@ import { packageBig } from '@/badge/v3/fixtures';
 import { packageDealOf } from '@/components/refresh-dialogs/refresh-messages';
 import type { PackagePage } from '@/graphql/package-page';
 import { outcomeView } from '@/lib/follow/follow-copy';
+import type { RegistryId } from '@/lib/packages/registries';
 import { packagePath } from '@/utils/package-paths';
 
 /** A read package's badge data, from its page's: what its Badges card shows tells the page's own story. */
@@ -33,15 +35,9 @@ const badgeFactsOf = (pkg: PackagePage): PackageFacts => ({
   })),
   downloads: pkg.downloads
     ? {
-        through: pkg.downloads.through,
-        lastWeek: pkg.downloads.lastWeek,
-        previousWeek: pkg.downloads.previousWeek,
-        last30Days: pkg.downloads.last30Days,
-        previous30Days: pkg.downloads.previous30Days,
-        last52Weeks: pkg.downloads.last52Weeks,
-        previous52Weeks: pkg.downloads.previous52Weeks ?? null,
+        month: pkg.downloads.month ?? null,
+        nextAt: pkg.downloads.nextAt ?? null,
         perStar: pkg.downloads.perStar ?? null,
-        weeks: pkg.downloads.weeks ?? [],
         months: pkg.downloads.months ?? [],
       }
     : null,
@@ -51,8 +47,8 @@ const badgeFactsOf = (pkg: PackagePage): PackageFacts => ({
 withBadgeFacts(packageBig);
 withBadgeFacts(badgeFactsOf(quietPackage));
 
-const page = (pkg: PackagePage | 'unavailable', name = rankedPackage.name) => (
-  <PackageScreen registry="npm" name={pkg === 'unavailable' ? name : pkg.name} pkg={pkg} now={new Date()} />
+const page = (pkg: PackagePage | 'unavailable', name = rankedPackage.name, registry: RegistryId = 'npm') => (
+  <PackageScreen registry={registry} name={pkg === 'unavailable' ? name : pkg.name} pkg={pkg} now={new Date()} />
 );
 
 const RANKED_PATH = packagePath(rankedPackage.name);
@@ -193,6 +189,13 @@ export const PACKAGE_SCREENS: Screen[] = [
         path: RANKED_PATH,
         height: 800,
         render: () => page('unavailable'),
+      },
+      {
+        id: 'pypi',
+        title: 'A PyPI project: its month, no weekly link',
+        path: packagePath(spelledPackage.name, 'pypi'),
+        height: 1500,
+        render: () => page(spelledPackage, spelledPackage.name, 'pypi'),
       },
       {
         id: 'ranked-phone',

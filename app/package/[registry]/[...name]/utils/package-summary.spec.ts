@@ -11,7 +11,7 @@ describe('buildPackageSummary', () => {
     const parts = buildPackageSummary('npm', rankedPackage, dependentRows[0]);
 
     expect(textOf(parts)).toBe(
-      'react-resize-detector is an npm package downloaded 1,797,999 times last week and 77.9 million times in the last 12 months. 16 repositories with 100+ stars depend on it directly, with 16,429 stars between them; the most-starred is kiali/kiali (3,649 stars). Its source is acme/react-resize-detector (1,302 stars). Latest version 12.3.0, first published November 19, 2015.',
+      'react-resize-detector is an npm package downloaded 7,712,400 times in November 2026 and 80.3 million times in the 12 months to November 2026. 16 repositories with 100+ stars depend on it directly, with 16,429 stars between them; the most-starred is kiali/kiali (3,649 stars). Its source is acme/react-resize-detector (1,302 stars). Latest version 12.3.0, first published November 19, 2015.',
     );
     expect(parts.filter((part) => typeof part !== 'string')).toEqual([
       { text: 'kiali/kiali', href: '/repo/kiali/kiali' },

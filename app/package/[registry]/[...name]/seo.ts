@@ -4,10 +4,10 @@ import { packageRankingFirstOrder } from '@/app/packages/package-rankings';
 import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { SOCIAL_CARD_SIZE, socialCardPath } from '@/badge/v3/links';
 import type { PackageDependent, PackagePage } from '@/graphql/package-page';
+import { monthLong } from '@/lib/packages/downloads-month';
 import { packageMarkdownPath } from '@/lib/packages/package-markdown';
 import {
   DEFAULT_REGISTRY,
-  DOWNLOADS_UNIT_TEXT,
   downloadsCountOf,
   downloadsUnitOf,
   REGISTRIES,
@@ -59,7 +59,9 @@ function buildDescription(registry: RegistryId, pkg: PackagePage): string {
       count > 0
         ? `Used by ${plural(count, 'repository', 'repositories')} with 100+ stars (${plural(stars, 'star', 'stars')} between them).`
         : 'No repository with 100+ stars uses it directly yet.',
-      downloads && unit ? `${formatCount(downloads.last)} downloads ${DOWNLOADS_UNIT_TEXT[unit].last}.` : undefined,
+      downloads && monthLong(downloads.month)
+        ? `${formatCount(downloads.last)} downloads in ${monthLong(downloads.month)}.`
+        : undefined,
       ranksText(registry, pkg.ranks),
       pkg.description || undefined,
     ]
@@ -89,7 +91,7 @@ function buildBreadcrumbs(registry: RegistryId, name: string, url: string) {
 /** The package as a schema.org `SoftwareApplication`. */
 function buildApplication(registry: RegistryId, pkg: PackagePage, url: string) {
   const source = pkg.repo?.nameWithOwner ?? pkg.repositoryName;
-  // Its downloads of the last period its registry counts: last week's, or last month's.
+  // Its downloads in the newest month counted.
   const downloads = downloadsCountOf(downloadsUnitOf(registry), pkg.downloads);
   return {
     '@type': 'SoftwareApplication',

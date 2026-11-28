@@ -58,22 +58,23 @@ describe('PackageScreen', () => {
       'npm package',
       'acme/react-resize-detector 12.3.0 · 125 releases First published Nov 19, 2015 octo-dev, mona MIT license',
       'Ranks on npm Beta All ranks #1,234 ↑6 Downloads #40 Dependents’ stars #230 ↓2 Dependents',
-      '1,797,999 in the week to Nov 16',
-      '1,381 downloads a week per GitHub star of its repository',
+      'Downloads Weekly on npm ↗ 7,712,400 in November 2026 ↑3% vs October ↑34% vs November 2025',
+      '5,924 downloads a month per GitHub star of its repository · Next update January 3, 2027',
       'Used by 16 repositories with 100+ stars 16,429 stars between them · direct dependents, in their own package.json Hide archived',
       'notea-org/notea Archived',
       'package.json +2',
       '1–2 of 16',
-      'last read Nov 16, 2026. How we count',
-      'Downloads by week 77.9 million in the last 12 months',
-      'Weekly downloads from npm, Nov 17, 2025 – Nov 16, 2026.',
+      'once a month. Read November 16, 2026 · Next read starts December 17. How we count',
+      'Downloads by month 80.3 million in the 12 months to November 2026',
+      'Downloads from npm by calendar month, Dec 2025 – Nov 2026 · Next update January 3, 2027',
       'About react-resize-detector react-resize-detector is an npm package downloaded',
-      'Downloads from npm through Nov 16, 2026 · Dependents read Nov 16, 2026, next read Dec 1, 2026',
+      'Downloads from npm in November 2026 · Next update January 3, 2027 · Dependents read November 16, 2026 · Next read starts December 17',
     ]) {
       expect(page, fact).toContain(fact);
     }
+    expect(page).not.toMatch(/a week|last week|Week view/);
     expect(page).not.toContain('Registry');
-    expect(page.indexOf('Used by')).toBeLessThan(page.indexOf('Downloads by week'));
+    expect(page.indexOf('Used by')).toBeLessThan(page.indexOf('Downloads by month'));
     expect(page.lastIndexOf('About react-resize-detector')).toBeGreaterThan(page.indexOf('How we count'));
     expect(headers(html)).toEqual(['#', 'Repository', 'Declared in', 'Version', 'Stars']);
     expect(hrefs(html)).toEqual(
@@ -83,10 +84,11 @@ describe('PackageScreen', () => {
         '/packages/npm/dependents/3',
         '/packages/npm/downloads/1',
         '/methodology/packages',
+        'https://www.npmjs.com/package/react-resize-detector',
       ]),
     );
     expect(html).toContain(
-      'data-chart="Weekly downloads from npm, Nov 17, 2025 – Nov 16, 2026: 77.9 million in the last 12 months"',
+      'data-chart="Downloads from npm by calendar month, Dec 2025 – Nov 2026: 80.3 million in the 12 months to November 2026"',
     );
     expect(html).toContain('application/ld+json');
   });
@@ -108,10 +110,10 @@ describe('PackageScreen', () => {
     expect(hrefs(html)).not.toContain('/repo/nebula/ui');
     expect(page).toContain('a, b, c, d, e and 4 more');
     expect(page).toContain(
-      'Used by No repository with 100+ stars uses @nebula/ui directly yet We read every repository with 100+ stars once a month; the next read is on December 1, 2026. Follow to hear when one starts using it.',
+      'Used by No repository with 100+ stars uses @nebula/ui directly yet We read every repository with 100+ stars once a month. Follow to hear when one starts using it. Read November 16, 2026 · Next read starts December 17',
     );
     expect(html).toContain('data-follow="used-by-empty" data-label="@nebula/ui"');
-    expect(page).not.toContain('downloads a week per GitHub star');
+    expect(page).not.toContain('per GitHub star');
     expect(html).not.toContain('<table');
   });
 

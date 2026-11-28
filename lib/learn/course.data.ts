@@ -9,6 +9,7 @@ import type {
   LearnLessonFixesListed,
   LearnLessonListItem,
 } from './course';
+import { listedCoursesOf } from './course';
 import {
   LearnCourseDocument,
   LearnCoursesDocument,
@@ -39,15 +40,17 @@ const isMissingAnswer = (failure: unknown) => {
 
 /**
  * Every live course, as the list shows them; cached under the list's tag: for hours when there are some, for minutes
- * when there are none (no course live yet, or a deploy in between). A failed read throws, and nothing is kept.
+ * when there are none (no course live yet, or a deploy in between). A course with no published lesson yet is not
+ * listed (`listedCoursesOf`). A failed read throws, and nothing is kept.
  */
 export async function loadLearnCourses(): Promise<LearnCourseCard[]> {
   'use cache';
   cacheTag(LEARN_COURSES_TAG);
   const { learnCourses } = await graphqlDirect(LearnCoursesDocument, {}, { source: 'ssr' });
-  if (learnCourses.length) cacheLife('hours');
+  const listed = listedCoursesOf(learnCourses);
+  if (listed.length) cacheLife('hours');
   else cacheLife('minutes');
-  return learnCourses;
+  return listed;
 }
 
 /** Every live lesson, for the search of all courses; cached as the courses are, under the list's tag. */

@@ -104,22 +104,27 @@ export function coursesWithInterviewsOf(
 export const sectionCompaniesOf = (interviews: CoursesInterviews | null) =>
   new Map((interviews?.section ?? []).flatMap(({ course, company }) => (company ? [[course.slug, company]] : [])));
 
-/** With more courses than this, the section Interviews shows Interview skills and the top five's, then a button. */
+/**
+ * With more companies' courses than this, the section Interviews shows its topic courses and the top five's, then a
+ * button. Topic courses (Interview skills) never count: they always show.
+ */
 export const INTERVIEWS_SECTION_SHOWN_UP_TO = 12;
 
 /**
- * The courses the section Interviews shows. With a search, or up to 12 courses: every one. Else the courses of no
- * company (Interview skills), then those of the top five companies in their order; the rest wait for the button.
- * `all`, once the button is pressed: the same courses first, where they were, then the rest in the answer's order.
+ * The courses the section Interviews shows. With a search, or up to 12 companies' courses: every one. Else the courses
+ * of no company (Interview skills and the other topic courses), then those of the top five companies in their order;
+ * the rest wait for the button. `all`, once the button is pressed: the same courses first, where they were, then the
+ * rest in the answer's order.
  */
 export function interviewsSectionShownOf(
   found: readonly FoundCourse[],
   interviews: CoursesInterviews | null,
   { searched, all = false }: { searched: boolean; all?: boolean },
 ): readonly FoundCourse[] {
-  if (searched || found.length <= INTERVIEWS_SECTION_SHOWN_UP_TO || !interviews) return found;
+  if (searched || !interviews) return found;
   const companyOf = sectionCompaniesOf(interviews);
   const general = found.filter(({ course }) => !companyOf.has(course.slug));
+  if (found.length - general.length <= INTERVIEWS_SECTION_SHOWN_UP_TO) return found;
   const top = interviews.top.flatMap((company) =>
     found.filter(({ course }) => companyOf.get(course.slug)?.slug === company.slug),
   );

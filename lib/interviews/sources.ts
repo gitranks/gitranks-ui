@@ -113,3 +113,23 @@ export const sourcesOfFacts = (
     facts.flatMap((fact) => fact.sources),
     sources,
   );
+
+/**
+ * What a fact of how a company hires (`process/...`) says, as one clean sentence. The research gives it a short value
+ * ("yes", "both", "banned, with one pilot round") and a note that says it in full: the note alone is shown. With no
+ * note, the value is written as a sentence ("12 months."). Null for any other fact, which is written as it was.
+ */
+export function processFactWordsOf(fact: { key: string; value: string | null; note: string | null }): string | null {
+  if (!fact.key.startsWith('process/')) return null;
+  const note = fact.note?.trim();
+  if (note) return note;
+  const raw = fact.value?.trim();
+  if (!raw) return null;
+  // A value written as a slug ("video-with-one-step-in-person") reads as words.
+  const value = /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(raw) ? raw.replaceAll('-', ' ') : raw;
+  // A capital first letter, unless the word is written in capitals already ("iOS" stays).
+  const [first = '', second = ''] = Array.from(value);
+  const sentence =
+    second && second !== second.toLowerCase() ? value : first.toLocaleUpperCase('en-US') + value.slice(first.length);
+  return /[.!?:]["”’)]?$/.test(sentence) ? sentence : `${sentence}.`;
+}

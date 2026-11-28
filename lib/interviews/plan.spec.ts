@@ -124,6 +124,14 @@ describe("a round's words", () => {
     expect(roundCountWordsOf('1-3')).toBe('1 to 3 rounds');
     expect(roundCountWordsOf('0-1')).toBe('Up to 1 round');
     expect(roundCountWordsOf('0-2')).toBe('Up to 2 rounds');
+    // As the content sends a count from zero: the same words.
+    expect(roundCountWordsOf('Up to 1')).toBe('Up to 1 round');
+    expect(roundCountWordsOf('up to 3')).toBe('Up to 3 rounds');
+    expect(roundSizeWordsOf({ count: 'Up to 1', minutes: null })).toBe('Up to 1 round');
+    expect(roundSizeWordsOf({ count: 'Up to 3', minutes: '45' })).toBe('Up to 3 rounds, 45 minutes each');
+    // Never a zero.
+    expect(roundCountWordsOf('Up to 0')).toBeNull();
+    expect(roundSizeWordsOf({ count: 'Up to 0', minutes: null })).toBeNull();
     expect(roundCountWordsOf('0')).toBeNull();
     expect(roundCountWordsOf(null)).toBeNull();
     expect(roundCountWordsOf('a few')).toBeNull();

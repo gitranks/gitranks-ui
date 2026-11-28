@@ -73,7 +73,7 @@ export type InterviewRound = {
   number: number;
   kind: string;
   title: string;
-  /** How many: `"2-3"`, `"0-1"`; null when the sources do not say. */
+  /** How many: `"2-3"`, or `"Up to 1"` for a count from zero (never with a zero); null when the sources do not say. */
   count: string | null;
   /** How long, in minutes: `"45"`, `"45-60"`; null when the sources do not say. */
   minutes: string | null;

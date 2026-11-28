@@ -326,3 +326,10 @@ describe('days, as the box says them', () => {
     expect(daysWordsOf(null, null, 'UTC')).toBeNull();
   });
 });
+
+describe('the day a plan was started, before the page knows the time', () => {
+  it('says the day, never "today", and is not today', () => {
+    expect(startedWordsOf('2026-11-20T09:00:00.000Z', null, 'UTC')).toBe('started 20 Nov');
+    expect(startedTodayOf('2026-11-20T09:00:00.000Z', null, 'UTC')).toBe(false);
+  });
+});

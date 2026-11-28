@@ -1,4 +1,4 @@
-import { dayWordsOf, statedByCompany } from './sources';
+import { dayWordsOf, processFactWordsOf, statedByCompany } from './sources';
 import type { InterviewCompanyPage, InterviewFact, InterviewPlanCard, InterviewPlanRow } from './types';
 
 /*
@@ -121,7 +121,9 @@ export function plansNoteOf(page: Pick<InterviewCompanyPage, 'company' | 'positi
 }
 
 /** A fact's words under its heading: its value, then its note, as one text. */
-export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'>): string | null {
+export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string | null {
+  const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
+  if (process) return process;
   const value = fact.value?.trim();
   const note = fact.note?.trim();
   if (value && note) return `${/[.!?:]$/.test(value) ? value : `${value}.`} ${note}`;

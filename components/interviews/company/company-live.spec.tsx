@@ -49,18 +49,15 @@ afterEach(async () => {
   host.remove();
   hint.present = false;
   vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 
 const draw = (page = northwindPage) => act(async () => root.render(<CompanyLive page={page} />));
-const held = () => host.querySelector('[data-company-held]');
 
 describe("a company's page as it lives in the browser", () => {
   it("asks nothing for a visitor and draws the visitor's page", async () => {
     await draw();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(host.querySelector('[data-company-box]')).toBeNull();
-    expect(held()).toBeNull();
   });
 
   it("reads the person's plans in progress and draws the box and the mark for their plan here", async () => {
@@ -71,7 +68,6 @@ describe("a company's page as it lives in the browser", () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-store' });
     expect(host.querySelector('[data-company-box]')?.getAttribute('data-company-box')).toBe('senior-software-engineer');
     expect(host.querySelectorAll('[data-your-plan]')).toHaveLength(1);
-    expect(held()).toBeNull();
   });
 
   it("draws no box at a company where the person's plans are not", async () => {
@@ -93,22 +89,26 @@ describe("a company's page as it lives in the browser", () => {
       reply();
       await draw();
       expect(host.querySelector('[data-company-box]')).toBeNull();
-      expect(held()).toBeNull();
       await act(async () => root.unmount());
       root = createRoot(host);
     }
   });
 
-  it('keeps the sections hidden while it reads, and shows them after the time limit', async () => {
-    vi.useFakeTimers();
+  it('draws the public part at once while it reads, then the box when the read comes', async () => {
     hint.present = true;
-    fetchMock.mockImplementation(() => new Promise(() => {}));
+    let release: (value: Response) => void = () => {};
+    fetchMock.mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        }),
+    );
     await draw();
-    expect(held()?.getAttribute('aria-busy')).toBe('true');
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(3_000);
-    });
-    expect(held()).toBeNull();
+    // Nothing on the page is hidden or held while the person's read waits.
+    expect(host.querySelector('[aria-busy], [class*="invisible"]')).toBeNull();
+    expect(host.querySelector('[data-company-section="plans"]')).not.toBeNull();
     expect(host.querySelector('[data-company-box]')).toBeNull();
+    await act(async () => release(new Response(JSON.stringify({ home: myHomeTwo }), { status: 200 })));
+    expect(host.querySelector('[data-company-box]')).not.toBeNull();
   });
 });

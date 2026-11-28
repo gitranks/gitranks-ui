@@ -7,13 +7,13 @@ import { loadBuildProject } from '@/lib/build/project.data';
 import { loadBuildProjects } from '@/lib/build/projects.data';
 import { type BuildSitemapProject, buildSitemapEntries } from '@/lib/sitemap/build-sitemap';
 
-/** Every live project, each with its base's steps; null for the steps of a project whose page could not be read. */
+/** Every live project, each with its base's and its parts' steps; null for the steps of a project whose page could not be read. */
 async function readProjects(): Promise<BuildSitemapProject[]> {
   const cards = await loadBuildProjects();
   return Promise.all(
     cards.map(async (card) => {
       const page = await loadBuildProject(card.slug);
-      return { slug: card.slug, base: page ? page.base : null };
+      return { slug: card.slug, base: page ? page.base : null, parts: page ? page.partsFull : [] };
     }),
   );
 }

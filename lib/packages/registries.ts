@@ -1,4 +1,4 @@
-import { monthLong } from '@/lib/packages/downloads-month';
+import { isDownloadsMonth, monthLong } from '@/lib/packages/downloads-month';
 import { isNpmPackageName, NPM_NAME_MAX_LENGTH } from '@/lib/packages/npm-package-name';
 import {
   foldPypiName,
@@ -435,14 +435,15 @@ export type DownloadsMonth = { month: string; count: number; prev?: number | nul
 
 /**
  * A package's downloads in its registry's month: the month (`2026-11`), its count and the month before's (`null`
- * without one). `null` when the registry has no download counts, or the package has no month yet.
+ * without one). `null` when the registry has no download counts, or the package has no month yet; a month the API
+ * wrote in any other shape is taken as none, so no figure is shown without its month.
  */
 export function downloadsCountOf(
   unit: DownloadsUnit | null,
   downloads: { month?: DownloadsMonth | null } | null | undefined,
 ): { month: string; last: number; previous: number | null } | null {
   const month = unit ? downloads?.month : null;
-  return month && typeof month.count === 'number'
+  return month && isDownloadsMonth(month.month) && typeof month.count === 'number'
     ? { month: month.month, last: month.count, previous: month.prev ?? null }
     : null;
 }

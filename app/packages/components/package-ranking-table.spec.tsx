@@ -23,7 +23,7 @@ const rows = (html: string) => html.split('<tr data-href=').slice(1);
 describe('PackageRankingTable', () => {
   it("names the downloads ranking's columns, and draws a row as the board does", () => {
     const html = renderToStaticMarkup(
-      <PackageRankingTable ranking={packageRankingOf('downloads', 'npm', '2026-11')} data={downloadsRanking} />,
+      <PackageRankingTable ranking={packageRankingOf('downloads', '2026-11')} data={downloadsRanking} />,
     );
     const [first, second] = rows(html);
 

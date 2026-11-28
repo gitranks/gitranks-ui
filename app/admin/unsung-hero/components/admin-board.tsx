@@ -47,7 +47,7 @@ export function AdminBoard({
   downloadsMonths = {},
 }: Readonly<{
   state: AdminState;
-  /** The month each registry's downloads ranking is of, for the downloads columns' heads. */
+  /** Each registry's downloads ranking (its month and when it was ranked), for the downloads columns' heads. */
   downloadsMonths?: DownloadsMonths;
   action?: PressAction;
   pending?: boolean;

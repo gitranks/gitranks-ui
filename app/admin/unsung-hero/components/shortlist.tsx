@@ -3,6 +3,7 @@ import {
   byRegistryOrder,
   downloadsCell,
   downloadsHeader,
+  downloadsMonthAt,
   full,
   monthYear,
   refusalText,
@@ -225,12 +226,16 @@ export function ShortlistTable({
   RowProps & {
     shortlist: HeroCandidate[];
     builtAt: string | null;
-    /** The month each registry's downloads ranking is of, for the downloads column's head. */
+    /**
+     * Each registry's downloads ranking, for the downloads column's head: its month is named only when the shortlist
+     * was built at or after that ranking (the candidates keep the figures they were built with).
+     */
     downloadsMonths?: DownloadsMonths;
   }
 >) {
   const groups = registryGroupsOf(shortlist);
   const rowProps = { slots, action, pending, onSchedule };
+  const monthOf = (registry: string) => downloadsMonthAt(downloadsMonths[registry], builtAt);
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-sm dark:shadow-none">
       <div className="flex flex-col gap-1 p-4">
@@ -260,12 +265,12 @@ export function ShortlistTable({
           </div>
           {groups.map(({ registry, rows }) => (
             <TabsContent key={registry} value={registry}>
-              <CandidateRows rows={rows} month={downloadsMonths[registry]} {...rowProps} />
+              <CandidateRows rows={rows} month={monthOf(registry)} {...rowProps} />
             </TabsContent>
           ))}
         </Tabs>
       ) : groups.length ? (
-        <CandidateRows rows={groups[0].rows} month={downloadsMonths[groups[0].registry]} {...rowProps} />
+        <CandidateRows rows={groups[0].rows} month={monthOf(groups[0].registry)} {...rowProps} />
       ) : (
         <p className="px-4 pb-4 text-sm text-muted-foreground">Nobody on the shortlist.</p>
       )}

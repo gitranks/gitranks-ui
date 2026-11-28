@@ -160,12 +160,14 @@ export const fetchContributeForVisitors = async (): Promise<boolean> => {
  * The top of each package ranking of every listed registry, for the home page's package block, with how many packages
  * each ranks and the dates of its numbers. Each read is the ranking pages' own cached one, so the block costs no request
  * of its own. A ranking that cannot be read now is left out, and a registry with none; with none at all, null (the
- * block is left out). Kept as long as the ranking reads, and stamped with when it was read.
+ * block is left out). Kept as long as the ranking reads, and stamped with when it was read; kept a few minutes only when
+ * a read failed or nothing is shown, so one failed read does not hide a registry or its dates for an hour.
  */
 export const fetchLandingPackages = async (): Promise<LandingPackages | null> => {
   'use cache';
   cacheLife(HOURLY);
 
+  let failed = false;
   const registries = await Promise.all(
     REGISTRY_IDS.map(async (id): Promise<LandingRegistry | null> => {
       const registry = apiRegistryOf(id);
@@ -174,6 +176,7 @@ export const fetchLandingPackages = async (): Promise<LandingPackages | null> =>
         fetchPackageRankingFacts(registry),
         ...orders.map((order) => fetchPackageRankings({ registry, by: PACKAGE_RANKINGS[order].type, offset: 0 })),
       ]);
+      if (facts === undefined || pages.some((rows) => rows === undefined)) failed = true;
       const boards = orders.flatMap((order, index) => {
         const rows = pages[index];
         return rows?.length ? [{ order, rows: rows.slice(0, LANDING_PACKAGE_ROWS) }] : [];
@@ -197,5 +200,6 @@ export const fetchLandingPackages = async (): Promise<LandingPackages | null> =>
   );
 
   const shown = registries.filter((entry): entry is LandingRegistry => entry !== null);
+  if (failed || !shown.length) cacheLife('minutes');
   return shown.length ? { registries: shown, readAt: new Date().toISOString() } : null;
 };

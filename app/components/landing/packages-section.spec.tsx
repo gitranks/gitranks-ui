@@ -94,6 +94,9 @@ describe("the home page's package block", () => {
     expect(plain(one)).toContain('Packages, ranked by downloads');
     expect(one).toContain('Downloads in the last whole calendar month');
     expect(one).not.toContain('aria-label="Registry"');
+    // No registry panel either: the one panel is the board's, labelled by its own tab.
+    expect(one.match(/role="tabpanel"/g)).toHaveLength(1);
+    for (const [, id] of one.matchAll(/aria-labelledby="([^"]+)"/g)) expect(one).toContain(`id="${id}"`);
   });
 
   it('draws nothing with no ranking to show', () => {

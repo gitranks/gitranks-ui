@@ -49,7 +49,7 @@ export function buildPackageRankingMetadata(
   input: PackageRankingPage & { rows?: PackageRankRows | null; ranked?: number | null },
 ): Metadata {
   const { registry, registryLabel, order, page, rows, ranked } = input;
-  const ranking = packageRankingOf(order, registry);
+  const ranking = packageRankingOf(order);
   const top = (rows ?? []).slice(0, 3).map(spelledNameOf);
   const description = [
     `${registryLabel} packages ranked by ${ranking.rankedBy}${pageClause(page)}.`,
@@ -121,7 +121,7 @@ export function buildPackageRankingQuestions(
   },
 ): QuestionItem[] {
   const { registry, registryLabel, order, rows, readOn, nextReadOn, ranksOn, downloadsMonth, downloadsNext } = input;
-  const ranking = packageRankingOf(order, registry, downloadsMonth);
+  const ranking = packageRankingOf(order, downloadsMonth);
   const month = monthLong(downloadsMonth);
   const [first, ...next] = rows;
   const items: QuestionItem[] = [

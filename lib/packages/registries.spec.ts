@@ -299,6 +299,10 @@ describe("a package's downloads in its month", () => {
     expect(downloadsCountOf('month', null)).toBeNull();
     expect(downloadsCountOf(null, downloads)).toBeNull();
     expect(downloadsCountOf('month', { month: null })).toBeNull();
+    // A month in any other shape is none: nothing reads "downloads in null".
+    for (const month of [null, '', '2026-13', '2026-11-01', 'November']) {
+      expect(downloadsCountOf('month', { month: { month: month as string, count: 5 } }), String(month)).toBeNull();
+    }
     expect(downloadsCountOf('month', { month: { month: '2026-11', count: 5 } })).toEqual({
       month: '2026-11',
       last: 5,

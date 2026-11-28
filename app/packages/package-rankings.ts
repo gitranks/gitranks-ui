@@ -97,11 +97,7 @@ export type PackageRankingOrder = keyof typeof PACKAGE_RANKINGS;
  * "Downloads" over "Nov 2026", "vs October", "downloads in November 2026"; with no month, no date at all: one is never
  * worked out from the calendar.
  */
-export function packageRankingOf(
-  order: PackageRankingOrder,
-  _registry: RegistryId = DEFAULT_REGISTRY,
-  downloadsMonth?: string | null,
-): PackageRanking {
+export function packageRankingOf(order: PackageRankingOrder, downloadsMonth?: string | null): PackageRanking {
   const ranking: PackageRanking = PACKAGE_RANKINGS[order];
   const month = order === 'downloads' ? monthLong(downloadsMonth) : null;
   if (!month) return ranking;

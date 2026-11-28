@@ -7,6 +7,7 @@ import {
   compact,
   downloadsCell,
   downloadsHeader,
+  downloadsMonthAt,
   full,
   LINE_MAX,
   monthYear,
@@ -165,7 +166,7 @@ export function ScheduleDialog({
   action?: PressAction;
   pending?: boolean;
   onClose: () => void;
-  /** The month each registry's downloads ranking is of, for the downloads line's name. */
+  /** Each registry's downloads ranking: the downloads line names its month when the check ran at or after it. */
   downloadsMonths?: DownloadsMonths;
 }>) {
   const check = lastCheck?.check ?? candidate.liveCheck;
@@ -235,7 +236,7 @@ export function ScheduleDialog({
             <p className="text-xs text-muted-foreground">
               Checked {stamp(check.at)} for {check.package.name}
             </p>
-            <CheckFacts check={check} month={downloadsMonths[check.package.registry]} />
+            <CheckFacts check={check} month={downloadsMonthAt(downloadsMonths[check.package.registry], check.at)} />
             <MissLabels
               misses={
                 headsUp

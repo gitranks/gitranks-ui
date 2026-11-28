@@ -38,9 +38,7 @@ function rankLines(registry: RegistryId, ranks: PackageRanks | null | undefined)
     if (!rank) return [];
     const page = Math.ceil(rank.rank / ITEMS_PER_PAGE);
     const link = page <= RANKING_MAX_PAGE.package ? `: ${absoluteUrl(packageRankingPath(order, page, registry))}` : '';
-    return [
-      `- #${formatCount(rank.rank)} by ${packageRankingOf(order as keyof typeof of, registry).metricInSentence}${link}`,
-    ];
+    return [`- #${formatCount(rank.rank)} by ${packageRankingOf(order as keyof typeof of).metricInSentence}${link}`];
   });
 }
 

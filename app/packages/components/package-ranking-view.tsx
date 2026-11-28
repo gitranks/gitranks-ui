@@ -171,7 +171,7 @@ export const PackageRankingScreen: FC<PackageRankingScreenProps> = ({
   }
 
   const downloadsMonth = facts?.downloadsMonth ?? null;
-  const ranking = packageRankingOf(order, registry, downloadsMonth);
+  const ranking = packageRankingOf(order, downloadsMonth);
   const pageProps = { registry, registryLabel, order, page };
   const readOn = formatPackageDate(facts?.dependentsReadAt);
   const nextRead = facts?.nextDependentsReadAt ? new Date(facts.nextDependentsReadAt) : null;

@@ -25,7 +25,8 @@ type TabsBarProps = {
  */
 const PHONE_SCROLL =
   "max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] max-sm:after:w-8 max-sm:after:shrink-0 max-sm:after:content-['']";
-const TABLET_SCROLL =
+/** The same up to a desktop's width, for a row whose tabs fit only there (the package rankings' registries). */
+export const TABLET_SCROLL =
   "max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-['']";
 
 export const TabsBar: FC<TabsBarProps> = ({ children, className, end, scrollsBelow = 'sm', width = 'max-w-7xl' }) => {

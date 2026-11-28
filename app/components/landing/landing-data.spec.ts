@@ -80,6 +80,7 @@ describe('fetchLandingPackages', () => {
   beforeEach(() => {
     fetchPackageRankings.mockReset();
     fetchPackageRankingFacts.mockReset();
+    cacheLife.mockReset();
   });
 
   const FACTS = {
@@ -130,6 +131,29 @@ describe('fetchLandingPackages', () => {
     expect(got?.registries[2].boards.map(({ order }) => order)).toEqual(['dependents-stars', 'dependents']);
     expect(typeof got?.readAt).toBe('string');
     expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 3_600 }));
+    expect(cacheLife).not.toHaveBeenCalledWith('minutes');
+  });
+
+  it('is kept a few minutes when one facts or ranking read fails, or nothing is shown', async () => {
+    fetchPackageRankings.mockResolvedValue(page);
+    fetchPackageRankingFacts.mockImplementation(async (registry) =>
+      registry === PackageRegistry.Pypi ? undefined : FACTS,
+    );
+    await expect(fetchLandingPackages()).resolves.not.toBeNull();
+    expect(cacheLife).toHaveBeenLastCalledWith('minutes');
+
+    cacheLife.mockReset();
+    fetchPackageRankingFacts.mockResolvedValue(FACTS);
+    fetchPackageRankings.mockImplementation(async ({ registry, by }) =>
+      registry === PackageRegistry.Npm && by === PackageRankingType.Dependents ? undefined : page,
+    );
+    await expect(fetchLandingPackages()).resolves.not.toBeNull();
+    expect(cacheLife).toHaveBeenLastCalledWith('minutes');
+
+    cacheLife.mockReset();
+    fetchPackageRankings.mockResolvedValue([]);
+    await expect(fetchLandingPackages()).resolves.toBeNull();
+    expect(cacheLife).toHaveBeenLastCalledWith('minutes');
   });
 
   it('leaves out a ranking that cannot be read now or has no rows, and a registry with none', async () => {

@@ -12,6 +12,7 @@ import {
   type PackageRankingOrder,
 } from '@/app/packages/package-rankings';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { TABLET_SCROLL } from '@/components/tabs/tabs-bar';
 import { buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
@@ -50,6 +51,8 @@ export const LANDING_PACKAGE_ROWS = 5;
 
 const PACKAGES_PATH = '/packages' as Route;
 const ACTION_CLASS = cn(buttonVariants({ size: 'lg' }), 'min-h-11 px-5 text-base font-semibold max-sm:w-full');
+/** The card the registries' boards sit in. */
+const CARD_CLASS = 'min-w-0 gap-0 overflow-hidden rounded-xl border bg-card shadow-sm';
 
 /** The tabs' names: the rankings' own labels, as the ranking pages' "Rank by" names them. */
 const tabOf = (order: PackageRankingOrder) => PACKAGE_RANKINGS[order].label;
@@ -91,11 +94,10 @@ function footOf(order: PackageRankingOrder, dates: PackageRankingDates | null, n
   return dates ? `${basis} · ${dependentsReadText(dates.dependentsReadAt, dates.nextDependentsReadAt, now)}` : basis;
 }
 
-/** The registry row's faded right edge while it scrolls sideways, as the ranking pages' registry tabs have it. */
-const REGISTRY_ROW_SCROLL =
-  "max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] max-lg:after:w-8 max-lg:after:shrink-0 max-lg:after:content-['']";
-
-/** A registry's button in the row, drawn as a ranking page's registry tab: its mark and name, underlined when shown. */
+/**
+ * A registry's button in the row, drawn like a ranking page's registry tab: its mark and name, underlined when shown.
+ * Its own classes: those tabs are links with a page's padding, these are buttons in a card.
+ */
 const REGISTRY_TRIGGER_CLASS =
   'h-auto flex-none rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 pt-3 pb-3 font-normal text-muted-foreground shadow-none hover:border-muted-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-foreground dark:data-[state=active]:bg-transparent max-sm:min-h-11';
 
@@ -232,17 +234,18 @@ export const PackagesSection: FC<LandingPackages> = ({ registries, readAt, open 
         </div>
       </div>
 
-      <Tabs
-        defaultValue={registries.find(({ registry }) => registry === open)?.registry ?? registries[0].registry}
-        className="min-w-0 gap-0 overflow-hidden rounded-xl border bg-card shadow-sm"
-      >
-        {registries.length > 1 && (
+      {registries.length > 1 ? (
+        <Tabs
+          defaultValue={registries.find(({ registry }) => registry === open)?.registry ?? registries[0].registry}
+          className={CARD_CLASS}
+        >
           <div className="border-b">
             <TabsList
               aria-label="Registry"
               className={cn(
                 '-mb-px flex h-auto w-full justify-start overflow-x-auto rounded-none bg-transparent p-0 px-1 text-sm [scrollbar-width:none]',
-                REGISTRY_ROW_SCROLL,
+                // The registry row's faded right edge while it scrolls sideways, as the ranking pages' registry tabs.
+                TABLET_SCROLL,
               )}
             >
               {registries.map(({ registry }) => {
@@ -256,13 +259,23 @@ export const PackagesSection: FC<LandingPackages> = ({ registries, readAt, open 
               })}
             </TabsList>
           </div>
-        )}
-        {registries.map((entry) => (
-          <TabsContent key={entry.registry} value={entry.registry} forceMount className="data-[state=inactive]:hidden">
-            <RegistryBoards entry={entry} now={now} />
-          </TabsContent>
-        ))}
-      </Tabs>
+          {registries.map((entry) => (
+            <TabsContent
+              key={entry.registry}
+              value={entry.registry}
+              forceMount
+              className="data-[state=inactive]:hidden"
+            >
+              <RegistryBoards entry={entry} now={now} />
+            </TabsContent>
+          ))}
+        </Tabs>
+      ) : (
+        // One registry: no row, so no registry panel either; its boards sit in the card as they are.
+        <div className={cn('flex flex-col', CARD_CLASS)}>
+          <RegistryBoards entry={registries[0]} now={now} />
+        </div>
+      )}
     </section>
   );
 };

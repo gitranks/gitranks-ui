@@ -80,7 +80,7 @@ describe('how package rankings work', () => {
     expect(text).toContain('crates.io takes Serde-JSON and serde_json as one name');
     expect(text).toContain('packagist.org, with its downloads counted a month at a time, past months included');
     expect(text).toContain(
-      'vs the month before by its name (vs October on a ranking of November): against the month before',
+      'vs the month before, by name (vs October on a ranking of November): against the month before',
     );
     // One section a registry, with an anchor the ranking pages link to: what we count, where from, when we update.
     for (const id of ['npm', 'pypi', 'go', 'crates', 'pub', 'packagist', 'maven', 'nuget', 'rubygems']) {

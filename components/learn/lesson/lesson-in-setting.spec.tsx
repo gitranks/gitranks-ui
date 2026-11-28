@@ -213,6 +213,18 @@ describe('a lesson opened in another setting', () => {
     expect($('[data-lesson-run]')!.textContent).toBe(`${learned.length} of ${setGroup.length} learned`);
   });
 
+  it('says a new lesson the setting holds is not repeated at once, before the save comes back', async () => {
+    routes(mineNew);
+    // The save never answers here: the line comes from the setting alone.
+    answerLearnLessonAction.mockImplementation(() => new Promise(() => {}));
+    await draw(inSetting({ ...setting, held: true }));
+    await answerRight();
+    expect($('[data-depth-line]')).toBeNull();
+    expect($('[data-setting-line]')!.textContent).toContain(
+      'Learned. Not repeated: it is part of your interview plan.',
+    );
+  });
+
   it("keeps the lesson's own line when it is not held, with the way back in place of Fix a real issue", async () => {
     routes(mineNew, lessonRealIssues);
     answerLearnLessonAction.mockResolvedValue({ ok: true, data: { right: true, mine: mineLearned, next: null } });

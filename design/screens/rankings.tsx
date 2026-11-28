@@ -10,6 +10,7 @@ import {
   downloadsRanking,
   goDependentsStarsRanking,
   packageRankingFacts,
+  packageRankingFactsNoDownloads,
 } from '@/app/packages/__fixtures__/package-rankings';
 import { PackageRankingFrame, PackageRankingScreen } from '@/app/packages/components/package-ranking-view';
 import type { PackageRankingOrder } from '@/app/packages/package-rankings';
@@ -37,7 +38,7 @@ import {
   worldLanguages,
 } from '@/components/summary-ranking/__fixtures__/summary-rankings';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
-import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
+import { REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { CountrySummaryOrder, LanguageSummaryOrder } from '@/types/generated/graphql';
 import { RankingTypeClient } from '@/types/ranking.types';
 import { packageRankingPath } from '@/utils/package-paths';
@@ -98,26 +99,30 @@ const LANGUAGE_SOURCES = [
 
 /**
  * Page 1 of a package ranking, as its layout and page draw it: rows, none yet, or `undefined` when not readable (then
- * its facts are not either, and the header names no date).
+ * its facts are not either, and the note line names no date). A registry without downloads has no month.
  */
 const packageRanking =
   (order: PackageRankingOrder, rows: PackageRankRows | undefined, registry: RegistryId = 'npm') =>
-  () => (
-    <PackageRankingFrame
-      registry={registry}
-      order={order}
-      downloadsThrough={order === 'downloads' && rows ? packageRankingFacts.downloadsThrough : undefined}
-    >
-      <PackageRankingScreen
-        registry={registry}
-        registryLabel={REGISTRIES[registry].label}
-        order={order}
-        page={1}
-        rows={rows}
-        facts={rows ? packageRankingFacts : undefined}
-      />
-    </PackageRankingFrame>
-  );
+  () => {
+    const facts = rows
+      ? registryHasDownloads(registry)
+        ? packageRankingFacts
+        : packageRankingFactsNoDownloads
+      : undefined;
+    return (
+      <PackageRankingFrame registry={registry} order={order} dates={facts} now={new Date()}>
+        <PackageRankingScreen
+          registry={registry}
+          registryLabel={REGISTRIES[registry].label}
+          order={order}
+          page={1}
+          rows={rows}
+          facts={facts}
+          now={new Date()}
+        />
+      </PackageRankingFrame>
+    );
+  };
 
 const PACKAGE_RANKING_SOURCES = [
   'app/packages/[registry]/[by]/[page]/layout.tsx',
@@ -125,7 +130,6 @@ const PACKAGE_RANKING_SOURCES = [
   'app/packages/components/package-ranking-view.tsx',
   'app/packages/components/package-ranking-table.tsx',
   'app/packages/components/go-to-package-field.tsx',
-  'app/packages/components/package-beta-notice.tsx',
 ];
 
 export const RANKINGS_SCREENS: Screen[] = [

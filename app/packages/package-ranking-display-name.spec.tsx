@@ -36,7 +36,9 @@ const jsonLd = (html: string) =>
   [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
 
 describe("a package ranking's names as the registry writes them", () => {
-  const html = renderToStaticMarkup(<PackageRankingScreen {...PAGE} page={1} rows={nugetRows} facts={{ ranked: 3 }} />);
+  const html = renderToStaticMarkup(
+    <PackageRankingScreen {...PAGE} page={1} rows={nugetRows} facts={{ ranked: 3 }} now={new Date()} />,
+  );
   const text = visibleText(html);
 
   it('shows a row by its display name and links it by its name, and falls back to the name without one', () => {
@@ -76,7 +78,10 @@ describe("a package ranking's names as the registry writes them", () => {
       { ...downloadsRanking[1], displayName: null },
     ];
     const landing = renderToStaticMarkup(
-      <PackagesSection boards={[{ order: 'downloads', rows: npmRows }]} ranked={null} downloadsTo={null} />,
+      <PackagesSection
+        registries={[{ registry: 'npm', boards: [{ order: 'downloads', rows: npmRows }], ranked: null, dates: null }]}
+        readAt="2026-12-05T00:00:00.000Z"
+      />,
     );
 
     expect(landing).toContain('href="/package/npm/moss-date"');

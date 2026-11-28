@@ -1,22 +1,25 @@
+import { Info } from 'lucide-react';
+import type { Route } from 'next';
 import type { FC, ReactNode } from 'react';
 
 import {
   DEPENDENT_MIN_STARS,
   formatPackageDate,
   PACKAGE_RANKINGS,
+  type PackageRankingDates,
   type PackageRankingOrder,
-  packageRankingBasis,
+  packageRankingNoteParts,
   packageRankingOf,
   packageRankingOrdersOf,
 } from '../package-rankings';
 import { buildPackageRankingJsonLd, buildPackageRankingQuestions } from '../seo';
 import { GoToPackageField } from './go-to-package-field';
-import { PackageBetaNotice } from './package-beta-notice';
 import { PackageRankingTable } from './package-ranking-table';
 import { type PackageRegistryTab, PackageRegistryTabs } from './package-registry-tabs';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/app/app.consts';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
+import { Link } from '@/components/link/link';
 import { Page } from '@/components/page/page';
 import { Pagination } from '@/components/pagination/pagination';
 import { Pill } from '@/components/pill/pill';
@@ -25,8 +28,9 @@ import { RankingTypeSwitcher } from '@/components/rank-type-switcher/ranking-typ
 import { RankingStats } from '@/components/ranking-stats/ranking-stats';
 import { buildPackageRankingStats } from '@/components/ranking-stats/ranking-stats.utils';
 import type { PackageRankingFactsData, PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { REGISTRIES, REGISTRY_IDS, type RegistryId } from '@/lib/packages/registries';
-import { packageRankingPath } from '@/utils/package-paths';
+import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/utils/package-paths';
 
 type PackageRankingProps = {
   /** The registry's name in URLs, `npm`, and as written, `npm`. */
@@ -36,8 +40,10 @@ type PackageRankingProps = {
 };
 
 type PackageRankingFrameProps = Omit<PackageRankingProps, 'registryLabel'> & {
-  /** The last day of the downloads ranking's period, as the facts give it; no date when unknown. */
-  downloadsThrough?: unknown;
+  /** The dates of the ranking's numbers, as its facts give them; no dates when unknown. */
+  dates?: PackageRankingDates | null;
+  /** The time the frame is drawn at: a next update whose date has passed is in progress. */
+  now: Date;
   children: ReactNode;
 };
 
@@ -56,11 +62,36 @@ function registryTabsOf(registry: RegistryId, order: PackageRankingOrder): Packa
 }
 
 /**
- * A package ranking's frame, as its layout draws it: the title with its Beta pill, the registries as tabs (with more
- * than one), under them the registry's own "Rank by" (its orders only: no Downloads where it has no downloads), what the
- * rank is based on, the "Go to a package" field and the Beta notice, around a page of the ranking.
+ * The ranking's note line, small and grey with an info mark: what the rank counts, the dates of its numbers, and the
+ * link to how the registry's packages are ranked, at the registry's own section of the methodology.
  */
-export const PackageRankingFrame: FC<PackageRankingFrameProps> = ({ registry, order, downloadsThrough, children }) => {
+const RankingNote: FC<{
+  registry: RegistryId;
+  order: PackageRankingOrder;
+  dates?: PackageRankingDates | null;
+  now: Date;
+}> = ({ registry, order, dates, now }) => (
+  <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+    <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+    <span>
+      {packageRankingNoteParts(order, registry, dates, now).join(' · ')} ·{' '}
+      <Link
+        href={`${PACKAGE_METHODOLOGY_PATH}#${registry}` as Route}
+        className="text-inherit underline hover:text-foreground"
+      >
+        {`How we rank ${REGISTRIES[registry].label} packages`}
+      </Link>
+    </span>
+  </p>
+);
+
+/**
+ * A package ranking's frame, as its layout draws it: the title with its Beta pill, the registries as tabs (with more
+ * than one), under them one row with the registry's own "Rank by" (its orders only: no Downloads where it has no
+ * downloads) and the package search on the right (under it on a phone), then the note line, around a page of the
+ * ranking.
+ */
+export const PackageRankingFrame: FC<PackageRankingFrameProps> = ({ registry, order, dates, now, children }) => {
   const tabs = registryTabsOf(registry, order);
   return (
     <>
@@ -74,21 +105,20 @@ export const PackageRankingFrame: FC<PackageRankingFrameProps> = ({ registry, or
             </Pill>
           </div>
           {tabs.length ? <PackageRegistryTabs tabs={tabs} /> : null}
-          <RankingTypeSwitcher
-            beside
-            label="Rank by"
-            options={packageRankingOrdersOf(registry).map((option) => ({
-              href: packageRankingPath(option, 1, registry),
-              label: PACKAGE_RANKINGS[option].label,
-              active: option === order,
-            }))}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <RankingTypeSwitcher
+              beside
+              label="Rank by"
+              options={packageRankingOrdersOf(registry).map((option) => ({
+                href: packageRankingPath(option, 1, registry),
+                label: PACKAGE_RANKINGS[option].label,
+                active: option === order,
+              }))}
+            />
+            <GoToPackageField registry={registry} />
+          </div>
+          <RankingNote registry={registry} order={order} dates={dates} now={now} />
         </div>
-        <div className="text-sm text-muted-foreground">
-          {packageRankingBasis(order, formatPackageDate(downloadsThrough), registry)}
-        </div>
-        <GoToPackageField registry={registry} />
-        <PackageBetaNotice registry={registry} />
         {children}
       </Page>
     </>
@@ -107,8 +137,10 @@ type PackageRankingScreenProps = PackageRankingProps & {
   page: number;
   /** The page's rows; `undefined` when the ranking cannot be read now. */
   rows: PackageRankRows | undefined;
-  /** The ranking's facts, read for the first page only; `undefined` when they cannot be read now. */
+  /** The ranking's facts; `undefined` when they cannot be read now. */
   facts?: PackageRankingFactsData | null;
+  /** The time the page is drawn at: a next update whose date has passed is in progress. */
+  now: Date;
 };
 
 /**
@@ -122,6 +154,7 @@ export const PackageRankingScreen: FC<PackageRankingScreenProps> = ({
   page,
   rows,
   facts,
+  now,
 }) => {
   if (!rows) {
     return (
@@ -137,12 +170,16 @@ export const PackageRankingScreen: FC<PackageRankingScreenProps> = ({
     );
   }
 
-  const ranking = packageRankingOf(order, registry);
+  const downloadsMonth = facts?.downloadsMonth ?? null;
+  const ranking = packageRankingOf(order, registry, downloadsMonth);
   const pageProps = { registry, registryLabel, order, page };
   const readOn = formatPackageDate(facts?.dependentsReadAt);
+  const nextRead = facts?.nextDependentsReadAt ? new Date(facts.nextDependentsReadAt) : null;
+  // A next read whose date has passed is in progress: no date is said for it.
+  const nextReadOn = nextRead && nextRead.getTime() > now.getTime() ? formatPackageDate(nextRead) : null;
   const ranksOn = formatPackageDate(facts?.ranksAt);
-  const downloadsTo = formatPackageDate(facts?.downloadsThrough);
   const isDownloads = order === 'downloads';
+  const downloadsNext = downloadsMonth ? downloadsNextUpdateText(facts?.downloadsNextAt, now) : null;
   const isFirstPage = page === 1;
   const stats = isFirstPage
     ? buildPackageRankingStats({
@@ -151,9 +188,10 @@ export const PackageRankingScreen: FC<PackageRankingScreenProps> = ({
         metric: ranking.metricInSentence,
         minStars: DEPENDENT_MIN_STARS,
         ranked: facts?.ranked,
-        // The downloads ranking's numbers are of its own period, not of the monthly read.
+        // The downloads ranking's numbers are of their own month, not of the monthly read.
         readOn: isDownloads ? null : readOn,
-        downloadsTo: isDownloads ? downloadsTo : null,
+        downloadsMonth: isDownloads ? monthLong(downloadsMonth) : null,
+        nextUpdate: isDownloads ? downloadsNext : null,
         ranksOn,
         leaders: rows.slice(0, 3).map(({ name, displayName, value }) => ({ name, displayName, value })),
       })
@@ -174,7 +212,15 @@ export const PackageRankingScreen: FC<PackageRankingScreenProps> = ({
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-semibold">Questions</h2>
           <QuestionsBlock
-            items={buildPackageRankingQuestions({ ...pageProps, rows, readOn, ranksOn, downloadsTo })}
+            items={buildPackageRankingQuestions({
+              ...pageProps,
+              rows,
+              readOn,
+              nextReadOn,
+              ranksOn,
+              downloadsMonth,
+              downloadsNext,
+            })}
             jsonLd
             className="flex flex-col gap-4 text-sm"
           />

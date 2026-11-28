@@ -30,8 +30,8 @@ export default async function PackageRankingLayout({
     notFound();
   }
 
-  // The downloads ranking's header names the last of its 7 days; read for that ranking only.
-  const facts = by === 'downloads' ? await fetchPackageRankingFacts(registryInfo.registry) : null;
+  // The note line names the ranking's month and the dates of its numbers.
+  const facts = await fetchPackageRankingFacts(registryInfo.registry);
   // Facts that could not be read may read soon: the header is then kept only briefly, with no date.
   if (facts === undefined) {
     cacheLife('minutes');
@@ -40,7 +40,7 @@ export default async function PackageRankingLayout({
   }
 
   return (
-    <PackageRankingFrame registry={registryInfo.id} order={by} downloadsThrough={facts?.downloadsThrough}>
+    <PackageRankingFrame registry={registryInfo.id} order={by} dates={facts} now={new Date()}>
       {children}
     </PackageRankingFrame>
   );

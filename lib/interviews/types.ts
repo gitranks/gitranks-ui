@@ -41,6 +41,12 @@ export type InterviewFact = {
   sources: string[];
 };
 
+/**
+ * A fact of what happens after the interviews. `thin`: a round after the interviews that rests on fewer sources than a
+ * fact needs, drawn as a thin round is; always false for a fact of how the company hires.
+ */
+export type InterviewAfterFact = InterviewFact & { thin: boolean };
+
 /** A Learn course or group, or a Build project, as a plan names it. */
 export type InterviewNamed = { slug: string; name: string };
 
@@ -101,7 +107,7 @@ export type InterviewPlanPage = InterviewPlanCard & {
   line: string;
   checkedAt: string;
   rounds: InterviewRound[];
-  after: InterviewFact[];
+  after: InterviewAfterFact[];
   timeline: InterviewFact | null;
   sources: InterviewSource[];
   others: InterviewPlanCard[];
@@ -150,7 +156,7 @@ export type InterviewsForCourses = {
   companies: {
     company: InterviewCompanyRef;
     otherNames: string[];
-    courses: { slug: string; rounds: string[]; lessons: number }[];
+    courses: { slug: string; rounds: string[]; everyRound: boolean; lessons: number }[];
   }[];
   section: { slug: string; name: string; lessons: number; company: InterviewCompanyRef | null }[];
 };

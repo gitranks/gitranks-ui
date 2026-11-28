@@ -33,7 +33,7 @@ export const InterviewPlanDocument = doc<
   { company: string; plan: string }
 >(
   `query InterviewPlan($company: String!, $plan: String!) { interviewPlan(company: $company, plan: $plan) {
-    ${PLAN_CARD} line checkedAt rounds { ${ROUND} } after { ${FACT} } timeline { ${FACT} } sources { ${SOURCE} }
+    ${PLAN_CARD} line checkedAt rounds { ${ROUND} } after { ${FACT} thin } timeline { ${FACT} } sources { ${SOURCE} }
     others { ${PLAN_CARD} }
   } }`,
 );
@@ -42,7 +42,7 @@ export const InterviewPlanDocument = doc<
 export const InterviewsForCoursesDocument = doc<{ interviewsForCourses: InterviewsForCourses | null }>(
   `query InterviewsForCourses { interviewsForCourses {
     top { ${COMPANY_REF} }
-    companies { company { ${COMPANY_REF} } otherNames courses { slug rounds lessons } }
+    companies { company { ${COMPANY_REF} } otherNames courses { slug rounds everyRound lessons } }
     section { slug name lessons company { ${COMPANY_REF} } }
   } }`,
 );

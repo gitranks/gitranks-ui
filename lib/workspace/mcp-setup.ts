@@ -458,7 +458,8 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         name,
         label,
         file: true,
-        where: `Add this to Copilot's MCP file. The first time you ask VS Code's chat about GitRanks, it shows MCP authentication required: press Authenticate, and ${ALLOW_IN_BROWSER}`,
+        // The docs show this under the install button, which brings its own server: the file is the other way.
+        where: `The Add to VS Code button installs the GitRanks plugin: in the window VS Code opens, click MCP Servers, then Start next to gitranks, and allow the sign-in. Or, by hand, add this to Copilot's MCP file. The first time you ask VS Code's chat about GitRanks, it shows MCP authentication required: press Authenticate, and ${ALLOW_IN_BROWSER}`,
         lines,
         check:
           'In VS Code, open Customizations, then MCP Servers: gitranks should show as running. If it shows Start or Sign in, press it and allow it in your browser.',

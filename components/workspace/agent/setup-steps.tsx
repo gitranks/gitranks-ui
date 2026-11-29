@@ -29,7 +29,8 @@ function stepTextOf(step: McpStep): ReactNode[] {
 /** A client's setup steps, numbered, as the connect page shows them under the setup. */
 export function SetupSteps({ steps }: { steps: readonly McpStep[] }) {
   return (
-    <ol className="flex flex-col gap-2 text-sm" data-setup-steps>
+    // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list's semantics once its style is gone
+    <ol role="list" className="flex flex-col gap-2 text-sm" data-setup-steps>
       {steps.map((step, i) => (
         <li key={step} className="flex gap-2.5">
           <span

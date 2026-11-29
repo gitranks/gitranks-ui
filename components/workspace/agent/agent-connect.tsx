@@ -782,7 +782,10 @@ export function AgentConnect({
   // Its setup done, or an install link's button pressed: the page waits for the agent's first call, with no token.
   const waitingOn = stage === 'added' || (viaSignIn && watching);
   const watchSignIn = viaSignIn && waitingOn;
-  const moveFocus = (target: AgentFocus['target']) => setFocus((last) => ({ target, n: (last?.n ?? 0) + 1 }));
+  const moveFocus = useCallback(
+    (target: AgentFocus['target']) => setFocus((last) => ({ target, n: (last?.n ?? 0) + 1 })),
+    [],
+  );
 
   const clientRef = useRef(client);
   clientRef.current = client;
@@ -849,11 +852,19 @@ export function AgentConnect({
     return stop;
   }, [watchId, watchSignIn, since, onboarded, goOn]);
 
+  // Connected while waiting under an install link's steps, whose block is gone now: focus goes to step 3, which says so.
+  useEffect(() => {
+    if (connected && watching) moveFocus('hello');
+  }, [connected, watching, moveFocus]);
+
   // Long without a call once the setup is done: the hint.
   useEffect(() => {
     if (!waitingOn) return;
     const timer = setTimeout(() => setHint(true), AGENT_HINT_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setHint(false);
+    };
   }, [waitingOn]);
 
   // With a variant, longer still: the late line, until the setup is shown again.
@@ -925,8 +936,10 @@ export function AgentConnect({
       client={client}
       onClient={(next) => {
         setClient(next);
-        setWatching(false);
         setByHand(false);
+        // Pressed for one agent, then another picked: the page around names the agent picked now.
+        if (watching && next !== client) onAdded?.(next);
+        setWatching(false);
       }}
       stage={stage}
       shown={shown?.token ?? null}

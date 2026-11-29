@@ -37,7 +37,7 @@ const { MCP_CLIENTS_WITH_VS_CODE } = await import('@/lib/workspace/mcp-setup');
 type Props = Parameters<typeof BuildStartScreen>[0];
 const noop = () => {};
 
-/** Step 1's connect steps as the page embeds them: Claude Code picked, the setup shown, unless `props` says otherwise. */
+/** Step 1's connect steps as the page embeds them: Claude picked, the setup shown, unless `props` says otherwise. */
 const connect = (props: Partial<Parameters<typeof AgentConnectView>[0]> = {}) => (
   <AgentConnectView
     embedded
@@ -95,10 +95,10 @@ describe("the start flow's screens", () => {
     expect(agent?.querySelector('h2')?.textContent).toBe('1 · Connect your agent');
     expect(agent?.textContent).toContain('Once per computer. Your agent works with the plan you already have.');
     expect(textOf(agent as Element, 'fieldset button')).toEqual([
-      'Claude Code',
-      'Codex CLI',
+      'Claude',
+      'Codex',
       'Cursor',
-      'Gemini CLI',
+      'Gemini',
       'Antigravity',
       'VS Code',
     ]);
@@ -117,12 +117,12 @@ describe("the start flow's screens", () => {
   it('waiting: the agent added, the waiting line, and no agent buttons', () => {
     const host = screen({ connect: connect({ stage: 'added' }) });
     const agent = host.querySelector('[data-build-start-agent="setup"]') as Element;
-    expect(agent.textContent).toContain('GitRanks added to Claude Code. It signs in the first time it calls.');
+    expect(agent.textContent).toContain('GitRanks added to Claude. It signs in the first time it calls.');
     expect(agent.textContent).toContain('Show the setup again');
     expect(agent.querySelector('fieldset')).toBeNull();
     expect(agent.textContent).not.toContain('Once per computer');
     expect(agent.querySelector('[role="status"]')?.textContent).toMatch(
-      /^Waiting for Claude Code to call GitRanks… Start Claude Code and sign it in\. In Claude Code, type \/mcp/,
+      /^Waiting for Claude to call GitRanks… Start Claude and sign it in\. In Claude, type \/mcp/,
     );
     expect(agent.querySelector('[data-agent-late]')).toBeNull();
     expect(host.querySelector('[data-build-start-project="locked"]')).not.toBeNull();
@@ -132,7 +132,7 @@ describe("the start flow's screens", () => {
     const host = screen({ connect: connect({ stage: 'added', late: true }) });
     const status = host.querySelector('[data-agent-late]');
     expect(status?.textContent).toBe(
-      'Claude Code has not called GitRanks after 10 minutes. Check that it is running, type /mcp in it and see that gitranks is listed, then choose Authenticate. This page moves on by itself when the call comes.',
+      'Claude has not called GitRanks after 10 minutes. Check that it is running, type /mcp in it and see that gitranks is listed, then choose Authenticate. This page moves on by itself when the call comes.',
     );
     expect(status?.querySelector('.bg-warning')).not.toBeNull();
     expect(status?.querySelector('.bg-primary')).toBeNull();
@@ -151,17 +151,17 @@ describe("the start flow's screens", () => {
   it('connected, from a project: its sentence to say, Copy, and the way back to it', () => {
     const host = screen({
       stage: 'project',
-      agent: 'Claude Code',
+      agent: 'Claude',
       project: { kind: 'say', project: startProject, from: 'address' },
     });
     expect(stepsOf(host)).toEqual(['done', 'current']);
     const agent = host.querySelector('[data-build-start-agent="connected"]') as Element;
-    expect(agent.querySelector('h2')?.textContent).toBe('Claude Code is connected');
+    expect(agent.querySelector('h2')?.textContent).toBe('Claude is connected');
     expect(agent.querySelector('button')?.textContent).toBe('Connect another agent');
     expect(agent.querySelector('fieldset')).toBeNull();
     const project = host.querySelector('[data-build-start-project="say"]') as Element;
     expect(project.querySelector('h2')?.textContent).toBe('2 · Start your project');
-    expect(project.textContent).toContain('Say this in Claude Code. It asks which language and which folder');
+    expect(project.textContent).toContain('Say this in Claude. It asks which language and which folder');
     expect(project.querySelector('pre')?.textContent).toBe('Teach me how to build an MCP server with GitRanks');
     expect(textOf(project, 'button')).toEqual(['Copy the sentence']);
     expect(project.querySelector('a')?.textContent).toBe('Back to Build an MCP server');
@@ -172,7 +172,7 @@ describe("the start flow's screens", () => {
   it("says under the sentence to say how often Build's emails come and where to turn them off", () => {
     const host = screen({
       stage: 'project',
-      agent: 'Claude Code',
+      agent: 'Claude',
       project: { kind: 'say', project: startProject, from: 'address' },
     });
     const line = host.querySelector('[data-build-start-reminders]');
@@ -183,7 +183,7 @@ describe("the start flow's screens", () => {
   });
 
   it('connected, with no project: the projects as rows to pick from', () => {
-    const host = screen({ stage: 'project', agent: 'Claude Code' });
+    const host = screen({ stage: 'project', agent: 'Claude' });
     const project = host.querySelector('[data-build-start-project="pick"]') as Element;
     expect(project.textContent).toContain('Pick what to build. You can build the others later.');
     expect(textOf(project, '[data-build-start-row] > span > span:first-child')).toEqual([
@@ -202,7 +202,7 @@ describe("the start flow's screens", () => {
   it('a project picked from the list: its sentence, and the way back to the list', () => {
     const host = screen({
       stage: 'project',
-      agent: 'Claude Code',
+      agent: 'Claude',
       project: { kind: 'say', project: codingAgentCard, from: 'list' },
     });
     const project = host.querySelector('[data-build-start-project="say"]') as Element;
@@ -220,21 +220,21 @@ describe("the start flow's screens", () => {
   });
 
   it('connect another agent: the setup shows again under the connected line', () => {
-    const host = screen({ stage: 'project', agent: 'Claude Code', another: true });
+    const host = screen({ stage: 'project', agent: 'Claude', another: true });
     const agent = host.querySelector('[data-build-start-agent="connected"]') as Element;
     expect(agent.querySelector('button[aria-expanded="true"]')?.textContent).toBe('Connect another agent');
     expect(agent.querySelector('fieldset')).not.toBeNull();
   });
 
   it('no live project to list: one line to the projects, never an empty list', () => {
-    const host = screen({ stage: 'project', agent: 'Claude Code', project: { kind: 'pick', projects: [] } });
+    const host = screen({ stage: 'project', agent: 'Claude', project: { kind: 'pick', projects: [] } });
     const project = host.querySelector('[data-build-start-project="pick"]') as Element;
     expect(project.querySelector('ul')).toBeNull();
     expect(project.querySelector('a')?.getAttribute('href')).toBe('/build/projects');
   });
 
   it('the build started: both steps done, and the way to the project', () => {
-    const host = screen({ stage: 'started', agent: 'Claude Code', build: startedBuild });
+    const host = screen({ stage: 'started', agent: 'Claude', build: startedBuild });
     expect(stepsOf(host)).toEqual(['done', 'done']);
     const project = host.querySelector('[data-build-start-project="started"]') as Element;
     expect(project.querySelector('h2')?.textContent).toBe('Your build has started');
@@ -251,8 +251,8 @@ describe("the start flow's screens", () => {
   });
 
   it('says in one line that it stopped checking, under the cards', () => {
-    expect(screen({ stage: 'project', agent: 'Claude Code' }).querySelector('[data-build-start-lost]')).toBeNull();
-    const host = screen({ stage: 'project', agent: 'Claude Code', lost: true });
+    expect(screen({ stage: 'project', agent: 'Claude' }).querySelector('[data-build-start-lost]')).toBeNull();
+    const host = screen({ stage: 'project', agent: 'Claude', lost: true });
     expect(host.querySelector('[data-build-start-lost]')?.textContent).toBe(
       'This page stopped checking: we could not read where you stand. Reload it to check again.',
     );
@@ -262,16 +262,16 @@ describe("the start flow's screens", () => {
     const states: Partial<Props>[] = [
       { stage: 'sign_in' },
       { stage: 'agent' },
-      { stage: 'project', agent: 'Claude Code', project: { kind: 'say', project: startProject, from: 'address' } },
-      { stage: 'started', agent: 'Claude Code', build: startedBuild },
+      { stage: 'project', agent: 'Claude', project: { kind: 'say', project: startProject, from: 'address' } },
+      { stage: 'started', agent: 'Claude', build: startedBuild },
       // "Connect another agent" open: its "I added it" is the main button, step 2's turns plain.
       {
         stage: 'project',
-        agent: 'Claude Code',
+        agent: 'Claude',
         another: true,
         project: { kind: 'say', project: startProject, from: 'address' },
       },
-      { stage: 'started', agent: 'Claude Code', build: startedBuild, another: true },
+      { stage: 'started', agent: 'Claude', build: startedBuild, another: true },
     ];
     for (const state of states) {
       const host = screen(state);

@@ -126,14 +126,14 @@ describe('the setup for each client and computer', () => {
     expect(mcpClientSetupOf('antigravity', 'mac').where).toContain('in place of <your GitRanks token>');
   });
 
-  it('runs Claude Code in the terminal the token was saved in, and names the files under ~ elsewhere', () => {
+  it('runs Claude in the terminal the token was saved in, and names the files under ~ elsewhere', () => {
     expect(mcpClientSetupOf('claude-code', 'mac')).toMatchObject({ label: 'Terminal', file: false });
     expect(mcpClientSetupOf('claude-code', 'mac').lines).toContain('Bearer $GITRANKS_MCP_TOKEN"');
     expect(mcpClientSetupOf('codex', 'linux')).toMatchObject({ label: '~/.codex/config.toml', file: true });
     expect(mcpClientSetupOf('cursor', 'mac').where).toContain('from a terminal');
   });
 
-  it('takes the old entry out of Claude Code before adding it again for a replaced token, its error silenced', () => {
+  it('takes the old entry out of Claude before adding it again for a replaced token, its error silenced', () => {
     const add = mcpSetupLinesOf('claude-code', 'mac');
     expect(mcpClientSetupOf('claude-code', 'mac', { replacing: true }).lines).toBe(
       `claude mcp remove --scope user gitranks 2>/dev/null; ${add}`,
@@ -153,14 +153,14 @@ describe('the setup for each client and computer', () => {
     expect(MCP_SETUPS.map(({ client, lines }) => [client, lines])).toEqual(
       MCP_CLIENTS.map((client) => [client, mcpSetupLinesOf(client, 'mac')]),
     );
-    expect(MCP_SETUPS[0].where).toContain('Claude Code keeps the token');
+    expect(MCP_SETUPS[0].where).toContain('Claude keeps the token');
   });
 });
 
 describe('mcpTokenNameOf', () => {
   it('names the token for the client and the computer, within the limit', () => {
-    expect(mcpTokenNameOf('claude-code', 'mac')).toBe('Claude Code on macOS');
-    expect(mcpTokenNameOf('gemini-cli', 'windows')).toBe('Gemini CLI on Windows');
+    expect(mcpTokenNameOf('claude-code', 'mac')).toBe('Claude on macOS');
+    expect(mcpTokenNameOf('gemini-cli', 'windows')).toBe('Gemini on Windows');
     for (const client of MCP_CLIENTS) {
       expect(mcpTokenNameOf(client, 'windows').length).toBeLessThanOrEqual(MCP_TOKEN_NAME_MAX);
     }

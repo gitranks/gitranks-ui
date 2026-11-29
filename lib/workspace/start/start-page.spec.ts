@@ -118,7 +118,7 @@ describe('step 1: connected means the agent has called', () => {
   const token = (patch: Partial<ContributeMcpToken>): ContributeMcpToken => ({
     id: 'T_1',
     kind: 'PERSONAL',
-    name: 'Claude Code on macOS',
+    name: 'Claude on macOS',
     last4: 'Qx9z',
     createdAt: '2026-10-28T10:00:00.000Z',
     lastUsedAt: null,
@@ -147,11 +147,15 @@ describe('step 1: connected means the agent has called', () => {
   });
 
   it('names the agent from its connection, else "your agent"', () => {
-    expect(mcpClientOfName('Gemini CLI on Linux')).toBe('gemini-cli');
+    expect(mcpClientOfName('Gemini on Linux')).toBe('gemini-cli');
     expect(mcpClientOfName('gemini')).toBe('gemini-cli');
     expect(mcpClientOfName('Antigravity on Windows')).toBe('antigravity');
     expect(mcpClientOfName('Cursor')).toBe('cursor');
     expect(mcpClientOfName('Claude Desktop')).toBeNull();
+    expect(mcpClientOfName('Claude')).toBeNull();
+    // The picker's name now, and tokens named before it was short.
+    expect(mcpClientOfName('Claude on macOS')).toBe('claude-code');
+    expect(mcpClientOfName('Claude Code on Windows')).toBe('claude-code');
     expect(mcpClientOfName('')).toBeNull();
     // VS Code on every page alike: an agent named on one is named on all.
     expect(mcpClientOfName('VS Code on macOS')).toBe('vscode');
@@ -164,7 +168,7 @@ describe('step 1: connected means the agent has called', () => {
       client: 'vscode',
       lastCallAt: '2026-10-28T11:00:00.000Z',
     });
-    expect(agentNameOf('codex')).toBe('Codex CLI');
+    expect(agentNameOf('codex')).toBe('Codex');
     expect(agentNameOf(null)).toBe('your agent');
   });
 

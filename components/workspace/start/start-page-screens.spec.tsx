@@ -83,16 +83,16 @@ describe('the Start page, Fix it', () => {
     expect(plain).toContain('Route params lose their type after a redirect');
     expect(plain).toContain('Why it was picked: A small fix in the router your goal is about');
     expect(plain).not.toContain('Your lesson will be written');
-    expect(plain).toContain('1 · Connect your agent Done Claude Code is connected. Its last call was 1 minute ago.');
+    expect(plain).toContain('1 · Connect your agent Done Claude is connected. Its last call was 1 minute ago.');
     expect(plain).toContain(
-      '2 · Paste this in Claude Code In a terminal, in any folder. Your agent forks the project and fixes the issue.',
+      '2 · Paste this in Claude In a terminal, in any folder. Your agent forks the project and fixes the issue.',
     );
     expect(plain).toContain(`Fix ${ISSUE_URL} with GitRanks`);
     expect(plain).not.toContain('GitRanks Learn');
     expect(plain).toContain('Copy the prompt');
     expect(html).toContain('data-contribute-source="contribute_start_copy"');
     expect(plain).not.toContain('Just fix it');
-    expect(plain).toContain('3 · This issue’s page opens Waiting for Claude Code');
+    expect(plain).toContain('3 · This issue’s page opens Waiting for Claude');
     expect(plain).toContain('You can close it: the work shows under Right now on the Contribute tab.');
     expect(plain).toContain('Nothing after a few minutes? Check your agent’s connection · Pick another issue');
     expect(html).toContain('data-start-page="waiting"');

@@ -162,28 +162,26 @@ describe('the start flow, live', () => {
 
   it('names the agent picked once it calls, and says so after 10 minutes without a call', async () => {
     await draw();
-    await press('Codex CLI');
+    await press('Codex');
     await press('I added it');
     expect(actions.readAgentConnected).toHaveBeenCalledWith({
       tokenId: null,
       onboarded: true,
       since: '2026-11-26T12:00:00.000Z',
     });
-    expect(container.textContent).toContain('Waiting for Codex CLI to call GitRanks…');
+    expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');
     expect(container.querySelector('[data-agent-late]')).toBeNull();
 
     await wait(BUILD_START_LATE_MS);
     expect(container.querySelector('[data-agent-late]')?.textContent).toMatch(
-      /^Codex CLI has not called GitRanks after 10 minutes\. Check that it is running\. /,
+      /^Codex has not called GitRanks after 10 minutes\. Check that it is running\. /,
     );
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
 
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
     await wait(AGENT_POLL_MS);
-    expect(container.querySelector('[data-build-start-agent="connected"] h2')?.textContent).toBe(
-      'Codex CLI is connected',
-    );
-    expect(projectCard()?.textContent).toContain('Say this in Codex CLI.');
+    expect(container.querySelector('[data-build-start-agent="connected"] h2')?.textContent).toBe('Codex is connected');
+    expect(projectCard()?.textContent).toContain('Say this in Codex.');
     expect(router.push).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();
     // Build's connect is not counted in Contribute's numbers, and leaves Contribute's stored click alone.
@@ -205,7 +203,7 @@ describe('the start flow, live', () => {
     }
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
     expect(container.querySelector('[data-build-start-agent="connected"]')).toBeNull();
-    expect(container.textContent).toContain('Waiting for Claude Code to call GitRanks…');
+    expect(container.textContent).toContain('Waiting for Claude to call GitRanks…');
   });
 
   it('stops asking and says so in one line when a read answers nothing (signed out since, or a failure)', async () => {

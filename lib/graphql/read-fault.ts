@@ -3,6 +3,14 @@
  * Nothing of the person: no server message that could quote a value.
  */
 
+/** Control characters and line or paragraph separators: a value that carries them could forge or erase a log line. */
+const UNSAFE = /[\p{Cc}\u2028\u2029]+/gu;
+
+/** A value as plain text for one log line: control characters as a space, cut to `length`; empty when not text. */
+export function logTextOf(value: unknown, length: number): string {
+  return typeof value === 'string' ? value.replace(UNSAFE, ' ').trim().slice(0, length) : '';
+}
+
 /** The most errors a log line names, and its length. */
 const FAULT_ERRORS = 3;
 const FAULT_LENGTH = 300;
@@ -36,5 +44,5 @@ export function readFaultOf(error: unknown): string {
   } catch {
     // Not the API's errors: the request's message as it is.
   }
-  return line.slice(0, FAULT_LENGTH);
+  return logTextOf(line, FAULT_LENGTH);
 }

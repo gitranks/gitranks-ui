@@ -20,7 +20,7 @@ import type {
 } from './pull-request-page.types';
 import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullRequestsMergedOf } from './pull-request-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { readFaultOf } from '@/lib/graphql/read-fault';
+import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 
 /*
  * The person's own reads of a pull request's page, Approve and their list: never kept, each asked as the session's
@@ -43,7 +43,9 @@ export function pullRequestRefOf(repo: string, issue: number, attempt: string | 
 
 /** The fix as a log line names it: the repo, the issue and the attempt (public names, nothing of the person). */
 const fixOf = (ref: PullRequestRefInput) =>
-  `${ref.owner}/${ref.repo}#${ref.issue}${ref.attempt ? ` (${ref.attempt})` : ''}`;
+  logTextOf(`${ref.owner}/${ref.repo}#${ref.issue}${ref.attempt ? ` (${ref.attempt})` : ''}`, FIX_LENGTH);
+/** The longest fix a log line names. */
+const FIX_LENGTH = 200;
 
 const as = async (limitMs = PAGE_READ_MS) => {
   const githubLogin = await viewerLogin();

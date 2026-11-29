@@ -52,6 +52,11 @@ describe("the pull request's reads", () => {
     graphqlDirect.mockResolvedValueOnce({ pullRequestApproval: { title: 'T' } });
     await expect(data.loadPullRequestApproval(REF)).resolves.toBeUndefined();
     expect(warn).toHaveBeenLastCalledWith('Approve not drawn for acme/widgets#42 (A_1): an answer it cannot read');
+    graphqlDirect.mockResolvedValueOnce({ pullRequestPage: { attemptId: 'A_1' } });
+    await expect(data.loadPullRequestPage(REF)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenLastCalledWith(
+      'Pull request page not drawn for acme/widgets#42 (A_1): an answer it cannot read',
+    );
     graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502: Bad Gateway'));
     await expect(data.loadPullRequestPage(REF)).resolves.toBeUndefined();
     expect(warn).toHaveBeenLastCalledWith(

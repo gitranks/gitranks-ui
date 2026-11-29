@@ -12,6 +12,7 @@ const {
   loadContribute,
   loadContributeEmailSettings,
   loadContributeSet,
+  loadIssueAttempt,
   loadProviderInterests,
   loadRepliesWaiting,
   ownAgentOf,
@@ -946,5 +947,26 @@ describe('ownAgentOf', () => {
       signIn: false,
     });
     expect(ownAgentOf(null)).toBeUndefined();
+  });
+});
+
+describe('loadIssueAttempt', () => {
+  beforeEach(() => {
+    graphqlDirect.mockReset();
+    auth.mockReset();
+    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
+  });
+
+  it('logs a failed read with the address as one plain line, and nothing for an issue that is not theirs', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    graphqlDirect.mockResolvedValueOnce({ contributeAttemptRef: null });
+    expect(await loadIssueAttempt('acme', 'widgets', 42)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502: Bad Gateway'));
+    expect(await loadIssueAttempt('acme\nFAKE', 'widgets', 42)).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      "Pull request's issue read failed for acme FAKE/widgets#42: GraphQL error! 502: Bad Gateway",
+    );
+    warn.mockRestore();
   });
 });

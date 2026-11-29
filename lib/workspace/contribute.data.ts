@@ -96,7 +96,7 @@ import { setupStateOf } from './setup-state';
 import { auth } from '@/auth';
 import { accountEmailOf } from '@/lib/account-email';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { readFaultOf } from '@/lib/graphql/read-fault';
+import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 import type { ContributeConventionsFields } from '@/lib/workspace/pr-conventions';
 
 /**
@@ -150,6 +150,9 @@ const autopilotOf = (
   ...(typeof extra?.available === 'boolean' ? { available: extra.available } : {}),
   ...(extra && (typeof extra.noticeTo === 'string' || extra.noticeTo === null) ? { noticeTo: extra.noticeTo } : {}),
 });
+
+/** The longest address part (an issue, an attempt id) a log line keeps: it comes from the page's URL. */
+const ADDRESS_LENGTH = 120;
 
 /** The API did not answer the overview: the pages show "try again" (`app/contribute/error.tsx`), never a 404. */
 export class ContributeUnavailableError extends Error {
@@ -506,7 +509,8 @@ export const loadIssueAttempt = cache(
       );
       return contributeAttemptRef ?? null;
     } catch (error) {
-      console.warn(`Pull request's issue read failed for ${owner}/${repo}#${number}: ${readFaultOf(error)}`);
+      const issue = logTextOf(`${owner}/${repo}#${number}`, ADDRESS_LENGTH);
+      console.warn(`Pull request's issue read failed for ${issue}: ${readFaultOf(error)}`);
       return undefined;
     }
   },
@@ -827,7 +831,7 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
     const { error } = contributeErrorOf(failure);
     if (error === 'NOT_FOUND' || error === 'SIGNED_OUT' || error === 'INVALID') return null;
     if (error === 'NOT_AVAILABLE_YET') return undefined;
-    console.warn(`Attempt read failed for ${id}: ${readFaultOf(failure)}`);
+    console.warn(`Attempt read failed for ${logTextOf(id, ADDRESS_LENGTH)}: ${readFaultOf(failure)}`);
     throw new ContributeUnavailableError();
   }
 }

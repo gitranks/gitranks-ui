@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 
 describe('a "try again" page\'s report', () => {
-  it('logs one line with the login, the path, the digest and the error', async () => {
+  it("logs one line with the login, the path, the digest and the error's name: a server error's message is Next's own", async () => {
     const response = await report({
       path: '/my/pull-requests/acme/widgets/42/approve',
       digest: '1234',
@@ -43,7 +43,7 @@ describe('a "try again" page\'s report', () => {
     });
     expect(response.status).toBe(204);
     expect(warn).toHaveBeenCalledWith(
-      'Page did not load for octocat: /my/pull-requests/acme/widgets/42/approve [digest 1234] Error: An error occurred in the render',
+      'Page did not load for octocat: /my/pull-requests/acme/widgets/42/approve [digest 1234] Error',
     );
   });
 
@@ -51,9 +51,19 @@ describe('a "try again" page\'s report', () => {
     await report({ path: `/my/${'p'.repeat(500)}`, name: 'TypeError', message: 'm'.repeat(500) });
     const line = String(warn.mock.calls[0][0]);
     expect(line).not.toContain('digest');
-    expect(line).toContain(` TypeError: ${'m'.repeat(200)}`);
-    expect(line).not.toContain('m'.repeat(201));
+    expect(line).toContain(` TypeError: ${'m'.repeat(120)}`);
+    expect(line).not.toContain('m'.repeat(121));
     expect(line).not.toContain('p'.repeat(200));
+  });
+
+  it('turns control characters and line separators into spaces, so a report cannot forge a line', async () => {
+    await report({ path: '/my\n[fake] line', name: 'Type\u001b[2KError', message: 'a\u2028b\u0085c\vd' });
+    expect(warn).toHaveBeenCalledWith('Page did not load for octocat: /my [fake] line Type [2KError: a b c d');
+  });
+
+  it('reads no report larger than 4 KB', async () => {
+    await report({ path: '/my', message: 'm'.repeat(5000) });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('logs nothing signed out, for a body that is not JSON, or without a page path', async () => {

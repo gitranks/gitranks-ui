@@ -46,7 +46,7 @@ describe('the MCP docs, sign-in first', () => {
     expect(plain).toContain('/mcp auth gitranks');
     expect(html).toContain('id="claude-app"');
     expect(plain).toContain('Add custom connector');
-    expect(plain).toContain('"servers"');
+    expect(plain).toContain('~/.copilot/mcp-config.json');
     // Five agents and VS Code fold their token setup; claude.ai signs in only.
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
     expect(html).not.toContain('data-token-only');

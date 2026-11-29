@@ -712,6 +712,9 @@ export function AgentConnect({
   // Live tokens: those listed, and those made or revoked here since.
   const [live, setLive] = useState(personalTokensOf(tokens).length);
   const [working, startTransition] = useTransition();
+  // When the page first opened, kept: the workspace reads the page again when the account changes, and a sign-in's
+  // Allow is such a change, so a later `openedAt` would pass the very use it marks and the page would wait on.
+  const [since] = useState(openedAt);
   const pending = madeId || replaced ? undefined : unused;
   const watchId = madeId ?? pending?.id ?? null;
   // The sign-in path, while no token is made or waiting here.
@@ -769,7 +772,7 @@ export function AgentConnect({
       if (stopped || asking || document.visibilityState !== 'visible') return;
       asking = true;
       try {
-        const result = await readAgentConnected({ tokenId: watchId, onboarded, since: watchId ? null : openedAt });
+        const result = await readAgentConnected({ tokenId: watchId, onboarded, since: watchId ? null : since });
         if (!stopped && result.ok && result.data) {
           stop();
           goOn();
@@ -783,7 +786,7 @@ export function AgentConnect({
     const timer = setInterval(ask, AGENT_POLL_MS);
     void ask();
     return stop;
-  }, [watchId, watchSignIn, openedAt, onboarded, goOn]);
+  }, [watchId, watchSignIn, since, onboarded, goOn]);
 
   // Long without a call once the setup is done: the hint.
   useEffect(() => {

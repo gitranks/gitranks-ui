@@ -4,7 +4,8 @@ const { graphqlDirect, progressRead } = vi.hoisted(() => ({ graphqlDirect: vi.fn
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
-const { loadLearnMyProgress, myProgressFaultOf, readFaultOf } = await import('./my-progress.data');
+const { loadLearnMyProgress, myProgressFaultOf } = await import('./my-progress.data');
+const { readFaultOf } = await import('@/lib/graphql/read-fault');
 const { myProgress } = await import('./__fixtures__/my-progress');
 const { LearnMyProgressFixesDocument } = await import('./my-progress.documents');
 

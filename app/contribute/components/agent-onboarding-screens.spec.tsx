@@ -91,6 +91,7 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(cursor.html).toContain('data-install-link');
     expect(cursor.html).toContain('https://cursor.com/en/install-mcp?name=gitranks');
     expect(cursor.plain).toContain('Add to Cursor');
+    expect(cursor.plain).toContain('Cursor asks you to confirm, then to sign in: your browser opens GitRanks');
     expect(cursor.plain).toContain('Or by hand: Add this to the Cursor MCP file.');
 
     const vsCode = b1({ signIn: true, client: 'vscode' });
@@ -105,6 +106,11 @@ describe('B1, your own agent, once agents sign in', () => {
     }
     // With tokens alone the setup carries the token: no install link, which would add the server without it.
     expect(b1({ client: 'cursor' }).html).not.toContain('data-install-link');
+    // Once a token is shown, or the setup is added, the button is gone with the sign-in lines.
+    expect(b1({ signIn: true, client: 'cursor', stage: 'token', shown: TOKEN }).html).not.toContain(
+      'data-install-link',
+    );
+    expect(b1({ signIn: true, client: 'vscode', stage: 'added' }).html).not.toContain('data-install-link');
   });
 
   it('once added, waits for the first call with what to check', () => {

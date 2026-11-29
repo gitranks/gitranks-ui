@@ -315,7 +315,14 @@ export function AgentConnectView({
           </>
         )}
       </p>
-      {install ? <InstallButton link={install} /> : null}
+      {install ? (
+        <div className="flex flex-col gap-1.5" data-install-step>
+          <InstallButton link={install} />
+          <p className="text-sm text-muted-foreground">
+            {name} asks you to confirm, then to sign in: your browser opens GitRanks, where you allow it.
+          </p>
+        </div>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         {install ? `Or by hand: ${signInSetup.where}` : signInSetup.where}
       </p>

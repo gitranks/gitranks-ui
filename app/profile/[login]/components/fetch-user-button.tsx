@@ -192,7 +192,14 @@ export const FetchUserButton: FC<FetchUserButtonProps> = ({
     const res = await fetch(`/api/profile/${login}`, { method: 'POST' });
 
     if (!res.ok) {
-      toast.error(res.status === 410 ? REFRESH_TOASTS.removed : 'Failed to fetch user profile');
+      if (res.status === 401) {
+        // The session's GitHub token no longer refreshes: only a new sign-in brings one back.
+        toast.error(REFRESH_TOASTS.signInAgain, {
+          action: { label: 'Sign in', onClick: () => signIn(TOKEN_PROVIDER) },
+        });
+      } else {
+        toast.error(res.status === 410 ? REFRESH_TOASTS.removed : 'Failed to fetch user profile');
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }

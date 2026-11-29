@@ -18,6 +18,11 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
     return NextResponse.json({ message: 'Your own GitHub token is needed' }, { status: 403 });
   }
 
+  // The token no longer refreshes: the fetch would run on a sign-in GitHub has dropped and fail. A new sign-in first.
+  if (req.auth.error) {
+    return NextResponse.json({ message: 'Your GitHub sign-in expired', signInAgain: true }, { status: 401 });
+  }
+
   const { login } = await params;
   const { user } = req.auth;
 

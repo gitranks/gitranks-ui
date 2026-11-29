@@ -14,10 +14,17 @@ export type McpInstallLink = { client: McpInstallClient; label: string; href: st
 const base64Of = (text: string) => btoa(text);
 
 /**
+ * VS Code: our plugin, from its repository, into Copilot. The server alone (VS Code's MCP install link) lands in a file
+ * Copilot asks to migrate; the plugin brings the server and the skill (checked live on 2026-11-29).
+ */
+export const VS_CODE_PLUGIN_INSTALL =
+  'vscode://chat-plugin/install?source=gitranks%2Fcontribute&plugin=gitranks-contribute&harness=copilot';
+
+/**
  * The install links, each in the form its client's docs give (checked 2026-11-11), built from the server's URL:
  * - claude.ai and Claude Desktop: the Add custom connector dialog, name and URL filled in;
  * - Cursor: the server's config (no name key) as base64 JSON, then URL-encoded;
- * - VS Code: the config as URL-encoded JSON, on the https redirect that opens VS Code;
+ * - VS Code: our plugin (`VS_CODE_PLUGIN_INSTALL`), which opens VS Code itself;
  * - Kiro: the config as URL-encoded JSON (not base64).
  * Every value is URL-encoded on its own (`encodeURIComponent`, so a space is %20, never +).
  */
@@ -38,7 +45,7 @@ export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink[] {
     {
       client: 'vs-code',
       label: 'Add to VS Code',
-      href: `https://vscode.dev/redirect/mcp/install?name=${name}&config=${json({ type: 'http', url })}`,
+      href: VS_CODE_PLUGIN_INSTALL,
     },
     {
       client: 'kiro',

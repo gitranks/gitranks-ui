@@ -189,15 +189,6 @@ export const VS_CODE_TOKEN_FILE = '~/.copilot/mcp-config.json';
 export const VS_CODE_TOKEN_WHERE =
   "Add this to Copilot's MCP file (%USERPROFILE%\\.copilot\\mcp-config.json on Windows; $COPILOT_HOME/mcp-config.json if you set COPILOT_HOME), or to .mcp.json at your project's root. VS Code reads the token from your environment when it starts, so quit it fully and open it again after you save the token. Then use Agent mode in chat.";
 
-/** VS Code's own MCP file, with no header: it asks to sign in when it starts the server. */
-export const VS_CODE_SIGN_IN = {
-  where:
-    'Add this with MCP: Open User Configuration (or to .vscode/mcp.json in your project). VS Code asks you to sign in when it starts the server: your browser opens GitRanks, where you allow it. Then use Agent mode in chat.',
-  label: 'mcp.json',
-  file: true,
-  lines: JSON.stringify({ servers: { gitranks: { type: 'http', url: MCP_URL } } }, null, 2),
-};
-
 const CONFIG_FILES: Record<Exclude<McpClient, 'claude-code'>, string[]> = {
   codex: ['.codex', 'config.toml'],
   cursor: ['.cursor', 'mcp.json'],
@@ -352,7 +343,21 @@ export type McpSignInSetup = {
   check: string;
   /** What happens next, once the user says they added it. */
   added: string;
+  /** What the connect page numbers under the setup. */
+  steps: readonly McpStep[];
+  /** For a client with an install link: the setup by hand, which the connect page shows in place of the steps. */
+  byHand?: McpByHand;
 };
+
+/** One numbered step on the connect page: `**…**` marks what the client shows (a button, a menu), `` `…` `` what to type. */
+export type McpStep = string;
+
+/** A client's setup by hand, beside its install link: the block to copy and the steps after it. */
+export type McpByHand = { label: string; file: boolean; lines: string; steps: readonly McpStep[] };
+
+/** The last step of most sign-ins. */
+const ALLOW_STEP: McpStep = 'Press **Allow** on the GitRanks page that opens.';
+const RUN_ONCE: McpStep = 'Run this once, in any terminal.';
 
 /** What happens next for a client that signs in by itself the first time it calls. */
 const SIGNS_IN_ON_CALL = 'It signs in the first time it calls.';
@@ -379,6 +384,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         check:
           'In Claude Code, type /mcp: gitranks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
+        steps: [RUN_ONCE, 'In Claude Code, type `/mcp`, pick gitranks and choose **Authenticate**.', ALLOW_STEP],
       };
     case 'codex':
       return {
@@ -390,19 +396,29 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         lines: [`codex mcp add gitranks --url ${MCP_URL}`, 'codex mcp login gitranks'].join('\n'),
         check: 'Run codex mcp login gitranks again and allow it in your browser, then start Codex again.',
         added: SIGNS_IN_ON_CALL,
+        steps: [
+          'Run these once, in any terminal. The second one opens GitRanks in your browser.',
+          'Press **Allow** on the GitRanks page.',
+        ],
       };
-    case 'cursor':
+    case 'cursor': {
+      const label = homePathOf(os, CONFIG_FILES.cursor);
+      const lines = JSON.stringify({ mcpServers: { gitranks: { url: MCP_URL } } }, null, 2);
+      const signIn: McpStep = 'In Cursor Settings, open **Tools & MCP** and press the sign-in button next to gitranks.';
       return {
         client,
         name,
-        label: homePathOf(os, CONFIG_FILES.cursor),
+        label,
         file: true,
         where: `Add this to the Cursor MCP file. Cursor offers to sign in to gitranks: ${ALLOW_IN_BROWSER}`,
-        lines: JSON.stringify({ mcpServers: { gitranks: { url: MCP_URL } } }, null, 2),
+        lines,
         check:
           "In Cursor's MCP settings, gitranks should show as connected. If it shows a sign-in button, press it and allow it in your browser.",
         added: SIGNS_IN_ON_CALL,
+        steps: ['Your browser asks to open Cursor. Allow it, then press **Install** in Cursor.', signIn, ALLOW_STEP],
+        byHand: { label, file: true, lines, steps: ["Add this to Cursor's MCP file and save it.", signIn, ALLOW_STEP] },
       };
+    }
     case 'gemini-cli':
       return {
         client,
@@ -414,6 +430,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         check:
           'In Gemini CLI, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
         added: SIGNS_IN_ON_CALL,
+        steps: [RUN_ONCE, 'In Gemini CLI, type `/mcp auth gitranks`.', ALLOW_STEP],
       };
     case 'antigravity':
       return {
@@ -426,16 +443,44 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         check:
           "In the agent's window, open Customizations and scroll down to MCP servers: gitranks should show as connected. If it shows Sign in, click it and allow it in your browser.",
         added: `Now sign in. ${ANTIGRAVITY_SIGN_IN}.`,
+        steps: [
+          "Add this to Antigravity's MCP config and save it. In the IDE it opens from **…** at the top of the agent panel, **MCP Servers**, **Manage MCP Servers**, **View raw config**.",
+          "In the agent's window, click **Customizations**, scroll to MCP servers and press **Sign in** next to gitranks. Not the Authenticate button on Manage MCP Servers: it only opens Settings.",
+          ALLOW_STEP,
+        ],
       };
-    case 'vscode':
+    case 'vscode': {
+      // Copilot's own file: VS Code's mcp.json shows "Migration available" to Copilot (checked live on 2026-11-29).
+      const label = homePathOf(os, CONFIG_FILES.vscode);
+      const lines = JSON.stringify({ mcpServers: { gitranks: { type: 'http', url: MCP_URL } } }, null, 2);
       return {
         client,
         name,
-        ...VS_CODE_SIGN_IN,
+        label,
+        file: true,
+        // The docs show this under the install button, which brings its own server: the file is the other way.
+        where: `The Add to VS Code button installs the GitRanks plugin: in the window VS Code opens, click MCP Servers, then Start next to gitranks, and allow the sign-in. Or, by hand, add this to Copilot's MCP file. The first time you ask VS Code's chat about GitRanks, it shows MCP authentication required: press Authenticate, and ${ALLOW_IN_BROWSER}`,
+        lines,
         check:
-          'In VS Code, run MCP: List Servers from the Command Palette: gitranks should show as running. If it asks you to sign in, allow it in your browser.',
-        added: 'It asks you to sign in when it starts the server.',
+          'In VS Code, open Customizations, then MCP Servers: gitranks should show as running. If it shows Start or Sign in, press it and allow it in your browser.',
+        added: 'It asks you to sign in the first time you ask about GitRanks.',
+        // The install link adds our plugin to Copilot, whose server waits for Start (checked live on 2026-11-29).
+        steps: [
+          'Your browser asks to open VS Code. Allow it, and VS Code installs the GitRanks plugin.',
+          'In the window VS Code opens, click **MCP Servers**, then **Start** next to gitranks.',
+          'VS Code asks to sign in to GitRanks. Allow it, then press **Allow** on the GitRanks page that opens.',
+        ],
+        byHand: {
+          label,
+          file: true,
+          lines,
+          steps: [
+            "Add this to Copilot's MCP file and save it.",
+            `Ask VS Code's chat: \`${AGENT_FIRST_PROMPT}\` It shows **MCP authentication required**: press **Authenticate**, then **Allow** on the GitRanks page that opens.`,
+          ],
+        },
       };
+    }
   }
 }
 

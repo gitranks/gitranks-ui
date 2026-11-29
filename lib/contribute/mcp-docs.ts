@@ -15,12 +15,7 @@ import {
   mcpSignInSetupOf,
   mcpTokenSaveOf,
 } from '@/lib/workspace/mcp-setup';
-import {
-  VS_CODE_SIGN_IN,
-  VS_CODE_TOKEN_FILE,
-  VS_CODE_TOKEN_LINES,
-  VS_CODE_TOKEN_WHERE,
-} from '@/lib/workspace/own-agent-setups';
+import { VS_CODE_TOKEN_FILE, VS_CODE_TOKEN_LINES, VS_CODE_TOKEN_WHERE } from '@/lib/workspace/own-agent-setups';
 import { GETTING_IN_PATHS, settingsPathOf } from '@/lib/workspace/paths';
 
 /** What the docs put where a token goes: never a real one. The setup's own placeholder. */
@@ -104,7 +99,7 @@ export const MCP_DOC_SIGN_INS: Readonly<Record<string, McpDocSignIn>> = Object.f
     const setup = connectSignInOf(client);
     return [client, client === 'codex' ? { ...setup, after: CODEX_APP } : setup] as const;
   }),
-  [VS_CODE.id, VS_CODE_SIGN_IN],
+  [VS_CODE.id, connectSignInOf('vscode')],
 ]);
 
 /** claude.ai and Claude Desktop: a connector by URL, which can only sign in (it sends no header of ours). */

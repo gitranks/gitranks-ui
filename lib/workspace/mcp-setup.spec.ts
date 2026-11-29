@@ -220,13 +220,32 @@ describe('VS Code, where a picker offers it', () => {
     expect(mcpTokenNameOf('vscode', 'windows')).toBe('VS Code on Windows');
   });
 
-  it("signs in from VS Code's own MCP file, with no token", () => {
+  it("signs in from Copilot's MCP file, with no token, the same file by hand beside the plugin's install", () => {
     for (const os of ['mac', 'linux', 'windows'] as const) {
       const setup = mcpSignInSetupOf('vscode', os);
-      expect(JSON.parse(setup.lines)).toEqual({ servers: { gitranks: { type: 'http', url: MCP_URL } } });
+      expect(JSON.parse(setup.lines)).toEqual({ mcpServers: { gitranks: { type: 'http', url: MCP_URL } } });
       expect(setup.lines).not.toMatch(/Authorization|Bearer|GITRANKS_MCP_TOKEN/);
       expect(setup.where).toContain('your browser opens GitRanks');
       expect(setup.check.length).toBeGreaterThan(0);
+      expect(setup.byHand?.lines).toBe(setup.lines);
+      expect(setup.byHand?.label).toBe(setup.label);
+      expect(setup.steps[0]).toContain('installs the GitRanks plugin');
+    }
+    expect(mcpSignInSetupOf('vscode', 'mac').label).toBe('~/.copilot/mcp-config.json');
+    expect(mcpSignInSetupOf('vscode', 'windows').label).toBe('%USERPROFILE%\\.copilot\\mcp-config.json');
+  });
+
+  it('numbers every sign-in, ending with the Allow on GitRanks; only an install link has a setup by hand', () => {
+    for (const client of MCP_CLIENTS_WITH_VS_CODE) {
+      const setup = mcpSignInSetupOf(client, 'mac');
+      expect(setup.steps.length).toBeGreaterThan(1);
+      expect(setup.steps.at(-1)).toMatch(/\*\*Allow\*\* on the GitRanks page/);
+      expect(Boolean(setup.byHand)).toBe(client === 'cursor' || client === 'vscode');
+      // Every mark is closed: the page shows no stray ** or `.
+      for (const step of [...setup.steps, ...(setup.byHand?.steps ?? [])]) {
+        expect(step.split('**').length % 2).toBe(1);
+        expect(step.split('`').length % 2).toBe(1);
+      }
     }
   });
 

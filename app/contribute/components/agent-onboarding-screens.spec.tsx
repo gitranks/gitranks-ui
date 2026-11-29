@@ -75,8 +75,8 @@ describe('B1, your own agent, once agents sign in', () => {
     const { html, plain } = b1({ signIn: true, client: 'antigravity' });
     expect(html).toContain('data-agent-sign-in="setup"');
     expect(plain).toContain('"serverUrl": "https://mcp.gitranks.com/mcp"');
-    expect(plain).toContain('click Sign in next to gitranks');
-    expect(plain).toContain("Don't use the Authenticate button on the Manage MCP Servers page");
+    expect(plain).toContain('press Sign in next to gitranks');
+    expect(plain).toContain('Not the Authenticate button on Manage MCP Servers');
     expect(plain).toContain('Use a token instead');
     expect(plain).not.toContain("can't sign in with GitHub yet");
     const hint = b1({ signIn: true, client: 'antigravity', stage: 'added', hint: true }).plain;
@@ -86,23 +86,44 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
-  it('offers Cursor and VS Code their one-click install over the lines by hand, and no other agent one', () => {
+  it('offers Cursor and VS Code their one-click install beside the setup by hand, and no other agent one', () => {
     const cursor = b1({ signIn: true, client: 'cursor' });
     expect(cursor.html).toContain('data-install-link');
     expect(cursor.html).toContain('https://cursor.com/en/install-mcp?name=gitranks');
     expect(cursor.plain).toContain('Add to Cursor');
-    expect(cursor.plain).toContain('Cursor asks you to confirm, then to sign in: your browser opens GitRanks');
-    expect(cursor.plain).toContain('Or by hand: Add this to the Cursor MCP file.');
+    expect(cursor.plain).toContain('Set it up by hand');
+    expect(cursor.plain).toContain('Allow it, then press Install in Cursor.');
+    // No "I added it": either button starts the wait. The setup by hand stays closed until pressed.
+    expect(cursor.plain).not.toContain('I added it');
+    expect(cursor.html).not.toContain('data-by-hand=""');
+    expect(cursor.html).not.toContain('role="status"');
 
     const vsCode = b1({ signIn: true, client: 'vscode' });
-    expect(vsCode.html).toContain('https://vscode.dev/redirect/mcp/install?name=gitranks');
+    expect(vsCode.html).toContain(
+      'href="vscode://chat-plugin/install?source=gitranks%2Fcontribute&amp;plugin=gitranks-contribute&amp;harness=copilot"',
+    );
+    // The link opens VS Code itself: no new tab.
+    expect(vsCode.html).not.toContain('target="_blank"');
     expect(vsCode.plain).toContain('Add to VS Code');
-    expect(vsCode.plain).toContain('Or by hand:');
+    expect(vsCode.plain).toContain('click MCP Servers , then Start next to gitranks');
+
+    // Pressed: the buttons stay, the wait comes under the steps; by hand, Copilot's file takes the steps' place.
+    const waiting = b1({ signIn: true, client: 'vscode', watching: true });
+    expect(waiting.html).toContain('data-install-link');
+    expect(waiting.plain).toContain('Waiting for VS Code to sign in… This page moves on by itself.');
+    const byHand = b1({ signIn: true, client: 'vscode', watching: true, byHand: true });
+    expect(byHand.html).toContain('aria-expanded="true"');
+    expect(byHand.plain).toContain('~/.copilot/mcp-config.json');
+    expect(byHand.plain).toContain('"mcpServers"');
+    expect(byHand.plain).toContain('press Authenticate');
+    expect(byHand.plain).not.toContain('installs the GitRanks plugin');
+    expect(byHand.plain).toContain('Waiting for VS Code to sign in…');
 
     for (const client of ['claude-code', 'codex', 'gemini-cli', 'antigravity'] as const) {
       const { html, plain } = b1({ signIn: true, client });
       expect(html).not.toContain('data-install-link');
-      expect(plain).not.toContain('Or by hand:');
+      expect(plain).not.toContain('Set it up by hand');
+      expect(plain).toContain('I added it');
     }
     // With tokens alone the setup carries the token: no install link, which would add the server without it.
     expect(b1({ client: 'cursor' }).html).not.toContain('data-install-link');

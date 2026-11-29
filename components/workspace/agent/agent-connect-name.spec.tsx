@@ -104,10 +104,12 @@ describe('VS Code among the agents to pick', () => {
     );
     const vsCode = [...container.querySelectorAll('button')].find((button) => button.textContent === 'VS Code');
     await act(async () => vsCode?.click());
-    expect(container.textContent).toContain('MCP: Open User Configuration');
-    expect(container.textContent).toContain('"servers"');
-    const added = [...container.querySelectorAll('button')].find((button) => button.textContent === 'I added it');
-    await act(async () => added?.click());
+    expect(container.textContent).toContain('installs the GitRanks plugin');
+    // The setup by hand starts the wait, as the install button does.
+    const byHand = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Set it up by hand',
+    );
+    await act(async () => byHand?.click());
     await vi.waitFor(() => expect(onConnected).toHaveBeenCalledWith('vscode'));
   });
 

@@ -96,6 +96,7 @@ import { setupStateOf } from './setup-state';
 import { auth } from '@/auth';
 import { accountEmailOf } from '@/lib/account-email';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { readFaultOf } from '@/lib/graphql/read-fault';
 import type { ContributeConventionsFields } from '@/lib/workspace/pr-conventions';
 
 /**
@@ -219,7 +220,10 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
       graphqlDirect(ContributeSignsDocument, undefined, options),
     ]);
 
-  if (overview.status === 'rejected') throw new ContributeUnavailableError();
+  if (overview.status === 'rejected') {
+    console.warn(`Contribute overview read failed: ${readFaultOf(overview.reason)}`);
+    throw new ContributeUnavailableError();
+  }
   const { contribute } = overview.value;
   if (!contribute?.previewAllowed) return null;
 
@@ -501,7 +505,8 @@ export const loadIssueAttempt = cache(
         { source: 'ssr', githubLogin },
       );
       return contributeAttemptRef ?? null;
-    } catch {
+    } catch (error) {
+      console.warn(`Pull request's issue read failed for ${owner}/${repo}#${number}: ${readFaultOf(error)}`);
       return undefined;
     }
   },
@@ -822,6 +827,7 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
     const { error } = contributeErrorOf(failure);
     if (error === 'NOT_FOUND' || error === 'SIGNED_OUT' || error === 'INVALID') return null;
     if (error === 'NOT_AVAILABLE_YET') return undefined;
+    console.warn(`Attempt read failed for ${id}: ${readFaultOf(failure)}`);
     throw new ContributeUnavailableError();
   }
 }

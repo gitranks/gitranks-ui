@@ -73,9 +73,13 @@ describe('loadContribute', () => {
   });
 
   it('throws on an outage, so the page says to try again rather than not found', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     answer(() => Promise.reject(new Error('GraphQL error! 502: Bad Gateway')));
 
     await expect(loadContribute()).rejects.toBeInstanceOf(ContributeUnavailableError);
+    // Logged with what went wrong, so the page's "did not load" can be traced.
+    expect(warn).toHaveBeenCalledWith('Contribute overview read failed: GraphQL error! 502: Bad Gateway');
+    warn.mockRestore();
   });
 
   it('leaves the fields the API does not answer yet undefined', async () => {
@@ -196,8 +200,11 @@ describe('loadAttempt', () => {
     graphqlDirect.mockRejectedValueOnce(new Error('[{"message":"Cannot query field \\"contributeAttempt\\""}]'));
     expect(await loadAttempt('A_1')).toBeUndefined();
 
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502: Bad Gateway'));
     await expect(loadAttempt('A_1')).rejects.toBeInstanceOf(ContributeUnavailableError);
+    expect(warn).toHaveBeenCalledWith('Attempt read failed for A_1: GraphQL error! 502: Bad Gateway');
+    warn.mockRestore();
   });
 });
 

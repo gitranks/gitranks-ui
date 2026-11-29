@@ -20,12 +20,14 @@ import type {
 } from './pull-request-page.types';
 import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullRequestsMergedOf } from './pull-request-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { readFaultOf } from '@/lib/graphql/read-fault';
 
 /*
  * The person's own reads of a pull request's page, Approve and their list: never kept, each asked as the session's
  * user. Each answers `undefined` when the API did not answer (an older API without the read, a failure, or no answer
  * within its time limit), which the page says as "did not load", and null when the API says there is nothing of the
- * person's to show. A slow answer never holds the page.
+ * person's to show. A slow answer never holds the page. A page's own read that did not load is logged with the fix and
+ * what went wrong (`readFaultOf`), so its "did not load" can be traced.
  */
 
 /** How long a page's own read may take: past it, the page says it did not load. */
@@ -39,6 +41,10 @@ export function pullRequestRefOf(repo: string, issue: number, attempt: string | 
   return { owner, repo: name, issue, attempt };
 }
 
+/** The fix as a log line names it: the repo, the issue and the attempt (public names, nothing of the person). */
+const fixOf = (ref: PullRequestRefInput) =>
+  `${ref.owner}/${ref.repo}#${ref.issue}${ref.attempt ? ` (${ref.attempt})` : ''}`;
+
 const as = async (limitMs = PAGE_READ_MS) => {
   const githubLogin = await viewerLogin();
   return githubLogin ? { source: 'ssr' as const, githubLogin, signal: AbortSignal.timeout(limitMs) } : null;
@@ -51,8 +57,11 @@ export async function loadPullRequestPage(ref: PullRequestRefInput): Promise<Pul
   try {
     const { pullRequestPage } = await graphqlDirect(PullRequestPageDocument, { ref }, options);
     if (pullRequestPage === null || pullRequestPage === undefined) return null;
-    return pullRequestPageOf(pullRequestPage) ?? undefined;
-  } catch {
+    const page = pullRequestPageOf(pullRequestPage);
+    if (!page) console.warn(`Pull request page not drawn for ${fixOf(ref)}: an answer it cannot read`);
+    return page ?? undefined;
+  } catch (error) {
+    console.warn(`Pull request page read failed for ${fixOf(ref)}: ${readFaultOf(error)}`);
     return undefined;
   }
 }
@@ -66,8 +75,11 @@ export async function loadPullRequestApproval(
   try {
     const { pullRequestApproval } = await graphqlDirect(PullRequestApprovalDocument, { ref }, options);
     if (pullRequestApproval === null || pullRequestApproval === undefined) return null;
-    return pullRequestApprovalOf(pullRequestApproval) ?? undefined;
-  } catch {
+    const approval = pullRequestApprovalOf(pullRequestApproval);
+    if (!approval) console.warn(`Approve not drawn for ${fixOf(ref)}: an answer it cannot read`);
+    return approval ?? undefined;
+  } catch (error) {
+    console.warn(`Approve read failed for ${fixOf(ref)}: ${readFaultOf(error)}`);
     return undefined;
   }
 }

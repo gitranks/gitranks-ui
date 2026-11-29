@@ -1,4 +1,4 @@
-import { MCP_URL } from './mcp-setup';
+import { MCP_URL, type McpClient } from './mcp-setup';
 
 /** The name clients give the server, as in every setup line. */
 export const MCP_SERVER_NAME = 'gitranks';
@@ -54,3 +54,12 @@ export const MCP_INSTALL_LINKS: readonly McpInstallLink[] = mcpInstallLinksOf();
 /** A client's install link, if it has one. */
 export const mcpInstallLinkOf = (client: string): McpInstallLink | undefined =>
   MCP_INSTALL_LINKS.find((link) => link.client === client);
+
+/** The connect flow's agents that take an install link, by their id there. */
+const AGENT_INSTALL_CLIENTS: Partial<Record<McpClient, McpInstallClient>> = { cursor: 'cursor', vscode: 'vs-code' };
+
+/** The install link of an agent the connect flow offers, if it has one. */
+export const mcpAgentInstallLinkOf = (client: McpClient): McpInstallLink | undefined => {
+  const installClient = AGENT_INSTALL_CLIENTS[client];
+  return installClient ? mcpInstallLinkOf(installClient) : undefined;
+};

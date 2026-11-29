@@ -11,6 +11,7 @@ import { reportContributeConnect } from '@/components/contribute-click-tracker/c
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CodeBlock } from '@/components/workspace/code-block';
+import { InstallButton } from '@/components/workspace/install-button';
 import { HEADING } from '@/components/workspace/primitives';
 import { useOnboardedPush } from '@/components/workspace/use-onboarded-push';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ import type { ContributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { mcpAgentInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RELOAD,
@@ -177,6 +179,8 @@ export function AgentConnectView({
   const name = MCP_CLIENT_NAMES[client];
   const added = stage === 'added' || connected;
   const signInSetup = signIn ? mcpSignInSetupOf(client, os) : null;
+  // One click instead of the file, for the clients that take an install link: the client asks before it adds anything.
+  const install = signInSetup ? mcpAgentInstallLinkOf(client) : undefined;
   const connectHeading = useRef<HTMLHeadingElement>(null);
   const helloHeading = useRef<HTMLHeadingElement>(null);
   // In Learn the steps have no headings of their own: focus goes to the blocks.
@@ -311,7 +315,10 @@ export function AgentConnectView({
           </>
         )}
       </p>
-      <p className="text-sm text-muted-foreground">{signInSetup.where}</p>
+      {install ? <InstallButton link={install} /> : null}
+      <p className="text-sm text-muted-foreground">
+        {install ? `Or by hand: ${signInSetup.where}` : signInSetup.where}
+      </p>
       <CodeBlock label={signInSetup.label} file={signInSetup.file} copyLabel={`Copy the ${name} setup`}>
         {signInSetup.lines}
       </CodeBlock>

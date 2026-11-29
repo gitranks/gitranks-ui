@@ -86,6 +86,27 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
+  it('offers Cursor and VS Code their one-click install over the lines by hand, and no other agent one', () => {
+    const cursor = b1({ signIn: true, client: 'cursor' });
+    expect(cursor.html).toContain('data-install-link');
+    expect(cursor.html).toContain('https://cursor.com/en/install-mcp?name=gitranks');
+    expect(cursor.plain).toContain('Add to Cursor');
+    expect(cursor.plain).toContain('Or by hand: Add this to the Cursor MCP file.');
+
+    const vsCode = b1({ signIn: true, client: 'vscode' });
+    expect(vsCode.html).toContain('https://vscode.dev/redirect/mcp/install?name=gitranks');
+    expect(vsCode.plain).toContain('Add to VS Code');
+    expect(vsCode.plain).toContain('Or by hand:');
+
+    for (const client of ['claude-code', 'codex', 'gemini-cli', 'antigravity'] as const) {
+      const { html, plain } = b1({ signIn: true, client });
+      expect(html).not.toContain('data-install-link');
+      expect(plain).not.toContain('Or by hand:');
+    }
+    // With tokens alone the setup carries the token: no install link, which would add the server without it.
+    expect(b1({ client: 'cursor' }).html).not.toContain('data-install-link');
+  });
+
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');

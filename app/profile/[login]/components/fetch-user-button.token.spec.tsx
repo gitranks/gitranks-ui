@@ -66,8 +66,12 @@ describe('Refresh on the visitor token', () => {
     expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
   });
 
-  it('keeps the plain failure for any other refusal', async () => {
-    fetchMock.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+  it.each([
+    ['a failure', () => Response.json({}, { status: 500 })],
+    ['a 401 passed through from upstream', () => Response.json({ message: 'Failed to fetch user' }, { status: 401 })],
+    ['a 401 without a body', () => new Response(null, { status: 401 })],
+  ])('keeps the plain failure for %s', async (_, answer) => {
+    fetchMock.mockResolvedValueOnce(answer());
 
     await pressRefresh();
 

@@ -192,8 +192,11 @@ export const FetchUserButton: FC<FetchUserButtonProps> = ({
     const res = await fetch(`/api/profile/${login}`, { method: 'POST' });
 
     if (!res.ok) {
-      if (res.status === 401) {
-        // The session's GitHub token no longer refreshes: only a new sign-in brings one back.
+      // Only the route's own refusal says so: a 401 passed through from upstream is no sign-in of the visitor's.
+      const signInAgain =
+        res.status === 401 && ((await res.json().catch(() => null)) as { signInAgain?: boolean } | null)?.signInAgain;
+      if (signInAgain) {
+        // The session's GitHub token no longer refreshes, or there is no session: only a new sign-in helps.
         toast.error(REFRESH_TOASTS.signInAgain, {
           action: { label: 'Sign in', onClick: () => signIn(TOKEN_PROVIDER) },
         });

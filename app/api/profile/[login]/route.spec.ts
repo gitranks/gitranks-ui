@@ -38,8 +38,11 @@ describe('the profile fetch route', () => {
     current.session = null;
   });
 
-  it('asks for a new sign-in when the token no longer refreshes, and starts no fetch', async () => {
-    current.session = tokenUser('RefreshTokenError');
+  it.each([
+    ['the token no longer refreshes', () => tokenUser('RefreshTokenError')],
+    ['the session is gone', () => null],
+  ])('asks for a new sign-in when %s, and starts no fetch', async (_, session) => {
+    current.session = session();
 
     const res = await post();
 
@@ -47,6 +50,13 @@ describe('the profile fetch route', () => {
     expect(await res.json()).toMatchObject({ signInAgain: true });
     expect(signedFetch).not.toHaveBeenCalled();
     expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
+  it('keeps the 403 for a light sign-in, whatever its error', async () => {
+    current.session = { ...tokenUser('RefreshTokenError'), user: { githubLogin: 'mona-dev', authMode: 'identity' } };
+
+    expect((await post()).status).toBe(403);
+    expect(signedFetch).not.toHaveBeenCalled();
   });
 
   it("starts the fetch on the visitor's token while the sign-in holds", async () => {

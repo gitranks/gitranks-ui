@@ -10,7 +10,8 @@ export type AuthRequest = NextRequest & { auth: Session | null };
 
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
   if (!req.auth) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    // A page still holding a session that is gone (signed out in another tab, say).
+    return NextResponse.json({ message: 'Not authenticated', signInAgain: true }, { status: 401 });
   }
 
   // An identity sign-in left us no token; its one refresh a day goes through /api/daily-refresh.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from 'react';
+import { Activity, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -57,5 +57,81 @@ describe('the connect page, waiting for a signed-in agent', () => {
     await act(async () => vi.advanceTimersByTimeAsync(3_000));
     expect(actions.readAgentConnected).toHaveBeenLastCalledWith({ tokenId: null, onboarded: true, since: OPENED });
     expect(actions.readAgentConnected).not.toHaveBeenCalledWith(expect.objectContaining({ since: READ_AGAIN }));
+  });
+});
+
+describe('the connect page, once the agent has called', () => {
+  // This computer's clock runs 3s ahead of the server's.
+  const CLIENT_OPENED = '2026-11-29T21:13:30.000Z';
+  const pick = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('fieldset button')].find((each) => each.textContent === name);
+  const next = () => container.querySelector('[data-agent-next]');
+
+  const connect = async () => {
+    await act(async () => press(addToClaude()));
+    actions.readAgentConnected.mockResolvedValueOnce({ ok: true, data: true });
+    await act(async () => vi.advanceTimersByTimeAsync(3_000));
+  };
+
+  it('ends step 3 with where to go: Contribute and Learn', async () => {
+    await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} />));
+    await connect();
+    expect(next()?.getAttribute('data-agent-next')).toBe('go');
+    expect([...(next()?.querySelectorAll('a') ?? [])].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Go to Contribute', '/contribute'],
+      ['Go to Learn', '/learn/issues'],
+    ]);
+  });
+
+  it('starts over for another agent picked, waiting for a sign-in after the pick by the server’s clock', async () => {
+    vi.setSystemTime(CLIENT_OPENED);
+    await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} />));
+    await connect();
+    expect(next()).not.toBeNull();
+
+    vi.setSystemTime('2026-11-29T21:20:03.000Z');
+    await act(async () => pick('Cursor')?.click());
+    expect(next()).toBeNull();
+    expect(pick('Cursor')?.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-agent-sign-in="setup"]')).not.toBeNull();
+
+    // Claude's sign-in, before the pick, does not count for Cursor.
+    await act(async () => press(addToClaude()));
+    expect(actions.readAgentConnected).toHaveBeenLastCalledWith({
+      tokenId: null,
+      onboarded: true,
+      since: '2026-11-29T21:20:00.000Z',
+    });
+  });
+
+  it('starts over when the router shows the page again, as "Connect another agent" in Settings does', async () => {
+    const page = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} />
+      </Activity>
+    );
+    await act(async () => root.render(page('visible')));
+    await act(async () => pick('Cursor')?.click());
+    await connect();
+    expect(next()).not.toBeNull();
+
+    await act(async () => root.render(page('hidden')));
+    await act(async () => root.render(page('visible')));
+    expect(next()).toBeNull();
+    expect(pick('Claude')?.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-agent-sign-in="setup"]')).not.toBeNull();
+  });
+
+  it('keeps where it stands inside another page, which holds the steps', async () => {
+    const page = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} embedded />
+      </Activity>
+    );
+    await act(async () => root.render(page('visible')));
+    await act(async () => pick('Cursor')?.click());
+    await act(async () => root.render(page('hidden')));
+    await act(async () => root.render(page('visible')));
+    expect(pick('Cursor')?.getAttribute('aria-pressed')).toBe('true');
   });
 });

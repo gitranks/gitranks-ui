@@ -28,7 +28,7 @@ import {
 } from '@/lib/learn/course-interviews';
 import { checkPath, LEARN_COURSES_PATH, learnKnownPath } from '@/lib/learn/paths';
 import { courseFixesCountOf, courseFixesPathOf } from '@/lib/learn/real-issues';
-import { languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
+import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 
 /** A number in the pages' mono face. */
 export function Figure({ count }: { count: number }) {
@@ -83,9 +83,9 @@ function LanguagePicker({
 }
 
 /**
- * The right end of a course's row of facts: the language of its examples. A topic course offers the choice when it
- * has more than one; a language course names its own. A project course has none here: its line names its project. A
- * company's course has no code, so no language.
+ * The right end of a course's row of facts: the language of its examples. A topic course offers the choice when each
+ * example comes in all of its languages, and names them when each example is in one of them; a language course names
+ * its own. A project course has none here: its line names its project. A company's course has no code, so no language.
  */
 function examplesLanguageOf(
   course: LearnCourse,
@@ -94,6 +94,11 @@ function examplesLanguageOf(
 ): ReactNode {
   if (course.project || course.kind === 'COMPANY') return null;
   if (course.kind === 'TOPIC') {
+    if (isOneOfTopicLanguages(course.languages)) {
+      return (
+        <span className="whitespace-nowrap">Each example in {course.languages.map(languageNameOf).join(' or ')}</span>
+      );
+    }
     const [only] = course.languages;
     if (course.languages.length > 1) {
       return <LanguagePicker languages={course.languages} language={language} onPick={onLanguage} />;

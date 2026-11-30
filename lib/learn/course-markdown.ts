@@ -31,7 +31,7 @@ import {
   projectOpenIssuesWordsOf,
 } from './project-course';
 import { absoluteUrl } from '@/lib/seo/site';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * The Markdown copies of a course and of all courses, for agents: what the pages show everyone, in their order, each
@@ -62,6 +62,9 @@ function learnersLineOf(course: Pick<LearnCourseCard, 'numbers'>): string | null
 /** A course's kind and languages, as its head says them: "Topic course, with examples in Python, Go." */
 function kindLineOf(course: Pick<LearnCourse, 'kind' | 'languages'>): string {
   if (course.kind !== 'TOPIC') return `${courseCardSubOf(course)}.`;
+  if (isOneOfTopicLanguages(course.languages)) {
+    return `${COURSE_KIND_LABELS.TOPIC}, with each example in ${course.languages.map(languageNameOf).join(' or ')}.`;
+  }
   const languages = course.languages.map(languageNameOf);
   return languages.length
     ? `${COURSE_KIND_LABELS.TOPIC}, with examples in ${languages.join(', ')}.`

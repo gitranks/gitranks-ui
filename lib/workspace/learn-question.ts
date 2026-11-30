@@ -79,6 +79,13 @@ export const languageNameOf = (language: string) => LANGUAGE_NAMES[language] ?? 
 export const languageNamesOf = (languages: readonly string[]) =>
   languages.map((language) => languageNameOf(language)).join(' and ');
 
+/**
+ * Whether a topic course's examples are each in one of its languages rather than in all of them: Learn lets a topic
+ * course list exactly Shell and Python only when its examples run on Linux, one language per example.
+ */
+export const isOneOfTopicLanguages = (languages: readonly string[]) =>
+  languages.length === 2 && languages.includes('shell') && languages.includes('python');
+
 const recordOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 

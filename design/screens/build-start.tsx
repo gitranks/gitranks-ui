@@ -76,7 +76,7 @@ export const BUILD_START_SCREENS: Screen[] = [
     states: [
       {
         id: 'setup',
-        title: 'Setup: pick your agent, paste one line, press "I added it"; step 2 waits, locked',
+        title: 'Setup: pick your agent, add GitRanks to it in one click or one line; step 2 waits, locked',
         path: FROM_PROJECT,
         height: 900,
         render: () => page({ stage: 'agent' }),

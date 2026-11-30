@@ -83,6 +83,22 @@ describe('"I added it"', () => {
     expect(onAdded).toHaveBeenCalledOnce();
     expect(onConnected).not.toHaveBeenCalled();
   });
+
+  it("is Claude's Install the plugin too: the plugin's line shows, and the page waits", async () => {
+    const onAdded = vi.fn();
+    actions.readAgentConnected.mockResolvedValue({ ok: true, data: false });
+    await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn onAdded={onAdded} />));
+    const plugin = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Install the plugin',
+    );
+    await act(async () => plugin?.click());
+    expect(onAdded).toHaveBeenCalledOnce();
+    expect(plugin?.getAttribute('aria-expanded')).toBe('true');
+    expect(container.textContent).toContain(
+      'claude plugin install gitranks-contribute --marketplace gitranks/contribute',
+    );
+    expect(container.textContent).toContain('Waiting for Claude to sign in…');
+  });
 });
 
 describe('VS Code among the agents to pick', () => {

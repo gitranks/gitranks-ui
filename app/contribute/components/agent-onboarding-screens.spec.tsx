@@ -155,7 +155,7 @@ describe('B1, your own agent, once agents sign in', () => {
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain('GitRanks added to Codex. It signs in the first time it calls.');
+    expect(plain).toContain('GitRanks added to Codex. If no browser opened, run codex mcp login gitranks.');
     expect(html).toContain('data-agent-hello="waiting"');
     expect(plain).toContain('Nothing yet? Run codex mcp login gitranks and allow it');
   });

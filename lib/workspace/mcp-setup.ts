@@ -420,7 +420,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         where: `Run this once. Then, in Claude Code, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
         lines: `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
         check:
-          'In Claude Code, type /mcp: GitRanks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser. Added on claude.ai? Check that Claude Code is signed in with the same Claude account.',
+          'In Claude Code, type /mcp: GitRanks should show as connected. Added with Add to Claude, it shows as GitRanks Contribute, once Claude Code is signed in with the same Claude account and the connector shows as connected on claude.ai. Otherwise, if it needs authentication, choose Authenticate and allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
         // The connect page leads with the connector (its install link): one click, on the Claude account.
         steps: [
@@ -458,7 +458,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         where: `Run this once. It signs in right away: ${ALLOW_IN_BROWSER} If no browser opens, run codex mcp login gitranks.`,
         lines: `codex mcp add gitranks --url ${MCP_URL}`,
         check: 'Run codex mcp login gitranks and allow it in your browser, then start Codex again.',
-        added: SIGNS_IN_ON_CALL,
+        added: 'If no browser opened, run codex mcp login gitranks.',
         steps: [
           'Run this once, in any terminal. It opens GitRanks in your browser.',
           'Press **Allow** on the GitRanks page.',

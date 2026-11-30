@@ -237,19 +237,20 @@ describe('VS Code, where a picker offers it', () => {
     expect(mcpSignInSetupOf('vscode', 'windows').label).toBe('%USERPROFILE%\\.copilot\\mcp-config.json');
   });
 
-  it("leads Claude with the connector's steps, the plugin's one line beside it and two lines for an older Claude Code", () => {
+  it("leads Claude with the Claude app's steps, the plugin's one line beside them and claude.ai in a fold", () => {
     for (const os of ['mac', 'windows'] as const) {
       const setup = mcpSignInSetupOf('claude-code', os);
-      expect(setup.steps[0]).toBe('claude.ai opens with GitRanks Contribute filled in. Press **Add**.');
-      expect(setup.note).toContain('Use Claude Code with an API key? Install the plugin.');
-      expect(setup.byHand?.button).toBe('Install the plugin');
+      expect(setup.steps[0]).toBe(
+        'The Claude app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
+      );
+      expect(setup.note).toBe("It goes on the Claude app on this computer, and the app's Code sessions use it.");
+      expect(setup.byHand?.button).toBe('Install from terminal');
       expect(setup.byHand?.label).toBe(os === 'windows' ? 'PowerShell' : 'Terminal');
       expect(setup.byHand?.lines).toBe('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
       expect(setup.byHand?.steps[1]).toContain('**plugin:gitranks-contribute:gitranks**');
-      expect(setup.byHand?.older?.summary).toBe('Claude Code older than 2.1.292?');
-      expect(setup.byHand?.older?.lines).toBe(
-        'claude plugin marketplace add gitranks/contribute\nclaude plugin install gitranks-contribute@gitranks',
-      );
+      expect(setup.web?.summary).toBe('No Claude app? Add GitRanks on claude.ai');
+      expect(setup.web?.button).toBe('Add on claude.ai');
+      expect(setup.web?.steps[0]).toBe('claude.ai opens with GitRanks Contribute filled in. Press **Add**.');
       // The docs keep the server's own line.
       expect(setup.lines).toBe('claude mcp add --scope user --transport http gitranks https://mcp.gitranks.com/mcp');
     }
@@ -262,8 +263,8 @@ describe('VS Code, where a picker offers it', () => {
       expect(setup.steps.at(-1)).toMatch(/\*\*Allow\*\* on the GitRanks page/);
       expect(Boolean(setup.byHand)).toBe(client === 'claude-code' || client === 'cursor' || client === 'vscode');
       // Every mark is closed: the page shows no stray ** or `.
-      const notes = [setup.note, setup.byHand?.note, setup.byHand?.older?.text].filter((note) => note !== undefined);
-      for (const step of [...setup.steps, ...(setup.byHand?.steps ?? []), ...notes]) {
+      const notes = [setup.note, setup.byHand?.note, setup.web?.text].filter((note) => note !== undefined);
+      for (const step of [...setup.steps, ...(setup.byHand?.steps ?? []), ...(setup.web?.steps ?? []), ...notes]) {
         expect(step.split('**').length % 2).toBe(1);
         expect(step.split('`').length % 2).toBe(1);
       }

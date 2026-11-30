@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, CheckIcon, ChevronRight } from 'lucide-react';
+import { ArrowLeft, CheckIcon, ChevronRight, Monitor, Terminal } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from 'react';
@@ -29,7 +29,7 @@ import type { ContributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
-import { mcpAgentInstallLinkOf } from '@/lib/workspace/mcp-install-links';
+import { mcpAgentInstallLinkOf, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RELOAD,
@@ -133,9 +133,9 @@ export type AgentConnectViewProps = {
   variant?: AgentConnectVariant | null;
   /** With a variant: long enough without a call that the waiting line says so. */
   late?: boolean;
-  /** A client with an install link: its install button or "Set it up by hand" was pressed, and the page waits. */
+  /** A client with an install link: one of its two ways was pressed, and the page waits. */
   watching?: boolean;
-  /** A client with an install link: its setup by hand is open, in place of the install's steps. */
+  /** A client with an install link: its other way is picked, its steps in place of the install's. */
   byHand?: boolean;
   onInstall?: () => void;
   onByHand?: () => void;
@@ -196,6 +196,22 @@ export function AgentConnectView({
   const signInSetup = signIn ? mcpSignInSetupOf(client, os) : null;
   // One click instead of the file, for the clients that take an install link: the client asks before it adds anything.
   const install = signInSetup ? mcpAgentInstallLinkOf(client) : undefined;
+  // Claude without the app: claude.ai's connector, on the Claude account. Its press starts the wait too.
+  const webLink = install && signInSetup?.web ? mcpInstallLinkOf('claude-app') : undefined;
+  const webFold =
+    webLink && signInSetup?.web ? (
+      <details className="group text-sm" data-web-install>
+        <summary className={foldSummary}>
+          <ChevronRight aria-hidden="true" className={foldChevron} />
+          {signInSetup.web.summary}
+        </summary>
+        <div className="mt-2 flex flex-col items-start gap-2.5 pl-5">
+          <p className="max-w-2xl text-muted-foreground">{signInSetup.web.text}</p>
+          <InstallButton link={{ ...webLink, label: signInSetup.web.button }} onClick={onInstall} />
+          <SetupSteps steps={signInSetup.web.steps} />
+        </div>
+      </details>
+    ) : null;
   const connectHeading = useRef<HTMLHeadingElement>(null);
   const helloHeading = useRef<HTMLHeadingElement>(null);
   // In Learn the steps have no headings of their own: focus goes to the blocks.
@@ -453,22 +469,34 @@ export function AgentConnectView({
       {variant ? <p className="max-w-2xl text-sm text-foreground/80">{variant.about(name)}</p> : null}
       {install ? (
         <>
-          {/* The two buttons stay as they are once pressed: the waiting block comes under the steps. */}
-          <div className="flex flex-wrap items-center gap-2" data-install-step>
-            <InstallButton link={install} variant="default" onClick={onInstall} />
+          {/*
+            The two ways as one toggle group, like tabs: the way picked is primary, and its steps show below. The install
+            link also opens the client. The buttons stay where they are once pressed: the waiting block comes under the
+            steps.
+          */}
+          <fieldset className="inline-flex self-start" data-install-step>
+            <legend className="sr-only">How to add GitRanks to {name}</legend>
+            <InstallButton
+              link={install}
+              variant={byHand ? 'outline' : 'default'}
+              onClick={onInstall}
+              icon={install.client === 'claude-desktop' ? <Monitor aria-hidden="true" /> : undefined}
+              className={signInSetup.byHand ? 'rounded-r-none' : undefined}
+            />
             {signInSetup.byHand ? (
               <Button
                 type="button"
-                variant={byHand ? 'secondary' : 'outline'}
-                aria-expanded={byHand}
+                variant={byHand ? 'default' : 'outline'}
+                aria-pressed={byHand}
                 onClick={onByHand}
-                className={INSTALL_BUTTON_CLASS}
+                className={cn(INSTALL_BUTTON_CLASS, 'rounded-l-none', byHand ? null : 'border-l-0')}
                 data-by-hand-button
               >
+                {signInSetup.byHand.file ? null : <Terminal aria-hidden="true" />}
                 {signInSetup.byHand.button ?? SET_IT_UP_BY_HAND}
               </Button>
             ) : null}
-          </div>
+          </fieldset>
           {byHand && signInSetup.byHand ? (
             <div className="flex flex-col gap-3" data-by-hand>
               <CodeBlock
@@ -480,24 +508,6 @@ export function AgentConnectView({
               </CodeBlock>
               <SetupSteps steps={signInSetup.byHand.steps} />
               {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
-              {signInSetup.byHand.older ? (
-                <details className="group text-sm" data-by-hand-older>
-                  <summary className={foldSummary}>
-                    <ChevronRight aria-hidden="true" className={foldChevron} />
-                    {signInSetup.byHand.older.summary}
-                  </summary>
-                  <div className="mt-2 flex flex-col gap-2.5 pl-5">
-                    <SetupNote note={signInSetup.byHand.older.text} />
-                    <CodeBlock
-                      label={signInSetup.byHand.older.label}
-                      file={false}
-                      copyLabel={`Copy the ${name} setup for older versions`}
-                    >
-                      {signInSetup.byHand.older.lines}
-                    </CodeBlock>
-                  </div>
-                </details>
-              ) : null}
             </div>
           ) : (
             <>
@@ -519,8 +529,13 @@ export function AgentConnectView({
           </Button>
         </>
       )}
-      {variant ? null : (
+      {variant ? (
+        webFold ? (
+          <div className="border-t pt-3.5">{webFold}</div>
+        ) : null
+      ) : (
         <div className="flex flex-col gap-1.5 border-t pt-3.5">
+          {webFold}
           <details className="group text-sm" data-agent-can>
             <summary className={foldSummary}>
               <ChevronRight aria-hidden="true" className={foldChevron} />
@@ -1024,7 +1039,8 @@ export function AgentConnect({
         startWatching();
       }}
       onByHand={() => {
-        setByHand((open) => !open);
+        // Like a tab: pressing the way already picked keeps it.
+        setByHand(true);
         startWatching();
       }}
     />

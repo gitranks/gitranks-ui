@@ -84,16 +84,19 @@ describe('"I added it"', () => {
     expect(onConnected).not.toHaveBeenCalled();
   });
 
-  it("is Claude's Install the plugin too: the plugin's line shows, and the page waits", async () => {
+  it("is Claude's Install from terminal too: picked like a tab, the plugin's line shows, and the page waits", async () => {
     const onAdded = vi.fn();
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: false });
     await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn onAdded={onAdded} />));
     const plugin = [...container.querySelectorAll('button')].find(
-      (button) => button.textContent === 'Install the plugin',
+      (button) => button.textContent === 'Install from terminal',
     );
     await act(async () => plugin?.click());
     expect(onAdded).toHaveBeenCalledOnce();
-    expect(plugin?.getAttribute('aria-expanded')).toBe('true');
+    expect(plugin?.getAttribute('aria-pressed')).toBe('true');
+    // Pressed again, it stays picked, as a tab does.
+    await act(async () => plugin?.click());
+    expect(plugin?.getAttribute('aria-pressed')).toBe('true');
     expect(container.textContent).toContain(
       'claude plugin install gitranks-contribute --marketplace gitranks/contribute',
     );
@@ -102,7 +105,8 @@ describe('"I added it"', () => {
 });
 
 describe('VS Code among the agents to pick', () => {
-  const picks = () => [...container.querySelectorAll('fieldset button')].map((button) => button.textContent);
+  const picks = () =>
+    [...container.querySelectorAll('fieldset:not([data-install-step]) button')].map((button) => button.textContent);
   const docsLink = () => container.querySelector('a[href="/contribute/mcp"]')?.textContent;
 
   it('is offered on every page, and the docs link names other agents', async () => {

@@ -75,7 +75,7 @@ describe("the start flow's words", () => {
     expect(BUILD_AGENT_VARIANT.late.title('Claude Code')).toBe('Claude Code has not called GitRanks after 10 minutes.');
     // Claude's own check covers the connector and the plugin alike.
     expect(BUILD_AGENT_VARIANT.late.text('claude-code', mcpSignInSetupOf('claude-code', 'mac').check)).toContain(
-      'Added with Add to Claude, it shows as GitRanks Contribute',
+      'In the Claude app, open Customize, then Plugins',
     );
     expect(BUILD_AGENT_VARIANT.late.text('codex', 'Run codex mcp login gitranks again.')).toBe(
       'Check that it is running. Run codex mcp login gitranks again. This page moves on by itself when the call comes.',

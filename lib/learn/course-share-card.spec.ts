@@ -17,7 +17,7 @@ describe("a course's picture", () => {
     expect(courseCardSubOf({ kind: 'TOPIC', languages: ['python'] })).toBe('A topic course, with examples in Python');
     expect(courseCardSubOf({ kind: 'TOPIC', languages: [] })).toBe('A topic course');
     expect(courseCardSubOf({ kind: 'TOPIC', languages: ['shell', 'python'] })).toBe(
-      'A topic course, with examples in Shell and Python',
+      'A topic course, with each example in Shell or Python',
     );
     expect(courseCardSubOf(goCourse)).toBe('A language course: Go');
     expect(courseCardSubOf({ kind: 'LANGUAGE', languages: ['javascript', 'typescript'] })).toBe(

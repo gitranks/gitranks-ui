@@ -12,6 +12,7 @@ import {
 import {
   codeOf,
   isKeyed,
+  isOneOfTopicLanguages,
   keyActionOf,
   languageNameOf,
   languageNamesOf,
@@ -197,6 +198,14 @@ describe('languageNameOf', () => {
     expect(languageNameOf('tsx')).toBe('TypeScript');
     expect(languageNamesOf(['javascript', 'typescript'])).toBe('JavaScript and TypeScript');
     expect(languageNameOf('cobol')).toBe('cobol');
+  });
+
+  it('tells a topic course of Shell and Python, each example in one of them', () => {
+    expect(isOneOfTopicLanguages(['python', 'shell'])).toBe(true);
+    expect(isOneOfTopicLanguages(['shell', 'python'])).toBe(true);
+    expect(isOneOfTopicLanguages(['shell'])).toBe(false);
+    expect(isOneOfTopicLanguages(['python', 'javascript'])).toBe(false);
+    expect(isOneOfTopicLanguages(['shell', 'python', 'go'])).toBe(false);
   });
 
   it('names the mobile languages', () => {

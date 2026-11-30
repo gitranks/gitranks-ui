@@ -489,9 +489,7 @@ describe('all courses', () => {
     );
     expect(topicLanguagesLineOf([{ languages: [] }])).toBe('Each one works in any language.');
     // Shell and Python together: each example is in one of them, not in both.
-    expect(topicLanguagesLineOf([{ languages: ['shell', 'python'] }])).toBe(
-      'Every example comes in Shell or Python, one per example.',
-    );
+    expect(topicLanguagesLineOf([{ languages: ['shell', 'python'] }])).toBe('Each example comes in Shell or Python.');
     expect(topicLanguagesLineOf([{ languages: seven }, { languages: seven }, { languages: ['shell', 'python'] }])).toBe(
       'Most courses show their examples in seven languages. Others use Shell or Python, one per example.',
     );

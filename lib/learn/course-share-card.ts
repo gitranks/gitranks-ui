@@ -41,8 +41,9 @@ export function courseCardSubOf(course: Pick<LearnCourse, 'kind' | 'languages'>)
   }
   const count = course.languages.length;
   if (count === 1 && first) return `A topic course, with examples in ${languageNameOf(first)}`;
-  if (isOneOfTopicLanguages(course.languages))
-    return `A topic course, with examples in ${languageNamesOf(course.languages)}`;
+  if (isOneOfTopicLanguages(course.languages)) {
+    return `A topic course, with each example in ${course.languages.map(languageNameOf).join(' or ')}`;
+  }
   return count > 1 ? `A topic course, with examples in ${countWords(count)} languages` : 'A topic course';
 }
 

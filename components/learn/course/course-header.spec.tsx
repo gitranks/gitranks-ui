@@ -84,6 +84,9 @@ describe("a course's head: a topic course", () => {
     const one = draw({ ...algorithmsCourse, languages: ['rust'] });
     expect(factsOf(one).at(-1)).toBe('Examples in Rust');
     expect(one.querySelector('button')).toBeNull();
+    const oneOf = draw({ ...algorithmsCourse, languages: ['shell', 'python'] });
+    expect(factsOf(oneOf).at(-1)).toBe('Each example in Shell or Python');
+    expect(oneOf.querySelector('button')).toBeNull();
     const zero = draw({ ...algorithmsCourse, languages: [] });
     expect(zero.querySelector('[data-course-examples]')).toBeNull();
     expect(factsOf(zero)).toEqual(['Topic course', '86 lessons in 9 groups', '1,240 learners']);

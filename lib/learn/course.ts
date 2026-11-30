@@ -783,6 +783,9 @@ export function topicLanguagesLineOf(topics: readonly Pick<LearnCourseCard, 'lan
   }
   const sorted = [...counts.values()].sort((a, b) => b.count - a.count);
   if (!sorted.length) return 'Each one works in any language.';
+  if (sorted.length === 1 && isOneOfTopicLanguages(sorted[0].languages)) {
+    return `Each example comes in ${sorted[0].languages.map(languageNameOf).join(' or ')}.`;
+  }
   if (sorted.length === 1) return `Every example comes in ${examplesInWords(sorted[0].languages)}.`;
   // ", or " between the other ways, so two sets never run together; "Most" counts every topic course.
   const ways = sorted.map((way) => examplesInWords(way.languages, ''));

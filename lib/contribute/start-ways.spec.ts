@@ -89,11 +89,11 @@ describe('startWaysOf', () => {
     ],
     [
       'own agent connected, no sign: done, Continue, the key smaller',
-      { own: 'Claude Code' },
+      { own: 'Claude' },
       {
         head: PICK,
         boxes: [
-          'own | done: Claude Code is connected. | Continue → /contribute/start/issue (filled)',
+          'own | done: Claude is connected. | Continue → /contribute/start/issue (filled)',
           'key | brand: No terminal needed | Use a Claude key → /contribute/start/agent/key | small: No terminal needed. You can add it later.',
         ],
         next: null,
@@ -134,11 +134,11 @@ describe('startWaysOf', () => {
     ],
     [
       'own agent connected, with the sign',
-      { own: 'Claude Code', sign: true },
+      { own: 'Claude', sign: true },
       {
-        head: 'Claude Code is connected, so you are ready. Go on to your first issue, or add the other way as well.',
+        head: 'Claude is connected, so you are ready. Go on to your first issue, or add the other way as well.',
         boxes: [
-          'own | done: Connected · Claude Code | Go to your first issue → /contribute/start/issue (filled)',
+          'own | done: Connected · Claude | Go to your first issue → /contribute/start/issue (filled)',
           'key | brand: No terminal needed | Add a Claude key too → /my/agent/key',
         ],
         next: null,
@@ -158,11 +158,11 @@ describe('startWaysOf', () => {
     ],
     [
       'both connected, with the sign: the own agent filled',
-      { own: 'Claude Code', key: 'connected', sign: true },
+      { own: 'Claude', key: 'connected', sign: true },
       {
         head: 'Both ways are connected, so you are ready. Go on to your first issue.',
         boxes: [
-          'own | done: Connected · Claude Code | Go to your first issue → /contribute/start/issue (filled)',
+          'own | done: Connected · Claude | Go to your first issue → /contribute/start/issue (filled)',
           'key | done: Connected · your Claude key | Go to your first issue → /contribute/start/issue',
         ],
         next: null,
@@ -170,11 +170,11 @@ describe('startWaysOf', () => {
     ],
     [
       'with the sign and an attempt: Go to your issues, to Contribute home',
-      { own: 'Claude Code', sign: true, attempt: true },
+      { own: 'Claude', sign: true, attempt: true },
       {
-        head: 'Claude Code is connected, so you are ready. Go on to your first issue, or add the other way as well.',
+        head: 'Claude is connected, so you are ready. Go on to your first issue, or add the other way as well.',
         boxes: [
-          'own | done: Connected · Claude Code | Go to your issues → /contribute (filled)',
+          'own | done: Connected · Claude | Go to your issues → /contribute (filled)',
           'key | brand: No terminal needed | Add a Claude key too → /my/agent/key',
         ],
         next: null,
@@ -246,7 +246,7 @@ describe('startWaysReadOf: the first step’s facts from the gate and the view',
 
   it('names a used own agent, leaves an unused token out, and reads the key’s state', () => {
     expect(read(open(false), view([token({ lastUsedAt: '2026-11-25T09:00:00.000Z' })], null))).toMatchObject({
-      own: 'Claude Code',
+      own: 'Claude',
       key: 'none',
     });
     expect(read(open(false), view([token({})], 'VALID'))).toMatchObject({ own: null, key: 'connected' });

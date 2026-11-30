@@ -248,7 +248,7 @@ describe('agentBoxOf (box 2)', () => {
       [
         'Your agent',
         'Connect an agent to start',
-        'Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity. Or run the hosted agent on your Claude key.',
+        'Claude, Codex, Cursor, Gemini, VS Code or Antigravity. Or run the hosted agent on your Claude key.',
         'button: Connect an agent [/my/agent/connect]',
       ],
     ],

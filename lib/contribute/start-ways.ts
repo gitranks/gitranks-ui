@@ -46,7 +46,7 @@ export const START_WAYS: Record<
   own: {
     top: 'Recommended',
     title: 'Your own agent',
-    text: 'Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity takes an issue, fixes it on your computer and hands the change back for you to read here.',
+    text: 'Claude, Codex, Cursor, Gemini, VS Code or Antigravity takes an issue, fixes it on your computer and hands the change back for you to read here.',
     facts: [
       { label: 'You bring', value: 'A coding agent that speaks MCP' },
       { label: 'It spends', value: 'Nothing through us' },

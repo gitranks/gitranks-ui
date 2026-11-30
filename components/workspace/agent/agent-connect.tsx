@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
 
+import { AgentIcon } from './agent-icon';
 import { SetupSteps } from './setup-steps';
 import { MakeNewToken, REPLACE_NOTE, TokenReady } from './token-ready';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
@@ -217,12 +218,13 @@ export function AgentConnectView({
             aria-pressed={each === client}
             onClick={() => onClient(each)}
             className={cn(
-              'min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors',
+              'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors',
               each === client
                 ? 'border-2 border-primary bg-brand-soft'
                 : 'border border-input bg-background hover:bg-accent',
             )}
           >
+            <AgentIcon client={each} />
             {MCP_CLIENT_NAMES[each]}
           </button>
         ))}
@@ -333,7 +335,7 @@ export function AgentConnectView({
               <code className="font-mono">{mcpTokenCheckOf(os)}</code> should print your token. If it prints nothing,
               open a new terminal, check again, and start {name} from there.{' '}
               {client === 'claude-code'
-                ? 'If you made a new token since you added GitRanks, run the setup again: Claude Code keeps the token it read then.'
+                ? 'If you made a new token since you added GitRanks, run the setup again: Claude keeps the token it read then.'
                 : `If you made a new token since, restart ${name}, so it reads the new one.`}
             </>
           )}

@@ -1,7 +1,7 @@
 import { MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
-  MCP_CLIENT_NAMES,
+  MCP_CLIENT_FULL_NAMES,
   MCP_CLIENTS,
   MCP_CLIENTS_WITH_VS_CODE,
   MCP_OS_NAMES,
@@ -43,7 +43,7 @@ function connectClientOf(client: McpClient): McpDocClient {
   const windows = mcpClientSetupOf(client, 'windows');
   return {
     id: client,
-    name: unix.name,
+    name: MCP_CLIENT_FULL_NAMES[client],
     where: unix.where,
     label: unix.label,
     file: unix.file,
@@ -371,7 +371,7 @@ export type McpDocTrouble = { title: string; text: string };
  */
 export const MCP_DOC_CHECKS: readonly McpDocTrouble[] = [
   ...MCP_CLIENTS_WITH_VS_CODE.map((client) => ({
-    title: MCP_CLIENT_NAMES[client],
+    title: MCP_CLIENT_FULL_NAMES[client],
     text: mcpSignInSetupOf(client, 'mac').check,
   })),
   {

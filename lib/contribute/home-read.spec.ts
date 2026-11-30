@@ -74,7 +74,7 @@ describe('ownAgentNameOf', () => {
           tokens: [mcpToken({ lastUsedAt: '2026-10-28T09:00:00.000Z' })],
         },
       }),
-    ).toBe('Claude Code');
+    ).toBe('Claude');
     expect(
       ownAgentNameOf({
         ownAgent: {

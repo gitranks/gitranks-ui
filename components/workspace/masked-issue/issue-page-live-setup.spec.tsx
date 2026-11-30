@@ -195,7 +195,7 @@ describe('back on the issue after the setup', () => {
     expect(writeText).toHaveBeenCalled();
     expect(actions.extendIssueLook).not.toHaveBeenCalled();
     expect(container.querySelector('[data-start-form] [role="status"]')?.textContent).toBe(
-      `Copied. Waiting for Claude Code. The issue is held until ${clockOf(EXTENDED_UNTIL)}.`,
+      `Copied. Waiting for Claude. The issue is held until ${clockOf(EXTENDED_UNTIL)}.`,
     );
     expect(waiting()).toBe(true);
   });

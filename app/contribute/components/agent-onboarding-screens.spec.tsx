@@ -137,7 +137,7 @@ describe('B1, your own agent, once agents sign in', () => {
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain('GitRanks added to Codex CLI. It signs in the first time it calls.');
+    expect(plain).toContain('GitRanks added to Codex. It signs in the first time it calls.');
     expect(html).toContain('data-agent-hello="waiting"');
     expect(plain).toContain('Nothing yet? Run codex mcp login gitranks again');
   });
@@ -155,14 +155,14 @@ describe('B1, your own agent', () => {
     expect(plain).toContain('Contributing only? You can also use a Claude key →');
     expect(html).toMatch(/data-key-link=""[^>]*>.*href="\/my\/agent\/key"/);
     expect(plain).toContain('One connection serves Contribute and Learn.');
-    for (const client of ['Claude Code', 'Codex CLI', 'Cursor', 'Gemini CLI']) expect(plain).toContain(client);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Claude Code</);
+    for (const client of ['Claude', 'Codex', 'Cursor', 'Gemini']) expect(plain).toContain(client);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Claude</);
     expect(plain).toContain("It can't open a pull request or spend anything");
     expect(plain).toContain('Create a GitRanks token');
-    expect(html).toMatch(/data-token-name=""[^>]*>.*Token name.*value="Claude Code on macOS"/);
+    expect(html).toMatch(/data-token-name=""[^>]*>.*Token name.*value="Claude on macOS"/);
     expect(plain).toContain('We list it on the Agent tab by this name.');
     expect(plain).toContain('Creating a token never revokes the others: up to 5 stay live');
-    expect(plain).toContain('Comes next, once GitRanks is added to Claude Code');
+    expect(plain).toContain('Comes next, once GitRanks is added to Claude');
     expect(html).not.toContain('data-token-ready');
   });
 
@@ -175,7 +175,7 @@ describe('B1, your own agent', () => {
     expect(plain).toContain('We detected Linux.');
     expect(plain).toContain(`echo 'export GITRANKS_MCP_TOKEN="${TOKEN}"' >> ~/.bashrc && source ~/.bashrc`);
     expect(html).toMatch(/aria-pressed="true"[^>]*>Linux</);
-    expect(plain).toContain('b · Add GitRanks to Codex CLI');
+    expect(plain).toContain('b · Add GitRanks to Codex');
     expect(plain).toContain('~/.codex/config.toml');
     expect(plain).toContain('bearer_token_env_var = "GITRANKS_MCP_TOKEN"');
     expect(plain).toContain('Keep it out of your shell history');
@@ -259,14 +259,14 @@ describe('B1, your own agent', () => {
     expect(html).toMatch(/role="status" aria-live="polite"[^>]*>(?:(?!<\/section>).)*data-agent-hint/s);
     expect(plain).toContain('If you made a new token since you added GitRanks, run the setup again');
     expect(b1({ stage: 'added', shown: TOKEN, client: 'codex', hint: true }).plain).toContain(
-      'If you made a new token since, restart Codex CLI',
+      'If you made a new token since, restart Codex',
     );
   });
 
-  it("starts Claude Code's setup by removing the old entry once the token replaced another", () => {
+  it("starts Claude's setup by removing the old entry once the token replaced another", () => {
     const { plain } = b1({ stage: 'token', shown: TOKEN, replaced: true });
     expect(plain).toContain('claude mcp remove --scope user gitranks 2>/dev/null; claude mcp add');
-    expect(plain).toContain('Claude Code keeps the token it read when GitRanks was added');
+    expect(plain).toContain('Claude keeps the token it read when GitRanks was added');
     expect(b1({ stage: 'token', shown: TOKEN }).plain).not.toContain('claude mcp remove');
   });
 
@@ -367,7 +367,7 @@ describe('B1 embedded in another page (the Start page)', () => {
     expect(plain).not.toContain('Connect your own agent');
     expect(plain).not.toContain('Claude key');
     expect(plain).not.toContain(AGENT_FIRST_PROMPT);
-    expect(plain).toContain('Claude Code');
+    expect(plain).toContain('Claude');
     expect(plain).toContain('Your GitRanks token is ready.');
     expect(plain).toContain(TOKEN);
     expect(plain).toContain("I've added it");
@@ -376,15 +376,15 @@ describe('B1 embedded in another page (the Start page)', () => {
   it('once added, waits for the call that starting the agent makes, with no prompt to send', () => {
     const { html, plain } = b1({ embedded: true, stage: 'added', shown: TOKEN });
     expect(html).toContain('data-agent-hello="waiting"');
-    expect(plain).toContain('Waiting for Claude Code to call GitRanks…');
-    expect(plain).toContain('Start Claude Code, or restart it if it is open: it calls GitRanks as it starts.');
+    expect(plain).toContain('Waiting for Claude to call GitRanks…');
+    expect(plain).toContain('Start Claude, or restart it if it is open: it calls GitRanks as it starts.');
     expect(plain).not.toContain(AGENT_FIRST_PROMPT);
     expect(plain).not.toContain('Taking you on');
   });
 
   it("says how to sign the agent in while it waits, the hint's check not said twice", () => {
     const { plain } = b1({ embedded: true, signIn: true, stage: 'added', hint: true });
-    expect(plain).toContain('Start Claude Code and sign it in. In Claude Code, type /mcp');
+    expect(plain).toContain('Start Claude and sign it in. In Claude Code, type /mcp');
     expect(plain.match(/type \/mcp/g)).toHaveLength(1);
   });
 

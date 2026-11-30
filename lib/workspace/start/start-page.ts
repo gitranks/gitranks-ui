@@ -84,6 +84,11 @@ const CLIENT_ALIASES: Partial<Record<McpClient, readonly string[]>> = {
   antigravity: ['googleantigravity'],
   vscode: ['visualstudiocode'],
 };
+/**
+ * Clients whose picker name is too short to tell them apart: "Claude" would also be Claude Desktop and claude.ai. Their
+ * token names ("Claude on macOS") and the older ones ("Claude Code on macOS") name them in full.
+ */
+const CLIENT_KEYS: Partial<Record<McpClient, readonly string[]>> = { 'claude-code': ['claudecode', 'claudeon'] };
 const keyOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
@@ -95,8 +100,8 @@ export function mcpClientOfName(name: string | null | undefined): McpClient | nu
   if (!key) return null;
   return (
     MCP_CLIENTS_WITH_VS_CODE.find((client) => {
-      const aliases = CLIENT_ALIASES[client] ?? [];
-      return key.startsWith(keyOf(MCP_CLIENT_NAMES[client])) || aliases.some((alias) => key.startsWith(alias));
+      const keys = [...(CLIENT_KEYS[client] ?? [keyOf(MCP_CLIENT_NAMES[client])]), ...(CLIENT_ALIASES[client] ?? [])];
+      return keys.some((each) => key.startsWith(each));
     }) ?? null
   );
 }

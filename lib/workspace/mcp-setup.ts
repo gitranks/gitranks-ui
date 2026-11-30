@@ -26,12 +26,20 @@ export const MCP_CLIENTS: readonly McpClient[] = ['claude-code', 'codex', 'curso
 export const MCP_CLIENTS_WITH_VS_CODE: readonly McpClient[] = [...MCP_CLIENTS, 'vscode'];
 
 export const MCP_CLIENT_NAMES: Record<McpClient, string> = {
-  'claude-code': 'Claude Code',
-  codex: 'Codex CLI',
+  'claude-code': 'Claude',
+  codex: 'Codex',
   cursor: 'Cursor',
-  'gemini-cli': 'Gemini CLI',
+  'gemini-cli': 'Gemini',
   antigravity: 'Antigravity',
   vscode: 'VS Code',
+};
+
+/** The products' full names, for the MCP docs and agents.md, where claude.ai and Claude Desktop stand beside them. */
+export const MCP_CLIENT_FULL_NAMES: Record<McpClient, string> = {
+  ...MCP_CLIENT_NAMES,
+  'claude-code': 'Claude Code',
+  codex: 'Codex CLI',
+  'gemini-cli': 'Gemini CLI',
 };
 
 /**
@@ -384,7 +392,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         check:
           'In Claude Code, type /mcp: gitranks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
-        steps: [RUN_ONCE, 'In Claude Code, type `/mcp`, pick gitranks and choose **Authenticate**.', ALLOW_STEP],
+        steps: [RUN_ONCE, 'In Claude, type `/mcp`, pick gitranks and choose **Authenticate**.', ALLOW_STEP],
       };
     case 'codex':
       return {
@@ -430,7 +438,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         check:
           'In Gemini CLI, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
         added: SIGNS_IN_ON_CALL,
-        steps: [RUN_ONCE, 'In Gemini CLI, type `/mcp auth gitranks`.', ALLOW_STEP],
+        steps: [RUN_ONCE, 'In Gemini, type `/mcp auth gitranks`.', ALLOW_STEP],
       };
     case 'antigravity':
       return {

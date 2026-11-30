@@ -52,7 +52,7 @@ const createButton = () =>
 describe('the connect page, naming a token', () => {
   it('suggests the client and the OS, and makes the token with the name the user wrote', async () => {
     await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn />));
-    expect(nameInput()?.value).toMatch(/^Claude Code on /);
+    expect(nameInput()?.value).toMatch(/^Claude on /);
     await act(async () => type(nameInput() as HTMLInputElement, 'CI runner'));
     await act(async () => createButton()?.click());
     expect(actions.createMcpToken).toHaveBeenCalledWith('CI runner');
@@ -60,12 +60,12 @@ describe('the connect page, naming a token', () => {
 
   it('follows the client picked until the user writes a name, and falls back to it when the field is emptied', async () => {
     await act(async () => root.render(<AgentConnect onboarded tokens={[]} />));
-    const codex = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Codex CLI');
+    const codex = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Codex');
     await act(async () => codex?.click());
-    expect(nameInput()?.value).toMatch(/^Codex CLI on /);
+    expect(nameInput()?.value).toMatch(/^Codex on /);
     await act(async () => type(nameInput() as HTMLInputElement, '   '));
     await act(async () => createButton()?.click());
-    expect(actions.createMcpToken).toHaveBeenCalledWith(expect.stringMatching(/^Codex CLI on /));
+    expect(actions.createMcpToken).toHaveBeenCalledWith(expect.stringMatching(/^Codex on /));
   });
 });
 
@@ -89,10 +89,10 @@ describe('VS Code among the agents to pick', () => {
 
   it('is offered only where the page asks for it, and the docs link then names other agents', async () => {
     await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn />));
-    expect(picks()).toEqual(['Claude Code', 'Codex CLI', 'Cursor', 'Gemini CLI', 'Antigravity']);
+    expect(picks()).toEqual(['Claude', 'Codex', 'Cursor', 'Gemini', 'Antigravity']);
     expect(docsLink()).toBe('VS Code or another agent? The MCP docs →');
     await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn withVsCode />));
-    expect(picks()).toEqual(['Claude Code', 'Codex CLI', 'Cursor', 'Gemini CLI', 'Antigravity', 'VS Code']);
+    expect(picks()).toEqual(['Claude', 'Codex', 'Cursor', 'Gemini', 'Antigravity', 'VS Code']);
     expect(docsLink()).toBe('Another agent? The MCP docs →');
   });
 

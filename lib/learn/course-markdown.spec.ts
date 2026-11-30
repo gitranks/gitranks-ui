@@ -19,6 +19,9 @@ describe("a course's Markdown copy", () => {
     // What the shorter course head dropped, the copy drops too.
     expect(text).not.toMatch(/any language|two minutes|rate it good|in 1 group/);
     expect(learnCourseMarkdownOf(goCourse)).toContain('\n104 lessons.\n');
+    expect(learnCourseMarkdownOf({ ...algorithmsCourse, languages: ['shell', 'python'] })).toContain(
+      'Topic course, with each example in Shell or Python.\n',
+    );
     expect(text).toContain('## Big-O');
     const first = lessonAt('1-1');
     expect(text).toContain(`1. [${first.title}](${absoluteUrl(`/learn/lessons/${first.slug}.md`)}) · Easy`);

@@ -1,6 +1,6 @@
 import { countWords, type LearnCourse, type LearnCourseCard, learnersOf } from './course';
 import { type CourseRef, courseCardHrefOf, courseHrefOf, LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
-import { languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
+import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 
 /*
  * The share pictures of a course and of all courses: where each lives, and what each says. Pure and free of
@@ -41,6 +41,8 @@ export function courseCardSubOf(course: Pick<LearnCourse, 'kind' | 'languages'>)
   }
   const count = course.languages.length;
   if (count === 1 && first) return `A topic course, with examples in ${languageNameOf(first)}`;
+  if (isOneOfTopicLanguages(course.languages))
+    return `A topic course, with examples in ${languageNamesOf(course.languages)}`;
   return count > 1 ? `A topic course, with examples in ${countWords(count)} languages` : 'A topic course';
 }
 

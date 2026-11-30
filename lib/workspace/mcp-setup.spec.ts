@@ -153,7 +153,7 @@ describe('the setup for each client and computer', () => {
     expect(MCP_SETUPS.map(({ client, lines }) => [client, lines])).toEqual(
       MCP_CLIENTS.map((client) => [client, mcpSetupLinesOf(client, 'mac')]),
     );
-    expect(MCP_SETUPS[0].where).toContain('Claude keeps the token');
+    expect(MCP_SETUPS[0].where).toContain('Claude Code keeps the token');
   });
 });
 

@@ -122,7 +122,7 @@ describe("the start flow's screens", () => {
     expect(agent.querySelector('fieldset')).toBeNull();
     expect(agent.textContent).not.toContain('Once per computer');
     expect(agent.querySelector('[role="status"]')?.textContent).toMatch(
-      /^Waiting for Claude to call GitRanks… Start Claude and sign it in\. In Claude, type \/mcp/,
+      /^Waiting for Claude to call GitRanks… Start Claude and sign it in\. In Claude Code, type \/mcp/,
     );
     expect(agent.querySelector('[data-agent-late]')).toBeNull();
     expect(host.querySelector('[data-build-start-project="locked"]')).not.toBeNull();

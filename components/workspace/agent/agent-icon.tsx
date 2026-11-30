@@ -1,19 +1,17 @@
 import type { IconType } from 'react-icons';
-import { BsOpenai } from 'react-icons/bs';
-import { PiPlanet } from 'react-icons/pi';
-import { SiClaude, SiCursor, SiGooglegemini } from 'react-icons/si';
+import { RiClaudeFill, RiCursorAiFill, RiGeminiLine, RiOpenaiFill, RiPlanetLine } from 'react-icons/ri';
 import { VscVscode } from 'react-icons/vsc';
 
 import { cn } from '@/lib/utils';
 import type { McpClient } from '@/lib/workspace/mcp-setup';
 
-/** Each agent's mark, from react-icons. Antigravity has none there: a planet stands in. */
+/** Each agent's mark, from react-icons, the same as the coming-soon cards. Antigravity has none there: a planet stands in. */
 const AGENT_ICONS: Record<McpClient, IconType> = {
-  'claude-code': SiClaude,
-  codex: BsOpenai,
-  cursor: SiCursor,
-  'gemini-cli': SiGooglegemini,
-  antigravity: PiPlanet,
+  'claude-code': RiClaudeFill,
+  codex: RiOpenaiFill,
+  cursor: RiCursorAiFill,
+  'gemini-cli': RiGeminiLine,
+  antigravity: RiPlanetLine,
   vscode: VscVscode,
 };
 

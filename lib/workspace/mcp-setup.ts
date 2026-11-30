@@ -34,6 +34,14 @@ export const MCP_CLIENT_NAMES: Record<McpClient, string> = {
   vscode: 'VS Code',
 };
 
+/** The products' full names, for the MCP docs and agents.md, where claude.ai and Claude Desktop stand beside them. */
+export const MCP_CLIENT_FULL_NAMES: Record<McpClient, string> = {
+  ...MCP_CLIENT_NAMES,
+  'claude-code': 'Claude Code',
+  codex: 'Codex CLI',
+  'gemini-cli': 'Gemini CLI',
+};
+
 /**
  * A token setup with the token in the client's own config file: Antigravity sends `${VAR}` in its MCP config as written
  * (google-antigravity/antigravity-cli#233, open on 2026-11-03), so nothing is saved in the environment for it. Its
@@ -262,7 +270,7 @@ export function mcpClientSetupOf(
       label: os === 'windows' ? 'PowerShell' : 'Terminal',
       file: false,
       where: replacing
-        ? `${run} It removes the GitRanks entry Claude has, which keeps the old token, then adds it again.`
+        ? `${run} It removes the GitRanks entry Claude Code has, which keeps the old token, then adds it again.`
         : `${run} It works in every project.`,
       lines: replacing ? `${claudeCodeRemoveOf(os)}; ${lines}` : lines,
     };
@@ -286,7 +294,7 @@ export function mcpClientSetupOf(
       os === 'windows'
         ? 'Add this to the Cursor MCP file, then restart Cursor.'
         : 'Add this to the Cursor MCP file, then start Cursor again from a terminal, so it sees the variable.',
-    'gemini-cli': "Add this to Gemini's settings file.",
+    'gemini-cli': 'Add this to the Gemini CLI settings file.',
     vscode: VS_CODE_TOKEN_WHERE,
   }[client];
   const restart =
@@ -305,7 +313,7 @@ export type McpSetup = {
 };
 
 const SETTINGS_WHERE: Record<McpClient, string> = {
-  'claude-code': 'In a terminal, with the variable set: Claude keeps the token it reads then',
+  'claude-code': 'In a terminal, with the variable set: Claude Code keeps the token it reads then',
   codex: '~/.codex/config.toml',
   cursor: '~/.cursor/mcp.json (start Cursor from a shell that has the variable)',
   'gemini-cli': '~/.gemini/settings.json',
@@ -379,10 +387,10 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         name,
         label: shell,
         file: false,
-        where: `Run this once. Then, in Claude, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
+        where: `Run this once. Then, in Claude Code, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
         lines: `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
         check:
-          'In Claude, type /mcp: gitranks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser.',
+          'In Claude Code, type /mcp: gitranks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
         steps: [RUN_ONCE, 'In Claude, type `/mcp`, pick gitranks and choose **Authenticate**.', ALLOW_STEP],
       };
@@ -425,9 +433,10 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         name,
         label: shell,
         file: false,
-        where: `Run this once. Then, in Gemini, run /mcp auth gitranks: ${ALLOW_IN_BROWSER}`,
+        where: `Run this once. Then, in Gemini CLI, run /mcp auth gitranks: ${ALLOW_IN_BROWSER}`,
         lines: `gemini mcp add --transport http gitranks ${MCP_URL}`,
-        check: 'In Gemini, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
+        check:
+          'In Gemini CLI, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
         added: SIGNS_IN_ON_CALL,
         steps: [RUN_ONCE, 'In Gemini, type `/mcp auth gitranks`.', ALLOW_STEP],
       };

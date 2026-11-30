@@ -384,7 +384,7 @@ describe('B1 embedded in another page (the Start page)', () => {
 
   it("says how to sign the agent in while it waits, the hint's check not said twice", () => {
     const { plain } = b1({ embedded: true, signIn: true, stage: 'added', hint: true });
-    expect(plain).toContain('Start Claude and sign it in. In Claude, type /mcp');
+    expect(plain).toContain('Start Claude and sign it in. In Claude Code, type /mcp');
     expect(plain.match(/type \/mcp/g)).toHaveLength(1);
   });
 

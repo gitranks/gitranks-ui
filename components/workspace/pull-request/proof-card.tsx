@@ -46,7 +46,7 @@ import {
 
 type ProofMove = Extract<UserMove, { kind: 'proof' }>;
 
-/** "Claude Code, Codex CLI, Cursor, Gemini CLI or Antigravity": the clients the setup knows; any MCP client works. */
+/** "Claude, Codex, Cursor, Gemini or Antigravity": the clients the setup knows; any MCP client works. */
 const CLIENTS = (() => {
   const names = MCP_CLIENTS.map((client) => MCP_CLIENT_NAMES[client]);
   return `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;

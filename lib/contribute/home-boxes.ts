@@ -198,9 +198,7 @@ function wrongBoxOf(agent: HomeAgentRead): HomeBoxWords | null {
     return box({
       top: 'Your agent',
       title: 'Connect an agent to start',
-      lines: [
-        'Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity. Or run the hosted agent on your Claude key.',
-      ],
+      lines: ['Claude, Codex, Cursor, Gemini, VS Code or Antigravity. Or run the hosted agent on your Claude key.'],
       button: { label: 'Connect an agent', href: WORKSPACE_PATHS.agentConnect },
     });
   }

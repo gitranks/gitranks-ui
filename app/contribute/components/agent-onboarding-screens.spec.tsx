@@ -332,15 +332,20 @@ describe('B1, your own agent', () => {
     expect(plain).not.toContain('You can also use a Claude key');
   });
 
-  it('stays once the agent says hello for someone in the workspace already: step 2 says so, step 3 is the prompt alone', () => {
+  it('stays once the agent says hello for someone in the workspace already: step 2 says so, step 3 the prompt and where to go', () => {
     const both = b1({ signIn: true, client: 'codex', stage: 'added', connected: true, stay: true });
     expect(both.plain).toContain('Codex is signed in to GitRanks.');
     expect(both.html).toContain('data-agent-prompt="hello"');
     expect(both.plain).toContain('Find me an open-source issue to work on with GitRanks.');
-    // No status block and no "pick an issue" line beside the prompt that finds one.
+    // No status block: under the prompt, where to go next, as two buttons.
     expect(both.html).not.toContain('border-dashed border-primary/40');
     expect(both.plain).not.toContain('Your agent is connected');
-    expect(both.html).not.toContain('data-agent-next');
+    expect(both.plain).toContain(
+      'Codex picks an issue and starts on it. Or pick one yourself on Contribute or Learn and press Start . Go to Contribute Go to Learn',
+    );
+    expect(both.html).toMatch(
+      /data-agent-next="go"[^>]*>.*<a[^>]*href="\/contribute"[^>]*>Go to Contribute<\/a><a[^>]*href="\/learn\/issues"[^>]*>Go to Learn<\/a>/,
+    );
     // Before the call the wait shows under the prompt; on the way back to a proof the block says where it goes.
     expect(b1({ stage: 'added', stay: true }).html).toContain('border-dashed border-primary/40');
     expect(
@@ -358,13 +363,13 @@ describe('B1, your own agent', () => {
     expect(after.html).not.toContain('border-dashed border-primary/40');
   });
 
-  it('stays without the Contribute sign on the Agent tab: under the prompt, "finish setting up" and Learn', () => {
+  it('stays without the Contribute sign on the Agent tab: under the prompt, "Finish setting up" and Learn', () => {
     const learner = b1({ stage: 'added', connected: true, stay: true, finishSetup: true });
     expect(learner.plain).toContain(
-      'Before Claude takes issues on Contribute, finish setting up . On Learn it can start now.',
+      'Before Claude takes issues on Contribute, finish setting up. On Learn it can start now. Finish setting up Go to Learn',
     );
     expect(learner.html).toMatch(
-      /data-agent-next="finish-setup"[^>]*>.*href="\/contribute\/start".*href="\/learn\/issues"/,
+      /data-agent-next="finish-setup"[^>]*>.*<a[^>]*href="\/contribute\/start"[^>]*>Finish setting up<\/a><a[^>]*href="\/learn\/issues"[^>]*>Go to Learn<\/a>/,
     );
     expect(learner.html).not.toContain('border-dashed border-primary/40');
     expect(learner.plain).not.toContain('Taking you on');

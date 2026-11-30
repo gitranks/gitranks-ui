@@ -7,7 +7,7 @@ import { useCallback, useEffect, useId, useRef, useState, useTransition } from '
 import { flushSync } from 'react-dom';
 
 import { AgentIcon } from './agent-icon';
-import { SetupSteps } from './setup-steps';
+import { SetupNote, SetupSteps } from './setup-steps';
 import { MakeNewToken, REPLACE_NOTE, TokenReady } from './token-ready';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,6 @@ import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RELOAD,
   MCP_CLIENT_NAMES,
-  MCP_CLIENTS,
   MCP_CLIENTS_WITH_VS_CODE,
   MCP_TOKEN_NAME_MAX,
   MCP_TOKENS_MAX,
@@ -45,6 +44,7 @@ import {
   mcpTokenCheckOf,
   mcpTokenNameOf,
   type NavigatorLike,
+  SET_IT_UP_BY_HAND,
   tokenInConfigOf,
   USE_A_TOKEN_INSTEAD,
 } from '@/lib/workspace/mcp-setup';
@@ -124,7 +124,7 @@ export type AgentConnectViewProps = {
   /** The name the next token gets; the client and the OS until the user writes another. */
   tokenName?: string;
   onTokenName?: (name: string) => void;
-  /** The agents to pick, in order; VS Code only where a page asks for it. */
+  /** The agents to pick, in order. */
   clients?: readonly McpClient[];
   /**
    * Embedded, signing in: another page's own words (Build's start flow). Its line over the agent buttons, its
@@ -181,7 +181,7 @@ export function AgentConnectView({
   finishSetup = false,
   tokenName,
   onTokenName = () => {},
-  clients = MCP_CLIENTS,
+  clients = MCP_CLIENTS_WITH_VS_CODE,
   variant = null,
   late = false,
   watching = false,
@@ -458,7 +458,7 @@ export function AgentConnectView({
                 className={INSTALL_BUTTON_CLASS}
                 data-by-hand-button
               >
-                Set it up by hand
+                {signInSetup.byHand.button ?? SET_IT_UP_BY_HAND}
               </Button>
             ) : null}
           </div>
@@ -472,9 +472,31 @@ export function AgentConnectView({
                 {signInSetup.byHand.lines}
               </CodeBlock>
               <SetupSteps steps={signInSetup.byHand.steps} />
+              {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
+              {signInSetup.byHand.older ? (
+                <details className="group text-sm" data-by-hand-older>
+                  <summary className={foldSummary}>
+                    <ChevronRight aria-hidden="true" className={foldChevron} />
+                    {signInSetup.byHand.older.summary}
+                  </summary>
+                  <div className="mt-2 flex flex-col gap-2.5 pl-5">
+                    <SetupNote note={signInSetup.byHand.older.text} />
+                    <CodeBlock
+                      label={signInSetup.byHand.older.label}
+                      file={false}
+                      copyLabel={`Copy the ${name} setup for older versions`}
+                    >
+                      {signInSetup.byHand.older.lines}
+                    </CodeBlock>
+                  </div>
+                </details>
+              ) : null}
             </div>
           ) : (
-            <SetupSteps steps={signInSetup.steps} />
+            <>
+              <SetupSteps steps={signInSetup.steps} />
+              {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
+            </>
           )}
           {watching ? waitStatus : null}
         </>
@@ -484,6 +506,7 @@ export function AgentConnectView({
             {signInSetup.lines}
           </CodeBlock>
           <SetupSteps steps={signInSetup.steps} />
+          {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
           <Button type="button" onClick={onAdded} className={INSTALL_BUTTON_CLASS}>
             I added it
           </Button>
@@ -711,7 +734,6 @@ export function AgentConnect({
   onConnected,
   onAdded,
   connectSource,
-  withVsCode = false,
   variant = null,
 }: {
   /** Onboarded already (a key, or another agent): the new token's first use is what the page waits for. */
@@ -741,8 +763,6 @@ export function AgentConnect({
   onAdded?: (client: McpClient) => void;
   /** Where the connect is counted from, in place of the click that led here. */
   connectSource?: ContributeSource;
-  /** VS Code is one of the agents to pick (the page of one issue, from Learn and Contribute alike). */
-  withVsCode?: boolean;
   /** Embedded, signing in: another page's own words and parts (`AgentConnectViewProps.variant`). */
   variant?: AgentConnectVariant | null;
 }) {
@@ -982,7 +1002,6 @@ export function AgentConnect({
       finishSetup={finishSetup}
       tokenName={customName ?? tokenName}
       onTokenName={setCustomName}
-      clients={withVsCode ? MCP_CLIENTS_WITH_VS_CODE : MCP_CLIENTS}
       variant={variant}
       late={late}
       watching={watching}

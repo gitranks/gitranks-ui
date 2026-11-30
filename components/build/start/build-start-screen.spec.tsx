@@ -104,8 +104,10 @@ describe("the start flow's screens", () => {
     ]);
     expect(agent?.textContent).toContain('For Build it gets one step at a time');
     expect(agent?.textContent).toContain('Disconnect it any time on the Agent page.');
-    expect(agent?.textContent).toContain('claude mcp add --scope user --transport http gitranks');
-    expect(agent?.textContent).toContain('I added it');
+    // Claude leads with its connector; the plugin is the other way, and either press starts the wait.
+    expect(agent?.textContent).toContain('Add to Claude');
+    expect(agent?.textContent).toContain('Install the plugin');
+    expect(agent?.textContent).not.toContain('I added it');
     // Signing in is the one way: no token here.
     expect(agent?.querySelector('[data-token-fold]')).toBeNull();
     expect(agent?.textContent).not.toMatch(/token/i);

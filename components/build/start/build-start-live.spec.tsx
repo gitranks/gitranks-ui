@@ -195,6 +195,7 @@ describe('the start flow, live', () => {
       data: watch?.onboarded === false,
     }));
     await draw();
+    await press('Codex');
     await press('I added it');
     await wait(AGENT_POLL_MS * 3);
     expect(actions.readAgentConnected).toHaveBeenCalled();
@@ -203,7 +204,7 @@ describe('the start flow, live', () => {
     }
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
     expect(container.querySelector('[data-build-start-agent="connected"]')).toBeNull();
-    expect(container.textContent).toContain('Waiting for Claude to call GitRanks…');
+    expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');
   });
 
   it('stops asking and says so in one line when a read answers nothing (signed out since, or a failure)', async () => {

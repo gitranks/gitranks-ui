@@ -76,6 +76,8 @@ describe('"I added it"', () => {
     await act(async () =>
       root.render(<AgentConnect embedded onboarded tokens={[]} signIn onAdded={onAdded} onConnected={onConnected} />),
     );
+    const codex = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Codex');
+    await act(async () => codex?.click());
     const added = [...container.querySelectorAll('button')].find((button) => button.textContent === 'I added it');
     await act(async () => added?.click());
     expect(onAdded).toHaveBeenCalledOnce();
@@ -87,11 +89,11 @@ describe('VS Code among the agents to pick', () => {
   const picks = () => [...container.querySelectorAll('fieldset button')].map((button) => button.textContent);
   const docsLink = () => container.querySelector('a[href="/contribute/mcp"]')?.textContent;
 
-  it('is offered only where the page asks for it, and the docs link then names other agents', async () => {
+  it('is offered on every page, and the docs link names other agents', async () => {
+    await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn />));
+    expect(picks()).toEqual(['Claude', 'Codex', 'Cursor', 'Gemini', 'Antigravity', 'VS Code']);
+    expect(docsLink()).toBe('Another agent? The MCP docs →');
     await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn />));
-    expect(picks()).toEqual(['Claude', 'Codex', 'Cursor', 'Gemini', 'Antigravity']);
-    expect(docsLink()).toBe('VS Code or another agent? The MCP docs →');
-    await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn withVsCode />));
     expect(picks()).toEqual(['Claude', 'Codex', 'Cursor', 'Gemini', 'Antigravity', 'VS Code']);
     expect(docsLink()).toBe('Another agent? The MCP docs →');
   });
@@ -100,7 +102,7 @@ describe('VS Code among the agents to pick', () => {
     const onConnected = vi.fn();
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
     await act(async () =>
-      root.render(<AgentConnect embedded onboarded tokens={[]} signIn withVsCode onConnected={onConnected} />),
+      root.render(<AgentConnect embedded onboarded tokens={[]} signIn onConnected={onConnected} />),
     );
     const vsCode = [...container.querySelectorAll('button')].find((button) => button.textContent === 'VS Code');
     await act(async () => vsCode?.click());
@@ -115,7 +117,7 @@ describe('VS Code among the agents to pick', () => {
 
   it('with a token, says VS Code calls once a message is sent in Agent mode, not as it starts', async () => {
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: false });
-    await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn={false} withVsCode />));
+    await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn={false} />));
     const vsCode = [...container.querySelectorAll('button')].find((button) => button.textContent === 'VS Code');
     await act(async () => vsCode?.click());
     await act(async () => createButton()?.click());

@@ -104,7 +104,6 @@ export function BuildStartLive({ signedIn, start: initial, project, projects, op
       tokens={[]}
       keyLink={false}
       openedAt={since}
-      withVsCode
       variant={BUILD_AGENT_VARIANT}
       onAdded={setClient}
       onConnected={(called) => {

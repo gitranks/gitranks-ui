@@ -1,11 +1,15 @@
 import { MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
+  CLAUDE_PLUGIN_INSTALL,
+  CLAUDE_PLUGIN_INSTALL_OLDER,
+  CLAUDE_PLUGIN_ONE_LINE_FROM,
   MCP_CLIENT_FULL_NAMES,
   MCP_CLIENTS,
   MCP_CLIENTS_WITH_VS_CODE,
   MCP_OS_NAMES,
   MCP_OSES,
+  MCP_PLUGIN_REPO,
   MCP_TOKEN_ENV,
   MCP_TOKEN_PLACEHOLDER,
   MCP_TOKENS_MAX,
@@ -120,7 +124,6 @@ export const CLAUDE_APP_DOC: McpDocClient = {
 export const MCP_PLUGIN_DOCS_SHOWN = true;
 
 /** Where the plugin lives, for the links to it. */
-export const MCP_PLUGIN_REPO = 'gitranks/contribute';
 export const MCP_PLUGIN_REPO_URL = `https://github.com/${MCP_PLUGIN_REPO}`;
 /** Where a problem with the plugin or a client's setup is reported. */
 export const MCP_PLUGIN_ISSUES_URL = `${MCP_PLUGIN_REPO_URL}/issues`;
@@ -139,15 +142,12 @@ export type McpDocPlugin = {
 /** The plugin installs, by client id: the server plus the contribute skill. */
 export const MCP_DOC_PLUGINS: Readonly<Record<string, McpDocPlugin>> = {
   'claude-code': {
-    where: 'Run this once (Claude Code 2.1.292 or later).',
+    where: `Run this once (Claude Code ${CLAUDE_PLUGIN_ONE_LINE_FROM} or later).`,
     label: 'Terminal',
-    lines: `claude plugin install gitranks-contribute --marketplace ${MCP_PLUGIN_REPO}`,
+    lines: CLAUDE_PLUGIN_INSTALL,
     older: {
       where: 'On an older Claude Code:',
-      lines: [
-        `claude plugin marketplace add ${MCP_PLUGIN_REPO}`,
-        'claude plugin install gitranks-contribute@gitranks',
-      ].join('\n'),
+      lines: CLAUDE_PLUGIN_INSTALL_OLDER,
     },
     after:
       'Then type /mcp, pick plugin:gitranks-contribute:gitranks and choose Authenticate: your browser opens GitRanks, where you allow it. The plugin adds the contribute skill and the /gitranks-contribute:find and /gitranks-contribute:status commands.',

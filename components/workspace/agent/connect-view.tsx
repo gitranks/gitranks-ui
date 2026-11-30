@@ -50,7 +50,6 @@ export function OwnAgentConnectScreen({
       proof={proof}
       signIn={view.ownAgent?.signIn === true}
       openedAt={new Date().toISOString()}
-      withVsCode
     />
   );
 }

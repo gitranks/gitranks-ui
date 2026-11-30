@@ -160,7 +160,7 @@ describe('the MCP docs, one click and more clients', () => {
     const codex = html.slice(html.indexOf('id="codex"'), html.indexOf('id="cursor"'));
     const line =
       'In the Codex app or the IDE extension: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
-    expect(text(codex)).toContain(`codex mcp add gitranks --url https://mcp.gitranks.com/mcp codex mcp login gitranks`);
+    expect(text(codex)).toContain('codex mcp add gitranks --url https://mcp.gitranks.com/mcp');
     expect(text(codex).split(line)).toHaveLength(2);
     expect(codex.indexOf(line)).toBeLessThan(codex.indexOf('data-token-fold'));
   });

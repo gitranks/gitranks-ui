@@ -114,7 +114,7 @@ describe('B1, your own agent, once agents sign in', () => {
     // No "I added it": either button starts the wait. The setup by hand stays closed until pressed.
     expect(cursor.plain).not.toContain('I added it');
     expect(cursor.html).not.toContain('data-by-hand=""');
-    expect(cursor.html).not.toContain('role="status"');
+    expect(cursor.html).not.toContain('border-dashed border-primary/40');
 
     const vsCode = b1({ signIn: true, client: 'vscode' });
     expect(vsCode.html).toContain(
@@ -330,6 +330,16 @@ describe('B1, your own agent', () => {
     expect(
       b1({ stage: 'added', connected: true, stay: true, proof: { attemptId: 'A_1', prompt: 'p', prNumber: 7 } }).plain,
     ).toContain('Taking you back to PR #7');
+  });
+
+  it('with a token, step 2 says the agent is connected once it calls, and the page that stays announces it', () => {
+    const before = b1({ stage: 'added', shown: TOKEN, stay: true });
+    expect(before.plain).toContain('Token created and GitRanks added to Claude');
+    expect(before.html).toMatch(/data-agent-connected-status="[^"]*"><\/p>/);
+    const after = b1({ stage: 'added', connected: true, stay: true });
+    expect(after.plain).toContain('Claude is connected with your token.');
+    expect(after.html).toContain('Claude is connected to GitRanks.');
+    expect(after.html).not.toContain('border-dashed border-primary/40');
   });
 
   it('stays without the Contribute sign on the Agent tab: under the prompt, "finish setting up" and Learn', () => {

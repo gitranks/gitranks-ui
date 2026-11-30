@@ -291,6 +291,25 @@ export function AgentConnectView({
       </>
     ) : null;
 
+  // Without the Contribute sign, the setup comes before the agent's first issue there.
+  const finishSetupLine = (
+    <p className="text-sm" data-agent-next="finish-setup">
+      Before {name} takes issues on Contribute,{' '}
+      <Link
+        href={GETTING_IN_PATHS.contributeStart}
+        prefetch={false}
+        className="font-semibold text-link hover:underline"
+      >
+        finish setting up
+      </Link>
+      . On{' '}
+      <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
+        Learn
+      </Link>{' '}
+      it can start now.
+    </p>
+  );
+
   const waitStatus = (
     <div
       role="status"
@@ -341,24 +360,8 @@ export function AgentConnectView({
           )}
         </span>
       ) : null}
-      {connected && stay && !proof && finishSetup ? (
-        <p className="text-sm" data-agent-next="finish-setup">
-          Your agent is connected.{' '}
-          <Link
-            href={GETTING_IN_PATHS.contributeStart}
-            prefetch={false}
-            className="font-semibold text-link hover:underline"
-          >
-            Finish setting up
-          </Link>{' '}
-          to take issues on Contribute, or pick an issue on{' '}
-          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
-            Learn
-          </Link>{' '}
-          and press Start.
-        </p>
-      ) : null}
-      {connected && stay && !proof && !finishSetup ? (
+      {embedded && connected && stay && !proof && finishSetup ? finishSetupLine : null}
+      {embedded && connected && stay && !proof && !finishSetup ? (
         <p className="text-sm" data-agent-next="">
           Next, pick an issue on{' '}
           <Link href={WORKSPACE_PATHS.contribute} prefetch={false} className="font-semibold text-link hover:underline">
@@ -412,7 +415,11 @@ export function AgentConnectView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm">
           <CheckIcon aria-hidden="true" className="size-4.5 flex-none text-positive" strokeWidth={2.6} />
-          {shown || connected ? (
+          {connected ? (
+            <span>
+              <span className="font-semibold">{name} is connected</span> with your token.
+            </span>
+          ) : shown ? (
             <span>
               <span className="font-semibold">Token created</span> and GitRanks added to {name}
             </span>
@@ -679,6 +686,10 @@ export function AgentConnectView({
         <h2 id={`${id}-a2`} ref={connectHeading} tabIndex={-1} className={cn(cardTitle, 'outline-none')}>
           2 · Add GitRanks to {name}
         </h2>
+        {/* Mounted from the start, so the call is announced when step 3 drops its status block for a page that stays. */}
+        <p role="status" aria-live="polite" className="sr-only" data-agent-connected-status>
+          {connected && stay && !proof ? `${name} is connected to GitRanks.` : ''}
+        </p>
         {connectBody}
         {errorBlock}
       </section>
@@ -701,7 +712,8 @@ export function AgentConnectView({
             <CodeBlock label={proof ? 'Prompt for your agent' : `Prompt for ${name}`} copyLabel="Copy the prompt" wrap>
               {proof ? proof.prompt : AGENT_FIRST_PROMPT}
             </CodeBlock>
-            {waitStatus}
+            {/* Connected and staying: step 2 says so, and the prompt is what comes next. */}
+            {connected && stay && !proof ? (finishSetup ? finishSetupLine : null) : waitStatus}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -719,7 +731,8 @@ export function AgentConnectView({
  * B1 with its state: the token lives in this component's memory alone, never in storage or the URL. While a token is
  * live and the page is shown, it asks every 3s whether the agent has called; once it has, the token is taken off the
  * page (which the router may keep, hidden) and the page goes on to B2 in its place, the layout read again for the tabs.
- * For an account already in the workspace the page stays instead, and says the next step. `embedded`, it tells
+ * For an account already in the workspace the page stays instead: step 2 says the agent is connected, step 3 shows the
+ * prompt. `embedded`, it tells
  * `onConnected`, and the page around it goes on in place. `tokens` is `undefined` while the API does not answer them.
  */
 export function AgentConnect({
@@ -874,7 +887,7 @@ export function AgentConnect({
     return stop;
   }, [watchId, watchSignIn, since, onboarded, goOn]);
 
-  // Connected while waiting under an install link's steps, whose block is gone now: focus goes to step 3, which says so.
+  // Connected while waiting under an install link's steps, whose block is gone now: focus goes to step 3, the prompt.
   useEffect(() => {
     if (connected && watching) moveFocus('hello');
   }, [connected, watching, moveFocus]);

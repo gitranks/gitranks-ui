@@ -40,6 +40,19 @@ describe('highlightCodes', () => {
     expect(code.lines[0].length).toBeGreaterThan(1);
   }, 20_000);
 
+  it('highlights Swift and Kotlin', async () => {
+    const codes = [
+      { language: 'swift', code: 'let total = 3 // items\n' },
+      { language: 'kotlin', code: 'val total = 3 // items\n' },
+    ];
+    const highlighted = await highlightCodes(codes);
+    expect(highlighted.map((code) => code.language)).toEqual(['swift', 'kotlin']);
+    for (const [index, code] of highlighted.entries()) {
+      expect(text(code.lines)).toEqual([codes[index].code.trimEnd()]);
+      expect(code.lines[0].length).toBeGreaterThan(1);
+    }
+  }, 20_000);
+
   it('highlights TypeScript with JSX, telling the tags from the code', async () => {
     const [code] = await highlightCodes([{ language: 'tsx', code: 'const b = <button onClick={go}>Save</button>;\n' }]);
     expect(code.language).toBe('tsx');

@@ -122,6 +122,47 @@ describe('the connect page, once the agent has called', () => {
     expect(container.querySelector('[data-agent-sign-in="setup"]')).not.toBeNull();
   });
 
+  it('without the onboarded stamp before (a learner), waits for the next agent itself, not the stamp the first set', async () => {
+    await act(async () =>
+      root.render(<AgentConnect onboarded={false} finishSetup tokens={[]} signIn openedAt={OPENED} />),
+    );
+    await connect();
+    expect(next()?.getAttribute('data-agent-next')).toBe('finish-setup');
+
+    await act(async () => pick('Cursor')?.click());
+    await act(async () => press(addToClaude()));
+    expect(actions.readAgentConnected).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tokenId: null, onboarded: true }),
+    );
+  });
+
+  it('puts focus on step 2 once it starts over for the agent picked', async () => {
+    await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} />));
+    await connect();
+    await act(async () => pick('Cursor')?.click());
+    expect(document.activeElement?.textContent).toBe('2 · Add GitRanks to Cursor');
+  });
+
+  it('stays as it was when shown again before any agent called, a token made on it included', async () => {
+    actions.createMcpToken.mockResolvedValueOnce({
+      ok: true,
+      data: { token: 'gr_shownonce', mcpToken: { id: 'T_1' } },
+    });
+    const page = (mode: 'visible' | 'hidden') => (
+      <Activity mode={mode}>
+        <AgentConnect onboarded tokens={[]} openedAt={OPENED} />
+      </Activity>
+    );
+    await act(async () => root.render(page('visible')));
+    const make = [...container.querySelectorAll('button')].find((each) => /token/i.test(each.textContent ?? ''));
+    await act(async () => make?.click());
+    expect(container.textContent).toContain('gr_shownonce');
+
+    await act(async () => root.render(page('hidden')));
+    await act(async () => root.render(page('visible')));
+    expect(container.textContent).toContain('gr_shownonce');
+  });
+
   it('keeps where it stands inside another page, which holds the steps', async () => {
     const page = (mode: 'visible' | 'hidden') => (
       <Activity mode={mode}>

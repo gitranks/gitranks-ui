@@ -833,24 +833,41 @@ export function AgentConnect(props: AgentConnectProps) {
   // Each start over draws the steps afresh, from the agent picked (if any), waiting for a call after it. The time is
   // kept, not read from `openedAt` again: the workspace reads the page again when the account changes, and a sign-in's
   // Allow is such a change, so a later `openedAt` would pass the very use it marks and the page would wait on.
-  const [run, setRun] = useState<{ n: number; since: string | null; client?: McpClient }>({ n: 0, since: openedAt });
-  const startOver = useCallback(
-    (client?: McpClient) =>
-      setRun(({ n }) => ({ n: n + 1, since: new Date(Date.now() + (skew.current ?? 0)).toISOString(), client })),
-    [],
-  );
+  const [run, setRun] = useState<{ n: number; since: string | null; client?: McpClient; connectedBefore?: boolean }>({
+    n: 0,
+    since: openedAt,
+  });
+  // An agent connected on this page: the account is onboarded from then on, whatever the props read before say (the
+  // page that stays reads them no more), so a later run waits for its own agent's sign-in, not the onboarded stamp.
+  const connectedHere = useRef(false);
+  const onRunConnected = useCallback(() => {
+    connectedHere.current = true;
+  }, []);
+  const startOver = useCallback((client?: McpClient) => {
+    const since = new Date(Date.now() + (skew.current ?? 0)).toISOString();
+    const connectedBefore = connectedHere.current;
+    setRun(({ n }) => ({ n: n + 1, since, client, connectedBefore }));
+  }, []);
   // The router keeps a page it leaves, hidden, and shows it again on the way back ("Connect another agent" in
-  // Settings): shown again, the page starts over rather than at the agent connected before. Embedded, the page
-  // around it holds where the steps stand.
+  // Settings): shown again after an agent connected, the page starts over rather than at that agent. Before a
+  // connect it stays as it was, a token made on it included. Embedded, the page around it holds where the steps stand.
   const shownBefore = useRef(false);
   useEffect(() => {
     if (embedded) return;
-    if (shownBefore.current) startOver();
+    if (shownBefore.current && connectedHere.current) startOver();
     shownBefore.current = true;
   }, [embedded, startOver]);
 
   return (
-    <AgentConnectSteps key={run.n} {...props} since={run.since} startClient={run.client} onStartOver={startOver} />
+    <AgentConnectSteps
+      key={run.n}
+      {...props}
+      onboarded={props.onboarded || run.connectedBefore === true}
+      since={run.since}
+      startClient={run.client}
+      onStartOver={startOver}
+      onRunConnected={onRunConnected}
+    />
   );
 }
 
@@ -894,8 +911,9 @@ function AgentConnectSteps({
   proof = null,
   signIn = false,
   since,
-  startClient = 'claude-code',
+  startClient,
   onStartOver,
+  onRunConnected,
   embedded = false,
   keyLink = true,
   onConnected,
@@ -905,14 +923,16 @@ function AgentConnectSteps({
 }: AgentConnectProps & {
   /** A sign-in used after this is the agent calling: when the page first opened, or when it started over. */
   since: string | null;
-  /** The agent picked when the page started over. */
+  /** The agent picked when the page started over: the page starts at it, focus on step 2. */
   startClient?: McpClient;
   onStartOver: (client?: McpClient) => void;
+  /** The agent has called: the runs after this one wait for their own agent. */
+  onRunConnected: () => void;
 }) {
   const goTo = useOnboardedPush();
   // Mid-setup: the newest token the agent has not called with is the one the user came back to.
   const unused = onboarded ? undefined : unusedTokenOf(tokens);
-  const [client, setClient] = useState<McpClient>(startClient);
+  const [client, setClient] = useState<McpClient>(startClient ?? 'claude-code');
   const [os, setOs] = useState<McpOs>('mac');
   const [detectedOs, setDetectedOs] = useState<McpOs | null>(null);
   // A name the user wrote for the next token; the client and the OS until they do.
@@ -933,7 +953,8 @@ function AgentConnectSteps({
   // An install link's button, or its setup by hand, was pressed: the page waits for the sign-in from then on.
   const [watching, setWatching] = useState(false);
   const [byHand, setByHand] = useState(false);
-  const [focus, setFocus] = useState<AgentFocus | null>(null);
+  // Started over for an agent picked: the picker it was pressed in is drawn afresh, so focus goes on to step 2.
+  const [focus, setFocus] = useState<AgentFocus | null>(startClient ? { target: 'connect', n: 1 } : null);
   // Live tokens: those listed, and those made or revoked here since.
   const [live, setLive] = useState(personalTokensOf(tokens).length);
   const [working, startTransition] = useTransition();
@@ -960,6 +981,7 @@ function AgentConnectSteps({
       setShown(null);
       setConnected(true);
     });
+    onRunConnected();
     // Another page's connect (a variant) is not Contribute's: it is not counted there, and leaves its click alone.
     if (!proof && !variant) reportContributeConnect('agent', connectSource);
     if (embedded) {
@@ -975,7 +997,7 @@ function AgentConnectSteps({
         : (withFlowWayBack(GETTING_IN_PATHS.contributeIssue, flowWayBackHereOf()) as Route),
       { replace: true },
     );
-  }, [goTo, proof, embedded, onboarded, finishSetup, onConnected, connectSource, variant]);
+  }, [goTo, proof, embedded, onboarded, finishSetup, onConnected, connectSource, variant, onRunConnected]);
 
   useEffect(() => {
     const detected = mcpOsOf(typeof navigator === 'undefined' ? null : (navigator as NavigatorLike));

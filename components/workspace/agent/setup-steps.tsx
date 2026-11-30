@@ -26,6 +26,15 @@ function stepTextOf(step: McpStep): ReactNode[] {
     });
 }
 
+/** A small line under the steps, in the steps' own marks. */
+export function SetupNote({ note }: { note: McpStep }) {
+  return (
+    <p className="text-xs text-muted-foreground" data-setup-note>
+      {stepTextOf(note)}
+    </p>
+  );
+}
+
 /** A client's setup steps, numbered, as the connect page shows them under the setup. */
 export function SetupSteps({ steps }: { steps: readonly McpStep[] }) {
   return (

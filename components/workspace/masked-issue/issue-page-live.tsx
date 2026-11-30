@@ -373,7 +373,6 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
             onConnected={onConnected}
             onAdded={() => void holdLonger()}
             connectSource={from === 'learn' ? 'learn_start' : 'contribute_start'}
-            withVsCode
           />
         ),
         onCopy: () => void holdLonger(),

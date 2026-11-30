@@ -39,13 +39,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const addedButton = () =>
-  [...container.querySelectorAll('button')].find((button) => button.textContent === 'I added it');
+/** Claude's "Add to Claude": the press starts the wait (the new tab it opens is not followed here). */
+const addToClaude = () => container.querySelector<HTMLAnchorElement>('a[data-install-link]');
+const press = (link: HTMLAnchorElement | null) => {
+  link?.addEventListener('click', (event) => event.preventDefault());
+  link?.click();
+};
 
 describe('the connect page, waiting for a signed-in agent', () => {
   it('keeps the time it first opened when the page is read again, so the Allow that read it still counts', async () => {
     await act(async () => root.render(<AgentConnect onboarded tokens={[]} signIn openedAt={OPENED} />));
-    await act(async () => addedButton()?.click());
+    await act(async () => press(addToClaude()));
     expect(actions.readAgentConnected).toHaveBeenLastCalledWith({ tokenId: null, onboarded: true, since: OPENED });
 
     // The workspace reads the page again (the Allow changed the account): the server renders a later time.

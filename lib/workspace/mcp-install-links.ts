@@ -63,7 +63,12 @@ export const mcpInstallLinkOf = (client: string): McpInstallLink | undefined =>
   MCP_INSTALL_LINKS.find((link) => link.client === client);
 
 /** The connect flow's agents that take an install link, by their id there. */
-const AGENT_INSTALL_CLIENTS: Partial<Record<McpClient, McpInstallClient>> = { cursor: 'cursor', vscode: 'vs-code' };
+const AGENT_INSTALL_CLIENTS: Partial<Record<McpClient, McpInstallClient>> = {
+  // The connector, on the Claude account: Claude Code signed in with it gets it too.
+  'claude-code': 'claude-app',
+  cursor: 'cursor',
+  vscode: 'vs-code',
+};
 
 /** The install link of an agent the connect flow offers, if it has one. */
 export const mcpAgentInstallLinkOf = (client: McpClient): McpInstallLink | undefined => {

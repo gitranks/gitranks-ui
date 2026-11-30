@@ -186,14 +186,16 @@ describe('the sign-in setups', () => {
       `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
     );
     expect(mcpSignInSetupOf('claude-code', 'mac').where).toContain('/mcp');
-    expect(mcpSignInSetupOf('codex', 'mac').lines).toBe(
-      `codex mcp add gitranks --url ${MCP_URL}\ncodex mcp login gitranks`,
-    );
+    // Adding it signs in by itself; the login stays the way back when no browser opens.
+    expect(mcpSignInSetupOf('codex', 'mac').lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
+    expect(mcpSignInSetupOf('codex', 'mac').note).toBe('No browser opened? Run `codex mcp login gitranks`.');
     expect(JSON.parse(mcpSignInSetupOf('cursor', 'mac').lines ?? '{}')).toEqual({
       mcpServers: { gitranks: { url: MCP_URL } },
     });
     expect(mcpSignInSetupOf('cursor', 'windows').label).toBe('%USERPROFILE%\\.cursor\\mcp.json');
-    expect(mcpSignInSetupOf('gemini-cli', 'mac').lines).toBe(`gemini mcp add --transport http gitranks ${MCP_URL}`);
+    expect(mcpSignInSetupOf('gemini-cli', 'mac').lines).toBe(
+      `gemini mcp add --scope user --transport http gitranks ${MCP_URL}`,
+    );
     expect(mcpSignInSetupOf('gemini-cli', 'mac').where).toContain('/mcp auth gitranks');
   });
 
@@ -235,14 +237,33 @@ describe('VS Code, where a picker offers it', () => {
     expect(mcpSignInSetupOf('vscode', 'windows').label).toBe('%USERPROFILE%\\.copilot\\mcp-config.json');
   });
 
-  it('numbers every sign-in, ending with the Allow on GitRanks; only an install link has a setup by hand', () => {
+  it("leads Claude with the connector's steps, the plugin's one line beside it and two lines for an older Claude Code", () => {
+    for (const os of ['mac', 'windows'] as const) {
+      const setup = mcpSignInSetupOf('claude-code', os);
+      expect(setup.steps[0]).toBe('claude.ai opens with GitRanks Contribute filled in. Press **Add**.');
+      expect(setup.note).toContain('Use Claude Code with an API key? Install the plugin.');
+      expect(setup.byHand?.button).toBe('Install the plugin');
+      expect(setup.byHand?.label).toBe(os === 'windows' ? 'PowerShell' : 'Terminal');
+      expect(setup.byHand?.lines).toBe('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
+      expect(setup.byHand?.steps[1]).toContain('**plugin:gitranks-contribute:gitranks**');
+      expect(setup.byHand?.older?.summary).toBe('Claude Code older than 2.1.292?');
+      expect(setup.byHand?.older?.lines).toBe(
+        'claude plugin marketplace add gitranks/contribute\nclaude plugin install gitranks-contribute@gitranks',
+      );
+      // The docs keep the server's own line.
+      expect(setup.lines).toBe('claude mcp add --scope user --transport http gitranks https://mcp.gitranks.com/mcp');
+    }
+  });
+
+  it('numbers every sign-in, ending with the Allow on GitRanks; only an install link has another way beside it', () => {
     for (const client of MCP_CLIENTS_WITH_VS_CODE) {
       const setup = mcpSignInSetupOf(client, 'mac');
       expect(setup.steps.length).toBeGreaterThan(1);
       expect(setup.steps.at(-1)).toMatch(/\*\*Allow\*\* on the GitRanks page/);
-      expect(Boolean(setup.byHand)).toBe(client === 'cursor' || client === 'vscode');
+      expect(Boolean(setup.byHand)).toBe(client === 'claude-code' || client === 'cursor' || client === 'vscode');
       // Every mark is closed: the page shows no stray ** or `.
-      for (const step of [...setup.steps, ...(setup.byHand?.steps ?? [])]) {
+      const notes = [setup.note, setup.byHand?.note, setup.byHand?.older?.text].filter((note) => note !== undefined);
+      for (const step of [...setup.steps, ...(setup.byHand?.steps ?? []), ...notes]) {
         expect(step.split('**').length % 2).toBe(1);
         expect(step.split('`').length % 2).toBe(1);
       }

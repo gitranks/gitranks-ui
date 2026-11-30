@@ -60,15 +60,33 @@ const b1 = (props: Partial<ComponentProps<typeof AgentConnectView>> = {}) => {
 };
 
 describe('B1, your own agent, once agents sign in', () => {
-  it("shows the client's sign-in line, with the token in a fold under it", () => {
+  it('leads Claude with Add to Claude and the plugin beside it, the token in a fold under them', () => {
     const { html, plain } = b1({ signIn: true });
     expect(html).toContain('data-agent-sign-in="setup"');
-    expect(plain).toContain('claude mcp add --scope user --transport http gitranks https://mcp.gitranks.com/mcp');
-    expect(plain).toContain('choose Authenticate');
-    expect(plain).toContain('I added it');
+    expect(html).toContain(
+      'href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=GitRanks%20Contribute&amp;connectorUrl=https%3A%2F%2Fmcp.gitranks.com%2Fmcp"',
+    );
+    expect(html).toContain('target="_blank"');
+    expect(plain).toContain('Add to Claude');
+    expect(plain).toContain('Install the plugin');
+    expect(plain).toContain('next to GitRanks Contribute.');
+    expect(plain).toContain('Use Claude Code with an API key? Install the plugin.');
+    expect(plain).not.toContain('I added it');
+    expect(plain).not.toContain('claude mcp add');
+    expect(html).not.toContain('data-by-hand=""');
     expect(plain).toContain('Use a token instead');
     expect(plain).toContain('Create a GitRanks token');
     expect(plain).toContain("It can't open a pull request, push or post on GitHub");
+
+    // "Install the plugin": the one line and its steps take the connector's place, with a fold for older versions.
+    const plugin = b1({ signIn: true, watching: true, byHand: true });
+    expect(plugin.html).toContain('aria-expanded="true"');
+    expect(plugin.plain).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
+    expect(plugin.plain).toContain('plugin:gitranks-contribute:gitranks');
+    expect(plugin.plain).toContain('Claude Code older than 2.1.292?');
+    expect(plugin.plain).toContain('claude plugin marketplace add gitranks/contribute');
+    expect(plugin.plain).not.toContain('next to GitRanks Contribute.');
+    expect(plugin.plain).toContain('Waiting for Claude to sign in…');
   });
 
   it("signs Antigravity in from the agent window's Customizations, the token in a fold", () => {
@@ -86,7 +104,7 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
-  it('offers Cursor and VS Code their one-click install beside the setup by hand, and no other agent one', () => {
+  it('offers Cursor and VS Code their one-click install beside the setup by hand', () => {
     const cursor = b1({ signIn: true, client: 'cursor' });
     expect(cursor.html).toContain('data-install-link');
     expect(cursor.html).toContain('https://cursor.com/en/install-mcp?name=gitranks');
@@ -119,7 +137,7 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(byHand.plain).not.toContain('installs the GitRanks plugin');
     expect(byHand.plain).toContain('Waiting for VS Code to sign in…');
 
-    for (const client of ['claude-code', 'codex', 'gemini-cli', 'antigravity'] as const) {
+    for (const client of ['codex', 'gemini-cli', 'antigravity'] as const) {
       const { html, plain } = b1({ signIn: true, client });
       expect(html).not.toContain('data-install-link');
       expect(plain).not.toContain('Set it up by hand');
@@ -137,9 +155,9 @@ describe('B1, your own agent, once agents sign in', () => {
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain('GitRanks added to Codex. It signs in the first time it calls.');
+    expect(plain).toContain('GitRanks added to Codex. If no browser opened, run codex mcp login gitranks.');
     expect(html).toContain('data-agent-hello="waiting"');
-    expect(plain).toContain('Nothing yet? Run codex mcp login gitranks again');
+    expect(plain).toContain('Nothing yet? Run codex mcp login gitranks and allow it');
   });
 });
 

@@ -25,6 +25,7 @@ import {
   startedTextOf,
   stripStepOf,
 } from './start';
+import { mcpSignInSetupOf } from '@/lib/workspace/mcp-setup';
 
 describe("the start flow's words", () => {
   it('give the sentence to say from the thing a project builds', () => {
@@ -72,8 +73,9 @@ describe("the start flow's words", () => {
       /^Claude Code signs in to GitRanks with your GitHub account, .* Disconnect it any time on the Agent page\.$/,
     );
     expect(BUILD_AGENT_VARIANT.late.title('Claude Code')).toBe('Claude Code has not called GitRanks after 10 minutes.');
-    expect(BUILD_AGENT_VARIANT.late.text('claude-code', 'unused')).toBe(
-      'Check that it is running, type /mcp in it and see that gitranks is listed, then choose Authenticate. This page moves on by itself when the call comes.',
+    // Claude's own check covers the connector and the plugin alike.
+    expect(BUILD_AGENT_VARIANT.late.text('claude-code', mcpSignInSetupOf('claude-code', 'mac').check)).toContain(
+      'Added with Add to Claude, it shows as GitRanks Contribute',
     );
     expect(BUILD_AGENT_VARIANT.late.text('codex', 'Run codex mcp login gitranks again.')).toBe(
       'Check that it is running. Run codex mcp login gitranks again. This page moves on by itself when the call comes.',

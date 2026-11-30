@@ -10,19 +10,30 @@ export const MCP_TOKENS_MAX = 5;
 export const AGENT_FIRST_PROMPT = 'Find me an open-source issue to work on with GitRanks.';
 /** Where the user's own agent connects. */
 export const MCP_URL = 'https://mcp.gitranks.com/mcp';
+/** The plugin's repository on GitHub, which is its own marketplace too. */
+export const MCP_PLUGIN_REPO = 'gitranks/contribute';
+/** The first Claude Code whose `plugin install` takes a marketplace by its repository, in one line. */
+export const CLAUDE_PLUGIN_ONE_LINE_FROM = '2.1.292';
+/** Claude Code's plugin install, in one line. */
+export const CLAUDE_PLUGIN_INSTALL = `claude plugin install gitranks-contribute --marketplace ${MCP_PLUGIN_REPO}`;
+/** The same on an older Claude Code: the marketplace first, then the plugin from it. */
+export const CLAUDE_PLUGIN_INSTALL_OLDER = [
+  `claude plugin marketplace add ${MCP_PLUGIN_REPO}`,
+  'claude plugin install gitranks-contribute@gitranks',
+].join('\n');
 /**
  * The environment variable the setup lines read the token from, so the token stays out of config files. Not
  * Antigravity's (`tokenInConfigOf`).
  */
 export const MCP_TOKEN_ENV = 'GITRANKS_MCP_TOKEN';
 
-/** A client we have setup for. VS Code is offered only where a picker asks for it (`MCP_CLIENTS_WITH_VS_CODE`). */
+/** A client we have setup for. The pickers offer every one (`MCP_CLIENTS_WITH_VS_CODE`). */
 export type McpClient = 'claude-code' | 'codex' | 'cursor' | 'gemini-cli' | 'antigravity' | 'vscode';
 
-/** The clients we have setup for, in the order the pickers list them. */
+/** The clients the MCP docs set up with a token, in the pickers' order; VS Code's docs are its own. */
 export const MCP_CLIENTS: readonly McpClient[] = ['claude-code', 'codex', 'cursor', 'gemini-cli', 'antigravity'];
 
-/** The same, with VS Code last: the connect step on the page of one issue, from Learn and from Contribute alike. */
+/** Every agent the pickers offer, VS Code last. */
 export const MCP_CLIENTS_WITH_VS_CODE: readonly McpClient[] = [...MCP_CLIENTS, 'vscode'];
 
 export const MCP_CLIENT_NAMES: Record<McpClient, string> = {
@@ -353,15 +364,34 @@ export type McpSignInSetup = {
   added: string;
   /** What the connect page numbers under the setup. */
   steps: readonly McpStep[];
-  /** For a client with an install link: the setup by hand, which the connect page shows in place of the steps. */
+  /** A small line under the steps. */
+  note?: McpStep;
+  /** For a client with an install link: the other way, which the connect page shows in place of the steps. */
   byHand?: McpByHand;
 };
 
 /** One numbered step on the connect page: `**…**` marks what the client shows (a button, a menu), `` `…` `` what to type. */
 export type McpStep = string;
 
-/** A client's setup by hand, beside its install link: the block to copy and the steps after it. */
-export type McpByHand = { label: string; file: boolean; lines: string; steps: readonly McpStep[] };
+/**
+ * The other way beside a client's install link (its setup by hand, or Claude's plugin): the block to copy, the steps
+ * after it, and the button that opens it.
+ */
+export type McpByHand = {
+  label: string;
+  file: boolean;
+  lines: string;
+  steps: readonly McpStep[];
+  /** The button's words: "Set it up by hand" unless said. */
+  button?: string;
+  /** A small line under the steps. */
+  note?: McpStep;
+  /** A fold under the steps for an older version of the client: its summary, a line, and its own block. */
+  older?: { summary: string; text: McpStep; label: string; lines: string };
+};
+
+/** The button beside an install link, unless the other way names its own. */
+export const SET_IT_UP_BY_HAND = 'Set it up by hand';
 
 /** The last step of most sign-ins. */
 const ALLOW_STEP: McpStep = 'Press **Allow** on the GitRanks page that opens.';
@@ -390,9 +420,33 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         where: `Run this once. Then, in Claude Code, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
         lines: `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
         check:
-          'In Claude Code, type /mcp: gitranks should show as connected. If it needs authentication, choose Authenticate and allow it in your browser.',
+          'In Claude Code, type /mcp: GitRanks should show as connected. Added with Add to Claude, it shows as GitRanks Contribute, once Claude Code is signed in with the same Claude account and the connector shows as connected on claude.ai. Otherwise, if it needs authentication, choose Authenticate and allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
-        steps: [RUN_ONCE, 'In Claude, type `/mcp`, pick gitranks and choose **Authenticate**.', ALLOW_STEP],
+        // The connect page leads with the connector (its install link): one click, on the Claude account.
+        steps: [
+          'claude.ai opens with GitRanks Contribute filled in. Press **Add**.',
+          'Press **Connect** next to GitRanks Contribute.',
+          ALLOW_STEP,
+        ],
+        note: 'It goes on your Claude account: Claude Code, the Claude app and claude.ai all get it. Use Claude Code with an API key? Install the plugin.',
+        byHand: {
+          label: shell,
+          file: false,
+          lines: CLAUDE_PLUGIN_INSTALL,
+          button: 'Install the plugin',
+          steps: [
+            RUN_ONCE,
+            'In Claude Code, type `/mcp`, pick **plugin:gitranks-contribute:gitranks** and choose **Authenticate**.',
+            ALLOW_STEP,
+          ],
+          note: 'The plugin brings the same connection, plus the `/gitranks-contribute:find` and `/gitranks-contribute:status` commands.',
+          older: {
+            summary: `Claude Code older than ${CLAUDE_PLUGIN_ONE_LINE_FROM}?`,
+            text: '`claude --version` tells you yours. Older ones take the plugin in two lines:',
+            label: shell,
+            lines: CLAUDE_PLUGIN_INSTALL_OLDER,
+          },
+        },
       };
     case 'codex':
       return {
@@ -400,14 +454,16 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         name,
         label: shell,
         file: false,
-        where: `Run these once. The second one signs in: ${ALLOW_IN_BROWSER}`,
-        lines: [`codex mcp add gitranks --url ${MCP_URL}`, 'codex mcp login gitranks'].join('\n'),
-        check: 'Run codex mcp login gitranks again and allow it in your browser, then start Codex again.',
-        added: SIGNS_IN_ON_CALL,
+        // Adding it signs in when the server offers OAuth, as ours does (codex-rs/cli/src/mcp_cmd.rs, 0.172.0).
+        where: `Run this once. It signs in right away: ${ALLOW_IN_BROWSER} If no browser opens, run codex mcp login gitranks.`,
+        lines: `codex mcp add gitranks --url ${MCP_URL}`,
+        check: 'Run codex mcp login gitranks and allow it in your browser, then start Codex again.',
+        added: 'If no browser opened, run codex mcp login gitranks.',
         steps: [
-          'Run these once, in any terminal. The second one opens GitRanks in your browser.',
+          'Run this once, in any terminal. It opens GitRanks in your browser.',
           'Press **Allow** on the GitRanks page.',
         ],
+        note: 'No browser opened? Run `codex mcp login gitranks`.',
       };
     case 'cursor': {
       const label = homePathOf(os, CONFIG_FILES.cursor);
@@ -434,7 +490,8 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         label: shell,
         file: false,
         where: `Run this once. Then, in Gemini CLI, run /mcp auth gitranks: ${ALLOW_IN_BROWSER}`,
-        lines: `gemini mcp add --transport http gitranks ${MCP_URL}`,
+        // For every folder: without --scope user it lands in the current folder's settings, and refuses in the home folder.
+        lines: `gemini mcp add --scope user --transport http gitranks ${MCP_URL}`,
         check:
           'In Gemini CLI, run /mcp: gitranks should show as connected. If not, run /mcp auth gitranks and allow it.',
         added: SIGNS_IN_ON_CALL,

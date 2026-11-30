@@ -104,9 +104,9 @@ describe("the start flow's screens", () => {
     ]);
     expect(agent?.textContent).toContain('For Build it gets one step at a time');
     expect(agent?.textContent).toContain('Disconnect it any time on the Agent page.');
-    // Claude leads with its connector; the plugin is the other way, and either press starts the wait.
+    // Claude leads with the Claude app tab; the Terminal tab is the other way, and either starts the wait.
     expect(agent?.textContent).toContain('Add to Claude');
-    expect(agent?.textContent).toContain('Install the plugin');
+    expect(agent?.textContent).toContain('Terminal');
     expect(agent?.textContent).not.toContain('I added it');
     // Signing in is the one way: no token here.
     expect(agent?.querySelector('[data-token-fold]')).toBeNull();
@@ -124,7 +124,7 @@ describe("the start flow's screens", () => {
     expect(agent.querySelector('fieldset')).toBeNull();
     expect(agent.textContent).not.toContain('Once per computer');
     expect(agent.querySelector('[role="status"]')?.textContent).toMatch(
-      /^Waiting for Claude to call GitRanks… Start Claude and sign it in\. In Claude Code, type \/mcp/,
+      /^Waiting for Claude to call GitRanks… Start Claude and sign it in\. In the Claude app, open Customize, then Plugins/,
     );
     expect(agent.querySelector('[data-agent-late]')).toBeNull();
     expect(host.querySelector('[data-build-start-project="locked"]')).not.toBeNull();
@@ -134,7 +134,7 @@ describe("the start flow's screens", () => {
     const host = screen({ connect: connect({ stage: 'added', late: true }) });
     const status = host.querySelector('[data-agent-late]');
     expect(status?.textContent).toBe(
-      'Claude has not called GitRanks after 10 minutes. Check that it is running. In Claude Code, type /mcp: GitRanks should show as connected. Added with Add to Claude, it shows as GitRanks Contribute, once Claude Code is signed in with the same Claude account and the connector shows as connected on claude.ai. Otherwise, if it needs authentication, choose Authenticate and allow it in your browser. This page moves on by itself when the call comes.',
+      'Claude has not called GitRanks after 10 minutes. Check that it is running. In the Claude app, open Customize, then Plugins: GitRanks Contribute should show as connected, else press Connect next to it. In Claude Code, type /mcp: if GitRanks needs authentication, choose Authenticate. Then allow it in your browser. This page moves on by itself when the call comes.',
     );
     expect(status?.querySelector('.bg-warning')).not.toBeNull();
     expect(status?.querySelector('.bg-primary')).toBeNull();

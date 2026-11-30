@@ -370,6 +370,11 @@ export type McpSignInSetup = {
   byHand?: McpByHand;
   /** For Claude: the fold for someone without the Claude app, with claude.ai's connector link and its steps. */
   web?: McpWebInstall;
+  /**
+   * The two ways as tabs, by these names, in place of two buttons: each tab's first step holds its action (the install
+   * link's button, the lines to copy).
+   */
+  tabs?: { install: string; byHand: string };
 };
 
 /** A fold with claude.ai's connector link: its summary, a line, the button's words and the steps after it. */
@@ -427,7 +432,8 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         added: SIGNS_IN_ON_CALL,
         // The connect page leads with the Claude app (its install link): the plugin, in one click, on this computer.
         steps: [
-          'The Claude app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
+          'Open GitRanks in the Claude app.',
+          'The app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
           'Press **Add to this computer** next to GitRanks Contribute.',
           'Press **Connect**, then **Allow** on the GitRanks page that opens.',
         ],
@@ -436,7 +442,6 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
           label: shell,
           file: false,
           lines: CLAUDE_PLUGIN_INSTALL,
-          button: 'Install from terminal',
           steps: [
             RUN_ONCE,
             'In Claude Code, type `/mcp`, pick **plugin:gitranks-contribute:gitranks** and choose **Authenticate**.',
@@ -444,6 +449,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
           ],
           note: 'The plugin brings the same connection, plus the `/gitranks-contribute:find` and `/gitranks-contribute:status` commands.',
         },
+        tabs: { install: 'Claude app', byHand: 'Terminal' },
         web: {
           summary: 'No Claude app? Add GitRanks on claude.ai',
           text: 'It goes on your Claude account: claude.ai, and Claude Code signed in with that account.',

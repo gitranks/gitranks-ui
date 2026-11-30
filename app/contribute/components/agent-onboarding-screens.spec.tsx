@@ -60,7 +60,7 @@ const b1 = (props: Partial<ComponentProps<typeof AgentConnectView>> = {}) => {
 };
 
 describe('B1, your own agent, once agents sign in', () => {
-  it('leads Claude with the Claude app, the terminal beside it, claude.ai and the token in folds under them', () => {
+  it('leads Claude with the Claude app tab, the Terminal tab beside it, claude.ai and the token in folds under them', () => {
     const { html, plain } = b1({ signIn: true });
     expect(html).toContain('data-agent-sign-in="setup"');
     // The Claude app's own link: it opens the app, so no new tab.
@@ -68,8 +68,11 @@ describe('B1, your own agent, once agents sign in', () => {
       'href="claude://claude.ai/customize/plugins/new?marketplace=gitranks%2Fcontribute&amp;plugin=gitranks-contribute"',
     );
     expect(plain).toContain('Add to Claude app');
-    expect(plain).toContain('Install from terminal');
-    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Claude app</);
+    expect(html).toMatch(/aria-selected="false"[^>]*>(<svg.*?<\/svg>)?Terminal</);
+    // The button is the first step's own action.
+    expect(plain).toContain('1 Open GitRanks in the Claude app. Add to Claude app 2 The app opens');
     expect(plain).toContain('Press Add to this computer next to GitRanks Contribute.');
     expect(plain).toContain("the app's Code sessions use it.");
     // claude.ai's connector, for someone without the app: in a fold, its link in a new tab.
@@ -87,9 +90,10 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(plain).toContain('Create a GitRanks token');
     expect(plain).toContain("It can't open a pull request, push or post on GitHub");
 
-    // "Install from terminal": picked like a tab, the one line and its steps take the app's place.
+    // The Terminal tab: the one line is its first step, and its steps take the app's place.
     const plugin = b1({ signIn: true, watching: true, byHand: true });
-    expect(plugin.html).toContain('aria-pressed="true"');
+    expect(plugin.html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Terminal</);
+    expect(plugin.plain).toContain('1 Run this once, in any terminal.');
     expect(plugin.plain).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
     expect(plugin.plain).toContain('plugin:gitranks-contribute:gitranks');
     expect(plugin.plain).not.toContain('Claude Code older than');
@@ -139,7 +143,8 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(waiting.html).toContain('data-install-link');
     expect(waiting.plain).toContain('Waiting for VS Code to sign in… This page moves on by itself.');
     const byHand = b1({ signIn: true, client: 'vscode', watching: true, byHand: true });
-    expect(byHand.html).toContain('aria-pressed="true"');
+    expect(byHand.html).toContain('aria-expanded="true"');
+    expect(byHand.html).not.toContain('role="tablist"');
     // Cursor and VS Code have no claude.ai fold.
     expect(byHand.html).not.toContain('data-web-install');
     expect(byHand.plain).toContain('~/.copilot/mcp-config.json');

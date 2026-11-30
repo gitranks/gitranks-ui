@@ -240,11 +240,13 @@ describe('VS Code, where a picker offers it', () => {
   it("leads Claude with the Claude app's steps, the plugin's one line beside them and claude.ai in a fold", () => {
     for (const os of ['mac', 'windows'] as const) {
       const setup = mcpSignInSetupOf('claude-code', os);
-      expect(setup.steps[0]).toBe(
-        'The Claude app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
+      expect(setup.steps[0]).toBe('Open GitRanks in the Claude app.');
+      expect(setup.tabs).toEqual({ install: 'Claude app', byHand: 'Terminal' });
+      expect(setup.steps[1]).toBe(
+        'The app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
       );
       expect(setup.note).toBe("It goes on the Claude app on this computer, and the app's Code sessions use it.");
-      expect(setup.byHand?.button).toBe('Install from terminal');
+      expect(setup.byHand?.button).toBeUndefined();
       expect(setup.byHand?.label).toBe(os === 'windows' ? 'PowerShell' : 'Terminal');
       expect(setup.byHand?.lines).toBe('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
       expect(setup.byHand?.steps[1]).toContain('**plugin:gitranks-contribute:gitranks**');

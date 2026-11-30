@@ -12,6 +12,7 @@ import { MakeNewToken, REPLACE_NOTE, TokenReady } from './token-ready';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CodeBlock } from '@/components/workspace/code-block';
 import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/install-button';
 import { HEADING } from '@/components/workspace/primitives';
@@ -133,12 +134,16 @@ export type AgentConnectViewProps = {
   variant?: AgentConnectVariant | null;
   /** With a variant: long enough without a call that the waiting line says so. */
   late?: boolean;
-  /** A client with an install link: one of its two ways was pressed, and the page waits. */
+  /** A client with an install link: its install button or its other way was pressed, and the page waits. */
   watching?: boolean;
-  /** A client with an install link: its other way is picked, its steps in place of the install's. */
+  /** A client with an install link: its other way is open (or its tab picked), its steps in place of the install's. */
   byHand?: boolean;
   onInstall?: () => void;
   onByHand?: () => void;
+  /** With tabs: the install link's tab picked again. It shows the steps and starts nothing. */
+  onPickInstall?: () => void;
+  /** Claude's claude.ai link pressed: the page waits, and the tab picked stays. */
+  onWeb?: () => void;
 };
 
 /** The proof the page was reached for: its contribution, its prompt and its pull request's number. */
@@ -188,6 +193,8 @@ export function AgentConnectView({
   byHand = false,
   onInstall = () => {},
   onByHand = () => {},
+  onPickInstall = () => {},
+  onWeb = () => {},
 }: AgentConnectViewProps) {
   const tokenNameValue = tokenName ?? mcpTokenNameOf(client, os);
   const id = useId();
@@ -196,7 +203,7 @@ export function AgentConnectView({
   const signInSetup = signIn ? mcpSignInSetupOf(client, os) : null;
   // One click instead of the file, for the clients that take an install link: the client asks before it adds anything.
   const install = signInSetup ? mcpAgentInstallLinkOf(client) : undefined;
-  // Claude without the app: claude.ai's connector, on the Claude account. Its press starts the wait too.
+  // Claude without the app: claude.ai's connector, on the Claude account. Its press starts the wait, and leaves the tab.
   const webLink = install && signInSetup?.web ? mcpInstallLinkOf('claude-app') : undefined;
   const webFold =
     webLink && signInSetup?.web ? (
@@ -207,7 +214,7 @@ export function AgentConnectView({
         </summary>
         <div className="mt-2 flex flex-col items-start gap-2.5 pl-5">
           <p className="max-w-2xl text-muted-foreground">{signInSetup.web.text}</p>
-          <InstallButton link={{ ...webLink, label: signInSetup.web.button }} onClick={onInstall} />
+          <InstallButton link={{ ...webLink, label: signInSetup.web.button }} onClick={onWeb} />
           <SetupSteps steps={signInSetup.web.steps} />
         </div>
       </details>
@@ -467,36 +474,74 @@ export function AgentConnectView({
   ) : signInSetup ? (
     <div className="flex flex-col gap-3.5" data-agent-sign-in="setup">
       {variant ? <p className="max-w-2xl text-sm text-foreground/80">{variant.about(name)}</p> : null}
-      {install ? (
+      {install && signInSetup.tabs && signInSetup.byHand ? (
         <>
           {/*
-            The two ways as one toggle group, like tabs: the way picked is primary, and its steps show below. The install
-            link also opens the client. The buttons stay where they are once pressed: the waiting block comes under the
-            steps.
+            The two ways as tabs: picking one only shows its steps, whose first step holds its action. The install link's
+            button opens the client; the Terminal tab has no other press, so picking it starts the wait. The waiting
+            block comes under the steps.
           */}
-          <fieldset className="inline-flex self-start" data-install-step>
-            <legend className="sr-only">How to add GitRanks to {name}</legend>
-            <InstallButton
-              link={install}
-              variant={byHand ? 'outline' : 'default'}
-              onClick={onInstall}
-              icon={install.client === 'claude-desktop' ? <Monitor aria-hidden="true" /> : undefined}
-              className={signInSetup.byHand ? 'rounded-r-none' : undefined}
-            />
+          <Tabs
+            value={byHand ? 'by-hand' : 'install'}
+            onValueChange={(way) => (way === 'by-hand' ? onByHand() : onPickInstall())}
+            className="gap-3.5"
+            data-install-tabs
+          >
+            <TabsList aria-label={`How to add GitRanks to ${name}`} className="h-auto max-w-full self-start">
+              <TabsTrigger value="install" className="min-h-10 px-3 sm:min-h-8">
+                <Monitor aria-hidden="true" />
+                {signInSetup.tabs.install}
+              </TabsTrigger>
+              <TabsTrigger value="by-hand" className="min-h-10 px-3 sm:min-h-8" data-by-hand-button>
+                <Terminal aria-hidden="true" />
+                {signInSetup.tabs.byHand}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="install" className="flex flex-col gap-3.5" data-install-step>
+              <SetupSteps
+                steps={signInSetup.steps}
+                first={<InstallButton link={install} variant="default" onClick={onInstall} />}
+              />
+              {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
+            </TabsContent>
+            <TabsContent value="by-hand" className="flex flex-col gap-3.5" data-by-hand>
+              <SetupSteps
+                steps={signInSetup.byHand.steps}
+                first={
+                  <div className="w-full min-w-0">
+                    <CodeBlock
+                      label={signInSetup.byHand.label}
+                      file={signInSetup.byHand.file}
+                      copyLabel={`Copy the ${name} setup`}
+                    >
+                      {signInSetup.byHand.lines}
+                    </CodeBlock>
+                  </div>
+                }
+              />
+              {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
+            </TabsContent>
+          </Tabs>
+          {watching ? waitStatus : null}
+        </>
+      ) : install ? (
+        <>
+          {/* The two buttons stay as they are once pressed: the waiting block comes under the steps. */}
+          <div className="flex flex-wrap items-center gap-2" data-install-step>
+            <InstallButton link={install} variant="default" onClick={onInstall} />
             {signInSetup.byHand ? (
               <Button
                 type="button"
-                variant={byHand ? 'default' : 'outline'}
-                aria-pressed={byHand}
+                variant={byHand ? 'secondary' : 'outline'}
+                aria-expanded={byHand}
                 onClick={onByHand}
-                className={cn(INSTALL_BUTTON_CLASS, 'rounded-l-none', byHand ? null : 'border-l-0')}
+                className={INSTALL_BUTTON_CLASS}
                 data-by-hand-button
               >
-                {signInSetup.byHand.file ? null : <Terminal aria-hidden="true" />}
                 {signInSetup.byHand.button ?? SET_IT_UP_BY_HAND}
               </Button>
             ) : null}
-          </fieldset>
+          </div>
           {byHand && signInSetup.byHand ? (
             <div className="flex flex-col gap-3" data-by-hand>
               <CodeBlock
@@ -1039,10 +1084,12 @@ export function AgentConnect({
         startWatching();
       }}
       onByHand={() => {
-        // Like a tab: pressing the way already picked keeps it.
-        setByHand(true);
+        // A tab stays picked when picked again; the button beside an install link opens and closes its steps.
+        setByHand((open) => (mcpSignInSetupOf(client, os).tabs ? true : !open));
         startWatching();
       }}
+      onPickInstall={() => setByHand(false)}
+      onWeb={startWatching}
     />
   );
 }

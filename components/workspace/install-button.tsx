@@ -8,7 +8,8 @@ export const INSTALL_BUTTON_CLASS = 'min-h-11 self-start px-4 font-semibold sm:m
 
 /**
  * A client's install link as our own button: it opens the client, which asks to confirm before it adds anything. A web
- * link opens in a new tab; a link to the app itself (`vscode:`) stays in this one, where the browser asks to open it.
+ * link opens in a new tab; a link to the app itself (`vscode:`, `claude:`) stays in this one, where the browser asks to
+ * open it.
  */
 export function InstallButton({
   link,

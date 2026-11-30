@@ -84,19 +84,42 @@ describe('"I added it"', () => {
     expect(onConnected).not.toHaveBeenCalled();
   });
 
-  it("is Claude's Install the plugin too: the plugin's line shows, and the page waits", async () => {
+  it("is Claude's Terminal tab too: picked, the plugin's line shows, and the page waits", async () => {
     const onAdded = vi.fn();
     actions.readAgentConnected.mockResolvedValue({ ok: true, data: false });
     await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn onAdded={onAdded} />));
-    const plugin = [...container.querySelectorAll('button')].find(
-      (button) => button.textContent === 'Install the plugin',
-    );
-    await act(async () => plugin?.click());
+    const tab = (name: string) =>
+      [...container.querySelectorAll('[role="tab"]')].find((each) => each.textContent === name) as HTMLElement;
+    // Radix picks a tab on mouse down.
+    const pick = (name: string) =>
+      act(async () => tab(name).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 })));
+    await pick('Terminal');
     expect(onAdded).toHaveBeenCalledOnce();
-    expect(plugin?.getAttribute('aria-expanded')).toBe('true');
+    expect(tab('Terminal').getAttribute('aria-selected')).toBe('true');
+    // Picked again, it stays picked.
+    await pick('Terminal');
+    expect(tab('Terminal').getAttribute('aria-selected')).toBe('true');
     expect(container.textContent).toContain(
       'claude plugin install gitranks-contribute --marketplace gitranks/contribute',
     );
+    expect(container.textContent).toContain('Waiting for Claude to sign in…');
+    // Back on the Claude app tab: its button again, and the wait goes on.
+    await pick('Claude app');
+    expect(container.querySelector('a[href^="claude://"]')?.textContent).toContain('Add to Claude app');
+    expect(container.textContent).toContain('Waiting for Claude to sign in…');
+  });
+
+  it('keeps the Terminal tab picked when the claude.ai link is pressed, and waits', async () => {
+    const onAdded = vi.fn();
+    actions.readAgentConnected.mockResolvedValue({ ok: true, data: false });
+    await act(async () => root.render(<AgentConnect embedded onboarded tokens={[]} signIn onAdded={onAdded} />));
+    const terminal = [...container.querySelectorAll('[role="tab"]')].find((each) => each.textContent === 'Terminal');
+    await act(async () => terminal?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 })));
+    const web = container.querySelector('a[href^="https://claude.ai/"]') as HTMLAnchorElement;
+    web.addEventListener('click', (event) => event.preventDefault());
+    await act(async () => web.click());
+    expect(onAdded).toHaveBeenCalledOnce();
+    expect(terminal?.getAttribute('aria-selected')).toBe('true');
     expect(container.textContent).toContain('Waiting for Claude to sign in…');
   });
 });

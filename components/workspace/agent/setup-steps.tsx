@@ -35,8 +35,11 @@ export function SetupNote({ note }: { note: McpStep }) {
   );
 }
 
-/** A client's setup steps, numbered, as the connect page shows them under the setup. */
-export function SetupSteps({ steps }: { steps: readonly McpStep[] }) {
+/**
+ * A client's setup steps, numbered, as the connect page shows them under the setup. `first` goes under the first step's
+ * words: the step's own action (a button, the lines to copy).
+ */
+export function SetupSteps({ steps, first }: { steps: readonly McpStep[]; first?: ReactNode }) {
   return (
     // biome-ignore lint/a11y/noRedundantRoles: Safari drops the list's semantics once its style is gone
     <ol role="list" className="flex flex-col gap-2 text-sm" data-setup-steps>
@@ -48,7 +51,14 @@ export function SetupSteps({ steps }: { steps: readonly McpStep[] }) {
           >
             {i + 1}
           </span>
-          <span className="pt-px text-foreground/90">{stepTextOf(step)}</span>
+          {i === 0 && first ? (
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2.5">
+              <span className="pt-px text-foreground/90">{stepTextOf(step)}</span>
+              {first}
+            </div>
+          ) : (
+            <span className="pt-px text-foreground/90">{stepTextOf(step)}</span>
+          )}
         </li>
       ))}
     </ol>

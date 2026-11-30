@@ -1,4 +1,4 @@
-import { MCP_URL, type McpClient } from './mcp-setup';
+import { MCP_PLUGIN_REPO, MCP_URL, type McpClient } from './mcp-setup';
 
 /** The name clients give the server, as in every setup line. */
 export const MCP_SERVER_NAME = 'gitranks';
@@ -8,7 +8,14 @@ export const MCP_CONNECTOR_NAME = 'GitRanks Contribute';
 /** A client that takes an install link: the link opens it, and it asks the user to confirm before it adds anything. */
 export type McpInstallClient = 'claude-app' | 'cursor' | 'vs-code' | 'kiro';
 
-export type McpInstallLink = { client: McpInstallClient; label: string; href: string };
+/** The connect flow's Claude app link, beside the clients the docs list. */
+export type McpAgentInstallClient = McpInstallClient | 'claude-desktop';
+
+export type McpInstallLink<C extends McpAgentInstallClient = McpAgentInstallClient> = {
+  client: C;
+  label: string;
+  href: string;
+};
 
 /** Base64 of an ASCII string, in Node and the browser alike. */
 const base64Of = (text: string) => btoa(text);
@@ -21,6 +28,20 @@ export const VS_CODE_PLUGIN_INSTALL =
   'vscode://chat-plugin/install?source=gitranks%2Fcontribute&plugin=gitranks-contribute&harness=copilot';
 
 /**
+ * The Claude app: its Plugins page with our repository as a marketplace and our plugin picked (the app's own
+ * `claude://claude.ai/customize/plugins/new` route, checked in the Windows app 7.37 on 2026-11-30). The person presses
+ * Sync, adds the plugin to the computer and signs in; the app's Code sessions then load it. A connector added on
+ * claude.ai does not reach them until it is added in the app too.
+ */
+export const CLAUDE_APP_PLUGIN_INSTALL = `claude://claude.ai/customize/plugins/new?marketplace=${encodeURIComponent(MCP_PLUGIN_REPO)}&plugin=gitranks-contribute`;
+
+const CLAUDE_APP_LINK: McpInstallLink = {
+  client: 'claude-desktop',
+  label: 'Add to Claude app',
+  href: CLAUDE_APP_PLUGIN_INSTALL,
+};
+
+/**
  * The install links, each in the form its client's docs give (checked 2026-11-11), built from the server's URL:
  * - claude.ai and Claude Desktop: the Add custom connector dialog, name and URL filled in;
  * - Cursor: the server's config (no name key) as base64 JSON, then URL-encoded;
@@ -28,7 +49,7 @@ export const VS_CODE_PLUGIN_INSTALL =
  * - Kiro: the config as URL-encoded JSON (not base64).
  * Every value is URL-encoded on its own (`encodeURIComponent`, so a space is %20, never +).
  */
-export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink[] {
+export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink<McpInstallClient>[] {
   const name = encodeURIComponent(MCP_SERVER_NAME);
   const json = (config: object) => encodeURIComponent(JSON.stringify(config));
   return [
@@ -56,22 +77,21 @@ export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink[] {
 }
 
 /** The links for our server, in the order the docs show them. */
-export const MCP_INSTALL_LINKS: readonly McpInstallLink[] = mcpInstallLinksOf();
+export const MCP_INSTALL_LINKS: readonly McpInstallLink<McpInstallClient>[] = mcpInstallLinksOf();
 
 /** A client's install link, if it has one. */
-export const mcpInstallLinkOf = (client: string): McpInstallLink | undefined =>
+export const mcpInstallLinkOf = (client: string): McpInstallLink<McpInstallClient> | undefined =>
   MCP_INSTALL_LINKS.find((link) => link.client === client);
 
-/** The connect flow's agents that take an install link, by their id there. */
+/** The connect flow's agents that take an install link, by their id there. Claude's is the Claude app's. */
 const AGENT_INSTALL_CLIENTS: Partial<Record<McpClient, McpInstallClient>> = {
-  // The connector, on the Claude account: Claude Code signed in with it gets it too.
-  'claude-code': 'claude-app',
   cursor: 'cursor',
   vscode: 'vs-code',
 };
 
 /** The install link of an agent the connect flow offers, if it has one. */
 export const mcpAgentInstallLinkOf = (client: McpClient): McpInstallLink | undefined => {
+  if (client === 'claude-code') return CLAUDE_APP_LINK;
   const installClient = AGENT_INSTALL_CLIENTS[client];
   return installClient ? mcpInstallLinkOf(installClient) : undefined;
 };

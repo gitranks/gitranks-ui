@@ -368,7 +368,17 @@ export type McpSignInSetup = {
   note?: McpStep;
   /** For a client with an install link: the other way, which the connect page shows in place of the steps. */
   byHand?: McpByHand;
+  /** For Claude: the fold for someone without the Claude app, with claude.ai's connector link and its steps. */
+  web?: McpWebInstall;
+  /**
+   * The two ways as tabs, by these names, in place of two buttons: each tab's first step holds its action (the install
+   * link's button, the lines to copy).
+   */
+  tabs?: { install: string; byHand: string };
 };
+
+/** A fold with claude.ai's connector link: its summary, a line, the button's words and the steps after it. */
+export type McpWebInstall = { summary: string; text: McpStep; button: string; steps: readonly McpStep[] };
 
 /** One numbered step on the connect page: `**…**` marks what the client shows (a button, a menu), `` `…` `` what to type. */
 export type McpStep = string;
@@ -386,8 +396,6 @@ export type McpByHand = {
   button?: string;
   /** A small line under the steps. */
   note?: McpStep;
-  /** A fold under the steps for an older version of the client: its summary, a line, and its own block. */
-  older?: { summary: string; text: McpStep; label: string; lines: string };
 };
 
 /** The button beside an install link, unless the other way names its own. */
@@ -420,32 +428,37 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         where: `Run this once. Then, in Claude Code, type /mcp, pick gitranks and choose Authenticate: ${ALLOW_IN_BROWSER}`,
         lines: `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
         check:
-          'In Claude Code, type /mcp: GitRanks should show as connected. Added with Add to Claude, it shows as GitRanks Contribute, once Claude Code is signed in with the same Claude account and the connector shows as connected on claude.ai. Otherwise, if it needs authentication, choose Authenticate and allow it in your browser.',
+          'In the Claude app, open Customize, then Plugins: GitRanks Contribute should show as connected, else press Connect next to it. In Claude Code, type /mcp: if GitRanks needs authentication, choose Authenticate. Then allow it in your browser.',
         added: SIGNS_IN_ON_CALL,
-        // The connect page leads with the connector (its install link): one click, on the Claude account.
+        // The connect page leads with the Claude app (its install link): the plugin, in one click, on this computer.
         steps: [
-          'claude.ai opens with GitRanks Contribute filled in. Press **Add**.',
-          'Press **Connect** next to GitRanks Contribute.',
-          ALLOW_STEP,
+          'Open GitRanks in the Claude app.',
+          'The app opens **Add marketplace** with `gitranks/contribute` filled in. Press **Sync**.',
+          'Press **Add to this computer** next to GitRanks Contribute.',
+          'Press **Connect**, then **Allow** on the GitRanks page that opens.',
         ],
-        note: 'It goes on your Claude account: Claude Code, the Claude app and claude.ai all get it. Use Claude Code with an API key? Install the plugin.',
+        note: "It goes on the Claude app on this computer, and the app's Code sessions use it.",
         byHand: {
           label: shell,
           file: false,
           lines: CLAUDE_PLUGIN_INSTALL,
-          button: 'Install the plugin',
           steps: [
             RUN_ONCE,
             'In Claude Code, type `/mcp`, pick **plugin:gitranks-contribute:gitranks** and choose **Authenticate**.',
             ALLOW_STEP,
           ],
           note: 'The plugin brings the same connection, plus the `/gitranks-contribute:find` and `/gitranks-contribute:status` commands.',
-          older: {
-            summary: `Claude Code older than ${CLAUDE_PLUGIN_ONE_LINE_FROM}?`,
-            text: '`claude --version` tells you yours. Older ones take the plugin in two lines:',
-            label: shell,
-            lines: CLAUDE_PLUGIN_INSTALL_OLDER,
-          },
+        },
+        tabs: { install: 'Claude app', byHand: 'Terminal' },
+        web: {
+          summary: 'No Claude app? Add GitRanks on claude.ai',
+          text: 'It goes on your Claude account: claude.ai, and Claude Code signed in with that account.',
+          button: 'Add on claude.ai',
+          steps: [
+            'claude.ai opens with GitRanks Contribute filled in. Press **Add**.',
+            'Press **Connect** next to GitRanks Contribute.',
+            ALLOW_STEP,
+          ],
         },
       };
     case 'codex':

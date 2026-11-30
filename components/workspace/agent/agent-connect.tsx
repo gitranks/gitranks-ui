@@ -291,6 +291,25 @@ export function AgentConnectView({
       </>
     ) : null;
 
+  // Without the Contribute sign, the setup comes before the agent's first issue there.
+  const finishSetupLine = (
+    <p className="text-sm" data-agent-next="finish-setup">
+      Before {name} takes issues on Contribute,{' '}
+      <Link
+        href={GETTING_IN_PATHS.contributeStart}
+        prefetch={false}
+        className="font-semibold text-link hover:underline"
+      >
+        finish setting up
+      </Link>
+      . On{' '}
+      <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
+        Learn
+      </Link>{' '}
+      it can start now.
+    </p>
+  );
+
   const waitStatus = (
     <div
       role="status"
@@ -341,24 +360,8 @@ export function AgentConnectView({
           )}
         </span>
       ) : null}
-      {connected && stay && !proof && finishSetup ? (
-        <p className="text-sm" data-agent-next="finish-setup">
-          Your agent is connected.{' '}
-          <Link
-            href={GETTING_IN_PATHS.contributeStart}
-            prefetch={false}
-            className="font-semibold text-link hover:underline"
-          >
-            Finish setting up
-          </Link>{' '}
-          to take issues on Contribute, or pick an issue on{' '}
-          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
-            Learn
-          </Link>{' '}
-          and press Start.
-        </p>
-      ) : null}
-      {connected && stay && !proof && !finishSetup ? (
+      {embedded && connected && stay && !proof && finishSetup ? finishSetupLine : null}
+      {embedded && connected && stay && !proof && !finishSetup ? (
         <p className="text-sm" data-agent-next="">
           Next, pick an issue on{' '}
           <Link href={WORKSPACE_PATHS.contribute} prefetch={false} className="font-semibold text-link hover:underline">
@@ -701,7 +704,8 @@ export function AgentConnectView({
             <CodeBlock label={proof ? 'Prompt for your agent' : `Prompt for ${name}`} copyLabel="Copy the prompt" wrap>
               {proof ? proof.prompt : AGENT_FIRST_PROMPT}
             </CodeBlock>
-            {waitStatus}
+            {/* Connected and staying: step 2 says so, and the prompt is what comes next. */}
+            {connected && stay && !proof ? (finishSetup ? finishSetupLine : null) : waitStatus}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">

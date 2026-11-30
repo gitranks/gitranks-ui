@@ -67,6 +67,8 @@ const LANGUAGE_NAMES: Record<string, string> = {
   java: 'Java',
   php: 'PHP',
   ruby: 'Ruby',
+  swift: 'Swift',
+  kotlin: 'Kotlin',
   shell: 'Shell',
 };
 

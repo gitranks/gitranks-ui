@@ -198,4 +198,9 @@ describe('languageNameOf', () => {
     expect(languageNamesOf(['javascript', 'typescript'])).toBe('JavaScript and TypeScript');
     expect(languageNameOf('cobol')).toBe('cobol');
   });
+
+  it('names the mobile languages', () => {
+    expect(languageNameOf('swift')).toBe('Swift');
+    expect(languageNameOf('kotlin')).toBe('Kotlin');
+  });
 });

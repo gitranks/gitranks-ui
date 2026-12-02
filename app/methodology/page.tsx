@@ -132,7 +132,7 @@ export default function MethodologyPage() {
                 <Link key="c" href="/by/contributions/1">
                   {RANK_NAME.c}
                 </Link>,
-                'Stars on repositories owned by other accounts, organizations included, where the developer has merged pull requests; each repository counts once',
+                'Stars on repositories owned by other accounts, organizations included, where GitHub shows a pull request by the developer as merged; each repository counts once. A pull request that was closed after its commits were added to the branch by hand shows as closed, not merged, and is not counted',
                 `Developers with ${MIN_VALUE}+ stars in total across the repositories they contributed to`,
               ],
               [

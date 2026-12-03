@@ -29,10 +29,12 @@ const files = sourceFiles(ROOT)
   .map((path) => {
     const text = readFileSync(path, 'utf8');
     // Every use of the name outside an import line: each must be a call this spec can read.
-    const uses = text.split('\n').filter((line) => !/^\s*import\b/.test(line) && !/^\s*}\s*from\b/.test(line));
-    const mentions = uses.join('\n').match(/\bgraphqlClient\b/g)?.length ?? 0;
+    const uses = text.replace(/^\s*import\b[^;]*?\bfrom\s*['"][^'"]+['"];?/gm, '');
+    const mentions = uses.match(/\bgraphqlClient\b/g)?.length ?? 0;
     const calls = [...text.matchAll(READABLE_CALL)].map(([, name]) => name);
-    return { path: relative(ROOT, path), mentions, calls };
+    // A renamed import (`graphqlClient as request`) hides its calls: counted as a use no call matches.
+    const renamed = /\bgraphqlClient\s+as\s/.test(text) ? 1 : 0;
+    return { path: relative(ROOT, path), mentions: mentions + renamed, calls };
   });
 
 /** Every document the site sends through the passthrough: each `graphqlClient(<Name>Document` in the code. */

@@ -1,29 +1,32 @@
-import { print } from 'graphql';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { type DocumentNode, print } from 'graphql';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { rejectNotAllowedGraphqlOperations } from './reject-not-allowed-graphql-operations';
-import {
-  InsightDocument,
-  InsightsDocument,
-  OrgIdByLoginDocument,
-  OrgPulseContributorsDocument,
-  OrgPulseSeriesDocument,
-  ProfileContributionsDocument,
-  ProfileFetchingStatusDocument,
-  ProfileRepositoriesDocument,
-} from '@/types/generated/graphql';
+import * as generated from '@/types/generated/graphql';
 
-/** Every document the site sends through the passthrough (`graphqlClient`), printed as it is sent. */
-const BROWSER_DOCUMENTS = {
-  InsightDocument,
-  InsightsDocument,
-  OrgIdByLoginDocument,
-  OrgPulseContributorsDocument,
-  OrgPulseSeriesDocument,
-  ProfileContributionsDocument,
-  ProfileFetchingStatusDocument,
-  ProfileRepositoriesDocument,
-};
+const ROOT = join(__dirname, '..');
+const SKIPPED = new Set(['node_modules', '.next', '.git', 'types', 'public']);
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (SKIPPED.has(entry.name)) return [];
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(entry.name) && !/\.spec\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+}
+
+/** Every document the site sends through the passthrough: each `graphqlClient(<Name>Document` in the code. */
+const browserDocuments = [
+  ...new Set(
+    sourceFiles(ROOT).flatMap((path) =>
+      [...readFileSync(path, 'utf8').matchAll(/graphqlClient\(\s*(\w+Document)/g)].map(([, name]) => name),
+    ),
+  ),
+].sort();
 
 describe('rejectNotAllowedGraphqlOperations', () => {
   afterEach(() => {
@@ -34,7 +37,8 @@ describe('rejectNotAllowedGraphqlOperations', () => {
     'query { user(login: "octocat") { login } }',
     'query Q($login: String!) { organization(login: $login) { login } }',
     '{ insights(skip: 0, limit: 10) { id } }',
-    'query { me: user(login: "octocat") { ...UserFields } } fragment UserFields on User { login }',
+    'query { user(login: "octocat") { ...UserFields } } fragment UserFields on User { login }',
+    'query Q($skip: Boolean!) { user(login: "octocat") @skip(if: $skip) { login } }',
     'query { user(login: "octocat") { ... on User { login } } }',
   ])('lets %s through', (query) => {
     expect(rejectNotAllowedGraphqlOperations(query)).toBe(false);
@@ -55,6 +59,20 @@ describe('rejectNotAllowedGraphqlOperations', () => {
       'query { ... on Query { user(login: "x") { login } } }',
     ],
     ['two allowed root fields', 'query Q($login: String!) { organization(login: $login) { login } insights { id } }'],
+    ['an alias on the root field', 'query { me: user(login: "octocat") { login } }'],
+    [
+      'a paged list asked twice under aliases',
+      'query { user(login: "x") { a: repositories(limit: 100) { name } b: repositories(limit: 100, offset: 100) { name } } }',
+    ],
+    [
+      'an alias inside a fragment',
+      'query { user(login: "x") { ...F } } fragment F on User { a: repositories(limit: 100) { name } }',
+    ],
+    [
+      'an alias in a fragment the query does not use',
+      'query { user(login: "x") { login } } fragment F on User { a: login }',
+    ],
+    ['a query that is not a string', { kind: 'Document' }],
     ['one root field twice under aliases', 'query { a: user(login: "a") { login } b: user(login: "b") { login } }'],
     [
       'two operations of one allowed field each',
@@ -77,7 +95,13 @@ describe('rejectNotAllowedGraphqlOperations', () => {
     expect(rejectNotAllowedGraphqlOperations('query {')).toBe(true);
   });
 
-  it.each(Object.entries(BROWSER_DOCUMENTS))('lets the site’s own %s through', (_name, document) => {
-    expect(rejectNotAllowedGraphqlOperations(print(document))).toBe(false);
+  it('finds the documents the site sends through the passthrough', () => {
+    expect(browserDocuments.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it.each(browserDocuments)('lets the site’s own %s through', (name) => {
+    const document = (generated as unknown as Record<string, DocumentNode | undefined>)[name];
+    expect(document, `${name} is not a generated document`).toBeDefined();
+    expect(rejectNotAllowedGraphqlOperations(print(document as DocumentNode))).toBe(false);
   });
 });

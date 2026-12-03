@@ -4,14 +4,15 @@ const ALLOWED_ROOT_FIELDS = new Set(['globalRankByLogin', 'insight', 'insights',
 
 /**
  * Whether the browser's query is refused. A query passes only as one query operation (fragment definitions beside it
- * are fine) whose root selects exactly one of the allowed fields, written as a plain field (an alias is fine), with no
- * introspection field anywhere. So one request costs at most one page's read: two root fields, or the same field
- * twice under two aliases, are refused. A fragment spread or an inline fragment on the root is refused too, as it
+ * are fine) whose root selects exactly one of the allowed fields, written as a plain field, with no alias and no
+ * introspection field anywhere (fragments included). Without aliases, each field is read at most once under its
+ * parent, so one request costs at most one page's read: two root fields, the same field twice, or a paged list asked
+ * again under another name are refused. A fragment spread or an inline fragment on the root is refused too, as it
  * could name any field of the root type.
  */
-export function rejectNotAllowedGraphqlOperations(query: string): boolean {
+export function rejectNotAllowedGraphqlOperations(query: unknown): boolean {
   try {
-    if (!query) {
+    if (!query || typeof query !== 'string') {
       return true;
     }
 
@@ -33,16 +34,16 @@ export function rejectNotAllowedGraphqlOperations(query: string): boolean {
       return true;
     }
 
-    let introspection = false;
+    let refused = false;
     visit(ast, {
       Field(node: FieldNode) {
-        if (node.name.value.startsWith('__')) {
-          introspection = true;
+        if (node.alias || node.name.value.startsWith('__')) {
+          refused = true;
         }
       },
     });
 
-    return introspection;
+    return refused;
   } catch (err) {
     console.error('Failed to parse query:', err);
     return true; // reject on any parsing error

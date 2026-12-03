@@ -87,4 +87,17 @@ describe('the GraphQL passthrough', () => {
     expect(response.status).toBe(403);
     expect(request).not.toHaveBeenCalled();
   });
+
+  it('refuses a query that is not a string without asking the API', async () => {
+    const response = await POST(
+      new NextRequest('https://gitranks.com/api/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: { kind: 'Document', definitions: [] } }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(request).not.toHaveBeenCalled();
+  });
 });

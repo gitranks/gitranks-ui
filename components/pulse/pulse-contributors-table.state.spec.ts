@@ -7,8 +7,10 @@ import {
   canShowMore,
   currentLabels,
   DEFAULT_QUERY,
+  FIRST_PAGE_MAX,
   initialTableState,
   contributorsTableReducer as reduce,
+  showMoreWaits,
   tableStatus,
 } from './pulse-contributors-table.state';
 import { OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
@@ -106,6 +108,21 @@ describe('contributorsTableReducer', () => {
 
     const loaded = reduce(second, { type: 'loaded', id: pendingId(second), page: page(rows(0, 60)) });
     expect(loaded.items).toHaveLength(60);
+  });
+
+  it('asks at most 60 rows from the top: a third quick "Show more" does nothing until that page lands, then pages on', () => {
+    const second = reduce(reduce(server, { type: 'showMore' }), { type: 'showMore' });
+    const third = reduce(second, { type: 'showMore' });
+
+    expect(third).toBe(second);
+    expect(third.pending).toMatchObject({ offset: 0, first: FIRST_PAGE_MAX });
+    expect(showMoreWaits(third)).toBe(true);
+    expect(showMoreWaits(reduce(server, { type: 'showMore' }))).toBe(false);
+
+    const loaded = reduce(third, { type: 'loaded', id: pendingId(third), page: page(rows(0, 60)) });
+    const next = reduce(loaded, { type: 'showMore' });
+    expect(next.pending).toMatchObject({ offset: 60, first: 25, replace: false });
+    expect(next.visible).toBe(85);
   });
 
   it('ignores a response for an old query that arrives last', () => {

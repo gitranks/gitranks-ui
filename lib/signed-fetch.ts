@@ -2,8 +2,11 @@ import 'server-only';
 
 import jwt from 'jsonwebtoken';
 
-/** Which surface issued the call, so the API can bucket traffic. Defaults to page renders. */
-export type RequestSource = 'ssr' | 'client' | 'badge';
+/**
+ * Which surface issued the call, so the API can bucket traffic. Defaults to page renders. `browser` is the GraphQL
+ * passthrough alone (`app/api/graphql/route.ts`): a query the browser wrote, never one of the site's own.
+ */
+export type RequestSource = 'ssr' | 'client' | 'badge' | 'browser';
 
 type InternalClaims = {
   source: RequestSource | 'build';

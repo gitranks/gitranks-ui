@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import { type DocumentNode, print } from 'graphql';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,25 +8,35 @@ import { rejectNotAllowedGraphqlOperations } from './reject-not-allowed-graphql-
 import * as generated from '@/types/generated/graphql';
 
 const ROOT = join(__dirname, '..');
-const SKIPPED = new Set(['node_modules', '.next', '.git', 'types', 'public']);
+const SKIPPED = new Set(['node_modules', 'types', 'public']);
+/** The client itself, which defines `graphqlClient` and calls nothing. */
+const CLIENT_FILE = join('lib', 'graphql', 'graphql-client.ts');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (SKIPPED.has(entry.name)) return [];
+    if (SKIPPED.has(entry.name) || entry.name.startsWith('.')) return [];
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path);
     return /\.tsx?$/.test(entry.name) && !/\.spec\.tsx?$/.test(entry.name) ? [path] : [];
   });
 }
 
+/** A call written so this spec can read its document: `graphqlClient(<Name>Document`, type arguments allowed. */
+const READABLE_CALL = /\bgraphqlClient\s*(?:<[^>()]*>)?\s*\(\s*(\w+Document)\b/g;
+
+const files = sourceFiles(ROOT)
+  .filter((path) => relative(ROOT, path) !== CLIENT_FILE)
+  .map((path) => {
+    const text = readFileSync(path, 'utf8');
+    // Every use of the name outside an import line: each must be a call this spec can read.
+    const uses = text.split('\n').filter((line) => !/^\s*import\b/.test(line) && !/^\s*}\s*from\b/.test(line));
+    const mentions = uses.join('\n').match(/\bgraphqlClient\b/g)?.length ?? 0;
+    const calls = [...text.matchAll(READABLE_CALL)].map(([, name]) => name);
+    return { path: relative(ROOT, path), mentions, calls };
+  });
+
 /** Every document the site sends through the passthrough: each `graphqlClient(<Name>Document` in the code. */
-const browserDocuments = [
-  ...new Set(
-    sourceFiles(ROOT).flatMap((path) =>
-      [...readFileSync(path, 'utf8').matchAll(/graphqlClient\(\s*(\w+Document)/g)].map(([, name]) => name),
-    ),
-  ),
-].sort();
+const browserDocuments = [...new Set(files.flatMap(({ calls }) => calls))].sort();
 
 describe('rejectNotAllowedGraphqlOperations', () => {
   afterEach(() => {
@@ -97,6 +107,11 @@ describe('rejectNotAllowedGraphqlOperations', () => {
 
   it('finds the documents the site sends through the passthrough', () => {
     expect(browserDocuments.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('reads every use of graphqlClient: a call with a generated document named in place, nothing else', () => {
+    const unread = files.filter(({ mentions, calls }) => mentions !== calls.length).map(({ path }) => path);
+    expect(unread).toEqual([]);
   });
 
   it.each(browserDocuments)('lets the site’s own %s through', (name) => {

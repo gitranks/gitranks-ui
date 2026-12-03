@@ -4,7 +4,8 @@ import jwt from 'jsonwebtoken';
 
 /**
  * Which surface issued the call, so the API can bucket traffic. Defaults to page renders. `browser` is the GraphQL
- * passthrough alone (`app/api/graphql/route.ts`): a query the browser wrote, never one of the site's own.
+ * passthrough alone (`app/api/graphql/route.ts`): a query sent from the browser, which the site's server code never
+ * signs as.
  */
 export type RequestSource = 'ssr' | 'client' | 'badge' | 'browser';
 

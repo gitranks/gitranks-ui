@@ -77,7 +77,9 @@ export const fetchLeaderboards = async () => {
   cacheLife(HOURLY);
 
   const read = async (order: RankOrder) => {
-    const { globalRankings } = (await graphqlDirect(GlobalRankingsDocument, { order, offset: 0 })) ?? {};
+    // Only the rows shown are asked for: a page of rankings joins each row's profile.
+    const { globalRankings } =
+      (await graphqlDirect(GlobalRankingsDocument, { order, offset: 0, limit: LEADERBOARD_ROWS })) ?? {};
     return (globalRankings ?? []).slice(0, LEADERBOARD_ROWS);
   };
 

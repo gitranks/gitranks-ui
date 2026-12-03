@@ -1,5 +1,5 @@
-query GlobalRankings($order: RankOrder, $offset: Int) {
-  globalRankings(order: $order, offset: $offset) {
+query GlobalRankings($order: RankOrder, $offset: Int, $limit: Int) {
+  globalRankings(order: $order, offset: $offset, limit: $limit) {
     githubId
     c
     cM

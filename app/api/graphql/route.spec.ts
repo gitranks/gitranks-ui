@@ -45,7 +45,7 @@ describe('the GraphQL passthrough', () => {
       { a: 1 },
       {
         originalUserAgent: 'spec',
-        source: 'client',
+        source: 'browser',
         githubLogin: 'octocat',
         accountEmail: 'octo@example.com',
       },
@@ -59,7 +59,7 @@ describe('the GraphQL passthrough', () => {
       await post();
       expect(request.mock.calls[0][2], String(email)).toEqual({
         originalUserAgent: 'spec',
-        source: 'client',
+        source: 'browser',
         githubLogin: 'octocat',
       });
     }
@@ -71,7 +71,7 @@ describe('the GraphQL passthrough', () => {
     await post();
 
     for (const [, , options] of request.mock.calls) {
-      expect(options).toEqual({ originalUserAgent: 'spec', source: 'client', githubLogin: undefined });
+      expect(options).toEqual({ originalUserAgent: 'spec', source: 'browser', githubLogin: undefined });
     }
   });
 
@@ -79,8 +79,23 @@ describe('the GraphQL passthrough', () => {
     'query { ...Root } fragment Root on Query { contribute { previewAllowed } }',
     'query { ... on Query { contribute { previewAllowed } } }',
     'query { contribute { previewAllowed } }',
+    'query { a: user(login: "a") { login } b: user(login: "b") { login } c: user(login: "c") { login } }',
+    'query { user(login: "a") { login } organization(login: "b") { login } }',
   ])('refuses %s without asking the API', async (query) => {
     const response = await post(query);
+
+    expect(response.status).toBe(403);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('refuses a query that is not a string without asking the API', async () => {
+    const response = await POST(
+      new NextRequest('https://gitranks.com/api/graphql', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: { kind: 'Document', definitions: [] } }),
+      }),
+    );
 
     expect(response.status).toBe(403);
     expect(request).not.toHaveBeenCalled();

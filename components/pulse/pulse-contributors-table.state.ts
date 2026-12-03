@@ -55,6 +55,12 @@ export type ContributorsTableState = {
 /** The facts hold the first rows of the 12-month table by lines: this many rows means there may be more. */
 export const FACTS_ROWS = 10;
 
+/**
+ * The most rows one request from the top asks for, while the server rows are still shown: the API refuses a larger
+ * page from the browser. "Show more" clicks past it wait for that page, then page on from its end.
+ */
+export const FIRST_PAGE_MAX = 60;
+
 export type ContributorsTableEvent =
   | { type: 'query'; query: ContributorsQuery }
   | { type: 'showMore' }
@@ -128,11 +134,16 @@ export function contributorsTableReducer(
       const visible = state.visible + CONTRIBUTORS_PAGE_SIZE;
 
       // The cached server rows, or a first page still on its way: ask again for every row to show,
-      // from the top, and replace. The older request's answer is then ignored.
+      // from the top, and replace, up to `FIRST_PAGE_MAX` rows. The older request's answer is then ignored.
       if (!state.live) {
+        const first = Math.min(visible, FIRST_PAGE_MAX);
+        if (first <= state.visible) {
+          return state;
+        }
+
         return {
-          ...request(state, { query: state.query, offset: 0, first: visible, replace: true }),
-          visible,
+          ...request(state, { query: state.query, offset: 0, first, replace: true }),
+          visible: first,
         };
       }
 

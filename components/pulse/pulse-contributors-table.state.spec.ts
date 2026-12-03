@@ -7,6 +7,7 @@ import {
   canShowMore,
   currentLabels,
   DEFAULT_QUERY,
+  FIRST_PAGE_MAX,
   initialTableState,
   contributorsTableReducer as reduce,
   tableStatus,
@@ -106,6 +107,19 @@ describe('contributorsTableReducer', () => {
 
     const loaded = reduce(second, { type: 'loaded', id: pendingId(second), page: page(rows(0, 60)) });
     expect(loaded.items).toHaveLength(60);
+  });
+
+  it('asks at most 60 rows from the top: a third quick "Show more" waits for that page, then pages on from it', () => {
+    const second = reduce(reduce(server, { type: 'showMore' }), { type: 'showMore' });
+    const third = reduce(second, { type: 'showMore' });
+
+    expect(third).toBe(second);
+    expect(third.pending).toMatchObject({ offset: 0, first: FIRST_PAGE_MAX });
+
+    const loaded = reduce(third, { type: 'loaded', id: pendingId(third), page: page(rows(0, 60)) });
+    const next = reduce(loaded, { type: 'showMore' });
+    expect(next.pending).toMatchObject({ offset: 60, first: 25, replace: false });
+    expect(next.visible).toBe(85);
   });
 
   it('ignores a response for an old query that arrives last', () => {

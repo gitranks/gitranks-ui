@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PackageRankingType, PackageRegistry, RepoRankingsDocument } from '@/types/generated/graphql';
+import {
+  GlobalRankingsDocument,
+  PackageRankingType,
+  PackageRegistry,
+  RankOrder,
+  RepoRankingsDocument,
+} from '@/types/generated/graphql';
 
 const { graphqlDirect, cacheLife, cacheTag, fetchPackageRankings, fetchPackageRankingFacts } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
@@ -15,9 +21,14 @@ vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/graphql/helpers/fetch-insights-server', () => ({ fetchInsightsServer: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({ fetchPackageRankings, fetchPackageRankingFacts }));
 
-const { fetchContributeForVisitors, fetchHomeLearnCourses, fetchLandingPackages, fetchTopRepos } = await import(
-  './landing-data'
-);
+const {
+  LEADERBOARD_ROWS,
+  fetchContributeForVisitors,
+  fetchHomeLearnCourses,
+  fetchLandingPackages,
+  fetchLeaderboards,
+  fetchTopRepos,
+} = await import('./landing-data');
 const { ContributeOpenDocument } = await import('@/lib/workspace/contribute.documents');
 const { LearnCoursesDocument } = await import('@/lib/learn/course.documents');
 
@@ -48,6 +59,24 @@ describe('fetchTopRepos', () => {
 
     await expect(fetchTopRepos()).resolves.toEqual([]);
     expect(cacheLife).toHaveBeenLastCalledWith('minutes');
+  });
+});
+
+describe('fetchLeaderboards', () => {
+  beforeEach(() => {
+    graphqlDirect.mockReset();
+  });
+
+  it('asks for the rows shown of each leaderboard and keeps no more', async () => {
+    const rows = Array.from({ length: LEADERBOARD_ROWS + 2 }, (_, index) => ({ githubId: `U_${index}` }));
+    graphqlDirect.mockResolvedValue({ globalRankings: rows });
+
+    const { s, c, f } = await fetchLeaderboards();
+
+    for (const order of [RankOrder.Stars, RankOrder.Contributions, RankOrder.Followers]) {
+      expect(graphqlDirect).toHaveBeenCalledWith(GlobalRankingsDocument, { order, offset: 0, limit: LEADERBOARD_ROWS });
+    }
+    for (const board of [s, c, f]) expect(board).toEqual(rows.slice(0, LEADERBOARD_ROWS));
   });
 });
 

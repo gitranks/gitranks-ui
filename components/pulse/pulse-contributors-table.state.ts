@@ -57,7 +57,8 @@ export const FACTS_ROWS = 10;
 
 /**
  * The most rows one request from the top asks for, while the server rows are still shown: the API refuses a larger
- * page from the browser. "Show more" clicks past it wait for that page, then page on from its end.
+ * page from the browser. "Show more" does nothing past it until that page lands (`showMoreWaits`); after it, paging
+ * goes on from its end.
  */
 export const FIRST_PAGE_MAX = 60;
 
@@ -102,6 +103,11 @@ export function canShowMore(state: ContributorsTableState): boolean {
   return state.visible < state.items.length || (state.total !== null && state.items.length < state.total);
 }
 
+/** Whether "Show more" waits for the page on its way: a live page, or a request from the top at `FIRST_PAGE_MAX`. */
+export function showMoreWaits(state: ContributorsTableState): boolean {
+  return state.pending !== null && (state.live || state.visible >= FIRST_PAGE_MAX);
+}
+
 /** Rows keyed by account: a page that overlaps the loaded rows adds only the new ones. */
 const rowKey = (row: PulseContributorRow) => row.githubId ?? row.login;
 
@@ -137,7 +143,7 @@ export function contributorsTableReducer(
       // from the top, and replace, up to `FIRST_PAGE_MAX` rows. The older request's answer is then ignored.
       if (!state.live) {
         const first = Math.min(visible, FIRST_PAGE_MAX);
-        if (first <= state.visible) {
+        if (state.pending && first <= state.visible) {
           return state;
         }
 

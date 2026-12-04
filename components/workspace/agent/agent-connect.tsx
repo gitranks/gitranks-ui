@@ -279,8 +279,10 @@ export function AgentConnectView({
 
   // What starts the agent's first call: the page's prompt asks for one; embedded, starting the agent (and signing it
   // in) is the call, and the page's own prompt comes after.
+  // The tabs' Terminal tab starts the same wait as an install link's button.
+  const signInWait = Boolean(install || signInSetup?.tabs) && watching;
   const waitingText =
-    install && watching && !added ? (
+    signInWait && !added ? (
       <>
         <span className="font-semibold">Waiting for {name} to sign in…</span>{' '}
         <span className="text-muted-foreground">
@@ -392,7 +394,7 @@ export function AgentConnectView({
         )}
       </div>
       {/* The embedded sign-in says how to check it already, but beside an install link. */}
-      {hint && !connected && !(embedded && signInSetup && !(install && watching)) ? (
+      {hint && !connected && !(embedded && signInSetup && !signInWait) ? (
         // In the status region, so it is announced when it appears.
         <span className="text-xs text-muted-foreground" data-agent-hint>
           {signInSetup ? (
@@ -502,12 +504,13 @@ export function AgentConnectView({
   ) : signInSetup ? (
     <div className="flex flex-col gap-3.5" data-agent-sign-in="setup">
       {variant ? <p className="max-w-2xl text-sm text-foreground/80">{variant.about(name)}</p> : null}
-      {install && signInSetup.tabs && signInSetup.byHand ? (
+      {signInSetup.tabs && signInSetup.byHand ? (
         <>
           {/*
             The two ways as tabs: picking one only shows its steps, whose first step holds its action. The install link's
-            button opens the client; the Terminal tab has no other press, so picking it starts the wait. The waiting
-            block comes under the steps.
+            button opens the client; the Terminal tab has no other press, so picking it starts the wait. A first tab with
+            no install link (the Codex app) has steps alone, and I added it under the tabs moves on to the added step,
+            as a setup without tabs does. The waiting block comes under the steps.
           */}
           <Tabs
             value={byHand ? 'by-hand' : 'install'}
@@ -528,7 +531,7 @@ export function AgentConnectView({
             <TabsContent value="install" className="flex flex-col gap-3.5" data-install-step>
               <SetupSteps
                 steps={signInSetup.steps}
-                first={<InstallButton link={install} variant="default" onClick={onInstall} />}
+                first={install ? <InstallButton link={install} variant="default" onClick={onInstall} /> : undefined}
               />
               {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
             </TabsContent>
@@ -550,7 +553,13 @@ export function AgentConnectView({
               {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
             </TabsContent>
           </Tabs>
-          {watching ? waitStatus : null}
+          {watching ? (
+            waitStatus
+          ) : install ? null : (
+            <Button type="button" onClick={onAdded} className={cn(INSTALL_BUTTON_CLASS, 'self-start')}>
+              I added it
+            </Button>
+          )}
         </>
       ) : install ? (
         <>

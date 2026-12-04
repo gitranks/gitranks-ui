@@ -117,6 +117,17 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
+  it('offers Codex its app plugin beside the terminal line, with no install link and I added it under both', () => {
+    const { html, plain } = b1({ signIn: true, client: 'codex' });
+    expect(html).not.toContain('data-install-link');
+    expect(plain).toContain('Codex app');
+    expect(plain).toContain('Terminal');
+    expect(plain).toContain('In the Codex app, open Plugins and search for GitRanks Contribute');
+    expect(plain).toContain('press Allow on the GitRanks page that opens.');
+    expect(plain).toContain('In the Codex CLI, type /plugins to install it the same way.');
+    expect(plain.split('I added it')).toHaveLength(2);
+  });
+
   it('offers Cursor and VS Code their one-click install beside the setup by hand', () => {
     const cursor = b1({ signIn: true, client: 'cursor' });
     expect(cursor.html).toContain('data-install-link');
@@ -171,9 +182,11 @@ describe('B1, your own agent, once agents sign in', () => {
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain('GitRanks added to Codex. If no browser opened, run codex mcp login gitranks.');
+    expect(plain).toContain(
+      'Start a new chat in Codex. Added in a terminal and no browser opened? Run codex mcp login gitranks.',
+    );
     expect(html).toContain('data-agent-hello="waiting"');
-    expect(plain).toContain('Nothing yet? Run codex mcp login gitranks and allow it');
+    expect(plain).toContain('In a terminal, run codex mcp login gitranks and allow it');
   });
 });
 

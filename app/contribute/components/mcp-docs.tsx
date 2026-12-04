@@ -72,15 +72,20 @@ const FACTS = [
   { label: 'Price', value: 'Free', text: "Your agent runs on your own plan; we don't see it" },
 ];
 
-/** One way to add GitRanks to a client: what to do, its lines, Windows' where they differ, then the line under them. */
-function DocSetup({ name, setup }: { name: string; setup: McpDocSignIn }) {
+/**
+ * One way to add GitRanks to a client: what to do, its lines, Windows' where they differ, then the line under them.
+ * `linked`: the lines are the address its install button above opens, so they are not shown again.
+ */
+function DocSetup({ name, setup, linked = false }: { name: string; setup: McpDocSignIn; linked?: boolean }) {
   const { where, label, file, lines, after, windows } = setup;
   return (
     <>
       <p className="text-sm text-muted-foreground">{where}</p>
-      <CodeBlock label={label} file={file} copyLabel={`Copy the ${name} setup`}>
-        {lines}
-      </CodeBlock>
+      {linked ? null : (
+        <CodeBlock label={label} file={file} copyLabel={`Copy the ${name} setup`}>
+          {lines}
+        </CodeBlock>
+      )}
       {windows ? (
         <details className="text-sm">
           <summary className="flex cursor-pointer items-center text-muted-foreground hover:text-foreground max-sm:min-h-11">
@@ -302,7 +307,7 @@ function MoreClient({ client }: { client: McpDocClient }) {
     <div id={client.id} className="flex scroll-mt-6 flex-col gap-2">
       <h3 className="text-base font-semibold">{client.name}</h3>
       {link ? <InstallButton link={link} /> : null}
-      <DocSetup name={client.name} setup={client} />
+      <DocSetup name={client.name} setup={client} linked={link?.href === client.lines} />
     </div>
   );
 }

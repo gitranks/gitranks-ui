@@ -1,4 +1,4 @@
-import { MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
+import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   CLAUDE_PLUGIN_INSTALL,
@@ -92,10 +92,12 @@ function connectSignInOf(client: McpClient): McpDocSignIn {
 }
 
 /**
- * The Codex app and the IDE extension add a server in their settings, not with the CLI's lines (checked 2026-11-14).
- * Docs only: the connect flow sets up the CLI.
+ * The Codex app installs our plugin from the OpenAI plugin directory (listed since 2026-12-04), the CLI the same way
+ * from /plugins; the IDE extension has no plugins and adds a server in its settings (checked 2026-11-14).
  */
-const CODEX_APP = `In the Codex app or the IDE extension: Settings → MCP servers → Add server → Streamable HTTP, enter ${MCP_URL}, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.`;
+const CODEX_APP = `In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter ${MCP_URL}, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.`;
+
+export { CHATGPT_PLUGIN_PAGE };
 
 /** Each client's sign-in setup by its id. */
 export const MCP_DOC_SIGN_INS: Readonly<Record<string, McpDocSignIn>> = Object.fromEntries([
@@ -168,17 +170,17 @@ const ALLOW = 'your browser opens GitRanks, where you allow it.';
 
 /**
  * More clients that sign in, docs only (the connect flow does not offer them), each as its own docs say
- * (checked 2026-11-11; ChatGPT 2026-11-14). No token setup: a client here that can't sign in uses "Other clients".
- * ChatGPT has no install link: there is none until our listing is published in its directory.
+ * (checked 2026-11-11). No token setup: a client here that can't sign in uses "Other clients". ChatGPT installs our
+ * listing from its plugin directory.
  */
 export const MCP_DOC_MORE_CLIENTS: readonly McpDocClient[] = [
   {
     id: 'chatgpt',
     name: 'ChatGPT',
-    where: `On chatgpt.com/plugins, press + and choose Add custom MCP server. Name it ${MCP_CONNECTOR_NAME}, paste this URL and set authentication to OAuth. Confirm the warning with I understand and want to continue, press Create as a plugin, then install it. ChatGPT asks you to sign in: ${ALLOW} Then start a new chat and pick it with @.`,
-    label: 'MCP server URL',
+    where: `Open ${MCP_CONNECTOR_NAME} in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: ${ALLOW} Then start a new chat and pick it with @.`,
+    label: 'Plugin page',
     file: false,
-    lines: MCP_URL,
+    lines: CHATGPT_PLUGIN_PAGE,
     after:
       'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
   },

@@ -4,7 +4,13 @@ import type { AgentPage, AgentPageIssue } from './agent-page.types';
 import { agentPageStatsLineOf } from './agent-page.types';
 import { agentsDocOf, LEARN_DOC_LINKS } from './agents-doc';
 import { FAQ_GROUPS, fullIssuesADayOf } from './faq';
-import { MCP_DOC_CLIENTS, MCP_DOC_MORE_CLIENTS, MCP_DOC_TOOLS, MCP_PLUGIN_DOCS_SHOWN } from './mcp-docs';
+import {
+  CHATGPT_PLUGIN_PAGE,
+  MCP_DOC_CLIENTS,
+  MCP_DOC_MORE_CLIENTS,
+  MCP_DOC_TOOLS,
+  MCP_PLUGIN_DOCS_SHOWN,
+} from './mcp-docs';
 import {
   LEARN_COURSES_MARKDOWN_PATH,
   LEARN_COURSES_PATH,
@@ -204,23 +210,24 @@ describe('agents.md', () => {
     expect(tokens).not.toContain('### Kiro');
   });
 
-  it('gives ChatGPT its steps, the URL and what it can do, and the Codex app its line, among the sign-ins', () => {
+  it('gives ChatGPT its plugin page and what it can do, and the Codex app its plugin line, among the sign-ins', () => {
     const signIns = doc.slice(doc.indexOf('## Connect\n'), doc.indexOf('## Connect with a token'));
     expect(signIns).toContain('### ChatGPT');
-    expect(signIns).toContain('On chatgpt.com/plugins, press + and choose Add custom MCP server.');
-    expect(signIns).toContain('MCP server URL:\n\n```\nhttps://mcp.gitranks.com/mcp\n```');
+    expect(signIns).toContain(
+      'Open GitRanks Contribute in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: your browser opens GitRanks, where you allow it. Then start a new chat and pick it with @.',
+    );
+    expect(signIns).toContain(`Plugin page:\n\n\`\`\`\n${CHATGPT_PLUGIN_PAGE}\n\`\`\``);
     expect(signIns).toContain(
       'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
     );
     expect(signIns).toContain(
-      'In the Codex app or the IDE extension: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.',
+      'In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.',
     );
     // The app line comes after the CLI's Windows lines, so the Windows part reads as the CLI's.
     const codex = signIns.slice(signIns.indexOf('### Codex'));
     expect(codex.indexOf('On Windows: ')).toBeGreaterThan(-1);
     expect(codex.indexOf('On Windows: ')).toBeLessThan(codex.indexOf('In the Codex app'));
-    // No install link for ChatGPT yet, and the token setups don't repeat the Codex app line.
-    expect(doc).not.toContain('chatgpt.com/plugins/');
+    // The token setups don't repeat the Codex app line.
     expect(doc.slice(doc.indexOf('## Connect with a token'))).not.toContain('Codex app');
   });
 

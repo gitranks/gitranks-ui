@@ -30,18 +30,12 @@ describe('how package rankings work', () => {
     expect(html).toContain('href="/packages/go/dependents-stars/1"');
     expect(html).not.toContain('href="/packages/go/downloads/1"');
     expect(html).toContain('href="/packages/crates/downloads/1"');
-    // pub.dev's first download count is not read yet: its rankings open on dependents' stars.
-    expect(html).toContain('href="/packages/pub/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/pub/downloads/1"');
+    expect(html).toContain('href="/packages/pub/downloads/1"');
     expect(html).toContain('href="/packages/packagist/downloads/1"');
     expect(html).toContain('href="/packages/maven/dependents-stars/1"');
     expect(html).not.toContain('href="/packages/maven/downloads/1"');
-    // NuGet's first download count is not read yet either.
-    expect(html).toContain('href="/packages/nuget/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/nuget/downloads/1"');
-    // And RubyGems'.
-    expect(html).toContain('href="/packages/rubygems/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/rubygems/downloads/1"');
+    expect(html).toContain('href="/packages/nuget/downloads/1"');
+    expect(html).toContain('href="/packages/rubygems/downloads/1"');
     const text = html.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'");
     expect(text).toContain("A project's facts come from PyPI's JSON API");
     expect(text).toContain(
@@ -57,16 +51,8 @@ describe('how package rankings work', () => {
     expect(text).toContain(
       'An artifact is named groupId:artifactId, and its address on GitRanks is groupId/artifactId.',
     );
-    // pub.dev counts downloads: it is not said to publish none, and its month is not ranked before its first is read.
-    expect(text).toContain(
-      "pub.dev's first month of downloads comes in early December 2026; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "NuGet's first month of downloads comes in early January 2027; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "RubyGems' first month of downloads comes in early January 2027; until then it has no downloads ranking.",
-    );
+    // pub.dev, NuGet and RubyGems count downloads: none is said to publish none, nor to have a first month to come.
+    expect(text).not.toContain('first month of downloads');
     expect(text).toContain("NuGet reads ids without case, so GitRanks' addresses use the lower-case form.");
     expect(text).not.toContain('pub.dev publishes no download counts');
     expect(text).not.toContain('NuGet publishes no download counts');

@@ -155,7 +155,7 @@ describe('the package ranking layout', () => {
       { registry: 'crates', by: 'downloads', page: '1' },
       { registry: 'crates', by: 'dependents-stars', page: '1' },
       { registry: 'crates', by: 'dependents', page: '1' },
-      // pub.dev's first download count is not read yet: no downloads ranking.
+      { registry: 'pub', by: 'downloads', page: '1' },
       { registry: 'pub', by: 'dependents-stars', page: '1' },
       { registry: 'pub', by: 'dependents', page: '1' },
       { registry: 'packagist', by: 'downloads', page: '1' },
@@ -164,10 +164,10 @@ describe('the package ranking layout', () => {
       // Maven Central publishes no download counts: no downloads ranking.
       { registry: 'maven', by: 'dependents-stars', page: '1' },
       { registry: 'maven', by: 'dependents', page: '1' },
-      // NuGet's first download count is not read yet: no downloads ranking.
+      { registry: 'nuget', by: 'downloads', page: '1' },
       { registry: 'nuget', by: 'dependents-stars', page: '1' },
       { registry: 'nuget', by: 'dependents', page: '1' },
-      // RubyGems' first download count is not read yet either.
+      { registry: 'rubygems', by: 'downloads', page: '1' },
       { registry: 'rubygems', by: 'dependents-stars', page: '1' },
       { registry: 'rubygems', by: 'dependents', page: '1' },
     ]);

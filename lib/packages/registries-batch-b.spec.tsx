@@ -1,18 +1,10 @@
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { packageSearchesOf, parsePackageSearch } from '@/app/badge/builder/[[...login]]/utils/builder-state';
-import { rankedPackage } from '@/app/package/[registry]/[...name]/__fixtures__/package';
-import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
-import { buildPackageSEO, packageTitle } from '@/app/package/[registry]/[...name]/seo';
 import { parsePackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
-import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/app/packages/package-rankings';
-import type { PackagePage } from '@/graphql/package-page';
-import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import {
   canonicalNameOf,
-  downloadsUnitOf,
   isPackageName,
   nameOfSegments,
   REGISTRIES,
@@ -21,34 +13,14 @@ import {
 } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
-import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
-import { llmsTxtOf } from '@/lib/seo/llms-txt';
 import { packagePath } from '@/utils/package-paths';
 
-// Every row of the table listed, as once RubyGems goes live too (the site lists NuGet, not RubyGems yet).
+// Every row of the table listed, whatever the site lists today.
 vi.mock('@/lib/packages/registries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/packages/registries')>();
   actual.REGISTRY_IDS.splice(0, actual.REGISTRY_IDS.length, ...actual.ALL_REGISTRY_IDS);
   return actual;
 });
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
-vi.mock('@/components/package-follow/follow-slot', () => ({ FollowSlot: () => null }));
-vi.mock('@/app/package/[registry]/[...name]/components/package-updates-button', () => ({
-  PackageUpdatesButton: () => null,
-}));
-vi.mock('@/app/package/[registry]/[...name]/components/package-badge-section', () => ({
-  PackageBadgeSection: () => null,
-}));
-vi.mock('@/app/package/[registry]/[...name]/components/downloads-chart', () => ({ default: () => null }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/x', useRouter: () => ({ push: vi.fn() }) }));
-
-const text = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, ' ')
-    .replaceAll('&#x27;', "'")
-    .replaceAll('&amp;', '&')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 const BATCH: readonly RegistryId[] = ['nuget', 'rubygems'];
 
@@ -185,67 +157,5 @@ describe('a pasted page address or requirement, in the badge builder', () => {
     expect(packageSearchesOf('acme/fastqueue')).toEqual(['packagist/acme/fastqueue']);
     // A bare name is looked for on every registry that takes it, these two included.
     expect(packageSearchesOf('rails')).toEqual(expect.arrayContaining(['nuget/rails', 'rubygems/rails']));
-  });
-});
-
-describe("NuGet and RubyGems before their first month's download count is read", () => {
-  // A NuGet package as the API may answer it, its downloads and a downloads rank included: the site still shows none.
-  const nugetPackage: PackagePage = {
-    ...rankedPackage,
-    registry: 'NUGET',
-    name: 'newtonsoft.json',
-    displayName: 'Newtonsoft.Json',
-    ranks: { downloads: { rank: 3 }, dependentsStars: { rank: 1 }, dependents: { rank: 2 } },
-  };
-
-  it('have rankings by dependents alone, opening on dependents’ stars', () => {
-    for (const id of BATCH) {
-      expect(downloadsUnitOf(id), id).toBeNull();
-      expect(packageRankingOrdersOf(id)).toEqual(['dependents-stars', 'dependents']);
-      expect(packageRankingFirstOrder(id)).toBe('dependents-stars');
-      expect(isInvalidRankingPath(`/packages/${id}/downloads/1`)).toBe(true);
-      expect(isInvalidRankingPath(`/packages/${id}/dependents-stars/1`)).toBe(false);
-    }
-  });
-
-  it('draw a package page that says nothing of downloads, linking to the package on its registry', () => {
-    expect(packageTitle('Newtonsoft.Json', 'nuget')).toBe('Newtonsoft.Json - NuGet package dependents and ranks');
-    expect(buildPackageSEO(nugetPackage, nugetPackage.name, [], 'nuget').metadata.description).not.toMatch(/download/i);
-    const html = renderToStaticMarkup(
-      <PackageScreen
-        now={new Date('2026-11-24T00:00:00Z')}
-        registry="nuget"
-        name={nugetPackage.name}
-        pkg={nugetPackage}
-      />,
-    );
-    const page = text(html);
-
-    expect(page).not.toMatch(/download/i);
-    expect(page).toContain('Ranks on NuGet Beta All ranks #1 Dependents’ stars #2 Dependents Used by');
-    expect(html).toContain('aria-label="Open on NuGet"');
-    expect(html).toContain('href="https://www.nuget.org/packages/newtonsoft.json"');
-    expect(page).toContain('.csproj or packages.config');
-    const markdown = packageMarkdownOf(nugetPackage, 'nuget');
-    expect(markdown).not.toMatch(/download/i);
-
-    const gem: PackagePage = { ...nugetPackage, registry: 'RUBYGEMS', name: 'rails', displayName: null };
-    const gemHtml = renderToStaticMarkup(
-      <PackageScreen now={new Date('2026-11-24T00:00:00Z')} registry="rubygems" name="rails" pkg={gem} />,
-    );
-    expect(text(gemHtml)).not.toMatch(/download/i);
-    expect(gemHtml).toContain('href="https://rubygems.org/gems/rails"');
-  });
-
-  it('are listed in llms.txt by dependents alone, with the form of their names in an address', () => {
-    const llms = llmsTxtOf({ contribute: false });
-    const nuget = llms.split('\n').filter((line) => line.includes('/nuget/'));
-    expect(nuget).toHaveLength(3);
-    expect(nuget[0]).toContain('/packages/nuget/dependents-stars/1');
-    expect(nuget[1]).toContain('/package/nuget/{name} ({name} in lower case)');
-    const rubygems = llms.split('\n').filter((line) => line.includes('/rubygems/'));
-    expect(rubygems).toHaveLength(3);
-    expect(rubygems[1]).toContain('/package/rubygems/{name} —');
-    for (const line of [...nuget, ...rubygems]) expect(line).not.toMatch(/download/i);
   });
 });

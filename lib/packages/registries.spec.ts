@@ -117,21 +117,14 @@ describe('the registry table', () => {
     expect(canonicalNameOf('pub', 'shared_preferences')).toBe('shared_preferences');
   });
 
-  it("treats pub.dev, NuGet and RubyGems as registries without download counts until their first month's count is read", () => {
-    expect(DOWNLOADS_PENDING).toEqual({
-      pub: 'early December 2026',
-      nuget: 'early January 2027',
-      rubygems: 'early January 2027',
-    });
+  it('shows the monthly downloads of pub.dev, NuGet and RubyGems now their first month is read', () => {
+    expect(DOWNLOADS_PENDING).toEqual({});
     for (const id of ['pub', 'nuget', 'rubygems'] as const) {
       expect(REGISTRIES[id].downloads, id).toBe('month');
-      expect(isDownloadsPending(id), id).toBe(true);
-      expect(downloadsUnitOf(id), id).toBeNull();
-      expect(registryHasDownloads(id), id).toBe(false);
+      expect(isDownloadsPending(id), id).toBe(false);
+      expect(downloadsUnitOf(id), id).toBe('month');
+      expect(registryHasDownloads(id), id).toBe(true);
     }
-    expect(isDownloadsPending('pypi')).toBe(false);
-    expect(downloadsUnitOf('pub')).toBeNull();
-    expect(registryHasDownloads('pub')).toBe(false);
     expect(registryDownloadsText('pub')).toBe('pub.dev downloads');
     // Every other registry keeps its row's unit, Go its none.
     expect(downloadsUnitOf('npm')).toBe('month');

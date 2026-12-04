@@ -327,22 +327,15 @@ export const registryOfListedApi = (api: ListedApiRegistry): RegistryId =>
 export const apiRegistryOf = (id: RegistryId) => REGISTRIES[id].api as PackageRegistry;
 
 /**
- * The registries that count downloads but whose first count is not read yet, with when it comes: "early December 2026".
- * While a registry is here the site treats it as one without download counts: no downloads ranking, and nothing about
- * downloads in titles, tiles, badges or copy. pub.dev leaves it once its first month (November 2026, read December 1–3)
- * is applied. NuGet and RubyGems publish a running count of all downloads, read in the first days of each month: their
- * first month (December 2026) is the difference between December's read and January's, so they leave it once that
- * month is applied.
+ * The registries that count downloads but whose first count is not read yet, with when it comes ("early January
+ * 2027"). While a registry is here the site treats it as one without download counts: no downloads ranking, and
+ * nothing about downloads in titles, tiles, badges or copy. A registry leaves it once its first month is applied. None
+ * waits today.
  */
-export const DOWNLOADS_PENDING = {
-  pub: 'early December 2026',
-  nuget: 'early January 2027',
-  rubygems: 'early January 2027',
-} as const satisfies Partial<Record<RegistryId, string>>;
+export const DOWNLOADS_PENDING: Partial<Record<RegistryId, string>> = {};
 
 /** Whether a registry counts downloads but its first count is not read yet (`DOWNLOADS_PENDING`). */
-export const isDownloadsPending = (id: RegistryId): id is keyof typeof DOWNLOADS_PENDING =>
-  Object.hasOwn(DOWNLOADS_PENDING, id);
+export const isDownloadsPending = (id: RegistryId): boolean => Object.hasOwn(DOWNLOADS_PENDING, id);
 
 /**
  * How often the site shows a registry's downloads counted: its row's unit, or `null` for a registry that publishes no

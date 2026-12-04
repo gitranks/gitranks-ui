@@ -23,17 +23,9 @@ describe('how package rankings work, with every registry listed', () => {
       'vs the month before, by name (vs October on a ranking of November): against the month before',
     );
     expect(text).toContain('Go and Maven Central publish no download counts, so they have no downloads ranking.');
-    // pub.dev counts downloads, but its first month is not read yet: no downloads ranking until then.
-    expect(text).toContain(
-      "pub.dev's first month of downloads comes in early December 2026; until then it has no downloads ranking.",
-    );
-    // NuGet's and RubyGems' first month is the difference between two monthly reads of their running counts.
-    expect(text).toContain(
-      "NuGet's first month of downloads comes in early January 2027; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "RubyGems' first month of downloads comes in early January 2027; until then it has no downloads ranking.",
-    );
+    // pub.dev, NuGet and RubyGems count downloads: they are ranked by them, with nothing said of a month to come.
+    expect(text).not.toContain('first month of downloads');
+    expect(text).not.toContain('until then it has no downloads ranking');
   });
 
   it('has one section a registry, each linking to its rankings, by dependents’ stars where there are no downloads', () => {
@@ -58,11 +50,11 @@ describe('how package rankings work, with every registry listed', () => {
     for (const [registry, order] of [
       ['go', 'dependents-stars'],
       ['crates', 'downloads'],
-      ['pub', 'dependents-stars'],
+      ['pub', 'downloads'],
       ['packagist', 'downloads'],
       ['maven', 'dependents-stars'],
-      ['nuget', 'dependents-stars'],
-      ['rubygems', 'dependents-stars'],
+      ['nuget', 'downloads'],
+      ['rubygems', 'downloads'],
     ]) {
       expect(html).toContain(`href="/packages/${registry}/${order}/1"`);
     }

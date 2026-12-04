@@ -272,6 +272,8 @@ export const REFRESH_TOASTS = {
   busy: 'We are already checking. Try again in a moment.',
   /** The account's data was removed at its owner's request (410): GitRanks doesn't fetch it again. */
   removed: 'This account’s data was removed from GitRanks at its owner’s request.',
+  /** The session's GitHub token no longer refreshes (401): a refresh on it needs a new sign-in. */
+  signInAgain: 'Your GitHub sign-in expired. Sign in again to refresh.',
 } as const;
 
 /** A starrer back after their 7 days ran out: the visit started daily updates again. Stays until closed. */

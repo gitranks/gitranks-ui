@@ -21,8 +21,8 @@ vi.mock('@/lib/workspace/issue-page-kept.actions', () => keptActions);
 const fairUse = vi.hoisted(() => ({ appealFairUse: vi.fn() }));
 vi.mock('@/lib/workspace/fair-use.actions', () => fairUse);
 vi.mock('@/components/workspace/agent/agent-connect', () => ({
-  AgentConnect: ({ onAdded, withVsCode }: { onAdded?: () => void; withVsCode?: boolean }) => (
-    <div data-agent-connect="" data-vs-code={withVsCode ? '' : undefined}>
+  AgentConnect: ({ onAdded }: { onAdded?: () => void }) => (
+    <div data-agent-connect="">
       <button type="button" onClick={onAdded}>
         I added it
       </button>
@@ -195,7 +195,7 @@ describe('back on the issue after the setup', () => {
     expect(writeText).toHaveBeenCalled();
     expect(actions.extendIssueLook).not.toHaveBeenCalled();
     expect(container.querySelector('[data-start-form] [role="status"]')?.textContent).toBe(
-      `Copied. Waiting for Claude Code. The issue is held until ${clockOf(EXTENDED_UNTIL)}.`,
+      `Copied. Waiting for Claude. The issue is held until ${clockOf(EXTENDED_UNTIL)}.`,
     );
     expect(waiting()).toBe(true);
   });

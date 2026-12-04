@@ -63,14 +63,29 @@ describe("a company's line on a course its plans use", () => {
     );
   });
 
+  it('says "Every round" for a course used in every round, else the rounds by name', () => {
+    expect(
+      companyUseLineOf({ rounds: ['Recruiter call', 'Coding interviews'], everyRound: true, lessons: 34 }, 86),
+    ).toBe('Every round · 34 lessons');
+    expect(
+      companyUseLineOf({ rounds: ['Recruiter call', 'Coding interviews'], everyRound: false, lessons: 34 }, 86),
+    ).toBe('Recruiter call and coding interviews · 34 lessons');
+  });
+
   it('says how many lessons, "all" when every one, and never a zero', () => {
-    expect(companyUseLineOf({ rounds: ['Coding interviews'], lessons: 48 }, 86)).toBe('Coding interviews · 48 lessons');
-    expect(companyUseLineOf({ rounds: ['Values interview'], lessons: 18 }, 18)).toBe(
+    expect(companyUseLineOf({ rounds: ['Coding interviews'], everyRound: false, lessons: 48 }, 86)).toBe(
+      'Coding interviews · 48 lessons',
+    );
+    expect(companyUseLineOf({ rounds: ['Values interview'], everyRound: false, lessons: 18 }, 18)).toBe(
       'Values interview · all 18 lessons',
     );
-    expect(companyUseLineOf({ rounds: ['Values interview'], lessons: 1 }, 1)).toBe('Values interview · 1 lesson');
-    expect(companyUseLineOf({ rounds: ['Values interview'], lessons: 0 }, 12)).toBe('Values interview');
-    expect(companyUseLineOf({ rounds: [], lessons: 3 }, 12)).toBe('3 lessons');
+    expect(companyUseLineOf({ rounds: ['Values interview'], everyRound: false, lessons: 1 }, 1)).toBe(
+      'Values interview · 1 lesson',
+    );
+    expect(companyUseLineOf({ rounds: ['Values interview'], everyRound: false, lessons: 0 }, 12)).toBe(
+      'Values interview',
+    );
+    expect(companyUseLineOf({ rounds: [], everyRound: false, lessons: 3 }, 12)).toBe('3 lessons');
   });
 });
 
@@ -166,10 +181,16 @@ describe('the section Interviews with many companies', () => {
     expect(new Set(opened).size).toBe(101);
   });
 
-  it('shows every course up to twelve, and with a search', () => {
+  it("shows every course up to twelve companies' courses, and with a search", () => {
     expect(INTERVIEWS_SECTION_SHOWN_UP_TO).toBe(12);
     const twelve = found.slice(0, 12);
     expect(interviewsSectionShownOf(twelve, hundredCompanies, { searched: false })).toBe(twelve);
+    // Topic courses do not count: Interview skills and twelve companies' courses all show.
+    const thirteen = found.slice(0, 13);
+    const companies = sectionCompaniesOf(hundredCompanies);
+    expect(thirteen.filter(({ course }) => companies.has(course.slug))).toHaveLength(12);
+    expect(interviewsSectionShownOf(thirteen, hundredCompanies, { searched: false })).toBe(thirteen);
+    expect(interviewsSectionShownOf(found.slice(0, 14), hundredCompanies, { searched: false })).toHaveLength(6);
     expect(interviewsSectionShownOf(found, hundredCompanies, { searched: true })).toBe(found);
     expect(hundredCards).toHaveLength(101);
   });

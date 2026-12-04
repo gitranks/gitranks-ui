@@ -49,8 +49,8 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const draw = (page: Page, mine = [] as (typeof seniorRow)[], reading = false) =>
-  act(async () => root.render(<CompanyView page={page} mine={mine} reading={reading} />));
+const draw = (page: Page, mine = [] as (typeof seniorRow)[]) =>
+  act(async () => root.render(<CompanyView page={page} mine={mine} />));
 const text = () => host.textContent ?? '';
 const section = (name: string) => host.querySelector(`[data-company-section="${name}"]`) as HTMLElement | null;
 const rowsOf = (position: string) =>
@@ -113,9 +113,7 @@ describe("a company's page for a visitor (the full case)", () => {
       'process/team-matching',
       'timeline',
     ]);
-    expect(facts[0].textContent).toBe(
-      'Help from AINorthwind statesNot allowed in live rounds. Northwind says any use ends the interview.',
-    );
+    expect(facts[0].textContent).toBe('Help from AINorthwind statesNorthwind says any use ends the interview.');
     expect(facts[2].querySelector('[data-basis]')?.textContent).toBe('Northwind and candidates');
     expect(facts[4].textContent).toBe(
       'How long it takesCandidates report4 to 8 weeks. From the first call to the offer.',
@@ -332,14 +330,6 @@ describe("a company's page for a person with a plan in progress there", () => {
     expect([...box.querySelectorAll('a')].map((link) => link.textContent)).toEqual(['Open the plan']);
     expect(box.textContent).not.toContain('round');
     expect(host.querySelector('[data-your-plan]')?.textContent).toBe('Your plan');
-  });
-
-  it('keeps the sections hidden in their place while the person is read', async () => {
-    await draw(northwindPage, [], true);
-    const held = host.querySelector('[data-company-held]');
-    expect(held?.getAttribute('aria-busy')).toBe('true');
-    expect(held?.className).toContain('[html[data-has-session]_&]:invisible');
-    expect(host.querySelector('h1')?.closest('[data-company-held]')).toBeNull();
   });
 });
 

@@ -1,4 +1,4 @@
-import { dayWordsOf, statedByCompany } from './sources';
+import { dayWordsOf, processFactWordsOf, statedByCompany } from './sources';
 import type { InterviewCompanyPage, InterviewFact, InterviewPlanCard, InterviewPlanRow } from './types';
 
 /*
@@ -121,7 +121,9 @@ export function plansNoteOf(page: Pick<InterviewCompanyPage, 'company' | 'positi
 }
 
 /** A fact's words under its heading: its value, then its note, as one text. */
-export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'>): string | null {
+export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string | null {
+  const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
+  if (process) return process;
   const value = fact.value?.trim();
   const note = fact.note?.trim();
   if (value && note) return `${/[.!?:]$/.test(value) ? value : `${value}.`} ${note}`;
@@ -130,7 +132,7 @@ export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'>): string
 
 /**
  * The line under "What <Company> looks for": how many of its values candidates report, and how many the company
- * states itself ("The four things candidates say every interviewer rates, and one thing Google states itself.").
+ * states itself ("The four things candidates say Google looks for, and one thing Google states itself.").
  */
 export function valuesLineOf(values: readonly Pick<InterviewFact, 'basis'>[], company: string): string | null {
   const stated = values.filter((value) => statedByCompany(value.basis)).length;
@@ -139,9 +141,9 @@ export function valuesLineOf(values: readonly Pick<InterviewFact, 'basis'>[], co
     reported === 1 ? 'One thing candidates say' : `The ${numberWordsOf(reported)} things candidates say`;
   if (reported && stated) {
     const statedWords = stated === 1 ? 'one thing' : `${numberWordsOf(stated)} things`;
-    return `${reportedWords} every interviewer rates, and ${statedWords} ${company} states itself.`;
+    return `${reportedWords} ${company} looks for, and ${statedWords} ${company} states itself.`;
   }
-  if (reported) return `${reportedWords} every interviewer rates.`;
+  if (reported) return `${reportedWords} ${company} looks for.`;
   if (stated) {
     return stated === 1
       ? `One thing ${company} states it looks for.`

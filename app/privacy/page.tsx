@@ -23,6 +23,44 @@ export const metadata: Metadata = pageMetadata({
 
 const mail = <A href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</A>;
 
+/** "How long we keep it": the Interviews line, drawn only once Interviews is open to everyone. */
+function InterviewsKept() {
+  if (!INTERVIEWS_OPEN_TO_EVERYONE) return null;
+  return (
+    <li>
+      Interviews data: your interview plans and your &quot;This is wrong&quot; reports, until you delete them or remove
+      your data (see <A href="#interviews">GitRanks Interviews</A>).
+    </li>
+  );
+}
+
+/**
+ * "Removing your data": what a removal deletes, the Interviews data named once Interviews is open to everyone. Read at
+ * render time, so the page follows the switch.
+ */
+function RemovalDeletes() {
+  return (
+    <>
+      A removal deletes your profile, your ranks and their history, the repositories you own, and your place in
+      rankings, contributor tables and our posts on GitRanks. It also deletes your sign-in, your token, your refresh
+      records, your Contribute data (see <A href="#contribute">GitRanks Contribute</A>)
+      {INTERVIEWS_OPEN_TO_EVERYONE ? (
+        <>
+          , your Learn data (see <A href="#learn">GitRanks Learn</A>) and your Interviews data: your interview plans and
+          your &quot;This is wrong&quot; reports (see <A href="#interviews">GitRanks Interviews</A>).
+        </>
+      ) : (
+        <>
+          {' '}
+          and your Learn data (see <A href="#learn">GitRanks Learn</A>).
+        </>
+      )}{' '}
+      Your badges stop working. A removal can&apos;t be undone, and GitRanks won&apos;t list your account again, even if
+      you sign in. To be listed again, write to us.
+    </>
+  );
+}
+
 const sections: LegalSection[] = [
   {
     id: 'who',
@@ -335,8 +373,9 @@ const sections: LegalSection[] = [
         fact, with its note. When you learn a lesson inside a plan, your progress in Learn also keeps which plan you
         learned it in. Your interview plans are not publicly visible. A report never shows your name. We keep all of
         this until you delete it: <B>Delete all data</B> in Settings and removing your data from GitRanks (see{' '}
-        <A href="#removal">Removing your data</A>) delete it. Basis: contract (Article 6(1)(b)), to provide what you ask
-        for.
+        <A href="#removal">Removing your data</A>) delete it. Basis for your plans: contract (Article 6(1)(b)), to
+        provide what you ask for. Basis for your reports: legitimate interests (Article 6(1)(f)), in keeping the facts
+        correct.
       </P>
     ),
   },
@@ -472,6 +511,7 @@ const sections: LegalSection[] = [
           Learn data: until you delete it or remove your data, a lesson you took down included (see{' '}
           <A href="#learn">GitRanks Learn</A>).
         </li>
+        <InterviewsKept />
         <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
         <li>
           Analytics: as set in our Google Analytics settings. Clicks on links in our posts: until the statistics about
@@ -507,11 +547,7 @@ const sections: LegalSection[] = [
           </li>
         </List>
         <P>
-          A removal deletes your profile, your ranks and their history, the repositories you own, and your place in
-          rankings, contributor tables and our posts on GitRanks. It also deletes your sign-in, your token, your refresh
-          records, your Contribute data (see <A href="#contribute">GitRanks Contribute</A>) and your Learn data (see{' '}
-          <A href="#learn">GitRanks Learn</A>). Your badges stop working. A removal can&apos;t be undone, and GitRanks
-          won&apos;t list your account again, even if you sign in. To be listed again, write to us.
+          <RemovalDeletes />
         </P>
         <P>We keep only:</P>
         <List>

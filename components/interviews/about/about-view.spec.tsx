@@ -3,6 +3,14 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.mock('next/link', () => ({
   default: ({
     href,

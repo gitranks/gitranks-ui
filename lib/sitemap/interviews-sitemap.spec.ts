@@ -3,6 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { interviewsSitemapEntries } from './interviews-sitemap';
 import { interviewsHome } from '@/lib/interviews/__fixtures__/companies';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 describe('the Interviews sitemap', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_URI', 'https://example.test');

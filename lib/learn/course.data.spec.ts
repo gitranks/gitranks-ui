@@ -42,6 +42,14 @@ describe('the public reads, cached for everyone', () => {
     graphqlDirect.mockResolvedValueOnce({ learnCourses: [] });
     expect(await loadLearnCourses()).toEqual([]);
     expect(cacheLife).toHaveBeenLastCalledWith('minutes');
+    // A course with no published lesson is not listed; a list of only such courses is kept for minutes.
+    const drafts = { ...courseCards[0], slug: 'drafts', lessons: 0 };
+    graphqlDirect.mockResolvedValueOnce({ learnCourses: [...courseCards, drafts] });
+    expect(await loadLearnCourses()).toEqual(courseCards);
+    expect(cacheLife).toHaveBeenLastCalledWith('hours');
+    graphqlDirect.mockResolvedValueOnce({ learnCourses: [drafts] });
+    expect(await loadLearnCourses()).toEqual([]);
+    expect(cacheLife).toHaveBeenLastCalledWith('minutes');
     // Read with no session: the same for everyone.
     for (const call of graphqlDirect.mock.calls) expect(call[2]).toEqual({ source: 'ssr' });
   });

@@ -1,6 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 const { contributeShown } = vi.hoisted(() => ({ contributeShown: vi.fn(async () => false) }));
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown }));

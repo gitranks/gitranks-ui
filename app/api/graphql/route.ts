@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
     const { data, status } = await request(query, variables, {
       originalUserAgent,
-      source: 'client',
+      source: 'browser',
       githubLogin,
       ...(accountEmail ? { accountEmail } : {}),
     });

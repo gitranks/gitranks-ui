@@ -12,7 +12,10 @@ import {
 import {
   codeOf,
   isKeyed,
+  isOneOfTopicLanguages,
   keyActionOf,
+  languageNameOf,
+  languageNamesOf,
   linesOf,
   openNoteOf,
   optionsOf,
@@ -187,5 +190,26 @@ describe('openNoteOf', () => {
   it('counts pick-all’s picks', () => {
     expect(openNoteOf('PICK_ALL', [0, 2])).toBe('2 picked. Pick every one that is true, then check.');
     expect(openNoteOf('PICK_ALL', null)).toBe('Pick every one that is true, then check.');
+  });
+});
+
+describe('languageNameOf', () => {
+  it('calls TypeScript with JSX TypeScript, and keeps a name it does not know', () => {
+    expect(languageNameOf('tsx')).toBe('TypeScript');
+    expect(languageNamesOf(['javascript', 'typescript'])).toBe('JavaScript and TypeScript');
+    expect(languageNameOf('cobol')).toBe('cobol');
+  });
+
+  it('tells a topic course of Shell and Python, each example in one of them', () => {
+    expect(isOneOfTopicLanguages(['python', 'shell'])).toBe(true);
+    expect(isOneOfTopicLanguages(['shell', 'python'])).toBe(true);
+    expect(isOneOfTopicLanguages(['shell'])).toBe(false);
+    expect(isOneOfTopicLanguages(['python', 'javascript'])).toBe(false);
+    expect(isOneOfTopicLanguages(['shell', 'python', 'go'])).toBe(false);
+  });
+
+  it('names the mobile languages', () => {
+    expect(languageNameOf('swift')).toBe('Swift');
+    expect(languageNameOf('kotlin')).toBe('Kotlin');
   });
 });

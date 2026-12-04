@@ -25,11 +25,19 @@ export type LessonSetting = {
   lineOf: (held: boolean) => LessonSettingLine | null;
   /** The quiet button on the right of that line. */
   back: { label: string; href: Route };
-  /** Whether the lesson was held when the setting was read: the line before any new answer. */
+  /**
+   * Whether the lesson is not repeated in the setting, as read when the setting was: held already, or new where a right
+   * answer in the setting holds it. It chooses the line under a right answer until the answer's own word comes back.
+   */
   held: boolean;
   /**
    * Where a previous or next card leads inside the setting: the lesson's address in it, or null when the lesson is
    * outside it and its card is hidden.
    */
   neighbourOf: (slug: string) => Route | null;
+  /**
+   * The lessons of the setting's part the person learned there, for the strip's squares: Learn's own count of the
+   * course leaves out a lesson held by the setting until the course is started.
+   */
+  learned: readonly string[];
 };

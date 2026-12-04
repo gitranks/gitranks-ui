@@ -210,7 +210,7 @@ describe('Your first issue: the second step', () => {
     page();
     const html = await render(IssuePage);
     expect(text(html)).toContain(
-      'Claude Code is connected. These open issues fit what you work on. See one in full, then start it.',
+      'Claude is connected. These open issues fit what you work on. See one in full, then start it.',
     );
     expect(html).toContain('data-issue=');
     expect(html).not.toContain('data-row-menu');
@@ -258,7 +258,7 @@ describe('Your first issue: the second step', () => {
     data.loadContribute.mockResolvedValue(agentTabViews.ownOnly);
     page([]);
     const html = await render(IssuePage);
-    expect(text(html)).toContain('Claude Code is connected, so you are ready when an issue comes.');
+    expect(text(html)).toContain('Claude is connected, so you are ready when an issue comes.');
     expect(text(html)).toContain('No open issue fits what you work on right now');
     expect(text(html)).toContain('New issues are checked every hour. Adding a language lets more of them fit.');
     expect(text(html)).toContain('Add a language');
@@ -271,7 +271,7 @@ describe('Your first issue: the second step', () => {
     page([], null);
     const html = await render(IssuePage);
     expect(html).toContain('data-ranking="waiting"');
-    expect(text(html)).toContain('Claude Code is connected. Your first issues are on their way.');
+    expect(text(html)).toContain('Claude is connected. Your first issues are on their way.');
   });
 
   it('opened from an issue that still reads: "The issue you opened" first, its one button to its page', async () => {

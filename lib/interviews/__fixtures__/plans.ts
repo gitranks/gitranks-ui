@@ -69,9 +69,12 @@ export const northwindValuesGroup = lessons(
 );
 export const processes = lessons(LINUX, ['processes', 'Processes'], 10, 'what-a-process-is');
 
-const round = (fields: Omit<InterviewRound, 'notes' | 'thin'> & Partial<InterviewRound>): InterviewRound => ({
+const round = (
+  fields: Omit<InterviewRound, 'notes' | 'thin' | 'thinReason'> & Partial<InterviewRound>,
+): InterviewRound => ({
   notes: null,
   thin: false,
+  thinReason: null,
   ...fields,
 });
 
@@ -163,6 +166,8 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: 'A group that did not interview you decides, and at which level.',
       basis: 'both',
       sources: ['o1', 'r1'],
+      thin: false,
+      thinReason: null,
     },
     {
       key: 'process/team-matching',
@@ -171,6 +176,8 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: null,
       basis: 'reported',
       sources: ['r1', 'r2'],
+      thin: false,
+      thinReason: null,
     },
     {
       key: 'process/offer',
@@ -179,6 +186,8 @@ export const northwindSeniorPlan: InterviewPlanPage = {
       note: null,
       basis: 'reported',
       sources: ['r1', 'r2'],
+      thin: false,
+      thinReason: null,
     },
   ],
   timeline: {
@@ -226,7 +235,7 @@ export const tallgrassSrePlan: InterviewPlanPage = {
       number: 2,
       kind: 'take_home',
       title: 'Take-home project',
-      count: '0-1',
+      count: 'Up to 1',
       minutes: null,
       ai: 'allowed',
       checks: 'Whether you fix a small broken service and explain what you changed.',
@@ -256,4 +265,21 @@ export const tallgrassSrePlan: InterviewPlanPage = {
   timeline: null,
   sources: tallgrassSources,
   others: [],
+};
+
+/** A Build project as a plan's item: the rate limiter, in the system design round. */
+export const rateLimiter: InterviewItem = {
+  type: 'project',
+  key: 'project/rate-limiter',
+  project: { slug: 'rate-limiter', name: 'Build a rate limiter' },
+  steps: 12,
+};
+
+/** Northwind's senior plan with the rate limiter first in its system design round (round 4). */
+export const northwindWithProject: InterviewPlanPage = {
+  ...northwindSeniorPlan,
+  projects: 1,
+  rounds: northwindSeniorPlan.rounds.map((one) =>
+    one.number === 4 ? { ...one, items: [rateLimiter, ...one.items] } : one,
+  ),
 };

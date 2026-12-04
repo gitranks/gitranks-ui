@@ -23,6 +23,7 @@ import {
   interviewOrgPath,
   interviewPlanMarkdownPath,
   interviewPlanPath,
+  interviewProjectPath,
 } from './paths';
 import { aiWordsOf, itemNamesOf, planFactsOf, planNoticeOf, roundSizeWordsOf, thinWordsOf } from './plan';
 import { basisWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceKindWordsOf, sourceTitleOf } from './sources';
@@ -228,7 +229,10 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPage): string {
 /** An item a round offers, as a list item: a group of lessons linked to its first lesson's copy, with its course. */
 function itemLineOf(item: InterviewItem): string {
   const { name, from } = itemNamesOf(item);
-  if (item.type !== 'lessons') return `- ${oneLine(name)} · ${oneLine(from)}`;
+  if (item.type !== 'lessons') {
+    const steps = item.steps > 0 ? ` · ${item.steps} ${item.steps === 1 ? 'step' : 'steps'}` : '';
+    return `- ${linkTo(name, interviewProjectPath(item.project.slug))} · ${oneLine(from)}${steps}`;
+  }
   const lessons = item.lessons > 0 ? ` · ${item.lessons} ${item.lessons === 1 ? 'lesson' : 'lessons'}` : '';
   const first = item.first ? linkTo(name, `/learn/lessons/${encodeURIComponent(item.first)}.md`) : linkText(name);
   return `- ${first} · ${linkTo(from, `${interviewCoursePath(item.course.slug)}.md`)}${lessons}`;
@@ -275,7 +279,13 @@ export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
       .join('\n'),
   ];
   if (plan.rounds.length) sections.push('## The rounds', ...plan.rounds.map((round) => roundOf(round, plan, numbers)));
-  const after = plan.after.map((fact) => factLineOf(fact, company, numbers)).filter((line): line is string => !!line);
+  const after = plan.after
+    .map((fact) => {
+      const line = factLineOf(fact, company, numbers);
+      // A thin round after the interviews says so, as a thin round does.
+      return line && fact.thin ? `${line} ${thinWordsOf(fact, plan.sources)}` : line;
+    })
+    .filter((line): line is string => !!line);
   if (after.length) {
     sections.push('## After the interviews', 'Nothing to prepare: it is what happens next.', after.join('\n'));
   }

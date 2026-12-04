@@ -96,6 +96,7 @@ import { setupStateOf } from './setup-state';
 import { auth } from '@/auth';
 import { accountEmailOf } from '@/lib/account-email';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 import type { ContributeConventionsFields } from '@/lib/workspace/pr-conventions';
 
 /**
@@ -149,6 +150,9 @@ const autopilotOf = (
   ...(typeof extra?.available === 'boolean' ? { available: extra.available } : {}),
   ...(extra && (typeof extra.noticeTo === 'string' || extra.noticeTo === null) ? { noticeTo: extra.noticeTo } : {}),
 });
+
+/** The longest address part (an issue, an attempt id) a log line keeps: it comes from the page's URL. */
+const ADDRESS_LENGTH = 120;
 
 /** The API did not answer the overview: the pages show "try again" (`app/contribute/error.tsx`), never a 404. */
 export class ContributeUnavailableError extends Error {
@@ -219,7 +223,10 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
       graphqlDirect(ContributeSignsDocument, undefined, options),
     ]);
 
-  if (overview.status === 'rejected') throw new ContributeUnavailableError();
+  if (overview.status === 'rejected') {
+    console.warn(`Contribute overview read failed: ${readFaultOf(overview.reason)}`);
+    throw new ContributeUnavailableError();
+  }
   const { contribute } = overview.value;
   if (!contribute?.previewAllowed) return null;
 
@@ -501,7 +508,9 @@ export const loadIssueAttempt = cache(
         { source: 'ssr', githubLogin },
       );
       return contributeAttemptRef ?? null;
-    } catch {
+    } catch (error) {
+      const issue = logTextOf(`${owner}/${repo}#${number}`, ADDRESS_LENGTH);
+      console.warn(`Pull request's issue read failed for ${issue}: ${readFaultOf(error)}`);
       return undefined;
     }
   },
@@ -822,6 +831,7 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
     const { error } = contributeErrorOf(failure);
     if (error === 'NOT_FOUND' || error === 'SIGNED_OUT' || error === 'INVALID') return null;
     if (error === 'NOT_AVAILABLE_YET') return undefined;
+    console.warn(`Attempt read failed for ${logTextOf(id, ADDRESS_LENGTH)}: ${readFaultOf(failure)}`);
     throw new ContributeUnavailableError();
   }
 }

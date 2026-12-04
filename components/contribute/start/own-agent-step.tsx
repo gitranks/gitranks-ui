@@ -31,7 +31,6 @@ export function OwnAgentStep({
       signIn={signIn}
       keyLink={false}
       openedAt={openedAt}
-      withVsCode
       onConnected={() =>
         goTo(withFlowWayBack(GETTING_IN_PATHS.contributeIssue, flowWayBackHereOf()) as Route, { replace: true })
       }

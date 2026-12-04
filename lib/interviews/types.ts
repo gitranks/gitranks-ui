@@ -41,13 +41,25 @@ export type InterviewFact = {
   sources: string[];
 };
 
+/**
+ * Why a thin round is thin, when its sources' dates made it so: its reports are more than two years old (`aged`), or
+ * only one site has its recent reports (`one_site`). Null for any other thin round, and for a round not thin.
+ */
+export type InterviewThinReason = 'aged' | 'one_site';
+
+/**
+ * A fact of what happens after the interviews. `thin`: a round after the interviews that rests on fewer sources than a
+ * fact needs, drawn as a thin round is, with its reason; always false for a fact of how the company hires.
+ */
+export type InterviewAfterFact = InterviewFact & { thin: boolean; thinReason: InterviewThinReason | null };
+
 /** A Learn course or group, or a Build project, as a plan names it. */
 export type InterviewNamed = { slug: string; name: string };
 
 /**
  * One thing a round offers. `key`: the part's identifier, `<course>/<group>` or `project/<slug>`. Lessons: a Learn
- * group, its number of live lessons and its first lesson's slug. A project (not drawn yet): a Build project and its
- * number of steps.
+ * group, its number of live lessons and its first lesson's slug. A project: a Build project and its number of
+ * steps.
  */
 export type InterviewItem =
   | { type: 'lessons'; key: string; course: InterviewNamed; group: InterviewNamed; lessons: number; first: string }
@@ -61,7 +73,7 @@ export type InterviewRound = {
   number: number;
   kind: string;
   title: string;
-  /** How many: `"2-3"`, `"0-1"`; null when the sources do not say. */
+  /** How many: `"2-3"`, or `"Up to 1"` for a count from zero (never with a zero); null when the sources do not say. */
   count: string | null;
   /** How long, in minutes: `"45"`, `"45-60"`; null when the sources do not say. */
   minutes: string | null;
@@ -72,6 +84,7 @@ export type InterviewRound = {
   basis: InterviewBasis;
   sources: string[];
   thin: boolean;
+  thinReason: InterviewThinReason | null;
   key: string;
   items: InterviewItem[];
 };
@@ -101,7 +114,7 @@ export type InterviewPlanPage = InterviewPlanCard & {
   line: string;
   checkedAt: string;
   rounds: InterviewRound[];
-  after: InterviewFact[];
+  after: InterviewAfterFact[];
   timeline: InterviewFact | null;
   sources: InterviewSource[];
   others: InterviewPlanCard[];
@@ -150,7 +163,7 @@ export type InterviewsForCourses = {
   companies: {
     company: InterviewCompanyRef;
     otherNames: string[];
-    courses: { slug: string; rounds: string[]; lessons: number }[];
+    courses: { slug: string; rounds: string[]; everyRound: boolean; lessons: number }[];
   }[];
   section: { slug: string; name: string; lessons: number; company: InterviewCompanyRef | null }[];
 };

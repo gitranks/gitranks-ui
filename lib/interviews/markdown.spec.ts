@@ -84,9 +84,7 @@ describe("a company's copy", () => {
 
   it('says who states each fact, and which numbered sources it rests on', () => {
     const text = interviewCompanyMarkdownOf(northwindPage);
-    expect(text).toContain(
-      '- Help from AI: Not allowed in live rounds. Northwind says any use ends the interview. Northwind states. Source: 2.',
-    );
+    expect(text).toContain('- Help from AI: Northwind says any use ends the interview. Northwind states. Source: 2.');
     expect(text).toContain('Northwind and candidates. Sources: 1 and 4.');
     expect(text).toContain('- How long it takes: 4 to 8 weeks. From the first call to the offer. Candidates report.');
     expect(text).toContain(
@@ -182,6 +180,39 @@ describe("a plan's copy", () => {
       '- Hiring committee: 1 meeting. A group that did not interview you decides, and at which level. Northwind and candidates. Sources: 1 and 4.',
     );
     expect(text).toContain('- Offer: A call with the recruiter, then the offer in writing. Candidates report.');
+    expect(text).not.toMatch(/- Hiring committee:.*Thin:/);
+  });
+
+  it("says why a round is thin when its sources' dates made it so", () => {
+    const plan = {
+      ...northwindSeniorPlan,
+      rounds: northwindSeniorPlan.rounds.map((one) => (one.thin ? { ...one, thinReason: 'aged' as const } : one)),
+    };
+    const text = interviewPlanMarkdownOf(plan);
+    expect(text).toContain('Thin: the reports on this round are more than two years old.');
+    expect(text).not.toContain('Thin: this round rests on');
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    const after = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest],
+    });
+    expect(after).toMatch(/- Hiring committee: .* Thin: only one site has recent reports on this round\.\n/);
+  });
+
+  it('writes a fact of how the company hires after the interviews as its note alone', () => {
+    const [committee, team, ...rest] = northwindSeniorPlan.after;
+    const text = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      after: [committee, { ...team, value: 'yes', note: 'One or two calls with teams that have an opening.' }, ...rest],
+    });
+    expect(text).toContain('- Team match: One or two calls with teams that have an opening. Candidates report.');
+    expect(text).not.toMatch(/Team match: yes/i);
+  });
+
+  it('says a thin round after the interviews is thin, as a thin round says it', () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    const text = interviewPlanMarkdownOf({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] });
+    expect(text).toMatch(/- Hiring committee: .* Sources: 1 and 4\. Thin: this round rests on .+\.\n/);
   });
 
   it('draws a round with nothing to prepare as facts, a count from zero as "Up to", and nothing after when none', () => {

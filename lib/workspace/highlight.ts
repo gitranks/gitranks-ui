@@ -19,11 +19,16 @@ const LANGUAGES = {
   python: () => import('shiki/langs/python.mjs'),
   javascript: () => import('shiki/langs/javascript.mjs'),
   typescript: () => import('shiki/langs/typescript.mjs'),
+  // A React course's examples are TypeScript with JSX, in files of their own.
+  tsx: () => import('shiki/langs/tsx.mjs'),
   go: () => import('shiki/langs/go.mjs'),
   rust: () => import('shiki/langs/rust.mjs'),
   java: () => import('shiki/langs/java.mjs'),
   php: () => import('shiki/langs/php.mjs'),
   ruby: () => import('shiki/langs/ruby.mjs'),
+  // The mobile language courses.
+  swift: () => import('shiki/langs/swift.mjs'),
+  kotlin: () => import('shiki/langs/kotlin.mjs'),
   // A course about tools shows shell commands; `shell` is one of this grammar's names.
   shell: () => import('shiki/langs/shellscript.mjs'),
 } as const;

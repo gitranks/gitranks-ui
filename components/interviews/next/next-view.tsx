@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, BookOpen, Check } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Package } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -76,7 +76,11 @@ function Next({ next }: { next: NextThing }) {
       <div className="flex flex-col gap-1">
         <span className="text-xs font-semibold text-muted-foreground">Next</span>
         <div className="flex items-start gap-2.5">
-          <BookOpen aria-hidden="true" className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
+          {next.kind === 'lessons' && next.project ? (
+            <Package aria-hidden="true" className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <BookOpen aria-hidden="true" className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
+          )}
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="m-0 text-base font-semibold">{next.title}</h2>
             {next.sub && <span className="text-sm text-muted-foreground">{next.sub}</span>}

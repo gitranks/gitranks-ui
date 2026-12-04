@@ -1,10 +1,19 @@
 import type { Route } from 'next';
 
-import { interviewCompanyPath, interviewLessonPath, interviewPlanPath, interviewRoundPath } from './paths';
 import {
+  interviewCompanyPath,
+  interviewLessonPath,
+  interviewPlanPath,
+  interviewProjectPath,
+  interviewRoundPath,
+  isProjectKey,
+} from './paths';
+import {
+  boxNextHrefOf,
   boxNextOf,
   countWordsOf,
   itemsMineOf,
+  lessonItemsMineOf,
   roundLessonsOf,
   roundMineOf,
   roundSizeWordsOf,
@@ -33,7 +42,16 @@ export type NextHead = { kind: 'part' | 'round' | 'plan'; title: string; lead: s
 
 /** The next thing and its one action: a part of lessons, the next round, or the end of the plan. */
 export type NextThing =
-  | { kind: 'lessons'; title: string; sub: string | null; label: string; href: Route; note: string | null }
+  | {
+      kind: 'lessons';
+      title: string;
+      sub: string | null;
+      label: string;
+      href: Route;
+      note: string | null;
+      /** A project is drawn with its own mark; absent for a part of lessons. */
+      project?: true;
+    }
   | { kind: 'round'; title: string; sub: string | null; label: string; href: Route }
   | {
       kind: 'finished';
@@ -43,7 +61,15 @@ export type NextThing =
     };
 
 /** One part of a round as its panel lists it: its name, how far the person is, and where it opens. */
-export type PanelPart = { key: string; name: string; words: string | null; done: boolean; href: Route };
+export type PanelPart = {
+  key: string;
+  name: string;
+  words: string | null;
+  done: boolean;
+  href: Route;
+  /** A project is drawn with its own mark; absent for a part of lessons. */
+  project?: true;
+};
 
 /** A round's panel, opened from its point on the line: the round, how far the person is, its parts, its place in the plan. */
 export type RoundPanel = {
@@ -98,9 +124,11 @@ const lessonHref = (plan: InterviewPlanPage, lesson: string) =>
 const roundOfWords = (number: number, count: number) => (count > 0 ? `Round ${number} of ${count}` : `Round ${number}`);
 
 /** The head: what was done, how much, and where the person is now. */
-function headOf(plan: InterviewPlanPage, next: InterviewNext, round: InterviewRound | null): NextHead {
+function headOf(plan: InterviewPlanPage, next: InterviewNext, round: InterviewRound | null, after: string): NextHead {
   const { done, mine } = next;
-  const learned = countWordsOf(done.lessons, 'lesson learned', 'lessons learned');
+  // After a project the head says it is built: a project holds no lessons.
+  const project = done.kind === 'part' && isProjectKey(after);
+  const learned = project ? null : countWordsOf(done.lessons, 'lesson learned', 'lessons learned');
   if (done.kind === 'plan' || mine.state === 'finished') {
     const rounds = countWordsOf(plan.roundCount, 'round', 'rounds');
     const since = shortDayOf(mine.startedAt);
@@ -125,7 +153,13 @@ function headOf(plan: InterviewPlanPage, next: InterviewNext, round: InterviewRo
   return {
     kind: 'part',
     title: done.name,
-    lead: learned ? `${learned.charAt(0).toUpperCase()}${learned.slice(1)}.` : null,
+    lead: project
+      ? done.lessons > 0
+        ? 'Built.'
+        : null
+      : learned
+        ? `${learned.charAt(0).toUpperCase()}${learned.slice(1)}.`
+        : null,
     where: hereRound ? `You are in round ${hereRound.number} of ${plan.roundCount}, ${hereRound.title}.` : null,
   };
 }
@@ -142,9 +176,33 @@ function nextThingOf(plan: InterviewPlanPage, next: InterviewNext): NextThing | 
     };
   }
   const box = boxNextOf(plan, mine);
-  if (box?.item.type !== 'lessons') return null;
+  if (!box) return null;
+  const href = boxNextHrefOf(plan, box);
+  // A project comes next: it opens on its page in Build.
+  if (box.item.type === 'project') {
+    const { name } = box.item.project;
+    const steps = countWordsOf(box.item.steps, 'step', 'steps');
+    if (done.kind === 'round') {
+      const size = roundSizeWordsOf(box.round);
+      return {
+        kind: 'round',
+        title: `Round ${box.round.number}: ${box.round.title}`,
+        sub: [size ? `${size}.` : null, `It starts with ${name}, a project.`].filter(Boolean).join(' '),
+        label: `Start round ${box.round.number}`,
+        href,
+      };
+    }
+    return {
+      kind: 'lessons',
+      title: name,
+      sub: steps ? `A project of ${steps}, with your agent` : 'A project, with your agent',
+      label: 'Open the project',
+      href,
+      note: null,
+      project: true,
+    };
+  }
   const lessons = countWordsOf(box.lessons, 'lesson', 'lessons');
-  const href = lessonHref(plan, box.lesson);
   if (done.kind === 'round') {
     const size = roundSizeWordsOf(box.round);
     const starts = `It starts with ${box.item.group.name}${lessons ? `, ${lessons}` : ''}.`;
@@ -173,9 +231,9 @@ function partWordsOf(lessons: number, own: InterviewItemMine | undefined): strin
   return countWordsOf(lessons, 'lesson', 'lessons');
 }
 
-/** The lessons of a round the person learned, and of all. */
+/** The lessons of a round the person learned, and of all; a project holds no lessons. */
 function roundCountsOf(mine: InterviewPlanMine, number: number): { done: number; of: number } {
-  const items = roundMineOf(mine, number)?.items ?? [];
+  const items = lessonItemsMineOf(roundMineOf(mine, number)?.items ?? []);
   return {
     done: items.reduce((sum, item) => sum + item.done, 0),
     of: items.reduce((sum, item) => sum + item.of, 0),
@@ -190,10 +248,22 @@ function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: Interv
   let aside: string | null = null;
   if (state === 'done') aside = 'done';
   else if (round.items.length && counts.done > 0) aside = `${counts.done} of ${counts.of} lessons learned`;
-  else aside = countWordsOf(roundLessonsOf(round), 'lesson', 'lessons');
+  else aside = countWordsOf(roundLessonsOf(round), 'lesson', 'lessons') ?? projectsWordsOf(round);
   const parts = round.items.flatMap((item): PanelPart[] => {
-    if (item.type !== 'lessons') return [];
     const own = owns.get(item.key);
+    if (item.type === 'project') {
+      const built = !!own && own.of > 0 && own.done >= own.of;
+      return [
+        {
+          key: item.key,
+          name: item.project.name,
+          words: built ? 'built' : countWordsOf(item.steps, 'step', 'steps'),
+          done: built,
+          href: interviewProjectPath(item.project.slug),
+          project: true,
+        },
+      ];
+    }
     const done = !!own && own.of > 0 && own.done >= own.of;
     return [
       {
@@ -214,6 +284,12 @@ function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: Interv
   };
 }
 
+/** A round's projects, counted, for a round that holds no lessons: "a project", "2 projects"; null with none. */
+function projectsWordsOf(round: Pick<InterviewRound, 'items'>): string | null {
+  const projects = round.items.filter((item) => item.type === 'project').length;
+  return projects === 1 ? 'a project' : countWordsOf(projects, 'project', 'projects');
+}
+
 /** A round on the phone's list: "6 learned" once done, "you are here", "8 of 16 learned" started, "8 lessons" to come. */
 function phoneRoundOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: InterviewRound): PhoneRound {
   const here = hereOf(mine) === round.number;
@@ -221,10 +297,10 @@ function phoneRoundOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: I
   const counts = roundCountsOf(mine, round.number);
   let words: string | null = null;
   if (!round.items.length) words = null;
-  else if (state === 'done') words = countWordsOf(counts.done, 'learned', 'learned');
+  else if (state === 'done') words = countWordsOf(counts.done, 'learned', 'learned') ?? 'done';
   else if (here) words = 'you are here';
   else if (counts.done > 0) words = `${counts.done} of ${counts.of} learned`;
-  else words = countWordsOf(roundLessonsOf(round), 'lesson', 'lessons');
+  else words = countWordsOf(roundLessonsOf(round), 'lesson', 'lessons') ?? projectsWordsOf(round);
   return {
     number: round.number,
     title: round.title,
@@ -245,6 +321,11 @@ function stripWordsOf(parts: readonly boolean[]): NextStrip['words'] {
 
 /** The phone strip's words for the part just done: "11 of 11 learned", "11 lessons" with none learned (never a zero). */
 function stripPartWordsOf(item: InterviewItem, own: InterviewItemMine | undefined): NextStrip['words'] {
+  // A project is built or not, with its size in steps.
+  if (item.type === 'project') {
+    const built = !!own && own.of > 0 && own.done >= own.of;
+    return { number: null, tail: built ? 'built' : (countWordsOf(item.steps, 'step', 'steps') ?? '') };
+  }
   const of = own && own.of > 0 ? own.of : item.type === 'lessons' ? item.lessons : 0;
   const done = own ? Math.min(own.done, of) : 0;
   if (done > 0) return { number: done, tail: ` of ${of} learned` };
@@ -282,7 +363,7 @@ export function nextScreenOf(plan: InterviewPlanPage, next: InterviewNext, after
   });
   const hereRound = here === null ? null : plan.rounds.find((one) => one.number === here);
   return {
-    head: headOf(plan, next, round ?? null),
+    head: headOf(plan, next, round ?? null, after),
     strip: { round: round ?? null, parts, words: stripWordsOf(parts), part: stripPartOf(round, after, owns) },
     marks: roundLineOf(plan.rounds, mine, { after: false }),
     panels: plan.rounds.map((one) => panelOf(plan, mine, one)),

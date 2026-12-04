@@ -4,6 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { interviewsHome, northwindPage } from '@/lib/interviews/__fixtures__/companies';
 import { northwindSeniorPlan } from '@/lib/interviews/__fixtures__/plans';
 
+// Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
+const interviewsParts = vi.hoisted(() => ({ everyone: false }));
+vi.mock('@/lib/interviews/interviews-parts', () => ({
+  get INTERVIEWS_OPEN_TO_EVERYONE() {
+    return interviewsParts.everyone;
+  },
+}));
+
 vi.mock('server-only', () => ({}));
 vi.mock('next/server', async (actual) => ({ ...(await actual<object>()), connection: vi.fn(async () => {}) }));
 vi.mock('@/lib/interviews/home.data', () => ({ loadInterviewsHome: vi.fn() }));

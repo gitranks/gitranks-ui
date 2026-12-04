@@ -118,9 +118,8 @@ describe('the quiet line under the plans', () => {
 
 describe("a company's facts", () => {
   it('says a value and its note as one text, and either alone', () => {
-    expect(factWordsOf(northwindPage.process[0])).toBe(
-      'Not allowed in live rounds. Northwind says any use ends the interview.',
-    );
+    // A fact of how the company hires says its note alone: the note says in full what the short value says.
+    expect(factWordsOf(northwindPage.process[0])).toBe('Northwind says any use ends the interview.');
     expect(factWordsOf(northwindTimeline)).toBe('4 to 8 weeks. From the first call to the offer.');
     expect(factWordsOf(northwindPage.values[0])).toBe(
       'You follow a problem to its end, past the edge of your own team.',
@@ -129,15 +128,26 @@ describe("a company's facts", () => {
     expect(factWordsOf({ value: ' ', note: null })).toBeNull();
   });
 
+  it("never prints a bare research value of how the company hires, as Google's read gives them", () => {
+    const fact = (value: string, note: string | null) => ({ key: 'process/hiring-committee', value, note });
+    expect(factWordsOf(fact('yes', 'A group of people who did not interview you decides.'))).toBe(
+      'A group of people who did not interview you decides.',
+    );
+    expect(factWordsOf(fact('both', 'Over video, or in an office.'))).toBe('Over video, or in an office.');
+    // With no note, the value is a sentence of its own.
+    expect(factWordsOf(fact('12 months', null))).toBe('12 months.');
+    expect(factWordsOf(fact("the candidate's choice", null))).toBe("The candidate's choice.");
+  });
+
   it('says how many values candidates report and how many the company states itself', () => {
     const reported = { basis: 'reported' as const };
     const official = { basis: 'official' as const };
     expect(valuesLineOf([reported, reported, reported, reported, official], 'Google')).toBe(
-      'The four things candidates say every interviewer rates, and one thing Google states itself.',
+      'The four things candidates say Google looks for, and one thing Google states itself.',
     );
-    expect(valuesLineOf([reported], 'Google')).toBe('One thing candidates say every interviewer rates.');
+    expect(valuesLineOf([reported], 'Google')).toBe('One thing candidates say Google looks for.');
     expect(valuesLineOf([reported, official, official], 'Google')).toBe(
-      'One thing candidates say every interviewer rates, and two things Google states itself.',
+      'One thing candidates say Google looks for, and two things Google states itself.',
     );
     expect(valuesLineOf(northwindPage.values, 'Northwind')).toBe('The two things Northwind states it looks for.');
     expect(valuesLineOf([official], 'Northwind')).toBe('One thing Northwind states it looks for.');

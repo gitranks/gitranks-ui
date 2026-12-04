@@ -60,23 +60,54 @@ const b1 = (props: Partial<ComponentProps<typeof AgentConnectView>> = {}) => {
 };
 
 describe('B1, your own agent, once agents sign in', () => {
-  it("shows the client's sign-in line, with the token in a fold under it", () => {
+  it('leads Claude with the Claude app tab, the Terminal tab beside it, claude.ai and the token in folds under them', () => {
     const { html, plain } = b1({ signIn: true });
     expect(html).toContain('data-agent-sign-in="setup"');
-    expect(plain).toContain('claude mcp add --scope user --transport http gitranks https://mcp.gitranks.com/mcp');
-    expect(plain).toContain('choose Authenticate');
-    expect(plain).toContain('I added it');
+    // The Claude app's own link: it opens the app, so no new tab.
+    expect(html).toContain(
+      'href="claude://claude.ai/customize/plugins/new?marketplace=gitranks%2Fcontribute&amp;plugin=gitranks-contribute"',
+    );
+    expect(plain).toContain('Add to Claude app');
+    expect(html).toContain('role="tablist"');
+    expect(html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Claude app</);
+    expect(html).toMatch(/aria-selected="false"[^>]*>(<svg.*?<\/svg>)?Terminal</);
+    // The button is the first step's own action.
+    expect(plain).toContain('1 Open GitRanks in the Claude app. Add to Claude app 2 The app opens');
+    expect(plain).toContain('Press Add to this computer next to GitRanks Contribute.');
+    expect(plain).toContain("the app's Code sessions use it.");
+    // claude.ai's connector, for someone without the app: in a fold, its link in a new tab.
+    expect(html).toContain('data-web-install');
+    expect(plain).toContain('No Claude app? Add GitRanks on claude.ai');
+    expect(html).toContain(
+      'href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=GitRanks%20Contribute&amp;connectorUrl=https%3A%2F%2Fmcp.gitranks.com%2Fmcp"',
+    );
+    expect(html).toContain('target="_blank"');
+    expect(plain).toContain('Add on claude.ai');
+    expect(plain).not.toContain('I added it');
+    expect(plain).not.toContain('claude mcp add');
+    expect(html).not.toContain('data-by-hand=""');
     expect(plain).toContain('Use a token instead');
     expect(plain).toContain('Create a GitRanks token');
     expect(plain).toContain("It can't open a pull request, push or post on GitHub");
+
+    // The Terminal tab: the one line is its first step, and its steps take the app's place.
+    const plugin = b1({ signIn: true, watching: true, byHand: true });
+    expect(plugin.html).toMatch(/aria-selected="true"[^>]*>(<svg.*?<\/svg>)?Terminal</);
+    expect(plugin.plain).toContain('1 Run this once, in any terminal.');
+    expect(plugin.plain).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
+    expect(plugin.plain).toContain('plugin:gitranks-contribute:gitranks');
+    expect(plugin.plain).not.toContain('Claude Code older than');
+    expect(plugin.plain).not.toContain('Add to this computer');
+    expect(plugin.plain).toContain('No Claude app? Add GitRanks on claude.ai');
+    expect(plugin.plain).toContain('Waiting for Claude to sign in…');
   });
 
   it("signs Antigravity in from the agent window's Customizations, the token in a fold", () => {
     const { html, plain } = b1({ signIn: true, client: 'antigravity' });
     expect(html).toContain('data-agent-sign-in="setup"');
     expect(plain).toContain('"serverUrl": "https://mcp.gitranks.com/mcp"');
-    expect(plain).toContain('click Sign in next to gitranks');
-    expect(plain).toContain("Don't use the Authenticate button on the Manage MCP Servers page");
+    expect(plain).toContain('press Sign in next to gitranks');
+    expect(plain).toContain('Not the Authenticate button on Manage MCP Servers');
     expect(plain).toContain('Use a token instead');
     expect(plain).not.toContain("can't sign in with GitHub yet");
     const hint = b1({ signIn: true, client: 'antigravity', stage: 'added', hint: true }).plain;
@@ -86,12 +117,63 @@ describe('B1, your own agent, once agents sign in', () => {
     expect(hint).not.toContain('It signs in the first time it calls.');
   });
 
+  it('offers Cursor and VS Code their one-click install beside the setup by hand', () => {
+    const cursor = b1({ signIn: true, client: 'cursor' });
+    expect(cursor.html).toContain('data-install-link');
+    expect(cursor.html).toContain('https://cursor.com/en/install-mcp?name=gitranks');
+    expect(cursor.plain).toContain('Add to Cursor');
+    expect(cursor.plain).toContain('Set it up by hand');
+    expect(cursor.plain).toContain('Allow it, then press Install in Cursor.');
+    // No "I added it": either button starts the wait. The setup by hand stays closed until pressed.
+    expect(cursor.plain).not.toContain('I added it');
+    expect(cursor.html).not.toContain('data-by-hand=""');
+    expect(cursor.html).not.toContain('border-dashed border-primary/40');
+
+    const vsCode = b1({ signIn: true, client: 'vscode' });
+    expect(vsCode.html).toContain(
+      'href="vscode://chat-plugin/install?source=gitranks%2Fcontribute&amp;plugin=gitranks-contribute&amp;harness=copilot"',
+    );
+    // The link opens VS Code itself: no new tab.
+    expect(vsCode.html).not.toContain('target="_blank"');
+    expect(vsCode.plain).toContain('Add to VS Code');
+    expect(vsCode.plain).toContain('click MCP Servers , then Start next to gitranks');
+
+    // Pressed: the buttons stay, the wait comes under the steps; by hand, Copilot's file takes the steps' place.
+    const waiting = b1({ signIn: true, client: 'vscode', watching: true });
+    expect(waiting.html).toContain('data-install-link');
+    expect(waiting.plain).toContain('Waiting for VS Code to sign in… This page moves on by itself.');
+    const byHand = b1({ signIn: true, client: 'vscode', watching: true, byHand: true });
+    expect(byHand.html).toContain('aria-expanded="true"');
+    expect(byHand.html).not.toContain('role="tablist"');
+    // Cursor and VS Code have no claude.ai fold.
+    expect(byHand.html).not.toContain('data-web-install');
+    expect(byHand.plain).toContain('~/.copilot/mcp-config.json');
+    expect(byHand.plain).toContain('"mcpServers"');
+    expect(byHand.plain).toContain('press Authenticate');
+    expect(byHand.plain).not.toContain('installs the GitRanks plugin');
+    expect(byHand.plain).toContain('Waiting for VS Code to sign in…');
+
+    for (const client of ['codex', 'gemini-cli', 'antigravity'] as const) {
+      const { html, plain } = b1({ signIn: true, client });
+      expect(html).not.toContain('data-install-link');
+      expect(plain).not.toContain('Set it up by hand');
+      expect(plain).toContain('I added it');
+    }
+    // With tokens alone the setup carries the token: no install link, which would add the server without it.
+    expect(b1({ client: 'cursor' }).html).not.toContain('data-install-link');
+    // Once a token is shown, or the setup is added, the button is gone with the sign-in lines.
+    expect(b1({ signIn: true, client: 'cursor', stage: 'token', shown: TOKEN }).html).not.toContain(
+      'data-install-link',
+    );
+    expect(b1({ signIn: true, client: 'vscode', stage: 'added' }).html).not.toContain('data-install-link');
+  });
+
   it('once added, waits for the first call with what to check', () => {
     const { html, plain } = b1({ signIn: true, client: 'codex', stage: 'added', hint: true });
     expect(html).toContain('data-agent-sign-in="added"');
-    expect(plain).toContain('GitRanks added to Codex CLI. It signs in the first time it calls.');
+    expect(plain).toContain('GitRanks added to Codex. If no browser opened, run codex mcp login gitranks.');
     expect(html).toContain('data-agent-hello="waiting"');
-    expect(plain).toContain('Nothing yet? Run codex mcp login gitranks again');
+    expect(plain).toContain('Nothing yet? Run codex mcp login gitranks and allow it');
   });
 });
 
@@ -107,14 +189,14 @@ describe('B1, your own agent', () => {
     expect(plain).toContain('Contributing only? You can also use a Claude key →');
     expect(html).toMatch(/data-key-link=""[^>]*>.*href="\/my\/agent\/key"/);
     expect(plain).toContain('One connection serves Contribute and Learn.');
-    for (const client of ['Claude Code', 'Codex CLI', 'Cursor', 'Gemini CLI']) expect(plain).toContain(client);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Claude Code</);
+    for (const client of ['Claude', 'Codex', 'Cursor', 'Gemini']) expect(plain).toContain(client);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>(<svg.*?<\/svg>)?Claude</);
     expect(plain).toContain("It can't open a pull request or spend anything");
     expect(plain).toContain('Create a GitRanks token');
-    expect(html).toMatch(/data-token-name=""[^>]*>.*Token name.*value="Claude Code on macOS"/);
+    expect(html).toMatch(/data-token-name=""[^>]*>.*Token name.*value="Claude on macOS"/);
     expect(plain).toContain('We list it on the Agent tab by this name.');
     expect(plain).toContain('Creating a token never revokes the others: up to 5 stay live');
-    expect(plain).toContain('Comes next, once GitRanks is added to Claude Code');
+    expect(plain).toContain('Comes next, once GitRanks is added to Claude');
     expect(html).not.toContain('data-token-ready');
   });
 
@@ -127,7 +209,7 @@ describe('B1, your own agent', () => {
     expect(plain).toContain('We detected Linux.');
     expect(plain).toContain(`echo 'export GITRANKS_MCP_TOKEN="${TOKEN}"' >> ~/.bashrc && source ~/.bashrc`);
     expect(html).toMatch(/aria-pressed="true"[^>]*>Linux</);
-    expect(plain).toContain('b · Add GitRanks to Codex CLI');
+    expect(plain).toContain('b · Add GitRanks to Codex');
     expect(plain).toContain('~/.codex/config.toml');
     expect(plain).toContain('bearer_token_env_var = "GITRANKS_MCP_TOKEN"');
     expect(plain).toContain('Keep it out of your shell history');
@@ -211,14 +293,14 @@ describe('B1, your own agent', () => {
     expect(html).toMatch(/role="status" aria-live="polite"[^>]*>(?:(?!<\/section>).)*data-agent-hint/s);
     expect(plain).toContain('If you made a new token since you added GitRanks, run the setup again');
     expect(b1({ stage: 'added', shown: TOKEN, client: 'codex', hint: true }).plain).toContain(
-      'If you made a new token since, restart Codex CLI',
+      'If you made a new token since, restart Codex',
     );
   });
 
-  it("starts Claude Code's setup by removing the old entry once the token replaced another", () => {
+  it("starts Claude's setup by removing the old entry once the token replaced another", () => {
     const { plain } = b1({ stage: 'token', shown: TOKEN, replaced: true });
     expect(plain).toContain('claude mcp remove --scope user gitranks 2>/dev/null; claude mcp add');
-    expect(plain).toContain('Claude Code keeps the token it read when GitRanks was added');
+    expect(plain).toContain('Claude keeps the token it read when GitRanks was added');
     expect(b1({ stage: 'token', shown: TOKEN }).plain).not.toContain('claude mcp remove');
   });
 
@@ -250,28 +332,46 @@ describe('B1, your own agent', () => {
     expect(plain).not.toContain('You can also use a Claude key');
   });
 
-  it('stays once the agent says hello for someone in the workspace already, with the next step', () => {
-    const both = b1({ stage: 'added', connected: true, stay: true });
-    expect(both.plain).toContain('Your agent is connected.');
-    expect(both.plain).not.toContain('Taking you on');
-    expect(both.plain).toContain('Next, pick an issue on Contribute or Learn and press Start.');
-    expect(both.html).toMatch(/data-agent-next=""[^>]*>.*href="\/contribute".*href="\/learn\/issues"/);
-    // Before the call, and on the way back to a proof, there is no next step here.
-    expect(b1({ stage: 'added', stay: true }).html).not.toContain('data-agent-next');
+  it('stays once the agent says hello for someone in the workspace already: step 2 says so, step 3 the prompt and where to go', () => {
+    const both = b1({ signIn: true, client: 'codex', stage: 'added', connected: true, stay: true });
+    expect(both.plain).toContain('Codex is signed in to GitRanks.');
+    expect(both.html).toContain('data-agent-prompt="hello"');
+    expect(both.plain).toContain('Find me an open-source issue to work on with GitRanks.');
+    // No status block: under the prompt, where to go next, as two buttons.
+    expect(both.html).not.toContain('border-dashed border-primary/40');
+    expect(both.plain).not.toContain('Your agent is connected');
+    expect(both.plain).toContain(
+      'Codex picks an issue and starts on it. Or pick one yourself on Contribute or Learn and press Start . Go to Contribute Go to Learn',
+    );
+    expect(both.html).toMatch(
+      /data-agent-next="go"[^>]*>.*<a[^>]*href="\/contribute"[^>]*>Go to Contribute<\/a><a[^>]*href="\/learn\/issues"[^>]*>Go to Learn<\/a>/,
+    );
+    // Before the call the wait shows under the prompt; on the way back to a proof the block says where it goes.
+    expect(b1({ stage: 'added', stay: true }).html).toContain('border-dashed border-primary/40');
     expect(
-      b1({ stage: 'added', connected: true, stay: true, proof: { attemptId: 'A_1', prompt: 'p', prNumber: 7 } }).html,
-    ).not.toContain('data-agent-next');
+      b1({ stage: 'added', connected: true, stay: true, proof: { attemptId: 'A_1', prompt: 'p', prNumber: 7 } }).plain,
+    ).toContain('Taking you back to PR #7');
   });
 
-  it('stays without the Contribute sign on the Agent tab, with "Finish setting up" to the setup and Learn', () => {
+  it('with a token, step 2 says the agent is connected once it calls, and the page that stays announces it', () => {
+    const before = b1({ stage: 'added', shown: TOKEN, stay: true });
+    expect(before.plain).toContain('Token created and GitRanks added to Claude');
+    expect(before.html).toMatch(/data-agent-connected-status="[^"]*"><\/p>/);
+    const after = b1({ stage: 'added', connected: true, stay: true });
+    expect(after.plain).toContain('Claude is connected with your token.');
+    expect(after.html).toContain('Claude is connected to GitRanks.');
+    expect(after.html).not.toContain('border-dashed border-primary/40');
+  });
+
+  it('stays without the Contribute sign on the Agent tab: under the prompt, "Finish setting up" and Learn', () => {
     const learner = b1({ stage: 'added', connected: true, stay: true, finishSetup: true });
     expect(learner.plain).toContain(
-      'Your agent is connected. Finish setting up to take issues on Contribute, or pick an issue on Learn and press Start.',
+      'Before Claude takes issues on Contribute, finish setting up. On Learn it can start now. Finish setting up Go to Learn',
     );
     expect(learner.html).toMatch(
-      /data-agent-next="finish-setup"[^>]*>.*href="\/contribute\/start".*href="\/learn\/issues"/,
+      /data-agent-next="finish-setup"[^>]*>.*<a[^>]*href="\/contribute\/start"[^>]*>Finish setting up<\/a><a[^>]*href="\/learn\/issues"[^>]*>Go to Learn<\/a>/,
     );
-    expect(learner.html).not.toContain('data-agent-next=""');
+    expect(learner.html).not.toContain('border-dashed border-primary/40');
     expect(learner.plain).not.toContain('Taking you on');
   });
 
@@ -319,7 +419,7 @@ describe('B1 embedded in another page (the Start page)', () => {
     expect(plain).not.toContain('Connect your own agent');
     expect(plain).not.toContain('Claude key');
     expect(plain).not.toContain(AGENT_FIRST_PROMPT);
-    expect(plain).toContain('Claude Code');
+    expect(plain).toContain('Claude');
     expect(plain).toContain('Your GitRanks token is ready.');
     expect(plain).toContain(TOKEN);
     expect(plain).toContain("I've added it");
@@ -328,15 +428,15 @@ describe('B1 embedded in another page (the Start page)', () => {
   it('once added, waits for the call that starting the agent makes, with no prompt to send', () => {
     const { html, plain } = b1({ embedded: true, stage: 'added', shown: TOKEN });
     expect(html).toContain('data-agent-hello="waiting"');
-    expect(plain).toContain('Waiting for Claude Code to call GitRanks…');
-    expect(plain).toContain('Start Claude Code, or restart it if it is open: it calls GitRanks as it starts.');
+    expect(plain).toContain('Waiting for Claude to call GitRanks…');
+    expect(plain).toContain('Start Claude, or restart it if it is open: it calls GitRanks as it starts.');
     expect(plain).not.toContain(AGENT_FIRST_PROMPT);
     expect(plain).not.toContain('Taking you on');
   });
 
   it("says how to sign the agent in while it waits, the hint's check not said twice", () => {
     const { plain } = b1({ embedded: true, signIn: true, stage: 'added', hint: true });
-    expect(plain).toContain('Start Claude Code and sign it in. In Claude Code, type /mcp');
+    expect(plain).toContain('Start Claude and sign it in. In the Claude app, open Customize, then Plugins');
     expect(plain.match(/type \/mcp/g)).toHaveLength(1);
   });
 

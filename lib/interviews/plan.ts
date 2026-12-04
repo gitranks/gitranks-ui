@@ -1,5 +1,8 @@
+import type { Route } from 'next';
+
+import { interviewLessonPath, interviewProjectPath, isProjectKey } from './paths';
 import { hereOf } from './round-line';
-import { dayWordsOf } from './sources';
+import { dayWordsOf, processFactWordsOf } from './sources';
 import type {
   InterviewAi,
   InterviewFact,
@@ -10,6 +13,7 @@ import type {
   InterviewPlanPage,
   InterviewRound,
   InterviewSource,
+  InterviewThinReason,
 } from './types';
 
 /*
@@ -21,6 +25,9 @@ import type {
 
 /** A range as the research writes it, `"2-3"` or `"45"`: its two ends, the same number twice for one value. */
 function rangeOf(value: string | null): [number, number] | null {
+  // The content writes a count from zero as "Up to 1" (never with a zero): the same as "0-1".
+  const upTo = value ? /^\s*up to\s+(\d+)\s*$/i.exec(value) : null;
+  if (upTo) return [0, Number(upTo[1])];
   const match = value ? /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(value) : null;
   if (!match) return null;
   const low = Number(match[1]);
@@ -134,7 +141,9 @@ export function planSizeWordsOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'le
 }
 
 /** A fact as one line: its value and its note, each a sentence. */
-export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'>): string {
+export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string {
+  const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
+  if (process) return process;
   return [fact.value, fact.note]
     .map((part) => part?.trim() ?? '')
     .filter(Boolean)
@@ -155,11 +164,27 @@ const KIND_COUNT_WORDS: Record<InterviewSource['kind'], [string, string]> = {
 const NUMBER_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const numberWordOf = (count: number) => NUMBER_WORDS[count] ?? String(count);
 
+/** The line of a round made thin by its sources' dates, by the reason the API gives. */
+export const THIN_REASON_WORDS: Record<InterviewThinReason, string> = {
+  aged: 'Thin: the reports on this round are more than two years old.',
+  one_site: 'Thin: only one site has recent reports on this round.',
+};
+
 /**
- * The line of a round that rests on fewer sources than a fact needs, written from its own sources: "Thin: this round
- * rests on one guide and one report." With no source it says so plainly.
+ * The line of a round that rests on fewer sources than a fact needs. When its sources' dates made it thin, the reason
+ * ("Thin: the reports on this round are more than two years old."); otherwise written from its own sources: "Thin:
+ * this round rests on one guide and one report." With no source it says so plainly.
  */
-export function thinWordsOf(round: Pick<InterviewRound, 'sources'>, sources: readonly InterviewSource[]): string {
+export function thinWordsOf(
+  round: Pick<InterviewRound, 'sources'> & { thinReason?: InterviewThinReason | null },
+  sources: readonly InterviewSource[],
+): string {
+  // A reason this page does not know falls back to the line written from the sources.
+  const reason =
+    round.thinReason && Object.hasOwn(THIN_REASON_WORDS, round.thinReason)
+      ? THIN_REASON_WORDS[round.thinReason]
+      : undefined;
+  if (reason) return reason;
   const byId = new Map(sources.map((source) => [source.id, source]));
   const counts = new Map<InterviewSource['kind'], number>();
   for (const id of new Set(round.sources)) {
@@ -183,11 +208,15 @@ export const itemsMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null): Map
 export const roundMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null, number: number) =>
   mine?.rounds.find((round) => round.number === number) ?? null;
 
+/** The person's items of lessons, a project's left out: a project is built, not learned, and holds no lessons. */
+export const lessonItemsMineOf = <T extends Pick<InterviewItemMine, 'key'>>(items: readonly T[]): T[] =>
+  items.filter((item) => !isProjectKey(item.key));
+
 /** How many lessons the person learned of a plan, or of some of its rounds. */
 export function lessonsLearnedOf(mine: Pick<InterviewPlanMine, 'rounds'> | null, numbers?: readonly number[]): number {
   return (mine?.rounds ?? [])
     .filter((round) => !numbers || numbers.includes(round.number))
-    .reduce((sum, round) => sum + round.items.reduce((items, item) => items + item.done, 0), 0);
+    .reduce((sum, round) => sum + lessonItemsMineOf(round.items).reduce((items, item) => items + item.done, 0), 0);
 }
 
 /** How many lessons a round's items hold. */
@@ -218,7 +247,13 @@ export type ItemStanding =
   | { kind: 'done'; words: string | null };
 
 export function itemStandingOf(item: InterviewItem, mine: InterviewItemMine | undefined): ItemStanding {
-  const lessons = item.type === 'lessons' ? item.lessons : 0;
+  // A project is built or not: one of the person's builds of it is Built. Before that, its size in steps.
+  if (item.type === 'project') {
+    return mine && mine.of > 0 && mine.done >= mine.of
+      ? { kind: 'done', words: 'built' }
+      : { kind: 'to_come', words: countWordsOf(item.steps, 'step', 'steps') };
+  }
+  const lessons = item.lessons;
   if (mine && mine.of > 0 && mine.done >= mine.of) {
     return { kind: 'done', words: countWordsOf(mine.of, 'lesson learned', 'lessons learned') };
   }
@@ -240,6 +275,13 @@ export const learnLineOf = (round: Pick<InterviewRound, 'items'>): string =>
     .map((item) => itemNamesOf(item).name)
     .join(', ');
 
+/** The projects a round lists on its closed card, after its lessons: "Project: Build a route finder". */
+export const buildLineOf = (round: Pick<InterviewRound, 'items'>): string =>
+  round.items
+    .filter((item) => item.type === 'project')
+    .map((item) => itemNamesOf(item).name)
+    .join(', ');
+
 /** A round's progress on its head, once started out of order: "8 of 16 lessons learned". */
 export function roundProgressWordsOf(
   round: InterviewRound,
@@ -247,8 +289,9 @@ export function roundProgressWordsOf(
 ): string | null {
   const own = roundMineOf(mine, round.number);
   if (own?.state !== 'started') return null;
-  const done = own.items.reduce((sum, item) => sum + item.done, 0);
-  const of = own.items.reduce((sum, item) => sum + item.of, 0);
+  const lessons = lessonItemsMineOf(own.items);
+  const done = lessons.reduce((sum, item) => sum + item.done, 0);
+  const of = lessons.reduce((sum, item) => sum + item.of, 0);
   return done > 0 && of > 0 ? `${done} of ${of} lessons learned` : null;
 }
 
@@ -263,14 +306,23 @@ export function jumpedAheadOf(mine: Pick<InterviewPlanMine, 'rounds' | 'state' |
 
 /* The box "what to do now". */
 
-/** The next thing, as the box names it: the item, its round, its first lesson to open, and whether it was started. */
+/**
+ * The next thing, as the box names it: the item, its round, its first lesson to open (none for a project), and whether
+ * it was started.
+ */
 export type BoxNext = {
   round: InterviewRound;
   item: InterviewItem;
-  lesson: string;
+  lesson: string | null;
   started: boolean;
   lessons: number;
 };
+
+/** Where the next thing opens: its lesson inside the plan, or a project's page in Build. */
+export const boxNextHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, next: BoxNext): Route =>
+  next.item.type === 'project'
+    ? interviewProjectPath(next.item.project.slug)
+    : interviewLessonPath(next.lesson ?? next.item.first, plan.company.slug, plan.slug);
 
 /**
  * The box's state. `visitor`: no session (sign in to start). `start`: signed in, the plan not started or stopped
@@ -298,8 +350,9 @@ export function boxNextOf(plan: InterviewPlanPage, mine: InterviewPlanMine): Box
   if (!mine.next) return null;
   const round = plan.rounds.find((one) => one.key === mine.next?.round);
   const item = round?.items.find((one) => one.key === mine.next?.item);
-  if (!round || !item || item.type !== 'lessons') return null;
+  if (!round || !item) return null;
   const own = itemsMineOf(mine).get(item.key);
+  if (item.type === 'project') return { round, item, lesson: null, started: false, lessons: 0 };
   return {
     round,
     item,
@@ -373,15 +426,15 @@ export function shortDayOf(iso: string | null, zone?: string): string | null {
 }
 
 /** "started today", "started 24 Nov"; null with no day. */
-export function startedWordsOf(iso: string | null, now: Date, zone?: string): string | null {
+export function startedWordsOf(iso: string | null, now: Date | null, zone?: string): string | null {
   const day = shortDayOf(iso, zone);
   if (!day || !iso) return null;
-  return dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone) ? 'started today' : `started ${day}`;
+  return now && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone) ? 'started today' : `started ${day}`;
 }
 
-/** Whether the plan was started on the day `now` falls on. */
-export const startedTodayOf = (iso: string | null, now: Date, zone?: string): boolean =>
-  !!iso && !Number.isNaN(new Date(iso).getTime()) && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone);
+/** Whether the plan was started on the day `now` falls on; never before `now` is known. */
+export const startedTodayOf = (iso: string | null, now: Date | null, zone?: string): boolean =>
+  !!now && !!iso && !Number.isNaN(new Date(iso).getTime()) && dayKeyOf(new Date(iso), zone) === dayKeyOf(now, zone);
 
 /** "2 Nov to 26 Nov"; one day alone when both are the same, null with neither. */
 export function daysWordsOf(from: string | null, to: string | null, zone?: string): string | null {

@@ -1,16 +1,20 @@
 'use client';
 
-import { ArrowLeft, CheckIcon } from 'lucide-react';
+import { ArrowLeft, CheckIcon, ChevronRight, Monitor, Terminal } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
 
+import { AgentIcon } from './agent-icon';
+import { SetupNote, SetupSteps } from './setup-steps';
 import { MakeNewToken, REPLACE_NOTE, TokenReady } from './token-ready';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CodeBlock } from '@/components/workspace/code-block';
+import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/install-button';
 import { HEADING } from '@/components/workspace/primitives';
 import { useOnboardedPush } from '@/components/workspace/use-onboarded-push';
 import { cn } from '@/lib/utils';
@@ -26,11 +30,11 @@ import type { ContributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { mcpAgentInstallLinkOf, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RELOAD,
   MCP_CLIENT_NAMES,
-  MCP_CLIENTS,
   MCP_CLIENTS_WITH_VS_CODE,
   MCP_TOKEN_NAME_MAX,
   MCP_TOKENS_MAX,
@@ -41,6 +45,7 @@ import {
   mcpTokenCheckOf,
   mcpTokenNameOf,
   type NavigatorLike,
+  SET_IT_UP_BY_HAND,
   tokenInConfigOf,
   USE_A_TOKEN_INSTEAD,
 } from '@/lib/workspace/mcp-setup';
@@ -62,6 +67,9 @@ const activeCard = 'border-2 border-primary';
 const idleCard = 'border';
 const cardTitle = HEADING.card;
 const plainButton = 'min-h-11 px-3.5 font-semibold';
+const foldSummary =
+  'flex cursor-pointer list-none items-center gap-1 text-muted-foreground hover:text-foreground group-open:text-foreground max-sm:min-h-11 [&::-webkit-details-marker]:hidden';
+const foldChevron = 'size-4 flex-none transition-transform group-open:rotate-90';
 
 export type AgentConnectViewProps = {
   client: McpClient;
@@ -117,7 +125,7 @@ export type AgentConnectViewProps = {
   /** The name the next token gets; the client and the OS until the user writes another. */
   tokenName?: string;
   onTokenName?: (name: string) => void;
-  /** The agents to pick, in order; VS Code only where a page asks for it. */
+  /** The agents to pick, in order. */
   clients?: readonly McpClient[];
   /**
    * Embedded, signing in: another page's own words (Build's start flow). Its line over the agent buttons, its
@@ -126,6 +134,16 @@ export type AgentConnectViewProps = {
   variant?: AgentConnectVariant | null;
   /** With a variant: long enough without a call that the waiting line says so. */
   late?: boolean;
+  /** A client with an install link: its install button or its other way was pressed, and the page waits. */
+  watching?: boolean;
+  /** A client with an install link: its other way is open (or its tab picked), its steps in place of the install's. */
+  byHand?: boolean;
+  onInstall?: () => void;
+  onByHand?: () => void;
+  /** With tabs: the install link's tab picked again. It shows the steps and starts nothing. */
+  onPickInstall?: () => void;
+  /** Claude's claude.ai link pressed: the page waits, and the tab picked stays. */
+  onWeb?: () => void;
 };
 
 /** The proof the page was reached for: its contribution, its prompt and its pull request's number. */
@@ -168,15 +186,39 @@ export function AgentConnectView({
   finishSetup = false,
   tokenName,
   onTokenName = () => {},
-  clients = MCP_CLIENTS,
+  clients = MCP_CLIENTS_WITH_VS_CODE,
   variant = null,
   late = false,
+  watching = false,
+  byHand = false,
+  onInstall = () => {},
+  onByHand = () => {},
+  onPickInstall = () => {},
+  onWeb = () => {},
 }: AgentConnectViewProps) {
   const tokenNameValue = tokenName ?? mcpTokenNameOf(client, os);
   const id = useId();
   const name = MCP_CLIENT_NAMES[client];
   const added = stage === 'added' || connected;
   const signInSetup = signIn ? mcpSignInSetupOf(client, os) : null;
+  // One click instead of the file, for the clients that take an install link: the client asks before it adds anything.
+  const install = signInSetup ? mcpAgentInstallLinkOf(client) : undefined;
+  // Claude without the app: claude.ai's connector, on the Claude account. Its press starts the wait, and leaves the tab.
+  const webLink = install && signInSetup?.web ? mcpInstallLinkOf('claude-app') : undefined;
+  const webFold =
+    webLink && signInSetup?.web ? (
+      <details className="group text-sm" data-web-install>
+        <summary className={foldSummary}>
+          <ChevronRight aria-hidden="true" className={foldChevron} />
+          {signInSetup.web.summary}
+        </summary>
+        <div className="mt-2 flex flex-col items-start gap-2.5 pl-5">
+          <p className="max-w-2xl text-muted-foreground">{signInSetup.web.text}</p>
+          <InstallButton link={{ ...webLink, label: signInSetup.web.button }} onClick={onWeb} />
+          <SetupSteps steps={signInSetup.web.steps} />
+        </div>
+      </details>
+    ) : null;
   const connectHeading = useRef<HTMLHeadingElement>(null);
   const helloHeading = useRef<HTMLHeadingElement>(null);
   // In Learn the steps have no headings of their own: focus goes to the blocks.
@@ -199,12 +241,13 @@ export function AgentConnectView({
             aria-pressed={each === client}
             onClick={() => onClient(each)}
             className={cn(
-              'min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors',
+              'inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors',
               each === client
                 ? 'border-2 border-primary bg-brand-soft'
                 : 'border border-input bg-background hover:bg-accent',
             )}
           >
+            <AgentIcon client={each} />
             {MCP_CLIENT_NAMES[each]}
           </button>
         ))}
@@ -234,6 +277,157 @@ export function AgentConnectView({
     </label>
   );
 
+  // What starts the agent's first call: the page's prompt asks for one; embedded, starting the agent (and signing it
+  // in) is the call, and the page's own prompt comes after.
+  const waitingText =
+    install && watching && !added ? (
+      <>
+        <span className="font-semibold">Waiting for {name} to sign in…</span>{' '}
+        <span className="text-muted-foreground">
+          {embedded ? 'This step closes by itself the moment it does.' : 'This page moves on by itself.'}
+        </span>
+      </>
+    ) : embedded ? (
+      <>
+        <span className="font-semibold">Waiting for {name} to call GitRanks…</span>{' '}
+        <span className="text-muted-foreground">
+          {signInSetup
+            ? `Start ${name} and sign it in. ${signInSetup.check}`
+            : client === 'vscode'
+              ? 'Open VS Code and send a message in Agent mode: it calls GitRanks then. This step closes by itself the moment it does.'
+              : `Start ${name}, or restart it if it is open: it calls GitRanks as it starts. This step closes by itself the moment it does.`}
+        </span>
+      </>
+    ) : (
+      <>
+        <span className="font-semibold">Waiting for your agent to connect…</span>{' '}
+        <span className="text-muted-foreground">This page moves on by itself the moment it calls.</span>
+      </>
+    );
+
+  // With a variant, long without a call: the line says so in its place, and its dot turns to a warning.
+  const lateText =
+    variant && late && signInSetup && !connected ? (
+      <>
+        <span className="font-semibold">{variant.late.title(name)}</span>{' '}
+        <span className="text-muted-foreground">{variant.late.text(client, signInSetup.check)}</span>
+      </>
+    ) : null;
+
+  // Without the Contribute sign, the setup comes before the agent's first issue there.
+  const finishSetupLine = (
+    <p className="text-sm" data-agent-next="finish-setup">
+      Before {name} takes issues on Contribute,{' '}
+      <Link
+        href={GETTING_IN_PATHS.contributeStart}
+        prefetch={false}
+        className="font-semibold text-link hover:underline"
+      >
+        finish setting up
+      </Link>
+      . On{' '}
+      <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
+        Learn
+      </Link>{' '}
+      it can start now.
+    </p>
+  );
+
+  // Connected on the page that stays: where to go now, as buttons under the prompt.
+  const nextStep = (
+    <div className="flex flex-col gap-3 border-t pt-3.5" data-agent-next={finishSetup ? 'finish-setup' : 'go'}>
+      <p className="text-sm">
+        {finishSetup ? (
+          `Before ${name} takes issues on Contribute, finish setting up. On Learn it can start now.`
+        ) : (
+          <>
+            {name} picks an issue and starts on it. Or pick one yourself on Contribute or Learn and press{' '}
+            <span className="font-semibold">Start</span>.
+          </>
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild className={INSTALL_BUTTON_CLASS}>
+          <Link href={finishSetup ? GETTING_IN_PATHS.contributeStart : WORKSPACE_PATHS.contribute} prefetch={false}>
+            {finishSetup ? 'Finish setting up' : 'Go to Contribute'}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className={INSTALL_BUTTON_CLASS}>
+          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false}>
+            Go to Learn
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+
+  const waitStatus = (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex flex-col gap-2.5 rounded-xl border border-dashed border-primary/40 bg-muted/40 px-4 py-3.5"
+      data-agent-late={lateText ? '' : undefined}
+    >
+      <div className="flex items-center gap-3.5">
+        <span aria-hidden="true" className="relative size-3 flex-none">
+          <span
+            className={cn(
+              'absolute inset-0 rounded-full',
+              lateText ? 'bg-warning' : 'bg-primary',
+              !connected && !lateText && 'motion-safe:animate-contribute-pulse',
+            )}
+          />
+          <span className={cn('absolute inset-0 rounded-full', lateText ? 'bg-warning' : 'bg-primary')} />
+        </span>
+        {connected ? (
+          <span className="text-sm font-semibold">
+            {proof
+              ? `Your agent is connected. Taking you back to PR #${proof.prNumber}…`
+              : embedded || stay
+                ? 'Your agent is connected.'
+                : 'Your agent is connected. Taking you on…'}
+          </span>
+        ) : (
+          <span className="text-sm">{lateText ?? waitingText}</span>
+        )}
+      </div>
+      {/* The embedded sign-in says how to check it already, but beside an install link. */}
+      {hint && !connected && !(embedded && signInSetup && !(install && watching)) ? (
+        // In the status region, so it is announced when it appears.
+        <span className="text-xs text-muted-foreground" data-agent-hint>
+          {signInSetup ? (
+            `Nothing yet? ${signInSetup.check}`
+          ) : tokenInConfigOf(client) ? (
+            `Nothing yet? Check that the gitranks entry in ${name}'s MCP config holds your latest token, then ${ANTIGRAVITY_RELOAD} and ask again.`
+          ) : (
+            <>
+              Nothing yet? The variable must be set where {name} runs. In that terminal,{' '}
+              <code className="font-mono">{mcpTokenCheckOf(os)}</code> should print your token. If it prints nothing,
+              open a new terminal, check again, and start {name} from there.{' '}
+              {client === 'claude-code'
+                ? 'If you made a new token since you added GitRanks, run the setup again: Claude keeps the token it read then.'
+                : `If you made a new token since, restart ${name}, so it reads the new one.`}
+            </>
+          )}
+        </span>
+      ) : null}
+      {embedded && connected && stay && !proof && finishSetup ? finishSetupLine : null}
+      {embedded && connected && stay && !proof && !finishSetup ? (
+        <p className="text-sm" data-agent-next="">
+          Next, pick an issue on{' '}
+          <Link href={WORKSPACE_PATHS.contribute} prefetch={false} className="font-semibold text-link hover:underline">
+            Contribute
+          </Link>{' '}
+          or{' '}
+          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
+            Learn
+          </Link>{' '}
+          and press Start.
+        </p>
+      ) : null}
+    </div>
+  );
+
   const connectBody = unavailable ? (
     <p className="text-sm text-muted-foreground">Not available yet. It is coming soon.</p>
   ) : stage === 'token' && shown && !connected ? (
@@ -253,9 +447,13 @@ export function AgentConnectView({
     <div className="flex flex-wrap items-center justify-between gap-3" data-agent-sign-in="added">
       <span className="flex items-center gap-2.5 text-sm">
         <CheckIcon aria-hidden="true" className="size-4.5 flex-none text-positive" strokeWidth={2.6} />
-        <span>
-          <span className="font-semibold">GitRanks added to {name}.</span> {signInSetup.added}
-        </span>
+        {connected ? (
+          <span className="font-semibold">{name} is signed in to GitRanks.</span>
+        ) : (
+          <span>
+            <span className="font-semibold">GitRanks added to {name}.</span> {signInSetup.added}
+          </span>
+        )}
       </span>
       {connected ? null : (
         <Button type="button" variant="outline" onClick={onReopen} className={plainButton}>
@@ -268,7 +466,11 @@ export function AgentConnectView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm">
           <CheckIcon aria-hidden="true" className="size-4.5 flex-none text-positive" strokeWidth={2.6} />
-          {shown || connected ? (
+          {connected ? (
+            <span>
+              <span className="font-semibold">{name} is connected</span> with your token.
+            </span>
+          ) : shown ? (
             <span>
               <span className="font-semibold">Token created</span> and GitRanks added to {name}
             </span>
@@ -298,65 +500,162 @@ export function AgentConnectView({
       )}
     </div>
   ) : signInSetup ? (
-    <div className="flex flex-col gap-3" data-agent-sign-in="setup">
-      <p className="max-w-2xl text-sm text-foreground/80">
-        {variant ? (
-          variant.about(name)
-        ) : (
-          <>
-            {name} signs in to GitRanks with your GitHub account, and you allow it in your browser. It can see the
-            issues picked for you and take one, hand back changes for your review, and see the issues you took and your
-            pull requests. It can&apos;t open a pull request, push or post on GitHub, or see your Claude key, settings
-            or GitHub access. Disconnect it any time on the Agent tab.
-          </>
-        )}
-      </p>
-      <p className="text-sm text-muted-foreground">{signInSetup.where}</p>
-      <CodeBlock label={signInSetup.label} file={signInSetup.file} copyLabel={`Copy the ${name} setup`}>
-        {signInSetup.lines}
-      </CodeBlock>
-      <Button
-        type="button"
-        size="lg"
-        onClick={onAdded}
-        className="min-h-12 flex-none self-start px-5.5 text-base font-semibold"
-      >
-        I added it
-      </Button>
-      {variant ? null : (
-        <details className="text-sm" data-token-fold>
-          <summary className="flex cursor-pointer items-center text-muted-foreground hover:text-foreground max-sm:min-h-11">
-            {USE_A_TOKEN_INSTEAD}
-          </summary>
-          <div className="mt-2 flex flex-col items-start gap-3">
-            {full ? null : nameField}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCreate}
-              disabled={working || full}
-              className={plainButton}
-            >
-              {working ? 'Creating…' : 'Create a GitRanks token'}
-            </Button>
-            <span className="text-xs text-muted-foreground">
-              {full ? (
-                <>
-                  You have {MCP_TOKENS_MAX} live tokens.{' '}
-                  <Link href={settingsPathOf('own-agent')} prefetch={false} className="font-semibold text-link">
-                    Revoke one on the Agent tab
-                  </Link>{' '}
-                  to create another.
-                </>
-              ) : (
-                <>
-                  We show its setup here, and list it on the Agent tab by this name. For clients that can&apos;t sign
-                  in, and for scripts.
-                </>
-              )}
-            </span>
+    <div className="flex flex-col gap-3.5" data-agent-sign-in="setup">
+      {variant ? <p className="max-w-2xl text-sm text-foreground/80">{variant.about(name)}</p> : null}
+      {install && signInSetup.tabs && signInSetup.byHand ? (
+        <>
+          {/*
+            The two ways as tabs: picking one only shows its steps, whose first step holds its action. The install link's
+            button opens the client; the Terminal tab has no other press, so picking it starts the wait. The waiting
+            block comes under the steps.
+          */}
+          <Tabs
+            value={byHand ? 'by-hand' : 'install'}
+            onValueChange={(way) => (way === 'by-hand' ? onByHand() : onPickInstall())}
+            className="gap-3.5"
+            data-install-tabs
+          >
+            <TabsList aria-label={`How to add GitRanks to ${name}`} className="h-auto max-w-full self-start">
+              <TabsTrigger value="install" className="min-h-10 px-3 sm:min-h-8">
+                <Monitor aria-hidden="true" />
+                {signInSetup.tabs.install}
+              </TabsTrigger>
+              <TabsTrigger value="by-hand" className="min-h-10 px-3 sm:min-h-8" data-by-hand-button>
+                <Terminal aria-hidden="true" />
+                {signInSetup.tabs.byHand}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="install" className="flex flex-col gap-3.5" data-install-step>
+              <SetupSteps
+                steps={signInSetup.steps}
+                first={<InstallButton link={install} variant="default" onClick={onInstall} />}
+              />
+              {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
+            </TabsContent>
+            <TabsContent value="by-hand" className="flex flex-col gap-3.5" data-by-hand>
+              <SetupSteps
+                steps={signInSetup.byHand.steps}
+                first={
+                  <div className="w-full min-w-0">
+                    <CodeBlock
+                      label={signInSetup.byHand.label}
+                      file={signInSetup.byHand.file}
+                      copyLabel={`Copy the ${name} setup`}
+                    >
+                      {signInSetup.byHand.lines}
+                    </CodeBlock>
+                  </div>
+                }
+              />
+              {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
+            </TabsContent>
+          </Tabs>
+          {watching ? waitStatus : null}
+        </>
+      ) : install ? (
+        <>
+          {/* The two buttons stay as they are once pressed: the waiting block comes under the steps. */}
+          <div className="flex flex-wrap items-center gap-2" data-install-step>
+            <InstallButton link={install} variant="default" onClick={onInstall} />
+            {signInSetup.byHand ? (
+              <Button
+                type="button"
+                variant={byHand ? 'secondary' : 'outline'}
+                aria-expanded={byHand}
+                onClick={onByHand}
+                className={INSTALL_BUTTON_CLASS}
+                data-by-hand-button
+              >
+                {signInSetup.byHand.button ?? SET_IT_UP_BY_HAND}
+              </Button>
+            ) : null}
           </div>
-        </details>
+          {byHand && signInSetup.byHand ? (
+            <div className="flex flex-col gap-3" data-by-hand>
+              <CodeBlock
+                label={signInSetup.byHand.label}
+                file={signInSetup.byHand.file}
+                copyLabel={`Copy the ${name} setup`}
+              >
+                {signInSetup.byHand.lines}
+              </CodeBlock>
+              <SetupSteps steps={signInSetup.byHand.steps} />
+              {signInSetup.byHand.note ? <SetupNote note={signInSetup.byHand.note} /> : null}
+            </div>
+          ) : (
+            <>
+              <SetupSteps steps={signInSetup.steps} />
+              {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
+            </>
+          )}
+          {watching ? waitStatus : null}
+        </>
+      ) : (
+        <>
+          <CodeBlock label={signInSetup.label} file={signInSetup.file} copyLabel={`Copy the ${name} setup`}>
+            {signInSetup.lines}
+          </CodeBlock>
+          <SetupSteps steps={signInSetup.steps} />
+          {signInSetup.note ? <SetupNote note={signInSetup.note} /> : null}
+          <Button type="button" onClick={onAdded} className={INSTALL_BUTTON_CLASS}>
+            I added it
+          </Button>
+        </>
+      )}
+      {variant ? (
+        webFold ? (
+          <div className="border-t pt-3.5">{webFold}</div>
+        ) : null
+      ) : (
+        <div className="flex flex-col gap-1.5 border-t pt-3.5">
+          {webFold}
+          <details className="group text-sm" data-agent-can>
+            <summary className={foldSummary}>
+              <ChevronRight aria-hidden="true" className={foldChevron} />
+              What {name} can do on GitRanks
+            </summary>
+            <p className="mt-2 max-w-2xl pl-5 text-muted-foreground">
+              {name} signs in with your GitHub account. It can see the issues picked for you and take one, hand back
+              changes for your review, and see the issues you took and your pull requests. It can&apos;t open a pull
+              request, push or post on GitHub, or see your Claude key, settings or GitHub access. Disconnect it any time
+              on the Agent tab.
+            </p>
+          </details>
+          <details className="group text-sm" data-token-fold>
+            <summary className={foldSummary}>
+              <ChevronRight aria-hidden="true" className={foldChevron} />
+              {USE_A_TOKEN_INSTEAD}
+            </summary>
+            <div className="mt-2 flex flex-col items-start gap-3 pl-5">
+              {full ? null : nameField}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCreate}
+                disabled={working || full}
+                className={plainButton}
+              >
+                {working ? 'Creating…' : 'Create a GitRanks token'}
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                {full ? (
+                  <>
+                    You have {MCP_TOKENS_MAX} live tokens.{' '}
+                    <Link href={settingsPathOf('own-agent')} prefetch={false} className="font-semibold text-link">
+                      Revoke one on the Agent tab
+                    </Link>{' '}
+                    to create another.
+                  </>
+                ) : (
+                  <>
+                    We show its setup here, and list it on the Agent tab by this name. For clients that can&apos;t sign
+                    in, and for scripts.
+                  </>
+                )}
+              </span>
+            </div>
+          </details>
+        </div>
       )}
     </div>
   ) : (
@@ -409,118 +708,6 @@ export function AgentConnectView({
       ) : null}
     </div>
   ) : null;
-
-  // What starts the agent's first call: the page's prompt asks for one; embedded, starting the agent (and signing it
-  // in) is the call, and the page's own prompt comes after.
-  const waitingText = embedded ? (
-    <>
-      <span className="font-semibold">Waiting for {name} to call GitRanks…</span>{' '}
-      <span className="text-muted-foreground">
-        {signInSetup
-          ? `Start ${name} and sign it in. ${signInSetup.check}`
-          : client === 'vscode'
-            ? 'Open VS Code and send a message in Agent mode: it calls GitRanks then. This step closes by itself the moment it does.'
-            : `Start ${name}, or restart it if it is open: it calls GitRanks as it starts. This step closes by itself the moment it does.`}
-      </span>
-    </>
-  ) : (
-    <>
-      <span className="font-semibold">Waiting for your agent to connect…</span>{' '}
-      <span className="text-muted-foreground">This page moves on by itself the moment it calls.</span>
-    </>
-  );
-
-  // With a variant, long without a call: the line says so in its place, and its dot turns to a warning.
-  const lateText =
-    variant && late && signInSetup && !connected ? (
-      <>
-        <span className="font-semibold">{variant.late.title(name)}</span>{' '}
-        <span className="text-muted-foreground">{variant.late.text(client, signInSetup.check)}</span>
-      </>
-    ) : null;
-
-  const waitStatus = (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex flex-col gap-2.5 rounded-xl border border-dashed border-primary/40 bg-muted/40 px-4 py-3.5"
-      data-agent-late={lateText ? '' : undefined}
-    >
-      <div className="flex items-center gap-3.5">
-        <span aria-hidden="true" className="relative size-3 flex-none">
-          <span
-            className={cn(
-              'absolute inset-0 rounded-full',
-              lateText ? 'bg-warning' : 'bg-primary',
-              !connected && !lateText && 'motion-safe:animate-contribute-pulse',
-            )}
-          />
-          <span className={cn('absolute inset-0 rounded-full', lateText ? 'bg-warning' : 'bg-primary')} />
-        </span>
-        {connected ? (
-          <span className="text-sm font-semibold">
-            {proof
-              ? `Your agent is connected. Taking you back to PR #${proof.prNumber}…`
-              : embedded || stay
-                ? 'Your agent is connected.'
-                : 'Your agent is connected. Taking you on…'}
-          </span>
-        ) : (
-          <span className="text-sm">{lateText ?? waitingText}</span>
-        )}
-      </div>
-      {/* The embedded sign-in says how to check it already. */}
-      {hint && !connected && !(embedded && signInSetup) ? (
-        // In the status region, so it is announced when it appears.
-        <span className="text-xs text-muted-foreground" data-agent-hint>
-          {signInSetup ? (
-            `Nothing yet? ${signInSetup.check}`
-          ) : tokenInConfigOf(client) ? (
-            `Nothing yet? Check that the gitranks entry in ${name}'s MCP config holds your latest token, then ${ANTIGRAVITY_RELOAD} and ask again.`
-          ) : (
-            <>
-              Nothing yet? The variable must be set where {name} runs. In that terminal,{' '}
-              <code className="font-mono">{mcpTokenCheckOf(os)}</code> should print your token. If it prints nothing,
-              open a new terminal, check again, and start {name} from there.{' '}
-              {client === 'claude-code'
-                ? 'If you made a new token since you added GitRanks, run the setup again: Claude Code keeps the token it read then.'
-                : `If you made a new token since, restart ${name}, so it reads the new one.`}
-            </>
-          )}
-        </span>
-      ) : null}
-      {connected && stay && !proof && finishSetup ? (
-        <p className="text-sm" data-agent-next="finish-setup">
-          Your agent is connected.{' '}
-          <Link
-            href={GETTING_IN_PATHS.contributeStart}
-            prefetch={false}
-            className="font-semibold text-link hover:underline"
-          >
-            Finish setting up
-          </Link>{' '}
-          to take issues on Contribute, or pick an issue on{' '}
-          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
-            Learn
-          </Link>{' '}
-          and press Start.
-        </p>
-      ) : null}
-      {connected && stay && !proof && !finishSetup ? (
-        <p className="text-sm" data-agent-next="">
-          Next, pick an issue on{' '}
-          <Link href={WORKSPACE_PATHS.contribute} prefetch={false} className="font-semibold text-link hover:underline">
-            Contribute
-          </Link>{' '}
-          or{' '}
-          <Link href={PICK_ISSUE_PATHS.learn} prefetch={false} className="font-semibold text-link hover:underline">
-            Learn
-          </Link>{' '}
-          and press Start.
-        </p>
-      ) : null}
-    </div>
-  );
 
   if (embedded) {
     // Inside another page, under its "Connect your agent": the agent, its setup, then the wait for its call.
@@ -585,8 +772,12 @@ export function AgentConnectView({
         data-agent-stage={stage}
       >
         <h2 id={`${id}-a2`} ref={connectHeading} tabIndex={-1} className={cn(cardTitle, 'outline-none')}>
-          2 · Connect GitRanks to {name}
+          2 · Add GitRanks to {name}
         </h2>
+        {/* Mounted from the start, so the call is announced when step 3 drops its status block for a page that stays. */}
+        <p role="status" aria-live="polite" className="sr-only" data-agent-connected-status>
+          {connected && stay && !proof ? `${name} is connected to GitRanks.` : ''}
+        </p>
         {connectBody}
         {errorBlock}
       </section>
@@ -609,10 +800,15 @@ export function AgentConnectView({
             <CodeBlock label={proof ? 'Prompt for your agent' : `Prompt for ${name}`} copyLabel="Copy the prompt" wrap>
               {proof ? proof.prompt : AGENT_FIRST_PROMPT}
             </CodeBlock>
-            {waitStatus}
+            {/* Connected and staying: step 2 says so, and the prompt and the buttons are what comes next. */}
+            {connected && stay && !proof ? nextStep : waitStatus}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Comes next, once GitRanks is added to {name}.</p>
+          <p className="text-sm text-muted-foreground">
+            {signInSetup
+              ? `Comes next, once ${name} is signed in to GitRanks.`
+              : `Comes next, once GitRanks is added to ${name}.`}
+          </p>
         )}
       </section>
     </div>
@@ -623,24 +819,59 @@ export function AgentConnectView({
  * B1 with its state: the token lives in this component's memory alone, never in storage or the URL. While a token is
  * live and the page is shown, it asks every 3s whether the agent has called; once it has, the token is taken off the
  * page (which the router may keep, hidden) and the page goes on to B2 in its place, the layout read again for the tabs.
- * For an account already in the workspace the page stays instead, and says the next step. `embedded`, it tells
+ * For an account already in the workspace the page stays instead: step 2 says the agent is connected, step 3 shows the
+ * prompt. `embedded`, it tells
  * `onConnected`, and the page around it goes on in place. `tokens` is `undefined` while the API does not answer them.
  */
-export function AgentConnect({
-  onboarded,
-  finishSetup = false,
-  tokens,
-  proof = null,
-  signIn = false,
-  openedAt = null,
-  embedded = false,
-  keyLink = true,
-  onConnected,
-  onAdded,
-  connectSource,
-  withVsCode = false,
-  variant = null,
-}: {
+export function AgentConnect(props: AgentConnectProps) {
+  const { openedAt = null, embedded = false } = props;
+  // The server's clock less this one, from when the page first opened: a start over waits from the server's now.
+  const skew = useRef<number | null>(null);
+  useEffect(() => {
+    skew.current ??= openedAt ? Date.parse(openedAt) - Date.now() : 0;
+  }, [openedAt]);
+  // Each start over draws the steps afresh, from the agent picked (if any), waiting for a call after it. The time is
+  // kept, not read from `openedAt` again: the workspace reads the page again when the account changes, and a sign-in's
+  // Allow is such a change, so a later `openedAt` would pass the very use it marks and the page would wait on.
+  const [run, setRun] = useState<{ n: number; since: string | null; client?: McpClient; connectedBefore?: boolean }>({
+    n: 0,
+    since: openedAt,
+  });
+  // An agent connected on this page: the account is onboarded from then on, whatever the props read before say (the
+  // page that stays reads them no more), so a later run waits for its own agent's sign-in, not the onboarded stamp.
+  const connectedHere = useRef(false);
+  const onRunConnected = useCallback(() => {
+    connectedHere.current = true;
+  }, []);
+  const startOver = useCallback((client?: McpClient) => {
+    const since = new Date(Date.now() + (skew.current ?? 0)).toISOString();
+    const connectedBefore = connectedHere.current;
+    setRun(({ n }) => ({ n: n + 1, since, client, connectedBefore }));
+  }, []);
+  // The router keeps a page it leaves, hidden, and shows it again on the way back ("Connect another agent" in
+  // Settings): shown again after an agent connected, the page starts over rather than at that agent. Before a
+  // connect it stays as it was, a token made on it included. Embedded, the page around it holds where the steps stand.
+  const shownBefore = useRef(false);
+  useEffect(() => {
+    if (embedded) return;
+    if (shownBefore.current && connectedHere.current) startOver();
+    shownBefore.current = true;
+  }, [embedded, startOver]);
+
+  return (
+    <AgentConnectSteps
+      key={run.n}
+      {...props}
+      onboarded={props.onboarded || run.connectedBefore === true}
+      since={run.since}
+      startClient={run.client}
+      onStartOver={startOver}
+      onRunConnected={onRunConnected}
+    />
+  );
+}
+
+type AgentConnectProps = {
   /** Onboarded already (a key, or another agent): the new token's first use is what the page waits for. */
   onboarded: boolean;
   /**
@@ -668,15 +899,40 @@ export function AgentConnect({
   onAdded?: (client: McpClient) => void;
   /** Where the connect is counted from, in place of the click that led here. */
   connectSource?: ContributeSource;
-  /** VS Code is one of the agents to pick (the page of one issue, from Learn and Contribute alike). */
-  withVsCode?: boolean;
   /** Embedded, signing in: another page's own words and parts (`AgentConnectViewProps.variant`). */
   variant?: AgentConnectVariant | null;
+};
+
+/** The steps of one run of the page: `AgentConnect` draws them afresh on a start over. */
+function AgentConnectSteps({
+  onboarded,
+  finishSetup = false,
+  tokens,
+  proof = null,
+  signIn = false,
+  since,
+  startClient,
+  onStartOver,
+  onRunConnected,
+  embedded = false,
+  keyLink = true,
+  onConnected,
+  onAdded,
+  connectSource,
+  variant = null,
+}: AgentConnectProps & {
+  /** A sign-in used after this is the agent calling: when the page first opened, or when it started over. */
+  since: string | null;
+  /** The agent picked when the page started over: the page starts at it, focus on step 2. */
+  startClient?: McpClient;
+  onStartOver: (client?: McpClient) => void;
+  /** The agent has called: the runs after this one wait for their own agent. */
+  onRunConnected: () => void;
 }) {
   const goTo = useOnboardedPush();
   // Mid-setup: the newest token the agent has not called with is the one the user came back to.
   const unused = onboarded ? undefined : unusedTokenOf(tokens);
-  const [client, setClient] = useState<McpClient>('claude-code');
+  const [client, setClient] = useState<McpClient>(startClient ?? 'claude-code');
   const [os, setOs] = useState<McpOs>('mac');
   const [detectedOs, setDetectedOs] = useState<McpOs | null>(null);
   // A name the user wrote for the next token; the client and the OS until they do.
@@ -694,7 +950,11 @@ export function AgentConnect({
   const [hint, setHint] = useState(false);
   // With a variant: long without a call once the setup is done.
   const [late, setLate] = useState(false);
-  const [focus, setFocus] = useState<AgentFocus | null>(null);
+  // An install link's button, or its setup by hand, was pressed: the page waits for the sign-in from then on.
+  const [watching, setWatching] = useState(false);
+  const [byHand, setByHand] = useState(false);
+  // Started over for an agent picked: the picker it was pressed in is drawn afresh, so focus goes on to step 2.
+  const [focus, setFocus] = useState<AgentFocus | null>(startClient ? { target: 'connect', n: 1 } : null);
   // Live tokens: those listed, and those made or revoked here since.
   const [live, setLive] = useState(personalTokensOf(tokens).length);
   const [working, startTransition] = useTransition();
@@ -702,9 +962,13 @@ export function AgentConnect({
   const watchId = madeId ?? pending?.id ?? null;
   // The sign-in path, while no token is made or waiting here.
   const viaSignIn = signIn && !madeId && !pending && !revokedOnly && !replaced;
-  // Its setup done: the page waits for the agent's first call, with no token to watch.
-  const watchSignIn = viaSignIn && stage === 'added';
-  const moveFocus = (target: AgentFocus['target']) => setFocus((last) => ({ target, n: (last?.n ?? 0) + 1 }));
+  // Its setup done, or an install link's button pressed: the page waits for the agent's first call, with no token.
+  const waitingOn = stage === 'added' || (viaSignIn && watching);
+  const watchSignIn = viaSignIn && waitingOn;
+  const moveFocus = useCallback(
+    (target: AgentFocus['target']) => setFocus((last) => ({ target, n: (last?.n ?? 0) + 1 })),
+    [],
+  );
 
   const clientRef = useRef(client);
   clientRef.current = client;
@@ -717,6 +981,7 @@ export function AgentConnect({
       setShown(null);
       setConnected(true);
     });
+    onRunConnected();
     // Another page's connect (a variant) is not Contribute's: it is not counted there, and leaves its click alone.
     if (!proof && !variant) reportContributeConnect('agent', connectSource);
     if (embedded) {
@@ -732,7 +997,7 @@ export function AgentConnect({
         : (withFlowWayBack(GETTING_IN_PATHS.contributeIssue, flowWayBackHereOf()) as Route),
       { replace: true },
     );
-  }, [goTo, proof, embedded, onboarded, finishSetup, onConnected, connectSource, variant]);
+  }, [goTo, proof, embedded, onboarded, finishSetup, onConnected, connectSource, variant, onRunConnected]);
 
   useEffect(() => {
     const detected = mcpOsOf(typeof navigator === 'undefined' ? null : (navigator as NavigatorLike));
@@ -755,7 +1020,7 @@ export function AgentConnect({
       if (stopped || asking || document.visibilityState !== 'visible') return;
       asking = true;
       try {
-        const result = await readAgentConnected({ tokenId: watchId, onboarded, since: watchId ? null : openedAt });
+        const result = await readAgentConnected({ tokenId: watchId, onboarded, since: watchId ? null : since });
         if (!stopped && result.ok && result.data) {
           stop();
           goOn();
@@ -769,25 +1034,39 @@ export function AgentConnect({
     const timer = setInterval(ask, AGENT_POLL_MS);
     void ask();
     return stop;
-  }, [watchId, watchSignIn, openedAt, onboarded, goOn]);
+  }, [watchId, watchSignIn, since, onboarded, goOn]);
+
+  // Connected while waiting under an install link's steps, whose block is gone now: focus goes to step 3, the prompt.
+  useEffect(() => {
+    if (connected && watching) moveFocus('hello');
+  }, [connected, watching, moveFocus]);
 
   // Long without a call once the setup is done: the hint.
   useEffect(() => {
-    if (stage !== 'added') return;
+    if (!waitingOn) return;
     const timer = setTimeout(() => setHint(true), AGENT_HINT_MS);
-    return () => clearTimeout(timer);
-  }, [stage]);
+    return () => {
+      clearTimeout(timer);
+      setHint(false);
+    };
+  }, [waitingOn]);
 
   // With a variant, longer still: the late line, until the setup is shown again.
   const lateMs = variant?.late.ms ?? null;
   useEffect(() => {
-    if (stage !== 'added' || lateMs === null) return;
+    if (!waitingOn || lateMs === null) return;
     const timer = setTimeout(() => setLate(true), lateMs);
     return () => {
       clearTimeout(timer);
       setLate(false);
     };
-  }, [stage, lateMs]);
+  }, [waitingOn, lateMs]);
+
+  // The first press of an install link's buttons is the person setting it up: the page around hears it as "I added it".
+  const startWatching = () => {
+    if (!watching) onAdded?.(client);
+    setWatching(true);
+  };
 
   const create = () =>
     startTransition(async () => {
@@ -839,7 +1118,18 @@ export function AgentConnect({
   return (
     <AgentConnectView
       client={client}
-      onClient={setClient}
+      onClient={(next) => {
+        // Connected, then another agent picked: the page starts over for it, the agent connected before not counted.
+        if (connected && !embedded && next !== client) {
+          onStartOver(next);
+          return;
+        }
+        setClient(next);
+        setByHand(false);
+        // Pressed for one agent, then another picked: the page around names the agent picked now.
+        if (watching && next !== client) onAdded?.(next);
+        setWatching(false);
+      }}
       stage={stage}
       shown={shown?.token ?? null}
       pending={pending}
@@ -879,9 +1169,21 @@ export function AgentConnect({
       finishSetup={finishSetup}
       tokenName={customName ?? tokenName}
       onTokenName={setCustomName}
-      clients={withVsCode ? MCP_CLIENTS_WITH_VS_CODE : MCP_CLIENTS}
       variant={variant}
       late={late}
+      watching={watching}
+      byHand={byHand}
+      onInstall={() => {
+        setByHand(false);
+        startWatching();
+      }}
+      onByHand={() => {
+        // A tab stays picked when picked again; the button beside an install link opens and closes its steps.
+        setByHand((open) => (mcpSignInSetupOf(client, os).tabs ? true : !open));
+        startWatching();
+      }}
+      onPickInstall={() => setByHand(false)}
+      onWeb={startWatching}
     />
   );
 }

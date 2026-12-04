@@ -39,11 +39,13 @@ export function PlanLive({ plan, zone }: { plan: InterviewPlanPage; zone?: strin
   const [reading, setReading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [stoppedNow, setStoppedNow] = useState(false);
-  const [now] = useState(() => new Date());
+  // Read once the page is up: the page is drawn ahead of any request, when the clock may not be read.
+  const [now, setNow] = useState<Date | null>(null);
   const company = plan.company.slug;
   const slug = plan.slug;
 
   useEffect(() => {
+    setNow(new Date());
     const { asked, clean } = startAsked();
     if (asked) window.history.replaceState(window.history.state, '', clean);
     if (!hasSessionHint(document.cookie)) {

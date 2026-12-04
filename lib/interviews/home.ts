@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { lowerFirst } from './home-search';
-import { interviewLessonPath, interviewPlanPath } from './paths';
+import { interviewPlanPath, isProjectKey, rowNextPathOf } from './paths';
 import type {
   InterviewCompanyCard,
   InterviewPlanCard,
@@ -93,7 +93,10 @@ export type PlanBox = {
   round: string;
   /** "Round 2 is done." when the person just finished one; empty otherwise. */
   done: string;
-  /** The next thing: its name, how many lessons ("11 lessons", empty at zero) and where it opens. None when unknown. */
+  /**
+   * The next thing: its name, how many lessons ("11 lessons", empty at zero, "a project" for a project) and where it
+   * opens. None when unknown.
+   */
   next: { name: string; lessons: string; href: Route } | null;
   plan: Route;
 };
@@ -105,8 +108,13 @@ export function planBoxOf(row: InterviewPlanRow): PlanBox {
   const next = row.next
     ? {
         name: row.next.itemName,
-        lessons: row.next.lessons ? count(row.next.lessons, 'lesson', 'lessons') : '',
-        href: row.next.lesson ? interviewLessonPath(row.next.lesson, company.slug, slug) : plan,
+        // A project is named as one, as the row on Learn home and My interviews do.
+        lessons: isProjectKey(row.next.item)
+          ? 'a project'
+          : row.next.lessons
+            ? count(row.next.lessons, 'lesson', 'lessons')
+            : '',
+        href: rowNextPathOf(company.slug, slug, row.next),
       }
     : null;
   return {
@@ -149,7 +157,7 @@ export const HOME_QUESTIONS: { question: string; answer: string }[] = [
   {
     question: 'How do you know what a company asks?',
     answer:
-      'We read the company’s own pages and what candidates report in public. A fact from candidates is used only when at least two reports from different places say it. Every fact says who states it and opens its sources.',
+      'We read the company’s own pages and what candidates report in public. A fact from candidates is used only when at least two reports from the last two years, from different places, say it. Every fact says who states it and opens its sources.',
   },
   {
     question: 'Does anyone see which interview I prepare for?',

@@ -64,10 +64,7 @@ export const BUILD_AGENT_VARIANT: AgentConnectVariant = {
   late: {
     ms: BUILD_START_LATE_MS,
     title: (name) => `${name} has not called GitRanks after 10 minutes.`,
-    text: (client, check) =>
-      client === 'claude-code'
-        ? 'Check that it is running, type /mcp in it and see that gitranks is listed, then choose Authenticate. This page moves on by itself when the call comes.'
-        : `Check that it is running. ${check} This page moves on by itself when the call comes.`,
+    text: (_client, check) => `Check that it is running. ${check} This page moves on by itself when the call comes.`,
   },
 };
 

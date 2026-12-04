@@ -27,7 +27,10 @@ vi.mock('next-auth/react', () => ({ signIn }));
 const { PlanView } = await import('./plan-view');
 const { PLAN_SEND_FAILED } = await import('./plan-box');
 const { planBoxOf } = await import('@/lib/interviews/plan');
-const { northwindSeniorPlan, tallgrassSrePlan } = await import('@/lib/interviews/__fixtures__/plans');
+const { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } = await import(
+  '@/lib/interviews/__fixtures__/plans'
+);
+const { seniorNextProject } = await import('@/lib/interviews/__fixtures__/mine');
 const {
   seniorFinished,
   seniorFinishedReviewDue,
@@ -177,6 +180,26 @@ describe("a plan's page for a visitor", () => {
     );
   });
 
+  it('marks a thin round after the interviews as a thin round is marked, written from its own sources', async () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    await draw({ ...northwindSeniorPlan, after: [{ ...committee, thin: true }, ...rest] }, null);
+    const thin = [...host.querySelectorAll('[data-plan-after-thin]')].map(text);
+    expect(thin).toHaveLength(1);
+    expect(thin[0]).toMatch(/^Thin: this round rests on .+\.$/);
+    expect(host.querySelector(`[data-plan-after="${committee.key}"] [data-plan-after-thin]`)).not.toBeNull();
+  });
+
+  it("says why a round after the interviews is thin when its sources' dates made it so", async () => {
+    const [committee, ...rest] = northwindSeniorPlan.after;
+    await draw(
+      { ...northwindSeniorPlan, after: [{ ...committee, thin: true, thinReason: 'one_site' }, ...rest] },
+      null,
+    );
+    expect([...host.querySelectorAll('[data-plan-after-thin]')].map(text)).toEqual([
+      'Thin: only one site has recent reports on this round.',
+    ]);
+  });
+
   it('opens a closed round in place, with its items and its details', async () => {
     await draw(northwindSeniorPlan, null);
     await press(text(row(3)?.querySelector('button')), row(3) ?? undefined);
@@ -279,6 +302,22 @@ describe('a smaller company', () => {
     await press('Details and sources', systems);
     expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
       'Thin: this round rests on one report and one guide.',
+    );
+  });
+
+  it("gives the reason in a thin round's details when its sources' dates made it thin", async () => {
+    const plan = {
+      ...tallgrassSrePlan,
+      rounds: tallgrassSrePlan.rounds.map((round) =>
+        round.number === 3 ? { ...round, thinReason: 'aged' as const } : round,
+      ),
+    };
+    await draw(plan, null);
+    const systems = row(3) ?? undefined;
+    await press(text(systems?.querySelector('button')), systems);
+    await press('Details and sources', systems);
+    expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
+      'Thin: the reports on this round are more than two years old.',
     );
   });
 
@@ -468,5 +507,30 @@ describe('stopping a plan', () => {
     await draw(northwindSeniorPlan, { ...stopped, rounds: tallgrassStarted.rounds.slice(0, 0) }, { stoppedNow: true });
     expect(text(box())).toBe('You stopped this plan 27 Nov It is no longer among your plans. Start this plan again');
     expectCleanCopy();
+  });
+});
+
+describe('a plan with a project item', () => {
+  it('draws the project as a row of its round, which opens its page in Build', async () => {
+    await draw(northwindWithProject, seniorNextProject);
+    const item = host.querySelector('[data-round-item="project/rate-limiter"]');
+    expect(text(item)).toContain('Build a rate limiter');
+    expect(text(item)).toContain('a project, with your agent');
+    expect(text(item)).toContain('12 steps');
+    expect(item?.querySelector('a')?.getAttribute('href')).toBe('/build/rate-limiter');
+  });
+
+  it("lists a closed round's project after its lessons, as 'Project:'", async () => {
+    await draw(northwindWithProject, null);
+    expect(text(row(4))).toContain('Project: Build a rate limiter');
+    expect(text(row(4))).not.toContain('Build: ');
+  });
+
+  it('names the project next in the box, and its one button opens it in Build', async () => {
+    await draw(northwindWithProject, seniorNextProject);
+    const box = host.querySelector('[aria-label="What to do now"]');
+    expect(text(box)).toContain('Next: Build a rate limiter, a project Open the project');
+    const open = [...(box?.querySelectorAll('a') ?? [])].find((link) => link.textContent === 'Open the project');
+    expect(open?.getAttribute('href')).toBe('/build/rate-limiter');
   });
 });

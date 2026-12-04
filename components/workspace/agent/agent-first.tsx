@@ -84,7 +84,7 @@ function signMarkOf(signs: AgentFirstSigns): 'contribute' | 'learn' | 'none' {
  */
 export function AgentFirst({ signs }: { signs: AgentFirstSigns }) {
   const own: Fact[] = [
-    { label: 'Where it runs', text: 'On your computer: Claude Code, Codex CLI, Cursor, Gemini CLI and others.' },
+    { label: 'Where it runs', text: 'On your computer: Claude, Codex, Cursor, Gemini and others.' },
     { label: 'What it costs', text: 'Nothing here. It works with the plan you already pay for.' },
     { label: 'What it is for', text: 'Contribute and Learn' },
     { label: 'Setup', text: 'About a minute' },

@@ -202,8 +202,8 @@ describe('the Start page, waiting for the agent', () => {
     await click('[data-fake-connect]');
     expect(actions.readStartPageIssue).toHaveBeenCalledWith(START_REF.repo, START_REF.issue, 'fix');
     expect(stage()).toBe('waiting');
-    expect(container.textContent).toContain('Codex CLI is connected. Its last call was a moment ago.');
-    expect(container.textContent).toContain('2 · Paste this in Codex CLI');
+    expect(container.textContent).toContain('Codex is connected. Its last call was a moment ago.');
+    expect(container.textContent).toContain('2 · Paste this in Codex');
   });
 
   it('connects in lesson mode as Learn’s start page did, and opens the lesson the second ask names', async () => {

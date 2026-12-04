@@ -50,6 +50,7 @@ import {
   isProjectCourse,
   learnersOf,
   learnersWords,
+  listedCoursesOf,
   markedTextOf,
   mineBySlugOf,
   passesFilter,
@@ -487,6 +488,11 @@ describe('all courses', () => {
       'Every example comes in Python, Go and Ruby.',
     );
     expect(topicLanguagesLineOf([{ languages: [] }])).toBe('Each one works in any language.');
+    // Shell and Python together: each example is in one of them, not in both.
+    expect(topicLanguagesLineOf([{ languages: ['shell', 'python'] }])).toBe('Each example comes in Shell or Python.');
+    expect(topicLanguagesLineOf([{ languages: seven }, { languages: seven }, { languages: ['shell', 'python'] }])).toBe(
+      'Most courses show their examples in seven languages. Others use Shell or Python, one per example.',
+    );
   });
 
   it('finds courses by name or kind, then live lessons by name', () => {
@@ -588,5 +594,14 @@ describe("whether a course is the person's own", () => {
     expect(courseBoxesOf(algorithmsCourse, planOnly).middle).toEqual({ kind: 'check' });
     // Started, the same lessons keep the review's place.
     expect(courseBoxesOf(algorithmsCourse, { ...planOnly, started: true }).middle).toEqual({ kind: 'review-none' });
+  });
+});
+
+describe('the courses a list shows', () => {
+  it('leaves out a course with no published lesson yet, so no list says "0 lessons"', () => {
+    const drafts = { slug: 'inside-a-project', lessons: 0 };
+    const live = { slug: 'algorithms', lessons: 86 };
+    expect(listedCoursesOf([live, drafts])).toEqual([live]);
+    expect(listedCoursesOf([])).toEqual([]);
   });
 });

@@ -46,7 +46,7 @@ describe('the MCP docs, sign-in first', () => {
     expect(plain).toContain('/mcp auth gitranks');
     expect(html).toContain('id="claude-app"');
     expect(plain).toContain('Add custom connector');
-    expect(plain).toContain('"servers"');
+    expect(plain).toContain('~/.copilot/mcp-config.json');
     // Five agents and VS Code fold their token setup; claude.ai signs in only.
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
     expect(html).not.toContain('data-token-only');
@@ -160,7 +160,7 @@ describe('the MCP docs, one click and more clients', () => {
     const codex = html.slice(html.indexOf('id="codex"'), html.indexOf('id="cursor"'));
     const line =
       'In the Codex app or the IDE extension: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
-    expect(text(codex)).toContain(`codex mcp add gitranks --url https://mcp.gitranks.com/mcp codex mcp login gitranks`);
+    expect(text(codex)).toContain('codex mcp add gitranks --url https://mcp.gitranks.com/mcp');
     expect(text(codex).split(line)).toHaveLength(2);
     expect(codex.indexOf(line)).toBeLessThan(codex.indexOf('data-token-fold'));
   });

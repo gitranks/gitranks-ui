@@ -1,7 +1,7 @@
 import type { CourseCompanyUse } from './courses-interviews';
 import type { LearnCourseGroup, LearnDepth, LearnGroupLesson, LearnLessonLevel, LearnLessonLink } from './lesson-page';
 import { SETUP_LANGUAGES } from './setup';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * A course and the list of courses, as everyone reads them and as a learner's own side marks them: the rules the pages
@@ -745,11 +745,20 @@ export const PROJECT_SECTION = {
 const projectLanguageNameOf = (project: Pick<LearnCourseProject, 'language'>) =>
   project.language ? languageNameOf(project.language) : null;
 
-/** "all seven languages" for Learn's seven; the names for any other list ("Python and JavaScript", "Shell"). */
-const examplesInWords = (languages: readonly string[], all = 'all ') =>
-  languages.length === SETUP_LANGUAGES.length && SETUP_LANGUAGES.every((language) => languages.includes(language))
-    ? `${all}seven languages`
-    : languageListOf(languages);
+/**
+ * "all seven languages" for Learn's seven; "Shell or Python, one per example" for a course whose examples are each in
+ * one of its languages; the names for any other list ("Python and JavaScript", "Shell").
+ */
+const examplesInWords = (languages: readonly string[], all = 'all ') => {
+  if (
+    languages.length === SETUP_LANGUAGES.length &&
+    SETUP_LANGUAGES.every((language) => languages.includes(language))
+  ) {
+    return `${all}seven languages`;
+  }
+  if (isOneOfTopicLanguages(languages)) return `${languages.map(languageNameOf).join(' or ')}, one per example`;
+  return languageListOf(languages);
+};
 
 /** "Python", "Python and JavaScript", "Python, JavaScript and Go". */
 const languageListOf = (languages: readonly string[]) => {
@@ -774,6 +783,9 @@ export function topicLanguagesLineOf(topics: readonly Pick<LearnCourseCard, 'lan
   }
   const sorted = [...counts.values()].sort((a, b) => b.count - a.count);
   if (!sorted.length) return 'Each one works in any language.';
+  if (sorted.length === 1 && isOneOfTopicLanguages(sorted[0].languages)) {
+    return `Each example comes in ${sorted[0].languages.map(languageNameOf).join(' or ')}.`;
+  }
   if (sorted.length === 1) return `Every example comes in ${examplesInWords(sorted[0].languages)}.`;
   // ", or " between the other ways, so two sets never run together; "Most" counts every topic course.
   const ways = sorted.map((way) => examplesInWords(way.languages, ''));
@@ -948,3 +960,10 @@ export function courseBarLabelOf(
   ].filter((part) => part !== null);
   return `${countWords(mine.learned)}${of} learned${more.length ? `: ${more.join(', ')}` : ''}`;
 }
+
+/**
+ * The courses a list shows: a course with no published lesson yet (every lesson a draft) is left out until one is
+ * published, so no list says "0 lessons". Its own page still answers.
+ */
+export const listedCoursesOf = <T extends Pick<LearnCourseCard, 'lessons'>>(courses: readonly T[]): T[] =>
+  courses.filter((course) => course.lessons > 0);

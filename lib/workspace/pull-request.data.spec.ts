@@ -36,6 +36,39 @@ describe("the pull request's reads", () => {
     await expect(data.loadPullRequestPage(REF)).resolves.toBeUndefined();
   });
 
+  it("logs a page's own read that did not load with the fix and what went wrong, never a fix that is not theirs", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    graphqlDirect.mockRejectedValueOnce(
+      new Error(
+        JSON.stringify([
+          { message: 'down', path: ['pullRequestApproval'], extensions: { code: 'SERVICE_UNAVAILABLE' } },
+        ]),
+      ),
+    );
+    await expect(data.loadPullRequestApproval(REF)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenLastCalledWith(
+      'Approve read failed for acme/widgets#42 (A_1): pullRequestApproval [SERVICE_UNAVAILABLE]',
+    );
+    graphqlDirect.mockResolvedValueOnce({ pullRequestApproval: { title: 'T' } });
+    await expect(data.loadPullRequestApproval(REF)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenLastCalledWith('Approve not drawn for acme/widgets#42 (A_1): an answer it cannot read');
+    graphqlDirect.mockResolvedValueOnce({ pullRequestPage: { attemptId: 'A_1' } });
+    await expect(data.loadPullRequestPage(REF)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenLastCalledWith(
+      'Pull request page not drawn for acme/widgets#42 (A_1): an answer it cannot read',
+    );
+    graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502: Bad Gateway'));
+    await expect(data.loadPullRequestPage(REF)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenLastCalledWith(
+      'Pull request page read failed for acme/widgets#42 (A_1): GraphQL error! 502: Bad Gateway',
+    );
+    warn.mockClear();
+    graphqlDirect.mockResolvedValueOnce({ pullRequestApproval: null });
+    await expect(data.loadPullRequestApproval(REF)).resolves.toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('gives each read a time limit, so a slow answer never holds the page', async () => {
     graphqlDirect.mockResolvedValue({});
     await data.loadPullRequestPage(REF);

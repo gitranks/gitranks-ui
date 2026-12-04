@@ -9,6 +9,7 @@ import {
   currentLabels,
   initialTableState,
   type LoadContributorsPage,
+  showMoreWaits,
   tableStatus,
 } from './pulse-contributors-table.state';
 import { useHydrated } from './use-hydrated';
@@ -284,7 +285,7 @@ export const ContributorsTableView: FC<ContributorsTableViewProps> = ({
           {rows.some(hasUncountedLines) && <span>— {UNCOUNTED_NOTE}</span>}
         </span>
         {interactive && canShowMore(state) && status !== 'error' && (
-          <Button variant="outline" size="sm" onClick={onShowMore} disabled={state.live && !!state.pending}>
+          <Button variant="outline" size="sm" onClick={onShowMore} disabled={showMoreWaits(state)}>
             Show more
           </Button>
         )}

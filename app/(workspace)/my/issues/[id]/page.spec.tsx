@@ -128,7 +128,7 @@ describe('the page of one issue at /my/issues/[id]', () => {
   it('shows the issue in full with the agent that called, and the hold with its end', async () => {
     data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
     const html = text(await issuePageAt());
-    expect(html).toContain('Claude Code is connected');
+    expect(html).toContain('Claude is connected');
     expect(html).toContain('Held for you');
     expect(html).toContain('Not for me');
   });
@@ -364,7 +364,7 @@ describe('the page of one issue from Contribute: an issue kept for learners', ()
     data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
     const html = text(await issuePageAt({ from: 'contribute' }));
     expect(html).toContain('This issue is kept for learners.');
-    expect(html).not.toContain('Claude Code is connected');
+    expect(html).not.toContain('Claude is connected');
   });
 
   it('leads a person who uses Learn to the same issue in Learn; others get no such link', async () => {

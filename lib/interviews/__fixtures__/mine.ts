@@ -11,7 +11,7 @@ import type {
   InterviewsMyHome,
 } from '../types';
 import { northwindMidSoftwareEngineerCard, northwindSeniorSoftwareEngineerCard, tallgrassSreCard } from './companies';
-import { northwindSeniorPlan, tallgrassSrePlan } from './plans';
+import { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } from './plans';
 
 /*
  * A made-up person on the two plans, in each state the designs draw: not started (with lessons learned before),
@@ -20,7 +20,8 @@ import { northwindSeniorPlan, tallgrassSrePlan } from './plans';
 
 /** An item for the person, with its first `done` lessons learned. */
 const itemMine = (item: InterviewItem, done: number): InterviewItemMine => {
-  if (item.type !== 'lessons') return { key: item.key, done: 0, of: 0, next: null, lessons: [] };
+  // A project is built or not: one of the person's builds of it is Built.
+  if (item.type !== 'lessons') return { key: item.key, done: Math.min(done, 1), of: 1, next: null, lessons: [] };
   const slugs = [
     item.first,
     ...Array.from({ length: item.lessons - 1 }, (_, index) => `${item.group.slug}-${index + 2}`),
@@ -51,7 +52,7 @@ const roundsOf = (plan: InterviewPlanPage, learned: Record<string, number>) =>
 /** Every lesson of a plan learned. */
 const allOf = (plan: InterviewPlanPage) =>
   Object.fromEntries(
-    plan.rounds.flatMap((one) => one.items.map((item) => [item.key, item.type === 'lessons' ? item.lessons : 0])),
+    plan.rounds.flatMap((one) => one.items.map((item) => [item.key, item.type === 'lessons' ? item.lessons : 1])),
   );
 
 const mine = (fields: Partial<InterviewPlanMine> & Pick<InterviewPlanMine, 'state' | 'rounds'>): InterviewPlanMine => ({
@@ -230,4 +231,35 @@ export const nextAfterRound: InterviewNext = {
 export const nextAfterPlan: InterviewNext = {
   done: { kind: 'plan', name: northwindSeniorPlan.name, lessons: northwindSeniorPlan.lessons },
   mine: seniorFinished,
+};
+
+/** Rounds 1 to 3 done on the plan with a project: the next thing is the rate limiter, first in round 4. */
+export const seniorNextProject = mine({
+  state: 'in_progress',
+  startedAt: '2026-11-20T09:00:00.000Z',
+  here: 4,
+  rounds: roundsOf(northwindWithProject, {
+    'interview-skills/telling-your-story': 6,
+    'algorithms/hash-maps': 9,
+    'algorithms/graphs': 11,
+    'algorithms/dynamic-programming': 12,
+    'interview-skills/thinking-aloud': 5,
+  }),
+  next: { round: design.key, item: 'project/rate-limiter', lesson: null },
+});
+
+/** The same plan as a row: the next thing is a project. */
+export const projectRow: InterviewPlanRow = {
+  ...seniorRow,
+  plan: { ...seniorRow.plan, projects: 1 },
+  here: 4,
+  rounds: seniorNextProject.rounds.map(({ key, state }) => ({ key, state })),
+  next: {
+    round: design.key,
+    roundName: design.title,
+    item: 'project/rate-limiter',
+    itemName: 'Build a rate limiter',
+    lessons: 0,
+    lesson: null,
+  },
 };

@@ -40,6 +40,32 @@ describe('highlightCodes', () => {
     expect(code.lines[0].length).toBeGreaterThan(1);
   }, 20_000);
 
+  it('highlights Swift and Kotlin', async () => {
+    const codes = [
+      { language: 'swift', code: 'let total = 3 // items\n' },
+      { language: 'kotlin', code: 'val total = 3 // items\n' },
+    ];
+    const highlighted = await highlightCodes(codes);
+    expect(highlighted.map((code) => code.language)).toEqual(['swift', 'kotlin']);
+    for (const [index, code] of highlighted.entries()) {
+      expect(text(code.lines)).toEqual([codes[index].code.trimEnd()]);
+      expect(code.lines[0].length).toBeGreaterThan(1);
+    }
+  }, 20_000);
+
+  it('highlights TypeScript with JSX, telling the tags from the code', async () => {
+    const [code] = await highlightCodes([{ language: 'tsx', code: 'const b = <button onClick={go}>Save</button>;\n' }]);
+    expect(code.language).toBe('tsx');
+    expect(text(code.lines)).toEqual(['const b = <button onClick={go}>Save</button>;']);
+    // The tsx grammar colours both tag names alike, apart from the attribute; TypeScript's alone does not.
+    const tags = code.lines[0].filter((token) => token.text.trim() === 'button');
+    const attribute = code.lines[0].find((token) => token.text.trim() === 'onClick');
+    expect(tags).toHaveLength(2);
+    expect(tags[0].light).toMatch(/^#[0-9a-f]{6}$/);
+    expect(tags[1].light).toBe(tags[0].light);
+    expect(attribute?.light).not.toBe(tags[0].light);
+  }, 20_000);
+
   it('sends a language it does not know as plain lines', async () => {
     const highlighted = await highlightCodes([{ language: 'cobol', code: 'DISPLAY "HI".\nSTOP RUN.' }]);
     expect(highlighted).toEqual([{ language: 'cobol', lines: [[{ text: 'DISPLAY "HI".' }], [{ text: 'STOP RUN.' }]] }]);

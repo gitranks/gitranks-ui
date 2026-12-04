@@ -124,6 +124,14 @@ describe("a round's words", () => {
     expect(roundCountWordsOf('1-3')).toBe('1 to 3 rounds');
     expect(roundCountWordsOf('0-1')).toBe('Up to 1 round');
     expect(roundCountWordsOf('0-2')).toBe('Up to 2 rounds');
+    // As the content sends a count from zero: the same words.
+    expect(roundCountWordsOf('Up to 1')).toBe('Up to 1 round');
+    expect(roundCountWordsOf('up to 3')).toBe('Up to 3 rounds');
+    expect(roundSizeWordsOf({ count: 'Up to 1', minutes: null })).toBe('Up to 1 round');
+    expect(roundSizeWordsOf({ count: 'Up to 3', minutes: '45' })).toBe('Up to 3 rounds, 45 minutes each');
+    // Never a zero.
+    expect(roundCountWordsOf('Up to 0')).toBeNull();
+    expect(roundSizeWordsOf({ count: 'Up to 0', minutes: null })).toBeNull();
     expect(roundCountWordsOf('0')).toBeNull();
     expect(roundCountWordsOf(null)).toBeNull();
     expect(roundCountWordsOf('a few')).toBeNull();
@@ -150,6 +158,22 @@ describe("a round's words", () => {
       'Thin: this round rests on two reports, one guide and one page of the company.',
     );
     expect(thinWordsOf({ sources: [] }, northwindSources)).toBe('Thin: this round rests on few sources.');
+  });
+
+  it("says why a round is thin when its sources' dates made it so, in place of its sources", () => {
+    expect(thinWordsOf({ ...values, thinReason: 'aged' }, northwindSources)).toBe(
+      'Thin: the reports on this round are more than two years old.',
+    );
+    expect(thinWordsOf({ ...values, thinReason: 'one_site' }, northwindSources)).toBe(
+      'Thin: only one site has recent reports on this round.',
+    );
+    expect(thinWordsOf({ ...values, thinReason: null }, northwindSources)).toBe('Thin: this round rests on one guide.');
+    // A reason this page does not know, or a name every object has, falls back to the sources.
+    for (const unknown of ['old_and_few', 'constructor', 'toString']) {
+      expect(thinWordsOf({ ...values, thinReason: unknown as 'aged' }, northwindSources)).toBe(
+        'Thin: this round rests on one guide.',
+      );
+    }
   });
 
   it("says an item's standing: lessons to come, started, or learned", () => {
@@ -308,5 +332,31 @@ describe('days, as the box says them', () => {
     expect(daysWordsOf('2026-11-02T09:00:00.000Z', '2026-11-26T18:30:00.000Z', 'UTC')).toBe('2 Nov to 26 Nov');
     expect(daysWordsOf('2026-11-26T09:00:00.000Z', '2026-11-26T18:30:00.000Z', 'UTC')).toBe('26 Nov');
     expect(daysWordsOf(null, null, 'UTC')).toBeNull();
+  });
+});
+
+describe('a fact of how the company hires, after the interviews', () => {
+  it('says its note alone, never the bare research value', () => {
+    expect(
+      factTextOf({
+        key: 'process/hiring-committee',
+        value: 'yes',
+        note: 'A group of people who did not interview you decides.',
+      }),
+    ).toBe('A group of people who did not interview you decides.');
+    expect(factTextOf({ key: 'process/team-matching', value: 'video-with-one-step-in-person', note: null })).toBe(
+      'Video with one step in person.',
+    );
+    // A round after the interviews keeps its value, which carries its size.
+    expect(factTextOf({ key: 'software-engineer/senior/rounds/6', value: '1 meeting', note: 'A group decides.' })).toBe(
+      '1 meeting. A group decides.',
+    );
+  });
+});
+
+describe('the day a plan was started, before the page knows the time', () => {
+  it('says the day, never "today", and is not today', () => {
+    expect(startedWordsOf('2026-11-20T09:00:00.000Z', null, 'UTC')).toBe('started 20 Nov');
+    expect(startedTodayOf('2026-11-20T09:00:00.000Z', null, 'UTC')).toBe(false);
   });
 });

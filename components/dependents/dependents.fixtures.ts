@@ -1,17 +1,21 @@
 import type { RepoPackage, RepoPackages, RepoUsedBy, RepoUsedByItem } from '@/graphql/repo-packages';
 
-/** A package `nebula/ui` publishes. */
-const pkg = (name: string, dependents: number, downloadsLastWeek: number): RepoPackage => ({
+/** A package `nebula/ui` publishes, with its downloads in November 2026. */
+const pkg = (name: string, dependents: number, downloads: number): RepoPackage => ({
   registry: 'NPM',
   name,
   dependents,
-  downloadsLastWeek,
+  downloadsMonth: { month: '2026-11', count: downloads },
 });
+
+/** Downloads in November 2026, added up. */
+const november = (count: number) => ({ month: '2026-11', count });
 
 const READ = {
   dependentsReadAt: '2026-11-16T03:00:00Z',
-  nextDependentsReadAt: '2026-12-16T03:00:00Z',
-  downloadsReadAt: '2026-11-17T05:00:00Z',
+  nextDependentsReadAt: '2026-12-17T04:00:00Z',
+  downloadsReadAt: '2026-12-02T05:00:00Z',
+  downloadsNextAt: '2027-01-03T07:30:00Z',
 };
 
 /** Three packages, 231 repositories with 100+ stars using at least one of them. */
@@ -20,8 +24,7 @@ export const threePackages: RepoPackages = {
   items: [pkg('@nebula/ui', 214, 412_880), pkg('@nebula/icons', 61, 96_140), pkg('@nebula/tokens', 9, 18_302)],
   dependents: 231,
   dependentsArchived: 1,
-  downloadsLastWeek: 527_322,
-  downloadsLastMonth: 0,
+  downloadsMonth: november(527_322),
   ...READ,
 };
 
@@ -31,8 +34,7 @@ export const onePackage: RepoPackages = {
   items: [pkg('@nebula/ui', 214, 412_880)],
   dependents: 214,
   dependentsArchived: 1,
-  downloadsLastWeek: 412_880,
-  downloadsLastMonth: 0,
+  downloadsMonth: november(412_880),
   ...READ,
   downloadsReadAt: READ.dependentsReadAt,
 };
@@ -49,8 +51,7 @@ export const fivePackages: RepoPackages = {
   ],
   dependents: 252,
   dependentsArchived: 1,
-  downloadsLastWeek: 583_668,
-  downloadsLastMonth: 0,
+  downloadsMonth: november(583_668),
   ...READ,
   downloadsReadAt: READ.dependentsReadAt,
 };
@@ -61,8 +62,7 @@ export const noDependents: RepoPackages = {
   items: [pkg('@nebula/ui', 0, 2_118)],
   dependents: 0,
   dependentsArchived: 0,
-  downloadsLastWeek: 2_118,
-  downloadsLastMonth: 0,
+  downloadsMonth: november(2_118),
   ...READ,
   dependentsReadAt: null,
   downloadsReadAt: null,

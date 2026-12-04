@@ -1,42 +1,14 @@
 import type { PackageDependent, PackageDownloadsPoint, PackagePage } from '@/graphql/package-page';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 
-const DAY = 86_400_000;
-const WEEK = 7 * DAY;
-
-/** The week before the last one and the last one, as npm counted them: up 6%. */
-const LAST_TWO_WEEKS = [1_700_000, 1_797_999];
-
 /**
- * 104 weekly points ending with the week of Nov 9, 2026: 1,030,000 a week, 6,000 more each week, then the last two.
- * 77.9 million in the last 52 weeks, 61.5 million in the 52 before.
+ * 24 whole months, Dec 2024 – Nov 2026, as npm's days add up into them: 4.2 million in the first, 140,000 more each
+ * month, then October's 7.48 million and November's 7.71 million (up 3%, and up 34% on November 2025).
  */
-export const weeks: PackageDownloadsPoint[] = Array.from({ length: 104 }, (_, i) => ({
-  start: new Date(Date.parse('2026-11-09T00:00:00Z') - (103 - i) * WEEK).toISOString(),
-  downloads: LAST_TWO_WEEKS[i - 102] ?? 1_030_000 + i * 6_000,
-}));
-
-const sum = (points: readonly PackageDownloadsPoint[]) => points.reduce((total, { downloads }) => total + downloads, 0);
-
-/** Downloads on the days `from` (inclusive) to `to` (exclusive), each day a seventh of its week. */
-function downloadsBetween(from: number, to: number): number {
-  let total = 0;
-  for (const { start, downloads } of weeks) {
-    const weekStart = Date.parse(start);
-    const days = (Math.min(to, weekStart + WEEK) - Math.max(from, weekStart)) / DAY;
-    if (days > 0) total += (downloads * days) / 7;
-  }
-  return Math.round(total);
-}
-
-/** The whole months the weeks cover, from the same days: 23 of them, Dec 2024 – Oct 2026. */
-export const months: PackageDownloadsPoint[] = Array.from({ length: 23 }, (_, i) => ({
+export const months: PackageDownloadsPoint[] = Array.from({ length: 24 }, (_, i) => ({
   start: new Date(Date.UTC(2024, 11 + i, 1)).toISOString(),
-  downloads: downloadsBetween(Date.UTC(2024, 11 + i, 1), Date.UTC(2024, 12 + i, 1)),
+  downloads: [7_480_000, 7_712_400][i - 22] ?? 4_200_000 + i * 140_000,
 }));
-
-/** The day after the last week. */
-const WEEKS_END = Date.parse('2026-11-16T00:00:00Z');
 
 export const dependentRows: PackageDependent[] = [
   {
@@ -76,18 +48,12 @@ export const rankedPackage: PackagePage = {
   deprecated: null,
   downloadsReadAt: '2026-11-17T00:00:00.000Z',
   dependentsReadAt: '2026-11-16T00:00:00.000Z',
-  nextDependentsReadAt: '2026-12-01T00:00:00.000Z',
+  nextDependentsReadAt: '2026-12-17T04:00:00.000Z',
   refreshedAt: null,
   downloads: {
-    through: '2026-11-16T00:00:00.000Z',
-    lastWeek: LAST_TWO_WEEKS[1],
-    previousWeek: LAST_TWO_WEEKS[0],
-    last30Days: downloadsBetween(WEEKS_END - 30 * DAY, WEEKS_END),
-    previous30Days: downloadsBetween(WEEKS_END - 60 * DAY, WEEKS_END - 30 * DAY),
-    last52Weeks: sum(weeks.slice(52)),
-    previous52Weeks: sum(weeks.slice(0, 52)),
-    perStar: 1381.1,
-    weeks,
+    month: { month: '2026-11', count: 7_712_400, prev: 7_480_000 },
+    nextAt: '2027-01-03T07:30:00.000Z',
+    perStar: 5923.5,
     months,
   },
   dependentsCount: 16,
@@ -111,7 +77,7 @@ export const quietPackage: PackagePage = {
   repositoryName: 'nebula/ui',
   maintainers: ['a', 'b', 'c', 'd', 'e', 'f', 'g'],
   maintainersCount: 9,
-  downloads: { ...rankedPackage.downloads!, perStar: null, weeks: weeks.slice(-10), months: months.slice(-3) },
+  downloads: { ...rankedPackage.downloads!, perStar: null, months: months.slice(-3) },
   dependentsCount: 0,
   dependentsStars: 0,
   ranks: null,
@@ -134,16 +100,16 @@ export const notReadPackage: PackagePage = {
   refreshRunning: false,
 };
 
-/** PyPI's whole months from the first one read, April 2026, to October 2026: 7 of them, 4.4 million in the last. */
-export const pypiMonths: PackageDownloadsPoint[] = Array.from({ length: 7 }, (_, i) => ({
+/** PyPI's whole months from the first one read, April 2026, to November 2026: 8 of them, 4.5 million in the last. */
+export const pypiMonths: PackageDownloadsPoint[] = Array.from({ length: 8 }, (_, i) => ({
   start: new Date(Date.UTC(2026, 3 + i, 1)).toISOString(),
   downloads: 3_800_000 + i * 100_000,
 }));
 
 /**
  * A PyPI project, written by PyPI otherwise than its address: `zope.interface` at `zope-interface`, the address name
- * the API answers for any spelling PyPI takes as the same. Its downloads are counted a month at a time: no week, the
- * month just ended and the one before, and its months since the first one read.
+ * the API answers for any spelling PyPI takes as the same. Its downloads: November 2026 and the month before, and its
+ * months since the first one read.
  */
 export const spelledPackage: PackagePage = {
   ...rankedPackage,
@@ -152,15 +118,9 @@ export const spelledPackage: PackagePage = {
   displayName: 'zope.interface',
   repo: { nameWithOwner: 'zopefoundation/zope.interface', stars: 360 },
   downloads: {
-    through: '2026-10-31T00:00:00.000Z',
-    lastWeek: null,
-    previousWeek: null,
-    last30Days: 4_400_000,
-    previous30Days: 4_300_000,
-    last52Weeks: sum(pypiMonths),
-    previous52Weeks: null,
+    month: { month: '2026-11', count: 4_500_000, prev: 4_400_000 },
+    nextAt: '2027-01-03T07:30:00.000Z',
     perStar: null,
-    weeks: [],
     months: pypiMonths,
   },
 };

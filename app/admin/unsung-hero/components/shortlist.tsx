@@ -1,8 +1,9 @@
-import type { HeroCandidate, HeroMiss, HeroSlot } from '../admin.types';
+import type { DownloadsMonths, HeroCandidate, HeroMiss, HeroSlot } from '../admin.types';
 import {
   byRegistryOrder,
   downloadsCell,
   downloadsHeader,
+  downloadsMonthAt,
   full,
   monthYear,
   refusalText,
@@ -88,8 +89,15 @@ export function registryGroupsOf(shortlist: readonly HeroCandidate[]): { registr
  * (`slots`, by repository) shows the slot's state and week instead, dimmed, with Schedule off. The downloads column
  * follows the registry's period, and is left out for a registry with no download counts.
  */
-function CandidateRows({ rows, slots, action, pending, onSchedule }: Readonly<RowProps & { rows: HeroCandidate[] }>) {
-  const downloadsTitle = downloadsHeader(rows.map(usageOfRow));
+function CandidateRows({
+  rows,
+  slots,
+  action,
+  pending,
+  onSchedule,
+  month,
+}: Readonly<RowProps & { rows: HeroCandidate[]; month?: string | null }>) {
+  const downloadsTitle = downloadsHeader(rows.map(usageOfRow), month);
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
@@ -213,14 +221,21 @@ export function ShortlistTable({
   action,
   pending,
   onSchedule,
+  downloadsMonths = {},
 }: Readonly<
   RowProps & {
     shortlist: HeroCandidate[];
     builtAt: string | null;
+    /**
+     * Each registry's downloads ranking, for the downloads column's head: its month is named only when the shortlist
+     * was built at or after that ranking (the candidates keep the figures they were built with).
+     */
+    downloadsMonths?: DownloadsMonths;
   }
 >) {
   const groups = registryGroupsOf(shortlist);
   const rowProps = { slots, action, pending, onSchedule };
+  const monthOf = (registry: string) => downloadsMonthAt(downloadsMonths[registry], builtAt);
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-sm dark:shadow-none">
       <div className="flex flex-col gap-1 p-4">
@@ -250,12 +265,12 @@ export function ShortlistTable({
           </div>
           {groups.map(({ registry, rows }) => (
             <TabsContent key={registry} value={registry}>
-              <CandidateRows rows={rows} {...rowProps} />
+              <CandidateRows rows={rows} month={monthOf(registry)} {...rowProps} />
             </TabsContent>
           ))}
         </Tabs>
       ) : groups.length ? (
-        <CandidateRows rows={groups[0].rows} {...rowProps} />
+        <CandidateRows rows={groups[0].rows} month={monthOf(groups[0].registry)} {...rowProps} />
       ) : (
         <p className="px-4 pb-4 text-sm text-muted-foreground">Nobody on the shortlist.</p>
       )}

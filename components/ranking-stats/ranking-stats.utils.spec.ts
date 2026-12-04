@@ -133,7 +133,7 @@ describe('buildPackageRankingStats', () => {
   const input = {
     registry: 'npm',
     registrySlug: 'npm' as const,
-    metric: 'weekly downloads',
+    metric: 'downloads in November 2026',
     minStars: 100,
     leaders: [
       { name: 'moss-date', value: 5_806_310 },
@@ -153,7 +153,7 @@ describe('buildPackageRankingStats', () => {
 
     expect(text(parts)).toBe(
       'At the latest monthly read, 41,870 npm packages are used directly by at least one repository with 100+ stars. ' +
-        'By weekly downloads, the top three are moss-date (5,806,310), @orbit/fetch (3,120,664) and kite-router (2,410,552). ' +
+        'By downloads in November 2026, the top three are moss-date (5,806,310), @orbit/fetch (3,120,664) and kite-router (2,410,552). ' +
         'Only npm, only direct dependents, read November 16, 2026. Ranks as of November 17, 2026. ' +
         'How package rankings work.',
     );
@@ -165,15 +165,24 @@ describe('buildPackageRankingStats', () => {
     ]);
   });
 
-  it("says a downloads ranking's last day in place of the read", () => {
-    expect(text(buildPackageRankingStats({ ...input, downloadsTo: 'November 15, 2026' }))).toContain(
-      'Only npm, only direct dependents, downloads to November 15, 2026. ',
+  it("says a downloads ranking's month in place of the read, and its next update", () => {
+    expect(
+      text(
+        buildPackageRankingStats({
+          ...input,
+          downloadsMonth: 'November 2026',
+          ranksOn: 'December 3, 2026',
+          nextUpdate: 'Next update January 3, 2027',
+        }),
+      ),
+    ).toContain(
+      'Only npm, only direct dependents, downloads in November 2026. Ranks as of December 3, 2026. Next update January 3, 2027. ',
     );
   });
 
   it('leaves out the facts it has no data for', () => {
     expect(text(buildPackageRankingStats({ ...input, leaders: input.leaders.slice(0, 1) }))).toBe(
-      'By weekly downloads, the top package is moss-date (5,806,310). Only npm, only direct dependents. How package rankings work.',
+      'By downloads in November 2026, the top package is moss-date (5,806,310). Only npm, only direct dependents. How package rankings work.',
     );
     expect(text(buildPackageRankingStats({ ...input, ranked: 1, leaders: [] }))).toBe(
       'At the latest monthly read, 1 npm package is used directly by at least one repository with 100+ stars. ' +

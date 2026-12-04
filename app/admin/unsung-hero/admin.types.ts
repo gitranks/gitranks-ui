@@ -115,6 +115,12 @@ export type HeroSlot = {
   cancelledReason: string | null;
 };
 
+/** A registry's downloads ranking: the month it is of (`2026-11`), and when it was ranked. */
+export type RankingMonth = { month: string; ranksAt: string | null };
+
+/** Each registry's downloads ranking (`RankingMonth`), by the registry as the API names it (`NPM`). */
+export type DownloadsMonths = Readonly<Record<string, RankingMonth>>;
+
 export type HeroLiveCheck = HeroDownloads & {
   at: string;
   outcome: HeroLiveOutcome;

@@ -18,6 +18,7 @@ import { HERO_REFUSALS } from './admin.types';
 import {
   cancelReasonText,
   cancelStateOf,
+  downloadsMonthAt,
   headsUpLine,
   markableOf,
   markNotifiedConfirm,
@@ -283,6 +284,23 @@ describe('the board', () => {
       <ShortlistTable shortlist={board.shortlist.filter(({ package: p }) => p.registry === 'PYPI')} builtAt={null} />,
     );
     expect(text(pypiRows)).toContain('Monthly downloads');
+    // Built at or after the ranking of a month, the column names that month; built before it (the candidates keep the
+    // figures of the month before) or never, it names none.
+    const pypiOf = (builtAt: string | null) =>
+      text(
+        renderToStaticMarkup(
+          <ShortlistTable
+            shortlist={board.shortlist.filter(({ package: p }) => p.registry === 'PYPI')}
+            builtAt={builtAt}
+            downloadsMonths={{ PYPI: { month: '2026-11', ranksAt: '2026-12-03T07:40:00.000Z' } }}
+          />,
+        ),
+      );
+    expect(pypiOf('2026-12-08T04:00:00.000Z')).toContain('Downloads in Nov 2026');
+    expect(pypiOf('2026-12-03T07:40:00.000Z')).toContain('Downloads in Nov 2026');
+    expect(pypiOf('2026-12-01T04:00:00.000Z')).toContain('Monthly downloads');
+    expect(pypiOf('2026-12-01T04:00:00.000Z')).not.toContain('Nov 2026');
+    expect(pypiOf(null)).toContain('Monthly downloads');
     expect(text(pypiRows)).toContain('py-dev/zope-interface PyPI · zope.interface');
     expect(text(pypiRows)).toContain('4.5M a month');
   });
@@ -365,5 +383,15 @@ describe('the Schedule dialog’s parts', () => {
     expect(facts).toContain('Open: GHSA-xxxx-yyyy-zzzz');
     expect(facts).toContain('GitHub links the package No');
     expect(render(<CheckFacts check={liveCheckOf({ outcome: 'MISSING' })} />)).toBe(REFUSAL_TEXT.REPOSITORY_GONE);
+  });
+
+  it("names the ranking's month only for figures read at or after it was ranked", () => {
+    const ranking = { month: '2026-11', ranksAt: '2026-12-03T07:40:00.000Z' };
+    expect(downloadsMonthAt(ranking, '2026-12-03T08:00:00.000Z')).toBe('2026-11');
+    expect(downloadsMonthAt(ranking, '2026-12-03T07:40:00.000Z')).toBe('2026-11');
+    expect(downloadsMonthAt(ranking, '2026-12-02T23:00:00.000Z')).toBeNull();
+    expect(downloadsMonthAt({ month: '2026-11', ranksAt: null }, '2026-12-08T00:00:00.000Z')).toBeNull();
+    expect(downloadsMonthAt(undefined, '2026-12-08T00:00:00.000Z')).toBeNull();
+    expect(downloadsMonthAt(ranking, null)).toBeNull();
   });
 });

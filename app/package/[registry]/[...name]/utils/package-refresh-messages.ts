@@ -25,9 +25,9 @@ export const PACKAGE_REFRESH_TOASTS = {
   unknown: 'This package can’t be refreshed right now.',
   timedOut: 'The refresh is taking long. Come back later: the page updates when it is done.',
   /** The note after a refresh, once the page has reloaded. */
-  refreshed: 'Updated: downloads, releases and the repositories that use it.',
+  refreshed: 'Updated: releases and the repositories that use it.',
   /** The same when the day's re-reads of repositories were spent. */
-  refreshedPartly: 'Downloads and releases are updated. The repositories that use it are re-read tomorrow.',
+  refreshedPartly: 'Releases are updated. The repositories that use it are re-read tomorrow.',
 } as const;
 
 /** The main column of a package nobody has read yet. */

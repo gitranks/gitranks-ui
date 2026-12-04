@@ -113,6 +113,7 @@ const usedBy = (packages: RepoPackages | Unavailable, page: typeof firstPage | n
       nameWithOwner={bigRepo.nameWithOwner}
       packages={packages}
       firstPage={page && packages !== 'unavailable' ? { ...page, total: packages.dependents } : page}
+      now={new Date()}
     />,
   );
 

@@ -11,13 +11,13 @@ import { DEFAULT_REGISTRY, REGISTRIES, type RegistryId } from '@/lib/packages/re
 import { packagePath } from '@/utils/package-paths';
 
 /**
- * "Go to a package": takes a package's name on the ranking's registry and opens its page. A name the registry would
- * never take is refused here, with a line saying so, before anything opens.
+ * "Go to a package": takes a package's name on the ranking's registry and opens its page. Its name is in the field's
+ * placeholder and its `aria-label`, so it fits beside "Rank by". A name the registry would never take is refused here,
+ * with a line saying so, before anything opens.
  */
 export function GoToPackageField({ registry = DEFAULT_REGISTRY }: Readonly<{ registry?: RegistryId }>) {
   const { article, label, nameHint } = REGISTRIES[registry];
   const router = useRouter();
-  const inputId = useId();
   const errorId = useId();
   const [value, setValue] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -34,20 +34,19 @@ export function GoToPackageField({ registry = DEFAULT_REGISTRY }: Readonly<{ reg
   };
 
   return (
-    <form aria-label="Go to a package" className="flex flex-col gap-1 text-sm" onSubmit={onSubmit}>
-      <label htmlFor={inputId} className="font-medium">
-        Go to a package
-      </label>
-      <div className="flex w-full max-w-sm gap-2">
+    <form aria-label="Go to a package" className="flex w-full flex-col gap-1 text-sm sm:w-auto" onSubmit={onSubmit}>
+      <div className="flex w-full gap-2 sm:w-96">
         <Input
-          id={inputId}
           name="package"
+          aria-label="Go to a package"
           value={value}
           onChange={(event) => {
             setValue(event.target.value);
             if (invalid) setInvalid(false);
           }}
-          placeholder={nameHint}
+          placeholder={`Go to a package: ${nameHint}`}
+          // The name is in the placeholder: on a phone it takes the small size, so it fits beside Go.
+          className="max-md:placeholder:text-sm"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

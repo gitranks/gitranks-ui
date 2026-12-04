@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { dependentsRanking, dependentsStarsRanking, downloadsRanking } from '../__fixtures__/package-rankings';
-import { PACKAGE_RANKINGS } from '../package-rankings';
+import { PACKAGE_RANKINGS, packageRankingOf } from '../package-rankings';
 import { PackageRankingTable } from './package-ranking-table';
 
 vi.mock('@/components/ranking-table/clickable-row', () => ({
@@ -12,17 +12,28 @@ vi.mock('@/components/ranking-table/clickable-row', () => ({
 }));
 
 const heads = (html: string) =>
-  [...html.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map(([, text]) => text.replace(/&#x27;/g, "'"));
+  [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map(([, text]) =>
+    text
+      .replace(/<span[^>]*>/g, ' / ')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&#x27;/g, "'"),
+  );
 const rows = (html: string) => html.split('<tr data-href=').slice(1);
 
 describe('PackageRankingTable', () => {
   it("names the downloads ranking's columns, and draws a row as the board does", () => {
     const html = renderToStaticMarkup(
-      <PackageRankingTable ranking={PACKAGE_RANKINGS.downloads} data={downloadsRanking} />,
+      <PackageRankingTable ranking={packageRankingOf('downloads', '2026-11')} data={downloadsRanking} />,
     );
     const [first, second] = rows(html);
 
-    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Weekly downloads', 'vs last week']);
+    // "Downloads" over a small grey "Nov 2026"; the change against the month before by name.
+    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Downloads / Nov 2026', 'vs October']);
+    expect(html).toContain('<span class="block text-xs font-normal text-muted-foreground">Nov 2026</span>');
+    // With no month known, no date at all.
+    expect(heads(renderToStaticMarkup(<PackageRankingTable ranking={PACKAGE_RANKINGS.downloads} data={[]} />))).toEqual(
+      ['Rank', 'Package', 'Repository', 'Downloads', 'vs the month before'],
+    );
     expect(rows(html)).toHaveLength(12);
     expect(first).toMatch(/^"\/package\/npm\/moss-date"/);
     expect(first).toContain('1<span class="text-xs text-positive">↑1</span>');

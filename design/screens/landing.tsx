@@ -1,8 +1,11 @@
 import { withBadgeFacts } from '../images';
 import type { Screen } from '../registry';
 import { landingData } from '@/app/components/landing/__fixtures__/landing';
+import { landingPackages } from '@/app/components/landing/__fixtures__/packages';
 import { LandingScreen } from '@/app/components/landing/landing-screen';
+import { PackagesSection } from '@/app/components/landing/packages-section';
 import { orgBig, repoBig, userBig, userMid } from '@/badge/v3/fixtures';
+import type { RegistryId } from '@/lib/packages/registries';
 import { unsungHero } from '@/lib/unsung-hero/__fixtures__/hero';
 
 // The README mock draws today's #1s; the signed-in viewer's card and badges are theirs (`viewerRankCard`).
@@ -23,6 +26,13 @@ const SOURCES = [
   'app/components/landing/readme-section.tsx',
   'app/components/landing/repos-section.tsx',
 ];
+
+/** The home page's package block alone, at the page's width, opened on one registry. */
+const packagesBlock = (open: RegistryId) => () => (
+  <div className="mx-auto w-full max-w-7xl px-4">
+    <PackagesSection {...landingPackages} open={open} />
+  </div>
+);
 
 export const LANDING_SCREENS: Screen[] = [
   {
@@ -63,6 +73,37 @@ export const LANDING_SCREENS: Screen[] = [
         width: 390,
         height: 7300,
         render: () => <LandingScreen {...landingData} contribute />,
+      },
+    ],
+  },
+  {
+    id: 'landing-packages',
+    title: 'Landing · package block',
+    area: 'landing',
+    route: '/',
+    sources: ['app/components/landing/packages-section.tsx', 'app/components/landing/landing-data.ts'],
+    states: [
+      {
+        id: 'downloads',
+        title: 'A registry with downloads (npm): the month and the next update',
+        path: '/',
+        height: 1000,
+        render: packagesBlock('npm'),
+      },
+      {
+        id: 'no-downloads',
+        title: "A registry without downloads (Go): dependents' stars and the read dates",
+        path: '/',
+        height: 1000,
+        render: packagesBlock('go'),
+      },
+      {
+        id: 'downloads-phone',
+        title: 'A registry with downloads · phone',
+        path: '/',
+        width: 390,
+        height: 1700,
+        render: packagesBlock('npm'),
       },
     ],
   },

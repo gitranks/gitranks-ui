@@ -53,15 +53,15 @@ const summaryText = (parts: readonly (string | { text: string })[]) =>
   parts.map((part) => (typeof part === 'string' ? part : part.text)).join('');
 
 /**
- * One of a repository's packages on PyPI, which folds names, written by it otherwise than its address. A repository's
- * packages carry last week's downloads alone, and PyPI has no week.
+ * One of a repository's packages on PyPI, which folds names, written by it otherwise than its address, with no month
+ * of downloads read yet.
  */
 const zope: RepoPackage = {
   registry: 'PYPI',
   name: 'zope-interface',
   displayName: 'zope.interface',
   dependents: 40,
-  downloadsLastWeek: null,
+  downloadsMonth: null,
 };
 const withZope = (packages: RepoPackages): RepoPackages => ({ ...packages, items: [zope, ...packages.items.slice(1)] });
 
@@ -183,7 +183,7 @@ describe("a package's name as the registry writes it", () => {
     const one = withZope(onePackage);
     expect(usedByCardLine(one).what).toContain('its PyPI package zope.interface');
     expect(noDependentsTitle(one)).toBe('No repository with 100+ stars uses zope.interface directly yet');
-    expect(summaryText(buildUsedBySummary('zopefoundation/zope.interface', one, []))).toContain(
+    expect(summaryText(buildUsedBySummary('zopefoundation/zope.interface', one, [], new Date()))).toContain(
       'publishes one PyPI package, zope.interface.',
     );
     expect(buildUsedByQuestions('zopefoundation/zope.interface', one, [])[0].answer).toContain(

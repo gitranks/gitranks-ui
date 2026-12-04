@@ -1,11 +1,10 @@
 import { ITEMS_PER_PAGE } from '@/app/app.consts';
-import { formatMonth } from '@/app/package/[registry]/[...name]/utils/package-downloads';
 import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/app/packages/package-rankings';
 import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import type { PackageDownloads, PackagePage, PackageRanks } from '@/graphql/package-page';
+import { monthBefore, monthLong } from '@/lib/packages/downloads-month';
 import {
   DEFAULT_REGISTRY,
-  downloadsUnitOf,
   isDownloadsPending,
   REGISTRIES,
   type RegistryId,
@@ -27,7 +26,7 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
-/** "#12 by weekly downloads: <its ranking page>", for each rank the package has, in the rankings' order; a rank past
+/** "#12 by downloads in the last whole month: <its ranking page>", for each rank the package has, in the rankings' order; a rank past
  * the pages a ranking lists has no link. */
 function rankLines(registry: RegistryId, ranks: PackageRanks | null | undefined): string[] {
   const of = {
@@ -39,23 +38,21 @@ function rankLines(registry: RegistryId, ranks: PackageRanks | null | undefined)
     if (!rank) return [];
     const page = Math.ceil(rank.rank / ITEMS_PER_PAGE);
     const link = page <= RANKING_MAX_PAGE.package ? `: ${absoluteUrl(packageRankingPath(order, page, registry))}` : '';
-    return [
-      `- #${formatCount(rank.rank)} by ${packageRankingOf(order as keyof typeof of, registry).metricInSentence}${link}`,
-    ];
+    return [`- #${formatCount(rank.rank)} by ${packageRankingOf(order as keyof typeof of).metricInSentence}${link}`];
   });
 }
 
 /**
- * Its downloads in its registry's unit: the last 7 and 30 days to the last day counted, or on a registry counted a
- * month at a time, the month just ended and the one before.
+ * Its downloads in the newest calendar month counted, and in the month before when it has one; `null` before its first
+ * month is read.
  */
-function downloadsLine(registry: RegistryId, downloads: PackageDownloads): string {
-  const through = formatDay(downloads.through) ?? downloads.through;
-  const { label } = REGISTRIES[registry];
-  if (downloadsUnitOf(registry) === 'month') {
-    return `- Downloads: ${formatCount(downloads.last30Days)} in ${formatMonth(downloads.through)}, ${formatCount(downloads.previous30Days)} the month before (${label} downloads are counted a calendar month at a time).`;
-  }
-  return `- Downloads: ${formatCount(downloads.lastWeek ?? 0)} in the last 7 days, ${formatCount(downloads.last30Days)} in the last 30 days (through ${through}).`;
+function downloadsLine(registry: RegistryId, downloads: PackageDownloads): string | null {
+  const month = downloads.month;
+  const text = monthLong(month?.month);
+  if (!month || !text) return null;
+  const before = monthLong(monthBefore(month.month));
+  const previous = typeof month.prev === 'number' && before ? `, ${formatCount(month.prev)} in ${before}` : '';
+  return `- Downloads: ${formatCount(month.count)} in ${text}${previous} (${REGISTRIES[registry].label} downloads are counted by calendar month).`;
 }
 
 /**

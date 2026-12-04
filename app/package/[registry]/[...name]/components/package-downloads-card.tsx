@@ -1,34 +1,25 @@
-'use client';
+import type { FC } from 'react';
 
-import { type FC, useState } from 'react';
-
-import {
-  changeText,
-  type DownloadsPeriod,
-  downloadsPerStar,
-  lastMonthPeriodOf,
-  monthPeriodOf,
-  weekPeriodOf,
-} from '../utils/package-downloads';
+import { changeText, type DownloadsPeriod, downloadsPerStar, monthPeriodOf } from '../utils/package-downloads';
 import { Sparkline } from './sparkline';
 import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
 import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import type { PackageDownloads } from '@/graphql/package-page';
-import { DOWNLOADS_UNIT_TEXT, downloadsUnitOf, type RegistryId } from '@/lib/packages/registries';
+import { downloadsNextUpdateText } from '@/lib/packages/downloads-month';
+import { REGISTRIES, type RegistryId, registryOf } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';
 
 type PackageDownloadsCardProps = {
-  /** The registry the package is on: its downloads are counted in its own unit. */
+  /** The registry the package is on. */
   registry: RegistryId;
+  /** The package's name, for the link to its weekly downloads on the registry's own page. */
+  name: string;
   downloads: PackageDownloads;
   /** The repository that publishes it, for the per-star line. */
   repo?: { nameWithOwner: string; stars: number } | null;
+  /** The time the page is drawn at: a next update whose date has passed is in progress. */
+  now: Date;
 };
-
-const PERIODS = [
-  ['week', 'Week'],
-  ['month', 'Month'],
-] as const;
 
 const Period: FC<{ period: DownloadsPeriod }> = ({ period }) => (
   <div className="flex flex-col gap-2">
@@ -57,50 +48,49 @@ const Period: FC<{ period: DownloadsPeriod }> = ({ period }) => (
   </div>
 );
 
+/** Whether the card has a month to show: none before the package's first month is read. */
+export const hasDownloadsMonth = (downloads: PackageDownloads | null | undefined) =>
+  !!downloads && monthPeriodOf(downloads) !== null;
+
 /**
- * The package's downloads from its registry: the 7 days to the last day counted, or the last whole month, each against the
- * period before and a year before, with a small line; and its downloads a week (or last month) per star of its
- * repository, from one. A registry counted a month at a time has the month alone.
+ * The package's downloads in the newest whole calendar month counted, against the month before and the same month a
+ * year before, with a small line of the last 12 months; where the registry's own page shows weekly downloads, a link
+ * to them. Its note line: the month's downloads per star of its repository and when the next month arrives.
  */
-export const PackageDownloadsCard: FC<PackageDownloadsCardProps> = ({ registry, downloads, repo }) => {
-  const unit = downloadsUnitOf(registry);
-  const monthly = unit === 'month';
-  // The Week and Month switch, for a registry counted by the week with a whole month in its history.
-  const month = monthly ? null : monthPeriodOf(downloads);
-  const [picked, setPicked] = useState<'week' | 'month'>('week');
-  const view = picked === 'month' && month ? 'month' : 'week';
-  const period = monthly ? lastMonthPeriodOf(downloads) : view === 'month' && month ? month : weekPeriodOf(downloads);
+export const PackageDownloadsCard: FC<PackageDownloadsCardProps> = ({ registry, name, downloads, repo, now }) => {
+  const period = monthPeriodOf(downloads);
+  if (!period) return null;
   const perStar = downloadsPerStar(downloads, repo);
+  const next = downloadsNextUpdateText(downloads.nextAt, now);
+  const perStarShown = perStar !== null && Math.round(perStar) >= 1 && !!repo;
+  const { label, weeklyOnSite } = registryOf(registry);
 
   return (
     <ProfileCard className="@container gap-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-base font-semibold">Downloads</h2>
-        {month && (
-          // A fieldset (a group to assistive tech), reset to look like a plain box, as Who builds it's toggle.
-          <fieldset aria-label="Downloads period" className="m-0 inline-flex rounded-md border-0 bg-muted p-0.5">
-            {PERIODS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={view === key}
-                onClick={() => setPicked(key)}
-                className={cn(
-                  'h-7 rounded-sm px-3 text-sm font-semibold',
-                  view === key ? 'bg-card shadow-sm' : 'text-muted-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </fieldset>
+        {weeklyOnSite && (
+          <a
+            href={REGISTRIES[registry].pageUrl(name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-muted-foreground hover:text-foreground hover:underline max-sm:min-h-11 max-sm:content-center"
+          >
+            {`Weekly on ${label} ↗`}
+          </a>
         )}
       </div>
       <Period period={period} />
-      {perStar !== null && Math.round(perStar) >= 1 && repo && unit && (
+      {(perStarShown || next) && (
         <p className="text-xs text-muted-foreground">
-          <span className="font-mono tabular-nums">{formatCount(Math.round(perStar))}</span>
-          {` downloads ${DOWNLOADS_UNIT_TEXT[unit].per} per GitHub star of its repository`}
+          {perStarShown && (
+            <>
+              <span className="font-mono tabular-nums">{formatCount(Math.round(perStar))}</span>
+              {' downloads a month per GitHub star of its repository'}
+            </>
+          )}
+          {perStarShown && next && ' · '}
+          {next}
         </p>
       )}
     </ProfileCard>

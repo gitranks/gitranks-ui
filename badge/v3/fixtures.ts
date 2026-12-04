@@ -295,13 +295,11 @@ export const orgBig: OrgFacts = {
 /** An organization with no ranked repositories. */
 export const orgUnranked: OrgFacts = { ...orgBase, s: 0, rank: null, topRepos: [] };
 
-/** 104 weekly downloads up to the week of Oct 12, 2026: the last 52 weeks some 18% above the 52 before. */
-const packageWeeks = Array.from({ length: 104 }, (_, index) => ({
-  start: new Date(Date.parse('2026-10-12T00:00:00Z') - (103 - index) * 7 * 86_400_000).toISOString(),
-  downloads: index < 52 ? 1_290_000 : 1_496_400 + (index % 5) * 10_000,
+/** 24 whole months, Dec 2024 – Nov 2026: the last 12 some 16% above the 12 before, November 7.71 million. */
+const packageMonths = Array.from({ length: 24 }, (_, index) => ({
+  start: new Date(Date.UTC(2024, 11 + index, 1)).toISOString(),
+  downloads: index === 23 ? 7_712_400 : index < 12 ? 5_600_000 : 6_500_000 + (index % 5) * 40_000,
 }));
-
-const sum = (points: { downloads: number }[]) => points.reduce((total, { downloads }) => total + downloads, 0);
 
 const dependent = (nameWithOwner: string, stars: number, archived = false) => ({
   nameWithOwner,
@@ -330,16 +328,10 @@ export const packageBig: PackageFacts = {
     dependent('ananas-analytics/ananas-desktop', 582),
   ],
   downloads: {
-    through: '2026-10-18T00:00:00.000Z',
-    lastWeek: 1_797_000,
-    previousWeek: 1_760_000,
-    last30Days: 7_640_000,
-    previous30Days: 7_410_000,
-    last52Weeks: sum(packageWeeks.slice(52)),
-    previous52Weeks: sum(packageWeeks.slice(0, 52)),
-    perStar: 1_380.2,
-    weeks: packageWeeks,
-    months: [],
+    month: { month: '2026-11', count: 7_712_400, prev: 6_660_000 },
+    nextAt: '2027-01-03T07:30:00.000Z',
+    perStar: 5_923.5,
+    months: packageMonths,
   },
 };
 
@@ -354,29 +346,20 @@ export const packageNew: PackageFacts = {
   dependentsStars: 0,
   dependents: [],
   downloads: {
-    through: '2026-10-18T00:00:00.000Z',
-    lastWeek: 640,
-    previousWeek: 600,
-    last30Days: 2_700,
-    previous30Days: 2_480,
-    last52Weeks: 9_100,
-    previous52Weeks: null,
+    month: { month: '2026-11', count: 2_700, prev: 2_480 },
+    nextAt: '2027-01-03T07:30:00.000Z',
     perStar: null,
-    weeks: packageWeeks.slice(-20).map(({ start }, index) => ({ start, downloads: 300 + index * 20 })),
-    months: [],
+    months: packageMonths.slice(-5).map(({ start }, index) => ({ start, downloads: 1_900 + index * 200 })),
   },
 };
 
-/** The first day of each month from October 2025 to September 2026, as ISO dates. */
+/** The first day of each month from December 2025 to November 2026, as ISO dates. */
 const pypiMonths = Array.from({ length: 12 }, (_, index) => ({
-  start: new Date(Date.UTC(2025, 9 + index, 1)).toISOString(),
+  start: new Date(Date.UTC(2025, 11 + index, 1)).toISOString(),
   downloads: 40_000_000 + index * 1_000_000,
 }));
 
-/**
- * A PyPI project, counted a month at a time: no week, last month's downloads and the one before, and its months since
- * the first one read.
- */
+/** A PyPI project: November's downloads and the month before's, and its months since the first one read. */
 export const packagePypi: PackageFacts = {
   kind: 'package',
   registry: 'pypi',
@@ -387,15 +370,9 @@ export const packagePypi: PackageFacts = {
   dependentsStars: 812_000,
   dependents: [dependent('plone/Products.CMFPlone', 270)],
   downloads: {
-    through: '2026-09-30T00:00:00.000Z',
-    lastWeek: null,
-    previousWeek: null,
-    last30Days: 51_000_000,
-    previous30Days: 50_000_000,
-    last52Weeks: sum(pypiMonths),
-    previous52Weeks: null,
+    month: { month: '2026-11', count: 51_000_000, prev: 50_000_000 },
+    nextAt: '2027-01-03T07:30:00.000Z',
     perStar: null,
-    weeks: [],
     months: pypiMonths,
   },
 };

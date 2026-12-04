@@ -28,11 +28,11 @@ async function rankingOf(params: PageProps<'/packages/[registry]/[by]/[page]'>['
   return { registry: registryInfo.id, registryInfo, order: by, page, offset: (page - 1) * ITEMS_PER_PAGE };
 }
 
-/** A page's rows, and on the first page the ranking's facts. */
-const readPage = ({ registryInfo, order, page, offset }: NonNullable<Awaited<ReturnType<typeof rankingOf>>>) =>
+/** A page's rows and the ranking's facts (every page's table names the downloads' month). */
+const readPage = ({ registryInfo, order, offset }: NonNullable<Awaited<ReturnType<typeof rankingOf>>>) =>
   Promise.all([
     fetchPackageRankings({ registry: registryInfo.registry, by: PACKAGE_RANKINGS[order].type, offset }),
-    page === 1 ? fetchPackageRankingFacts(registryInfo.registry) : null,
+    fetchPackageRankingFacts(registryInfo.registry),
   ]);
 
 export async function generateMetadata({ params }: PageProps<'/packages/[registry]/[by]/[page]'>): Promise<Metadata> {
@@ -92,6 +92,7 @@ export default async function PackageRankingPage({ params }: PageProps<'/package
       page={ranking.page}
       rows={rows}
       facts={facts}
+      now={new Date()}
     />
   );
 }

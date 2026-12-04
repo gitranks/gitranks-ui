@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { LANDING_PACKAGE_ROWS, type LandingPackages } from './packages-section';
-import { formatPackageDate, PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/app/packages/package-rankings';
+import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from './packages-section';
+import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -9,7 +9,7 @@ import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import { LEARN_COURSES_TAG } from '@/lib/learn/paths';
-import { apiRegistryOf, DEFAULT_REGISTRY } from '@/lib/packages/registries';
+import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/contribute.documents';
 import {
   BadgeTiersDocument,
@@ -162,29 +162,49 @@ export const fetchContributeForVisitors = async (): Promise<boolean> => {
 };
 
 /**
- * The top of each package ranking of the default registry, for the home page's package block, with how many packages
- * are ranked and the downloads' last day. Each read is the ranking pages' own cached one, so the block costs no request
- * of its own. A ranking that cannot be read now is left out; with none, null (the block is left out).
+ * The top of each package ranking of every listed registry, for the home page's package block, with how many packages
+ * each ranks and the dates of its numbers. Each read is the ranking pages' own cached one, so the block costs no request
+ * of its own. A ranking that cannot be read now is left out, and a registry with none; with none at all, null (the
+ * block is left out). Kept as long as the ranking reads, and stamped with when it was read; kept a few minutes only when
+ * a read failed or nothing is shown, so one failed read does not hide a registry or its dates for an hour.
  */
 export const fetchLandingPackages = async (): Promise<LandingPackages | null> => {
-  const registry = apiRegistryOf(DEFAULT_REGISTRY);
-  const orders = packageRankingOrdersOf(DEFAULT_REGISTRY);
+  'use cache';
+  cacheLife(HOURLY);
 
-  const [facts, ...pages] = await Promise.all([
-    fetchPackageRankingFacts(registry),
-    ...orders.map((order) => fetchPackageRankings({ registry, by: PACKAGE_RANKINGS[order].type, offset: 0 })),
-  ]);
+  let failed = false;
+  const registries = await Promise.all(
+    REGISTRY_IDS.map(async (id): Promise<LandingRegistry | null> => {
+      const registry = apiRegistryOf(id);
+      const orders = packageRankingOrdersOf(id);
+      const [facts, ...pages] = await Promise.all([
+        fetchPackageRankingFacts(registry),
+        ...orders.map((order) => fetchPackageRankings({ registry, by: PACKAGE_RANKINGS[order].type, offset: 0 })),
+      ]);
+      if (facts === undefined || pages.some((rows) => rows === undefined)) failed = true;
+      const boards = orders.flatMap((order, index) => {
+        const rows = pages[index];
+        return rows?.length ? [{ order, rows: rows.slice(0, LANDING_PACKAGE_ROWS) }] : [];
+      });
+      if (!boards.length) return null;
+      return {
+        registry: id,
+        boards,
+        ranked: facts?.ranked ?? null,
+        dates: facts
+          ? {
+              downloadsMonth: facts.downloadsMonth ?? null,
+              downloadsNextAt: facts.downloadsNextAt ?? null,
+              dependentsReadAt: facts.dependentsReadAt ?? null,
+              nextDependentsReadAt: facts.nextDependentsReadAt ?? null,
+              ranksAt: facts.ranksAt ?? null,
+            }
+          : null,
+      };
+    }),
+  );
 
-  const boards = orders.flatMap((order, index) => {
-    const rows = pages[index];
-    return rows?.length ? [{ order, rows: rows.slice(0, LANDING_PACKAGE_ROWS) }] : [];
-  });
-
-  if (!boards.length) return null;
-
-  return {
-    boards,
-    ranked: facts?.ranked ?? null,
-    downloadsTo: formatPackageDate(facts?.downloadsThrough),
-  };
+  const shown = registries.filter((entry): entry is LandingRegistry => entry !== null);
+  if (failed || !shown.length) cacheLife('minutes');
+  return shown.length ? { registries: shown, readAt: new Date().toISOString() } : null;
 };

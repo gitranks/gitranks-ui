@@ -23,12 +23,12 @@ describe('packageMarkdownOf', () => {
 ## Usage
 
 - Used by 16 public repositories with 100+ stars (16,429 stars between them), each listing it in its own package.json.
-- Downloads: 1,797,999 in the last 7 days, ${rankedPackage.downloads?.last30Days.toLocaleString('en-US')} in the last 30 days (through November 16, 2026).
+- Downloads: 7,712,400 in November 2026, 7,480,000 in October 2026 (npm downloads are counted by calendar month).
 - Dependents last read: November 16, 2026.
 
 ## Ranks among npm packages
 
-- #1,234 by weekly downloads: https://gitranks.com/packages/npm/downloads/13
+- #1,234 by downloads in the last whole month: https://gitranks.com/packages/npm/downloads/13
 - #40 by dependents' stars: https://gitranks.com/packages/npm/dependents-stars/1
 - #230 by dependents: https://gitranks.com/packages/npm/dependents/3
 
@@ -70,7 +70,7 @@ How these numbers are counted: https://gitranks.com/methodology/packages
   it('links a rank only to a ranking page that lists it', () => {
     const text = packageMarkdownOf({ ...rankedPackage, ranks: { downloads: { rank: 48_000 } } }, 'npm');
 
-    expect(text).toContain('- #48,000 by weekly downloads\n');
+    expect(text).toContain('- #48,000 by downloads in the last whole month\n');
   });
 
   it('lives next to the page', () => {

@@ -9,6 +9,7 @@ import {
   archiveSummaryOf,
   formatCompactCount,
   formatFullCount,
+  monthlyOfWeekly,
 } from '../archive';
 import { Figure, HeroThisWeek, PastHeroRow } from './hero-parts';
 import { Header } from '@/components/header/header';
@@ -78,7 +79,10 @@ function Totals({ totals }: Readonly<{ totals: Archive['totals'] }>) {
     <dl className="m-0 grid grid-cols-2 gap-4 md:grid-cols-4">
       <Figure value={formatFullCount(totals.heroes)} label="heroes so far" />
       <Figure value={`+${formatFullCount(totals.starsGained)}`} label="stars while featured" positive />
-      <Figure value={formatCompactCount(totals.weeklyDownloads)} label="downloads a week, all of them" />
+      <Figure
+        value={formatCompactCount(monthlyOfWeekly(totals.weeklyDownloads))}
+        label="about this many downloads a month, all of them"
+      />
       <Figure value="0" label="paid to be here" />
     </dl>
   );

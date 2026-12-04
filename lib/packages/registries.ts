@@ -1,3 +1,4 @@
+import { isDownloadsMonth, monthLong } from '@/lib/packages/downloads-month';
 import { isNpmPackageName, NPM_NAME_MAX_LENGTH } from '@/lib/packages/npm-package-name';
 import {
   foldPypiName,
@@ -35,11 +36,10 @@ import {
 import type { PackageRegistry } from '@/types/generated/graphql';
 
 /**
- * The period a registry's downloads are counted over: `week` for the 7 days to the last day counted (a package's
- * `lastWeek` and `previousWeek`), `month` for a registry counted one calendar month at a time (its `last30Days` is the
- * month just ended, `previous30Days` the month before, and its history points are months).
+ * The period a registry's downloads are counted over: one calendar month, for every registry that publishes counts (a
+ * package's `downloads.month`, its history points months too).
  */
-export type DownloadsUnit = 'week' | 'month';
+export type DownloadsUnit = 'month';
 
 /**
  * How a registry's package names map to URL segments and back: a name takes `min` to `max` segments (`max: null` for
@@ -89,6 +89,8 @@ export type RegistryTraits = {
   path: RegistryPath;
   /** How often its downloads are counted; `null` for a registry that publishes no download counts. */
   downloads: DownloadsUnit | null;
+  /** The registry's own package page shows weekly downloads: the package's Downloads card links there for them. */
+  weeklyOnSite?: true;
   /** The file a repository lists the registry's packages in: "list it in their own package.json". */
   manifest: string;
   /** Names a visitor knows, for examples in copy; the first is the package prerendered at build time. */
@@ -109,7 +111,8 @@ export const REGISTRIES = {
     canonicalName: (name) => name,
     nameMaxLength: NPM_NAME_MAX_LENGTH,
     path: { min: 1, max: 2, join: '/', scope: '@' },
-    downloads: 'week',
+    downloads: 'month',
+    weeklyOnSite: true,
     manifest: 'package.json',
     examples: ['react', '@types/node'],
     nameHint: 'react or @scope/name',
@@ -162,7 +165,8 @@ export const REGISTRIES = {
     requirementName: crateRequirementName,
     nameMaxLength: CRATE_NAME_MAX_LENGTH,
     path: { min: 1, max: 1, join: '/' },
-    downloads: 'week',
+    downloads: 'month',
+    weeklyOnSite: true,
     manifest: 'Cargo.toml',
     examples: ['serde', 'tokio'],
     nameHint: 'serde or tokio',
@@ -323,22 +327,15 @@ export const registryOfListedApi = (api: ListedApiRegistry): RegistryId =>
 export const apiRegistryOf = (id: RegistryId) => REGISTRIES[id].api as PackageRegistry;
 
 /**
- * The registries that count downloads but whose first count is not read yet, with when it comes: "early December 2026".
- * While a registry is here the site treats it as one without download counts: no downloads ranking, and nothing about
- * downloads in titles, tiles, badges or copy. pub.dev leaves it once its first month (November 2026, read December 1–3)
- * is applied. NuGet and RubyGems publish a running count of all downloads, read in the first days of each month: their
- * first month (December 2026) is the difference between December's read and January's, so they leave it once that
- * month is applied.
+ * The registries that count downloads but whose first count is not read yet, with when it comes ("early January
+ * 2027"). While a registry is here the site treats it as one without download counts: no downloads ranking, and
+ * nothing about downloads in titles, tiles, badges or copy. A registry leaves it once its first month is applied. None
+ * waits today.
  */
-export const DOWNLOADS_PENDING = {
-  pub: 'early December 2026',
-  nuget: 'early January 2027',
-  rubygems: 'early January 2027',
-} as const satisfies Partial<Record<RegistryId, string>>;
+export const DOWNLOADS_PENDING: Partial<Record<RegistryId, string>> = {};
 
 /** Whether a registry counts downloads but its first count is not read yet (`DOWNLOADS_PENDING`). */
-export const isDownloadsPending = (id: RegistryId): id is keyof typeof DOWNLOADS_PENDING =>
-  Object.hasOwn(DOWNLOADS_PENDING, id);
+export const isDownloadsPending = (id: RegistryId): boolean => Object.hasOwn(DOWNLOADS_PENDING, id);
 
 /**
  * How often the site shows a registry's downloads counted: its row's unit, or `null` for a registry that publishes no
@@ -426,52 +423,32 @@ export function packageOfKey(key: string): PackageRef | null {
 export const packageDisplayNameOf = ({ registry, name }: PackageRef) =>
   registry === DEFAULT_REGISTRY ? name : `${registry}/${name}`;
 
-/** How the site words a count of downloads in each unit. */
-export const DOWNLOADS_UNIT_TEXT = {
-  week: { per: 'a week', last: 'last week', before: 'the week before', adjective: 'weekly' },
-  month: { per: 'last month', last: 'last month', before: 'the month before', adjective: 'monthly' },
-} as const satisfies Record<
-  DownloadsUnit,
-  {
-    /** After a count: "527,312 downloads a week", "downloaded 2,118 times last month". */
-    per: string;
-    /** The last period counted: "1,030,000 downloads last week". */
-    last: string;
-    /** The period before it: "vs the week before". */
-    before: string;
-    /** "weekly downloads", "Read monthly; downloads from npm, weekly". */
-    adjective: string;
-  }
->;
-
-/** The fields a package's downloads are read from, in either unit. */
-type DownloadsCounts = {
-  lastWeek?: number | null;
-  previousWeek?: number | null;
-  last30Days?: number | null;
-  previous30Days?: number | null;
-};
+/** A package's downloads in one calendar month: its month (`2026-11`), its count, and the month before's count. */
+export type DownloadsMonth = { month: string; count: number; prev?: number | null };
 
 /**
- * A package's downloads in its registry's unit: the last period counted and the one before it (`null` without one).
- * Last week's and the week before's for `week`; for `month`, the month just ended and the month before. `null` when
- * the registry has no download counts, or the count of its unit is missing.
+ * A package's downloads in its registry's month: the month (`2026-11`), its count and the month before's (`null`
+ * without one). `null` when the registry has no download counts, or the package has no month yet; a month the API
+ * wrote in any other shape is taken as none, so no figure is shown without its month.
  */
 export function downloadsCountOf(
   unit: DownloadsUnit | null,
-  downloads: DownloadsCounts | null | undefined,
-): { last: number; previous: number | null } | null {
-  if (!unit || !downloads) return null;
-  const [last, previous] =
-    unit === 'week' ? [downloads.lastWeek, downloads.previousWeek] : [downloads.last30Days, downloads.previous30Days];
-  return typeof last === 'number' ? { last, previous: previous ?? null } : null;
+  downloads: { month?: DownloadsMonth | null } | null | undefined,
+): { month: string; last: number; previous: number | null } | null {
+  const month = unit ? downloads?.month : null;
+  return month && isDownloadsMonth(month.month) && typeof month.count === 'number'
+    ? { month: month.month, last: month.count, previous: month.prev ?? null }
+    : null;
 }
 
-/** "npm downloads a week", "PyPI downloads last month": a registry's downloads in its own unit; "… downloads" where it has none. */
-export function registryDownloadsText(id: RegistryId) {
+/**
+ * "npm downloads in November 2026": a registry's downloads in a month as the API writes it (`2026-11`); "npm downloads"
+ * without one, and where the registry has no download counts.
+ */
+export function registryDownloadsText(id: RegistryId, month?: string | null) {
   const { label } = registryOf(id);
-  const downloads = downloadsUnitOf(id);
-  return downloads ? `${label} downloads ${DOWNLOADS_UNIT_TEXT[downloads].per}` : `${label} downloads`;
+  const text = downloadsUnitOf(id) ? monthLong(month) : null;
+  return text ? `${label} downloads in ${text}` : `${label} downloads`;
 }
 
 /**

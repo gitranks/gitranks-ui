@@ -38,7 +38,10 @@ export type Archive = {
     heroes: number;
     /** The past heroes' gains (this week's is shown on its own). */
     starsGained: number;
-    /** Every hero's downloads a week when featured (a month's as a week's worth), this week's included. */
+    /**
+     * Every hero's downloads a week when featured (a month's as a week's worth), this week's included: shown as about
+     * that many a month (`monthlyOfWeekly`).
+     */
     weeklyDownloads: number;
     /** The first hero's week start; null with none. */
     since: string | null;
@@ -78,6 +81,9 @@ export const archiveOf = (archive: ApiArchive): Archive => ({
     since: archive.totals.since ?? null,
   },
 });
+
+/** A week's worth of downloads as a month's, about: × 52 / 12, as the archive's total is said ("about 827M a month"). */
+export const monthlyOfWeekly = (weekly: number) => (weekly * 52) / 12;
 
 /** The id of a hero's row, `owner-name`: the recap email links to `/unsung-heroes#owner-name`. */
 export const heroAnchorOf = (nameWithOwner: string) => nameWithOwner.replace('/', '-');

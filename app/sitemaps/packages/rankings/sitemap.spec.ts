@@ -15,7 +15,7 @@ describe('package rankings sitemap', () => {
     vi.mocked(fetchPackageRankingFacts).mockReset();
   });
 
-  it("lists each registry's rankings to the pages its ranked packages fill, Go's, pub.dev's, Maven Central's, NuGet's and RubyGems' two with no downloads", async () => {
+  it("lists each registry's rankings to the pages its ranked packages fill, Go's and Maven Central's two with no downloads", async () => {
     vi.mocked(fetchPackageRankingFacts).mockImplementation(async (registry) =>
       facts(registry === PackageRegistry.Npm ? 150 : 40),
     );
@@ -35,7 +35,7 @@ describe('package rankings sitemap', () => {
       '/packages/crates/downloads/1',
       '/packages/crates/dependents-stars/1',
       '/packages/crates/dependents/1',
-      // pub.dev's first download count is not read yet.
+      '/packages/pub/downloads/1',
       '/packages/pub/dependents-stars/1',
       '/packages/pub/dependents/1',
       '/packages/packagist/downloads/1',
@@ -43,10 +43,10 @@ describe('package rankings sitemap', () => {
       '/packages/packagist/dependents/1',
       '/packages/maven/dependents-stars/1',
       '/packages/maven/dependents/1',
-      // Nor is NuGet's.
+      '/packages/nuget/downloads/1',
       '/packages/nuget/dependents-stars/1',
       '/packages/nuget/dependents/1',
-      // Nor is RubyGems'.
+      '/packages/rubygems/downloads/1',
       '/packages/rubygems/dependents-stars/1',
       '/packages/rubygems/dependents/1',
     ]);
@@ -170,12 +170,22 @@ describe('package rankings sitemap', () => {
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
+          "url": "https://example.test/packages/pub/downloads/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
           "url": "https://example.test/packages/pub/dependents-stars/1",
         },
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
           "url": "https://example.test/packages/pub/dependents/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
+          "url": "https://example.test/packages/pub/downloads/2",
         },
         {
           "changeFrequency": "monthly",
@@ -240,12 +250,22 @@ describe('package rankings sitemap', () => {
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
+          "url": "https://example.test/packages/nuget/downloads/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
           "url": "https://example.test/packages/nuget/dependents-stars/1",
         },
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
           "url": "https://example.test/packages/nuget/dependents/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
+          "url": "https://example.test/packages/nuget/downloads/2",
         },
         {
           "changeFrequency": "monthly",
@@ -260,12 +280,22 @@ describe('package rankings sitemap', () => {
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
+          "url": "https://example.test/packages/rubygems/downloads/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
           "url": "https://example.test/packages/rubygems/dependents-stars/1",
         },
         {
           "changeFrequency": "monthly",
           "priority": 0.9,
           "url": "https://example.test/packages/rubygems/dependents/1",
+        },
+        {
+          "changeFrequency": "monthly",
+          "priority": 0.9,
+          "url": "https://example.test/packages/rubygems/downloads/2",
         },
         {
           "changeFrequency": "monthly",
@@ -286,15 +316,15 @@ describe('package rankings sitemap', () => {
 
     const all = await paths();
 
-    expect(all).toHaveLength(1100);
+    expect(all).toHaveLength(1250);
     expect(all.at(149)).toBe('/packages/npm/dependents/50');
     expect(all.at(299)).toBe('/packages/pypi/dependents/50');
     expect(all.at(399)).toBe('/packages/go/dependents/50');
     expect(all.at(549)).toBe('/packages/crates/dependents/50');
-    expect(all.at(649)).toBe('/packages/pub/dependents/50');
-    expect(all.at(799)).toBe('/packages/packagist/dependents/50');
-    expect(all.at(899)).toBe('/packages/maven/dependents/50');
-    expect(all.at(999)).toBe('/packages/nuget/dependents/50');
+    expect(all.at(699)).toBe('/packages/pub/dependents/50');
+    expect(all.at(849)).toBe('/packages/packagist/dependents/50');
+    expect(all.at(949)).toBe('/packages/maven/dependents/50');
+    expect(all.at(1099)).toBe('/packages/nuget/dependents/50');
     expect(all.at(-1)).toBe('/packages/rubygems/dependents/50');
   });
 

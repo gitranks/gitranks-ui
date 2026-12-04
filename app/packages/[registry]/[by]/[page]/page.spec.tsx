@@ -56,12 +56,12 @@ describe('a package ranking page', () => {
     expect(vi.mocked(cacheLife).mock.calls).toEqual([['hours']]);
   });
 
-  it('reads a later page at its offset, without the facts', async () => {
+  it("reads a later page at its offset, with the facts: its table names the downloads' month", async () => {
     const props = await screenProps({ page: '3' });
 
     expect(fetchPackageRankings).toHaveBeenCalledWith(expect.objectContaining({ offset: 200 }));
-    expect(fetchPackageRankingFacts).not.toHaveBeenCalled();
-    expect(props.facts).toBeNull();
+    expect(fetchPackageRankingFacts).toHaveBeenCalledWith(PackageRegistry.Npm);
+    expect(props.facts).toBe(packageRankingFacts);
   });
 
   it('draws the unavailable state, kept for minutes, when the ranking cannot be read now', async () => {
@@ -130,15 +130,15 @@ describe('the package ranking layout', () => {
     vi.mocked(fetchPackageRankingFacts).mockReset().mockResolvedValue(packageRankingFacts);
   });
 
-  it('gives the downloads header the last of its 7 days, kept for hours', async () => {
-    expect((await layout()).props.downloadsThrough).toBe(packageRankingFacts.downloadsThrough);
+  it("gives the note line the ranking's dates, kept for hours", async () => {
+    expect((await layout()).props.dates).toBe(packageRankingFacts);
     expect(vi.mocked(cacheLife).mock.calls).toEqual([['hours']]);
   });
 
-  it('draws the header with no day, kept for minutes, when the facts cannot be read', async () => {
+  it('draws the note line with no date, kept for minutes, when the facts cannot be read', async () => {
     vi.mocked(fetchPackageRankingFacts).mockResolvedValue(undefined);
 
-    expect((await layout()).props.downloadsThrough).toBeUndefined();
+    expect((await layout()).props.dates).toBeUndefined();
     expect(vi.mocked(cacheLife).mock.calls).toEqual([['minutes']]);
   });
 
@@ -155,7 +155,7 @@ describe('the package ranking layout', () => {
       { registry: 'crates', by: 'downloads', page: '1' },
       { registry: 'crates', by: 'dependents-stars', page: '1' },
       { registry: 'crates', by: 'dependents', page: '1' },
-      // pub.dev's first download count is not read yet: no downloads ranking.
+      { registry: 'pub', by: 'downloads', page: '1' },
       { registry: 'pub', by: 'dependents-stars', page: '1' },
       { registry: 'pub', by: 'dependents', page: '1' },
       { registry: 'packagist', by: 'downloads', page: '1' },
@@ -164,10 +164,10 @@ describe('the package ranking layout', () => {
       // Maven Central publishes no download counts: no downloads ranking.
       { registry: 'maven', by: 'dependents-stars', page: '1' },
       { registry: 'maven', by: 'dependents', page: '1' },
-      // NuGet's first download count is not read yet: no downloads ranking.
+      { registry: 'nuget', by: 'downloads', page: '1' },
       { registry: 'nuget', by: 'dependents-stars', page: '1' },
       { registry: 'nuget', by: 'dependents', page: '1' },
-      // RubyGems' first download count is not read yet either.
+      { registry: 'rubygems', by: 'downloads', page: '1' },
       { registry: 'rubygems', by: 'dependents-stars', page: '1' },
       { registry: 'rubygems', by: 'dependents', page: '1' },
     ]);
@@ -181,8 +181,8 @@ describe('the package ranking layout', () => {
 
     expect(frame.props).toMatchObject({ registry: 'npm', order: 'dependents' });
     expect(frame.props).not.toHaveProperty('registryLabel');
-    // Only the downloads ranking's header needs the facts.
-    expect(fetchPackageRankingFacts).not.toHaveBeenCalled();
+    // Every ranking's note line names the dates of its numbers.
+    expect(fetchPackageRankingFacts).toHaveBeenCalledWith(PackageRegistry.Npm);
     await expect(
       PackageRankingLayout({
         children: null,

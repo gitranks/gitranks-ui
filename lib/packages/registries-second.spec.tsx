@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { parsePackageSearch } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { parsePackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
-import { PackageBetaNotice } from '@/app/packages/components/package-beta-notice';
 import { PackageRankingFrame } from '@/app/packages/components/package-ranking-view';
 import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
@@ -64,7 +63,7 @@ describe('a registry with no download counts and two-part names: Maven Central',
 
   it('shows the registries as tabs above "Rank by", keeping the order where the other registry has it', () => {
     const npm = renderToStaticMarkup(
-      <PackageRankingFrame registry="npm" order="downloads">
+      <PackageRankingFrame registry="npm" order="downloads" now={new Date()}>
         <p>page</p>
       </PackageRankingFrame>,
     );
@@ -74,7 +73,7 @@ describe('a registry with no download counts and two-part names: Maven Central',
     expect(npm).toContain('href="/packages/pypi/downloads/1"');
 
     const second = renderToStaticMarkup(
-      <PackageRankingFrame registry={maven} order="dependents">
+      <PackageRankingFrame registry={maven} order="dependents" now={new Date()}>
         <p>page</p>
       </PackageRankingFrame>,
     );
@@ -82,16 +81,17 @@ describe('a registry with no download counts and two-part names: Maven Central',
     expect(second).not.toContain('href="/packages/maven/downloads/1"');
   });
 
-  it('names every listed registry in the Beta notice, and the files of the page’s own', () => {
+  it('links its note line to its own section of how packages are ranked', () => {
     const listed = 'npm, PyPI, Go, crates.io, pub.dev, Packagist, Maven Central, NuGet and RubyGems';
     expect(registryLabelList()).toBe(listed);
-    expect(renderToStaticMarkup(<PackageBetaNotice />)).toContain(`<b>${listed} packages only</b>`);
-    expect(renderToStaticMarkup(<PackageBetaNotice />)).toContain(
-      'in their own package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml, pubspec.yaml, composer.json, pom.xml, build.gradle, .csproj, packages.config, Gemfile or .gemspec.',
+    const html = renderToStaticMarkup(
+      <PackageRankingFrame registry={maven} order="dependents-stars" now={new Date()}>
+        <p>page</p>
+      </PackageRankingFrame>,
     );
-    expect(renderToStaticMarkup(<PackageBetaNotice registry={maven} />)).toContain(
-      'in their own pom.xml or build.gradle.',
-    );
+    expect(html).toContain('href="/methodology/packages#maven"');
+    expect(html).toContain('How we rank Maven Central packages');
+    expect(html).not.toContain('downloads in');
   });
 
   it('offers no downloads badge for it', () => {
@@ -135,15 +135,14 @@ describe('a registry with no download counts and two-part names: Maven Central',
       registry: 'MAVEN',
       name: 'org.slf4j:slf4j-api',
       dependents: 0,
-      downloadsLastWeek: 0,
+      downloadsMonth: null,
     };
     const packages = {
       total: 1,
       items: [pkg],
       dependents: 0,
       dependentsArchived: 0,
-      downloadsLastWeek: 0,
-      downloadsLastMonth: 0,
+      downloadsMonth: null,
     };
     expect(renderToStaticMarkup(<PackageCard pkg={pkg} wide />)).not.toContain('downloads');
     expect(noDependentsNote(packages)).toBe('We read every repository with 100+ stars once a month.');
@@ -156,7 +155,7 @@ describe('a registry with no download counts and two-part names: Maven Central',
       registry: 'MAVEN',
       name: 'org.slf4j:slf4j-api',
       dependents: 3,
-      downloadsLastWeek: 0,
+      downloadsMonth: null,
     };
     expect(spansRegistries([pkg, { ...pkg, registry: 'NPM', name: 'react' }])).toBe(true);
     expect(spansRegistries([{ ...pkg, registry: 'NPM' }])).toBe(false);

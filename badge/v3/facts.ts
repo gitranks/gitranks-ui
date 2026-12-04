@@ -1,6 +1,6 @@
 import type { WallOrder } from './types';
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
-import { packageKeyOf, type RegistryId } from '@/lib/packages/registries';
+import { type DownloadsMonth, packageKeyOf, type RegistryId } from '@/lib/packages/registries';
 
 /** What a badge knows about its entity: the API's answer, flattened. */
 
@@ -155,26 +155,18 @@ export type PackageDependentFacts = {
   archived: boolean;
 };
 
-/** One point of a package's downloads history: the week's Monday, or the month's first day (UTC). */
+/** One point of a package's downloads history: the month's first day (UTC). */
 export type DownloadsPoint = { start: string; downloads: number };
 
 /**
- * A package's downloads up to `through`, the last day counted: the last 7 days and the 7 before, the last 30 days and
- * the 30 before, the last 52 whole weeks and the 52 before (`null` until the history reaches back that far), downloads
- * a week per star of its repository (`null` without one), and the weekly and monthly totals, oldest first. On a
- * registry counted a month at a time there is no week (`lastWeek`, `previousWeek` and `perStar` are `null`, `weeks`
- * is empty): `last30Days` is the month just ended, `previous30Days` the month before.
+ * A package's downloads by calendar month: the newest whole month counted (`month`: `2026-11`, its count and the month
+ * before's; `null` before its first month), when the next month arrives, the month's downloads per star of its
+ * repository (`null` without one), and the monthly totals, oldest first.
  */
 export type PackageDownloadsFacts = {
-  through: string;
-  lastWeek: number | null;
-  previousWeek: number | null;
-  last30Days: number;
-  previous30Days: number;
-  last52Weeks: number;
-  previous52Weeks: number | null;
+  month: DownloadsMonth | null;
+  nextAt: string | null;
   perStar: number | null;
-  weeks: DownloadsPoint[];
   months: DownloadsPoint[];
 };
 

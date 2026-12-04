@@ -29,7 +29,8 @@ import { type RaceState, repoRace, userClimbRace, userStarsRace } from './race';
 import type { By, Segment, ShieldContent } from './types';
 import { UNSUNG_HERO_BADGE, unsungHeroMonth } from './unsung-hero-badge';
 import { REPO_TIER_NAMES, TIER_NAMES } from '@/app/app.consts';
-import { DOWNLOADS_UNIT_TEXT, downloadsCountOf, downloadsUnitOf, REGISTRIES } from '@/lib/packages/registries';
+import { monthShort } from '@/lib/packages/downloads-month';
+import { downloadsCountOf, downloadsUnitOf, REGISTRIES } from '@/lib/packages/registries';
 import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';
 
 /** The neutral value of a badge with nothing to show right now. */
@@ -372,13 +373,11 @@ function packageShield(pkg: PackageFacts, badge: BadgeDefinition, params: BadgeP
         ),
       );
     case 'downloads': {
+      // "2.7K · Nov 2026"; a package with no month counted yet says 0.
       const counted = downloadsCountOf(unit, pkg.downloads);
-      if (!counted || !unit) return content(params, downloadsLabel, DASH);
-      return content(
-        params,
-        downloadsLabel,
-        segment(mono(formatCompact(counted.last)), quiet(DOWNLOADS_UNIT_TEXT[unit].per)),
-      );
+      const month = monthShort(counted?.month);
+      if (!counted || !month) return content(params, downloadsLabel, segment(mono('0')));
+      return content(params, downloadsLabel, segment(mono(formatCompact(counted.last)), quiet(`· ${month}`)));
     }
     case 'downloads-year': {
       const year = packageYearOf(pkg);
@@ -393,7 +392,7 @@ function packageShield(pkg: PackageFacts, badge: BadgeDefinition, params: BadgeP
     case 'downloads-per-star': {
       const perStar = packagePerStarOf(pkg);
       if (perStar === null) return null;
-      return content(params, 'per star', segment(mono(perStarText(perStar)), quiet('weekly downloads')));
+      return content(params, 'per star', segment(mono(perStarText(perStar)), quiet('downloads a month')));
     }
     default:
       return null;

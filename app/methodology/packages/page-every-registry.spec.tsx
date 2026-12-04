@@ -20,27 +20,21 @@ describe('how package rankings work, with every registry listed', () => {
       'lists the package in a dependency file of its own, as GitHub reports them: package.json for npm, requirements.txt or pyproject.toml for PyPI, go.mod for Go, Cargo.toml for crates.io, pubspec.yaml for pub.dev, composer.json for Packagist, pom.xml or build.gradle for Maven Central, .csproj or packages.config for NuGet and Gemfile or .gemspec for RubyGems.',
     );
     expect(text).toContain(
-      'npm and crates.io: vs last week, against the 7 days before. PyPI and Packagist: vs the month before.',
+      'vs the month before, by name (vs October on a ranking of November): against the month before',
     );
     expect(text).toContain('Go and Maven Central publish no download counts, so they have no downloads ranking.');
-    // pub.dev counts downloads, but its first month is not read yet: no downloads ranking until then.
-    expect(text).toContain(
-      "pub.dev's first monthly download count comes in early December 2026; until then it has no downloads ranking.",
-    );
-    // NuGet's and RubyGems' first month is the difference between two monthly reads of their running counts.
-    expect(text).toContain(
-      "NuGet's first monthly download count comes in early January 2027; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "RubyGems' first monthly download count comes in early January 2027; until then it has no downloads ranking.",
-    );
+    // pub.dev, NuGet and RubyGems count downloads: they are ranked by them, with nothing said of a month to come.
+    expect(text).not.toContain('first month of downloads');
+    expect(text).not.toContain('until then it has no downloads ranking');
   });
 
-  it('has one paragraph a registry, each linking to its rankings, by dependents’ stars where there are no downloads', () => {
+  it('has one section a registry, each linking to its rankings, by dependents’ stars where there are no downloads', () => {
     expect(text).toContain(
       "A module's facts come from the Go module proxy and pkg.go.dev. Go publishes no download counts",
     );
-    expect(text).toContain("crates.io's public database dump, read every day, with downloads counted by the day");
+    expect(text).toContain(
+      "crates.io's public database dump. It gives downloads by the day; GitRanks adds them up into whole calendar months.",
+    );
     expect(text).toContain(
       "pub.dev's API. Its downloads are pub.dev's 30-day count, read in the first days of each month and scaled to the calendar month.",
     );
@@ -56,11 +50,11 @@ describe('how package rankings work, with every registry listed', () => {
     for (const [registry, order] of [
       ['go', 'dependents-stars'],
       ['crates', 'downloads'],
-      ['pub', 'dependents-stars'],
+      ['pub', 'downloads'],
       ['packagist', 'downloads'],
       ['maven', 'dependents-stars'],
-      ['nuget', 'dependents-stars'],
-      ['rubygems', 'dependents-stars'],
+      ['nuget', 'downloads'],
+      ['rubygems', 'downloads'],
     ]) {
       expect(html).toContain(`href="/packages/${registry}/${order}/1"`);
     }

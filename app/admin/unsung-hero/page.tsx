@@ -2,9 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import type { DownloadsMonths } from './admin.types';
 import { adminCaller, readAdminBoard } from './admin-api';
 import { AdminPanel } from './components/admin-panel';
 import { Header } from '@/components/header/header';
+import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';
+import { isDownloadsMonth } from '@/lib/packages/downloads-month';
+import { apiRegistryOf, REGISTRY_IDS, registryHasDownloads } from '@/lib/packages/registries';
 
 // Reads the session, so it renders on request. Behind the root layout's prerendered shell, its not-found comes after the
 // response started: a visitor without a session gets the real 404 from the proxy before this runs. To a signed-in
@@ -13,6 +17,22 @@ export const instant = false;
 
 /** The board, read once per request for the metadata and the page. */
 const boardOfRequest = cache(async () => readAdminBoard(await adminCaller(), 'ssr'));
+
+/**
+ * Each registry's downloads ranking, by the registry as the API names it: the month it is of (`2026-11`) and when it was
+ * ranked. The shortlist's candidates are read from those rankings. A registry whose facts cannot be read, or name no
+ * month, is left out (its column says the period alone). The registries' reads run together.
+ */
+async function downloadsMonthsOf(): Promise<DownloadsMonths> {
+  const ids = REGISTRY_IDS.filter(registryHasDownloads);
+  const facts = await Promise.all(ids.map((id) => fetchPackageRankingFacts(apiRegistryOf(id))));
+  return Object.fromEntries(
+    ids.flatMap((id, index) => {
+      const month = facts[index]?.downloadsMonth;
+      return isDownloadsMonth(month) ? [[apiRegistryOf(id), { month, ranksAt: facts[index]?.ranksAt ?? null }]] : [];
+    }),
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const answer = await boardOfRequest();
@@ -25,7 +45,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * in, not an admin, or no answer at all). Opening the page changes nothing; every action is a press.
  */
 export default async function UnsungHeroAdminPage() {
-  const answer = await boardOfRequest();
+  // The facts are read beside the board, not after it.
+  const [answer, downloadsMonths] = await Promise.all([boardOfRequest(), downloadsMonthsOf()]);
   if (!answer.ok) {
     if (answer.failure !== 'not_found') console.error(`unsung hero admin: the board was not read (${answer.failure})`);
     notFound();
@@ -33,7 +54,7 @@ export default async function UnsungHeroAdminPage() {
   return (
     <>
       <Header />
-      <AdminPanel initial={{ board: answer.data, notice: null, check: null }} />
+      <AdminPanel initial={{ board: answer.data, notice: null, check: null }} downloadsMonths={downloadsMonths} />
     </>
   );
 }

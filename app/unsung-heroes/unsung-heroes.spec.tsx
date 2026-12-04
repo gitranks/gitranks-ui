@@ -49,7 +49,8 @@ describe('/unsung-heroes', () => {
     expect(figures(render(archive)).slice(0, 4)).toEqual([
       '5 heroes so far',
       '+788 stars while featured',
-      '190.9M downloads a week, all of them',
+      // 190.9M a week, as a month: × 52 / 12.
+      '827.2M about this many downloads a month, all of them',
       '0 paid to be here',
     ]);
     expect(words).toContain(

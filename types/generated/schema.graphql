@@ -4174,7 +4174,10 @@ type PackageRankRow {
 
 type PackageRankingFacts {
   dependentsReadAt: DateTime
+  downloadsMonth: String
+  downloadsNextAt: DateTime
   downloadsThrough: DateTime
+  nextDependentsReadAt: DateTime
   ranked: Int!
   ranksAt: DateTime
 }

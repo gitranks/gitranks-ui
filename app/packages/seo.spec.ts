@@ -16,7 +16,7 @@ describe('buildPackageRankingMetadata', () => {
 
     expect(metadata.title).toBe('npm Package Ranking by Downloads');
     expect(metadata.description).toBe(
-      'npm packages ranked by weekly downloads. The top 3: moss-date, @orbit/fetch and kite-router. 41,870 packages ranked.',
+      'npm packages ranked by downloads in each calendar month. The top 3: moss-date, @orbit/fetch and kite-router. 41,870 packages ranked.',
     );
     expect(metadata.alternates?.canonical).toBe('/packages/npm/downloads/1');
     expect(metadata.robots).toBeUndefined();
@@ -80,30 +80,45 @@ describe('buildPackageRankingQuestions', () => {
       ...PAGE,
       rows: downloadsRanking,
       readOn: 'November 16, 2026',
-      ranksOn: 'November 17, 2026',
-      downloadsTo: 'November 15, 2026',
+      nextReadOn: 'December 17, 2026',
+      ranksOn: 'December 3, 2026',
+      downloadsMonth: '2026-11',
+      downloadsNext: 'Next update January 3, 2027',
     });
 
     expect(items.map(({ question }) => question)).toEqual([
       'What does the npm package ranking by downloads count?',
-      'Which npm package is first by weekly downloads?',
+      'Which npm package is first by downloads in November 2026?',
       'What counts as a dependent?',
       'How often are package rankings updated?',
     ]);
-    expect(items[0].answer).toMatch(/^Rank is based on npm downloads in the 7 days to November 15, 2026\. /);
+    expect(items[0].answer).toMatch(/^Rank is based on npm downloads in November 2026\. /);
     expect(items[1].answer).toBe(
-      'moss-date, with 5,806,310 downloads in the 7 days to November 15, 2026. Then @orbit/fetch and kite-router.',
+      'moss-date, with 5,806,310 downloads in November 2026. Then @orbit/fetch and kite-router.',
     );
     expect(items[3].answer).toBe(
-      'Dependents are read once a month, last on November 16, 2026. Ranks are worked out again after each monthly read and at least once a week; these are of November 17, 2026.',
+      'Dependents are read once a month, last on November 16, 2026. The next read starts December 17, 2026. Downloads are counted by calendar month; these are of November 2026. Next update January 3, 2027. Ranks are worked out again after each monthly read; these are of December 3, 2026.',
     );
   });
 
-  it('names no day for the downloads when it is not known, never one from the calendar', () => {
+  it('says a next read in progress when it has no date', () => {
+    const items = buildPackageRankingQuestions({
+      ...PAGE,
+      order: 'dependents',
+      rows: downloadsRanking,
+      readOn: 'November 16, 2026',
+    });
+    expect(items.at(-1)?.answer).toContain('The next read is in progress.');
+  });
+
+  it('names no month for the downloads when it is not known, never one from the calendar', () => {
     const items = buildPackageRankingQuestions({ ...PAGE, rows: downloadsRanking });
 
-    expect(items[0].answer).toMatch(/^Rank is based on npm downloads over 7 days\. /);
-    expect(items[1].answer).toBe('moss-date, with 5,806,310 downloads over 7 days. Then @orbit/fetch and kite-router.');
+    expect(items[0].answer).toMatch(/^Rank is based on npm downloads in the last whole calendar month\. /);
+    expect(items[1].answer).toBe(
+      'moss-date, with 5,806,310 downloads in the last whole calendar month. Then @orbit/fetch and kite-router.',
+    );
+    expect(items.map(({ answer }) => answer).join(' ')).not.toMatch(/week|7 days/);
   });
 
   it("keeps the dependents' rankings' answers free of the downloads' days", () => {
@@ -111,10 +126,11 @@ describe('buildPackageRankingQuestions', () => {
       ...PAGE,
       order: 'dependents',
       rows: downloadsRanking.slice(0, 1),
-      downloadsTo: 'November 15, 2026',
+      downloadsMonth: '2026-11',
+      downloadsNext: 'Next update January 3, 2027',
     });
 
-    expect(items.map(({ answer }) => answer).join(' ')).not.toContain('7 days');
+    expect(items.map(({ answer }) => answer).join(' ')).not.toContain('November 2026');
   });
 
   it('leaves out the leader without rows, and the dates it does not have', () => {
@@ -122,7 +138,7 @@ describe('buildPackageRankingQuestions', () => {
 
     expect(items.map(({ question }) => question)).not.toContain('Which npm package is first by dependents?');
     expect(items.at(-1)?.answer).toBe(
-      'Dependents are read once a month. Ranks are worked out again after each monthly read and at least once a week.',
+      'Dependents are read once a month. Ranks are worked out again after each monthly read.',
     );
   });
 });

@@ -30,18 +30,12 @@ describe('how package rankings work', () => {
     expect(html).toContain('href="/packages/go/dependents-stars/1"');
     expect(html).not.toContain('href="/packages/go/downloads/1"');
     expect(html).toContain('href="/packages/crates/downloads/1"');
-    // pub.dev's first download count is not read yet: its rankings open on dependents' stars.
-    expect(html).toContain('href="/packages/pub/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/pub/downloads/1"');
+    expect(html).toContain('href="/packages/pub/downloads/1"');
     expect(html).toContain('href="/packages/packagist/downloads/1"');
     expect(html).toContain('href="/packages/maven/dependents-stars/1"');
     expect(html).not.toContain('href="/packages/maven/downloads/1"');
-    // NuGet's first download count is not read yet either.
-    expect(html).toContain('href="/packages/nuget/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/nuget/downloads/1"');
-    // And RubyGems'.
-    expect(html).toContain('href="/packages/rubygems/dependents-stars/1"');
-    expect(html).not.toContain('href="/packages/rubygems/downloads/1"');
+    expect(html).toContain('href="/packages/nuget/downloads/1"');
+    expect(html).toContain('href="/packages/rubygems/downloads/1"');
     const text = html.replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'");
     expect(text).toContain("A project's facts come from PyPI's JSON API");
     expect(text).toContain(
@@ -57,27 +51,36 @@ describe('how package rankings work', () => {
     expect(text).toContain(
       'An artifact is named groupId:artifactId, and its address on GitRanks is groupId/artifactId.',
     );
-    // pub.dev counts downloads: it is not said to publish none, and its month is not ranked before its first is read.
-    expect(text).toContain(
-      "pub.dev's first monthly download count comes in early December 2026; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "NuGet's first monthly download count comes in early January 2027; until then it has no downloads ranking.",
-    );
-    expect(text).toContain(
-      "RubyGems' first monthly download count comes in early January 2027; until then it has no downloads ranking.",
-    );
+    // pub.dev, NuGet and RubyGems count downloads: none is said to publish none, nor to have a first month to come.
+    expect(text).not.toContain('first month of downloads');
     expect(text).toContain("NuGet reads ids without case, so GitRanks' addresses use the lower-case form.");
     expect(text).not.toContain('pub.dev publishes no download counts');
     expect(text).not.toContain('NuGet publishes no download counts');
     expect(text).not.toContain('RubyGems publishes no download counts');
     expect(text).not.toContain('Go and pub.dev');
-    expect(text).toContain('over the last whole calendar month on PyPI and Packagist;');
+    expect(text).toContain(
+      'Downloads in the last whole calendar month, the same on every registry that publishes counts; the ranking names its month.',
+    );
+    expect(text).not.toMatch(/7 days|weekly|a week/);
     expect(text).toContain('Zope.Interface, zope.interface and zope-interface as one name');
     expect(text).toContain('crates.io takes Serde-JSON and serde_json as one name');
     expect(text).toContain('packagist.org, with its downloads counted a month at a time, past months included');
     expect(text).toContain(
-      'npm and crates.io: vs last week, against the 7 days before. PyPI and Packagist: vs the month before.',
+      'vs the month before, by name (vs October on a ranking of November): against the month before',
+    );
+    // One section a registry, with an anchor the ranking pages link to: what we count, where from, when we update.
+    for (const id of ['npm', 'pypi', 'go', 'crates', 'pub', 'packagist', 'maven', 'nuget', 'rubygems']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    expect(text).toContain(
+      'What we count. Downloads in each calendar month, and the repositories with 100+ stars that depend on a package directly.',
+    );
+    expect(text).toContain('npm gives downloads by the day; GitRanks adds them up into whole calendar months.');
+    expect(text).toContain(
+      "When we update. Each month's downloads are read in the first days of the next month, and the site shows them, ranks included, from the 3rd.",
+    );
+    expect(text).toContain(
+      'When we update. Dependents are read once a month; ranks are worked out again after each read.',
     );
     expect(text).toContain('This month: against the monthly read before');
   });

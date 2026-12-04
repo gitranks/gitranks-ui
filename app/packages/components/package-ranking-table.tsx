@@ -13,7 +13,7 @@ import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
 type PackageRankingTableProps = {
-  ranking: Pick<PackageRanking, 'metric' | 'change'>;
+  ranking: Pick<PackageRanking, 'metric' | 'metricNote' | 'change'>;
   data: PackageRankRows;
   /** The registry's name in URLs: `npm`. */
   registry?: RegistryId;
@@ -47,7 +47,12 @@ export const PackageRankingTable: FC<PackageRankingTableProps> = ({ ranking, dat
         <TableHead className="w-[100px]">Rank</TableHead>
         <TableHead>Package</TableHead>
         <TableHead className="hidden md:table-cell">Repository</TableHead>
-        <TableHead className="text-right">{ranking.metric}</TableHead>
+        <TableHead className="text-right">
+          {ranking.metric}
+          {ranking.metricNote && (
+            <span className="block text-xs font-normal text-muted-foreground">{ranking.metricNote}</span>
+          )}
+        </TableHead>
         <TableHead className="hidden sm:table-cell text-right">{ranking.change}</TableHead>
       </TableRow>
     </TableHeader>

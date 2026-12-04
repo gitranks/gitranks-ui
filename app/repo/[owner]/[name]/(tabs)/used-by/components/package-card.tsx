@@ -22,8 +22,8 @@ export const RegistryChip: FC<{ label: string }> = ({ label }) => (
 
 /**
  * A package the repository publishes, linking to its page: how many repositories with 100+ stars use it and its
- * downloads in its registry's unit, a week's on npm and last month's on PyPI (none on a registry without download counts,
- * nor on PyPI before its first month is read). `wide` for a
+ * downloads in the newest calendar month counted, "in November 2026" (none on a registry without download counts, nor
+ * before its first month is read). `wide` for a
  * repository's only package, with its role spelled out and "Package page". `registryChip` names its registry, for a
  * repository whose packages are on more than one.
  */

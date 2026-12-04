@@ -9,6 +9,9 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({
+  fetchPackageRankingFacts: async () => ({ ranked: 1, downloadsMonth: '2026-11' }),
+}));
 
 const { default: Page, generateMetadata, instant } = await import('./page');
 

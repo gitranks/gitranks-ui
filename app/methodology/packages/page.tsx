@@ -1,27 +1,19 @@
 import type { Metadata } from 'next';
 
 import { MethodologySection as Section } from '../components/methodology-section';
-import {
-  DEPENDENT_MIN_STARS,
-  PACKAGE_RANKING_ORDER_LIST,
-  PACKAGE_RANKINGS,
-  packageRankingOf,
-} from '@/app/packages/package-rankings';
+import { DEPENDENT_MIN_STARS, PACKAGE_RANKING_ORDER_LIST, PACKAGE_RANKINGS } from '@/app/packages/package-rankings';
 import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
 import { Page } from '@/components/page/page';
 import { Pill } from '@/components/pill/pill';
 import {
   DOWNLOADS_PENDING,
-  DOWNLOADS_UNIT_TEXT,
-  type DownloadsUnit,
   downloadsUnitOf,
   isDownloadsPending,
   REGISTRIES,
   REGISTRY_IDS,
   type RegistryId,
   registryLabelList,
-  registryOf,
 } from '@/lib/packages/registries';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { packageRankingPath } from '@/utils/package-paths';
@@ -32,51 +24,41 @@ export const metadata: Metadata = pageMetadata({
   path: '/methodology/packages',
 });
 
-/**
- * The listed registries whose downloads are counted in this unit; with `null`, those that publish no download counts. A
- * registry whose first count is not read yet is in neither.
- */
-const registriesOf = (unit: DownloadsUnit | null) =>
-  REGISTRY_IDS.filter((id) => !isDownloadsPending(id) && downloadsUnitOf(id) === unit);
-
-/** "npm and crates.io": the labels of the listed registries whose downloads are counted in this unit (`null`: none). */
-const labelsOf = (unit: DownloadsUnit | null) => listOf(registriesOf(unit).map((id) => REGISTRIES[id].label));
-
 /** "a", "a and b", "a, b and c". */
 function listOf(items: readonly string[]): string {
   return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
 }
 
-const WEEKLY = labelsOf('week');
-const MONTHLY = labelsOf('month');
-const UNCOUNTED = labelsOf(null);
+/** The listed registries that publish no download counts. A registry whose first count is not read yet is not one. */
+const UNCOUNTED_IDS = REGISTRY_IDS.filter((id) => !isDownloadsPending(id) && !downloadsUnitOf(id));
+const UNCOUNTED = listOf(UNCOUNTED_IDS.map((id) => REGISTRIES[id].label));
 /** One registry or several: "Go publishes … it has", "Go and Maven Central publish … they have". */
-const UNCOUNTED_ONE = registriesOf(null).length === 1;
+const UNCOUNTED_ONE = UNCOUNTED_IDS.length === 1;
 
 /** "pub.dev's", "RubyGems'": a label's possessive. */
 const possessiveOf = (label: string) => (label.endsWith('s') ? `${label}'` : `${label}'s`);
 
 /**
- * "pub.dev's first monthly download count comes in early December 2026; until then it has no downloads ranking.": one
+ * "pub.dev's first month of downloads comes in early December 2026; until then it has no downloads ranking.": one
  * sentence for each listed registry that counts downloads but whose first count is not read yet.
  */
-const PENDING = REGISTRY_IDS.filter(isDownloadsPending).map((id) => {
-  const unit = registryOf(id).downloads;
-  const counted = unit ? `${DOWNLOADS_UNIT_TEXT[unit].adjective} download count` : 'download count';
-  return ` ${possessiveOf(REGISTRIES[id].label)} first ${counted} comes in ${DOWNLOADS_PENDING[id]}; until then it has no downloads ranking.`;
-});
+const pendingOf = (id: RegistryId) =>
+  isDownloadsPending(id)
+    ? `${possessiveOf(REGISTRIES[id].label)} first month of downloads comes in ${DOWNLOADS_PENDING[id]}; until then it has no downloads ranking.`
+    : '';
+const PENDING = REGISTRY_IDS.filter(isDownloadsPending).map((id) => ` ${pendingOf(id)}`);
 
 /** What each ranking ranks by, and what its change column compares. */
 const RANKINGS: Record<(typeof PACKAGE_RANKING_ORDER_LIST)[number], { ranksBy: string; change: string }> = {
   downloads: {
     ranksBy: [
-      `Downloads over 7 days on ${WEEKLY}, and over the last whole calendar month on ${MONTHLY}; the ranking says which days it counts.`,
+      'Downloads in the last whole calendar month, the same on every registry that publishes counts; the ranking names its month.',
       UNCOUNTED
         ? ` ${UNCOUNTED} ${UNCOUNTED_ONE ? 'publishes' : 'publish'} no download counts, so ${UNCOUNTED_ONE ? 'it has' : 'they have'} no downloads ranking.`
         : '',
       ...PENDING,
     ].join(''),
-    change: 'Against the 7 days before',
+    change: 'Against the month before',
   },
   'dependents-stars': {
     ranksBy: `The stars of every repository with ${DEPENDENT_MIN_STARS}+ stars that uses the package directly, added up`,
@@ -88,21 +70,28 @@ const RANKINGS: Record<(typeof PACKAGE_RANKING_ORDER_LIST)[number], { ranksBy: s
   },
 };
 
-/** The first listed registry whose downloads are counted in this unit. */
-const firstOf = (unit: DownloadsUnit) => REGISTRY_IDS.find((id) => downloadsUnitOf(id) === unit) as RegistryId;
-
 /**
  * A ranking's change column, by its label and what it compares: "This month: against the monthly read before". The
- * downloads ranking's label is its unit's, so each unit has its own: "npm and crates.io: vs last week, against the 7
- * days before. PyPI, pub.dev and Packagist: vs the month before."
+ * downloads ranking's label names the month before: "vs October" on a ranking of November.
  */
 function changeCellOf(order: (typeof PACKAGE_RANKING_ORDER_LIST)[number]): string {
   if (order !== 'downloads') return `${PACKAGE_RANKINGS[order].change}: ${RANKINGS[order].change.toLowerCase()}`;
-  return `${WEEKLY}: ${packageRankingOf('downloads', firstOf('week')).change}, ${RANKINGS.downloads.change.toLowerCase()}. ${MONTHLY}: ${packageRankingOf('downloads', firstOf('month')).change}.`;
+  return `vs the month before, by name (vs October on a ranking of November): ${RANKINGS.downloads.change.toLowerCase()}`;
 }
 
 /** Each listed registry's dependency file, as a dependent lists a package: "package.json for npm". */
 const MANIFESTS = listOf(REGISTRY_IDS.map((id) => `${REGISTRIES[id].manifest} for ${REGISTRIES[id].label}`));
+
+/**
+ * When a registry's numbers are updated: downloads by calendar month, each month read in the first days of the next and
+ * shown from the 3rd; dependents once a month.
+ */
+const whenUpdatedOf = (registry: RegistryId) =>
+  downloadsUnitOf(registry)
+    ? "Each month's downloads are read in the first days of the next month, and the site shows them, ranks included, from the 3rd. Dependents are read once a month."
+    : isDownloadsPending(registry)
+      ? `${pendingOf(registry)} Dependents are read once a month.`
+      : 'Dependents are read once a month; ranks are worked out again after each read.';
 
 /** A registry's rankings, by the ranking it opens on. */
 const rankingsLink = (registry: RegistryId) => (
@@ -111,13 +100,13 @@ const rankingsLink = (registry: RegistryId) => (
   </Link>
 );
 
-/** How each registry is read, one paragraph each. */
+/** Each registry's section: what is counted and where its numbers come from. */
 const HOW_READ: Record<RegistryId, string> = {
-  npm: "A package's facts and its downloads come from the npm registry, counted by the day.",
+  npm: "A package's facts and its downloads come from the npm registry. npm gives downloads by the day; GitRanks adds them up into whole calendar months.",
   pypi: "A project's facts come from PyPI's JSON API, and its source repository from the links the project gives there. Its downloads come from PyPI's public download statistics, counted one calendar month at a time, from the first month GitRanks read on: there are no older numbers. PyPI takes Zope.Interface, zope.interface and zope-interface as one name, so GitRanks does too: its addresses use the lower-case form with dashes.",
   go: "A module's facts come from the Go module proxy and pkg.go.dev. Go publishes no download counts, so Go modules are ranked by the repositories that depend on them alone. A module path is kept as written, capitals included.",
   crates:
-    "A crate's facts and its downloads come from crates.io's public database dump, read every day, with downloads counted by the day. crates.io takes Serde-JSON and serde_json as one name, so GitRanks does too: its addresses use the lower-case form with an underscore.",
+    "A crate's facts and its downloads come from crates.io's public database dump. It gives downloads by the day; GitRanks adds them up into whole calendar months. crates.io's own page shows the recent days. crates.io takes Serde-JSON and serde_json as one name, so GitRanks does too: its addresses use the lower-case form with an underscore.",
   pub: "A package's facts come from pub.dev's API. Its downloads are pub.dev's 30-day count, read in the first days of each month and scaled to the calendar month.",
   packagist:
     "A package's facts come from packagist.org, with its downloads counted a month at a time, past months included. Composer reads names without case, so GitRanks' addresses use the lower-case form.",
@@ -202,10 +191,10 @@ export default function PackageMethodologyPage() {
 
         <Section title="How often the numbers are read">
           <p>
-            Dependents are read once a month. Ranks are worked out again after each monthly read and at least once a
-            week, so a downloads ranking follows the latest week on {WEEKLY}, and the latest whole month on {MONTHLY}.
-            Every number carries the date it was read: the dependents&apos; rankings say when the dependents were read,
-            a downloads ranking names the last of its 7 days or its month, and each ranking says when its ranks were
+            Dependents are read once a month. Downloads are counted by calendar month on every registry that publishes
+            them: each month is read in the first days of the next, and the rankings take it on the 3rd. Every number
+            carries its date: the dependents&apos; rankings say when the dependents were read and when the next read
+            starts, a downloads ranking names its month and its next update, and each ranking says when its ranks were
             worked out.
           </p>
           <p>
@@ -215,13 +204,26 @@ export default function PackageMethodologyPage() {
         </Section>
 
         <Section title="Registries">
-          {REGISTRY_IDS.map((registry) => (
-            <p key={registry}>
-              <strong>{REGISTRIES[registry].label}.</strong> {HOW_READ[registry]} The rankings are at{' '}
+          <p>What each registry&apos;s rankings count, where the numbers come from, and when they are updated.</p>
+        </Section>
+        {REGISTRY_IDS.map((registry) => (
+          <section key={registry} id={registry} className="flex scroll-mt-20 flex-col gap-2">
+            <h3 className="text-lg font-semibold">{REGISTRIES[registry].label}</h3>
+            <p>
+              <strong className="font-semibold">What we count.</strong>{' '}
+              {downloadsUnitOf(registry)
+                ? `Downloads in each calendar month, and the repositories with ${DEPENDENT_MIN_STARS}+ stars that depend on a package directly.`
+                : `The repositories with ${DEPENDENT_MIN_STARS}+ stars that depend on a package directly, and their stars.`}
+            </p>
+            <p>
+              <strong className="font-semibold">Where the counts come from.</strong> {HOW_READ[registry]}
+            </p>
+            <p>
+              <strong className="font-semibold">When we update.</strong> {whenUpdatedOf(registry)} The rankings are at{' '}
               {rankingsLink(registry)}.
             </p>
-          ))}
-        </Section>
+          </section>
+        ))}
       </Page>
     </>
   );

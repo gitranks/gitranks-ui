@@ -13,7 +13,7 @@ export const formatCompact = (value: number) => compact.format(value).replace('K
 /** A count of repositories: exact under 1,000 ("16", "999"), compact from 1,000 ("1.2k"), as `formatCompact` writes. */
 export const formatCount = (value: number) => (Math.abs(value) < 1_000 ? formatFull(value) : formatCompact(value));
 
-/** Weekly downloads per star: whole from 10 ("1,380"), one decimal below ("2.4"). */
+/** Downloads a month per star: whole from 10 ("1,380"), one decimal below ("2.4"). */
 export const perStarText = (perStar: number) =>
   perStar >= 10 ? formatFull(Math.round(perStar)) : formatFull(Math.round(perStar * 10) / 10);
 

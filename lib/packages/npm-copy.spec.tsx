@@ -47,6 +47,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+/** A day the fixtures' next update and next read are still ahead of. */
+const NOW = new Date('2026-12-05T00:00:00Z');
+
 describe('npm copy', () => {
   it('draws the package page as before', () => {
     for (const pkg of [rankedPackage, quietPackage, notReadPackage]) {
@@ -70,7 +73,7 @@ describe('npm copy', () => {
     for (const order of ['downloads', 'dependents-stars', 'dependents'] as const) {
       expect(
         renderToStaticMarkup(
-          <PackageRankingFrame registry="npm" order={order} downloadsThrough="2026-11-15">
+          <PackageRankingFrame registry="npm" order={order} dates={packageRankingFacts} now={NOW}>
             <p>page</p>
           </PackageRankingFrame>,
         ),
@@ -86,6 +89,7 @@ describe('npm copy', () => {
           page={1}
           rows={downloadsRanking}
           facts={packageRankingFacts}
+          now={NOW}
         />,
       ),
     ).toMatchSnapshot();
@@ -94,9 +98,11 @@ describe('npm copy', () => {
   it("draws a repository's Used by as before", () => {
     for (const packages of [onePackage, threePackages, fivePackages, noDependents]) {
       expect(
-        renderToStaticMarkup(<UsedByScreen nameWithOwner="nebula/ui" packages={packages} firstPage={firstPage} />),
+        renderToStaticMarkup(
+          <UsedByScreen nameWithOwner="nebula/ui" packages={packages} firstPage={firstPage} now={NOW} />,
+        ),
       ).toMatchSnapshot();
-      expect(buildUsedBySummary('nebula/ui', packages, dependentRows)).toMatchSnapshot();
+      expect(buildUsedBySummary('nebula/ui', packages, dependentRows, NOW)).toMatchSnapshot();
       expect(usedByCardLine(packages)).toMatchSnapshot();
       expect(noDependentsNote(packages)).toMatchSnapshot();
       const repo = { nameWithOwner: 'nebula/ui' } as Parameters<typeof buildUsedBySEO>[0];

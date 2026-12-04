@@ -94,6 +94,18 @@ export const dependentsRanking: PackageRankRows = [
 export const packageRankingFacts: PackageRankingFactsData = {
   ranked: 41_870,
   dependentsReadAt: '2026-11-16T04:12:00.000Z',
-  downloadsThrough: '2026-11-15T00:00:00.000Z',
+  nextDependentsReadAt: '2026-12-17T04:00:00.000Z',
+  downloadsMonth: '2026-11',
+  downloadsNextAt: '2027-01-03T07:30:00.000Z',
+  ranksAt: '2026-12-03T07:40:00.000Z',
+};
+
+/** A registry with no download counts (Go, Maven Central): no month, no next update. */
+export const packageRankingFactsNoDownloads: PackageRankingFactsData = {
+  ranked: 9_412,
+  dependentsReadAt: '2026-11-16T04:12:00.000Z',
+  nextDependentsReadAt: '2026-12-17T04:00:00.000Z',
+  downloadsMonth: null,
+  downloadsNextAt: null,
   ranksAt: '2026-11-17T06:00:00.000Z',
 };

@@ -17,7 +17,7 @@ describe('buildPackageSEO', () => {
           {
             "@context": "https://schema.org",
             "@type": "ItemPage",
-            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 1,797,999 downloads last week. npm rank #1,234 by downloads, #40 by dependents' stars,…",
+            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 7,712,400 downloads in November 2026. npm rank #1,234 by downloads, #40 by dependents'…",
             "mainEntity": {
               "@type": "SoftwareApplication",
               "applicationCategory": "DeveloperApplication",
@@ -26,7 +26,7 @@ describe('buildPackageSEO', () => {
               "interactionStatistic": {
                 "@type": "InteractionCounter",
                 "interactionType": "https://schema.org/DownloadAction",
-                "userInteractionCount": 1797999,
+                "userInteractionCount": 7712400,
               },
               "license": "MIT",
               "name": "react-resize-detector",
@@ -93,9 +93,9 @@ describe('buildPackageSEO', () => {
               "text/markdown": "/package/npm/react-resize-detector/facts.md",
             },
           },
-          "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 1,797,999 downloads last week. npm rank #1,234 by downloads, #40 by dependents' stars,…",
+          "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 7,712,400 downloads in November 2026. npm rank #1,234 by downloads, #40 by dependents'…",
           "openGraph": {
-            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 1,797,999 downloads last week. npm rank #1,234 by downloads, #40 by dependents' stars,…",
+            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 7,712,400 downloads in November 2026. npm rank #1,234 by downloads, #40 by dependents'…",
             "images": [
               {
                 "alt": "react-resize-detector - npm package dependents, downloads and ranks on GitRanks",
@@ -120,7 +120,7 @@ describe('buildPackageSEO', () => {
           "title": "react-resize-detector - npm package dependents, downloads and ranks",
           "twitter": {
             "card": "summary_large_image",
-            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 1,797,999 downloads last week. npm rank #1,234 by downloads, #40 by dependents' stars,…",
+            "description": "Used by 16 repositories with 100+ stars (16,429 stars between them). 7,712,400 downloads in November 2026. npm rank #1,234 by downloads, #40 by dependents'…",
             "images": [
               {
                 "alt": "react-resize-detector - npm package dependents, downloads and ranks on GitRanks",
@@ -173,7 +173,7 @@ describe('buildPackageSEO', () => {
 
     expect(metadata.title).toBe('react-resize-detector - npm package dependents, downloads and ranks');
     expect(metadata.description).toBe(
-      "Used by 16 repositories with 100+ stars (16,429 stars between them). 1,797,999 downloads last week. npm rank #1,234 by downloads, #40 by dependents' stars,…",
+      "Used by 16 repositories with 100+ stars (16,429 stars between them). 7,712,400 downloads in November 2026. npm rank #1,234 by downloads, #40 by dependents'…",
     );
     expect((metadata.description ?? '').length).toBeLessThanOrEqual(158);
     expect(metadata.alternates?.canonical).toBe('/package/npm/react-resize-detector');
@@ -189,7 +189,7 @@ describe('buildPackageSEO', () => {
       softwareVersion: '12.3.0',
       license: 'MIT',
       codeRepository: 'https://github.com/acme/react-resize-detector',
-      interactionStatistic: { '@type': 'InteractionCounter', userInteractionCount: 1_797_999 },
+      interactionStatistic: { '@type': 'InteractionCounter', userInteractionCount: 7_712_400 },
     });
     expect(metadata.openGraph?.images).toEqual([
       {

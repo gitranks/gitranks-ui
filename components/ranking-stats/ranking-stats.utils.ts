@@ -161,7 +161,7 @@ type PackageRankingStatsInput = {
   registry: string;
   /** The registry's name in URLs: `npm`. */
   registrySlug: RegistryId;
-  /** The ranking's metric in a sentence: "weekly downloads". */
+  /** The ranking's metric in a sentence: "downloads in November 2026". */
   metric: string;
   /** The stars a repository needs for its use of a package to count. */
   minStars: number;
@@ -170,8 +170,10 @@ type PackageRankingStatsInput = {
   /** When the dependents were last read, and when the ranks were last worked out, as written in text. */
   readOn?: string | null;
   ranksOn?: string | null;
-  /** For a ranking by downloads: the last of its 7 days, as written in text, said in place of the read. */
-  downloadsTo?: string | null;
+  /** For a ranking by downloads: its month, as written in text ("November 2026"), said in place of the read. */
+  downloadsMonth?: string | null;
+  /** For a ranking by downloads: "Next update January 3, 2027" (or "Next update in progress"). */
+  nextUpdate?: string | null;
   leaders: PackageRankingLeader[];
 };
 
@@ -189,7 +191,8 @@ export function buildPackageRankingStats({
   ranked,
   readOn,
   ranksOn,
-  downloadsTo,
+  downloadsMonth,
+  nextUpdate,
   leaders,
 }: PackageRankingStatsInput): StatsPart[] {
   const parts: StatsPart[] = [];
@@ -216,11 +219,17 @@ export function buildPackageRankingStats({
     );
   }
 
-  const dates = [readOn ? `read ${readOn}` : '', downloadsTo ? `downloads to ${downloadsTo}` : ''].filter(Boolean);
+  const dates = [readOn ? `read ${readOn}` : '', downloadsMonth ? `downloads in ${downloadsMonth}` : ''].filter(
+    Boolean,
+  );
   parts.push(`Only ${registry}, only direct dependents${dates.map((date) => `, ${date}`).join('')}. `);
 
   if (ranksOn) {
     parts.push(`Ranks as of ${ranksOn}. `);
+  }
+
+  if (nextUpdate) {
+    parts.push(`${nextUpdate}. `);
   }
 
   return [...parts, PACKAGE_METHODOLOGY, '.'];

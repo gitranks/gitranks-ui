@@ -216,7 +216,7 @@ describe("the package's deal", () => {
 
     expect(deal.title).toBe('Hi, I’m Vitalii 👋');
     expect(deal.closing).toEqual([
-      'Then we refresh react-resize-detector now and every day for the next 7 days: downloads, releases, and the stars of the repositories that use it.',
+      'Then we refresh react-resize-detector now and every day for the next 7 days: releases, and the stars of the repositories that use it.',
       'You can also update up to 3 repos or packages daily.',
     ]);
     expect(deal.note).toBe(

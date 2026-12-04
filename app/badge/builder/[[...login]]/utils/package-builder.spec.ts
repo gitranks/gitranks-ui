@@ -223,14 +223,16 @@ describe("a package's code", () => {
   it('names the package itself in the alt text', () => {
     const badge = findBadge('package', 'downloads')!;
     expect(entityName(packageBig)).toBe('npm/react-resize-detector');
-    expect(badgeAlt(packageBig, badge, {}, NOW)).toBe('react-resize-detector on GitRanks: npm downloads 1.8M a week');
+    expect(badgeAlt(packageBig, badge, {}, NOW)).toBe(
+      'react-resize-detector on GitRanks: npm downloads in November 2026: 7.7M',
+    );
   });
 
   it('offers what a package has: 6 shields, 3 cards and the chart; less for a new one', () => {
     expect(offeredBadges(packageBig, NOW)).toHaveLength(10);
+    // Five months of history: no year yet.
     expect(offeredBadges(packageNew, NOW).map(({ badge }) => badge.id)).toEqual([
       'downloads',
-      'downloads-year',
       'downloads-card',
       'package-card',
     ]);

@@ -28,6 +28,7 @@ import {
   registryHasDownloads,
   registryLabelList,
   registryManifestList,
+  registryOf,
   registryOfApi,
   registryRowOfApi,
   segmentsOfName,
@@ -80,13 +81,14 @@ describe('the registry table', () => {
     expect(isRegistryRow('cargo')).toBe(false);
   });
 
-  it("keeps npm's traits: its page, its names, its two segments, its weekly downloads", () => {
+  it("keeps npm's traits: its page, its names, its two segments, its downloads by month and a weekly page", () => {
     const npm = REGISTRIES.npm;
     expect(npm.label).toBe('npm');
     expect(npm.pageUrl('@types/node')).toBe('https://www.npmjs.com/package/@types/node');
     expect(npm.nameMaxLength).toBe(NPM_NAME_MAX_LENGTH);
     expect(npm.path).toEqual({ min: 1, max: 2, join: '/', scope: '@' });
-    expect(npm.downloads).toBe('week');
+    expect(npm.downloads).toBe('month');
+    expect(registryOf('npm').weeklyOnSite).toBe(true);
     expect(registryHasDownloads('npm')).toBe(true);
     expect(npm.manifest).toBe('package.json');
   });
@@ -115,27 +117,20 @@ describe('the registry table', () => {
     expect(canonicalNameOf('pub', 'shared_preferences')).toBe('shared_preferences');
   });
 
-  it("treats pub.dev, NuGet and RubyGems as registries without download counts until their first month's count is read", () => {
-    expect(DOWNLOADS_PENDING).toEqual({
-      pub: 'early December 2026',
-      nuget: 'early January 2027',
-      rubygems: 'early January 2027',
-    });
+  it('shows the monthly downloads of pub.dev, NuGet and RubyGems now their first month is read', () => {
+    expect(DOWNLOADS_PENDING).toEqual({});
     for (const id of ['pub', 'nuget', 'rubygems'] as const) {
       expect(REGISTRIES[id].downloads, id).toBe('month');
-      expect(isDownloadsPending(id), id).toBe(true);
-      expect(downloadsUnitOf(id), id).toBeNull();
-      expect(registryHasDownloads(id), id).toBe(false);
+      expect(isDownloadsPending(id), id).toBe(false);
+      expect(downloadsUnitOf(id), id).toBe('month');
+      expect(registryHasDownloads(id), id).toBe(true);
     }
-    expect(isDownloadsPending('pypi')).toBe(false);
-    expect(downloadsUnitOf('pub')).toBeNull();
-    expect(registryHasDownloads('pub')).toBe(false);
     expect(registryDownloadsText('pub')).toBe('pub.dev downloads');
     // Every other registry keeps its row's unit, Go its none.
-    expect(downloadsUnitOf('npm')).toBe('week');
+    expect(downloadsUnitOf('npm')).toBe('month');
     expect(downloadsUnitOf('pypi')).toBe('month');
     expect(downloadsUnitOf('go')).toBeNull();
-    expect(downloadsUnitOf('crates')).toBe('week');
+    expect(downloadsUnitOf('crates')).toBe('month');
   });
 
   it('takes a pasted pypi.org project address, and no other site', () => {
@@ -262,7 +257,8 @@ describe('package keys', () => {
 
 describe('copy from the table', () => {
   it('writes npm as before', () => {
-    expect(registryDownloadsText('npm')).toBe('npm downloads a week');
+    expect(registryDownloadsText('npm', '2026-11')).toBe('npm downloads in November 2026');
+    expect(registryDownloadsText('npm')).toBe('npm downloads');
     expect(registryManifestList(['npm'])).toBe('package.json');
   });
 
@@ -279,26 +275,31 @@ describe('copy from the table', () => {
     expect(registryManifestList(['pypi'])).toBe('requirements.txt or pyproject.toml');
   });
 
-  it("says PyPI's downloads as last month's", () => {
-    expect(registryDownloadsText('pypi')).toBe('PyPI downloads last month');
+  it("says PyPI's downloads by their month, and none for a registry without counts", () => {
+    expect(registryDownloadsText('pypi', '2026-10')).toBe('PyPI downloads in October 2026');
+    expect(registryDownloadsText('go', '2026-10')).toBe('Go downloads');
   });
 });
 
-describe("a package's downloads in its registry's unit", () => {
-  const downloads = { lastWeek: 1_030_000, previousWeek: 990_000, last30Days: 4_400_000, previous30Days: 4_100_000 };
+describe("a package's downloads in its month", () => {
+  const downloads = { month: { month: '2026-11', count: 4_400_000, prev: 4_100_000 } };
 
-  it("reads last week's on a registry counted by the week, and the month just ended on one counted by the month", () => {
-    expect(downloadsCountOf('week', downloads)).toEqual({ last: 1_030_000, previous: 990_000 });
-    expect(downloadsCountOf('month', { ...downloads, lastWeek: null, previousWeek: null })).toEqual({
-      last: 4_400_000,
-      previous: 4_100_000,
-    });
+  it('reads the month, its count and the month before', () => {
+    expect(downloadsCountOf('month', downloads)).toEqual({ month: '2026-11', last: 4_400_000, previous: 4_100_000 });
   });
 
-  it('has none without counts, without a unit, or without the count of its unit', () => {
-    expect(downloadsCountOf('week', null)).toBeNull();
+  it('has none without counts, without a unit, or without a month', () => {
+    expect(downloadsCountOf('month', null)).toBeNull();
     expect(downloadsCountOf(null, downloads)).toBeNull();
-    expect(downloadsCountOf('week', { ...downloads, lastWeek: null })).toBeNull();
-    expect(downloadsCountOf('week', { lastWeek: 5 })).toEqual({ last: 5, previous: null });
+    expect(downloadsCountOf('month', { month: null })).toBeNull();
+    // A month in any other shape is none: nothing reads "downloads in null".
+    for (const month of [null, '', '2026-13', '2026-11-01', 'November']) {
+      expect(downloadsCountOf('month', { month: { month: month as string, count: 5 } }), String(month)).toBeNull();
+    }
+    expect(downloadsCountOf('month', { month: { month: '2026-11', count: 5 } })).toEqual({
+      month: '2026-11',
+      last: 5,
+      previous: null,
+    });
   });
 });

@@ -9,20 +9,26 @@ import { registryOfRepoPackage, spansRegistries } from '@/app/repo/[owner]/[name
 import { repoPackageDownloadsOf } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { RepoPackages } from '@/graphql/repo-packages';
-import { DOWNLOADS_UNIT_TEXT, downloadsUnitOf, REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+import { monthShort } from '@/lib/packages/downloads-month';
+import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
 import { packagePath } from '@/utils/package-paths';
 
 const formatCount = (value: number) => value.toLocaleString('en-US');
 
-/** A row's downloads: the count, with its own unit after it where the column holds two; a dash with none. */
-const DownloadsCell: FC<{ pkg: RepoPackages['items'][number]; ownUnit: boolean }> = ({ pkg, ownUnit }) => {
+/**
+ * A row's downloads: the count, with its own month after it where it is not the column's (a package still on an older
+ * month); a dash with none.
+ */
+const DownloadsCell: FC<{ pkg: RepoPackages['items'][number]; month: string | null }> = ({ pkg, month }) => {
   const downloads = repoPackageDownloadsOf(pkg);
   return (
     <TableCell className="px-4 py-2.5 text-right font-mono tabular-nums">
       {downloads ? (
         <>
           {formatCount(downloads.count)}
-          {ownUnit && <span className="font-sans text-xs text-muted-foreground">{` ${downloads.per}`}</span>}
+          {downloads.month !== month && (
+            <span className="font-sans text-xs text-muted-foreground">{` in ${monthShort(downloads.month)}`}</span>
+          )}
         </>
       ) : (
         <span className="text-muted-foreground">—</span>
@@ -33,17 +39,18 @@ const DownloadsCell: FC<{ pkg: RepoPackages['items'][number]; ownUnit: boolean }
 
 /**
  * Every package a repository publishes, when there are four or more: how many repositories with 100+ stars use each
- * and its downloads in its registry's unit, most used first. With one unit the column's head says it ("Downloads a
- * week"); with a week and a month each row says its own. A package with no count has a dash, and the column is left
- * out when no package's registry counts downloads. The API lists the top 50; the rest are counted.
+ * and its downloads in the newest calendar month, most used first. The column's head names the month ("Downloads in
+ * Nov 2026"); a row on another month says its own. A package with no count has a dash, and the column is left out when
+ * no package has a month. The API lists the top 50; the rest are counted.
  */
 export const PackagesTable: FC<{ packages: Pick<RepoPackages, 'total' | 'items'> }> = ({ packages }) => {
   const more = packages.total - packages.items.length;
   // Packages on more than one registry name each one's.
   const registryChip = spansRegistries(packages.items);
-  const units = new Set(packages.items.flatMap((pkg) => downloadsUnitOf(registryOfRepoPackage(pkg)) ?? []));
-  const [unit] = units;
-  const head = units.size === 1 ? `Downloads ${DOWNLOADS_UNIT_TEXT[unit].per}` : 'Downloads';
+  const months = packages.items.flatMap((pkg) => repoPackageDownloadsOf(pkg)?.month ?? []);
+  // The newest month among the rows: the one the repository's total is of.
+  const month = months.reduce<string | null>((newest, each) => (newest && newest > each ? newest : each), null);
+  const head = month ? `Downloads in ${monthShort(month)}` : 'Downloads';
 
   return (
     <ProfileCard className="gap-0 p-0">
@@ -56,7 +63,7 @@ export const PackagesTable: FC<{ packages: Pick<RepoPackages, 'total' | 'items'>
           <TableRow className="hover:bg-transparent">
             <TableHead className="px-4 text-muted-foreground">Package</TableHead>
             <TableHead className="text-right text-muted-foreground">Used by (100+★ repos)</TableHead>
-            {units.size > 0 && <TableHead className="px-4 text-right text-muted-foreground">{head}</TableHead>}
+            {month && <TableHead className="px-4 text-right text-muted-foreground">{head}</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -80,7 +87,7 @@ export const PackagesTable: FC<{ packages: Pick<RepoPackages, 'total' | 'items'>
                   <span className="text-muted-foreground">none yet</span>
                 )}
               </TableCell>
-              {units.size > 0 && <DownloadsCell pkg={pkg} ownUnit={units.size > 1} />}
+              {month && <DownloadsCell pkg={pkg} month={month} />}
             </TableRow>
           ))}
         </TableBody>

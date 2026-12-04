@@ -317,7 +317,7 @@ describe('PackageUpdatesButton', () => {
 
       expect(reload).toHaveBeenCalledOnce();
       expect(JSON.parse(sessionStorage.getItem(NOTE) ?? '{}').note).toBe(
-        'Downloads and releases are updated. The repositories that use it are re-read tomorrow.',
+        'Releases are updated. The repositories that use it are re-read tomorrow.',
       );
     });
 

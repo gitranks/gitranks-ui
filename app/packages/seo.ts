@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import {
   DEPENDENT_MIN_STARS,
-  downloadsWindow,
+  downloadsMonthText,
   formatPackageCount,
   PACKAGE_RANKINGS,
   type PackageRankingOrder,
@@ -12,7 +12,8 @@ import {
 import type { QuestionItem } from '@/components/questions-block/questions-block';
 import { buildPackageRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
-import { downloadsUnitOf, REGISTRIES, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
+import { monthLong } from '@/lib/packages/downloads-month';
+import { REGISTRIES, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
 import { clipText } from '@/lib/seo/clip-text';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
@@ -48,7 +49,7 @@ export function buildPackageRankingMetadata(
   input: PackageRankingPage & { rows?: PackageRankRows | null; ranked?: number | null },
 ): Metadata {
   const { registry, registryLabel, order, page, rows, ranked } = input;
-  const ranking = packageRankingOf(order, registry);
+  const ranking = packageRankingOf(order);
   const top = (rows ?? []).slice(0, 3).map(spelledNameOf);
   const description = [
     `${registryLabel} packages ranked by ${ranking.rankedBy}${pageClause(page)}.`,
@@ -110,25 +111,29 @@ export function buildPackageRankingQuestions(
   input: PackageRankingPage & {
     rows: PackageRankRows;
     readOn?: string | null;
+    /** When the next read of dependents starts, as written in text; `null` while it is in progress or unknown. */
+    nextReadOn?: string | null;
     ranksOn?: string | null;
-    /** The last day of the downloads ranking's period, as written in text; no date when unknown. */
-    downloadsTo?: string | null;
+    /** The downloads ranking's month, as the facts give it (`2026-11`); no date when unknown. */
+    downloadsMonth?: string | null;
+    /** "Next update January 3, 2027", or "Next update in progress"; none when unknown. */
+    downloadsNext?: string | null;
   },
 ): QuestionItem[] {
-  const { registry, registryLabel, order, rows, readOn, ranksOn, downloadsTo } = input;
-  const ranking = packageRankingOf(order, registry);
+  const { registry, registryLabel, order, rows, readOn, nextReadOn, ranksOn, downloadsMonth, downloadsNext } = input;
+  const ranking = packageRankingOf(order, downloadsMonth);
+  const month = monthLong(downloadsMonth);
   const [first, ...next] = rows;
   const items: QuestionItem[] = [
     {
       question: `What does the ${registryLabel} package ranking by ${ranking.label.toLowerCase()} count?`,
-      answer: `${packageRankingBasis(order, downloadsTo, registry)} A package is ranked once at least one repository with ${DEPENDENT_MIN_STARS}+ stars uses it directly.`,
+      answer: `${packageRankingBasis(order, downloadsMonth, registry)} A package is ranked once at least one repository with ${DEPENDENT_MIN_STARS}+ stars uses it directly.`,
     },
   ];
 
   if (first) {
     const after = next.slice(0, 2).map(spelledNameOf);
-    const window =
-      order === 'downloads' ? ` ${downloadsWindow(downloadsTo, downloadsUnitOf(registry) ?? undefined)}` : '';
+    const window = order === 'downloads' ? ` ${downloadsMonthText(downloadsMonth)}` : '';
     items.push({
       question: `Which ${registryLabel} package is first by ${ranking.metricInSentence}?`,
       answer: `${spelledNameOf(first)}, with ${count(first.value, ranking.unit)}${window}.${after.length ? ` Then ${joinNames(after)}.` : ''}`,
@@ -144,8 +149,14 @@ export function buildPackageRankingQuestions(
       question: 'How often are package rankings updated?',
       answer: [
         `Dependents are read once a month${readOn ? `, last on ${readOn}` : ''}.`,
-        `Ranks are worked out again after each monthly read and at least once a week${ranksOn ? `; these are of ${ranksOn}` : ''}.`,
-      ].join(' '),
+        readOn ? (nextReadOn ? `The next read starts ${nextReadOn}.` : 'The next read is in progress.') : '',
+        order === 'downloads'
+          ? `Downloads are counted by calendar month${month ? `; these are of ${month}` : ''}.${downloadsNext ? ` ${downloadsNext}.` : ''}`
+          : '',
+        `Ranks are worked out again after each monthly read${ranksOn ? `; these are of ${ranksOn}` : ''}.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
     },
   );
 

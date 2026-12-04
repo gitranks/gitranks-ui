@@ -11,11 +11,19 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { DiffViewer } from '@/components/workspace/diff-viewer';
+import { type DiffFileMark, DiffViewer } from '@/components/workspace/diff-viewer';
+import { FlaggedNotice } from '@/components/workspace/pr-parts/flagged-notice';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { cn } from '@/lib/utils';
 import { PR_BODY_MAX, PR_TITLE_MAX, prBodyPreview } from '@/lib/workspace/attempt-format';
+import {
+  changeWithoutOf,
+  FLAGGED_KIND_LABELS,
+  type FlaggedFiles,
+  fileAnchorOf,
+  flaggedStatusOf,
+} from '@/lib/workspace/flagged-files';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp-setup';
 import { type ApproveCardState, approveCardOf, titleHasPrefix, withPrefix } from '@/lib/workspace/pull-request-approve';
 import type { LearnFixMade, PullRequestApproval } from '@/lib/workspace/pull-request-page.types';
@@ -40,6 +48,16 @@ export type ApproveScreenProps = {
   /** The catalogue's states: the description's pane, the field for sending it back open, with its words. */
   initialPane?: 'write' | 'preview';
   initialSendBack?: string | null;
+  /** The change's files to look at before sending, and the ones left out; absent or empty: no notice. */
+  flagged?: FlaggedFiles | null;
+  /** Autopilot held the change for its flagged files: the card says why. */
+  held?: boolean;
+  /** Leaves a flagged file out of the pull request, or puts it back. */
+  onLeaveOut?: (path: string, leftOut: boolean) => void;
+  /** The path whose choice is being saved. */
+  leaving?: string | null;
+  /** Why the last leave-out did not go through, under its row. */
+  leaveOutError?: { path: string; text: string } | null;
 };
 
 /** The description as GitHub shows it: Markdown, never HTML, without images. Links open in a new tab. */
@@ -73,7 +91,8 @@ const NOTE_TONES = {
  * the project's prefix, when it wants one, added by one button), the description to write or preview, what GitRanks
  * adds under it, and the change read file by file. Right, one card with the one action; its parts keep their places
  * in every state: one note, and the button. Ctrl + Enter (⌘ + Enter on a Mac) sends; Enter alone does nothing.
- * "Send it back to your agent" opens a field in the note's place.
+ * "Send it back to your agent" opens a field in the note's place. A lockfile, CI configuration or binary file in the
+ * change is listed before the diff, each one can be left out of the pull request, and the card's note says so.
  */
 export function ApproveScreen({
   made,
@@ -88,6 +107,11 @@ export function ApproveScreen({
   onSendBack,
   initialPane = 'write',
   initialSendBack = null,
+  flagged = null,
+  held = false,
+  onLeaveOut,
+  leaving = null,
+  leaveOutError = null,
 }: ApproveScreenProps) {
   const id = useId();
   const [title, setTitle] = useState(approval.title);
@@ -105,7 +129,8 @@ export function ApproveScreen({
     if (sendBack === null && openedBack.current) backButton.current?.focus();
   }, [sendBack]);
 
-  const card = approveCardOf(approval, { title, signOff }, state);
+  const status = flaggedStatusOf(flagged, held);
+  const card = approveCardOf(approval, { title, signOff }, state, status ? { text: status, held } : null);
   // While a send is under way, nothing else goes: neither the send again nor sending it back.
   const sending = state === 'sending';
   const send = () => {
@@ -121,7 +146,19 @@ export function ApproveScreen({
   const learn = made === 'LEARN';
   const needsPrefix = !!approval.titlePrefix && !titleHasPrefix(title, approval.titlePrefix);
   // A count of nothing is left out: "1 file · 4 lines removed", never "0 lines added".
-  const { files, added, removed } = approval.change;
+  const { files, added, removed } = changeWithoutOf(approval.change, flagged);
+  const marks = flagged?.files.length
+    ? Object.fromEntries(
+        flagged.files.map((file): [string, DiffFileMark] => [
+          file.path,
+          {
+            label: FLAGGED_KIND_LABELS[file.kind],
+            out: flagged.leftOut.includes(file.path),
+            id: fileAnchorOf(file.path),
+          },
+        ]),
+      )
+    : undefined;
   const stats = [
     files ? `${files} file${files === 1 ? '' : 's'}` : '',
     added ? `${added} line${added === 1 ? '' : 's'} added` : '',
@@ -272,7 +309,16 @@ export function ApproveScreen({
               <span className="text-sm text-muted-foreground">{approval.change.summary}</span>
             ) : null}
           </div>
-          {patch ? <DiffViewer patch={patch} title="File by file" /> : null}
+          {flagged?.files.length ? (
+            <FlaggedNotice
+              flagged={flagged}
+              onLeaveOut={onLeaveOut}
+              busy={leaving}
+              disabled={sending}
+              error={leaveOutError}
+            />
+          ) : null}
+          {patch ? <DiffViewer patch={patch} title="File by file" marks={marks} /> : null}
         </section>
       </article>
 

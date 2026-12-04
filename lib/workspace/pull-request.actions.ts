@@ -11,6 +11,7 @@ import {
   ReopenPullRequestRoundDocument,
   SendPullRequestDocument,
   SendPullRequestRoundDocument,
+  SetAttemptFileLeftOutDocument,
   SetPullRequestReplyDocument,
 } from './pull-request.documents';
 import type { PullRequestList, PullRequestPage, PullRequestRoundNotNeeded } from './pull-request-page.types';
@@ -144,4 +145,23 @@ export async function markCommentAsksAction(ref: unknown, comment: unknown): Pro
 export async function moreEndedAction(after: unknown): Promise<ContributeActionResult<PullRequestList | null>> {
   if (typeof after !== 'string' || !after || after.length > 500) return refused();
   return run(PullRequestListDocument, { after }, (data) => pullRequestListOf(data.pullRequestList));
+}
+
+/** A path as the patch names it: at most this long. */
+const PATH_MAX = 4096;
+
+/** Leaves one file of the change out of the pull request, or puts it back: the paths left out after. */
+export async function setAttemptFileLeftOutAction(
+  attemptId: unknown,
+  path: unknown,
+  leftOut: unknown,
+): Promise<ContributeActionResult<string[]>> {
+  if (typeof attemptId !== 'string' || !ID.test(attemptId)) return refused();
+  if (typeof path !== 'string' || !path || path.length > PATH_MAX) return refused();
+  if (typeof leftOut !== 'boolean') return refused();
+  return run(SetAttemptFileLeftOutDocument, { attemptId, path, leftOut }, (data) =>
+    Array.isArray(data.setAttemptFileLeftOut)
+      ? data.setAttemptFileLeftOut.filter((each): each is string => typeof each === 'string')
+      : [],
+  );
 }

@@ -35,6 +35,7 @@ describe("the pull request page's calls", () => {
       ['reopenRoundAction', [REF, 2]],
       ['markCommentAsksAction', [REF, 'C_1']],
       ['moreEndedAction', ['cursor-1']],
+      ['setAttemptFileLeftOutAction', ['att_1', 'package-lock.json', true]],
     ];
     expect(calls.map(([name]) => name).sort()).toEqual(Object.keys(actions).sort());
     for (const [name, args] of calls) {
@@ -65,6 +66,9 @@ describe("the pull request page's calls", () => {
       actions.markRoundNotNeededAction(REF, 1, 'BORED'),
       actions.markCommentAsksAction(REF, ''),
       actions.moreEndedAction(''),
+      actions.setAttemptFileLeftOutAction('att 1', 'package-lock.json', true),
+      actions.setAttemptFileLeftOutAction('att_1', '', true),
+      actions.setAttemptFileLeftOutAction('att_1', 'package-lock.json', 'yes'),
     ];
     for (const result of await Promise.all(bad)) expect(result).toMatchObject({ ok: false, error: 'INVALID' });
     expect(graphqlDirect).not.toHaveBeenCalled();

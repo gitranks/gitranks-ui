@@ -139,7 +139,8 @@ export type ContributeAutopilot = {
  * time (`notice_late`), autopilot turned off or locked meanwhile (`autopilot_off`), a change the user's own agent made,
  * which autopilot does not submit (`own_agent`), the user's Stop (`vetoed`), a run the user forced past a no-go, theirs
  * to approve (`override`), or a hold: a beginner issue (`beginner_issue`), one it could not read to check
- * (`issue_unread`), a repo that asks for a person's review (`repo_manual_only`).
+ * (`issue_unread`), a repo that asks for a person's review (`repo_manual_only`), a change with files to look at: a
+ * lockfile, CI configuration or a binary file (`flagged_files`).
  */
 export type ContributeAutopilotReviewReason =
   | 'no_email'
@@ -150,7 +151,8 @@ export type ContributeAutopilotReviewReason =
   | 'override'
   | 'beginner_issue'
   | 'issue_unread'
-  | 'repo_manual_only';
+  | 'repo_manual_only'
+  | 'flagged_files';
 
 export type Contributor = {
   status: ContributorStatus;

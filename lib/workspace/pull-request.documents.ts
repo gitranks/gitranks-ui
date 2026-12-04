@@ -42,6 +42,23 @@ export const PullRequestApprovalDocument = doc<{ pullRequestApproval: unknown },
 }`,
 );
 
+/** The change's files to look at before sending, and the ones left out of the pull request: read on its own. */
+export const AttemptFlaggedFilesDocument = doc<{ contributeAttempt: unknown }, { id: string }>(
+  `query AttemptFlaggedFiles($id: ID!) {
+  contributeAttempt(id: $id) { attemptId flaggedFiles { path kind added removed bytes } leftOut }
+}`,
+);
+
+/** Leaves a file out of the pull request, or puts it back: the paths left out after. */
+export const SetAttemptFileLeftOutDocument = doc<
+  { setAttemptFileLeftOut: unknown },
+  { attemptId: string; path: string; leftOut: boolean }
+>(
+  `mutation SetAttemptFileLeftOut($attemptId: ID!, $path: String!, $leftOut: Boolean!) {
+  setAttemptFileLeftOut(attemptId: $attemptId, path: $path, leftOut: $leftOut)
+}`,
+);
+
 /** The person's pull requests: needs them, in progress, then 20 of "Ended" at a time after the cursor. */
 export const PullRequestListDocument = doc<{ pullRequestList: unknown }, { after: string | null }>(
   `query PullRequestList($after: String) {

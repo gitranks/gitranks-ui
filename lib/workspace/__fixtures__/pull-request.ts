@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import type { FlaggedFiles } from '../flagged-files';
 import { LIST_PLACE } from '../pull-request-list';
 import type {
   LearnIssueLesson,
@@ -475,6 +476,45 @@ new file mode 100644
 +	}
 +}
 `;
+
+/** The short patch with files to look at: a lockfile that other packages changed in, CI configuration, an image. */
+export const prFlaggedPatch = `${prPatch}diff --git a/package-lock.json b/package-lock.json
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,4 +1,4 @@
+ {
+-  "lockfileVersion": 2,
++  "lockfileVersion": 3,
+   "requires": true
+ }
+diff --git a/.circleci/config.yml b/.circleci/config.yml
+--- a/.circleci/config.yml
++++ b/.circleci/config.yml
+@@ -1,2 +1,3 @@
+ version: 2.1
++orbs: { node: circleci/node@6 }
+ jobs:
+diff --git a/docs/tooltip.png b/docs/tooltip.png
+new file mode 100644
+index 0000000..3333333
+Binary files /dev/null and b/docs/tooltip.png differ
+`;
+
+/** The files of `prFlaggedPatch` to look at, none left out. */
+export const prFlagged: FlaggedFiles = {
+  files: [
+    { path: 'package-lock.json', kind: 'lockfile', added: 1, removed: 1, bytes: null },
+    { path: '.circleci/config.yml', kind: 'ci_config', added: 1, removed: 0, bytes: null },
+    { path: 'docs/tooltip.png', kind: 'binary', added: 0, removed: 0, bytes: 49152 },
+  ],
+  leftOut: [],
+};
+
+/** One lockfile to look at, with no line removed. */
+export const prFlaggedLockfile: FlaggedFiles = {
+  files: [{ path: 'package-lock.json', kind: 'lockfile', added: 12, removed: 0, bytes: null }],
+  leftOut: [],
+};
 
 /** Approve, right after the walkthrough: nothing is needed, GitHub's permission is there. */
 export const prApproval = (patch: Partial<PullRequestApproval> = {}): PullRequestApproval => ({

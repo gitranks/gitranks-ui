@@ -51,12 +51,14 @@ export const PUBLIC_PAGE_NOTE =
 
 /**
  * The card's note and button, in order of what blocks the send: a send under way, the walkthrough not passed (Learn),
- * something needed, a send that failed, GitHub's permission, then the plain note about the public page.
+ * something needed, a send that failed, files to look at (`attention`: their status line, a warning when autopilot held
+ * the change for them), GitHub's permission, then the plain note about the public page. The button keeps its words.
  */
 export function approveCardOf(
   approval: Pick<PullRequestApproval, 'titlePrefix' | 'signOffNeeded' | 'githubAllowed' | 'walkthroughPassed'>,
   draft: ApproveDraft,
   state: ApproveCardState,
+  attention: { text: string; held: boolean } | null = null,
 ): { note: ApproveNote; button: string; ready: boolean } {
   const needs = neededOf(approval, draft);
   if (state === 'sending') {
@@ -89,6 +91,14 @@ export function approveCardOf(
         text: 'GitHub could not be reached. Nothing was sent, and your text is kept.',
       },
       button: 'Send it again',
+      ready: true,
+    };
+  }
+  const button = approval.githubAllowed ? 'Send the pull request' : 'Allow on GitHub and send';
+  if (attention) {
+    return {
+      note: { tone: attention.held ? 'warning' : 'plain', lead: null, text: attention.text },
+      button,
       ready: true,
     };
   }

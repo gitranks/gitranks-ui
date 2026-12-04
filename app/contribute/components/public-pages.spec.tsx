@@ -136,7 +136,7 @@ describe('the MCP docs, one click and more clients', () => {
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
   });
 
-  it('give ChatGPT its plugin page and what it can do there', () => {
+  it('give ChatGPT its plugin page as a button, and what it can do there', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const plain = text(html);
     const chatgptHtml = html.slice(html.indexOf('id="chatgpt"'), html.indexOf('id="copilot-cli"'));
@@ -144,16 +144,17 @@ describe('the MCP docs, one click and more clients', () => {
     expect(chatgpt).toContain(
       'Open GitRanks Contribute in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: your browser opens GitRanks, where you allow it. Then start a new chat and pick it with @.',
     );
-    expect(chatgpt).toContain('Plugin page');
-    expect(chatgpt).toContain(CHATGPT_PLUGIN_PAGE);
+    // The button opens the page, so its address is not shown again as lines to copy.
+    expect(chatgptHtml).toContain(`href="${CHATGPT_PLUGIN_PAGE}"`);
+    expect(chatgpt).toContain('Add to ChatGPT');
+    expect(chatgpt).not.toContain('Plugin page');
     expect(chatgpt).not.toContain('https://mcp.gitranks.com/mcp');
     expect(chatgpt).toContain(
       'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
     );
-    expect(chatgptHtml).not.toContain('data-install-link');
-    expect(plain).not.toContain('Add to ChatGPT');
+    expect(chatgptHtml).toContain('data-install-link');
     expect(plain).toContain('More clients: ChatGPT, GitHub Copilot CLI');
-    expect(plain).toContain('In one click for Claude, Cursor, VS Code and Kiro:');
+    expect(plain).toContain('In one click for Claude, Cursor, VS Code, Kiro and ChatGPT:');
   });
 
   it('add the Codex app plugin and IDE line under the Codex CLI sign-in, never under its token setup', () => {

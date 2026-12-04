@@ -96,6 +96,7 @@ const INSTALL_LINK_NAMES: Record<McpInstallClient, string> = {
   cursor: 'Cursor',
   'vs-code': 'VS Code',
   kiro: 'Kiro',
+  chatgpt: 'ChatGPT',
 };
 
 /** The page's one human step: the person allows the agent's sign-in in the browser, then finishes the setup once. */

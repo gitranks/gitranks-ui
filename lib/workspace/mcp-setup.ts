@@ -487,7 +487,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
           file: false,
           lines: `codex mcp add gitranks --url ${MCP_URL}`,
           steps: [RUN_ONCE, 'It opens GitRanks in your browser: press **Allow**.'],
-          note: 'For the Codex CLI and the IDE extension. No browser opened? Run `codex mcp login gitranks`.',
+          note: 'Without the plugin, or in the IDE extension, which has no plugins. No browser opened? Run `codex mcp login gitranks`.',
         },
         tabs: { install: 'Codex app', byHand: 'Terminal' },
       };

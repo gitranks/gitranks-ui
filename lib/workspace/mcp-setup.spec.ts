@@ -194,7 +194,7 @@ describe('the sign-in setups', () => {
     expect(codex.steps[0]).toBe('In the Codex app, open **Plugins** and search for `GitRanks Contribute`.');
     expect(codex.byHand?.lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
     expect(codex.byHand?.note).toBe(
-      'For the Codex CLI and the IDE extension. No browser opened? Run `codex mcp login gitranks`.',
+      'Without the plugin, or in the IDE extension, which has no plugins. No browser opened? Run `codex mcp login gitranks`.',
     );
     expect(JSON.parse(mcpSignInSetupOf('cursor', 'mac').lines ?? '{}')).toEqual({
       mcpServers: { gitranks: { url: MCP_URL } },

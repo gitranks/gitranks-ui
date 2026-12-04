@@ -1,4 +1,4 @@
-import { MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
+import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   CLAUDE_PLUGIN_INSTALL,
@@ -97,8 +97,7 @@ function connectSignInOf(client: McpClient): McpDocSignIn {
  */
 const CODEX_APP = `In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter ${MCP_URL}, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.`;
 
-/** Our listing in the OpenAI plugin directory (ChatGPT and Codex), published on 2026-12-04. */
-export const CHATGPT_PLUGIN_PAGE = 'https://chatgpt.com/plugins/plugin_asdk_app_6afdb40f4a68819197f8b138e9a15210';
+export { CHATGPT_PLUGIN_PAGE };
 
 /** Each client's sign-in setup by its id. */
 export const MCP_DOC_SIGN_INS: Readonly<Record<string, McpDocSignIn>> = Object.fromEntries([

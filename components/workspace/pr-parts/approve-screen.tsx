@@ -131,10 +131,12 @@ export function ApproveScreen({
 
   const status = flaggedStatusOf(flagged, held);
   const card = approveCardOf(approval, { title, signOff }, state, status ? { text: status, held } : null);
+  // While a file is being left out or put back, nothing is sent: the pull request carries what the screen shows.
+  const ready = card.ready && leaving === null;
   // While a send is under way, nothing else goes: neither the send again nor sending it back.
   const sending = state === 'sending';
   const send = () => {
-    if (card.ready) onSend?.({ title: title.trim(), description, signOff });
+    if (ready) onSend?.({ title: title.trim(), description, signOff });
   };
   const back = () => {
     if (!sending && sendBack?.trim()) onSendBack?.(sendBack.trim());
@@ -413,7 +415,7 @@ export function ApproveScreen({
               <Button
                 type="button"
                 className="h-10 w-full px-6 font-semibold max-sm:min-h-11"
-                disabled={!card.ready}
+                disabled={!ready}
                 onClick={send}
               >
                 {card.button}

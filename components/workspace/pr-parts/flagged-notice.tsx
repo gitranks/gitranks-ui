@@ -91,14 +91,16 @@ export function FlaggedNotice({
             <p className="m-0 text-sm text-muted-foreground">{flaggedWhyOf(file)}</p>
             {onLeaveOut ? (
               <div className="flex flex-col gap-1.5 pt-1">
+                {/* Never `disabled`: a disabled button drops the keyboard's focus to the page's top. */}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="self-start max-sm:min-h-11"
-                  aria-pressed={out}
-                  disabled={disabled || busy !== null}
-                  onClick={() => onLeaveOut(file.path, !out)}
+                  className="self-start aria-disabled:opacity-50 max-sm:min-h-11"
+                  aria-disabled={disabled || busy !== null || undefined}
+                  onClick={() => {
+                    if (!disabled && busy === null) onLeaveOut(file.path, !out);
+                  }}
                 >
                   {out ? 'Put it back' : 'Leave it out of the pull request'}
                 </Button>

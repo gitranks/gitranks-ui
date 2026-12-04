@@ -293,7 +293,7 @@ describe('files to look at before sending', () => {
       flagged: { ...prFlaggedLockfile, leftOut: ['package-lock.json'] },
       onLeaveOut,
     });
-    expect(button('Put it back')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('Put it back')).not.toBeNull();
     expect(text()).toContain('Left out. The pull request won’t change package-lock.json.');
     expect(container.querySelector('[data-file="package-lock.json"]')?.getAttribute('data-left-out')).toBe('true');
     // The counts are what the pull request carries: the fixture's 4 files and 86 lines added, less the lockfile.
@@ -313,5 +313,25 @@ describe('files to look at before sending', () => {
     await screen({ flagged: { files: [], leftOut: [] } });
     expect(container.querySelector('[data-flagged]')).toBeNull();
     expect(note()?.textContent).toContain('Nothing has reached GitHub yet. Once it is sent');
+  });
+
+  it('sends nothing while a file is being left out, and keeps the rows focusable', async () => {
+    const onSend = vi.fn();
+    const onLeaveOut = vi.fn();
+    await screen({
+      patch: prFlaggedPatch,
+      flagged: prFlaggedLockfile,
+      onLeaveOut,
+      onSend,
+      leaving: 'package-lock.json',
+    });
+    expect(button('Send the pull request')?.hasAttribute('disabled')).toBe(true);
+    await key({ ctrlKey: true });
+    expect(onSend).not.toHaveBeenCalled();
+    const row = button('Leave it out of the pull request');
+    expect(row?.hasAttribute('disabled')).toBe(false);
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    await press(row);
+    expect(onLeaveOut).not.toHaveBeenCalled();
   });
 });

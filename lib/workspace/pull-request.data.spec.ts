@@ -169,3 +169,26 @@ describe('the walkthroughs that wait for another pass', () => {
     await expect(data.loadBlockedWalkthroughs()).resolves.toBeNull();
   });
 });
+
+describe('the files to look at on Approve', () => {
+  it("reads them for the attempt asked, and nothing for another's answer, a failure or no sign-in", async () => {
+    graphqlDirect.mockResolvedValueOnce({
+      contributeAttempt: {
+        attemptId: 'A_1',
+        flaggedFiles: [{ path: 'uv.lock', kind: 'lockfile', added: 3, removed: 0, bytes: null }],
+        leftOut: [],
+      },
+    });
+    await expect(data.loadFlaggedFiles('A_1')).resolves.toEqual({
+      files: [{ path: 'uv.lock', kind: 'lockfile', added: 3, removed: 0, bytes: null }],
+      leftOut: [],
+    });
+    expect(graphqlDirect.mock.calls[0][0]).toBe(documents.AttemptFlaggedFilesDocument);
+    graphqlDirect.mockResolvedValueOnce({ contributeAttempt: { attemptId: 'A_2', flaggedFiles: [], leftOut: [] } });
+    await expect(data.loadFlaggedFiles('A_1')).resolves.toBeNull();
+    graphqlDirect.mockRejectedValueOnce(unknownField());
+    await expect(data.loadFlaggedFiles('A_1')).resolves.toBeNull();
+    viewerLogin.mockResolvedValue(null);
+    await expect(data.loadFlaggedFiles('A_1')).resolves.toBeNull();
+  });
+});

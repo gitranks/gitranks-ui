@@ -52,13 +52,20 @@ export function ApproveView({
   const [leaveOutError, setLeaveOutError] = useState<{ path: string; text: string } | null>(null);
 
   // A file left out or put back: the page shows what the API answers, never a guess.
+  // A call that throws (the network, a page older than the app) frees the rows and says so under the row.
   const leaveOut = async (path: string, out: boolean) => {
+    if (leaving !== null) return;
     setLeaving(path);
     setLeaveOutError(null);
-    const result = await setAttemptFileLeftOutAction(attemptId, path, out);
-    setLeaving(null);
-    if (result.ok) setLeftOut(result.data);
-    else setLeaveOutError({ path, text: attemptActionErrorMessage(result.error, result.message) });
+    try {
+      const result = await setAttemptFileLeftOutAction(attemptId, path, out);
+      if (result.ok) setLeftOut(result.data);
+      else setLeaveOutError({ path, text: attemptActionErrorMessage(result.error, result.message) });
+    } catch {
+      setLeaveOutError({ path, text: attemptActionErrorMessage('FAILED') });
+    } finally {
+      setLeaving(null);
+    }
   };
 
   const call = (run: () => Promise<ContributeActionResult<unknown>>) =>

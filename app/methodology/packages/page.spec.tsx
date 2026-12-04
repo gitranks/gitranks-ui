@@ -65,9 +65,8 @@ describe('how package rankings work', () => {
     expect(text).toContain('Zope.Interface, zope.interface and zope-interface as one name');
     expect(text).toContain('crates.io takes Serde-JSON and serde_json as one name');
     expect(text).toContain('packagist.org, with its downloads counted a month at a time, past months included');
-    expect(text).toContain(
-      'vs the month before, by name (vs October on a ranking of November): against the month before',
-    );
+    expect(text).toContain('Change: against the month before');
+    expect(text).toContain('Change: against the monthly read before');
     // One section a registry, with an anchor the ranking pages link to: what we count, where from, when we update.
     for (const id of ['npm', 'pypi', 'go', 'crates', 'pub', 'packagist', 'maven', 'nuget', 'rubygems']) {
       expect(html).toContain(`id="${id}"`);
@@ -82,6 +81,6 @@ describe('how package rankings work', () => {
     expect(text).toContain(
       'When we update. Dependents are read once a month; ranks are worked out again after each read.',
     );
-    expect(text).toContain('This month: against the monthly read before');
+    expect(text).toContain('Change: the repositories that started using it since the monthly read before');
   });
 });

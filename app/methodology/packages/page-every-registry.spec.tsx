@@ -19,9 +19,8 @@ describe('how package rankings work, with every registry listed', () => {
     expect(text).toContain(
       'lists the package in a dependency file of its own, as GitHub reports them: package.json for npm, requirements.txt or pyproject.toml for PyPI, go.mod for Go, Cargo.toml for crates.io, pubspec.yaml for pub.dev, composer.json for Packagist, pom.xml or build.gradle for Maven Central, .csproj or packages.config for NuGet and Gemfile or .gemspec for RubyGems.',
     );
-    expect(text).toContain(
-      'vs the month before, by name (vs October on a ranking of November): against the month before',
-    );
+    expect(text).toContain('Change: against the month before');
+    expect(text).toContain('Change: against the monthly read before');
     expect(text).toContain('Go and Maven Central publish no download counts, so they have no downloads ranking.');
     // pub.dev, NuGet and RubyGems count downloads: they are ranked by them, with nothing said of a month to come.
     expect(text).not.toContain('first month of downloads');

@@ -70,13 +70,9 @@ const RANKINGS: Record<(typeof PACKAGE_RANKING_ORDER_LIST)[number], { ranksBy: s
   },
 };
 
-/**
- * A ranking's change column, by its label and what it compares: "This month: against the monthly read before". The
- * downloads ranking's label names the month before: "vs October" on a ranking of November.
- */
+/** A ranking's change column, by its label and what it compares: "Change: against the monthly read before". */
 function changeCellOf(order: (typeof PACKAGE_RANKING_ORDER_LIST)[number]): string {
-  if (order !== 'downloads') return `${PACKAGE_RANKINGS[order].change}: ${RANKINGS[order].change.toLowerCase()}`;
-  return `vs the month before, by name (vs October on a ranking of November): ${RANKINGS.downloads.change.toLowerCase()}`;
+  return `${PACKAGE_RANKINGS[order].change}: ${RANKINGS[order].change.toLowerCase()}`;
 }
 
 /** Each listed registry's dependency file, as a dependent lists a package: "package.json for npm". */

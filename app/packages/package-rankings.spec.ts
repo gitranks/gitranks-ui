@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatPackageChange,
+  formatPackageChangeShort,
   formatPackageDate,
   isPackageRankingOrder,
   PACKAGE_RANKING_ORDER_LIST,
   packageRankingFirstOrder,
+  packageRankingOf,
   packageRankingOrdersOf,
   packageRankingRegistryOf,
 } from './package-rankings';
@@ -39,6 +41,19 @@ describe('package rankings', () => {
     expect(formatPackageChange(53_051)).toBe('+53,051');
     expect(formatPackageChange(-46_450)).toBe('−46,450');
     expect(formatPackageChange(0.3)).toBe('0');
+  });
+
+  it('write a change short for the table, three figures at most, with its sign and a true minus', () => {
+    expect(formatPackageChangeShort(1_115_122_217)).toBe('+1.12B');
+    expect(formatPackageChangeShort(-46_450)).toBe('−46.5K');
+    expect(formatPackageChangeShort(717_722_250)).toBe('+718M');
+    expect(formatPackageChangeShort(53)).toBe('+53');
+    expect(formatPackageChangeShort(0.3)).toBe('0');
+  });
+
+  it('head every change column "Change": the month is in the downloads column above it', () => {
+    for (const order of PACKAGE_RANKING_ORDER_LIST)
+      expect(packageRankingOf(order, '2026-11').change, order).toBe('Change');
   });
 
   it('write a date in UTC, and nothing for one that does not read', () => {

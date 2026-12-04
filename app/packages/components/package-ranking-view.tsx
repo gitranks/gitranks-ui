@@ -8,6 +8,7 @@ import {
   PACKAGE_RANKINGS,
   type PackageRankingDates,
   type PackageRankingOrder,
+  packageRankingFirstOrder,
   packageRankingNoteParts,
   packageRankingOf,
   packageRankingOrdersOf,
@@ -29,7 +30,7 @@ import { RankingStats } from '@/components/ranking-stats/ranking-stats';
 import { buildPackageRankingStats } from '@/components/ranking-stats/ranking-stats.utils';
 import type { PackageRankingFactsData, PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
-import { REGISTRIES, REGISTRY_IDS, type RegistryId } from '@/lib/packages/registries';
+import { REGISTRIES, REGISTRY_IDS, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/utils/package-paths';
 
 type PackageRankingProps = {
@@ -48,14 +49,21 @@ type PackageRankingFrameProps = Omit<PackageRankingProps, 'registryLabel'> & {
 };
 
 /**
- * The registry tabs: each registry's ranking in the same order when it has it, else by dependents' stars. None with
- * one registry listed.
+ * The ranking a registry tab opens: the shown one where that registry has it, else that registry's first. From a
+ * registry with no downloads ranking on its first ranking (where a registry with downloads sends a visitor), each tab
+ * opens its registry's first, so npm's downloads → Go → npm opens npm's downloads again, not Go's fallback.
  */
+export function registryTabOrderOf(from: RegistryId, order: PackageRankingOrder, to: RegistryId): PackageRankingOrder {
+  const fallback = !registryHasDownloads(from) && order === packageRankingFirstOrder(from);
+  return !fallback && packageRankingOrdersOf(to).includes(order) ? order : packageRankingFirstOrder(to);
+}
+
+/** The registry tabs, each opening `registryTabOrderOf`; none with one registry listed. */
 function registryTabsOf(registry: RegistryId, order: PackageRankingOrder): PackageRegistryTab[] {
   if (REGISTRY_IDS.length < 2) return [];
   return REGISTRY_IDS.map((id) => ({
     registry: id,
-    href: packageRankingPath(packageRankingOrdersOf(id).includes(order) ? order : 'dependents-stars', 1, id),
+    href: packageRankingPath(registryTabOrderOf(registry, order, id), 1, id),
     label: REGISTRIES[id].label,
     active: id === registry,
   }));

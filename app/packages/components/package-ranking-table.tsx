@@ -1,6 +1,11 @@
 import type { FC } from 'react';
 
-import { formatPackageChange, formatPackageCount, type PackageRanking } from '../package-rankings';
+import {
+  formatPackageChange,
+  formatPackageChangeShort,
+  formatPackageCount,
+  type PackageRanking,
+} from '../package-rankings';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { ClickableRow } from '@/components/ranking-table/clickable-row';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -101,7 +106,9 @@ export const PackageRankingTable: FC<PackageRankingTableProps> = ({ ranking, dat
             <TableCell className="text-right">{formatPackageCount(row.value)}</TableCell>
             <TableCell className="hidden sm:table-cell text-right">
               {row.change !== null && row.change !== undefined && (
-                <span className={changeClass(row.change)}>{formatPackageChange(row.change)}</span>
+                <span className={changeClass(row.change)} title={formatPackageChange(row.change)}>
+                  {formatPackageChangeShort(row.change)}
+                </span>
               )}
             </TableCell>
           </ClickableRow>

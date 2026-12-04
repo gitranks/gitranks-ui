@@ -28,11 +28,11 @@ describe('PackageRankingTable', () => {
     const [first, second] = rows(html);
 
     // "Downloads" over a small grey "Nov 2026"; the change against the month before by name.
-    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Downloads / Nov 2026', 'vs October']);
+    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Downloads / Nov 2026', 'Change']);
     expect(html).toContain('<span class="block text-xs font-normal text-muted-foreground">Nov 2026</span>');
     // With no month known, no date at all.
     expect(heads(renderToStaticMarkup(<PackageRankingTable ranking={PACKAGE_RANKINGS.downloads} data={[]} />))).toEqual(
-      ['Rank', 'Package', 'Repository', 'Downloads', 'vs the month before'],
+      ['Rank', 'Package', 'Repository', 'Downloads', 'Change'],
     );
     expect(rows(html)).toHaveLength(12);
     expect(first).toMatch(/^"\/package\/npm\/moss-date"/);
@@ -42,9 +42,10 @@ describe('PackageRankingTable', () => {
     expect(first).toContain('Dates without time zones until you need them.');
     expect(first).toContain('href="/repo/mossbyte/moss-date"');
     expect(first).toContain('>5,806,310</td>');
-    expect(first).toContain('<span class="text-negative">−46,450</span>');
+    // Short, the whole number in its title.
+    expect(first).toContain('<span class="text-negative" title="−46,450">−46.5K</span>');
     expect(second).toMatch(/^"\/package\/npm\/@orbit\/fetch"/);
-    expect(second).toContain('<span class="text-positive">+53,051</span>');
+    expect(second).toContain('<span class="text-positive" title="+53,051">+53.1K</span>');
   });
 
   it("shows no change as 0, and the registry's mark for a package with no repository", () => {
@@ -53,7 +54,7 @@ describe('PackageRankingTable', () => {
     );
     const all = rows(html);
 
-    expect(all[10]).toContain('<span>0</span>');
+    expect(all[10]).toContain('<span title="0">0</span>');
     expect(all[11]).not.toContain('<img');
     expect(all[11]).toContain('<svg');
     expect(all[11]).not.toContain('href="/repo/');
@@ -74,7 +75,7 @@ describe('PackageRankingTable', () => {
     );
     const [, second, third] = rows(html);
 
-    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', "Dependents' stars", 'This month']);
+    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', "Dependents' stars", 'Change']);
     expect(second).not.toContain('text-positive');
     expect(second).not.toContain('text-negative');
     expect(second).toMatch(/<td[^>]*hidden sm:table-cell text-right[^>]*><\/td>/);
@@ -86,7 +87,7 @@ describe('PackageRankingTable', () => {
       <PackageRankingTable ranking={PACKAGE_RANKINGS.dependents} data={dependentsRanking} />,
     );
 
-    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Used by', 'New this month']);
-    expect(rows(html)[0]).toContain('<span class="text-positive">+41</span>');
+    expect(heads(html)).toEqual(['Rank', 'Package', 'Repository', 'Used by', 'Change']);
+    expect(rows(html)[0]).toContain('<span class="text-positive" title="+41">+41</span>');
   });
 });

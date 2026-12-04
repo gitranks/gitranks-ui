@@ -3,9 +3,7 @@ import {
   dependentsReadText,
   downloadsNextUpdateText,
   formatReadDay,
-  monthBefore,
   monthLong,
-  monthName,
   monthShort,
 } from '@/lib/packages/downloads-month';
 import {
@@ -61,7 +59,7 @@ export const PACKAGE_RANKINGS = {
     basis: `Rank is based on ${REGISTRIES[DEFAULT_REGISTRY].label} downloads in the last whole calendar month.`,
     rankedBy: 'downloads in each calendar month',
     metric: 'Downloads',
-    change: 'vs the month before',
+    change: 'Change',
     metricInSentence: 'downloads in the last whole month',
     unit: ['download', 'downloads'],
   },
@@ -71,7 +69,7 @@ export const PACKAGE_RANKINGS = {
     basis: `Rank is based on the stars of every repository with ${DEPENDENT_MIN_STARS}+ stars that uses the package directly, added up.`,
     rankedBy: `the stars of the repositories with ${DEPENDENT_MIN_STARS}+ stars that use them`,
     metric: "Dependents' stars",
-    change: 'This month',
+    change: 'Change',
     metricInSentence: "dependents' stars",
     unit: ['star between the repositories that use it', 'stars between the repositories that use it'],
   },
@@ -81,7 +79,7 @@ export const PACKAGE_RANKINGS = {
     basis: `Rank is based on how many repositories with ${DEPENDENT_MIN_STARS}+ stars use the package directly.`,
     rankedBy: `how many repositories with ${DEPENDENT_MIN_STARS}+ stars use them`,
     metric: 'Used by',
-    change: 'New this month',
+    change: 'Change',
     metricInSentence: 'dependents',
     unit: [
       `repository with ${DEPENDENT_MIN_STARS}+ stars using it`,
@@ -94,18 +92,16 @@ export type PackageRankingOrder = keyof typeof PACKAGE_RANKINGS;
 
 /**
  * A ranking as a registry's pages say it. The downloads ranking names its month (`2026-11`, as the facts give it):
- * "Downloads" over "Nov 2026", "vs October", "downloads in November 2026"; with no month, no date at all: one is never
+ * "Downloads" over "Nov 2026", "downloads in November 2026"; with no month, no date at all: one is never
  * worked out from the calendar.
  */
 export function packageRankingOf(order: PackageRankingOrder, downloadsMonth?: string | null): PackageRanking {
   const ranking: PackageRanking = PACKAGE_RANKINGS[order];
   const month = order === 'downloads' ? monthLong(downloadsMonth) : null;
   if (!month) return ranking;
-  const before = monthName(monthBefore(downloadsMonth));
   return {
     ...ranking,
     metricNote: monthShort(downloadsMonth) ?? undefined,
-    change: before ? `vs ${before}` : ranking.change,
     metricInSentence: `downloads in ${month}`,
   };
 }
@@ -192,6 +188,15 @@ export function formatPackageChange(value: number) {
   const rounded = Math.round(value);
   if (rounded === 0) return '0';
   return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toLocaleString('en-US')}`;
+}
+
+const SHORT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
+
+/** A change with its sign, short: `+1.12B`, `−46.5K` (a true minus), `+53`, `0`; `formatPackageChange` in full. */
+export function formatPackageChangeShort(value: number) {
+  const rounded = Math.round(value);
+  if (rounded === 0) return '0';
+  return `${rounded > 0 ? '+' : '−'}${SHORT.format(Math.abs(rounded))}`;
 }
 
 /** A read's or a ranking's date, `November 16, 2026`, in UTC; null when it does not parse. */

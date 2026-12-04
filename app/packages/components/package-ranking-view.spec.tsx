@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { downloadsRanking, packageRankingFacts } from '../__fixtures__/package-rankings';
-import { PackageRankingFrame, PackageRankingScreen } from './package-ranking-view';
+import { PackageRankingFrame, PackageRankingScreen, registryTabOrderOf } from './package-ranking-view';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/packages' }));
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
@@ -74,6 +74,27 @@ describe('the registry tabs', () => {
     expect(html).toContain('href="/packages/maven/dependents-stars/1"');
   });
 
+  it("lead back to each registry's first ranking from a registry with no downloads on its first ranking", () => {
+    const html = renderToStaticMarkup(
+      <PackageRankingFrame registry="go" order="dependents-stars" now={NOW}>
+        <p>page</p>
+      </PackageRankingFrame>,
+    );
+
+    // npm's downloads → Go → npm opens npm's downloads again, not the ranking Go fell back to.
+    expect(html).toContain('href="/packages/npm/downloads/1"');
+    expect(html).toContain('href="/packages/maven/dependents-stars/1"');
+    expect(html).not.toContain('href="/packages/npm/dependents-stars/1"');
+  });
+
+  it('keep a ranking a visitor picked, wherever the registry has it', () => {
+    expect(registryTabOrderOf('go', 'dependents', 'npm')).toBe('dependents');
+    expect(registryTabOrderOf('npm', 'dependents-stars', 'pypi')).toBe('dependents-stars');
+    expect(registryTabOrderOf('npm', 'dependents-stars', 'go')).toBe('dependents-stars');
+    expect(registryTabOrderOf('npm', 'downloads', 'go')).toBe('dependents-stars');
+    expect(registryTabOrderOf('npm', 'downloads', 'pypi')).toBe('downloads');
+  });
+
   it('mark the registry shown, and its "Rank by" holds only its own orders', () => {
     const html = renderToStaticMarkup(
       <PackageRankingFrame registry="go" order="dependents-stars" now={NOW}>
@@ -133,7 +154,7 @@ describe('the downloads ranking note line', () => {
 });
 
 describe('the downloads ranking', () => {
-  it('heads its column with the month, the change with the month before, and says the month in its text', () => {
+  it('heads its column with the month and the change "Change", and says the month in its text', () => {
     const html = renderToStaticMarkup(
       <PackageRankingScreen
         registry="pypi"
@@ -148,7 +169,8 @@ describe('the downloads ranking', () => {
     const text = visibleText(html);
 
     expect(text).toContain('DownloadsNov 2026');
-    expect(text).toContain('vs October');
+    expect(text).toContain('Change');
+    expect(text).not.toContain('vs October');
     expect(text).not.toMatch(/week/i);
     expect(text).toContain('By downloads in November 2026, the top three are');
     expect(text).toContain('Which PyPI package is first by downloads in November 2026?');

@@ -2,7 +2,9 @@ import 'server-only';
 
 import { type BlockedWalkthroughs, blockedWalkthroughsOf } from './blocked-walkthrough';
 import { viewerLogin } from './contribute.data';
+import { type FlaggedFiles, flaggedFilesOf } from './flagged-files';
 import {
+  AttemptFlaggedFilesDocument,
   AttemptTimelineHideableDocument,
   BlockedWalkthroughReasonsDocument,
   NeedsYouKindsDocument,
@@ -131,6 +133,23 @@ export async function loadTimelineSwitch(attemptId: string): Promise<{ shown: bo
     )?.timeline;
     if (timeline?.eligible !== true || timeline.hideable !== true) return null;
     return { shown: timeline.shown === true };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The change's files to look at before sending (a lockfile, CI configuration, a binary file) and the ones the person left
+ * out, for Approve. Null when the API does not answer it in time, or answers for another attempt: Approve is drawn
+ * without the notice.
+ */
+export async function loadFlaggedFiles(attemptId: string): Promise<FlaggedFiles | null> {
+  const options = await as(PART_READ_MS);
+  if (!options) return null;
+  try {
+    const { contributeAttempt } = await graphqlDirect(AttemptFlaggedFilesDocument, { id: attemptId }, options);
+    const read = contributeAttempt as { attemptId?: unknown } | null;
+    return read?.attemptId === attemptId ? flaggedFilesOf(read) : null;
   } catch {
     return null;
   }

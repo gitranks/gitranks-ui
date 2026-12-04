@@ -14,13 +14,13 @@ import { sendBackToAgent } from '@/lib/workspace/actions';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
 import { RESUME_PARAM, savePendingApproval, tabStoreOf, takePendingApproval } from '@/lib/workspace/grant-resume';
 import { requestKeyOf } from '@/lib/workspace/one-comment';
-import { sendPullRequestAction } from '@/lib/workspace/pull-request.actions';
+import { sendPullRequestAction, setAttemptFileLeftOutAction } from '@/lib/workspace/pull-request.actions';
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
 
 /**
  * Approve and send, with its calls: the send (after GitHub's permission when it is not there yet: what the person
- * approved waits in the tab while GitHub asks, and is sent once they are back), and "Send it back to your agent". A send
- * that went through opens the pull request's page.
+ * approved waits in the tab while GitHub asks, and is sent once they are back), "Send it back to your agent", and
+ * leaving a flagged file out of the pull request. A send that went through opens the pull request's page.
  */
 export function ApproveView({
   refInput,
@@ -30,7 +30,7 @@ export function ApproveView({
   resume,
   sendBack,
   ...screen
-}: Omit<ApproveScreenProps, 'state' | 'onSend' | 'onSendBack'> & {
+}: Omit<ApproveScreenProps, 'state' | 'onSend' | 'onSendBack' | 'onLeaveOut' | 'leaving' | 'leaveOutError'> & {
   refInput: PullRequestRefInput;
   attemptId: string;
   /** The pull request's page, where a send or a send-back leads. */
@@ -47,6 +47,26 @@ export function ApproveView({
   const [pending, startTransition] = useTransition();
   const grant = useGrantGithub(approvePath);
   const resumed = useRef(false);
+  const [leftOut, setLeftOut] = useState(screen.flagged?.leftOut ?? []);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const [leaveOutError, setLeaveOutError] = useState<{ path: string; text: string } | null>(null);
+
+  // A file left out or put back: the page shows what the API answers, never a guess.
+  // A call that throws (the network, a page older than the app) frees the rows and says so under the row.
+  const leaveOut = async (path: string, out: boolean) => {
+    if (leaving !== null) return;
+    setLeaving(path);
+    setLeaveOutError(null);
+    try {
+      const result = await setAttemptFileLeftOutAction(attemptId, path, out);
+      if (result.ok) setLeftOut(result.data);
+      else setLeaveOutError({ path, text: attemptActionErrorMessage(result.error, result.message) });
+    } catch {
+      setLeaveOutError({ path, text: attemptActionErrorMessage('FAILED') });
+    } finally {
+      setLeaving(null);
+    }
+  };
 
   const call = (run: () => Promise<ContributeActionResult<unknown>>) =>
     startTransition(async () => {
@@ -100,6 +120,10 @@ export function ApproveView({
       ) : null}
       <ApproveScreen
         {...screen}
+        flagged={screen.flagged ? { ...screen.flagged, leftOut } : null}
+        onLeaveOut={(path, out) => void leaveOut(path, out)}
+        leaving={leaving}
+        leaveOutError={leaveOutError}
         state={pending || grant.pending ? 'sending' : state}
         onSend={send}
         onSendBack={sendBack ? (note) => call(() => sendBackToAgent(attemptId, note)) : undefined}

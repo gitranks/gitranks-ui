@@ -4,7 +4,14 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApproveScreen, type ApproveScreenProps } from './approve-screen';
-import { prApprovals, prLinks, prPatch } from '@/lib/workspace/__fixtures__/pull-request';
+import {
+  prApprovals,
+  prFlagged,
+  prFlaggedLockfile,
+  prFlaggedPatch,
+  prLinks,
+  prPatch,
+} from '@/lib/workspace/__fixtures__/pull-request';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 
@@ -248,5 +255,83 @@ describe('Approve in Contribute', () => {
   it('says a single line in the singular', async () => {
     await screen({ approval: { ...prApprovals.contribute, change: { ...prApprovals.contribute.change, added: 1 } } });
     expect(text()).toContain('1 line added');
+  });
+});
+
+describe('files to look at before sending', () => {
+  it('lists each before the diff, with what to check, and marks it in the diff', async () => {
+    await screen({
+      made: 'CONTRIBUTE',
+      approval: prApprovals.contribute,
+      patch: prFlaggedPatch,
+      flagged: prFlagged,
+      onLeaveOut: vi.fn(),
+    });
+    const notice = container.querySelector('[data-flagged]');
+    expect(notice?.textContent).toContain('Look at these 3 files before you send');
+    const rows = [...container.querySelectorAll('[data-flagged-file]')].map((row) =>
+      row.getAttribute('data-flagged-file'),
+    );
+    expect(rows).toEqual(['package-lock.json', '.circleci/config.yml', 'docs/tooltip.png']);
+    expect(notice?.textContent).toContain('48 KB');
+    // The notice comes before the diff, and each name leads to its file there.
+    const diff = container.querySelector('[data-file="package-lock.json"]');
+    expect(notice?.compareDocumentPosition(diff as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(notice?.querySelector('a')?.getAttribute('href')).toBe(`#${diff?.id}`);
+    expect(diff?.textContent).toContain('Lockfile');
+    expect(note()?.textContent).toContain('This change touches a lockfile, a CI file and a binary file');
+  });
+
+  it('leaves a file out on its button, and shows it left out', async () => {
+    const onLeaveOut = vi.fn();
+    await screen({ patch: prFlaggedPatch, flagged: prFlaggedLockfile, onLeaveOut });
+    await press(button('Leave it out of the pull request'));
+    expect(onLeaveOut).toHaveBeenCalledWith('package-lock.json', true);
+
+    await screen({
+      patch: prFlaggedPatch,
+      flagged: { ...prFlaggedLockfile, leftOut: ['package-lock.json'] },
+      onLeaveOut,
+    });
+    expect(button('Put it back')).not.toBeNull();
+    expect(text()).toContain('Left out. The pull request won’t change package-lock.json.');
+    expect(container.querySelector('[data-file="package-lock.json"]')?.getAttribute('data-left-out')).toBe('true');
+    // The counts are what the pull request carries: the fixture's 4 files and 86 lines added, less the lockfile.
+    expect(text()).toContain('3 files74 lines added');
+    await press(button('Put it back'));
+    expect(onLeaveOut).toHaveBeenLastCalledWith('package-lock.json', false);
+  });
+
+  it('says in the card that autopilot held it, in the warning colour', async () => {
+    await screen({ patch: prFlaggedPatch, flagged: prFlaggedLockfile, held: true, onLeaveOut: vi.fn() });
+    expect(note()?.getAttribute('data-note')).toBe('warning');
+    expect(note()?.textContent).toMatch(/^Autopilot didn’t send this one/);
+    expect(button('Send the pull request')?.hasAttribute('disabled')).toBe(false);
+  });
+
+  it('shows no notice and no marks without files to look at', async () => {
+    await screen({ flagged: { files: [], leftOut: [] } });
+    expect(container.querySelector('[data-flagged]')).toBeNull();
+    expect(note()?.textContent).toContain('Nothing has reached GitHub yet. Once it is sent');
+  });
+
+  it('sends nothing while a file is being left out, and keeps the rows focusable', async () => {
+    const onSend = vi.fn();
+    const onLeaveOut = vi.fn();
+    await screen({
+      patch: prFlaggedPatch,
+      flagged: prFlaggedLockfile,
+      onLeaveOut,
+      onSend,
+      leaving: 'package-lock.json',
+    });
+    expect(button('Send the pull request')?.hasAttribute('disabled')).toBe(true);
+    await key({ ctrlKey: true });
+    expect(onSend).not.toHaveBeenCalled();
+    const row = button('Leave it out of the pull request');
+    expect(row?.hasAttribute('disabled')).toBe(false);
+    expect(row?.getAttribute('aria-disabled')).toBe('true');
+    await press(row);
+    expect(onLeaveOut).not.toHaveBeenCalled();
   });
 });

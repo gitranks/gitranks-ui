@@ -37,7 +37,15 @@ export const MAX_TOTAL_LINES = 10_000;
 
 const CUT_NOTE = 'The rest is not shown here. Read it all on GitHub once the pull request is open.';
 
-function FileDiff({ file, room }: { file: PatchFile; room: number }) {
+/**
+ * A file the page marks: a file to look at carries its kind (`label`), and one left out of the pull request is struck
+ * through and says so (`out`). `id`: where a link to the file leads.
+ */
+export type DiffFileMark = { label: string; out: boolean; id?: string };
+
+const CHIP = 'rounded-full border px-2 py-0.5 font-sans text-xs font-medium whitespace-nowrap';
+
+function FileDiff({ file, room, mark }: { file: PatchFile; room: number; mark?: DiffFileMark }) {
   const large = file.lines.length > LARGE_FILE_LINES;
   const status = STATUS_LABELS[file.status];
   const shown = file.lines.slice(0, Math.max(0, Math.min(room, MAX_FILE_LINES)));
@@ -46,19 +54,33 @@ function FileDiff({ file, room }: { file: PatchFile; room: number }) {
   return (
     <details
       open={!large}
+      id={mark?.id}
       data-file={file.path}
+      data-left-out={mark?.out || undefined}
       data-large={large}
       data-truncated={cut}
       className="group border-b last:border-b-0"
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2.5 bg-muted/50 px-5 py-2.5 font-mono text-xs [&::-webkit-details-marker]:hidden">
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
           <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-90">
             ›
           </span>
-          <span className="min-w-0 font-medium break-all text-foreground">
+          <span
+            className={cn(
+              'min-w-0 font-medium break-all',
+              mark?.out ? 'text-muted-foreground line-through' : 'text-foreground',
+            )}
+          >
             {file.from && file.from !== file.path ? `${file.from} → ${file.path}` : file.path}
           </span>
+          {mark?.out ? (
+            <span className={cn(CHIP, 'text-muted-foreground')}>Left out</span>
+          ) : mark ? (
+            <span className={cn(CHIP, 'border-warning/40 bg-warning-soft text-warning-soft-foreground')}>
+              {mark.label}
+            </span>
+          ) : null}
           {status ? <span className="font-sans text-xs text-muted-foreground">{status}</span> : null}
           {file.binary ? <span className="font-sans text-xs text-muted-foreground">binary</span> : null}
         </span>
@@ -116,10 +138,13 @@ export function DiffViewer({
   patch,
   title = 'Diff',
   empty = NOT_YET,
+  marks,
 }: {
   patch: string | null | undefined;
   title?: string;
   empty?: string;
+  /** Files the page marks, by path. */
+  marks?: Readonly<Record<string, DiffFileMark>>;
 }) {
   const parsed = parsePatch(patch);
   let room = MAX_TOTAL_LINES;
@@ -145,7 +170,9 @@ export function DiffViewer({
         ) : null}
       </div>
       {files.length ? (
-        files.map(({ file, room: fileRoom }) => <FileDiff key={file.path} file={file} room={fileRoom} />)
+        files.map(({ file, room: fileRoom }) => (
+          <FileDiff key={file.path} file={file} room={fileRoom} mark={marks?.[file.path]} />
+        ))
       ) : (
         <p className="px-5 py-4 text-sm text-muted-foreground">
           {patch ? 'The patch has no file changes to show.' : empty}

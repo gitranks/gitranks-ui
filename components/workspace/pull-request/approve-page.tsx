@@ -13,7 +13,7 @@ import {
   pullRequestWalkthroughPath,
   WORKSPACE_PATHS,
 } from '@/lib/workspace/paths';
-import { loadPullRequestApproval, pullRequestRefOf } from '@/lib/workspace/pull-request.data';
+import { loadFlaggedFiles, loadPullRequestApproval, pullRequestRefOf } from '@/lib/workspace/pull-request.data';
 
 /**
  * Approve and send, for the issue's newest fix: what the person sends and the change, and the one card. A fix that
@@ -38,7 +38,7 @@ export async function ApprovePageScreen({
   }
   const { first, base } = read;
   const refInput = pullRequestRefOf(read.repo, read.issue, first.attemptId);
-  const approval = await loadPullRequestApproval(refInput);
+  const [approval, flagged] = await Promise.all([loadPullRequestApproval(refInput), loadFlaggedFiles(first.attemptId)]);
   if (approval === undefined) return <Unavailable />;
   if (approval === null) redirect(base);
 
@@ -69,6 +69,8 @@ export async function ApprovePageScreen({
           issueTitle={issueTitle}
           approval={approval}
           patch={first.patch}
+          flagged={flagged}
+          held={first.reviewReason === 'flagged_files'}
           links={{
             back: base,
             walkthrough: made === 'LEARN' ? pullRequestWalkthroughPath(ref) : null,

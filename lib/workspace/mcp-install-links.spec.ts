@@ -29,7 +29,9 @@ describe('the MCP install links', () => {
     expect(mcpInstallLinksOf(url).find(({ client }) => client === 'vs-code')?.href).not.toContain('example.test');
     expect(JSON.parse(configs.kiro ?? '')).toEqual({ url });
     // ChatGPT installs our listing, which names the server itself.
-    expect(mcpInstallLinkOf('chatgpt')?.href).toBe('https://chatgpt.com/plugins/plugin_asdk_app_6afdb40f4a68819197f8b138e9a15210');
+    expect(mcpInstallLinkOf('chatgpt')?.href).toBe(
+      'https://chatgpt.com/plugins/plugin_asdk_app_6afdb40f4a68819197f8b138e9a15210',
+    );
     expect(MCP_INSTALL_LINKS.map(({ label }) => label)).toEqual([
       'Add to Claude',
       'Add to Cursor',

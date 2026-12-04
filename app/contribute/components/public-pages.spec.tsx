@@ -12,6 +12,7 @@ const { LaunchedMorePages } = await import('./launched-more-pages');
 const { contributeShown } = await import('@/lib/workspace/preview-gate');
 const { FAQ_GROUPS, LANDING_QUESTIONS } = await import('@/lib/contribute/faq');
 const {
+  CHATGPT_PLUGIN_PAGE,
   MCP_DOC_CHECKS,
   MCP_DOC_CLIENTS,
   MCP_DOC_MORE_CLIENTS,
@@ -135,17 +136,17 @@ describe('the MCP docs, one click and more clients', () => {
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
   });
 
-  it("give ChatGPT its manual steps and the URL, what it can do there, and no button until there's a listing", () => {
+  it('give ChatGPT its plugin page and what it can do there', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const plain = text(html);
     const chatgptHtml = html.slice(html.indexOf('id="chatgpt"'), html.indexOf('id="copilot-cli"'));
     const chatgpt = text(chatgptHtml);
     expect(chatgpt).toContain(
-      'On chatgpt.com/plugins, press + and choose Add custom MCP server. Name it GitRanks Contribute, paste this URL and set authentication to OAuth. Confirm the warning with I understand and want to continue, press Create as a plugin, then install it.',
+      'Open GitRanks Contribute in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: your browser opens GitRanks, where you allow it. Then start a new chat and pick it with @.',
     );
-    expect(chatgpt).toContain('Then start a new chat and pick it with @.');
-    expect(chatgpt).toContain('MCP server URL');
-    expect(chatgpt).toContain('https://mcp.gitranks.com/mcp');
+    expect(chatgpt).toContain('Plugin page');
+    expect(chatgpt).toContain(CHATGPT_PLUGIN_PAGE);
+    expect(chatgpt).not.toContain('https://mcp.gitranks.com/mcp');
     expect(chatgpt).toContain(
       'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
     );
@@ -155,11 +156,11 @@ describe('the MCP docs, one click and more clients', () => {
     expect(plain).toContain('In one click for Claude, Cursor, VS Code and Kiro:');
   });
 
-  it('add the Codex app and IDE line under the Codex CLI sign-in, never under its token setup', () => {
+  it('add the Codex app plugin and IDE line under the Codex CLI sign-in, never under its token setup', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const codex = html.slice(html.indexOf('id="codex"'), html.indexOf('id="cursor"'));
     const line =
-      'In the Codex app or the IDE extension: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
+      'In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
     expect(text(codex)).toContain('codex mcp add gitranks --url https://mcp.gitranks.com/mcp');
     expect(text(codex).split(line)).toHaveLength(2);
     expect(codex.indexOf(line)).toBeLessThan(codex.indexOf('data-token-fold'));

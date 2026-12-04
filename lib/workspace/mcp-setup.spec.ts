@@ -188,7 +188,14 @@ describe('the sign-in setups', () => {
     expect(mcpSignInSetupOf('claude-code', 'mac').where).toContain('/mcp');
     // Adding it signs in by itself; the login stays the way back when no browser opens.
     expect(mcpSignInSetupOf('codex', 'mac').lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
-    expect(mcpSignInSetupOf('codex', 'mac').note).toBe('No browser opened? Run `codex mcp login gitranks`.');
+    // The Codex app installs the plugin from the OpenAI directory; the Terminal tab adds the server, as before.
+    const codex = mcpSignInSetupOf('codex', 'mac');
+    expect(codex.tabs).toEqual({ install: 'Codex app', byHand: 'Terminal' });
+    expect(codex.steps[0]).toBe('In the Codex app, open **Plugins** and search for `GitRanks Contribute`.');
+    expect(codex.byHand?.lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
+    expect(codex.byHand?.note).toBe(
+      'For the Codex CLI and the IDE extension. No browser opened? Run `codex mcp login gitranks`.',
+    );
     expect(JSON.parse(mcpSignInSetupOf('cursor', 'mac').lines ?? '{}')).toEqual({
       mcpServers: { gitranks: { url: MCP_URL } },
     });
@@ -258,12 +265,14 @@ describe('VS Code, where a picker offers it', () => {
     }
   });
 
-  it('numbers every sign-in, ending with the Allow on GitRanks; only an install link has another way beside it', () => {
+  it('numbers every sign-in, ending with the Allow on GitRanks; only an install link or tabs have another way', () => {
     for (const client of MCP_CLIENTS_WITH_VS_CODE) {
       const setup = mcpSignInSetupOf(client, 'mac');
       expect(setup.steps.length).toBeGreaterThan(1);
       expect(setup.steps.at(-1)).toMatch(/\*\*Allow\*\* on the GitRanks page/);
-      expect(Boolean(setup.byHand)).toBe(client === 'claude-code' || client === 'cursor' || client === 'vscode');
+      expect(Boolean(setup.byHand)).toBe(
+        client === 'claude-code' || client === 'cursor' || client === 'vscode' || client === 'codex',
+      );
       // Every mark is closed: the page shows no stray ** or `.
       const notes = [setup.note, setup.byHand?.note, setup.web?.text].filter((note) => note !== undefined);
       for (const step of [...setup.steps, ...(setup.byHand?.steps ?? []), ...(setup.web?.steps ?? []), ...notes]) {

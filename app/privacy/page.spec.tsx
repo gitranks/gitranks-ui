@@ -69,7 +69,7 @@ describe('the Privacy policy', () => {
     expect(plain).toContain('Ways into Contribute and Learn pages: six months');
   });
 
-  it('says how long Contribute keeps what its fair-use checks find, and that deleting keeps it', () => {
+  it('says how long Contribute keeps what its fair-use checks find, and that deleting deletes it', () => {
     expect(plain).toContain(
       'What our earlier checks found is kept for up to 180 days after its last change. When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it. Basis: legitimate interests, in keeping Contribute fair.',
     );

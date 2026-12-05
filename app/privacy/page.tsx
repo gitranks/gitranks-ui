@@ -266,10 +266,12 @@ const sections: LegalSection[] = [
             count the issues you took against the pull requests you opened through GitRanks. We keep what we find: the
             days on which an issue you took here was fixed outside GitRanks, your counts of issues taken and pull
             requests opened, the issues you took in the last 30 days, a lower limit or a closed access, and your
-            requests to look again. We keep them for as long as GitRanks runs Contribute, even after you delete your
-            Contribute data, so that deleting resets nothing. Messages and your answers: 180 days after they were sent,
-            longer while a lower limit or a closed access holds. What our earlier checks found is kept for up to 180
-            days after its last change. Basis: legitimate interests, in keeping Contribute fair.
+            requests to look again. We keep them for as long as GitRanks runs Contribute. When you delete your
+            Contribute data, your requests to look again and your written answers to our messages are deleted; the rest
+            stays under your GitHub account number, never your name, until it would have ended anyway, so that deleting
+            resets nothing. Messages and your answers: 180 days after they were sent, longer while a lower limit or a
+            closed access holds. What our earlier checks found is kept for up to 180 days after its last change. Basis:
+            legitimate interests, in keeping Contribute fair.
           </li>
           <li>
             <B>Deleting it</B>: in Settings, choose <B>Delete all data</B>. It stops runs under way, deletes your key,
@@ -279,12 +281,14 @@ const sections: LegalSection[] = [
             GitRanks (see <A href="#removal">Removing your data</A>) does the same. Forks, commits, pull requests and
             comments on GitHub stay there, as does your key at your AI provider, and so do the copies of your feedback
             we received as messages. We may keep records of the pull requests opened through Contribute and that they
-            were AI-assisted. We also keep the records we need to stop abuse of Contribute: an access level we set on
-            your account and flags about misuse, for up to 180 days after you delete (an open flag until 180 days after
-            it is resolved), checks we made of other GitHub accounts, for 30 days, and what our fair-use checks found,
-            with the messages we sent you about it and your answers, as long as <B>Fair use</B> above says. The record
-            of the issues you asked to take stays, without your username and account id. Basis: legitimate interests, in
-            keeping Contribute fair and safe.
+            were AI-assisted. We also keep the records we need to stop abuse of Contribute. Four of them keep your
+            GitHub account number, never your name: a maintainer&apos;s block on you and their feedback on your pull
+            requests, so the block still holds; an account suspension, for 180 days; an abuse report about your account,
+            until it has been reviewed and then for 180 days; and your fair-use standing, with the messages we sent you
+            about it, until it would have ended anyway (see <B>Fair use</B> above). Your written answers to fair-use
+            notices are deleted. Checks we made of other GitHub accounts stay for 30 days, without naming you. The
+            record of the issues you asked to take stays, without your username and account id. Basis: legitimate
+            interests, in keeping Contribute fair and safe.
           </li>
         </List>
       </>
@@ -564,8 +568,8 @@ const sections: LegalSection[] = [
             expire after six months;
           </li>
           <li>
-            records for stopping abuse of Contribute, for the periods given under{' '}
-            <A href="#contribute">GitRanks Contribute</A>
+            records for stopping abuse of Contribute, under your GitHub account number and never your name, for the
+            periods given under <A href="#contribute">GitRanks Contribute</A>
             {';'}
           </li>
           <li>the record of the issues you asked to take, without your username and account id;</li>

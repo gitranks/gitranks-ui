@@ -405,6 +405,11 @@ describe('the reads of Settings and the key page', () => {
     const html = renderToStaticMarkup(await SettingsView(params()));
     expect(text(html)).toContain('These start when your agent connects');
     expect(html).toContain('id="danger"');
+    // What a delete keeps, in the words of the Privacy policy, linked to its Contribute section.
+    expect(text(html)).toContain(
+      'and so do a few records for stopping abuse, under your GitHub account id and never your username, for as long as the Privacy policy says.',
+    );
+    expect(html).toContain('href="/privacy#contribute"');
   });
 
   it("puts Learn's groups first from Learn's link, else from the bar seen last, else for someone who only learns", async () => {

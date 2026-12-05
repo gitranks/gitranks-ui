@@ -87,6 +87,7 @@ describe('the Privacy policy', () => {
       'Your requests to look again and your written answers to our fair-use messages are deleted.',
     );
     expect(plain).toContain('Checks we made of other GitHub accounts stay for 30 days, without naming you.');
+    expect(plain).toContain('the copies of your Contribute feedback we received as messages;');
     expect(plain).toContain(
       'records for stopping abuse of Contribute (those about you keep your GitHub account id, never your username), for the periods given under',
     );

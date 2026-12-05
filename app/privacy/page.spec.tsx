@@ -71,26 +71,31 @@ describe('the Privacy policy', () => {
 
   it('says how long Contribute keeps what its fair-use checks find, and that deleting keeps it', () => {
     expect(plain).toContain(
-      'What our earlier checks found is kept for up to 180 days after its last change. Basis: legitimate interests, in keeping Contribute fair.',
-    );
-    expect(plain).toContain(
-      'and your fair-use standing, with the messages we sent you about it, until it would have ended anyway (see Fair use above).',
+      'What our earlier checks found is kept for up to 180 days after its last change. When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it. Basis: legitimate interests, in keeping Contribute fair.',
     );
     expect(plain).not.toContain('with the messages we sent you about it and your answers');
   });
 
-  it('names the four records that keep the GitHub account id after a delete, and what goes', () => {
+  it('names the one record that keeps the GitHub account id after a delete, and what goes', () => {
     expect(plain).toContain(
-      "Four of them keep your GitHub account id, never your username: a maintainer's block on you and their feedback on your pull requests, for as long as the maintainer keeps them, so the block still holds; an account suspension, for 180 days after you delete; an abuse report about your account, until it has been reviewed and then for 180 days;",
+      "A maintainer's block on you and their feedback on your pull requests stay under your GitHub account id, never your username, for as long as the maintainer keeps them, so the block still holds.",
     );
     expect(plain).toContain(
-      'Your requests to look again and your written answers to our fair-use messages are deleted.',
+      'An account suspension, abuse reports about your account, and your fair-use standing, with our messages, your answers and your requests to look again, are deleted.',
+    );
+    expect(plain).toContain(
+      'A report about your GitHub username, made when it took an issue another account had seen first, stays until it has been reviewed and then for 180 days.',
     );
     expect(plain).toContain('Checks we made of other GitHub accounts stay for 30 days, without naming you.');
     expect(plain).toContain('the copies of your Contribute feedback we received as messages;');
     expect(plain).toContain(
-      'records for stopping abuse of Contribute (those about you keep your GitHub account id, never your username), for the periods given under',
+      "a maintainer's block on you and their feedback on your pull requests, under your GitHub account id and never your username, for as long as the maintainer keeps them;",
     );
+    expect(plain).toContain(
+      'a report about your GitHub username for stopping abuse of Contribute, for the period given under',
+    );
+    expect(plain).not.toContain('Four of them keep your GitHub account id');
+    expect(plain).not.toContain('an account suspension, for 180 days after you delete');
   });
 
   it('links the rule only where the Terms show it, the Terms’ top before that and in the static page', async () => {
@@ -126,9 +131,10 @@ describe('the Privacy policy', () => {
       'Once a day we compare the issues you took with the pull requests you open, on GitRanks or outside it, and count the issues you took against the pull requests you opened through GitRanks.',
     );
     expect(plain).toContain(
-      'When you delete your Contribute data, your requests to look again and your written answers to our messages are deleted at once; the rest stays under your GitHub account id, never your username, until it would have ended anyway, so that deleting resets nothing.',
+      'When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it.',
     );
     expect(plain).not.toContain('even after you delete your Contribute data');
+    expect(plain).not.toContain('so that deleting resets nothing');
     expect(plain).toContain('a lower limit or a closed access, and your requests to look again.');
     expect(plain).toContain(
       'Messages and your answers: 180 days after they were sent, longer while a lower limit or a closed access holds.',

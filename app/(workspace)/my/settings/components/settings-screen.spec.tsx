@@ -407,7 +407,7 @@ describe('the reads of Settings and the key page', () => {
     expect(html).toContain('id="danger"');
     // What a delete keeps, in the words of the Privacy policy, linked to its Contribute section.
     expect(text(html)).toContain(
-      'and so do a few records for stopping abuse, under your GitHub account id and never your username, for as long as the Privacy policy says.',
+      "and so does a maintainer's block on you, with their feedback on your pull requests, under your GitHub account id and never your username. The Privacy policy says what else stays.",
     );
     expect(html).toContain('href="/privacy#contribute"');
   });

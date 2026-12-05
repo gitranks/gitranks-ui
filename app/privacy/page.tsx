@@ -267,11 +267,10 @@ const sections: LegalSection[] = [
             days on which an issue you took here was fixed outside GitRanks, your counts of issues taken and pull
             requests opened, the issues you took in the last 30 days, a lower limit or a closed access, and your
             requests to look again. We keep them for as long as GitRanks runs Contribute. Messages and your answers: 180
-            days after they were sent, longer while a lower limit or a closed access holds. When you delete your
-            Contribute data, your requests to look again and your written answers to our messages are deleted at once;
-            the rest stays under your GitHub account id, never your username, until it would have ended anyway, so that
-            deleting resets nothing. What our earlier checks found is kept for up to 180 days after its last change.
-            Basis: legitimate interests, in keeping Contribute fair.
+            days after they were sent, longer while a lower limit or a closed access holds. What our earlier checks
+            found is kept for up to 180 days after its last change. When you delete your Contribute data, all of it is
+            deleted at once, and a lower limit or a closed access ends with it. Basis: legitimate interests, in keeping
+            Contribute fair.
           </li>
           <li>
             <B>Deleting it</B>: in Settings, choose <B>Delete all data</B>. It stops runs under way, deletes your key,
@@ -281,15 +280,14 @@ const sections: LegalSection[] = [
             GitRanks (see <A href="#removal">Removing your data</A>) does the same. Forks, commits, pull requests and
             comments on GitHub stay there, as does your key at your AI provider, and so do the copies of your feedback
             we received as messages. We may keep records of the pull requests opened through Contribute and that they
-            were AI-assisted. We also keep the records we need to stop abuse of Contribute. Four of them keep your
-            GitHub account id, never your username: a maintainer&apos;s block on you and their feedback on your pull
-            requests, for as long as the maintainer keeps them, so the block still holds; an account suspension, for 180
-            days after you delete; an abuse report about your account, until it has been reviewed and then for 180 days;
-            and your fair-use standing, with the messages we sent you about it, until it would have ended anyway (see{' '}
-            <B>Fair use</B> above). Your requests to look again and your written answers to our fair-use messages are
-            deleted. Checks we made of other GitHub accounts stay for 30 days, without naming you. The record of the
-            issues you asked to take stays, without your username and account id. Basis: legitimate interests, in
-            keeping Contribute fair and safe.
+            were AI-assisted. A maintainer&apos;s block on you and their feedback on your pull requests stay under your
+            GitHub account id, never your username, for as long as the maintainer keeps them, so the block still holds.
+            An account suspension, abuse reports about your account, and your fair-use standing, with our messages, your
+            answers and your requests to look again, are deleted. A report about your GitHub username, made when it took
+            an issue another account had seen first, stays until it has been reviewed and then for 180 days. Checks we
+            made of other GitHub accounts stay for 30 days, without naming you. The record of the issues you asked to
+            take stays, without your username and account id. Basis: legitimate interests, in keeping Contribute fair
+            and safe.
           </li>
         </List>
       </>
@@ -569,8 +567,12 @@ const sections: LegalSection[] = [
             expire after six months;
           </li>
           <li>
-            records for stopping abuse of Contribute (those about you keep your GitHub account id, never your username),
-            for the periods given under <A href="#contribute">GitRanks Contribute</A>
+            a maintainer&apos;s block on you and their feedback on your pull requests, under your GitHub account id and
+            never your username, for as long as the maintainer keeps them;
+          </li>
+          <li>
+            a report about your GitHub username for stopping abuse of Contribute, for the period given under{' '}
+            <A href="#contribute">GitRanks Contribute</A>
             {';'}
           </li>
           <li>the record of the issues you asked to take, without your username and account id;</li>

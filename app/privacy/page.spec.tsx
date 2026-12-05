@@ -33,9 +33,9 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
-  it('is dated 25 November 2026', () => {
-    expect(plain).toContain('Last updated 25 November 2026');
-    expect(html).toContain('dateTime="2026-11-25"');
+  it('is dated 5 December 2026', () => {
+    expect(plain).toContain('Last updated 5 December 2026');
+    expect(html).toContain('dateTime="2026-12-05"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
@@ -69,13 +69,33 @@ describe('the Privacy policy', () => {
     expect(plain).toContain('Ways into Contribute and Learn pages: six months');
   });
 
-  it('says how long Contribute keeps what its fair-use checks find, and that deleting keeps it', () => {
+  it('says how long Contribute keeps what its fair-use checks find, and that deleting deletes it', () => {
     expect(plain).toContain(
-      'What our earlier checks found is kept for up to 180 days after its last change. Basis: legitimate interests, in keeping Contribute fair.',
+      'What our earlier checks found is kept for up to 180 days after its last change. When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it. Basis: legitimate interests, in keeping Contribute fair.',
+    );
+    expect(plain).not.toContain('with the messages we sent you about it and your answers');
+  });
+
+  it('names the one record that keeps the GitHub account id after a delete, and what goes', () => {
+    expect(plain).toContain(
+      "A maintainer's block on you and their feedback on your pull requests stay under your GitHub account id, never your username, for as long as the maintainer keeps them, so the block still holds.",
     );
     expect(plain).toContain(
-      'and what our fair-use checks found, with the messages we sent you about it and your answers, as long as Fair use above says.',
+      'An account suspension, abuse reports about your account, and your fair-use standing, with our messages, your answers and your requests to look again, are deleted.',
     );
+    expect(plain).toContain(
+      'A report about your GitHub username, made when it took an issue another account had seen first, stays until it has been reviewed and then for 180 days.',
+    );
+    expect(plain).toContain('Checks we made of other GitHub accounts stay for 30 days, without naming you.');
+    expect(plain).toContain('the copies of your Contribute feedback we received as messages;');
+    expect(plain).toContain(
+      "a maintainer's block on you and their feedback on your pull requests, under your GitHub account id and never your username, for as long as the maintainer keeps them;",
+    );
+    expect(plain).toContain(
+      'a report about your GitHub username for stopping abuse of Contribute, for the period given under',
+    );
+    expect(plain).not.toContain('Four of them keep your GitHub account id');
+    expect(plain).not.toContain('an account suspension, for 180 days after you delete');
   });
 
   it('links the rule only where the Terms show it, the Terms’ top before that and in the static page', async () => {
@@ -111,8 +131,10 @@ describe('the Privacy policy', () => {
       'Once a day we compare the issues you took with the pull requests you open, on GitRanks or outside it, and count the issues you took against the pull requests you opened through GitRanks.',
     );
     expect(plain).toContain(
-      'We keep them for as long as GitRanks runs Contribute, even after you delete your Contribute data, so that deleting resets nothing.',
+      'When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it.',
     );
+    expect(plain).not.toContain('even after you delete your Contribute data');
+    expect(plain).not.toContain('so that deleting resets nothing');
     expect(plain).toContain('a lower limit or a closed access, and your requests to look again.');
     expect(plain).toContain(
       'Messages and your answers: 180 days after they were sent, longer while a lower limit or a closed access holds.',

@@ -79,14 +79,16 @@ describe('the Privacy policy', () => {
     expect(plain).not.toContain('with the messages we sent you about it and your answers');
   });
 
-  it('names the four records that keep the GitHub account number after a delete, and what goes', () => {
+  it('names the four records that keep the GitHub account id after a delete, and what goes', () => {
     expect(plain).toContain(
-      "Four of them keep your GitHub account number, never your name: a maintainer's block on you and their feedback on your pull requests, so the block still holds; an account suspension, for 180 days; an abuse report about your account, until it has been reviewed and then for 180 days;",
+      "Four of them keep your GitHub account id, never your username: a maintainer's block on you and their feedback on your pull requests, for as long as the maintainer keeps them, so the block still holds; an account suspension, for 180 days after you delete; an abuse report about your account, until it has been reviewed and then for 180 days;",
     );
-    expect(plain).toContain('Your written answers to fair-use notices are deleted.');
+    expect(plain).toContain(
+      'Your requests to look again and your written answers to our fair-use messages are deleted.',
+    );
     expect(plain).toContain('Checks we made of other GitHub accounts stay for 30 days, without naming you.');
     expect(plain).toContain(
-      'records for stopping abuse of Contribute, under your GitHub account number and never your name, for the periods given under',
+      'records for stopping abuse of Contribute (those about you keep your GitHub account id, never your username), for the periods given under',
     );
   });
 
@@ -123,7 +125,7 @@ describe('the Privacy policy', () => {
       'Once a day we compare the issues you took with the pull requests you open, on GitRanks or outside it, and count the issues you took against the pull requests you opened through GitRanks.',
     );
     expect(plain).toContain(
-      'We keep them for as long as GitRanks runs Contribute. When you delete your Contribute data, your requests to look again and your written answers to our messages are deleted; the rest stays under your GitHub account number, never your name, until it would have ended anyway, so that deleting resets nothing.',
+      'When you delete your Contribute data, your requests to look again and your written answers to our messages are deleted at once; the rest stays under your GitHub account id, never your username, until it would have ended anyway, so that deleting resets nothing.',
     );
     expect(plain).not.toContain('even after you delete your Contribute data');
     expect(plain).toContain('a lower limit or a closed access, and your requests to look again.');

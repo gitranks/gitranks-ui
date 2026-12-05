@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState, useTransition } from 'react';
 
@@ -69,8 +70,12 @@ export function DeleteDataSection({ hasKey = true }: { hasKey?: boolean }) {
       <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-1">
         <h2 className={HEADING.section}>Delete all data</h2>
         <span className="text-sm text-muted-foreground">
-          Removes {things}. Pull requests already on GitHub stay there, and so do our records for stopping abuse: up to
-          180 days, or longer while a flag on your account is still open.
+          Removes {things}. Pull requests already on GitHub stay there, and so do our records for stopping abuse, under
+          your GitHub account id only, for the times the{' '}
+          <Link href="/privacy#contribute" className="underline">
+            Privacy policy
+          </Link>{' '}
+          gives.
         </span>
         {done ? (
           <span role="status" className="text-sm font-medium">

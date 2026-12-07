@@ -538,7 +538,9 @@ export async function readAgentConnected(watch: AgentWatch): Promise<ContributeA
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
   const onboardedBefore = watch?.onboarded === true;
-  // An id longer than the API takes is none of the user's tokens: it is not sent, and the poll answers "not yet".
+  // An id longer than the API takes is none of the user's tokens: it is never sent, and `since` is not read in its
+  // place (the page watched a token, not a sign-in), so a user onboarded before gets "not yet" without a call. A user
+  // not onboarded before is still read by the stamp.
   const tokenId =
     typeof watch?.tokenId === 'string' && watch.tokenId && watch.tokenId.length <= TOKEN_ID_MAX ? watch.tokenId : null;
   const since =

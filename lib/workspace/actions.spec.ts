@@ -766,6 +766,32 @@ describe('readAgentConnected', () => {
       await actions.readAgentConnected({ tokenId: long, onboarded: true, since: '2026-11-12T10:00:00.000Z' }),
     ).toEqual({ ok: true, data: false });
     expect(graphqlDirect).not.toHaveBeenCalled();
+
+    // The longest the API takes is sent.
+    const longest = `T_${'x'.repeat(62)}`;
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', null));
+    await actions.readAgentConnected({ tokenId: longest, onboarded: true });
+    expect(graphqlDirect).toHaveBeenLastCalledWith(
+      ContributeAgentConnectedDocument,
+      { tokenId: longest, since: null },
+      as,
+    );
+  });
+
+  it('still reads the stamp with an over-long token id for a user not onboarded yet', async () => {
+    graphqlDirect.mockResolvedValueOnce(answer('2026-11-12T10:01:00Z', null));
+    expect(await actions.readAgentConnected({ tokenId: `T_${'x'.repeat(63)}`, onboarded: false })).toEqual({
+      ok: true,
+      data: true,
+    });
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeAgentConnectedDocument, {}, as);
+  });
+
+  it('takes an empty token id as none, and watches `since` instead', async () => {
+    const since = '2026-11-12T10:00:00.000Z';
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', null));
+    await actions.readAgentConnected({ tokenId: '', onboarded: true, since });
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeAgentConnectedDocument, { tokenId: null, since }, as);
   });
 
   it('waits for the new token to be used by a user onboarded already', async () => {

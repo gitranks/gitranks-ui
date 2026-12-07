@@ -22,11 +22,10 @@ const {
   ConnectClaudeKeyDocument,
   ConnectClaudeKeyWithLimitsDocument,
   ContributeIssueStatusDocument,
+  ContributeAgentConnectedDocument,
+  ContributeFeedComputedAtDocument,
   ContributeIssuesMaskedDocument,
-  ContributeMcpConnectionsUsedDocument,
-  ContributeOnboardingDocument,
   DismissReplyDocument,
-  ContributeOwnAgentDocument,
   CreateMcpTokenDocument,
   RetryAttemptDocument,
   SetContributeEmailSettingsDocument,
@@ -691,6 +690,28 @@ describe("the own agent's actions", () => {
   });
 });
 
+describe('readFeedComputedAt', () => {
+  beforeEach(() => {
+    graphqlDirect.mockReset();
+    auth.mockReset();
+    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
+  });
+
+  it('reads the time alone, never the list, and answers null while hidden or before the first compute', async () => {
+    graphqlDirect.mockResolvedValueOnce({ contributeFeedComputedAt: { computedAt: '2026-11-25T09:00:00.000Z' } });
+    expect(await actions.readFeedComputedAt()).toEqual({ ok: true, data: '2026-11-25T09:00:00.000Z' });
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeFeedComputedAtDocument, undefined, {
+      source: 'client',
+      githubLogin: 'octocat',
+    });
+
+    graphqlDirect.mockResolvedValueOnce({ contributeFeedComputedAt: { computedAt: null } });
+    expect(await actions.readFeedComputedAt()).toEqual({ ok: true, data: null });
+    graphqlDirect.mockResolvedValueOnce({ contributeFeedComputedAt: null });
+    expect(await actions.readFeedComputedAt()).toEqual({ ok: true, data: null });
+  });
+});
+
 describe('readAgentConnected', () => {
   beforeEach(() => {
     graphqlDirect.mockReset();
@@ -698,79 +719,88 @@ describe('readAgentConnected', () => {
     auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
   });
   const as = { source: 'client', githubLogin: 'octocat' };
-  const tokens = (lastUsedAt: string | null) => ({
-    contribute: {
-      contributor: { paths: { hosted: false, mcp: true } },
-      mcpTokens: [{ id: 'T_1', name: 'Claude Code on macOS', last4: 'Qx9z', createdAt: '', lastUsedAt }],
-    },
+  const answer = (onboardedAt: string | null, tokenUsedAt: string | null) => ({
+    contributeAgentConnected: { onboardedAt, tokenUsedAt },
   });
 
-  it('reads the onboarded stamp alone for a user not onboarded yet', async () => {
-    graphqlDirect.mockResolvedValueOnce({ contribute: { contributor: { onboardedAt: '2026-10-28T12:00:00Z' } } });
+  it('reads the onboarded stamp alone for a user not onboarded yet, in one read', async () => {
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-28T12:00:00Z', null));
 
     expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toEqual({ ok: true, data: true });
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
-    expect(graphqlDirect).toHaveBeenCalledWith(ContributeOnboardingDocument, undefined, as);
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeAgentConnectedDocument, {}, as);
   });
 
-  it('answers not yet while the stamp is unset, without reading the tokens', async () => {
-    graphqlDirect.mockResolvedValueOnce({ contribute: { contributor: { onboardedAt: null } } });
+  it("answers not yet while the stamp is unset, whatever the token's use", async () => {
+    graphqlDirect.mockResolvedValueOnce(answer(null, '2026-10-28T12:00:00Z'));
 
     expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toEqual({ ok: true, data: false });
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back on the token's first use when the API does not answer the stamp", async () => {
-    graphqlDirect.mockRejectedValueOnce(new Error('[{"message":"Cannot query field \\"onboardedAt\\""}]'));
-    graphqlDirect.mockResolvedValueOnce(tokens('2026-10-28T12:00:00Z'));
+  it('answers not yet while Contribute is hidden', async () => {
+    graphqlDirect.mockResolvedValueOnce({ contributeAgentConnected: null });
+    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toEqual({ ok: true, data: false });
+    graphqlDirect.mockResolvedValueOnce({ contributeAgentConnected: null });
+    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: true })).toEqual({ ok: true, data: false });
+  });
 
-    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toEqual({ ok: true, data: true });
-    expect(graphqlDirect).toHaveBeenLastCalledWith(ContributeOwnAgentDocument, undefined, as);
+  it('answers a failed read as the error, so the page asks again on its next tick', async () => {
+    graphqlDirect.mockRejectedValueOnce(new Error('[{"message":"Cannot query field \\"contributeAgentConnected\\""}]'));
+
+    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toMatchObject({ ok: false });
+    expect(graphqlDirect).toHaveBeenCalledTimes(1);
   });
 
   it('waits for the new token to be used by a user onboarded already', async () => {
-    graphqlDirect.mockResolvedValueOnce(tokens(null));
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', null));
     expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: true })).toEqual({ ok: true, data: false });
-    graphqlDirect.mockResolvedValueOnce(tokens('2026-10-28T12:00:00Z'));
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', '2026-10-28T12:00:00Z'));
     expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: true })).toEqual({ ok: true, data: true });
-    expect(graphqlDirect).not.toHaveBeenCalledWith(ContributeOnboardingDocument, undefined, as);
+    expect(graphqlDirect).toHaveBeenLastCalledWith(
+      ContributeAgentConnectedDocument,
+      { tokenId: 'T_1', since: null },
+      as,
+    );
   });
 
-  it('asks nothing of the tokens without one to watch', async () => {
+  it('asks nothing without a token or a time to watch', async () => {
     expect(await actions.readAgentConnected({ tokenId: null, onboarded: true })).toEqual({ ok: true, data: false });
+    expect(await actions.readAgentConnected({ tokenId: null, onboarded: true, since: 'not a time' })).toEqual({
+      ok: true,
+      data: false,
+    });
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 
   it('takes an agent that signed in and was used since the page opened as connected, for a user onboarded already', async () => {
     const since = '2026-11-12T10:00:00.000Z';
-    const used = (rows: { kind: 'PERSONAL' | 'OAUTH'; lastUsedAt: string }[]) => ({
-      contribute: { mcpTokens: rows.map((row, at) => ({ id: `T_${at}`, ...row })) },
-    });
-    // A token used since, or a sign-in used before, is not it.
-    graphqlDirect.mockResolvedValueOnce(
-      used([
-        { kind: 'PERSONAL', lastUsedAt: '2026-11-12T10:05:00.000Z' },
-        { kind: 'OAUTH', lastUsedAt: '2026-11-12T09:59:00.000Z' },
-      ]),
-    );
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', null));
     expect(await actions.readAgentConnected({ tokenId: null, onboarded: true, since })).toEqual({
       ok: true,
       data: false,
     });
-    graphqlDirect.mockResolvedValueOnce(used([{ kind: 'OAUTH', lastUsedAt: '2026-11-12T10:01:00.000Z' }]));
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', '2026-11-12T10:01:00.000Z'));
     expect(await actions.readAgentConnected({ tokenId: null, onboarded: true, since })).toEqual({
       ok: true,
       data: true,
     });
-    expect(graphqlDirect).toHaveBeenLastCalledWith(ContributeMcpConnectionsUsedDocument, undefined, as);
+    expect(graphqlDirect).toHaveBeenLastCalledWith(ContributeAgentConnectedDocument, { tokenId: null, since }, as);
+  });
+
+  it('sends the token alone when the page watches one, never a time with it', async () => {
+    graphqlDirect.mockResolvedValueOnce(answer('2026-10-01T00:00:00Z', null));
+    await actions.readAgentConnected({ tokenId: 'T_1', onboarded: true, since: '2026-11-12T10:00:00.000Z' });
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeAgentConnectedDocument, { tokenId: 'T_1', since: null }, as);
   });
 
   it('reads the onboarded stamp alone for an agent signing in for a user not onboarded yet', async () => {
-    graphqlDirect.mockResolvedValueOnce({ contribute: { contributor: { onboardedAt: '2026-11-12T10:01:00Z' } } });
+    graphqlDirect.mockResolvedValueOnce(answer('2026-11-12T10:01:00Z', null));
     expect(
       await actions.readAgentConnected({ tokenId: null, onboarded: false, since: '2026-11-12T10:00:00.000Z' }),
     ).toEqual({ ok: true, data: true });
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
+    expect(graphqlDirect).toHaveBeenCalledWith(ContributeAgentConnectedDocument, {}, as);
   });
 });
 

@@ -116,6 +116,15 @@ export type ContributeAgent = {
   name: ContributeAgentName;
 };
 
+/** Whether the viewer's own agent has called: the connect page polls it. For a viewer not onboarded when the page opened, connected once onboardedAt is set (token use does not count: a sign-in is used at Allow, before the agent's first call); for one onboarded before, once tokenUsedAt is set */
+export type ContributeAgentConnected = {
+  __typename?: 'ContributeAgentConnected';
+  /** ISO time when a path first worked (a stored key, or their agent's first call), as stored; null until then */
+  onboardedAt?: Maybe<Scalars['String']['output']>;
+  /** ISO time of the last use of the watched connection: the viewer's own live token `tokenId`, or, with `since` and no `tokenId`, the latest sign-in connection used after `since`. Null when not used, not asked, or not the viewer's */
+  tokenUsedAt?: Maybe<Scalars['String']['output']>;
+};
+
 /** The agent an MCP attempt reported: claude-code, codex, cursor, gemini-cli, copilot, aider, cline, antigravity or other */
 export enum ContributeAgentName {
   Aider = 'AIDER',
@@ -861,6 +870,13 @@ export type ContributeEmail = {
   on: Scalars['Boolean']['output'];
   /** Where it goes, masked; null when no address is known */
   to?: Maybe<Scalars['String']['output']>;
+};
+
+/** When the viewer's list of issues was last computed: the matching page and the first issue step poll it and read the list once it moves */
+export type ContributeFeedComputedAt = {
+  __typename?: 'ContributeFeedComputedAt';
+  /** ISO time of the last compute; null before the first */
+  computedAt?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeFeedbackContextInput = {
@@ -3597,6 +3613,8 @@ export type Query = {
   contribute?: Maybe<Contribute>;
   /** The viewer's work in progress (the stack resolve, new repos' first reads), each with its tabs, a line, counts, an estimate and its repos, and their agent runs: the UI polls it while something runs. Null when hidden */
   contributeActivity?: Maybe<ContributeActivity>;
+  /** Whether the viewer's own agent has called: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since` and no `tokenId` the latest sign-in connection used after it). Null when hidden */
+  contributeAgentConnected?: Maybe<ContributeAgentConnected>;
   /** One attempt for the review: the diff, the result, the checks, the cost split, the timeline, the submission and the PR. NOT_FOUND when it is not the viewer’s; null when hidden */
   contributeAttempt?: Maybe<ContributeAttemptDetail>;
   /** The viewer's attempts, newest first, optionally in one state or in any of several (not both: BAD_USER_INPUT). Null when hidden */
@@ -3607,6 +3625,8 @@ export type Query = {
   contributeContributions?: Maybe<ContributeContributions>;
   /** Whether GitRanks email is on for the viewer, and where it goes */
   contributeEmail?: Maybe<ContributeEmail>;
+  /** When the viewer's list of issues was last computed, without reading the list. Null when hidden; computedAt null before the first compute */
+  contributeFeedComputedAt?: Maybe<ContributeFeedComputedAt>;
   /** The shown issues as they are now, for the Issues list and Up next to drop a taken card while open (polled): up to 50 ids, in the order asked. Null when hidden */
   contributeIssueStatus?: Maybe<Array<ContributeIssueStatus>>;
   /** Issues for you: the recommended issues, best first, a page at a time. Null when hidden */
@@ -3682,6 +3702,12 @@ export type Query = {
   socialWeekReports: Array<SocialWeekReport>;
   user?: Maybe<User>;
   users?: Maybe<Array<User>>;
+};
+
+
+export type QueryContributeAgentConnectedArgs = {
+  since?: InputMaybe<Scalars['DateTime']['input']>;
+  tokenId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 

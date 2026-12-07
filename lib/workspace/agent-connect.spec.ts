@@ -14,10 +14,16 @@ describe('agentConnectedOf', () => {
     expect(agentConnectedOf({ onboardedBefore: false, onboardedAt: null, tokenUsedAt: undefined })).toBe(false);
   });
 
-  it("falls back on the token's first use when the stamp is not answered, or cannot tell", () => {
+  it('never takes token use for a user who was not onboarded: a sign-in is used at Allow, before the first call', () => {
     expect(
       agentConnectedOf({ onboardedBefore: false, onboardedAt: undefined, tokenUsedAt: '2026-10-28T12:00:00Z' }),
-    ).toBe(true);
+    ).toBe(false);
+    expect(agentConnectedOf({ onboardedBefore: false, onboardedAt: null, tokenUsedAt: '2026-10-28T12:00:00Z' })).toBe(
+      false,
+    );
+  });
+
+  it("takes the watched token's use for a user onboarded already", () => {
     // Onboarded already (a key): the stamp is old news, the new token's use is the call.
     expect(agentConnectedOf({ onboardedBefore: true, onboardedAt: '2026-10-01T00:00:00Z', tokenUsedAt: null })).toBe(
       false,

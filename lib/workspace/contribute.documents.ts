@@ -145,10 +145,16 @@ export const ContributeMcpConnectionsDocument = doc<{
   } | null;
 }>('query ContributeMcpConnections { contribute { mcpTokens { id kind clientWhere { kind label } } } }');
 
-/** When each connection was last used, by kind: the connect page's watch for an agent that signs in. */
-export const ContributeMcpConnectionsUsedDocument = doc<{
-  contribute: { mcpTokens: { id: string; kind: 'PERSONAL' | 'OAUTH'; lastUsedAt: string | null }[] | null } | null;
-}>('query ContributeMcpConnectionsUsed { contribute { mcpTokens { id kind lastUsedAt } } }');
+/**
+ * The connect page's watch: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since`
+ * and no `tokenId` the latest sign-in used after it). Null when Contribute is hidden.
+ */
+export const ContributeAgentConnectedDocument = doc<
+  { contributeAgentConnected: { onboardedAt: string | null; tokenUsedAt: string | null } | null },
+  { tokenId?: string | null; since?: string | null }
+>(
+  'query ContributeAgentConnected($tokenId: ID, $since: DateTime) { contributeAgentConnected(tokenId: $tokenId, since: $since) { onboardedAt tokenUsedAt } }',
+);
 
 /** Agents sign in with GitHub: the setup leads with the sign-in. Public, like `contributeOpen`. */
 export const ContributeMcpSignInDocument = doc<{ contributeMcpSignIn: boolean }>(
@@ -401,9 +407,12 @@ export const ConnectClaudeKeyWithLimitsDocument = doc<
   }
 }`);
 
-/** When the user's picks were last computed: what the matching moment after a connect waits for. */
-export const ContributeFeedComputedDocument = doc<{ contributeIssues: { computedAt: string | null } | null }>(
-  'query ContributeFeedComputed { contributeIssues(first: 1) { computedAt } }',
+/**
+ * When the user's picks were last computed, without reading them: what the matching moment after a connect waits for.
+ * Null when Contribute is hidden.
+ */
+export const ContributeFeedComputedAtDocument = doc<{ contributeFeedComputedAt: { computedAt: string | null } | null }>(
+  'query ContributeFeedComputedAt { contributeFeedComputedAt { computedAt } }',
 );
 
 /** The languages of the user's profile, strongest first: the matching moment shows them. */

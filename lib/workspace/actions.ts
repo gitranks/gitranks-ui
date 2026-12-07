@@ -18,12 +18,10 @@ import {
   ConnectClaudeKeyDocument,
   ConnectClaudeKeyWithLimitsDocument,
   ContributeActivityDocument,
+  ContributeAgentConnectedDocument,
   ContributeChangesDocument,
-  ContributeFeedComputedDocument,
-  ContributeMcpConnectionsUsedDocument,
+  ContributeFeedComputedAtDocument,
   ContributeNeedsYouCountDocument,
-  ContributeOnboardingDocument,
-  ContributeOwnAgentDocument,
   CreateMcpTokenDocument,
   DeleteContributeDataDocument,
   DiscardAttemptDocument,
@@ -138,7 +136,7 @@ export async function connectClaudeKey(
 
 /** When the user's picks were last computed; null until the first time. */
 export async function readFeedComputedAt(): Promise<ContributeActionResult<string | null>> {
-  return run(ContributeFeedComputedDocument, undefined, (data) => data.contributeIssues?.computedAt ?? null);
+  return run(ContributeFeedComputedAtDocument, undefined, (data) => data.contributeFeedComputedAt?.computedAt ?? null);
 }
 
 export async function removeClaudeKey(): Promise<ContributeActionResult<boolean>> {
@@ -528,53 +526,44 @@ export type AgentWatch = {
   since?: string | null;
 };
 
-/** An agent that signed in, used after `since`: its use. Personal tokens and other uses before it don't count. */
-const signedInUsedSince = (
-  tokens: { kind: 'PERSONAL' | 'OAUTH'; lastUsedAt: string | null }[] | null | undefined,
-  since: string,
-): string | undefined => {
-  const after = Date.parse(since);
-  return (
-    tokens?.find(({ kind, lastUsedAt }) => kind === 'OAUTH' && !!lastUsedAt && Date.parse(lastUsedAt) > after)
-      ?.lastUsedAt ?? undefined
-  );
-};
+/** The longest token id the API takes. */
+const TOKEN_ID_MAX = 64;
 
 /**
- * Whether the user's own agent has called: the onboarded stamp, read on its own, for a user not onboarded before; else,
- * or when the API does not answer the stamp, the first use of the watched token.
+ * Whether the user's own agent has called, in one read: the onboarded stamp for a user not onboarded before (token use
+ * is not asked for them); else the use of the watched token, or of a sign-in used after `since`. A failed read is the
+ * action's error: the page asks again on its next tick.
  */
 export async function readAgentConnected(watch: AgentWatch): Promise<ContributeActionResult<boolean>> {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
-  const options = { source: 'client' as const, githubLogin };
   const onboardedBefore = watch?.onboarded === true;
-  const tokenId = typeof watch?.tokenId === 'string' && watch.tokenId ? watch.tokenId : null;
+  // An id longer than the API takes is none of the user's tokens: it is never sent, and `since` is not read in its
+  // place (the page watched a token, not a sign-in), so a user onboarded before gets "not yet" without a call. A user
+  // not onboarded before is still read by the stamp.
+  const tokenId =
+    typeof watch?.tokenId === 'string' && watch.tokenId && watch.tokenId.length <= TOKEN_ID_MAX ? watch.tokenId : null;
   const since =
-    !tokenId && typeof watch?.since === 'string' && Number.isFinite(Date.parse(watch.since)) ? watch.since : null;
-
-  let onboardedAt: string | null | undefined;
-  if (!onboardedBefore) {
-    try {
-      const data = await graphqlDirect(ContributeOnboardingDocument, undefined, options);
-      onboardedAt = data?.contribute?.contributor?.onboardedAt;
-    } catch {
-      onboardedAt = undefined;
-    }
-    if (onboardedAt !== undefined || (!tokenId && !since)) {
-      return { ok: true, data: agentConnectedOf({ onboardedBefore, onboardedAt, tokenUsedAt: undefined }) };
-    }
-  }
-  if (!tokenId && !since) return { ok: true, data: false };
+    !watch?.tokenId && typeof watch?.since === 'string' && Number.isFinite(Date.parse(watch.since))
+      ? watch.since
+      : null;
+  // Token use counts only for a user onboarded before the page opened: a sign-in is used at Allow, before the agent's
+  // first call, and the stamp is what tells a new user's agent has called.
+  if (onboardedBefore && !tokenId && !since) return { ok: true, data: false };
   try {
-    if (!tokenId) {
-      const data = await graphqlDirect(ContributeMcpConnectionsUsedDocument, undefined, options);
-      const tokenUsedAt = signedInUsedSince(data?.contribute?.mcpTokens, since ?? '');
-      return { ok: true, data: agentConnectedOf({ onboardedBefore, onboardedAt, tokenUsedAt }) };
-    }
-    const data = await graphqlDirect(ContributeOwnAgentDocument, undefined, options);
-    const tokenUsedAt = data?.contribute?.mcpTokens?.find(({ id }) => id === tokenId)?.lastUsedAt;
-    return { ok: true, data: agentConnectedOf({ onboardedBefore, onboardedAt, tokenUsedAt }) };
+    const data = await graphqlDirect(ContributeAgentConnectedDocument, onboardedBefore ? { tokenId, since } : {}, {
+      source: 'client' as const,
+      githubLogin,
+    });
+    const answer = data?.contributeAgentConnected;
+    return {
+      ok: true,
+      data: agentConnectedOf({
+        onboardedBefore,
+        onboardedAt: answer?.onboardedAt,
+        tokenUsedAt: onboardedBefore ? answer?.tokenUsedAt : undefined,
+      }),
+    };
   } catch (error) {
     return { ok: false, ...contributeErrorOf(error) };
   }

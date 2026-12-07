@@ -124,6 +124,21 @@ type ContributeAgent {
 }
 
 """
+Whether the viewer's own agent has called: the connect page polls it. For a viewer not onboarded when the page opened, connected once onboardedAt is set (token use does not count: a sign-in is used at Allow, before the agent's first call); for one onboarded before, once tokenUsedAt is set
+"""
+type ContributeAgentConnected {
+  """
+  ISO time when a path first worked (a stored key, or their agent's first call), as stored; null until then
+  """
+  onboardedAt: String
+
+  """
+  ISO time of the last use of the watched connection: the viewer's own live token `tokenId`, or, with `since` and no `tokenId`, the latest sign-in connection used after `since`. Null when not used, not asked, or not the viewer's
+  """
+  tokenUsedAt: String
+}
+
+"""
 The agent an MCP attempt reported: claude-code, codex, cursor, gemini-cli, copilot, aider, cline, antigravity or other
 """
 enum ContributeAgentName {
@@ -1135,6 +1150,14 @@ type ContributeEmail {
 
   """Where it goes, masked; null when no address is known"""
   to: String
+}
+
+"""
+When the viewer's list of issues was last computed: the matching page and the first issue step poll it and read the list once it moves
+"""
+type ContributeFeedComputedAt {
+  """ISO time of the last compute; null before the first"""
+  computedAt: String
 }
 
 input ContributeFeedbackContextInput {
@@ -4220,6 +4243,11 @@ type Query {
   contributeActivity: ContributeActivity
 
   """
+  Whether the viewer's own agent has called: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since` and no `tokenId` the latest sign-in connection used after it). Null when hidden
+  """
+  contributeAgentConnected(since: DateTime, tokenId: ID): ContributeAgentConnected
+
+  """
   One attempt for the review: the diff, the result, the checks, the cost split, the timeline, the submission and the PR. NOT_FOUND when it is not the viewer’s; null when hidden
   """
   contributeAttempt(id: ID!): ContributeAttemptDetail
@@ -4241,6 +4269,11 @@ type Query {
 
   """Whether GitRanks email is on for the viewer, and where it goes"""
   contributeEmail: ContributeEmail
+
+  """
+  When the viewer's list of issues was last computed, without reading the list. Null when hidden; computedAt null before the first compute
+  """
+  contributeFeedComputedAt: ContributeFeedComputedAt
 
   """
   The shown issues as they are now, for the Issues list and Up next to drop a taken card while open (polled): up to 50 ids, in the order asked. Null when hidden

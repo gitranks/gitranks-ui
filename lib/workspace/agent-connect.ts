@@ -31,8 +31,9 @@ export const unusedTokenOf = (tokens: ContributeMcpToken[] | undefined): Contrib
   tokens?.findLast((token) => !token.lastUsedAt && token.kind !== 'OAUTH');
 
 /**
- * Whether the agent has called, from what the page asked: the onboarded stamp for a user not onboarded before, else
- * (and when the API does not answer the stamp) the first use of the token the page watches.
+ * Whether the agent has called, from what the page asked: the onboarded stamp for a user not onboarded before (a
+ * sign-in is used at Allow, before the agent's first call, so token use does not count for them); else the use of the
+ * token or sign-in the page watches.
  */
 export function agentConnectedOf({
   onboardedBefore,
@@ -40,13 +41,12 @@ export function agentConnectedOf({
   tokenUsedAt,
 }: {
   onboardedBefore: boolean;
-  /** `undefined`: not answered. */
+  /** `undefined`: not answered (Contribute hidden). */
   onboardedAt: string | null | undefined;
   /** `undefined`: not asked, or not answered. */
   tokenUsedAt: string | null | undefined;
 }): boolean {
-  if (!onboardedBefore && onboardedAt) return true;
-  return !!tokenUsedAt;
+  return onboardedBefore ? !!tokenUsedAt : !!onboardedAt;
 }
 
 /** The answer of a token replaced: the new token, or where it stopped. */

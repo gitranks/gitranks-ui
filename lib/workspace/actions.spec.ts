@@ -748,8 +748,24 @@ describe('readAgentConnected', () => {
   it('answers a failed read as the error, so the page asks again on its next tick', async () => {
     graphqlDirect.mockRejectedValueOnce(new Error('[{"message":"Cannot query field \\"contributeAgentConnected\\""}]'));
 
-    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toMatchObject({ ok: false });
+    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: false })).toEqual({
+      ok: false,
+      error: 'NOT_AVAILABLE_YET',
+    });
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
+
+    graphqlDirect.mockRejectedValueOnce(new Error('fetch failed'));
+    expect(await actions.readAgentConnected({ tokenId: 'T_1', onboarded: true })).toMatchObject({ ok: false });
+    expect(graphqlDirect).toHaveBeenCalledTimes(2);
+  });
+
+  it('sends no token id longer than the API takes, and answers not yet without a call', async () => {
+    const long = `T_${'x'.repeat(63)}`;
+    expect(await actions.readAgentConnected({ tokenId: long, onboarded: true })).toEqual({ ok: true, data: false });
+    expect(
+      await actions.readAgentConnected({ tokenId: long, onboarded: true, since: '2026-11-12T10:00:00.000Z' }),
+    ).toEqual({ ok: true, data: false });
+    expect(graphqlDirect).not.toHaveBeenCalled();
   });
 
   it('waits for the new token to be used by a user onboarded already', async () => {

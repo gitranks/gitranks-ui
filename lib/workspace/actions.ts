@@ -526,6 +526,9 @@ export type AgentWatch = {
   since?: string | null;
 };
 
+/** The longest token id the API takes. */
+const TOKEN_ID_MAX = 64;
+
 /**
  * Whether the user's own agent has called, in one read: the onboarded stamp for a user not onboarded before (token use
  * is not asked for them); else the use of the watched token, or of a sign-in used after `since`. A failed read is the
@@ -535,9 +538,13 @@ export async function readAgentConnected(watch: AgentWatch): Promise<ContributeA
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
   const onboardedBefore = watch?.onboarded === true;
-  const tokenId = typeof watch?.tokenId === 'string' && watch.tokenId ? watch.tokenId : null;
+  // An id longer than the API takes is none of the user's tokens: it is not sent, and the poll answers "not yet".
+  const tokenId =
+    typeof watch?.tokenId === 'string' && watch.tokenId && watch.tokenId.length <= TOKEN_ID_MAX ? watch.tokenId : null;
   const since =
-    !tokenId && typeof watch?.since === 'string' && Number.isFinite(Date.parse(watch.since)) ? watch.since : null;
+    !watch?.tokenId && typeof watch?.since === 'string' && Number.isFinite(Date.parse(watch.since))
+      ? watch.since
+      : null;
   // Token use counts only for a user onboarded before the page opened: a sign-in is used at Allow, before the agent's
   // first call, and the stamp is what tells a new user's agent has called.
   if (onboardedBefore && !tokenId && !since) return { ok: true, data: false };

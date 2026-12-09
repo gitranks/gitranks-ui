@@ -19,6 +19,7 @@ import {
 } from './__fixtures__/share-card';
 import {
   isProgrammingLanguage,
+  SHARE_CARD_INNER_WIDTH,
   SHARE_CARD_SAFE_WIDTH,
   type ShareCard,
   type ShareCardFacts,
@@ -31,9 +32,11 @@ import {
   shareCardIdentityOf,
   shareCardLeadText,
   shareCardOf,
+  shareCardSecondOf,
   shareCardUrlOf,
   shareCardVersionOf,
   shareCardWordsSize,
+  textWidthOf,
 } from './share-card';
 import { toShareCardFacts } from './share-card.data';
 import { StarsReviewStatus } from '@/types/generated/graphql';
@@ -127,6 +130,18 @@ describe('shareCardOf: which fact leads', () => {
       'Pro · top 20% by contributions',
     );
     expect(leadOf({ rankGlobal: ranksOf({ s: 900_000, c: Math.round(users * 0.3), f: 2_000_000 }) })).toBe('numbers');
+  });
+
+  it('never shows a share wider than its tier', () => {
+    // The share rounds up past 10%: 22% would read "top 30%", wider than Pro's 25%, and 11% "top 20%", wider than
+    // Expert's 12%. The share is held at the tier's own bound.
+    const stars = (share: number) => ({ rankGlobal: ranksOf({ s: Math.round(GLOBAL_USERS.s * share) }) });
+    expect(leadText(stars(0.22))).toBe('Pro · top 25% by stars');
+    expect(leadText(stars(0.11))).toBe('Expert · top 12% by stars');
+    // Within the bound the share is as rounded.
+    expect(leadText(stars(0.2))).toBe('Pro · top 20% by stars');
+    expect(leadText(stars(0.08))).toBe('Expert · top 8% by stars');
+    expect(leadText(stars(0.005))).toBe('Legend · top 0.5% by stars');
   });
 
   it('takes a country tier only on a list of 100 or more, a provisional rank too', () => {
@@ -310,6 +325,21 @@ describe('shareCardOf: the second line and the counts', () => {
     );
   });
 
+  it('draws a second line too long for one line without its list’s size, at the smaller size', () => {
+    const fact = (country: string) => ({
+      variant: 'tier' as const,
+      rung: 5 as const,
+      big: 'Legend',
+      words: `top 1% in ${country} by contributions`,
+      size: 'of 2,950 developers',
+    });
+    expect(shareCardSecondOf(fact('Vietnam'))).toEqual({ size: 26, withListSize: true });
+    expect(shareCardSecondOf(fact('the Democratic Republic of the Congo'))).toEqual({ size: 24, withListSize: false });
+    expect(textWidthOf(shareCardFactText(fact('the Democratic Republic of the Congo')), 24)).toBeLessThanOrEqual(
+      SHARE_CARD_INNER_WIDTH,
+    );
+  });
+
   it('with no tier on the other lists, takes the next fact of the lead’s own rung, else nothing', () => {
     // Lists too small for a tier: only the ranks qualify.
     const small = { country: 'Andorra', tiersCountry: listsOf({ s: 40, c: 60, f: 80 }) };
@@ -378,15 +408,28 @@ describe('the words, the type and the address', () => {
     );
   });
 
-  it('sets long words smaller, and a long login in two steps', () => {
+  it('sets long words smaller', () => {
     expect(shareCardWordsSize('in the world by stars')).toBe(44);
     expect(shareCardWordsSize('in the world by followers')).toBe(44);
     expect(shareCardWordsSize('in the world by contributions')).toBe(36);
     expect(shareCardWordsSize('in Bosnia and Herzegovina by contributions')).toBe(36);
+  });
+
+  it('steps a login down by its width, so the avatar and the login stay inside the centre square', () => {
+    const widthOf = (login: string) => {
+      const { size, avatar, gap } = shareCardIdentityOf(login);
+      return avatar + gap + textWidthOf(login, size);
+    };
     expect(shareCardIdentityOf('octocat')).toEqual({ size: 40, avatar: 76, gap: 20 });
-    expect(shareCardIdentityOf('a'.repeat(20)).size).toBe(40);
-    expect(shareCardIdentityOf('a'.repeat(21)).size).toBe(30);
-    expect(shareCardIdentityOf('a'.repeat(28)).size).toBe(30);
+    expect(shareCardIdentityOf('a-twenty-char-login1').size).toBe(40);
+    // Twenty characters, but wide ones.
+    for (const login of ['MohammedMahmoudAmmar', 'WOW-MOM-COMMUNITY-HQ']) {
+      expect(shareCardIdentityOf(login).size).toBeLessThan(40);
+      expect(widthOf(login)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
+    }
+    expect(shareCardIdentityOf('M'.repeat(28))).toEqual({ size: 24, avatar: 56, gap: 16 });
+    // Past the smallest step the login keeps it, never wrapped or cut.
+    expect(shareCardIdentityOf('M'.repeat(39))).toEqual({ size: 24, avatar: 56, gap: 16 });
     expect(shareCardIdentityOf(longFacts.login)).toEqual({ size: 24, avatar: 56, gap: 16 });
   });
 

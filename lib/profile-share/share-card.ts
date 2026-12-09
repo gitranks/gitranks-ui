@@ -1,5 +1,5 @@
 import { profileCardPath } from './paths';
-import { MIN_PROFILES_THRESHOLD, TIER_NAMES } from '@/app/app.consts';
+import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import type { UserListFacts } from '@/badge/v3/facts';
 import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
@@ -216,6 +216,13 @@ function languageRanks(facts: ShareCardFacts, scope: Scope): Ranked[] {
 }
 
 /**
+ * The share a tier covers, in percent: its own fraction and every tier above it ("Pro" is the top 25%). The share
+ * shown beside a tier never goes past it, so rounding up never reads wider than the tier.
+ */
+const tierShareOf = (tier: number) =>
+  Math.round(TIER_FRACTIONS.slice(tier - 1).reduce((sum, fraction) => sum + fraction, 0) * 1000) / 10;
+
+/**
  * Rung 5: the list with the highest tier, Pro or above, as the site computes tiers (a provisional rank counts here);
  * on a tie the smaller share, then worldwide before the country, then stars, contributions, followers. A country's
  * list needs `MIN_PROFILES_THRESHOLD` developers. The share shown is that list's own. `skip` leaves one list out.
@@ -232,9 +239,9 @@ function bestTier(facts: ShareCardFacts, skip?: string): ShareCardFact | null {
       const tier = userTierOf(facts, BY[list], scope);
       if (!tier || tier.tier < LEAD_TIER) return [];
       const rank = ranks?.[`${list}Provisional`] ?? ranks?.[list];
-      const share = topShare(rank, users);
       const percentile = getPercentileRank(rank, users);
-      if (!share || percentile === null) return [];
+      if (!topShare(rank, users) || percentile === null) return [];
+      const share = `top ${Math.min(percentile, tierShareOf(tier.tier))}%`;
       const where = scope === 'country' ? ` in ${countryInSentence(facts.country ?? '')}` : '';
       const fact: ShareCardFact = {
         variant: 'tier',
@@ -345,11 +352,22 @@ export function textWidthOf(text: string, size: number): number {
   return ems * size * MARGIN;
 }
 
-/** The identity row's sizes: the login's type, the avatar and the gap, smaller in two steps for a long login. */
+/** The login's steps, largest first: the avatar, the gap and the login. */
+const IDENTITY_STEPS = [
+  { size: 40, avatar: 76, gap: 20 },
+  { size: 30, avatar: 76, gap: 20 },
+  { size: 24, avatar: 56, gap: 16 },
+] as const;
+
+/**
+ * The login's type: the largest step whose avatar and login stay inside the centre square, by estimated width; the
+ * smallest when none does (a login is never wrapped or cut).
+ */
 export function shareCardIdentityOf(login: string): { size: number; avatar: number; gap: number } {
-  if (login.length > 28) return { size: 24, avatar: 56, gap: 16 };
-  if (login.length > 20) return { size: 30, avatar: 76, gap: 20 };
-  return { size: 40, avatar: 76, gap: 20 };
+  return (
+    IDENTITY_STEPS.find(({ size, avatar, gap }) => avatar + gap + textWidthOf(login, size) <= SHARE_CARD_SAFE_WIDTH) ??
+    IDENTITY_STEPS[IDENTITY_STEPS.length - 1]
+  );
 }
 
 /** The widest the lead's words may be: the centre square, inside its margins. */
@@ -361,9 +379,16 @@ export const shareCardWordsSize = (words: string) => (textWidthOf(words, 44) <= 
 /** The width inside the picture's side margins. */
 export const SHARE_CARD_INNER_WIDTH = 1200 - 2 * 72;
 
-/** The second line: 26px, 24px when it would not fit the picture's width. */
-export const shareCardSecondSize = (fact: ShareCardFact) =>
-  textWidthOf(`${shareCardFactText(fact)} · ${fact.size}`, 26) <= SHARE_CARD_INNER_WIDTH ? 26 : 24;
+/**
+ * The second line: the fact and its list's size at 26px, else at 24px; when neither fits the picture's width, the fact
+ * alone at 24px, so it stays on one line.
+ */
+export function shareCardSecondOf(fact: ShareCardFact): { size: number; withListSize: boolean } {
+  const full = `${shareCardFactText(fact)} · ${fact.size}`;
+  if (textWidthOf(full, 26) <= SHARE_CARD_INNER_WIDTH) return { size: 26, withListSize: true };
+  if (textWidthOf(full, 24) <= SHARE_CARD_INNER_WIDTH) return { size: 24, withListSize: true };
+  return { size: 24, withListSize: false };
+}
 
 /** The centre square every crop keeps: the avatar, the login and the lead stay inside it. */
 export const SHARE_CARD_SAFE_WIDTH = 630;

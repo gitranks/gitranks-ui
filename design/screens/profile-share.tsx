@@ -169,7 +169,7 @@ export const PROFILE_SHARE_SCREENS: Screen[] = [
                 />
                 <Framed
                   title="Three counts"
-                  caption="Stars, contribution stars, followers."
+                  caption="Stars, contribution stars, followers: set closer, so the row stays inside the centre square. Larger counts step the figures down; a figure never wraps."
                   facts={numbersThreeFacts}
                 />
                 <Framed

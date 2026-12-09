@@ -12,6 +12,7 @@ import {
   type ShareCardNumbers,
   shareCardAddressSize,
   shareCardFactText,
+  shareCardFiguresOf,
   shareCardIdentityOf,
   shareCardSecondSize,
   shareCardWordsSize,
@@ -138,12 +139,15 @@ function FactLead({ fact, second }: Readonly<{ fact: ShareCardFact; second: Shar
   );
 }
 
-/** The counts as the lead: each a violet figure over its label, larger when there is one; then the top language. */
+/**
+ * The counts as the lead: each a violet figure over its label, larger when there is one, smaller when the row would
+ * leave the centre square; then the top language.
+ */
 function NumbersLead({ numbers }: Readonly<{ numbers: ShareCardNumbers }>) {
-  const size = numbers.counts.length === 1 ? 140 : 84;
+  const { size, gap } = shareCardFiguresOf(numbers.counts);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <div style={{ display: 'flex', gap: 56 }}>
+      <div style={{ display: 'flex', gap }}>
         {numbers.counts.map((count) => (
           <div key={count.list} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
             <div
@@ -154,6 +158,7 @@ function NumbersLead({ numbers }: Readonly<{ numbers: ShareCardNumbers }>) {
                 fontWeight: 700,
                 lineHeight: 1,
                 color: CARD_COLORS.violet,
+                whiteSpace: 'nowrap',
               }}
             >
               {count.value}

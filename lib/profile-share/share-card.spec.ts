@@ -19,10 +19,15 @@ import {
 } from './__fixtures__/share-card';
 import {
   isProgrammingLanguage,
+  SHARE_CARD_SAFE_WIDTH,
   type ShareCard,
   type ShareCardFacts,
+  type ShareCardNumbers,
   shareCardAltOf,
+  shareCardCountText,
   shareCardFactText,
+  shareCardFiguresOf,
+  shareCardFiguresWidthOf,
   shareCardIdentityOf,
   shareCardLeadText,
   shareCardOf,
@@ -329,6 +334,33 @@ describe('the words, the type and the address', () => {
     expect(shareCardIdentityOf('a'.repeat(21)).size).toBe(30);
     expect(shareCardIdentityOf('a'.repeat(28)).size).toBe(30);
     expect(shareCardIdentityOf(longFacts.login)).toEqual({ size: 24, avatar: 56, gap: 16 });
+  });
+
+  it('keeps the numbers inside the centre square: three counts closer, larger counts smaller, never wrapped', () => {
+    const counts = ((shareCardOf(numbersThreeFacts) as ShareCard).lead as ShareCardNumbers).counts;
+    expect(counts.map(({ value }) => value)).toEqual(['412', '37', '120']);
+    expect(shareCardFiguresOf(counts)).toEqual({ size: 84, gap: 40 });
+    expect(shareCardFiguresWidthOf(counts, 84, 40)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
+    expect(shareCardFiguresWidthOf(counts, 84, 56)).toBeGreaterThan(SHARE_CARD_SAFE_WIDTH);
+
+    const two = ((shareCardOf(numbersFacts) as ShareCard).lead as ShareCardNumbers).counts;
+    expect(shareCardFiguresOf(two)).toEqual({ size: 84, gap: 56 });
+    const one = ((shareCardOf(numbersOneFacts) as ShareCard).lead as ShareCardNumbers).counts;
+    expect(shareCardFiguresOf(one)).toEqual({ size: 140, gap: 0 });
+
+    // One more figure on the stars count tips the row past the square at 84, so the figures step down.
+    const wider = counts.map((count, index) => (index === 0 ? { ...count, value: '4,120' } : count));
+    expect(shareCardFiguresWidthOf(wider, 84, 40)).toBeGreaterThan(SHARE_CARD_SAFE_WIDTH);
+    const fitted = shareCardFiguresOf(wider);
+    expect(fitted.size).toBeLessThan(84);
+    expect(shareCardFiguresWidthOf(wider, fitted.size, fitted.gap)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
+
+    // The widest counts there are: every figure at six characters still fits.
+    for (const value of [9_999, 98_700, 999_949, 1_234_567].map(shareCardCountText)) {
+      const large = counts.map((count) => ({ ...count, value }));
+      const { size, gap } = shareCardFiguresOf(large);
+      expect(shareCardFiguresWidthOf(large, size, gap)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
+    }
   });
 
   it('is addressed by the stored login and a version of what it draws', () => {

@@ -350,6 +350,42 @@ export const SHARE_CARD_INNER_WIDTH = 1200 - 2 * 72;
 export const shareCardSecondSize = (fact: ShareCardFact) =>
   textWidthOf(`${shareCardFactText(fact)} · ${fact.size}`, 26) <= SHARE_CARD_INNER_WIDTH ? 26 : 24;
 
+/** The centre square every crop keeps: the avatar, the login and the lead stay inside it. */
+export const SHARE_CARD_SAFE_WIDTH = 630;
+
+/** JetBrains Mono's advance, in ems: every letter is as wide. */
+const MONO_ADVANCE = 0.6;
+
+/** Inter SemiBold runs this much narrower than the bold estimate, its margin included. */
+const SEMIBOLD = 0.92;
+
+/** The figures' sizes, largest first: a row that would not fit the centre square steps down, never wraps. */
+const FIGURE_SIZES = [84, 72, 64, 56, 48, 40] as const;
+
+/** The label under a figure, in Inter SemiBold. */
+const FIGURE_LABEL_SIZE = 28;
+
+/** The numbers card's row at a figure size: each column as wide as its figure or its label, the gaps between. */
+export function shareCardFiguresWidthOf(counts: ShareCardCount[], size: number, gap: number): number {
+  const columns = counts.map(({ value, label }) =>
+    Math.max(value.length * MONO_ADVANCE * size, textWidthOf(label, FIGURE_LABEL_SIZE) * SEMIBOLD),
+  );
+  return columns.reduce((sum, column) => sum + column, 0) + gap * (counts.length - 1);
+}
+
+/**
+ * The numbers card's figures: one count at 140px; two 56 apart, three 40 apart, at 84px, or smaller in steps when the
+ * row would be wider than the centre square.
+ */
+export function shareCardFiguresOf(counts: ShareCardCount[]): { size: number; gap: number } {
+  if (counts.length === 1) return { size: 140, gap: 0 };
+  const gap = counts.length === 3 ? 40 : 56;
+  const size =
+    FIGURE_SIZES.find((step) => shareCardFiguresWidthOf(counts, step, gap) <= SHARE_CARD_SAFE_WIDTH) ??
+    FIGURE_SIZES[FIGURE_SIZES.length - 1];
+  return { size, gap };
+}
+
 /** The address's size: smaller with a long login. */
 export const shareCardAddressSize = (login: string) => (login.length > 28 ? 18 : 22);
 

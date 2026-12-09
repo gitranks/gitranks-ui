@@ -4,7 +4,7 @@ fragment UserSeo on User {
   f
   repositoriesCount
   contributedRepoCount
-  # Every tab's link preview judges the profile card by the global ranks, country tabs included.
+  # The global ranks, on every tab, country tabs included.
   rankGlobal {
     s
     sProvisional

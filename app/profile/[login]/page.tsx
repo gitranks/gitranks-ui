@@ -9,24 +9,25 @@ import { readBadgeFacts } from '@/badge/v3/card-facts';
 import { loadBadgeUserCard } from '@/badge/v3/load';
 import { fetchProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
+import { loadShareCard } from '@/lib/profile-share/share-card.data';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]'>): Promise<Metadata> {
   const { login } = await params;
-  const user = await fetchProfilePageOverview(login);
+  const [user, card] = await Promise.all([fetchProfilePageOverview(login), loadShareCard(login)]);
 
   if (!user) {
     return {};
   }
 
-  return buildProfileTabSEO('overview', user).metadata;
+  return buildProfileTabSEO('overview', user, card).metadata;
 }
 
 export default async function ProfileOverviewPage({ params }: PageProps<'/profile/[login]'>) {
   const { login } = await params;
   cacheTag(profileCacheTag(login));
 
-  const user = await fetchProfilePageOverview(login);
+  const [user, card] = await Promise.all([fetchProfilePageOverview(login), loadShareCard(login)]);
   const [extras, badges] = await Promise.all([
     fetchProfileOverviewExtras(user),
     readBadgeFacts(user ? loadBadgeUserCard(user.login) : null),
@@ -39,5 +40,14 @@ export default async function ProfileOverviewPage({ params }: PageProps<'/profil
     cacheLife('minutes');
   }
 
-  return <OverviewPage user={user} extras={extras} badgeFacts={badges.facts} isGlobalContext now={new Date()} />;
+  return (
+    <OverviewPage
+      user={user}
+      shareCard={card}
+      extras={extras}
+      badgeFacts={badges.facts}
+      isGlobalContext
+      now={new Date()}
+    />
+  );
 }

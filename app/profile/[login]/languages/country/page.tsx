@@ -6,17 +6,18 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { buildProfileTabSEO } from '../../seo';
 import { LanguagesPage } from '../components/languages-page';
 import { fetchProfilePageLanguages } from '@/graphql/helpers/fetch-profile-page-languages';
+import { loadShareCard } from '@/lib/profile-share/share-card.data';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/languages/country'>): Promise<Metadata> {
   const { login } = await params;
-  const user = await fetchProfilePageLanguages(login, 'country');
+  const [user, card] = await Promise.all([fetchProfilePageLanguages(login, 'country'), loadShareCard(login)]);
 
   if (!user) {
     return {};
   }
 
-  return buildProfileTabSEO('languages', user, 'country').metadata;
+  return buildProfileTabSEO('languages', user, card, 'country').metadata;
 }
 
 export default async function ProfileLanguages({ params }: PageProps<'/profile/[login]/languages/country'>) {
@@ -24,7 +25,7 @@ export default async function ProfileLanguages({ params }: PageProps<'/profile/[
   cacheLife('hours');
   cacheTag(profileCacheTag(login));
 
-  const user = await fetchProfilePageLanguages(login, 'country');
+  const [user, card] = await Promise.all([fetchProfilePageLanguages(login, 'country'), loadShareCard(login)]);
 
-  return <LanguagesPage user={user} />;
+  return <LanguagesPage user={user} shareCard={card} />;
 }

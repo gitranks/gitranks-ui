@@ -11,6 +11,7 @@ import { RankBreakdownTooltip } from './rank-breakdown-tooltip';
 import { RANK_DESCRIPTIONS } from '@/app/app.consts';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { RankCard } from '@/components/rank-card/rank-card';
+import type { ShareCard } from '@/lib/profile-share/share-card';
 import type { PageProfileRanksQuery, RankTier } from '@/types/generated/graphql';
 import { UserRankProp } from '@/types/ranking.types';
 import { calculateTiers } from '@/utils/calculate-tiers/calculate-tiers';
@@ -20,9 +21,11 @@ import { getTypeByRankProp } from '@/utils/get-rank-prop-by-ranking-type';
 type OverviewPageProps = {
   user: PageProfileRanksQuery['user'];
   isGlobalContext?: boolean;
+  /** The profile's share picture, for the page's JSON-LD image; null shows the avatar. */
+  shareCard: ShareCard | null;
 };
 
-export const RanksPage: FC<OverviewPageProps> = ({ user, isGlobalContext }) => {
+export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalContext }) => {
   if (!user) {
     notFound();
   }
@@ -55,7 +58,7 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, isGlobalContext }) => {
 
   return (
     <LayoutLeftColumn user={user}>
-      <JsonLd payloads={buildProfileTabSEO('ranks', user, isGlobalContext ? 'global' : 'country').jsonLd} />
+      <JsonLd payloads={buildProfileTabSEO('ranks', user, shareCard, isGlobalContext ? 'global' : 'country').jsonLd} />
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold tracking-tight">Ranks</h2>
         <ProfileRankingSwitcher countryName={country} />

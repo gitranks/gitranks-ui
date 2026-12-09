@@ -56,7 +56,14 @@ const ownerViewer = (overrides: Partial<DailyUpdatesViewer>) => ({
 
 const overview = (user: ProfileUser, badgeFacts: UserFacts, extras = strongExtras) => (
   <ProfileFrame login={user.login}>
-    <OverviewPage user={user} extras={extras} badgeFacts={badgeFacts} isGlobalContext now={new Date()} />
+    <OverviewPage
+      user={user}
+      shareCard={null}
+      extras={extras}
+      badgeFacts={badgeFacts}
+      isGlobalContext
+      now={new Date()}
+    />
   </ProfileFrame>
 );
 

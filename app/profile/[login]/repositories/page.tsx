@@ -11,17 +11,18 @@ import { UserContributionsList } from './components/user-contributions-list';
 import { UserRepositoriesList } from './components/user-repositories-list';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { fetchProfilePageRepositories } from '@/graphql/helpers/fetch-profile-page-repositories';
+import { loadShareCard } from '@/lib/profile-share/share-card.data';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/repositories'>): Promise<Metadata> {
   const { login } = await params;
-  const user = await fetchProfilePageRepositories(login);
+  const [user, card] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
 
   if (!user) {
     return {};
   }
 
-  return buildProfileTabSEO('repositories', user).metadata;
+  return buildProfileTabSEO('repositories', user, card).metadata;
 }
 
 export default async function ProfileRepositories({ params }: PageProps<'/profile/[login]/repositories'>) {
@@ -29,7 +30,7 @@ export default async function ProfileRepositories({ params }: PageProps<'/profil
   cacheLife('hours');
   cacheTag(profileCacheTag(login));
 
-  const user = await fetchProfilePageRepositories(login);
+  const [user, card] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
 
   if (!user) {
     notFound();
@@ -44,7 +45,7 @@ export default async function ProfileRepositories({ params }: PageProps<'/profil
 
   return (
     <LayoutLeftColumn user={user}>
-      <JsonLd payloads={buildProfileTabSEO('repositories', user).jsonLd} />
+      <JsonLd payloads={buildProfileTabSEO('repositories', user, card).jsonLd} />
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-3">
           {!!repositories?.length && <h2 className="text-xl font-semibold">Repositories</h2>}

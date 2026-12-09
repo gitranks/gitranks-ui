@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
 
 import { RANK_NAME } from '@/badge/badge.consts';
-import { isRankedIn } from '@/badge/utils/is-ranked-in';
-import { formatFull } from '@/badge/v3/format';
-import { hasProfileCard, socialCardPath } from '@/badge/v3/links';
+import { type ShareCard, shareCardAltOf, shareCardLeadText, shareCardUrlOf } from '@/lib/profile-share/share-card';
 import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PageProfileLanguagesQuery, PageProfileOverviewQuery } from '@/types/generated/graphql';
-import { UserRankProp } from '@/types/ranking.types';
 import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 import { formatNumberShort } from '@/utils/format-number-short';
@@ -140,28 +137,35 @@ function buildPerson(stats: DataType, url: string, images: EntityImages) {
   };
 }
 
-/** The rank the profile card shows, in words, as the card picks it: stars, else contributions; "#13 by stars". */
-function profileCardFact(data: DataType): string | undefined {
-  const by = isRankedIn(UserRankProp.s, data, data.rankGlobal) ? UserRankProp.s : UserRankProp.c;
-  const rank = data.rankGlobal?.[by] ?? data.rankGlobal?.[`${by}Provisional`];
-  return rank ? `#${formatFull(rank)} by ${by === UserRankProp.s ? 'stars' : 'contributions'}` : undefined;
-}
-
-/** The avatar every tab draws at its top, and the profile card when the developer has a rank for it. */
-function buildImages(data: DataType, entityUrl: string): EntityImages {
+/**
+ * The avatar every tab draws at its top, and the profile's share picture at its current address when the profile has
+ * one (any count above zero), captioned with the fact it leads with.
+ */
+function buildImages(data: DataType, entityUrl: string, card: ShareCard | null): EntityImages {
   const { login, name } = data;
-  // Every tab's query reads the global ranks (`UserSeo`), so the preview never shows a card that has no rank yet.
-  const fact = profileCardFact(data);
   return {
     entityUrl,
     avatar: { url: absoluteUrl(avatarPath(login)), caption: userAvatarAlt(login, name) },
-    card: hasProfileCard(data, data.rankGlobal)
-      ? {
-          url: absoluteUrl(socialCardPath({ kind: 'user', login })),
-          caption: `${login} on GitRanks${fact ? `: ${fact}` : ''}`,
-        }
-      : null,
+    card: card ? { url: absoluteUrl(shareCardUrlOf(card)), caption: shareCardAltOf(card) } : null,
   };
+}
+
+/**
+ * The link preview's description: the share picture's lead, then the tab's own description; on the overview the lead
+ * takes the place of the rank it opens with, and the numbers card's counts are already there. The search description
+ * stays the tab's own.
+ */
+function buildPreviewDescription(
+  tab: Tab,
+  data: DataType,
+  where: string,
+  card: ShareCard | null,
+  description: string,
+): string {
+  if (!card) return description;
+  const rest = tab === 'overview' ? buildOverviewDescription(data, null, where) : description;
+  const lead = tab === 'overview' && card.lead.variant === 'numbers' ? '' : `${shareCardLeadText(card)}.`;
+  return clip([lead, rest].filter(Boolean).join(' ')) || description;
 }
 
 function buildBreadcrumbs(name: string, base: string, crumb: string | undefined, url: string) {
@@ -246,10 +250,14 @@ function buildTabSpecificJsonLd(
   }
 }
 
-/** Metadata for a profile tab and the JSON-LD to render on it. */
+/**
+ * Metadata for a profile tab and the JSON-LD to render on it. `card` is the profile's share picture
+ * (`shareCardOf`), the same on every tab; null shows the avatar.
+ */
 export function buildProfileTabSEO(
   tab: Tab,
   data: DataType,
+  card: ShareCard | null,
   scope: Scope = 'global',
 ): { metadata: Metadata; jsonLd: object[] } {
   const { login, name, country } = data;
@@ -269,7 +277,7 @@ export function buildProfileTabSEO(
     `${TAB_TITLES[tab]} of ${userName} on GitHub${where ? ` ${where}` : ''}.`;
   const crumb = tab === 'overview' && !where ? undefined : `${TAB_CRUMBS[tab]}${where ? ` ${where}` : ''}`;
 
-  const images = buildImages(data, base);
+  const images = buildImages(data, base, card);
   const person = buildPerson(data, base, images);
   const jsonLd = [
     buildTabSpecificJsonLd(tab, scope, url, title, description, data, person, images),
@@ -283,6 +291,7 @@ export function buildProfileTabSEO(
         description,
         path,
         images: entityPreviewImages(images),
+        previewDescription: buildPreviewDescription(tab, data, where, card, description),
         openGraphType: 'profile',
       }),
       robots: {

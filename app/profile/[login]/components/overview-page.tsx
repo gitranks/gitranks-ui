@@ -24,6 +24,7 @@ import type { UserFacts } from '@/badge/v3/facts';
 import { BadgesCard } from '@/components/badges-card/badges-card';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import type { ProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
+import type { ShareCard } from '@/lib/profile-share/share-card';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { languageColorsOf } from '@/utils/language-colors';
@@ -34,11 +35,13 @@ type OverviewPageProps = {
   /** The profile's badge data, for its Badges card. */
   badgeFacts?: UserFacts | null;
   isGlobalContext?: boolean;
+  /** The profile's share picture, for the page's JSON-LD image; null shows the avatar. */
+  shareCard: ShareCard | null;
   /** The time the page is drawn at, which decides the badges it offers. */
   now: Date;
 };
 
-export const OverviewPage: FC<OverviewPageProps> = ({ user, extras, badgeFacts, isGlobalContext, now }) => {
+export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, badgeFacts, isGlobalContext, now }) => {
   if (!user) {
     notFound();
   }
@@ -93,7 +96,9 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, extras, badgeFacts, 
 
   return (
     <LayoutLeftColumn user={user} className="gap-10">
-      <JsonLd payloads={buildProfileTabSEO('overview', user, isGlobalContext ? 'global' : 'country').jsonLd} />
+      <JsonLd
+        payloads={buildProfileTabSEO('overview', user, shareCard, isGlobalContext ? 'global' : 'country').jsonLd}
+      />
 
       <div className="flex flex-col gap-4">
         <h2 className="sr-only">Profile overview</h2>

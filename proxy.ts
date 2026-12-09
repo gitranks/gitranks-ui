@@ -33,6 +33,7 @@ import {
 import { realProjectsGateOf } from './lib/learn/real-projects-gate';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from './lib/link-token/link-token';
 import { packageMarkdownRewriteOf } from './lib/packages/package-paths';
+import { isProfileCardPath } from './lib/profile-share/paths';
 import { isImpossibleEntityPath } from './lib/routing/entity-routes';
 import { isInvalidRankingPath } from './lib/routing/ranking-routes';
 import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/session-hint';
@@ -524,8 +525,10 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
         response.headers.set('Cache-Control', 'private, no-store');
         return response;
       }
-      // A Skills page's picture is no page: it keeps the headers its route gives it, so shared caches may keep it.
-      if (!ENTITY_PAGE.test(request.nextUrl.pathname) || isSkillsCardPath(request.nextUrl.pathname)) {
+      // A profile's or a Skills page's picture is no page: it keeps the headers its route gives it, so shared caches
+      // may keep it.
+      const { pathname: path } = request.nextUrl;
+      if (!ENTITY_PAGE.test(path) || isSkillsCardPath(path) || isProfileCardPath(path)) {
         return served(NextResponse.next());
       }
       const response = NextResponse.next();

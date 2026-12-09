@@ -507,6 +507,13 @@ describe('proxy', () => {
         expect(page?.headers.get('cache-control')).toBe(ENTITY_PAGE_CACHE_CONTROL);
       });
 
+      it("a profile's picture keeps its route's own headers, unlike the profile's pages", async () => {
+        const picture = await proxy(request(undefined, '/profile/octocat/card.png?v=abc'), event);
+        expect(picture?.headers.get('cache-control')).toBeNull();
+        const page = await proxy(request(undefined, '/profile/octocat'), event);
+        expect(page?.headers.get('cache-control')).toBe(ENTITY_PAGE_CACHE_CONTROL);
+      });
+
       it("the fix's picture answers exactly when the page does, past the Contribute gate", async () => {
         const shown = await proxy(request(undefined, `${PAGE}/card.png?v=abc`), event);
         expect(shown?.headers.get('x-middleware-rewrite')).toBeNull();

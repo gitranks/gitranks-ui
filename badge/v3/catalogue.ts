@@ -1,5 +1,13 @@
 import { CONTRIBUTOR_KEYS, DEFAULT_CONTRIBUTOR_EXTRA, ORG_CONTRIBUTOR_KEYS } from './contributors';
-import { type EntityFacts, type OrgFacts, type PackageFacts, type RepoFacts, type UserFacts, wallOf } from './facts';
+import {
+  type EntityFacts,
+  type OrgFacts,
+  type PackageFacts,
+  type RepoFacts,
+  type UserFacts,
+  type UserListFacts,
+  wallOf,
+} from './facts';
 import type { BadgeParams } from './params';
 import { repoRace, userClimbRace, userStarsRace } from './race';
 import type { BadgeFormat, By, ContributorKey, EntityKind, Scheme } from './types';
@@ -184,14 +192,14 @@ export const CONTRIBUTORS_MIN_ACTIVE = 3;
 const either = (has: boolean, applies: boolean): Availability => (has ? 'available' : applies ? 'neutral' : 'never');
 
 /** The developer's ranks in the list a `scope` names; a country list needs a country. */
-export function userRanksIn(user: UserFacts, scope: BadgeParams['scope']) {
+export function userRanksIn(user: UserListFacts, scope: BadgeParams['scope']) {
   if (scope === 'country') {
     return user.country ? user.rankCountry : null;
   }
   return user.rankGlobal;
 }
 
-export function isUserRankedIn(user: UserFacts, by: By, scope: BadgeParams['scope']): boolean {
+export function isUserRankedIn(user: UserListFacts, by: By, scope: BadgeParams['scope']): boolean {
   const ranks = userRanksIn(user, scope);
   return !!ranks && isRankedIn(BY_PROP[by], { s: user.s, c: user.c, f: user.f }, ranks);
 }

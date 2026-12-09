@@ -15,6 +15,8 @@ type PageMetadataInput = {
   path: string;
   /** Absolute image URLs for link previews. */
   images?: PreviewImage[];
+  /** The link preview's description where it differs from the search description; the same by default. */
+  previewDescription?: string;
 } & (
   | { openGraphType?: 'website' | 'profile'; publishedTime?: never }
   /** An article preview carries its publish time (ISO date). */
@@ -32,6 +34,7 @@ export function pageMetadata({
   description,
   path,
   images,
+  previewDescription = description,
   openGraphType = 'website',
   publishedTime,
 }: PageMetadataInput): Metadata {
@@ -41,7 +44,7 @@ export function pageMetadata({
     locale: 'en_US',
     url: path,
     title: previewTitle,
-    description,
+    description: previewDescription,
     images,
   };
 
@@ -57,7 +60,7 @@ export function pageMetadata({
       card: images?.length ? 'summary_large_image' : 'summary',
       site: SITE_X_HANDLE,
       title: previewTitle,
-      description,
+      description: previewDescription,
       images,
     },
   };

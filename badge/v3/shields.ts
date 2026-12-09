@@ -10,7 +10,7 @@ import {
   userRanksIn,
 } from './catalogue';
 import { contributorSegment } from './contributors';
-import type { EntityFacts, OrgFacts, PackageFacts, RankGoal, RepoFacts, UserFacts } from './facts';
+import type { EntityFacts, OrgFacts, PackageFacts, RankGoal, RepoFacts, UserFacts, UserListFacts } from './facts';
 import {
   formatCompact,
   formatCount,
@@ -290,7 +290,7 @@ function userShield(user: UserFacts, badge: BadgeDefinition, params: BadgeParams
 }
 
 /** The developer's tier in a list, with how many levels that tier has. */
-export function userTierOf(user: UserFacts, by: By, scope: BadgeParams['scope']) {
+export function userTierOf(user: UserListFacts, by: By, scope: BadgeParams['scope']) {
   if (!isUserRankedIn(user, by, scope)) return null;
   const lists = scope === 'country' ? user.tiersCountry : user.tiersGlobal;
   const prop = rankPropOf(by);

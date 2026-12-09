@@ -8,14 +8,17 @@ import NotFound from '../../not-found';
 import { buildProfileTabSEO } from '../../seo';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { LanguageRankCard } from '@/components/rank-card/language-rank-card';
+import type { ShareCard } from '@/lib/profile-share/share-card';
 import type { PageProfileLanguagesQuery, UserLanguage } from '@/types/generated/graphql';
 
 type OverviewPageProps = {
   user: PageProfileLanguagesQuery['user'];
   isGlobalContext?: boolean;
+  /** The profile's share picture, for the page's JSON-LD image; null shows the avatar. */
+  shareCard: ShareCard | null;
 };
 
-export const LanguagesPage: FC<OverviewPageProps> = ({ user, isGlobalContext }) => {
+export const LanguagesPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalContext }) => {
   if (!user) {
     notFound();
   }
@@ -40,7 +43,9 @@ export const LanguagesPage: FC<OverviewPageProps> = ({ user, isGlobalContext }) 
 
   return (
     <LayoutLeftColumn user={user}>
-      <JsonLd payloads={buildProfileTabSEO('languages', user, isGlobalContext ? 'global' : 'country').jsonLd} />
+      <JsonLd
+        payloads={buildProfileTabSEO('languages', user, shareCard, isGlobalContext ? 'global' : 'country').jsonLd}
+      />
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold tracking-tight">Language ranks</h2>
         <ProfileRankingSwitcher countryName={user.country} />

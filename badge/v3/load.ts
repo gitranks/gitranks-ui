@@ -217,7 +217,8 @@ const NO_RANKS: UserRanks = {
   fProvisional: null,
 };
 
-function toRanks(ranks: Partial<Record<keyof UserRanks, number | null>> | null | undefined): UserRanks | null {
+/** A developer's ranks in one list as the facts hold them: every rank, null where it is not read. */
+export function toRanks(ranks: Partial<Record<keyof UserRanks, number | null>> | null | undefined): UserRanks | null {
   if (!ranks) return null;
   return Object.fromEntries(
     Object.keys(NO_RANKS).map((key) => [key, ranks[key as keyof UserRanks] ?? null]),
@@ -229,7 +230,8 @@ type TierLists = NonNullable<NonNullable<BadgeUserQuery['user']>['tiersGlobal']>
 const toTable = (tiers: TierLists['sTiers']): TierTable =>
   tiers.map(({ tier, level, minRank, maxRank, minValue }) => ({ tier, level, minRank, maxRank, minValue }));
 
-function toTierLists(lists: TierLists | null | undefined): UserTierLists | null {
+/** A list's sizes and tier tables as the facts hold them. */
+export function toTierLists(lists: TierLists | null | undefined): UserTierLists | null {
   if (!lists) return null;
   return {
     users: { s: lists.sUsers, c: lists.cUsers, f: lists.fUsers },

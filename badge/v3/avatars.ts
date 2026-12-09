@@ -5,11 +5,11 @@ const AVATAR_HOST = 'https://avatars.githubusercontent.com/';
 /** A 64px avatar is a few KB; anything far bigger is not one. */
 export const AVATAR_MAX_BYTES = 64 * 1024;
 
-/** The avatar URL at 64px. */
-export function sizedAvatarUrl(url: string): string {
+/** The avatar URL at a size: 64px unless asked. */
+export function sizedAvatarUrl(url: string, size = AVATAR_FETCH_SIZE): string {
   try {
     const parsed = new URL(url);
-    parsed.searchParams.set('s', String(AVATAR_FETCH_SIZE));
+    parsed.searchParams.set('s', String(size));
     return parsed.toString();
   } catch {
     return url;
@@ -20,14 +20,14 @@ export function sizedAvatarUrl(url: string): string {
  * An avatar as a data URI, embedded so the image needs nothing else; `null` when it cannot be fetched in time, and
  * the drawing shows a grey disk instead.
  */
-export async function fetchAvatar(url: string | null | undefined): Promise<string | null> {
+export async function fetchAvatar(url: string | null | undefined, size = AVATAR_FETCH_SIZE): Promise<string | null> {
   // Only GitHub's avatar host: the image server fetches nothing else.
   if (!url?.startsWith(AVATAR_HOST)) {
     return null;
   }
   try {
     // A redirect could lead off the avatar host: refuse it.
-    const response = await fetch(sizedAvatarUrl(url), {
+    const response = await fetch(sizedAvatarUrl(url, size), {
       signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS),
       redirect: 'error',
     });
@@ -47,4 +47,4 @@ export async function fetchAvatar(url: string | null | undefined): Promise<strin
 }
 
 /** Every avatar of a list, in order, fetched together. */
-export const fetchAvatars = (urls: (string | null | undefined)[]) => Promise.all(urls.map(fetchAvatar));
+export const fetchAvatars = (urls: (string | null | undefined)[]) => Promise.all(urls.map((url) => fetchAvatar(url)));

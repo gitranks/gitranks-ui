@@ -20,6 +20,7 @@ import { LEARN_REAL_PROJECTS_SCREENS } from './learn-real-projects';
 import { ORG_SCREENS } from './org';
 import { PACKAGE_SCREENS } from './package';
 import { PROFILE_SCREENS } from './profile';
+import { PROFILE_SHARE_SCREENS } from './profile-share';
 import { RANKINGS_SCREENS } from './rankings';
 import { REPO_SCREENS } from './repo';
 import { START_SCREENS } from './start';
@@ -33,6 +34,7 @@ export const SCREENS: Screen[] = [
   ...LANDING_SCREENS,
   ...UNSUNG_HERO_APPLY_SCREENS,
   ...PROFILE_SCREENS,
+  ...PROFILE_SHARE_SCREENS,
   ...REPO_SCREENS,
   ...PACKAGE_SCREENS,
   ...ORG_SCREENS,

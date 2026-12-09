@@ -1,7 +1,7 @@
 import { profileCardPath } from './paths';
 import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
-import type { UserListFacts } from '@/badge/v3/facts';
+import type { TierTable, UserListFacts } from '@/badge/v3/facts';
 import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
 import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
@@ -216,11 +216,16 @@ function languageRanks(facts: ShareCardFacts, scope: Scope): Ranked[] {
 }
 
 /**
- * The share a tier covers, in percent: its own fraction and every tier above it ("Pro" is the top 25%). The share
- * shown beside a tier never goes past it, so rounding up never reads wider than the tier.
+ * The share a tier covers, in percent, so the share shown beside it never reads wider than the tier: its own fraction
+ * and every tier above it ("Pro" is the top 25%), or, where the list's own table reaches further down, as a small
+ * list's does, the share of the table's last rank in that tier (rank 15 of 100 is the top 15%). A hair over a whole
+ * percent is read as that percent.
  */
-const tierShareOf = (tier: number) =>
-  Math.round(TIER_FRACTIONS.slice(tier - 1).reduce((sum, fraction) => sum + fraction, 0) * 1000) / 10;
+function tierShareOf(tier: number, table: TierTable, users: number): number {
+  const fractions = Math.round(TIER_FRACTIONS.slice(tier - 1).reduce((sum, fraction) => sum + fraction, 0) * 1000) / 10;
+  const last = Math.max(0, ...table.filter((row) => row.tier === tier).map((row) => row.maxRank));
+  return Math.max(fractions, Math.ceil((last / users) * 100 - 0.05));
+}
 
 /**
  * Rung 5: the list with the highest tier, Pro or above, as the site computes tiers (a provisional rank counts here);
@@ -241,7 +246,7 @@ function bestTier(facts: ShareCardFacts, skip?: string): ShareCardFact | null {
       const rank = ranks?.[`${list}Provisional`] ?? ranks?.[list];
       const percentile = getPercentileRank(rank, users);
       if (!topShare(rank, users) || percentile === null) return [];
-      const share = `top ${Math.min(percentile, tierShareOf(tier.tier))}%`;
+      const share = `top ${Math.min(percentile, tierShareOf(tier.tier, lists?.tiers[list] ?? [], users))}%`;
       const where = scope === 'country' ? ` in ${countryInSentence(facts.country ?? '')}` : '';
       const fact: ShareCardFact = {
         variant: 'tier',
@@ -334,7 +339,18 @@ function secondOf(rungs: ShareCardFact[][], lead: ShareCardFact): ShareCardFact 
 
 /** Inter Bold's advance widths, in ems, of the letters that differ most from the rest. */
 const NARROW = 0.3;
-const WIDTHS: Record<string, number> = { ' ': 0.26, m: 0.9, w: 0.8, M: 0.88, W: 0.98, '#': 0.66, '%': 0.86 };
+const WIDTHS: Record<string, number> = {
+  ' ': 0.26,
+  f: 0.4,
+  m: 0.9,
+  r: 0.41,
+  t: 0.37,
+  w: 0.8,
+  M: 0.88,
+  W: 0.98,
+  '#': 0.66,
+  '%': 0.86,
+};
 
 /** Estimates run this much wide, so a line that is estimated to fit does. */
 const MARGIN = 1.05;
@@ -344,7 +360,7 @@ export function textWidthOf(text: string, size: number): number {
   let ems = 0;
   for (const letter of text) {
     if (letter in WIDTHS) ems += WIDTHS[letter];
-    else if ("ijlIft.,·:;'’r".includes(letter)) ems += NARROW;
+    else if ("ijlI.,·:;'’".includes(letter)) ems += NARROW;
     else if (/[0-9]/.test(letter)) ems += 0.63;
     else if (letter !== letter.toLowerCase()) ems += 0.72;
     else ems += 0.6;

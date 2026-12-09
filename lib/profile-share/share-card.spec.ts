@@ -16,6 +16,7 @@ import {
   numbersThreeFacts,
   ranksOf,
   tierFacts,
+  VIETNAM_USERS,
 } from './__fixtures__/share-card';
 import {
   isProgrammingLanguage,
@@ -39,6 +40,7 @@ import {
   textWidthOf,
 } from './share-card';
 import { toShareCardFacts } from './share-card.data';
+import type { TierTable } from '@/badge/v3/facts';
 import { StarsReviewStatus } from '@/types/generated/graphql';
 
 // The read's module reads the API on the server; only its mapping is tested here.
@@ -142,6 +144,34 @@ describe('shareCardOf: which fact leads', () => {
     expect(leadText(stars(0.2))).toBe('Pro · top 20% by stars');
     expect(leadText(stars(0.08))).toBe('Expert · top 8% by stars');
     expect(leadText(stars(0.005))).toBe('Legend · top 0.5% by stars');
+  });
+
+  it('never shows a share narrower than its tier reaches on the list’s own table', () => {
+    // A small list's table: every tier holds at least five ranks, so on 100 developers Legend to Pro end at ranks 5,
+    // 10, 15, 21 and 33, wider than the fractions (Master's 6% would be rank 6).
+    const ends = [5, 10, 15, 21, 33, 60, 100];
+    const smallTable: TierTable = ends.map((maxRank, at) => ({
+      tier: 7 - at,
+      level: 1,
+      minRank: at ? ends[at - 1] + 1 : 1,
+      maxRank,
+      minValue: 5,
+    }));
+    const small = (rank: number) => ({
+      rankCountry: ranksOf({ s: 40_000, c: rank, f: 50_000 }),
+      tiersCountry: { users: { ...VIETNAM_USERS, c: 100 }, tiers: { ...listsOf(VIETNAM_USERS).tiers, c: smallTable } },
+    });
+    expect(leadText(small(15))).toBe('Master · top 15% in Vietnam by contributions');
+    expect(leadText(small(12))).toBe('Master · top 15% in Vietnam by contributions');
+    expect(leadText(small(18))).toBe('Expert · top 20% in Vietnam by contributions');
+    expect(leadText(small(22))).toBe('Pro · top 30% in Vietnam by contributions');
+    // As the second line, under a world rank on another list.
+    const second = cardOf({ ...small(15), rankGlobal: ranksOf({ s: 850, c: 700_000, f: 2_000_000 }) });
+    expect(shareCardLeadText(second)).toBe('#850 in the world by stars');
+    expect(secondText(second)).toBe('Master · top 15% in Vietnam by contributions · of 100 developers');
+    // On a large list the table follows the fractions, and the fraction's bound holds.
+    const large = cardOf({ rankGlobal: ranksOf({ s: 850, c: Math.round(GLOBAL_USERS.c * 0.22), f: 2_000_000 }) });
+    expect(secondText(large)).toBe('Pro · top 25% by contributions · of 860,000 developers');
   });
 
   it('takes a country tier only on a list of 100 or more, a provisional rank too', () => {
@@ -323,6 +353,11 @@ describe('shareCardOf: the second line and the counts', () => {
     expect(shareCardLeadText(cardOf(states, { lead: 'tier' }))).toBe(
       'Legend · top 0.5% in the United States by followers',
     );
+    const python = {
+      country: 'United States',
+      languages: [languageOf('Python', { rankCountry: 7, usersCountry: 3_100 })],
+    };
+    expect(leadText(python)).toBe('#7 in Python in the United States');
   });
 
   it('draws a second line too long for one line without its list’s size, at the smaller size', () => {
@@ -334,6 +369,7 @@ describe('shareCardOf: the second line and the counts', () => {
       size: 'of 2,950 developers',
     });
     expect(shareCardSecondOf(fact('Vietnam'))).toEqual({ size: 26, withListSize: true });
+    expect(shareCardSecondOf(fact('the United Arab Emirates'))).toEqual({ size: 24, withListSize: true });
     expect(shareCardSecondOf(fact('the Democratic Republic of the Congo'))).toEqual({ size: 24, withListSize: false });
     expect(textWidthOf(shareCardFactText(fact('the Democratic Republic of the Congo')), 24)).toBeLessThanOrEqual(
       SHARE_CARD_INNER_WIDTH,
@@ -424,6 +460,11 @@ describe('the words, the type and the address', () => {
     expect(shareCardIdentityOf('a-twenty-char-login1').size).toBe(40);
     // Twenty characters, but wide ones.
     for (const login of ['MohammedMahmoudAmmar', 'WOW-MOM-COMMUNITY-HQ']) {
+      expect(shareCardIdentityOf(login).size).toBeLessThan(40);
+      expect(widthOf(login)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
+    }
+    // Letters that look narrow but are not.
+    for (const login of ['r'.repeat(39), 'rustrustrustrustrustrustrust']) {
       expect(shareCardIdentityOf(login).size).toBeLessThan(40);
       expect(widthOf(login)).toBeLessThanOrEqual(SHARE_CARD_SAFE_WIDTH);
     }

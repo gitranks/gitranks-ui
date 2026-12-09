@@ -130,6 +130,12 @@ export type UserFacts = {
   wallRepos: number | null;
 };
 
+/** What a developer's place on the three lists reads: the counts, the ranks and the lists' tier tables. */
+export type UserListFacts = Pick<
+  UserFacts,
+  's' | 'c' | 'f' | 'country' | 'rankGlobal' | 'rankCountry' | 'tiersGlobal' | 'tiersCountry'
+>;
+
 export type OrgFacts = {
   kind: 'org';
   login: string;

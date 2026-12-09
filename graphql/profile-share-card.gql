@@ -1,0 +1,52 @@
+# What a profile's share picture is drawn from: the counts, the ranks and list sizes of the three lists, worldwide and
+# in the profile's country, and the top 10 languages' ranks and list sizes.
+query ProfileShareCard($login: String!) {
+  user(login: $login) {
+    login
+    avatarUrl
+    country
+    s
+    c
+    f
+    starsReview {
+      status
+    }
+    rankGlobal {
+      s
+      c
+      f
+      sProvisional
+      cProvisional
+      fProvisional
+    }
+    rankCountry {
+      s
+      c
+      f
+      sProvisional
+      cProvisional
+      fProvisional
+    }
+    tiersGlobal {
+      ...BadgeTierLists
+    }
+    tiersCountry {
+      ...BadgeTierLists
+    }
+    sLangs(limit: 10) {
+      name
+      rankGlobal {
+        s
+      }
+      rankCountry {
+        s
+      }
+      tiersGlobal {
+        sUsers
+      }
+      tiersCountry {
+        sUsers
+      }
+    }
+  }
+}

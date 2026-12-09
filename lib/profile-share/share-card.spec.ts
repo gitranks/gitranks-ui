@@ -277,6 +277,52 @@ describe('shareCardOf: the second line and the counts', () => {
     expect(secondText(card)).toBe('#990 in the world by followers · of 2.4M developers');
   });
 
+  it('never follows a rank with the tier on its own list: the best tier on the other five instead', () => {
+    // #92 in Vietnam by followers is Legend there; that line would say the lead again.
+    const own = cardOf({ rankCountry: ranksOf({ s: 40_000, c: 29_000, f: 92 }) });
+    expect(shareCardLeadText(own)).toBe('#92 in Vietnam by followers');
+    expect(own.second).toBeNull();
+    // The tier on its own list still leads the `tier` variant, as the best of all lists.
+    expect(shareCardLeadText(cardOf({ rankCountry: ranksOf({ s: 40_000, c: 29_000, f: 92 }) }, { lead: 'tier' }))).toBe(
+      'Legend · top 0.5% in Vietnam by followers',
+    );
+
+    const other = shareCardOf(countryFacts) as ShareCard;
+    expect(secondText(other)).toBe('Elite · top 2% by followers · of 2.4M developers');
+    const long = shareCardOf(longFacts) as ShareCard;
+    expect(shareCardLeadText(long)).toBe('#1 in Bosnia and Herzegovina by contributions');
+    expect(secondText(long)).toBe('Legend · top 0.5% by contributions · of 860,000 developers');
+
+    // A world rank skips the world list's tier, and takes the country's on the same count.
+    const world = cardOf({
+      rankGlobal: ranksOf({ s: 900_000, c: 700_000, f: 990 }),
+      rankCountry: ranksOf({ s: 40_000, c: 29_000, f: 600 }),
+    });
+    expect(shareCardLeadText(world)).toBe('#990 in the world by followers');
+    expect(world.second).toMatchObject({ variant: 'tier', words: 'top 2% in Vietnam by followers' });
+  });
+
+  it('with no tier on the other lists, takes the next fact of the lead’s own rung, else nothing', () => {
+    // Lists too small for a tier: only the ranks qualify.
+    const small = { country: 'Andorra', tiersCountry: listsOf({ s: 40, c: 60, f: 80 }) };
+    const two = cardOf({ ...small, rankCountry: ranksOf({ s: 2, c: 3, f: 40 }) });
+    expect(shareCardLeadText(two)).toBe('#2 in Andorra by stars');
+    expect(secondText(two)).toBe('#3 in Andorra by contributions · of 60 developers');
+    const one = cardOf({ ...small, rankCountry: ranksOf({ s: 2, c: 30, f: 40 }) });
+    expect(shareCardLeadText(one)).toBe('#2 in Andorra by stars');
+    expect(one.second).toBeNull();
+  });
+
+  it('leaves a language lead and a tier lead as they were', () => {
+    expect(secondText(shareCardOf(countryLanguageFacts) as ShareCard)).toBe(
+      'Pro · top 20% by stars · of 1.2M developers',
+    );
+    expect((shareCardOf(languageFacts) as ShareCard).second).toBeNull();
+    const tier = shareCardOf(tierFacts) as ShareCard;
+    expect(shareCardLeadText(tier)).toBe('Expert · top 8% by contributions');
+    expect(tier.second).toBeNull();
+  });
+
   it('has no second line under a tier alone, nor on the numbers card', () => {
     expect((shareCardOf(tierFacts) as ShareCard).second).toBeNull();
     expect((shareCardOf(numbersThreeFacts) as ShareCard).second).toBeNull();

@@ -214,14 +214,15 @@ function languageRanks(facts: ShareCardFacts, scope: Scope): Ranked[] {
 /**
  * Rung 5: the list with the highest tier, Pro or above, as the site computes tiers (a provisional rank counts here);
  * on a tie the smaller share, then worldwide before the country, then stars, contributions, followers. A country's
- * list needs `MIN_PROFILES_THRESHOLD` developers. The share shown is that list's own.
+ * list needs `MIN_PROFILES_THRESHOLD` developers. The share shown is that list's own. `skip` leaves one list out.
  */
-function bestTier(facts: ShareCardFacts): ShareCardFact | null {
+function bestTier(facts: ShareCardFacts, skip?: string): ShareCardFact | null {
   const found = (['global', 'country'] as const).flatMap((scope) => {
     const ranks = scope === 'country' ? facts.rankCountry : facts.rankGlobal;
     const lists = scope === 'country' ? facts.tiersCountry : facts.tiersGlobal;
     return LISTS.flatMap((list) => {
       if (list === 's' && facts.starsHeld) return [];
+      if (`${scope}-${list}` === skip) return [];
       const users = lists?.users[list] ?? 0;
       if (scope === 'country' && users < MIN_PROFILES_THRESHOLD) return [];
       const tier = userTierOf(facts, BY[list], scope);
@@ -262,7 +263,7 @@ export const shareCardAddressOf = (login: string) => `gitranks.com/profile/${log
 
 /**
  * A profile's picture: the strongest fact leads, the best fact of the nearest rung below it comes second (else the
- * next of its own rung), and the counts close it. A chosen lead that qualifies leads instead. Null when the profile
+ * next of its own rung; never the lead's own list again), and the counts close it. A chosen lead that qualifies leads instead. Null when the profile
  * has no count above zero: no picture, the avatar instead.
  */
 export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): ShareCard | null {
@@ -290,11 +291,21 @@ export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): Sh
     login: facts.login,
     avatarUrl: facts.avatarUrl,
     lead,
-    second: lead.variant === 'numbers' ? null : secondOf(rungs, lead),
+    second: lead.variant === 'numbers' ? null : secondOf(secondRungsOf(facts, rungs, lead), lead),
     numbers: lead.variant === 'numbers' ? [] : counts,
     variants,
     address: shareCardAddressOf(facts.login),
   };
+}
+
+/**
+ * The rungs the second line is taken from. Never the lead's own list again: a rank on a list nearly always carries
+ * the top tier on that list, so under a rank on one of the six lists the tier is the best on the other five.
+ */
+function secondRungsOf(facts: ShareCardFacts, rungs: ShareCardFact[][], lead: ShareCardFact): ShareCardFact[][] {
+  if (lead.rung > 2) return rungs;
+  const tier = bestTier(facts, lead.variant);
+  return [...rungs.slice(0, 4), tier ? [tier] : []];
 }
 
 /** The best fact of the nearest rung below the lead's that has one, else the next fact of its own rung. */

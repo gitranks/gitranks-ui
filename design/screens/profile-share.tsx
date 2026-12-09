@@ -133,7 +133,7 @@ export const PROFILE_SHARE_SCREENS: Screen[] = [
               </Case>
               <Framed
                 title="2 · A country rank"
-                caption="#100 or better, in the top tenth of the country’s list. The tier comes second."
+                caption="#100 or better, in the top tenth of the country’s list. The tier comes second, never on the lead’s own list: here the world’s followers, not Vietnam’s again."
                 facts={countryFacts}
               />
               <Framed
@@ -186,7 +186,7 @@ export const PROFILE_SHARE_SCREENS: Screen[] = [
               <div className="flex flex-wrap items-start" style={{ gap: '44px 32px' }}>
                 <Framed
                   title="The longest login and a long country"
-                  caption="39 characters: the login steps down to 24px with a smaller avatar; the words take two lines."
+                  caption="39 characters: the login steps down to 24px with a smaller avatar; the words take two lines. The tier under it is the world’s contributions list, not the country’s."
                   facts={longFacts}
                 />
                 <Framed

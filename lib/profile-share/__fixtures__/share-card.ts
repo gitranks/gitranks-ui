@@ -89,11 +89,15 @@ export const globalFacts: ShareCardFacts = {
   rankCountry: ranksOf({ s: 3, c: 900, f: 1_100 }),
 };
 
-/** #504,343 worldwide by stars, #92 of 52,100 in Vietnam by followers. */
+/**
+ * #92 of 52,100 in Vietnam by followers, and #36,000 worldwide by followers: the second line is that list's tier, never
+ * Vietnam's followers again.
+ */
 export const countryFacts: ShareCardFacts = {
   ...baseFacts,
   login: 'thu-ha',
   f: 2_890,
+  rankGlobal: ranksOf({ s: 504_343, c: 600_100, f: 36_000 }),
   rankCountry: ranksOf({ s: 22_000, c: 21_000, f: 92 }),
 };
 
@@ -185,7 +189,10 @@ export const heldFacts: ShareCardFacts = {
   languages: [languageOf('Go', { rankGlobal: 12, usersGlobal: 400_000, rankCountry: 1, usersCountry: 2_000 })],
 };
 
-/** The longest login, 39 characters, first in Bosnia and Herzegovina by contributions. */
+/**
+ * The longest login, 39 characters, first in Bosnia and Herzegovina by contributions; the second line is the world's
+ * contributions tier, not the country's.
+ */
 export const longFacts: ShareCardFacts = {
   ...baseFacts,
   login: 'a-very-long-github-login-of-39-chars-xy',

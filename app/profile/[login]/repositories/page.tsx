@@ -16,7 +16,7 @@ import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/repositories'>): Promise<Metadata> {
   const { login } = await params;
-  const [user, card] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
+  const [user, { card }] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
 
   if (!user) {
     return {};
@@ -27,10 +27,15 @@ export async function generateMetadata({ params }: PageProps<'/profile/[login]/r
 
 export default async function ProfileRepositories({ params }: PageProps<'/profile/[login]/repositories'>) {
   const { login } = await params;
-  cacheLife('hours');
   cacheTag(profileCacheTag(login));
 
-  const [user, card] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
+  const [user, { card, failed }] = await Promise.all([fetchProfilePageRepositories(login), loadShareCard(login)]);
+  // A page drawn without its share picture, because the read failed, is kept briefly so the picture comes back soon.
+  if (failed) {
+    cacheLife('minutes');
+  } else {
+    cacheLife('hours');
+  }
 
   if (!user) {
     notFound();

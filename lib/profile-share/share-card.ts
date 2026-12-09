@@ -6,6 +6,7 @@ import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
 import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
 import { UserRankProp } from '@/types/ranking.types';
+import { countryInSentence } from '@/utils/country-in-sentence';
 import { getPercentileRank } from '@/utils/get-percentile-rank';
 
 /*
@@ -165,7 +166,7 @@ function listRanks(facts: ShareCardFacts, scope: Scope): Ranked[] {
     if (!rank || !users || !isRankedIn(UserRankProp[list], facts, ranks)) return [];
     const qualifies = scope === 'global' ? rank <= GLOBAL_TOP : rank <= LIST_TOP && rank * LIST_SHARE <= users;
     if (!qualifies) return [];
-    const where = scope === 'global' ? 'in the world' : `in ${facts.country}`;
+    const where = scope === 'global' ? 'in the world' : `in ${countryInSentence(facts.country ?? '')}`;
     return [
       {
         rank,
@@ -202,7 +203,10 @@ function languageRanks(facts: ShareCardFacts, scope: Scope): Ranked[] {
             variant: scope === 'global' ? `lang:${language.name}` : `country-lang:${language.name}`,
             rung: scope === 'global' ? 3 : 4,
             big: `#${formatFull(rank)}`,
-            words: scope === 'global' ? `in ${language.name} worldwide` : `in ${language.name} in ${facts.country}`,
+            words:
+              scope === 'global'
+                ? `in ${language.name} worldwide`
+                : `in ${language.name} in ${countryInSentence(facts.country ?? '')}`,
             size: sizeText(users),
           },
         },
@@ -231,7 +235,7 @@ function bestTier(facts: ShareCardFacts, skip?: string): ShareCardFact | null {
       const share = topShare(rank, users);
       const percentile = getPercentileRank(rank, users);
       if (!share || percentile === null) return [];
-      const where = scope === 'country' ? ` in ${facts.country}` : '';
+      const where = scope === 'country' ? ` in ${countryInSentence(facts.country ?? '')}` : '';
       const fact: ShareCardFact = {
         variant: 'tier',
         rung: 5,

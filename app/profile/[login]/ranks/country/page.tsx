@@ -11,7 +11,7 @@ import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/ranks/country'>): Promise<Metadata> {
   const { login } = await params;
-  const [user, card] = await Promise.all([fetchProfilePageRanks(login, 'country'), loadShareCard(login)]);
+  const [user, { card }] = await Promise.all([fetchProfilePageRanks(login, 'country'), loadShareCard(login)]);
 
   if (!user) {
     return {};
@@ -22,10 +22,15 @@ export async function generateMetadata({ params }: PageProps<'/profile/[login]/r
 
 export default async function ProfileRanks({ params }: PageProps<'/profile/[login]/ranks/country'>) {
   const { login } = await params;
-  cacheLife('hours');
   cacheTag(profileCacheTag(login));
 
-  const [user, card] = await Promise.all([fetchProfilePageRanks(login, 'country'), loadShareCard(login)]);
+  const [user, { card, failed }] = await Promise.all([fetchProfilePageRanks(login, 'country'), loadShareCard(login)]);
+  // A page drawn without its share picture, because the read failed, is kept briefly so the picture comes back soon.
+  if (failed) {
+    cacheLife('minutes');
+  } else {
+    cacheLife('hours');
+  }
 
   return <RanksPage user={user} shareCard={card} />;
 }

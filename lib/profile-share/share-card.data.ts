@@ -50,10 +50,11 @@ export async function loadShareCardFacts(login: string): Promise<ShareCardRead> 
 }
 
 /**
- * A profile's share picture for its pages' link previews: null without one, and when its facts could not be read, so
- * the preview shows the avatar until they can be.
+ * A profile's share picture for its pages' link previews: `card` is null without one, and when its facts could not be
+ * read, so the preview shows the avatar until they can be. A page that sets its own lifetime keeps itself briefly when
+ * `failed`, as the read does, so the picture comes back soon.
  */
-export async function loadShareCard(login: string): Promise<ShareCard | null> {
-  const { facts } = await loadShareCardFacts(login);
-  return facts ? shareCardOf(facts) : null;
+export async function loadShareCard(login: string): Promise<{ card: ShareCard | null; failed: boolean }> {
+  const { facts, failed } = await loadShareCardFacts(login);
+  return { card: facts ? shareCardOf(facts) : null, failed };
 }

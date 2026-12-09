@@ -302,6 +302,14 @@ describe('shareCardOf: the second line and the counts', () => {
     expect(world.second).toMatchObject({ variant: 'tier', words: 'top 2% in Vietnam by followers' });
   });
 
+  it('names a country as the site’s sentences do', () => {
+    const states = { country: 'United States', rankCountry: ranksOf({ s: 40_000, c: 29_000, f: 92 }) };
+    expect(leadText(states)).toBe('#92 in the United States by followers');
+    expect(shareCardLeadText(cardOf(states, { lead: 'tier' }))).toBe(
+      'Legend · top 0.5% in the United States by followers',
+    );
+  });
+
   it('with no tier on the other lists, takes the next fact of the lead’s own rung, else nothing', () => {
     // Lists too small for a tier: only the ranks qualify.
     const small = { country: 'Andorra', tiersCountry: listsOf({ s: 40, c: 60, f: 80 }) };

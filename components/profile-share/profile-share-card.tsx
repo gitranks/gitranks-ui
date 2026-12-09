@@ -14,7 +14,7 @@ import {
   shareCardFactText,
   shareCardFiguresOf,
   shareCardIdentityOf,
-  shareCardSecondSize,
+  shareCardSecondOf,
   shareCardWordsSize,
 } from '@/lib/profile-share/share-card';
 import { CARD_COLORS } from '@/lib/social-card/card-parts';
@@ -84,15 +84,16 @@ function Words({ runs, size }: Readonly<{ runs: { text: string; color: string; w
   );
 }
 
-/** The next fact, smaller: the fact in ink, its list's size in grey; on two lines when it is still too long. */
+/** The next fact, smaller: the fact in ink, its list's size in grey; the fact alone when both would not fit one line. */
 function Second({ fact }: Readonly<{ fact: ShareCardFact }>) {
+  const { size, withListSize } = shareCardSecondOf(fact);
   return (
     <div style={{ display: 'flex', marginTop: 20, maxWidth: SHARE_CARD_INNER_WIDTH }}>
       <Words
-        size={shareCardSecondSize(fact)}
+        size={size}
         runs={[
           { text: shareCardFactText(fact), color: CARD_COLORS.ink, weight: 600 },
-          { text: `· ${fact.size}`, color: CARD_COLORS.muted },
+          ...(withListSize ? [{ text: `· ${fact.size}`, color: CARD_COLORS.muted }] : []),
         ]}
       />
     </div>

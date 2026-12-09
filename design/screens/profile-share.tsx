@@ -186,7 +186,7 @@ export const PROFILE_SHARE_SCREENS: Screen[] = [
               <div className="flex flex-wrap items-start" style={{ gap: '44px 32px' }}>
                 <Framed
                   title="The longest login and a long country"
-                  caption="39 characters: the login steps down to 24px with a smaller avatar; the words take two lines. The tier under it is the world’s contributions list, not the country’s."
+                  caption="A login too wide for the centre square steps down by its width, here to 24px with a smaller avatar; the words take two lines. The tier under it is the world’s contributions list, not the country’s."
                   facts={longFacts}
                 />
                 <Framed

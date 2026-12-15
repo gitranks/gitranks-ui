@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, Share } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -72,6 +72,11 @@ export function SharePanel({
 }: SharePanelProps) {
   const id = useId();
   const [all, setAll] = useState(expanded);
+  // Pressed, "Show more" leaves the page; the focus goes to the first lead it showed, not to the dialog itself.
+  const [shownMore, setShownMore] = useState(false);
+  useEffect(() => {
+    if (shownMore) document.getElementById(`${id}-${FIRST_LEADS}`)?.focus();
+  }, [shownMore, id]);
   const Title = dialog ? DialogTitle : 'h2';
   const Line = dialog ? DialogDescription : 'p';
   const shown = all || options.length <= FIRST_LEADS + 1 ? options : options.slice(0, FIRST_LEADS);
@@ -128,7 +133,10 @@ export function SharePanel({
           {hidden > 0 && (
             <button
               type="button"
-              onClick={() => setAll(true)}
+              onClick={() => {
+                setAll(true);
+                setShownMore(true);
+              }}
               className="min-h-9 w-fit cursor-pointer text-sm font-medium text-link underline-offset-4 hover:underline max-sm:min-h-11"
             >
               Show {hidden} more

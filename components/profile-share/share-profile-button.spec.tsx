@@ -98,6 +98,10 @@ describe("a profile's Share", () => {
     expect(radioOf('#6 in Rust in Vietnam')).toBeUndefined();
     await click(buttonOf('Show 4 more'));
     expect(radioOf('#6 in Rust in Vietnam')).toBeDefined();
+    // The focus lands on the first lead the button showed, not on the dialog.
+    expect(document.activeElement).toBe(
+      document.querySelectorAll('[role=radiogroup][aria-labelledby] button[role=radio]')[4],
+    );
     act(() => root.unmount());
     root = createRoot(host);
     await open(numbersFacts);

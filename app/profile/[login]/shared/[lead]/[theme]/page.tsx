@@ -1,11 +1,13 @@
 'use cache';
 
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
+import { redirect } from 'next/navigation';
 
 import { overviewRoute } from '../../../components/overview-route';
 import { buildProfileTabSEO } from '../../../seo';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
 import { sharedChoiceOf } from '@/lib/profile-share/paths';
+import { shareCardLinkOf } from '@/lib/profile-share/share-card';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
 
 // A profile opened by a link that chose its picture, `/profile/<login>?card=<lead>&theme=dark`: the overview as it is,
@@ -35,6 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SharedProfilePage({ params }: Props) {
-  const { login } = await params;
+  const { login, lead, theme } = await params;
+  const choice = sharedChoiceOf(lead, theme);
+  const { card } = await loadShareCard(login, choice);
+  // A lead the profile does not have, made up or no longer true, or the automatic one by name, is sent to the link the
+  // profile does have, so no such lead keeps a page of its own.
+  if (card && choice.lead && card.chosen !== choice.lead) {
+    redirect(shareCardLinkOf(card) as Route);
+  }
   return overviewRoute(login, 'global');
 }

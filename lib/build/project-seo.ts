@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { buildProjectPath, buildStepPath } from './paths';
+import { buildShareUrlOf } from './project-share';
 import { type BuildSharedRow, personCardUrlOf, personPreviewOf, projectCardUrlOf, stepCardUrlOf } from './share-card';
 import { stepDescriptionOf } from './step-page';
 import type { BuildProjectPage, BuildStepPage } from './types';
@@ -31,7 +32,8 @@ type MetadataProject = Pick<
 /**
  * A project's page for search engines and link previews: its name, its line, its own address, and its picture. Shared
  * as a person's build (`?by=<login>`, with the Built row of their public Skills page for the project), the preview is
- * that build's: "octocat built an MCP server". The canonical is the project's page either way.
+ * that build's: "octocat built an MCP server", at that link's own address (`og:url`), or a network would read the
+ * project's page instead. The canonical is the project's page either way.
  */
 export function buildProjectMetadata(
   project: MetadataProject,
@@ -41,6 +43,7 @@ export function buildProjectMetadata(
     title: project.name,
     description: project.line,
     path: buildProjectPath(project.slug),
+    previewPath: person ? buildShareUrlOf(project.slug, person.login) : undefined,
   });
   if (person) {
     return withBuildPreview(metadata, {

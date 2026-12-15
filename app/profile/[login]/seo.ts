@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 
 import { RANK_NAME } from '@/badge/badge.consts';
-import { type ShareCard, shareCardAltOf, shareCardLeadText, shareCardUrlOf } from '@/lib/profile-share/share-card';
+import {
+  type ShareCard,
+  shareCardAltOf,
+  shareCardLeadText,
+  shareCardLinkOf,
+  shareCardUrlOf,
+} from '@/lib/profile-share/share-card';
 import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
@@ -252,7 +258,8 @@ function buildTabSpecificJsonLd(
 
 /**
  * Metadata for a profile tab and the JSON-LD to render on it. `card` is the profile's share picture
- * (`shareCardOf`), the same on every tab; null shows the avatar.
+ * (`shareCardOf`), the same on every tab; null shows the avatar. A picture a link chose makes the preview that link's
+ * own (`og:url`), or a network would read the plain page's instead; the canonical stays the plain page.
  */
 export function buildProfileTabSEO(
   tab: Tab,
@@ -290,6 +297,7 @@ export function buildProfileTabSEO(
         title,
         description,
         path,
+        previewPath: tab === 'overview' && scope === 'global' && card ? shareCardLinkOf(card) : undefined,
         images: entityPreviewImages(images),
         previewDescription: buildPreviewDescription(tab, data, where, card, description),
         openGraphType: 'profile',

@@ -2,13 +2,15 @@ import type { PropsWithChildren } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { fetchProfilePageOverview, cacheLife, cacheTag } = vi.hoisted(() => ({
+const { fetchProfilePageOverview, loadShareCardFacts, cacheLife, cacheTag } = vi.hoisted(() => ({
   fetchProfilePageOverview: vi.fn(),
+  loadShareCardFacts: vi.fn(async () => ({ facts: null, failed: false })),
   cacheLife: vi.fn(),
   cacheTag: vi.fn(),
 }));
 vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/graphql/helpers/fetch-profile-page-overview', () => ({ fetchProfilePageOverview }));
+vi.mock('@/lib/profile-share/share-card.data', () => ({ loadShareCardFacts }));
 // The columns are drawn by their own specs; this one reads which column the tab's content, found or not, sits in.
 vi.mock('../components/layout-left-column', () => ({
   LayoutLeftColumn: ({ user, children }: PropsWithChildren<{ user: { name: string; login: string } }>) => (
@@ -55,6 +57,12 @@ describe("a Skills address's layout", () => {
     await draw('octocat');
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith('profile:octocat');
     expect(cacheLife).toHaveBeenCalledExactlyOnceWith('hours');
+  });
+
+  it('keeps a column drawn without its Share button, because the read failed, for minutes', async () => {
+    loadShareCardFacts.mockResolvedValueOnce({ facts: null, failed: true });
+    await draw('octocat');
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith('minutes');
   });
 
   it('keeps the avatar and the login for a login with no profile here', async () => {

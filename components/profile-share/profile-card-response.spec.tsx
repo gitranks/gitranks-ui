@@ -13,6 +13,7 @@ import {
   numbersThreeFacts,
   tierFacts,
 } from '@/lib/profile-share/__fixtures__/share-card';
+import { profileCardPath } from '@/lib/profile-share/paths';
 import { type ShareCard, type ShareCardFacts, shareCardOf, shareCardUrlOf } from '@/lib/profile-share/share-card';
 import type { ShareCardRead } from '@/lib/profile-share/share-card.data';
 
@@ -61,6 +62,15 @@ describe("a profile's share picture", () => {
     expect(text(one)).not.toContain('Top language');
   });
 
+  it('is the same picture in dark, in the dark colours alone', () => {
+    const draw = (theme: 'light' | 'dark') =>
+      renderToStaticMarkup(<ProfileShareCard card={shareCardOf(globalFacts, { theme }) as ShareCard} avatar={null} />);
+    expect(text(draw('dark'))).toBe(text(draw('light')));
+    expect(draw('dark')).toContain('#18181b');
+    expect(draw('light')).not.toContain('#18181b');
+    expect(draw('dark')).not.toMatch(/#fff(?:fff)?\b/i);
+  });
+
   it('draws the avatar it is given, a grey disk without one', () => {
     const avatar = 'data:image/png;base64,AAAA';
     expect(renderToStaticMarkup(<ProfileShareCard card={cardOf(globalFacts)} avatar={avatar} />)).toContain(
@@ -104,14 +114,38 @@ describe('the picture’s address', () => {
       ['minh-nguyen', '?v=old'],
       ['minh-nguyen', `${version}&x=1`],
       ['minh-nguyen', `?x=1&${version.slice(1)}`],
-      ['minh-nguyen', `?lead=country-s&${version.slice(1)}`],
-      ['minh-nguyen', `?theme=dark&${version.slice(1)}`],
+      // The automatic lead by name, and leads this profile does not have.
+      ['minh-nguyen', `?lead=global-s&${version.slice(1)}`],
+      ['minh-nguyen', `?lead=global-f&${version.slice(1)}`],
+      ['minh-nguyen', '?lead=lang:Rust'],
+      ['minh-nguyen', `?theme=light&${version.slice(1)}`],
       ['Minh-Nguyen', version],
     ]) {
       const response = await profileCardResponse(login, search, reading(globalFacts), png);
       expect(response.status, `${login}${search}`).toBe(308);
       expect(response.headers.get('location')).toBe(url);
       expect(response.headers.get('cache-control')).toBe('private, no-store');
+    }
+  });
+
+  it('draws a chosen lead and dark under their own address, and sends the rest there', async () => {
+    for (const choice of [{ lead: 'country-s' }, { theme: 'dark' }, { lead: 'numbers', theme: 'dark' }]) {
+      const card = shareCardOf(globalFacts, choice) as ShareCard;
+      let drawn: ShareCard | null = null;
+      const response = await profileCardResponse('minh-nguyen', versionOf(card), reading(globalFacts), async (c) => {
+        drawn = c;
+        return png();
+      });
+      expect(response.status).toBe(200);
+      expect(drawn).toEqual(card);
+
+      // What the dialog asks for, with no version; and the automatic picture's version under the choice.
+      const bare = profileCardPath('minh-nguyen', { lead: card.chosen, theme: card.theme });
+      const search = bare.slice(bare.indexOf('?'));
+      for (const asked of [search, `${search}&${versionOf(cardOf(globalFacts)).slice(1)}`]) {
+        const sent = await profileCardResponse('minh-nguyen', asked, reading(globalFacts), png);
+        expect([sent.status, sent.headers.get('location')], asked).toEqual([308, shareCardUrlOf(card)]);
+      }
     }
   });
 

@@ -22,6 +22,7 @@ import {
 } from './profile-page-backbone';
 import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
 import { LinkPendingStatus } from '@/components/navigation-progress/navigation-progress';
+import { ShareProfile } from '@/components/profile-share/share-profile';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
@@ -84,6 +85,7 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ user, children, cl
               icon={<FaGithub aria-hidden />}
             />
           </ActionRow>
+          <ShareProfile login={user.login} />
         </ActionsContainer>
         <DetailsContainer>
           <div className="flex flex-col gap-1.5">

@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { type ShareCard, type ShareCardFacts, shareCardOf } from './share-card';
+import { type ShareCard, type ShareCardChoice, type ShareCardFacts, shareCardOf } from './share-card';
 import { toRanks, toTierLists } from '@/badge/v3/load';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { ProfileShareCardDocument, type ProfileShareCardQuery } from '@/types/generated/graphql';
@@ -52,9 +52,12 @@ export async function loadShareCardFacts(login: string): Promise<ShareCardRead> 
 /**
  * A profile's share picture for its pages' link previews: `card` is null without one, and when its facts could not be
  * read, so the preview shows the avatar until they can be. A page that sets its own lifetime keeps itself briefly when
- * `failed`, as the read does, so the picture comes back soon.
+ * `failed`, as the read does, so the picture comes back soon. `choice` is what the link asks for.
  */
-export async function loadShareCard(login: string): Promise<{ card: ShareCard | null; failed: boolean }> {
+export async function loadShareCard(
+  login: string,
+  choice?: ShareCardChoice,
+): Promise<{ card: ShareCard | null; failed: boolean }> {
   const { facts, failed } = await loadShareCardFacts(login);
-  return { card: facts ? shareCardOf(facts) : null, failed };
+  return { card: facts ? shareCardOf(facts, choice) : null, failed };
 }

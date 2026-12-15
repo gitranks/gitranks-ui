@@ -76,6 +76,7 @@ describe("a person's build", () => {
       'octocat built an MCP server · GitRanks Build',
     );
     expect(metadata.openGraph).toMatchObject({
+      url: 'https://example.test/build/mcp-server?by=octocat',
       title: 'octocat built an MCP server · GitRanks Build',
       description: 'Built step by step with their own AI agent, and repeated a week later. Build one yourself.',
       images: [

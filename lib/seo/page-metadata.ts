@@ -13,6 +13,8 @@ type PageMetadataInput = {
   description: string;
   /** Canonical path with URI-encoded segments; resolved against the root `metadataBase`. */
   path: string;
+  /** The address the link preview is of, where it differs from the canonical: a link that chose its own preview. */
+  previewPath?: string;
   /** Absolute image URLs for link previews. */
   images?: PreviewImage[];
   /** The link preview's description where it differs from the search description; the same by default. */
@@ -33,6 +35,7 @@ export function pageMetadata({
   title,
   description,
   path,
+  previewPath = path,
   images,
   previewDescription = description,
   openGraphType = 'website',
@@ -42,7 +45,7 @@ export function pageMetadata({
   const openGraph = {
     siteName: SITE_NAME,
     locale: 'en_US',
-    url: path,
+    url: previewPath,
     title: previewTitle,
     description: previewDescription,
     images,

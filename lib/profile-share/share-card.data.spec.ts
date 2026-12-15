@@ -44,6 +44,11 @@ describe("a profile's share read", () => {
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith('profile:octocat');
   });
 
+  it('draws the picture a link asks for', async () => {
+    graphqlDirect.mockResolvedValueOnce({ user });
+    expect((await data.loadShareCard('OctoCat', { lead: null, theme: 'dark' })).card?.theme).toBe('dark');
+  });
+
   it('answers a picture for a profile, and none for a failed read', async () => {
     graphqlDirect.mockResolvedValueOnce({ user });
     const { card, failed } = await data.loadShareCard('OctoCat');

@@ -3,7 +3,7 @@ import 'server-only';
 import { ProfileShareCard } from './profile-share-card';
 import { fetchAvatar } from '@/badge/v3/avatars';
 import { LESSON_CARD_HEADERS } from '@/components/learn/share/lesson-card-response';
-import { type ShareCard, shareCardOf, shareCardUrlOf, shareCardVersionOf } from '@/lib/profile-share/share-card';
+import { type ShareCard, shareCardOf, shareCardUrlOf } from '@/lib/profile-share/share-card';
 import type { ShareCardRead } from '@/lib/profile-share/share-card.data';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 import { isGithubLogin } from '@/utils/profile-refresh';
@@ -32,8 +32,9 @@ export async function drawProfileCard(card: ShareCard): Promise<Uint8Array<Array
 
 /**
  * `/profile/<login>/card.png`: the picture a posted link to a profile shows, drawn under exactly the login as GitRanks
- * stores it and `?v=<version>`; any other spelling or query is a 308 to its current address, so no query makes it draw
- * again. Not found for anything that is not a login, no profile, or a profile with nothing to draw; 503 when it cannot
+ * stores it and `?v=<version>`, with `lead=<id>` and `theme=dark` before it when a link chose them. Any other spelling
+ * or query is a 308 to its current address (the automatic picture's for a lead this profile does not have), so no query
+ * makes it draw again. Not found for anything that is not a login, no profile, or a profile with nothing to draw; 503 when it cannot
  * be read or drawn. Kept as a lesson's picture is.
  */
 export async function profileCardResponse(
@@ -50,10 +51,12 @@ export async function profileCardResponse(
     return unavailable();
   }
   if (found.failed) return unavailable();
-  const card = found.facts ? shareCardOf(found.facts) : null;
+  const asked = new URLSearchParams(search);
+  const card = found.facts ? shareCardOf(found.facts, { lead: asked.get('lead'), theme: asked.get('theme') }) : null;
   if (!card) return notFound();
-  if (login !== card.login || search !== `?v=${shareCardVersionOf(card)}`) {
-    return new Response(null, { status: 308, headers: { Location: shareCardUrlOf(card), ...NOT_KEPT } });
+  const url = shareCardUrlOf(card);
+  if (login !== card.login || search !== url.slice(url.indexOf('?'))) {
+    return new Response(null, { status: 308, headers: { Location: url, ...NOT_KEPT } });
   }
   try {
     return new Response(await draw(card), { headers: LESSON_CARD_HEADERS });

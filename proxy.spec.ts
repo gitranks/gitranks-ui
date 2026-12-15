@@ -222,6 +222,31 @@ describe('proxy', () => {
       });
     });
 
+    describe("a profile's link that chose its picture", () => {
+      const LINK = '/profile/octocat?card=country-s&theme=dark';
+      const SHARED = 'https://gitranks.com/profile/octocat/shared/country-s/dark?card=country-s&theme=dark';
+
+      it('is the profile with that picture in its preview, with the headers a profile has', async () => {
+        const signedOut = await proxy(request(undefined, LINK), event);
+        expect(signedOut?.headers.get('x-middleware-rewrite')).toBe(SHARED);
+        expect(signedOut?.headers.get('cache-control')).toBe(ENTITY_PAGE_CACHE_CONTROL);
+
+        const signedIn = await proxy(request(SIGNED_IN, LINK), event);
+        expect(signedIn?.headers.get('x-middleware-rewrite')).toBe(SHARED);
+        expect(signedIn?.headers.get('cache-control')).toBe('private, no-cache');
+        expect(withSession).not.toHaveBeenCalled();
+      });
+
+      it('is the plain profile when it chooses nothing, and a 404 by the path it is drawn at', async () => {
+        const plain = await proxy(request(undefined, '/profile/octocat?card=nope'), event);
+        expect(plain?.headers.get('x-middleware-rewrite')).toBeNull();
+        const own = await proxy(request(undefined, '/profile/octocat/shared/country-s/dark'), event);
+        expect(own?.headers.get('x-middleware-rewrite')).toBe('https://gitranks.com/_404');
+        const impossible = await proxy(request(undefined, '/profile/-x?card=tier'), event);
+        expect(impossible?.headers.get('x-middleware-rewrite')).toBe('https://gitranks.com/_404');
+      });
+    });
+
     it('names the tabbed Overview for a repository page alone', () => {
       expect(repoOverviewRewriteOf('/repo/facebook/react')).toBe('/repo/facebook/react/overview');
       expect(repoOverviewRewriteOf('/repo/facebook/react/')).toBe('/repo/facebook/react/overview');

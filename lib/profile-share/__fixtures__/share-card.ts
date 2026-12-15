@@ -89,6 +89,16 @@ export const globalFacts: ShareCardFacts = {
   rankCountry: ranksOf({ s: 3, c: 900, f: 1_100 }),
 };
 
+/** Strong on many lists: a lead from every rung, eight in all, the world's stars first. */
+export const manyFacts: ShareCardFacts = {
+  ...globalFacts,
+  rankCountry: ranksOf({ s: 3, c: 900, f: 88 }),
+  languages: [
+    languageOf('TypeScript', { rankGlobal: 41, rankCountry: 2, usersGlobal: 610_000, usersCountry: 9_800 }),
+    languageOf('Rust', { rankGlobal: 9_200, rankCountry: 6, usersGlobal: 88_000, usersCountry: 1_200 }),
+  ],
+};
+
 /**
  * #92 of 52,100 in Vietnam by followers, and #36,000 worldwide by followers: the second line is that list's tier, never
  * Vietnam's followers again.

@@ -67,6 +67,9 @@ const overview = (user: ProfileUser, badgeFacts: UserFacts, extras = strongExtra
   </ProfileFrame>
 );
 
+/** The strong profile's overview, for the boards that draw a dialog over it. */
+export const strongOverview = overview(strongProfile, strongBadges);
+
 /** The block alone, at the overview's width: it loads in the browser, so the overview boards never show it. */
 const alone = (block: React.ReactNode) => <div className="mx-auto max-w-7xl px-4 py-6">{block}</div>;
 

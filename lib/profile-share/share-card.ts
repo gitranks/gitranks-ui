@@ -1,4 +1,4 @@
-import { profileCardPath } from './paths';
+import { profileCardPath, profileSharePath } from './paths';
 import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import type { TierTable, UserListFacts } from '@/badge/v3/facts';
@@ -83,12 +83,21 @@ export type ShareCard = {
   numbers: ShareCardCount[];
   /** Every fact that may lead this profile's picture, in rung order: the automatic lead first. */
   variants: ShareCardVariant[];
+  /** The lead a link chose instead of the automatic one; null when the automatic one leads. */
+  chosen: ShareCardVariant | null;
+  theme: ShareCardTheme;
   /** The profile's address, as the picture prints it. */
   address: string;
 };
 
-/** The choice a link carries; a lead that does not qualify is ignored. */
-export type ShareCardChoice = { lead?: string | null };
+/** The picture's colours: light, or dark when a link asks for it. */
+export type ShareCardTheme = 'light' | 'dark';
+
+/** A fact the picture may lead with, as the Share dialog lists it: its id in a link, and its words. */
+export type ShareCardOption = { variant: ShareCardVariant; label: string };
+
+/** The choice a link carries; a lead that does not qualify is ignored, and any theme but dark is light. */
+export type ShareCardChoice = { lead?: string | null; theme?: string | null };
 
 /** A world rank leads from here up. */
 const GLOBAL_TOP = 1_000;
@@ -277,14 +286,10 @@ export const shareCardLeadText = (card: Pick<ShareCard, 'lead'>) =>
 /** The address printed on the picture: the profile, without the scheme. */
 export const shareCardAddressOf = (login: string) => `gitranks.com/profile/${login}`;
 
-/**
- * A profile's picture: the strongest fact leads, the best fact of the nearest rung below it comes second (else the
- * next of its own rung; never the lead's own list again), and the counts close it. A chosen lead that qualifies leads instead. Null when the profile
- * has no count above zero: no picture, the avatar instead.
- */
-export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): ShareCard | null {
+/** The facts that qualify, rung by rung, the best first in each. */
+function rungsOf(facts: ShareCardFacts): ShareCardFact[][] {
   const tier = bestTier(facts);
-  const rungs: ShareCardFact[][] = [
+  return [
     listRanks(facts, 'global'),
     listRanks(facts, 'country'),
     languageRanks(facts, 'global'),
@@ -292,6 +297,27 @@ export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): Sh
   ]
     .map((ranked) => ranked.map(({ fact }) => fact))
     .concat([tier ? [tier] : []]);
+}
+
+/** Every lead this profile's picture may have, the automatic one first; empty for a profile with no picture. */
+export function shareCardOptionsOf(facts: ShareCardFacts): ShareCardOption[] {
+  const counts = countsOf(facts);
+  if (!counts.length) return [];
+  return [
+    ...rungsOf(facts)
+      .flat()
+      .map((fact): ShareCardOption => ({ variant: fact.variant, label: shareCardFactText(fact) })),
+    { variant: 'numbers', label: shareCardCountsText(counts) },
+  ];
+}
+
+/**
+ * A profile's picture: the strongest fact leads, the best fact of the nearest rung below it comes second (else the
+ * next of its own rung; never the lead's own list again), and the counts close it. A chosen lead that qualifies leads
+ * instead. Null when the profile has no count above zero: no picture, the avatar instead.
+ */
+export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): ShareCard | null {
+  const rungs = rungsOf(facts);
   const counts = countsOf(facts);
   const numbers: ShareCardNumbers | null = counts.length
     ? { variant: 'numbers', counts, topLanguage: facts.languages[0]?.name ?? null }
@@ -310,6 +336,8 @@ export function shareCardOf(facts: ShareCardFacts, choice?: ShareCardChoice): Sh
     second: lead.variant === 'numbers' ? null : secondOf(secondRungsOf(facts, rungs, lead), lead),
     numbers: lead.variant === 'numbers' ? [] : counts,
     variants,
+    chosen: lead.variant === variants[0] ? null : lead.variant,
+    theme: choice?.theme === 'dark' ? 'dark' : 'light',
     address: shareCardAddressOf(facts.login),
   };
 }
@@ -476,9 +504,16 @@ export function shareCardVersionOf(card: ShareCard): string {
       ...factLines(card.second),
       shareCardCountsText(card.numbers),
       card.address,
+      // Light adds nothing, so a light picture's version is the one it had before there was a dark one.
+      ...(card.theme === 'dark' ? ['dark'] : []),
     ].join('\n'),
   );
 }
 
-/** The picture under its one current address. */
-export const shareCardUrlOf = (card: ShareCard) => `${profileCardPath(card.login)}?v=${shareCardVersionOf(card)}`;
+/** The picture under its one current address: its choice, when it is not the automatic one in light, and its version. */
+export const shareCardUrlOf = (card: ShareCard) =>
+  profileCardPath(card.login, { lead: card.chosen, theme: card.theme }, shareCardVersionOf(card));
+
+/** The link whose preview is this picture: the plain profile for the automatic one in light. */
+export const shareCardLinkOf = (card: ShareCard) =>
+  profileSharePath(card.login, { lead: card.chosen, theme: card.theme });

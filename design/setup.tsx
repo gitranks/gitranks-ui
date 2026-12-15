@@ -111,6 +111,15 @@ vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
 }));
 // The badge preview draws itself on the server, as the boards are drawn.
 vi.mock('server-only', () => ({}));
+// Share in a profile's left column: every profile has a picture to share.
+vi.mock('@/lib/profile-share/share-card.data', async () => {
+  const { globalFacts } = await import('@/lib/profile-share/__fixtures__/share-card');
+  const { shareCardOf } = await import('@/lib/profile-share/share-card');
+  return {
+    loadShareCardFacts: async (login: string) => ({ facts: { ...globalFacts, login }, failed: false }),
+    loadShareCard: async (login: string) => ({ card: shareCardOf({ ...globalFacts, login }), failed: false }),
+  };
+});
 vi.mock('@/lib/workspace/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/runs.data', async () => (await import('./inert')).inert());

@@ -4,6 +4,7 @@ import { LayoutLeftColumn } from '../components/layout-left-column';
 import { SkillsLoginColumn } from '../components/skills-missing-screen';
 import { SkillsOwnerProvider } from '../components/skills-owner';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
+import { loadShareCardFacts } from '@/lib/profile-share/share-card.data';
 import { loginFromPath } from '@/utils/login-from-path';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
@@ -17,10 +18,15 @@ import { profileCacheTag } from '@/utils/profile-refresh';
 export default async function SkillsLayout({ children, params }: LayoutProps<'/profile/[login]/skills'>) {
   'use cache';
   const { login } = await params;
-  cacheLife('hours');
   cacheTag(profileCacheTag(login));
 
-  const user = await fetchProfilePageOverview(login);
+  const [user, { failed }] = await Promise.all([fetchProfilePageOverview(login), loadShareCardFacts(login)]);
+  // A column drawn without its Share button, because the read failed, is kept briefly so the button comes back soon.
+  if (failed) {
+    cacheLife('minutes');
+  } else {
+    cacheLife('hours');
+  }
   const content = <SkillsOwnerProvider login={loginFromPath(login)}>{children}</SkillsOwnerProvider>;
   if (!user) return <SkillsLoginColumn login={loginFromPath(login)}>{content}</SkillsLoginColumn>;
   return <LayoutLeftColumn user={user}>{content}</LayoutLeftColumn>;

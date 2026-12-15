@@ -54,6 +54,14 @@ describe('a profile opened by a link that chose its picture', () => {
     expect(overviewRoute).not.toHaveBeenCalled();
   });
 
+  it('sends any lead of a profile with no picture to its own link', async () => {
+    vi.mocked(loadShareCard).mockResolvedValue({ card: null, failed: true });
+    await expect(SharedProfilePage(propsOf('lang%3AGo', 'dark'))).rejects.toMatchObject({
+      digest: expect.stringContaining(';/profile/minh-nguyen?theme=dark;'),
+    });
+    expect(overviewRoute).not.toHaveBeenCalled();
+  });
+
   it('has no tags of its own without a profile, and is the overview itself', async () => {
     vi.mocked(fetchProfilePageOverview).mockResolvedValue(null);
     vi.mocked(loadShareCard).mockResolvedValue({ card: null, failed: false });

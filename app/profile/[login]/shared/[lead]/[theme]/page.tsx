@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { overviewRoute } from '../../../components/overview-route';
 import { buildProfileTabSEO } from '../../../seo';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
-import { sharedChoiceOf } from '@/lib/profile-share/paths';
+import { profileSharePath, sharedChoiceOf } from '@/lib/profile-share/paths';
 import { shareCardLinkOf } from '@/lib/profile-share/share-card';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
 
@@ -39,11 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SharedProfilePage({ params }: Props) {
   const { login, lead, theme } = await params;
   const choice = sharedChoiceOf(lead, theme);
-  const { card } = await loadShareCard(login, choice);
+  const [user, { card }] = await Promise.all([fetchProfilePageOverview(login), loadShareCard(login, choice)]);
   // A lead the profile does not have, made up or no longer true, or the automatic one by name, is sent to the link the
-  // profile does have, so no such lead keeps a page of its own.
-  if (card && choice.lead && card.chosen !== choice.lead) {
-    redirect(shareCardLinkOf(card) as Route);
+  // profile does have, so no such lead keeps a page of its own; so is any lead of a profile with no picture, or while
+  // its facts cannot be read. A missing profile stays a 404.
+  if (user && choice.lead && card?.chosen !== choice.lead) {
+    redirect(
+      (card
+        ? shareCardLinkOf(card)
+        : profileSharePath(user.login, { theme: choice.theme === 'dark' ? 'dark' : null })) as Route,
+    );
   }
   return overviewRoute(login, 'global');
 }

@@ -15,6 +15,8 @@ vi.mock('next-auth/react', () => ({
   signIn: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
+// Share reads the profile's share facts on the server, and draws no image on the page.
+vi.mock('@/components/profile-share/share-profile', () => ({ ShareProfile: () => null }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
   usePathname: () => '/',

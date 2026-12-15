@@ -11,6 +11,7 @@ import {
   languageOf,
   listsOf,
   longFacts,
+  manyFacts,
   numbersFacts,
   numbersOneFacts,
   numbersThreeFacts,
@@ -32,7 +33,9 @@ import {
   shareCardFiguresWidthOf,
   shareCardIdentityOf,
   shareCardLeadText,
+  shareCardLinkOf,
   shareCardOf,
+  shareCardOptionsOf,
   shareCardSecondOf,
   shareCardUrlOf,
   shareCardVersionOf,
@@ -429,6 +432,31 @@ describe('shareCardOf: the second line and the counts', () => {
     expect((shareCardOf(globalFacts, { lead: 'numbers' }) as ShareCard).lead.variant).toBe('numbers');
     expect((shareCardOf(globalFacts, { lead: 'global-f' }) as ShareCard).lead.variant).toBe('global-s');
   });
+
+  it('says which lead was chosen: none when the automatic one leads, asked for by name too', () => {
+    const chosenOf = (lead?: string) => (shareCardOf(globalFacts, { lead }) as ShareCard).chosen;
+    expect(chosenOf('country-s')).toBe('country-s');
+    expect(chosenOf('numbers')).toBe('numbers');
+    for (const lead of [undefined, 'global-s', 'global-f', 'nope']) expect(chosenOf(lead)).toBeNull();
+    expect((shareCardOf(numbersFacts, { lead: 'numbers' }) as ShareCard).chosen).toBeNull();
+  });
+
+  it('lists its leads for the dialog in the card’s words, the automatic one first and the counts last', () => {
+    expect(shareCardOptionsOf(manyFacts)).toEqual([
+      { variant: 'global-s', label: '#850 in the world by stars' },
+      { variant: 'country-s', label: '#3 in Vietnam by stars' },
+      { variant: 'country-f', label: '#88 in Vietnam by followers' },
+      { variant: 'lang:TypeScript', label: '#41 in TypeScript worldwide' },
+      { variant: 'country-lang:TypeScript', label: '#2 in TypeScript in Vietnam' },
+      { variant: 'country-lang:Rust', label: '#6 in Rust in Vietnam' },
+      { variant: 'tier', label: 'Legend · top 0.01% in Vietnam by stars' },
+      { variant: 'numbers', label: '18.4k stars · 2,310 contribution stars · 1,204 followers' },
+    ]);
+    for (const facts of [manyFacts, globalFacts, languageFacts, numbersFacts]) {
+      expect(shareCardOptionsOf(facts).map(({ variant }) => variant)).toEqual(shareCardOf(facts)?.variants);
+    }
+    expect(shareCardOptionsOf({ ...numbersOneFacts, s: 0 })).toEqual([]);
+  });
 });
 
 describe('the words, the type and the address', () => {
@@ -514,5 +542,23 @@ describe('the words, the type and the address', () => {
     ]) {
       expect(shareCardVersionOf(shareCardOf(changed) as ShareCard)).not.toBe(shareCardVersionOf(card));
     }
+  });
+
+  it('carries a chosen lead and dark in its address and its link, each with its own version', () => {
+    const versions = new Set<string>();
+    for (const [choice, query, link] of [
+      [{}, '?', ''],
+      [{ lead: 'global-s', theme: 'light' }, '?', ''],
+      [{ lead: 'country-s' }, '?lead=country-s&', '?card=country-s'],
+      [{ theme: 'dark' }, '?theme=dark&', '?theme=dark'],
+      [{ lead: 'country-s', theme: 'dark' }, '?lead=country-s&theme=dark&', '?card=country-s&theme=dark'],
+      [{ lead: 'nope', theme: 'blue' }, '?', ''],
+    ] as const) {
+      const card = shareCardOf(globalFacts, choice) as ShareCard;
+      versions.add(shareCardVersionOf(card));
+      expect(shareCardUrlOf(card)).toBe(`/profile/minh-nguyen/card.png${query}v=${shareCardVersionOf(card)}`);
+      expect(shareCardLinkOf(card)).toBe(`/profile/minh-nguyen${link}`);
+    }
+    expect(versions.size).toBe(4);
   });
 });

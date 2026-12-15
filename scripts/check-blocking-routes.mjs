@@ -12,6 +12,8 @@ export const BLOCKING_ROUTES = [
   '/profile/[login]',
   // A person's Skills tab: its "no Skills page" end answers 404.
   '/profile/[login]/skills',
+  // A profile opened by a link that chose its picture.
+  '/profile/[login]/shared/[lead]/[theme]',
   '/org/[login]',
   '/insights/[id]',
   '/repos/language/[language]/[page]',

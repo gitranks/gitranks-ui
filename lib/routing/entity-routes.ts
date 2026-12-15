@@ -1,5 +1,6 @@
 import { packageMarkdownNameOf } from '@/lib/packages/package-paths';
 import { isRegistryId, nameOfSegments } from '@/lib/packages/registries';
+import { isSharedProfilePath } from '@/lib/profile-share/paths';
 import { isGithubLogin } from '@/lib/routing/ranking-routes';
 
 /** A post's id as its links carry it: a 24-character hex object id. */
@@ -38,6 +39,7 @@ export function isImpossibleEntityPath(pathname: string): boolean {
 
   switch (section) {
     case 'profile':
+      return !isGithubLogin(first) || isSharedProfilePath(pathname);
     case 'org':
       return !isGithubLogin(first);
     case 'insights':

@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
+import { OverviewTab } from './overview-tab';
 import { OwnerTab } from './owner-tab';
 import { SkillsTab } from './skills-tab';
 import { Header } from '@/components/header/header';
@@ -14,9 +15,7 @@ export const ProfileFrame: FC<{ login: string; children: ReactNode }> = ({ login
   <>
     <Header title={login} />
     <TabsBar className="mb-4">
-      <Tab href={`/profile/${login}`} pathnames={[`/profile/${login}`, `/profile/${login}/country`]}>
-        Overview
-      </Tab>
+      <OverviewTab login={login} />
       <Tab href={`/profile/${login}/ranks`}>Ranks</Tab>
       <Tab href={`/profile/${login}/repositories`}>Repositories</Tab>
       <Tab href={`/profile/${login}/languages`}>Languages</Tab>

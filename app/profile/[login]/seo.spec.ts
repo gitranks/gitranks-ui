@@ -101,6 +101,23 @@ describe('buildProfileTabSEO', () => {
       }
     });
 
+    it("makes a link that chose its picture the preview's own address, the canonical still the plain page", () => {
+      const chosen = shareCardOf(
+        { ...globalFacts, login: 'Octo-Cat' },
+        { lead: 'country-s', theme: 'dark' },
+      ) as ShareCard;
+      const { metadata } = buildProfileTabSEO('overview', ranked(), chosen);
+      const image = `https://gitranks.test/profile/Octo-Cat/card.png?lead=country-s&theme=dark&v=${shareCardVersionOf(chosen)}`;
+      expect(metadata.alternates?.canonical).toBe('/profile/Octo-Cat');
+      expect(metadata.openGraph).toMatchObject({
+        url: '/profile/Octo-Cat?card=country-s&theme=dark',
+        images: [{ url: image, width: 1200, height: 630, alt: 'Octo-Cat on GitRanks: #3 in Vietnam by stars' }],
+        description: expect.stringMatching(/^#3 in Vietnam by stars\. /),
+      });
+      expect(metadata.twitter).toMatchObject({ images: [{ url: image }] });
+      expect(buildProfileTabSEO('overview', ranked(), global).metadata.openGraph?.url).toBe('/profile/Octo-Cat');
+    });
+
     it('never points at the old profile card address', () => {
       const { metadata, jsonLd } = buildProfileTabSEO('overview', ranked(), global);
 

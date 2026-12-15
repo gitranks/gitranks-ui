@@ -33,7 +33,7 @@ import {
 import { realProjectsGateOf } from './lib/learn/real-projects-gate';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from './lib/link-token/link-token';
 import { packageMarkdownRewriteOf } from './lib/packages/package-paths';
-import { isProfileCardPath } from './lib/profile-share/paths';
+import { isProfileCardPath, sharedProfileRewriteOf } from './lib/profile-share/paths';
 import { isImpossibleEntityPath } from './lib/routing/entity-routes';
 import { isInvalidRankingPath } from './lib/routing/ranking-routes';
 import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/session-hint';
@@ -369,9 +369,10 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     return NextResponse.rewrite(new URL(packageMarkdown, request.url));
   }
 
-  // A repository's own page is its tabbed Overview: rewritten here, before Auth.js (its wrapper would make the rewrite
-  // an external one), so the response sets the headers the branches below would have.
-  const overview = repoOverviewRewriteOf(pathname);
+  // A repository's own page is its tabbed Overview, and a profile's link that chose its picture is the profile with that
+  // picture in its preview: rewritten here, before Auth.js (its wrapper would make the rewrite an external one), so the
+  // response sets the headers the branches below would have.
+  const overview = repoOverviewRewriteOf(pathname) ?? sharedProfileRewriteOf(pathname, request.nextUrl.searchParams);
   if (overview) {
     const response = NextResponse.rewrite(new URL(`${overview}${request.nextUrl.search}`, request.url));
     if (hasSession(request)) {

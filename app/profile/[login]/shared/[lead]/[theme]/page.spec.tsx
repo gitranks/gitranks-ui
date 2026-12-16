@@ -28,9 +28,10 @@ describe('a profile opened by a link that chose its picture', () => {
   });
 
   it('previews the chosen picture, at the link’s own address', async () => {
-    const { openGraph, alternates } = await generateMetadata(propsOf('country-s', 'dark'));
+    const { openGraph, alternates, robots } = await generateMetadata(propsOf('country-s', 'dark'));
     expect(openGraph?.url).toBe('/profile/minh-nguyen?card=country-s&theme=dark');
-    expect(alternates?.canonical).toBe('/profile/minh-nguyen');
+    expect(alternates?.canonical).toBe('/profile/minh-nguyen?card=country-s&theme=dark');
+    expect(robots).toMatchObject({ index: false });
   });
 
   it('previews the automatic picture for a lead the profile does not have', async () => {

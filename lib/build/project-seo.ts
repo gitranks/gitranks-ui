@@ -32,8 +32,9 @@ type MetadataProject = Pick<
 /**
  * A project's page for search engines and link previews: its name, its line, its own address, and its picture. Shared
  * as a person's build (`?by=<login>`, with the Built row of their public Skills page for the project), the preview is
- * that build's: "octocat built an MCP server", at that link's own address (`og:url`), or a network would read the
- * project's page instead. The canonical is the project's page either way.
+ * that build's: "octocat built an MCP server", and that link is its own canonical and `og:url`, since some networks
+ * read the preview of the canonical page instead of the link's. It is kept out of search, so the project's page stays
+ * the one indexed.
  */
 export function buildProjectMetadata(
   project: MetadataProject,
@@ -42,15 +43,17 @@ export function buildProjectMetadata(
   const metadata = pageMetadata({
     title: project.name,
     description: project.line,
-    path: buildProjectPath(project.slug),
-    previewPath: person ? buildShareUrlOf(project.slug, person.login) : undefined,
+    path: person ? buildShareUrlOf(project.slug, person.login) : buildProjectPath(project.slug),
   });
   if (person) {
-    return withBuildPreview(metadata, {
-      picture: personCardUrlOf(project, person.login, person.row),
-      alt: `${person.login} built ${person.row.thing || project.thing}`,
-      ...personPreviewOf(project, person.login, person.row),
-    });
+    return withBuildPreview(
+      { ...metadata, robots: { index: false, follow: true } },
+      {
+        picture: personCardUrlOf(project, person.login, person.row),
+        alt: `${person.login} built ${person.row.thing || project.thing}`,
+        ...personPreviewOf(project, person.login, person.row),
+      },
+    );
   }
   return withBuildPreview(metadata, {
     picture: projectCardUrlOf(project),

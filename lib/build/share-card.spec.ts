@@ -70,7 +70,7 @@ describe("a person's build", () => {
     expect(personCardUrlOf(mcpServerProject, 'octocat', { ...built, gold: false })).not.toBe(url);
   });
 
-  it("gives the page's preview the build's words, keeping the project as the canonical", () => {
+  it("gives the page's preview the build's words, the link its own canonical, kept out of search", () => {
     const metadata = buildProjectMetadata(mcpServerProject, { login: 'octocat', row: built });
     expect(personPreviewOf(mcpServerProject, 'octocat', built).title).toBe(
       'octocat built an MCP server · GitRanks Build',
@@ -89,7 +89,9 @@ describe("a person's build", () => {
       ],
     });
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
-    expect(metadata.alternates).toMatchObject({ canonical: '/build/mcp-server' });
+    expect(metadata.alternates).toMatchObject({ canonical: 'https://example.test/build/mcp-server?by=octocat' });
+    expect(metadata.robots).toMatchObject({ index: false, follow: true });
+    expect(buildProjectMetadata(mcpServerProject).alternates).toMatchObject({ canonical: '/build/mcp-server' });
   });
 });
 

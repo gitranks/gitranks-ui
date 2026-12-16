@@ -186,7 +186,7 @@ export type InterviewAddress = { state: 'live' | 'moved' | 'gone' | 'missing'; t
 /** Interviews' bar: whether the person has a plan in progress or finished. */
 export type InterviewsBar = { mine: boolean };
 
-/** Where a round stands for the person; `none` for a round with nothing to do. */
+/** Where a round stands for the person; `none` for a round with no item of its own. */
 export type InterviewRoundState = 'done' | 'started' | 'to_come' | 'none';
 
 /** One item for the person: lessons done of all, the next lesson's slug, and each lesson in order (the strip's squares). */

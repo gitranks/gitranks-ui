@@ -27,7 +27,7 @@ vi.mock('next-auth/react', () => ({ signIn }));
 const { PlanView } = await import('./plan-view');
 const { PLAN_SEND_FAILED } = await import('./plan-box');
 const { planBoxOf } = await import('@/lib/interviews/plan');
-const { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } = await import(
+const { northwindSeniorPlan, northwindWithProject, northwindWithRepeatedRound, tallgrassSrePlan } = await import(
   '@/lib/interviews/__fixtures__/plans'
 );
 const { seniorNextProject } = await import('@/lib/interviews/__fixtures__/mine');
@@ -292,6 +292,20 @@ describe('a smaller company', () => {
     expect(row(3)?.querySelectorAll('[data-round-segment="none"]').length).toBe(1);
     expect(text(host.querySelector('[data-plan-rounds] p'))).toBe('One line, in the order the rounds happen.');
     expect(host.querySelector('[data-plan-others]')).toBeNull();
+    expectCleanCopy();
+  });
+
+  it('names the earlier round of its kind on a later round with no item, linked to it on the page', async () => {
+    await draw(northwindWithRepeatedRound, null);
+    expect(sizes()).toEqual(['closed', 'closed', 'closed', 'closed', 'closed', 'facts']);
+    expect(text(row(6))).toBe(
+      '6 Onsite coding interview 1 round, 60 minutes Whether you solve a larger problem with an engineer of the team. Prepare with the lessons of round 3, Coding interviews.',
+    );
+    expect(text(row(6))).not.toContain('Nothing to prepare');
+    const link = linkNamed('round 3, Coding interviews');
+    expect(link?.getAttribute('href')).toBe('#round-3');
+    expect(row(3)?.id).toBe('round-3');
+    expect(row(6)?.querySelector('[data-round-earlier="3"]')).not.toBeNull();
     expectCleanCopy();
   });
 

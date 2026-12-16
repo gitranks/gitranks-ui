@@ -224,9 +224,9 @@ export const roundLessonsOf = (round: Pick<InterviewRound, 'items'>): number =>
   round.items.reduce((sum, item) => sum + (item.type === 'lessons' ? item.lessons : 0), 0);
 
 /**
- * The size a round is drawn at: `facts`, a round with nothing to do (it never opens); `row`, a finished round in one
- * row; `open`, the round "You are here" points to, with a row for each item; `closed`, a round to come in two lines
- * that open in place.
+ * The size a round is drawn at: `facts`, a round with no item of its own (it never opens); `row`, a finished round in
+ * one row; `open`, the round "You are here" points to, with a row for each item; `closed`, a round to come in two
+ * lines that open in place.
  */
 export type RoundSize = 'facts' | 'row' | 'open' | 'closed';
 

@@ -92,7 +92,7 @@ export function PlanRows({ rows, label }: Readonly<{ rows: readonly PlanRowLine[
   );
 }
 
-/** A plan's rounds as marks, in order: done, the one the person is in, to come, nothing to prepare. */
+/** A plan's rounds as marks, in order: done, the one the person is in, to come, no item of its own. */
 export function RoundMarks({ rounds }: Readonly<{ rounds: readonly { key: string; state: InterviewRoundState }[] }>) {
   if (!rounds.length) return null;
   return (

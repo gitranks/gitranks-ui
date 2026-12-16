@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { interviewsHome, northwindPage, tallgrassPage } from './__fixtures__/companies';
-import { northwindSeniorPlan, tallgrassSrePlan } from './__fixtures__/plans';
+import { northwindSeniorPlan, northwindWithRepeatedRound, tallgrassSrePlan } from './__fixtures__/plans';
 import { interviewCompanyMarkdownOf, interviewPlanMarkdownOf, interviewsHomeMarkdownOf } from './markdown';
 import { SITE_URL as SITE } from '@/lib/seo/site';
 
@@ -233,6 +233,25 @@ describe("a plan's copy", () => {
     expect(headingsOf(text)).not.toContain('## After the interviews');
     expect(headingsOf(text)).not.toContain('## Other plans at Tallgrass');
     expect(text).toContain('Sources do not tell the levels apart.');
+    expectCopyRules(text);
+  });
+
+  it('sends a later round of a kind with no item to the earlier round of that kind', () => {
+    const text = interviewPlanMarkdownOf(northwindWithRepeatedRound);
+    expect(text).toContain(
+      [
+        '### Round 6: Onsite coding interview',
+        '',
+        '1 round, 60 minutes.',
+        'What it checks: Whether you solve a larger problem with an engineer of the team.',
+        'Where: In the office, on a whiteboard.',
+        'AI help: Not allowed.',
+        'Candidates report. Sources: 4 and 5.',
+        '',
+        'Prepare with the lessons of round 3, Coding interviews.',
+      ].join('\n'),
+    );
+    expect(text).not.toContain('Nothing to prepare with us');
     expectCopyRules(text);
   });
 

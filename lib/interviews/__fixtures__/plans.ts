@@ -283,3 +283,29 @@ export const northwindWithProject: InterviewPlanPage = {
     one.number === 4 ? { ...one, items: [rateLimiter, ...one.items] } : one,
   ),
 };
+
+/**
+ * Northwind's senior plan with a second coding round after the values interview (round 6): a later round of the kind
+ * of round 3, so it holds no item and is prepared for with round 3's lessons.
+ */
+export const northwindWithRepeatedRound: InterviewPlanPage = {
+  ...northwindSeniorPlan,
+  roundCount: northwindSeniorPlan.roundCount + 1,
+  rounds: [
+    ...northwindSeniorPlan.rounds,
+    round({
+      number: 6,
+      kind: 'live_coding',
+      title: 'Onsite coding interview',
+      count: '1',
+      minutes: '60',
+      ai: 'banned',
+      checks: 'Whether you solve a larger problem with an engineer of the team.',
+      format: 'In the office, on a whiteboard.',
+      basis: 'reported',
+      sources: ['r1', 'r2'],
+      key: `${SENIOR}/rounds/6`,
+      items: [],
+    }),
+  ],
+};

@@ -1,25 +1,27 @@
 import type { InterviewItem, InterviewRound } from './types';
 
 /*
- * What a round with no item of its own says. A plan gives a kind of round its lessons and projects once, on the first
- * round of that kind; a later round of the same kind holds no item and is prepared for with the earlier round's. Only
- * a round with no such earlier round has nothing to prepare with us yet. Pure: the plan's page, its Markdown copy and
- * their specs read the same answers.
+ * What a round with no item of its own says. A plan gives each lesson group and project once, in the first round that
+ * has it, whatever that round's kind. So a later round of a kind holds no item when an earlier round of the same kind
+ * already gave them, and it names that round. A round that lost its items to an earlier round of another kind cannot
+ * be told apart from one with nothing behind it, so with no earlier round of its kind it says only what is true of
+ * both: it has no lessons of its own yet. Pure: the plan's page, its Markdown copy and their specs read the same
+ * answers.
  */
 
 /** A round as this needs it: its number as the page shows it, its kind, its title and its items. */
 export type RoundOfPlan = Pick<InterviewRound, 'number' | 'kind' | 'title' | 'items'>;
 
-/** The words of a round with nothing to prepare with us, and no earlier round of its kind that has something. */
-export const NOTHING_TO_PREPARE = 'Nothing to prepare with us for this round yet.';
+/** The words of a round with no item, when no earlier round of its kind has items. */
+export const NO_LESSONS_OF_ITS_OWN = 'This round has no lessons of its own yet.';
 
 /**
- * What an empty round says: `earlier`, prepare with what an earlier round of the same kind holds (`lead`, then that
- * round, named by its number and title); `nothing`, nothing to prepare with us yet. Null for a round with items.
+ * What a round with no item says: `earlier`, prepare with what an earlier round of the same kind holds (`lead`, then
+ * that round, named by its number and title); `own`, it has no lessons of its own yet.
  */
 export type EmptyRoundNote =
   | { kind: 'earlier'; lead: string; round: Pick<InterviewRound, 'number' | 'title'> }
-  | { kind: 'nothing' };
+  | { kind: 'own' };
 
 /**
  * The earlier round of the same kind that holds items, the first one, for a round with no item; null for a round with
@@ -44,7 +46,7 @@ function heldWordsOf(items: readonly InterviewItem[]): string {
 export function emptyRoundNoteOf(rounds: readonly RoundOfPlan[], round: RoundOfPlan): EmptyRoundNote | null {
   if (round.items.length) return null;
   const earlier = earlierRoundOf(rounds, round);
-  if (!earlier) return { kind: 'nothing' };
+  if (!earlier) return { kind: 'own' };
   return {
     kind: 'earlier',
     lead: `Prepare with ${heldWordsOf(earlier.items)} of`,
@@ -52,17 +54,15 @@ export function emptyRoundNoteOf(rounds: readonly RoundOfPlan[], round: RoundOfP
   };
 }
 
-/** An earlier round named in a sentence: "round 3, Technical screen", or "round 3" with no title. */
-export const earlierRoundWordsOf = (round: Pick<InterviewRound, 'number' | 'title'>): string =>
-  round.title?.trim() ? `round ${round.number}, ${round.title.trim()}` : `round ${round.number}`;
+/** An earlier round named in a sentence, its title on one line: "round 3, Technical screen", or "round 3". */
+export function earlierRoundWordsOf(round: Pick<InterviewRound, 'number' | 'title'>): string {
+  const title = (round.title ?? '').replace(/\s+/g, ' ').trim();
+  return title ? `round ${round.number}, ${title}` : `round ${round.number}`;
+}
 
 /**
- * What a round with no item says, as one sentence: "Prepare with the lessons of round 3, Technical screen.", or
- * "Nothing to prepare with us for this round yet."; null for a round with items.
+ * A round's note as one sentence: "Prepare with the lessons of round 3, Technical screen.", or "This round has no
+ * lessons of its own yet."
  */
-export function emptyRoundTextOf(rounds: readonly RoundOfPlan[], round: RoundOfPlan): string | null {
-  const note = emptyRoundNoteOf(rounds, round);
-  if (!note) return null;
-  if (note.kind === 'nothing') return NOTHING_TO_PREPARE;
-  return `${note.lead} ${earlierRoundWordsOf(note.round)}.`;
-}
+export const emptyRoundTextOf = (note: EmptyRoundNote): string =>
+  note.kind === 'own' ? NO_LESSONS_OF_ITS_OWN : `${note.lead} ${earlierRoundWordsOf(note.round)}.`;

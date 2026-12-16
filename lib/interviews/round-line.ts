@@ -10,7 +10,7 @@ import type { InterviewPlanMine, InterviewRoundState } from './types';
 
 /**
  * A round's point: `done` (a tick), `here` (the round "You are here" points to), `started` (started out of order, a
- * ring) or `plain` (to come, a round with nothing to do, and every round for someone with no plan).
+ * ring) or `plain` (to come, a round with no item of its own, and every round for someone with no plan).
  */
 export type RoundPoint = 'done' | 'here' | 'started' | 'plain';
 
@@ -28,9 +28,9 @@ const statesOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null): Map<number, I
   new Map((mine?.rounds ?? []).map((round) => [round.number, round.state]));
 
 /**
- * Whether the person is past a round: a round done, or a round with nothing to do that lies behind the round "You
- * are here" (or behind a plan whose rounds are all done). A round with nothing to do is never ticked, but the line
- * runs through it.
+ * Whether the person is past a round: a round done, or a round with no item of its own that lies behind the round
+ * "You are here" (or behind a plan whose rounds are all done). A round with no item of its own is never ticked, but
+ * the line runs through it.
  */
 function passedOf(
   round: RoundOnLine,

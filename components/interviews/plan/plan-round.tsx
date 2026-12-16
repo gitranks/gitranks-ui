@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
-import { earlierRoundWordsOf, emptyRoundNoteOf, NOTHING_TO_PREPARE } from '@/lib/interviews/empty-round';
+import { earlierRoundWordsOf, emptyRoundNoteOf, NO_LESSONS_OF_ITS_OWN } from '@/lib/interviews/empty-round';
 import { interviewLessonPath, interviewProjectPath, interviewRoundAnchor } from '@/lib/interviews/paths';
 import {
   buildLineOf,
@@ -27,7 +27,8 @@ import { cn } from '@/lib/utils';
 /*
  * One round of a plan, in its three sizes: finished, one row; to come, two lines that open in place; the one the
  * person is in, open, with a row for each item. A round with no item is drawn as its facts and never opens: it names
- * the earlier round of its kind that prepares for it (`lib/interviews/empty-round.ts`), or says there is nothing yet.
+ * the earlier round of its kind that prepares for it (`lib/interviews/empty-round.ts`), or says it has no lessons of
+ * its own yet.
  */
 
 const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-4.5';
@@ -96,12 +97,12 @@ function ItemRow({
 }
 
 /**
- * What a round with no item says: prepare with what the earlier round of its kind holds, that round's name opening it
- * on the page; or nothing to prepare with us yet.
+ * What a round with no item says: prepare with what the earlier round of its kind holds, that round's name a link that
+ * takes the reader to it on the page; or that it has no lessons of its own yet.
  */
 function EmptyRoundWords({ plan, round }: { plan: InterviewPlanPage; round: InterviewRound }) {
   const note = emptyRoundNoteOf(plan.rounds, round);
-  if (note?.kind !== 'earlier') return NOTHING_TO_PREPARE;
+  if (note?.kind !== 'earlier') return NO_LESSONS_OF_ITS_OWN;
   return (
     <span data-round-earlier={note.round.number}>
       {note.lead}{' '}

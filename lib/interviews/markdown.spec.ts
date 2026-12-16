@@ -215,7 +215,7 @@ describe("a plan's copy", () => {
     expect(text).toMatch(/- Hiring committee: .* Sources: 1 and 4\. Thin: this round rests on .+\.\n/);
   });
 
-  it('draws a round with nothing to prepare as facts, a count from zero as "Up to", and nothing after when none', () => {
+  it('draws a round with no item of its own as facts, a count from zero as "Up to", and nothing after when none', () => {
     const text = interviewPlanMarkdownOf(tallgrassSrePlan);
     expect(text).toContain(
       [
@@ -227,7 +227,7 @@ describe("a plan's copy", () => {
         'AI help: Allowed.',
         'Tallgrass and candidates. Sources: 1 and 2.',
         '',
-        'Nothing to prepare with us for this round yet.',
+        'This round has no lessons of its own yet.',
       ].join('\n'),
     );
     expect(headingsOf(text)).not.toContain('## After the interviews');
@@ -251,7 +251,7 @@ describe("a plan's copy", () => {
         'Prepare with the lessons of round 3, Coding interviews.',
       ].join('\n'),
     );
-    expect(text).not.toContain('Nothing to prepare with us');
+    expect(text).not.toContain('no lessons of its own');
     expectCopyRules(text);
   });
 

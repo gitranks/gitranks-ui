@@ -127,8 +127,8 @@ export function planBoxOf(row: InterviewPlanRow): PlanBox {
 }
 
 /**
- * How a round looks as a mark: done, the one the person is in, to come, or one with no item of its own (a later round
- * of a kind is prepared for on the first round of that kind; the row does not say which).
+ * How a round looks as a mark: done, the one the person is in, to come, or one with no item of its own (its lessons
+ * may stand on an earlier round, which the row does not name).
  */
 export const ROUND_MARK_LOOK: Record<InterviewRoundState, string> = {
   done: 'bg-brand-soft-foreground',

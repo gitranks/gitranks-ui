@@ -202,7 +202,7 @@ describe('the connecting screen after the plan', () => {
   });
 });
 
-describe('a round with nothing to prepare', () => {
+describe('a round with no item of its own', () => {
   it('has no words on the phone and lists no part, and the line runs through it', () => {
     const next = {
       done: { kind: 'part' as const, name: 'Telling a clear story', lessons: 6 },

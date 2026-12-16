@@ -70,7 +70,7 @@ describe('the marks of a plan in progress', () => {
     expect(marksOf(row)).toEqual(['current', 'to_come', 'done']);
   });
 
-  it('draws a round with nothing to prepare as passed behind the person, and as to come ahead of them', () => {
+  it('draws a round with no item of its own as passed behind the person, and as to come ahead of them', () => {
     const row = {
       ...seniorRow,
       here: 3,

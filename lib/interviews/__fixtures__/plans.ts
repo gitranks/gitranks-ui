@@ -15,7 +15,7 @@ import {
 
 /*
  * Two plans: Northwind's senior software engineer, with five rounds and what comes after them, and Tallgrass's site
- * reliability engineer, the short case with a round that has nothing to prepare with yet and no part after the rounds.
+ * reliability engineer, the short case with a round that has no lessons of its own yet and no part after the rounds.
  * The courses and groups are the kind Learn has; their names and sizes are examples.
  */
 
@@ -211,7 +211,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
 
 const SRE = 'site-reliability-engineer/mid-senior';
 
-/** Tallgrass's site reliability engineer: three rounds, a take-home with nothing to prepare with yet, nothing after. */
+/** Tallgrass's site reliability engineer: three rounds, a take-home with no lessons of its own yet, nothing after. */
 export const tallgrassSrePlan: InterviewPlanPage = {
   ...tallgrassSreCard,
   line: 'The rounds a site reliability engineer goes through at Tallgrass, and what to learn for each.',

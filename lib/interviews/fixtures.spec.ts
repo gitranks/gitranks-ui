@@ -71,7 +71,7 @@ describe("Interviews' fixtures", () => {
     }
   });
 
-  it('cover the cases the pages draw: a thin round, a round with nothing to prepare with, nothing after the rounds', () => {
+  it('cover the cases the pages draw: a thin round, a round with no item of its own, nothing after the rounds', () => {
     expect(northwindSeniorPlan.rounds.some((round) => round.thin)).toBe(true);
     expect(tallgrassSrePlan.rounds.some((round) => round.items.length === 0)).toBe(true);
     expect(tallgrassSrePlan.after).toEqual([]);

@@ -278,14 +278,14 @@ describe('"Details and sources"', () => {
 });
 
 describe('a smaller company', () => {
-  it('says all levels, draws a round with nothing to do as facts, and ends the line at the last round', async () => {
+  it('says all levels, draws a round with no item of its own as facts, and ends the line at the last round', async () => {
     await draw(tallgrassSrePlan, null);
     expect(text(host.querySelector('[data-plan-facts]'))).toBe('All levels · 3 rounds to prepare · 16 lessons');
     expect(text(host.querySelector('[data-plan-notice]'))).toContain('Sources do not tell the levels apart.');
     expect(host.querySelector('h1 [data-company-letter]')).not.toBeNull();
     expect(sizes()).toEqual(['closed', 'facts', 'closed']);
     expect(text(row(2))).toBe(
-      '2 Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. Nothing to prepare with us for this round yet.',
+      '2 Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. This round has no lessons of its own yet.',
     );
     expect(row(2)?.querySelector('button')).toBeNull();
     expect(host.querySelector('[data-round-after]')).toBeNull();
@@ -301,7 +301,7 @@ describe('a smaller company', () => {
     expect(text(row(6))).toBe(
       '6 Onsite coding interview 1 round, 60 minutes Whether you solve a larger problem with an engineer of the team. Prepare with the lessons of round 3, Coding interviews.',
     );
-    expect(text(row(6))).not.toContain('Nothing to prepare');
+    expect(text(row(6))).not.toContain('no lessons of its own');
     const link = linkNamed('round 3, Coding interviews');
     expect(link?.getAttribute('href')).toBe('#round-3');
     expect(row(3)?.id).toBe('round-3');

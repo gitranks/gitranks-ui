@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
-import { interviewLessonPath, interviewProjectPath } from '@/lib/interviews/paths';
+import { earlierRoundWordsOf, emptyRoundNoteOf, NO_LESSONS_OF_ITS_OWN } from '@/lib/interviews/empty-round';
+import { interviewLessonPath, interviewProjectPath, interviewRoundAnchor } from '@/lib/interviews/paths';
 import {
   buildLineOf,
   countWordsOf,
@@ -25,7 +26,9 @@ import { cn } from '@/lib/utils';
 
 /*
  * One round of a plan, in its three sizes: finished, one row; to come, two lines that open in place; the one the
- * person is in, open, with a row for each item. A round with nothing to do is drawn as its facts and never opens.
+ * person is in, open, with a row for each item. A round with no item is drawn as its facts and never opens: it names
+ * the earlier round of its kind that prepares for it (`lib/interviews/empty-round.ts`), or says it has no lessons of
+ * its own yet.
  */
 
 const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-4.5';
@@ -93,6 +96,24 @@ function ItemRow({
   );
 }
 
+/**
+ * What a round with no item says: prepare with what the earlier round of its kind holds, that round's name a link that
+ * takes the reader to it on the page; or that it has no lessons of its own yet.
+ */
+function EmptyRoundWords({ plan, round }: { plan: InterviewPlanPage; round: InterviewRound }) {
+  const note = emptyRoundNoteOf(plan.rounds, round);
+  if (note?.kind !== 'earlier') return NO_LESSONS_OF_ITS_OWN;
+  return (
+    <span data-round-earlier={note.round.number}>
+      {note.lead}{' '}
+      <a href={`#${interviewRoundAnchor(note.round.number)}`} className="text-link hover:underline">
+        {earlierRoundWordsOf(note.round)}
+      </a>
+      .
+    </span>
+  );
+}
+
 export type PlanRoundProps = {
   plan: InterviewPlanPage;
   round: InterviewRound;
@@ -113,7 +134,8 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
           {sizeWords && <span className="text-sm text-muted-foreground">{sizeWords}</span>}
         </span>
         <span className="text-sm text-muted-foreground">
-          {[round.checks?.trim(), 'Nothing to prepare with us for this round yet.'].filter(Boolean).join(' ')}
+          {round.checks?.trim() && `${round.checks.trim()} `}
+          <EmptyRoundWords plan={plan} round={round} />
         </span>
       </div>
     );

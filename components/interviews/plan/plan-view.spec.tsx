@@ -27,7 +27,7 @@ vi.mock('next-auth/react', () => ({ signIn }));
 const { PlanView } = await import('./plan-view');
 const { PLAN_SEND_FAILED } = await import('./plan-box');
 const { planBoxOf } = await import('@/lib/interviews/plan');
-const { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } = await import(
+const { northwindSeniorPlan, northwindWithProject, northwindWithRepeatedRound, tallgrassSrePlan } = await import(
   '@/lib/interviews/__fixtures__/plans'
 );
 const { seniorNextProject } = await import('@/lib/interviews/__fixtures__/mine');
@@ -278,20 +278,34 @@ describe('"Details and sources"', () => {
 });
 
 describe('a smaller company', () => {
-  it('says all levels, draws a round with nothing to do as facts, and ends the line at the last round', async () => {
+  it('says all levels, draws a round with no item of its own as facts, and ends the line at the last round', async () => {
     await draw(tallgrassSrePlan, null);
     expect(text(host.querySelector('[data-plan-facts]'))).toBe('All levels · 3 rounds to prepare · 16 lessons');
     expect(text(host.querySelector('[data-plan-notice]'))).toContain('Sources do not tell the levels apart.');
     expect(host.querySelector('h1 [data-company-letter]')).not.toBeNull();
     expect(sizes()).toEqual(['closed', 'facts', 'closed']);
     expect(text(row(2))).toBe(
-      '2 Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. Nothing to prepare with us for this round yet.',
+      '2 Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. This round has no lessons of its own yet.',
     );
     expect(row(2)?.querySelector('button')).toBeNull();
     expect(host.querySelector('[data-round-after]')).toBeNull();
     expect(row(3)?.querySelectorAll('[data-round-segment="none"]').length).toBe(1);
     expect(text(host.querySelector('[data-plan-rounds] p'))).toBe('One line, in the order the rounds happen.');
     expect(host.querySelector('[data-plan-others]')).toBeNull();
+    expectCleanCopy();
+  });
+
+  it('names the earlier round of its kind on a later round with no item, linked to it on the page', async () => {
+    await draw(northwindWithRepeatedRound, null);
+    expect(sizes()).toEqual(['closed', 'closed', 'closed', 'closed', 'closed', 'facts']);
+    expect(text(row(6))).toBe(
+      '6 Onsite coding interview 1 round, 60 minutes Whether you solve a larger problem with an engineer of the team. Prepare with the lessons of round 3, Coding interviews.',
+    );
+    expect(text(row(6))).not.toContain('no lessons of its own');
+    const link = linkNamed('round 3, Coding interviews');
+    expect(link?.getAttribute('href')).toBe('#round-3');
+    expect(row(3)?.id).toBe('round-3');
+    expect(row(6)?.querySelector('[data-round-earlier="3"]')).not.toBeNull();
     expectCleanCopy();
   });
 

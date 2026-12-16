@@ -94,7 +94,7 @@ describe('the line of rounds', () => {
     expect(joins(stopped)).toEqual(['grey', 'grey', 'grey', 'grey']);
   });
 
-  it('runs through a round with nothing to do once the person is past it, and never ticks it', () => {
+  it('runs through a round with no item of its own once the person is past it, and never ticks it', () => {
     const rounds = tallgrassSrePlan.rounds;
     const past: InterviewPlanMine = {
       ...tallgrassStarted,

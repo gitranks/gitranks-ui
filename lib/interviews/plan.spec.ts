@@ -45,7 +45,7 @@ const [recruiter, assessment, coding, design, values] = senior.rounds;
 const NOW = new Date('2026-11-27T12:00:00.000Z');
 
 describe('the round sizes', () => {
-  it('draws a round with nothing to do as its facts, for everyone', () => {
+  it('draws a round with no item of its own as its facts, for everyone', () => {
     const takeHome = tallgrassSrePlan.rounds[1];
     expect(roundSizeOf(takeHome, null)).toBe('facts');
     expect(roundSizeOf(takeHome, tallgrassStarted)).toBe('facts');

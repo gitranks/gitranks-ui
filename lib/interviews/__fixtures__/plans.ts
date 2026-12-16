@@ -15,7 +15,7 @@ import {
 
 /*
  * Two plans: Northwind's senior software engineer, with five rounds and what comes after them, and Tallgrass's site
- * reliability engineer, the short case with a round that has nothing to prepare with yet and no part after the rounds.
+ * reliability engineer, the short case with a round that has no lessons of its own yet and no part after the rounds.
  * The courses and groups are the kind Learn has; their names and sizes are examples.
  */
 
@@ -211,7 +211,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
 
 const SRE = 'site-reliability-engineer/mid-senior';
 
-/** Tallgrass's site reliability engineer: three rounds, a take-home with nothing to prepare with yet, nothing after. */
+/** Tallgrass's site reliability engineer: three rounds, a take-home with no lessons of its own yet, nothing after. */
 export const tallgrassSrePlan: InterviewPlanPage = {
   ...tallgrassSreCard,
   line: 'The rounds a site reliability engineer goes through at Tallgrass, and what to learn for each.',
@@ -282,4 +282,30 @@ export const northwindWithProject: InterviewPlanPage = {
   rounds: northwindSeniorPlan.rounds.map((one) =>
     one.number === 4 ? { ...one, items: [rateLimiter, ...one.items] } : one,
   ),
+};
+
+/**
+ * Northwind's senior plan with a second coding round after the values interview (round 6): a later round of the kind
+ * of round 3, so it holds no item and is prepared for with round 3's lessons.
+ */
+export const northwindWithRepeatedRound: InterviewPlanPage = {
+  ...northwindSeniorPlan,
+  roundCount: northwindSeniorPlan.roundCount + 1,
+  rounds: [
+    ...northwindSeniorPlan.rounds,
+    round({
+      number: 6,
+      kind: 'live_coding',
+      title: 'Onsite coding interview',
+      count: '1',
+      minutes: '60',
+      ai: 'banned',
+      checks: 'Whether you solve a larger problem with an engineer of the team.',
+      format: 'In the office, on a whiteboard.',
+      basis: 'reported',
+      sources: ['r1', 'r2'],
+      key: `${SENIOR}/rounds/6`,
+      items: [],
+    }),
+  ],
 };

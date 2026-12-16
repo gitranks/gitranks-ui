@@ -10,6 +10,7 @@ import {
   plansNoteOf,
   valuesLineOf,
 } from './company';
+import { emptyRoundNoteOf, emptyRoundTextOf } from './empty-round';
 import { planSizeOf as homePlanSizeOf, planRowNameOf } from './home';
 import { INTERVIEWS_HOME_DESCRIPTION, INTERVIEWS_HOME_TITLE } from './home-seo';
 import {
@@ -250,11 +251,11 @@ function roundOf(round: InterviewRound, plan: InterviewPlanPage, numbers: Readon
     round.thin ? thinWordsOf(round, plan.sources) : null,
     round.notes?.trim() ? sentence(round.notes) : null,
   ].filter(Boolean);
-  const items = round.items.map(itemLineOf);
+  const empty = emptyRoundNoteOf(plan.rounds, round);
   return [
     `### Round ${round.number}: ${oneLine(round.title)}`,
     facts.join('\n'),
-    items.length ? ['To prepare:', ...items].join('\n') : 'Nothing to prepare with us for this round yet.',
+    empty ? emptyRoundTextOf(empty) : ['To prepare:', ...round.items.map(itemLineOf)].join('\n'),
   ].join('\n\n');
 }
 

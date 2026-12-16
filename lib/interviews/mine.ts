@@ -100,8 +100,8 @@ export function progressLineOf(row: InterviewPlanRow): string[] {
 }
 
 /**
- * The marks of a plan in progress: a round done, the round the person is on, the rounds to come. A round with nothing
- * to prepare has no state of its own: behind the round the person is on it reads as passed, as the plan's line is solid
+ * The marks of a plan in progress: a round done, the round the person is on, the rounds to come. A round with no
+ * item of its own has no state: behind the round the person is on it reads as passed, as the plan's line is solid
  * behind them, and ahead of it as one to come.
  */
 export function marksOf(row: InterviewPlanRow): MineMark[] {

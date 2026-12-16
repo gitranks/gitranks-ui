@@ -258,8 +258,9 @@ function buildTabSpecificJsonLd(
 
 /**
  * Metadata for a profile tab and the JSON-LD to render on it. `card` is the profile's share picture
- * (`shareCardOf`), the same on every tab; null shows the avatar. A picture a link chose makes the preview that link's
- * own (`og:url`), or a network would read the plain page's instead; the canonical stays the plain page.
+ * (`shareCardOf`), the same on every tab; null shows the avatar. A picture a link chose makes that link its own
+ * canonical and `og:url`, since some networks read the preview of the canonical page instead of the link's; it is kept
+ * out of search, so the plain page stays the one indexed.
  */
 export function buildProfileTabSEO(
   tab: Tab,
@@ -284,6 +285,9 @@ export function buildProfileTabSEO(
     `${TAB_TITLES[tab]} of ${userName} on GitHub${where ? ` ${where}` : ''}.`;
   const crumb = tab === 'overview' && !where ? undefined : `${TAB_CRUMBS[tab]}${where ? ` ${where}` : ''}`;
 
+  const previewPath = tab === 'overview' && scope === 'global' && card ? shareCardLinkOf(card) : path;
+  const chosen = previewPath !== path;
+
   const images = buildImages(data, base, card);
   const person = buildPerson(data, base, images);
   const jsonLd = [
@@ -296,14 +300,13 @@ export function buildProfileTabSEO(
       ...pageMetadata({
         title,
         description,
-        path,
-        previewPath: tab === 'overview' && scope === 'global' && card ? shareCardLinkOf(card) : undefined,
+        path: previewPath,
         images: entityPreviewImages(images),
         previewDescription: buildPreviewDescription(tab, data, where, card, description),
         openGraphType: 'profile',
       }),
       robots: {
-        index: true,
+        index: !chosen,
         follow: true,
         'max-image-preview': 'large',
         'max-snippet': -1,

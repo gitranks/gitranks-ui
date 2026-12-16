@@ -101,21 +101,25 @@ describe('buildProfileTabSEO', () => {
       }
     });
 
-    it("makes a link that chose its picture the preview's own address, the canonical still the plain page", () => {
+    it('makes a link that chose its picture its own canonical and preview address, kept out of search', () => {
       const chosen = shareCardOf(
         { ...globalFacts, login: 'Octo-Cat' },
         { lead: 'country-s', theme: 'dark' },
       ) as ShareCard;
       const { metadata } = buildProfileTabSEO('overview', ranked(), chosen);
       const image = `https://gitranks.test/profile/Octo-Cat/card.png?lead=country-s&theme=dark&v=${shareCardVersionOf(chosen)}`;
-      expect(metadata.alternates?.canonical).toBe('/profile/Octo-Cat');
+      expect(metadata.alternates?.canonical).toBe('/profile/Octo-Cat?card=country-s&theme=dark');
+      expect(metadata.robots).toMatchObject({ index: false, follow: true });
       expect(metadata.openGraph).toMatchObject({
         url: '/profile/Octo-Cat?card=country-s&theme=dark',
         images: [{ url: image, width: 1200, height: 630, alt: 'Octo-Cat on GitRanks: #3 in Vietnam by stars' }],
         description: expect.stringMatching(/^#3 in Vietnam by stars\. /),
       });
       expect(metadata.twitter).toMatchObject({ images: [{ url: image }] });
-      expect(buildProfileTabSEO('overview', ranked(), global).metadata.openGraph?.url).toBe('/profile/Octo-Cat');
+      const plain = buildProfileTabSEO('overview', ranked(), global).metadata;
+      expect(plain.openGraph?.url).toBe('/profile/Octo-Cat');
+      expect(plain.alternates?.canonical).toBe('/profile/Octo-Cat');
+      expect(plain.robots).toMatchObject({ index: true });
     });
 
     it('never points at the old profile card address', () => {

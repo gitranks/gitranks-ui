@@ -1,4 +1,4 @@
-import DocumentNode from '../typed-document-node';
+import DocumentNode from '@/types/typed-document-node';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -13,76 +13,378 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
-  /** A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format. */
-  DateTime: { input: any; output: any; }
-  /** The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf). */
-  JSON: { input: any; output: any; }
+  DateTime: { input: string; output: string; }
+  JSON: { input: unknown; output: unknown; }
 };
 
-/** GitRanks Contribute for the signed-in viewer (the Contribute's overview) */
+export type BuildAddress = {
+  __typename?: 'BuildAddress';
+  movedTo?: Maybe<Scalars['String']['output']>;
+  state: BuildAddressState;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+export const BuildAddressState = {
+  Live: 'live',
+  Missing: 'missing',
+  Removed: 'removed'
+} as const;
+
+export type BuildAddressState = typeof BuildAddressState[keyof typeof BuildAddressState];
+export type BuildBar = {
+  __typename?: 'BuildBar';
+  hasBuild: Scalars['Boolean']['output'];
+  tests?: Maybe<Scalars['Int']['output']>;
+};
+
+export const BuildChangeStatus = {
+  Added: 'added',
+  Changed: 'changed',
+  Removed: 'removed'
+} as const;
+
+export type BuildChangeStatus = typeof BuildChangeStatus[keyof typeof BuildChangeStatus];
+export type BuildChangedFile = {
+  __typename?: 'BuildChangedFile';
+  diff: Scalars['String']['output'];
+  path: Scalars['String']['output'];
+  status: BuildChangeStatus;
+};
+
+export type BuildFile = {
+  __typename?: 'BuildFile';
+  path: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type BuildGold = {
+  __typename?: 'BuildGold';
+  at?: Maybe<Scalars['String']['output']>;
+  date?: Maybe<Scalars['String']['output']>;
+  kind: BuildGoldKind;
+};
+
+export const BuildGoldKind = {
+  Earned: 'earned',
+  Open: 'open',
+  OpensOn: 'opens_on'
+} as const;
+
+export type BuildGoldKind = typeof BuildGoldKind[keyof typeof BuildGoldKind];
+export type BuildHome = {
+  __typename?: 'BuildHome';
+  builds: Array<BuildMine>;
+  next: Array<BuildProjectCard>;
+  tests: Array<BuildWaitingTest>;
+};
+
+export const BuildLanguage = {
+  Python: 'python',
+  Typescript: 'typescript'
+} as const;
+
+export type BuildLanguage = typeof BuildLanguage[keyof typeof BuildLanguage];
+export type BuildLink = {
+  __typename?: 'BuildLink';
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type BuildMine = {
+  __typename?: 'BuildMine';
+  answeredEveryStep: Scalars['Boolean']['output'];
+  build: Scalars['String']['output'];
+  language: BuildLanguage;
+  lastStepAt: Scalars['String']['output'];
+  partStep?: Maybe<BuildPartStep>;
+  partsBuilt: Array<Scalars['String']['output']>;
+  partsOf: Scalars['Int']['output'];
+  project: BuildMineProject;
+  state: BuildState;
+  stepsDone: Array<Scalars['String']['output']>;
+};
+
+export type BuildMineList = {
+  __typename?: 'BuildMineList';
+  built: Array<BuildMine>;
+  inProgress: Array<BuildMine>;
+  tests: Array<BuildWaitingTest>;
+};
+
+export type BuildMineProject = {
+  __typename?: 'BuildMineProject';
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  thing: Scalars['String']['output'];
+};
+
+export type BuildNeed = {
+  __typename?: 'BuildNeed';
+  command?: Maybe<Scalars['String']['output']>;
+  language?: Maybe<BuildLanguage>;
+  name: Scalars['String']['output'];
+  version?: Maybe<Scalars['String']['output']>;
+  why?: Maybe<Scalars['String']['output']>;
+};
+
+export type BuildPart = {
+  __typename?: 'BuildPart';
+  line: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  steps: Array<BuildStepRef>;
+};
+
+export type BuildPartStep = {
+  __typename?: 'BuildPartStep';
+  of: Scalars['Int']['output'];
+  part: Scalars['String']['output'];
+  step: BuildStepRef;
+};
+
+export type BuildProjectCard = {
+  __typename?: 'BuildProjectCard';
+  baseSteps: Scalars['Int']['output'];
+  languages: Array<BuildLanguage>;
+  level: Scalars['Int']['output'];
+  line: Scalars['String']['output'];
+  minutes: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  needs: Array<Scalars['String']['output']>;
+  parts: Scalars['Int']['output'];
+  slug: Scalars['String']['output'];
+  subject: BuildSubject;
+  tags: Array<Scalars['String']['output']>;
+  thing: Scalars['String']['output'];
+};
+
+export type BuildProjectMine = {
+  __typename?: 'BuildProjectMine';
+  agentConnected: Scalars['Boolean']['output'];
+  builds: Array<BuildMine>;
+  say: Scalars['String']['output'];
+};
+
+export type BuildProjectPage = {
+  __typename?: 'BuildProjectPage';
+  about: Array<Scalars['String']['output']>;
+  base: Array<BuildStepRef>;
+  baseSteps: Scalars['Int']['output'];
+  courses: Array<BuildLink>;
+  languages: Array<BuildLanguage>;
+  level: Scalars['Int']['output'];
+  line: Scalars['String']['output'];
+  minutes: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  needs: Array<Scalars['String']['output']>;
+  needsFull: Array<BuildNeed>;
+  next: Array<BuildProjectCard>;
+  parts: Scalars['Int']['output'];
+  partsFull: Array<BuildPart>;
+  playground: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  subject: BuildSubject;
+  tags: Array<Scalars['String']['output']>;
+  thing: Scalars['String']['output'];
+};
+
+export type BuildSettings = {
+  __typename?: 'BuildSettings';
+  reminders: Scalars['Boolean']['output'];
+};
+
+export type BuildSettingsInput = {
+  reminders: Scalars['Boolean']['input'];
+};
+
+export type BuildStart = {
+  __typename?: 'BuildStart';
+  agentConnected: Scalars['Boolean']['output'];
+  build?: Maybe<BuildMine>;
+};
+
+export type BuildState = {
+  __typename?: 'BuildState';
+  builtAt?: Maybe<Scalars['String']['output']>;
+  gold?: Maybe<BuildGold>;
+  kind: BuildStateKind;
+  of?: Maybe<Scalars['Int']['output']>;
+  score?: Maybe<Scalars['Int']['output']>;
+  step?: Maybe<BuildStepRef>;
+};
+
+export const BuildStateKind = {
+  Built: 'built',
+  InProgress: 'in_progress',
+  TestLeft: 'test_left'
+} as const;
+
+export type BuildStateKind = typeof BuildStateKind[keyof typeof BuildStateKind];
+export type BuildStepLanguage = {
+  __typename?: 'BuildStepLanguage';
+  changed: Array<BuildChangedFile>;
+  commit: Scalars['String']['output'];
+  files: Array<BuildFile>;
+  language: BuildLanguage;
+  note?: Maybe<Scalars['String']['output']>;
+};
+
+export type BuildStepMine = {
+  __typename?: 'BuildStepMine';
+  builds: Array<BuildStepMineBuild>;
+};
+
+export type BuildStepMineBuild = {
+  __typename?: 'BuildStepMineBuild';
+  language: BuildLanguage;
+  status: BuildStepStatus;
+};
+
+export type BuildStepPage = {
+  __typename?: 'BuildStepPage';
+  after?: Maybe<BuildStepRef>;
+  before?: Maybe<BuildStepRef>;
+  languages: Array<BuildStepLanguage>;
+  more: Scalars['String']['output'];
+  of: Scalars['Int']['output'];
+  part?: Maybe<BuildLink>;
+  play: Array<Scalars['String']['output']>;
+  project: BuildLink;
+  question: LearnQuestion;
+  say: Scalars['String']['output'];
+  sketch?: Maybe<Scalars['String']['output']>;
+  step: BuildStepRef;
+};
+
+export type BuildStepRef = {
+  __typename?: 'BuildStepRef';
+  number: Scalars['Int']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export const BuildStepStatus = {
+  Current: 'current',
+  Done: 'done',
+  ToCome: 'to_come'
+} as const;
+
+export type BuildStepStatus = typeof BuildStepStatus[keyof typeof BuildStepStatus];
+export const BuildSubject = {
+  Ai: 'ai',
+  Data: 'data',
+  Fun: 'fun',
+  Languages: 'languages',
+  Tools: 'tools',
+  Web: 'web'
+} as const;
+
+export type BuildSubject = typeof BuildSubject[keyof typeof BuildSubject];
+export type BuildTest = {
+  __typename?: 'BuildTest';
+  canStart: Scalars['Boolean']['output'];
+  kind: BuildTestKind;
+  language: BuildLanguage;
+  last?: Maybe<BuildTestResult>;
+  need: Scalars['Int']['output'];
+  nextTryAt?: Maybe<Scalars['String']['output']>;
+  open?: Maybe<BuildTestRun>;
+  project: BuildLink;
+};
+
+export type BuildTestAnswer = {
+  __typename?: 'BuildTestAnswer';
+  result?: Maybe<BuildTestResult>;
+  run: BuildTestRun;
+};
+
+export type BuildTestItem = {
+  __typename?: 'BuildTestItem';
+  pick?: Maybe<Scalars['Int']['output']>;
+  question: LearnQuestion;
+  step: BuildStepRef;
+};
+
+export const BuildTestKind = {
+  End: 'end',
+  Gold: 'gold'
+} as const;
+
+export type BuildTestKind = typeof BuildTestKind[keyof typeof BuildTestKind];
+export type BuildTestResult = {
+  __typename?: 'BuildTestResult';
+  items: Array<BuildTestItem>;
+  passed: Scalars['Boolean']['output'];
+  right: Scalars['Int']['output'];
+  run: Scalars['String']['output'];
+};
+
+export type BuildTestRun = {
+  __typename?: 'BuildTestRun';
+  answered: Scalars['Int']['output'];
+  questions: Array<LearnQuestion>;
+  run: Scalars['String']['output'];
+};
+
+export type BuildWaitingTest = {
+  __typename?: 'BuildWaitingTest';
+  build: Scalars['String']['output'];
+  kind: BuildTestKind;
+  language: BuildLanguage;
+  project: BuildLink;
+};
+
 export type Contribute = {
   __typename?: 'Contribute';
-  /** Null until the viewer did something that keeps a row */
   contributor?: Maybe<Contributor>;
-  /** The GitHub access Contribute opens PRs with; known with or without a contributor. Null with an error when it cannot be read now */
   grant?: Maybe<ContributeGrant>;
-  /** The viewer's live connections to the MCP server (their own agent), oldest first: personal tokens and clients signed in with OAuth; never a token itself. Null with an error when they cannot be read now */
   mcpTokens?: Maybe<Array<ContributeMcpToken>>;
-  /** The viewer may connect a key (the preview list holds them, or there is none) */
   previewAllowed: Scalars['Boolean']['output'];
-  /** The coming-soon providers the viewer asked to hear about, in the order ContributeComingSoonProvider lists them; empty with no contributor */
   providerInterests: Array<ContributeComingSoonProvider>;
+  sides?: Maybe<ContributeSides>;
 };
 
-/** The account's access level: STANDARD (the settings as chosen), REDUCED (smaller limits for now) or SUSPENDED (nothing new starts) */
-export enum ContributeAccessLevel {
-  Reduced = 'REDUCED',
-  Standard = 'STANDARD',
-  Suspended = 'SUSPENDED'
-}
+export const ContributeAccessLevel = {
+  Reduced: 'REDUCED',
+  Standard: 'STANDARD',
+  Suspended: 'SUSPENDED'
+} as const;
 
-/** Why the limits are reduced: NEW_ACCOUNT (every new account starts so) or FOLLOW_THROUGH (recent claims ran out) */
-export enum ContributeAccessReason {
-  FollowThrough = 'FOLLOW_THROUGH',
-  NewAccount = 'NEW_ACCOUNT'
-}
+export type ContributeAccessLevel = typeof ContributeAccessLevel[keyof typeof ContributeAccessLevel];
+export const ContributeAccessReason = {
+  FairUse: 'FAIR_USE',
+  FollowThrough: 'FOLLOW_THROUGH',
+  NewAccount: 'NEW_ACCOUNT'
+} as const;
 
-/** The viewer's work in progress; empty items and runs when nothing runs */
+export type ContributeAccessReason = typeof ContributeAccessReason[keyof typeof ContributeAccessReason];
 export type ContributeActivity = {
   __typename?: 'ContributeActivity';
   items: Array<ContributeActivityItem>;
-  /** When GitRanks read it (ISO) */
   readAt: Scalars['String']['output'];
-  /** Their agent runs: the live ones oldest first, then the settled ones of the last 10 minutes */
   runs: Array<ContributeAgentRun>;
 };
 
-/** One piece of work in progress */
 export type ContributeActivityItem = {
   __typename?: 'ContributeActivityItem';
-  /** Counted progress; null when it cannot be counted */
   done?: Maybe<Scalars['Int']['output']>;
-  /** When it should be done: an estimate (the resolve's: its deadline); null when no time can be promised */
   expectedAt?: Maybe<Scalars['String']['output']>;
   kind: ContributeActivityKind;
-  /** One plain line, e.g. "Reading issues from 14 of 20 repos" */
   label: Scalars['String']['output'];
   repos: Array<ContributeActivityRepo>;
   startedAt: Scalars['String']['output'];
-  /** The tabs it shows on */
   tabs: Array<ContributeActivityTab>;
   total?: Maybe<Scalars['Int']['output']>;
 };
 
-/** STACK_RESOLVE (the stack's libraries worked out), FIRST_READS (new repos' issues read for the first time), FIRST_READS_WAITING (new repos waiting their turn in the shared queue), READS_PAUSED (nothing is read while contributing is paused) */
-export enum ContributeActivityKind {
-  FirstReads = 'FIRST_READS',
-  FirstReadsWaiting = 'FIRST_READS_WAITING',
-  ReadsPaused = 'READS_PAUSED',
-  StackResolve = 'STACK_RESOLVE'
-}
+export const ContributeActivityKind = {
+  FirstReads: 'FIRST_READS',
+  FirstReadsWaiting: 'FIRST_READS_WAITING',
+  ReadsPaused: 'READS_PAUSED',
+  StackResolve: 'STACK_RESOLVE'
+} as const;
 
-/** One repo of an activity */
+export type ContributeActivityKind = typeof ContributeActivityKind[keyof typeof ContributeActivityKind];
 export type ContributeActivityRepo = {
   __typename?: 'ContributeActivityRepo';
   nameWithOwner: Scalars['String']['output'];
@@ -90,182 +392,146 @@ export type ContributeActivityRepo = {
   stage: ContributeActivityRepoStage;
 };
 
-/** Where one repo is: CHECKING (its contribution rules are read first), QUEUED (in the next hourly listing), READING (its issues are being listed), SORTING (its issues are being triaged), READ, WAITING (in the shared queue), PAUSED */
-export enum ContributeActivityRepoStage {
-  Checking = 'CHECKING',
-  Paused = 'PAUSED',
-  Queued = 'QUEUED',
-  Read = 'READ',
-  Reading = 'READING',
-  Sorting = 'SORTING',
-  Waiting = 'WAITING'
-}
+export const ContributeActivityRepoStage = {
+  Checking: 'CHECKING',
+  Paused: 'PAUSED',
+  Queued: 'QUEUED',
+  Read: 'READ',
+  Reading: 'READING',
+  Sorting: 'SORTING',
+  Waiting: 'WAITING'
+} as const;
 
-/** A Contribute tab an activity shows on */
-export enum ContributeActivityTab {
-  Issues = 'ISSUES',
-  Overview = 'OVERVIEW',
-  Settings = 'SETTINGS'
-}
+export type ContributeActivityRepoStage = typeof ContributeActivityRepoStage[keyof typeof ContributeActivityRepoStage];
+export const ContributeActivityTab = {
+  Issues: 'ISSUES',
+  Overview: 'OVERVIEW',
+  Settings: 'SETTINGS'
+} as const;
 
-/** The agent of an MCP attempt, as it reported itself (unverified) */
+export type ContributeActivityTab = typeof ContributeActivityTab[keyof typeof ContributeActivityTab];
 export type ContributeAgent = {
   __typename?: 'ContributeAgent';
-  /** The model, as reported */
   model?: Maybe<Scalars['String']['output']>;
   name: ContributeAgentName;
 };
 
-/** Whether the viewer's own agent has called: the connect page polls it. For a viewer not onboarded when the page opened, connected once onboardedAt is set (token use does not count: a sign-in is used at Allow, before the agent's first call); for one onboarded before, once tokenUsedAt is set */
 export type ContributeAgentConnected = {
   __typename?: 'ContributeAgentConnected';
-  /** ISO time when a path first worked (a stored key, or their agent's first call), as stored; null until then */
   onboardedAt?: Maybe<Scalars['String']['output']>;
-  /** ISO time of the last use of the watched connection: the viewer's own live token `tokenId`, or, with `since` and no `tokenId`, the latest sign-in connection used after `since`. Null when not used, not asked, or not the viewer's */
   tokenUsedAt?: Maybe<Scalars['String']['output']>;
 };
 
-/** The agent an MCP attempt reported: claude-code, codex, cursor, gemini-cli, copilot, aider, cline, antigravity or other */
-export enum ContributeAgentName {
-  Aider = 'AIDER',
-  Antigravity = 'ANTIGRAVITY',
-  ClaudeCode = 'CLAUDE_CODE',
-  Cline = 'CLINE',
-  Codex = 'CODEX',
-  Copilot = 'COPILOT',
-  Cursor = 'CURSOR',
-  GeminiCli = 'GEMINI_CLI',
-  Other = 'OTHER'
-}
+export const ContributeAgentName = {
+  Aider: 'AIDER',
+  Antigravity: 'ANTIGRAVITY',
+  ClaudeCode: 'CLAUDE_CODE',
+  Cline: 'CLINE',
+  Codex: 'CODEX',
+  Copilot: 'COPILOT',
+  Cursor: 'CURSOR',
+  GeminiCli: 'GEMINI_CLI',
+  Other: 'OTHER'
+} as const;
 
-/** One of the viewer's agent runs: live, or settled in the last 10 minutes */
+export type ContributeAgentName = typeof ContributeAgentName[keyof typeof ContributeAgentName];
+export type ContributeAgentPage = {
+  __typename?: 'ContributeAgentPage';
+  sample: ContributeSample;
+  stats?: Maybe<ContributePoolStats>;
+  tryWithoutToken: Scalars['Boolean']['output'];
+};
+
 export type ContributeAgentRun = {
   __typename?: 'ContributeAgentRun';
-  /** An agent works on it now; false while it waits (queued, the autopilot hour) or settled */
   active: Scalars['Boolean']['output'];
   attemptId: Scalars['ID']['output'];
-  /** WAITING_FOR_YOU: when the autopilot submits */
   autosubmitAt?: Maybe<Scalars['String']['output']>;
-  /** A hosted run's cap; null for the viewer's own agent */
   budgetUsd?: Maybe<Scalars['Float']['output']>;
-  /** Seconds from the start (the queueing while queued) to the settle, or to readAt */
   elapsedSeconds: Scalars['Int']['output'];
   endReason?: Maybe<ContributeAttemptEndReason>;
   kind: ContributeAttemptKind;
-  /** One plain line, e.g. "Running checks", "Queued, 2nd in line" */
   label: Scalars['String']['output'];
-  /** The viewer's own agent: its last call naming the attempt */
   lastCallAt?: Maybe<Scalars['String']['output']>;
-  /** The latest line of its timeline */
   latestEvent?: Maybe<ContributeAttemptEvent>;
+  mode?: Maybe<ContributeAttemptMode>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** The issue */
   number: Scalars['Int']['output'];
   phase: ContributeAgentRunPhase;
   prUrl?: Maybe<Scalars['String']['output']>;
-  /** Its place among the queued first attempts by queueing time */
   queuePosition?: Maybe<Scalars['Int']['output']>;
   queuedAt: Scalars['String']['output'];
   runner: ContributeAttemptRunner;
-  /** When it settled; null while live */
   settledAt?: Maybe<Scalars['String']['output']>;
-  /** A hosted run's spend so far; null for the viewer's own agent */
   spendUsd?: Maybe<Scalars['Float']['output']>;
-  /** When the agent started; null while queued */
   startedAt?: Maybe<Scalars['String']['output']>;
   state: ContributeAttemptState;
   title?: Maybe<Scalars['String']['output']>;
 };
 
-/** Where an agent run is: QUEUED, CHECKING_ISSUE, WORKING, ADDRESSING_REVIEW (a follow-up), RUNNING_CHECKS, WAITING_FOR_YOU (the autopilot submits unless the viewer stops it), SUBMITTING; settled: READY (the review), DONE (the PR opened, or a follow-up pushed), STOPPED */
-export enum ContributeAgentRunPhase {
-  AddressingReview = 'ADDRESSING_REVIEW',
-  CheckingIssue = 'CHECKING_ISSUE',
-  Done = 'DONE',
-  Queued = 'QUEUED',
-  Ready = 'READY',
-  RunningChecks = 'RUNNING_CHECKS',
-  Stopped = 'STOPPED',
-  Submitting = 'SUBMITTING',
-  WaitingForYou = 'WAITING_FOR_YOU',
-  Working = 'WORKING'
-}
+export const ContributeAgentRunPhase = {
+  AddressingReview: 'ADDRESSING_REVIEW',
+  CheckingIssue: 'CHECKING_ISSUE',
+  Done: 'DONE',
+  Queued: 'QUEUED',
+  Ready: 'READY',
+  RunningChecks: 'RUNNING_CHECKS',
+  Stopped: 'STOPPED',
+  Submitting: 'SUBMITTING',
+  WaitingForYou: 'WAITING_FOR_YOU',
+  Working: 'WORKING',
+  WritingLesson: 'WRITING_LESSON'
+} as const;
 
-/** One attempt: an agent session on one issue, and what came of it */
+export type ContributeAgentRunPhase = typeof ContributeAgentRunPhase[keyof typeof ContributeAgentRunPhase];
 export type ContributeAttempt = {
   __typename?: 'ContributeAttempt';
-  /** An MCP attempt: its agent, once it submitted */
   agent?: Maybe<ContributeAgent>;
   approvedAt?: Maybe<Scalars['String']['output']>;
   attemptId: Scalars['ID']['output'];
-  /** Submitted (or to be) by autopilot, not approved by the viewer */
   autopilot: Scalars['Boolean']['output'];
-  /** pending_autosubmit: when autopilot submits it unless the viewer stops it */
   autosubmitAt?: Maybe<Scalars['String']['output']>;
   budgetUsd: Scalars['Float']['output'];
-  /** An MCP attempt sent back to the agent: the viewer’s note */
   changesRequested?: Maybe<ContributeChangesRequested>;
-  /** A no-go decided at the check's budget or time limit (decided), or reached by it with no verdict; null otherwise */
   checkLimit?: Maybe<ContributeCheckLimit>;
-  /** Our checks in one word; null before */
   checkStatus?: Maybe<ContributeCheckStatusView>;
-  /** Null until the checks ran */
   checksPassed?: Maybe<Scalars['Boolean']['output']>;
-  /** contributeAttempts: a first attempt's repo conventions (its CLA: signComment, signUrl); null when unread */
   conventions?: Maybe<ContributeRepoConventions>;
   costUsd: Scalars['Float']['output'];
   createdAt: Scalars['String']['output'];
-  /** A fixed code, or the agent's no-go reason */
   endDetail?: Maybe<Scalars['String']['output']>;
   endReason?: Maybe<ContributeAttemptEndReason>;
-  /** A follow-up: the PR it works on */
   followUpOf?: Maybe<ContributeFollowUpOf>;
-  /** contributeAttempts: where a follow-up's run stands (READING, FIXING, CHECKS, READY); null for a first attempt, once past its review, or elsewhere */
   followUpStep?: Maybe<ContributeFollowUpStep>;
-  /** A first attempt with a PR: the PR's rounds */
   followUps?: Maybe<ContributeFollowUps>;
-  /** The issue's GitHub node id */
   issueId: Scalars['String']['output'];
   kind: ContributeAttemptKind;
-  /** An MCP attempt at work: until when the agent holds the issue without another call */
+  learnActiveAt?: Maybe<Scalars['String']['output']>;
+  learnGatePassed?: Maybe<Scalars['Boolean']['output']>;
   leaseUntil?: Maybe<Scalars['String']['output']>;
+  mode: ContributeAttemptMode;
   model?: Maybe<ContributeModel>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** The open PR needs the viewer (a first attempt): changes requested, a comment, a failing check */
   needsYou?: Maybe<ContributeNeedsYou>;
-  /** The issue's number */
   number: Scalars['Int']['output'];
-  /** An MCP attempt's PR: through the review, or by hand */
   openedBy?: Maybe<ContributeOpenedBy>;
-  /** A first attempt: the last fix sent to its open PR */
   prFix?: Maybe<ContributePrFix>;
-  /** contributeAttempts: what its open PR fails of them, with the fixes; null when not open or unread */
   prIssues?: Maybe<Array<ContributePrConventionIssue>>;
-  /** Null until the PR opened */
   pullRequest?: Maybe<ContributeAttemptPullRequest>;
   repositoryId: Scalars['String']['output'];
-  /** When it last reached the review: its 7 days run from it. Set again by a bounce back to the review and by autopilot's veto; null before the first review */
   reviewAt?: Maybe<Scalars['String']['output']>;
-  /** review: why autopilot left it for the viewer (no_email, notice_late, autopilot_off, vetoed, override: a run the viewer forced past a no-go, theirs to approve; the holds: beginner_issue, issue_unread, repo_manual_only); null for any other review */
   reviewReason?: Maybe<Scalars['String']['output']>;
-  /** A hold's source beside reviewReason: the beginner label as the repo names it, or the rule's file; else null */
   reviewReasonSource?: Maybe<Scalars['String']['output']>;
-  /** contributeAttempts: a follow-up's own round (run N, its tallies); null elsewhere */
   round?: Maybe<ContributeFollowUpRound>;
   runner: ContributeAttemptRunner;
-  /** An MCP attempt in review: how many more times it may be sent back (0 otherwise) */
   sendBacksLeft: Scalars['Int']['output'];
   state: ContributeAttemptState;
-  /** Null before the approval */
   submit?: Maybe<ContributeAttemptSubmit>;
-  /** The issue's title; null before the session started */
   title?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['String']['output'];
-  /** The issue's page on GitHub */
   url?: Maybe<Scalars['String']['output']>;
 };
 
-/** The PR's title and body as the viewer approved them */
 export type ContributeAttemptApproval = {
   __typename?: 'ContributeAttemptApproval';
   at: Scalars['String']['output'];
@@ -276,184 +542,157 @@ export type ContributeAttemptApproval = {
 
 export type ContributeAttemptCheck = {
   __typename?: 'ContributeAttemptCheck';
-  /** The paths or the count that failed it */
   detail?: Maybe<Scalars['String']['output']>;
   name: ContributeAttemptCheckName;
   passed: Scalars['Boolean']['output'];
 };
 
-/** One of our checks */
-export enum ContributeAttemptCheckName {
-  BinaryFiles = 'BINARY_FILES',
-  CiConfig = 'CI_CONFIG',
-  LicenseFiles = 'LICENSE_FILES',
-  Lockfiles = 'LOCKFILES',
-  MaxChangedLines = 'MAX_CHANGED_LINES',
-  MaxFiles = 'MAX_FILES',
-  NotEmpty = 'NOT_EMPTY',
-  PatchParsed = 'PATCH_PARSED',
-  Secrets = 'SECRETS',
-  TestsPassed = 'TESTS_PASSED',
-  TestTouched = 'TEST_TOUCHED',
-  WorkflowPaths = 'WORKFLOW_PATHS'
-}
+export const ContributeAttemptCheckName = {
+  BinaryFiles: 'BINARY_FILES',
+  CiConfig: 'CI_CONFIG',
+  LicenseFiles: 'LICENSE_FILES',
+  Lockfiles: 'LOCKFILES',
+  MaxChangedLines: 'MAX_CHANGED_LINES',
+  MaxFiles: 'MAX_FILES',
+  NotEmpty: 'NOT_EMPTY',
+  PatchApplies: 'PATCH_APPLIES',
+  PatchParsed: 'PATCH_PARSED',
+  Secrets: 'SECRETS',
+  TestsPassed: 'TESTS_PASSED',
+  TestTouched: 'TEST_TOUCHED',
+  WorkflowPaths: 'WORKFLOW_PATHS'
+} as const;
 
-/** The session's cost at list price on the viewer's key, split (USD) */
+export type ContributeAttemptCheckName = typeof ContributeAttemptCheckName[keyof typeof ContributeAttemptCheckName];
 export type ContributeAttemptCost = {
   __typename?: 'ContributeAttemptCost';
-  /** The go/no-go phase */
   goNoGoUsd: Scalars['Float']['output'];
-  /** Session running time (part of the total) */
   runtimeUsd: Scalars['Float']['output'];
   totalUsd: Scalars['Float']['output'];
   workUsd: Scalars['Float']['output'];
 };
 
-/** One attempt for the review screen: the diff, the result, the checks, the cost, the timeline */
 export type ContributeAttemptDetail = {
   __typename?: 'ContributeAttemptDetail';
-  /** An MCP attempt: its agent, once it submitted */
   agent?: Maybe<ContributeAgent>;
   approval?: Maybe<ContributeAttemptApproval>;
   approvedAt?: Maybe<Scalars['String']['output']>;
   attemptId: Scalars['ID']['output'];
-  /** Submitted (or to be) by autopilot, not approved by the viewer */
   autopilot: Scalars['Boolean']['output'];
-  /** pending_autosubmit: when autopilot submits it unless the viewer stops it */
   autosubmitAt?: Maybe<Scalars['String']['output']>;
-  /** The run's brief: the work's, else a no-go's reason; null when the run gave none */
   brief?: Maybe<Scalars['String']['output']>;
   budgetUsd: Scalars['Float']['output'];
-  /** An MCP attempt sent back to the agent: the viewer’s note */
   changesRequested?: Maybe<ContributeChangesRequested>;
-  /** A no-go decided at the check's budget or time limit (decided), or reached by it with no verdict; null otherwise */
   checkLimit?: Maybe<ContributeCheckLimit>;
-  /** Our checks in one word; null before */
+  checkNotes?: Maybe<Array<ContributeCheckNote>>;
   checkStatus?: Maybe<ContributeCheckStatusView>;
+  checkVerdicts?: Maybe<Array<ContributeCheckVerdict>>;
   checks: Array<ContributeAttemptCheck>;
-  /** Null until the checks ran */
   checksPassed?: Maybe<Scalars['Boolean']['output']>;
-  /** The claim's check, step by step, oldest first; empty for a claim checked without steps */
   claimSteps: Array<ContributeClaimStep>;
-  /** A first attempt's repo conventions (what the PR form checks); null for a follow-up or when unread */
   conventions?: Maybe<ContributeRepoConventions>;
+  copyBodies: Array<Scalars['String']['output']>;
   cost: ContributeAttemptCost;
   costUsd: Scalars['Float']['output'];
   createdAt: Scalars['String']['output'];
-  /** The repo requires a DCO sign-off on every commit: the review asks for it (or the standing consent gives it). False: nothing is asked and the commits are not signed off */
   dcoRequired: Scalars['Boolean']['output'];
-  /** A fixed code, or the agent's no-go reason */
   endDetail?: Maybe<Scalars['String']['output']>;
   endReason?: Maybe<ContributeAttemptEndReason>;
   events: Array<ContributeAttemptEvent>;
-  /** A follow-up: the PR it works on */
+  flaggedFiles: Array<ContributeFlaggedFile>;
   followUpOf?: Maybe<ContributeFollowUpOf>;
-  /** contributeAttempts: where a follow-up's run stands (READING, FIXING, CHECKS, READY); null for a first attempt, once past its review, or elsewhere */
   followUpStep?: Maybe<ContributeFollowUpStep>;
-  /** A first attempt with a PR: the PR's rounds */
   followUps?: Maybe<ContributeFollowUps>;
-  /** The session's latest go/no-go */
   goNoGo?: Maybe<ContributeGoNoGo>;
-  /** The issue's GitHub node id */
   issueId: Scalars['String']['output'];
   kind: ContributeAttemptKind;
-  /** An MCP attempt at work: until when the agent holds the issue without another call */
+  learnActiveAt?: Maybe<Scalars['String']['output']>;
+  learnGatePassed?: Maybe<Scalars['Boolean']['output']>;
   leaseUntil?: Maybe<Scalars['String']['output']>;
+  leftOut: Array<Scalars['String']['output']>;
+  mode: ContributeAttemptMode;
   model?: Maybe<ContributeModel>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** The open PR needs the viewer (a first attempt): changes requested, a comment, a failing check */
   needsYou?: Maybe<ContributeNeedsYou>;
-  /** A first attempt without a PR on an issue labelled first-timers-only or newcomers: the label as the repo names it; null otherwise, and when GitHub could not be asked */
   newcomersLabel?: Maybe<Scalars['String']['output']>;
-  /** The issue's number */
   number: Scalars['Int']['output'];
-  /** An MCP attempt's PR: through the review, or by hand */
+  oneComment?: Maybe<ContributeOneCommentPreview>;
+  oneCommentFirst: Scalars['Boolean']['output'];
   openedBy?: Maybe<ContributeOpenedBy>;
-  /** The patch (git format-patch text) */
   patch?: Maybe<Scalars['String']['output']>;
-  /** The PR's description as a fix last set it; null while none did */
   prBody?: Maybe<Scalars['String']['output']>;
-  /** The commits carry the gitranks bot's co-author (not on a repo that bans AI trailers). Null before the approval */
+  prBodyUpdate?: Maybe<Scalars['String']['output']>;
   prCoAuthored?: Maybe<Scalars['Boolean']['output']>;
   prFix?: Maybe<ContributePrFix>;
-  /** What the PR's body gets after the approved text, as Markdown: the repo's disclosure sentence once the approval took it, then the footer (two lines). Before the approval, the footer in the viewer’s name */
   prFooter: Scalars['String']['output'];
-  /** What its open PR fails of them, with the fixes */
+  prFooterTimeline?: Maybe<Scalars['String']['output']>;
   prIssues: Array<ContributePrConventionIssue>;
-  /** The PR's title as last set (the approval's, then a retitle's) */
   prTitle?: Maybe<Scalars['String']['output']>;
-  /** Proof from the viewer's own agent: a bot's ask and the newest proof; null when neither */
+  probeFirst: Scalars['Boolean']['output'];
   proof?: Maybe<ContributeProof>;
-  /** Null until the PR opened */
   pullRequest?: Maybe<ContributeAttemptPullRequest>;
   readiness?: Maybe<ContributeRepoReadiness>;
-  /** The PR's reply drafts (a follow-up: the ones it wrote), oldest first */
+  replyBatches: Array<ContributeReplyBatch>;
   replyDrafts: Array<ContributeReplyDraft>;
-  /** The repository's rules for AI contributions, in its own words where it wrote them, and the size limits this attempt runs under there; null when not known */
   repoRules?: Maybe<ContributeRepoRules>;
   repositoryId: Scalars['String']['output'];
   result?: Maybe<ContributeAttemptResult>;
-  /** What retryAttempt would do with this stop, once: BOOST (the check ran out: twice its budget) or OVERRIDE (a no-go that is a judgement: a new run told the viewer overrode it). Null when it can't be tried again */
   retry?: Maybe<ContributeRetry>;
-  /** When it last reached the review: its 7 days run from it. Set again by a bounce back to the review and by autopilot's veto; null before the first review */
   reviewAt?: Maybe<Scalars['String']['output']>;
-  /** A first attempt's open PR: its review threads waiting for an answer, between rounds */
   reviewFeedback?: Maybe<ContributeReviewFeedback>;
-  /** review: why autopilot left it for the viewer (no_email, notice_late, autopilot_off, vetoed, override: a run the viewer forced past a no-go, theirs to approve; the holds: beginner_issue, issue_unread, repo_manual_only); null for any other review */
   reviewReason?: Maybe<Scalars['String']['output']>;
-  /** A hold's source beside reviewReason: the beginner label as the repo names it, or the rule's file; else null */
   reviewReasonSource?: Maybe<Scalars['String']['output']>;
-  /** A follow-up's own round */
   round?: Maybe<ContributeFollowUpRound>;
   runner: ContributeAttemptRunner;
-  /** An MCP attempt in review: how many more times it may be sent back (0 otherwise) */
   sendBacksLeft: Scalars['Int']['output'];
   state: ContributeAttemptState;
-  /** Null before the approval */
   submit?: Maybe<ContributeAttemptSubmit>;
-  /** The issue's title; null before the session started */
+  threadRepliesBlocked?: Maybe<ContributeThreadRepliesBlocked>;
+  timeline?: Maybe<ContributeAttemptTimeline>;
   title?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['String']['output'];
-  /** The issue's page on GitHub */
   url?: Maybe<Scalars['String']['output']>;
 };
 
-/** Why an attempt stopped or was discarded */
-export enum ContributeAttemptEndReason {
-  Budget = 'BUDGET',
-  Cancelled = 'CANCELLED',
-  ChecksFailed = 'CHECKS_FAILED',
-  ClaimLost = 'CLAIM_LOST',
-  Exhausted = 'EXHAUSTED',
-  Failed = 'FAILED',
-  KeyInvalid = 'KEY_INVALID',
-  LimitReached = 'LIMIT_REACHED',
-  McpExpired = 'MCP_EXPIRED',
-  McpIdle = 'MCP_IDLE',
-  NoGo = 'NO_GO',
-  Released = 'RELEASED',
-  ReviewExpired = 'REVIEW_EXPIRED',
-  SubmitFailed = 'SUBMIT_FAILED',
-  Timeout = 'TIMEOUT',
-  User = 'USER'
-}
+export const ContributeAttemptEndReason = {
+  Budget: 'BUDGET',
+  Cancelled: 'CANCELLED',
+  ChecksFailed: 'CHECKS_FAILED',
+  ClaimLost: 'CLAIM_LOST',
+  Exhausted: 'EXHAUSTED',
+  Failed: 'FAILED',
+  KeyInvalid: 'KEY_INVALID',
+  LimitReached: 'LIMIT_REACHED',
+  McpExpired: 'MCP_EXPIRED',
+  McpIdle: 'MCP_IDLE',
+  NoGo: 'NO_GO',
+  Released: 'RELEASED',
+  ReviewExpired: 'REVIEW_EXPIRED',
+  SubmitFailed: 'SUBMIT_FAILED',
+  Timeout: 'TIMEOUT',
+  User: 'USER'
+} as const;
 
-/** One change on the attempt's timeline */
+export type ContributeAttemptEndReason = typeof ContributeAttemptEndReason[keyof typeof ContributeAttemptEndReason];
 export type ContributeAttemptEvent = {
   __typename?: 'ContributeAttemptEvent';
   at: Scalars['String']['output'];
-  /** A fixed code or a short note of ours */
   detail?: Maybe<Scalars['String']['output']>;
   state: ContributeAttemptState;
 };
 
-/** A first attempt, or a follow-up */
-export enum ContributeAttemptKind {
-  First = 'FIRST',
-  FollowUp = 'FOLLOW_UP'
-}
+export const ContributeAttemptKind = {
+  First: 'FIRST',
+  FollowUp: 'FOLLOW_UP'
+} as const;
 
-/** An attempt's pull request, as the last sync read it */
+export type ContributeAttemptKind = typeof ContributeAttemptKind[keyof typeof ContributeAttemptKind];
+export const ContributeAttemptMode = {
+  Fix: 'FIX',
+  Learn: 'LEARN'
+} as const;
+
+export type ContributeAttemptMode = typeof ContributeAttemptMode[keyof typeof ContributeAttemptMode];
 export type ContributeAttemptPullRequest = {
   __typename?: 'ContributeAttemptPullRequest';
   checks?: Maybe<ContributeChecksState>;
@@ -461,24 +700,27 @@ export type ContributeAttemptPullRequest = {
   mergedAt?: Maybe<Scalars['String']['output']>;
   number: Scalars['Int']['output'];
   openedAt: Scalars['String']['output'];
-  /** The PR's GitHub node id */
   prId: Scalars['ID']['output'];
   reviewDecision?: Maybe<ContributeReviewDecision>;
   state: ContributePrState;
-  /** When the PR sync last read it */
   syncedAt?: Maybe<Scalars['String']['output']>;
   url: Scalars['String']['output'];
 };
 
-/** The agent's result.json, checked and cut to size */
+export type ContributeAttemptRef = {
+  __typename?: 'ContributeAttemptRef';
+  attemptId: Scalars['ID']['output'];
+  earlier?: Maybe<Array<Scalars['ID']['output']>>;
+  mode: ContributeAttemptMode;
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+};
+
 export type ContributeAttemptResult = {
   __typename?: 'ContributeAttemptResult';
-  /** The run's brief for the viewer: what it checked, what it found, what it changed or why nothing */
   brief?: Maybe<Scalars['String']['output']>;
   filesChanged: Array<Scalars['String']['output']>;
-  /** The agent's PR body, following the repo's template */
   prBody?: Maybe<Scalars['String']['output']>;
-  /** The PR title the agent proposed, following the repo's title rule (the form's default) */
   prTitle?: Maybe<Scalars['String']['output']>;
   risk?: Maybe<ContributeRiskLevel>;
   riskNotes?: Maybe<Scalars['String']['output']>;
@@ -487,744 +729,778 @@ export type ContributeAttemptResult = {
   verdict?: Maybe<ContributeAttemptVerdict>;
 };
 
-/** Who does an attempt's work: a hosted session on the viewer's key, or their own agent through the MCP server */
-export enum ContributeAttemptRunner {
-  ManagedAgents = 'MANAGED_AGENTS',
-  Mcp = 'MCP'
-}
+export const ContributeAttemptRunner = {
+  ManagedAgents: 'MANAGED_AGENTS',
+  Mcp: 'MCP'
+} as const;
 
-/** An attempt's state: queued, claiming, running, checks, review, submitting, pr_open and on; or how it ended */
-export enum ContributeAttemptState {
-  Checks = 'CHECKS',
-  Claiming = 'CLAIMING',
-  Closed = 'CLOSED',
-  Discarded = 'DISCARDED',
-  Done = 'DONE',
-  FollowUp = 'FOLLOW_UP',
-  Merged = 'MERGED',
-  PendingAutosubmit = 'PENDING_AUTOSUBMIT',
-  PrOpen = 'PR_OPEN',
-  Queued = 'QUEUED',
-  Review = 'REVIEW',
-  Running = 'RUNNING',
-  Stopped = 'STOPPED',
-  Submitting = 'SUBMITTING'
-}
+export type ContributeAttemptRunner = typeof ContributeAttemptRunner[keyof typeof ContributeAttemptRunner];
+export const ContributeAttemptState = {
+  Checks: 'CHECKS',
+  Claiming: 'CLAIMING',
+  Closed: 'CLOSED',
+  Discarded: 'DISCARDED',
+  Done: 'DONE',
+  FollowUp: 'FOLLOW_UP',
+  Merged: 'MERGED',
+  PendingAutosubmit: 'PENDING_AUTOSUBMIT',
+  PrOpen: 'PR_OPEN',
+  Queued: 'QUEUED',
+  Review: 'REVIEW',
+  Running: 'RUNNING',
+  Stopped: 'STOPPED',
+  Submitting: 'SUBMITTING'
+} as const;
 
-/** A submission (fork, sync, push, PR), from the approval on */
+export type ContributeAttemptState = typeof ContributeAttemptState[keyof typeof ContributeAttemptState];
 export type ContributeAttemptSubmit = {
   __typename?: 'ContributeAttemptSubmit';
   branch?: Maybe<Scalars['String']['output']>;
-  /** The fork's owner/name once made */
   fork?: Maybe<Scalars['String']['output']>;
-  /** fork: GitHub is still making the fork (it can take minutes) */
   forkPending?: Maybe<Scalars['Boolean']['output']>;
-  /** Set after a bounce back to review (approve again), or while a step is tried again */
   lastError?: Maybe<ContributeSubmitError>;
-  /** A step that failed for a passing reason is sent again at this time */
   retryAt?: Maybe<Scalars['String']['output']>;
   step: ContributeSubmitStep;
-  /** When the current step started (the approval while queued); null when not known */
   stepStartedAt?: Maybe<Scalars['String']['output']>;
-  /** The write steps run so far, in their order; a skipped one (the sync of an own repo) is absent */
   steps?: Maybe<Array<ContributeSubmitStepTime>>;
-  /** waiting_cap: when the next UTC day starts and the submission goes on (the day's cap of PRs) */
+  syncBranch?: Maybe<Scalars['String']['output']>;
   waitUntil?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeAttemptTest = {
   __typename?: 'ContributeAttemptTest';
   command: Scalars['String']['output'];
-  /** 'fail': a red-before-fix proof (the new test without the fix), which must fail */
   expect?: Maybe<Scalars['String']['output']>;
-  /** The command could not run at all (dependencies, a toolchain) */
   notRun?: Maybe<Scalars['Boolean']['output']>;
   output?: Maybe<Scalars['String']['output']>;
   passed: Scalars['Boolean']['output'];
 };
 
-/** The agent's verdict on its work */
-export enum ContributeAttemptVerdict {
-  Done = 'DONE',
-  NoGo = 'NO_GO',
-  Partial = 'PARTIAL'
-}
+export type ContributeAttemptTimeline = {
+  __typename?: 'ContributeAttemptTimeline';
+  eligible: Scalars['Boolean']['output'];
+  hideable: Scalars['Boolean']['output'];
+  shown?: Maybe<Scalars['Boolean']['output']>;
+};
 
+export const ContributeAttemptVerdict = {
+  Done: 'DONE',
+  NoGo: 'NO_GO',
+  Partial: 'PARTIAL'
+} as const;
+
+export type ContributeAttemptVerdict = typeof ContributeAttemptVerdict[keyof typeof ContributeAttemptVerdict];
 export type ContributeAutopilot = {
   __typename?: 'ContributeAutopilot';
-  /** Autopilot is open on our side. False: it is coming, and turning the setting on answers CONFLICT */
   available: Scalars['Boolean']['output'];
   closedUnmergedStreak: Scalars['Int']['output'];
-  /** When 2 closed-unmerged PRs in a row last locked it */
   lockedAt?: Maybe<Scalars['String']['output']>;
   mergedCount: Scalars['Int']['output'];
-  /** Merged PRs still needed to unlock it; 0 when unlocked */
   mergedToUnlock: Scalars['Int']['output'];
-  /** Where the email before each autopilot submission goes, masked; null when none is known, and then turning the setting on answers CONFLICT */
   noticeTo?: Maybe<Scalars['String']['output']>;
   unlocked: Scalars['Boolean']['output'];
 };
 
-/** A contributor a maintainer blocked: no more GitRanks pull requests from them in the repository */
 export type ContributeBlockedContributor = {
   __typename?: 'ContributeBlockedContributor';
-  /** The login of the maintainer who blocked them */
   by: Scalars['String']['output'];
-  /** The report that blocked them: what undoContributePrAction takes */
   feedbackId: Scalars['ID']['output'];
-  /** Null once they deleted their GitRanks Contribute data */
   login?: Maybe<Scalars['String']['output']>;
-  /** When they were blocked (ISO) */
   since: Scalars['String']['output'];
 };
 
-/** ATTEMPTS (an attempt's state, timeline or PR), FEED (the issues for the viewer computed again), ISSUES (an issue's availability may have moved: a claim, a release, an attempt, a drop), SET (the list or a repo of it), SETTINGS (settings, plan, key, status), ACTIVITY (work in progress started or ended) */
-export enum ContributeChangeArea {
-  Activity = 'ACTIVITY',
-  Attempts = 'ATTEMPTS',
-  Feed = 'FEED',
-  Issues = 'ISSUES',
-  Set = 'SET',
-  Settings = 'SETTINGS'
-}
+export const ContributeChangeArea = {
+  Activity: 'ACTIVITY',
+  Attempts: 'ATTEMPTS',
+  FairUse: 'FAIR_USE',
+  Feed: 'FEED',
+  Issues: 'ISSUES',
+  Set: 'SET',
+  Settings: 'SETTINGS'
+} as const;
 
-/** A changelog file, changesets (`.changeset/*.md`) or news fragments */
-export enum ContributeChangelogKind {
-  Changesets = 'CHANGESETS',
-  File = 'FILE',
-  Fragments = 'FRAGMENTS'
-}
+export type ContributeChangeArea = typeof ContributeChangeArea[keyof typeof ContributeChangeArea];
+export const ContributeChangelogKind = {
+  Changesets: 'CHANGESETS',
+  File: 'FILE',
+  Fragments: 'FRAGMENTS'
+} as const;
 
-/** The changelog PRs to the repo edit */
+export type ContributeChangelogKind = typeof ContributeChangelogKind[keyof typeof ContributeChangelogKind];
 export type ContributeChangelogRule = {
   __typename?: 'ContributeChangelogRule';
   kind: ContributeChangelogKind;
-  /** `CHANGELOG.md`, `.changeset/`, `changelog.d/` */
   path: Scalars['String']['output'];
-  /** Most PRs edit it, a check checks it, or the docs ask for it */
   required: Scalars['Boolean']['output'];
   source: Scalars['String']['output'];
 };
 
-/** What moved for the viewer since a version: one cheap read, no GitHub call */
 export type ContributeChanges = {
   __typename?: 'ContributeChanges';
-  /** A long read may be running: poll faster, and read contributeActivity */
   activity: Scalars['Boolean']['output'];
-  /** The areas changed since `since`; none without one, every area when `since` is ahead */
   changed: Array<ContributeChangeArea>;
-  /** The version now, opaque: send it back as `since` */
   version: Scalars['String']['output'];
 };
 
-/** The viewer's note when they sent an MCP attempt back to their agent */
 export type ContributeChangesRequested = {
   __typename?: 'ContributeChangesRequested';
   at: Scalars['String']['output'];
   note: Scalars['String']['output'];
 };
 
-/** The go/no-go check's limit a no-go was decided at, or reached with no verdict */
 export type ContributeCheckLimit = {
   __typename?: 'ContributeCheckLimit';
-  /** The agent wrote its verdict when told to wrap up; false: no verdict by the limit */
   decided: Scalars['Boolean']['output'];
-  /** budget or time */
   limit: Scalars['String']['output'];
 };
 
-/** Our checks in one word: passed, failed (a test failed), not_run (the tests could not run), blocked (a rail failed) */
-export enum ContributeCheckStatus {
-  Blocked = 'BLOCKED',
-  Failed = 'FAILED',
-  NotRun = 'NOT_RUN',
-  Passed = 'PASSED'
-}
+export type ContributeCheckNote = {
+  __typename?: 'ContributeCheckNote';
+  by?: Maybe<Scalars['String']['output']>;
+  kind: ContributeCheckNoteKind;
+  name: Scalars['String']['output'];
+  round?: Maybe<Scalars['Int']['output']>;
+  why?: Maybe<Scalars['String']['output']>;
+};
 
-/** Our checks in one word, and what to tell the viewer */
+export const ContributeCheckNoteKind = {
+  Base: 'BASE',
+  Contributor: 'CONTRIBUTOR',
+  NotPr: 'NOT_PR',
+  Settling: 'SETTLING',
+  SomeoneElse: 'SOMEONE_ELSE'
+} as const;
+
+export type ContributeCheckNoteKind = typeof ContributeCheckNoteKind[keyof typeof ContributeCheckNoteKind];
+export const ContributeCheckStatus = {
+  Blocked: 'BLOCKED',
+  Failed: 'FAILED',
+  NotRun: 'NOT_RUN',
+  Passed: 'PASSED'
+} as const;
+
+export type ContributeCheckStatus = typeof ContributeCheckStatus[keyof typeof ContributeCheckStatus];
 export type ContributeCheckStatusView = {
   __typename?: 'ContributeCheckStatusView';
   note: Scalars['String']['output'];
   status: ContributeCheckStatus;
 };
 
-/** The PR head's check rollup */
-export enum ContributeChecksState {
-  Error = 'ERROR',
-  Expected = 'EXPECTED',
-  Failure = 'FAILURE',
-  Pending = 'PENDING',
-  Success = 'SUCCESS'
-}
+export type ContributeCheckVerdict = {
+  __typename?: 'ContributeCheckVerdict';
+  name: Scalars['String']['output'];
+  whose: ContributeCheckVerdictWhose;
+  why: Scalars['String']['output'];
+};
 
-/** How GitRanks knows a CLA fails on the gitranks[bot] co-author: named (the CLA bot names it alone unsigned), counted (the CLA counts co-authors, or names the viewer too) */
-export enum ContributeClaCoAuthor {
-  Counted = 'COUNTED',
-  Named = 'NAMED'
-}
+export const ContributeCheckVerdictWhose = {
+  Base: 'BASE',
+  Contributor: 'CONTRIBUTOR',
+  NotPr: 'NOT_PR',
+  Pr: 'PR'
+} as const;
 
-/** An agreement the repo's PRs sign: a CLA, or a DCO signed like one */
+export type ContributeCheckVerdictWhose = typeof ContributeCheckVerdictWhose[keyof typeof ContributeCheckVerdictWhose];
+export const ContributeChecksState = {
+  Error: 'ERROR',
+  Expected: 'EXPECTED',
+  Failure: 'FAILURE',
+  Pending: 'PENDING',
+  Success: 'SUCCESS'
+} as const;
+
+export type ContributeChecksState = typeof ContributeChecksState[keyof typeof ContributeChecksState];
+export const ContributeClaCoAuthor = {
+  Counted: 'COUNTED',
+  Named: 'NAMED'
+} as const;
+
+export type ContributeClaCoAuthor = typeof ContributeClaCoAuthor[keyof typeof ContributeClaCoAuthor];
 export type ContributeClaRule = {
   __typename?: 'ContributeClaRule';
-  /** `CLA` or `DCO`; null when not known (then a CLA) */
   agreement?: Maybe<Scalars['String']['output']>;
-  /** The check's name on the PR */
   check: Scalars['String']['output'];
-  /** The comment that signs it, word for word, posted on the PR by its author; null when signed elsewhere */
   signComment?: Maybe<Scalars['String']['output']>;
-  /** Where to sign, when the check links it; for a comment signature, the document to read */
   signUrl?: Maybe<Scalars['String']['output']>;
 };
 
-/** One step of the claim's check, as the attempt's page shows it while it is starting */
 export type ContributeClaimStep = {
   __typename?: 'ContributeClaimStep';
   at: Scalars['String']['output'];
-  /** The step's key: a phase of the check (issue, repoDue, policy, conventions, repoRules) or verdict */
   key: Scalars['String']['output'];
-  /** running, done or failed (a failed repository read lets the claim go on) */
   state: Scalars['String']['output'];
-  /** What the check is doing, in words for the contributor */
   words: Scalars['String']['output'];
 };
 
-/** The Claude plan the credits come from (MAX_5X is Max, MAX_20X is Ultra) */
-export enum ContributeClaudePlan {
-  Credits = 'CREDITS',
-  Max_5X = 'MAX_5X',
-  Max_20X = 'MAX_20X',
-  TeamPremium = 'TEAM_PREMIUM',
-  TeamStandard = 'TEAM_STANDARD'
-}
+export const ContributeClaudePlan = {
+  Credits: 'CREDITS',
+  Max_5X: 'MAX_5X',
+  Max_20X: 'MAX_20X',
+  TeamPremium: 'TEAM_PREMIUM',
+  TeamStandard: 'TEAM_STANDARD'
+} as const;
 
-/** A provider shown as coming soon, whose "Notify me" is noteProviderInterest */
-export enum ContributeComingSoonProvider {
-  Chatgpt = 'CHATGPT',
-  Copilot = 'COPILOT',
-  CopilotAgent = 'COPILOT_AGENT',
-  Cursor = 'CURSOR',
-  Deepseek = 'DEEPSEEK',
-  Gemini = 'GEMINI',
-  Jules = 'JULES',
-  Mistral = 'MISTRAL',
-  Openai = 'OPENAI',
-  Openrouter = 'OPENROUTER',
-  Xai = 'XAI'
-}
+export type ContributeClaudePlan = typeof ContributeClaudePlan[keyof typeof ContributeClaudePlan];
+export const ContributeComingSoonProvider = {
+  Chatgpt: 'CHATGPT',
+  Copilot: 'COPILOT',
+  CopilotAgent: 'COPILOT_AGENT',
+  Cursor: 'CURSOR',
+  Deepseek: 'DEEPSEEK',
+  Gemini: 'GEMINI',
+  Jules: 'JULES',
+  Mistral: 'MISTRAL',
+  Openai: 'OPENAI',
+  Openrouter: 'OPENROUTER',
+  Xai: 'XAI'
+} as const;
 
-/** A key a repository can set in its .github/gitranks.yml, and what it takes */
+export type ContributeComingSoonProvider = typeof ContributeComingSoonProvider[keyof typeof ContributeComingSoonProvider];
 export type ContributeConfigKey = {
   __typename?: 'ContributeConfigKey';
   key: Scalars['String']['output'];
-  /** The kind of value it takes: one of onOff, yesNo, allowedOff, int, tier, contact */
   kind: Scalars['String']['output'];
-  /** Whether GitRanks applies it now; a key that is not live has no effect yet */
   live: Scalars['Boolean']['output'];
-  /** A whole-number key: its greatest value */
   max?: Maybe<Scalars['Int']['output']>;
-  /** What it does */
   meaning: Scalars['String']['output'];
-  /** A whole-number key: its least value */
   min?: Maybe<Scalars['Int']['output']>;
-  /** Whether it can be set on the maintainers page too, not only in the file */
   page: Scalars['Boolean']['output'];
-  /** The values it takes, in words */
   values: Scalars['String']['output'];
 };
 
 export type ContributeConnectKeyResult = {
   __typename?: 'ContributeConnectKeyResult';
-  /** The stored key, when it was stored */
   credential?: Maybe<ContributeCredential>;
   result: ContributeConnectResult;
-  /** rate_limited: try again after this many seconds */
   retryAfterSec?: Maybe<Scalars['Int']['output']>;
 };
 
 export type ContributeConnectLimitsInput = {
   attemptCapUsd?: InputMaybe<Scalars['Float']['input']>;
   dayCapUsd?: InputMaybe<Scalars['Float']['input']>;
-  pace?: InputMaybe<ContributeConnectPace>;
+  pace?: InputMaybe<ContributePace>;
   weekCapUsd?: InputMaybe<Scalars['Float']['input']>;
 };
 
-/** The pace a key connect sets: spread across the month, or as fast as the caps allow */
-export enum ContributeConnectPace {
-  Even = 'EVEN',
-  Fast = 'FAST'
-}
+export const ContributeConnectResult = {
+  Connected: 'CONNECTED',
+  Exhausted: 'EXHAUSTED',
+  Invalid: 'INVALID',
+  LimitReached: 'LIMIT_REACHED',
+  ManagedAgentsUnavailable: 'MANAGED_AGENTS_UNAVAILABLE',
+  RateLimited: 'RATE_LIMITED',
+  Refused: 'REFUSED',
+  Unavailable: 'UNAVAILABLE'
+} as const;
 
-/** A key connect's outcome */
-export enum ContributeConnectResult {
-  Connected = 'CONNECTED',
-  Exhausted = 'EXHAUSTED',
-  Invalid = 'INVALID',
-  LimitReached = 'LIMIT_REACHED',
-  ManagedAgentsUnavailable = 'MANAGED_AGENTS_UNAVAILABLE',
-  RateLimited = 'RATE_LIMITED',
-  Refused = 'REFUSED',
-  Unavailable = 'UNAVAILABLE'
-}
-
-/** One of the viewer's PRs opened through Contribute */
+export type ContributeConnectResult = typeof ContributeConnectResult[keyof typeof ContributeConnectResult];
 export type ContributeContribution = {
   __typename?: 'ContributeContribution';
   agent?: Maybe<ContributeAgent>;
   attemptId: Scalars['ID']['output'];
-  /** The repo's conventions (its CLA: signComment, signUrl); null when unread */
   conventions?: Maybe<ContributeRepoConventions>;
-  /** The attempt's session cost at list price on the viewer's key */
   costUsd: Scalars['Float']['output'];
   followUps: ContributeFollowUps;
   issueId: Scalars['String']['output'];
   issueNumber: Scalars['Int']['output'];
+  lesson?: Maybe<ContributeContributionLesson>;
+  mode?: Maybe<ContributeAttemptMode>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** The open PR needs the viewer */
   needsYou?: Maybe<ContributeNeedsYou>;
-  /** An MCP attempt: through the review, or by hand */
   openedBy?: Maybe<ContributeOpenedBy>;
-  /** The last fix sent to its open PR */
   prFix?: Maybe<ContributePrFix>;
-  /** What its open PR fails of them, with the fixes; null when not open or unread */
   prIssues?: Maybe<Array<ContributePrConventionIssue>>;
-  /** Proof from the viewer's own agent: a bot's ask and the newest proof; null when neither */
   proof?: Maybe<ContributeProof>;
   pullRequest: ContributeAttemptPullRequest;
   repositoryId: Scalars['String']['output'];
   runner: ContributeAttemptRunner;
-  /** The PR's title as approved */
   title?: Maybe<Scalars['String']['output']>;
 };
 
+export type ContributeContributionLesson = {
+  __typename?: 'ContributeContributionLesson';
+  slug?: Maybe<Scalars['String']['output']>;
+  steps: Scalars['Int']['output'];
+  stepsPassed: Scalars['Int']['output'];
+  visibility: Scalars['String']['output'];
+};
+
+export const ContributeContributionState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
+
+export type ContributeContributionState = typeof ContributeContributionState[keyof typeof ContributeContributionState];
 export type ContributeContributionTotals = {
   __typename?: 'ContributeContributionTotals';
+  byMode?: Maybe<ContributeContributionsByMode>;
   closed: Scalars['Int']['output'];
-  /** What the sessions behind every PR cost */
   costUsd: Scalars['Float']['output'];
   merged: Scalars['Int']['output'];
   open: Scalars['Int']['output'];
-  /** The distinct repos of the merged PRs */
   reposHelped: Scalars['Int']['output'];
 };
 
-/** My contributions: the viewer's PRs, newest first, and the totals of all of them */
 export type ContributeContributions = {
   __typename?: 'ContributeContributions';
   items: Array<ContributeContribution>;
+  total?: Maybe<Scalars['Int']['output']>;
   totals: ContributeContributionTotals;
 };
 
-/** A connected key: never the key, only its last 4 */
+export type ContributeContributionsByMode = {
+  __typename?: 'ContributeContributionsByMode';
+  fix: ContributeContributionsSideTotals;
+  learn: ContributeContributionsSideTotals;
+};
+
+export type ContributeContributionsSideTotals = {
+  __typename?: 'ContributeContributionsSideTotals';
+  closed: Scalars['Int']['output'];
+  merged: Scalars['Int']['output'];
+  open: Scalars['Int']['output'];
+  reposHelped: Scalars['Int']['output'];
+};
+
 export type ContributeCredential = {
   __typename?: 'ContributeCredential';
-  /** Until when an exhausted or limit_reached key waits */
   blockedUntil?: Maybe<Scalars['String']['output']>;
   checkedAt: Scalars['String']['output'];
   last4: Scalars['String']['output'];
-  /** A fixed code of the last refusal, never the provider's message */
   lastError?: Maybe<Scalars['String']['output']>;
   orgId?: Maybe<Scalars['String']['output']>;
   provider: ContributeLiveProvider;
-  /** Our environment and agents exist on the key; else the next attempt makes them */
   ready: Scalars['Boolean']['output'];
   state: ContributeKeyState;
   workspaceId?: Maybe<Scalars['String']['output']>;
 };
 
-/** The day's cap on newly shown issues: every issue shown once today stays on the list; new ones stop at the limit until 00:00 UTC */
-export type ContributeDailyCap = {
-  __typename?: 'ContributeDailyCap';
-  /** The most new issues the account is shown in a UTC day */
-  limit: Scalars['Int']['output'];
-  /** True once no new issue can be shown today: the list ends with what was already shown */
-  reached: Scalars['Boolean']['output'];
-};
+export const ContributeDcoMode = {
+  Ask: 'ASK',
+  Standing: 'STANDING'
+} as const;
 
-/** DCO sign-off, only on a repo that requires it: asked on each such PR, or a standing consent */
-export enum ContributeDcoMode {
-  Ask = 'ASK',
-  Standing = 'STANDING'
-}
-
+export type ContributeDcoMode = typeof ContributeDcoMode[keyof typeof ContributeDcoMode];
 export type ContributeDeleteDataResult = {
   __typename?: 'ContributeDeleteDataResult';
-  /** GitRanks Contribute held rows on the viewer, now deleted */
   deleted: Scalars['Boolean']['output'];
-  /** The GitHub grant was deleted and revoked, or there was none; else revoke the app on GitHub */
   grantRevoked: Scalars['Boolean']['output'];
 };
 
-/** The main model's effort */
-export enum ContributeEffort {
-  High = 'HIGH',
-  Low = 'LOW',
-  Max = 'MAX',
-  Medium = 'MEDIUM',
-  Xhigh = 'XHIGH'
-}
+export const ContributeEffort = {
+  High: 'HIGH',
+  Low: 'LOW',
+  Max: 'MAX',
+  Medium: 'MEDIUM',
+  Xhigh: 'XHIGH'
+} as const;
 
-/** GitRanks email for the viewer: review reminders and other updates from Contribute */
-export type ContributeEmail = {
-  __typename?: 'ContributeEmail';
-  /** False once they unsubscribed, by an email’s one-click link or in Settings */
-  on: Scalars['Boolean']['output'];
-  /** Where it goes, masked; null when no address is known */
+export type ContributeEffort = typeof ContributeEffort[keyof typeof ContributeEffort];
+export type ContributeEmailSettings = {
+  __typename?: 'ContributeEmailSettings';
+  ended: Scalars['Boolean']['output'];
+  needsYou: ContributeNeedsYouEmail;
+  timeZone?: Maybe<Scalars['String']['output']>;
   to?: Maybe<Scalars['String']['output']>;
 };
 
-/** When the viewer's list of issues was last computed: the matching page and the first issue step poll it and read the list once it moves */
+export type ContributeFairUseAnswer = {
+  __typename?: 'ContributeFairUseAnswer';
+  at: Scalars['String']['output'];
+  choice?: Maybe<Scalars['String']['output']>;
+  text: Scalars['String']['output'];
+};
+
+export type ContributeFairUseChoice = {
+  __typename?: 'ContributeFairUseChoice';
+  id: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+};
+
+export type ContributeFairUseListCut = {
+  __typename?: 'ContributeFairUseListCut';
+  noticeId: Scalars['ID']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type ContributeFairUseNotice = {
+  __typename?: 'ContributeFairUseNotice';
+  answer?: Maybe<ContributeFairUseAnswer>;
+  choices: Array<ContributeFairUseChoice>;
+  createdAt: Scalars['String']['output'];
+  dismissedAt?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  kind: ContributeFairUseNoticeKind;
+  phase: Scalars['Int']['output'];
+  rule: ContributeFairUseRule;
+  text: Scalars['String']['output'];
+  vars: ContributeFairUseVars;
+};
+
+export const ContributeFairUseNoticeKind = {
+  ClaimRatioBan: 'CLAIM_RATIO_BAN',
+  ClaimRatioInfo: 'CLAIM_RATIO_INFO',
+  ClaimRatioWarning: 'CLAIM_RATIO_WARNING',
+  OutsideFixBan: 'OUTSIDE_FIX_BAN',
+  OutsideFixInfo: 'OUTSIDE_FIX_INFO',
+  OutsideFixWarning: 'OUTSIDE_FIX_WARNING',
+  OutsidePr_1: 'OUTSIDE_PR_1',
+  OutsidePr_2: 'OUTSIDE_PR_2',
+  OutsidePr_3: 'OUTSIDE_PR_3',
+  Viewing_1: 'VIEWING_1',
+  Viewing_2: 'VIEWING_2',
+  Viewing_3: 'VIEWING_3'
+} as const;
+
+export type ContributeFairUseNoticeKind = typeof ContributeFairUseNoticeKind[keyof typeof ContributeFairUseNoticeKind];
+export type ContributeFairUseNotices = {
+  __typename?: 'ContributeFairUseNotices';
+  block?: Maybe<ContributeFairUseNotice>;
+  listCut?: Maybe<ContributeFairUseListCut>;
+  notices: Array<ContributeFairUseNotice>;
+  rulesBanner?: Maybe<ContributeFairUseRulesBanner>;
+};
+
+export type ContributeFairUsePr = {
+  __typename?: 'ContributeFairUsePr';
+  name: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const ContributeFairUseRule = {
+  ClaimRatio: 'CLAIM_RATIO',
+  OutsideFix: 'OUTSIDE_FIX',
+  OutsidePr: 'OUTSIDE_PR',
+  Viewing: 'VIEWING'
+} as const;
+
+export type ContributeFairUseRule = typeof ContributeFairUseRule[keyof typeof ContributeFairUseRule];
+export type ContributeFairUseRulesBanner = {
+  __typename?: 'ContributeFairUseRulesBanner';
+  linkText: Scalars['String']['output'];
+  path: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type ContributeFairUseVars = {
+  __typename?: 'ContributeFairUseVars';
+  k?: Maybe<Scalars['Int']['output']>;
+  n?: Maybe<Scalars['Int']['output']>;
+  prs?: Maybe<Array<ContributeFairUsePr>>;
+};
+
 export type ContributeFeedComputedAt = {
   __typename?: 'ContributeFeedComputedAt';
-  /** ISO time of the last compute; null before the first */
   computedAt?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeFeedbackContextInput = {
-  /** Left out: the viewer's own mode */
   mode?: InputMaybe<ContributeSetMode>;
-  /** A failed repo's reasons */
   reasons?: InputMaybe<Array<ContributeSetReason>>;
-  /** A repo, as owner/name */
   repo?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** A review thread waiting for an answer on the PR */
 export type ContributeFeedbackThread = {
   __typename?: 'ContributeFeedbackThread';
   author?: Maybe<Scalars['String']['output']>;
   bot: Scalars['Boolean']['output'];
-  /** Its first comment's node id: what startFollowUp's commentIds name */
   commentId: Scalars['ID']['output'];
   createdAt?: Maybe<Scalars['String']['output']>;
-  /** The comment as one plain line */
   excerpt: Scalars['String']['output'];
-  /** The viewer ignored it in an earlier round */
   ignored: Scalars['Boolean']['output'];
   line?: Maybe<Scalars['Int']['output']>;
   path?: Maybe<Scalars['String']['output']>;
-  /** The thread's node id */
   threadId: Scalars['ID']['output'];
   url?: Maybe<Scalars['String']['output']>;
 };
 
-/** What the feedback is about: GATES, MODES or OTHER */
-export enum ContributeFeedbackTopic {
-  Gates = 'GATES',
-  Modes = 'MODES',
-  Other = 'OTHER'
-}
+export const ContributeFeedbackTopic = {
+  Gates: 'GATES',
+  Modes: 'MODES',
+  Other: 'OTHER'
+} as const;
 
-/** The PR a follow-up works on, and the first attempt that opened it */
+export type ContributeFeedbackTopic = typeof ContributeFeedbackTopic[keyof typeof ContributeFeedbackTopic];
+export type ContributeFlaggedFile = {
+  __typename?: 'ContributeFlaggedFile';
+  added: Scalars['Int']['output'];
+  bytes?: Maybe<Scalars['Int']['output']>;
+  kind: Scalars['String']['output'];
+  path: Scalars['String']['output'];
+  removed: Scalars['Int']['output'];
+};
+
 export type ContributeFollowUpOf = {
   __typename?: 'ContributeFollowUpOf';
   attemptId: Scalars['ID']['output'];
   number: Scalars['Int']['output'];
   prId: Scalars['ID']['output'];
-  /** The viewer's note to its agent */
   reason?: Maybe<Scalars['String']['output']>;
-  /** How it started: autopilot, recommended or own; null on an older run */
   trigger?: Maybe<Scalars['String']['output']>;
   url: Scalars['String']['output'];
 };
 
-/** One follow-up run: who started it, what it pushed, its threads’ outcomes, the replies posted */
 export type ContributeFollowUpRound = {
   __typename?: 'ContributeFollowUpRound';
   at: Scalars['String']['output'];
   attemptId: Scalars['ID']['output'];
-  /** Who started it: user or autopilot */
   by: Scalars['String']['output'];
-  /** What it cost so far, at list price on the viewer’s key (USD) */
   costUsd: Scalars['Float']['output'];
-  /** Replies it drafted, posted or not (the dismissed left out) */
   drafted?: Maybe<Scalars['Int']['output']>;
   endReason?: Maybe<ContributeAttemptEndReason>;
   fixed: Scalars['Int']['output'];
   needsYou: Scalars['Int']['output'];
-  /** The PR head after its push */
   pushedSha?: Maybe<Scalars['String']['output']>;
-  /** The viewer's note to its agent */
   reason?: Maybe<Scalars['String']['output']>;
-  /** Replies posted */
   replied: Scalars['Int']['output'];
-  /** Threads resolved */
   resolved: Scalars['Int']['output'];
   round: Scalars['Int']['output'];
   skipped: Scalars['Int']['output'];
   state: ContributeAttemptState;
-  /** How it started: autopilot, recommended (signals were waiting) or own; null on an older run */
   trigger?: Maybe<Scalars['String']['output']>;
 };
 
-/** Where a follow-up's run stands: reading (the comments, or deciding), fixing (the work sent), checks (ours), ready (for the viewer) */
-export enum ContributeFollowUpStep {
-  Checks = 'CHECKS',
-  Fixing = 'FIXING',
-  Reading = 'READING',
-  Ready = 'READY'
-}
+export const ContributeFollowUpStep = {
+  Checks: 'CHECKS',
+  Fixing: 'FIXING',
+  Reading: 'READING',
+  Ready: 'READY'
+} as const;
 
-/** A PR's follow-up runs: no cap on the viewer's own; autopilot starts at most autopilotMax, and none after the viewer's */
+export type ContributeFollowUpStep = typeof ContributeFollowUpStep[keyof typeof ContributeFollowUpStep];
 export type ContributeFollowUps = {
   __typename?: 'ContributeFollowUps';
   autopilotMax: Scalars['Int']['output'];
   autopilotRuns: Scalars['Int']['output'];
-  /** The follow-up under way */
   currentAttemptId?: Maybe<Scalars['ID']['output']>;
-  /** Each round so far, oldest first */
   history?: Maybe<Array<ContributeFollowUpRound>>;
-  /** When the last run that pushed commits ended; null before one did. Until pullRequest.syncedAt passes it, the PR’s signals are from before that push: nothing is recommended, and the PR reads as “Run N pushed · reading the pull request again” */
   lastEndedAt?: Maybe<Scalars['String']['output']>;
-  /** Runs the viewer started */
   manualRuns: Scalars['Int']['output'];
-  /** Open, none under way, and signals a run can act on wait */
   recommended: Scalars['Boolean']['output'];
-  /** Runs so far */
   used: Scalars['Int']['output'];
 };
 
-/** A hosted session's go/no-go: its verdict and whole reason, and the cap it was written at */
 export type ContributeGoNoGo = {
   __typename?: 'ContributeGoNoGo';
   at: Scalars['String']['output'];
-  /** budget or time when written at the check’s cap */
   decidedAtLimit?: Maybe<Scalars['String']['output']>;
-  /** A follow-up's no-go: what only the viewer can do next, one sentence the agent wrote (plain text, never markup or a link); null when it left nothing for them */
   forYou?: Maybe<Scalars['String']['output']>;
   reason: Scalars['String']['output'];
-  /** A no-go's release (taken, closed, already_fixed, …): taken shows the warning by the retry. Null for a go, on an older run, or when the agent gave none */
   release?: Maybe<Scalars['String']['output']>;
-  /** go or no_go */
   verdict: Scalars['String']['output'];
 };
 
-/** The GitHub access Contribute opens PRs with */
 export type ContributeGrant = {
   __typename?: 'ContributeGrant';
-  /** The viewer granted it, and has not revoked it */
   connected: Scalars['Boolean']['output'];
-  /** The GitHub login it was granted as; null when not connected */
   login?: Maybe<Scalars['String']['output']>;
 };
 
-/** What a maintainer liked in a pull request opened through GitRanks Contribute */
-export enum ContributeHelpedLike {
-  AnsweredReview = 'ANSWERED_REVIEW',
-  FollowedRules = 'FOLLOWED_RULES',
-  GoodTests = 'GOOD_TESTS',
-  SmallAndClear = 'SMALL_AND_CLEAR',
-  SolvedWell = 'SOLVED_WELL'
-}
+export const ContributeHelpedLike = {
+  AnsweredReview: 'ANSWERED_REVIEW',
+  FollowedRules: 'FOLLOWED_RULES',
+  GoodTests: 'GOOD_TESTS',
+  SmallAndClear: 'SMALL_AND_CLEAR',
+  SolvedWell: 'SOLVED_WELL'
+} as const;
 
-/** A repo on the ignore list: no add, preset or resolve brings it back */
+export type ContributeHelpedLike = typeof ContributeHelpedLike[keyof typeof ContributeHelpedLike];
+export const ContributeHostedLevel = {
+  Autopilot: 'AUTOPILOT',
+  Manual: 'MANUAL',
+  Next: 'NEXT'
+} as const;
+
+export type ContributeHostedLevel = typeof ContributeHostedLevel[keyof typeof ContributeHostedLevel];
 export type ContributeIgnoredRepo = {
   __typename?: 'ContributeIgnoredRepo';
-  /** When it was ignored */
   at: Scalars['String']['output'];
   nameWithOwner: Scalars['String']['output'];
   repositoryId: Scalars['ID']['output'];
 };
 
-/** One recommended issue: what an "Issues for you" card shows */
 export type ContributeIssue = {
   __typename?: 'ContributeIssue';
-  /** A label keeps the issue for first-time contributors (first-timers-only, newcomers); information only */
   forNewcomers: Scalars['Boolean']['output'];
-  /** The issue's GitHub node id */
-  issueId: Scalars['ID']['output'];
+  issueId?: Maybe<Scalars['ID']['output']>;
   kind?: Maybe<ContributeIssueKind>;
-  labels: Array<Scalars['String']['output']>;
+  labels?: Maybe<Array<Scalars['String']['output']>>;
   language?: Maybe<ContributeLanguage>;
-  nameWithOwner: Scalars['String']['output'];
-  number: Scalars['Int']['output'];
-  /** Its place in the stored list, 1 the best */
+  masked?: Maybe<MaskedIssue>;
+  nameWithOwner?: Maybe<Scalars['String']['output']>;
+  number?: Maybe<Scalars['Int']['output']>;
   rank: Scalars['Int']['output'];
-  /** The repository's rules for AI contributions, in our words; null when not known */
   repoRules?: Maybe<ContributeIssueRepoRules>;
-  /** The repository's GitHub node id */
-  repositoryId: Scalars['String']['output'];
-  /** The match, 0 to 1 */
+  repositoryId?: Maybe<Scalars['String']['output']>;
   score: Scalars['Float']['output'];
-  /** Null when the issue was never sized */
   size?: Maybe<ContributeIssueSize>;
-  /** 0: an issue of the active set (every issue in the all mode); 1: a fallback issue outside the list, shown after every tier 0 one (rank already orders them) */
   tier: Scalars['Int']['output'];
-  /** The issue's title; null when GitHub could not be asked */
   title?: Maybe<Scalars['String']['output']>;
-  /** The issue's page on GitHub */
-  url: Scalars['String']['output'];
-  /** Why this issue, as one line */
-  why: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+  why?: Maybe<Scalars['String']['output']>;
 };
 
-/** An issue kind to ask for */
-export enum ContributeIssueKind {
-  Bug = 'BUG',
-  Docs = 'DOCS',
-  Feature = 'FEATURE',
-  Performance = 'PERFORMANCE',
-  Refactor = 'REFACTOR',
-  Tests = 'TESTS'
-}
+export const ContributeIssueKind = {
+  Bug: 'BUG',
+  Docs: 'DOCS',
+  Feature: 'FEATURE',
+  Performance: 'PERFORMANCE',
+  Refactor: 'REFACTOR',
+  Tests: 'TESTS'
+} as const;
 
-/** A page of the recommended issues, best first */
+export type ContributeIssueKind = typeof ContributeIssueKind[keyof typeof ContributeIssueKind];
 export type ContributeIssuePage = {
   __typename?: 'ContributeIssuePage';
-  /** When the list was last computed; null before the first time */
   computedAt?: Maybe<Scalars['String']['output']>;
-  /** The day's cap on new issues; null while under 80% of it, so a normal day shows nothing */
-  dailyCap?: Maybe<ContributeDailyCap>;
-  /** Can hold fewer than first: new issues past the daily cap are left off the page */
   items: Array<ContributeIssue>;
-  /** The next page's after; null on the last page, and once only issues past the daily cap remain */
   next?: Maybe<Scalars['String']['output']>;
-  /** The issues the filter lets through, as of the last compute: it can count a few cards a page leaves off (their repo left the pool since), so treat it as approximate */
   total: Scalars['Int']['output'];
 };
 
-/** One of a repository's rules for AI contributions, in our words */
 export type ContributeIssueRepoRule = {
   __typename?: 'ContributeIssueRepoRule';
   kind: ContributeRepoRuleKind;
-  /** Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown */
   source?: Maybe<ContributePrIssueSource>;
-  /** The rule in plain words */
   text: Scalars['String']['output'];
 };
 
-/** A repository's rules for AI contributions, as an issue card shows them */
 export type ContributeIssueRepoRules = {
   __typename?: 'ContributeIssueRepoRules';
-  /** Empty when the repository sets none */
   lines: Array<ContributeIssueRepoRule>;
-  /** A person reviews and submits every pull request there: autopilot never does */
   manualOnly: Scalars['Boolean']['output'];
 };
 
-/** An issue size */
-export enum ContributeIssueSize {
-  L = 'L',
-  M = 'M',
-  S = 'S'
-}
+export const ContributeIssueSize = {
+  L: 'L',
+  M: 'M',
+  S: 'S'
+} as const;
 
-/** One shown issue as it is now, for the Issues list and Up next to drop taken cards live */
-export type ContributeIssueStatus = {
-  __typename?: 'ContributeIssueStatus';
-  /** With CLAIMED_BY_YOU: your newest attempt on it */
-  attemptId?: Maybe<Scalars['ID']['output']>;
-  issueId: Scalars['ID']['output'];
-  status: ContributeIssueStatusValue;
+export type ContributeIssueSize = typeof ContributeIssueSize[keyof typeof ContributeIssueSize];
+export type ContributeIssueStart = {
+  __typename?: 'ContributeIssueStart';
+  attempt?: Maybe<ContributeIssueStartAttempt>;
+  holder?: Maybe<ContributeIssueStartHolder>;
+  refusal?: Maybe<ContributeStartRefusal>;
+  started: Scalars['Boolean']['output'];
+  until?: Maybe<Scalars['String']['output']>;
+  value?: Maybe<Scalars['Int']['output']>;
 };
 
-/** An issue as it is now: AVAILABLE, CLAIMED_BY_YOU (an attempt of yours on it, any but a lost claim: it belongs in My contributions) or TAKEN (someone else's at work or with a PR, a live claim, or closed) */
-export enum ContributeIssueStatusValue {
-  Available = 'AVAILABLE',
-  ClaimedByYou = 'CLAIMED_BY_YOU',
-  Taken = 'TAKEN'
-}
+export type ContributeIssueStartAttempt = {
+  __typename?: 'ContributeIssueStartAttempt';
+  id: Scalars['ID']['output'];
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+  state: ContributeAttemptState;
+};
 
+export type ContributeIssueStartHolder = {
+  __typename?: 'ContributeIssueStartHolder';
+  id: Scalars['ID']['output'];
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+};
+
+export type ContributeIssueStatus = {
+  __typename?: 'ContributeIssueStatus';
+  attemptId?: Maybe<Scalars['ID']['output']>;
+  issueId?: Maybe<Scalars['ID']['output']>;
+  maskId?: Maybe<Scalars['ID']['output']>;
+  masked?: Maybe<MaskedIssue>;
+  status: ContributeIssueStatusValue;
+  until?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export const ContributeIssueStatusValue = {
+  Available: 'AVAILABLE',
+  ClaimedByYou: 'CLAIMED_BY_YOU',
+  Looking: 'LOOKING',
+  Taken: 'TAKEN'
+} as const;
+
+export type ContributeIssueStatusValue = typeof ContributeIssueStatusValue[keyof typeof ContributeIssueStatusValue];
 export type ContributeIssuesFilter = {
   kinds?: InputMaybe<Array<ContributeIssueKind>>;
   languages?: InputMaybe<Array<ContributeLanguage>>;
   maxSize?: InputMaybe<ContributeIssueSize>;
 };
 
-/** A key: valid, invalid (deleted or wrong), exhausted (until the renewal day), limit_reached (until the 1st) */
-export enum ContributeKeyState {
-  Exhausted = 'EXHAUSTED',
-  Invalid = 'INVALID',
-  LimitReached = 'LIMIT_REACHED',
-  Valid = 'VALID'
-}
+export const ContributeKeyState = {
+  Exhausted: 'EXHAUSTED',
+  Invalid: 'INVALID',
+  LimitReached: 'LIMIT_REACHED',
+  Valid: 'VALID'
+} as const;
 
-/** A language the pool holds issues in */
-export enum ContributeLanguage {
-  Go = 'GO',
-  Java = 'JAVA',
-  JsTs = 'JS_TS',
-  Php = 'PHP',
-  Python = 'PYTHON',
-  Ruby = 'RUBY',
-  Rust = 'RUST'
-}
+export type ContributeKeyState = typeof ContributeKeyState[keyof typeof ContributeKeyState];
+export const ContributeLanguage = {
+  Go: 'GO',
+  Java: 'JAVA',
+  JsTs: 'JS_TS',
+  Php: 'PHP',
+  Python: 'PYTHON',
+  Ruby: 'RUBY',
+  Rust: 'RUST'
+} as const;
 
-/** The Contribute ledger: every pull request Contribute users opened, and how it ended */
+export type ContributeLanguage = typeof ContributeLanguage[keyof typeof ContributeLanguage];
 export type ContributeLedger = {
   __typename?: 'ContributeLedger';
-  /** Null once the ledger is public */
   preview?: Maybe<ContributeLedgerPreview>;
-  /** When it was read (ISO) */
   readAt: Scalars['String']['output'];
-  /** The newest 50 */
   recent: Array<ContributeLedgerPr>;
-  /** Newest pull request first, 200 at most */
   repos: Array<ContributeLedgerRepo>;
   saidNo: ContributeLedgerSaidNoCounts;
   totals: ContributeLedgerTotals;
-  /** Oldest first, 26 at most */
   weeks: Array<ContributeLedgerWeek>;
 };
 
-/** The newest ended pull request of one state */
 export type ContributeLedgerLatest = {
   __typename?: 'ContributeLedgerLatest';
-  /** When it was merged or closed (ISO) */
   at: Scalars['String']['output'];
-  /** owner/name */
   repo: Scalars['String']['output'];
 };
 
-/** A ledger pull request */
 export type ContributeLedgerPr = {
   __typename?: 'ContributeLedgerPr';
-  /** Merged or closed at (ISO) */
   endedAt?: Maybe<Scalars['String']['output']>;
   number: Scalars['Int']['output'];
-  /** ISO */
   openedAt: Scalars['String']['output'];
-  /** owner/name */
   repo: Scalars['String']['output'];
   state: ContributeLedgerState;
   title: Scalars['String']['output'];
-  /** The pull request on GitHub */
   url: Scalars['String']['output'];
 };
 
-/** Only while the ledger is not public: the bar that opens it, and where it stands */
 export type ContributeLedgerPreview = {
   __typename?: 'ContributeLedgerPreview';
   goalMerged: Scalars['Int']['output'];
   goalPeopleBesides: Scalars['Int']['output'];
   goalPrs: Scalars['Int']['output'];
   merged: Scalars['Int']['output'];
-  /** People with a ledger pull request, the viewer left out */
   peopleBesides: Scalars['Int']['output'];
   prs: Scalars['Int']['output'];
 };
 
-/** One repository’s ledger pull requests, and whether it takes ours now */
 export type ContributeLedgerRepo = {
   __typename?: 'ContributeLedgerRepo';
   closed: Scalars['Int']['output'];
-  /** Its newest pull request’s opening (ISO) */
   latestOpenedAt: Scalars['String']['output'];
   merged: Scalars['Int']['output'];
   open: Scalars['Int']['output'];
   opened: Scalars['Int']['output'];
-  /** owner/name */
   repo: Scalars['String']['output'];
-  /** Whether it takes new pull requests from Contribute now. Why not is never named per repository: the reasons are counts only (saidNo) */
   takesNewPrs: Scalars['Boolean']['output'];
 };
 
-/** Repositories that said no to Contribute’s pull requests, one reason each: opted out by a maintainer (the maintainers page or .github/gitranks.yml), a maintainer who closed a GitRanks PR asking us to stay away (hostileClose) or saying the repository takes no AI-made PRs (closedNoAi), an AI policy that forbids AI-made PRs, closed to outside PRs by GitHub settings (or approved contributors only), or paused after two closed without a merge in a row (retired) */
 export type ContributeLedgerSaidNoCounts = {
   __typename?: 'ContributeLedgerSaidNoCounts';
   aiPolicy: Scalars['Int']['output'];
   closedNoAi: Scalars['Int']['output'];
   hostileClose: Scalars['Int']['output'];
-  /** Repositories Contribute may suggest issues from */
   inPool: Scalars['Int']['output'];
   optedOut: Scalars['Int']['output'];
   outsidePrsClosed: Scalars['Int']['output'];
@@ -1232,619 +1508,890 @@ export type ContributeLedgerSaidNoCounts = {
   total: Scalars['Int']['output'];
 };
 
-/** A pull request now: MERGED, CLOSED without a merge (GitHub deleted it too) or still OPEN */
-export enum ContributeLedgerState {
-  Closed = 'CLOSED',
-  Merged = 'MERGED',
-  Open = 'OPEN'
-}
+export const ContributeLedgerState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
 
-/** Every ledger pull request counted */
+export type ContributeLedgerState = typeof ContributeLedgerState[keyof typeof ContributeLedgerState];
 export type ContributeLedgerTotals = {
   __typename?: 'ContributeLedgerTotals';
-  /** Closed without a merge */
   closed: Scalars['Int']['output'];
   latestClosed?: Maybe<ContributeLedgerLatest>;
   latestMerged?: Maybe<ContributeLedgerLatest>;
-  /** merged ÷ (merged + closed), 0 to 1; null while none ended */
   mergeRate?: Maybe<Scalars['Float']['output']>;
   merged: Scalars['Int']['output'];
-  /** The oldest open one’s opening (ISO) */
   oldestOpenAt?: Maybe<Scalars['String']['output']>;
   open: Scalars['Int']['output'];
   opened: Scalars['Int']['output'];
-  /** How many people opened them: a total, never per person */
   people: Scalars['Int']['output'];
   repos: Scalars['Int']['output'];
 };
 
-/** Pull requests opened in one UTC week, by their state now */
 export type ContributeLedgerWeek = {
   __typename?: 'ContributeLedgerWeek';
   closed: Scalars['Int']['output'];
   merged: Scalars['Int']['output'];
   open: Scalars['Int']['output'];
-  /** The Monday that starts it (YYYY-MM-DD) */
   weekStart: Scalars['String']['output'];
 };
 
-/** The access level and the limits it sets now; the facts and thresholds are never sent */
 export type ContributeLimits = {
   __typename?: 'ContributeLimits';
-  /** The most attempts at a time that hold now: the settings field’s maximum */
   attemptsAtATime: Scalars['Int']['output'];
-  /** New claims a day, every runner together */
-  claimsPerDay: Scalars['Int']['output'];
+  claimsPerDay?: Maybe<Scalars['Int']['output']>;
+  fairUseRule?: Maybe<ContributeFairUseRule>;
   level: ContributeAccessLevel;
-  /** The most open pull requests at a time the access level allows: the settings field’s maximum. Not the limit that holds: openPrsEffective */
   openPrsAtATime: Scalars['Int']['output'];
-  /** The open pull request limit that holds now, the one number to show and compare against: the limit set for the account when there is one, else the smaller of the setting and openPrsAtATime */
   openPrsEffective?: Maybe<Scalars['Int']['output']>;
-  /** The open pull request limit set for this account by GitRanks, over the setting; null when none is set */
   openPrsOverride?: Maybe<Scalars['Int']['output']>;
-  /** Why REDUCED; null at any other level */
   reason?: Maybe<ContributeAccessReason>;
-  /** Newly shown issues a day */
-  revealsPerDay: Scalars['Int']['output'];
 };
 
-/** A provider whose keys connect today */
-export enum ContributeLiveProvider {
-  Anthropic = 'ANTHROPIC'
-}
+export const ContributeLiveProvider = {
+  Anthropic: 'ANTHROPIC'
+} as const;
 
-/** Who set this value: the repo's .github/gitranks.yml file (FILE, which wins), or a maintainer on gitranks.com (PAGE) */
-export enum ContributeMaintainerConfigSource {
-  File = 'FILE',
-  Page = 'PAGE'
-}
+export type ContributeLiveProvider = typeof ContributeLiveProvider[keyof typeof ContributeLiveProvider];
+export const ContributeMaintainerConfigSource = {
+  File: 'FILE',
+  Page: 'PAGE'
+} as const;
 
-/** One setting from a repository's .github/gitranks.yml file, as it stands for a repository the visitor maintains */
+export type ContributeMaintainerConfigSource = typeof ContributeMaintainerConfigSource[keyof typeof ContributeMaintainerConfigSource];
 export type ContributeMaintainerConfigValue = {
   __typename?: 'ContributeMaintainerConfigValue';
-  /** When GitRanks last read the file (ISO); null before the first read */
   fileReadAt?: Maybe<Scalars['String']['output']>;
-  /** The file's value for the key that was not read (outside the key's values); null when there is none */
   ignoredRaw?: Maybe<Scalars['String']['output']>;
-  /** The key, as the file writes it (min_rank, autopilot…) */
   key: Scalars['String']['output'];
-  /** The login of the maintainer who set the value on gitranks.com; shown to the repository's maintainers alone */
   setBy?: Maybe<Scalars['String']['output']>;
-  /** Null when nothing sets it */
   source?: Maybe<ContributeMaintainerConfigSource>;
-  /** The value in the file's words (allowed, 3, pro…); null when neither the file nor the page sets it */
   value?: Maybe<Scalars['String']['output']>;
 };
 
-/** The limits GitRanks Contribute keeps for every repository, and the keys a repository can set */
 export type ContributeMaintainerFacts = {
   __typename?: 'ContributeMaintainerFacts';
-  /** The most GitRanks contributions worked on at once in one repository */
   attemptsPerRepo: Scalars['Int']['output'];
-  /** The factor the issues of a repository showing the "help welcome" badge are ranked up by; null when they are not */
   badgeBoost?: Maybe<Scalars['Float']['output']>;
-  /** Every key, live or not; only live keys have an effect */
   configKeys: Array<ContributeConfigKey>;
-  /** Misses that take a repository out of GitRanks Contribute: a pull request with no answer for `silentDays` days, or one closed as wrong, low quality or harshly. Counted over `outDays` days; a merge cancels its own miss */
   missesMax: Scalars['Int']['output'];
-  /** The days `prsPerMonth` counts over */
   monthDays: Scalars['Int']['output'];
-  /** How many days a repository stays out after `missesMax` misses */
   outDays: Scalars['Int']['output'];
-  /** The most GitRanks pull requests a repository gets in `monthDays` days */
   prsPerMonth: Scalars['Int']['output'];
-  /** Days with no word from anyone on a GitRanks pull request that make it a miss */
   silentDays: Scalars['Int']['output'];
 };
 
-/** A repository the visitor administers or maintains, and whether it is opted out */
 export type ContributeMaintainerRepo = {
   __typename?: 'ContributeMaintainerRepo';
-  /** Contributors a maintainer blocked in it: no more GitRanks pull requests from them; each undoable */
   blockedContributors: Array<ContributeBlockedContributor>;
-  /** Every .github/gitranks.yml setting and its value here: the file's over gitranks.com's, and who set it on gitranks.com */
   config: Array<ContributeMaintainerConfigValue>;
   isArchived: Scalars['Boolean']['output'];
   nameWithOwner: Scalars['String']['output'];
-  /** Out of GitRanks Contribute: no issue of it is picked and no pull request opened there */
   optedOut: Scalars['Boolean']['output'];
-  /** When it was opted out (ISO); null when it is not */
   optedOutAt?: Maybe<Scalars['String']['output']>;
-  /** ADMIN or MAINTAIN */
   permission: ContributeRepoPermission;
-  /** The repository's GitHub node id: what optOutRepos takes */
   repoId: Scalars['ID']['output'];
-  /** Its rules for AI contributions as GitRanks follows them: from its docs, workflows, .github/gitranks.yml and gitranks.com, and who set each on gitranks.com; null when not known */
   rules?: Maybe<ContributeMaintainerRepoRules>;
   stars: Scalars['Int']['output'];
-  /** Its pull requests a maintainer stopped GitRanks work on, each undoable */
   stoppedPrs: Array<ContributeStoppedPr>;
 };
 
-/** A repository's settings and its rules after a change on gitranks.com */
 export type ContributeMaintainerRepoConfig = {
   __typename?: 'ContributeMaintainerRepoConfig';
-  /** Every .github/gitranks.yml setting and its value here: the file's over gitranks.com's, and who set it on gitranks.com */
   config: Array<ContributeMaintainerConfigValue>;
   repoId: Scalars['ID']['output'];
-  /** Its rules for AI contributions as GitRanks follows them after the change; null when not known */
   rules?: Maybe<ContributeMaintainerRepoRules>;
 };
 
-/** One of the repository's rules for AI contributions, and who set it on gitranks.com */
 export type ContributeMaintainerRepoRule = {
   __typename?: 'ContributeMaintainerRepoRule';
   kind: ContributeRepoRuleKind;
-  /** The repository's own words for it, verbatim; null when it wrote none */
   quote?: Maybe<Scalars['String']['output']>;
-  /** The login of the maintainer who set it on gitranks.com; shown to the repository's maintainers alone; null when it was not set there */
   setBy?: Maybe<Scalars['String']['output']>;
-  /** Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown */
   source?: Maybe<ContributePrIssueSource>;
-  /** The rule in plain words */
   text: Scalars['String']['output'];
 };
 
-/** The repository's rules for AI contributions, as GitRanks follows them */
 export type ContributeMaintainerRepoRules = {
   __typename?: 'ContributeMaintainerRepoRules';
-  /** Empty when the repository sets none */
   lines: Array<ContributeMaintainerRepoRule>;
-  /** A person reviews and submits every pull request there: autopilot never does */
   manualOnly: Scalars['Boolean']['output'];
 };
 
-/** The visitor's GitHub account and the public repositories it administers or maintains */
 export type ContributeMaintainerRepos = {
   __typename?: 'ContributeMaintainerRepos';
-  /** The GitHub login the token belongs to */
   login: Scalars['String']['output'];
-  /** Most stars first */
   repos: Array<ContributeMaintainerRepo>;
-  /** GitHub held more repositories than were read (the first 300, by stars) */
   truncated: Scalars['Boolean']['output'];
 };
 
-/** A live connection of the viewer's own agent to the MCP server: a personal token (only its last 4) or a client signed in with OAuth; never the token */
 export type ContributeMcpToken = {
   __typename?: 'ContributeMcpToken';
-  /** Where a sign-in's client sends the browser back; null for a personal token */
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   kind: ContributeMcpTokenKind;
-  /** A personal token's last 4 characters; null for a sign-in */
   last4?: Maybe<Scalars['String']['output']>;
-  /** Written at most once every 5 minutes */
   lastUsedAt?: Maybe<Scalars['String']['output']>;
-  /** A personal token's name, or the client's own name for a sign-in */
+  learnListed: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
 };
 
-/** A new MCP token: the token itself is answered here once, and never again */
 export type ContributeMcpTokenCreated = {
   __typename?: 'ContributeMcpTokenCreated';
   mcpToken: ContributeMcpToken;
-  /** gr_…: shown once; only its hash is kept */
   token: Scalars['String']['output'];
 };
 
-/** PERSONAL: a token made in Settings; OAUTH: a client the viewer signed in to */
-export enum ContributeMcpTokenKind {
-  Oauth = 'OAUTH',
-  Personal = 'PERSONAL'
-}
+export const ContributeMcpTokenKind = {
+  Oauth: 'OAUTH',
+  Personal: 'PERSONAL'
+} as const;
 
-/** A model an attempt runs on */
-export enum ContributeModel {
-  ClaudeHaiku_5_5 = 'CLAUDE_HAIKU_5_5',
-  ClaudeOpus_5_5 = 'CLAUDE_OPUS_5_5',
-  ClaudeSonnet_5_5 = 'CLAUDE_SONNET_5_5'
-}
+export type ContributeMcpTokenKind = typeof ContributeMcpTokenKind[keyof typeof ContributeMcpTokenKind];
+export type ContributeMergedPr = {
+  __typename?: 'ContributeMergedPr';
+  agent: Scalars['String']['output'];
+  change: ContributePrTimelineChange;
+  contributorLogin?: Maybe<Scalars['String']['output']>;
+  issue: ContributeMergedPrIssue;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  nameWithOwner: Scalars['String']['output'];
+  number: Scalars['Int']['output'];
+  openedAt: Scalars['String']['output'];
+  ownAgent: Scalars['Boolean']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
+};
 
-/** The PR needs the viewer: the signals since they (or autopilot) last acted on it */
+export type ContributeMergedPrIssue = {
+  __typename?: 'ContributeMergedPrIssue';
+  kind?: Maybe<Scalars['String']['output']>;
+  language?: Maybe<ContributeLanguage>;
+  number: Scalars['Int']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
+};
+
+export const ContributeModel = {
+  ClaudeHaiku_5_5: 'CLAUDE_HAIKU_5_5',
+  ClaudeOpus_5_5: 'CLAUDE_OPUS_5_5',
+  ClaudeSonnet_5_5: 'CLAUDE_SONNET_5_5'
+} as const;
+
+export type ContributeModel = typeof ContributeModel[keyof typeof ContributeModel];
 export type ContributeNeedsYou = {
   __typename?: 'ContributeNeedsYou';
-  /** Newest last, at most 10 */
   signals: Array<ContributePrSignal>;
   since: Scalars['String']['output'];
 };
 
-/** Why an agent said no-go: needs_design, cannot_reproduce, already_fixed, bot_handled, too_big or other; out_of_budget when the check ran out with no verdict */
-export enum ContributeNoGoCategory {
-  AlreadyFixed = 'ALREADY_FIXED',
-  BotHandled = 'BOT_HANDLED',
-  CannotReproduce = 'CANNOT_REPRODUCE',
-  NeedsDesign = 'NEEDS_DESIGN',
-  Other = 'OTHER',
-  OutOfBudget = 'OUT_OF_BUDGET',
-  TooBig = 'TOO_BIG'
-}
+export type ContributeNeedsYouAction = {
+  __typename?: 'ContributeNeedsYouAction';
+  copy?: Maybe<Scalars['String']['output']>;
+  kind: ContributeNeedsYouActionKind;
+  move?: Maybe<Scalars['String']['output']>;
+  target?: Maybe<ContributeNeedsYouAgentTarget>;
+  url?: Maybe<Scalars['String']['output']>;
+  view?: Maybe<ContributeNeedsYouPageView>;
+};
 
+export const ContributeNeedsYouActionKind = {
+  Agent: 'AGENT',
+  Github: 'GITHUB',
+  Page: 'PAGE'
+} as const;
+
+export type ContributeNeedsYouActionKind = typeof ContributeNeedsYouActionKind[keyof typeof ContributeNeedsYouActionKind];
+export const ContributeNeedsYouAgentTarget = {
+  Connect: 'CONNECT',
+  Key: 'KEY'
+} as const;
+
+export type ContributeNeedsYouAgentTarget = typeof ContributeNeedsYouAgentTarget[keyof typeof ContributeNeedsYouAgentTarget];
+export type ContributeNeedsYouAgreement = {
+  __typename?: 'ContributeNeedsYouAgreement';
+  check?: Maybe<Scalars['String']['output']>;
+  coAuthor?: Maybe<ContributeClaCoAuthor>;
+  kind: ContributeNeedsYouAgreementKind;
+  signComment?: Maybe<Scalars['String']['output']>;
+  signUrl?: Maybe<Scalars['String']['output']>;
+};
+
+export const ContributeNeedsYouAgreementKind = {
+  Cla: 'CLA',
+  Dco: 'DCO'
+} as const;
+
+export type ContributeNeedsYouAgreementKind = typeof ContributeNeedsYouAgreementKind[keyof typeof ContributeNeedsYouAgreementKind];
+export type ContributeNeedsYouAnswer = {
+  __typename?: 'ContributeNeedsYouAnswer';
+  complete: Scalars['Boolean']['output'];
+  count: Scalars['Int']['output'];
+  inProgress: Array<ContributeNeedsYouItem>;
+  items: Array<ContributeNeedsYouItem>;
+};
+
+export const ContributeNeedsYouEmail = {
+  After_30Minutes: 'AFTER_30_MINUTES',
+  Off: 'OFF',
+  OnceADay: 'ONCE_A_DAY'
+} as const;
+
+export type ContributeNeedsYouEmail = typeof ContributeNeedsYouEmail[keyof typeof ContributeNeedsYouEmail];
+export type ContributeNeedsYouFacts = {
+  __typename?: 'ContributeNeedsYouFacts';
+  agreement?: Maybe<ContributeNeedsYouAgreement>;
+  blockedReason?: Maybe<Scalars['String']['output']>;
+  byHand: Scalars['Boolean']['output'];
+  checkStatus?: Maybe<ContributeCheckStatus>;
+  checks: Array<Scalars['String']['output']>;
+  drafts: Scalars['Int']['output'];
+  draftsTo?: Maybe<Scalars['String']['output']>;
+  fix?: Maybe<ContributeNeedsYouFix>;
+  fixed: Scalars['Int']['output'];
+  lastFour?: Maybe<Scalars['String']['output']>;
+  nextRound?: Maybe<Scalars['Int']['output']>;
+  noRun: Scalars['Boolean']['output'];
+  outReason?: Maybe<Scalars['String']['output']>;
+  proofAsks?: Maybe<Scalars['String']['output']>;
+  proofBot?: Maybe<Scalars['String']['output']>;
+  proofStage?: Maybe<Scalars['String']['output']>;
+  replyRest?: Maybe<ContributeNeedsYouReplyRest>;
+  replyTrouble?: Maybe<Scalars['String']['output']>;
+  repoSaidNo: Scalars['Boolean']['output'];
+  round?: Maybe<Scalars['Int']['output']>;
+  ruleIssues: Array<ContributePrIssueKind>;
+  ruleSources: Array<ContributeNeedsYouRuleSource>;
+  runOutcome?: Maybe<ContributeRunEndedOutcome>;
+  skipped: Scalars['Int']['output'];
+  submitError?: Maybe<ContributeNeedsYouSubmitError>;
+  templateCheck?: Maybe<Scalars['String']['output']>;
+  waitEndsAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type ContributeNeedsYouFix = {
+  __typename?: 'ContributeNeedsYouFix';
+  kind: ContributePrFixStep;
+  note?: Maybe<Scalars['String']['output']>;
+};
+
+export type ContributeNeedsYouItem = {
+  __typename?: 'ContributeNeedsYouItem';
+  action?: Maybe<ContributeNeedsYouAction>;
+  attemptId?: Maybe<Scalars['ID']['output']>;
+  autosubmitAt?: Maybe<Scalars['String']['output']>;
+  detail?: Maybe<Scalars['String']['output']>;
+  facts: ContributeNeedsYouFacts;
+  issueNumber?: Maybe<Scalars['Int']['output']>;
+  key: Scalars['ID']['output'];
+  kind: ContributeNeedsYouKind;
+  more: Scalars['Int']['output'];
+  orderAt: Scalars['String']['output'];
+  progress?: Maybe<ContributeNeedsYouProgress>;
+  pullRequest?: Maybe<ContributeNeedsYouPr>;
+  repo?: Maybe<Scalars['String']['output']>;
+  runner?: Maybe<ContributeAttemptRunner>;
+  secondary?: Maybe<ContributeNeedsYouSecondary>;
+  sessionAttemptId?: Maybe<Scalars['ID']['output']>;
+  side: ContributeNeedsYouSide;
+  since: Scalars['String']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  working: Scalars['Boolean']['output'];
+};
+
+export const ContributeNeedsYouKind = {
+  Agreement: 'AGREEMENT',
+  AttemptQueued: 'ATTEMPT_QUEUED',
+  AttemptSubmitting: 'ATTEMPT_SUBMITTING',
+  AttemptWorking: 'ATTEMPT_WORKING',
+  Autopilot: 'AUTOPILOT',
+  Bot: 'BOT',
+  Changelog: 'CHANGELOG',
+  Changes: 'CHANGES',
+  Check: 'CHECK',
+  CheckYours: 'CHECK_YOURS',
+  Cla: 'CLA',
+  Comment: 'COMMENT',
+  Conversation: 'CONVERSATION',
+  Dco: 'DCO',
+  Description: 'DESCRIPTION',
+  FixFailed: 'FIX_FAILED',
+  Grant: 'GRANT',
+  Key: 'KEY',
+  LessonBlocked: 'LESSON_BLOCKED',
+  LessonFailed: 'LESSON_FAILED',
+  LessonPassed: 'LESSON_PASSED',
+  LessonReady: 'LESSON_READY',
+  Other: 'OTHER',
+  OwnReview: 'OWN_REVIEW',
+  OwnWorking: 'OWN_WORKING',
+  Proof: 'PROOF',
+  ProofFailed: 'PROOF_FAILED',
+  ProofPosted: 'PROOF_POSTED',
+  ProofReview: 'PROOF_REVIEW',
+  ProofWorking: 'PROOF_WORKING',
+  Pushed: 'PUSHED',
+  PushFailed: 'PUSH_FAILED',
+  Replies: 'REPLIES',
+  ReplyFailed: 'REPLY_FAILED',
+  RepoOut: 'REPO_OUT',
+  Review: 'REVIEW',
+  RunAutopilot: 'RUN_AUTOPILOT',
+  RunFound: 'RUN_FOUND',
+  RunReady: 'RUN_READY',
+  RunStopped: 'RUN_STOPPED',
+  SigningOff: 'SIGNING_OFF',
+  Silent: 'SILENT',
+  Title: 'TITLE',
+  Working: 'WORKING'
+} as const;
+
+export type ContributeNeedsYouKind = typeof ContributeNeedsYouKind[keyof typeof ContributeNeedsYouKind];
+export const ContributeNeedsYouPageView = {
+  Lesson: 'LESSON',
+  Next: 'NEXT',
+  Page: 'PAGE',
+  Run: 'RUN'
+} as const;
+
+export type ContributeNeedsYouPageView = typeof ContributeNeedsYouPageView[keyof typeof ContributeNeedsYouPageView];
+export type ContributeNeedsYouPr = {
+  __typename?: 'ContributeNeedsYouPr';
+  id: Scalars['ID']['output'];
+  number: Scalars['Int']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export type ContributeNeedsYouProgress = {
+  __typename?: 'ContributeNeedsYouProgress';
+  agentName?: Maybe<Scalars['String']['output']>;
+  budgetUsd?: Maybe<Scalars['Float']['output']>;
+  changesRequested: Scalars['Boolean']['output'];
+  costUsd?: Maybe<Scalars['Float']['output']>;
+  leaseUntil?: Maybe<Scalars['String']['output']>;
+  pushedSha?: Maybe<Scalars['String']['output']>;
+  runStep?: Maybe<Scalars['String']['output']>;
+  startedAt: Scalars['String']['output'];
+  submitStep?: Maybe<ContributeSubmitStep>;
+  waitUntil?: Maybe<Scalars['String']['output']>;
+};
+
+export type ContributeNeedsYouReplyRest = {
+  __typename?: 'ContributeNeedsYouReplyRest';
+  others: Array<ContributeNeedsYouReplyRun>;
+  same: Scalars['Int']['output'];
+};
+
+export type ContributeNeedsYouReplyRun = {
+  __typename?: 'ContributeNeedsYouReplyRun';
+  count: Scalars['Int']['output'];
+  round?: Maybe<Scalars['Int']['output']>;
+};
+
+export type ContributeNeedsYouRuleSource = {
+  __typename?: 'ContributeNeedsYouRuleSource';
+  kind: ContributePrIssueKind;
+  label: Scalars['String']['output'];
+};
+
+export type ContributeNeedsYouSecondary = {
+  __typename?: 'ContributeNeedsYouSecondary';
+  all?: Maybe<Scalars['Boolean']['output']>;
+  kind: ContributeNeedsYouSecondaryKind;
+  prId?: Maybe<Scalars['ID']['output']>;
+  prNumber?: Maybe<Scalars['Int']['output']>;
+  signalKinds?: Maybe<Array<ContributePrSignalKind>>;
+  target?: Maybe<ContributeNeedsYouAgentTarget>;
+};
+
+export const ContributeNeedsYouSecondaryKind = {
+  Agent: 'AGENT',
+  Handled: 'HANDLED'
+} as const;
+
+export type ContributeNeedsYouSecondaryKind = typeof ContributeNeedsYouSecondaryKind[keyof typeof ContributeNeedsYouSecondaryKind];
+export const ContributeNeedsYouSide = {
+  Contribute: 'CONTRIBUTE',
+  Learn: 'LEARN'
+} as const;
+
+export type ContributeNeedsYouSide = typeof ContributeNeedsYouSide[keyof typeof ContributeNeedsYouSide];
+export type ContributeNeedsYouSubmitError = {
+  __typename?: 'ContributeNeedsYouSubmitError';
+  note?: Maybe<Scalars['String']['output']>;
+  reason: Scalars['String']['output'];
+};
+
+export const ContributeNoGoCategory = {
+  AlreadyFixed: 'ALREADY_FIXED',
+  BotHandled: 'BOT_HANDLED',
+  CannotReproduce: 'CANNOT_REPRODUCE',
+  NeedsDesign: 'NEEDS_DESIGN',
+  Other: 'OTHER',
+  OutOfBudget: 'OUT_OF_BUDGET',
+  TooBig: 'TOO_BIG'
+} as const;
+
+export type ContributeNoGoCategory = typeof ContributeNoGoCategory[keyof typeof ContributeNoGoCategory];
 export type ContributeNoGoCount = {
   __typename?: 'ContributeNoGoCount';
   category: ContributeNoGoCategory;
   count: Scalars['Int']['output'];
 };
 
-/** Allow: where the browser goes next (the client, with the code) */
 export type ContributeOAuthApproval = {
   __typename?: 'ContributeOAuthApproval';
-  /** The client's redirect with code and state: check its scheme before going there */
   redirectTo: Scalars['String']['output'];
 };
 
-/** Where a signed-in client sends the browser back, and how the page names it */
 export type ContributeOAuthClientWhere = {
   __typename?: 'ContributeOAuthClientWhere';
   kind: ContributeOAuthClientWhereKind;
-  /** LOOPBACK "this computer", KNOWN the client ("Claude"), SCHEME "cursor://", WEB the host */
   label: Scalars['String']['output'];
 };
 
-/** Where a signed-in client sends the browser back: LOOPBACK an app on this computer, KNOWN a hosted client named by its exact address, SCHEME an app that opens its own links, WEB any other https host */
-export enum ContributeOAuthClientWhereKind {
-  Known = 'KNOWN',
-  Loopback = 'LOOPBACK',
-  Scheme = 'SCHEME',
-  Web = 'WEB'
-}
+export const ContributeOAuthClientWhereKind = {
+  Known: 'KNOWN',
+  Loopback: 'LOOPBACK',
+  Scheme: 'SCHEME',
+  Web: 'WEB'
+} as const;
 
-/** The connection an Allow would end, past the cap of live sign-ins */
+export type ContributeOAuthClientWhereKind = typeof ContributeOAuthClientWhereKind[keyof typeof ContributeOAuthClientWhereKind];
 export type ContributeOAuthReplaces = {
   __typename?: 'ContributeOAuthReplaces';
   name: Scalars['String']['output'];
 };
 
-/** One sign-in of an agent to the MCP server, as the consent page shows it */
 export type ContributeOAuthRequest = {
   __typename?: 'ContributeOAuthRequest';
-  /** The name the client registered (its own claim); null when EXPIRED */
   clientName?: Maybe<Scalars['String']['output']>;
-  /** Where the browser goes back after Allow; null when EXPIRED */
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
-  /** The viewer may connect. A viewer off the preview gets a null contributeOAuthRequest instead, so this is false only in the rare case the lists disagree; false shows only Cancel */
   previewAllowed: Scalars['Boolean']['output'];
-  /** The connection this Allow would disconnect, past the cap; null when none */
   replaces?: Maybe<ContributeOAuthReplaces>;
-  /** This Allow reuses the viewer's connection of this client */
   reusesConnection: Scalars['Boolean']['output'];
   status: ContributeOAuthRequestStatus;
   waiting: ContributeOAuthWaiting;
 };
 
-/** PENDING: waiting for Allow; EXPIRED: unknown, expired or already used (start again from the agent); APPROVED: Allow was pressed already */
-export enum ContributeOAuthRequestStatus {
-  Approved = 'APPROVED',
-  Expired = 'EXPIRED',
-  Pending = 'PENDING'
-}
+export const ContributeOAuthRequestStatus = {
+  Approved: 'APPROVED',
+  Expired: 'EXPIRED',
+  Pending: 'PENDING'
+} as const;
 
-/** The viewer's waiting picks: a count and up to 3 repositories, never an issue */
+export type ContributeOAuthRequestStatus = typeof ContributeOAuthRequestStatus[keyof typeof ContributeOAuthRequestStatus];
 export type ContributeOAuthWaiting = {
   __typename?: 'ContributeOAuthWaiting';
   count: Scalars['Int']['output'];
-  /** owner/name, at most 3 */
   repos: Array<Scalars['String']['output']>;
 };
 
-/** The first path that worked: a stored Claude key (hosted), or the first call of the contributor's own agent (mcp) */
-export enum ContributeOnboardedVia {
-  Hosted = 'HOSTED',
-  Mcp = 'MCP'
-}
+export const ContributeOnboardedVia = {
+  Hosted: 'HOSTED',
+  Mcp: 'MCP'
+} as const;
 
-/** The onboarding's next step */
-export enum ContributeOnboardingStep {
-  Done = 'DONE',
-  Key = 'KEY',
-  Preferences = 'PREFERENCES'
-}
+export type ContributeOnboardedVia = typeof ContributeOnboardedVia[keyof typeof ContributeOnboardedVia];
+export const ContributeOnboardingStep = {
+  Done: 'DONE',
+  Key: 'KEY',
+  Preferences: 'PREFERENCES'
+} as const;
 
-/** How an MCP attempt's PR opened: through the review and our submission, or by the viewer by hand */
-export enum ContributeOpenedBy {
-  Hand = 'HAND',
-  Submit = 'SUBMIT'
-}
+export type ContributeOnboardingStep = typeof ContributeOnboardingStep[keyof typeof ContributeOnboardingStep];
+export type ContributeOneCommentPreview = {
+  __typename?: 'ContributeOneCommentPreview';
+  bodies: Array<Scalars['String']['output']>;
+  draftIds: Array<Scalars['ID']['output']>;
+};
 
-/** NOT_MAINTAINER: the token is not ADMIN or MAINTAIN on the repo; UNKNOWN_REPO: the id names no repository the token can see */
-export enum ContributeOptOutRefusal {
-  NotMaintainer = 'NOT_MAINTAINER',
-  UnknownRepo = 'UNKNOWN_REPO'
-}
+export const ContributeOpenedBy = {
+  Hand: 'HAND',
+  Submit: 'SUBMIT'
+} as const;
 
-/** One repository asked of optOutRepos or optInRepos, in the order asked */
+export type ContributeOpenedBy = typeof ContributeOpenedBy[keyof typeof ContributeOpenedBy];
+export const ContributeOptOutRefusal = {
+  NotMaintainer: 'NOT_MAINTAINER',
+  UnknownRepo: 'UNKNOWN_REPO'
+} as const;
+
+export type ContributeOptOutRefusal = typeof ContributeOptOutRefusal[keyof typeof ContributeOptOutRefusal];
 export type ContributeOptOutResult = {
   __typename?: 'ContributeOptOutResult';
-  /** Null when the id names no repository the token can see */
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** Whether the repository is out of GitRanks Contribute now */
   optedOut: Scalars['Boolean']['output'];
   optedOutAt?: Maybe<Scalars['String']['output']>;
-  /** Why it was not changed; null when it was */
   reason?: Maybe<ContributeOptOutRefusal>;
   repoId: Scalars['ID']['output'];
 };
 
-/** Even (with an end-of-cycle sweep), fast, or queued issues only */
-export enum ContributePace {
-  Even = 'EVEN',
-  Fast = 'FAST',
-  Queued = 'QUEUED'
-}
+export type ContributeOwnPicks = {
+  __typename?: 'ContributeOwnPicks';
+  contributor: Scalars['Boolean']['output'];
+  items: Array<ContributeProfilePick>;
+  stats?: Maybe<ContributeProfilePicksStats>;
+};
 
-/** The paths a contributor has: a Claude key (hosted attempts), a live MCP token (their own agent) */
+export const ContributePace = {
+  Even: 'EVEN',
+  Fast: 'FAST'
+} as const;
+
+export type ContributePace = typeof ContributePace[keyof typeof ContributePace];
 export type ContributePaths = {
   __typename?: 'ContributePaths';
   hosted: Scalars['Boolean']['output'];
   mcp: Scalars['Boolean']['output'];
 };
 
-/** What a report can do, for a maintainer of the repository only, each one undoable: STOP_PR (GitRanks stops working on the pull request), BLOCK_CONTRIBUTOR (no more GitRanks pull requests from its contributor in the repository), REPO_OFF (the repository is out of GitRanks Contribute: no issue of it is picked and no pull request opened there) */
-export enum ContributePrAction {
-  BlockContributor = 'BLOCK_CONTRIBUTOR',
-  RepoOff = 'REPO_OFF',
-  StopPr = 'STOP_PR'
-}
+export type ContributePoolLanguage = {
+  __typename?: 'ContributePoolLanguage';
+  issues: Scalars['Int']['output'];
+  language: Scalars['String']['output'];
+};
 
-/** An action a report applied, and whether it was undone */
+export type ContributePoolStats = {
+  __typename?: 'ContributePoolStats';
+  checkedAt?: Maybe<Scalars['String']['output']>;
+  languages: Array<ContributePoolLanguage>;
+  readyIssues: Scalars['Int']['output'];
+  repos: Scalars['Int']['output'];
+};
+
+export const ContributePrAction = {
+  BlockContributor: 'BLOCK_CONTRIBUTOR',
+  RepoOff: 'REPO_OFF',
+  StopPr: 'STOP_PR'
+} as const;
+
+export type ContributePrAction = typeof ContributePrAction[keyof typeof ContributePrAction];
 export type ContributePrActionState = {
   __typename?: 'ContributePrActionState';
-  /** When it was applied (ISO) */
   appliedAt: Scalars['String']['output'];
   kind: ContributePrAction;
-  /** When it was undone (ISO); null while it holds */
   undoneAt?: Maybe<Scalars['String']['output']>;
 };
 
-/** A pull request opened through GitRanks Contribute, as it shows on GitHub */
 export type ContributePrCard = {
   __typename?: 'ContributePrCard';
-  /** Who made the change, in the words of the pull request's footer */
   agentPhrase: Scalars['String']['output'];
-  /** The id of its first attempt: the `from` that reports and helped notes take */
   attemptId: Scalars['ID']['output'];
   contributorLogin?: Maybe<Scalars['String']['output']>;
-  /** The signed-in visitor is its contributor, who can neither report it nor say it helped */
   isAuthor: Scalars['Boolean']['output'];
-  /** The repository's current owner/name */
+  learn?: Maybe<ContributePrCardLearn>;
   nameWithOwner: Scalars['String']['output'];
   number: Scalars['Int']['output'];
-  /** When it was opened (ISO) */
   openedAt: Scalars['String']['output'];
-  /** The repository's GitHub node id */
   repositoryId: Scalars['ID']['output'];
-  /** Whether its contributor reviewed it before it opened; false when their autopilot opened it */
   reviewed: Scalars['Boolean']['output'];
   title?: Maybe<Scalars['String']['output']>;
 };
 
-/** A pull request opened through GitRanks Contribute, and the signed-in visitor on it */
+export type ContributePrCardLearn = {
+  __typename?: 'ContributePrCardLearn';
+  slug?: Maybe<Scalars['String']['output']>;
+};
+
 export type ContributePrCardView = {
   __typename?: 'ContributePrCardView';
   card: ContributePrCard;
-  /** Null when no GitHub token was given */
   viewer?: Maybe<ContributePrViewer>;
 };
 
-/** A convention an open PR fails, and its one-click fix when there is one */
 export type ContributePrConventionIssue = {
   __typename?: 'ContributePrConventionIssue';
-  /** The failing check that says so */
   check?: Maybe<Scalars['String']['output']>;
-  /** What to fill on GitHub, section by section */
   fields?: Maybe<Array<ContributePrIssueField>>;
   kind: ContributePrIssueKind;
   message: Scalars['String']['output'];
-  /** The repo's file that asks it */
   source?: Maybe<ContributePrIssueSource>;
-  /** What to do, in order */
   steps?: Maybe<Array<Scalars['String']['output']>>;
-  /** title: the title the fix sets; changelog: the line it writes; cla: where to sign; null: no fix */
   suggestion?: Maybe<Scalars['String']['output']>;
-  /** Why the user sees it: what the repo asks, and why the agent and GitRanks do not do it for them */
   why?: Maybe<Scalars['String']['output']>;
 };
 
-/** A report or a "this PR helped" note */
-export enum ContributePrFeedbackKind {
-  Helped = 'HELPED',
-  Report = 'REPORT'
-}
+export const ContributePrFeedbackKind = {
+  Helped: 'HELPED',
+  Report: 'REPORT'
+} as const;
 
-/** A report or helped note just sent: its number and the actions it applied */
+export type ContributePrFeedbackKind = typeof ContributePrFeedbackKind[keyof typeof ContributePrFeedbackKind];
 export type ContributePrFeedbackResult = {
   __typename?: 'ContributePrFeedbackResult';
-  /** Every action it applied, undone ones too */
   actions: Array<ContributePrActionState>;
-  /** Added to the visitor's earlier note of the same kind on the pull request */
   added: Scalars['Boolean']['output'];
-  /** What undoContributePrAction takes */
   feedbackId: Scalars['ID']['output'];
   kind: ContributePrFeedbackKind;
-  /** Its label: R-0042 for a report, H-0007 for a helped note */
   label: Scalars['String']['output'];
   number: Scalars['Int']['output'];
-  /** The role GitHub gave when it was sent */
   role: ContributePrRole;
 };
 
-/** The last fix sent to an open PR */
 export type ContributePrFix = {
   __typename?: 'ContributePrFix';
   at: Scalars['String']['output'];
   kind: ContributePrFixStep;
-  /** Why it failed, in words */
   note?: Maybe<Scalars['String']['output']>;
   state: ContributePrFixState;
 };
 
-/** A one-click fix to an open PR: title (retitle it), body (set its description), changelog (fix the changelog line in a commit), sign_off (sign off every commit of its branch and force-push it, the code unchanged), co_author (make every commit again without the gitranks[bot] co-author and the agent’s AI ones and force-push it, the code unchanged) */
-export enum ContributePrFixKind {
-  Body = 'BODY',
-  Changelog = 'CHANGELOG',
-  CoAuthor = 'CO_AUTHOR',
-  SignOff = 'SIGN_OFF',
-  Title = 'TITLE'
-}
+export const ContributePrFixKind = {
+  Body: 'BODY',
+  Changelog: 'CHANGELOG',
+  CoAuthor: 'CO_AUTHOR',
+  SignOff: 'SIGN_OFF',
+  Title: 'TITLE'
+} as const;
 
-/** Where a fix to an open PR stands */
-export enum ContributePrFixState {
-  Done = 'DONE',
-  Failed = 'FAILED',
-  Sending = 'SENDING'
-}
+export type ContributePrFixKind = typeof ContributePrFixKind[keyof typeof ContributePrFixKind];
+export const ContributePrFixState = {
+  Done: 'DONE',
+  Failed: 'FAILED',
+  Sending: 'SENDING'
+} as const;
 
-/** A fix sent to an open PR: link (the changelog line's PR number, once it opened), changelog, title, body, sign_off, co_author */
-export enum ContributePrFixStep {
-  Body = 'BODY',
-  Changelog = 'CHANGELOG',
-  CoAuthor = 'CO_AUTHOR',
-  Link = 'LINK',
-  SignOff = 'SIGN_OFF',
-  Title = 'TITLE'
-}
+export type ContributePrFixState = typeof ContributePrFixState[keyof typeof ContributePrFixState];
+export const ContributePrFixStep = {
+  Body: 'BODY',
+  Changelog: 'CHANGELOG',
+  CoAuthor: 'CO_AUTHOR',
+  Link: 'LINK',
+  SignOff: 'SIGN_OFF',
+  Title: 'TITLE'
+} as const;
 
-/** A value the user fills on GitHub: text to paste under a heading, or a box to tick */
+export type ContributePrFixStep = typeof ContributePrFixStep[keyof typeof ContributePrFixStep];
 export type ContributePrIssueField = {
   __typename?: 'ContributePrIssueField';
-  /** A template's heading, or a checklist line */
   label: Scalars['String']['output'];
-  /** What to check first, or why */
   note?: Maybe<Scalars['String']['output']>;
-  /** A checklist line: tick it, or leave it; null on a text */
   tick?: Maybe<Scalars['Boolean']['output']>;
-  /** The text to paste; null: nothing drafted (see note) */
   value?: Maybe<Scalars['String']['output']>;
 };
 
-/** What an open PR fails of its repo's conventions: the title, the changelog line, the template, the CLA, or the CLA failing on the gitranks[bot] co-author (co_author: fixContributePullRequest(CO_AUTHOR) removes it) */
-export enum ContributePrIssueKind {
-  Changelog = 'CHANGELOG',
-  Cla = 'CLA',
-  CoAuthor = 'CO_AUTHOR',
-  Template = 'TEMPLATE',
-  Title = 'TITLE'
-}
+export const ContributePrIssueKind = {
+  Changelog: 'CHANGELOG',
+  Cla: 'CLA',
+  CoAuthor: 'CO_AUTHOR',
+  Template: 'TEMPLATE',
+  Title: 'TITLE'
+} as const;
 
-/** Where a rule or a convention comes from: the repository's file on GitHub, or the GitRanks maintainers page */
+export type ContributePrIssueKind = typeof ContributePrIssueKind[keyof typeof ContributePrIssueKind];
 export type ContributePrIssueSource = {
   __typename?: 'ContributePrIssueSource';
-  /** The file's path, or the page's name */
   label: Scalars['String']['output'];
   url: Scalars['String']['output'];
 };
 
-/** A "this PR helped" note on the pull request, as its contributor sees it */
 export type ContributePrNote = {
   __typename?: 'ContributePrNote';
-  /** When it was sent (ISO) */
   at: Scalars['String']['output'];
   feedbackId: Scalars['ID']['output'];
-  /** The contributor hid it from their page */
   hidden: Scalars['Boolean']['output'];
   likes: Array<ContributeHelpedLike>;
   login: Scalars['String']['output'];
   role: ContributePrRole;
-  /** The sender's words, kept only from a maintainer or a collaborator */
   word?: Maybe<Scalars['String']['output']>;
 };
 
-/** What the repository's maintainers said about the viewer's pull request */
 export type ContributePrNotes = {
   __typename?: 'ContributePrNotes';
-  /** Newest first, hidden ones too */
   notes: Array<ContributePrNote>;
-  /** Null while no one stopped it */
   stopped?: Maybe<ContributePrStopped>;
 };
 
-/** The sender's role on the pull request's repository, as GitHub gave it when the note was sent: MAINTAINER (admin or maintain permission), COLLABORATOR (write or triage permission), USER (anyone else) */
-export enum ContributePrRole {
-  Collaborator = 'COLLABORATOR',
-  Maintainer = 'MAINTAINER',
-  User = 'USER'
-}
+export const ContributePrRole = {
+  Collaborator: 'COLLABORATOR',
+  Maintainer: 'MAINTAINER',
+  User: 'USER'
+} as const;
 
-/** One thing the PR sync found on an open PR */
+export type ContributePrRole = typeof ContributePrRole[keyof typeof ContributePrRole];
 export type ContributePrSignal = {
   __typename?: 'ContributePrSignal';
   at: Scalars['String']['output'];
-  /** run_ended: the follow-up run that ended; null for the other kinds */
   attemptId?: Maybe<Scalars['ID']['output']>;
-  /** cla: the check fails on the gitranks[bot] co-author on the commits, which no one can sign, and how GitRanks knows: NAMED (the CLA bot names it alone: not on the viewer), COUNTED (the CLA counts co-authors, or names the viewer too: they may have to sign as well); fixContributePullRequest(CO_AUTHOR) removes it. Null otherwise and for the other kinds */
   coAuthor?: Maybe<ContributeClaCoAuthor>;
-  /** check_failed: the failing checks’ names; cla: the CLA check’s; dco: the DCO check’s; bot_blocked: the bot and its verdict; run_ended: what is left for the viewer (the run’s forYou, else its no-go’s reason, else why it stopped, or a failed push’s note; plain text, at most 300 characters); silent: the ISO day GitRanks closes the PR; repo_out: why the repository left (closed_no_ai, hostile_close or pr_misses) */
   detail?: Maybe<Scalars['String']['output']>;
   kind: ContributePrSignalKind;
-  /** run_ended: how it ended (NO_GO, STOPPED or PUSH_FAILED); null for the other kinds */
   outcome?: Maybe<ContributeRunEndedOutcome>;
-  /** run_ended: its number on the PR (run N); null for the other kinds */
   round?: Maybe<Scalars['Int']['output']>;
 };
 
-/** What the PR sync found: changes requested, a new comment by another person, a check newly failing, a CLA to sign, a title that fails the repo's rules, a review bot's comment blocking the merge (bot_blocked), a DCO sign-off check failing (dco: sign off with fixContributePullRequest(SIGN_OFF)); a cla with a coAuthor fails on the gitranks[bot] co-author (fixContributePullRequest(CO_AUTHOR)); or a follow-up run that pushed nothing came back (run_ended: a no-go, a stop, or a failed push), with what is left for the viewer; silent: no word from anyone else for 30 days and nothing waiting on the viewer (detail: the ISO day GitRanks closes it; marking it handled keeps it open); repo_out: the repository left Contribute (detail: closed_no_ai, hostile_close or pr_misses) */
-export enum ContributePrSignalKind {
-  BotBlocked = 'BOT_BLOCKED',
-  ChangesRequested = 'CHANGES_REQUESTED',
-  CheckFailed = 'CHECK_FAILED',
-  Cla = 'CLA',
-  Comment = 'COMMENT',
-  Dco = 'DCO',
-  RepoOut = 'REPO_OUT',
-  RunEnded = 'RUN_ENDED',
-  Silent = 'SILENT',
-  Title = 'TITLE'
-}
+export const ContributePrSignalKind = {
+  BotBlocked: 'BOT_BLOCKED',
+  ChangesRequested: 'CHANGES_REQUESTED',
+  CheckFailed: 'CHECK_FAILED',
+  CheckYours: 'CHECK_YOURS',
+  Cla: 'CLA',
+  Comment: 'COMMENT',
+  Conversation: 'CONVERSATION',
+  Dco: 'DCO',
+  RepoOut: 'REPO_OUT',
+  RunEnded: 'RUN_ENDED',
+  Silent: 'SILENT',
+  Title: 'TITLE'
+} as const;
 
-/** A PR: open, merged or closed */
-export enum ContributePrState {
-  Closed = 'CLOSED',
-  Merged = 'MERGED',
-  Open = 'OPEN'
-}
+export type ContributePrSignalKind = typeof ContributePrSignalKind[keyof typeof ContributePrSignalKind];
+export const ContributePrState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
 
-/** Who stopped GitRanks work on the pull request, and when */
+export type ContributePrState = typeof ContributePrState[keyof typeof ContributePrState];
 export type ContributePrStopped = {
   __typename?: 'ContributePrStopped';
-  /** When it was stopped (ISO) */
   at: Scalars['String']['output'];
-  /** The login of the maintainer who stopped it */
   login: Scalars['String']['output'];
 };
 
-/** A report's actions after an undo */
+export type ContributePrTimeline = {
+  __typename?: 'ContributePrTimeline';
+  agentPhrase: Scalars['String']['output'];
+  attemptId: Scalars['String']['output'];
+  change: ContributePrTimelineChange;
+  closedAt?: Maybe<Scalars['String']['output']>;
+  contributorLogin?: Maybe<Scalars['String']['output']>;
+  helped: Scalars['Int']['output'];
+  helpedBy: Array<Scalars['String']['output']>;
+  helpedNamed: Scalars['Int']['output'];
+  issue: ContributePrTimelineIssue;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  milestones: Array<ContributePrTimelineMilestone>;
+  modifiedAt: Scalars['String']['output'];
+  nameWithOwner: Scalars['String']['output'];
+  number: Scalars['Int']['output'];
+  openedAt: Scalars['String']['output'];
+  ownAgent: Scalars['Boolean']['output'];
+  partial: Scalars['Boolean']['output'];
+  reviewed: Scalars['Boolean']['output'];
+  state: ContributePrTimelineState;
+  stopped: Scalars['Boolean']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
+};
+
+export const ContributePrTimelineActor = {
+  Agent: 'AGENT',
+  Autopilot: 'AUTOPILOT',
+  Contributor: 'CONTRIBUTOR',
+  Gitranks: 'GITRANKS',
+  Maintainer: 'MAINTAINER',
+  None: 'NONE'
+} as const;
+
+export type ContributePrTimelineActor = typeof ContributePrTimelineActor[keyof typeof ContributePrTimelineActor];
+export type ContributePrTimelineAnswer = {
+  __typename?: 'ContributePrTimelineAnswer';
+  movedNumber?: Maybe<Scalars['Int']['output']>;
+  movedTo?: Maybe<Scalars['String']['output']>;
+  timeline?: Maybe<ContributePrTimeline>;
+};
+
+export type ContributePrTimelineChange = {
+  __typename?: 'ContributePrTimelineChange';
+  added: Scalars['Int']['output'];
+  commits: Scalars['Int']['output'];
+  files: Scalars['Int']['output'];
+  removed: Scalars['Int']['output'];
+  testsAdded: Scalars['Int']['output'];
+};
+
+export type ContributePrTimelineIssue = {
+  __typename?: 'ContributePrTimelineIssue';
+  number: Scalars['Int']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const ContributePrTimelineKind = {
+  Approved: 'APPROVED',
+  Checked: 'CHECKED',
+  Checks: 'CHECKS',
+  Closed: 'CLOSED',
+  FollowUp: 'FOLLOW_UP',
+  Merged: 'MERGED',
+  Opened: 'OPENED',
+  Picked: 'PICKED',
+  Pushed: 'PUSHED',
+  Reopened: 'REOPENED',
+  Reviewed: 'REVIEWED',
+  Stopped: 'STOPPED',
+  UpdateApproved: 'UPDATE_APPROVED',
+  Walkthrough: 'WALKTHROUGH',
+  Worked: 'WORKED'
+} as const;
+
+export type ContributePrTimelineKind = typeof ContributePrTimelineKind[keyof typeof ContributePrTimelineKind];
+export type ContributePrTimelineMilestone = {
+  __typename?: 'ContributePrTimelineMilestone';
+  added?: Maybe<Scalars['Int']['output']>;
+  at: Scalars['String']['output'];
+  by: ContributePrTimelineActor;
+  commits?: Maybe<Scalars['Int']['output']>;
+  dayOnly?: Maybe<Scalars['Boolean']['output']>;
+  failingFirst?: Maybe<Scalars['Boolean']['output']>;
+  files?: Maybe<Scalars['Int']['output']>;
+  kind: ContributePrTimelineKind;
+  login?: Maybe<Scalars['String']['output']>;
+  minutes?: Maybe<Scalars['Int']['output']>;
+  number?: Maybe<Scalars['Int']['output']>;
+  overridden?: Maybe<Scalars['Boolean']['output']>;
+  passed?: Maybe<Scalars['Boolean']['output']>;
+  removed?: Maybe<Scalars['Int']['output']>;
+  replies?: Maybe<Scalars['Int']['output']>;
+  reviewState?: Maybe<ContributePrTimelineReviewState>;
+  testsAdded?: Maybe<Scalars['Int']['output']>;
+  text?: Maybe<Scalars['String']['output']>;
+  tries?: Maybe<Scalars['Int']['output']>;
+};
+
+export const ContributePrTimelineReviewState = {
+  Approved: 'APPROVED',
+  ChangesRequested: 'CHANGES_REQUESTED',
+  Commented: 'COMMENTED'
+} as const;
+
+export type ContributePrTimelineReviewState = typeof ContributePrTimelineReviewState[keyof typeof ContributePrTimelineReviewState];
+export const ContributePrTimelineState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
+
+export type ContributePrTimelineState = typeof ContributePrTimelineState[keyof typeof ContributePrTimelineState];
+export type ContributePrTimelineSwitch = {
+  __typename?: 'ContributePrTimelineSwitch';
+  attemptId: Scalars['String']['output'];
+  shown: Scalars['Boolean']['output'];
+};
+
 export type ContributePrUndoResult = {
   __typename?: 'ContributePrUndoResult';
   actions: Array<ContributePrActionState>;
   feedbackId: Scalars['ID']['output'];
 };
 
-/** The signed-in visitor on the pull request's repository, as GitHub answers for their token now */
 export type ContributePrViewer = {
   __typename?: 'ContributePrViewer';
-  /** Null when GitHub could not be asked (roleConfirmed false) */
   login?: Maybe<Scalars['String']['output']>;
-  /** Their primary verified email, offered as the reply-to address */
   replyTo?: Maybe<Scalars['String']['output']>;
-  /** The repository's organization, when the role read as USER there: an organization that restricts third-party apps may hide a maintainer's role */
   restrictedOrg?: Maybe<Scalars['String']['output']>;
   role: ContributePrRole;
-  /** False when GitHub rate-limited the sign-in, did not answer, or named no permission: the role is then USER and no action applies */
   roleConfirmed: Scalars['Boolean']['output'];
 };
 
-/** Matching filters: an empty list filters nothing; ids are GitHub node ids */
 export type ContributePreferences = {
   __typename?: 'ContributePreferences';
   kinds: Array<ContributeIssueKind>;
   languages: Array<ContributeLanguage>;
-  /** Null: any size */
   maxSize?: Maybe<ContributeIssueSize>;
-  /** @deprecated The repos list replaced it (contributeSet); always empty */
-  reposIn: Array<Scalars['String']['output']>;
-  /** @deprecated The ignore list replaced it (contributeSet); always empty */
-  reposOut: Array<Scalars['String']['output']>;
   topicIds: Array<Scalars['String']['output']>;
 };
 
@@ -1855,40 +2402,56 @@ export type ContributePreferencesInput = {
   topicIds?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
-/** A PR's proof from the viewer's own agent: the bot's ask and the newest proof */
+export type ContributeProfilePick = {
+  __typename?: 'ContributeProfilePick';
+  fit: Scalars['String']['output'];
+  kind?: Maybe<Scalars['String']['output']>;
+  labels?: Maybe<Array<Scalars['String']['output']>>;
+  language?: Maybe<Scalars['String']['output']>;
+  masked?: Maybe<MaskedIssue>;
+  number?: Maybe<Scalars['Int']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  repoLanguage?: Maybe<ContributeRepoLanguage>;
+  size?: Maybe<Scalars['String']['output']>;
+  testCommand: Scalars['Boolean']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  why?: Maybe<Array<Scalars['String']['output']>>;
+};
+
+export type ContributeProfilePicksStats = {
+  __typename?: 'ContributeProfilePicksStats';
+  issuesRead: Scalars['Int']['output'];
+  readyIssues: Scalars['Int']['output'];
+  screenedRepos: Scalars['Int']['output'];
+};
+
 export type ContributeProof = {
   __typename?: 'ContributeProof';
   ask?: Maybe<ContributeProofAsk>;
-  /** The PR's head as the sync last read it */
   prHeadSha?: Maybe<Scalars['String']['output']>;
   session?: Maybe<ContributeProofSession>;
 };
 
-/** A bot's ask for real behavior proof on the viewer's PR */
 export type ContributeProofAsk = {
   __typename?: 'ContributeProofAsk';
-  /** When this very ask (its text) was first seen */
   at: Scalars['String']['output'];
   bot: Scalars['String']['output'];
   detail: Scalars['String']['output'];
-  /** The PR head the sync read with it */
   headSha?: Maybe<Scalars['String']['output']>;
-  /** The command the bot names to read the PR again */
   reReview?: Maybe<Scalars['String']['output']>;
-  /** The open checklist item that asks for proof */
   title: Scalars['String']['output'];
 };
 
-/** Why a proof ended unposted: discarded, ask_cleared (the bot no longer asks), pr_closed, superseded, fix_broken */
-export enum ContributeProofEndReason {
-  AskCleared = 'ASK_CLEARED',
-  Discarded = 'DISCARDED',
-  FixBroken = 'FIX_BROKEN',
-  PrClosed = 'PR_CLOSED',
-  Superseded = 'SUPERSEDED'
-}
+export const ContributeProofEndReason = {
+  AskCleared: 'ASK_CLEARED',
+  Discarded: 'DISCARDED',
+  FixBroken: 'FIX_BROKEN',
+  PrClosed: 'PR_CLOSED',
+  Superseded: 'SUPERSEDED'
+} as const;
 
-/** A checked screenshot of a proof */
+export type ContributeProofEndReason = typeof ContributeProofEndReason[keyof typeof ContributeProofEndReason];
 export type ContributeProofFile = {
   __typename?: 'ContributeProofFile';
   bytes: Scalars['Int']['output'];
@@ -1899,13 +2462,13 @@ export type ContributeProofFile = {
   width?: Maybe<Scalars['Int']['output']>;
 };
 
-/** What the viewer's agent found: proved (a section to post), cannot_prove (a reply drafted), fix_broken (the fix does not work) */
-export enum ContributeProofOutcome {
-  CannotProve = 'CANNOT_PROVE',
-  FixBroken = 'FIX_BROKEN',
-  Proved = 'PROVED'
-}
+export const ContributeProofOutcome = {
+  CannotProve: 'CANNOT_PROVE',
+  FixBroken: 'FIX_BROKEN',
+  Proved: 'PROVED'
+} as const;
 
+export type ContributeProofOutcome = typeof ContributeProofOutcome[keyof typeof ContributeProofOutcome];
 export type ContributeProofPost = {
   __typename?: 'ContributeProofPost';
   bodyAt?: Maybe<Scalars['String']['output']>;
@@ -1915,25 +2478,20 @@ export type ContributeProofPost = {
   step: ContributeProofPostStep;
 };
 
-/** A proof's posting step: files (the screenshots' commit), body (the PR description), comment (the bot's command) */
-export enum ContributeProofPostStep {
-  Body = 'BODY',
-  Comment = 'COMMENT',
-  Files = 'FILES'
-}
+export const ContributeProofPostStep = {
+  Body: 'BODY',
+  Comment: 'COMMENT',
+  Files: 'FILES'
+} as const;
 
-/** What the viewer's agent handed back */
+export type ContributeProofPostStep = typeof ContributeProofPostStep[keyof typeof ContributeProofPostStep];
 export type ContributeProofResult = {
   __typename?: 'ContributeProofResult';
   files: Array<ContributeProofFile>;
-  /** The PR head the proof ran on */
   headSha?: Maybe<Scalars['String']['output']>;
-  /** fix_broken: what failed */
   note?: Maybe<Scalars['String']['output']>;
   outcome: ContributeProofOutcome;
-  /** What the agent removed before submitting */
   redactions: Array<Scalars['String']['output']>;
-  /** cannot_prove: the reply drafted for the PR */
   reply?: Maybe<Scalars['String']['output']>;
   section?: Maybe<ContributeProofSection>;
   summary: Scalars['String']['output'];
@@ -1941,9 +2499,7 @@ export type ContributeProofResult = {
 
 export type ContributeProofSection = {
   __typename?: 'ContributeProofSection';
-  /** A Markdown heading of level 2 or 3 */
   heading: Scalars['String']['output'];
-  /** Markdown; its images are `proof:<slot>` */
   markdown: Scalars['String']['output'];
 };
 
@@ -1952,7 +2508,6 @@ export type ContributeProofSendBack = {
   note: Scalars['String']['output'];
 };
 
-/** A proof the viewer's own agent captures for a bot's ask */
 export type ContributeProofSession = {
   __typename?: 'ContributeProofSession';
   agent?: Maybe<ContributeAgent>;
@@ -1966,193 +2521,218 @@ export type ContributeProofSession = {
   sendBack?: Maybe<ContributeProofSendBack>;
   startedAt: Scalars['String']['output'];
   state: ContributeProofState;
-  /** When the state last changed */
   stateAt: Scalars['String']['output'];
 };
 
-/** A proof's state: waiting (for the viewer's agent), running, uploading, checking (the screenshots), review (the viewer's check), posting, failed (posting; try again), posted, discarded */
-export enum ContributeProofState {
-  Checking = 'CHECKING',
-  Discarded = 'DISCARDED',
-  Failed = 'FAILED',
-  Posted = 'POSTED',
-  Posting = 'POSTING',
-  Review = 'REVIEW',
-  Running = 'RUNNING',
-  Uploading = 'UPLOADING',
-  Waiting = 'WAITING'
-}
+export const ContributeProofState = {
+  Checking: 'CHECKING',
+  Discarded: 'DISCARDED',
+  Failed: 'FAILED',
+  Posted: 'POSTED',
+  Posting: 'POSTING',
+  Review: 'REVIEW',
+  Running: 'RUNNING',
+  Uploading: 'UPLOADING',
+  Waiting: 'WAITING'
+} as const;
 
-/** Why a reply was dismissed: posted_by_hand, not_needed (the viewer), thread_resolved (its thread resolved on GitHub) */
-export enum ContributeReplyDismissReason {
-  NotNeeded = 'NOT_NEEDED',
-  PostedByHand = 'POSTED_BY_HAND',
-  ThreadResolved = 'THREAD_RESOLVED'
-}
+export type ContributeProofState = typeof ContributeProofState[keyof typeof ContributeProofState];
+export type ContributePublicPrTimeline = {
+  __typename?: 'ContributePublicPrTimeline';
+  modifiedAt: Scalars['String']['output'];
+  nameWithOwner: Scalars['String']['output'];
+  number: Scalars['Int']['output'];
+};
 
-/** A reply a follow-up drafted; posted only once the viewer approves it */
+export type ContributeRepliesOneComment = {
+  __typename?: 'ContributeRepliesOneComment';
+  batches: Array<ContributeReplyBatch>;
+  drafts: Array<ContributeReplyDraft>;
+};
+
+export type ContributeReplyBatch = {
+  __typename?: 'ContributeReplyBatch';
+  batchId: Scalars['ID']['output'];
+  draftIds: Array<Scalars['ID']['output']>;
+  lastError?: Maybe<ContributeSubmitError>;
+  part: Scalars['Int']['output'];
+  parts: Scalars['Int']['output'];
+  postedAt?: Maybe<Scalars['String']['output']>;
+  retry?: Maybe<ContributeReplyBatchRetry>;
+  state: ContributeReplyBatchState;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export const ContributeReplyBatchRetry = {
+  Rebuild: 'REBUILD',
+  Resend: 'RESEND'
+} as const;
+
+export type ContributeReplyBatchRetry = typeof ContributeReplyBatchRetry[keyof typeof ContributeReplyBatchRetry];
+export const ContributeReplyBatchState = {
+  Failed: 'FAILED',
+  Posted: 'POSTED',
+  Posting: 'POSTING'
+} as const;
+
+export type ContributeReplyBatchState = typeof ContributeReplyBatchState[keyof typeof ContributeReplyBatchState];
+export const ContributeReplyDismissReason = {
+  NotNeeded: 'NOT_NEEDED',
+  NoReply: 'NO_REPLY',
+  PostedByHand: 'POSTED_BY_HAND',
+  ThreadResolved: 'THREAD_RESOLVED'
+} as const;
+
+export type ContributeReplyDismissReason = typeof ContributeReplyDismissReason[keyof typeof ContributeReplyDismissReason];
 export type ContributeReplyDraft = {
   __typename?: 'ContributeReplyDraft';
-  /** Posted (or posting) as a comment on the PR in place of its review thread */
   asComment: Scalars['Boolean']['output'];
-  /** The follow-up that drafted it */
   attemptId: Scalars['ID']['output'];
-  /** The text last sent to GitHub (mark, prefix and text), to post by hand; null until approved once */
+  batchId?: Maybe<Scalars['ID']['output']>;
+  batchRetry?: Maybe<ContributeReplyBatchRetry>;
   body?: Maybe<Scalars['String']['output']>;
-  /** The thread was opened by a bot: it is resolved once answered */
   bot: Scalars['Boolean']['output'];
-  /** GitHub refused it in its review thread: approveReply with asComment posts it as a comment on the PR */
+  canGoInOneComment: Scalars['Boolean']['output'];
   canPostAsComment: Scalars['Boolean']['output'];
-  /** Null: a top-level comment on the PR */
   comment?: Maybe<ContributeReplyTarget>;
-  /** What it answers on GitHub: the review comment, or the PR's conversation for a top-level comment */
+  commentReason?: Maybe<Scalars['String']['output']>;
   commentUrl?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['String']['output'];
   dismissedAt?: Maybe<Scalars['String']['output']>;
-  /** Why it was dismissed */
   dismissedReason?: Maybe<ContributeReplyDismissReason>;
   draftId: Scalars['ID']['output'];
-  /** Why the last post failed */
+  heldBack?: Maybe<ContributeReplyHeldBack>;
   lastError?: Maybe<ContributeSubmitError>;
-  /** What the follow-up did about the thread */
   outcome?: Maybe<ContributeThreadOutcome>;
+  postAs: ContributeReplyPostAs;
   posted: Scalars['Boolean']['output'];
   postedAt?: Maybe<Scalars['String']['output']>;
   prId: Scalars['ID']['output'];
-  /** Posted before the text: "Fixed in <sha>: " or "Not changed: " (<commit> before the push) */
   prefix?: Maybe<Scalars['String']['output']>;
-  /** The agent's reason: a skip's, or the question for the viewer */
   reason?: Maybe<Scalars['String']['output']>;
-  /** Its thread is resolved after the reply posts */
   resolve: Scalars['Boolean']['output'];
   resolveState: ContributeResolveState;
-  /** Approved to post with the push */
   send: Scalars['Boolean']['output'];
   state: ContributeReplyState;
   text: Scalars['String']['output'];
   updatedAt: Scalars['String']['output'];
-  /** The posted comment on GitHub */
   url?: Maybe<Scalars['String']['output']>;
+  waitsForProbe: Scalars['Boolean']['output'];
 };
 
-/** A follow-up's reply as the viewer edited it at the approval */
+export type ContributeReplyHeldBack = {
+  __typename?: 'ContributeReplyHeldBack';
+  at: Scalars['String']['output'];
+  note: Scalars['String']['output'];
+  reason: Scalars['String']['output'];
+};
+
 export type ContributeReplyInput = {
   draftId: Scalars['ID']['input'];
-  /** Post it with the push */
   send: Scalars['Boolean']['input'];
   text: Scalars['String']['input'];
 };
 
-/** A drafted reply: draft, posting (approved), posted, failed (approve again), or dismissed (never posted) */
-export enum ContributeReplyState {
-  Dismissed = 'DISMISSED',
-  Draft = 'DRAFT',
-  Failed = 'FAILED',
-  Posted = 'POSTED',
-  Posting = 'POSTING'
-}
+export const ContributeReplyPostAs = {
+  Comment: 'COMMENT',
+  OneComment: 'ONE_COMMENT',
+  Thread: 'THREAD'
+} as const;
 
-/** The review thread a reply answers (its first comment) */
+export type ContributeReplyPostAs = typeof ContributeReplyPostAs[keyof typeof ContributeReplyPostAs];
+export const ContributeReplyState = {
+  Dismissed: 'DISMISSED',
+  Draft: 'DRAFT',
+  Failed: 'FAILED',
+  Posted: 'POSTED',
+  Posting: 'POSTING'
+} as const;
+
+export type ContributeReplyState = typeof ContributeReplyState[keyof typeof ContributeReplyState];
 export type ContributeReplyTarget = {
   __typename?: 'ContributeReplyTarget';
   author?: Maybe<Scalars['String']['output']>;
-  /** The review comment's GitHub node id */
   commentId: Scalars['ID']['output'];
-  /** The comment's first 300 characters */
   excerpt: Scalars['String']['output'];
   line?: Maybe<Scalars['Int']['output']>;
   path?: Maybe<Scalars['String']['output']>;
 };
 
-/** Why the viewer dismisses a reply: posted_by_hand (they posted it on GitHub), not_needed */
-export enum ContributeReplyUserDismissReason {
-  NotNeeded = 'NOT_NEEDED',
-  PostedByHand = 'POSTED_BY_HAND'
-}
+export const ContributeReplyUserDismissReason = {
+  NotNeeded: 'NOT_NEEDED',
+  PostedByHand: 'POSTED_BY_HAND'
+} as const;
 
-/** A reply draft the viewer can approve now, with its PR. inReview: its follow-up waits in the review (or autopilot's hour) with it, so it folds into that review */
+export type ContributeReplyUserDismissReason = typeof ContributeReplyUserDismissReason[keyof typeof ContributeReplyUserDismissReason];
 export type ContributeReplyWaiting = {
   __typename?: 'ContributeReplyWaiting';
-  /** Posted (or posting) as a comment on the PR in place of its review thread */
   asComment: Scalars['Boolean']['output'];
-  /** The follow-up that drafted it */
   attemptId: Scalars['ID']['output'];
-  /** The text last sent to GitHub (mark, prefix and text), to post by hand; null until approved once */
+  batchId?: Maybe<Scalars['ID']['output']>;
+  batchRetry?: Maybe<ContributeReplyBatchRetry>;
   body?: Maybe<Scalars['String']['output']>;
-  /** The thread was opened by a bot: it is resolved once answered */
   bot: Scalars['Boolean']['output'];
-  /** GitHub refused it in its review thread: approveReply with asComment posts it as a comment on the PR */
+  canGoInOneComment: Scalars['Boolean']['output'];
   canPostAsComment: Scalars['Boolean']['output'];
-  /** Null: a top-level comment on the PR */
   comment?: Maybe<ContributeReplyTarget>;
-  /** What it answers on GitHub: the review comment, or the PR's conversation for a top-level comment */
+  commentReason?: Maybe<Scalars['String']['output']>;
   commentUrl?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['String']['output'];
   dismissedAt?: Maybe<Scalars['String']['output']>;
-  /** Why it was dismissed */
   dismissedReason?: Maybe<ContributeReplyDismissReason>;
   draftId: Scalars['ID']['output'];
-  /** The follow-up that drafted it waits for the viewer (review, or autopilot’s hour) */
+  heldBack?: Maybe<ContributeReplyHeldBack>;
   inReview: Scalars['Boolean']['output'];
-  /** Why the last post failed */
   lastError?: Maybe<ContributeSubmitError>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
-  /** What the follow-up did about the thread */
   outcome?: Maybe<ContributeThreadOutcome>;
+  postAs: ContributeReplyPostAs;
   posted: Scalars['Boolean']['output'];
   postedAt?: Maybe<Scalars['String']['output']>;
   prId: Scalars['ID']['output'];
-  /** The PR's number */
   prNumber: Scalars['Int']['output'];
-  /** Posted before the text: "Fixed in <sha>: " or "Not changed: " (<commit> before the push) */
   prefix?: Maybe<Scalars['String']['output']>;
-  /** The agent's reason: a skip's, or the question for the viewer */
   reason?: Maybe<Scalars['String']['output']>;
-  /** Its thread is resolved after the reply posts */
   resolve: Scalars['Boolean']['output'];
   resolveState: ContributeResolveState;
-  /** Approved to post with the push */
   send: Scalars['Boolean']['output'];
   state: ContributeReplyState;
   text: Scalars['String']['output'];
   updatedAt: Scalars['String']['output'];
-  /** The posted comment on GitHub */
   url?: Maybe<Scalars['String']['output']>;
+  waitsForProbe: Scalars['Boolean']['output'];
 };
 
-/** What the repo asks of a PR, read from its config, its checks and its merged PRs */
 export type ContributeRepoConventions = {
   __typename?: 'ContributeRepoConventions';
-  /** A mark every comment an agent posts starts with (🤖) */
   agentMarker?: Maybe<Scalars['String']['output']>;
   changelog?: Maybe<ContributeChangelogRule>;
   cla?: Maybe<ContributeClaRule>;
-  /** A DCO check runs on its PRs */
   dco: Scalars['Boolean']['output'];
-  /** Folders of generated files its merged PRs commit (snapshots, baselines) */
   generated: Array<Scalars['String']['output']>;
-  /** Its docs' lines about titles and changelogs, as found */
   notes: Array<Scalars['String']['output']>;
   template?: Maybe<ContributeTemplateAsks>;
-  /** Its agent rules leave the PR template for the human to fill */
   templateByHuman?: Maybe<Scalars['Boolean']['output']>;
   title?: Maybe<ContributeTitleRule>;
-  /** Recently merged PR titles */
   titleExamples: Array<Scalars['String']['output']>;
-  /** A prefix every PR title must carry (`[AI]`), from its agent rules */
   titlePrefix?: Maybe<Scalars['String']['output']>;
 };
 
-/** The signed-in visitor's permission on a GitHub repository, as GitHub answered for their token */
-export enum ContributeRepoPermission {
-  Admin = 'ADMIN',
-  Maintain = 'MAINTAIN',
-  Read = 'READ',
-  Triage = 'TRIAGE',
-  Write = 'WRITE'
-}
+export type ContributeRepoLanguage = {
+  __typename?: 'ContributeRepoLanguage';
+  color: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
 
-/** How the repo installs, builds and tests, as the agent found it */
+export const ContributeRepoPermission = {
+  Admin: 'ADMIN',
+  Maintain: 'MAINTAIN',
+  Read: 'READ',
+  Triage: 'TRIAGE',
+  Write: 'WRITE'
+} as const;
+
+export type ContributeRepoPermission = typeof ContributeRepoPermission[keyof typeof ContributeRepoPermission];
 export type ContributeRepoReadiness = {
   __typename?: 'ContributeRepoReadiness';
   build?: Maybe<Scalars['String']['output']>;
@@ -2162,275 +2742,253 @@ export type ContributeRepoReadiness = {
   toolchain?: Maybe<Scalars['String']['output']>;
 };
 
-/** One of a repository's rules for AI contributions, and its own words for it */
 export type ContributeRepoRule = {
   __typename?: 'ContributeRepoRule';
   kind: ContributeRepoRuleKind;
-  /** The repository's own words for it, verbatim; null when it wrote none */
   quote?: Maybe<Scalars['String']['output']>;
-  /** Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown */
   source?: Maybe<ContributePrIssueSource>;
-  /** The rule in plain words */
   text: Scalars['String']['output'];
 };
 
-/** The size limits that hold for you in a repository: the smaller of yours and its own */
 export type ContributeRepoRuleCaps = {
   __typename?: 'ContributeRepoRuleCaps';
-  /** Files per pull request, at most */
   files: Scalars['Int']['output'];
-  /** Null when the file limit is your own setting; else where the repository's limit comes from */
   filesSource?: Maybe<Scalars['String']['output']>;
-  /** Changed lines per pull request, at most */
   lines: Scalars['Int']['output'];
-  /** Null when the line limit is your own setting; else where the repository's limit comes from */
   linesSource?: Maybe<Scalars['String']['output']>;
 };
 
-/** What a repository's rule is about: BAN (AI-generated code turned down, or allowed for GitRanks by its maintainers), APPROVED_CONTRIBUTORS_ONLY, AUTOPILOT (the maintainers allow it or turned it off), NO_AUTONOMOUS (a person's review first), NO_BULK, NO_GFI (no AI work on good first issues), FIRST_TIMERS (a merged pull request first), COORDINATE_FIRST (a maintainer agrees first), ISSUE_GATE (pull requests closed unless the issue is assigned or labeled), HUMAN_WORDS (the description or replies in your own words), DISCLOSURE (AI use disclosed as asked), CAPS (a size or open pull request limit), CONTRIBUTOR_BAR (the least account age or rank) */
-export enum ContributeRepoRuleKind {
-  ApprovedContributorsOnly = 'APPROVED_CONTRIBUTORS_ONLY',
-  Autopilot = 'AUTOPILOT',
-  Ban = 'BAN',
-  Caps = 'CAPS',
-  ContributorBar = 'CONTRIBUTOR_BAR',
-  CoordinateFirst = 'COORDINATE_FIRST',
-  Disclosure = 'DISCLOSURE',
-  FirstTimers = 'FIRST_TIMERS',
-  HumanWords = 'HUMAN_WORDS',
-  IssueGate = 'ISSUE_GATE',
-  NoAutonomous = 'NO_AUTONOMOUS',
-  NoBulk = 'NO_BULK',
-  NoGfi = 'NO_GFI'
-}
+export const ContributeRepoRuleKind = {
+  ApprovedContributorsOnly: 'APPROVED_CONTRIBUTORS_ONLY',
+  Autopilot: 'AUTOPILOT',
+  Ban: 'BAN',
+  Caps: 'CAPS',
+  ContributorBar: 'CONTRIBUTOR_BAR',
+  CoordinateFirst: 'COORDINATE_FIRST',
+  Disclosure: 'DISCLOSURE',
+  FirstTimers: 'FIRST_TIMERS',
+  HumanWords: 'HUMAN_WORDS',
+  IssueGate: 'ISSUE_GATE',
+  NoAutonomous: 'NO_AUTONOMOUS',
+  NoBulk: 'NO_BULK',
+  NoGfi: 'NO_GFI'
+} as const;
 
-/** A repository's rules for AI contributions, as GitRanks follows them */
+export type ContributeRepoRuleKind = typeof ContributeRepoRuleKind[keyof typeof ContributeRepoRuleKind];
 export type ContributeRepoRules = {
   __typename?: 'ContributeRepoRules';
-  /** The size limits this attempt runs under there; null when not known */
   caps?: Maybe<ContributeRepoRuleCaps>;
-  /** Empty when the repository sets none */
   lines: Array<ContributeRepoRule>;
-  /** A person reviews and submits every pull request there: autopilot never does */
   manualOnly: Scalars['Boolean']['output'];
 };
 
-/** What went wrong with a pull request opened through GitRanks Contribute */
-export enum ContributeReportReason {
-  IgnoresContributing = 'IGNORES_CONTRIBUTING',
-  LowQuality = 'LOW_QUALITY',
-  Other = 'OTHER',
-  SpamOrDuplicate = 'SPAM_OR_DUPLICATE',
-  Unresponsive = 'UNRESPONSIVE'
-}
+export const ContributeReportReason = {
+  IgnoresContributing: 'IGNORES_CONTRIBUTING',
+  LowQuality: 'LOW_QUALITY',
+  Other: 'OTHER',
+  SpamOrDuplicate: 'SPAM_OR_DUPLICATE',
+  Unresponsive: 'UNRESPONSIVE'
+} as const;
 
-/** A thread's resolve after its reply posted: none, resolving, resolved, failed */
-export enum ContributeResolveState {
-  Failed = 'FAILED',
-  None = 'NONE',
-  Resolved = 'RESOLVED',
-  Resolving = 'RESOLVING'
-}
+export type ContributeReportReason = typeof ContributeReportReason[keyof typeof ContributeReportReason];
+export const ContributeResolveState = {
+  Failed: 'FAILED',
+  None: 'NONE',
+  Resolved: 'RESOLVED',
+  Resolving: 'RESOLVING'
+} as const;
 
-/** What retryAttempt would do with this stop, and for a taken no-go who may be on it */
+export type ContributeResolveState = typeof ContributeResolveState[keyof typeof ContributeResolveState];
 export type ContributeRetry = {
   __typename?: 'ContributeRetry';
   kind: ContributeRetryKind;
-  /** An override of a taken no-go: who may be working on it (assignees, live claims, active PRs' authors; the viewer left out), at most 3; [] when not known */
   takenBy: Array<Scalars['String']['output']>;
 };
 
-/** What retryAttempt does with a stop: boost (a check that ran out, on twice its budget), override (work on it anyway, past the agent's no-go) */
-export enum ContributeRetryKind {
-  Boost = 'BOOST',
-  Override = 'OVERRIDE'
-}
+export const ContributeRetryKind = {
+  Boost: 'BOOST',
+  Override: 'OVERRIDE'
+} as const;
 
-/** The PR's review decision */
-export enum ContributeReviewDecision {
-  Approved = 'APPROVED',
-  ChangesRequested = 'CHANGES_REQUESTED',
-  ReviewRequired = 'REVIEW_REQUIRED'
-}
+export type ContributeRetryKind = typeof ContributeRetryKind[keyof typeof ContributeRetryKind];
+export const ContributeReviewDecision = {
+  Approved: 'APPROVED',
+  ChangesRequested: 'CHANGES_REQUESTED',
+  ReviewRequired: 'REVIEW_REQUIRED'
+} as const;
 
-/** The PR's review threads waiting for an answer */
+export type ContributeReviewDecision = typeof ContributeReviewDecision[keyof typeof ContributeReviewDecision];
 export type ContributeReviewFeedback = {
   __typename?: 'ContributeReviewFeedback';
-  /** When GitHub was last read for them */
   readAt?: Maybe<Scalars['String']['output']>;
   threads: Array<ContributeFeedbackThread>;
 };
 
-/** The agent's own rating of its change */
-export enum ContributeRiskLevel {
-  High = 'HIGH',
-  Low = 'LOW',
-  Medium = 'MEDIUM'
-}
+export const ContributeRiskLevel = {
+  High: 'HIGH',
+  Low: 'LOW',
+  Medium: 'MEDIUM'
+} as const;
 
-/** One run: an agent's attempt on one issue, and what came of it */
+export type ContributeRiskLevel = typeof ContributeRiskLevel[keyof typeof ContributeRiskLevel];
 export type ContributeRun = {
   __typename?: 'ContributeRun';
-  /** The viewer's own agent, as it named itself */
   agent?: Maybe<ContributeAgent>;
   attemptId: Scalars['ID']['output'];
   costUsd: Scalars['Float']['output'];
   createdAt: Scalars['String']['output'];
   effort?: Maybe<ContributeEffort>;
-  /** A fixed code, or the agent's no-go reason */
   endDetail?: Maybe<Scalars['String']['output']>;
   endReason?: Maybe<ContributeAttemptEndReason>;
-  /** When the agent stopped working; null while it works */
   finishedAt?: Maybe<Scalars['String']['output']>;
   followUpOf?: Maybe<ContributeRunFollowUpOf>;
-  /** A first attempt's follow-up rounds so far */
   followUps: Scalars['Int']['output'];
   goNoGoUsd: Scalars['Float']['output'];
   kind: ContributeAttemptKind;
+  mode?: Maybe<ContributeAttemptMode>;
   model?: Maybe<ContributeModel>;
-  /** `owner/name`, the pool's for a run that never read it */
   nameWithOwner?: Maybe<Scalars['String']['output']>;
   noGoCategory?: Maybe<ContributeNoGoCategory>;
   number: Scalars['Int']['output'];
   outcome: ContributeRunOutcome;
   pullRequest?: Maybe<ContributeRunPullRequest>;
-  /** `user` when the viewer put it in line, else `scheduler` */
   queuedBy: Scalars['String']['output'];
   runner: ContributeAttemptRunner;
   startedAt?: Maybe<Scalars['String']['output']>;
   state: ContributeAttemptState;
-  /** Null when the session never read the issue */
   title?: Maybe<Scalars['String']['output']>;
   workUsd: Scalars['Float']['output'];
 };
 
-/** How a follow-up run that pushed nothing ended: no_go (the agent's verdict, or the viewer's own agent giving it back with what only the viewer can do), stopped (it failed, ran out, or was given back), push_failed (its approved commits could not be pushed) */
-export enum ContributeRunEndedOutcome {
-  NoGo = 'NO_GO',
-  PushFailed = 'PUSH_FAILED',
-  Stopped = 'STOPPED'
-}
+export const ContributeRunEndedOutcome = {
+  NoGo: 'NO_GO',
+  PushFailed: 'PUSH_FAILED',
+  Stopped: 'STOPPED'
+} as const;
 
+export type ContributeRunEndedOutcome = typeof ContributeRunEndedOutcome[keyof typeof ContributeRunEndedOutcome];
 export type ContributeRunFollowUpOf = {
   __typename?: 'ContributeRunFollowUpOf';
   attemptId: Scalars['ID']['output'];
-  /** The PR's number */
   number: Scalars['Int']['output'];
 };
 
-/** A run's outcome: running, review, pr_open, merged, closed, pushed, no_go, checks_failed, not_started, stopped, discarded */
-export enum ContributeRunOutcome {
-  ChecksFailed = 'CHECKS_FAILED',
-  Closed = 'CLOSED',
-  Discarded = 'DISCARDED',
-  Merged = 'MERGED',
-  NotStarted = 'NOT_STARTED',
-  NoGo = 'NO_GO',
-  PrOpen = 'PR_OPEN',
-  Pushed = 'PUSHED',
-  Review = 'REVIEW',
-  Running = 'RUNNING',
-  Stopped = 'STOPPED'
-}
+export const ContributeRunOutcome = {
+  ChecksFailed: 'CHECKS_FAILED',
+  Closed: 'CLOSED',
+  Discarded: 'DISCARDED',
+  Merged: 'MERGED',
+  NotStarted: 'NOT_STARTED',
+  NoGo: 'NO_GO',
+  PrOpen: 'PR_OPEN',
+  Pushed: 'PUSHED',
+  Review: 'REVIEW',
+  Running: 'RUNNING',
+  Stopped: 'STOPPED'
+} as const;
 
+export type ContributeRunOutcome = typeof ContributeRunOutcome[keyof typeof ContributeRunOutcome];
 export type ContributeRunOutcomeCount = {
   __typename?: 'ContributeRunOutcomeCount';
   count: Scalars['Int']['output'];
   outcome: ContributeRunOutcomeCountKey;
 };
 
-/** An outcome chip's key: all, or an outcome filter */
-export enum ContributeRunOutcomeCountKey {
-  All = 'ALL',
-  ChecksFailed = 'CHECKS_FAILED',
-  NotStarted = 'NOT_STARTED',
-  NoGo = 'NO_GO',
-  Pr = 'PR',
-  Stopped = 'STOPPED'
-}
+export const ContributeRunOutcomeCountKey = {
+  All: 'ALL',
+  ChecksFailed: 'CHECKS_FAILED',
+  NotStarted: 'NOT_STARTED',
+  NoGo: 'NO_GO',
+  Pr: 'PR',
+  Stopped: 'STOPPED'
+} as const;
 
-/** The outcome filter: pr (open, merged, closed, pushed), no_go, checks_failed, stopped (with discarded), not_started */
-export enum ContributeRunOutcomeFilter {
-  ChecksFailed = 'CHECKS_FAILED',
-  NotStarted = 'NOT_STARTED',
-  NoGo = 'NO_GO',
-  Pr = 'PR',
-  Stopped = 'STOPPED'
-}
+export type ContributeRunOutcomeCountKey = typeof ContributeRunOutcomeCountKey[keyof typeof ContributeRunOutcomeCountKey];
+export const ContributeRunOutcomeFilter = {
+  ChecksFailed: 'CHECKS_FAILED',
+  NotStarted: 'NOT_STARTED',
+  NoGo: 'NO_GO',
+  Pr: 'PR',
+  Stopped: 'STOPPED'
+} as const;
 
+export type ContributeRunOutcomeFilter = typeof ContributeRunOutcomeFilter[keyof typeof ContributeRunOutcomeFilter];
 export type ContributeRunPullRequest = {
   __typename?: 'ContributeRunPullRequest';
   number: Scalars['Int']['output'];
   url?: Maybe<Scalars['String']['output']>;
 };
 
-/** A page of the viewer's runs, newest first */
 export type ContributeRuns = {
   __typename?: 'ContributeRuns';
-  /** The UTC days this page's runs fall on, the latest first */
   days: Array<ContributeRunsDay>;
   items: Array<ContributeRun>;
-  /** The next page's `after`; null on the last page */
   nextCursor?: Maybe<Scalars['String']['output']>;
-  /** Runs per outcome chip, under the rest of the filter */
   outcomeCounts: Array<ContributeRunOutcomeCount>;
-  /** Every repo the viewer has runs in, the latest first */
   repos: Array<Scalars['String']['output']>;
   totals: ContributeRunsTotals;
 };
 
-/** One UTC day of the page: every run of it the filter matches, on this page or not */
 export type ContributeRunsDay = {
   __typename?: 'ContributeRunsDay';
   costUsd: Scalars['Float']['output'];
-  /** YYYY-MM-DD, UTC */
   day: Scalars['String']['output'];
-  /** PRs its first attempts opened */
   prs: Scalars['Int']['output'];
   runs: Scalars['Int']['output'];
 };
 
-/** Which runs: every one when empty */
 export type ContributeRunsFilter = {
-  /** The no-gos of that category alone */
   category?: InputMaybe<ContributeNoGoCategory>;
-  /** ISO: runs started at or after it */
   from?: InputMaybe<Scalars['String']['input']>;
+  mode?: InputMaybe<ContributeAttemptMode>;
   outcome?: InputMaybe<ContributeRunOutcomeFilter>;
-  /** `owner/name` */
   repo?: InputMaybe<Scalars['String']['input']>;
   runner?: InputMaybe<ContributeAttemptRunner>;
-  /** ISO: runs started before it */
   to?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** Over every run the filter matches, not only the page */
 export type ContributeRunsTotals = {
   __typename?: 'ContributeRunsTotals';
   closed: Scalars['Int']['output'];
   costUsd: Scalars['Float']['output'];
+  lessons?: Maybe<Scalars['Int']['output']>;
+  lessonsPassed?: Maybe<Scalars['Int']['output']>;
   merged: Scalars['Int']['output'];
   noGo: Scalars['Int']['output'];
-  /** The largest first; a no-go without a category is left out */
   noGoByCategory: Array<ContributeNoGoCount>;
   noGoCostUsd: Scalars['Float']['output'];
-  /** First attempts that opened a PR */
   prs: Scalars['Int']['output'];
   runs: Scalars['Int']['output'];
-  /** The runs that reached the agent */
   started: Scalars['Int']['output'];
 };
 
-/** What the scheduler counts now, as it decides whether an attempt starts */
+export type ContributeSample = {
+  __typename?: 'ContributeSample';
+  day?: Maybe<Scalars['String']['output']>;
+  items: Array<ContributeSampleIssue>;
+};
+
+export type ContributeSampleIssue = {
+  __typename?: 'ContributeSampleIssue';
+  kind?: Maybe<Scalars['String']['output']>;
+  labels?: Maybe<Array<Scalars['String']['output']>>;
+  language?: Maybe<Scalars['String']['output']>;
+  masked?: Maybe<MaskedIssue>;
+  number?: Maybe<Scalars['Int']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  size?: Maybe<Scalars['String']['output']>;
+  testCommand: Scalars['Boolean']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  why?: Maybe<Array<Scalars['String']['output']>>;
+};
+
 export type ContributeScheduleCounts = {
   __typename?: 'ContributeScheduleCounts';
-  /** Attempts against open PRs at a time: reviews, autopilot’s hour, submissions and open PRs */
   prBound: Scalars['Int']['output'];
-  /** Issues in line (first attempts queued), every one: above 0 an attempt may still wait, when none of them is free now */
   queued: Scalars['Int']['output'];
 };
 
-/** The viewer's set: the active mode, each mode's list and fallback, the ignore list */
 export type ContributeSet = {
   __typename?: 'ContributeSet';
   ignore: Array<ContributeIgnoredRepo>;
@@ -2438,191 +2996,184 @@ export type ContributeSet = {
   mode: ContributeSetMode;
   repos: ContributeSetRepos;
   stack: ContributeSetStack;
-  /** Bumps on every write that changed something */
   version: Scalars['Int']['output'];
 };
 
-/** What one add did ("Added 2 of 31 repos from vercel: your list is full"), and the set now */
 export type ContributeSetAddResult = {
   __typename?: 'ContributeSetAddResult';
-  /** Appended, in order */
   added: Array<ContributeSetRepo>;
-  /** Repos read: an owner's first 100 by stars, or 1 for a repo */
   considered: Scalars['Int']['output'];
-  /** The list hit its cap before every passing repo fit */
   full: Scalars['Boolean']['output'];
-  /** Passed the gate: the added ones and those that did not fit */
   passed: Scalars['Int']['output'];
   set: ContributeSet;
   skipped: ContributeSetAddSkipped;
 };
 
-/** What an add left out */
 export type ContributeSetAddSkipped = {
   __typename?: 'ContributeSetAddSkipped';
-  /** Already on the list */
   duplicate: Scalars['Int']['output'];
-  /** Failed the list's gate, by reason */
   failed: Array<ContributeSetReasonCount>;
-  /** On the ignore list */
   ignored: Scalars['Int']['output'];
-  /** In a language not supported yet (stored greyed when they fit) */
   unsupported: Array<ContributeSetRepo>;
 };
 
-/** When the set has nothing ready: SET_ONLY waits, THEN_ALL (the default) goes on with all issues */
-export enum ContributeSetFallback {
-  SetOnly = 'SET_ONLY',
-  ThenAll = 'THEN_ALL'
-}
+export const ContributeSetFallback = {
+  SetOnly: 'SET_ONLY',
+  ThenAll: 'THEN_ALL'
+} as const;
 
-/** The set's caps: each list's size, and the day limits per viewer (UTC days) */
+export type ContributeSetFallback = typeof ContributeSetFallback[keyof typeof ContributeSetFallback];
 export type ContributeSetLimits = {
   __typename?: 'ContributeSetLimits';
-  /** Adds a day (RATE_LIMITED past it) */
   addsPerDay: Scalars['Int']['output'];
-  /** A feedback message's most characters */
   feedbackMaxChars: Scalars['Int']['output'];
-  /** Feedback messages a day (RATE_LIMITED past it) */
   feedbackPerDay: Scalars['Int']['output'];
   ignore: Scalars['Int']['output'];
   repos: Scalars['Int']['output'];
-  /** Manual stack resolves a day (RATE_LIMITED past it) */
   resolvesPerDay: Scalars['Int']['output'];
   sources: Scalars['Int']['output'];
   targets: Scalars['Int']['output'];
 };
 
-/** A list the viewer edits: SOURCES (the stack's own repos) or REPOS (the repos list) */
-export enum ContributeSetList {
-  Repos = 'REPOS',
-  Sources = 'SOURCES'
-}
+export const ContributeSetList = {
+  Repos: 'REPOS',
+  Sources: 'SOURCES'
+} as const;
 
-/** A mode with a list, and so a fallback: STACK or REPOS */
-export enum ContributeSetListMode {
-  Repos = 'REPOS',
-  Stack = 'STACK'
-}
+export type ContributeSetList = typeof ContributeSetList[keyof typeof ContributeSetList];
+export const ContributeSetListMode = {
+  Repos: 'REPOS',
+  Stack: 'STACK'
+} as const;
 
-/** Where issues come from: ALL (the global pool), STACK (the libraries your repos use), REPOS (your list) */
-export enum ContributeSetMode {
-  All = 'ALL',
-  Repos = 'REPOS',
-  Stack = 'STACK'
-}
+export type ContributeSetListMode = typeof ContributeSetListMode[keyof typeof ContributeSetListMode];
+export const ContributeSetMode = {
+  All: 'ALL',
+  Repos: 'REPOS',
+  Stack: 'STACK'
+} as const;
 
-/** Why a repo did not pass a list's gate, in the order the UI lists them */
-export enum ContributeSetReason {
-  AiBan = 'AI_BAN',
-  Archived = 'ARCHIVED',
-  ClosedNoAi = 'CLOSED_NO_AI',
-  ContributeOff = 'CONTRIBUTE_OFF',
-  Deleted = 'DELETED',
-  Fork = 'FORK',
-  GatedContributors = 'GATED_CONTRIBUTORS',
-  HostileClose = 'HOSTILE_CLOSE',
-  IssuesDisabled = 'ISSUES_DISABLED',
-  Language = 'LANGUAGE',
-  License = 'LICENSE',
-  NoManifest = 'NO_MANIFEST',
-  NoPersonActivity = 'NO_PERSON_ACTIVITY',
-  OptedOut = 'OPTED_OUT',
-  OutsideMerges = 'OUTSIDE_MERGES',
-  OutsidePrsClosed = 'OUTSIDE_PRS_CLOSED',
-  Private = 'PRIVATE',
-  Pushed = 'PUSHED'
-}
+export type ContributeSetMode = typeof ContributeSetMode[keyof typeof ContributeSetMode];
+export const ContributeSetReason = {
+  AiBan: 'AI_BAN',
+  Archived: 'ARCHIVED',
+  ClosedNoAi: 'CLOSED_NO_AI',
+  ContributeOff: 'CONTRIBUTE_OFF',
+  Deleted: 'DELETED',
+  Fork: 'FORK',
+  GatedContributors: 'GATED_CONTRIBUTORS',
+  HostileClose: 'HOSTILE_CLOSE',
+  IssuesDisabled: 'ISSUES_DISABLED',
+  Language: 'LANGUAGE',
+  License: 'LICENSE',
+  NoManifest: 'NO_MANIFEST',
+  NoPersonActivity: 'NO_PERSON_ACTIVITY',
+  OptedOut: 'OPTED_OUT',
+  OutsideMerges: 'OUTSIDE_MERGES',
+  OutsidePrsClosed: 'OUTSIDE_PRS_CLOSED',
+  Private: 'PRIVATE',
+  Pushed: 'PUSHED'
+} as const;
 
-/** Repos an add left out for one gate reason */
+export type ContributeSetReason = typeof ContributeSetReason[keyof typeof ContributeSetReason];
 export type ContributeSetReasonCount = {
   __typename?: 'ContributeSetReasonCount';
   count: Scalars['Int']['output'];
   reason: ContributeSetReason;
 };
 
-/** One repo on a list (SetRepo) */
 export type ContributeSetRepo = {
   __typename?: 'ContributeSetRepo';
   addedAt: Scalars['String']['output'];
-  /** Null: not a language the sandbox runs */
+  issues?: Maybe<ContributeSetRepoIssues>;
   language?: Maybe<ContributeLanguage>;
   nameWithOwner: Scalars['String']['output'];
-  /** Why it failed (or is unsupported); empty otherwise */
   reasons: Array<ContributeSetReason>;
-  /** The repository's GitHub node id */
   repositoryId: Scalars['ID']['output'];
   stars: Scalars['Int']['output'];
-  /** The live status */
   status: ContributeSetRepoStatus;
   via: ContributeSetRepoVia;
 };
 
-/** CHECKING until its first read, ACTIVE, FAILED (a gate reason found later; reasons say which), UNSUPPORTED (a language the sandbox does not run: shown greyed, never counted) */
-export enum ContributeSetRepoStatus {
-  Active = 'ACTIVE',
-  Checking = 'CHECKING',
-  Failed = 'FAILED',
-  Unsupported = 'UNSUPPORTED'
-}
+export type ContributeSetRepoIssues = {
+  __typename?: 'ContributeSetRepoIssues';
+  open: Scalars['Int']['output'];
+  skipped: Array<ContributeSetSkipped>;
+  waiting: Scalars['Int']['output'];
+};
 
-/** How a repo got on the list */
+export const ContributeSetRepoStatus = {
+  Active: 'ACTIVE',
+  Checking: 'CHECKING',
+  Failed: 'FAILED',
+  Unsupported: 'UNSUPPORTED'
+} as const;
+
+export type ContributeSetRepoStatus = typeof ContributeSetRepoStatus[keyof typeof ContributeSetRepoStatus];
 export type ContributeSetRepoVia = {
   __typename?: 'ContributeSetRepoVia';
   kind: ContributeSetRepoViaKind;
-  /** OWNER: the login as GitHub spells it; else null */
   login?: Maybe<Scalars['String']['output']>;
 };
 
-/** How a repo got on the list: ME (the @me preset), OWNER (a user or org expanded), REPO (one repo) */
-export enum ContributeSetRepoViaKind {
-  Me = 'ME',
-  Owner = 'OWNER',
-  Repo = 'REPO'
-}
+export const ContributeSetRepoViaKind = {
+  Me: 'ME',
+  Owner: 'OWNER',
+  Repo: 'REPO'
+} as const;
 
-/** Support these repos: the list and its fallback */
+export type ContributeSetRepoViaKind = typeof ContributeSetRepoViaKind[keyof typeof ContributeSetRepoViaKind];
 export type ContributeSetRepos = {
   __typename?: 'ContributeSetRepos';
-  /** The repos counted toward the cap: every one but UNSUPPORTED */
   count: Scalars['Int']['output'];
   fallback: ContributeSetFallback;
   repos: Array<ContributeSetRepo>;
 };
 
-/** Support my stack: the sources, their fallback and resolve */
+export const ContributeSetSkipKind = {
+  Declined: 'DECLINED',
+  Duplicate: 'DUPLICATE',
+  Fixed: 'FIXED',
+  NotAgentWork: 'NOT_AGENT_WORK',
+  NoGoAhead: 'NO_GO_AHEAD',
+  Old: 'OLD',
+  Taken: 'TAKEN',
+  Unclear: 'UNCLEAR'
+} as const;
+
+export type ContributeSetSkipKind = typeof ContributeSetSkipKind[keyof typeof ContributeSetSkipKind];
+export type ContributeSetSkipped = {
+  __typename?: 'ContributeSetSkipped';
+  count: Scalars['Int']['output'];
+  kind: ContributeSetSkipKind;
+};
+
 export type ContributeSetStack = {
   __typename?: 'ContributeSetStack';
-  /** The sources counted toward the cap: every one but UNSUPPORTED */
   count: Scalars['Int']['output'];
   fallback: ContributeSetFallback;
-  /** Null before the first resolve */
   resolve?: Maybe<ContributeStackResolve>;
   sources: Array<ContributeSetRepo>;
 };
 
-/** Every setting is the user's; weekCapUsd and dayCapUsd null for none */
 export type ContributeSettings = {
   __typename?: 'ContributeSettings';
   attemptCapUsd: Scalars['Float']['output'];
   attemptsAtATime: Scalars['Int']['output'];
-  autopilot: Scalars['Boolean']['output'];
   cycleCapUsd: Scalars['Float']['output'];
   dayCapUsd?: Maybe<Scalars['Float']['output']>;
   dco: ContributeDcoMode;
   effort: ContributeEffort;
   helperModel: ContributeModel;
+  hostedLevel: ContributeHostedLevel;
   mainModel: ContributeModel;
   maxChangedLines: Scalars['Int']['output'];
   maxFiles: Scalars['Int']['output'];
   openPrsAtATime: Scalars['Int']['output'];
   pace: ContributePace;
-  /** The day of the month (UTC) the credits renew */
   renewalDay: Scalars['Int']['output'];
-  /** A follow-up's pushed replies resolve people's review threads too; off: only bots' (reviewers resolve their own) */
   resolveHumanThreads: Scalars['Boolean']['output'];
   sweepDays: Scalars['Int']['output'];
-  /** Null: the same as the main model */
   testModel?: Maybe<ContributeModel>;
   weekCapUsd?: Maybe<Scalars['Float']['output']>;
 };
@@ -2630,12 +3181,12 @@ export type ContributeSettings = {
 export type ContributeSettingsInput = {
   attemptCapUsd?: InputMaybe<Scalars['Float']['input']>;
   attemptsAtATime?: InputMaybe<Scalars['Int']['input']>;
-  autopilot?: InputMaybe<Scalars['Boolean']['input']>;
   cycleCapUsd?: InputMaybe<Scalars['Float']['input']>;
   dayCapUsd?: InputMaybe<Scalars['Float']['input']>;
   dco?: InputMaybe<ContributeDcoMode>;
   effort?: InputMaybe<ContributeEffort>;
   helperModel?: InputMaybe<ContributeModel>;
+  hostedLevel?: InputMaybe<ContributeHostedLevel>;
   mainModel?: InputMaybe<ContributeModel>;
   maxChangedLines?: InputMaybe<Scalars['Int']['input']>;
   maxFiles?: InputMaybe<Scalars['Int']['input']>;
@@ -2648,21 +3199,32 @@ export type ContributeSettingsInput = {
   weekCapUsd?: InputMaybe<Scalars['Float']['input']>;
 };
 
-/** Spend in UTC days; the week starts on Monday, the cycle on the renewal day */
+export const ContributeSetupState = {
+  Failed: 'FAILED',
+  ManagedAccount: 'MANAGED_ACCOUNT',
+  None: 'NONE',
+  Removed: 'REMOVED',
+  SettingUp: 'SETTING_UP'
+} as const;
+
+export type ContributeSetupState = typeof ContributeSetupState[keyof typeof ContributeSetupState];
+export type ContributeSides = {
+  __typename?: 'ContributeSides';
+  contribute: Scalars['Boolean']['output'];
+  learn: Scalars['Boolean']['output'];
+};
+
 export type ContributeSpend = {
   __typename?: 'ContributeSpend';
-  /** What an attempt may start against now */
   allowanceUsd: Scalars['Float']['output'];
   cycleEnd: Scalars['String']['output'];
   cycleStart: Scalars['String']['output'];
   cycleUsd: Scalars['Float']['output'];
-  /** When an attempt could next start; null when none ever can */
   nextAttemptAt?: Maybe<Scalars['String']['output']>;
   todayUsd: Scalars['Float']['output'];
   weekUsd: Scalars['Float']['output'];
 };
 
-/** A stack candidate that did not pass the gate ("Why isn't X here?") */
 export type ContributeStackFailedRepo = {
   __typename?: 'ContributeStackFailedRepo';
   nameWithOwner: Scalars['String']['output'];
@@ -2671,121 +3233,142 @@ export type ContributeStackFailedRepo = {
   usage: Scalars['Int']['output'];
 };
 
-/** The stack's last resolve: its sources' dependencies turned into target repos */
 export type ContributeStackResolve = {
   __typename?: 'ContributeStackResolve';
   endedAt?: Maybe<Scalars['String']['output']>;
-  /** The first 20 candidates that did not pass */
   failed: Array<ContributeStackFailedRepo>;
-  /** Distinct direct packages read */
   packages: Scalars['Int']['output'];
   startedAt: Scalars['String']['output'];
   state: ContributeStackResolveState;
-  /** The ≤ 50 that passed the gate, by usage then stars; then the UNSUPPORTED ones (not counted) */
   targets: Array<ContributeStackTarget>;
-  /** Packages with no GitHub repo */
   unlinked: Scalars['Int']['output'];
 };
 
-/** The stack resolve: RESOLVING, READY, or FAILED (the last targets kept; resolveContributeStack tries again) */
-export enum ContributeStackResolveState {
-  Failed = 'FAILED',
-  Ready = 'READY',
-  Resolving = 'RESOLVING'
-}
+export const ContributeStackResolveState = {
+  Failed: 'FAILED',
+  Ready: 'READY',
+  Resolving: 'RESOLVING'
+} as const;
 
-/** A stack target: a library the viewer's sources use */
+export type ContributeStackResolveState = typeof ContributeStackResolveState[keyof typeof ContributeStackResolveState];
 export type ContributeStackTarget = {
   __typename?: 'ContributeStackTarget';
   addedAt: Scalars['String']['output'];
-  /** Null: not a language the sandbox runs */
+  issues?: Maybe<ContributeSetRepoIssues>;
   language?: Maybe<ContributeLanguage>;
   nameWithOwner: Scalars['String']['output'];
-  /** Up to 5 of its package names the sources depend on */
   packages: Array<Scalars['String']['output']>;
-  /** Why it failed (or is unsupported); empty otherwise */
   reasons: Array<ContributeSetReason>;
-  /** The repository's GitHub node id */
   repositoryId: Scalars['ID']['output'];
   stars: Scalars['Int']['output'];
-  /** The live status */
   status: ContributeSetRepoStatus;
-  /** How many sources use it */
   usage: Scalars['Int']['output'];
   via: ContributeSetRepoVia;
 };
 
-/** A pull request a maintainer stopped GitRanks work on */
+export const ContributeStartRefusal = {
+  AccountPaused: 'ACCOUNT_PAUSED',
+  AgentBusy: 'AGENT_BUSY',
+  Budget: 'BUDGET',
+  ClaimPending: 'CLAIM_PENDING',
+  Closed: 'CLOSED',
+  DailyLimit: 'DAILY_LIMIT',
+  KeyInvalid: 'KEY_INVALID',
+  KeyWaiting: 'KEY_WAITING',
+  LimitReached: 'LIMIT_REACHED',
+  NoKey: 'NO_KEY',
+  PlatformFull: 'PLATFORM_FULL',
+  RepoUnavailable: 'REPO_UNAVAILABLE',
+  SetupUnfinished: 'SETUP_UNFINISHED',
+  Taken: 'TAKEN',
+  TryLater: 'TRY_LATER',
+  Unavailable: 'UNAVAILABLE'
+} as const;
+
+export type ContributeStartRefusal = typeof ContributeStartRefusal[keyof typeof ContributeStartRefusal];
 export type ContributeStoppedPr = {
   __typename?: 'ContributeStoppedPr';
-  /** The login of the maintainer who stopped it */
   by: Scalars['String']['output'];
-  /** The report that stopped it: what undoContributePrAction takes */
   feedbackId: Scalars['ID']['output'];
   number: Scalars['Int']['output'];
-  /** When it was stopped (ISO) */
   since: Scalars['String']['output'];
 };
 
-/** What last went wrong in a submission, in our words */
 export type ContributeSubmitError = {
   __typename?: 'ContributeSubmitError';
   at: Scalars['String']['output'];
-  /** What happened and what to do, for the user */
   note: Scalars['String']['output'];
-  /** A fixed code: the write that failed (grant_revoked, org_restricted, …) or ours (no_answer, …) */
   reason: Scalars['String']['output'];
 };
 
-/** A submission's step: queued, waiting_cap (the day's PRs are open), fork, sync, push, pull_request */
-export enum ContributeSubmitStep {
-  Fork = 'FORK',
-  PullRequest = 'PULL_REQUEST',
-  Push = 'PUSH',
-  Queued = 'QUEUED',
-  Sync = 'SYNC',
-  WaitingCap = 'WAITING_CAP'
-}
+export const ContributeSubmitStep = {
+  Body: 'BODY',
+  Fork: 'FORK',
+  PullRequest: 'PULL_REQUEST',
+  Push: 'PUSH',
+  Queued: 'QUEUED',
+  Sync: 'SYNC',
+  WaitingCap: 'WAITING_CAP'
+} as const;
 
-/** A submission's write step: when it started and finished */
+export type ContributeSubmitStep = typeof ContributeSubmitStep[keyof typeof ContributeSubmitStep];
 export type ContributeSubmitStepTime = {
   __typename?: 'ContributeSubmitStepTime';
-  /** Null while it runs, or after it failed */
   doneAt?: Maybe<Scalars['String']['output']>;
   startedAt: Scalars['String']['output'];
-  /** fork, sync, push or pull_request */
   step: ContributeSubmitStep;
 };
 
-/** The repo's PR template and what it asks of AI-written PRs */
 export type ContributeTemplateAsks = {
   __typename?: 'ContributeTemplateAsks';
-  /** Its lines about AI use (name the model, tick a box) */
   aiAsks: Array<Scalars['String']['output']>;
   path: Scalars['String']['output'];
 };
 
-/** What a follow-up did about a review thread: fixed, skipped (with a reason), needs_you (a decision for the viewer) */
-export enum ContributeThreadOutcome {
-  Fixed = 'FIXED',
-  NeedsYou = 'NEEDS_YOU',
-  Skipped = 'SKIPPED'
-}
+export const ContributeThreadOutcome = {
+  Fixed: 'FIXED',
+  NeedsYou: 'NEEDS_YOU',
+  NoReply: 'NO_REPLY',
+  Skipped: 'SKIPPED'
+} as const;
 
-/** The repo's PR title rule: `type(scope)!: summary`, or its own pattern */
+export type ContributeThreadOutcome = typeof ContributeThreadOutcome[keyof typeof ContributeThreadOutcome];
+export type ContributeThreadRepliesBlocked = {
+  __typename?: 'ContributeThreadRepliesBlocked';
+  lastRefusedAt: Scalars['String']['output'];
+  org: Scalars['String']['output'];
+  since: Scalars['String']['output'];
+};
+
 export type ContributeTitleRule = {
   __typename?: 'ContributeTitleRule';
-  /** A bot or a workflow checks it: a title that fails it fails a check */
   hard: Scalars['Boolean']['output'];
-  /** The repo's own title pattern (a JS regex source: group 1 the type, 2 the scope); null: conventional */
   pattern?: Maybe<Scalars['String']['output']>;
   requireScope: Scalars['Boolean']['output'];
-  /** The scopes allowed; null: any */
   scopes?: Maybe<Array<Scalars['String']['output']>>;
-  /** Where it was read, in words ("`.github/semantic.yml`") */
   source: Scalars['String']['output'];
-  /** The types allowed; null: any */
   types?: Maybe<Array<Scalars['String']['output']>>;
+};
+
+export const ContributeWayCredential = {
+  AgentConnection: 'AGENT_CONNECTION',
+  ProviderKey: 'PROVIDER_KEY'
+} as const;
+
+export type ContributeWayCredential = typeof ContributeWayCredential[keyof typeof ContributeWayCredential];
+export const ContributeWayKind = {
+  Driven: 'DRIVEN',
+  Pulled: 'PULLED'
+} as const;
+
+export type ContributeWayKind = typeof ContributeWayKind[keyof typeof ContributeWayKind];
+export type ContributeWayPath = {
+  __typename?: 'ContributeWayPath';
+  credential: ContributeWayCredential;
+  id: Scalars['String']['output'];
+  kind: ContributeWayKind;
+  provider?: Maybe<Scalars['String']['output']>;
+  ready: Scalars['Boolean']['output'];
 };
 
 export type Contribution = {
@@ -2799,46 +3382,39 @@ export type Contribution = {
   year: Scalars['Int']['output'];
 };
 
-/** The signed-in viewer as GitRanks Contribute knows them */
 export type Contributor = {
   __typename?: 'Contributor';
   autopilot: ContributeAutopilot;
+  contributeOnboardedAt?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['String']['output'];
   credentials: Array<ContributeCredential>;
+  learnOnboardedAt?: Maybe<Scalars['String']['output']>;
   limits: ContributeLimits;
   login: Scalars['String']['output'];
-  /** When a path first worked (a stored key, or their agent’s first call); null until then. Never cleared */
   onboardedAt?: Maybe<Scalars['String']['output']>;
-  /** Which path onboarded them; null until then */
   onboardedVia?: Maybe<ContributeOnboardedVia>;
   paths: ContributePaths;
-  /** Contributing is paused: by the viewer, or because the key was refused */
-  paused: Scalars['Boolean']['output'];
   plan?: Maybe<ContributeClaudePlan>;
   preferences?: Maybe<ContributePreferences>;
   scheduleCounts: ContributeScheduleCounts;
-  /** Null until a key was connected */
   settings?: Maybe<ContributeSettings>;
-  /** Null until there are settings */
   spend?: Maybe<ContributeSpend>;
   status: ContributorStatus;
   step: ContributeOnboardingStep;
+  ways: Array<ContributeWayPath>;
 };
 
-/** Onboarding, active or paused */
-export enum ContributorStatus {
-  Active = 'ACTIVE',
-  Onboarding = 'ONBOARDING',
-  Paused = 'PAUSED'
-}
+export const ContributorStatus = {
+  Active: 'ACTIVE',
+  Onboarding: 'ONBOARDING',
+  Paused: 'PAUSED'
+} as const;
 
+export type ContributorStatus = typeof ContributorStatus[keyof typeof ContributorStatus];
 export type ContributorsWall = {
   __typename?: 'ContributorsWall';
-  /** At most 70, in the asked order. */
   entries: Array<ContributorsWallEntry>;
-  /** A developer’s repositories with analytics; null otherwise. */
   repos?: Maybe<Scalars['Int']['output']>;
-  /** Everyone the wall draws from (people with a login): a repository’s top contributors, a developer’s union over their repositories, every contributor of an organization in 60 months. */
   total: Scalars['Int']['output'];
 };
 
@@ -2847,30 +3423,20 @@ export type ContributorsWallEntry = {
   avatarUrl: Scalars['String']['output'];
   level?: Maybe<Scalars['Int']['output']>;
   login: Scalars['String']['output'];
-  /** The best developer tier (Built by’s rule); null without one. */
   tier?: Maybe<Scalars['Int']['output']>;
 };
 
-export enum ContributorsWallOrder {
-  Contributions = 'CONTRIBUTIONS',
-  Newest = 'NEWEST',
-  Popular = 'POPULAR'
-}
+export const ContributorsWallOrder = {
+  Contributions: 'CONTRIBUTIONS',
+  Newest: 'NEWEST',
+  Popular: 'POPULAR'
+} as const;
 
+export type ContributorsWallOrder = typeof ContributorsWallOrder[keyof typeof ContributorsWallOrder];
 export type Country = {
   __typename?: 'Country';
-  /** Alternative country spellings */
-  altSpellings: Array<Scalars['String']['output']>;
-  /** Area in square kilometers */
-  area: Scalars['Float']['output'];
-  code: Scalars['String']['output'];
   flag: Scalars['String']['output'];
   name: Scalars['String']['output'];
-  population: Scalars['Int']['output'];
-  states: Array<Scalars['String']['output']>;
-  summary?: Maybe<CountrySummaryBasic>;
-  /** Top 5 biggest cities by population */
-  topCities: Array<Scalars['String']['output']>;
 };
 
 export type CountryBasic = {
@@ -2904,24 +3470,14 @@ export type CountrySummary = {
   usersCount: Scalars['Int']['output'];
 };
 
-export type CountrySummaryBasic = {
-  __typename?: 'CountrySummaryBasic';
-  c: Scalars['Float']['output'];
-  country: Scalars['String']['output'];
-  date: Scalars['String']['output'];
-  f: Scalars['Float']['output'];
-  s: Scalars['Float']['output'];
-  topUsers?: Maybe<CountryTopUsers>;
-  usersCount: Scalars['Int']['output'];
-};
+export const CountrySummaryOrder = {
+  Contributions: 'CONTRIBUTIONS',
+  Followers: 'FOLLOWERS',
+  Stars: 'STARS',
+  Users: 'USERS'
+} as const;
 
-export enum CountrySummaryOrder {
-  Contributions = 'CONTRIBUTIONS',
-  Followers = 'FOLLOWERS',
-  Stars = 'STARS',
-  Users = 'USERS'
-}
-
+export type CountrySummaryOrder = typeof CountrySummaryOrder[keyof typeof CountrySummaryOrder];
 export type CountryTopUsers = {
   __typename?: 'CountryTopUsers';
   c?: Maybe<UserBasic>;
@@ -2929,17 +3485,25 @@ export type CountryTopUsers = {
   s?: Maybe<UserBasic>;
 };
 
-export enum DailyUpdateReason {
-  Badge = 'BADGE',
-  Owner = 'OWNER',
-  Pick = 'PICK'
-}
+export const DailyUpdateReason = {
+  Badge: 'BADGE',
+  Owner: 'OWNER',
+  Pick: 'PICK'
+} as const;
 
+export type DailyUpdateReason = typeof DailyUpdateReason[keyof typeof DailyUpdateReason];
 export type DailyUpdates = {
   __typename?: 'DailyUpdates';
   lastUpdatedAt?: Maybe<Scalars['DateTime']['output']>;
   nextUpdateAt?: Maybe<Scalars['DateTime']['output']>;
   reasons: Array<DailyUpdateReason>;
+};
+
+export type DownloadsMonth = {
+  __typename?: 'DownloadsMonth';
+  count: Scalars['Float']['output'];
+  month: Scalars['String']['output'];
+  prev?: Maybe<Scalars['Float']['output']>;
 };
 
 export type Entities = {
@@ -2948,25 +3512,273 @@ export type Entities = {
   mentions?: Maybe<Scalars['JSON']['output']>;
 };
 
-export enum InsightCategory {
-  CountryAnalysis = 'COUNTRY_ANALYSIS',
-  CountryCrowns = 'COUNTRY_CROWNS',
-  CountryTrends = 'COUNTRY_TRENDS',
-  LanguageAnalysis = 'LANGUAGE_ANALYSIS',
-  LanguageTrends = 'LANGUAGE_TRENDS',
-  MonthInNumbers = 'MONTH_IN_NUMBERS',
-  OrgScoreChange = 'ORG_SCORE_CHANGE',
-  PackageAdoption = 'PACKAGE_ADOPTION',
-  PackageRising = 'PACKAGE_RISING',
-  ProfileScoreChange = 'PROFILE_SCORE_CHANGE',
-  RepoAnniversary = 'REPO_ANNIVERSARY',
-  RisingRepos = 'RISING_REPOS',
-  ScoreMilestone = 'SCORE_MILESTONE',
-  StarBurst = 'STAR_BURST',
-  Top_100Climber = 'TOP_100_CLIMBER',
-  TopStarGainers = 'TOP_STAR_GAINERS'
-}
+export type FairUseAppeal = {
+  __typename?: 'FairUseAppeal';
+  answeredAt?: Maybe<Scalars['DateTime']['output']>;
+  at: Scalars['DateTime']['output'];
+};
 
+export type FollowChangeAnswer = {
+  __typename?: 'FollowChangeAnswer';
+  follow?: Maybe<PackageFollow>;
+  subscriber?: Maybe<FollowSubscriber>;
+};
+
+export const FollowChannelName = {
+  Email: 'EMAIL',
+  Telegram: 'TELEGRAM',
+  Whatsapp: 'WHATSAPP'
+} as const;
+
+export type FollowChannelName = typeof FollowChannelName[keyof typeof FollowChannelName];
+export type FollowChannelOption = {
+  __typename?: 'FollowChannelOption';
+  addressHint?: Maybe<Scalars['String']['output']>;
+  channel: FollowChannelName;
+  limit: Scalars['Int']['output'];
+  linked?: Maybe<Scalars['Boolean']['output']>;
+  open: Scalars['Boolean']['output'];
+  rankUpdates?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type FollowEventSwitches = {
+  __typename?: 'FollowEventSwitches';
+  digest: Scalars['Boolean']['output'];
+  milestones: Scalars['Boolean']['output'];
+  notable: Scalars['Boolean']['output'];
+};
+
+export type FollowEventSwitchesInput = {
+  digest: Scalars['Boolean']['input'];
+  milestones: Scalars['Boolean']['input'];
+  notable: Scalars['Boolean']['input'];
+};
+
+export type FollowPackage = {
+  __typename?: 'FollowPackage';
+  name: Scalars['String']['output'];
+  registry: Scalars['String']['output'];
+};
+
+export type FollowPackageInput = {
+  name: Scalars['String']['input'];
+  registry: PackageRegistry;
+};
+
+export type FollowPackagesAnswer = {
+  __typename?: 'FollowPackagesAnswer';
+  notHeld: Array<FollowPackage>;
+  refusal?: Maybe<FollowPackagesRefusal>;
+  results: Array<FollowStartOutcome>;
+};
+
+export const FollowPackagesRefusal = {
+  NotHeld: 'NOT_HELD',
+  Unavailable: 'UNAVAILABLE'
+} as const;
+
+export type FollowPackagesRefusal = typeof FollowPackagesRefusal[keyof typeof FollowPackagesRefusal];
+export type FollowStartOutcome = {
+  __typename?: 'FollowStartOutcome';
+  channel: FollowChannelName;
+  limit?: Maybe<Scalars['Int']['output']>;
+  package: FollowPackage;
+  result: FollowStartResultName;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export const FollowStartResultName = {
+  Active: 'ACTIVE',
+  Closed: 'CLOSED',
+  Connect: 'CONNECT',
+  Full: 'FULL',
+  Limit: 'LIMIT',
+  SignIn: 'SIGN_IN'
+} as const;
+
+export type FollowStartResultName = typeof FollowStartResultName[keyof typeof FollowStartResultName];
+export const FollowStatusName = {
+  Active: 'ACTIVE',
+  Removed: 'REMOVED'
+} as const;
+
+export type FollowStatusName = typeof FollowStatusName[keyof typeof FollowStatusName];
+export type FollowSubscriber = {
+  __typename?: 'FollowSubscriber';
+  addressHint: Scalars['String']['output'];
+  channel: FollowChannelName;
+  follows: Array<PackageFollow>;
+  id: Scalars['ID']['output'];
+  paused: Scalars['Boolean']['output'];
+};
+
+export type FullIssue = {
+  __typename?: 'FullIssue';
+  agreementToSign?: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
+  labels: Array<Scalars['String']['output']>;
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+  stars?: Maybe<Scalars['Int']['output']>;
+  title: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const HeroApplicationStatus = {
+  Featured: 'FEATURED',
+  InReview: 'IN_REVIEW',
+  Live: 'LIVE',
+  NotPicked: 'NOT_PICKED',
+  Scheduled: 'SCHEDULED'
+} as const;
+
+export type HeroApplicationStatus = typeof HeroApplicationStatus[keyof typeof HeroApplicationStatus];
+export type HeroApplicationView = {
+  __typename?: 'HeroApplicationView';
+  note?: Maybe<Scalars['String']['output']>;
+  package?: Maybe<HeroApplyPackage>;
+  sentAt: Scalars['DateTime']['output'];
+  status: HeroApplicationStatus;
+  typed?: Maybe<Scalars['String']['output']>;
+  week?: Maybe<HeroApplicationWeek>;
+};
+
+export type HeroApplicationWeek = {
+  __typename?: 'HeroApplicationWeek';
+  endsAt: Scalars['DateTime']['output'];
+  startsAt: Scalars['DateTime']['output'];
+};
+
+export type HeroApplyAnswer = {
+  __typename?: 'HeroApplyAnswer';
+  application?: Maybe<HeroApplicationView>;
+  ok: Scalars['Boolean']['output'];
+  refusal?: Maybe<HeroApplyRefusal>;
+};
+
+export type HeroApplyPackage = {
+  __typename?: 'HeroApplyPackage';
+  dependents?: Maybe<Scalars['Int']['output']>;
+  displayName?: Maybe<Scalars['String']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  name: Scalars['String']['output'];
+  registry: PackageRegistry;
+  repository?: Maybe<Scalars['String']['output']>;
+};
+
+export const HeroApplyRefusal = {
+  BadInput: 'BAD_INPUT',
+  NotCancellable: 'NOT_CANCELLABLE',
+  OpenApplication: 'OPEN_APPLICATION',
+  PackageTaken: 'PACKAGE_TAKEN',
+  SignIn: 'SIGN_IN',
+  TooMany: 'TOO_MANY',
+  Unavailable: 'UNAVAILABLE'
+} as const;
+
+export type HeroApplyRefusal = typeof HeroApplyRefusal[keyof typeof HeroApplyRefusal];
+export type HeroApplyRegistry = {
+  __typename?: 'HeroApplyRegistry';
+  id: PackageRegistry;
+  label: Scalars['String']['output'];
+};
+
+export const HeroApplyResolveStatus = {
+  Ambiguous: 'AMBIGUOUS',
+  Found: 'FOUND',
+  NotFound: 'NOT_FOUND',
+  Unavailable: 'UNAVAILABLE'
+} as const;
+
+export type HeroApplyResolveStatus = typeof HeroApplyResolveStatus[keyof typeof HeroApplyResolveStatus];
+export type HeroApplyResolved = {
+  __typename?: 'HeroApplyResolved';
+  packages: Array<HeroApplyPackage>;
+  status: HeroApplyResolveStatus;
+};
+
+export type HeroApplySendInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
+  note?: InputMaybe<Scalars['String']['input']>;
+  registry?: InputMaybe<PackageRegistry>;
+  typed?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type HeroApplyView = {
+  __typename?: 'HeroApplyView';
+  application?: Maybe<HeroApplicationView>;
+  packages: Array<HeroApplyPackage>;
+  registries: Array<HeroApplyRegistry>;
+  viewer?: Maybe<HeroApplyViewer>;
+};
+
+export type HeroApplyViewer = {
+  __typename?: 'HeroApplyViewer';
+  login: Scalars['String']['output'];
+};
+
+export type HomeContributeCard = {
+  __typename?: 'HomeContributeCard';
+  box?: Maybe<PullRequestBox>;
+  count?: Maybe<Scalars['Int']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  round?: Maybe<Scalars['Int']['output']>;
+  state: HomeContributeState;
+};
+
+export const HomeContributeState = {
+  NeedsYou: 'NEEDS_YOU',
+  NewIssues: 'NEW_ISSUES',
+  Open: 'OPEN'
+} as const;
+
+export type HomeContributeState = typeof HomeContributeState[keyof typeof HomeContributeState];
+export type HomeLearnCard = {
+  __typename?: 'HomeLearnCard';
+  at?: Maybe<Scalars['String']['output']>;
+  count?: Maybe<Scalars['Int']['output']>;
+  course?: Maybe<Scalars['String']['output']>;
+  group?: Maybe<Scalars['String']['output']>;
+  lesson?: Maybe<LearnLessonLink>;
+  state: HomeLearnState;
+};
+
+export const HomeLearnState = {
+  NextLesson: 'NEXT_LESSON',
+  NextReview: 'NEXT_REVIEW',
+  ReviewDue: 'REVIEW_DUE'
+} as const;
+
+export type HomeLearnState = typeof HomeLearnState[keyof typeof HomeLearnState];
+export type HomeProducts = {
+  __typename?: 'HomeProducts';
+  contribute?: Maybe<HomeContributeCard>;
+  learn?: Maybe<HomeLearnCard>;
+  usesContribute: Scalars['Boolean']['output'];
+  usesLearn: Scalars['Boolean']['output'];
+};
+
+export const InsightCategory = {
+  CountryAnalysis: 'COUNTRY_ANALYSIS',
+  CountryCrowns: 'COUNTRY_CROWNS',
+  CountryTrends: 'COUNTRY_TRENDS',
+  LanguageAnalysis: 'LANGUAGE_ANALYSIS',
+  LanguageTrends: 'LANGUAGE_TRENDS',
+  MonthInNumbers: 'MONTH_IN_NUMBERS',
+  OrgScoreChange: 'ORG_SCORE_CHANGE',
+  PackageAdoption: 'PACKAGE_ADOPTION',
+  PackageRising: 'PACKAGE_RISING',
+  ProfileScoreChange: 'PROFILE_SCORE_CHANGE',
+  RepoAnniversary: 'REPO_ANNIVERSARY',
+  RisingRepos: 'RISING_REPOS',
+  ScoreMilestone: 'SCORE_MILESTONE',
+  StarBurst: 'STAR_BURST',
+  Top_100Climber: 'TOP_100_CLIMBER',
+  TopStarGainers: 'TOP_STAR_GAINERS'
+} as const;
+
+export type InsightCategory = typeof InsightCategory[keyof typeof InsightCategory];
 export type InsightPost = {
   __typename?: 'InsightPost';
   category: InsightCategory;
@@ -2986,6 +3798,558 @@ export type InsightReply = {
   socialPosts?: Maybe<Scalars['JSON']['output']>;
 };
 
+export type InterviewAddress = {
+  __typename?: 'InterviewAddress';
+  state: InterviewAddressState;
+  to?: Maybe<Scalars['String']['output']>;
+};
+
+export const InterviewAddressState = {
+  Gone: 'gone',
+  Live: 'live',
+  Missing: 'missing',
+  Moved: 'moved'
+} as const;
+
+export type InterviewAddressState = typeof InterviewAddressState[keyof typeof InterviewAddressState];
+export type InterviewAfterFact = {
+  __typename?: 'InterviewAfterFact';
+  basis: InterviewBasis;
+  key: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  sources: Array<Scalars['String']['output']>;
+  thin: Scalars['Boolean']['output'];
+  thinReason?: Maybe<InterviewThinReason>;
+  value?: Maybe<Scalars['String']['output']>;
+};
+
+export const InterviewAi = {
+  Allowed: 'allowed',
+  Banned: 'banned',
+  Expected: 'expected'
+} as const;
+
+export type InterviewAi = typeof InterviewAi[keyof typeof InterviewAi];
+export const InterviewBasis = {
+  Both: 'both',
+  Official: 'official',
+  Reported: 'reported'
+} as const;
+
+export type InterviewBasis = typeof InterviewBasis[keyof typeof InterviewBasis];
+export type InterviewCompanyCard = {
+  __typename?: 'InterviewCompanyCard';
+  company: InterviewCompanyRef;
+  otherNames: Array<Scalars['String']['output']>;
+  plans: Array<InterviewPlanCard>;
+  positions: Array<InterviewNamed>;
+};
+
+export type InterviewCompanyCourse = {
+  __typename?: 'InterviewCompanyCourse';
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewCompanyPage = {
+  __typename?: 'InterviewCompanyPage';
+  checkedAt: Scalars['String']['output'];
+  company: InterviewCompanyRef;
+  course?: Maybe<InterviewCompanyCourse>;
+  courses: Scalars['Int']['output'];
+  disagreements?: Maybe<InterviewDisagreements>;
+  githubOrg?: Maybe<Scalars['String']['output']>;
+  leftOut: Array<Scalars['String']['output']>;
+  line: Scalars['String']['output'];
+  official: Array<InterviewSource>;
+  positions: Array<InterviewCompanyPosition>;
+  process: Array<InterviewFact>;
+  sources: Array<InterviewSource>;
+  timeline?: Maybe<InterviewFact>;
+  values: Array<InterviewFact>;
+};
+
+export type InterviewCompanyPosition = {
+  __typename?: 'InterviewCompanyPosition';
+  plans: Array<InterviewPlanCard>;
+  position: InterviewNamed;
+};
+
+export type InterviewCompanyRef = {
+  __typename?: 'InterviewCompanyRef';
+  logo: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewDisagreements = {
+  __typename?: 'InterviewDisagreements';
+  count: Scalars['Int']['output'];
+  example: Scalars['String']['output'];
+};
+
+export type InterviewDone = {
+  __typename?: 'InterviewDone';
+  kind: InterviewDoneKind;
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+};
+
+export const InterviewDoneKind = {
+  Part: 'part',
+  Plan: 'plan',
+  Round: 'round'
+} as const;
+
+export type InterviewDoneKind = typeof InterviewDoneKind[keyof typeof InterviewDoneKind];
+export type InterviewFact = {
+  __typename?: 'InterviewFact';
+  basis: InterviewBasis;
+  key: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  sources: Array<Scalars['String']['output']>;
+  value?: Maybe<Scalars['String']['output']>;
+};
+
+export type InterviewItem = {
+  __typename?: 'InterviewItem';
+  course?: Maybe<InterviewNamed>;
+  first?: Maybe<Scalars['String']['output']>;
+  group?: Maybe<InterviewNamed>;
+  key: Scalars['String']['output'];
+  lessons?: Maybe<Scalars['Int']['output']>;
+  project?: Maybe<InterviewNamed>;
+  steps?: Maybe<Scalars['Int']['output']>;
+  type: InterviewItemType;
+};
+
+export type InterviewItemMine = {
+  __typename?: 'InterviewItemMine';
+  done: Scalars['Int']['output'];
+  key: Scalars['String']['output'];
+  lessons: Array<InterviewLessonMine>;
+  next?: Maybe<Scalars['String']['output']>;
+  of: Scalars['Int']['output'];
+};
+
+export const InterviewItemType = {
+  Lessons: 'lessons',
+  Project: 'project'
+} as const;
+
+export type InterviewItemType = typeof InterviewItemType[keyof typeof InterviewItemType];
+export type InterviewLessonMine = {
+  __typename?: 'InterviewLessonMine';
+  done: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewNamed = {
+  __typename?: 'InterviewNamed';
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewNext = {
+  __typename?: 'InterviewNext';
+  done: InterviewDone;
+  mine: InterviewPlanMine;
+};
+
+export type InterviewPlanCard = {
+  __typename?: 'InterviewPlanCard';
+  company: InterviewCompanyRef;
+  lessons: Scalars['Int']['output'];
+  levelNames: Array<Scalars['String']['output']>;
+  levels: Array<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  position: InterviewNamed;
+  projects: Scalars['Int']['output'];
+  roundCount: Scalars['Int']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewPlanMine = {
+  __typename?: 'InterviewPlanMine';
+  finishedAt?: Maybe<Scalars['String']['output']>;
+  here?: Maybe<Scalars['Int']['output']>;
+  justDone?: Maybe<Scalars['Int']['output']>;
+  learnedBefore: Scalars['Int']['output'];
+  next?: Maybe<InterviewPlanNext>;
+  reviewDue: Scalars['Boolean']['output'];
+  rounds: Array<InterviewRoundMine>;
+  startedAt?: Maybe<Scalars['String']['output']>;
+  state: InterviewPlanMineState;
+  stoppedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export const InterviewPlanMineState = {
+  Finished: 'finished',
+  InProgress: 'in_progress',
+  None: 'none',
+  Stopped: 'stopped'
+} as const;
+
+export type InterviewPlanMineState = typeof InterviewPlanMineState[keyof typeof InterviewPlanMineState];
+export type InterviewPlanNext = {
+  __typename?: 'InterviewPlanNext';
+  item: Scalars['String']['output'];
+  lesson?: Maybe<Scalars['String']['output']>;
+  round: Scalars['String']['output'];
+};
+
+export type InterviewPlanPage = {
+  __typename?: 'InterviewPlanPage';
+  after: Array<InterviewAfterFact>;
+  checkedAt: Scalars['String']['output'];
+  company: InterviewCompanyRef;
+  lessons: Scalars['Int']['output'];
+  levelNames: Array<Scalars['String']['output']>;
+  levels: Array<Scalars['String']['output']>;
+  line: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  others: Array<InterviewPlanCard>;
+  position: InterviewNamed;
+  projects: Scalars['Int']['output'];
+  roundCount: Scalars['Int']['output'];
+  rounds: Array<InterviewRound>;
+  slug: Scalars['String']['output'];
+  sources: Array<InterviewSource>;
+  timeline?: Maybe<InterviewFact>;
+};
+
+export type InterviewPlanRow = {
+  __typename?: 'InterviewPlanRow';
+  finishedAt?: Maybe<Scalars['String']['output']>;
+  here?: Maybe<Scalars['Int']['output']>;
+  justDone?: Maybe<Scalars['Int']['output']>;
+  next?: Maybe<InterviewRowNext>;
+  plan: InterviewPlanCard;
+  rounds: Array<InterviewRowRound>;
+  state: InterviewPlanRowState;
+  workedAt: Scalars['String']['output'];
+};
+
+export const InterviewPlanRowState = {
+  Finished: 'finished',
+  InProgress: 'in_progress'
+} as const;
+
+export type InterviewPlanRowState = typeof InterviewPlanRowState[keyof typeof InterviewPlanRowState];
+export type InterviewRound = {
+  __typename?: 'InterviewRound';
+  ai?: Maybe<InterviewAi>;
+  basis: InterviewBasis;
+  checks?: Maybe<Scalars['String']['output']>;
+  count?: Maybe<Scalars['String']['output']>;
+  format?: Maybe<Scalars['String']['output']>;
+  items: Array<InterviewItem>;
+  key: Scalars['String']['output'];
+  kind: InterviewRoundKind;
+  minutes?: Maybe<Scalars['String']['output']>;
+  notes?: Maybe<Scalars['String']['output']>;
+  number: Scalars['Int']['output'];
+  sources: Array<Scalars['String']['output']>;
+  thin: Scalars['Boolean']['output'];
+  thinReason?: Maybe<InterviewThinReason>;
+  title: Scalars['String']['output'];
+};
+
+export const InterviewRoundKind = {
+  Behavioral: 'behavioral',
+  DecisionReview: 'decision_review',
+  Executive: 'executive',
+  HiringManager: 'hiring_manager',
+  LiveCoding: 'live_coding',
+  OnlineAssessment: 'online_assessment',
+  Onsite: 'onsite',
+  Other: 'other',
+  Presentation: 'presentation',
+  RecruiterCall: 'recruiter_call',
+  References: 'references',
+  SystemDesign: 'system_design',
+  TakeHome: 'take_home',
+  TeamChat: 'team_chat',
+  TechnicalInterview: 'technical_interview'
+} as const;
+
+export type InterviewRoundKind = typeof InterviewRoundKind[keyof typeof InterviewRoundKind];
+export type InterviewRoundMine = {
+  __typename?: 'InterviewRoundMine';
+  items: Array<InterviewItemMine>;
+  key: Scalars['String']['output'];
+  number: Scalars['Int']['output'];
+  state: InterviewRoundState;
+};
+
+export const InterviewRoundState = {
+  Done: 'done',
+  None: 'none',
+  Started: 'started',
+  ToCome: 'to_come'
+} as const;
+
+export type InterviewRoundState = typeof InterviewRoundState[keyof typeof InterviewRoundState];
+export type InterviewRowNext = {
+  __typename?: 'InterviewRowNext';
+  item: Scalars['String']['output'];
+  itemName: Scalars['String']['output'];
+  lesson?: Maybe<Scalars['String']['output']>;
+  lessons: Scalars['Int']['output'];
+  round: Scalars['String']['output'];
+  roundName: Scalars['String']['output'];
+};
+
+export type InterviewRowRound = {
+  __typename?: 'InterviewRowRound';
+  key: Scalars['String']['output'];
+  state: InterviewRoundState;
+};
+
+export type InterviewSource = {
+  __typename?: 'InterviewSource';
+  how: InterviewSourceHow;
+  id: Scalars['String']['output'];
+  kind: InterviewSourceKind;
+  published?: Maybe<Scalars['String']['output']>;
+  readAt: Scalars['String']['output'];
+  says?: Maybe<Scalars['String']['output']>;
+  site: Scalars['String']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  url: Scalars['String']['output'];
+};
+
+export const InterviewSourceHow = {
+  Browser: 'browser',
+  Fetched: 'fetched',
+  SearchSummary: 'search_summary'
+} as const;
+
+export type InterviewSourceHow = typeof InterviewSourceHow[keyof typeof InterviewSourceHow];
+export const InterviewSourceKind = {
+  CandidateReport: 'candidate_report',
+  Guide: 'guide',
+  Handbook: 'handbook',
+  Listing: 'listing',
+  News: 'news',
+  Official: 'official'
+} as const;
+
+export type InterviewSourceKind = typeof InterviewSourceKind[keyof typeof InterviewSourceKind];
+export const InterviewThinReason = {
+  Aged: 'aged',
+  OneSite: 'one_site'
+} as const;
+
+export type InterviewThinReason = typeof InterviewThinReason[keyof typeof InterviewThinReason];
+export type InterviewsBar = {
+  __typename?: 'InterviewsBar';
+  mine: Scalars['Boolean']['output'];
+};
+
+export type InterviewsForCourse = {
+  __typename?: 'InterviewsForCourse';
+  companies: Array<InterviewCompanyRef>;
+  groups: Array<InterviewsForCourseGroup>;
+  own?: Maybe<InterviewsForCourseOwn>;
+};
+
+export type InterviewsForCourseGroup = {
+  __typename?: 'InterviewsForCourseGroup';
+  basis: InterviewBasis;
+  companies: Array<InterviewCompanyRef>;
+  group: Scalars['String']['output'];
+  topic: Scalars['String']['output'];
+};
+
+export type InterviewsForCourseOwn = {
+  __typename?: 'InterviewsForCourseOwn';
+  checkedAt: Scalars['String']['output'];
+  company: InterviewCompanyRef;
+  plans: Array<InterviewPlanCard>;
+};
+
+export type InterviewsForCourses = {
+  __typename?: 'InterviewsForCourses';
+  companies: Array<InterviewsForCoursesCompany>;
+  section: Array<InterviewsSectionCourse>;
+  top: Array<InterviewCompanyRef>;
+};
+
+export type InterviewsForCoursesCompany = {
+  __typename?: 'InterviewsForCoursesCompany';
+  company: InterviewCompanyRef;
+  courses: Array<InterviewsForCoursesCourse>;
+  otherNames: Array<Scalars['String']['output']>;
+};
+
+export type InterviewsForCoursesCourse = {
+  __typename?: 'InterviewsForCoursesCourse';
+  everyRound: Scalars['Boolean']['output'];
+  lessons: Scalars['Int']['output'];
+  rounds: Array<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+};
+
+export type InterviewsHome = {
+  __typename?: 'InterviewsHome';
+  companies: Array<InterviewCompanyCard>;
+  positions: Array<InterviewNamed>;
+  top: Array<InterviewCompanyRef>;
+};
+
+export type InterviewsMine = {
+  __typename?: 'InterviewsMine';
+  finished: Array<InterviewPlanRow>;
+  inProgress: Array<InterviewPlanRow>;
+};
+
+export type InterviewsMyHome = {
+  __typename?: 'InterviewsMyHome';
+  plans: Array<InterviewPlanRow>;
+};
+
+export type InterviewsSectionCourse = {
+  __typename?: 'InterviewsSectionCourse';
+  company?: Maybe<InterviewCompanyRef>;
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type IssueHeld = {
+  __typename?: 'IssueHeld';
+  id: Scalars['ID']['output'];
+  until: Scalars['DateTime']['output'];
+};
+
+export type IssueHint = {
+  __typename?: 'IssueHint';
+  count?: Maybe<Scalars['Int']['output']>;
+  kind: IssueHintKind;
+};
+
+export const IssueHintKind = {
+  Agreed: 'AGREED',
+  MergedHere: 'MERGED_HERE',
+  MergesOutside: 'MERGES_OUTSIDE'
+} as const;
+
+export type IssueHintKind = typeof IssueHintKind[keyof typeof IssueHintKind];
+export type IssueKeptForLearners = {
+  __typename?: 'IssueKeptForLearners';
+  until?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export const IssueLookChannel = {
+  Email: 'EMAIL',
+  SignIn: 'SIGN_IN',
+  Web: 'WEB'
+} as const;
+
+export type IssueLookChannel = typeof IssueLookChannel[keyof typeof IssueLookChannel];
+export const IssueLookOutcome = {
+  LeftPool: 'LEFT_POOL',
+  Limit: 'LIMIT',
+  NotAvailable: 'NOT_AVAILABLE',
+  Ok: 'OK',
+  Suspended: 'SUSPENDED',
+  Taken: 'TAKEN'
+} as const;
+
+export type IssueLookOutcome = typeof IssueLookOutcome[keyof typeof IssueLookOutcome];
+export const IssueLookReason = {
+  Learners: 'LEARNERS'
+} as const;
+
+export type IssueLookReason = typeof IssueLookReason[keyof typeof IssueLookReason];
+export type IssueLooked = {
+  __typename?: 'IssueLooked';
+  outcome: IssueLookOutcome;
+  page?: Maybe<IssuePage>;
+  reason?: Maybe<IssueLookReason>;
+};
+
+export type IssueLooksToday = {
+  __typename?: 'IssueLooksToday';
+  base: Scalars['Int']['output'];
+  left: Scalars['Int']['output'];
+  limit: Scalars['Int']['output'];
+  merged: Scalars['Int']['output'];
+  tier?: Maybe<Scalars['Int']['output']>;
+  warned: Scalars['Boolean']['output'];
+};
+
+export type IssueNumbers = {
+  __typename?: 'IssueNumbers';
+  aiReadsPerDay?: Maybe<Scalars['Int']['output']>;
+  at: Scalars['DateTime']['output'];
+  kept: Scalars['Int']['output'];
+  read: Scalars['Int']['output'];
+  repos?: Maybe<Scalars['Int']['output']>;
+  termsDate?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export const IssueOutReason = {
+  Fixed: 'FIXED',
+  NotInteresting: 'NOT_INTERESTING',
+  NotMyProject: 'NOT_MY_PROJECT',
+  Taken: 'TAKEN',
+  TooHard: 'TOO_HARD',
+  Unclear: 'UNCLEAR',
+  WrongMatch: 'WRONG_MATCH'
+} as const;
+
+export type IssueOutReason = typeof IssueOutReason[keyof typeof IssueOutReason];
+export type IssuePage = {
+  __typename?: 'IssuePage';
+  full?: Maybe<FullIssue>;
+  holding?: Maybe<IssueHeld>;
+  keptForLearners?: Maybe<IssueKeptForLearners>;
+  learnOnly: Scalars['Boolean']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  looks?: Maybe<IssueLooksToday>;
+  masked?: Maybe<MaskedIssue>;
+  note?: Maybe<Scalars['String']['output']>;
+  reasons: Array<IssueOutReason>;
+  startPath?: Maybe<Scalars['String']['output']>;
+  started?: Maybe<IssueStarted>;
+  state: IssuePageState;
+  until?: Maybe<Scalars['DateTime']['output']>;
+  why?: Maybe<LearnIssueWhy>;
+};
+
+export const IssuePageState = {
+  Expired: 'EXPIRED',
+  Full: 'FULL',
+  GivenBack: 'GIVEN_BACK',
+  LeftPool: 'LEFT_POOL',
+  Limit: 'LIMIT',
+  Masked: 'MASKED',
+  NotAvailable: 'NOT_AVAILABLE',
+  Replaced: 'REPLACED',
+  Started: 'STARTED',
+  Taken: 'TAKEN'
+} as const;
+
+export type IssuePageState = typeof IssuePageState[keyof typeof IssuePageState];
+export type IssueStarted = {
+  __typename?: 'IssueStarted';
+  agent: Scalars['String']['output'];
+  at: Scalars['String']['output'];
+  walkthrough: Scalars['Boolean']['output'];
+};
+
+export const IssueSurface = {
+  Contribute: 'CONTRIBUTE',
+  Learn: 'LEARN',
+  Profile: 'PROFILE'
+} as const;
+
+export type IssueSurface = typeof IssueSurface[keyof typeof IssueSurface];
 export type Language = {
   __typename?: 'Language';
   color?: Maybe<Scalars['String']['output']>;
@@ -3010,107 +4374,1213 @@ export type LanguageSummary = {
   usersCount: Scalars['Int']['output'];
 };
 
-export enum LanguageSummaryOrder {
-  Score = 'SCORE',
-  Size = 'SIZE',
-  Users = 'USERS'
-}
+export const LanguageSummaryOrder = {
+  Score: 'SCORE',
+  Size: 'SIZE',
+  Users: 'USERS'
+} as const;
+
+export type LanguageSummaryOrder = typeof LanguageSummaryOrder[keyof typeof LanguageSummaryOrder];
+export type LearnAddress = {
+  __typename?: 'LearnAddress';
+  course?: Maybe<LearnLessonLink>;
+  movedTo?: Maybe<Scalars['String']['output']>;
+  path?: Maybe<Scalars['String']['output']>;
+  project?: Maybe<Scalars['Boolean']['output']>;
+  state: LearnAddressState;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+export const LearnAddressState = {
+  Live: 'LIVE',
+  Missing: 'MISSING',
+  Moved: 'MOVED',
+  Paused: 'PAUSED',
+  Removed: 'REMOVED'
+} as const;
+
+export type LearnAddressState = typeof LearnAddressState[keyof typeof LearnAddressState];
+export type LearnAttemptLesson = {
+  __typename?: 'LearnAttemptLesson';
+  attemptId: Scalars['ID']['output'];
+  counts?: Maybe<LessonCounts>;
+  head?: Maybe<LessonHead>;
+  resultUrl?: Maybe<Scalars['String']['output']>;
+  run?: Maybe<LessonRun>;
+  shareUrl?: Maybe<Scalars['String']['output']>;
+  stage: LearnStage;
+  steps?: Maybe<Array<LessonStep>>;
+  visibility?: Maybe<LessonVisibility>;
+};
+
+export type LearnBar = {
+  __typename?: 'LearnBar';
+  due: Scalars['Int']['output'];
+  pullRequests: Scalars['Boolean']['output'];
+  pullRequestsNeedYou: Scalars['Int']['output'];
+  setup: LearnSetupState;
+};
+
+export type LearnCheck = {
+  __typename?: 'LearnCheck';
+  course: LearnLessonLink;
+  id: Scalars['String']['output'];
+  questions: Array<LearnCheckQuestion>;
+  result?: Maybe<Array<LearnCheckGroup>>;
+};
+
+export type LearnCheckGroup = {
+  __typename?: 'LearnCheckGroup';
+  group: LearnLessonLink;
+  lessons: Array<LearnCheckLesson>;
+  outcome: LearnCheckOutcome;
+};
+
+export type LearnCheckLesson = {
+  __typename?: 'LearnCheckLesson';
+  learned: Scalars['Boolean']['output'];
+  proposed: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export const LearnCheckOutcome = {
+  DontKnow: 'DONT_KNOW',
+  NotAnswered: 'NOT_ANSWERED',
+  Right: 'RIGHT',
+  Wrong: 'WRONG'
+} as const;
+
+export type LearnCheckOutcome = typeof LearnCheckOutcome[keyof typeof LearnCheckOutcome];
+export const LearnCheckProgress = {
+  Ended: 'ENDED',
+  None: 'NONE',
+  Saved: 'SAVED',
+  Unfinished: 'UNFINISHED'
+} as const;
+
+export type LearnCheckProgress = typeof LearnCheckProgress[keyof typeof LearnCheckProgress];
+export type LearnCheckQuestion = {
+  __typename?: 'LearnCheckQuestion';
+  answered: Scalars['Boolean']['output'];
+  group: LearnLessonLink;
+  question: LearnQuestion;
+};
+
+export type LearnCheckState = {
+  __typename?: 'LearnCheckState';
+  left: Scalars['Int']['output'];
+  state: LearnCheckProgress;
+};
+
+export type LearnCodeSource = {
+  __typename?: 'LearnCodeSource';
+  at: Scalars['String']['output'];
+  commit: Scalars['String']['output'];
+  firstLine: Scalars['Int']['output'];
+  lastLine: Scalars['Int']['output'];
+  path: Scalars['String']['output'];
+  repo: Scalars['String']['output'];
+};
+
+export type LearnCourse = {
+  __typename?: 'LearnCourse';
+  about: Scalars['String']['output'];
+  changedAt: Scalars['String']['output'];
+  checkOffered: Scalars['Boolean']['output'];
+  covers: Scalars['String']['output'];
+  groups: Array<LearnCourseGroup>;
+  kind: LearnCourseKind;
+  languages: Array<Scalars['String']['output']>;
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  next?: Maybe<LearnCourseCard>;
+  numbers: LearnCourseNumbers;
+  openIssues?: Maybe<Scalars['Int']['output']>;
+  project?: Maybe<LearnCourseProject>;
+  section?: Maybe<LearnCourseSection>;
+  slug: Scalars['String']['output'];
+};
+
+export type LearnCourseCard = {
+  __typename?: 'LearnCourseCard';
+  covers: Scalars['String']['output'];
+  kind: LearnCourseKind;
+  languages: Array<Scalars['String']['output']>;
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  numbers: LearnCourseNumbers;
+  project?: Maybe<LearnCourseProject>;
+  section?: Maybe<LearnCourseSection>;
+  slug: Scalars['String']['output'];
+};
+
+export type LearnCourseGroup = {
+  __typename?: 'LearnCourseGroup';
+  contributing: Scalars['Boolean']['output'];
+  lessons: Array<LearnCourseLessonRow>;
+  name: Scalars['String']['output'];
+  repo?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+};
+
+export const LearnCourseKind = {
+  Company: 'COMPANY',
+  Language: 'LANGUAGE',
+  Org: 'ORG',
+  Repository: 'REPOSITORY',
+  Topic: 'TOPIC'
+} as const;
+
+export type LearnCourseKind = typeof LearnCourseKind[keyof typeof LearnCourseKind];
+export type LearnCourseLessonMine = {
+  __typename?: 'LearnCourseLessonMine';
+  depth: LearnDepth;
+  due: Scalars['Boolean']['output'];
+  known: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export type LearnCourseLessonRow = {
+  __typename?: 'LearnCourseLessonRow';
+  level: LearnLessonLevel;
+  paused: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export type LearnCourseMine = {
+  __typename?: 'LearnCourseMine';
+  check: LearnCheckState;
+  due: Scalars['Int']['output'];
+  feedbackGood?: Maybe<Scalars['Boolean']['output']>;
+  finishedAt?: Maybe<Scalars['String']['output']>;
+  known: Scalars['Int']['output'];
+  learned: Scalars['Int']['output'];
+  lessons: Array<LearnCourseLessonMine>;
+  mastered: Scalars['Int']['output'];
+  next?: Maybe<LearnLessonLink>;
+  openIssues?: Maybe<Scalars['Int']['output']>;
+  practised: Scalars['Int']['output'];
+  slug: Scalars['String']['output'];
+  started: Scalars['Boolean']['output'];
+};
+
+export type LearnCourseMineCard = {
+  __typename?: 'LearnCourseMineCard';
+  course: LearnCourseCard;
+  due: Scalars['Int']['output'];
+  finishedAt?: Maybe<Scalars['String']['output']>;
+  known: Scalars['Int']['output'];
+  learned: Scalars['Int']['output'];
+  mastered: Scalars['Int']['output'];
+  next?: Maybe<LearnLessonLink>;
+  practised: Scalars['Int']['output'];
+};
+
+export type LearnCourseNumbers = {
+  __typename?: 'LearnCourseNumbers';
+  goodShare?: Maybe<Scalars['Int']['output']>;
+  issuesFixed?: Maybe<Scalars['Int']['output']>;
+  learners?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LearnCourseProject = {
+  __typename?: 'LearnCourseProject';
+  checkedAt: Scalars['String']['output'];
+  covers: Array<Scalars['String']['output']>;
+  githubUrl: Scalars['String']['output'];
+  language: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  onGitranks: Scalars['Boolean']['output'];
+  org?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+};
+
+export const LearnCourseSection = {
+  Interviews: 'INTERVIEWS'
+} as const;
+
+export type LearnCourseSection = typeof LearnCourseSection[keyof typeof LearnCourseSection];
+export type LearnDay = {
+  __typename?: 'LearnDay';
+  day: Scalars['String']['output'];
+  fixesMerged?: Maybe<Array<LearnFixRow>>;
+  learned: Array<LearnLessonLink>;
+  lessons: Scalars['Int']['output'];
+  repeated: Array<LearnLessonLink>;
+  reviews: Scalars['Int']['output'];
+  walkthroughs?: Maybe<Array<LearnDayWalkthrough>>;
+};
+
+export type LearnDayWalkthrough = {
+  __typename?: 'LearnDayWalkthrough';
+  fixer: Scalars['String']['output'];
+  issueNumber: Scalars['Int']['output'];
+  issueUrl: Scalars['String']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  mine: Scalars['Boolean']['output'];
+  number?: Maybe<Scalars['Int']['output']>;
+  repo: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export const LearnDepth = {
+  Learned: 'LEARNED',
+  Mastered: 'MASTERED',
+  None: 'NONE',
+  Practised: 'PRACTISED'
+} as const;
+
+export type LearnDepth = typeof LearnDepth[keyof typeof LearnDepth];
+export type LearnEmailSettings = {
+  __typename?: 'LearnEmailSettings';
+  lessonIssues?: Maybe<Scalars['Boolean']['output']>;
+  lessonIssuesAsked?: Maybe<Array<Scalars['String']['output']>>;
+  lessonsToRepeat: Scalars['Boolean']['output'];
+  newIssues: Scalars['Boolean']['output'];
+  newIssuesCover?: Maybe<LearnQueueCover>;
+  timeZone: Scalars['String']['output'];
+  timeZoneBy: LearnTimeZoneBy;
+};
+
+export type LearnEmailSettingsInput = {
+  lessonsToRepeat?: InputMaybe<Scalars['Boolean']['input']>;
+  timeZone?: InputMaybe<Scalars['String']['input']>;
+  timeZoneBy?: InputMaybe<LearnTimeZoneBy>;
+};
+
+export type LearnEntityCard = {
+  __typename?: 'LearnEntityCard';
+  course?: Maybe<LearnEntityCourse>;
+  fixes?: Maybe<Scalars['Int']['output']>;
+  openIssues?: Maybe<Scalars['Int']['output']>;
+  repoCourses: Array<LearnEntityCourse>;
+};
+
+export type LearnEntityCourse = {
+  __typename?: 'LearnEntityCourse';
+  lessons: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  org?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+};
+
+export type LearnExample = {
+  __typename?: 'LearnExample';
+  codes: Array<LearnExampleCode>;
+  name: Scalars['String']['output'];
+  source?: Maybe<LearnCodeSource>;
+};
+
+export type LearnExampleCode = {
+  __typename?: 'LearnExampleCode';
+  code: Scalars['String']['output'];
+  language: Scalars['String']['output'];
+};
+
+export type LearnFact = {
+  __typename?: 'LearnFact';
+  source: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type LearnFix = {
+  __typename?: 'LearnFix';
+  agent?: Maybe<Scalars['String']['output']>;
+  answersShared: Scalars['Boolean']['output'];
+  fixer: Scalars['String']['output'];
+  issueNumber: Scalars['Int']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  made: LearnFixMade;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  number: Scalars['Int']['output'];
+  passes?: Maybe<Scalars['Int']['output']>;
+  questions?: Maybe<Scalars['Int']['output']>;
+  repo: Scalars['String']['output'];
+  state: LearnFixState;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+export type LearnFixAddress = {
+  __typename?: 'LearnFixAddress';
+  login?: Maybe<Scalars['String']['output']>;
+  number?: Maybe<Scalars['Int']['output']>;
+  owner?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  state: LearnFixAddressState;
+};
+
+export const LearnFixAddressState = {
+  Live: 'LIVE',
+  Missing: 'MISSING',
+  Private: 'PRIVATE',
+  Removed: 'REMOVED'
+} as const;
+
+export type LearnFixAddressState = typeof LearnFixAddressState[keyof typeof LearnFixAddressState];
+export const LearnFixMade = {
+  Contribute: 'CONTRIBUTE',
+  Learn: 'LEARN'
+} as const;
+
+export type LearnFixMade = typeof LearnFixMade[keyof typeof LearnFixMade];
+export type LearnFixMine = {
+  __typename?: 'LearnFixMine';
+  answered?: Maybe<Scalars['Int']['output']>;
+  fixer: Scalars['Boolean']['output'];
+  lesson?: Maybe<LearnLessonMark>;
+  lessonAt?: Maybe<Scalars['String']['output']>;
+  passedAt?: Maybe<Scalars['String']['output']>;
+  similar: Array<LearnFixSimilar>;
+  walkthroughHeld: Scalars['Boolean']['output'];
+};
+
+export type LearnFixRef = {
+  number: Scalars['Int']['input'];
+  owner: Scalars['String']['input'];
+  repo: Scalars['String']['input'];
+};
+
+export type LearnFixRow = {
+  __typename?: 'LearnFixRow';
+  fixer: Scalars['String']['output'];
+  issueNumber: Scalars['Int']['output'];
+  issueUrl: Scalars['String']['output'];
+  language?: Maybe<Scalars['String']['output']>;
+  lesson?: Maybe<LearnIssueLesson>;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type LearnFixSimilar = {
+  __typename?: 'LearnFixSimilar';
+  because: Scalars['String']['output'];
+  issue: LearnQueueIssue;
+};
+
+export const LearnFixState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
+
+export type LearnFixState = typeof LearnFixState[keyof typeof LearnFixState];
+export type LearnFixes = {
+  __typename?: 'LearnFixes';
+  next?: Maybe<Scalars['String']['output']>;
+  rows: Array<LearnFixRow>;
+  total: Scalars['Int']['output'];
+};
+
+export type LearnFixesInput = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  course?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  lesson?: InputMaybe<Scalars['String']['input']>;
+  org?: InputMaybe<Scalars['String']['input']>;
+  repo?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type LearnHistory = {
+  __typename?: 'LearnHistory';
+  days: Array<LearnDay>;
+  more: Scalars['Boolean']['output'];
+};
+
+export type LearnHome = {
+  __typename?: 'LearnHome';
+  courses: Array<LearnCourseMineCard>;
+  due: Scalars['Int']['output'];
+  fixes: Array<PullRequestListRow>;
+  highlight?: Maybe<LearnHomeHighlight>;
+  issues?: Maybe<LearnQueue>;
+  learned: Scalars['Int']['output'];
+  learnedToday: Scalars['Int']['output'];
+  mastered: Scalars['Int']['output'];
+  next?: Maybe<LearnLessonLink>;
+  nextCourse?: Maybe<LearnLessonLink>;
+  nextReviewAt?: Maybe<Scalars['String']['output']>;
+  nextReviewLessons: Scalars['Int']['output'];
+  otherCourses: Array<LearnCourseCard>;
+  practised: Scalars['Int']['output'];
+  repeatedToday: Scalars['Int']['output'];
+  suggested: Array<LearnSuggestedCourse>;
+  thirdBox?: Maybe<LearnThirdBox>;
+};
+
+export const LearnHomeHighlight = {
+  NextLesson: 'NEXT_LESSON',
+  Review: 'REVIEW'
+} as const;
+
+export type LearnHomeHighlight = typeof LearnHomeHighlight[keyof typeof LearnHomeHighlight];
+export type LearnIssue = {
+  __typename?: 'LearnIssue';
+  issueId?: Maybe<Scalars['ID']['output']>;
+  language?: Maybe<Scalars['String']['output']>;
+  masked?: Maybe<MaskedIssue>;
+  number?: Maybe<Scalars['Int']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  size?: Maybe<Scalars['String']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  why?: Maybe<Scalars['String']['output']>;
+};
+
+export type LearnIssueLesson = {
+  __typename?: 'LearnIssueLesson';
+  course: Scalars['String']['output'];
+  courseName: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export const LearnIssueWhy = {
+  NoLesson: 'NO_LESSON',
+  TeachesNew: 'TEACHES_NEW',
+  UsesLearned: 'USES_LEARNED'
+} as const;
+
+export type LearnIssueWhy = typeof LearnIssueWhy[keyof typeof LearnIssueWhy];
+export type LearnKnownSaved = {
+  __typename?: 'LearnKnownSaved';
+  known: Scalars['Int']['output'];
+  start?: Maybe<LearnLessonLink>;
+};
+
+export type LearnLesson = {
+  __typename?: 'LearnLesson';
+  body: Scalars['String']['output'];
+  buildsOn: Array<LearnLessonLink>;
+  changedAt: Scalars['String']['output'];
+  course: LearnLessonLink;
+  deeper?: Maybe<Scalars['String']['output']>;
+  examples: Array<LearnExample>;
+  fact?: Maybe<LearnFact>;
+  fixesMerged?: Maybe<Scalars['Int']['output']>;
+  group: LearnLessonLink;
+  level: LearnLessonLevel;
+  next?: Maybe<LearnLessonLink>;
+  previous?: Maybe<LearnLessonLink>;
+  publishedAt: Scalars['String']['output'];
+  question: LearnQuestion;
+  say: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  visuals: Scalars['JSON']['output'];
+};
+
+export type LearnLessonAnswered = {
+  __typename?: 'LearnLessonAnswered';
+  mine: LearnLessonMine;
+  next?: Maybe<LearnLessonLink>;
+  right: Scalars['Boolean']['output'];
+};
+
+export const LearnLessonLevel = {
+  Easy: 'EASY',
+  Hard: 'HARD',
+  Medium: 'MEDIUM'
+} as const;
+
+export type LearnLessonLevel = typeof LearnLessonLevel[keyof typeof LearnLessonLevel];
+export type LearnLessonLink = {
+  __typename?: 'LearnLessonLink';
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export type LearnLessonListItem = {
+  __typename?: 'LearnLessonListItem';
+  changedAt: Scalars['String']['output'];
+  course: LearnLessonLink;
+  fixesListed?: Maybe<Scalars['Boolean']['output']>;
+  group: LearnLessonLink;
+  level: LearnLessonLevel;
+  paused: Scalars['Boolean']['output'];
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export const LearnLessonMark = {
+  Learned: 'LEARNED',
+  MarkedAsKnown: 'MARKED_AS_KNOWN',
+  Mastered: 'MASTERED'
+} as const;
+
+export type LearnLessonMark = typeof LearnLessonMark[keyof typeof LearnLessonMark];
+export type LearnLessonMine = {
+  __typename?: 'LearnLessonMine';
+  depth: LearnDepth;
+  dueAt?: Maybe<Scalars['String']['output']>;
+  feedbackGood?: Maybe<Scalars['Boolean']['output']>;
+  fix?: Maybe<LearnMyFix>;
+  fixAnIssue?: Maybe<LearnQueueIssue>;
+  held: Scalars['Boolean']['output'];
+  known: Scalars['Boolean']['output'];
+  language?: Maybe<Scalars['String']['output']>;
+  learnedAt?: Maybe<Scalars['String']['output']>;
+  picked?: Maybe<Scalars['JSON']['output']>;
+  tries?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LearnMyFix = {
+  __typename?: 'LearnMyFix';
+  at: Scalars['String']['output'];
+  issueNumber: Scalars['Int']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  mastered: Scalars['Boolean']['output'];
+  number?: Maybe<Scalars['Int']['output']>;
+  readers?: Maybe<Scalars['Int']['output']>;
+  repo: Scalars['String']['output'];
+  state?: Maybe<LearnFixState>;
+  title: Scalars['String']['output'];
+};
+
+export type LearnMyProgress = {
+  __typename?: 'LearnMyProgress';
+  activeDays: Scalars['Int']['output'];
+  courses: Array<LearnCourseMineCard>;
+  days: Array<LearnDay>;
+  known: Scalars['Int']['output'];
+  learned: Scalars['Int']['output'];
+  mastered: Scalars['Int']['output'];
+  practised: Scalars['Int']['output'];
+};
+
+export type LearnMyWalkthrough = {
+  __typename?: 'LearnMyWalkthrough';
+  fix: LearnFixRow;
+  passedAt: Scalars['String']['output'];
+};
+
+export const LearnPrState = {
+  Closed: 'CLOSED',
+  Merged: 'MERGED',
+  Open: 'OPEN'
+} as const;
+
+export type LearnPrState = typeof LearnPrState[keyof typeof LearnPrState];
+export type LearnQuestion = {
+  __typename?: 'LearnQuestion';
+  codes: Array<LearnExampleCode>;
+  content: Scalars['JSON']['output'];
+  example?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  prompt: Scalars['String']['output'];
+  type: LearnQuestionType;
+  visual?: Maybe<Scalars['JSON']['output']>;
+};
+
+export const LearnQuestionType = {
+  MythOrFact: 'MYTH_OR_FACT',
+  PickAll: 'PICK_ALL',
+  PickLine: 'PICK_LINE',
+  PickOne: 'PICK_ONE',
+  PredictOutput: 'PREDICT_OUTPUT',
+  PutInOrder: 'PUT_IN_ORDER'
+} as const;
+
+export type LearnQuestionType = typeof LearnQuestionType[keyof typeof LearnQuestionType];
+export type LearnQueue = {
+  __typename?: 'LearnQueue';
+  emailOn: Scalars['Boolean']['output'];
+  emailTo?: Maybe<Scalars['String']['output']>;
+  emptyEnd?: Maybe<LearnQueueEmptyEnd>;
+  forYouCount?: Maybe<Scalars['Int']['output']>;
+  learnedCount?: Maybe<Scalars['Int']['output']>;
+  lessonIssues?: Maybe<Scalars['Boolean']['output']>;
+  lessonIssuesCovered?: Maybe<Scalars['Boolean']['output']>;
+  outsideForYou?: Maybe<Scalars['Int']['output']>;
+  rows: Array<LearnQueueIssue>;
+};
+
+export const LearnQueueCover = {
+  ForYou: 'FOR_YOU',
+  Learned: 'LEARNED'
+} as const;
+
+export type LearnQueueCover = typeof LearnQueueCover[keyof typeof LearnQueueCover];
+export const LearnQueueEmptyEnd = {
+  None: 'NONE',
+  OutsideForYou: 'OUTSIDE_FOR_YOU'
+} as const;
+
+export type LearnQueueEmptyEnd = typeof LearnQueueEmptyEnd[keyof typeof LearnQueueEmptyEnd];
+export type LearnQueueInput = {
+  course?: InputMaybe<Scalars['String']['input']>;
+  forYou: Scalars['Boolean']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  learned: Scalars['Boolean']['input'];
+  lesson?: InputMaybe<Scalars['String']['input']>;
+  org?: InputMaybe<Scalars['String']['input']>;
+  repo?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type LearnQueueIssue = {
+  __typename?: 'LearnQueueIssue';
+  full?: Maybe<FullIssue>;
+  issue: MaskedIssue;
+  learnOnly: Scalars['Boolean']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  why: LearnIssueWhy;
+};
+
+export type LearnQueuePublic = {
+  __typename?: 'LearnQueuePublic';
+  rows: Array<LearnQueueIssue>;
+};
+
+export type LearnQueuePublicInput = {
+  course?: InputMaybe<Scalars['String']['input']>;
+  language?: InputMaybe<Scalars['String']['input']>;
+  lesson?: InputMaybe<Scalars['String']['input']>;
+  org?: InputMaybe<Scalars['String']['input']>;
+  repo?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type LearnReview = {
+  __typename?: 'LearnReview';
+  items: Array<LearnReviewItem>;
+  more: Scalars['Int']['output'];
+  nextReviewAt?: Maybe<Scalars['String']['output']>;
+  nextReviewLessons: Scalars['Int']['output'];
+};
+
+export type LearnReviewAnswered = {
+  __typename?: 'LearnReviewAnswered';
+  change: LearnReviewChange;
+  lesson: LearnLessonLink;
+  question: LearnQuestion;
+  right: Scalars['Boolean']['output'];
+};
+
+export const LearnReviewChange = {
+  BackTomorrow: 'BACK_TOMORROW',
+  Mastered: 'MASTERED',
+  Practised: 'PRACTISED'
+} as const;
+
+export type LearnReviewChange = typeof LearnReviewChange[keyof typeof LearnReviewChange];
+export type LearnReviewItem = {
+  __typename?: 'LearnReviewItem';
+  course: LearnLessonLink;
+  id: Scalars['String']['output'];
+  question: LearnQuestion;
+};
+
+export type LearnSetup = {
+  __typename?: 'LearnSetup';
+  guessed: Array<Scalars['String']['output']>;
+  level?: Maybe<Scalars['Int']['output']>;
+  mainLanguage?: Maybe<Scalars['String']['output']>;
+  otherLanguages: Array<Scalars['String']['output']>;
+  state: LearnSetupState;
+};
+
+export type LearnSetupInput = {
+  level: Scalars['Int']['input'];
+  mainLanguage: Scalars['String']['input'];
+  otherLanguages: Array<Scalars['String']['input']>;
+};
+
+export const LearnSetupState = {
+  Guessed: 'GUESSED',
+  None: 'NONE',
+  Saved: 'SAVED',
+  Working: 'WORKING'
+} as const;
+
+export type LearnSetupState = typeof LearnSetupState[keyof typeof LearnSetupState];
+export const LearnStage = {
+  AgentRewriting: 'AGENT_REWRITING',
+  AgentWorking: 'AGENT_WORKING',
+  Blocked: 'BLOCKED',
+  Ended: 'ENDED',
+  HandPr: 'HAND_PR',
+  Lesson: 'LESSON',
+  PrOpen: 'PR_OPEN',
+  ReadyToApprove: 'READY_TO_APPROVE',
+  Warmup: 'WARMUP'
+} as const;
+
+export type LearnStage = typeof LearnStage[keyof typeof LearnStage];
+export type LearnSuggestedCourse = {
+  __typename?: 'LearnSuggestedCourse';
+  course: LearnCourseCard;
+  reason: Scalars['String']['output'];
+};
+
+export type LearnThirdBox = {
+  __typename?: 'LearnThirdBox';
+  fix?: Maybe<PullRequestListRow>;
+  merged?: Maybe<LearnMyFix>;
+  needsYou: Scalars['Boolean']['output'];
+  openIssues?: Maybe<Scalars['Int']['output']>;
+};
+
+export const LearnTimeZoneBy = {
+  Device: 'DEVICE',
+  Person: 'PERSON'
+} as const;
+
+export type LearnTimeZoneBy = typeof LearnTimeZoneBy[keyof typeof LearnTimeZoneBy];
+export type LearnWalkthrough = {
+  __typename?: 'LearnWalkthrough';
+  fixer: Scalars['String']['output'];
+  issueNumber: Scalars['Int']['output'];
+  language?: Maybe<Scalars['String']['output']>;
+  lesson?: Maybe<LearnIssueLesson>;
+  number: Scalars['Int']['output'];
+  parts: Array<LearnWalkthroughPart>;
+  repo: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  version: Scalars['Int']['output'];
+};
+
+export type LearnWalkthroughAnswer = {
+  __typename?: 'LearnWalkthroughAnswer';
+  question: Scalars['ID']['output'];
+  tries: Scalars['Int']['output'];
+};
+
+export type LearnWalkthroughAnswers = {
+  __typename?: 'LearnWalkthroughAnswers';
+  answers?: Maybe<Array<LearnWalkthroughAnswer>>;
+  login: Scalars['String']['output'];
+  passedAt?: Maybe<Scalars['String']['output']>;
+  readers?: Maybe<Scalars['Int']['output']>;
+  shared: Scalars['Boolean']['output'];
+  walkthrough?: Maybe<LearnWalkthrough>;
+};
+
+export type LearnWalkthroughOption = {
+  __typename?: 'LearnWalkthroughOption';
+  id: Scalars['ID']['output'];
+  right: Scalars['Boolean']['output'];
+  text: Scalars['String']['output'];
+  why: Scalars['String']['output'];
+};
+
+export type LearnWalkthroughPart = {
+  __typename?: 'LearnWalkthroughPart';
+  blocks: Scalars['JSON']['output'];
+  heading: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  question: LearnWalkthroughQuestion;
+};
+
+export type LearnWalkthroughQuestion = {
+  __typename?: 'LearnWalkthroughQuestion';
+  id: Scalars['ID']['output'];
+  multi: Scalars['Boolean']['output'];
+  options: Array<LearnWalkthroughOption>;
+  prompt: Scalars['String']['output'];
+};
+
+export type LessonAnswerResult = {
+  __typename?: 'LessonAnswerResult';
+  correct: Scalars['Boolean']['output'];
+  run: LessonRun;
+  why: Array<LessonWhy>;
+};
+
+export type LessonAuthor = {
+  __typename?: 'LessonAuthor';
+  agentFamily?: Maybe<Scalars['String']['output']>;
+  agentName: Scalars['String']['output'];
+  login?: Maybe<Scalars['String']['output']>;
+};
+
+export type LessonBlock = {
+  __typename?: 'LessonBlock';
+  after?: Maybe<LessonCompareSide>;
+  before?: Maybe<LessonCompareSide>;
+  caption?: Maybe<Scalars['String']['output']>;
+  columns?: Maybe<Array<Scalars['String']['output']>>;
+  commit?: Maybe<Scalars['String']['output']>;
+  compareOf?: Maybe<LessonCompareOf>;
+  edges?: Maybe<Array<LessonDiagramEdge>>;
+  excerpt?: Maybe<Scalars['String']['output']>;
+  file?: Maybe<Scalars['String']['output']>;
+  fromLine?: Maybe<Scalars['Int']['output']>;
+  layout?: Maybe<LessonDiagramLayout>;
+  lines?: Maybe<Array<LessonDiffLine>>;
+  mark?: Maybe<Array<Scalars['Int']['output']>>;
+  nodes?: Maybe<Array<LessonDiagramNode>>;
+  path?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  ring?: Maybe<Scalars['Int']['output']>;
+  rows?: Maybe<Array<Array<Scalars['String']['output']>>>;
+  text?: Maybe<Scalars['String']['output']>;
+  toLine?: Maybe<Scalars['Int']['output']>;
+  type: LessonBlockType;
+};
+
+export const LessonBlockType = {
+  Code: 'CODE',
+  Compare: 'COMPARE',
+  Diagram: 'DIAGRAM',
+  Diff: 'DIFF',
+  Table: 'TABLE',
+  Text: 'TEXT'
+} as const;
+
+export type LessonBlockType = typeof LessonBlockType[keyof typeof LessonBlockType];
+export const LessonCompareOf = {
+  Code: 'CODE',
+  Diagram: 'DIAGRAM'
+} as const;
+
+export type LessonCompareOf = typeof LessonCompareOf[keyof typeof LessonCompareOf];
+export type LessonCompareSide = {
+  __typename?: 'LessonCompareSide';
+  edges?: Maybe<Array<LessonDiagramEdge>>;
+  excerpt?: Maybe<Scalars['String']['output']>;
+  fromLine?: Maybe<Scalars['Int']['output']>;
+  nodes?: Maybe<Array<LessonDiagramNode>>;
+  path?: Maybe<Scalars['String']['output']>;
+  toLine?: Maybe<Scalars['Int']['output']>;
+};
+
+export type LessonCounts = {
+  __typename?: 'LessonCounts';
+  opens: Scalars['Int']['output'];
+  passes: Scalars['Int']['output'];
+  reactionsNo: Scalars['Int']['output'];
+  reactionsYes: Scalars['Int']['output'];
+  reported: Scalars['Int']['output'];
+};
+
+export type LessonDiagramEdge = {
+  __typename?: 'LessonDiagramEdge';
+  from: Scalars['ID']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  reply: Scalars['Boolean']['output'];
+  to: Scalars['ID']['output'];
+  tone: LessonDiagramTone;
+};
+
+export const LessonDiagramLayout = {
+  Flow: 'FLOW',
+  Sequence: 'SEQUENCE'
+} as const;
+
+export type LessonDiagramLayout = typeof LessonDiagramLayout[keyof typeof LessonDiagramLayout];
+export type LessonDiagramNode = {
+  __typename?: 'LessonDiagramNode';
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  mono: Scalars['Boolean']['output'];
+  sub?: Maybe<Scalars['String']['output']>;
+  tone: LessonDiagramTone;
+};
+
+export const LessonDiagramTone = {
+  Accent: 'ACCENT',
+  Plain: 'PLAIN',
+  Warn: 'WARN'
+} as const;
+
+export type LessonDiagramTone = typeof LessonDiagramTone[keyof typeof LessonDiagramTone];
+export type LessonDiffLine = {
+  __typename?: 'LessonDiffLine';
+  kind: LessonDiffLineKind;
+  text: Scalars['String']['output'];
+};
+
+export const LessonDiffLineKind = {
+  Add: 'ADD',
+  Ctx: 'CTX',
+  Del: 'DEL',
+  Hunk: 'HUNK'
+} as const;
+
+export type LessonDiffLineKind = typeof LessonDiffLineKind[keyof typeof LessonDiffLineKind];
+export type LessonHead = {
+  __typename?: 'LessonHead';
+  author: LessonAuthor;
+  kind: Scalars['String']['output'];
+  language?: Maybe<Scalars['String']['output']>;
+  passes: Scalars['Int']['output'];
+  publishedAt?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+  subject: LessonSubject;
+  title: Scalars['String']['output'];
+  topics: Array<Scalars['String']['output']>;
+  version: Scalars['Int']['output'];
+  writtenFor?: Maybe<Scalars['String']['output']>;
+  writtenForGoal?: Maybe<LessonWrittenFor>;
+};
+
+export type LessonOption = {
+  __typename?: 'LessonOption';
+  id: Scalars['ID']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type LessonQuestion = {
+  __typename?: 'LessonQuestion';
+  id: Scalars['ID']['output'];
+  options: Array<LessonOption>;
+  prompt: Scalars['String']['output'];
+  role: LessonQuestionRole;
+  stepId: Scalars['ID']['output'];
+  type: LessonQuestionType;
+};
+
+export type LessonQuestionLike = {
+  __typename?: 'LessonQuestionLike';
+  liked: Scalars['Boolean']['output'];
+  questionId: Scalars['ID']['output'];
+};
+
+export const LessonQuestionRole = {
+  Step: 'STEP',
+  Warmup: 'WARMUP'
+} as const;
+
+export type LessonQuestionRole = typeof LessonQuestionRole[keyof typeof LessonQuestionRole];
+export const LessonQuestionType = {
+  Multi: 'MULTI',
+  Single: 'SINGLE'
+} as const;
+
+export type LessonQuestionType = typeof LessonQuestionType[keyof typeof LessonQuestionType];
+export type LessonRun = {
+  __typename?: 'LessonRun';
+  blocked: Scalars['Boolean']['output'];
+  current?: Maybe<LessonRunQuestion>;
+  id: Scalars['ID']['output'];
+  liked: Array<LessonQuestionLike>;
+  passedAt?: Maybe<Scalars['String']['output']>;
+  resultPublic: Scalars['Boolean']['output'];
+  startedAt: Scalars['String']['output'];
+  steps: Array<LessonStepResult>;
+  summary?: Maybe<LessonRunSummary>;
+  version: Scalars['Int']['output'];
+  warmup: Array<LessonQuestion>;
+  worthIt?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type LessonRunQuestion = {
+  __typename?: 'LessonRunQuestion';
+  hint: Array<LessonWhy>;
+  label: Scalars['String']['output'];
+  question: LessonQuestion;
+};
+
+export type LessonRunSummary = {
+  __typename?: 'LessonRunSummary';
+  knewBefore: Scalars['Int']['output'];
+  learned: Scalars['Int']['output'];
+  minutes: Scalars['Int']['output'];
+};
+
+export type LessonStep = {
+  __typename?: 'LessonStep';
+  blocks: Array<LessonBlock>;
+  id: Scalars['ID']['output'];
+  parts: Array<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type LessonStepResult = {
+  __typename?: 'LessonStepResult';
+  state: LessonStepState;
+  stepId: Scalars['ID']['output'];
+  tries: Scalars['Int']['output'];
+};
+
+export const LessonStepState = {
+  FirstTry: 'FIRST_TRY',
+  Knew: 'KNEW',
+  Open: 'OPEN',
+  Reported: 'REPORTED',
+  TryN: 'TRY_N'
+} as const;
+
+export type LessonStepState = typeof LessonStepState[keyof typeof LessonStepState];
+export type LessonSubject = {
+  __typename?: 'LessonSubject';
+  issue?: Maybe<Scalars['Int']['output']>;
+  issueTitle?: Maybe<Scalars['String']['output']>;
+  pr?: Maybe<Scalars['Int']['output']>;
+  prUrl?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  type: LessonSubjectType;
+};
+
+export const LessonSubjectType = {
+  Feature: 'FEATURE',
+  Issue: 'ISSUE',
+  Repo: 'REPO',
+  Rules: 'RULES',
+  Topic: 'TOPIC'
+} as const;
+
+export type LessonSubjectType = typeof LessonSubjectType[keyof typeof LessonSubjectType];
+export const LessonVisibility = {
+  Held: 'HELD',
+  Hidden: 'HIDDEN',
+  Private: 'PRIVATE',
+  Public: 'PUBLIC',
+  Removed: 'REMOVED'
+} as const;
+
+export type LessonVisibility = typeof LessonVisibility[keyof typeof LessonVisibility];
+export type LessonWarmupAnswer = {
+  dontKnow: Scalars['Boolean']['input'];
+  picked: Array<Scalars['ID']['input']>;
+  questionId: Scalars['ID']['input'];
+};
+
+export type LessonWhy = {
+  __typename?: 'LessonWhy';
+  correct: Scalars['Boolean']['output'];
+  optionId: Scalars['ID']['output'];
+  why: Scalars['String']['output'];
+};
+
+export type LessonWrittenFor = {
+  __typename?: 'LessonWrittenFor';
+  kind: Scalars['String']['output'];
+  level: Scalars['String']['output'];
+  value: Scalars['String']['output'];
+};
+
+export type MaskedIssue = {
+  __typename?: 'MaskedIssue';
+  hints: Array<IssueHint>;
+  id: Scalars['ID']['output'];
+  kind?: Maybe<Scalars['String']['output']>;
+  language?: Maybe<Scalars['String']['output']>;
+  project?: Maybe<Scalars['String']['output']>;
+  projectTier?: Maybe<Scalars['Int']['output']>;
+  size?: Maybe<ContributeIssueSize>;
+  title: Scalars['String']['output'];
+};
 
 export type Mutation = {
   __typename?: 'Mutation';
-  /** Adds to a list: "@me", a user or org (its passing repos, most stars first, until the list is full), owner/name or a GitHub URL (one repo; one that fails the gate is not added, skipped.failed says why). BAD_USER_INPUT for an input that is none of them, NOT_FOUND when GitHub has no such owner or repo, RATE_LIMITED past 60 adds a day or while GitHub rate limits the read, GITHUB_UNAVAILABLE when GitHub cannot be read */
   addToContributeSet: ContributeSetAddResult;
-  /** Approves an attempt in review with the PR’s title and body as edited, and the DCO sign-off (used only on a repo that requires it, `dcoRequired`): the submission starts (fork, push, PR in the viewer’s name). CONFLICT when the attempt is not in review */
+  answerBuildTest?: Maybe<BuildTestAnswer>;
+  answerContributeNotice: ContributeFairUseNotice;
+  answerLearnCheck?: Maybe<Scalars['Boolean']['output']>;
+  answerLearnLesson?: Maybe<LearnLessonAnswered>;
+  answerLearnReview?: Maybe<LearnReviewAnswered>;
+  answerLessonQuestion: LessonAnswerResult;
+  answerWarmup: LessonRun;
+  appealFairUse: FairUseAppeal;
   approveAttempt: ContributeAttempt;
-  /** Allow: connects the client as the viewer's agent and answers where the browser goes next. EXPIRED when the sign-in is unknown, expired or already used; NOT_FOUND when Contribute is not open for the account */
   approveContributeOAuth: ContributeOAuthApproval;
-  /** Posts the proof the viewer's own agent captured: its screenshots to gitranks-proof/<n> in their fork, its section into the PR's live description, then the bot's re-review command. `checked` is the viewer's tick that nothing private is left (BAD_USER_INPUT without it). CONFLICT when it is not in review, a run works on the PR, or the PR is not open */
+  approveContributeOAuthAsReviewer: ContributeOAuthApproval;
   approveContributeProof: ContributeProofSession;
-  /** Approves a drafted reply: it is posted on the PR in the viewer’s name (a reply in its review thread, or a comment). Never posted otherwise. asComment: a reply GitHub refused in its review thread (canPostAsComment) posted as a comment on the PR instead, linking the thread. CONFLICT when the PR is no longer open, or the reply cannot go as a comment */
+  approveRepliesAsOneComment: ContributeRepliesOneComment;
   approveReply: ContributeReplyDraft;
-  /** Checks a Claude API key (one 1-token request on it), seals and stores it; never answered back. confirmedLimit: the key is in a separate workspace with a monthly spend limit. cycleCapUsd is required for purchased credits and overrides the plan’s credit otherwise; limits sets the week, day and attempt caps and the pace (BAD_USER_INPUT, nothing stored, when the attempt cap is above a cap that is set). A stored key onboards the viewer */
   connectClaudeKey: ContributeConnectKeyResult;
-  /** Says a pull request opened through GitRanks Contribute helped (`from`: the id in its footer link). `word` reaches its contributor when a maintainer or a collaborator sends it; `mayQuote` lets GitRanks ask to quote it. CONFLICT own_pr for the pull request’s own contributor */
+  contributeFirstFetch: Scalars['Boolean']['output'];
   contributePrHelped: ContributePrFeedbackResult;
-  /** A personal token for the MCP server (name at most 40 characters). The token is answered here once and never again. The first one makes the viewer a contributor without a Claude key. CONFLICT at 5 live tokens */
   createMcpToken: ContributeMcpTokenCreated;
-  /** Deletes and revokes the GitHub grant, then every row GitRanks Contribute keeps on the viewer */
   deleteContributeData: ContributeDeleteDataResult;
-  /** Discards a queued attempt or one in review; its issue goes back to the pool. CONFLICT from any other state */
   discardAttempt: ContributeAttempt;
-  /** Discards a proof (a fix_broken one in review ends fix_broken). CONFLICT while it is being posted */
   discardContributeProof: ContributeProofSession;
-  /** Dismisses a drafted or failed reply: never posted, and it no longer waits for the viewer (they posted it on GitHub themselves, or it is not needed). CONFLICT when it is posting or posted */
+  dismissContributeNotice: Scalars['Boolean']['output'];
   dismissReply: ContributeReplyDraft;
-  /** A one-click fix to the viewer's open PR, on their GitHub grant: TITLE retitles it (CONFLICT when the title fails the repo's checked title rule), BODY sets its description (our footer kept), CHANGELOG fixes its changelog line in a commit on its branch, SIGN_OFF signs off every commit of its branch and force-pushes it, the code unchanged (CONFLICT unless the PR has a DCO signal, or when it was opened by hand), CO_AUTHOR makes every commit of its branch again without the gitranks[bot] co-author and the agent’s AI ones and force-pushes it, the code unchanged (CONFLICT unless its CLA fails on that co-author, or when it was opened by hand). CONFLICT when another fix is on its way or the PR is not open */
+  extendIssueLook: IssuePage;
   fixContributePullRequest: ContributeAttemptDetail;
-  /** Hides a "this PR helped" note from the viewer’s page, or shows it again */
+  followChange?: Maybe<FollowChangeAnswer>;
+  followChangeByToken: FollowChangeAnswer;
+  followPackages?: Maybe<FollowPackagesAnswer>;
+  followStopAll?: Maybe<Scalars['Int']['output']>;
+  followStopAllByToken: Scalars['Int']['output'];
+  giveBackIssue: IssuePage;
+  heroApplyCancel: HeroApplyAnswer;
+  heroApplySend: HeroApplyAnswer;
   hideContributePrNote: ContributePrNote;
-  /** Takes a repo off every list and the targets and onto the ignore list. LIST_FULL when it holds 50, NOT_FOUND for a repo in no list */
   ignoreContributeRepo: ContributeSet;
-  /** Ignores review threads of the viewer’s open PR (first comments’ node ids), or brings them back with ignore: false. An ignored thread is never addressed or followed up again, unless a comment arrives on it after; a follow-up under way drops its unsent reply. The PR’s ignored threads back. NOT_FOUND when not the viewer’s, CONFLICT when the PR is not open */
   ignoreReviewThreads: Array<Scalars['ID']['output']>;
-  /** Mark as handled: clears the open PR’s needs-you signals (kept on its timeline); a signal found later raises it again. With kinds, only the signals of those kinds (one card’s “I’ve done it”). The PR’s first attempt back. NOT_FOUND when not the viewer’s, CONFLICT when the PR is not open */
+  lookAtIssue: IssueLooked;
+  markContributeOnboarded: Scalars['Boolean']['output'];
   markNeedsYouHandled: ContributeAttempt;
-  /** A "Notify me" on a coming-soon provider */
+  markPullRequestCommentAsks?: Maybe<PullRequestPage>;
+  markPullRequestRoundNotNeeded?: Maybe<PullRequestPage>;
+  markSkillsSeen: Scalars['Boolean']['output'];
+  markStepShown: Scalars['Boolean']['output'];
   noteProviderInterest: Scalars['Boolean']['output'];
-  /** Lifts the opt-out of repositories the token administers or maintains: they may come back with the next weekly pool run, if they still pass its rules */
   optInRepos: Array<ContributeOptOutResult>;
-  /** Takes repositories out of GitRanks Contribute at once and for good: no issue of theirs is picked, nothing is submitted there. Only those the token administers or maintains (each other one says why); idempotent. UNAUTHENTICATED when GitHub refuses the token */
   optOutRepos: Array<ContributeOptOutResult>;
-  /** No new attempt starts until resumeContributing; a key must be connected first */
-  pauseContributing: Scalars['Boolean']['output'];
-  /** Posts the reply the viewer edited (at most 4,000 characters) when their agent could not capture the proof (cannot_prove), as one comment on the PR. CONFLICT when it is not in review */
+  passLearnWalkthrough?: Maybe<Scalars['Boolean']['output']>;
   postContributeProofReply: ContributeProofSession;
-  /** Takes repos off a list, freeing their slots; an id not on it is ignored */
+  removeBuild?: Maybe<Scalars['Boolean']['output']>;
   removeFromContributeSet: ContributeSet;
-  /** Deletes the sealed key at once (the user deletes it in the Console too); false when there was none */
+  removeLesson: Scalars['Boolean']['output'];
   removeLlmKey: Scalars['Boolean']['output'];
-  /** Reports a pull request opened through GitRanks Contribute (`from`: the id in its footer link). The actions apply only when GitHub says the token maintains the repository now; anyone else only reports. CONFLICT own_pr for the pull request’s own contributor; RATE_LIMITED past 10 a day */
+  reopenPullRequestRound?: Maybe<PullRequestPage>;
   reportContributePr: ContributePrFeedbackResult;
-  /** Runs the stack resolve again ("Try again"); answers the set RESOLVING. RATE_LIMITED past 10 a day */
+  reportInterviewFact: Scalars['Boolean']['output'];
   resolveContributeStack: ContributeSet;
-  /** Contributing again; refused (CONFLICT) without a key, or when the key was refused */
-  resumeContributing: Scalars['Boolean']['output'];
-  /** Tries a stop again, once, as its retry says: a new attempt on the issue, queued. BOOST: its check on twice the budget. OVERRIDE: the viewer works on it anyway, past the agent’s no-go: the new run is told so, refuses only a hard fact, and stops at the review. note, their words to the agent, either kind. CONFLICT when it is not one, was tried again already, or the issue is closed now */
   retryAttempt: ContributeAttempt;
-  /** Tries a failed posting again from the step it failed at. CONFLICT unless it failed */
   retryContributeProof: ContributeProofSession;
-  /** Deletes the GitHub grant and revokes it at GitHub; false when GitHub could not be told (revoke the app on GitHub). True when there was none */
+  retryContributeSetup: ContributeSetupState;
   revokeGithubGrant: Scalars['Boolean']['output'];
-  /** Revokes a token or disconnects a signed-in client: its next call answers 401. Revoking the last one ends the claims its agent is working on. False when it was not a live token of the viewer’s */
   revokeMcpToken: Scalars['Boolean']['output'];
-  /** Sends a proof in review back to the viewer's agent with a note (at most 2,000 characters): it runs the proof prompt again. CONFLICT when it is not in review */
+  saveBuildSettings: BuildSettings;
+  saveIssueOutNote: IssuePage;
+  saveLearnEmailSettings?: Maybe<LearnEmailSettings>;
+  saveLearnKnown?: Maybe<LearnKnownSaved>;
+  saveLearnSetup?: Maybe<LearnSetup>;
   sendBackContributeProof: ContributeProofSession;
-  /** Sends an MCP attempt in review back to the viewer’s own agent with a note (at most 2,000 characters): it reads the note and submits again, within 7 days of its claim. At most 3 times an attempt. CONFLICT when it is not an MCP attempt in review, or was sent back 3 times */
   sendBackToAgent: ContributeAttempt;
-  /** Feedback to the GitRanks team (at most 2,000 characters), with where the dialog was opened. RATE_LIMITED past 10 a day */
   sendContributeFeedback: Scalars['Boolean']['output'];
-  /** Turns GitRanks email on or off for the viewer (the same switch as an email’s unsubscribe link) */
-  setContributeEmail: ContributeEmail;
-  /** A list mode's fallback: when its set has nothing ready, wait (SET_ONLY) or work on all issues */
+  sendLearnFeedback?: Maybe<Scalars['Boolean']['output']>;
+  sendPullRequest?: Maybe<PullRequestPage>;
+  sendPullRequestRound?: Maybe<PullRequestPage>;
+  setAttemptFileLeftOut: Array<Scalars['String']['output']>;
+  setContributeEmailSettings: ContributeEmailSettings;
   setContributeFallback: ContributeSet;
-  /** Sets one .github/gitranks.yml key on the maintainers page for a repository the token administers or maintains (checked with GitHub at each call); value null clears it. Answers every key of the repository and its rules after the change. FORBIDDEN when the token is not ADMIN or MAINTAIN there; NOT_FOUND when it cannot see the repository; BAD_USER_INPUT for a key the page does not set or a value outside the key's values; CONFLICT when the repository's .github/gitranks.yml sets the key (the file wins) */
   setContributeMaintainerConfig: ContributeMaintainerRepoConfig;
-  /** Switches the active mode; the other modes keep their lists and fallbacks */
   setContributeMode: ContributeSet;
-  /** A field left out keeps its value; a key must be connected first */
+  setContributePrTimeline: ContributePrTimelineSwitch;
   setContributeSettings: ContributeSettings;
-  /** Contribute's matching preferences; a list left out keeps its value */
+  setIssueOutReason: IssuePage;
+  setLearnIssuesEmail?: Maybe<LearnEmailSettings>;
+  setLearnLessonIssuesEmail?: Maybe<LearnEmailSettings>;
   setPreferences: ContributePreferences;
-  /** Takes a recommended issue off the list for good; NOT_FOUND for an issue never recommended, ISSUE_TAKEN for one someone (you or another contributor) is working on */
+  setPullRequestReply?: Maybe<PullRequestPage>;
+  setSkillsHidden?: Maybe<SkillsMine>;
+  shareLearnWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
   skipIssue: Scalars['Boolean']['output'];
-  /** Starts a follow-up run on the viewer’s open PR (its node id), signals or none: an agent session on their key reads the reviews, comments and checks, adds commits to the PR’s branch and drafts replies; reason, their note, comes first in its brief. No cap on runs. CONFLICT when it cannot start now (the PR not open, one under way, limits reached) */
+  skipMaskedIssue?: Maybe<MaskedIssue>;
+  startBuildTest?: Maybe<BuildTestRun>;
+  startContributeIssue: ContributeIssueStart;
   startFollowUp: ContributeAttempt;
-  /** Takes a proof back from the viewer's agent while it works on it. CONFLICT otherwise */
+  startInterviewPlan: InterviewPlanMine;
+  startLearnSetupGuess?: Maybe<LearnSetupState>;
+  startLessonRun: LessonRun;
+  stopInterviewPlan: InterviewPlanMine;
+  stopLearnCheck?: Maybe<LearnCheck>;
   takeBackContributeProof: ContributeProofSession;
-  /** Undoes an action a report applied, while that report still holds it. Any maintainer of the repository, as GitHub answers for the token now; FORBIDDEN for anyone else */
   undoContributePrAction: ContributePrUndoResult;
-  /** Takes a repo off the ignore list */
   unignoreContributeRepo: ContributeSet;
-  /** Stops an autopilot submission in its hour (pending_autosubmit): the attempt goes to the review instead. CONFLICT from any other state */
+  unsungHeroApplicationNotPicked: UnsungHeroApplicationActionResult;
+  unsungHeroCancel: UnsungHeroActionResult;
+  unsungHeroLiveCheck: UnsungHeroLiveCheckResult;
+  unsungHeroMarkNotified: UnsungHeroActionResult;
+  unsungHeroOptOut: UnsungHeroLinkAnswer;
+  unsungHeroOptOutUndo: UnsungHeroLinkAnswer;
+  unsungHeroSchedule: UnsungHeroActionResult;
+  unsungHeroSkip: UnsungHeroActionResult;
   vetoAutopilot: ContributeAttempt;
-  /** Takes back a "Notify me" on a coming-soon provider; false when there was none */
   withdrawProviderInterest: Scalars['Boolean']['output'];
 };
 
@@ -3121,11 +5591,71 @@ export type MutationAddToContributeSetArgs = {
 };
 
 
+export type MutationAnswerBuildTestArgs = {
+  pick?: InputMaybe<Scalars['Int']['input']>;
+  question: Scalars['String']['input'];
+  run: Scalars['String']['input'];
+};
+
+
+export type MutationAnswerContributeNoticeArgs = {
+  choice?: InputMaybe<Scalars['String']['input']>;
+  noticeId: Scalars['ID']['input'];
+  text: Scalars['String']['input'];
+};
+
+
+export type MutationAnswerLearnCheckArgs = {
+  course: Scalars['String']['input'];
+  dontKnow?: InputMaybe<Scalars['Boolean']['input']>;
+  group: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  picked?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+
+export type MutationAnswerLearnLessonArgs = {
+  language?: InputMaybe<Scalars['String']['input']>;
+  picked: Scalars['JSON']['input'];
+  plan?: InputMaybe<Scalars['String']['input']>;
+  question: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
+  tries: Scalars['Int']['input'];
+};
+
+
+export type MutationAnswerLearnReviewArgs = {
+  forgot?: InputMaybe<Scalars['Boolean']['input']>;
+  item: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  picked?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+
+export type MutationAnswerLessonQuestionArgs = {
+  picked: Array<Scalars['ID']['input']>;
+  questionId: Scalars['ID']['input'];
+  runId: Scalars['ID']['input'];
+};
+
+
+export type MutationAnswerWarmupArgs = {
+  answers: Array<LessonWarmupAnswer>;
+  runId: Scalars['ID']['input'];
+};
+
+
+export type MutationAppealFairUseArgs = {
+  text: Scalars['String']['input'];
+};
+
+
 export type MutationApproveAttemptArgs = {
   body: Scalars['String']['input'];
   dco: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
   replies?: InputMaybe<Array<ContributeReplyInput>>;
+  timeline?: InputMaybe<Scalars['Boolean']['input']>;
   title: Scalars['String']['input'];
 };
 
@@ -3135,9 +5665,24 @@ export type MutationApproveContributeOAuthArgs = {
 };
 
 
+export type MutationApproveContributeOAuthAsReviewerArgs = {
+  password: Scalars['String']['input'];
+  requestId: Scalars['String']['input'];
+  username: Scalars['String']['input'];
+};
+
+
 export type MutationApproveContributeProofArgs = {
   checked: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationApproveRepliesAsOneCommentArgs = {
+  attemptId: Scalars['ID']['input'];
+  batchId?: InputMaybe<Scalars['ID']['input']>;
+  draftIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  requestId: Scalars['String']['input'];
 };
 
 
@@ -3153,6 +5698,7 @@ export type MutationConnectClaudeKeyArgs = {
   key: Scalars['String']['input'];
   limits?: InputMaybe<ContributeConnectLimitsInput>;
   plan: ContributeClaudePlan;
+  provider?: InputMaybe<ContributeLiveProvider>;
   renewalDay: Scalars['Int']['input'];
 };
 
@@ -3161,6 +5707,7 @@ export type MutationContributePrHelpedArgs = {
   from: Scalars['ID']['input'];
   likes?: InputMaybe<Array<ContributeHelpedLike>>;
   mayQuote?: InputMaybe<Scalars['Boolean']['input']>;
+  namedPublicly?: InputMaybe<Scalars['Boolean']['input']>;
   replyTo?: InputMaybe<Scalars['String']['input']>;
   token: Scalars['String']['input'];
   word?: InputMaybe<Scalars['String']['input']>;
@@ -3182,9 +5729,20 @@ export type MutationDiscardContributeProofArgs = {
 };
 
 
+export type MutationDismissContributeNoticeArgs = {
+  noticeId?: InputMaybe<Scalars['ID']['input']>;
+  rules?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
 export type MutationDismissReplyArgs = {
   draftId: Scalars['ID']['input'];
   reason: ContributeReplyUserDismissReason;
+};
+
+
+export type MutationExtendIssueLookArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3193,6 +5751,55 @@ export type MutationFixContributePullRequestArgs = {
   body?: InputMaybe<Scalars['String']['input']>;
   kind: ContributePrFixKind;
   title?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationFollowChangeArgs = {
+  events?: InputMaybe<FollowEventSwitchesInput>;
+  followId?: InputMaybe<Scalars['ID']['input']>;
+  remove?: InputMaybe<Scalars['Boolean']['input']>;
+  resumeSubscriberId?: InputMaybe<Scalars['ID']['input']>;
+  undo?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationFollowChangeByTokenArgs = {
+  events?: InputMaybe<FollowEventSwitchesInput>;
+  followId?: InputMaybe<Scalars['ID']['input']>;
+  followToken?: InputMaybe<Scalars['String']['input']>;
+  manageToken?: InputMaybe<Scalars['String']['input']>;
+  remove?: InputMaybe<Scalars['Boolean']['input']>;
+  resumeSubscriberId?: InputMaybe<Scalars['ID']['input']>;
+  undo?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationFollowPackagesArgs = {
+  channels: Array<FollowChannelName>;
+  events: FollowEventSwitchesInput;
+  packages: Array<FollowPackageInput>;
+  visitorAddress?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationFollowStopAllArgs = {
+  channel?: InputMaybe<FollowChannelName>;
+};
+
+
+export type MutationFollowStopAllByTokenArgs = {
+  channel?: InputMaybe<FollowChannelName>;
+  manageToken: Scalars['String']['input'];
+};
+
+
+export type MutationGiveBackIssueArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationHeroApplySendArgs = {
+  input: HeroApplySendInput;
 };
 
 
@@ -3214,9 +5821,36 @@ export type MutationIgnoreReviewThreadsArgs = {
 };
 
 
+export type MutationLookAtIssueArgs = {
+  channel?: InputMaybe<IssueLookChannel>;
+  id: Scalars['ID']['input'];
+  surface: IssueSurface;
+};
+
+
 export type MutationMarkNeedsYouHandledArgs = {
   kinds?: InputMaybe<Array<ContributePrSignalKind>>;
   prId: Scalars['ID']['input'];
+};
+
+
+export type MutationMarkPullRequestCommentAsksArgs = {
+  comment: Scalars['ID']['input'];
+  ref: PullRequestRef;
+};
+
+
+export type MutationMarkPullRequestRoundNotNeededArgs = {
+  note?: InputMaybe<Scalars['String']['input']>;
+  reason: PullRequestRoundNotNeeded;
+  ref: PullRequestRef;
+  round: Scalars['Int']['input'];
+};
+
+
+export type MutationMarkStepShownArgs = {
+  runId: Scalars['ID']['input'];
+  stepId: Scalars['ID']['input'];
 };
 
 
@@ -3237,9 +5871,20 @@ export type MutationOptOutReposArgs = {
 };
 
 
+export type MutationPassLearnWalkthroughArgs = {
+  ref: LearnFixRef;
+  version: Scalars['Int']['input'];
+};
+
+
 export type MutationPostContributeProofReplyArgs = {
   id: Scalars['ID']['input'];
   text: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveBuildArgs = {
+  build: Scalars['String']['input'];
 };
 
 
@@ -3249,8 +5894,19 @@ export type MutationRemoveFromContributeSetArgs = {
 };
 
 
+export type MutationRemoveLessonArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
 export type MutationRemoveLlmKeyArgs = {
   provider: ContributeLiveProvider;
+};
+
+
+export type MutationReopenPullRequestRoundArgs = {
+  ref: PullRequestRef;
+  round: Scalars['Int']['input'];
 };
 
 
@@ -3261,6 +5917,14 @@ export type MutationReportContributePrArgs = {
   reasons: Array<ContributeReportReason>;
   replyTo?: InputMaybe<Scalars['String']['input']>;
   token: Scalars['String']['input'];
+};
+
+
+export type MutationReportInterviewFactArgs = {
+  company: Scalars['String']['input'];
+  fact: Scalars['String']['input'];
+  note: Scalars['String']['input'];
+  plan?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3277,6 +5941,35 @@ export type MutationRetryContributeProofArgs = {
 
 export type MutationRevokeMcpTokenArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationSaveBuildSettingsArgs = {
+  input: BuildSettingsInput;
+};
+
+
+export type MutationSaveIssueOutNoteArgs = {
+  id: Scalars['ID']['input'];
+  note: Scalars['String']['input'];
+};
+
+
+export type MutationSaveLearnEmailSettingsArgs = {
+  settings: LearnEmailSettingsInput;
+};
+
+
+export type MutationSaveLearnKnownArgs = {
+  check?: InputMaybe<Scalars['String']['input']>;
+  course: Scalars['String']['input'];
+  known: Array<Scalars['String']['input']>;
+};
+
+
+export type MutationSaveLearnSetupArgs = {
+  onboarding?: InputMaybe<Scalars['Boolean']['input']>;
+  setup: LearnSetupInput;
 };
 
 
@@ -3299,8 +5992,36 @@ export type MutationSendContributeFeedbackArgs = {
 };
 
 
-export type MutationSetContributeEmailArgs = {
-  on: Scalars['Boolean']['input'];
+export type MutationSendLearnFeedbackArgs = {
+  comment?: InputMaybe<Scalars['String']['input']>;
+  course?: InputMaybe<Scalars['String']['input']>;
+  good: Scalars['Boolean']['input'];
+  lesson?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationSendPullRequestArgs = {
+  input: PullRequestSendInput;
+};
+
+
+export type MutationSendPullRequestRoundArgs = {
+  ref: PullRequestRef;
+  round: Scalars['Int']['input'];
+};
+
+
+export type MutationSetAttemptFileLeftOutArgs = {
+  attemptId: Scalars['ID']['input'];
+  leftOut: Scalars['Boolean']['input'];
+  path: Scalars['String']['input'];
+};
+
+
+export type MutationSetContributeEmailSettingsArgs = {
+  ended?: InputMaybe<Scalars['Boolean']['input']>;
+  needsYou?: InputMaybe<ContributeNeedsYouEmail>;
+  timeZone?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3323,8 +6044,33 @@ export type MutationSetContributeModeArgs = {
 };
 
 
+export type MutationSetContributePrTimelineArgs = {
+  attemptId: Scalars['ID']['input'];
+  shown: Scalars['Boolean']['input'];
+};
+
+
 export type MutationSetContributeSettingsArgs = {
   settings: ContributeSettingsInput;
+};
+
+
+export type MutationSetIssueOutReasonArgs = {
+  id: Scalars['ID']['input'];
+  on: Scalars['Boolean']['input'];
+  reason: IssueOutReason;
+};
+
+
+export type MutationSetLearnIssuesEmailArgs = {
+  cover?: InputMaybe<LearnQueueCover>;
+  on: Scalars['Boolean']['input'];
+};
+
+
+export type MutationSetLearnLessonIssuesEmailArgs = {
+  lesson?: InputMaybe<Scalars['String']['input']>;
+  on: Scalars['Boolean']['input'];
 };
 
 
@@ -3333,8 +6079,46 @@ export type MutationSetPreferencesArgs = {
 };
 
 
+export type MutationSetPullRequestReplyArgs = {
+  input: PullRequestReplyInput;
+};
+
+
+export type MutationSetSkillsHiddenArgs = {
+  hidden: Scalars['Boolean']['input'];
+};
+
+
+export type MutationShareLearnWalkthroughAnswersArgs = {
+  ref: LearnFixRef;
+  shared: Scalars['Boolean']['input'];
+};
+
+
 export type MutationSkipIssueArgs = {
-  issueId: Scalars['ID']['input'];
+  issueId?: InputMaybe<Scalars['ID']['input']>;
+  maskId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type MutationSkipMaskedIssueArgs = {
+  id: Scalars['ID']['input'];
+  reason?: InputMaybe<IssueOutReason>;
+  shown?: InputMaybe<Array<Scalars['ID']['input']>>;
+  surface: IssueSurface;
+};
+
+
+export type MutationStartBuildTestArgs = {
+  kind: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  project: Scalars['String']['input'];
+};
+
+
+export type MutationStartContributeIssueArgs = {
+  issueId?: InputMaybe<Scalars['ID']['input']>;
+  maskId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
@@ -3342,6 +6126,30 @@ export type MutationStartFollowUpArgs = {
   commentIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   prId: Scalars['ID']['input'];
   reason?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationStartInterviewPlanArgs = {
+  company: Scalars['String']['input'];
+  plan: Scalars['String']['input'];
+};
+
+
+export type MutationStartLessonRunArgs = {
+  attemptId?: InputMaybe<Scalars['ID']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationStopInterviewPlanArgs = {
+  company: Scalars['String']['input'];
+  plan: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationStopLearnCheckArgs = {
+  course: Scalars['String']['input'];
 };
 
 
@@ -3363,6 +6171,48 @@ export type MutationUnignoreContributeRepoArgs = {
 };
 
 
+export type MutationUnsungHeroApplicationNotPickedArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationUnsungHeroCancelArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationUnsungHeroLiveCheckArgs = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
+  packageName?: InputMaybe<Scalars['String']['input']>;
+  repoGithubId: Scalars['String']['input'];
+};
+
+
+export type MutationUnsungHeroMarkNotifiedArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationUnsungHeroOptOutArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+export type MutationUnsungHeroOptOutUndoArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+export type MutationUnsungHeroScheduleArgs = {
+  input: UnsungHeroScheduleInput;
+};
+
+
+export type MutationUnsungHeroSkipArgs = {
+  repoGithubId: Scalars['String']['input'];
+};
+
+
 export type MutationVetoAutopilotArgs = {
   attemptId: Scalars['ID']['input'];
 };
@@ -3372,12 +6222,36 @@ export type MutationWithdrawProviderInterestArgs = {
   provider: ContributeComingSoonProvider;
 };
 
-export enum OrgActivityGroupBy {
-  Kind = 'KIND',
-  Language = 'LANGUAGE',
-  Type = 'TYPE'
-}
+export type MyLearnAttempt = {
+  __typename?: 'MyLearnAttempt';
+  attemptId: Scalars['ID']['output'];
+  issueNumber: Scalars['Int']['output'];
+  issueUrl?: Maybe<Scalars['String']['output']>;
+  latestEvent?: Maybe<ContributeAttemptEvent>;
+  lessonMinutes?: Maybe<Scalars['Int']['output']>;
+  prOpenedAt?: Maybe<Scalars['String']['output']>;
+  prState?: Maybe<LearnPrState>;
+  prUrl?: Maybe<Scalars['String']['output']>;
+  repo?: Maybe<Scalars['String']['output']>;
+  resultUrl?: Maybe<Scalars['String']['output']>;
+  stage: LearnStage;
+  state: ContributeAttemptState;
+  title?: Maybe<Scalars['String']['output']>;
+};
 
+export type MyLearnAttempts = {
+  __typename?: 'MyLearnAttempts';
+  current?: Maybe<MyLearnAttempt>;
+  lastPullRequest?: Maybe<MyLearnAttempt>;
+};
+
+export const OrgActivityGroupBy = {
+  Kind: 'KIND',
+  Language: 'LANGUAGE',
+  Type: 'TYPE'
+} as const;
+
+export type OrgActivityGroupBy = typeof OrgActivityGroupBy[keyof typeof OrgActivityGroupBy];
 export type OrgPulseContributor = {
   __typename?: 'OrgPulseContributor';
   activeMonths: Scalars['Int']['output'];
@@ -3400,12 +6274,13 @@ export type OrgPulseContributorPage = {
   unlinkedAuthors: Scalars['Int']['output'];
 };
 
-export enum OrgPulseContributorSort {
-  Commits = 'COMMITS',
-  Lines = 'LINES',
-  PullRequests = 'PULL_REQUESTS'
-}
+export const OrgPulseContributorSort = {
+  Commits: 'COMMITS',
+  Lines: 'LINES',
+  PullRequests: 'PULL_REQUESTS'
+} as const;
 
+export type OrgPulseContributorSort = typeof OrgPulseContributorSort[keyof typeof OrgPulseContributorSort];
 export type OrgPulseCountry = {
   __typename?: 'OrgPulseCountry';
   contributors: Scalars['Int']['output'];
@@ -3414,19 +6289,18 @@ export type OrgPulseCountry = {
   group: OrgPulseCountryGroup;
 };
 
-export enum OrgPulseCountryGroup {
-  Country = 'COUNTRY',
-  NotOnGitranks = 'NOT_ON_GITRANKS',
-  NoLocation = 'NO_LOCATION'
-}
+export const OrgPulseCountryGroup = {
+  Country: 'COUNTRY',
+  NotOnGitranks: 'NOT_ON_GITRANKS',
+  NoLocation: 'NO_LOCATION'
+} as const;
 
+export type OrgPulseCountryGroup = typeof OrgPulseCountryGroup[keyof typeof OrgPulseCountryGroup];
 export type OrgPulseFacts = {
   __typename?: 'OrgPulseFacts';
   computedAt: Scalars['DateTime']['output'];
-  /** Linked accounts (people with a GitHub account) with a landed change in the 60-month window; unresolved authors are not counted. The window is the whole history: there is no all-time count. */
   contributors60: Scalars['Int']['output'];
   countries: Array<OrgPulseCountry>;
-  /** Distinct countries of the contributors `countries` counts (active in the last 12 months), before it keeps the top 10. */
   countryCount: Scalars['Int']['output'];
   last12: OrgPulseTotals;
   lastMonth: Scalars['String']['output'];
@@ -3444,12 +6318,13 @@ export type OrgPulseLabelLines = {
   share: Scalars['Float']['output'];
 };
 
-export enum OrgPulsePeriod {
-  Last_3Months = 'LAST_3_MONTHS',
-  Last_12Months = 'LAST_12_MONTHS',
-  Last_60Months = 'LAST_60_MONTHS'
-}
+export const OrgPulsePeriod = {
+  Last_3Months: 'LAST_3_MONTHS',
+  Last_12Months: 'LAST_12_MONTHS',
+  Last_60Months: 'LAST_60_MONTHS'
+} as const;
 
+export type OrgPulsePeriod = typeof OrgPulsePeriod[keyof typeof OrgPulsePeriod];
 export type OrgPulseSeries = {
   __typename?: 'OrgPulseSeries';
   activeAnonymous: Array<Scalars['Int']['output']>;
@@ -3490,9 +6365,7 @@ export type Organization = {
   __typename?: 'Organization';
   avatarUrl?: Maybe<Scalars['String']['output']>;
   contributorsWall?: Maybe<ContributorsWall>;
-  country?: Maybe<Scalars['String']['output']>;
   countryFlag?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
   email?: Maybe<Scalars['String']['output']>;
   githubCreatedAt?: Maybe<Scalars['DateTime']['output']>;
   githubId: Scalars['ID']['output'];
@@ -3507,10 +6380,8 @@ export type Organization = {
   pulseSeries?: Maybe<OrgPulseSeries>;
   rankOrg?: Maybe<RankOrgWithoutOrganization>;
   reposCount?: Maybe<Scalars['Int']['output']>;
-  /** The organization's repositories with 1,000+ stars (not gone). */
   reposOver1k: Scalars['Int']['output'];
   s?: Maybe<Scalars['Int']['output']>;
-  snapshots?: Maybe<Scalars['JSON']['output']>;
   starsNotCounted?: Maybe<StarsNotCounted>;
   topRepos: Array<Repo>;
   twitterUsername?: Maybe<Scalars['String']['output']>;
@@ -3555,6 +6426,97 @@ export type OrganizationBasic = {
   starsNotCounted?: Maybe<StarsNotCounted>;
 };
 
+export type Package = {
+  __typename?: 'Package';
+  dailyUpdates?: Maybe<DailyUpdates>;
+  dependents?: Maybe<PackageDependents>;
+  dependentsCount: Scalars['Int']['output'];
+  dependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  dependentsStars: Scalars['Float']['output'];
+  deprecated?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  displayName?: Maybe<Scalars['String']['output']>;
+  downloads?: Maybe<PackageDownloads>;
+  downloadsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  firstPublishedAt?: Maybe<Scalars['DateTime']['output']>;
+  latestVersion?: Maybe<Scalars['String']['output']>;
+  license?: Maybe<Scalars['String']['output']>;
+  maintainers: Array<Scalars['String']['output']>;
+  maintainersCount: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  nextDependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  ranks?: Maybe<PackageRanks>;
+  refreshRunning?: Maybe<Scalars['Boolean']['output']>;
+  refreshedAt?: Maybe<Scalars['DateTime']['output']>;
+  registry: PackageRegistry;
+  releaseCount?: Maybe<Scalars['Int']['output']>;
+  repo?: Maybe<Repo>;
+  repositoryName?: Maybe<Scalars['String']['output']>;
+  state: PackageState;
+};
+
+
+export type PackageDependentsArgs = {
+  hideArchived?: Scalars['Boolean']['input'];
+  limit?: Scalars['Int']['input'];
+  offset?: Scalars['Int']['input'];
+};
+
+export type PackageDependent = {
+  __typename?: 'PackageDependent';
+  archived: Scalars['Boolean']['output'];
+  manifestPath: Scalars['String']['output'];
+  manifests: Scalars['Int']['output'];
+  nameWithOwner: Scalars['String']['output'];
+  ownerAvatarUrl?: Maybe<Scalars['String']['output']>;
+  stars: Scalars['Int']['output'];
+  versionRange?: Maybe<Scalars['String']['output']>;
+};
+
+export type PackageDependents = {
+  __typename?: 'PackageDependents';
+  archived: Scalars['Int']['output'];
+  items: Array<PackageDependent>;
+  total: Scalars['Int']['output'];
+};
+
+export type PackageDownloads = {
+  __typename?: 'PackageDownloads';
+  month?: Maybe<DownloadsMonth>;
+  months?: Maybe<Array<PackageDownloadsPoint>>;
+  nextAt?: Maybe<Scalars['DateTime']['output']>;
+  perStar?: Maybe<Scalars['Float']['output']>;
+  through: Scalars['DateTime']['output'];
+};
+
+export type PackageDownloadsPoint = {
+  __typename?: 'PackageDownloadsPoint';
+  downloads: Scalars['Float']['output'];
+  start: Scalars['DateTime']['output'];
+};
+
+export type PackageFollow = {
+  __typename?: 'PackageFollow';
+  channel: FollowChannelName;
+  events: FollowEventSwitches;
+  id: Scalars['ID']['output'];
+  package: FollowPackage;
+  status: FollowStatusName;
+};
+
+export type PackageFollowChannels = {
+  __typename?: 'PackageFollowChannels';
+  channels: Array<FollowChannelOption>;
+  dependents?: Maybe<Scalars['Int']['output']>;
+  notable?: Maybe<Scalars['Int']['output']>;
+};
+
+export type PackageRank = {
+  __typename?: 'PackageRank';
+  previousRank?: Maybe<Scalars['Int']['output']>;
+  rank: Scalars['Int']['output'];
+};
+
 export type PackageRankRow = {
   __typename?: 'PackageRankRow';
   change?: Maybe<Scalars['Float']['output']>;
@@ -3574,121 +6536,468 @@ export type PackageRankingFacts = {
   dependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
   downloadsMonth?: Maybe<Scalars['String']['output']>;
   downloadsNextAt?: Maybe<Scalars['DateTime']['output']>;
-  downloadsThrough?: Maybe<Scalars['DateTime']['output']>;
   nextDependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
   ranked: Scalars['Int']['output'];
   ranksAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
-export enum PackageRankingType {
-  Dependents = 'DEPENDENTS',
-  DependentsStars = 'DEPENDENTS_STARS',
-  Downloads = 'DOWNLOADS'
-}
+export const PackageRankingType = {
+  Dependents: 'DEPENDENTS',
+  DependentsStars: 'DEPENDENTS_STARS',
+  Downloads: 'DOWNLOADS'
+} as const;
 
-export enum PackageRegistry {
-  Crates = 'CRATES',
-  Go = 'GO',
-  Maven = 'MAVEN',
-  Npm = 'NPM',
-  Nuget = 'NUGET',
-  Packagist = 'PACKAGIST',
-  Pub = 'PUB',
-  Pypi = 'PYPI',
-  Rubygems = 'RUBYGEMS'
-}
+export type PackageRankingType = typeof PackageRankingType[keyof typeof PackageRankingType];
+export type PackageRanks = {
+  __typename?: 'PackageRanks';
+  dependents?: Maybe<PackageRank>;
+  dependentsStars?: Maybe<PackageRank>;
+  downloads?: Maybe<PackageRank>;
+};
 
+export const PackageRegistry = {
+  Crates: 'CRATES',
+  Go: 'GO',
+  Maven: 'MAVEN',
+  Npm: 'NPM',
+  Nuget: 'NUGET',
+  Packagist: 'PACKAGIST',
+  Pub: 'PUB',
+  Pypi: 'PYPI',
+  Rubygems: 'RUBYGEMS'
+} as const;
+
+export type PackageRegistry = typeof PackageRegistry[keyof typeof PackageRegistry];
+export const PackageState = {
+  NotRead: 'NOT_READ',
+  Read: 'READ'
+} as const;
+
+export type PackageState = typeof PackageState[keyof typeof PackageState];
 export type ProfileForSitemap = {
   __typename?: 'ProfileForSitemap';
-  avatarUrl?: Maybe<Scalars['String']['output']>;
   c?: Maybe<Scalars['Int']['output']>;
   f?: Maybe<Scalars['Int']['output']>;
   login: Scalars['String']['output'];
   s?: Maybe<Scalars['Int']['output']>;
 };
 
+export type PullRequestApproval = {
+  __typename?: 'PullRequestApproval';
+  change: PullRequestChange;
+  description: Scalars['String']['output'];
+  files: Array<PullRequestFile>;
+  filesTotal: Scalars['Int']['output'];
+  footer: Scalars['String']['output'];
+  githubAllowed: Scalars['Boolean']['output'];
+  lessonLater?: Maybe<LearnIssueLesson>;
+  signOffNeeded: Scalars['Boolean']['output'];
+  signOffOn: Scalars['Boolean']['output'];
+  title: Scalars['String']['output'];
+  titlePrefix?: Maybe<Scalars['String']['output']>;
+  walkthroughPassed?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export const PullRequestBox = {
+  Approve: 'APPROVE',
+  Closed: 'CLOSED',
+  Discarded: 'DISCARDED',
+  Fixing: 'FIXING',
+  Merged: 'MERGED',
+  OnlyYou: 'ONLY_YOU',
+  Open: 'OPEN',
+  Opening: 'OPENING',
+  RewritingWalkthrough: 'REWRITING_WALKTHROUGH',
+  RoundReady: 'ROUND_READY',
+  RoundWaiting: 'ROUND_WAITING',
+  RoundWorking: 'ROUND_WORKING',
+  Stopped: 'STOPPED',
+  Walkthrough: 'WALKTHROUGH',
+  WithMaintainers: 'WITH_MAINTAINERS',
+  WritingWalkthrough: 'WRITING_WALKTHROUGH'
+} as const;
+
+export type PullRequestBox = typeof PullRequestBox[keyof typeof PullRequestBox];
+export type PullRequestChange = {
+  __typename?: 'PullRequestChange';
+  added: Scalars['Int']['output'];
+  files: Scalars['Int']['output'];
+  removed: Scalars['Int']['output'];
+  summary?: Maybe<Scalars['String']['output']>;
+};
+
+export type PullRequestCheck = {
+  __typename?: 'PullRequestCheck';
+  class: PullRequestCheckClass;
+  name: Scalars['String']['output'];
+  reason: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const PullRequestCheckClass = {
+  AgentCanFix: 'AGENT_CAN_FIX',
+  NeedsYou: 'NEEDS_YOU',
+  NotYours: 'NOT_YOURS'
+} as const;
+
+export type PullRequestCheckClass = typeof PullRequestCheckClass[keyof typeof PullRequestCheckClass];
+export type PullRequestChecks = {
+  __typename?: 'PullRequestChecks';
+  agentCanFix?: Maybe<Scalars['Int']['output']>;
+  needsYou?: Maybe<Scalars['Int']['output']>;
+  notYours?: Maybe<Scalars['Int']['output']>;
+  pass?: Maybe<Scalars['Int']['output']>;
+  rows: Array<PullRequestCheck>;
+};
+
+export type PullRequestFile = {
+  __typename?: 'PullRequestFile';
+  added: Scalars['Int']['output'];
+  path: Scalars['String']['output'];
+  removed: Scalars['Int']['output'];
+};
+
+export type PullRequestList = {
+  __typename?: 'PullRequestList';
+  atLimit: Scalars['Boolean']['output'];
+  limit: Scalars['Int']['output'];
+  merged?: Maybe<PullRequestsMerged>;
+  more?: Maybe<Scalars['String']['output']>;
+  open: Scalars['Int']['output'];
+  rows: Array<PullRequestListRow>;
+};
+
+export const PullRequestListGroup = {
+  Ended: 'ENDED',
+  InProgress: 'IN_PROGRESS',
+  NeedsYou: 'NEEDS_YOU'
+} as const;
+
+export type PullRequestListGroup = typeof PullRequestListGroup[keyof typeof PullRequestListGroup];
+export const PullRequestListMark = {
+  AgentWorking: 'AGENT_WORKING',
+  Maintainers: 'MAINTAINERS',
+  Merged: 'MERGED',
+  NeedsYou: 'NEEDS_YOU'
+} as const;
+
+export type PullRequestListMark = typeof PullRequestListMark[keyof typeof PullRequestListMark];
+export type PullRequestListRow = {
+  __typename?: 'PullRequestListRow';
+  agent?: Maybe<Scalars['String']['output']>;
+  attemptId: Scalars['ID']['output'];
+  box: PullRequestBox;
+  costUsd?: Maybe<Scalars['Float']['output']>;
+  group: PullRequestListGroup;
+  issueNumber: Scalars['Int']['output'];
+  issueUrl?: Maybe<Scalars['String']['output']>;
+  lesson?: Maybe<LearnIssueLesson>;
+  made: LearnFixMade;
+  mark?: Maybe<PullRequestListMark>;
+  number?: Maybe<Scalars['Int']['output']>;
+  pageRemoved: Scalars['Boolean']['output'];
+  path?: Maybe<Scalars['String']['output']>;
+  repo: Scalars['String']['output'];
+  round?: Maybe<Scalars['Int']['output']>;
+  since: Scalars['String']['output'];
+  stoppedAtLimit: Scalars['Boolean']['output'];
+  title: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export type PullRequestOnlyYou = {
+  __typename?: 'PullRequestOnlyYou';
+  kind: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+};
+
+export const PullRequestOutcome = {
+  RepoOut: 'REPO_OUT',
+  Silent: 'SILENT'
+} as const;
+
+export type PullRequestOutcome = typeof PullRequestOutcome[keyof typeof PullRequestOutcome];
+export type PullRequestPage = {
+  __typename?: 'PullRequestPage';
+  agent?: Maybe<Scalars['String']['output']>;
+  attemptId: Scalars['ID']['output'];
+  autoSend: Scalars['Boolean']['output'];
+  box: PullRequestBox;
+  change?: Maybe<PullRequestChange>;
+  checks?: Maybe<PullRequestChecks>;
+  hosted: Scalars['Boolean']['output'];
+  issueNumber: Scalars['Int']['output'];
+  issueTitle: Scalars['String']['output'];
+  issueUrl: Scalars['String']['output'];
+  lesson?: Maybe<LearnIssueLesson>;
+  lessonConfirmed: Scalars['Boolean']['output'];
+  lessonToAsk: Scalars['Boolean']['output'];
+  made: LearnFixMade;
+  number?: Maybe<Scalars['Int']['output']>;
+  onlyYou: Array<PullRequestOnlyYou>;
+  openingStep?: Maybe<Scalars['Int']['output']>;
+  outcome?: Maybe<PullRequestOutcome>;
+  repo: Scalars['String']['output'];
+  round?: Maybe<Scalars['Int']['output']>;
+  rounds: Array<PullRequestRound>;
+  rules?: Maybe<Scalars['String']['output']>;
+  since: Array<PullRequestRoundAsk>;
+  stage: PullRequestStage;
+  stages: Array<PullRequestStage>;
+  stoppedAtLimit: Scalars['Boolean']['output'];
+  url?: Maybe<Scalars['String']['output']>;
+  walkthrough?: Maybe<PullRequestWalkthroughCard>;
+  waysOn?: Maybe<PullRequestWaysOn>;
+  working: Scalars['Boolean']['output'];
+};
+
+export type PullRequestRef = {
+  attempt?: InputMaybe<Scalars['ID']['input']>;
+  issue: Scalars['Int']['input'];
+  owner: Scalars['String']['input'];
+  repo: Scalars['String']['input'];
+};
+
+export type PullRequestReply = {
+  __typename?: 'PullRequestReply';
+  id: Scalars['ID']['output'];
+  leftOut: Scalars['Boolean']['output'];
+  text: Scalars['String']['output'];
+  to: Scalars['String']['output'];
+};
+
+export type PullRequestReplyInput = {
+  leftOut: Scalars['Boolean']['input'];
+  ref: PullRequestRef;
+  reply: Scalars['ID']['input'];
+  round: Scalars['Int']['input'];
+  text?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type PullRequestRound = {
+  __typename?: 'PullRequestRound';
+  asked: Array<PullRequestRoundAsk>;
+  closedBy?: Maybe<PullRequestRoundCloser>;
+  commits?: Maybe<Scalars['Int']['output']>;
+  did?: Maybe<Scalars['String']['output']>;
+  n: Scalars['Int']['output'];
+  notNeeded?: Maybe<PullRequestRoundNotNeeded>;
+  openedAt: Scalars['String']['output'];
+  prompt?: Maybe<Scalars['String']['output']>;
+  replies: Array<PullRequestReply>;
+  sentAt?: Maybe<Scalars['String']['output']>;
+  since: Array<PullRequestRoundAsk>;
+  state: PullRequestRoundState;
+};
+
+export type PullRequestRoundAsk = {
+  __typename?: 'PullRequestRoundAsk';
+  author: Scalars['String']['output'];
+  bot: Scalars['Boolean']['output'];
+  comments?: Maybe<Scalars['Int']['output']>;
+  excerpt?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  kind: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const PullRequestRoundCloser = {
+  Gitranks: 'GITRANKS',
+  Person: 'PERSON'
+} as const;
+
+export type PullRequestRoundCloser = typeof PullRequestRoundCloser[keyof typeof PullRequestRoundCloser];
+export const PullRequestRoundNotNeeded = {
+  AlreadyAnswered: 'ALREADY_ANSWERED',
+  AsksNothing: 'ASKS_NOTHING',
+  BotIsWrong: 'BOT_IS_WRONG',
+  FailsOnBase: 'FAILS_ON_BASE',
+  Other: 'OTHER'
+} as const;
+
+export type PullRequestRoundNotNeeded = typeof PullRequestRoundNotNeeded[keyof typeof PullRequestRoundNotNeeded];
+export const PullRequestRoundState = {
+  NotNeeded: 'NOT_NEEDED',
+  Ready: 'READY',
+  Sent: 'SENT',
+  Waiting: 'WAITING',
+  Working: 'WORKING'
+} as const;
+
+export type PullRequestRoundState = typeof PullRequestRoundState[keyof typeof PullRequestRoundState];
+export type PullRequestSendInput = {
+  description: Scalars['String']['input'];
+  ref: PullRequestRef;
+  signOff: Scalars['Boolean']['input'];
+  title: Scalars['String']['input'];
+};
+
+export const PullRequestStage = {
+  Approve: 'APPROVE',
+  Fix: 'FIX',
+  Merged: 'MERGED',
+  Review: 'REVIEW',
+  Walkthrough: 'WALKTHROUGH'
+} as const;
+
+export type PullRequestStage = typeof PullRequestStage[keyof typeof PullRequestStage];
+export type PullRequestWalkthroughCard = {
+  __typename?: 'PullRequestWalkthroughCard';
+  answered: Scalars['Int']['output'];
+  passedAt?: Maybe<Scalars['String']['output']>;
+  questions: Scalars['Int']['output'];
+  readers?: Maybe<Scalars['Int']['output']>;
+  shared: Scalars['Boolean']['output'];
+};
+
+export type PullRequestWaysOn = {
+  __typename?: 'PullRequestWaysOn';
+  course?: Maybe<Scalars['String']['output']>;
+  lessonIssues?: Maybe<Scalars['String']['output']>;
+  lessonQuestions?: Maybe<Scalars['String']['output']>;
+};
+
+export type PullRequestsMerged = {
+  __typename?: 'PullRequestsMerged';
+  newest?: Maybe<PullRequestListRow>;
+  newestPublicPage: Scalars['Boolean']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
-  /** The signed-in viewer's Contribute: keys (masked), settings, spend, preferences. Null when hidden */
+  buildAddress: BuildAddress;
+  buildBar?: Maybe<BuildBar>;
+  buildCourseProjects: Array<BuildProjectCard>;
+  buildHome?: Maybe<BuildHome>;
+  buildMine?: Maybe<BuildMineList>;
+  buildProject?: Maybe<BuildProjectPage>;
+  buildProjectMine?: Maybe<BuildProjectMine>;
+  buildProjects: Array<BuildProjectCard>;
+  buildProjectsMine?: Maybe<Array<BuildMine>>;
+  buildSettings?: Maybe<BuildSettings>;
+  buildStart?: Maybe<BuildStart>;
+  buildStep?: Maybe<BuildStepPage>;
+  buildStepMine?: Maybe<BuildStepMine>;
+  buildTest?: Maybe<BuildTest>;
   contribute?: Maybe<Contribute>;
-  /** The viewer's work in progress (the stack resolve, new repos' first reads), each with its tabs, a line, counts, an estimate and its repos, and their agent runs: the UI polls it while something runs. Null when hidden */
   contributeActivity?: Maybe<ContributeActivity>;
-  /** Whether the viewer's own agent has called: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since` and no `tokenId` the latest sign-in connection used after it). Null when hidden */
   contributeAgentConnected?: Maybe<ContributeAgentConnected>;
-  /** One attempt for the review: the diff, the result, the checks, the cost split, the timeline, the submission and the PR. NOT_FOUND when it is not the viewer’s; null when hidden */
+  contributeAgentPage?: Maybe<ContributeAgentPage>;
   contributeAttempt?: Maybe<ContributeAttemptDetail>;
-  /** The viewer's attempts, newest first, optionally in one state or in any of several (not both: BAD_USER_INPUT). Null when hidden */
+  contributeAttemptRef?: Maybe<ContributeAttemptRef>;
   contributeAttempts?: Maybe<Array<ContributeAttempt>>;
-  /** What moved for the viewer since `since` (the version a previous read answered): the UI polls it, faster while `activity`, and refetches only the areas named. Null when hidden */
   contributeChanges?: Maybe<ContributeChanges>;
-  /** My contributions: the viewer's PRs opened through Contribute, newest first, and their totals */
   contributeContributions?: Maybe<ContributeContributions>;
-  /** Whether GitRanks email is on for the viewer, and where it goes */
-  contributeEmail?: Maybe<ContributeEmail>;
-  /** When the viewer's list of issues was last computed, without reading the list. Null when hidden; computedAt null before the first compute */
+  contributeEmailSettings?: Maybe<ContributeEmailSettings>;
+  contributeFairUseNotice?: Maybe<ContributeFairUseNotice>;
+  contributeFairUseNotices?: Maybe<ContributeFairUseNotices>;
   contributeFeedComputedAt?: Maybe<ContributeFeedComputedAt>;
-  /** The shown issues as they are now, for the Issues list and Up next to drop a taken card while open (polled): up to 50 ids, in the order asked. Null when hidden */
   contributeIssueStatus?: Maybe<Array<ContributeIssueStatus>>;
-  /** Issues for you: the recommended issues, best first, a page at a time. Null when hidden */
   contributeIssues?: Maybe<ContributeIssuePage>;
-  /** The Contribute ledger: every pull request Contribute users opened, and how it ended. Null when hidden */
   contributeLedger?: Maybe<ContributeLedger>;
-  /** The Contribute ledger is public: open to everyone, signed out too */
   contributeLedgerOpen: Scalars['Boolean']['output'];
-  /** The limits GitRanks Contribute keeps for every repository, and the keys a repository can set in its .github/gitranks.yml */
   contributeMaintainerFacts: ContributeMaintainerFacts;
-  /** Agents sign in to the MCP server with OAuth: the setup lines lead with the sign-in, a token is the fallback. False while the sign-in is not open to everyone */
   contributeMcpSignIn: Scalars['Boolean']['output'];
-  /** One MCP sign-in for the consent page: the client's name, where it goes back to, what Allow would do. EXPIRED when it is unknown, expired or already used. Null when hidden: signed out, or signed in and Contribute is not open for the account yet (off the preview, or no profile here) */
+  contributeNeedsYou?: Maybe<ContributeNeedsYouAnswer>;
+  contributeNewestMerged?: Maybe<Array<ContributeMergedPr>>;
   contributeOAuthRequest?: Maybe<ContributeOAuthRequest>;
-  /** Contribute is launched: open to everyone, so the landing is shown to signed-out visitors too. False during the preview */
   contributeOpen: Scalars['Boolean']['output'];
-  /** A pull request opened through GitRanks Contribute, by the `from` id in its footer link or, with a GitHub token, by `pr` ("owner/name#123"). With a token, also the visitor's role on its repository and their email. NOT_FOUND when GitRanks Contribute did not open it */
   contributePrCard: ContributePrCardView;
-  /** What the repository's maintainers said about the viewer's pull request (by any attempt of it): whether one stopped GitRanks work on it, and the "this PR helped" notes. Null when hidden */
   contributePrNotes?: Maybe<ContributePrNotes>;
-  /** The matching preferences; null before any were set, or when hidden */
-  contributePreferences?: Maybe<ContributePreferences>;
-  /** The reply drafts the viewer can approve now, across their open PRs, oldest first. inReview: its follow-up waits in the review with it. Null when hidden */
+  contributePrTimeline?: Maybe<ContributePrTimelineAnswer>;
+  contributePrTimelineByAttempt?: Maybe<ContributePrTimelineAnswer>;
+  contributeProfileLanguages: Array<ContributeLanguage>;
   contributeRepliesWaiting?: Maybe<Array<ContributeReplyWaiting>>;
-  /** The reply drafts of the viewer's PR (its node id), oldest first. NOT_FOUND when it is not theirs */
-  contributeReplyDrafts?: Maybe<Array<ContributeReplyDraft>>;
-  /** The viewer's runs, newest first, a page at a time (`after`: the previous page's `nextCursor`; `first` at most 50, more is BAD_USER_INPUT), with the totals and the outcome counts of every run the filter matches. Null when hidden */
   contributeRuns?: Maybe<ContributeRuns>;
-  /** The viewer's set: the active mode, the stack's sources and targets, the repos list, each fallback, the ignore list, with each repo’s live status. The defaults (ALL, empty lists) before any write. Null when hidden */
   contributeSet?: Maybe<ContributeSet>;
-  /** The settings; null before a key was connected, or when hidden */
-  contributeSettings?: Maybe<ContributeSettings>;
-  /** List of countries */
+  contributeSetup: Scalars['Boolean']['output'];
+  contributeSetupState: ContributeSetupState;
   country?: Maybe<Array<Country>>;
   countryLanguageRankings: Array<RankCountryLanguageWithUser>;
   countryLanguageSummary: Array<CountryLanguageSummary>;
   countryRankByLogin?: Maybe<RankCountry>;
   countryRankings: Array<RankCountry>;
   countrySummary: Array<CountrySummary>;
+  following?: Maybe<Array<FollowSubscriber>>;
+  followingByToken: Array<FollowSubscriber>;
   globalRankByLogin?: Maybe<RankGlobal>;
   globalRankings: Array<RankGlobal>;
-  /** Single top-level scheduled insight post with replies by id */
+  heroApply: HeroApplyView;
+  heroApplyResolve?: Maybe<HeroApplyResolved>;
+  homeProducts?: Maybe<HomeProducts>;
   insight?: Maybe<InsightPost>;
-  /** List of top-level scheduled insights (posts) with their replies, where scheduleFor <= now */
   insights: Array<InsightPost>;
-  /** The profile block "Issues for you": the best few recommended issues, for the signed-in viewer on their own profile alone; an empty list for anyone else, and whenever there is nothing to show */
+  interviewAddress: InterviewAddress;
+  interviewCompany?: Maybe<InterviewCompanyPage>;
+  interviewLogo?: Maybe<Scalars['String']['output']>;
+  interviewNext?: Maybe<InterviewNext>;
+  interviewPlan?: Maybe<InterviewPlanPage>;
+  interviewPlanMine?: Maybe<InterviewPlanMine>;
+  interviewsBar?: Maybe<InterviewsBar>;
+  interviewsForCourse: InterviewsForCourse;
+  interviewsForCourses: InterviewsForCourses;
+  interviewsHome: InterviewsHome;
+  interviewsMine?: Maybe<InterviewsMine>;
+  interviewsMyHome?: Maybe<InterviewsMyHome>;
+  interviewsOpen: Scalars['Boolean']['output'];
+  interviewsOpenToEveryone: Scalars['Boolean']['output'];
+  issueLooksToday?: Maybe<IssueLooksToday>;
+  issueNumbers: IssueNumbers;
+  issuePage?: Maybe<IssuePage>;
   issuesForProfile: Array<ContributeIssue>;
   languageRankings: Array<RankLanguageWithUser>;
   languageSummary: Array<LanguageSummary>;
-  /** The public repositories the token's GitHub account administers or maintains, and whether each is opted out of GitRanks Contribute. token: the GitHub sign-in of the maintainers page, read once and kept nowhere. UNAUTHENTICATED when GitHub refuses it */
+  learnAddress: LearnAddress;
+  learnAttemptLesson?: Maybe<LearnAttemptLesson>;
+  learnBar?: Maybe<LearnBar>;
+  learnCheck?: Maybe<LearnCheck>;
+  learnCourse?: Maybe<LearnCourse>;
+  learnCourseMine?: Maybe<LearnCourseMine>;
+  learnCourses: Array<LearnCourseCard>;
+  learnCoursesMine?: Maybe<Array<LearnCourseMineCard>>;
+  learnEmailSettings?: Maybe<LearnEmailSettings>;
+  learnEntityCard?: Maybe<LearnEntityCard>;
+  learnFix?: Maybe<LearnFix>;
+  learnFixAddress: LearnFixAddress;
+  learnFixMine?: Maybe<LearnFixMine>;
+  learnFixes: LearnFixes;
+  learnHistory?: Maybe<LearnHistory>;
+  learnHome?: Maybe<LearnHome>;
+  learnLesson?: Maybe<LearnLesson>;
+  learnLessonMine?: Maybe<LearnLessonMine>;
+  learnLessons: Array<LearnLessonListItem>;
+  learnMyFixes?: Maybe<Array<LearnMyFix>>;
+  learnMyProgress?: Maybe<LearnMyProgress>;
+  learnMyWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
+  learnMyWalkthroughs?: Maybe<Array<LearnMyWalkthrough>>;
+  learnProjectCourse?: Maybe<LearnCourse>;
+  learnQueue?: Maybe<LearnQueue>;
+  learnQueuePublic: LearnQueuePublic;
+  learnReview?: Maybe<LearnReview>;
+  learnSetupOfMine?: Maybe<LearnSetup>;
+  learnWalkthrough?: Maybe<LearnWalkthrough>;
+  learnWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
   maintainerRepos: ContributeMaintainerRepos;
-  /** The number of ranked organizations (badges: the top share). */
+  myLearnAttempts: MyLearnAttempts;
   orgRankTotal: Scalars['Int']['output'];
   orgRankings: Array<RankOrg>;
   orgSitemapParts: Scalars['Int']['output'];
   organization?: Maybe<Organization>;
   orgsForSitemap: Array<Scalars['String']['output']>;
+  ownProfilePicks?: Maybe<ContributeOwnPicks>;
+  package?: Maybe<Package>;
+  packageFollow?: Maybe<Array<PackageFollow>>;
+  packageFollowChannels?: Maybe<PackageFollowChannels>;
   packageRankingFacts?: Maybe<PackageRankingFacts>;
   packageRankings?: Maybe<Array<PackageRankRow>>;
   packageSitemapParts?: Maybe<Scalars['Int']['output']>;
   packagesForSitemap?: Maybe<Array<Scalars['String']['output']>>;
   profilesForSitemap: Array<ProfileForSitemap>;
+  publicPrTimelines: Array<ContributePublicPrTimeline>;
+  pullRequestApproval?: Maybe<PullRequestApproval>;
+  pullRequestList?: Maybe<PullRequestList>;
+  pullRequestPage?: Maybe<PullRequestPage>;
   rankTiersByName?: Maybe<RankTier>;
   repo?: Maybe<Repo>;
   repoLanguages: Array<RepoLanguageSummary>;
@@ -3698,10 +7007,65 @@ export type Query = {
   repoTabSitemapParts?: Maybe<Scalars['Int']['output']>;
   repoTabsForSitemap?: Maybe<Array<Scalars['String']['output']>>;
   reposForSitemap: Array<Scalars['String']['output']>;
-  /** The weekly social posting reports, newest first (the weekly review routine); owner scripts only */
+  skillsBrief?: Maybe<SkillsBrief>;
+  skillsFixes?: Maybe<SkillsFixes>;
+  skillsLogins: SkillsLogins;
+  skillsMine?: Maybe<SkillsMine>;
+  skillsPage?: Maybe<SkillsPage>;
   socialWeekReports: Array<SocialWeekReport>;
+  startPageAttempt?: Maybe<StartPageAttempt>;
+  startPageIssue: StartPageIssue;
+  unsungHero?: Maybe<UnsungHero>;
+  unsungHeroAdmin: UnsungHeroAdminView;
+  unsungHeroLink?: Maybe<UnsungHeroLink>;
+  unsungHeroes?: Maybe<UnsungHeroes>;
   user?: Maybe<User>;
   users?: Maybe<Array<User>>;
+};
+
+
+export type QueryBuildAddressArgs = {
+  project: Scalars['String']['input'];
+  step?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryBuildCourseProjectsArgs = {
+  course: Scalars['String']['input'];
+};
+
+
+export type QueryBuildProjectArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryBuildProjectMineArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryBuildStartArgs = {
+  project?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryBuildStepArgs = {
+  project: Scalars['String']['input'];
+  step: Scalars['String']['input'];
+};
+
+
+export type QueryBuildStepMineArgs = {
+  project: Scalars['String']['input'];
+  step: Scalars['String']['input'];
+};
+
+
+export type QueryBuildTestArgs = {
+  kind: Scalars['String']['input'];
+  language?: InputMaybe<Scalars['String']['input']>;
+  project: Scalars['String']['input'];
 };
 
 
@@ -3713,6 +7077,13 @@ export type QueryContributeAgentConnectedArgs = {
 
 export type QueryContributeAttemptArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryContributeAttemptRefArgs = {
+  number: Scalars['Int']['input'];
+  owner: Scalars['String']['input'];
+  repo: Scalars['String']['input'];
 };
 
 
@@ -3730,11 +7101,20 @@ export type QueryContributeChangesArgs = {
 
 export type QueryContributeContributionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
+  mode?: InputMaybe<ContributeAttemptMode>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  state?: InputMaybe<ContributeContributionState>;
+};
+
+
+export type QueryContributeFairUseNoticeArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
 export type QueryContributeIssueStatusArgs = {
-  issueIds: Array<Scalars['ID']['input']>;
+  issueIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  maskIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 
@@ -3742,6 +7122,16 @@ export type QueryContributeIssuesArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   filter?: InputMaybe<ContributeIssuesFilter>;
   first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryContributeNeedsYouArgs = {
+  countOnly?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryContributeNewestMergedArgs = {
+  open?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -3762,8 +7152,15 @@ export type QueryContributePrNotesArgs = {
 };
 
 
-export type QueryContributeReplyDraftsArgs = {
-  prId: Scalars['ID']['input'];
+export type QueryContributePrTimelineArgs = {
+  number: Scalars['Int']['input'];
+  owner: Scalars['String']['input'];
+  repo: Scalars['String']['input'];
+};
+
+
+export type QueryContributePrTimelineByAttemptArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3771,6 +7168,7 @@ export type QueryContributeRunsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   filter?: InputMaybe<ContributeRunsFilter>;
   first?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -3810,6 +7208,12 @@ export type QueryCountrySummaryArgs = {
 };
 
 
+export type QueryFollowingByTokenArgs = {
+  followToken?: InputMaybe<Scalars['String']['input']>;
+  manageToken?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type QueryGlobalRankByLoginArgs = {
   login: Scalars['String']['input'];
 };
@@ -3822,6 +7226,11 @@ export type QueryGlobalRankingsArgs = {
 };
 
 
+export type QueryHeroApplyResolveArgs = {
+  input: Scalars['String']['input'];
+};
+
+
 export type QueryInsightArgs = {
   id: Scalars['ID']['input'];
 };
@@ -3830,6 +7239,52 @@ export type QueryInsightArgs = {
 export type QueryInsightsArgs = {
   limit?: Scalars['Int']['input'];
   skip?: Scalars['Int']['input'];
+};
+
+
+export type QueryInterviewAddressArgs = {
+  company: Scalars['String']['input'];
+  plan?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryInterviewCompanyArgs = {
+  company: Scalars['String']['input'];
+};
+
+
+export type QueryInterviewLogoArgs = {
+  company: Scalars['String']['input'];
+  size: Scalars['Int']['input'];
+};
+
+
+export type QueryInterviewNextArgs = {
+  after: Scalars['String']['input'];
+  company: Scalars['String']['input'];
+  plan: Scalars['String']['input'];
+};
+
+
+export type QueryInterviewPlanArgs = {
+  company: Scalars['String']['input'];
+  plan: Scalars['String']['input'];
+};
+
+
+export type QueryInterviewPlanMineArgs = {
+  company: Scalars['String']['input'];
+  plan: Scalars['String']['input'];
+};
+
+
+export type QueryInterviewsForCourseArgs = {
+  course: Scalars['String']['input'];
+};
+
+
+export type QueryIssuePageArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3850,6 +7305,114 @@ export type QueryLanguageSummaryArgs = {
   limit?: Scalars['Int']['input'];
   offset?: Scalars['Int']['input'];
   order?: LanguageSummaryOrder;
+};
+
+
+export type QueryLearnAddressArgs = {
+  kind: Scalars['String']['input'];
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryLearnAttemptLessonArgs = {
+  attemptId: Scalars['ID']['input'];
+};
+
+
+export type QueryLearnCheckArgs = {
+  course: Scalars['String']['input'];
+};
+
+
+export type QueryLearnCourseArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryLearnCourseMineArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryLearnEntityCardArgs = {
+  org?: InputMaybe<Scalars['String']['input']>;
+  repo?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLearnFixArgs = {
+  ref: LearnFixRef;
+};
+
+
+export type QueryLearnFixAddressArgs = {
+  attempt?: InputMaybe<Scalars['ID']['input']>;
+  login?: InputMaybe<Scalars['String']['input']>;
+  ref?: InputMaybe<LearnFixRef>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLearnFixMineArgs = {
+  ref: LearnFixRef;
+};
+
+
+export type QueryLearnFixesArgs = {
+  input: LearnFixesInput;
+};
+
+
+export type QueryLearnHistoryArgs = {
+  before?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLearnLessonArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryLearnLessonMineArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
+export type QueryLearnMyWalkthroughAnswersArgs = {
+  ref: LearnFixRef;
+};
+
+
+export type QueryLearnProjectCourseArgs = {
+  org?: InputMaybe<Scalars['String']['input']>;
+  repo?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLearnQueueArgs = {
+  input: LearnQueueInput;
+  issuesPage?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type QueryLearnQueuePublicArgs = {
+  input: LearnQueuePublicInput;
+};
+
+
+export type QueryLearnReviewArgs = {
+  course?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryLearnWalkthroughArgs = {
+  ref: LearnFixRef;
+};
+
+
+export type QueryLearnWalkthroughAnswersArgs = {
+  login: Scalars['String']['input'];
+  ref: LearnFixRef;
 };
 
 
@@ -3874,6 +7437,27 @@ export type QueryOrgsForSitemapArgs = {
 };
 
 
+export type QueryOwnProfilePicksArgs = {
+  login: Scalars['String']['input'];
+};
+
+
+export type QueryPackageArgs = {
+  name: Scalars['String']['input'];
+  registry: PackageRegistry;
+};
+
+
+export type QueryPackageFollowArgs = {
+  packages: Array<FollowPackageInput>;
+};
+
+
+export type QueryPackageFollowChannelsArgs = {
+  package?: InputMaybe<FollowPackageInput>;
+};
+
+
 export type QueryPackageRankingFactsArgs = {
   registry: PackageRegistry;
 };
@@ -3895,6 +7479,21 @@ export type QueryPackageSitemapPartsArgs = {
 export type QueryPackagesForSitemapArgs = {
   part: Scalars['Int']['input'];
   registry: PackageRegistry;
+};
+
+
+export type QueryPullRequestApprovalArgs = {
+  ref: PullRequestRef;
+};
+
+
+export type QueryPullRequestListArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryPullRequestPageArgs = {
+  ref: PullRequestRef;
 };
 
 
@@ -3939,8 +7538,47 @@ export type QueryReposForSitemapArgs = {
 };
 
 
+export type QuerySkillsBriefArgs = {
+  login: Scalars['String']['input'];
+};
+
+
+export type QuerySkillsFixesArgs = {
+  after: Scalars['String']['input'];
+  login: Scalars['String']['input'];
+};
+
+
+export type QuerySkillsLoginsArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QuerySkillsPageArgs = {
+  login: Scalars['String']['input'];
+};
+
+
 export type QuerySocialWeekReportsArgs = {
   limit?: Scalars['Int']['input'];
+};
+
+
+export type QueryStartPageAttemptArgs = {
+  number: Scalars['Int']['input'];
+  repo: Scalars['String']['input'];
+};
+
+
+export type QueryStartPageIssueArgs = {
+  mode?: ContributeAttemptMode;
+  number: Scalars['Int']['input'];
+  repo: Scalars['String']['input'];
+};
+
+
+export type QueryUnsungHeroLinkArgs = {
+  token: Scalars['String']['input'];
 };
 
 
@@ -4054,30 +7692,28 @@ export type RankGlobalWithoutUser = {
 
 export type RankGoal = {
   __typename?: 'RankGoal';
-  /** Set for a country goal. */
   country?: Maybe<Scalars['String']['output']>;
-  /** Set for a language goal. */
   language?: Maybe<Scalars['String']['output']>;
-  /** How many more of `unit` the entity needs to pass the holder of `targetRank`. */
   needed: Scalars['Int']['output'];
   scope: RankGoalScope;
-  /** The round rank to reach: 10, 25, 50, 100, 250, … 1,000,000. */
   targetRank: Scalars['Int']['output'];
   unit: RankGoalUnit;
 };
 
-export enum RankGoalScope {
-  Country = 'COUNTRY',
-  Global = 'GLOBAL',
-  Language = 'LANGUAGE'
-}
+export const RankGoalScope = {
+  Country: 'COUNTRY',
+  Global: 'GLOBAL',
+  Language: 'LANGUAGE'
+} as const;
 
-export enum RankGoalUnit {
-  ContributionStars = 'CONTRIBUTION_STARS',
-  Followers = 'FOLLOWERS',
-  Stars = 'STARS'
-}
+export type RankGoalScope = typeof RankGoalScope[keyof typeof RankGoalScope];
+export const RankGoalUnit = {
+  ContributionStars: 'CONTRIBUTION_STARS',
+  Followers: 'FOLLOWERS',
+  Stars: 'STARS'
+} as const;
 
+export type RankGoalUnit = typeof RankGoalUnit[keyof typeof RankGoalUnit];
 export type RankLanguage = {
   __typename?: 'RankLanguage';
   githubId: Scalars['String']['output'];
@@ -4099,12 +7735,13 @@ export type RankLanguageWithUser = {
   user?: Maybe<UserWithLanguageScore>;
 };
 
-export enum RankOrder {
-  Contributions = 'CONTRIBUTIONS',
-  Followers = 'FOLLOWERS',
-  Stars = 'STARS'
-}
+export const RankOrder = {
+  Contributions: 'CONTRIBUTIONS',
+  Followers: 'FOLLOWERS',
+  Stars: 'STARS'
+} as const;
 
+export type RankOrder = typeof RankOrder[keyof typeof RankOrder];
 export type RankOrg = {
   __typename?: 'RankOrg';
   githubId: Scalars['String']['output'];
@@ -4112,7 +7749,6 @@ export type RankOrg = {
   s?: Maybe<Scalars['Int']['output']>;
   sD?: Maybe<Scalars['Int']['output']>;
   sM?: Maybe<Scalars['Int']['output']>;
-  snapshots?: Maybe<Scalars['JSON']['output']>;
 };
 
 export type RankOrgWithoutOrganization = {
@@ -4121,7 +7757,6 @@ export type RankOrgWithoutOrganization = {
   s?: Maybe<Scalars['Int']['output']>;
   sD?: Maybe<Scalars['Int']['output']>;
   sM?: Maybe<Scalars['Int']['output']>;
-  snapshots?: Maybe<Scalars['JSON']['output']>;
 };
 
 export type RankRepo = {
@@ -4143,8 +7778,6 @@ export type RankTier = {
   __typename?: 'RankTier';
   cTiers: Array<Tier>;
   cUsers: Scalars['Int']['output'];
-  entityName: Scalars['String']['output'];
-  entityType: Scalars['String']['output'];
   fTiers: Array<Tier>;
   fUsers: Scalars['Int']['output'];
   sTiers: Array<Tier>;
@@ -4155,7 +7788,6 @@ export type Repo = {
   __typename?: 'Repo';
   builtBy?: Maybe<RepoBuiltBy>;
   burstMonths?: Maybe<Array<Scalars['String']['output']>>;
-  /** Avatars of the repository's top contributors (the union of the top 100 of each period by lines, commits and pull requests), at most 70, built with its analytics. `NEWEST` ranks only those rows. */
   contributorsWall?: Maybe<ContributorsWall>;
   createdAt?: Maybe<Scalars['DateTime']['output']>;
   dailyUpdates?: Maybe<DailyUpdates>;
@@ -4171,21 +7803,20 @@ export type Repo = {
   nameWithOwner: Scalars['String']['output'];
   owner: Scalars['String']['output'];
   ownerAvatarUrl?: Maybe<Scalars['String']['output']>;
-  ownerId?: Maybe<Scalars['String']['output']>;
+  packages?: Maybe<RepoPackages>;
   pull?: Maybe<RepoPull>;
   pulse?: Maybe<RepoPulseFacts>;
-  /** The repository's top contributors: the union of the top 100 of each period by lines, commits and pull requests. A label table, and which labels are listed, rank only that union, so a contributor outside it is missing even when among the top of a label. */
   pulseContributors?: Maybe<OrgPulseContributorPage>;
   pulseSeries?: Maybe<OrgPulseSeries>;
-  pushedAt?: Maybe<Scalars['DateTime']['output']>;
   rank?: Maybe<RankRepo>;
   rankGoal?: Maybe<RankGoal>;
   renamedTo?: Maybe<Scalars['String']['output']>;
   siblings?: Maybe<Array<RepoSibling>>;
   stars: Scalars['Int']['output'];
-  starsAt?: Maybe<Scalars['DateTime']['output']>;
   starsBest?: Maybe<RepoStarsBest>;
   starsCheck?: Maybe<RepoStarsCheck>;
+  unsungHero?: Maybe<RepoUnsungHero>;
+  usedBy?: Maybe<RepoUsedBy>;
 };
 
 
@@ -4207,6 +7838,15 @@ export type RepoPulseSeriesArgs = {
   groupBy?: OrgActivityGroupBy;
 };
 
+
+export type RepoUsedByArgs = {
+  hideArchived?: Scalars['Boolean']['input'];
+  limit?: Scalars['Int']['input'];
+  offset?: Scalars['Int']['input'];
+  package?: InputMaybe<Scalars['String']['input']>;
+  registry?: InputMaybe<PackageRegistry>;
+};
+
 export type RepoBuilder = {
   __typename?: 'RepoBuilder';
   avatarUrl?: Maybe<Scalars['String']['output']>;
@@ -4217,12 +7857,15 @@ export type RepoBuilder = {
 
 export type RepoBuiltBy = {
   __typename?: 'RepoBuiltBy';
-  /** Active accounts with a developer tier. */
   accounts: Scalars['Int']['output'];
-  /** Accounts per developer tier, the highest tier first. */
   counts: Array<TierCount>;
-  /** The highest-tier accounts, at most 8. */
   top: Array<RepoBuilder>;
+};
+
+export type RepoDownloadsMonth = {
+  __typename?: 'RepoDownloadsMonth';
+  count: Scalars['Float']['output'];
+  month: Scalars['String']['output'];
 };
 
 export type RepoHistory = {
@@ -4242,23 +7885,40 @@ export type RepoLanguageSummary = {
   topRepoId: Scalars['String']['output'];
 };
 
+export type RepoPackage = {
+  __typename?: 'RepoPackage';
+  dependents: Scalars['Int']['output'];
+  displayName?: Maybe<Scalars['String']['output']>;
+  downloadsMonth?: Maybe<RepoDownloadsMonth>;
+  name: Scalars['String']['output'];
+  registry: PackageRegistry;
+};
+
+export type RepoPackages = {
+  __typename?: 'RepoPackages';
+  dependents: Scalars['Int']['output'];
+  dependentsArchived: Scalars['Int']['output'];
+  dependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  downloadsMonth?: Maybe<RepoDownloadsMonth>;
+  downloadsNextAt?: Maybe<Scalars['DateTime']['output']>;
+  downloadsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  items: Array<RepoPackage>;
+  nextDependentsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  total: Scalars['Int']['output'];
+};
+
 export type RepoPull = {
   __typename?: 'RepoPull';
-  failure?: Maybe<Scalars['String']['output']>;
   finishedAt?: Maybe<Scalars['DateTime']['output']>;
   requestedAt: Scalars['DateTime']['output'];
   status: Scalars['String']['output'];
-  via: Scalars['String']['output'];
 };
 
 export type RepoPulseFacts = {
   __typename?: 'RepoPulseFacts';
   computedAt: Scalars['DateTime']['output'];
-  /** Linked accounts (people with a GitHub account) with a landed change in the 60-month window; unresolved authors are not counted. The window is the whole history: there is no all-time count. */
   contributors60: Scalars['Int']['output'];
-  /** Countries of the repository's top contributors active in the last 12 months (the union of the top 100 of each period by lines, commits and pull requests), not of every contributor: the top 10 countries, then "no location" and "not on gitranks". */
   countries: Array<OrgPulseCountry>;
-  /** Distinct countries of the contributors `countries` counts (active in the last 12 months), before it keeps the top 10. */
   countryCount: Scalars['Int']['output'];
   last12: OrgPulseTotals;
   lastMonth: Scalars['String']['output'];
@@ -4277,17 +7937,16 @@ export type RepoRankTiers = {
 export type RepoSibling = {
   __typename?: 'RepoSibling';
   repo: Repo;
-  /** The shared accounts' share of this repo's active accounts, 0–1. */
   share: Scalars['Float']['output'];
-  /** Active accounts (2+ landed changes in 12 months) the two repos share. */
   shared: Scalars['Int']['output'];
 };
 
-export enum RepoSitemapTab {
-  Contributors = 'CONTRIBUTORS',
-  UsedBy = 'USED_BY'
-}
+export const RepoSitemapTab = {
+  Contributors: 'CONTRIBUTORS',
+  UsedBy: 'USED_BY'
+} as const;
 
+export type RepoSitemapTab = typeof RepoSitemapTab[keyof typeof RepoSitemapTab];
 export type RepoStarPoint = {
   __typename?: 'RepoStarPoint';
   date: Scalars['DateTime']['output'];
@@ -4304,13 +7963,9 @@ export type RepoStargazer = {
 
 export type RepoStarsBest = {
   __typename?: 'RepoStarsBest';
-  /** Those developers per developer tier, the highest tier first. */
   counts: Array<TierCount>;
-  /** How many times more often Legends star it than other repositories of its tier they star. */
   legendRatio?: Maybe<Scalars['Float']['output']>;
-  /** The highest-tier of them, at most 8. */
   top: Array<RepoStargazer>;
-  /** Developers with 1,000+ stars of their own who starred it. */
   total: Scalars['Int']['output'];
 };
 
@@ -4318,6 +7973,28 @@ export type RepoStarsCheck = {
   __typename?: 'RepoStarsCheck';
   githubStars: Scalars['Int']['output'];
   notCounted: Scalars['Int']['output'];
+};
+
+export type RepoUnsungHero = {
+  __typename?: 'RepoUnsungHero';
+  startsAt: Scalars['DateTime']['output'];
+  week: Scalars['String']['output'];
+};
+
+export type RepoUsedBy = {
+  __typename?: 'RepoUsedBy';
+  archived: Scalars['Int']['output'];
+  items: Array<RepoUsedByItem>;
+  total: Scalars['Int']['output'];
+};
+
+export type RepoUsedByItem = {
+  __typename?: 'RepoUsedByItem';
+  archived: Scalars['Boolean']['output'];
+  nameWithOwner: Scalars['String']['output'];
+  ownerAvatarUrl?: Maybe<Scalars['String']['output']>;
+  stars: Scalars['Int']['output'];
+  uses: Array<Scalars['String']['output']>;
 };
 
 export type Repository = {
@@ -4345,12 +8022,162 @@ export type Segment = {
   type: SegmentType;
 };
 
-export enum SegmentType {
-  Link = 'LINK',
-  Mention = 'MENTION',
-  Text = 'TEXT'
-}
+export const SegmentType = {
+  Link: 'LINK',
+  Mention: 'MENTION',
+  Text: 'TEXT'
+} as const;
 
+export type SegmentType = typeof SegmentType[keyof typeof SegmentType];
+export type SkillsBrief = {
+  __typename?: 'SkillsBrief';
+  login: Scalars['String']['output'];
+  numbers: SkillsNumbers;
+};
+
+export type SkillsBuilt = {
+  __typename?: 'SkillsBuilt';
+  answeredAll: Scalars['Boolean']['output'];
+  builtAt: Scalars['String']['output'];
+  gold: Scalars['Boolean']['output'];
+  languages: Array<Scalars['String']['output']>;
+  line: Scalars['String']['output'];
+  parts: Scalars['Int']['output'];
+  partsOf: Scalars['Int']['output'];
+  project: Scalars['String']['output'];
+  steps: Scalars['Int']['output'];
+  thing: Scalars['String']['output'];
+};
+
+export type SkillsCourse = {
+  __typename?: 'SkillsCourse';
+  course: LearnCourseCard;
+  finishedAt?: Maybe<Scalars['String']['output']>;
+  groups: Array<SkillsGroup>;
+  learned: Scalars['Int']['output'];
+  mastered: Scalars['Int']['output'];
+  notStarted: Array<Scalars['String']['output']>;
+  practised: Scalars['Int']['output'];
+};
+
+export type SkillsFigure = {
+  __typename?: 'SkillsFigure';
+  also?: Maybe<Scalars['String']['output']>;
+  key: SkillsFigureKey;
+  name?: Maybe<Scalars['String']['output']>;
+  second?: Maybe<Scalars['Int']['output']>;
+  value?: Maybe<Scalars['Int']['output']>;
+};
+
+export const SkillsFigureKey = {
+  Agent: 'AGENT',
+  DaysActive: 'DAYS_ACTIVE',
+  FixesMerged: 'FIXES_MERGED',
+  Helped: 'HELPED',
+  LessonsLearned: 'LESSONS_LEARNED',
+  Mastered: 'MASTERED',
+  Practised: 'PRACTISED',
+  ProjectsBuilt: 'PROJECTS_BUILT',
+  PullRequestsOpen: 'PULL_REQUESTS_OPEN'
+} as const;
+
+export type SkillsFigureKey = typeof SkillsFigureKey[keyof typeof SkillsFigureKey];
+export type SkillsFix = {
+  __typename?: 'SkillsFix';
+  issueNumber: Scalars['Int']['output'];
+  issueUrl: Scalars['String']['output'];
+  language?: Maybe<Scalars['String']['output']>;
+  lesson?: Maybe<LearnIssueLesson>;
+  made: LearnFixMade;
+  mergedAt?: Maybe<Scalars['String']['output']>;
+  number: Scalars['Int']['output'];
+  page: Scalars['Boolean']['output'];
+  repo: Scalars['String']['output'];
+  state: LearnFixState;
+  title: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export type SkillsFixes = {
+  __typename?: 'SkillsFixes';
+  next?: Maybe<Scalars['String']['output']>;
+  rows: Array<SkillsFix>;
+  total: Scalars['Int']['output'];
+};
+
+export type SkillsGroup = {
+  __typename?: 'SkillsGroup';
+  learned: Scalars['Int']['output'];
+  lessons: Array<SkillsLesson>;
+  name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
+};
+
+export const SkillsKind = {
+  Both: 'BOTH',
+  Builder: 'BUILDER',
+  Contributor: 'CONTRIBUTOR',
+  Learner: 'LEARNER'
+} as const;
+
+export type SkillsKind = typeof SkillsKind[keyof typeof SkillsKind];
+export type SkillsLesson = {
+  __typename?: 'SkillsLesson';
+  depth: LearnDepth;
+  fix: Scalars['Boolean']['output'];
+  level: LearnLessonLevel;
+  slug: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
+export type SkillsLogins = {
+  __typename?: 'SkillsLogins';
+  logins: Array<Scalars['String']['output']>;
+  next?: Maybe<Scalars['String']['output']>;
+};
+
+export type SkillsMine = {
+  __typename?: 'SkillsMine';
+  numbers?: Maybe<IssueNumbers>;
+  page?: Maybe<SkillsPage>;
+  state: SkillsState;
+  tabNew: Scalars['Boolean']['output'];
+  usesBuild: Scalars['Boolean']['output'];
+  usesContribute: Scalars['Boolean']['output'];
+  usesLearn: Scalars['Boolean']['output'];
+};
+
+export type SkillsNumbers = {
+  __typename?: 'SkillsNumbers';
+  blockFigures: Array<SkillsFigure>;
+  built: Scalars['Int']['output'];
+  courses: Scalars['Int']['output'];
+  figures: Array<SkillsFigure>;
+  fixes: Scalars['Int']['output'];
+  kind: SkillsKind;
+  languages: Array<Scalars['String']['output']>;
+  made: Array<LearnFixMade>;
+  since: Scalars['String']['output'];
+};
+
+export type SkillsPage = {
+  __typename?: 'SkillsPage';
+  built: Array<SkillsBuilt>;
+  courses: Array<SkillsCourse>;
+  fixes: SkillsFixes;
+  indexable: Scalars['Boolean']['output'];
+  login: Scalars['String']['output'];
+  numbers: SkillsNumbers;
+};
+
+export const SkillsState = {
+  Hidden: 'HIDDEN',
+  New: 'NEW',
+  NothingYet: 'NOTHING_YET',
+  Public: 'PUBLIC'
+} as const;
+
+export type SkillsState = typeof SkillsState[keyof typeof SkillsState];
 export type SocialAccount = {
   __typename?: 'SocialAccount';
   nodes?: Maybe<Array<SocialAccountNodeEntity>>;
@@ -4366,9 +8193,7 @@ export type SocialAccountNodeEntity = {
 
 export type SocialWeekReport = {
   __typename?: 'SocialWeekReport';
-  /** The whole report as stored (socialWeekReport) */
   report: Scalars['JSON']['output'];
-  /** ISO week, e.g. 2026-W44 */
   week: Scalars['String']['output'];
   weekEnd: Scalars['String']['output'];
   weekStart: Scalars['String']['output'];
@@ -4388,11 +8213,43 @@ export type StarsReview = {
   status: StarsReviewStatus;
 };
 
-export enum StarsReviewStatus {
-  NotCounted = 'NOT_COUNTED',
-  Reviewing = 'REVIEWING'
-}
+export const StarsReviewStatus = {
+  NotCounted: 'NOT_COUNTED',
+  Reviewing: 'REVIEWING'
+} as const;
 
+export type StarsReviewStatus = typeof StarsReviewStatus[keyof typeof StarsReviewStatus];
+export type StartPageAttempt = {
+  __typename?: 'StartPageAttempt';
+  id: Scalars['ID']['output'];
+  mode: ContributeAttemptMode;
+  state: ContributeAttemptState;
+};
+
+export type StartPageIssue = {
+  __typename?: 'StartPageIssue';
+  attempt?: Maybe<StartPageAttempt>;
+  issue?: Maybe<LearnIssue>;
+  limit?: Maybe<Scalars['String']['output']>;
+  masked?: Maybe<MaskedIssue>;
+  number?: Maybe<Scalars['Int']['output']>;
+  refusal?: Maybe<StartPageRefusal>;
+  repo?: Maybe<Scalars['String']['output']>;
+};
+
+export const StartPageRefusal = {
+  AccountPaused: 'ACCOUNT_PAUSED',
+  Closed: 'CLOSED',
+  DailyLimit: 'DAILY_LIMIT',
+  LimitReached: 'LIMIT_REACHED',
+  OwnInProgress: 'OWN_IN_PROGRESS',
+  RepoUnavailable: 'REPO_UNAVAILABLE',
+  Taken: 'TAKEN',
+  Unavailable: 'UNAVAILABLE',
+  Yours: 'YOURS'
+} as const;
+
+export type StartPageRefusal = typeof StartPageRefusal[keyof typeof StartPageRefusal];
 export type Tier = {
   __typename?: 'Tier';
   level: Scalars['Int']['output'];
@@ -4414,6 +8271,454 @@ export type Timeline = {
   createdAt: Scalars['DateTime']['output'];
 };
 
+export type UnsungHero = {
+  __typename?: 'UnsungHero';
+  endsAt: Scalars['DateTime']['output'];
+  facts: UnsungHeroLinkFacts;
+  line: Scalars['String']['output'];
+  live: Scalars['Boolean']['output'];
+  maintainer: UnsungHeroLinkMaintainer;
+  package: UnsungHeroLinkPackage;
+  repo: UnsungHeroLinkRepo;
+  starsAtStart?: Maybe<Scalars['Int']['output']>;
+  starsGained: Scalars['Int']['output'];
+  starsNow?: Maybe<Scalars['Int']['output']>;
+  starsReadAt?: Maybe<Scalars['DateTime']['output']>;
+  startsAt: Scalars['DateTime']['output'];
+  text: Scalars['String']['output'];
+  week: Scalars['String']['output'];
+};
+
+export type UnsungHeroActionResult = {
+  __typename?: 'UnsungHeroActionResult';
+  ok: Scalars['Boolean']['output'];
+  refusal?: Maybe<UnsungHeroRefusal>;
+  slot?: Maybe<UnsungHeroSlotView>;
+};
+
+export type UnsungHeroAdminView = {
+  __typename?: 'UnsungHeroAdminView';
+  applicationCounts: UnsungHeroApplicationCounts;
+  applications: UnsungHeroApplicationsView;
+  firstOpenWeek: UnsungHeroWeekView;
+  live: Array<UnsungHeroSlotView>;
+  nextWeek: UnsungHeroWeekView;
+  optOuts: Array<UnsungHeroOptOutView>;
+  past: Array<UnsungHeroSlotView>;
+  shortlist: Array<UnsungHeroCandidateView>;
+  shortlistBuiltAt?: Maybe<Scalars['DateTime']['output']>;
+  upcoming: Array<UnsungHeroSlotView>;
+};
+
+export type UnsungHeroApplicantView = {
+  __typename?: 'UnsungHeroApplicantView';
+  login: Scalars['String']['output'];
+  owned: Scalars['Boolean']['output'];
+};
+
+export type UnsungHeroApplicationActionResult = {
+  __typename?: 'UnsungHeroApplicationActionResult';
+  application?: Maybe<UnsungHeroApplicationView>;
+  ok: Scalars['Boolean']['output'];
+  refusal?: Maybe<UnsungHeroRefusal>;
+};
+
+export type UnsungHeroApplicationCounts = {
+  __typename?: 'UnsungHeroApplicationCounts';
+  inReview: Scalars['Int']['output'];
+  notPicked: Scalars['Int']['output'];
+  scheduled: Scalars['Int']['output'];
+};
+
+export type UnsungHeroApplicationOwnerView = {
+  __typename?: 'UnsungHeroApplicationOwnerView';
+  followers?: Maybe<Scalars['Int']['output']>;
+  githubId?: Maybe<Scalars['String']['output']>;
+  hasEmail?: Maybe<Scalars['Boolean']['output']>;
+  login?: Maybe<Scalars['String']['output']>;
+  type?: Maybe<Scalars['String']['output']>;
+};
+
+export type UnsungHeroApplicationRepoView = {
+  __typename?: 'UnsungHeroApplicationRepoView';
+  githubId: Scalars['String']['output'];
+  nameWithOwner: Scalars['String']['output'];
+};
+
+export type UnsungHeroApplicationSlotView = {
+  __typename?: 'UnsungHeroApplicationSlotView';
+  id: Scalars['ID']['output'];
+  startsAt: Scalars['DateTime']['output'];
+  status: UnsungHeroStatus;
+  week: Scalars['String']['output'];
+};
+
+export const UnsungHeroApplicationStatus = {
+  InReview: 'IN_REVIEW',
+  NotPicked: 'NOT_PICKED',
+  Scheduled: 'SCHEDULED',
+  Scheduling: 'SCHEDULING'
+} as const;
+
+export type UnsungHeroApplicationStatus = typeof UnsungHeroApplicationStatus[keyof typeof UnsungHeroApplicationStatus];
+export type UnsungHeroApplicationView = {
+  __typename?: 'UnsungHeroApplicationView';
+  applicant: UnsungHeroApplicantView;
+  decidedAt?: Maybe<Scalars['DateTime']['output']>;
+  decidedBy?: Maybe<Scalars['String']['output']>;
+  dependents?: Maybe<Scalars['Int']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  id: Scalars['ID']['output'];
+  liveCheck?: Maybe<UnsungHeroLiveCheckView>;
+  misses: Array<UnsungHeroMissView>;
+  note?: Maybe<Scalars['String']['output']>;
+  owner?: Maybe<UnsungHeroApplicationOwnerView>;
+  package?: Maybe<UnsungHeroPackageView>;
+  repo?: Maybe<UnsungHeroApplicationRepoView>;
+  sentAt: Scalars['DateTime']['output'];
+  slot?: Maybe<UnsungHeroApplicationSlotView>;
+  stars?: Maybe<Scalars['Int']['output']>;
+  status: UnsungHeroApplicationStatus;
+  typed?: Maybe<Scalars['String']['output']>;
+};
+
+export type UnsungHeroApplicationsView = {
+  __typename?: 'UnsungHeroApplicationsView';
+  inReview: Array<UnsungHeroApplicationView>;
+  notPicked: Array<UnsungHeroApplicationView>;
+  scheduled: Array<UnsungHeroApplicationView>;
+};
+
+export type UnsungHeroCandidateView = {
+  __typename?: 'UnsungHeroCandidateView';
+  dependents?: Maybe<Scalars['Int']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  downloadsRank: Scalars['Int']['output'];
+  liveCheck?: Maybe<UnsungHeroLiveCheckView>;
+  misses: Array<UnsungHeroMissView>;
+  owner: UnsungHeroOwnerView;
+  package: UnsungHeroPackageView;
+  position: Scalars['Int']['output'];
+  pushedAt?: Maybe<Scalars['DateTime']['output']>;
+  rank: Scalars['Int']['output'];
+  rankBy: UnsungHeroRankBy;
+  repo: UnsungHeroRepoView;
+  score: Scalars['Float']['output'];
+  stars: Scalars['Int']['output'];
+  weeklyDownloads: Scalars['Float']['output'];
+};
+
+export const UnsungHeroDownloadsPer = {
+  Month: 'MONTH',
+  Week: 'WEEK'
+} as const;
+
+export type UnsungHeroDownloadsPer = typeof UnsungHeroDownloadsPer[keyof typeof UnsungHeroDownloadsPer];
+export type UnsungHeroFactsView = {
+  __typename?: 'UnsungHeroFactsView';
+  contributors?: Maybe<Scalars['Int']['output']>;
+  dependents?: Maybe<Scalars['Int']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  weeklyDownloads: Scalars['Float']['output'];
+};
+
+export type UnsungHeroLink = {
+  __typename?: 'UnsungHeroLink';
+  canOptOut: Scalars['Boolean']['output'];
+  endsAt: Scalars['DateTime']['output'];
+  facts: UnsungHeroLinkFacts;
+  line: Scalars['String']['output'];
+  maintainer: UnsungHeroLinkMaintainer;
+  package: UnsungHeroLinkPackage;
+  repo: UnsungHeroLinkRepo;
+  stars?: Maybe<Scalars['Int']['output']>;
+  starsAtStart?: Maybe<Scalars['Int']['output']>;
+  startsAt: Scalars['DateTime']['output'];
+  state: UnsungHeroLinkState;
+  text: Scalars['String']['output'];
+  undoUntil?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type UnsungHeroLinkAnswer = {
+  __typename?: 'UnsungHeroLinkAnswer';
+  link?: Maybe<UnsungHeroLink>;
+  result: UnsungHeroLinkResult;
+};
+
+export type UnsungHeroLinkFacts = {
+  __typename?: 'UnsungHeroLinkFacts';
+  contributors?: Maybe<Scalars['Int']['output']>;
+  dependents?: Maybe<Scalars['Int']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  weeklyDownloads: Scalars['Float']['output'];
+};
+
+export type UnsungHeroLinkMaintainer = {
+  __typename?: 'UnsungHeroLinkMaintainer';
+  login: Scalars['String']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+export type UnsungHeroLinkPackage = {
+  __typename?: 'UnsungHeroLinkPackage';
+  name: Scalars['String']['output'];
+  registry: PackageRegistry;
+};
+
+export type UnsungHeroLinkRepo = {
+  __typename?: 'UnsungHeroLinkRepo';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  nameWithOwner: Scalars['String']['output'];
+};
+
+export const UnsungHeroLinkResult = {
+  AlreadyOptedOut: 'ALREADY_OPTED_OUT',
+  Expired: 'EXPIRED',
+  NotOptedOut: 'NOT_OPTED_OUT',
+  NotPossible: 'NOT_POSSIBLE',
+  OptedOut: 'OPTED_OUT',
+  Restored: 'RESTORED',
+  Undone: 'UNDONE',
+  Unknown: 'UNKNOWN',
+  WeekTaken: 'WEEK_TAKEN'
+} as const;
+
+export type UnsungHeroLinkResult = typeof UnsungHeroLinkResult[keyof typeof UnsungHeroLinkResult];
+export const UnsungHeroLinkState = {
+  Cancelled: 'CANCELLED',
+  Done: 'DONE',
+  Live: 'LIVE',
+  OptedOut: 'OPTED_OUT',
+  Upcoming: 'UPCOMING'
+} as const;
+
+export type UnsungHeroLinkState = typeof UnsungHeroLinkState[keyof typeof UnsungHeroLinkState];
+export type UnsungHeroLiveCheckResult = {
+  __typename?: 'UnsungHeroLiveCheckResult';
+  check?: Maybe<UnsungHeroLiveCheckView>;
+  refusal?: Maybe<UnsungHeroRefusal>;
+};
+
+export type UnsungHeroLiveCheckView = {
+  __typename?: 'UnsungHeroLiveCheckView';
+  advisories: Array<Scalars['String']['output']>;
+  advisoriesIncomplete: Scalars['Boolean']['output'];
+  at: Scalars['DateTime']['output'];
+  dependents?: Maybe<Scalars['Int']['output']>;
+  downloads?: Maybe<Scalars['Float']['output']>;
+  downloadsPer?: Maybe<UnsungHeroDownloadsPer>;
+  firstName?: Maybe<Scalars['String']['output']>;
+  githubStars?: Maybe<Scalars['Int']['output']>;
+  hasEmail: Scalars['Boolean']['output'];
+  isArchived?: Maybe<Scalars['Boolean']['output']>;
+  isFork?: Maybe<Scalars['Boolean']['output']>;
+  licenseSpdx?: Maybe<Scalars['String']['output']>;
+  linked?: Maybe<Scalars['Boolean']['output']>;
+  lookupAnswered: Scalars['Boolean']['output'];
+  misses: Array<UnsungHeroMissView>;
+  nameWithOwner?: Maybe<Scalars['String']['output']>;
+  optedOut: Scalars['Boolean']['output'];
+  outcome: UnsungHeroLiveOutcome;
+  ownerFollowers?: Maybe<Scalars['Int']['output']>;
+  ownerLogin?: Maybe<Scalars['String']['output']>;
+  ownerType?: Maybe<Scalars['String']['output']>;
+  package: UnsungHeroPackageView;
+  pushedAt?: Maybe<Scalars['DateTime']['output']>;
+  refusals: Array<UnsungHeroRefusal>;
+  refusalsWithoutHeadsUp: Array<UnsungHeroRefusal>;
+  weeklyDownloads?: Maybe<Scalars['Float']['output']>;
+};
+
+export const UnsungHeroLiveOutcome = {
+  Found: 'FOUND',
+  Missing: 'MISSING',
+  Unavailable: 'UNAVAILABLE'
+} as const;
+
+export type UnsungHeroLiveOutcome = typeof UnsungHeroLiveOutcome[keyof typeof UnsungHeroLiveOutcome];
+export type UnsungHeroMailView = {
+  __typename?: 'UnsungHeroMailView';
+  held: Scalars['Boolean']['output'];
+  markedBy?: Maybe<Scalars['String']['output']>;
+  noReceipt: Scalars['Boolean']['output'];
+  queuedAt?: Maybe<Scalars['DateTime']['output']>;
+  sentAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type UnsungHeroMaintainerView = {
+  __typename?: 'UnsungHeroMaintainerView';
+  githubId: Scalars['String']['output'];
+  hasEmail: Scalars['Boolean']['output'];
+  login: Scalars['String']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+export const UnsungHeroMissCode = {
+  Advisory: 'ADVISORY',
+  Featured: 'FEATURED',
+  Followers: 'FOLLOWERS',
+  License: 'LICENSE',
+  Light: 'LIGHT',
+  NotFound: 'NOT_FOUND',
+  NoEmail: 'NO_EMAIL',
+  NoRepo: 'NO_REPO',
+  OptedOut: 'OPTED_OUT',
+  Organization: 'ORGANIZATION',
+  Skipped: 'SKIPPED',
+  Stale: 'STALE',
+  Stars: 'STARS',
+  Unlinked: 'UNLINKED'
+} as const;
+
+export type UnsungHeroMissCode = typeof UnsungHeroMissCode[keyof typeof UnsungHeroMissCode];
+export type UnsungHeroMissView = {
+  __typename?: 'UnsungHeroMissView';
+  blocks: Scalars['Boolean']['output'];
+  code: UnsungHeroMissCode;
+  label: Scalars['String']['output'];
+};
+
+export type UnsungHeroOptOutView = {
+  __typename?: 'UnsungHeroOptOutView';
+  at: Scalars['DateTime']['output'];
+  login: Scalars['String']['output'];
+  maintainerGithubId: Scalars['String']['output'];
+};
+
+export type UnsungHeroOwnerView = {
+  __typename?: 'UnsungHeroOwnerView';
+  followers?: Maybe<Scalars['Int']['output']>;
+  githubId: Scalars['String']['output'];
+  hasEmail: Scalars['Boolean']['output'];
+  login: Scalars['String']['output'];
+  type: Scalars['String']['output'];
+};
+
+export type UnsungHeroPackageView = {
+  __typename?: 'UnsungHeroPackageView';
+  displayName?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  registry: PackageRegistry;
+};
+
+export const UnsungHeroRankBy = {
+  Dependents: 'DEPENDENTS',
+  Downloads: 'DOWNLOADS'
+} as const;
+
+export type UnsungHeroRankBy = typeof UnsungHeroRankBy[keyof typeof UnsungHeroRankBy];
+export const UnsungHeroRefusal = {
+  AlreadyFeatured: 'ALREADY_FEATURED',
+  Archived: 'ARCHIVED',
+  BadText: 'BAD_TEXT',
+  BadWeek: 'BAD_WEEK',
+  Fork: 'FORK',
+  GithubUnavailable: 'GITHUB_UNAVAILABLE',
+  LiveCheckStale: 'LIVE_CHECK_STALE',
+  NotCancellable: 'NOT_CANCELLABLE',
+  NotFound: 'NOT_FOUND',
+  NotMarkable: 'NOT_MARKABLE',
+  NotOnShortlist: 'NOT_ON_SHORTLIST',
+  NoEmail: 'NO_EMAIL',
+  NoLiveCheck: 'NO_LIVE_CHECK',
+  OptedOut: 'OPTED_OUT',
+  OtherPackage: 'OTHER_PACKAGE',
+  OwnerRemoved: 'OWNER_REMOVED',
+  PackagesUnavailable: 'PACKAGES_UNAVAILABLE',
+  RepositoryGone: 'REPOSITORY_GONE',
+  Skipped: 'SKIPPED',
+  TooLate: 'TOO_LATE',
+  Unlinked: 'UNLINKED',
+  WeekTaken: 'WEEK_TAKEN'
+} as const;
+
+export type UnsungHeroRefusal = typeof UnsungHeroRefusal[keyof typeof UnsungHeroRefusal];
+export type UnsungHeroRepoView = {
+  __typename?: 'UnsungHeroRepoView';
+  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  githubId: Scalars['String']['output'];
+  nameWithOwner: Scalars['String']['output'];
+};
+
+export type UnsungHeroScheduleInput = {
+  applicationId?: InputMaybe<Scalars['ID']['input']>;
+  headsUp?: Scalars['Boolean']['input'];
+  line: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+  reason?: InputMaybe<Scalars['String']['input']>;
+  registry: PackageRegistry;
+  repoGithubId: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+  week: Scalars['String']['input'];
+};
+
+export type UnsungHeroSlotView = {
+  __typename?: 'UnsungHeroSlotView';
+  cancelledReason?: Maybe<Scalars['String']['output']>;
+  endsAt: Scalars['DateTime']['output'];
+  facts: UnsungHeroFactsView;
+  githubClicks: Scalars['Int']['output'];
+  headsUp?: Maybe<UnsungHeroMailView>;
+  id: Scalars['ID']['output'];
+  line: Scalars['String']['output'];
+  maintainer: UnsungHeroMaintainerView;
+  noHeadsUp: Scalars['Boolean']['output'];
+  optedOutAt?: Maybe<Scalars['DateTime']['output']>;
+  package: UnsungHeroPackageView;
+  reason?: Maybe<Scalars['String']['output']>;
+  recap?: Maybe<UnsungHeroMailView>;
+  repo: UnsungHeroRepoView;
+  scheduledAt: Scalars['DateTime']['output'];
+  scheduledBy: Scalars['String']['output'];
+  starsAtStart?: Maybe<Scalars['Int']['output']>;
+  starsGained?: Maybe<Scalars['Int']['output']>;
+  starsNow?: Maybe<Scalars['Int']['output']>;
+  startsAt: Scalars['DateTime']['output'];
+  status: UnsungHeroStatus;
+  text: Scalars['String']['output'];
+  visits: Scalars['Int']['output'];
+  week: Scalars['String']['output'];
+};
+
+export const UnsungHeroStatus = {
+  Cancelled: 'CANCELLED',
+  Done: 'DONE',
+  Live: 'LIVE',
+  Notified: 'NOTIFIED',
+  OptedOut: 'OPTED_OUT',
+  Scheduled: 'SCHEDULED'
+} as const;
+
+export type UnsungHeroStatus = typeof UnsungHeroStatus[keyof typeof UnsungHeroStatus];
+export type UnsungHeroTotals = {
+  __typename?: 'UnsungHeroTotals';
+  heroes: Scalars['Int']['output'];
+  since?: Maybe<Scalars['DateTime']['output']>;
+  starsGained: Scalars['Int']['output'];
+  weeklyDownloads: Scalars['Float']['output'];
+};
+
+export type UnsungHeroWeekView = {
+  __typename?: 'UnsungHeroWeekView';
+  closesAt: Scalars['DateTime']['output'];
+  endsAt: Scalars['DateTime']['output'];
+  startsAt: Scalars['DateTime']['output'];
+  week: Scalars['String']['output'];
+};
+
+export type UnsungHeroes = {
+  __typename?: 'UnsungHeroes';
+  live?: Maybe<UnsungHero>;
+  past: Array<UnsungHero>;
+  totals: UnsungHeroTotals;
+};
+
 export type User = {
   __typename?: 'User';
   avatarUrl?: Maybe<Scalars['String']['output']>;
@@ -4423,11 +8728,9 @@ export type User = {
   company?: Maybe<Scalars['String']['output']>;
   contributedRepoCount?: Maybe<Scalars['Int']['output']>;
   contributions?: Maybe<Array<Contribution>>;
-  /** The contributors of the repositories the developer owns that have analytics (1k+ stars), one avatar per account, at most 70. Null without such a repository. `NEWEST` is not offered (null). */
   contributorsWall?: Maybe<ContributorsWall>;
   country?: Maybe<Scalars['String']['output']>;
   countryFlag?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
   dailyUpdates?: Maybe<DailyUpdates>;
   email?: Maybe<Scalars['String']['output']>;
   f?: Maybe<Scalars['Int']['output']>;
@@ -4440,17 +8743,12 @@ export type User = {
   githubCreatedAt?: Maybe<Scalars['DateTime']['output']>;
   githubFetchedAt?: Maybe<Scalars['DateTime']['output']>;
   githubId: Scalars['ID']['output'];
-  githubServiceFetchedAt?: Maybe<Scalars['DateTime']['output']>;
-  githubUpdatedAt?: Maybe<Scalars['DateTime']['output']>;
-  isHireable?: Maybe<Scalars['Boolean']['output']>;
   location?: Maybe<Scalars['String']['output']>;
   login: Scalars['String']['output'];
   name?: Maybe<Scalars['String']['output']>;
   organizations?: Maybe<Array<Organization>>;
-  primaryLanguages?: Maybe<Array<Scalars['String']['output']>>;
   rankCountry?: Maybe<RankCountryWithoutUser>;
   rankGlobal?: Maybe<RankGlobalWithoutUser>;
-  /** The next round rank in the global or country list of `by`; by stars also a language list (`language`, else the one the developer ranks best in). Null at #1, or when the goal is over 25% of the score away. */
   rankGoal?: Maybe<RankGoal>;
   repositories?: Maybe<Array<Repository>>;
   repositoriesCount?: Maybe<Scalars['Int']['output']>;
@@ -4464,7 +8762,6 @@ export type User = {
   tiersCountry?: Maybe<RankTier>;
   tiersGlobal?: Maybe<RankTier>;
   timeline?: Maybe<Array<Timeline>>;
-  updatedAt: Scalars['DateTime']['output'];
   websiteUrl?: Maybe<Scalars['String']['output']>;
 };
 
@@ -4519,23 +8816,20 @@ export type UserBasic = {
   __typename?: 'UserBasic';
   avatarUrl?: Maybe<Scalars['String']['output']>;
   c?: Maybe<Scalars['Int']['output']>;
-  cLangs?: Maybe<Array<UserLanguageBasic>>;
   country?: Maybe<Scalars['String']['output']>;
   f?: Maybe<Scalars['Int']['output']>;
-  followersCount?: Maybe<Scalars['Int']['output']>;
-  githubId: Scalars['ID']['output'];
   location?: Maybe<Scalars['String']['output']>;
   login: Scalars['String']['output'];
   s?: Maybe<Scalars['Int']['output']>;
-  sLangs?: Maybe<Array<UserLanguageBasic>>;
   starsNotCounted?: Maybe<StarsNotCounted>;
 };
 
-export enum UserFetchingStatus {
-  Completed = 'COMPLETED',
-  Fetching = 'FETCHING'
-}
+export const UserFetchingStatus = {
+  Completed: 'COMPLETED',
+  Fetching: 'FETCHING'
+} as const;
 
+export type UserFetchingStatus = typeof UserFetchingStatus[keyof typeof UserFetchingStatus];
 export type UserLanguage = {
   __typename?: 'UserLanguage';
   color?: Maybe<Scalars['String']['output']>;
@@ -4547,15 +8841,6 @@ export type UserLanguage = {
   sources?: Maybe<Array<UserLanguageSource>>;
   tiersCountry?: Maybe<RankTier>;
   tiersGlobal?: Maybe<RankTier>;
-};
-
-export type UserLanguageBasic = {
-  __typename?: 'UserLanguageBasic';
-  color?: Maybe<Scalars['String']['output']>;
-  name: Scalars['String']['output'];
-  score: Scalars['Int']['output'];
-  size: Scalars['Float']['output'];
-  sources?: Maybe<Array<UserLanguageSource>>;
 };
 
 export type UserLanguageSource = {
@@ -4592,7 +8877,7 @@ export type BadgeUserCardQueryVariables = Exact<{
 }>;
 
 
-export type BadgeUserCardQuery = { __typename?: 'Query', user?: { __typename?: 'User', login: string, avatarUrl?: string | null, country?: string | null, s?: number | null, c?: number | null, f?: number | null, snapshots?: any | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number } | null } | null };
+export type BadgeUserCardQuery = { __typename?: 'Query', user?: { __typename?: 'User', login: string, avatarUrl?: string | null, country?: string | null, s?: number | null, c?: number | null, f?: number | null, snapshots?: unknown | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number } | null } | null };
 
 export type BadgeRepoCardQueryVariables = Exact<{
   owner: Scalars['String']['input'];
@@ -4600,7 +8885,7 @@ export type BadgeRepoCardQueryVariables = Exact<{
 }>;
 
 
-export type BadgeRepoCardQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', nameWithOwner: string, language?: string | null, stars: number, gainedThisMonth?: number | null, monthStarts?: any | null, history?: { __typename?: 'RepoHistory', complete: boolean, current: { __typename?: 'RepoStarPoint', date: any, stars: number } } | null, rank?: { __typename?: 'RankRepo', s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, language?: string | null } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number } | null, pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, countryCount: number, last12: { __typename?: 'OrgPulseTotals', activeContributors: number, newContributors: number } } | null } | null, repoRankTiers?: { __typename?: 'RepoRankTiers', repos: number } | null, repoLanguages: Array<{ __typename?: 'RepoLanguageSummary', language?: string | null, repos: number }> };
+export type BadgeRepoCardQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', nameWithOwner: string, language?: string | null, stars: number, gainedThisMonth?: number | null, monthStarts?: unknown | null, history?: { __typename?: 'RepoHistory', complete: boolean, current: { __typename?: 'RepoStarPoint', date: string, stars: number } } | null, rank?: { __typename?: 'RankRepo', s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, language?: string | null } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number } | null, pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, countryCount: number, last12: { __typename?: 'OrgPulseTotals', activeContributors: number, newContributors: number } } | null } | null, repoRankTiers?: { __typename?: 'RepoRankTiers', repos: number } | null, repoLanguages: Array<{ __typename?: 'RepoLanguageSummary', language?: string | null, repos: number }> };
 
 export type BadgeOrgCardQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4623,7 +8908,7 @@ export type BadgeProfileWithRanksQueryVariables = Exact<{
 }>;
 
 
-export type BadgeProfileWithRanksQuery = { __typename?: 'Query', user?: { __typename?: 'User', githubId: string, avatarUrl?: string | null, country?: string | null, f?: number | null, s?: number | null, c?: number | null, snapshots?: any | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null } | null };
+export type BadgeProfileWithRanksQuery = { __typename?: 'Query', user?: { __typename?: 'User', githubId: string, avatarUrl?: string | null, country?: string | null, f?: number | null, s?: number | null, c?: number | null, snapshots?: unknown | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null } | null };
 
 export type BadgeRepoQueryVariables = Exact<{
   owner: Scalars['String']['input'];
@@ -4631,7 +8916,7 @@ export type BadgeRepoQueryVariables = Exact<{
 }>;
 
 
-export type BadgeRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', githubId: string, nameWithOwner: string, language?: string | null, stars: number, gainedThisMonth?: number | null, monthStarts?: any | null, history?: { __typename?: 'RepoHistory', complete: boolean, points: Array<{ __typename?: 'RepoStarPoint', date: any, stars: number }>, current: { __typename?: 'RepoStarPoint', date: any, stars: number } } | null, rank?: { __typename?: 'RankRepo', s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, language?: string | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, rankGoal?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, wallPopular?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallContributions?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallNewest?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoStargazer', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, siblings?: Array<{ __typename?: 'RepoSibling', share: number, repo: { __typename?: 'Repo', nameWithOwner: string } }> | null, builtBy?: { __typename?: 'RepoBuiltBy', counts: Array<{ __typename?: 'TierCount', tier: number, count: number }> } | null, pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, countryCount: number, contributors60: number, last12: { __typename?: 'OrgPulseTotals', activeContributors: number, newContributors: number } } | null, pulseSeries?: { __typename?: 'OrgPulseSeries', months: Array<string>, activeLinked: Array<number>, activeAnonymous: Array<number>, newContributors: Array<number | null> } | null } | null, repoRankTiers?: { __typename?: 'RepoRankTiers', repos: number, tiers: Array<{ __typename?: 'Tier', tier: number, level: number }> } | null, repoLanguages: Array<{ __typename?: 'RepoLanguageSummary', language?: string | null, repos: number }> };
+export type BadgeRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', githubId: string, nameWithOwner: string, language?: string | null, stars: number, gainedThisMonth?: number | null, monthStarts?: unknown | null, history?: { __typename?: 'RepoHistory', complete: boolean, points: Array<{ __typename?: 'RepoStarPoint', date: string, stars: number }>, current: { __typename?: 'RepoStarPoint', date: string, stars: number } } | null, rank?: { __typename?: 'RankRepo', s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, language?: string | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, rankGoal?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, wallPopular?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallContributions?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallNewest?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoStargazer', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, siblings?: Array<{ __typename?: 'RepoSibling', share: number, repo: { __typename?: 'Repo', nameWithOwner: string } }> | null, builtBy?: { __typename?: 'RepoBuiltBy', counts: Array<{ __typename?: 'TierCount', tier: number, count: number }> } | null, pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, countryCount: number, contributors60: number, last12: { __typename?: 'OrgPulseTotals', activeContributors: number, newContributors: number } } | null, pulseSeries?: { __typename?: 'OrgPulseSeries', months: Array<string>, activeLinked: Array<number>, activeAnonymous: Array<number>, newContributors: Array<number | null> } | null } | null, repoRankTiers?: { __typename?: 'RepoRankTiers', repos: number, tiers: Array<{ __typename?: 'Tier', tier: number, level: number }> } | null, repoLanguages: Array<{ __typename?: 'RepoLanguageSummary', language?: string | null, repos: number }> };
 
 export type BadgeTiersQueryVariables = Exact<{
   tiersName: Scalars['String']['input'];
@@ -4648,7 +8933,7 @@ export type BadgeUserQueryVariables = Exact<{
 }>;
 
 
-export type BadgeUserQuery = { __typename?: 'Query', user?: { __typename?: 'User', login: string, avatarUrl?: string | null, country?: string | null, s?: number | null, c?: number | null, f?: number | null, snapshots?: any | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null, snapshots?: any | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, goalStars?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, goalContributions?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, goalFollowers?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, wallPopular?: { __typename?: 'ContributorsWall', repos?: number | null, total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallContributions?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, rankGlobal?: { __typename?: 'RankLanguage', s?: number | null, sM?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number } | null }> | null } | null };
+export type BadgeUserQuery = { __typename?: 'Query', user?: { __typename?: 'User', login: string, avatarUrl?: string | null, country?: string | null, s?: number | null, c?: number | null, f?: number | null, snapshots?: unknown | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null, snapshots?: unknown | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, c?: number | null, f?: number | null, sM?: number | null, cM?: number | null, fM?: number | null, sProvisional?: number | null, cProvisional?: number | null, fProvisional?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, goalStars?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, goalContributions?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, goalFollowers?: { __typename?: 'RankGoal', targetRank: number, scope: RankGoalScope, language?: string | null, country?: string | null, needed: number, unit: RankGoalUnit } | null, wallPopular?: { __typename?: 'ContributorsWall', repos?: number | null, total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, wallContributions?: { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> } | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, rankGlobal?: { __typename?: 'RankLanguage', s?: number | null, sM?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number } | null }> | null } | null };
 
 export type BadgeTierListsFragment = { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> };
 
@@ -4706,13 +8991,13 @@ export type BadgeRankGoalFragment = { __typename?: 'RankGoal', targetRank: numbe
 
 export type BadgeWallFragment = { __typename?: 'ContributorsWall', total: number, entries: Array<{ __typename?: 'ContributorsWallEntry', login: string, avatarUrl: string, tier?: number | null, level?: number | null }> };
 
-export type ContributionFieldsFragment = { __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null };
+export type ContributionFieldsFragment = { __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null };
 
-export type UserBaseFieldsFragment = { __typename?: 'User', githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: any | null, githubFetchedAt?: any | null, websiteUrl?: string | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null };
+export type UserBaseFieldsFragment = { __typename?: 'User', githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: string | null, githubFetchedAt?: string | null, websiteUrl?: string | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null };
 
 export type UserTiersCountryFragment = { __typename?: 'User', tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null };
 
-export type UserDailyUpdatesFragment = { __typename?: 'User', dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null };
+export type UserDailyUpdatesFragment = { __typename?: 'User', dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null };
 
 export type UserFetchingStatusFragment = { __typename?: 'User', fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null };
 
@@ -4736,7 +9021,7 @@ export type RepoRowFieldsFragment = { __typename?: 'Repo', githubId: string, own
 
 export type RepositoryLanguageFieldsFragment = { __typename?: 'LanguageEntity', name: string, color?: string | null, size: number };
 
-export type RepositoryFieldsFragment = { __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null };
+export type RepositoryFieldsFragment = { __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null };
 
 export type TierFieldsFragment = { __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number };
 
@@ -4762,14 +9047,14 @@ export type InsightsQueryVariables = Exact<{
 }>;
 
 
-export type InsightsQuery = { __typename?: 'Query', insights: Array<{ __typename?: 'InsightPost', id: string, category: InsightCategory, createdAt: any, socialPosts?: any | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: any | null, links?: any | null } | null, replies: Array<{ __typename?: 'InsightReply', createdAt: any, socialPosts?: any | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: any | null, links?: any | null } | null }> }> };
+export type InsightsQuery = { __typename?: 'Query', insights: Array<{ __typename?: 'InsightPost', id: string, category: InsightCategory, createdAt: string, socialPosts?: unknown | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: unknown | null, links?: unknown | null } | null, replies: Array<{ __typename?: 'InsightReply', createdAt: string, socialPosts?: unknown | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: unknown | null, links?: unknown | null } | null }> }> };
 
 export type InsightQueryVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
 
-export type InsightQuery = { __typename?: 'Query', insight?: { __typename?: 'InsightPost', id: string, category: InsightCategory, createdAt: any, socialPosts?: any | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: any | null, links?: any | null } | null, replies: Array<{ __typename?: 'InsightReply', createdAt: any, socialPosts?: any | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: any | null, links?: any | null } | null }> } | null };
+export type InsightQuery = { __typename?: 'Query', insight?: { __typename?: 'InsightPost', id: string, category: InsightCategory, createdAt: string, socialPosts?: unknown | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: unknown | null, links?: unknown | null } | null, replies: Array<{ __typename?: 'InsightReply', createdAt: string, socialPosts?: unknown | null, segments: Array<{ __typename?: 'Segment', type: SegmentType, text?: string | null, entityKey?: string | null, display?: string | null }>, entities?: { __typename?: 'Entities', mentions?: unknown | null, links?: unknown | null } | null }> } | null };
 
 export type LanguageFactsQueryVariables = Exact<{
   order?: InputMaybe<LanguageSummaryOrder>;
@@ -4856,7 +9141,7 @@ export type PackageRankingFactsQueryVariables = Exact<{
 }>;
 
 
-export type PackageRankingFactsQuery = { __typename?: 'Query', packageRankingFacts?: { __typename?: 'PackageRankingFacts', ranked: number, dependentsReadAt?: any | null, nextDependentsReadAt?: any | null, downloadsMonth?: string | null, downloadsNextAt?: any | null, ranksAt?: any | null } | null };
+export type PackageRankingFactsQuery = { __typename?: 'Query', packageRankingFacts?: { __typename?: 'PackageRankingFacts', ranked: number, dependentsReadAt?: string | null, nextDependentsReadAt?: string | null, downloadsMonth?: string | null, downloadsNextAt?: string | null, ranksAt?: string | null } | null };
 
 export type PackageSitemapPartsQueryVariables = Exact<{
   registry: PackageRegistry;
@@ -4893,7 +9178,7 @@ export type PageOrgQueryVariables = Exact<{
 }>;
 
 
-export type PageOrgQuery = { __typename?: 'Query', organization?: { __typename?: 'Organization', login?: string | null, name?: string | null, githubId: string, avatarUrl?: string | null, email?: string | null, location?: string | null, countryFlag?: string | null, twitterUsername?: string | null, websiteUrl?: string | null, isVerified?: boolean | null, githubCreatedAt?: any | null, githubUpdatedAt?: any | null, s?: number | null, reposCount?: number | null, usersCount?: number | null, updatedAt: any, hasActivity: boolean, rankOrg?: { __typename?: 'RankOrgWithoutOrganization', s?: number | null, sM?: number | null } | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, topRepos: Array<{ __typename?: 'Repo', githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null }>, pulse?: { __typename?: 'OrgPulseFacts', lastMonth: string, unlinkedAuthors12: number, scopeNote: string, computedAt: any, snapshot: Array<{ __typename?: 'OrgPulseLabelLines', label: string, lines: number, share: number }>, last12: { __typename?: 'OrgPulseTotals', added: number, deleted: number, net: number, commits: number, pullRequests: number, activeContributors: number, newContributors: number }, topContributors: Array<{ __typename?: 'OrgPulseContributor', githubId?: string | null, login: string, hasProfile: boolean, avatarUrl: string, linesAdded: number, linesDeleted: number, commits: number, pullRequests: number, activeMonths: number, topLabels: Array<string> }>, countries: Array<{ __typename?: 'OrgPulseCountry', group: OrgPulseCountryGroup, country?: string | null, flag?: string | null, contributors: number }>, sharedContributorOrgs: Array<{ __typename?: 'OrgPulseSharedOrg', login: string, sharedContributors: number, share: number, organization?: { __typename?: 'Organization', login?: string | null, name?: string | null, avatarUrl?: string | null } | null }> } | null } | null };
+export type PageOrgQuery = { __typename?: 'Query', organization?: { __typename?: 'Organization', login?: string | null, name?: string | null, githubId: string, avatarUrl?: string | null, email?: string | null, location?: string | null, countryFlag?: string | null, twitterUsername?: string | null, websiteUrl?: string | null, isVerified?: boolean | null, githubCreatedAt?: string | null, githubUpdatedAt?: string | null, s?: number | null, reposCount?: number | null, usersCount?: number | null, updatedAt: string, hasActivity: boolean, rankOrg?: { __typename?: 'RankOrgWithoutOrganization', s?: number | null, sM?: number | null } | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, topRepos: Array<{ __typename?: 'Repo', githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null }>, pulse?: { __typename?: 'OrgPulseFacts', lastMonth: string, unlinkedAuthors12: number, scopeNote: string, computedAt: string, snapshot: Array<{ __typename?: 'OrgPulseLabelLines', label: string, lines: number, share: number }>, last12: { __typename?: 'OrgPulseTotals', added: number, deleted: number, net: number, commits: number, pullRequests: number, activeContributors: number, newContributors: number }, topContributors: Array<{ __typename?: 'OrgPulseContributor', githubId?: string | null, login: string, hasProfile: boolean, avatarUrl: string, linesAdded: number, linesDeleted: number, commits: number, pullRequests: number, activeMonths: number, topLabels: Array<string> }>, countries: Array<{ __typename?: 'OrgPulseCountry', group: OrgPulseCountryGroup, country?: string | null, flag?: string | null, contributors: number }>, sharedContributorOrgs: Array<{ __typename?: 'OrgPulseSharedOrg', login: string, sharedContributors: number, share: number, organization?: { __typename?: 'Organization', login?: string | null, name?: string | null, avatarUrl?: string | null } | null }> } | null } | null };
 
 export type PageProfileLanguagesQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4901,7 +9186,7 @@ export type PageProfileLanguagesQueryVariables = Exact<{
 }>;
 
 
-export type PageProfileLanguagesQuery = { __typename?: 'Query', user?: { __typename?: 'User', firstSeenAt?: any | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: any | null, githubFetchedAt?: any | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, score: number, rankGlobal?: { __typename?: 'RankLanguage', s?: number | null, sM?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, rankCountry?: { __typename?: 'RankCountryLanguage', s?: number | null, sM?: number | null } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, c?: number | null, cProvisional?: number | null } | null } | null };
+export type PageProfileLanguagesQuery = { __typename?: 'Query', user?: { __typename?: 'User', firstSeenAt?: string | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: string | null, githubFetchedAt?: string | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, score: number, rankGlobal?: { __typename?: 'RankLanguage', s?: number | null, sM?: number | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, rankCountry?: { __typename?: 'RankCountryLanguage', s?: number | null, sM?: number | null } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, c?: number | null, cProvisional?: number | null } | null } | null };
 
 export type PageProfileOverviewQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4909,7 +9194,7 @@ export type PageProfileOverviewQueryVariables = Exact<{
 }>;
 
 
-export type PageProfileOverviewQuery = { __typename?: 'Query', user?: { __typename?: 'User', firstSeenAt?: any | null, snapshots?: any | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: any | null, githubFetchedAt?: any | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null, snapshots?: any | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null, snapshots?: any | null } | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, score: number, sources?: Array<{ __typename?: 'UserLanguageSource', name: string, stargazerCount: number, percentage: number, year?: number | null }> | null }> | null, cLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, sources?: Array<{ __typename?: 'UserLanguageSource', name: string, stargazerCount: number, percentage: number, year?: number | null, linesAdded?: number | null, linesRemoved?: number | null, prsCount?: number | null, url?: string | null }> | null }> | null, starsReview?: { __typename?: 'StarsReview', status: StarsReviewStatus, stars: number, repositories: number, reportable: boolean } | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null, contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null, timeline?: Array<{ __typename?: 'Timeline', changes: any, createdAt: any }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null } | null };
+export type PageProfileOverviewQuery = { __typename?: 'Query', user?: { __typename?: 'User', firstSeenAt?: string | null, snapshots?: unknown | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: string | null, githubFetchedAt?: string | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null, snapshots?: unknown | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null, snapshots?: unknown | null } | null, sLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, score: number, sources?: Array<{ __typename?: 'UserLanguageSource', name: string, stargazerCount: number, percentage: number, year?: number | null }> | null }> | null, cLangs?: Array<{ __typename?: 'UserLanguage', name: string, color?: string | null, size: number, sources?: Array<{ __typename?: 'UserLanguageSource', name: string, stargazerCount: number, percentage: number, year?: number | null, linesAdded?: number | null, linesRemoved?: number | null, prsCount?: number | null, url?: string | null }> | null }> | null, starsReview?: { __typename?: 'StarsReview', status: StarsReviewStatus, stars: number, repositories: number, reportable: boolean } | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null, contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null, timeline?: Array<{ __typename?: 'Timeline', changes: unknown, createdAt: string }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null } | null };
 
 export type PageProfileRanksQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4917,14 +9202,14 @@ export type PageProfileRanksQueryVariables = Exact<{
 }>;
 
 
-export type PageProfileRanksQuery = { __typename?: 'Query', user?: { __typename?: 'User', githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: any | null, githubFetchedAt?: any | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null } | null };
+export type PageProfileRanksQuery = { __typename?: 'Query', user?: { __typename?: 'User', githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: string | null, githubFetchedAt?: string | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, repositoriesCount?: number | null, contributedRepoCount?: number | null, starsNotCounted?: { __typename?: 'StarsNotCounted', stars: number, repositories: number } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, rankCountry?: { __typename?: 'RankCountryWithoutUser', s?: number | null, sProvisional?: number | null, sM?: number | null, c?: number | null, cProvisional?: number | null, cM?: number | null, f?: number | null, fProvisional?: number | null, fM?: number | null } | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null, tiersGlobal?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null, tiersCountry?: { __typename?: 'RankTier', sUsers: number, cUsers: number, fUsers: number, sTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, fTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }>, cTiers: Array<{ __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number }> } | null } | null };
 
 export type PageProfileRepositoriesQueryVariables = Exact<{
   login: Scalars['String']['input'];
 }>;
 
 
-export type PageProfileRepositoriesQuery = { __typename?: 'Query', user?: { __typename?: 'User', repositoriesCount?: number | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: any | null, githubFetchedAt?: any | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, contributedRepoCount?: number | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null, contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, c?: number | null, cProvisional?: number | null } | null } | null };
+export type PageProfileRepositoriesQuery = { __typename?: 'Query', user?: { __typename?: 'User', repositoriesCount?: number | null, githubId: string, login: string, name?: string | null, avatarUrl?: string | null, location?: string | null, country?: string | null, countryFlag?: string | null, company?: string | null, email?: string | null, f?: number | null, followingCount?: number | null, githubCreatedAt?: string | null, githubFetchedAt?: string | null, websiteUrl?: string | null, fetchingStatus?: UserFetchingStatus | null, fetchingUpdatedAt?: number | null, s?: number | null, c?: number | null, contributedRepoCount?: number | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null, contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null, socialAccounts?: { __typename?: 'SocialAccount', totalCount: number, nodes?: Array<{ __typename?: 'SocialAccountNodeEntity', displayName?: string | null, provider: string, url: string }> | null } | null, organizations?: Array<{ __typename?: 'Organization', login?: string | null, avatarUrl?: string | null, name?: string | null }> | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null, rankGlobal?: { __typename?: 'RankGlobalWithoutUser', s?: number | null, sProvisional?: number | null, c?: number | null, cProvisional?: number | null } | null } | null };
 
 export type PageRepoQueryVariables = Exact<{
   owner: Scalars['String']['input'];
@@ -4932,7 +9217,7 @@ export type PageRepoQueryVariables = Exact<{
 }>;
 
 
-export type PageRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', isArchived?: boolean | null, isInOrganization?: boolean | null, createdAt?: any | null, renamedTo?: string | null, burstMonths?: Array<string> | null, githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: any | null, lastUpdatedAt?: any | null } | null, rank?: { __typename?: 'RankRepo', language?: string | null, s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number } | null, languageTier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, history?: { __typename?: 'RepoHistory', complete: boolean, readAt: any, points: Array<{ __typename?: 'RepoStarPoint', date: any, stars: number }>, current: { __typename?: 'RepoStarPoint', date: any, stars: number } } | null, pull?: { __typename?: 'RepoPull', status: string, requestedAt: any, finishedAt?: any | null } | null, siblings?: Array<{ __typename?: 'RepoSibling', shared: number, share: number, repo: { __typename?: 'Repo', githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null } }> | null, builtBy?: { __typename?: 'RepoBuiltBy', accounts: number, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoBuilder', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number, legendRatio?: number | null, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoStargazer', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null } | null };
+export type PageRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', isArchived?: boolean | null, isInOrganization?: boolean | null, createdAt?: string | null, renamedTo?: string | null, burstMonths?: Array<string> | null, githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, dailyUpdates?: { __typename?: 'DailyUpdates', reasons: Array<DailyUpdateReason>, nextUpdateAt?: string | null, lastUpdatedAt?: string | null } | null, rank?: { __typename?: 'RankRepo', language?: string | null, s?: number | null, sM?: number | null, l?: number | null, lM?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number, minRank: number, maxRank: number, minValue: number } | null, languageTier?: { __typename?: 'Tier', tier: number, level: number } | null } | null, history?: { __typename?: 'RepoHistory', complete: boolean, readAt: string, points: Array<{ __typename?: 'RepoStarPoint', date: string, stars: number }>, current: { __typename?: 'RepoStarPoint', date: string, stars: number } } | null, pull?: { __typename?: 'RepoPull', status: string, requestedAt: string, finishedAt?: string | null } | null, siblings?: Array<{ __typename?: 'RepoSibling', shared: number, share: number, repo: { __typename?: 'Repo', githubId: string, owner: string, name: string, nameWithOwner: string, ownerAvatarUrl?: string | null, description?: string | null, language?: string | null, stars: number, gainedThisMonth?: number | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null } }> | null, builtBy?: { __typename?: 'RepoBuiltBy', accounts: number, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoBuilder', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, starsBest?: { __typename?: 'RepoStarsBest', total: number, legendRatio?: number | null, counts: Array<{ __typename?: 'TierCount', tier: number, count: number }>, top: Array<{ __typename?: 'RepoStargazer', login?: string | null, avatarUrl?: string | null, tier: number, level: number }> } | null, starsCheck?: { __typename?: 'RepoStarsCheck', notCounted: number, githubStars: number } | null } | null };
 
 export type ProfileContributionsQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4941,7 +9226,7 @@ export type ProfileContributionsQueryVariables = Exact<{
 }>;
 
 
-export type ProfileContributionsQuery = { __typename?: 'Query', user?: { __typename?: 'User', contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null } | null };
+export type ProfileContributionsQuery = { __typename?: 'Query', user?: { __typename?: 'User', contributions?: Array<{ __typename?: 'Contribution', year: number, prsCount?: number | null, mergedPrsCount?: number | null, linesAdded?: number | null, linesRemoved?: number | null, repository?: { __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null } | null }> | null } | null };
 
 export type ProfileFetchingStatusQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -4964,7 +9249,7 @@ export type ProfileRepositoriesQueryVariables = Exact<{
 }>;
 
 
-export type ProfileRepositoriesQuery = { __typename?: 'Query', user?: { __typename?: 'User', repositoriesCount?: number | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: any | null, pushedAt?: any | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null } | null };
+export type ProfileRepositoriesQuery = { __typename?: 'Query', user?: { __typename?: 'User', repositoriesCount?: number | null, repositories?: Array<{ __typename?: 'Repository', name?: string | null, url: string, createdAt?: string | null, pushedAt?: string | null, releasesCount?: number | null, stargazerCount: number, githubStars?: number | null, starsNotCounted?: number | null, isArchived?: boolean | null, forkCount?: number | null, languages?: Array<{ __typename?: 'LanguageEntity', name: string, color?: string | null, size: number }> | null, rank?: { __typename?: 'RankRepo', s?: number | null, tier?: { __typename?: 'Tier', tier: number, level: number } | null } | null }> | null } | null };
 
 export type ProfileShareCardQueryVariables = Exact<{
   login: Scalars['String']['input'];
@@ -5002,7 +9287,7 @@ export type RepoPulseFactsQueryVariables = Exact<{
 }>;
 
 
-export type RepoPulseFactsQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, unlinkedAuthors12: number, scopeNote: string, computedAt: any, snapshot: Array<{ __typename?: 'OrgPulseLabelLines', label: string, lines: number, share: number }>, last12: { __typename?: 'OrgPulseTotals', added: number, deleted: number, net: number, commits: number, pullRequests: number, activeContributors: number, newContributors: number }, topContributors: Array<{ __typename?: 'OrgPulseContributor', githubId?: string | null, login: string, hasProfile: boolean, avatarUrl: string, linesAdded: number, linesDeleted: number, commits: number, pullRequests: number, activeMonths: number, topLabels: Array<string> }>, countries: Array<{ __typename?: 'OrgPulseCountry', group: OrgPulseCountryGroup, country?: string | null, flag?: string | null, contributors: number }> } | null } | null };
+export type RepoPulseFactsQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', pulse?: { __typename?: 'RepoPulseFacts', lastMonth: string, unlinkedAuthors12: number, scopeNote: string, computedAt: string, snapshot: Array<{ __typename?: 'OrgPulseLabelLines', label: string, lines: number, share: number }>, last12: { __typename?: 'OrgPulseTotals', added: number, deleted: number, net: number, commits: number, pullRequests: number, activeContributors: number, newContributors: number }, topContributors: Array<{ __typename?: 'OrgPulseContributor', githubId?: string | null, login: string, hasProfile: boolean, avatarUrl: string, linesAdded: number, linesDeleted: number, commits: number, pullRequests: number, activeMonths: number, topLabels: Array<string> }>, countries: Array<{ __typename?: 'OrgPulseCountry', group: OrgPulseCountryGroup, country?: string | null, flag?: string | null, contributors: number }> } | null } | null };
 
 export type RepoPulseSeriesQueryVariables = Exact<{
   owner: Scalars['String']['input'];
@@ -5048,7 +9333,7 @@ export type StarHistoryRepoQueryVariables = Exact<{
 }>;
 
 
-export type StarHistoryRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', nameWithOwner: string, stars: number, gainedThisMonth?: number | null, history?: { __typename?: 'RepoHistory', points: Array<{ __typename?: 'RepoStarPoint', date: any, stars: number }>, current: { __typename?: 'RepoStarPoint', date: any, stars: number } } | null } | null };
+export type StarHistoryRepoQuery = { __typename?: 'Query', repo?: { __typename?: 'Repo', nameWithOwner: string, stars: number, gainedThisMonth?: number | null, history?: { __typename?: 'RepoHistory', points: Array<{ __typename?: 'RepoStarPoint', date: string, stars: number }>, current: { __typename?: 'RepoStarPoint', date: string, stars: number } } | null } | null };
 
 export type CountrySummaryRanksQueryVariables = Exact<{
   order?: InputMaybe<CountrySummaryOrder>;

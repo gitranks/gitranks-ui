@@ -23,7 +23,7 @@ export type PulseFactsData = {
   unlinkedAuthors12: number;
   countries: PulseCountryRow[];
   scopeNote: string;
-  computedAt: unknown;
+  computedAt: string;
 };
 
 export const GROUP_BY_OPTIONS: { value: OrgActivityGroupBy; label: string }[] = [

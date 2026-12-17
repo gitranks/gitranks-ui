@@ -1,11 +1,16 @@
-import type { User } from '@/types/generated/graphql';
+/**
+ * One dated entry of a `snapshots` JSON map: values by score name. Unchecked, as it has always been read (a malformed
+ * value reaches the badge as it is); kept as it is here, since narrowing it changes what a badge shows.
+ */
+type Snapshot = Partial<Record<string, number>>;
 
-export const getLatestSnapshot = (snapshots: User['snapshots']): User['snapshots'][string] | null => {
+export const getLatestSnapshot = (snapshots: unknown): Snapshot | null => {
   if (!snapshots || typeof snapshots !== 'object') {
     return null;
   }
 
-  const dates = Object.keys(snapshots);
+  const map = snapshots as Record<string, Snapshot>;
+  const dates = Object.keys(map);
   if (!dates.length) {
     return null;
   }
@@ -14,5 +19,5 @@ export const getLatestSnapshot = (snapshots: User['snapshots']): User['snapshots
   const sortedDates = dates.toSorted((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
   const latestDate = sortedDates.at(-1);
-  return latestDate ? snapshots[latestDate] : null;
+  return latestDate ? map[latestDate] : null;
 };

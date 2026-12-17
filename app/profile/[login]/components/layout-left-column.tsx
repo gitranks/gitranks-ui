@@ -93,9 +93,13 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ user, children, cl
               <ProfileLocation location={user.location} country={user.country} countryFlag={user.countryFlag} />
             )}
             <ProfileListItem value={user.company} Icon={BriefcaseBusiness} />
-            <ProfileListItem value={`Profile age: ${formatDistanceToNow(user.githubCreatedAt)}`} Icon={Hourglass} />
+            {/* `?? 0`: the API sends null for an unknown date, which date-fns reads as the epoch (kept as it is). */}
             <ProfileListItem
-              value={`Updated ${formatDistanceToNow(user.githubFetchedAt, { addSuffix: true })}`}
+              value={`Profile age: ${formatDistanceToNow(user.githubCreatedAt ?? 0)}`}
+              Icon={Hourglass}
+            />
+            <ProfileListItem
+              value={`Updated ${formatDistanceToNow(user.githubFetchedAt ?? 0, { addSuffix: true })}`}
               Icon={Timer}
             />
             <ProfileListItem

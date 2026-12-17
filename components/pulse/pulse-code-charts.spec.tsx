@@ -5,7 +5,7 @@ import { PulseCodeChartsView } from './pulse-code-charts';
 import type { LinesViewState } from './pulse-series-provider';
 import { OrgActivityGroupBy } from '@/types/generated/graphql';
 
-const render = (state: LinesViewState, groupBy = OrgActivityGroupBy.Type) =>
+const render = (state: LinesViewState, groupBy: OrgActivityGroupBy = OrgActivityGroupBy.Type) =>
   renderToStaticMarkup(
     <PulseCodeChartsView groupBy={groupBy} state={state} onGroupByChange={() => {}} onRetry={() => {}} />,
   ).replaceAll('&#x27;', "'");

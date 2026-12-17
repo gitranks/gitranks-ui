@@ -15,8 +15,9 @@ import { isObject } from '@/utils/is-object';
 import { splitCamelCase } from '@/utils/split-camelcase';
 
 type ProfileTimelineProps = {
-  timeline: TimelineItemType[] | null | undefined;
-  firstSeenAt?: string;
+  /** As the API sends it: `changes` is JSON, read as `TimelineItemType['changes']` (see the read below). */
+  timeline: { createdAt: string; changes: unknown }[] | null | undefined;
+  firstSeenAt?: string | null;
 };
 
 type ProfileTimelineDescriptionProps = {
@@ -92,7 +93,9 @@ export const ProfileTimeline: FC<ProfileTimelineProps> = ({ timeline, firstSeenA
             <TimelineItem key={item.createdAt}>
               <TimelineTime>{formatted}</TimelineTime>
               <TimelineDescription>
-                {Object.entries(item.changes)
+                {/* Unchecked, as it has always been read: null `changes` or a null changeset throws, a string's
+                    characters are skipped. Kept as it is here; narrowing it changes what renders. */}
+                {Object.entries(item.changes as TimelineItemType['changes'])
                   .filter(([, changeset]) => !!changeset.a || !!changeset.b)
                   .map(([type, changeset]) => (
                     <ProfileTimelineDescription key={type} type={type} changeset={changeset} />

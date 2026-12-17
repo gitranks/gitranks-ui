@@ -1,30 +1,47 @@
+import { readFileSync } from 'node:fs';
+
 import type { CodegenConfig } from '@graphql-codegen/cli';
-import jwt from 'jsonwebtoken';
+import { type ASTNode, buildASTSchema, type DocumentNode, Kind, lexicographicSortSchema, parse, visit } from 'graphql';
 
 /**
- * The schema: the API's, or a schema file when `CODEGEN_SCHEMA` names one (`CODEGEN_SCHEMA=path/to/schema.gql pnpm
- * codegen`). The plugins are pinned in package.json, so either way the generated types keep the committed style.
+ * The schema is a file: the one `CODEGEN_SCHEMA` points at (`CODEGEN_SCHEMA=path/to/schema.gql pnpm codegen`), else the
+ * committed snapshot, `types/generated/schema.graphql`. The plugins are pinned in package.json, so either way the
+ * generated types keep the committed style.
+ *
+ * Every description (on types, fields, arguments, enum values, …) and every deprecation reason is stripped before any
+ * plugin runs, so neither the snapshot nor the generated types carry one: a deprecation stays as a bare `@deprecated`.
+ * String default values of arguments are data and stay. `scripts/check-graphql-descriptions.mjs` (in `pnpm lint`) holds
+ * the committed snapshot to that.
  */
-const schemaFile = process.env.CODEGEN_SCHEMA;
+const SNAPSHOT = 'types/generated/schema.graphql';
 
-const schema: CodegenConfig['schema'] = schemaFile
-  ? schemaFile
-  : {
-      [`${process.env.URI_GITRANKS!}/graphql`]: {
-        headers: {
-          Authorization: `Bearer ${jwt.sign({ sub: 'codegen', typ: 'access' }, process.env.INTERNAL_JWT_SECRET!, { expiresIn: '30m' })}`,
-        },
-      },
-    };
+/** The document without its descriptions and deprecation reasons. */
+function withoutDescriptions(document: DocumentNode): DocumentNode {
+  return visit(document, {
+    enter(node: ASTNode) {
+      if (node.kind === Kind.DIRECTIVE && node.name.value === 'deprecated' && node.arguments?.length) {
+        return { ...node, arguments: [] };
+      }
+      if ('description' in node && node.description) return { ...node, description: undefined };
+      return undefined;
+    },
+  });
+}
+
+const source = readFileSync(process.env.CODEGEN_SCHEMA || SNAPSHOT, 'utf8');
 
 const config: CodegenConfig = {
-  schema,
+  // Sorted, as codegen sorts a schema it loads itself, so the outputs do not follow the file's order.
+  schema: lexicographicSortSchema(buildASTSchema(withoutDescriptions(parse(source)))),
   documents: ['**/*.gql'],
   generates: {
     './types/generated/graphql.ts': {
       plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
       config: {
-        documentNodeImport: '../typed-document-node',
+        documentNodeImport: '@/types/typed-document-node',
+        enumsAsConst: true,
+        strictScalars: true,
+        scalars: { DateTime: 'string', JSON: 'unknown' },
       },
     },
     './types/generated/schema.graphql': {

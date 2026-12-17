@@ -43,6 +43,9 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
   }
 
   const { name, url, pushedAt, createdAt, stargazerCount, forkCount, releasesCount, isArchived, rank } = repository;
+  // The API sends null for an unknown date, which date-fns reads as the epoch: kept as it is.
+  const pushed = pushedAt ?? 0;
+  const created = createdAt ?? 0;
 
   const title = type === 'repository' ? name : getRepoName({ name: name ?? '', url });
   // A repository, own or contributed to, opens its page here once it has one; below that, GitHub. A contribution's
@@ -117,7 +120,7 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
             <div className="flex gap-1 items-center text-muted-foreground">
               <Clock className="size-4 shrink-0" aria-hidden />
               <span>
-                updated {formatDistanceToNow(pushedAt, { addSuffix: true })} · age {formatDistanceToNow(createdAt)}
+                updated {formatDistanceToNow(pushed, { addSuffix: true })} · age {formatDistanceToNow(created)}
               </span>
             </div>
           )}

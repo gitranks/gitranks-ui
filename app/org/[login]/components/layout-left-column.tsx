@@ -81,7 +81,10 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ org, children }) =
                 Icon={MapPin}
               />
             )}
-            <ProfileListItem value={`Profile age: ${formatDistanceToNow(org.githubCreatedAt)}`} Icon={Hourglass} />
+            <ProfileListItem
+              value={org.githubCreatedAt && `Profile age: ${formatDistanceToNow(org.githubCreatedAt)}`}
+              Icon={Hourglass}
+            />
             <ProfileListItem
               value={`Updated ${formatDistanceToNow(org.updatedAt, { addSuffix: true })}`}
               Icon={Timer}

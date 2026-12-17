@@ -15,8 +15,9 @@ import { isObject } from '@/utils/is-object';
 import { splitCamelCase } from '@/utils/split-camelcase';
 
 type ProfileTimelineProps = {
-  timeline: TimelineItemType[] | null | undefined;
-  firstSeenAt?: string;
+  /** As the API sends it: `changes` is JSON, read by `changesOf`. */
+  timeline: { createdAt: string; changes: unknown }[] | null | undefined;
+  firstSeenAt?: string | null;
 };
 
 type ProfileTimelineDescriptionProps = {
@@ -47,6 +48,14 @@ const parseChangesetItem = (changesetItem: ChangeItemType) => {
 
   return String(changesetItem);
 };
+
+/** The item's changesets that changed something; anything in the JSON that is not a changeset is skipped. */
+const changesOf = (changes: unknown): [string, ChangeSetItemType][] =>
+  isObject<TimelineItemType['changes']>(changes)
+    ? Object.entries(changes).filter(
+        ([, changeset]) => isObject<ChangeSetItemType>(changeset) && (!!changeset.a || !!changeset.b),
+      )
+    : [];
 
 const ProfileTimelineDescription: FC<ProfileTimelineDescriptionProps> = ({ type, changeset }) => {
   const before = type === 'repoRemoved' ? describeRemovedRepos(changeset) : parseChangesetItem(changeset.b);
@@ -92,11 +101,9 @@ export const ProfileTimeline: FC<ProfileTimelineProps> = ({ timeline, firstSeenA
             <TimelineItem key={item.createdAt}>
               <TimelineTime>{formatted}</TimelineTime>
               <TimelineDescription>
-                {Object.entries(item.changes)
-                  .filter(([, changeset]) => !!changeset.a || !!changeset.b)
-                  .map(([type, changeset]) => (
-                    <ProfileTimelineDescription key={type} type={type} changeset={changeset} />
-                  ))}
+                {changesOf(item.changes).map(([type, changeset]) => (
+                  <ProfileTimelineDescription key={type} type={type} changeset={changeset} />
+                ))}
               </TimelineDescription>
             </TimelineItem>
           );

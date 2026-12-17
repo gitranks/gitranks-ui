@@ -99,7 +99,8 @@ export const badgeDataLoader = async (login: string, params: BadgeV2Params): Pro
   }
 
   const latestSnapshot = getLatestSnapshot(snapshots);
-  const scoreM = latestSnapshot?.[rankingProp];
+  const snapshotScore = latestSnapshot?.[rankingProp];
+  const scoreM = typeof snapshotScore === 'number' ? snapshotScore : undefined;
   const positionM = rankings?.[`${rankingProp}M`];
 
   return { country, position, positionM, score, scoreM, tiers, tierData };

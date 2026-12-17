@@ -1,87 +1,39 @@
-"""
-GitRanks Contribute for the signed-in viewer (the Contribute's overview)
-"""
 type Contribute {
-  """Null until the viewer did something that keeps a row"""
   contributor: Contributor
-
-  """
-  The GitHub access Contribute opens PRs with; known with or without a contributor. Null with an error when it cannot be read now
-  """
   grant: ContributeGrant
-
-  """
-  The viewer's live connections to the MCP server (their own agent), oldest first: personal tokens and clients signed in with OAuth; never a token itself. Null with an error when they cannot be read now
-  """
   mcpTokens: [ContributeMcpToken!]
-
-  """
-  The viewer may connect a key (the preview list holds them, or there is none)
-  """
   previewAllowed: Boolean!
-
-  """
-  The coming-soon providers the viewer asked to hear about, in the order ContributeComingSoonProvider lists them; empty with no contributor
-  """
   providerInterests: [ContributeComingSoonProvider!]!
 }
 
-"""
-The account's access level: STANDARD (the settings as chosen), REDUCED (smaller limits for now) or SUSPENDED (nothing new starts)
-"""
 enum ContributeAccessLevel {
   REDUCED
   STANDARD
   SUSPENDED
 }
 
-"""
-Why the limits are reduced: NEW_ACCOUNT (every new account starts so) or FOLLOW_THROUGH (recent claims ran out)
-"""
 enum ContributeAccessReason {
   FOLLOW_THROUGH
   NEW_ACCOUNT
 }
 
-"""The viewer's work in progress; empty items and runs when nothing runs"""
 type ContributeActivity {
   items: [ContributeActivityItem!]!
-
-  """When GitRanks read it (ISO)"""
   readAt: String!
-
-  """
-  Their agent runs: the live ones oldest first, then the settled ones of the last 10 minutes
-  """
   runs: [ContributeAgentRun!]!
 }
 
-"""One piece of work in progress"""
 type ContributeActivityItem {
-  """Counted progress; null when it cannot be counted"""
   done: Int
-
-  """
-  When it should be done: an estimate (the resolve's: its deadline); null when no time can be promised
-  """
   expectedAt: String
   kind: ContributeActivityKind!
-
-  """
-  One plain line, e.g. "Reading issues from 14 of 20 repos"
-  """
   label: String!
   repos: [ContributeActivityRepo!]!
   startedAt: String!
-
-  """The tabs it shows on"""
   tabs: [ContributeActivityTab!]!
   total: Int
 }
 
-"""
-STACK_RESOLVE (the stack's libraries worked out), FIRST_READS (new repos' issues read for the first time), FIRST_READS_WAITING (new repos waiting their turn in the shared queue), READS_PAUSED (nothing is read while contributing is paused)
-"""
 enum ContributeActivityKind {
   FIRST_READS
   FIRST_READS_WAITING
@@ -89,16 +41,12 @@ enum ContributeActivityKind {
   STACK_RESOLVE
 }
 
-"""One repo of an activity"""
 type ContributeActivityRepo {
   nameWithOwner: String!
   repositoryId: ID!
   stage: ContributeActivityRepoStage!
 }
 
-"""
-Where one repo is: CHECKING (its contribution rules are read first), QUEUED (in the next hourly listing), READING (its issues are being listed), SORTING (its issues are being triaged), READ, WAITING (in the shared queue), PAUSED
-"""
 enum ContributeActivityRepoStage {
   CHECKING
   PAUSED
@@ -109,38 +57,22 @@ enum ContributeActivityRepoStage {
   WAITING
 }
 
-"""A Contribute tab an activity shows on"""
 enum ContributeActivityTab {
   ISSUES
   OVERVIEW
   SETTINGS
 }
 
-"""The agent of an MCP attempt, as it reported itself (unverified)"""
 type ContributeAgent {
-  """The model, as reported"""
   model: String
   name: ContributeAgentName!
 }
 
-"""
-Whether the viewer's own agent has called: the connect page polls it. For a viewer not onboarded when the page opened, connected once onboardedAt is set (token use does not count: a sign-in is used at Allow, before the agent's first call); for one onboarded before, once tokenUsedAt is set
-"""
 type ContributeAgentConnected {
-  """
-  ISO time when a path first worked (a stored key, or their agent's first call), as stored; null until then
-  """
   onboardedAt: String
-
-  """
-  ISO time of the last use of the watched connection: the viewer's own live token `tokenId`, or, with `since` and no `tokenId`, the latest sign-in connection used after `since`. Null when not used, not asked, or not the viewer's
-  """
   tokenUsedAt: String
 }
 
-"""
-The agent an MCP attempt reported: claude-code, codex, cursor, gemini-cli, copilot, aider, cline, antigravity or other
-"""
 enum ContributeAgentName {
   AIDER
   ANTIGRAVITY
@@ -153,66 +85,31 @@ enum ContributeAgentName {
   OTHER
 }
 
-"""
-One of the viewer's agent runs: live, or settled in the last 10 minutes
-"""
 type ContributeAgentRun {
-  """
-  An agent works on it now; false while it waits (queued, the autopilot hour) or settled
-  """
   active: Boolean!
   attemptId: ID!
-
-  """WAITING_FOR_YOU: when the autopilot submits"""
   autosubmitAt: String
-
-  """A hosted run's cap; null for the viewer's own agent"""
   budgetUsd: Float
-
-  """
-  Seconds from the start (the queueing while queued) to the settle, or to readAt
-  """
   elapsedSeconds: Int!
   endReason: ContributeAttemptEndReason
   kind: ContributeAttemptKind!
-
-  """
-  One plain line, e.g. "Running checks", "Queued, 2nd in line"
-  """
   label: String!
-
-  """The viewer's own agent: its last call naming the attempt"""
   lastCallAt: String
-
-  """The latest line of its timeline"""
   latestEvent: ContributeAttemptEvent
   nameWithOwner: String
-
-  """The issue"""
   number: Int!
   phase: ContributeAgentRunPhase!
   prUrl: String
-
-  """Its place among the queued first attempts by queueing time"""
   queuePosition: Int
   queuedAt: String!
   runner: ContributeAttemptRunner!
-
-  """When it settled; null while live"""
   settledAt: String
-
-  """A hosted run's spend so far; null for the viewer's own agent"""
   spendUsd: Float
-
-  """When the agent started; null while queued"""
   startedAt: String
   state: ContributeAttemptState!
   title: String
 }
 
-"""
-Where an agent run is: QUEUED, CHECKING_ISSUE, WORKING, ADDRESSING_REVIEW (a follow-up), RUNNING_CHECKS, WAITING_FOR_YOU (the autopilot submits unless the viewer stops it), SUBMITTING; settled: READY (the review), DONE (the PR opened, or a follow-up pushed), STOPPED
-"""
 enum ContributeAgentRunPhase {
   ADDRESSING_REVIEW
   CHECKING_ISSUE
@@ -226,131 +123,50 @@ enum ContributeAgentRunPhase {
   WORKING
 }
 
-"""One attempt: an agent session on one issue, and what came of it"""
 type ContributeAttempt {
-  """An MCP attempt: its agent, once it submitted"""
   agent: ContributeAgent
   approvedAt: String
   attemptId: ID!
-
-  """Submitted (or to be) by autopilot, not approved by the viewer"""
   autopilot: Boolean!
-
-  """
-  pending_autosubmit: when autopilot submits it unless the viewer stops it
-  """
   autosubmitAt: String
   budgetUsd: Float!
-
-  """An MCP attempt sent back to the agent: the viewer’s note"""
   changesRequested: ContributeChangesRequested
-
-  """
-  A no-go decided at the check's budget or time limit (decided), or reached by it with no verdict; null otherwise
-  """
   checkLimit: ContributeCheckLimit
-
-  """Our checks in one word; null before"""
   checkStatus: ContributeCheckStatusView
-
-  """Null until the checks ran"""
   checksPassed: Boolean
-
-  """
-  contributeAttempts: a first attempt's repo conventions (its CLA: signComment, signUrl); null when unread
-  """
   conventions: ContributeRepoConventions
   costUsd: Float!
   createdAt: String!
-
-  """A fixed code, or the agent's no-go reason"""
   endDetail: String
   endReason: ContributeAttemptEndReason
-
-  """A follow-up: the PR it works on"""
   followUpOf: ContributeFollowUpOf
-
-  """
-  contributeAttempts: where a follow-up's run stands (READING, FIXING, CHECKS, READY); null for a first attempt, once past its review, or elsewhere
-  """
   followUpStep: ContributeFollowUpStep
-
-  """A first attempt with a PR: the PR's rounds"""
   followUps: ContributeFollowUps
-
-  """The issue's GitHub node id"""
   issueId: String!
   kind: ContributeAttemptKind!
-
-  """
-  An MCP attempt at work: until when the agent holds the issue without another call
-  """
   leaseUntil: String
   model: ContributeModel
   nameWithOwner: String
-
-  """
-  The open PR needs the viewer (a first attempt): changes requested, a comment, a failing check
-  """
   needsYou: ContributeNeedsYou
-
-  """The issue's number"""
   number: Int!
-
-  """An MCP attempt's PR: through the review, or by hand"""
   openedBy: ContributeOpenedBy
-
-  """A first attempt: the last fix sent to its open PR"""
   prFix: ContributePrFix
-
-  """
-  contributeAttempts: what its open PR fails of them, with the fixes; null when not open or unread
-  """
   prIssues: [ContributePrConventionIssue!]
-
-  """Null until the PR opened"""
   pullRequest: ContributeAttemptPullRequest
   repositoryId: String!
-
-  """
-  When it last reached the review: its 7 days run from it. Set again by a bounce back to the review and by autopilot's veto; null before the first review
-  """
   reviewAt: String
-
-  """
-  review: why autopilot left it for the viewer (no_email, notice_late, autopilot_off, vetoed, override: a run the viewer forced past a no-go, theirs to approve; the holds: beginner_issue, issue_unread, repo_manual_only); null for any other review
-  """
   reviewReason: String
-
-  """
-  A hold's source beside reviewReason: the beginner label as the repo names it, or the rule's file; else null
-  """
   reviewReasonSource: String
-
-  """
-  contributeAttempts: a follow-up's own round (run N, its tallies); null elsewhere
-  """
   round: ContributeFollowUpRound
   runner: ContributeAttemptRunner!
-
-  """
-  An MCP attempt in review: how many more times it may be sent back (0 otherwise)
-  """
   sendBacksLeft: Int!
   state: ContributeAttemptState!
-
-  """Null before the approval"""
   submit: ContributeAttemptSubmit
-
-  """The issue's title; null before the session started"""
   title: String
   updatedAt: String!
-
-  """The issue's page on GitHub"""
   url: String
 }
 
-"""The PR's title and body as the viewer approved them"""
 type ContributeAttemptApproval {
   at: String!
   body: String!
@@ -359,13 +175,11 @@ type ContributeAttemptApproval {
 }
 
 type ContributeAttemptCheck {
-  """The paths or the count that failed it"""
   detail: String
   name: ContributeAttemptCheckName!
   passed: Boolean!
 }
 
-"""One of our checks"""
 enum ContributeAttemptCheckName {
   BINARY_FILES
   CI_CONFIG
@@ -381,209 +195,78 @@ enum ContributeAttemptCheckName {
   WORKFLOW_PATHS
 }
 
-"""The session's cost at list price on the viewer's key, split (USD)"""
 type ContributeAttemptCost {
-  """The go/no-go phase"""
   goNoGoUsd: Float!
-
-  """Session running time (part of the total)"""
   runtimeUsd: Float!
   totalUsd: Float!
   workUsd: Float!
 }
 
-"""
-One attempt for the review screen: the diff, the result, the checks, the cost, the timeline
-"""
 type ContributeAttemptDetail {
-  """An MCP attempt: its agent, once it submitted"""
   agent: ContributeAgent
   approval: ContributeAttemptApproval
   approvedAt: String
   attemptId: ID!
-
-  """Submitted (or to be) by autopilot, not approved by the viewer"""
   autopilot: Boolean!
-
-  """
-  pending_autosubmit: when autopilot submits it unless the viewer stops it
-  """
   autosubmitAt: String
-
-  """
-  The run's brief: the work's, else a no-go's reason; null when the run gave none
-  """
   brief: String
   budgetUsd: Float!
-
-  """An MCP attempt sent back to the agent: the viewer’s note"""
   changesRequested: ContributeChangesRequested
-
-  """
-  A no-go decided at the check's budget or time limit (decided), or reached by it with no verdict; null otherwise
-  """
   checkLimit: ContributeCheckLimit
-
-  """Our checks in one word; null before"""
   checkStatus: ContributeCheckStatusView
   checks: [ContributeAttemptCheck!]!
-
-  """Null until the checks ran"""
   checksPassed: Boolean
-
-  """
-  The claim's check, step by step, oldest first; empty for a claim checked without steps
-  """
   claimSteps: [ContributeClaimStep!]!
-
-  """
-  A first attempt's repo conventions (what the PR form checks); null for a follow-up or when unread
-  """
   conventions: ContributeRepoConventions
   cost: ContributeAttemptCost!
   costUsd: Float!
   createdAt: String!
-
-  """
-  The repo requires a DCO sign-off on every commit: the review asks for it (or the standing consent gives it). False: nothing is asked and the commits are not signed off
-  """
   dcoRequired: Boolean!
-
-  """A fixed code, or the agent's no-go reason"""
   endDetail: String
   endReason: ContributeAttemptEndReason
   events: [ContributeAttemptEvent!]!
-
-  """A follow-up: the PR it works on"""
   followUpOf: ContributeFollowUpOf
-
-  """
-  contributeAttempts: where a follow-up's run stands (READING, FIXING, CHECKS, READY); null for a first attempt, once past its review, or elsewhere
-  """
   followUpStep: ContributeFollowUpStep
-
-  """A first attempt with a PR: the PR's rounds"""
   followUps: ContributeFollowUps
-
-  """The session's latest go/no-go"""
   goNoGo: ContributeGoNoGo
-
-  """The issue's GitHub node id"""
   issueId: String!
   kind: ContributeAttemptKind!
-
-  """
-  An MCP attempt at work: until when the agent holds the issue without another call
-  """
   leaseUntil: String
   model: ContributeModel
   nameWithOwner: String
-
-  """
-  The open PR needs the viewer (a first attempt): changes requested, a comment, a failing check
-  """
   needsYou: ContributeNeedsYou
-
-  """
-  A first attempt without a PR on an issue labelled first-timers-only or newcomers: the label as the repo names it; null otherwise, and when GitHub could not be asked
-  """
   newcomersLabel: String
-
-  """The issue's number"""
   number: Int!
-
-  """An MCP attempt's PR: through the review, or by hand"""
   openedBy: ContributeOpenedBy
-
-  """The patch (git format-patch text)"""
   patch: String
-
-  """The PR's description as a fix last set it; null while none did"""
   prBody: String
-
-  """
-  The commits carry the gitranks bot's co-author (not on a repo that bans AI trailers). Null before the approval
-  """
   prCoAuthored: Boolean
   prFix: ContributePrFix
-
-  """
-  What the PR's body gets after the approved text, as Markdown: the repo's disclosure sentence once the approval took it, then the footer (two lines). Before the approval, the footer in the viewer’s name
-  """
   prFooter: String!
-
-  """What its open PR fails of them, with the fixes"""
   prIssues: [ContributePrConventionIssue!]!
-
-  """The PR's title as last set (the approval's, then a retitle's)"""
   prTitle: String
-
-  """
-  Proof from the viewer's own agent: a bot's ask and the newest proof; null when neither
-  """
   proof: ContributeProof
-
-  """Null until the PR opened"""
   pullRequest: ContributeAttemptPullRequest
   readiness: ContributeRepoReadiness
-
-  """The PR's reply drafts (a follow-up: the ones it wrote), oldest first"""
   replyDrafts: [ContributeReplyDraft!]!
-
-  """
-  The repository's rules for AI contributions, in its own words where it wrote them, and the size limits this attempt runs under there; null when not known
-  """
   repoRules: ContributeRepoRules
   repositoryId: String!
   result: ContributeAttemptResult
-
-  """
-  What retryAttempt would do with this stop, once: BOOST (the check ran out: twice its budget) or OVERRIDE (a no-go that is a judgement: a new run told the viewer overrode it). Null when it can't be tried again
-  """
   retry: ContributeRetry
-
-  """
-  When it last reached the review: its 7 days run from it. Set again by a bounce back to the review and by autopilot's veto; null before the first review
-  """
   reviewAt: String
-
-  """
-  A first attempt's open PR: its review threads waiting for an answer, between rounds
-  """
   reviewFeedback: ContributeReviewFeedback
-
-  """
-  review: why autopilot left it for the viewer (no_email, notice_late, autopilot_off, vetoed, override: a run the viewer forced past a no-go, theirs to approve; the holds: beginner_issue, issue_unread, repo_manual_only); null for any other review
-  """
   reviewReason: String
-
-  """
-  A hold's source beside reviewReason: the beginner label as the repo names it, or the rule's file; else null
-  """
   reviewReasonSource: String
-
-  """A follow-up's own round"""
   round: ContributeFollowUpRound
   runner: ContributeAttemptRunner!
-
-  """
-  An MCP attempt in review: how many more times it may be sent back (0 otherwise)
-  """
   sendBacksLeft: Int!
   state: ContributeAttemptState!
-
-  """Null before the approval"""
   submit: ContributeAttemptSubmit
-
-  """The issue's title; null before the session started"""
   title: String
   updatedAt: String!
-
-  """The issue's page on GitHub"""
   url: String
 }
 
-"""Why an attempt stopped or was discarded"""
 enum ContributeAttemptEndReason {
   BUDGET
   CANCELLED
@@ -603,53 +286,34 @@ enum ContributeAttemptEndReason {
   USER
 }
 
-"""One change on the attempt's timeline"""
 type ContributeAttemptEvent {
   at: String!
-
-  """A fixed code or a short note of ours"""
   detail: String
   state: ContributeAttemptState!
 }
 
-"""A first attempt, or a follow-up"""
 enum ContributeAttemptKind {
   FIRST
   FOLLOW_UP
 }
 
-"""An attempt's pull request, as the last sync read it"""
 type ContributeAttemptPullRequest {
   checks: ContributeChecksState
   closedAt: String
   mergedAt: String
   number: Int!
   openedAt: String!
-
-  """The PR's GitHub node id"""
   prId: ID!
   reviewDecision: ContributeReviewDecision
   state: ContributePrState!
-
-  """When the PR sync last read it"""
   syncedAt: String
   url: String!
 }
 
-"""The agent's result.json, checked and cut to size"""
 type ContributeAttemptResult {
-  """
-  The run's brief for the viewer: what it checked, what it found, what it changed or why nothing
-  """
   brief: String
   filesChanged: [String!]!
-
-  """The agent's PR body, following the repo's template"""
   prBody: String
-
-  """
-  The PR title the agent proposed, following the repo's title rule (the form's default)
-  """
   prTitle: String
   risk: ContributeRiskLevel
   riskNotes: String
@@ -658,17 +322,11 @@ type ContributeAttemptResult {
   verdict: ContributeAttemptVerdict
 }
 
-"""
-Who does an attempt's work: a hosted session on the viewer's key, or their own agent through the MCP server
-"""
 enum ContributeAttemptRunner {
   MANAGED_AGENTS
   MCP
 }
 
-"""
-An attempt's state: queued, claiming, running, checks, review, submitting, pr_open and on; or how it ended
-"""
 enum ContributeAttemptState {
   CHECKS
   CLAIMING
@@ -686,56 +344,26 @@ enum ContributeAttemptState {
   SUBMITTING
 }
 
-"""A submission (fork, sync, push, PR), from the approval on"""
 type ContributeAttemptSubmit {
   branch: String
-
-  """The fork's owner/name once made"""
   fork: String
-
-  """fork: GitHub is still making the fork (it can take minutes)"""
   forkPending: Boolean
-
-  """
-  Set after a bounce back to review (approve again), or while a step is tried again
-  """
   lastError: ContributeSubmitError
-
-  """A step that failed for a passing reason is sent again at this time"""
   retryAt: String
   step: ContributeSubmitStep!
-
-  """
-  When the current step started (the approval while queued); null when not known
-  """
   stepStartedAt: String
-
-  """
-  The write steps run so far, in their order; a skipped one (the sync of an own repo) is absent
-  """
   steps: [ContributeSubmitStepTime!]
-
-  """
-  waiting_cap: when the next UTC day starts and the submission goes on (the day's cap of PRs)
-  """
   waitUntil: String
 }
 
 type ContributeAttemptTest {
   command: String!
-
-  """
-  'fail': a red-before-fix proof (the new test without the fix), which must fail
-  """
   expect: String
-
-  """The command could not run at all (dependencies, a toolchain)"""
   notRun: Boolean
   output: String
   passed: Boolean!
 }
 
-"""The agent's verdict on its work"""
 enum ContributeAttemptVerdict {
   DONE
   NO_GO
@@ -743,46 +371,22 @@ enum ContributeAttemptVerdict {
 }
 
 type ContributeAutopilot {
-  """
-  Autopilot is open on our side. False: it is coming, and turning the setting on answers CONFLICT
-  """
   available: Boolean!
   closedUnmergedStreak: Int!
-
-  """When 2 closed-unmerged PRs in a row last locked it"""
   lockedAt: String
   mergedCount: Int!
-
-  """Merged PRs still needed to unlock it; 0 when unlocked"""
   mergedToUnlock: Int!
-
-  """
-  Where the email before each autopilot submission goes, masked; null when none is known, and then turning the setting on answers CONFLICT
-  """
   noticeTo: String
   unlocked: Boolean!
 }
 
-"""
-A contributor a maintainer blocked: no more GitRanks pull requests from them in the repository
-"""
 type ContributeBlockedContributor {
-  """The login of the maintainer who blocked them"""
   by: String!
-
-  """The report that blocked them: what undoContributePrAction takes"""
   feedbackId: ID!
-
-  """Null once they deleted their GitRanks Contribute data"""
   login: String
-
-  """When they were blocked (ISO)"""
   since: String!
 }
 
-"""
-ATTEMPTS (an attempt's state, timeline or PR), FEED (the issues for the viewer computed again), ISSUES (an issue's availability may have moved: a claim, a release, an attempt, a drop), SET (the list or a repo of it), SETTINGS (settings, plan, key, status), ACTIVITY (work in progress started or ended)
-"""
 enum ContributeChangeArea {
   ACTIVITY
   ATTEMPTS
@@ -792,63 +396,35 @@ enum ContributeChangeArea {
   SETTINGS
 }
 
-"""A changelog file, changesets (`.changeset/*.md`) or news fragments"""
 enum ContributeChangelogKind {
   CHANGESETS
   FILE
   FRAGMENTS
 }
 
-"""The changelog PRs to the repo edit"""
 type ContributeChangelogRule {
   kind: ContributeChangelogKind!
-
-  """`CHANGELOG.md`, `.changeset/`, `changelog.d/`"""
   path: String!
-
-  """Most PRs edit it, a check checks it, or the docs ask for it"""
   required: Boolean!
   source: String!
 }
 
-"""
-What moved for the viewer since a version: one cheap read, no GitHub call
-"""
 type ContributeChanges {
-  """A long read may be running: poll faster, and read contributeActivity"""
   activity: Boolean!
-
-  """
-  The areas changed since `since`; none without one, every area when `since` is ahead
-  """
   changed: [ContributeChangeArea!]!
-
-  """The version now, opaque: send it back as `since`"""
   version: String!
 }
 
-"""The viewer's note when they sent an MCP attempt back to their agent"""
 type ContributeChangesRequested {
   at: String!
   note: String!
 }
 
-"""
-The go/no-go check's limit a no-go was decided at, or reached with no verdict
-"""
 type ContributeCheckLimit {
-  """
-  The agent wrote its verdict when told to wrap up; false: no verdict by the limit
-  """
   decided: Boolean!
-
-  """budget or time"""
   limit: String!
 }
 
-"""
-Our checks in one word: passed, failed (a test failed), not_run (the tests could not run), blocked (a rail failed)
-"""
 enum ContributeCheckStatus {
   BLOCKED
   FAILED
@@ -856,13 +432,11 @@ enum ContributeCheckStatus {
   PASSED
 }
 
-"""Our checks in one word, and what to tell the viewer"""
 type ContributeCheckStatusView {
   note: String!
   status: ContributeCheckStatus!
 }
 
-"""The PR head's check rollup"""
 enum ContributeChecksState {
   ERROR
   EXPECTED
@@ -871,56 +445,25 @@ enum ContributeChecksState {
   SUCCESS
 }
 
-"""
-How GitRanks knows a CLA fails on the gitranks[bot] co-author: named (the CLA bot names it alone unsigned), counted (the CLA counts co-authors, or names the viewer too)
-"""
 enum ContributeClaCoAuthor {
   COUNTED
   NAMED
 }
 
-"""An agreement the repo's PRs sign: a CLA, or a DCO signed like one"""
 type ContributeClaRule {
-  """`CLA` or `DCO`; null when not known (then a CLA)"""
   agreement: String
-
-  """The check's name on the PR"""
   check: String!
-
-  """
-  The comment that signs it, word for word, posted on the PR by its author; null when signed elsewhere
-  """
   signComment: String
-
-  """
-  Where to sign, when the check links it; for a comment signature, the document to read
-  """
   signUrl: String
 }
 
-"""
-One step of the claim's check, as the attempt's page shows it while it is starting
-"""
 type ContributeClaimStep {
   at: String!
-
-  """
-  The step's key: a phase of the check (issue, repoDue, policy, conventions, repoRules) or verdict
-  """
   key: String!
-
-  """
-  running, done or failed (a failed repository read lets the claim go on)
-  """
   state: String!
-
-  """What the check is doing, in words for the contributor"""
   words: String!
 }
 
-"""
-The Claude plan the credits come from (MAX_5X is Max, MAX_20X is Ultra)
-"""
 enum ContributeClaudePlan {
   CREDITS
   MAX_5X
@@ -929,9 +472,6 @@ enum ContributeClaudePlan {
   TEAM_STANDARD
 }
 
-"""
-A provider shown as coming soon, whose "Notify me" is noteProviderInterest
-"""
 enum ContributeComingSoonProvider {
   CHATGPT
   COPILOT
@@ -946,46 +486,20 @@ enum ContributeComingSoonProvider {
   XAI
 }
 
-"""
-A key a repository can set in its .github/gitranks.yml, and what it takes
-"""
 type ContributeConfigKey {
   key: String!
-
-  """
-  The kind of value it takes: one of onOff, yesNo, allowedOff, int, tier, contact
-  """
   kind: String!
-
-  """
-  Whether GitRanks applies it now; a key that is not live has no effect yet
-  """
   live: Boolean!
-
-  """A whole-number key: its greatest value"""
   max: Int
-
-  """What it does"""
   meaning: String!
-
-  """A whole-number key: its least value"""
   min: Int
-
-  """
-  Whether it can be set on the maintainers page too, not only in the file
-  """
   page: Boolean!
-
-  """The values it takes, in words"""
   values: String!
 }
 
 type ContributeConnectKeyResult {
-  """The stored key, when it was stored"""
   credential: ContributeCredential
   result: ContributeConnectResult!
-
-  """rate_limited: try again after this many seconds"""
   retryAfterSec: Int
 }
 
@@ -996,15 +510,11 @@ input ContributeConnectLimitsInput {
   weekCapUsd: Float
 }
 
-"""
-The pace a key connect sets: spread across the month, or as fast as the caps allow
-"""
 enum ContributeConnectPace {
   EVEN
   FAST
 }
 
-"""A key connect's outcome"""
 enum ContributeConnectResult {
   CONNECTED
   EXHAUSTED
@@ -1016,121 +526,66 @@ enum ContributeConnectResult {
   UNAVAILABLE
 }
 
-"""One of the viewer's PRs opened through Contribute"""
 type ContributeContribution {
   agent: ContributeAgent
   attemptId: ID!
-
-  """
-  The repo's conventions (its CLA: signComment, signUrl); null when unread
-  """
   conventions: ContributeRepoConventions
-
-  """The attempt's session cost at list price on the viewer's key"""
   costUsd: Float!
   followUps: ContributeFollowUps!
   issueId: String!
   issueNumber: Int!
   nameWithOwner: String
-
-  """The open PR needs the viewer"""
   needsYou: ContributeNeedsYou
-
-  """An MCP attempt: through the review, or by hand"""
   openedBy: ContributeOpenedBy
-
-  """The last fix sent to its open PR"""
   prFix: ContributePrFix
-
-  """
-  What its open PR fails of them, with the fixes; null when not open or unread
-  """
   prIssues: [ContributePrConventionIssue!]
-
-  """
-  Proof from the viewer's own agent: a bot's ask and the newest proof; null when neither
-  """
   proof: ContributeProof
   pullRequest: ContributeAttemptPullRequest!
   repositoryId: String!
   runner: ContributeAttemptRunner!
-
-  """The PR's title as approved"""
   title: String
 }
 
 type ContributeContributionTotals {
   closed: Int!
-
-  """What the sessions behind every PR cost"""
   costUsd: Float!
   merged: Int!
   open: Int!
-
-  """The distinct repos of the merged PRs"""
   reposHelped: Int!
 }
 
-"""
-My contributions: the viewer's PRs, newest first, and the totals of all of them
-"""
 type ContributeContributions {
   items: [ContributeContribution!]!
   totals: ContributeContributionTotals!
 }
 
-"""A connected key: never the key, only its last 4"""
 type ContributeCredential {
-  """Until when an exhausted or limit_reached key waits"""
   blockedUntil: String
   checkedAt: String!
   last4: String!
-
-  """A fixed code of the last refusal, never the provider's message"""
   lastError: String
   orgId: String
   provider: ContributeLiveProvider!
-
-  """
-  Our environment and agents exist on the key; else the next attempt makes them
-  """
   ready: Boolean!
   state: ContributeKeyState!
   workspaceId: String
 }
 
-"""
-The day's cap on newly shown issues: every issue shown once today stays on the list; new ones stop at the limit until 00:00 UTC
-"""
 type ContributeDailyCap {
-  """The most new issues the account is shown in a UTC day"""
   limit: Int!
-
-  """
-  True once no new issue can be shown today: the list ends with what was already shown
-  """
   reached: Boolean!
 }
 
-"""
-DCO sign-off, only on a repo that requires it: asked on each such PR, or a standing consent
-"""
 enum ContributeDcoMode {
   ASK
   STANDING
 }
 
 type ContributeDeleteDataResult {
-  """GitRanks Contribute held rows on the viewer, now deleted"""
   deleted: Boolean!
-
-  """
-  The GitHub grant was deleted and revoked, or there was none; else revoke the app on GitHub
-  """
   grantRevoked: Boolean!
 }
 
-"""The main model's effort"""
 enum ContributeEffort {
   HIGH
   LOW
@@ -1139,124 +594,68 @@ enum ContributeEffort {
   XHIGH
 }
 
-"""
-GitRanks email for the viewer: review reminders and other updates from Contribute
-"""
 type ContributeEmail {
-  """
-  False once they unsubscribed, by an email’s one-click link or in Settings
-  """
   on: Boolean!
-
-  """Where it goes, masked; null when no address is known"""
   to: String
 }
 
-"""
-When the viewer's list of issues was last computed: the matching page and the first issue step poll it and read the list once it moves
-"""
 type ContributeFeedComputedAt {
-  """ISO time of the last compute; null before the first"""
   computedAt: String
 }
 
 input ContributeFeedbackContextInput {
-  """Left out: the viewer's own mode"""
   mode: ContributeSetMode
-
-  """A failed repo's reasons"""
   reasons: [ContributeSetReason!]
-
-  """A repo, as owner/name"""
   repo: String
 }
 
-"""A review thread waiting for an answer on the PR"""
 type ContributeFeedbackThread {
   author: String
   bot: Boolean!
-
-  """Its first comment's node id: what startFollowUp's commentIds name"""
   commentId: ID!
   createdAt: String
-
-  """The comment as one plain line"""
   excerpt: String!
-
-  """The viewer ignored it in an earlier round"""
   ignored: Boolean!
   line: Int
   path: String
-
-  """The thread's node id"""
   threadId: ID!
   url: String
 }
 
-"""What the feedback is about: GATES, MODES or OTHER"""
 enum ContributeFeedbackTopic {
   GATES
   MODES
   OTHER
 }
 
-"""The PR a follow-up works on, and the first attempt that opened it"""
 type ContributeFollowUpOf {
   attemptId: ID!
   number: Int!
   prId: ID!
-
-  """The viewer's note to its agent"""
   reason: String
-
-  """How it started: autopilot, recommended or own; null on an older run"""
   trigger: String
   url: String!
 }
 
-"""
-One follow-up run: who started it, what it pushed, its threads’ outcomes, the replies posted
-"""
 type ContributeFollowUpRound {
   at: String!
   attemptId: ID!
-
-  """Who started it: user or autopilot"""
   by: String!
-
-  """What it cost so far, at list price on the viewer’s key (USD)"""
   costUsd: Float!
-
-  """Replies it drafted, posted or not (the dismissed left out)"""
   drafted: Int
   endReason: ContributeAttemptEndReason
   fixed: Int!
   needsYou: Int!
-
-  """The PR head after its push"""
   pushedSha: String
-
-  """The viewer's note to its agent"""
   reason: String
-
-  """Replies posted"""
   replied: Int!
-
-  """Threads resolved"""
   resolved: Int!
   round: Int!
   skipped: Int!
   state: ContributeAttemptState!
-
-  """
-  How it started: autopilot, recommended (signals were waiting) or own; null on an older run
-  """
   trigger: String
 }
 
-"""
-Where a follow-up's run stands: reading (the comments, or deciding), fixing (the work sent), checks (ours), ready (for the viewer)
-"""
 enum ContributeFollowUpStep {
   CHECKS
   FIXING
@@ -1264,70 +663,31 @@ enum ContributeFollowUpStep {
   READY
 }
 
-"""
-A PR's follow-up runs: no cap on the viewer's own; autopilot starts at most autopilotMax, and none after the viewer's
-"""
 type ContributeFollowUps {
   autopilotMax: Int!
   autopilotRuns: Int!
-
-  """The follow-up under way"""
   currentAttemptId: ID
-
-  """Each round so far, oldest first"""
   history: [ContributeFollowUpRound!]
-
-  """
-  When the last run that pushed commits ended; null before one did. Until pullRequest.syncedAt passes it, the PR’s signals are from before that push: nothing is recommended, and the PR reads as “Run N pushed · reading the pull request again”
-  """
   lastEndedAt: String
-
-  """Runs the viewer started"""
   manualRuns: Int!
-
-  """Open, none under way, and signals a run can act on wait"""
   recommended: Boolean!
-
-  """Runs so far"""
   used: Int!
 }
 
-"""
-A hosted session's go/no-go: its verdict and whole reason, and the cap it was written at
-"""
 type ContributeGoNoGo {
   at: String!
-
-  """budget or time when written at the check’s cap"""
   decidedAtLimit: String
-
-  """
-  A follow-up's no-go: what only the viewer can do next, one sentence the agent wrote (plain text, never markup or a link); null when it left nothing for them
-  """
   forYou: String
   reason: String!
-
-  """
-  A no-go's release (taken, closed, already_fixed, …): taken shows the warning by the retry. Null for a go, on an older run, or when the agent gave none
-  """
   release: String
-
-  """go or no_go"""
   verdict: String!
 }
 
-"""The GitHub access Contribute opens PRs with"""
 type ContributeGrant {
-  """The viewer granted it, and has not revoked it"""
   connected: Boolean!
-
-  """The GitHub login it was granted as; null when not connected"""
   login: String
 }
 
-"""
-What a maintainer liked in a pull request opened through GitRanks Contribute
-"""
 enum ContributeHelpedLike {
   ANSWERED_REVIEW
   FOLLOWED_RULES
@@ -1336,62 +696,31 @@ enum ContributeHelpedLike {
   SOLVED_WELL
 }
 
-"""A repo on the ignore list: no add, preset or resolve brings it back"""
 type ContributeIgnoredRepo {
-  """When it was ignored"""
   at: String!
   nameWithOwner: String!
   repositoryId: ID!
 }
 
-"""One recommended issue: what an "Issues for you" card shows"""
 type ContributeIssue {
-  """
-  A label keeps the issue for first-time contributors (first-timers-only, newcomers); information only
-  """
   forNewcomers: Boolean!
-
-  """The issue's GitHub node id"""
   issueId: ID!
   kind: ContributeIssueKind
   labels: [String!]!
   language: ContributeLanguage
   nameWithOwner: String!
   number: Int!
-
-  """Its place in the stored list, 1 the best"""
   rank: Int!
-
-  """
-  The repository's rules for AI contributions, in our words; null when not known
-  """
   repoRules: ContributeIssueRepoRules
-
-  """The repository's GitHub node id"""
   repositoryId: String!
-
-  """The match, 0 to 1"""
   score: Float!
-
-  """Null when the issue was never sized"""
   size: ContributeIssueSize
-
-  """
-  0: an issue of the active set (every issue in the all mode); 1: a fallback issue outside the list, shown after every tier 0 one (rank already orders them)
-  """
   tier: Int!
-
-  """The issue's title; null when GitHub could not be asked"""
   title: String
-
-  """The issue's page on GitHub"""
   url: String!
-
-  """Why this issue, as one line"""
   why: String!
 }
 
-"""An issue kind to ask for"""
 enum ContributeIssueKind {
   BUG
   DOCS
@@ -1401,76 +730,37 @@ enum ContributeIssueKind {
   TESTS
 }
 
-"""A page of the recommended issues, best first"""
 type ContributeIssuePage {
-  """When the list was last computed; null before the first time"""
   computedAt: String
-
-  """
-  The day's cap on new issues; null while under 80% of it, so a normal day shows nothing
-  """
   dailyCap: ContributeDailyCap
-
-  """
-  Can hold fewer than first: new issues past the daily cap are left off the page
-  """
   items: [ContributeIssue!]!
-
-  """
-  The next page's after; null on the last page, and once only issues past the daily cap remain
-  """
   next: String
-
-  """
-  The issues the filter lets through, as of the last compute: it can count a few cards a page leaves off (their repo left the pool since), so treat it as approximate
-  """
   total: Int!
 }
 
-"""One of a repository's rules for AI contributions, in our words"""
 type ContributeIssueRepoRule {
   kind: ContributeRepoRuleKind!
-
-  """
-  Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown
-  """
   source: ContributePrIssueSource
-
-  """The rule in plain words"""
   text: String!
 }
 
-"""A repository's rules for AI contributions, as an issue card shows them"""
 type ContributeIssueRepoRules {
-  """Empty when the repository sets none"""
   lines: [ContributeIssueRepoRule!]!
-
-  """
-  A person reviews and submits every pull request there: autopilot never does
-  """
   manualOnly: Boolean!
 }
 
-"""An issue size"""
 enum ContributeIssueSize {
   L
   M
   S
 }
 
-"""
-One shown issue as it is now, for the Issues list and Up next to drop taken cards live
-"""
 type ContributeIssueStatus {
-  """With CLAIMED_BY_YOU: your newest attempt on it"""
   attemptId: ID
   issueId: ID!
   status: ContributeIssueStatusValue!
 }
 
-"""
-An issue as it is now: AVAILABLE, CLAIMED_BY_YOU (an attempt of yours on it, any but a lost claim: it belongs in My contributions) or TAKEN (someone else's at work or with a PR, a live claim, or closed)
-"""
 enum ContributeIssueStatusValue {
   AVAILABLE
   CLAIMED_BY_YOU
@@ -1483,9 +773,6 @@ input ContributeIssuesFilter {
   maxSize: ContributeIssueSize
 }
 
-"""
-A key: valid, invalid (deleted or wrong), exhausted (until the renewal day), limit_reached (until the 1st)
-"""
 enum ContributeKeyState {
   EXHAUSTED
   INVALID
@@ -1493,7 +780,6 @@ enum ContributeKeyState {
   VALID
 }
 
-"""A language the pool holds issues in"""
 enum ContributeLanguage {
   GO
   JAVA
@@ -1504,97 +790,54 @@ enum ContributeLanguage {
   RUST
 }
 
-"""
-The Contribute ledger: every pull request Contribute users opened, and how it ended
-"""
 type ContributeLedger {
-  """Null once the ledger is public"""
   preview: ContributeLedgerPreview
-
-  """When it was read (ISO)"""
   readAt: String!
-
-  """The newest 50"""
   recent: [ContributeLedgerPr!]!
-
-  """Newest pull request first, 200 at most"""
   repos: [ContributeLedgerRepo!]!
   saidNo: ContributeLedgerSaidNoCounts!
   totals: ContributeLedgerTotals!
-
-  """Oldest first, 26 at most"""
   weeks: [ContributeLedgerWeek!]!
 }
 
-"""The newest ended pull request of one state"""
 type ContributeLedgerLatest {
-  """When it was merged or closed (ISO)"""
   at: String!
-
-  """owner/name"""
   repo: String!
 }
 
-"""A ledger pull request"""
 type ContributeLedgerPr {
-  """Merged or closed at (ISO)"""
   endedAt: String
   number: Int!
-
-  """ISO"""
   openedAt: String!
-
-  """owner/name"""
   repo: String!
   state: ContributeLedgerState!
   title: String!
-
-  """The pull request on GitHub"""
   url: String!
 }
 
-"""
-Only while the ledger is not public: the bar that opens it, and where it stands
-"""
 type ContributeLedgerPreview {
   goalMerged: Int!
   goalPeopleBesides: Int!
   goalPrs: Int!
   merged: Int!
-
-  """People with a ledger pull request, the viewer left out"""
   peopleBesides: Int!
   prs: Int!
 }
 
-"""One repository’s ledger pull requests, and whether it takes ours now"""
 type ContributeLedgerRepo {
   closed: Int!
-
-  """Its newest pull request’s opening (ISO)"""
   latestOpenedAt: String!
   merged: Int!
   open: Int!
   opened: Int!
-
-  """owner/name"""
   repo: String!
-
-  """
-  Whether it takes new pull requests from Contribute now. Why not is never named per repository: the reasons are counts only (saidNo)
-  """
   takesNewPrs: Boolean!
 }
 
-"""
-Repositories that said no to Contribute’s pull requests, one reason each: opted out by a maintainer (the maintainers page or .github/gitranks.yml), a maintainer who closed a GitRanks PR asking us to stay away (hostileClose) or saying the repository takes no AI-made PRs (closedNoAi), an AI policy that forbids AI-made PRs, closed to outside PRs by GitHub settings (or approved contributors only), or paused after two closed without a merge in a row (retired)
-"""
 type ContributeLedgerSaidNoCounts {
   aiPolicy: Int!
   closedNoAi: Int!
   hostileClose: Int!
-
-  """Repositories Contribute may suggest issues from"""
   inPool: Int!
   optedOut: Int!
   outsidePrsClosed: Int!
@@ -1602,319 +845,142 @@ type ContributeLedgerSaidNoCounts {
   total: Int!
 }
 
-"""
-A pull request now: MERGED, CLOSED without a merge (GitHub deleted it too) or still OPEN
-"""
 enum ContributeLedgerState {
   CLOSED
   MERGED
   OPEN
 }
 
-"""Every ledger pull request counted"""
 type ContributeLedgerTotals {
-  """Closed without a merge"""
   closed: Int!
   latestClosed: ContributeLedgerLatest
   latestMerged: ContributeLedgerLatest
-
-  """merged ÷ (merged + closed), 0 to 1; null while none ended"""
   mergeRate: Float
   merged: Int!
-
-  """The oldest open one’s opening (ISO)"""
   oldestOpenAt: String
   open: Int!
   opened: Int!
-
-  """How many people opened them: a total, never per person"""
   people: Int!
   repos: Int!
 }
 
-"""Pull requests opened in one UTC week, by their state now"""
 type ContributeLedgerWeek {
   closed: Int!
   merged: Int!
   open: Int!
-
-  """The Monday that starts it (YYYY-MM-DD)"""
   weekStart: String!
 }
 
-"""
-The access level and the limits it sets now; the facts and thresholds are never sent
-"""
 type ContributeLimits {
-  """
-  The most attempts at a time that hold now: the settings field’s maximum
-  """
   attemptsAtATime: Int!
-
-  """New claims a day, every runner together"""
   claimsPerDay: Int!
   level: ContributeAccessLevel!
-
-  """
-  The most open pull requests at a time the access level allows: the settings field’s maximum. Not the limit that holds: openPrsEffective
-  """
   openPrsAtATime: Int!
-
-  """
-  The open pull request limit that holds now, the one number to show and compare against: the limit set for the account when there is one, else the smaller of the setting and openPrsAtATime
-  """
   openPrsEffective: Int
-
-  """
-  The open pull request limit set for this account by GitRanks, over the setting; null when none is set
-  """
   openPrsOverride: Int
-
-  """Why REDUCED; null at any other level"""
   reason: ContributeAccessReason
-
-  """Newly shown issues a day"""
   revealsPerDay: Int!
 }
 
-"""A provider whose keys connect today"""
 enum ContributeLiveProvider {
   ANTHROPIC
 }
 
-"""
-Who set this value: the repo's .github/gitranks.yml file (FILE, which wins), or a maintainer on gitranks.com (PAGE)
-"""
 enum ContributeMaintainerConfigSource {
   FILE
   PAGE
 }
 
-"""
-One setting from a repository's .github/gitranks.yml file, as it stands for a repository the visitor maintains
-"""
 type ContributeMaintainerConfigValue {
-  """When GitRanks last read the file (ISO); null before the first read"""
   fileReadAt: String
-
-  """
-  The file's value for the key that was not read (outside the key's values); null when there is none
-  """
   ignoredRaw: String
-
-  """The key, as the file writes it (min_rank, autopilot…)"""
   key: String!
-
-  """
-  The login of the maintainer who set the value on gitranks.com; shown to the repository's maintainers alone
-  """
   setBy: String
-
-  """Null when nothing sets it"""
   source: ContributeMaintainerConfigSource
-
-  """
-  The value in the file's words (allowed, 3, pro…); null when neither the file nor the page sets it
-  """
   value: String
 }
 
-"""
-The limits GitRanks Contribute keeps for every repository, and the keys a repository can set
-"""
 type ContributeMaintainerFacts {
-  """The most GitRanks contributions worked on at once in one repository"""
   attemptsPerRepo: Int!
-
-  """
-  The factor the issues of a repository showing the "help welcome" badge are ranked up by; null when they are not
-  """
   badgeBoost: Float
-
-  """Every key, live or not; only live keys have an effect"""
   configKeys: [ContributeConfigKey!]!
-
-  """
-  Misses that take a repository out of GitRanks Contribute: a pull request with no answer for `silentDays` days, or one closed as wrong, low quality or harshly. Counted over `outDays` days; a merge cancels its own miss
-  """
   missesMax: Int!
-
-  """The days `prsPerMonth` counts over"""
   monthDays: Int!
-
-  """How many days a repository stays out after `missesMax` misses"""
   outDays: Int!
-
-  """The most GitRanks pull requests a repository gets in `monthDays` days"""
   prsPerMonth: Int!
-
-  """
-  Days with no word from anyone on a GitRanks pull request that make it a miss
-  """
   silentDays: Int!
 }
 
-"""
-A repository the visitor administers or maintains, and whether it is opted out
-"""
 type ContributeMaintainerRepo {
-  """
-  Contributors a maintainer blocked in it: no more GitRanks pull requests from them; each undoable
-  """
   blockedContributors: [ContributeBlockedContributor!]!
-
-  """
-  Every .github/gitranks.yml setting and its value here: the file's over gitranks.com's, and who set it on gitranks.com
-  """
   config: [ContributeMaintainerConfigValue!]!
   isArchived: Boolean!
   nameWithOwner: String!
-
-  """
-  Out of GitRanks Contribute: no issue of it is picked and no pull request opened there
-  """
   optedOut: Boolean!
-
-  """When it was opted out (ISO); null when it is not"""
   optedOutAt: String
-
-  """ADMIN or MAINTAIN"""
   permission: ContributeRepoPermission!
-
-  """The repository's GitHub node id: what optOutRepos takes"""
   repoId: ID!
-
-  """
-  Its rules for AI contributions as GitRanks follows them: from its docs, workflows, .github/gitranks.yml and gitranks.com, and who set each on gitranks.com; null when not known
-  """
   rules: ContributeMaintainerRepoRules
   stars: Int!
-
-  """Its pull requests a maintainer stopped GitRanks work on, each undoable"""
   stoppedPrs: [ContributeStoppedPr!]!
 }
 
-"""A repository's settings and its rules after a change on gitranks.com"""
 type ContributeMaintainerRepoConfig {
-  """
-  Every .github/gitranks.yml setting and its value here: the file's over gitranks.com's, and who set it on gitranks.com
-  """
   config: [ContributeMaintainerConfigValue!]!
   repoId: ID!
-
-  """
-  Its rules for AI contributions as GitRanks follows them after the change; null when not known
-  """
   rules: ContributeMaintainerRepoRules
 }
 
-"""
-One of the repository's rules for AI contributions, and who set it on gitranks.com
-"""
 type ContributeMaintainerRepoRule {
   kind: ContributeRepoRuleKind!
-
-  """The repository's own words for it, verbatim; null when it wrote none"""
   quote: String
-
-  """
-  The login of the maintainer who set it on gitranks.com; shown to the repository's maintainers alone; null when it was not set there
-  """
   setBy: String
-
-  """
-  Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown
-  """
   source: ContributePrIssueSource
-
-  """The rule in plain words"""
   text: String!
 }
 
-"""The repository's rules for AI contributions, as GitRanks follows them"""
 type ContributeMaintainerRepoRules {
-  """Empty when the repository sets none"""
   lines: [ContributeMaintainerRepoRule!]!
-
-  """
-  A person reviews and submits every pull request there: autopilot never does
-  """
   manualOnly: Boolean!
 }
 
-"""
-The visitor's GitHub account and the public repositories it administers or maintains
-"""
 type ContributeMaintainerRepos {
-  """The GitHub login the token belongs to"""
   login: String!
-
-  """Most stars first"""
   repos: [ContributeMaintainerRepo!]!
-
-  """GitHub held more repositories than were read (the first 300, by stars)"""
   truncated: Boolean!
 }
 
-"""
-A live connection of the viewer's own agent to the MCP server: a personal token (only its last 4) or a client signed in with OAuth; never the token
-"""
 type ContributeMcpToken {
-  """
-  Where a sign-in's client sends the browser back; null for a personal token
-  """
   clientWhere: ContributeOAuthClientWhere
   createdAt: String!
   id: ID!
   kind: ContributeMcpTokenKind!
-
-  """A personal token's last 4 characters; null for a sign-in"""
   last4: String
-
-  """Written at most once every 5 minutes"""
   lastUsedAt: String
-
-  """A personal token's name, or the client's own name for a sign-in"""
   name: String!
 }
 
-"""
-A new MCP token: the token itself is answered here once, and never again
-"""
 type ContributeMcpTokenCreated {
   mcpToken: ContributeMcpToken!
-
-  """gr_…: shown once; only its hash is kept"""
   token: String!
 }
 
-"""
-PERSONAL: a token made in Settings; OAUTH: a client the viewer signed in to
-"""
 enum ContributeMcpTokenKind {
   OAUTH
   PERSONAL
 }
 
-"""A model an attempt runs on"""
 enum ContributeModel {
   CLAUDE_HAIKU_5_5
   CLAUDE_OPUS_5_5
   CLAUDE_SONNET_5_5
 }
 
-"""
-The PR needs the viewer: the signals since they (or autopilot) last acted on it
-"""
 type ContributeNeedsYou {
-  """Newest last, at most 10"""
   signals: [ContributePrSignal!]!
   since: String!
 }
 
-"""
-Why an agent said no-go: needs_design, cannot_reproduce, already_fixed, bot_handled, too_big or other; out_of_budget when the check ran out with no verdict
-"""
 enum ContributeNoGoCategory {
   ALREADY_FIXED
   BOT_HANDLED
@@ -1930,29 +996,15 @@ type ContributeNoGoCount {
   count: Int!
 }
 
-"""Allow: where the browser goes next (the client, with the code)"""
 type ContributeOAuthApproval {
-  """
-  The client's redirect with code and state: check its scheme before going there
-  """
   redirectTo: String!
 }
 
-"""
-Where a signed-in client sends the browser back, and how the page names it
-"""
 type ContributeOAuthClientWhere {
   kind: ContributeOAuthClientWhereKind!
-
-  """
-  LOOPBACK "this computer", KNOWN the client ("Claude"), SCHEME "cursor://", WEB the host
-  """
   label: String!
 }
 
-"""
-Where a signed-in client sends the browser back: LOOPBACK an app on this computer, KNOWN a hosted client named by its exact address, SCHEME an app that opens its own links, WEB any other https host
-"""
 enum ContributeOAuthClientWhereKind {
   KNOWN
   LOOPBACK
@@ -1960,250 +1012,134 @@ enum ContributeOAuthClientWhereKind {
   WEB
 }
 
-"""The connection an Allow would end, past the cap of live sign-ins"""
 type ContributeOAuthReplaces {
   name: String!
 }
 
-"""
-One sign-in of an agent to the MCP server, as the consent page shows it
-"""
 type ContributeOAuthRequest {
-  """The name the client registered (its own claim); null when EXPIRED"""
   clientName: String
-
-  """Where the browser goes back after Allow; null when EXPIRED"""
   clientWhere: ContributeOAuthClientWhere
-
-  """
-  The viewer may connect. A viewer off the preview gets a null contributeOAuthRequest instead, so this is false only in the rare case the lists disagree; false shows only Cancel
-  """
   previewAllowed: Boolean!
-
-  """
-  The connection this Allow would disconnect, past the cap; null when none
-  """
   replaces: ContributeOAuthReplaces
-
-  """This Allow reuses the viewer's connection of this client"""
   reusesConnection: Boolean!
   status: ContributeOAuthRequestStatus!
   waiting: ContributeOAuthWaiting!
 }
 
-"""
-PENDING: waiting for Allow; EXPIRED: unknown, expired or already used (start again from the agent); APPROVED: Allow was pressed already
-"""
 enum ContributeOAuthRequestStatus {
   APPROVED
   EXPIRED
   PENDING
 }
 
-"""
-The viewer's waiting picks: a count and up to 3 repositories, never an issue
-"""
 type ContributeOAuthWaiting {
   count: Int!
-
-  """owner/name, at most 3"""
   repos: [String!]!
 }
 
-"""
-The first path that worked: a stored Claude key (hosted), or the first call of the contributor's own agent (mcp)
-"""
 enum ContributeOnboardedVia {
   HOSTED
   MCP
 }
 
-"""The onboarding's next step"""
 enum ContributeOnboardingStep {
   DONE
   KEY
   PREFERENCES
 }
 
-"""
-How an MCP attempt's PR opened: through the review and our submission, or by the viewer by hand
-"""
 enum ContributeOpenedBy {
   HAND
   SUBMIT
 }
 
-"""
-NOT_MAINTAINER: the token is not ADMIN or MAINTAIN on the repo; UNKNOWN_REPO: the id names no repository the token can see
-"""
 enum ContributeOptOutRefusal {
   NOT_MAINTAINER
   UNKNOWN_REPO
 }
 
-"""One repository asked of optOutRepos or optInRepos, in the order asked"""
 type ContributeOptOutResult {
-  """Null when the id names no repository the token can see"""
   nameWithOwner: String
-
-  """Whether the repository is out of GitRanks Contribute now"""
   optedOut: Boolean!
   optedOutAt: String
-
-  """Why it was not changed; null when it was"""
   reason: ContributeOptOutRefusal
   repoId: ID!
 }
 
-"""Even (with an end-of-cycle sweep), fast, or queued issues only"""
 enum ContributePace {
   EVEN
   FAST
   QUEUED
 }
 
-"""
-The paths a contributor has: a Claude key (hosted attempts), a live MCP token (their own agent)
-"""
 type ContributePaths {
   hosted: Boolean!
   mcp: Boolean!
 }
 
-"""
-What a report can do, for a maintainer of the repository only, each one undoable: STOP_PR (GitRanks stops working on the pull request), BLOCK_CONTRIBUTOR (no more GitRanks pull requests from its contributor in the repository), REPO_OFF (the repository is out of GitRanks Contribute: no issue of it is picked and no pull request opened there)
-"""
 enum ContributePrAction {
   BLOCK_CONTRIBUTOR
   REPO_OFF
   STOP_PR
 }
 
-"""An action a report applied, and whether it was undone"""
 type ContributePrActionState {
-  """When it was applied (ISO)"""
   appliedAt: String!
   kind: ContributePrAction!
-
-  """When it was undone (ISO); null while it holds"""
   undoneAt: String
 }
 
-"""
-A pull request opened through GitRanks Contribute, as it shows on GitHub
-"""
 type ContributePrCard {
-  """Who made the change, in the words of the pull request's footer"""
   agentPhrase: String!
-
-  """
-  The id of its first attempt: the `from` that reports and helped notes take
-  """
   attemptId: ID!
   contributorLogin: String
-
-  """
-  The signed-in visitor is its contributor, who can neither report it nor say it helped
-  """
   isAuthor: Boolean!
-
-  """The repository's current owner/name"""
   nameWithOwner: String!
   number: Int!
-
-  """When it was opened (ISO)"""
   openedAt: String!
-
-  """The repository's GitHub node id"""
   repositoryId: ID!
-
-  """
-  Whether its contributor reviewed it before it opened; false when their autopilot opened it
-  """
   reviewed: Boolean!
   title: String
 }
 
-"""
-A pull request opened through GitRanks Contribute, and the signed-in visitor on it
-"""
 type ContributePrCardView {
   card: ContributePrCard!
-
-  """Null when no GitHub token was given"""
   viewer: ContributePrViewer
 }
 
-"""A convention an open PR fails, and its one-click fix when there is one"""
 type ContributePrConventionIssue {
-  """The failing check that says so"""
   check: String
-
-  """What to fill on GitHub, section by section"""
   fields: [ContributePrIssueField!]
   kind: ContributePrIssueKind!
   message: String!
-
-  """The repo's file that asks it"""
   source: ContributePrIssueSource
-
-  """What to do, in order"""
   steps: [String!]
-
-  """
-  title: the title the fix sets; changelog: the line it writes; cla: where to sign; null: no fix
-  """
   suggestion: String
-
-  """
-  Why the user sees it: what the repo asks, and why the agent and GitRanks do not do it for them
-  """
   why: String
 }
 
-"""A report or a "this PR helped" note"""
 enum ContributePrFeedbackKind {
   HELPED
   REPORT
 }
 
-"""
-A report or helped note just sent: its number and the actions it applied
-"""
 type ContributePrFeedbackResult {
-  """Every action it applied, undone ones too"""
   actions: [ContributePrActionState!]!
-
-  """
-  Added to the visitor's earlier note of the same kind on the pull request
-  """
   added: Boolean!
-
-  """What undoContributePrAction takes"""
   feedbackId: ID!
   kind: ContributePrFeedbackKind!
-
-  """Its label: R-0042 for a report, H-0007 for a helped note"""
   label: String!
   number: Int!
-
-  """The role GitHub gave when it was sent"""
   role: ContributePrRole!
 }
 
-"""The last fix sent to an open PR"""
 type ContributePrFix {
   at: String!
   kind: ContributePrFixStep!
-
-  """Why it failed, in words"""
   note: String
   state: ContributePrFixState!
 }
 
-"""
-A one-click fix to an open PR: title (retitle it), body (set its description), changelog (fix the changelog line in a commit), sign_off (sign off every commit of its branch and force-push it, the code unchanged), co_author (make every commit again without the gitranks[bot] co-author and the agent’s AI ones and force-push it, the code unchanged)
-"""
 enum ContributePrFixKind {
   BODY
   CHANGELOG
@@ -2212,16 +1148,12 @@ enum ContributePrFixKind {
   TITLE
 }
 
-"""Where a fix to an open PR stands"""
 enum ContributePrFixState {
   DONE
   FAILED
   SENDING
 }
 
-"""
-A fix sent to an open PR: link (the changelog line's PR number, once it opened), changelog, title, body, sign_off, co_author
-"""
 enum ContributePrFixStep {
   BODY
   CHANGELOG
@@ -2231,26 +1163,13 @@ enum ContributePrFixStep {
   TITLE
 }
 
-"""
-A value the user fills on GitHub: text to paste under a heading, or a box to tick
-"""
 type ContributePrIssueField {
-  """A template's heading, or a checklist line"""
   label: String!
-
-  """What to check first, or why"""
   note: String
-
-  """A checklist line: tick it, or leave it; null on a text"""
   tick: Boolean
-
-  """The text to paste; null: nothing drafted (see note)"""
   value: String
 }
 
-"""
-What an open PR fails of its repo's conventions: the title, the changelog line, the template, the CLA, or the CLA failing on the gitranks[bot] co-author (co_author: fixContributePullRequest(CO_AUTHOR) removes it)
-"""
 enum ContributePrIssueKind {
   CHANGELOG
   CLA
@@ -2259,81 +1178,42 @@ enum ContributePrIssueKind {
   TITLE
 }
 
-"""
-Where a rule or a convention comes from: the repository's file on GitHub, or the GitRanks maintainers page
-"""
 type ContributePrIssueSource {
-  """The file's path, or the page's name"""
   label: String!
   url: String!
 }
 
-"""
-A "this PR helped" note on the pull request, as its contributor sees it
-"""
 type ContributePrNote {
-  """When it was sent (ISO)"""
   at: String!
   feedbackId: ID!
-
-  """The contributor hid it from their page"""
   hidden: Boolean!
   likes: [ContributeHelpedLike!]!
   login: String!
   role: ContributePrRole!
-
-  """The sender's words, kept only from a maintainer or a collaborator"""
   word: String
 }
 
-"""What the repository's maintainers said about the viewer's pull request"""
 type ContributePrNotes {
-  """Newest first, hidden ones too"""
   notes: [ContributePrNote!]!
-
-  """Null while no one stopped it"""
   stopped: ContributePrStopped
 }
 
-"""
-The sender's role on the pull request's repository, as GitHub gave it when the note was sent: MAINTAINER (admin or maintain permission), COLLABORATOR (write or triage permission), USER (anyone else)
-"""
 enum ContributePrRole {
   COLLABORATOR
   MAINTAINER
   USER
 }
 
-"""One thing the PR sync found on an open PR"""
 type ContributePrSignal {
   at: String!
-
-  """run_ended: the follow-up run that ended; null for the other kinds"""
   attemptId: ID
-
-  """
-  cla: the check fails on the gitranks[bot] co-author on the commits, which no one can sign, and how GitRanks knows: NAMED (the CLA bot names it alone: not on the viewer), COUNTED (the CLA counts co-authors, or names the viewer too: they may have to sign as well); fixContributePullRequest(CO_AUTHOR) removes it. Null otherwise and for the other kinds
-  """
   coAuthor: ContributeClaCoAuthor
-
-  """
-  check_failed: the failing checks’ names; cla: the CLA check’s; dco: the DCO check’s; bot_blocked: the bot and its verdict; run_ended: what is left for the viewer (the run’s forYou, else its no-go’s reason, else why it stopped, or a failed push’s note; plain text, at most 300 characters); silent: the ISO day GitRanks closes the PR; repo_out: why the repository left (closed_no_ai, hostile_close or pr_misses)
-  """
   detail: String
   kind: ContributePrSignalKind!
-
-  """
-  run_ended: how it ended (NO_GO, STOPPED or PUSH_FAILED); null for the other kinds
-  """
   outcome: ContributeRunEndedOutcome
-
-  """run_ended: its number on the PR (run N); null for the other kinds"""
   round: Int
 }
 
-"""
-What the PR sync found: changes requested, a new comment by another person, a check newly failing, a CLA to sign, a title that fails the repo's rules, a review bot's comment blocking the merge (bot_blocked), a DCO sign-off check failing (dco: sign off with fixContributePullRequest(SIGN_OFF)); a cla with a coAuthor fails on the gitranks[bot] co-author (fixContributePullRequest(CO_AUTHOR)); or a follow-up run that pushed nothing came back (run_ended: a no-go, a stop, or a failed push), with what is left for the viewer; silent: no word from anyone else for 30 days and nothing waiting on the viewer (detail: the ISO day GitRanks closes it; marking it handled keeps it open); repo_out: the repository left Contribute (detail: closed_no_ai, hostile_close or pr_misses)
-"""
 enum ContributePrSignalKind {
   BOT_BLOCKED
   CHANGES_REQUESTED
@@ -2347,58 +1227,33 @@ enum ContributePrSignalKind {
   TITLE
 }
 
-"""A PR: open, merged or closed"""
 enum ContributePrState {
   CLOSED
   MERGED
   OPEN
 }
 
-"""Who stopped GitRanks work on the pull request, and when"""
 type ContributePrStopped {
-  """When it was stopped (ISO)"""
   at: String!
-
-  """The login of the maintainer who stopped it"""
   login: String!
 }
 
-"""A report's actions after an undo"""
 type ContributePrUndoResult {
   actions: [ContributePrActionState!]!
   feedbackId: ID!
 }
 
-"""
-The signed-in visitor on the pull request's repository, as GitHub answers for their token now
-"""
 type ContributePrViewer {
-  """Null when GitHub could not be asked (roleConfirmed false)"""
   login: String
-
-  """Their primary verified email, offered as the reply-to address"""
   replyTo: String
-
-  """
-  The repository's organization, when the role read as USER there: an organization that restricts third-party apps may hide a maintainer's role
-  """
   restrictedOrg: String
   role: ContributePrRole!
-
-  """
-  False when GitHub rate-limited the sign-in, did not answer, or named no permission: the role is then USER and no action applies
-  """
   roleConfirmed: Boolean!
 }
 
-"""
-Matching filters: an empty list filters nothing; ids are GitHub node ids
-"""
 type ContributePreferences {
   kinds: [ContributeIssueKind!]!
   languages: [ContributeLanguage!]!
-
-  """Null: any size"""
   maxSize: ContributeIssueSize
   reposIn: [String!]! @deprecated(reason: "The repos list replaced it (contributeSet); always empty")
   reposOut: [String!]! @deprecated(reason: "The ignore list replaced it (contributeSet); always empty")
@@ -2412,37 +1267,21 @@ input ContributePreferencesInput {
   topicIds: [String!]
 }
 
-"""
-A PR's proof from the viewer's own agent: the bot's ask and the newest proof
-"""
 type ContributeProof {
   ask: ContributeProofAsk
-
-  """The PR's head as the sync last read it"""
   prHeadSha: String
   session: ContributeProofSession
 }
 
-"""A bot's ask for real behavior proof on the viewer's PR"""
 type ContributeProofAsk {
-  """When this very ask (its text) was first seen"""
   at: String!
   bot: String!
   detail: String!
-
-  """The PR head the sync read with it"""
   headSha: String
-
-  """The command the bot names to read the PR again"""
   reReview: String
-
-  """The open checklist item that asks for proof"""
   title: String!
 }
 
-"""
-Why a proof ended unposted: discarded, ask_cleared (the bot no longer asks), pr_closed, superseded, fix_broken
-"""
 enum ContributeProofEndReason {
   ASK_CLEARED
   DISCARDED
@@ -2451,7 +1290,6 @@ enum ContributeProofEndReason {
   SUPERSEDED
 }
 
-"""A checked screenshot of a proof"""
 type ContributeProofFile {
   bytes: Int!
   caption: String!
@@ -2461,9 +1299,6 @@ type ContributeProofFile {
   width: Int
 }
 
-"""
-What the viewer's agent found: proved (a section to post), cannot_prove (a reply drafted), fix_broken (the fix does not work)
-"""
 enum ContributeProofOutcome {
   CANNOT_PROVE
   FIX_BROKEN
@@ -2478,40 +1313,25 @@ type ContributeProofPost {
   step: ContributeProofPostStep!
 }
 
-"""
-A proof's posting step: files (the screenshots' commit), body (the PR description), comment (the bot's command)
-"""
 enum ContributeProofPostStep {
   BODY
   COMMENT
   FILES
 }
 
-"""What the viewer's agent handed back"""
 type ContributeProofResult {
   files: [ContributeProofFile!]!
-
-  """The PR head the proof ran on"""
   headSha: String
-
-  """fix_broken: what failed"""
   note: String
   outcome: ContributeProofOutcome!
-
-  """What the agent removed before submitting"""
   redactions: [String!]!
-
-  """cannot_prove: the reply drafted for the PR"""
   reply: String
   section: ContributeProofSection
   summary: String!
 }
 
 type ContributeProofSection {
-  """A Markdown heading of level 2 or 3"""
   heading: String!
-
-  """Markdown; its images are `proof:<slot>`"""
   markdown: String!
 }
 
@@ -2519,7 +1339,6 @@ type ContributeProofSendBack {
   note: String!
 }
 
-"""A proof the viewer's own agent captures for a bot's ask"""
 type ContributeProofSession {
   agent: ContributeAgent
   checkError: String
@@ -2532,14 +1351,9 @@ type ContributeProofSession {
   sendBack: ContributeProofSendBack
   startedAt: String!
   state: ContributeProofState!
-
-  """When the state last changed"""
   stateAt: String!
 }
 
-"""
-A proof's state: waiting (for the viewer's agent), running, uploading, checking (the screenshots), review (the viewer's check), posting, failed (posting; try again), posted, discarded
-"""
 enum ContributeProofState {
   CHECKING
   DISCARDED
@@ -2552,95 +1366,46 @@ enum ContributeProofState {
   WAITING
 }
 
-"""
-Why a reply was dismissed: posted_by_hand, not_needed (the viewer), thread_resolved (its thread resolved on GitHub)
-"""
 enum ContributeReplyDismissReason {
   NOT_NEEDED
   POSTED_BY_HAND
   THREAD_RESOLVED
 }
 
-"""A reply a follow-up drafted; posted only once the viewer approves it"""
 type ContributeReplyDraft {
-  """
-  Posted (or posting) as a comment on the PR in place of its review thread
-  """
   asComment: Boolean!
-
-  """The follow-up that drafted it"""
   attemptId: ID!
-
-  """
-  The text last sent to GitHub (mark, prefix and text), to post by hand; null until approved once
-  """
   body: String
-
-  """The thread was opened by a bot: it is resolved once answered"""
   bot: Boolean!
-
-  """
-  GitHub refused it in its review thread: approveReply with asComment posts it as a comment on the PR
-  """
   canPostAsComment: Boolean!
-
-  """Null: a top-level comment on the PR"""
   comment: ContributeReplyTarget
-
-  """
-  What it answers on GitHub: the review comment, or the PR's conversation for a top-level comment
-  """
   commentUrl: String
   createdAt: String!
   dismissedAt: String
-
-  """Why it was dismissed"""
   dismissedReason: ContributeReplyDismissReason
   draftId: ID!
-
-  """Why the last post failed"""
   lastError: ContributeSubmitError
-
-  """What the follow-up did about the thread"""
   outcome: ContributeThreadOutcome
   posted: Boolean!
   postedAt: String
   prId: ID!
-
-  """
-  Posted before the text: "Fixed in <sha>: " or "Not changed: " (<commit> before the push)
-  """
   prefix: String
-
-  """The agent's reason: a skip's, or the question for the viewer"""
   reason: String
-
-  """Its thread is resolved after the reply posts"""
   resolve: Boolean!
   resolveState: ContributeResolveState!
-
-  """Approved to post with the push"""
   send: Boolean!
   state: ContributeReplyState!
   text: String!
   updatedAt: String!
-
-  """The posted comment on GitHub"""
   url: String
 }
 
-"""A follow-up's reply as the viewer edited it at the approval"""
 input ContributeReplyInput {
   draftId: ID!
-
-  """Post it with the push"""
   send: Boolean!
   text: String!
 }
 
-"""
-A drafted reply: draft, posting (approved), posted, failed (approve again), or dismissed (never posted)
-"""
 enum ContributeReplyState {
   DISMISSED
   DRAFT
@@ -2649,141 +1414,64 @@ enum ContributeReplyState {
   POSTING
 }
 
-"""The review thread a reply answers (its first comment)"""
 type ContributeReplyTarget {
   author: String
-
-  """The review comment's GitHub node id"""
   commentId: ID!
-
-  """The comment's first 300 characters"""
   excerpt: String!
   line: Int
   path: String
 }
 
-"""
-Why the viewer dismisses a reply: posted_by_hand (they posted it on GitHub), not_needed
-"""
 enum ContributeReplyUserDismissReason {
   NOT_NEEDED
   POSTED_BY_HAND
 }
 
-"""
-A reply draft the viewer can approve now, with its PR. inReview: its follow-up waits in the review (or autopilot's hour) with it, so it folds into that review
-"""
 type ContributeReplyWaiting {
-  """
-  Posted (or posting) as a comment on the PR in place of its review thread
-  """
   asComment: Boolean!
-
-  """The follow-up that drafted it"""
   attemptId: ID!
-
-  """
-  The text last sent to GitHub (mark, prefix and text), to post by hand; null until approved once
-  """
   body: String
-
-  """The thread was opened by a bot: it is resolved once answered"""
   bot: Boolean!
-
-  """
-  GitHub refused it in its review thread: approveReply with asComment posts it as a comment on the PR
-  """
   canPostAsComment: Boolean!
-
-  """Null: a top-level comment on the PR"""
   comment: ContributeReplyTarget
-
-  """
-  What it answers on GitHub: the review comment, or the PR's conversation for a top-level comment
-  """
   commentUrl: String
   createdAt: String!
   dismissedAt: String
-
-  """Why it was dismissed"""
   dismissedReason: ContributeReplyDismissReason
   draftId: ID!
-
-  """
-  The follow-up that drafted it waits for the viewer (review, or autopilot’s hour)
-  """
   inReview: Boolean!
-
-  """Why the last post failed"""
   lastError: ContributeSubmitError
   nameWithOwner: String
-
-  """What the follow-up did about the thread"""
   outcome: ContributeThreadOutcome
   posted: Boolean!
   postedAt: String
   prId: ID!
-
-  """The PR's number"""
   prNumber: Int!
-
-  """
-  Posted before the text: "Fixed in <sha>: " or "Not changed: " (<commit> before the push)
-  """
   prefix: String
-
-  """The agent's reason: a skip's, or the question for the viewer"""
   reason: String
-
-  """Its thread is resolved after the reply posts"""
   resolve: Boolean!
   resolveState: ContributeResolveState!
-
-  """Approved to post with the push"""
   send: Boolean!
   state: ContributeReplyState!
   text: String!
   updatedAt: String!
-
-  """The posted comment on GitHub"""
   url: String
 }
 
-"""
-What the repo asks of a PR, read from its config, its checks and its merged PRs
-"""
 type ContributeRepoConventions {
-  """A mark every comment an agent posts starts with (🤖)"""
   agentMarker: String
   changelog: ContributeChangelogRule
   cla: ContributeClaRule
-
-  """A DCO check runs on its PRs"""
   dco: Boolean!
-
-  """
-  Folders of generated files its merged PRs commit (snapshots, baselines)
-  """
   generated: [String!]!
-
-  """Its docs' lines about titles and changelogs, as found"""
   notes: [String!]!
   template: ContributeTemplateAsks
-
-  """Its agent rules leave the PR template for the human to fill"""
   templateByHuman: Boolean
   title: ContributeTitleRule
-
-  """Recently merged PR titles"""
   titleExamples: [String!]!
-
-  """A prefix every PR title must carry (`[AI]`), from its agent rules"""
   titlePrefix: String
 }
 
-"""
-The signed-in visitor's permission on a GitHub repository, as GitHub answered for their token
-"""
 enum ContributeRepoPermission {
   ADMIN
   MAINTAIN
@@ -2792,7 +1480,6 @@ enum ContributeRepoPermission {
   WRITE
 }
 
-"""How the repo installs, builds and tests, as the agent found it"""
 type ContributeRepoReadiness {
   build: String
   install: String
@@ -2801,48 +1488,20 @@ type ContributeRepoReadiness {
   toolchain: String
 }
 
-"""
-One of a repository's rules for AI contributions, and its own words for it
-"""
 type ContributeRepoRule {
   kind: ContributeRepoRuleKind!
-
-  """The repository's own words for it, verbatim; null when it wrote none"""
   quote: String
-
-  """
-  Where it comes from: the repository's file on GitHub, or the GitRanks maintainers page; null when unknown
-  """
   source: ContributePrIssueSource
-
-  """The rule in plain words"""
   text: String!
 }
 
-"""
-The size limits that hold for you in a repository: the smaller of yours and its own
-"""
 type ContributeRepoRuleCaps {
-  """Files per pull request, at most"""
   files: Int!
-
-  """
-  Null when the file limit is your own setting; else where the repository's limit comes from
-  """
   filesSource: String
-
-  """Changed lines per pull request, at most"""
   lines: Int!
-
-  """
-  Null when the line limit is your own setting; else where the repository's limit comes from
-  """
   linesSource: String
 }
 
-"""
-What a repository's rule is about: BAN (AI-generated code turned down, or allowed for GitRanks by its maintainers), APPROVED_CONTRIBUTORS_ONLY, AUTOPILOT (the maintainers allow it or turned it off), NO_AUTONOMOUS (a person's review first), NO_BULK, NO_GFI (no AI work on good first issues), FIRST_TIMERS (a merged pull request first), COORDINATE_FIRST (a maintainer agrees first), ISSUE_GATE (pull requests closed unless the issue is assigned or labeled), HUMAN_WORDS (the description or replies in your own words), DISCLOSURE (AI use disclosed as asked), CAPS (a size or open pull request limit), CONTRIBUTOR_BAR (the least account age or rank)
-"""
 enum ContributeRepoRuleKind {
   APPROVED_CONTRIBUTORS_ONLY
   AUTOPILOT
@@ -2859,21 +1518,12 @@ enum ContributeRepoRuleKind {
   NO_GFI
 }
 
-"""A repository's rules for AI contributions, as GitRanks follows them"""
 type ContributeRepoRules {
-  """The size limits this attempt runs under there; null when not known"""
   caps: ContributeRepoRuleCaps
-
-  """Empty when the repository sets none"""
   lines: [ContributeRepoRule!]!
-
-  """
-  A person reviews and submits every pull request there: autopilot never does
-  """
   manualOnly: Boolean!
 }
 
-"""What went wrong with a pull request opened through GitRanks Contribute"""
 enum ContributeReportReason {
   IGNORES_CONTRIBUTING
   LOW_QUALITY
@@ -2882,9 +1532,6 @@ enum ContributeReportReason {
   UNRESPONSIVE
 }
 
-"""
-A thread's resolve after its reply posted: none, resolving, resolved, failed
-"""
 enum ContributeResolveState {
   FAILED
   NONE
@@ -2892,91 +1539,60 @@ enum ContributeResolveState {
   RESOLVING
 }
 
-"""
-What retryAttempt would do with this stop, and for a taken no-go who may be on it
-"""
 type ContributeRetry {
   kind: ContributeRetryKind!
-
-  """
-  An override of a taken no-go: who may be working on it (assignees, live claims, active PRs' authors; the viewer left out), at most 3; [] when not known
-  """
   takenBy: [String!]!
 }
 
-"""
-What retryAttempt does with a stop: boost (a check that ran out, on twice its budget), override (work on it anyway, past the agent's no-go)
-"""
 enum ContributeRetryKind {
   BOOST
   OVERRIDE
 }
 
-"""The PR's review decision"""
 enum ContributeReviewDecision {
   APPROVED
   CHANGES_REQUESTED
   REVIEW_REQUIRED
 }
 
-"""The PR's review threads waiting for an answer"""
 type ContributeReviewFeedback {
-  """When GitHub was last read for them"""
   readAt: String
   threads: [ContributeFeedbackThread!]!
 }
 
-"""The agent's own rating of its change"""
 enum ContributeRiskLevel {
   HIGH
   LOW
   MEDIUM
 }
 
-"""One run: an agent's attempt on one issue, and what came of it"""
 type ContributeRun {
-  """The viewer's own agent, as it named itself"""
   agent: ContributeAgent
   attemptId: ID!
   costUsd: Float!
   createdAt: String!
   effort: ContributeEffort
-
-  """A fixed code, or the agent's no-go reason"""
   endDetail: String
   endReason: ContributeAttemptEndReason
-
-  """When the agent stopped working; null while it works"""
   finishedAt: String
   followUpOf: ContributeRunFollowUpOf
-
-  """A first attempt's follow-up rounds so far"""
   followUps: Int!
   goNoGoUsd: Float!
   kind: ContributeAttemptKind!
   model: ContributeModel
-
-  """`owner/name`, the pool's for a run that never read it"""
   nameWithOwner: String
   noGoCategory: ContributeNoGoCategory
   number: Int!
   outcome: ContributeRunOutcome!
   pullRequest: ContributeRunPullRequest
-
-  """`user` when the viewer put it in line, else `scheduler`"""
   queuedBy: String!
   runner: ContributeAttemptRunner!
   startedAt: String
   state: ContributeAttemptState!
-
-  """Null when the session never read the issue"""
   title: String
   workUsd: Float!
 }
 
-"""
-How a follow-up run that pushed nothing ended: no_go (the agent's verdict, or the viewer's own agent giving it back with what only the viewer can do), stopped (it failed, ran out, or was given back), push_failed (its approved commits could not be pushed)
-"""
 enum ContributeRunEndedOutcome {
   NO_GO
   PUSH_FAILED
@@ -2985,14 +1601,9 @@ enum ContributeRunEndedOutcome {
 
 type ContributeRunFollowUpOf {
   attemptId: ID!
-
-  """The PR's number"""
   number: Int!
 }
 
-"""
-A run's outcome: running, review, pr_open, merged, closed, pushed, no_go, checks_failed, not_started, stopped, discarded
-"""
 enum ContributeRunOutcome {
   CHECKS_FAILED
   CLOSED
@@ -3012,7 +1623,6 @@ type ContributeRunOutcomeCount {
   outcome: ContributeRunOutcomeCountKey!
 }
 
-"""An outcome chip's key: all, or an outcome filter"""
 enum ContributeRunOutcomeCountKey {
   ALL
   CHECKS_FAILED
@@ -3022,9 +1632,6 @@ enum ContributeRunOutcomeCountKey {
   STOPPED
 }
 
-"""
-The outcome filter: pr (open, merged, closed, pushed), no_go, checks_failed, stopped (with discarded), not_started
-"""
 enum ContributeRunOutcomeFilter {
   CHECKS_FAILED
   NOT_STARTED
@@ -3038,187 +1645,105 @@ type ContributeRunPullRequest {
   url: String
 }
 
-"""A page of the viewer's runs, newest first"""
 type ContributeRuns {
-  """The UTC days this page's runs fall on, the latest first"""
   days: [ContributeRunsDay!]!
   items: [ContributeRun!]!
-
-  """The next page's `after`; null on the last page"""
   nextCursor: String
-
-  """Runs per outcome chip, under the rest of the filter"""
   outcomeCounts: [ContributeRunOutcomeCount!]!
-
-  """Every repo the viewer has runs in, the latest first"""
   repos: [String!]!
   totals: ContributeRunsTotals!
 }
 
-"""
-One UTC day of the page: every run of it the filter matches, on this page or not
-"""
 type ContributeRunsDay {
   costUsd: Float!
-
-  """YYYY-MM-DD, UTC"""
   day: String!
-
-  """PRs its first attempts opened"""
   prs: Int!
   runs: Int!
 }
 
-"""Which runs: every one when empty"""
 input ContributeRunsFilter {
-  """The no-gos of that category alone"""
   category: ContributeNoGoCategory
-
-  """ISO: runs started at or after it"""
   from: String
   outcome: ContributeRunOutcomeFilter
-
-  """`owner/name`"""
   repo: String
   runner: ContributeAttemptRunner
-
-  """ISO: runs started before it"""
   to: String
 }
 
-"""Over every run the filter matches, not only the page"""
 type ContributeRunsTotals {
   closed: Int!
   costUsd: Float!
   merged: Int!
   noGo: Int!
-
-  """The largest first; a no-go without a category is left out"""
   noGoByCategory: [ContributeNoGoCount!]!
   noGoCostUsd: Float!
-
-  """First attempts that opened a PR"""
   prs: Int!
   runs: Int!
-
-  """The runs that reached the agent"""
   started: Int!
 }
 
-"""What the scheduler counts now, as it decides whether an attempt starts"""
 type ContributeScheduleCounts {
-  """
-  Attempts against open PRs at a time: reviews, autopilot’s hour, submissions and open PRs
-  """
   prBound: Int!
-
-  """
-  Issues in line (first attempts queued), every one: above 0 an attempt may still wait, when none of them is free now
-  """
   queued: Int!
 }
 
-"""
-The viewer's set: the active mode, each mode's list and fallback, the ignore list
-"""
 type ContributeSet {
   ignore: [ContributeIgnoredRepo!]!
   limits: ContributeSetLimits!
   mode: ContributeSetMode!
   repos: ContributeSetRepos!
   stack: ContributeSetStack!
-
-  """Bumps on every write that changed something"""
   version: Int!
 }
 
-"""
-What one add did ("Added 2 of 31 repos from vercel: your list is full"), and the set now
-"""
 type ContributeSetAddResult {
-  """Appended, in order"""
   added: [ContributeSetRepo!]!
-
-  """Repos read: an owner's first 100 by stars, or 1 for a repo"""
   considered: Int!
-
-  """The list hit its cap before every passing repo fit"""
   full: Boolean!
-
-  """Passed the gate: the added ones and those that did not fit"""
   passed: Int!
   set: ContributeSet!
   skipped: ContributeSetAddSkipped!
 }
 
-"""What an add left out"""
 type ContributeSetAddSkipped {
-  """Already on the list"""
   duplicate: Int!
-
-  """Failed the list's gate, by reason"""
   failed: [ContributeSetReasonCount!]!
-
-  """On the ignore list"""
   ignored: Int!
-
-  """In a language not supported yet (stored greyed when they fit)"""
   unsupported: [ContributeSetRepo!]!
 }
 
-"""
-When the set has nothing ready: SET_ONLY waits, THEN_ALL (the default) goes on with all issues
-"""
 enum ContributeSetFallback {
   SET_ONLY
   THEN_ALL
 }
 
-"""
-The set's caps: each list's size, and the day limits per viewer (UTC days)
-"""
 type ContributeSetLimits {
-  """Adds a day (RATE_LIMITED past it)"""
   addsPerDay: Int!
-
-  """A feedback message's most characters"""
   feedbackMaxChars: Int!
-
-  """Feedback messages a day (RATE_LIMITED past it)"""
   feedbackPerDay: Int!
   ignore: Int!
   repos: Int!
-
-  """Manual stack resolves a day (RATE_LIMITED past it)"""
   resolvesPerDay: Int!
   sources: Int!
   targets: Int!
 }
 
-"""
-A list the viewer edits: SOURCES (the stack's own repos) or REPOS (the repos list)
-"""
 enum ContributeSetList {
   REPOS
   SOURCES
 }
 
-"""A mode with a list, and so a fallback: STACK or REPOS"""
 enum ContributeSetListMode {
   REPOS
   STACK
 }
 
-"""
-Where issues come from: ALL (the global pool), STACK (the libraries your repos use), REPOS (your list)
-"""
 enum ContributeSetMode {
   ALL
   REPOS
   STACK
 }
 
-"""Why a repo did not pass a list's gate, in the order the UI lists them"""
 enum ContributeSetReason {
   AI_BAN
   ARCHIVED
@@ -3240,35 +1765,22 @@ enum ContributeSetReason {
   PUSHED
 }
 
-"""Repos an add left out for one gate reason"""
 type ContributeSetReasonCount {
   count: Int!
   reason: ContributeSetReason!
 }
 
-"""One repo on a list (SetRepo)"""
 type ContributeSetRepo {
   addedAt: String!
-
-  """Null: not a language the sandbox runs"""
   language: ContributeLanguage
   nameWithOwner: String!
-
-  """Why it failed (or is unsupported); empty otherwise"""
   reasons: [ContributeSetReason!]!
-
-  """The repository's GitHub node id"""
   repositoryId: ID!
   stars: Int!
-
-  """The live status"""
   status: ContributeSetRepoStatus!
   via: ContributeSetRepoVia!
 }
 
-"""
-CHECKING until its first read, ACTIVE, FAILED (a gate reason found later; reasons say which), UNSUPPORTED (a language the sandbox does not run: shown greyed, never counted)
-"""
 enum ContributeSetRepoStatus {
   ACTIVE
   CHECKING
@@ -3276,43 +1788,30 @@ enum ContributeSetRepoStatus {
   UNSUPPORTED
 }
 
-"""How a repo got on the list"""
 type ContributeSetRepoVia {
   kind: ContributeSetRepoViaKind!
-
-  """OWNER: the login as GitHub spells it; else null"""
   login: String
 }
 
-"""
-How a repo got on the list: ME (the @me preset), OWNER (a user or org expanded), REPO (one repo)
-"""
 enum ContributeSetRepoViaKind {
   ME
   OWNER
   REPO
 }
 
-"""Support these repos: the list and its fallback"""
 type ContributeSetRepos {
-  """The repos counted toward the cap: every one but UNSUPPORTED"""
   count: Int!
   fallback: ContributeSetFallback!
   repos: [ContributeSetRepo!]!
 }
 
-"""Support my stack: the sources, their fallback and resolve"""
 type ContributeSetStack {
-  """The sources counted toward the cap: every one but UNSUPPORTED"""
   count: Int!
   fallback: ContributeSetFallback!
-
-  """Null before the first resolve"""
   resolve: ContributeStackResolve
   sources: [ContributeSetRepo!]!
 }
 
-"""Every setting is the user's; weekCapUsd and dayCapUsd null for none"""
 type ContributeSettings {
   attemptCapUsd: Float!
   attemptsAtATime: Int!
@@ -3327,17 +1826,9 @@ type ContributeSettings {
   maxFiles: Int!
   openPrsAtATime: Int!
   pace: ContributePace!
-
-  """The day of the month (UTC) the credits renew"""
   renewalDay: Int!
-
-  """
-  A follow-up's pushed replies resolve people's review threads too; off: only bots' (reviewers resolve their own)
-  """
   resolveHumanThreads: Boolean!
   sweepDays: Int!
-
-  """Null: the same as the main model"""
   testModel: ContributeModel
   weekCapUsd: Float
 }
@@ -3363,23 +1854,16 @@ input ContributeSettingsInput {
   weekCapUsd: Float
 }
 
-"""
-Spend in UTC days; the week starts on Monday, the cycle on the renewal day
-"""
 type ContributeSpend {
-  """What an attempt may start against now"""
   allowanceUsd: Float!
   cycleEnd: String!
   cycleStart: String!
   cycleUsd: Float!
-
-  """When an attempt could next start; null when none ever can"""
   nextAttemptAt: String
   todayUsd: Float!
   weekUsd: Float!
 }
 
-"""A stack candidate that did not pass the gate ("Why isn't X here?")"""
 type ContributeStackFailedRepo {
   nameWithOwner: String!
   reasons: [ContributeSetReason!]!
@@ -3387,93 +1871,48 @@ type ContributeStackFailedRepo {
   usage: Int!
 }
 
-"""
-The stack's last resolve: its sources' dependencies turned into target repos
-"""
 type ContributeStackResolve {
   endedAt: String
-
-  """The first 20 candidates that did not pass"""
   failed: [ContributeStackFailedRepo!]!
-
-  """Distinct direct packages read"""
   packages: Int!
   startedAt: String!
   state: ContributeStackResolveState!
-
-  """
-  The ≤ 50 that passed the gate, by usage then stars; then the UNSUPPORTED ones (not counted)
-  """
   targets: [ContributeStackTarget!]!
-
-  """Packages with no GitHub repo"""
   unlinked: Int!
 }
 
-"""
-The stack resolve: RESOLVING, READY, or FAILED (the last targets kept; resolveContributeStack tries again)
-"""
 enum ContributeStackResolveState {
   FAILED
   READY
   RESOLVING
 }
 
-"""A stack target: a library the viewer's sources use"""
 type ContributeStackTarget {
   addedAt: String!
-
-  """Null: not a language the sandbox runs"""
   language: ContributeLanguage
   nameWithOwner: String!
-
-  """Up to 5 of its package names the sources depend on"""
   packages: [String!]!
-
-  """Why it failed (or is unsupported); empty otherwise"""
   reasons: [ContributeSetReason!]!
-
-  """The repository's GitHub node id"""
   repositoryId: ID!
   stars: Int!
-
-  """The live status"""
   status: ContributeSetRepoStatus!
-
-  """How many sources use it"""
   usage: Int!
   via: ContributeSetRepoVia!
 }
 
-"""A pull request a maintainer stopped GitRanks work on"""
 type ContributeStoppedPr {
-  """The login of the maintainer who stopped it"""
   by: String!
-
-  """The report that stopped it: what undoContributePrAction takes"""
   feedbackId: ID!
   number: Int!
-
-  """When it was stopped (ISO)"""
   since: String!
 }
 
-"""What last went wrong in a submission, in our words"""
 type ContributeSubmitError {
   at: String!
-
-  """What happened and what to do, for the user"""
   note: String!
-
-  """
-  A fixed code: the write that failed (grant_revoked, org_restricted, …) or ours (no_answer, …)
-  """
   reason: String!
 }
 
-"""
-A submission's step: queued, waiting_cap (the day's PRs are open), fork, sync, push, pull_request
-"""
 enum ContributeSubmitStep {
   FORK
   PULL_REQUEST
@@ -3483,50 +1922,29 @@ enum ContributeSubmitStep {
   WAITING_CAP
 }
 
-"""A submission's write step: when it started and finished"""
 type ContributeSubmitStepTime {
-  """Null while it runs, or after it failed"""
   doneAt: String
   startedAt: String!
-
-  """fork, sync, push or pull_request"""
   step: ContributeSubmitStep!
 }
 
-"""The repo's PR template and what it asks of AI-written PRs"""
 type ContributeTemplateAsks {
-  """Its lines about AI use (name the model, tick a box)"""
   aiAsks: [String!]!
   path: String!
 }
 
-"""
-What a follow-up did about a review thread: fixed, skipped (with a reason), needs_you (a decision for the viewer)
-"""
 enum ContributeThreadOutcome {
   FIXED
   NEEDS_YOU
   SKIPPED
 }
 
-"""The repo's PR title rule: `type(scope)!: summary`, or its own pattern"""
 type ContributeTitleRule {
-  """A bot or a workflow checks it: a title that fails it fails a check"""
   hard: Boolean!
-
-  """
-  The repo's own title pattern (a JS regex source: group 1 the type, 2 the scope); null: conventional
-  """
   pattern: String
   requireScope: Boolean!
-
-  """The scopes allowed; null: any"""
   scopes: [String!]
-
-  """Where it was read, in words ("`.github/semantic.yml`")"""
   source: String!
-
-  """The types allowed; null: any"""
   types: [String!]
 }
 
@@ -3540,39 +1958,25 @@ type Contribution {
   year: Int!
 }
 
-"""The signed-in viewer as GitRanks Contribute knows them"""
 type Contributor {
   autopilot: ContributeAutopilot!
   createdAt: String!
   credentials: [ContributeCredential!]!
   limits: ContributeLimits!
   login: String!
-
-  """
-  When a path first worked (a stored key, or their agent’s first call); null until then. Never cleared
-  """
   onboardedAt: String
-
-  """Which path onboarded them; null until then"""
   onboardedVia: ContributeOnboardedVia
   paths: ContributePaths!
-
-  """Contributing is paused: by the viewer, or because the key was refused"""
   paused: Boolean!
   plan: ContributeClaudePlan
   preferences: ContributePreferences
   scheduleCounts: ContributeScheduleCounts!
-
-  """Null until a key was connected"""
   settings: ContributeSettings
-
-  """Null until there are settings"""
   spend: ContributeSpend
   status: ContributorStatus!
   step: ContributeOnboardingStep!
 }
 
-"""Onboarding, active or paused"""
 enum ContributorStatus {
   ACTIVE
   ONBOARDING
@@ -3580,15 +1984,8 @@ enum ContributorStatus {
 }
 
 type ContributorsWall {
-  """At most 70, in the asked order."""
   entries: [ContributorsWallEntry!]!
-
-  """A developer’s repositories with analytics; null otherwise."""
   repos: Int
-
-  """
-  Everyone the wall draws from (people with a login): a repository’s top contributors, a developer’s union over their repositories, every contributor of an organization in 60 months.
-  """
   total: Int!
 }
 
@@ -3596,8 +1993,6 @@ type ContributorsWallEntry {
   avatarUrl: String!
   level: Int
   login: String!
-
-  """The best developer tier (Built by’s rule); null without one."""
   tier: Int
 }
 
@@ -3608,10 +2003,7 @@ enum ContributorsWallOrder {
 }
 
 type Country {
-  """Alternative country spellings"""
   altSpellings: [String!]!
-
-  """Area in square kilometers"""
   area: Float!
   code: String!
   flag: String!
@@ -3619,8 +2011,6 @@ type Country {
   population: Int!
   states: [String!]!
   summary: CountrySummaryBasic
-
-  """Top 5 biggest cities by population"""
   topCities: [String!]!
 }
 
@@ -3687,9 +2077,6 @@ type DailyUpdates {
   reasons: [DailyUpdateReason!]!
 }
 
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
 scalar DateTime
 
 type Entities {
@@ -3733,9 +2120,6 @@ type InsightReply {
   socialPosts: JSON
 }
 
-"""
-The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
-"""
 scalar JSON
 
 type Language {
@@ -3766,263 +2150,52 @@ enum LanguageSummaryOrder {
 }
 
 type Mutation {
-  """
-  Adds to a list: "@me", a user or org (its passing repos, most stars first, until the list is full), owner/name or a GitHub URL (one repo; one that fails the gate is not added, skipped.failed says why). BAD_USER_INPUT for an input that is none of them, NOT_FOUND when GitHub has no such owner or repo, RATE_LIMITED past 60 adds a day or while GitHub rate limits the read, GITHUB_UNAVAILABLE when GitHub cannot be read
-  """
-  addToContributeSet(
-    """@me, a login, owner/name or a GitHub URL (at most 200 characters)"""
-    input: String!
-    list: ContributeSetList!
-  ): ContributeSetAddResult!
-
-  """
-  Approves an attempt in review with the PR’s title and body as edited, and the DCO sign-off (used only on a repo that requires it, `dcoRequired`): the submission starts (fork, push, PR in the viewer’s name). CONFLICT when the attempt is not in review
-  """
-  approveAttempt(
-    body: String!
-    dco: Boolean!
-    id: ID!
-
-    """
-    A follow-up's replies as edited: each posted with the push when send is true
-    """
-    replies: [ContributeReplyInput!]
-    title: String!
-  ): ContributeAttempt!
-
-  """
-  Allow: connects the client as the viewer's agent and answers where the browser goes next. EXPIRED when the sign-in is unknown, expired or already used; NOT_FOUND when Contribute is not open for the account
-  """
+  addToContributeSet(input: String!, list: ContributeSetList!): ContributeSetAddResult!
+  approveAttempt(body: String!, dco: Boolean!, id: ID!, replies: [ContributeReplyInput!], title: String!): ContributeAttempt!
   approveContributeOAuth(requestId: String!): ContributeOAuthApproval!
-
-  """
-  Posts the proof the viewer's own agent captured: its screenshots to gitranks-proof/<n> in their fork, its section into the PR's live description, then the bot's re-review command. `checked` is the viewer's tick that nothing private is left (BAD_USER_INPUT without it). CONFLICT when it is not in review, a run works on the PR, or the PR is not open
-  """
   approveContributeProof(checked: Boolean!, id: ID!): ContributeProofSession!
-
-  """
-  Approves a drafted reply: it is posted on the PR in the viewer’s name (a reply in its review thread, or a comment). Never posted otherwise. asComment: a reply GitHub refused in its review thread (canPostAsComment) posted as a comment on the PR instead, linking the thread. CONFLICT when the PR is no longer open, or the reply cannot go as a comment
-  """
   approveReply(asComment: Boolean, draftId: ID!): ContributeReplyDraft!
-
-  """
-  Checks a Claude API key (one 1-token request on it), seals and stores it; never answered back. confirmedLimit: the key is in a separate workspace with a monthly spend limit. cycleCapUsd is required for purchased credits and overrides the plan’s credit otherwise; limits sets the week, day and attempt caps and the pace (BAD_USER_INPUT, nothing stored, when the attempt cap is above a cap that is set). A stored key onboards the viewer
-  """
   connectClaudeKey(confirmedLimit: Boolean!, cycleCapUsd: Float, key: String!, limits: ContributeConnectLimitsInput, plan: ContributeClaudePlan!, renewalDay: Int!): ContributeConnectKeyResult!
-
-  """
-  Says a pull request opened through GitRanks Contribute helped (`from`: the id in its footer link). `word` reaches its contributor when a maintainer or a collaborator sends it; `mayQuote` lets GitRanks ask to quote it. CONFLICT own_pr for the pull request’s own contributor
-  """
   contributePrHelped(from: ID!, likes: [ContributeHelpedLike!], mayQuote: Boolean, replyTo: String, token: String!, word: String): ContributePrFeedbackResult!
-
-  """
-  A personal token for the MCP server (name at most 40 characters). The token is answered here once and never again. The first one makes the viewer a contributor without a Claude key. CONFLICT at 5 live tokens
-  """
   createMcpToken(name: String!): ContributeMcpTokenCreated!
-
-  """
-  Deletes and revokes the GitHub grant, then every row GitRanks Contribute keeps on the viewer
-  """
   deleteContributeData: ContributeDeleteDataResult!
-
-  """
-  Discards a queued attempt or one in review; its issue goes back to the pool. CONFLICT from any other state
-  """
   discardAttempt(id: ID!): ContributeAttempt!
-
-  """
-  Discards a proof (a fix_broken one in review ends fix_broken). CONFLICT while it is being posted
-  """
   discardContributeProof(id: ID!): ContributeProofSession!
-
-  """
-  Dismisses a drafted or failed reply: never posted, and it no longer waits for the viewer (they posted it on GitHub themselves, or it is not needed). CONFLICT when it is posting or posted
-  """
   dismissReply(draftId: ID!, reason: ContributeReplyUserDismissReason!): ContributeReplyDraft!
-
-  """
-  A one-click fix to the viewer's open PR, on their GitHub grant: TITLE retitles it (CONFLICT when the title fails the repo's checked title rule), BODY sets its description (our footer kept), CHANGELOG fixes its changelog line in a commit on its branch, SIGN_OFF signs off every commit of its branch and force-pushes it, the code unchanged (CONFLICT unless the PR has a DCO signal, or when it was opened by hand), CO_AUTHOR makes every commit of its branch again without the gitranks[bot] co-author and the agent’s AI ones and force-pushes it, the code unchanged (CONFLICT unless its CLA fails on that co-author, or when it was opened by hand). CONFLICT when another fix is on its way or the PR is not open
-  """
   fixContributePullRequest(attemptId: ID!, body: String, kind: ContributePrFixKind!, title: String): ContributeAttemptDetail!
-
-  """
-  Hides a "this PR helped" note from the viewer’s page, or shows it again
-  """
   hideContributePrNote(feedbackId: ID!, hidden: Boolean!): ContributePrNote!
-
-  """
-  Takes a repo off every list and the targets and onto the ignore list. LIST_FULL when it holds 50, NOT_FOUND for a repo in no list
-  """
   ignoreContributeRepo(repositoryId: ID!): ContributeSet!
-
-  """
-  Ignores review threads of the viewer’s open PR (first comments’ node ids), or brings them back with ignore: false. An ignored thread is never addressed or followed up again, unless a comment arrives on it after; a follow-up under way drops its unsent reply. The PR’s ignored threads back. NOT_FOUND when not the viewer’s, CONFLICT when the PR is not open
-  """
   ignoreReviewThreads(commentIds: [ID!]!, ignore: Boolean! = true, prId: ID!): [ID!]!
-
-  """
-  Mark as handled: clears the open PR’s needs-you signals (kept on its timeline); a signal found later raises it again. With kinds, only the signals of those kinds (one card’s “I’ve done it”). The PR’s first attempt back. NOT_FOUND when not the viewer’s, CONFLICT when the PR is not open
-  """
-  markNeedsYouHandled(
-    """Only these signals leave; left out, all of them"""
-    kinds: [ContributePrSignalKind!]
-    prId: ID!
-  ): ContributeAttempt!
-
-  """A "Notify me" on a coming-soon provider"""
+  markNeedsYouHandled(kinds: [ContributePrSignalKind!], prId: ID!): ContributeAttempt!
   noteProviderInterest(provider: ContributeComingSoonProvider!): Boolean!
-
-  """
-  Lifts the opt-out of repositories the token administers or maintains: they may come back with the next weekly pool run, if they still pass its rules
-  """
   optInRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
-
-  """
-  Takes repositories out of GitRanks Contribute at once and for good: no issue of theirs is picked, nothing is submitted there. Only those the token administers or maintains (each other one says why); idempotent. UNAUTHENTICATED when GitHub refuses the token
-  """
   optOutRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
-
-  """
-  No new attempt starts until resumeContributing; a key must be connected first
-  """
   pauseContributing: Boolean!
-
-  """
-  Posts the reply the viewer edited (at most 4,000 characters) when their agent could not capture the proof (cannot_prove), as one comment on the PR. CONFLICT when it is not in review
-  """
   postContributeProofReply(id: ID!, text: String!): ContributeProofSession!
-
-  """
-  Takes repos off a list, freeing their slots; an id not on it is ignored
-  """
   removeFromContributeSet(list: ContributeSetList!, repositoryIds: [ID!]!): ContributeSet!
-
-  """
-  Deletes the sealed key at once (the user deletes it in the Console too); false when there was none
-  """
   removeLlmKey(provider: ContributeLiveProvider!): Boolean!
-
-  """
-  Reports a pull request opened through GitRanks Contribute (`from`: the id in its footer link). The actions apply only when GitHub says the token maintains the repository now; anyone else only reports. CONFLICT own_pr for the pull request’s own contributor; RATE_LIMITED past 10 a day
-  """
   reportContributePr(actions: [ContributePrAction!], details: String, from: ID!, reasons: [ContributeReportReason!]!, replyTo: String, token: String!): ContributePrFeedbackResult!
-
-  """
-  Runs the stack resolve again ("Try again"); answers the set RESOLVING. RATE_LIMITED past 10 a day
-  """
   resolveContributeStack: ContributeSet!
-
-  """
-  Contributing again; refused (CONFLICT) without a key, or when the key was refused
-  """
   resumeContributing: Boolean!
-
-  """
-  Tries a stop again, once, as its retry says: a new attempt on the issue, queued. BOOST: its check on twice the budget. OVERRIDE: the viewer works on it anyway, past the agent’s no-go: the new run is told so, refuses only a hard fact, and stops at the review. note, their words to the agent, either kind. CONFLICT when it is not one, was tried again already, or the issue is closed now
-  """
-  retryAttempt(
-    id: ID!
-
-    """The viewer's note to the agent, at most 2000 characters"""
-    note: String
-  ): ContributeAttempt!
-
-  """
-  Tries a failed posting again from the step it failed at. CONFLICT unless it failed
-  """
+  retryAttempt(id: ID!, note: String): ContributeAttempt!
   retryContributeProof(id: ID!): ContributeProofSession!
-
-  """
-  Deletes the GitHub grant and revokes it at GitHub; false when GitHub could not be told (revoke the app on GitHub). True when there was none
-  """
   revokeGithubGrant: Boolean!
-
-  """
-  Revokes a token or disconnects a signed-in client: its next call answers 401. Revoking the last one ends the claims its agent is working on. False when it was not a live token of the viewer’s
-  """
   revokeMcpToken(id: ID!): Boolean!
-
-  """
-  Sends a proof in review back to the viewer's agent with a note (at most 2,000 characters): it runs the proof prompt again. CONFLICT when it is not in review
-  """
   sendBackContributeProof(id: ID!, note: String!): ContributeProofSession!
-
-  """
-  Sends an MCP attempt in review back to the viewer’s own agent with a note (at most 2,000 characters): it reads the note and submits again, within 7 days of its claim. At most 3 times an attempt. CONFLICT when it is not an MCP attempt in review, or was sent back 3 times
-  """
   sendBackToAgent(attemptId: ID!, note: String!): ContributeAttempt!
-
-  """
-  Feedback to the GitRanks team (at most 2,000 characters), with where the dialog was opened. RATE_LIMITED past 10 a day
-  """
   sendContributeFeedback(context: ContributeFeedbackContextInput, text: String!, topic: ContributeFeedbackTopic!): Boolean!
-
-  """
-  Turns GitRanks email on or off for the viewer (the same switch as an email’s unsubscribe link)
-  """
   setContributeEmail(on: Boolean!): ContributeEmail!
-
-  """
-  A list mode's fallback: when its set has nothing ready, wait (SET_ONLY) or work on all issues
-  """
   setContributeFallback(fallback: ContributeSetFallback!, mode: ContributeSetListMode!): ContributeSet!
-
-  """
-  Sets one .github/gitranks.yml key on the maintainers page for a repository the token administers or maintains (checked with GitHub at each call); value null clears it. Answers every key of the repository and its rules after the change. FORBIDDEN when the token is not ADMIN or MAINTAIN there; NOT_FOUND when it cannot see the repository; BAD_USER_INPUT for a key the page does not set or a value outside the key's values; CONFLICT when the repository's .github/gitranks.yml sets the key (the file wins)
-  """
   setContributeMaintainerConfig(key: String!, repoId: ID!, token: String!, value: String): ContributeMaintainerRepoConfig!
-
-  """
-  Switches the active mode; the other modes keep their lists and fallbacks
-  """
   setContributeMode(mode: ContributeSetMode!): ContributeSet!
-
-  """A field left out keeps its value; a key must be connected first"""
   setContributeSettings(settings: ContributeSettingsInput!): ContributeSettings!
-
-  """Contribute's matching preferences; a list left out keeps its value"""
   setPreferences(preferences: ContributePreferencesInput!): ContributePreferences!
-
-  """
-  Takes a recommended issue off the list for good; NOT_FOUND for an issue never recommended, ISSUE_TAKEN for one someone (you or another contributor) is working on
-  """
   skipIssue(issueId: ID!): Boolean!
-
-  """
-  Starts a follow-up run on the viewer’s open PR (its node id), signals or none: an agent session on their key reads the reviews, comments and checks, adds commits to the PR’s branch and drafts replies; reason, their note, comes first in its brief. No cap on runs. CONFLICT when it cannot start now (the PR not open, one under way, limits reached)
-  """
-  startFollowUp(
-    """
-    The review threads to address (first comments’ node ids); the other waiting ones are ignored
-    """
-    commentIds: [ID!]
-    prId: ID!
-
-    """The viewer's note to the agent, at most 2000 characters"""
-    reason: String
-  ): ContributeAttempt!
-
-  """
-  Takes a proof back from the viewer's agent while it works on it. CONFLICT otherwise
-  """
+  startFollowUp(commentIds: [ID!], prId: ID!, reason: String): ContributeAttempt!
   takeBackContributeProof(id: ID!): ContributeProofSession!
-
-  """
-  Undoes an action a report applied, while that report still holds it. Any maintainer of the repository, as GitHub answers for the token now; FORBIDDEN for anyone else
-  """
   undoContributePrAction(feedbackId: ID!, kind: ContributePrAction!, repoId: ID!, token: String!): ContributePrUndoResult!
-
-  """Takes a repo off the ignore list"""
   unignoreContributeRepo(repositoryId: ID!): ContributeSet!
-
-  """
-  Stops an autopilot submission in its hour (pending_autosubmit): the attempt goes to the review instead. CONFLICT from any other state
-  """
   vetoAutopilot(attemptId: ID!): ContributeAttempt!
-
-  """
-  Takes back a "Notify me" on a coming-soon provider; false when there was none
-  """
   withdrawProviderInterest(provider: ContributeComingSoonProvider!): Boolean!
 }
 
@@ -4073,16 +2246,8 @@ enum OrgPulseCountryGroup {
 
 type OrgPulseFacts {
   computedAt: DateTime!
-
-  """
-  Linked accounts (people with a GitHub account) with a landed change in the 60-month window; unresolved authors are not counted. The window is the whole history: there is no all-time count.
-  """
   contributors60: Int!
   countries: [OrgPulseCountry!]!
-
-  """
-  Distinct countries of the contributors `countries` counts (active in the last 12 months), before it keeps the top 10.
-  """
   countryCount: Int!
   last12: OrgPulseTotals!
   lastMonth: String!
@@ -4158,8 +2323,6 @@ type Organization {
   pulseSeries(groupBy: OrgActivityGroupBy! = TYPE): OrgPulseSeries
   rankOrg: RankOrgWithoutOrganization
   reposCount: Int
-
-  """The organization's repositories with 1,000+ stars (not gone)."""
   reposOver1k: Int!
   s: Int
   snapshots: JSON
@@ -4232,124 +2395,31 @@ type ProfileForSitemap {
 }
 
 type Query {
-  """
-  The signed-in viewer's Contribute: keys (masked), settings, spend, preferences. Null when hidden
-  """
   contribute: Contribute
-
-  """
-  The viewer's work in progress (the stack resolve, new repos' first reads), each with its tabs, a line, counts, an estimate and its repos, and their agent runs: the UI polls it while something runs. Null when hidden
-  """
   contributeActivity: ContributeActivity
-
-  """
-  Whether the viewer's own agent has called: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since` and no `tokenId` the latest sign-in connection used after it). Null when hidden
-  """
   contributeAgentConnected(since: DateTime, tokenId: ID): ContributeAgentConnected
-
-  """
-  One attempt for the review: the diff, the result, the checks, the cost split, the timeline, the submission and the PR. NOT_FOUND when it is not the viewer’s; null when hidden
-  """
   contributeAttempt(id: ID!): ContributeAttemptDetail
-
-  """
-  The viewer's attempts, newest first, optionally in one state or in any of several (not both: BAD_USER_INPUT). Null when hidden
-  """
   contributeAttempts(first: Int = 20, state: ContributeAttemptState, states: [ContributeAttemptState!]): [ContributeAttempt!]
-
-  """
-  What moved for the viewer since `since` (the version a previous read answered): the UI polls it, faster while `activity`, and refetches only the areas named. Null when hidden
-  """
   contributeChanges(since: String): ContributeChanges
-
-  """
-  My contributions: the viewer's PRs opened through Contribute, newest first, and their totals
-  """
   contributeContributions(first: Int): ContributeContributions
-
-  """Whether GitRanks email is on for the viewer, and where it goes"""
   contributeEmail: ContributeEmail
-
-  """
-  When the viewer's list of issues was last computed, without reading the list. Null when hidden; computedAt null before the first compute
-  """
   contributeFeedComputedAt: ContributeFeedComputedAt
-
-  """
-  The shown issues as they are now, for the Issues list and Up next to drop a taken card while open (polled): up to 50 ids, in the order asked. Null when hidden
-  """
   contributeIssueStatus(issueIds: [ID!]!): [ContributeIssueStatus!]
-
-  """
-  Issues for you: the recommended issues, best first, a page at a time. Null when hidden
-  """
   contributeIssues(after: String, filter: ContributeIssuesFilter, first: Int = 20): ContributeIssuePage
-
-  """
-  The Contribute ledger: every pull request Contribute users opened, and how it ended. Null when hidden
-  """
   contributeLedger: ContributeLedger
-
-  """The Contribute ledger is public: open to everyone, signed out too"""
   contributeLedgerOpen: Boolean!
-
-  """
-  The limits GitRanks Contribute keeps for every repository, and the keys a repository can set in its .github/gitranks.yml
-  """
   contributeMaintainerFacts: ContributeMaintainerFacts!
-
-  """
-  Agents sign in to the MCP server with OAuth: the setup lines lead with the sign-in, a token is the fallback. False while the sign-in is not open to everyone
-  """
   contributeMcpSignIn: Boolean!
-
-  """
-  One MCP sign-in for the consent page: the client's name, where it goes back to, what Allow would do. EXPIRED when it is unknown, expired or already used. Null when hidden: signed out, or signed in and Contribute is not open for the account yet (off the preview, or no profile here)
-  """
   contributeOAuthRequest(requestId: String!): ContributeOAuthRequest
-
-  """
-  Contribute is launched: open to everyone, so the landing is shown to signed-out visitors too. False during the preview
-  """
   contributeOpen: Boolean!
-
-  """
-  A pull request opened through GitRanks Contribute, by the `from` id in its footer link or, with a GitHub token, by `pr` ("owner/name#123"). With a token, also the visitor's role on its repository and their email. NOT_FOUND when GitRanks Contribute did not open it
-  """
   contributePrCard(from: ID, pr: String, token: String): ContributePrCardView!
-
-  """
-  What the repository's maintainers said about the viewer's pull request (by any attempt of it): whether one stopped GitRanks work on it, and the "this PR helped" notes. Null when hidden
-  """
   contributePrNotes(attemptId: ID!): ContributePrNotes
-
-  """The matching preferences; null before any were set, or when hidden"""
   contributePreferences: ContributePreferences
-
-  """
-  The reply drafts the viewer can approve now, across their open PRs, oldest first. inReview: its follow-up waits in the review with it. Null when hidden
-  """
   contributeRepliesWaiting: [ContributeReplyWaiting!]
-
-  """
-  The reply drafts of the viewer's PR (its node id), oldest first. NOT_FOUND when it is not theirs
-  """
   contributeReplyDrafts(prId: ID!): [ContributeReplyDraft!]
-
-  """
-  The viewer's runs, newest first, a page at a time (`after`: the previous page's `nextCursor`; `first` at most 50, more is BAD_USER_INPUT), with the totals and the outcome counts of every run the filter matches. Null when hidden
-  """
   contributeRuns(after: String, filter: ContributeRunsFilter, first: Int): ContributeRuns
-
-  """
-  The viewer's set: the active mode, the stack's sources and targets, the repos list, each fallback, the ignore list, with each repo’s live status. The defaults (ALL, empty lists) before any write. Null when hidden
-  """
   contributeSet: ContributeSet
-
-  """The settings; null before a key was connected, or when hidden"""
   contributeSettings: ContributeSettings
-
-  """List of countries"""
   country: [Country!]
   countryLanguageRankings(country: String!, language: String!, limit: Int! = 100, offset: Int! = 0): [RankCountryLanguageWithUser!]!
   countryLanguageSummary(country: String!, date: String, limit: Int! = 100, offset: Int! = 0, order: LanguageSummaryOrder! = SCORE): [CountryLanguageSummary!]!
@@ -4358,31 +2428,12 @@ type Query {
   countrySummary(date: String, order: CountrySummaryOrder! = STARS): [CountrySummary!]!
   globalRankByLogin(login: String!): RankGlobal
   globalRankings(limit: Int! = 100, offset: Int! = 0, order: RankOrder! = STARS): [RankGlobal!]!
-
-  """Single top-level scheduled insight post with replies by id"""
   insight(id: ID!): InsightPost
-
-  """
-  List of top-level scheduled insights (posts) with their replies, where scheduleFor <= now
-  """
   insights(limit: Int! = 20, skip: Int! = 0): [InsightPost!]!
-
-  """
-  The profile block "Issues for you": the best few recommended issues, for the signed-in viewer on their own profile alone; an empty list for anyone else, and whenever there is nothing to show
-  """
-  issuesForProfile(
-    """The profile's GitHub login"""
-    login: String!
-  ): [ContributeIssue!]!
+  issuesForProfile(login: String!): [ContributeIssue!]!
   languageRankings(language: String!, limit: Int! = 100, offset: Int! = 0): [RankLanguageWithUser!]!
   languageSummary(date: String, limit: Int! = 100, offset: Int! = 0, order: LanguageSummaryOrder! = SCORE): [LanguageSummary!]!
-
-  """
-  The public repositories the token's GitHub account administers or maintains, and whether each is opted out of GitRanks Contribute. token: the GitHub sign-in of the maintainers page, read once and kept nowhere. UNAUTHENTICATED when GitHub refuses it
-  """
   maintainerRepos(token: String!): ContributeMaintainerRepos!
-
-  """The number of ranked organizations (badges: the top share)."""
   orgRankTotal: Int!
   orgRankings(limit: Int! = 100, offset: Int! = 0): [RankOrg!]!
   orgSitemapParts: Int!
@@ -4402,10 +2453,6 @@ type Query {
   repoTabSitemapParts(tab: RepoSitemapTab!): Int
   repoTabsForSitemap(part: Int!, tab: RepoSitemapTab!): [String!]
   reposForSitemap(part: Int!): [String!]!
-
-  """
-  The weekly social posting reports, newest first (the weekly review routine); owner scripts only
-  """
   socialWeekReports(limit: Int! = 4): [SocialWeekReport!]!
   user(login: String!): User
   users(logins: [String!]!): [User!]
@@ -4505,19 +2552,10 @@ type RankGlobalWithoutUser {
 }
 
 type RankGoal {
-  """Set for a country goal."""
   country: String
-
-  """Set for a language goal."""
   language: String
-
-  """
-  How many more of `unit` the entity needs to pass the holder of `targetRank`.
-  """
   needed: Int!
   scope: RankGoalScope!
-
-  """The round rank to reach: 10, 25, 50, 100, 250, … 1,000,000."""
   targetRank: Int!
   unit: RankGoalUnit!
 }
@@ -4604,10 +2642,6 @@ type RankTier {
 type Repo {
   builtBy: RepoBuiltBy
   burstMonths: [String!]
-
-  """
-  Avatars of the repository's top contributors (the union of the top 100 of each period by lines, commits and pull requests), at most 70, built with its analytics. `NEWEST` ranks only those rows.
-  """
   contributorsWall(order: ContributorsWallOrder! = POPULAR): ContributorsWall
   createdAt: DateTime
   dailyUpdates: DailyUpdates
@@ -4626,10 +2660,6 @@ type Repo {
   ownerId: String
   pull: RepoPull
   pulse: RepoPulseFacts
-
-  """
-  The repository's top contributors: the union of the top 100 of each period by lines, commits and pull requests. A label table, and which labels are listed, rank only that union, so a contributor outside it is missing even when among the top of a label.
-  """
   pulseContributors(first: Int! = 25, label: String, offset: Int! = 0, period: OrgPulsePeriod! = LAST_12_MONTHS, sortBy: OrgPulseContributorSort! = LINES): OrgPulseContributorPage
   pulseSeries(groupBy: OrgActivityGroupBy! = TYPE): OrgPulseSeries
   pushedAt: DateTime
@@ -4651,13 +2681,8 @@ type RepoBuilder {
 }
 
 type RepoBuiltBy {
-  """Active accounts with a developer tier."""
   accounts: Int!
-
-  """Accounts per developer tier, the highest tier first."""
   counts: [TierCount!]!
-
-  """The highest-tier accounts, at most 8."""
   top: [RepoBuilder!]!
 }
 
@@ -4686,20 +2711,8 @@ type RepoPull {
 
 type RepoPulseFacts {
   computedAt: DateTime!
-
-  """
-  Linked accounts (people with a GitHub account) with a landed change in the 60-month window; unresolved authors are not counted. The window is the whole history: there is no all-time count.
-  """
   contributors60: Int!
-
-  """
-  Countries of the repository's top contributors active in the last 12 months (the union of the top 100 of each period by lines, commits and pull requests), not of every contributor: the top 10 countries, then "no location" and "not on gitranks".
-  """
   countries: [OrgPulseCountry!]!
-
-  """
-  Distinct countries of the contributors `countries` counts (active in the last 12 months), before it keeps the top 10.
-  """
   countryCount: Int!
   last12: OrgPulseTotals!
   lastMonth: String!
@@ -4716,11 +2729,7 @@ type RepoRankTiers {
 
 type RepoSibling {
   repo: Repo!
-
-  """The shared accounts' share of this repo's active accounts, 0–1."""
   share: Float!
-
-  """Active accounts (2+ landed changes in 12 months) the two repos share."""
   shared: Int!
 }
 
@@ -4742,18 +2751,9 @@ type RepoStargazer {
 }
 
 type RepoStarsBest {
-  """Those developers per developer tier, the highest tier first."""
   counts: [TierCount!]!
-
-  """
-  How many times more often Legends star it than other repositories of its tier they star.
-  """
   legendRatio: Float
-
-  """The highest-tier of them, at most 8."""
   top: [RepoStargazer!]!
-
-  """Developers with 1,000+ stars of their own who starred it."""
   total: Int!
 }
 
@@ -4803,10 +2803,7 @@ type SocialAccountNodeEntity {
 }
 
 type SocialWeekReport {
-  """The whole report as stored (socialWeekReport)"""
   report: JSON!
-
-  """ISO week, e.g. 2026-W44"""
   week: String!
   weekEnd: String!
   weekStart: String!
@@ -4855,10 +2852,6 @@ type User {
   company: String
   contributedRepoCount: Int
   contributions(limit: Int, offset: Int! = 0): [Contribution!]
-
-  """
-  The contributors of the repositories the developer owns that have analytics (1k+ stars), one avatar per account, at most 70. Null without such a repository. `NEWEST` is not offered (null).
-  """
   contributorsWall(order: ContributorsWallOrder! = POPULAR): ContributorsWall
   country: String
   countryFlag: String
@@ -4885,10 +2878,6 @@ type User {
   primaryLanguages: [String!]
   rankCountry: RankCountryWithoutUser
   rankGlobal: RankGlobalWithoutUser
-
-  """
-  The next round rank in the global or country list of `by`; by stars also a language list (`language`, else the one the developer ranks best in). Null at #1, or when the goal is over 25% of the score away.
-  """
   rankGoal(by: RankOrder! = STARS, language: String): RankGoal
   repositories(limit: Int, offset: Int! = 0): [Repository!]
   repositoriesCount: Int

@@ -1,7 +1,11 @@
-import type { User } from '@/types/generated/graphql';
+import { isObject } from '@/utils/is-object';
 
-export const getLatestSnapshot = (snapshots: User['snapshots']): User['snapshots'][string] | null => {
-  if (!snapshots || typeof snapshots !== 'object') {
+/** One dated entry of a `snapshots` JSON map: values by score or rank name. */
+type Snapshot = Record<string, unknown>;
+
+/** The newest entry of a `snapshots` JSON map (keyed by date), or null when it is not a map or has no entry. */
+export const getLatestSnapshot = (snapshots: unknown): Snapshot | null => {
+  if (!isObject<Record<string, unknown>>(snapshots)) {
     return null;
   }
 
@@ -13,6 +17,6 @@ export const getLatestSnapshot = (snapshots: User['snapshots']): User['snapshots
   // Sort date strings ascending
   const sortedDates = dates.toSorted((a, b) => new Date(a).getTime() - new Date(b).getTime());
 
-  const latestDate = sortedDates.at(-1);
-  return latestDate ? snapshots[latestDate] : null;
+  const latest = snapshots[sortedDates.at(-1)!];
+  return isObject<Snapshot>(latest) ? latest : null;
 };

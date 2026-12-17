@@ -93,9 +93,14 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ user, children, cl
               <ProfileLocation location={user.location} country={user.country} countryFlag={user.countryFlag} />
             )}
             <ProfileListItem value={user.company} Icon={BriefcaseBusiness} />
-            <ProfileListItem value={`Profile age: ${formatDistanceToNow(user.githubCreatedAt)}`} Icon={Hourglass} />
             <ProfileListItem
-              value={`Updated ${formatDistanceToNow(user.githubFetchedAt, { addSuffix: true })}`}
+              value={user.githubCreatedAt && `Profile age: ${formatDistanceToNow(user.githubCreatedAt)}`}
+              Icon={Hourglass}
+            />
+            <ProfileListItem
+              value={
+                user.githubFetchedAt && `Updated ${formatDistanceToNow(user.githubFetchedAt, { addSuffix: true })}`
+              }
               Icon={Timer}
             />
             <ProfileListItem

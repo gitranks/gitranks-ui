@@ -113,11 +113,16 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
             {!!releasesCount && <RepositoryDetail Icon={Package} value={releasesCount} label="Releases" />}
           </div>
 
-          {type === 'repository' && (
+          {type === 'repository' && (pushedAt || createdAt) && (
             <div className="flex gap-1 items-center text-muted-foreground">
               <Clock className="size-4 shrink-0" aria-hidden />
               <span>
-                updated {formatDistanceToNow(pushedAt, { addSuffix: true })} · age {formatDistanceToNow(createdAt)}
+                {[
+                  pushedAt && `updated ${formatDistanceToNow(pushedAt, { addSuffix: true })}`,
+                  createdAt && `age ${formatDistanceToNow(createdAt)}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </div>
           )}

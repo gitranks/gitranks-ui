@@ -60,7 +60,7 @@ describe('getStarHistoryPoints', () => {
           { date: 'not a date', stars: 5 },
           { date: '2026-09-01T00:00:00.000Z', stars: 10 },
         ],
-        { date: null, stars: 12 },
+        { date: 'not a date either', stars: 12 },
       ),
     );
 

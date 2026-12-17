@@ -22,8 +22,8 @@ describe('LayoutLeftColumn (organization) dates', () => {
     expect(text('2016-04-02T12:00:00Z')).toContain('Profile age: over 10 years');
   });
 
-  // A bug kept as it is: the API sends null for an unknown date, which reads as the epoch.
-  it('shows a null creation date as the epoch, as it does today', () => {
-    expect(text(null)).toContain('Profile age: almost 57 years');
+  it('leaves out a creation date the API does not know, never showing the epoch', () => {
+    expect(text(null)).not.toContain('Profile age');
+    expect(text(null)).not.toContain('57 years');
   });
 });

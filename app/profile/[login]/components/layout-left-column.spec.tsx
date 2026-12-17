@@ -38,11 +38,11 @@ describe('LayoutLeftColumn (profile) dates', () => {
     expect(html).toContain('Updated 1 day ago');
   });
 
-  // A bug kept as it is: the API sends null for an unknown date, which reads as the epoch.
-  it('shows a null date as the epoch, as it does today', async () => {
+  it('leaves out a date the API does not know, never showing the epoch', async () => {
     const html = await text(user({ githubCreatedAt: null, githubFetchedAt: null }));
 
-    expect(html).toContain('Profile age: almost 57 years');
-    expect(html).toContain('Updated almost 57 years ago');
+    expect(html).not.toContain('Profile age');
+    expect(html).not.toContain('Updated');
+    expect(html).not.toContain('57 years');
   });
 });

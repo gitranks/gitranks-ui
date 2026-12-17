@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from 'date-fns';
 import { ExternalLink, Hourglass, Link2, Mail, MapPin, Timer } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -20,6 +19,7 @@ import { Flag } from '@/components/flag/flag';
 import { Button } from '@/components/ui/button';
 import type { PageOrgQuery } from '@/types/generated/graphql';
 import { avatarPath, orgAvatarAlt } from '@/utils/avatar-path';
+import { distanceToNow } from '@/utils/distance-to-now';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 
 type LayoutLeftColumnProps = Readonly<{
@@ -31,6 +31,8 @@ const AVATAR_SIZE = 288;
 
 export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ org, children }) => {
   const showContact = !!org?.email || !!org?.websiteUrl;
+  const age = distanceToNow(org?.githubCreatedAt);
+  const updated = distanceToNow(org?.updatedAt, { addSuffix: true });
 
   if (!org) {
     return null;
@@ -81,12 +83,9 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ org, children }) =
                 Icon={MapPin}
               />
             )}
-            {/* `?? 0`: the API sends null for an unknown date, which date-fns reads as the epoch (kept as it is). */}
-            <ProfileListItem value={`Profile age: ${formatDistanceToNow(org.githubCreatedAt ?? 0)}`} Icon={Hourglass} />
-            <ProfileListItem
-              value={`Updated ${formatDistanceToNow(org.updatedAt, { addSuffix: true })}`}
-              Icon={Timer}
-            />
+            {/* An unknown date (null from the API) leaves its line out. */}
+            <ProfileListItem value={age && `Profile age: ${age}`} Icon={Hourglass} />
+            <ProfileListItem value={updated && `Updated ${updated}`} Icon={Timer} />
             <ProfileListItem value={`Members: ${org.usersCount?.toLocaleString('en-US')}`} Icon={PiUsersThree} />
           </div>
           {showContact && (

@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from 'date-fns';
 import { Clock, Medal, Package, Split, Star } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -15,6 +14,7 @@ import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Repository } from '@/types/generated/graphql';
+import { distanceToNow } from '@/utils/distance-to-now';
 import { getRankingPageOf, getRepoPath, getRepoRankingPath, isRankListed } from '@/utils/repo-paths';
 import { getRepoName } from '@/utils/repositories';
 
@@ -43,9 +43,10 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
   }
 
   const { name, url, pushedAt, createdAt, stargazerCount, forkCount, releasesCount, isArchived, rank } = repository;
-  // The API sends null for an unknown date, which date-fns reads as the epoch: kept as it is.
-  const pushed = pushedAt ?? 0;
-  const created = createdAt ?? 0;
+  // An unknown date (null from the API) leaves its part of the line out.
+  const pushed = distanceToNow(pushedAt, { addSuffix: true });
+  const created = distanceToNow(createdAt);
+  const dates = [pushed && `updated ${pushed}`, created && `age ${created}`].filter(Boolean).join(' · ');
 
   const title = type === 'repository' ? name : getRepoName({ name: name ?? '', url });
   // A repository, own or contributed to, opens its page here once it has one; below that, GitHub. A contribution's
@@ -116,12 +117,10 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
             {!!releasesCount && <RepositoryDetail Icon={Package} value={releasesCount} label="Releases" />}
           </div>
 
-          {type === 'repository' && (
+          {type === 'repository' && !!dates && (
             <div className="flex gap-1 items-center text-muted-foreground">
               <Clock className="size-4 shrink-0" aria-hidden />
-              <span>
-                updated {formatDistanceToNow(pushed, { addSuffix: true })} · age {formatDistanceToNow(created)}
-              </span>
+              <span>{dates}</span>
             </div>
           )}
         </div>

@@ -27,24 +27,20 @@ describe('InsightText', () => {
     expect(render(SegmentType.Text, null)).toBe('Octo');
   });
 
-  // Bugs kept as they are, read as the JSON always was (fixed later in their own change).
-  it('links a mention with no entity to /profile/undefined, as it does today', () => {
-    expect(hrefOf(render(SegmentType.Mention, null))).toBe('/profile/undefined');
-    expect(hrefOf(render(SegmentType.Mention, { mentions: {}, links: {} }))).toBe('/profile/undefined');
-    expect(hrefOf(render(SegmentType.Mention, { mentions: { k: null }, links: {} }))).toBe('/profile/undefined');
-    expect(hrefOf(render(SegmentType.Mention, { mentions: { k: { github: 'octo' } }, links: {} }, null))).toBe(
-      '/profile/undefined',
-    );
+  it('shows a mention or a link whose entity is missing as plain text', () => {
+    const missing = [
+      null,
+      { mentions: {}, links: {} },
+      { mentions: { k: null }, links: { k: null } },
+      { mentions: null, links: null },
+    ];
+    for (const entities of missing) {
+      expect(render(SegmentType.Mention, entities)).toBe('Octo');
+      expect(render(SegmentType.Link, entities)).toBe('Octo');
+    }
+    const known = { mentions: { k: { github: 'octo' } }, links: { k: { url: 'https://example.com' } } };
+    expect(render(SegmentType.Mention, known, null)).toBe('Octo');
+    expect(render(SegmentType.Link, known, null)).toBe('Octo');
     expect(hrefOf(render(SegmentType.Mention, { mentions: { k: { github: 5 } }, links: {} }))).toBe('/profile/5');
-  });
-
-  it('hands a link with no entity to Link with no href, which fails to render, as it does today', () => {
-    expect(() => render(SegmentType.Link, null)).toThrow(/href/);
-    expect(() => render(SegmentType.Link, { mentions: {}, links: {} })).toThrow(/href/);
-  });
-
-  it('fails to render a mention or a link whose map is null, as it does today', () => {
-    expect(() => render(SegmentType.Mention, { mentions: null, links: null })).toThrow(TypeError);
-    expect(() => render(SegmentType.Link, { mentions: null, links: null })).toThrow(TypeError);
   });
 });

@@ -93,10 +93,9 @@ export const ProfileTimeline: FC<ProfileTimelineProps> = ({ timeline, firstSeenA
             <TimelineItem key={item.createdAt}>
               <TimelineTime>{formatted}</TimelineTime>
               <TimelineDescription>
-                {/* Unchecked, as it has always been read: null `changes` or a null changeset throws, a string's
-                    characters are skipped. Kept as it is here; narrowing it changes what renders. */}
-                {Object.entries(item.changes as TimelineItemType['changes'])
-                  .filter(([, changeset]) => !!changeset.a || !!changeset.b)
+                {/* Unchecked JSON: null `changes` or a null changeset shows nothing; a string's characters are skipped. */}
+                {Object.entries((item.changes ?? {}) as TimelineItemType['changes'])
+                  .filter(([, changeset]) => !!changeset && (!!changeset.a || !!changeset.b))
                   .map(([type, changeset]) => (
                     <ProfileTimelineDescription key={type} type={type} changeset={changeset} />
                   ))}

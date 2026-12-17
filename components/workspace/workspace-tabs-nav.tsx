@@ -10,6 +10,7 @@ import { ActivityBar, ActivityDot, useWorkspaceLive } from '@/components/workspa
 import { ChangesProvider } from '@/components/workspace/changes-provider';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { scrollToHash } from '@/components/workspace/scroll-to-hash';
+import { buildBarPlaceOf } from '@/lib/build/build-bar';
 import { runsOf, runsTabMarkOf } from '@/lib/workspace/agent-runs';
 import type { Audience } from '@/lib/workspace/audience';
 import { contributeSource } from '@/lib/workspace/click-tracking';
@@ -46,7 +47,8 @@ const noSubscribe = () => () => {};
  * sign: without tabs (the Learn sign only) the poll mounts alone on the pages under `/my`, with no bar, so the shared
  * pages (an issue's, a Start page, a pull request's) still move on. On Settings, Learn's bar takes the tabs'
  * place where Learn opened the page (`settingsBarOf`: the link's `?from=learn`, else the bar seen last, read from the
- * browser's cookie on each move, else the product the person uses); the poll and the work's bar stay under it. `door`
+ * browser's cookie on each move, else the product the person uses); the poll and the work's bar stay under it. Where
+ * Build opened Settings or the Agent page (`?from=build`, Build's bar's own link), Build's bar takes that place. `door`
  * is the door into Learn at the tabs' right edge, given to a person who uses Learn. It reads the path and the query,
  * so it renders inside a Suspense boundary.
  */
@@ -57,6 +59,7 @@ export function WorkspaceTabsNav({
   version = null,
   needsYou = null,
   learn,
+  build,
   door,
 }: {
   tabs: readonly WorkspaceTab[];
@@ -67,6 +70,8 @@ export function WorkspaceTabsNav({
   needsYou?: number | null;
   /** Given to an account the workspace is open to. */
   learn?: LearnBarChoice;
+  /** Build's bar, for the pages Build opened. */
+  build?: ReactNode;
   door?: ReactNode;
 }) {
   const pathname = usePathname();
@@ -76,16 +81,19 @@ export function WorkspaceTabsNav({
     () => lastBarInCookies(document.cookie),
     () => learn?.lastBar ?? null,
   );
+  const showBuild = !!build && buildBarPlaceOf(pathname, search.get('from')) === 'settings';
   const showLearn =
+    !showBuild &&
     !!learn &&
     isSharedSettingsPath(pathname) &&
     settingsBarOf({ from: search.get('from'), lastBar: seenLast, audience: learn.audience }) === 'learn';
   // Learn's bar arrives after the screen, as the tabs do: a link's jump to a section is made again under it.
   useEffect(() => {
-    if (showLearn) scrollToHash();
-  }, [showLearn]);
+    if (showLearn || showBuild) scrollToHash();
+  }, [showLearn, showBuild]);
+  const productBar = showBuild ? build : showLearn ? learn.bar : null;
   if (!workspaceTabsShown(pathname, search.get('as'), tabs)) {
-    const line = showLearn ? learn.bar : <HeaderLine />;
+    const line = productBar ?? <HeaderLine />;
     if (!poll || tabs.length || !isMyPath(pathname)) return line;
     return (
       <ChangesProvider version={version} activity={activity} needsYou={needsYou}>
@@ -95,9 +103,7 @@ export function WorkspaceTabsNav({
   }
   return (
     <ChangesProvider version={version} activity={activity} needsYou={needsYou}>
-      {showLearn ? (
-        learn.bar
-      ) : (
+      {productBar ?? (
         <WorkspaceTabsBar
           tabs={tabs}
           active={activeTabOf(pathname, search)}

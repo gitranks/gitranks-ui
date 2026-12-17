@@ -65,6 +65,8 @@ export const CONTRIBUTE_SOURCES = [
   'contribute_finish_setup',
   /** The Contribute sign set from the browser, on Your first issue: reported once it is set, never clicked. */
   'contribute_setup_marked',
+  /** Copy the prompt on the page for a client with no terminal. */
+  'contribute_continue_copy',
   /**
    * Approve and send pressed on a Contribute fix, by click or by its key; `contribute_github_grant`: GitHub's permission
    * asked for, from any page.
@@ -104,15 +106,17 @@ const INSIDE_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'learn_start_copy',
   'contribute_start_copy',
   'contribute_finish_setup',
+  'contribute_continue_copy',
 ]);
 
 /**
- * The steps on the way to a first pull request (setup finished, approve, GitHub's permission): counted,
+ * The steps on the way to a first pull request (setup finished, a prompt copied, approve, GitHub's permission): counted,
  * never remembered for a later connect, which keeps naming the click that led into Contribute.
  */
 const STEP_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'contribute_finish_setup',
   'contribute_setup_marked',
+  'contribute_continue_copy',
   'contribute_approve',
   'contribute_github_grant',
 ]);

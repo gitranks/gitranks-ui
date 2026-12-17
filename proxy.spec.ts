@@ -291,6 +291,7 @@ describe('proxy', () => {
       '/contribute/issues',
       '/contribute/mcp',
       '/contribute/faq',
+      '/contribute/continue',
     ])('answers %s with a 404 nobody caches, to anyone the API does not let in', async (path) => {
       for (const cookie of [undefined, 'authjs.session-token=t']) {
         const response = await proxy(request(cookie, path), event);
@@ -310,6 +311,7 @@ describe('proxy', () => {
         '/contribute/about',
         '/contribute/mcp',
         '/contribute/faq',
+        '/contribute/continue',
       ]) {
         const signedOut = await proxy(request(undefined, path), event);
         expect(signedOut?.headers.get('x-middleware-rewrite'), path).toBeNull();

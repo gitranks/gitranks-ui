@@ -18,8 +18,11 @@ import {
   hasContributeSignIn,
   hasEitherSignIn,
   hasNoAgent,
+  isSuspended,
 } from '@/lib/workspace/contribute-state';
+import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp-setup';
 import type { ContributeRunsPage } from '@/lib/workspace/runs';
+import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 
 /** The key's trouble: shown above the hosted block, where it is fixed. */
 const KEY_NOTICES: readonly ContributeNotice['kind'][] = ['key-invalid', 'exhausted', 'limit-reached'];
@@ -37,6 +40,13 @@ export type AgentData = {
   counts?: ContributeScheduleCounts;
   now: Date;
 };
+
+/** The own agent's name in running text when one is connected ("Claude", "your agent"); null when none is. */
+function ownAgentInTextOf(view: AgentData['view']): string | null {
+  const connection = learnStartConnectionOf(view.ownAgent?.tokens);
+  if (!connection) return null;
+  return connection.client ? MCP_CLIENT_NAMES[connection.client] : 'your agent';
+}
 
 /**
  * The Agent tab (W1 §9): who does the work. The account's notices on top, then the user's own agent, the hosted agent
@@ -87,7 +97,12 @@ export function AgentScreen({ view, runs, activity, noted = [], counts, now }: A
         counts={counts}
         now={now}
       />
-      <RunsPreview page={runs} learner={learner} atWork={atWork} />
+      <RunsPreview
+        page={runs}
+        learner={learner}
+        atWork={atWork}
+        ownAgent={learner || isSuspended(view) ? null : ownAgentInTextOf(view)}
+      />
     </>
   );
 }

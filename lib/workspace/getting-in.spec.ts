@@ -5,6 +5,7 @@ import { type WorkspaceGate, workspaceGateOf } from './gate';
 import {
   type ContributeFlowFacts,
   type ContributeFlowStep,
+  connectedLandingOf,
   contributeFlowPlaceOf,
   contributeResumeOf,
   type FlowConnected,
@@ -164,6 +165,33 @@ describe('flowConnectedOf: what counts as connected', () => {
     expect(flowConnectedOf(view({ credentials: [key('EXHAUSTED')] }))).toEqual(KEY);
     expect(flowConnectedOf(view({ credentials: [key('INVALID')] }))).toEqual(NONE);
     expect(flowConnectedOf(null)).toEqual(NONE);
+  });
+});
+
+describe('connectedLandingOf: /contribute for a person connected without the sign', () => {
+  const key = { provider: 'ANTHROPIC', state: 'VALID' } as never;
+  const used = token({ lastUsedAt: '2026-11-25T09:00:00.000Z' });
+
+  it('connected, own agent or key, without the sign: Your first issue', () => {
+    expect(connectedLandingOf(view({ contributeOnboardedAt: null }, true, [used]))).toBe('/contribute/start/issue');
+    expect(connectedLandingOf(view({ contributeOnboardedAt: null, credentials: [key] }))).toBe(
+      '/contribute/start/issue',
+    );
+  });
+
+  it('nothing connected, the sign set, or no account: the page decides as before', () => {
+    expect(connectedLandingOf(view({ contributeOnboardedAt: null }, true, [token({})]))).toBeNull();
+    expect(connectedLandingOf(view({ contributeOnboardedAt: '2026-11-25T09:00:00.000Z' }, true, [used]))).toBeNull();
+    expect(connectedLandingOf(view(null, true, [used]))).toBeNull();
+    // The sign not known (its read failed): nobody is sent into the onboarding.
+    expect(connectedLandingOf(view({}, true, [used]))).toBeNull();
+    // A learner keeps the landing: Contribute's sign is set only by their choice.
+    expect(
+      connectedLandingOf(
+        view({ contributeOnboardedAt: null, learnOnboardedAt: '2026-11-25T09:00:00.000Z' }, true, [used]),
+      ),
+    ).toBeNull();
+    expect(connectedLandingOf(null)).toBeNull();
   });
 });
 

@@ -24,6 +24,8 @@ import {
 const ENTRY_KEY = 'contribute_entry_v1';
 /** The last click into Contribute, kept in this browser so a later connect can name it. */
 const LAST_CLICK_KEY = 'contribute_last_click_v1';
+/** The steps counted once for this browser (`reportContributeStepOnce`). */
+const ONCE_KEY = 'contribute_steps_once_v1';
 /** The first visit that came from a channel (tags or another site), kept so a later connect can name it. */
 const FIRST_ENTRY_KEY = 'contribute_first_entry_v1';
 
@@ -129,6 +131,22 @@ export function reportContributeConnect(way: ConnectWay, from?: ContributeSource
  */
 export function reportContributeStep(source: ContributeSource) {
   send({ kind: 'click', path: window.location.pathname, source, ...entryNow() });
+}
+
+/**
+ * A step counted once for this browser (the Contribute sign set): a page drawn again from stale data, or open in two
+ * tabs, does not count it again. With storage off it is counted each time.
+ */
+export function reportContributeStepOnce(source: ContributeSource) {
+  try {
+    const done: unknown = JSON.parse(window.localStorage.getItem(ONCE_KEY) ?? '[]');
+    const list = Array.isArray(done) ? done.filter((item): item is string => typeof item === 'string') : [];
+    if (list.includes(source)) return;
+    window.localStorage.setItem(ONCE_KEY, JSON.stringify([...list, source]));
+  } catch {
+    // Storage is off: counted each time.
+  }
+  reportContributeStep(source);
 }
 
 /**

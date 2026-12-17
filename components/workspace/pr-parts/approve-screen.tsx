@@ -138,8 +138,8 @@ export function ApproveScreen({
   const sending = state === 'sending';
   const send = () => {
     if (!ready) return;
-    // Counted by click and by its key alike.
-    reportContributeStep('contribute_approve');
+    // A Contribute fix's, counted by click and by its key alike.
+    if (made !== 'LEARN') reportContributeStep('contribute_approve');
     onSend?.({ title: title.trim(), description, signOff });
   };
   const back = () => {

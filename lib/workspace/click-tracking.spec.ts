@@ -234,27 +234,16 @@ describe('firstEntryOf', () => {
 });
 
 describe('the steps on the way to a first pull request', () => {
-  it('count the marked ones on the workspace’s own pages: finish setting up and each prompt copied', () => {
-    const marked: [string, string][] = [
-      ['contribute_finish_setup', '/my/agent/connect'],
-      ['contribute_home_copy', '/contribute'],
-      ['contribute_flow_copy', '/contribute/start/issue'],
-      ['contribute_continue_copy', '/contribute/continue'],
-      ['contribute_issue_copy', '/my/issues/m_1'],
-    ];
-    for (const [own, pagePath] of marked) {
-      expect(clickOf({ own, pagePath, origin }), own).toEqual({ source: own });
-    }
+  it('count the marked one on the workspace’s own pages: finish setting up', () => {
+    expect(clickOf({ own: 'contribute_finish_setup', pagePath: '/my/agent/connect', origin })).toEqual({
+      source: 'contribute_finish_setup',
+    });
   });
 
   it('are counted but never remembered for a connect', () => {
     for (const source of [
       'contribute_finish_setup',
       'contribute_setup_marked',
-      'contribute_home_copy',
-      'contribute_flow_copy',
-      'contribute_continue_copy',
-      'contribute_issue_copy',
       'contribute_approve',
       'contribute_github_grant',
     ]) {

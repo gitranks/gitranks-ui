@@ -1,0 +1,462 @@
+{
+  "app/api/packages/[registry]/[...rest]/refresh-status.ts": {
+    "exports": [
+      "resetPackageRefreshState"
+    ]
+  },
+  "app/badge/builder/[[...login]]/utils/builder-state.ts": {
+    "exports": [
+      "parsePackageSearch"
+    ]
+  },
+  "app/components/landing/products-block-read.ts": {
+    "exports": [
+      "HOME_CONTRIBUTE_STATES",
+      "HOME_LEARN_STATES"
+    ]
+  },
+  "app/packages/package-rankings.ts": {
+    "exports": [
+      "packageRankingTitle"
+    ]
+  },
+  "app/profile/[login]/components/profile-card.tsx": {
+    "exports": [
+      "ProfileCardActions"
+    ]
+  },
+  "badge/canonical-badge.ts": {
+    "exports": [
+      "getCanonicalBadgeTitle",
+      "getCanonicalBadgeUrl",
+      "isCanonicalBadgeAvailable"
+    ]
+  },
+  "badge/repo/render-star-history-badge.tsx": {
+    "exports": [
+      "renderNotTrackedSvg"
+    ]
+  },
+  "badge/templates/inline/inline.render.tsx": {
+    "exports": [
+      "renderInlineBadge"
+    ]
+  },
+  "badge/utils/is-ranked-in.ts": {
+    "exports": [
+      "getRankedIn"
+    ]
+  },
+  "badge/v3/catalogue.ts": {
+    "exports": [
+      "availableBadges"
+    ]
+  },
+  "badge/v3/goals.ts": {
+    "exports": [
+      "chooseGoal",
+      "nextRoundRank"
+    ]
+  },
+  "badge/v3/params.ts": {
+    "types": [
+      "BadgeQuery"
+    ]
+  },
+  "badge/v3/pending.ts": {
+    "exports": [
+      "PENDING_KEY"
+    ]
+  },
+  "badge/v3/schemes.ts": {
+    "exports": [
+      "alpha"
+    ]
+  },
+  "components/build/build-viewer.ts": {
+    "exports": [
+      "resetBuildViewer"
+    ]
+  },
+  "components/build/doors/doors-live.ts": {
+    "exports": [
+      "forgetBuildDoors"
+    ]
+  },
+  "components/build/home-card-live.ts": {
+    "exports": [
+      "forgetBuildCardRead"
+    ]
+  },
+  "components/daily-updates/daily-updates-line.tsx": {
+    "exports": [
+      "DailyUpdatesLine"
+    ]
+  },
+  "components/interviews/bar/interviews-bar-live.tsx": {
+    "exports": [
+      "askInterviewsBarAgain"
+    ]
+  },
+  "components/interviews/interviews-viewer.ts": {
+    "exports": [
+      "resetInterviewsViewer"
+    ]
+  },
+  "components/learn/lesson/lesson-view.tsx": {
+    "exports": [
+      "LessonView",
+      "lessonPlayerKeyOf"
+    ]
+  },
+  "components/rank-chart/rank-chart.consts.tsx": {
+    "exports": [
+      "GAP_VALUE"
+    ]
+  },
+  "components/ui/alert-dialog.tsx": {
+    "exports": [
+      "AlertDialogAction"
+    ]
+  },
+  "components/ui/command.tsx": {
+    "exports": [
+      "CommandDialog",
+      "CommandSeparator",
+      "CommandShortcut"
+    ]
+  },
+  "components/ui/dropdown-menu.tsx": {
+    "exports": [
+      "DropdownMenuCheckboxItem",
+      "DropdownMenuGroup",
+      "DropdownMenuLabel",
+      "DropdownMenuPortal",
+      "DropdownMenuSeparator",
+      "DropdownMenuShortcut",
+      "DropdownMenuSub",
+      "DropdownMenuSubContent",
+      "DropdownMenuSubTrigger"
+    ]
+  },
+  "components/ui/navigation-menu.tsx": {
+    "exports": [
+      "NavigationMenuIndicator"
+    ]
+  },
+  "components/ui/pagination.tsx": {
+    "exports": [
+      "PaginationEllipsis"
+    ]
+  },
+  "components/ui/popover.tsx": {
+    "exports": [
+      "PopoverAnchor",
+      "PopoverDescription"
+    ]
+  },
+  "components/ui/select.tsx": {
+    "exports": [
+      "SelectGroup",
+      "SelectLabel",
+      "SelectSeparator"
+    ]
+  },
+  "components/ui/table.tsx": {
+    "exports": [
+      "TableCaption",
+      "TableFooter"
+    ]
+  },
+  "components/workspace/agent/agent-runs.tsx": {
+    "exports": [
+      "LiveRunPhaseView",
+      "LiveRunsLabel",
+      "RightNowLanes"
+    ]
+  },
+  "components/workspace/timeline-rail.tsx": {
+    "exports": [
+      "RAIL_ROW"
+    ]
+  },
+  "graphql/helpers/fetch-insights-client.ts": {
+    "exports": [
+      "fetchInsightClient"
+    ]
+  },
+  "lib/build/home.ts": {
+    "exports": [
+      "VISITOR_HOME"
+    ]
+  },
+  "lib/build/step.data.ts": {
+    "exports": [
+      "loadBuildAddress"
+    ]
+  },
+  "lib/build/zone-live.ts": {
+    "exports": [
+      "forgetZoneTried"
+    ]
+  },
+  "lib/contribute/profile-issues.ts": {
+    "exports": [
+      "profileIssuesUrl"
+    ]
+  },
+  "lib/interviews/interviews-everyone.ts": {
+    "exports": [
+      "resetInterviewsOpenToEveryone"
+    ]
+  },
+  "lib/interviews/mine.ts": {
+    "exports": [
+      "isEmptyMine"
+    ]
+  },
+  "lib/interviews/sources.ts": {
+    "exports": [
+      "sourcesOfFacts"
+    ]
+  },
+  "lib/learn/fix-gate.ts": {
+    "exports": [
+      "forgetFixGates"
+    ]
+  },
+  "lib/learn/learn-path.ts": {
+    "exports": [
+      "lessonPath",
+      "lessonResultPath"
+    ]
+  },
+  "lib/learn/learn.types.ts": {
+    "types": [
+      "LessonBlockType",
+      "LessonCompareOf",
+      "LessonCompareSide",
+      "LessonDiagramEdge",
+      "LessonDiagramLayout",
+      "LessonDiagramNode",
+      "LessonDiagramTone",
+      "LessonDiffLine",
+      "LessonDiffLineKind",
+      "LessonPage",
+      "LessonReportReason",
+      "MyLearnAttempt"
+    ]
+  },
+  "lib/learn/lesson-page.data.ts": {
+    "exports": [
+      "loadLearnCourseGroups"
+    ]
+  },
+  "lib/learn/lesson-page.ts": {
+    "exports": [
+      "depthDotsOf"
+    ]
+  },
+  "lib/learn/paths.ts": {
+    "exports": [
+      "learnFixAnswersByAttemptPath",
+      "learnProjectCourseCardPath",
+      "learnProjectCourseMarkdownPath"
+    ]
+  },
+  "lib/learn/real-issues.ts": {
+    "exports": [
+      "NO_HOME_REAL"
+    ]
+  },
+  "lib/learn/use-setup-guess.ts": {
+    "exports": [
+      "forgetLearnSetupGuessStart"
+    ]
+  },
+  "lib/link-token/follow-pages.ts": {
+    "exports": [
+      "packagesLabelOf"
+    ]
+  },
+  "lib/rankings/summary-ranking.ts": {
+    "exports": [
+      "positionsByName"
+    ]
+  },
+  "lib/routing/ranking-routes.ts": {
+    "exports": [
+      "PACKAGE_REGISTRIES"
+    ]
+  },
+  "lib/unsung-hero/hero-application-cookie.ts": {
+    "exports": [
+      "hasHeroApplication"
+    ]
+  },
+  "lib/unsung-hero/use-unsung-hero.ts": {
+    "exports": [
+      "resetUnsungHero"
+    ]
+  },
+  "lib/workspace/actions.ts": {
+    "exports": [
+      "dismissReply",
+      "takeBackContributeProof"
+    ]
+  },
+  "lib/workspace/attempt-format.ts": {
+    "exports": [
+      "attemptTitleOf",
+      "repoOf"
+    ]
+  },
+  "lib/workspace/contribute.types.ts": {
+    "types": [
+      "ContributeContributions"
+    ]
+  },
+  "lib/workspace/contribution-moves.ts": {
+    "exports": [
+      "addressTitleOf",
+      "ruleItemTitleOf",
+      "runFlowOf",
+      "runRoundOf"
+    ],
+    "types": [
+      "Pane",
+      "RunFinding"
+    ]
+  },
+  "lib/workspace/follow-up-flow.ts": {
+    "exports": [
+      "OUTCOMES"
+    ]
+  },
+  "lib/workspace/follow-up-format.ts": {
+    "exports": [
+      "autopilotLineOf",
+      "followUpCanHelp"
+    ],
+    "types": [
+      "ReplyRefusal"
+    ]
+  },
+  "lib/workspace/grant-resume.ts": {
+    "exports": [
+      "resumeHrefOf"
+    ]
+  },
+  "lib/workspace/grant-seal.ts": {
+    "exports": [
+      "openGrant"
+    ]
+  },
+  "lib/workspace/limit-words.ts": {
+    "exports": [
+      "limitLineOf"
+    ]
+  },
+  "lib/workspace/mcp-setup.ts": {
+    "exports": [
+      "MCP_SETUPS",
+      "MCP_SIGN_IN_SETUPS",
+      "isMcpClient"
+    ]
+  },
+  "lib/workspace/mcp-sign-in.ts": {
+    "exports": [
+      "resetContributeMcpSignIn"
+    ]
+  },
+  "lib/workspace/one-comment.ts": {
+    "exports": [
+      "batchOfferOf"
+    ],
+    "types": [
+      "OneCommentCard"
+    ]
+  },
+  "lib/workspace/org-access.ts": {
+    "exports": [
+      "ORG_RESTRICTED"
+    ]
+  },
+  "lib/workspace/paths.ts": {
+    "exports": [
+      "isWorkspacePath"
+    ]
+  },
+  "lib/workspace/pr-conventions.ts": {
+    "exports": [
+      "changelogLinesOf",
+      "entryLineOf",
+      "fillPlaceholders",
+      "hasDraftMark",
+      "titleProblemOf"
+    ]
+  },
+  "lib/workspace/pr-feedback.ts": {
+    "duplicates": [
+      "objectIdOf|attemptIdOf"
+    ]
+  },
+  "lib/workspace/pr-timeline-words.ts": {
+    "exports": [
+      "dayKeyOf",
+      "openedLineOf"
+    ]
+  },
+  "lib/workspace/preview-gate.ts": {
+    "exports": [
+      "contributePreviewAllowed",
+      "resetContributeOpen"
+    ]
+  },
+  "lib/workspace/pull-request-list.ts": {
+    "exports": [
+      "LIST_PLACE"
+    ]
+  },
+  "lib/workspace/session-head-logic.ts": {
+    "exports": [
+      "pickOf"
+    ]
+  },
+  "lib/workspace/session-status.ts": {
+    "exports": [
+      "firstSentence",
+      "noRunWhyOf",
+      "settledStepsOf"
+    ]
+  },
+  "lib/workspace/sessions.ts": {
+    "exports": [
+      "NEXT_RUN_TILE"
+    ],
+    "types": [
+      "SessionNames",
+      "TileModel"
+    ]
+  },
+  "lib/workspace/submit-bounce.ts": {
+    "exports": [
+      "settledStepsOf"
+    ]
+  },
+  "lib/workspace/use-key-hints.ts": {
+    "exports": [
+      "resetKeyHints"
+    ]
+  },
+  "utils/calculate-tiers/calculate-tiers.ts": {
+    "exports": [
+      "getTierName"
+    ]
+  },
+  "utils/get-rank-prop-by-ranking-type.ts": {
+    "exports": [
+      "getRankPropByType"
+    ]
+  }
+}

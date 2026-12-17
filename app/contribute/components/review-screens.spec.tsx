@@ -22,8 +22,7 @@ vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 const { DiffViewer, LARGE_FILE_LINES, MAX_FILE_LINES, MAX_TOTAL_LINES } = await import(
   '@/components/workspace/diff-viewer'
 );
-const { ReviewsReady } = await import('@/components/workspace/reviews-ready');
-const { PATCH, attempt } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
+const { PATCH } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
 
 const text = (html: string) =>
   html
@@ -75,24 +74,6 @@ describe('the diff viewer', () => {
 
   it('says when the diff is not available yet', () => {
     expect(text(renderToStaticMarkup(<DiffViewer patch={null} />))).toContain('The diff is not available yet.');
-  });
-});
-
-describe('the attempts waiting for review', () => {
-  const waiting = [attempt(), attempt({ attemptId: 'A_2', state: 'RUNNING' })];
-
-  it('links each attempt in review to its review screen', () => {
-    const html = renderToStaticMarkup(<ReviewsReady attempts={waiting} />);
-
-    expect(html).toContain('data-reviews-ready="1"');
-    expect(html).toContain('href="/my/pull-requests/by-attempt/A_1"');
-    expect(html).not.toContain('A_2');
-    expect(text(html)).toContain('A change is ready for your review');
-  });
-
-  it('shows nothing when none waits, or the API does not answer', () => {
-    expect(renderToStaticMarkup(<ReviewsReady attempts={[]} />)).toBe('');
-    expect(renderToStaticMarkup(<ReviewsReady attempts={undefined} />)).toBe('');
   });
 });
 

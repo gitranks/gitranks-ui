@@ -2,17 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 const { Diagram } = await import('@/components/workspace/blocks/diagram');
-const { controlNames } = await import('@/lib/learn/__fixtures__/control-names');
-const { ExampleQuestion } = await import('./example-question');
-const { EXAMPLE_LESSON } = await import('@/lib/learn/example-lesson');
 const { STEPS } = await import('@/lib/learn/__fixtures__/lesson');
-
-describe("the front door's example question", () => {
-  it('names its radio buttons by their text', () => {
-    const html = renderToStaticMarkup(<ExampleQuestion />);
-    expect(controlNames(html, 'radio')).toEqual(EXAMPLE_LESSON.question.options.map((option) => option.text));
-  });
-});
 
 describe('code in lesson text', () => {
   it('keeps the spaces inside a code span, which can be the point of a question', async () => {

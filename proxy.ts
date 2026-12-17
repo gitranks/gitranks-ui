@@ -37,7 +37,7 @@ import { isProfileCardPath, sharedProfileRewriteOf } from './lib/profile-share/p
 import { isImpossibleEntityPath } from './lib/routing/entity-routes';
 import { isInvalidRankingPath } from './lib/routing/ranking-routes';
 import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/session-hint';
-import { isSkillsCardPath } from './lib/skills/paths';
+import { isSkillsCardPath, isSkillsMarkdownPath } from './lib/skills/paths';
 import { CONTRIBUTE_LANDING_MARKDOWN_ROUTE } from './lib/workspace/api-paths';
 import {
   isAuthorizePath,
@@ -495,11 +495,11 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     }
   }
 
-  // The landing in markdown, for an agent that asks for it at least as much as HTML: rewritten here, before Auth.js, which would turn
-  // the rewrite into an external one. Never kept by a shared cache: the same URL answers HTML to everyone else. Every
+  // The landing in markdown, for an agent that asks for it at least as much as HTML, by GET or HEAD: rewritten here,
+  // before Auth.js, which would turn the rewrite into an external one. Never kept by a shared cache: the same URL answers HTML to everyone else. Every
   // other answer of the landing says where its markdown is and that it differs by `Accept`.
   const landing = isLandingPath(pathname);
-  if (landing && request.method === 'GET' && prefersMarkdown(request.headers.get('accept'))) {
+  if (landing && ['GET', 'HEAD'].includes(request.method) && prefersMarkdown(request.headers.get('accept'))) {
     const response = NextResponse.rewrite(new URL(AGENTS_DOC_PATH, request.url));
     response.headers.set('Vary', 'Accept');
     response.headers.set('Cache-Control', 'private, no-cache');
@@ -530,10 +530,10 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
         response.headers.set('Cache-Control', 'private, no-store');
         return response;
       }
-      // A profile's or a Skills page's picture is no page: it keeps the headers its route gives it, so shared caches
-      // may keep it.
+      // A profile's or a Skills page's picture, and a Skills page's Markdown copy, are no pages: they keep the headers
+      // their routes give them, so shared caches may keep them.
       const { pathname: path } = request.nextUrl;
-      if (!ENTITY_PAGE.test(path) || isSkillsCardPath(path) || isProfileCardPath(path)) {
+      if (!ENTITY_PAGE.test(path) || isSkillsCardPath(path) || isSkillsMarkdownPath(path) || isProfileCardPath(path)) {
         return served(NextResponse.next());
       }
       const response = NextResponse.next();

@@ -2730,8 +2730,9 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
       gates: { contributeOpen: true },
       expect: {
         status: 200,
-        next: true,
-        headers: { link: '</contribute/agents.md>; rel="alternate"; type="text/markdown"', vary: 'Accept' },
+        rewrite: '/contribute/agents.md',
+        cacheControl: 'private, no-cache',
+        headers: { vary: 'Accept' },
         asked: { contributeOpen: ['<now>'] },
       },
     },
@@ -4030,7 +4031,7 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
     {
       path: '/profile/torvalds/skills.md',
       who: 'none',
-      expect: { status: 200, next: true, cacheControl: 'private, no-cache, no-store, max-age=0, must-revalidate' },
+      expect: { status: 200, next: true },
     },
     {
       path: '/profile/torvalds/skills.md',

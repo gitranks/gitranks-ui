@@ -9,6 +9,7 @@ const { loadPrStrip, publicTimelinePathOf } = vi.hoisted(() => ({
   publicTimelinePathOf: vi.fn(),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
   signInAsMaintainer: vi.fn(),
   optOutMaintainerRepos: vi.fn(),

@@ -1,0 +1,12 @@
+{
+  "app/api/cache/expire/route.ts": 1,
+  "auth.config.ts": 4,
+  "lib/auth-callbacks.ts": 2,
+  "lib/mongo-client.ts": 2,
+  "lib/signed-fetch.ts": 4,
+  "lib/workspace/grant-account.ts": 1,
+  "lib/workspace/grant-availability.ts": 1,
+  "lib/workspace/org-access.ts": 1,
+  "lib/workspace/session-token.ts": 1,
+  "utils/reject-wrong-origin.ts": 1
+}

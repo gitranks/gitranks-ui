@@ -1,6 +1,7 @@
 import { print } from 'graphql';
 
 import { ORIGINAL_USER_AGENT_HEADER } from '@/app/app.consts';
+import { publicSiteUri } from '@/lib/env.public';
 import type DocumentNode from '@/types/typed-document-node';
 
 const resolveGraphqlProxyUrl = () => {
@@ -8,8 +9,9 @@ const resolveGraphqlProxyUrl = () => {
     return '/api/graphql';
   }
 
-  if (process.env.NEXT_PUBLIC_URI) {
-    return new URL('/api/graphql', process.env.NEXT_PUBLIC_URI).toString();
+  const siteUri = publicSiteUri();
+  if (siteUri) {
+    return new URL('/api/graphql', siteUri).toString();
   }
 
   throw new Error('Cannot resolve GraphQL proxy URL. Set NEXT_PUBLIC_URI.');

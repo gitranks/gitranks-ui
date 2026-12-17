@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next';
 
+import { publicSiteUri } from '@/lib/env.public';
+
 export function getSitemapBaseUrl(): string {
-  const base = process.env.NEXT_PUBLIC_URI?.replace(/\/+$/, '');
+  const base = publicSiteUri()?.replace(/\/+$/, '');
   if (!base) {
     throw new Error('NEXT_PUBLIC_URI is required for sitemap generation');
   }

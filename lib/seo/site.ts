@@ -1,5 +1,7 @@
+import { publicSiteUri } from '@/lib/env.public';
+
 /** Public origin of the site, without a trailing slash. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_URI ?? '').replace(/\/+$/, '');
+export const SITE_URL = (publicSiteUri() ?? '').replace(/\/+$/, '');
 
 export const SITE_NAME = 'GitRanks';
 

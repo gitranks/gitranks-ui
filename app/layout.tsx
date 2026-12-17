@@ -23,13 +23,15 @@ import { SESSION_HINT_SCRIPT } from '@/lib/session-hint';
 import { BAR_GUESS_SCRIPT } from '@/lib/workspace/workspace-bar-guess';
 
 import './globals.css';
+import { publicSiteUri } from '@/lib/env.public';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 // Ranks, counts and code (also code/kbd/pre through Tailwind's preflight). Not preloaded: today only the badge
 // builder's snippet uses it, and it may swap in after first paint there.
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', preload: false });
 
-const metadataBase = process.env.NEXT_PUBLIC_URI ? new URL(process.env.NEXT_PUBLIC_URI) : undefined;
+const siteUri = publicSiteUri();
+const metadataBase = siteUri ? new URL(siteUri) : undefined;
 
 // No `alternates` here: children without their own would inherit the home page canonical.
 export const metadata: Metadata = {

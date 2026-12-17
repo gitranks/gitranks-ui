@@ -33,6 +33,16 @@ const languageQuery = (language: BuildLanguage | null | undefined) =>
 
 /** A project's page. */
 export const buildProjectPath = (project: string) => `/build/${encodeURIComponent(project)}` as Route;
+/** A project's Markdown copy, for agents: its page's address with `.md`. */
+export const buildProjectMarkdownPath = (project: string) => `${buildProjectPath(project)}.md` as Route;
+/** Where the proxy answers a project's Markdown copy from, since a page and a route handler cannot share `[project]`. */
+export const buildProjectMarkdownRoute = (project: string) => `${buildProjectPath(project)}/copy.md`;
+const PROJECT_MARKDOWN = /^\/build\/([^/]+)\.md$/;
+/** Where the proxy answers `/build/<project>.md` from, for a slug a project can have; null for any other path. */
+export function buildProjectMarkdownRouteOf(pathname: string): string | null {
+  const slug = PROJECT_MARKDOWN.exec(pathname)?.[1];
+  return slug !== undefined && isBuildProjectSlug(slug) ? buildProjectMarkdownRoute(slug) : null;
+}
 /** A step's page. */
 export const buildStepPath = (project: string, step: string) =>
   `${buildProjectPath(project)}/${encodeURIComponent(step)}` as Route;

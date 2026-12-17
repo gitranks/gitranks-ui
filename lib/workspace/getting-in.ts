@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import type { ContributeAttempt, ContributeView } from './contribute.types';
-import { connectedKeyOf, isMidSetup } from './contribute-state';
+import { connectedKeyOf, hasContributeSignIn, isMidSetup } from './contribute-state';
 import { withFlowWayBack } from './flow-way-back';
 import { hasContributeSign, type WorkspaceGate } from './gate';
 import { GETTING_IN_PATHS, WORKSPACE_PATHS } from './paths';
@@ -55,6 +55,17 @@ export const flowConnectedOf = (view: ContributeView | null | undefined): FlowCo
   own: !!learnStartConnectionOf(view?.ownAgent?.tokens),
   hosted: !!connectedKeyOf(view),
 });
+
+/**
+ * Where `/contribute` sends a signed-in person who has an agent or a key connected but not the Contribute sign: Your
+ * first issue, which sets the sign and names what to do next, in place of the landing. Null for anyone else: a person
+ * with the sign gets Contribute home, one with nothing connected the landing and its way into the flow.
+ */
+export function connectedLandingOf(view: ContributeView | null | undefined): Route | null {
+  if (!view?.contributor || hasContributeSignIn(view)) return null;
+  const { own, hosted } = flowConnectedOf(view);
+  return own || hosted ? GETTING_IN_PATHS.contributeIssue : null;
+}
 
 /**
  * The facts a Contribute step is decided by. `hasAttempt` is read only for a person with the Contribute sign;

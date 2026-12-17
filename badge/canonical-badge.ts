@@ -2,6 +2,7 @@ import { RANK_NAME } from '@/badge/badge.consts';
 import type { BadgeV2Params } from '@/badge/badge.types';
 import { LABEL_BG, VALUE_BG } from '@/badge/templates/inline/inline.consts';
 import { isRankedIn, type RankingRanks, type RankingScores } from '@/badge/utils/is-ranked-in';
+import { publicSiteUri } from '@/lib/env.public';
 import { BadgeContext, BadgeCornerStyle, BadgeMeta, BadgeType } from '@/types/badge.types';
 import { UserRankProp } from '@/types/ranking.types';
 
@@ -127,7 +128,7 @@ export function getCanonicalBadgeUrl(
   login: string,
   variant: CanonicalBadgeVariant,
   format: CanonicalBadgeFormat = 'svg',
-  baseUrl = process.env.NEXT_PUBLIC_URI?.replace(/\/+$/, '') ?? '',
+  baseUrl = publicSiteUri()?.replace(/\/+$/, '') ?? '',
 ): string {
   return `${baseUrl}${getCanonicalBadgePath(login, variant, format)}`;
 }

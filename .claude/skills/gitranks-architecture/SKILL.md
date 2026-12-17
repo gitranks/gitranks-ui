@@ -1,6 +1,6 @@
 ---
 name: gitranks-architecture
-description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, or when check-max-lines, check-knip or check-workspace-imports fails. Not for: visual design (gitranks-design).'
+description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, or when check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
 ---
 
 # gitranks-ui architecture
@@ -15,6 +15,7 @@ The placement rule decides where new code goes; the reference files say the rest
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
 - `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types only.
 - A helper two domains need goes to a shared folder under `lib/` named for its kind (such as `lib/text`), not into one of the domains.
+- The environment is read in one place. `lib/env.ts` (behind `server-only`) holds the server's variables, `lib/env.public.ts` the `NEXT_PUBLIC_*` ones, each read as a literal `process.env.<NAME>` so Next can inline it in a client bundle. Every other file calls their functions; a new variable gets a function there, keeping its default and its failure. `NODE_ENV` and `NEXT_PHASE` stay literal where they are read. The tooling files (`next.config.ts`, `codegen.ts`, `scripts/`, `guides/`, the vitest and postcss configs, `design/setup.tsx`, `lib/figma/download-icons.ts`) and specs read `process.env` themselves. The files on `scripts/process-env-ratchet.json` still read it: the sign-in and request-signing files, which move once the work on them that is handled outside this repo lands; `auth.config.ts`, which moves with them; `lib/workspace/org-access.ts`, whose default is read by client and server code alike; and `utils/reject-wrong-origin.ts`, which as layer 1 cannot import `lib/`.
 
 ## Guards
 
@@ -27,6 +28,7 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | `scripts/check-workspace-imports.mjs` | an import across the product folders that its `ALLOWED` list does not name |
 | `scripts/check-prerender-reads.mjs` | a read of the clock or of chance during prerender |
 | `scripts/check-public.mjs` | a word this public repository must not hold (the words come from outside it) |
+| `scripts/check-process-env.mjs` | a read of `process.env` outside `lib/env.ts` and `lib/env.public.ts` (tooling, specs, `NODE_ENV` and `NEXT_PHASE` aside); the files that still read it are on `scripts/process-env-ratchet.json` with the names each reads |
 
 Each list only shrinks: an entry that no longer applies fails until it is removed.
 

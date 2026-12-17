@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { PrFeedbackScreen } from '@/app/contribute/components/pr-feedback-view';
 import { loadPrReport } from '@/lib/contribute/pr-feedback.data';
+import { githubIdentityClientId } from '@/lib/env';
 import { orgAccessOf } from '@/lib/workspace/org-access';
 import { prTargetOf } from '@/lib/workspace/pr-feedback';
 import { publicTimelinePathOf } from '@/lib/workspace/pr-timeline.data';
@@ -27,7 +28,7 @@ export default async function MaintainersReportPage({ searchParams }: PageProps<
       target={target}
       flow={flow}
       read={read}
-      orgAccessUrl={orgAccessOf(process.env.AUTH_GITHUB_BASIC_ID).url}
+      orgAccessUrl={orgAccessOf(githubIdentityClientId()).url}
       timelinePath={await publicTimelinePathOf(card?.attemptId)}
     />
   );

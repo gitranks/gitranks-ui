@@ -17,6 +17,7 @@ import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { WebAnalytics } from '@/components/web-analytics/web-analytics';
 import { WorkspaceBarGuess } from '@/components/workspace/workspace-bar-guess';
+import { publicSiteUri } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
 import { SESSION_HINT_SCRIPT } from '@/lib/session-hint';
@@ -29,7 +30,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 // builder's snippet uses it, and it may swap in after first paint there.
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', preload: false });
 
-const metadataBase = process.env.NEXT_PUBLIC_URI ? new URL(process.env.NEXT_PUBLIC_URI) : undefined;
+const siteUri = publicSiteUri();
+const metadataBase = siteUri ? new URL(siteUri) : undefined;
 
 // No `alternates` here: children without their own would inherit the home page canonical.
 export const metadata: Metadata = {

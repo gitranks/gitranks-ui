@@ -14,6 +14,7 @@ import {
 import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { loadMaintainerRepos } from '@/lib/contribute/maintainers.data';
 import { loadMaintainerFacts, loadPrStrip } from '@/lib/contribute/pr-feedback.data';
+import { githubIdentityClientId } from '@/lib/env';
 import type { ContributeMaintainerFacts, ContributePrCard } from '@/lib/workspace/contribute.types';
 import { BADGE_EXAMPLE_REPO } from '@/lib/workspace/maintainer-config';
 import { orgAccessOf } from '@/lib/workspace/org-access';
@@ -107,7 +108,7 @@ async function MaintainerRepos({
     <MaintainerReposPanel
       view={await loadMaintainerRepos()}
       facts={facts}
-      orgAccessUrl={orgAccessOf(process.env.AUTH_GITHUB_BASIC_ID).url}
+      orgAccessUrl={orgAccessOf(githubIdentityClientId()).url}
       returnTo={from ? `${MAINTAINERS_PATH}?${new URLSearchParams({ from })}` : MAINTAINERS_PATH}
     />
   );

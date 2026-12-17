@@ -1,23 +1,27 @@
 import { readFileSync } from 'node:fs';
 
 import type { CodegenConfig } from '@graphql-codegen/cli';
-import { type ASTNode, buildASTSchema, type DocumentNode, lexicographicSortSchema, parse, visit } from 'graphql';
+import { type ASTNode, buildASTSchema, type DocumentNode, Kind, lexicographicSortSchema, parse, visit } from 'graphql';
 
 /**
  * The schema is a file: the one `CODEGEN_SCHEMA` points at (`CODEGEN_SCHEMA=path/to/schema.gql pnpm codegen`), else the
  * committed snapshot, `types/generated/schema.graphql`. The plugins are pinned in package.json, so either way the
  * generated types keep the committed style.
  *
- * Every description (on types, fields, arguments, enum values, …) is stripped before any plugin runs, so neither the
- * snapshot nor the generated types carry one. `scripts/check-graphql-descriptions.mjs` (in `pnpm lint`) holds the
- * committed snapshot to that.
+ * Every description (on types, fields, arguments, enum values, …) and every deprecation reason is stripped before any
+ * plugin runs, so neither the snapshot nor the generated types carry one: a deprecation stays as a bare `@deprecated`.
+ * String default values of arguments are data and stay. `scripts/check-graphql-descriptions.mjs` (in `pnpm lint`) holds
+ * the committed snapshot to that.
  */
 const SNAPSHOT = 'types/generated/schema.graphql';
 
-/** The document without its descriptions. */
+/** The document without its descriptions and deprecation reasons. */
 function withoutDescriptions(document: DocumentNode): DocumentNode {
   return visit(document, {
     enter(node: ASTNode) {
+      if (node.kind === Kind.DIRECTIVE && node.name.value === 'deprecated' && node.arguments?.length) {
+        return { ...node, arguments: [] };
+      }
       if ('description' in node && node.description) return { ...node, description: undefined };
       return undefined;
     },

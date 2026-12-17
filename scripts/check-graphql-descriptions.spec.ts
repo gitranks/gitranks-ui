@@ -24,23 +24,49 @@ describe('check-graphql-descriptions', () => {
     ].join('\n');
 
     expect(descriptionsIn(text)).toEqual([
-      { line: 1, column: 1, of: 'Query' },
-      { line: 3, column: 3, of: 'user' },
-      { line: 5, column: 5, of: 'login' },
-      { line: 10, column: 3, of: 'RED' },
-      { line: 13, column: 1, of: 'DateTime' },
+      { line: 1, column: 1, what: 'description', of: 'Query' },
+      { line: 3, column: 3, what: 'description', of: 'user' },
+      { line: 5, column: 5, what: 'description', of: 'login' },
+      { line: 10, column: 3, what: 'description', of: 'RED' },
+      { line: 13, column: 1, what: 'description', of: 'DateTime' },
     ]);
   });
 
-  it('passes a schema without descriptions; comments and deprecation reasons are not descriptions', () => {
-    const text = '# a comment\ntype Query {\n  old: String @deprecated(reason: "gone")\n}\n';
+  it('finds the reason of a deprecated field, argument, input field and enum value', () => {
+    const text = [
+      'type Query {',
+      '  old(arg: Int @deprecated(reason: "an argument")): String @deprecated(reason: "a field")',
+      '}',
+      'input Filter {',
+      '  x: Int @deprecated(reason: "an input field")',
+      '}',
+      'enum Color {',
+      '  RED @deprecated(reason: "a value")',
+      '}',
+    ].join('\n');
+
+    expect(descriptionsIn(text)).toEqual([
+      { line: 2, column: 60, what: 'deprecation reason', of: 'old' },
+      { line: 2, column: 16, what: 'deprecation reason', of: 'arg' },
+      { line: 5, column: 10, what: 'deprecation reason', of: 'x' },
+      { line: 8, column: 7, what: 'deprecation reason', of: 'RED' },
+    ]);
+  });
+
+  it('passes a bare deprecation, string default values, comments and a schema without descriptions', () => {
+    const text = ['# a comment', 'type Query {', '  old(sort: String = "stars desc"): String @deprecated', '}'].join(
+      '\n',
+    );
 
     expect(problemsIn('schema.graphql', text)).toEqual([]);
   });
 
-  it('names the file, line and column of each description', () => {
-    expect(problemsIn('schema.graphql', 'type Query {\n  "a field"\n  user: String\n}')).toEqual([
+  it('names the file, line and column of each description and deprecation reason', () => {
+    expect(
+      problemsIn('schema.graphql', 'type Query {\n  "a field"\n  user: String @deprecated(reason: "gone")\n}'),
+    ).toEqual([
       'schema.graphql:2:3 holds a description (of user)',
+      'schema.graphql:3:16 holds a deprecation reason (of user)',
     ]);
   });
 

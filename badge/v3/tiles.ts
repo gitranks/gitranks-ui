@@ -9,6 +9,7 @@ import type { BadgeFormat, By, Segment, Theme } from './types';
 import { wallLayout } from './wall-layout';
 import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { downloadsCountOf, downloadsUnitOf, registryDownloadsText } from '@/lib/packages/registries';
+import { pluralGrouped } from '@/lib/text/words';
 
 /**
  * Live badges on pages: the Badges card on profile, repository and organization pages, and the gallery. Each badge is
@@ -45,8 +46,6 @@ export const entityLabelOf = (entity: EntityFacts | BadgeEntityPath) =>
 
 const segmentText = (segment: Segment | undefined) => segment?.runs.map(({ text }) => text).join('') ?? '';
 
-const plural = (count: number, one: string, many: string) => `${formatFull(count)} ${count === 1 ? one : many}`;
-
 /** The count chart draws up to this many monthly points. */
 const COUNT_CHART_MONTHS = 24;
 
@@ -66,10 +65,10 @@ function panelFact(entity: EntityFacts, badge: BadgeDefinition, params: BadgePar
         return `#${formatFull(rank)}${total ? ` of ${formatCompact(total)} repos` : ' of all repos'}`;
       }
       if (badge.id === 'starred-by-card' && entity.starsBest) {
-        return `starred by ${plural(entity.starsBest.total, 'top developer', 'top developers')}`;
+        return `starred by ${pluralGrouped(entity.starsBest.total, 'top developer', 'top developers')}`;
       }
       if (badge.id === 'star-history' || badge.id === 'stars-card') {
-        return `${badge.title}, ${plural(entity.stars, 'star', 'stars')}`;
+        return `${badge.title}, ${pluralGrouped(entity.stars, 'star', 'stars')}`;
       }
       return badge.title;
     }
@@ -100,7 +99,7 @@ function panelFact(entity: EntityFacts, badge: BadgeDefinition, params: BadgePar
     }
     case 'package': {
       const count = entity.dependentsCount;
-      const used = count > 0 ? plural(count, 'repo with 100+ stars', 'repos with 100+ stars') : 'new';
+      const used = count > 0 ? pluralGrouped(count, 'repo with 100+ stars', 'repos with 100+ stars') : 'new';
       if (badge.id === 'used-by-card' || badge.id === 'used-by-chart') return `used by ${used}`;
       const counted = downloadsCountOf(downloadsUnitOf(entity.registry), entity.downloads);
       if (badge.id === 'downloads-card' && counted) {

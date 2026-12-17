@@ -5,6 +5,7 @@ import type { TierTable, UserListFacts } from '@/badge/v3/facts';
 import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
 import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
+import { hashOf } from '@/lib/social-card/version-hash';
 import { UserRankProp } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { getPercentileRank } from '@/utils/get-percentile-rank';
@@ -476,16 +477,6 @@ export const shareCardAddressSize = (login: string) => (login.length > 28 ? 18 :
 /** The picture's alt text and caption: "octocat on GitRanks: #3 in Vietnam by stars". */
 export const shareCardAltOf = (card: Pick<ShareCard, 'login' | 'lead'>) =>
   `${card.login} on GitRanks: ${shareCardLeadText(card)}`;
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 const factLines = (fact: ShareCardFact | null) => (fact ? [fact.variant, fact.big, fact.words, fact.size] : ['']);
 

@@ -13,6 +13,7 @@ import type {
   ContributeLedgerTotals,
   ContributeLedgerWeek,
 } from '@/lib/contribute/ledger.types';
+import { pluralGrouped } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import { dayLabel } from '@/lib/workspace/format';
 
@@ -32,7 +33,6 @@ const STATE: Record<ContributeLedgerState, { label: string; tone: 'violet' | 're
 };
 
 const count = (n: number) => n.toLocaleString('en-US');
-const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
 
 export function LedgerScreen({ ledger }: { ledger: ContributeLedger }) {
   const { totals } = ledger;
@@ -155,7 +155,7 @@ function Totals({ totals }: { totals: ContributeLedgerTotals }) {
         name="opened"
         label="Pull requests opened"
         value={count(totals.opened)}
-        text={`in ${plural(totals.repos, 'repository', 'repositories')}, by ${plural(totals.people, 'person', 'people')}`}
+        text={`in ${pluralGrouped(totals.repos, 'repository', 'repositories')}, by ${pluralGrouped(totals.people, 'person', 'people')}`}
         className="col-span-2 lg:col-span-1"
       />
       <Tile

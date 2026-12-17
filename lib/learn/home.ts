@@ -14,6 +14,7 @@ import type { LearnLessonLink } from './lesson-page';
 import { addLearnDays, learnTodayIn, shortDayWords } from './my-progress';
 import { learnCourseProjectOf } from './project-course';
 import { type LearnSetupRead, SETUP_LEVELS } from './setup';
+import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
@@ -49,62 +50,57 @@ export type LearnHomeRead = {
 const KINDS: readonly LearnCourseKind[] = ['TOPIC', 'LANGUAGE', 'REPOSITORY', 'ORG'];
 const REASONS: readonly LearnSuggestedReason[] = ['main-language', 'most-start', 'other-language'];
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const countOf = (value: unknown): number =>
-  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
 const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** A lesson's or a course's link: its slug and its title; null when either is missing. */
 export function linkOf(value: unknown): LearnLessonLink | null {
-  const raw = recordOf(value);
-  const slug = textOf(raw?.slug);
-  const title = textOf(raw?.title);
+  const raw = recordOrNull(value);
+  const slug = nonBlankText(raw?.slug);
+  const title = nonBlankText(raw?.title);
   return slug && title ? { slug, title } : null;
 }
 
 /** A course's card; null for one without a slug, a name or a kind this page draws, or a project course with no project. */
 export function courseCardOf(value: unknown): LearnCourseCard | null {
-  const raw = recordOf(value);
-  const slug = textOf(raw?.slug);
-  const name = textOf(raw?.name);
+  const raw = recordOrNull(value);
+  const slug = nonBlankText(raw?.slug);
+  const name = nonBlankText(raw?.name);
   const kind = raw?.kind as LearnCourseKind;
   if (!slug || !name || !KINDS.includes(kind)) return null;
   const project = learnCourseProjectOf(raw?.project);
   if ((kind === 'REPOSITORY' || kind === 'ORG') && !project) return null;
-  const numbers = recordOf(raw?.numbers);
+  const numbers = recordOrNull(raw?.numbers);
   const numberOf = (field: unknown) => (typeof field === 'number' && Number.isFinite(field) ? field : null);
   return {
     slug,
     name,
     kind,
-    covers: textOf(raw?.covers) ?? '',
+    covers: nonBlankText(raw?.covers) ?? '',
     languages: arrayOf(raw?.languages).filter((language): language is string => typeof language === 'string'),
-    lessons: countOf(raw?.lessons),
+    lessons: countOrZero(raw?.lessons),
     numbers: { learners: numberOf(numbers?.learners), goodShare: numberOf(numbers?.goodShare) },
     ...(project ? { project } : {}),
   };
 }
 
 function mineCardOf(value: unknown): LearnCourseMineCard | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   const course = courseCardOf(raw?.course);
   if (!raw || !course) return null;
   return {
     course,
-    learned: countOf(raw.learned),
-    practised: countOf(raw.practised),
-    mastered: countOf(raw.mastered),
-    known: countOf(raw.known),
-    due: countOf(raw.due),
+    learned: countOrZero(raw.learned),
+    practised: countOrZero(raw.practised),
+    mastered: countOrZero(raw.mastered),
+    known: countOrZero(raw.known),
+    due: countOrZero(raw.due),
     next: linkOf(raw.next),
-    finishedAt: textOf(raw.finishedAt),
+    finishedAt: nonBlankText(raw.finishedAt),
   };
 }
 
 function suggestedOf(value: unknown): LearnSuggestedCourse | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   const course = courseCardOf(raw?.course);
   if (!course) return null;
   const reason = raw?.reason as LearnSuggestedReason;
@@ -118,22 +114,22 @@ const listOf = <T>(value: unknown, read: (item: unknown) => T | null): T[] =>
 
 /** The API's answer as the page reads it; null when there is none (Learn not open to the person, or no answer). */
 export function learnHomeReadOf(value: unknown): LearnHomeRead | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   if (!raw) return null;
   const highlight = raw.highlight === 'REVIEW' || raw.highlight === 'NEXT_LESSON' ? raw.highlight : null;
   return {
     highlight,
     next: linkOf(raw.next),
     nextCourse: linkOf(raw.nextCourse),
-    due: countOf(raw.due),
-    repeatedToday: countOf(raw.repeatedToday),
-    learnedToday: countOf(raw.learnedToday),
-    nextReviewAt: textOf(raw.nextReviewAt),
-    nextReviewLessons: countOf(raw.nextReviewLessons),
+    due: countOrZero(raw.due),
+    repeatedToday: countOrZero(raw.repeatedToday),
+    learnedToday: countOrZero(raw.learnedToday),
+    nextReviewAt: nonBlankText(raw.nextReviewAt),
+    nextReviewLessons: countOrZero(raw.nextReviewLessons),
     courses: listOf(raw.courses, mineCardOf),
-    learned: countOf(raw.learned),
-    practised: countOf(raw.practised),
-    mastered: countOf(raw.mastered),
+    learned: countOrZero(raw.learned),
+    practised: countOrZero(raw.practised),
+    mastered: countOrZero(raw.mastered),
     otherCourses: listOf(raw.otherCourses, courseCardOf),
     suggested: listOf(raw.suggested, suggestedOf).slice(0, 3),
   };

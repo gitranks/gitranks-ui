@@ -4,6 +4,7 @@ import type { QuestionItem } from '@/components/questions-block/questions-block'
 import type { RepoPackage, RepoPackages, RepoUsedByItem } from '@/graphql/repo-packages';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsUnitOf, REGISTRIES, registryManifestList, spelledNameOf } from '@/lib/packages/registries';
+import { pluralGrouped } from '@/lib/text/words';
 import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -23,8 +24,6 @@ export function formatDay(value: unknown): string | undefined {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : DATE_FORMAT.format(date);
 }
-
-const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
 /** "a", "a and b", "a, b and c" as summary parts. */
 function listParts(parts: SummaryPart[][]): SummaryPart[] {
@@ -141,19 +140,27 @@ export function buildUsedBySummary(
     return parts;
   }
 
-  const dependents = plural(packages.dependents, 'repository', 'repositories');
+  const dependents = pluralGrouped(packages.dependents, 'repository', 'repositories');
   const [first, ...rest] = top;
   if (one) {
     parts.push(` ${dependents} with 100+ stars ${packages.dependents === 1 ? 'depends' : 'depend'} on it directly`);
     if (first)
-      parts.push('; the most-starred is ', repoLink(first.nameWithOwner), ` (${plural(first.stars, 'star', 'stars')})`);
+      parts.push(
+        '; the most-starred is ',
+        repoLink(first.nameWithOwner),
+        ` (${pluralGrouped(first.stars, 'star', 'stars')})`,
+      );
     parts.push('.');
   } else if (packages.total <= 3) {
     parts.push(
       ` ${dependents} with 100+ stars ${packages.dependents === 1 ? 'depends' : 'depend'} on at least one of them directly.`,
     );
     if (first) {
-      parts.push(' The most-starred is ', repoLink(first.nameWithOwner), ` (${plural(first.stars, 'star', 'stars')})`);
+      parts.push(
+        ' The most-starred is ',
+        repoLink(first.nameWithOwner),
+        ` (${pluralGrouped(first.stars, 'star', 'stars')})`,
+      );
       const followers = rest.slice(0, 2).map(({ nameWithOwner: name }) => name);
       parts.push(followers.length ? `, followed by ${listText(followers)}.` : '.');
     }
@@ -234,7 +241,7 @@ export function buildUsedByQuestions(
 
   const one = packages.total === 1;
   const names = top.slice(0, 3).map((row) => row.nameWithOwner);
-  const dependents = plural(packages.dependents, 'repository', 'repositories');
+  const dependents = pluralGrouped(packages.dependents, 'repository', 'repositories');
   const verb = packages.dependents === 1 ? 'depends' : 'depend';
   const mostStarred = names.length ? ` The most-starred ${names.length === 1 ? 'is' : 'are'} ${listText(names)}.` : '';
   const items: QuestionItem[] = [
@@ -246,7 +253,7 @@ export function buildUsedByQuestions(
 
   const [most] = packages.items;
   if (!one && most && most.dependents > 0) {
-    const dependentsText = `${plural(most.dependents, 'repository', 'repositories')} with 100+ stars`;
+    const dependentsText = `${pluralGrouped(most.dependents, 'repository', 'repositories')} with 100+ stars`;
     const downloads = repoPackageDownloadsOf(most);
     items.push({
       question: `Which ${nameWithOwner} package is used most?`,

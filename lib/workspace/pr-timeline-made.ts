@@ -1,4 +1,5 @@
 import type { PrTimeline, PrTimelineMilestone } from './pr-timeline.types';
+import { pluralGrouped } from '@/lib/text/words';
 
 /*
  * "How it was made": a pull request's public page as a short list of what happened, worded here from the timeline's
@@ -9,9 +10,6 @@ import type { PrTimeline, PrTimelineMilestone } from './pr-timeline.types';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY_MS = 86_400_000;
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
-
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
 
 /** "21 Nov", in UTC. */
 export const dayMonthOf = (iso: string) => {
@@ -26,10 +24,10 @@ const daysBetween = (from: string, to: string) => Math.max(0, Math.round((Date.p
 
 /** "44 minutes", "2 hours", "1 hour 5 minutes". */
 export function minutesWordsOf(minutes: number): string {
-  if (minutes < 60) return plural(minutes, 'minute');
+  if (minutes < 60) return pluralGrouped(minutes, 'minute');
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `${plural(hours, 'hour')} ${plural(rest, 'minute')}` : plural(hours, 'hour');
+  return rest ? `${pluralGrouped(hours, 'hour')} ${pluralGrouped(rest, 'minute')}` : pluralGrouped(hours, 'hour');
 }
 
 /** "on the first try", "after 7 tries"; null when the row does not say. */
@@ -139,13 +137,13 @@ function roundRowOf(round: Round, number: number): MadeRow {
   const commits = pushes.reduce((sum, row) => sum + (row.commits ?? 0), 0);
   const replies = pushes.reduce((sum, row) => sum + (row.replies ?? 0), 0);
   const sent = [
-    commits ? plural(commits, 'commit') : null,
-    replies ? plural(replies, 'reply', 'replies') : null,
+    commits ? pluralGrouped(commits, 'commit') : null,
+    replies ? pluralGrouped(replies, 'reply', 'replies') : null,
   ].filter(Boolean) as string[];
   let note: string | null = null;
   if (pushes.length && round.asks.length) {
     const days = daysBetween(dayKeyOf(round.asks[0].at), dayKeyOf(pushes[0].at));
-    const when = days ? `${plural(days, 'day')} later` : 'the same day';
+    const when = days ? `${pluralGrouped(days, 'day')} later` : 'the same day';
     note = sent.length ? `Answered ${when}, with ${listOf(sent)}.` : `Answered ${when}.`;
   } else if (pushes.length && sent.length) {
     note = sentence(listOf(sent));
@@ -165,7 +163,9 @@ function roundRowOf(round: Round, number: number): MadeRow {
 
 function afterOpeningOf(timeline: PrTimeline, row: PrTimelineMilestone): string {
   const days = daysBetween(timeline.openedAt, row.at);
-  return days ? `${plural(days, 'day')} after the pull request opened.` : 'The same day the pull request opened.';
+  return days
+    ? `${pluralGrouped(days, 'day')} after the pull request opened.`
+    : 'The same day the pull request opened.';
 }
 
 function endRowOf(timeline: PrTimeline, row: PrTimelineMilestone): MadeRow | null {
@@ -238,7 +238,7 @@ export function madeRowsOf(timeline: PrTimeline, { questions = null }: MadeOptio
       date: dayMonthOf(walkthrough.at),
       at: walkthrough.at,
       text: questions
-        ? `${who} answered ${plural(questions, 'question')} about the change.`
+        ? `${who} answered ${pluralGrouped(questions, 'question')} about the change.`
         : `${who} passed the walkthrough of the change.`,
       note: null,
       dot: 'other',
@@ -247,7 +247,9 @@ export function madeRowsOf(timeline: PrTimeline, { questions = null }: MadeOptio
   const approved = all.find((row) => row.kind === 'APPROVED');
   const opened = all.find((row) => row.kind === 'OPENED');
   const files = opened?.files ?? timeline.change.files;
-  const openedWords = files ? `The pull request opened with ${plural(files, 'file')}.` : 'The pull request opened.';
+  const openedWords = files
+    ? `The pull request opened with ${pluralGrouped(files, 'file')}.`
+    : 'The pull request opened.';
   if (approved?.by === 'AUTOPILOT') {
     rows.push({
       kind: 'sent',
@@ -392,10 +394,10 @@ export function fixChangeOf(timeline: PrTimeline): FixChange {
   const worked = timeline.milestones.find((row) => row.kind === 'WORKED');
   const { change } = timeline;
   const pills = [
-    change.files ? plural(change.files, 'file') : null,
-    change.added ? `${plural(change.added, 'line')} added` : null,
+    change.files ? pluralGrouped(change.files, 'file') : null,
+    change.added ? `${pluralGrouped(change.added, 'line')} added` : null,
     change.removed ? `${change.removed.toLocaleString('en-US')} removed` : null,
-    change.testsAdded ? `${plural(change.testsAdded, 'test')} added` : null,
+    change.testsAdded ? `${pluralGrouped(change.testsAdded, 'test')} added` : null,
   ].filter(Boolean) as string[];
   return { text: worked?.text ?? null, pills, diffUrl: `${timeline.url}/files` };
 }

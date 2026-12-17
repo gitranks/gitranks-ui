@@ -5,6 +5,7 @@ import { countOf, dayWordsOf, type LinePart, listWords } from './skills-figures'
 import { buildProjectPath } from '@/lib/build/paths';
 import { type BuildCardMark, LANGUAGE_NAMES } from '@/lib/build/project-card';
 import { isBuildLanguage } from '@/lib/build/types';
+import { pluralGrouped } from '@/lib/text/words';
 
 /*
  * The "Built" section of a Skills page: one row for each project the person built with GitRanks Build, both languages
@@ -29,8 +30,6 @@ export type BuiltRowWords = {
   href: Route;
 };
 
-const plural = (value: number, one: string, many: string) => `${countOf(value)} ${value === 1 ? one : many}`;
-
 /** "TypeScript", "TypeScript and Python": a language the site does not know keeps the API's name. */
 export const builtLanguagesOf = (languages: readonly string[]) =>
   listWords(languages.map((language) => (isBuildLanguage(language) ? LANGUAGE_NAMES[language] : language)));
@@ -40,9 +39,9 @@ export function builtRowOf(row: SkillsBuilt, now: Date): BuiltRowWords {
   const languages = builtLanguagesOf(row.languages);
   const facts = [
     languages,
-    row.steps > 0 ? plural(row.steps, 'step', 'steps') : '',
+    row.steps > 0 ? pluralGrouped(row.steps, 'step', 'steps') : '',
     row.parts > 0 && row.partsOf > 0
-      ? `${countOf(row.parts)} of ${plural(row.partsOf, 'optional part', 'optional parts')}`
+      ? `${countOf(row.parts)} of ${pluralGrouped(row.partsOf, 'optional part', 'optional parts')}`
       : '',
   ].filter(Boolean);
   const thing = row.thing.trim();

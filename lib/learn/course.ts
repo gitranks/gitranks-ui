@@ -1,6 +1,7 @@
 import type { CourseCompanyUse } from './courses-interviews';
 import type { LearnCourseGroup, LearnDepth, LearnGroupLesson, LearnLessonLevel, LearnLessonLink } from './lesson-page';
 import { SETUP_LANGUAGES } from './setup';
+import { escapeRegExp } from '@/lib/text/words';
 import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
@@ -638,8 +639,6 @@ export function coursePageKeyOf(key: string, where: 'field' | 'control' | 'page'
   if (key === 'r' || key === 'R') return 'review';
   return null;
 }
-
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The typed words of a search, trimmed and with single spaces; empty for nothing typed. */
 export const searchQueryOf = (raw: string | null | undefined) => (raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);

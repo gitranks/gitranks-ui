@@ -19,6 +19,7 @@ import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
+import { pluralGrouped } from '@/lib/text/words';
 import { packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -33,8 +34,6 @@ const INDEXED: Metadata['robots'] = {
   'max-video-preview': -1,
 };
 const NOT_INDEXED: Metadata['robots'] = { index: false };
-
-const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
 /** A registry with no download counts (Go, Maven Central, pub.dev before its first) leaves downloads out. */
 export const packageTitle = (name: string, registry: RegistryId = DEFAULT_REGISTRY) =>
@@ -57,7 +56,7 @@ function buildDescription(registry: RegistryId, pkg: PackagePage): string {
   return clipText(
     [
       count > 0
-        ? `Used by ${plural(count, 'repository', 'repositories')} with 100+ stars (${plural(stars, 'star', 'stars')} between them).`
+        ? `Used by ${pluralGrouped(count, 'repository', 'repositories')} with 100+ stars (${pluralGrouped(stars, 'star', 'stars')} between them).`
         : 'No repository with 100+ stars uses it directly yet.',
       downloads && monthLong(downloads.month)
         ? `${formatCount(downloads.last)} downloads in ${monthLong(downloads.month)}.`

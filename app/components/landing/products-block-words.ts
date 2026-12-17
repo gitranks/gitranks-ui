@@ -5,6 +5,7 @@ import { type CourseInLine, landingCoursesLineOf } from '@/lib/learn/courses-lin
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { LEARN_HOME_PATH } from '@/lib/learn/paths';
 import { nothingDueOf } from '@/lib/learn/review';
+import { positiveIntOrNull } from '@/lib/parse/unknown';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
 import type { PullRequestBox } from '@/lib/workspace/pull-request-page.types';
@@ -106,9 +107,6 @@ export const HOME_PROMOS: Record<HomeProduct, HomeCardWords> = {
 export const homePromosOf = (courses: readonly CourseInLine[]): Record<HomeProduct, HomeCardWords> =>
   courses.length ? { ...HOME_PROMOS, LEARN: { ...HOME_PROMOS.LEARN, line: learnPromoLineOf(courses) } } : HOME_PROMOS;
 
-/** A count the card can show: a whole number from 1. */
-const countOf = (count: number | null) => (count !== null && Number.isInteger(count) && count > 0 ? count : null);
-
 const NUMBER = new Intl.NumberFormat('en-US');
 
 /** The promotion of a product the person uses with nothing on its card: no mark, and it leads into the product. */
@@ -138,7 +136,7 @@ export function contributeCardOf(products: HomeProducts | null): HomeCardWords {
   const card = products.contribute;
   if (!card) return usedPromoOf('CONTRIBUTE');
   const base = { ...usedPromoOf('CONTRIBUTE'), personal: true };
-  const count = countOf(card.count);
+  const count = positiveIntOrNull(card.count);
   if (card.state === 'NEEDS_YOU' && count) {
     return {
       ...base,
@@ -174,7 +172,7 @@ export function learnCardOf(products: HomeProducts | null, now: Date, promos = H
   const card = products.learn;
   if (!card) return usedPromoOf('LEARN', promos);
   const base = { ...usedPromoOf('LEARN', promos), personal: true };
-  const count = countOf(card.count);
+  const count = positiveIntOrNull(card.count);
   if (card.state === 'REVIEW_DUE' && count) {
     return {
       ...base,

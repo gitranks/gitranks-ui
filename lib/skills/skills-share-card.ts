@@ -1,6 +1,7 @@
 import { skillsCardPath, skillsPath } from './paths';
 import type { SkillsBrief, SkillsFigureKey, SkillsKind } from './skills.types';
 import { figureWordsOf, shownFigures } from './skills-figures';
+import { hashOf } from '@/lib/social-card/version-hash';
 
 /*
  * The picture a posted link to a Skills page shows: one sentence about the person by kind, the block's figures (three
@@ -57,16 +58,6 @@ export const skillsCardAddressSize = (login: string) => (login.length > 24 ? 20 
 
 /** The picture's alt text: the sentence, as running text writes it. */
 export const skillsCardAltOf = (card: Pick<SkillsCard, 'login' | 'sentence'>) => `${card.login} ${card.sentence}`;
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 /** A picture's version: a hash of everything it draws. A change to any of it is a new address a site fetches again. */
 export function skillsCardVersionOf(card: SkillsCard): string {

@@ -17,6 +17,7 @@ import {
   type RegistryId,
   registryOf,
 } from '@/lib/packages/registries';
+import { linkSafeLine } from '@/lib/text/words';
 import { CONTINUE_PATH, CONTRIBUTE_LANDING_MARKDOWN_PATH } from '@/lib/workspace/paths';
 import { packageRankingPath } from '@/utils/package-paths';
 
@@ -60,7 +61,7 @@ export function llmsTxtOf({
 }): string {
   const url = (path: string) => `${SITE_URL}${path}`;
   const courseLine = (course: (typeof learnCourses)[number]) =>
-    `- [${oneLine(course.name)}](${url(courseMarkdownHrefOf(course))}): ${oneLine(course.covers) || 'a course of GitRanks Learn'}`;
+    `- [${linkSafeLine(course.name)}](${url(courseMarkdownHrefOf(course))}): ${linkSafeLine(course.covers) || 'a course of GitRanks Learn'}`;
   const projects = learnCourses.filter(isProjectCourse);
   const lines = [`# ${SITE_NAME}`, '', `> ${SITE_DESCRIPTION}`, ''];
   if (contribute) {
@@ -126,15 +127,4 @@ export function llmsTxtOf({
     '',
   );
   return lines.join('\n');
-}
-
-/**
- * Text from a lesson as plain words on one line of markdown: no line break, and none of the characters that would end
- * or escape a link, start an autolink or open code.
- */
-function oneLine(text: string): string {
-  return text
-    .replace(/\s+/g, ' ')
-    .replace(/[[\]\\<>`]/g, '')
-    .trim();
 }

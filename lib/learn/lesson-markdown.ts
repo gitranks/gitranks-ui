@@ -9,7 +9,9 @@ import {
 } from './lesson-page';
 import { courseHrefOf, learnLessonMarkdownPath, learnLessonPath } from './paths';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from './project-course';
+import { recordOrEmpty } from '@/lib/parse/unknown';
 import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine } from '@/lib/text/words';
 import {
   isChoice,
   isKeyed,
@@ -54,9 +56,6 @@ function exampleOf(example: LearnExample, project: string | null): string {
     .join('\n\n');
 }
 
-/** One line of text: a choice or a row cannot start a heading or a list of its own. */
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
-
 const linkOf = (link: LearnLessonLink, path: string) => `[${oneLine(link.title)}](${absoluteUrl(path)})`;
 
 /** The question as the page asks it: its kind, its words, its code in each language, and what to pick from. */
@@ -91,13 +90,10 @@ function questionOf(question: LearnQuestion): string[] {
   return out;
 }
 
-const recordOf = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-
 /** The key: what is right, and why; each wrong choice and why it is wrong. Nothing for a question that has none. */
 function keyOf(question: LearnQuestion): string[] {
   if (!isKeyed(question)) return [];
-  const content = recordOf(question.content);
+  const content = recordOrEmpty(question.content);
   if (isChoice(question.type)) {
     return [
       optionsOf(question)
@@ -112,7 +108,7 @@ function keyOf(question: LearnQuestion): string[] {
   const reason = typeof content.why === 'string' && content.why.trim() ? [oneLine(content.why)] : [];
   switch (question.type) {
     case 'PICK_LINE': {
-      const lines = Object.entries(recordOf(content.rightLine))
+      const lines = Object.entries(recordOrEmpty(content.rightLine))
         .filter(([, line]) => Number.isInteger(line))
         .map(([language, line]) => `- ${languageNameOf(language)}: line ${line}`);
       const whyNot =

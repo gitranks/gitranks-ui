@@ -1,3 +1,5 @@
+import { nonBlankText, recordOrEmpty } from '@/lib/parse/unknown';
+
 /**
  * A question of a lesson, the review or the check, and everything about it that needs no screen: what its content
  * holds, whether it carries its key, the verdict on a pick, the keys that answer it and the words around it. The same
@@ -86,11 +88,6 @@ export const languageNamesOf = (languages: readonly string[]) =>
 export const isOneOfTopicLanguages = (languages: readonly string[]) =>
   languages.length === 2 && languages.includes('shell') && languages.includes('python');
 
-const recordOf = (value: unknown): Record<string, unknown> =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
-
 /** The kinds a person answers by picking from a list of options. */
 export const isChoice = (type: LearnQuestionType) =>
   type === 'PICK_ONE' || type === 'PICK_ALL' || type === 'PREDICT_OUTPUT';
@@ -100,11 +97,11 @@ export const isChoice = (type: LearnQuestionType) =>
  * dropping only that one would move every index after it, and a pick is sent as an index.
  */
 export function optionsOf(question: Pick<LearnQuestion, 'type' | 'content'>): LearnOption[] {
-  const options = recordOf(question.content).options;
+  const options = recordOrEmpty(question.content).options;
   if (!isChoice(question.type) || !Array.isArray(options)) return [];
   const read: LearnOption[] = [];
   for (const option of options) {
-    const { text, right, why } = recordOf(option);
+    const { text, right, why } = recordOrEmpty(option);
     if (typeof text !== 'string') return [];
     read.push({
       text,
@@ -117,11 +114,11 @@ export function optionsOf(question: Pick<LearnQuestion, 'type' | 'content'>): Le
 
 /** A `put-in-order` question's rows, in the order given (never the right one). None when one is not of the shape. */
 export function orderItemsOf(question: Pick<LearnQuestion, 'type' | 'content'>): LearnOrderItem[] {
-  const items = recordOf(question.content).items;
+  const items = recordOrEmpty(question.content).items;
   if (question.type !== 'PUT_IN_ORDER' || !Array.isArray(items)) return [];
   const read: LearnOrderItem[] = [];
   for (const item of items) {
-    const { id, text } = recordOf(item);
+    const { id, text } = recordOrEmpty(item);
     if (typeof id !== 'string' || typeof text !== 'string') return [];
     read.push({ id, text });
   }
@@ -130,7 +127,7 @@ export function orderItemsOf(question: Pick<LearnQuestion, 'type' | 'content'>):
 
 /** Whether the content carries its key, so the page can give the verdict itself. */
 export function isKeyed(question: Pick<LearnQuestion, 'type' | 'content'>): boolean {
-  const content = recordOf(question.content);
+  const content = recordOrEmpty(question.content);
   switch (question.type) {
     case 'PICK_ONE':
     case 'PICK_ALL':
@@ -139,7 +136,7 @@ export function isKeyed(question: Pick<LearnQuestion, 'type' | 'content'>): bool
       return options.length > 0 && options.every((option) => typeof option.right === 'boolean');
     }
     case 'PICK_LINE':
-      return Object.values(recordOf(content.rightLine)).some((line) => Number.isInteger(line));
+      return Object.values(recordOrEmpty(content.rightLine)).some((line) => Number.isInteger(line));
     case 'PUT_IN_ORDER':
       return Array.isArray(content.order) && content.order.every((id) => typeof id === 'string');
     case 'MYTH_OR_FACT':
@@ -177,14 +174,14 @@ export function verdictOf(
   language: string | null,
 ): LearnVerdict | null {
   if (picked === null || !isKeyed(question)) return null;
-  const content = recordOf(question.content);
+  const content = recordOrEmpty(question.content);
   switch (question.type) {
     case 'PICK_ONE':
     case 'PREDICT_OUTPUT': {
       const options = optionsOf(question);
       if (typeof picked !== 'number' || !options[picked]) return null;
       const right = options[picked].right === true;
-      return { right, why: textOf(options[picked].why), wrong: right ? [] : [picked] };
+      return { right, why: nonBlankText(options[picked].why), wrong: right ? [] : [picked] };
     }
     case 'PICK_ALL': {
       const options = optionsOf(question);
@@ -192,23 +189,23 @@ export function verdictOf(
       const wrong = picked.filter((index) => !options[index].right);
       const missed = options.some((option, index) => option.right && !picked.includes(index));
       if (!wrong.length && !missed) return { right: true, why: rightWhyOf(question, language), wrong: [] };
-      return { right: false, why: wrong.length ? textOf(options[wrong[0]].why) : null, wrong };
+      return { right: false, why: wrong.length ? nonBlankText(options[wrong[0]].why) : null, wrong };
     }
     case 'PICK_LINE': {
-      const rightLine = language ? recordOf(content.rightLine)[language] : undefined;
+      const rightLine = language ? recordOrEmpty(content.rightLine)[language] : undefined;
       if (typeof picked !== 'number' || typeof rightLine !== 'number') return null;
       const right = picked === rightLine;
-      return { right, why: textOf(right ? content.why : content.whyNot), wrong: right ? [] : [picked] };
+      return { right, why: nonBlankText(right ? content.why : content.whyNot), wrong: right ? [] : [picked] };
     }
     case 'PUT_IN_ORDER': {
       const order = content.order as string[];
       if (!isIds(picked)) return null;
       const right = picked.length === order.length && picked.every((id, index) => id === order[index]);
-      return { right, why: right ? textOf(content.why) : null, wrong: [] };
+      return { right, why: right ? nonBlankText(content.why) : null, wrong: [] };
     }
     case 'MYTH_OR_FACT': {
       if (picked !== 'myth' && picked !== 'fact') return null;
-      return { right: picked === content.answer, why: textOf(content.why), wrong: [] };
+      return { right: picked === content.answer, why: nonBlankText(content.why), wrong: [] };
     }
   }
 }
@@ -222,7 +219,7 @@ export type LearnRight =
 
 export function rightOf(question: LearnQuestion, language: string | null): LearnRight | null {
   if (!isKeyed(question)) return null;
-  const content = recordOf(question.content);
+  const content = recordOrEmpty(question.content);
   switch (question.type) {
     case 'PICK_ONE':
     case 'PICK_ALL':
@@ -232,7 +229,7 @@ export function rightOf(question: LearnQuestion, language: string | null): Learn
         indexes: optionsOf(question).flatMap((option, index) => (option.right ? [index] : [])),
       };
     case 'PICK_LINE': {
-      const line = language ? recordOf(content.rightLine)[language] : undefined;
+      const line = language ? recordOrEmpty(content.rightLine)[language] : undefined;
       return typeof line === 'number' ? { kind: 'line', line } : null;
     }
     case 'PUT_IN_ORDER':
@@ -244,13 +241,15 @@ export function rightOf(question: LearnQuestion, language: string | null): Learn
 
 /** Why the right answer is right, from a keyed question: the right options' reasons, in order, for a choice. */
 export function rightWhyOf(question: LearnQuestion, language: string | null): string | null {
-  const content = recordOf(question.content);
+  const content = recordOrEmpty(question.content);
   if (isChoice(question.type)) {
-    const whys = optionsOf(question).flatMap((option) => (option.right ? [textOf(option.why)].filter(Boolean) : []));
+    const whys = optionsOf(question).flatMap((option) =>
+      option.right ? [nonBlankText(option.why)].filter(Boolean) : [],
+    );
     return whys.length ? whys.join(' ') : null;
   }
   if (question.type === 'PICK_LINE' && !rightOf(question, language)) return null;
-  return textOf(content.why);
+  return nonBlankText(content.why);
 }
 
 /** A pick as the API takes it: `pick-all`'s indexes smallest first, each once. */

@@ -1,5 +1,6 @@
 import type { ContributeReplyDraft } from './contribute.types';
 import { isNoReply } from './one-comment';
+import { timeOrInfinity } from '@/lib/text/time';
 
 /**
  * Replies GitHub did not take, as the contribution's page says them: grouped by the run that drafted them, then by why.
@@ -32,12 +33,8 @@ export const BLOCK_REASONS: ReadonlySet<string> = new Set([
   'grant_revoked',
 ]);
 
-const timeOf = (iso: string | null | undefined) => {
-  const time = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
-};
-
-const oldest = (drafts: ContributeReplyDraft[]) => Math.min(...drafts.map(({ updatedAt }) => timeOf(updatedAt)));
+const oldest = (drafts: ContributeReplyDraft[]) =>
+  Math.min(...drafts.map(({ updatedAt }) => timeOrInfinity(updatedAt)));
 
 /**
  * The replies that did not post, per run: only `FAILED` drafts count, never one in a run's review (it is an editable

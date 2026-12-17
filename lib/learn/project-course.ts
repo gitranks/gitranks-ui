@@ -3,6 +3,7 @@ import type { Route } from 'next';
 import type { LearnCourseProject } from './course';
 import { issuesCountTextOf } from './issues';
 import type { LearnCodeSource } from './lesson-page';
+import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
@@ -11,26 +12,22 @@ import { languageNameOf } from '@/lib/workspace/learn-question';
  * project's code. The page, its Markdown copy and the specs read the same words.
  */
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
-
 /** A course's project as the API sends it; null when it is not one (a topic or a language course has none). */
 export function learnCourseProjectOf(value: unknown): LearnCourseProject | null {
-  const raw = recordOf(value);
-  const name = textOf(raw?.name);
-  const repo = textOf(raw?.repo);
-  const org = textOf(raw?.org);
+  const raw = recordOrNull(value);
+  const name = nonBlankText(raw?.name);
+  const repo = nonBlankText(raw?.repo);
+  const org = nonBlankText(raw?.org);
   if (!raw || !name || (!repo && !org)) return null;
   return {
     name,
     repo: repo ?? null,
     org: repo ? null : org,
-    language: textOf(raw.language) ?? '',
-    githubUrl: textOf(raw.githubUrl) ?? `https://github.com/${repo ?? org}`,
+    language: nonBlankText(raw.language) ?? '',
+    githubUrl: nonBlankText(raw.githubUrl) ?? `https://github.com/${repo ?? org}`,
     onGitranks: raw.onGitranks === true,
     covers: Array.isArray(raw.covers) ? raw.covers.filter((each): each is string => typeof each === 'string') : [],
-    checkedAt: textOf(raw.checkedAt) ?? '',
+    checkedAt: nonBlankText(raw.checkedAt) ?? '',
   };
 }
 

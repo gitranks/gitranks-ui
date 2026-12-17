@@ -17,6 +17,7 @@ import type {
   PullRequestRoundState,
   PullRequestStage,
 } from './pull-request-page.types';
+import { upperFirst } from '@/lib/text/words';
 
 /**
  * The words of a pull request's page, for Learn and Contribute: the strip, the box and its one action, the two cards,
@@ -74,9 +75,6 @@ const dayAfter = (iso: string | null | undefined, now: Date) => {
   const day = onDayOf(iso, now);
   return day ? ` ${day}` : '';
 };
-
-/** The first letter as a capital. */
-const sentence = (text: string) => (text ? `${text[0].toUpperCase()}${text.slice(1)}` : text);
 
 /** `a, b and c`. */
 const listOf = (parts: string[]) =>
@@ -139,7 +137,7 @@ export function askedSummaryOf(asked: readonly PullRequestRoundAsk[]): string {
     tally.note ? NOTE_WORDS[tally.note] : '',
     tally.stopped ? STOPPED_WORDS : '',
   ].filter(Boolean);
-  return sentence(parts.join(', '));
+  return upperFirst(parts.join(', '));
 }
 
 /**

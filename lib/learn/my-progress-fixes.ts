@@ -4,6 +4,7 @@ import { countWords } from './course';
 import { ISSUES_VIEW, issuesHrefOf, type LearnIssueLesson } from './issues';
 import { learnDayOfDate, shortDayWords } from './my-progress';
 import { fromLearn, learnFixPath, learnFixWalkthroughPath } from './paths';
+import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { pullRequestPath } from '@/lib/workspace/paths';
 
 /*
@@ -76,20 +77,17 @@ export type LearnDayWalkthrough = {
 /** What a day of My progress gains from real fixes: the fixes merged, and the walkthroughs passed. */
 export type LearnDayFixes = { fixesMerged: LearnDayFix[]; walkthroughs: LearnDayWalkthrough[] };
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
 const numberOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 const isRepo = (value: string | null): value is string => !!value && /^[^/\s]+\/[^/\s]+$/.test(value);
 const isDate = (value: string | null): value is string => !!value && !Number.isNaN(new Date(value).getTime());
 
 function lessonOf(value: unknown): LearnIssueLesson | null {
-  const raw = recordOf(value);
-  const slug = textOf(raw?.slug);
-  const title = textOf(raw?.title);
+  const raw = recordOrNull(value);
+  const slug = nonBlankText(raw?.slug);
+  const title = nonBlankText(raw?.title);
   if (!slug || !title) return null;
-  return { slug, title, course: textOf(raw?.course) ?? '', courseName: textOf(raw?.courseName) ?? '' };
+  return { slug, title, course: nonBlankText(raw?.course) ?? '', courseName: nonBlankText(raw?.courseName) ?? '' };
 }
 
 const listOf = <T>(value: unknown, rowOf: (each: unknown) => T | null): T[] | null =>
@@ -99,12 +97,12 @@ const STATES: readonly MyFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
 
 /** A fix of "Your fixes"; null for one with no pull request yet (it is under way, not listed) or of another shape. */
 export function myFixRowOf(value: unknown): MyFixRow | null {
-  const raw = recordOf(value);
-  const repo = textOf(raw?.repo);
+  const raw = recordOrNull(value);
+  const repo = nonBlankText(raw?.repo);
   const issueNumber = numberOf(raw?.issueNumber);
   const number = numberOf(raw?.number);
-  const title = textOf(raw?.title);
-  const at = textOf(raw?.at);
+  const title = nonBlankText(raw?.title);
+  const at = nonBlankText(raw?.at);
   const state = STATES.find((each) => each === raw?.state) ?? null;
   if (!raw || !isRepo(repo) || !issueNumber || !number || !title || !state || !isDate(at)) return null;
   return {
@@ -125,14 +123,14 @@ export const myFixesOf = (value: unknown): MyFixRow[] | null => listOf(value, my
 
 /** A walkthrough of "Walkthroughs"; null for one the page cannot draw. */
 export function myWalkthroughRowOf(value: unknown): MyWalkthroughRow | null {
-  const raw = recordOf(value);
-  const fix = recordOf(raw?.fix);
-  const repo = textOf(fix?.repo);
+  const raw = recordOrNull(value);
+  const fix = recordOrNull(raw?.fix);
+  const repo = nonBlankText(fix?.repo);
   const issueNumber = numberOf(fix?.issueNumber);
   const number = numberOf(fix?.number);
-  const title = textOf(fix?.title);
-  const fixer = textOf(fix?.fixer);
-  const passedAt = textOf(raw?.passedAt);
+  const title = nonBlankText(fix?.title);
+  const fixer = nonBlankText(fix?.fixer);
+  const passedAt = nonBlankText(raw?.passedAt);
   if (!fix || !isRepo(repo) || !issueNumber || !number || !title || !fixer || !isDate(passedAt)) return null;
   return { repo, issueNumber, number, title, fixer, lesson: lessonOf(fix.lesson), passedAt };
 }
@@ -144,21 +142,21 @@ export function myWalkthroughsOf(value: unknown): MyWalkthroughRow[] | null {
 }
 
 function dayFixOf(value: unknown): LearnDayFix | null {
-  const raw = recordOf(value);
-  const repo = textOf(raw?.repo);
+  const raw = recordOrNull(value);
+  const repo = nonBlankText(raw?.repo);
   const issueNumber = numberOf(raw?.issueNumber);
   const number = numberOf(raw?.number);
-  const title = textOf(raw?.title);
+  const title = nonBlankText(raw?.title);
   if (!raw || !isRepo(repo) || !issueNumber || !number || !title) return null;
   return { repo, issueNumber, number, title, lesson: lessonOf(raw.lesson) };
 }
 
 function dayWalkthroughOf(value: unknown): LearnDayWalkthrough | null {
-  const raw = recordOf(value);
-  const repo = textOf(raw?.repo);
+  const raw = recordOrNull(value);
+  const repo = nonBlankText(raw?.repo);
   const issueNumber = numberOf(raw?.issueNumber);
-  const title = textOf(raw?.title);
-  const fixer = textOf(raw?.fixer);
+  const title = nonBlankText(raw?.title);
+  const fixer = nonBlankText(raw?.fixer);
   const mine = raw?.mine === true;
   const number = numberOf(raw?.number);
   // Another person's fix is listed once its pull request is open: its page is where the row leads.
@@ -174,8 +172,8 @@ export function dayFixesOf(days: unknown): Map<string, LearnDayFixes> | null {
   if (!Array.isArray(days)) return null;
   const byDay = new Map<string, LearnDayFixes>();
   for (const each of days) {
-    const raw = recordOf(each);
-    const day = textOf(raw?.day);
+    const raw = recordOrNull(each);
+    const day = nonBlankText(raw?.day);
     if (!raw || !day) continue;
     byDay.set(day, {
       fixesMerged: listOf(raw.fixesMerged, dayFixOf) ?? [],

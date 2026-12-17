@@ -6,13 +6,7 @@ import {
   interviewPlanMarkdownPath,
 } from './paths';
 import type { InterviewsHome } from './types';
-
-/** A name as plain words on one line of Markdown: none of the characters that would end or escape a link. */
-const oneLine = (text: string): string =>
-  text
-    .replace(/\s+/g, ' ')
-    .replace(/[[\]\\<>`]/g, '')
-    .trim();
+import { linkSafeLine } from '@/lib/text/words';
 
 /**
  * Interviews' section of the site's `llms.txt`, listed once Interviews is open to everyone: its home and How it works, the address of a company's and a plan's Markdown copy, then each
@@ -31,9 +25,9 @@ export function interviewsLlmsLinesOf(
     `- A company's page in Markdown: ${url('/interviews/<company>.md')}`,
     `- A plan's page in Markdown: ${url('/interviews/<company>/<plan>.md')}`,
     ...companies.flatMap((card) => [
-      `- [${oneLine(card.company.name)}](${url(interviewCompanyMarkdownPath(card.company.slug))}): ${card.plans.length} ${card.plans.length === 1 ? 'plan' : 'plans'}`,
+      `- [${linkSafeLine(card.company.name)}](${url(interviewCompanyMarkdownPath(card.company.slug))}): ${card.plans.length} ${card.plans.length === 1 ? 'plan' : 'plans'}`,
       ...card.plans.map(
-        (plan) => `  - [${oneLine(plan.name)}](${url(interviewPlanMarkdownPath(plan.company.slug, plan.slug))})`,
+        (plan) => `  - [${linkSafeLine(plan.name)}](${url(interviewPlanMarkdownPath(plan.company.slug, plan.slug))})`,
       ),
     ]),
     '',

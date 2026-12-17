@@ -1,5 +1,7 @@
 import type { ContributeAttempt, ContributeReplyWaiting } from './contribute.types';
 import { firstSentenceOf, isHeldBack, isNoReply } from './one-comment';
+import { timeOrMinusInfinity } from '@/lib/text/time';
+import { endSentence } from '@/lib/text/words';
 
 /**
  * Needs you's row for a pull request's replies that did not post (2026-11-14): one row however many there are, led by
@@ -46,12 +48,6 @@ const GRANT_REASONS: ReadonlySet<string> = new Set(['grant_missing', 'grant_revo
 const reasonOf = (draft: Pick<ContributeReplyWaiting, 'lastError'>) =>
   draft.lastError?.reason?.trim().toLowerCase() || 'unknown';
 
-/** A sentence's end: one full stop, none doubled. */
-const sentence = (text: string) => {
-  const trimmed = text.trim();
-  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-};
-
 /** Text set in brackets inside a sentence: without its own closing full stop. */
 const bracketed = (text: string) => text.trim().replace(/[.!?…]+$/, '');
 
@@ -61,7 +57,7 @@ export const replyFailedMove = (draft: { lastError?: { note?: string | null } | 
   if (!note) {
     return "GitHub refused the reply. Retry it, or copy it from the run's page and post it on the pull request yourself.";
   }
-  return sentence(note.length > 200 ? `${note.slice(0, 199).trimEnd()}…` : note);
+  return endSentence(note.length > 200 ? `${note.slice(0, 199).trimEnd()}…` : note);
 };
 
 /**
@@ -96,11 +92,6 @@ function casesOf(all: ContributeReplyWaiting[]): { case: ReplyCase; drafts: Cont
 /** The run's number, from the runs read; null when it is not among them. */
 const roundOf = (runs: readonly Pick<ContributeAttempt, 'attemptId' | 'round'>[], runId: string) =>
   runs.find(({ attemptId }) => attemptId === runId)?.round?.round ?? null;
-
-const timeOf = (iso: string | null | undefined) => {
-  const time = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
-};
 
 /**
  * The lead's fixed code (the API's `replyTrouble` says the same): the case, and for a failed comment what its button
@@ -142,7 +133,7 @@ function replyWordsOf({
     return {
       tone: 'red',
       pill,
-      move: `${count === 1 ? "Your reply didn't post as a comment." : `Your ${count} replies didn't post as one comment.`}${said ? ` ${sentence(said)}` : ''}`,
+      move: `${count === 1 ? "Your reply didn't post as a comment." : `Your ${count} replies didn't post as one comment.`}${said ? ` ${endSentence(said)}` : ''}`,
       label:
         trouble === 'comment-failed-grant'
           ? 'Allow GitHub access'
@@ -193,7 +184,7 @@ function replyWordsOf({
       return {
         tone: 'red',
         pill,
-        move: `Your ${count} replies didn't reach GitHub.${said ? ` ${sentence(said)}` : ''}`,
+        move: `Your ${count} replies didn't reach GitHub.${said ? ` ${endSentence(said)}` : ''}`,
         label: 'Retry the replies',
       };
     }
@@ -226,7 +217,8 @@ export function replyRowOf(
   const byRun = new Map<string, ContributeReplyWaiting[]>();
   for (const draft of unposted) byRun.set(draft.attemptId, [...(byRun.get(draft.attemptId) ?? []), draft]);
   // The newest run first: by its number when both are known, else by its newest reply.
-  const latestAt = (runId: string) => Math.max(...(byRun.get(runId) ?? []).map(({ createdAt }) => timeOf(createdAt)));
+  const latestAt = (runId: string) =>
+    Math.max(...(byRun.get(runId) ?? []).map(({ createdAt }) => timeOrMinusInfinity(createdAt)));
   const newer = (a: string, b: string) => {
     const [ra, rb] = [roundOf(runs, a), roundOf(runs, b)];
     return ra !== null && rb !== null ? rb - ra : latestAt(b) - latestAt(a);

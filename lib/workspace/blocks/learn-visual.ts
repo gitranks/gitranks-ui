@@ -1,3 +1,4 @@
+import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 import type {
   LessonBlock,
   LessonCompareSide,
@@ -12,12 +13,7 @@ import type {
  * shape gives null, so a page drawn before a new kind of visual ships skips it.
  */
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-
 const TONES: Record<string, LessonDiagramTone> = { plain: 'PLAIN', accent: 'ACCENT', warn: 'WARN' };
-
-const textOf = (value: unknown) => (typeof value === 'string' ? value : null);
 
 const EMPTY: LessonBlock = {
   type: 'TEXT',
@@ -47,10 +43,10 @@ function nodesOf(value: unknown): LessonDiagramNode[] | null {
   if (!Array.isArray(value) || !value.length) return null;
   const nodes: LessonDiagramNode[] = [];
   for (const item of value) {
-    const node = recordOf(item);
+    const node = recordOrNull(item);
     const tone = TONES[String(node?.tone)];
     if (!node || typeof node.id !== 'string' || typeof node.label !== 'string' || !tone) return null;
-    nodes.push({ id: node.id, label: node.label, sub: textOf(node.sub), tone, mono: node.mono === true });
+    nodes.push({ id: node.id, label: node.label, sub: stringOrNull(node.sub), tone, mono: node.mono === true });
   }
   return nodes;
 }
@@ -60,13 +56,13 @@ function edgesOf(value: unknown, nodes: LessonDiagramNode[]): LessonDiagramEdge[
   const ids = new Set(nodes.map((node) => node.id));
   const edges: LessonDiagramEdge[] = [];
   for (const item of value) {
-    const edge = recordOf(item);
+    const edge = recordOrNull(item);
     if (!edge || typeof edge.from !== 'string' || typeof edge.to !== 'string') return null;
     if (!ids.has(edge.from) || !ids.has(edge.to)) return null;
     edges.push({
       from: edge.from,
       to: edge.to,
-      label: textOf(edge.label),
+      label: stringOrNull(edge.label),
       reply: edge.reply === true,
       tone: TONES[String(edge.tone)] ?? 'PLAIN',
     });
@@ -75,7 +71,7 @@ function edgesOf(value: unknown, nodes: LessonDiagramNode[]): LessonDiagramEdge[
 }
 
 function sideOf(value: unknown): LessonCompareSide | null {
-  const side = recordOf(value);
+  const side = recordOrNull(value);
   const nodes = nodesOf(side?.nodes);
   const edges = nodes ? edgesOf(side?.edges, nodes) : null;
   if (!nodes || !edges) return null;
@@ -84,9 +80,9 @@ function sideOf(value: unknown): LessonCompareSide | null {
 
 /** The block a visual draws as, or null when it is not of a known kind and shape. */
 export function blockOfVisual(value: unknown): LessonBlock | null {
-  const visual = recordOf(value);
+  const visual = recordOrNull(value);
   if (!visual) return null;
-  const caption = textOf(visual.caption);
+  const caption = stringOrNull(visual.caption);
   switch (visual.type) {
     case 'table': {
       const columns = visual.columns;

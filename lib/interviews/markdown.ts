@@ -39,6 +39,7 @@ import type {
   InterviewsHome,
 } from './types';
 import { absoluteUrl } from '@/lib/seo/site';
+import { lineSentence, oneLine } from '@/lib/text/words';
 
 /*
  * The Markdown copies of Interviews home, a company and a plan, for agents: what the pages show everyone, in their
@@ -46,17 +47,8 @@ import { absoluteUrl } from '@/lib/seo/site';
  * Nothing of a person: a copy is the same for everyone. Pure, so the routes and the specs agree.
  */
 
-/** One line of text: a name or a fact cannot start a heading or a list of its own. */
-const oneLine = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-
 /** Text inside a link's brackets: one line, with none of the characters that would end or escape the link. */
 const linkText = (text: string) => oneLine(text).replace(/[[\]\\]/g, '');
-
-/** A line that ends as a sentence does. */
-const sentence = (text: string | null | undefined) => {
-  const line = oneLine(text);
-  return !line || /[.!?:]$/.test(line) ? line : `${line}.`;
-};
 
 /** A link to another of our pages, by its path. */
 const linkTo = (text: string, path: string) => `[${linkText(text)}](${absoluteUrl(path)})`;
@@ -77,7 +69,7 @@ function sourcesWordsOf(ids: readonly string[], numbers: ReadonlyMap<string, num
 function factLineOf(fact: InterviewFact, company: string, numbers: ReadonlyMap<string, number>): string | null {
   const name = oneLine(fact.name);
   if (!name) return null;
-  const words = sentence(factWordsOf(fact));
+  const words = lineSentence(factWordsOf(fact));
   const parts = [words, `${basisWordsOf(fact.basis, company)}.`, sourcesWordsOf(fact.sources, numbers)];
   return `- ${name}: ${parts.filter(Boolean).join(' ')}`;
 }
@@ -162,8 +154,8 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPage): string {
   const sections: (string | null)[] = [
     `# ${oneLine(name)} interviews`,
     [
-      sentence(page.line),
-      counts.length ? sentence(counts.join(' · ')) : null,
+      lineSentence(page.line),
+      counts.length ? lineSentence(counts.join(' · ')) : null,
       notOfficialWordsOf(name),
       `The page: ${absoluteUrl(interviewCompanyPath(company.slug))}`,
       `All companies: ${absoluteUrl(INTERVIEWS_HOME_MARKDOWN_PATH)}`,
@@ -190,7 +182,7 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPage): string {
 
   const values = page.values.map((fact) => factLineOf(fact, name, numbers)).filter((line): line is string => !!line);
   const course = page.course
-    ? `${name}'s own course: ${linkTo(page.course.name, `${interviewCoursePath(page.course.slug)}.md`)}. ${sentence(courseLineOf(page.course, name, values.length > 0))}`
+    ? `${name}'s own course: ${linkTo(page.course.name, `${interviewCoursePath(page.course.slug)}.md`)}. ${lineSentence(courseLineOf(page.course, name, values.length > 0))}`
     : null;
   if (values.length) {
     sections.push(`## What ${oneLine(name)} looks for`, valuesLineOf(page.values, name), values.join('\n'), course);
@@ -205,7 +197,7 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPage): string {
       page.official
         .map((source) => {
           const line = [oneLine(source.site), publishedWordsOf(source.published) ?? 'no date'].join(' · ');
-          const says = source.says?.trim() ? ` ${sentence(source.says)}` : '';
+          const says = source.says?.trim() ? ` ${lineSentence(source.says)}` : '';
           return `- [${linkText(sourceTitleOf(source))}](${source.url}) (${line}).${says}`;
         })
         .join('\n'),
@@ -243,13 +235,13 @@ function itemLineOf(item: InterviewItem): string {
 function roundOf(round: InterviewRound, plan: InterviewPlanPage, numbers: ReadonlyMap<string, number>): string {
   const company = plan.company.name;
   const facts = [
-    roundSizeWordsOf(round) ? sentence(roundSizeWordsOf(round)) : null,
-    round.checks?.trim() ? `What it checks: ${sentence(round.checks)}` : null,
-    round.format?.trim() ? `Where: ${sentence(round.format)}` : null,
+    roundSizeWordsOf(round) ? lineSentence(roundSizeWordsOf(round)) : null,
+    round.checks?.trim() ? `What it checks: ${lineSentence(round.checks)}` : null,
+    round.format?.trim() ? `Where: ${lineSentence(round.format)}` : null,
     aiWordsOf(round.ai) ? `AI help: ${aiWordsOf(round.ai)}` : null,
     [`${basisWordsOf(round.basis, company)}.`, sourcesWordsOf(round.sources, numbers)].filter(Boolean).join(' '),
     round.thin ? thinWordsOf(round, plan.sources) : null,
-    round.notes?.trim() ? sentence(round.notes) : null,
+    round.notes?.trim() ? lineSentence(round.notes) : null,
   ].filter(Boolean);
   const empty = emptyRoundNoteOf(plan.rounds, round);
   return [
@@ -270,8 +262,8 @@ export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
   const sections: (string | null)[] = [
     `# ${oneLine(company)} · ${oneLine(plan.name)}`,
     [
-      sentence(plan.line),
-      facts.length ? sentence(facts.join(' · ')) : null,
+      lineSentence(plan.line),
+      facts.length ? lineSentence(facts.join(' · ')) : null,
       planNoticeOf(plan),
       `The page: ${absoluteUrl(interviewPlanPath(plan.company.slug, plan.slug))}`,
       `${oneLine(company)}: ${absoluteUrl(interviewCompanyMarkdownPath(plan.company.slug))}`,

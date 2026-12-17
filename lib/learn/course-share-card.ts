@@ -1,5 +1,6 @@
 import { countWords, type LearnCourse, type LearnCourseCard, learnersOf } from './course';
 import { type CourseRef, courseCardHrefOf, courseHrefOf, LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
+import { hashOf } from '@/lib/social-card/version-hash';
 import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 
 /*
@@ -15,16 +16,6 @@ type CardCourse = Pick<
   LearnCourse,
   'slug' | 'name' | 'kind' | 'languages' | 'lessons' | 'numbers' | 'changedAt' | 'project'
 >;
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 /**
  * The line under a course's name: a topic course with its languages, the language of a language course, or a

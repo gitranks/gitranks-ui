@@ -12,6 +12,7 @@ import {
   mergedOnOf,
 } from './issues';
 import { fromLearn, LEARN_ISSUES_PATH, learnLessonRealWorldPath } from './paths';
+import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/blocked-walkthrough';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 import { pullRequestPath } from '@/lib/workspace/paths';
@@ -95,9 +96,6 @@ export const NO_HOME_REAL: HomeReal = { box: null, fixes: [], issues: [] };
 /* Answers checked                                                                                                    */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
 const numberOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
 /** A count worth showing: more than none. */
@@ -107,21 +105,21 @@ const countOf = (value: unknown): number | null => {
 };
 
 function lessonOf(value: unknown): LearnIssueLesson | null {
-  const raw = recordOf(value);
-  const slug = textOf(raw?.slug);
-  const title = textOf(raw?.title);
+  const raw = recordOrNull(value);
+  const slug = nonBlankText(raw?.slug);
+  const title = nonBlankText(raw?.title);
   if (!slug || !title) return null;
-  return { slug, title, course: textOf(raw?.course) ?? '', courseName: textOf(raw?.courseName) ?? '' };
+  return { slug, title, course: nonBlankText(raw?.course) ?? '', courseName: nonBlankText(raw?.courseName) ?? '' };
 }
 
 const FIX_STATES: readonly LearnFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
 
 /** One of the person's fixes; null when it is not one. A closed one is no fix of theirs for a lesson. */
 export function myFixOf(value: unknown): LearnMyFix | null {
-  const raw = recordOf(value);
-  const repo = textOf(raw?.repo);
+  const raw = recordOrNull(value);
+  const repo = nonBlankText(raw?.repo);
   const issueNumber = numberOf(raw?.issueNumber);
-  const title = textOf(raw?.title);
+  const title = nonBlankText(raw?.title);
   if (!raw || !repo?.includes('/') || issueNumber === null || !title) return null;
   const state = FIX_STATES.includes(raw.state as LearnFixState) ? (raw.state as LearnFixState) : null;
   if (state === 'CLOSED') return null;
@@ -132,7 +130,7 @@ export function myFixOf(value: unknown): LearnMyFix | null {
     title,
     state,
     lesson: lessonOf(raw.lesson),
-    at: textOf(raw.at),
+    at: nonBlankText(raw.at),
   };
 }
 
@@ -140,39 +138,39 @@ export function myFixOf(value: unknown): LearnMyFix | null {
 export function mergedFixOf(value: unknown): LearnMergedFix | null {
   const fix = myFixOf(value);
   if (fix?.state !== 'MERGED') return null;
-  return { ...fix, mastered: recordOf(value)?.mastered === true };
+  return { ...fix, mastered: recordOrNull(value)?.mastered === true };
 }
 
 /** A lesson's personal side as the API answers it; null when there is none (Learn not open to the person). */
 export function lessonRealOf(value: unknown): LessonReal | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   if (!raw) return null;
   return { fix: myFixOf(raw.fix), fixAnIssue: issuesRowOf(raw.fixAnIssue) };
 }
 
 /** Rows of the person's list; null when it is not a list (Learn not open to them). */
 export function realRowsOf(value: unknown): IssuesRow[] | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   if (!raw || !Array.isArray(raw.rows)) return null;
   return raw.rows.map(issuesRowOf).filter((row): row is IssuesRow => row !== null);
 }
 
 /** Merged fixes as the API answers them; null when they are not. */
 export function fixesOf(value: unknown): LearnFixes | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   if (!raw || !Array.isArray(raw.rows)) return null;
   const rows = raw.rows.filter((row): row is LearnFixRow => {
-    const fix = recordOf(row);
-    return !!fix && !!textOf(fix.repo) && numberOf(fix.number) !== null && !!textOf(fix.title);
+    const fix = recordOrNull(row);
+    return !!fix && !!nonBlankText(fix.repo) && numberOf(fix.number) !== null && !!nonBlankText(fix.title);
   });
-  return { rows, total: Math.max(numberOf(raw.total) ?? 0, rows.length), next: textOf(raw.next) };
+  return { rows, total: Math.max(numberOf(raw.total) ?? 0, rows.length), next: nonBlankText(raw.next) };
 }
 
 /** The email for a new issue on the person's list, as Learn home's issues read answers it; null when it does not. */
 export function homeIssuesEmailOf(issuesRead: unknown): { emailOn: boolean; emailTo: string | null } | null {
-  const list = recordOf(recordOf(issuesRead)?.issues);
+  const list = recordOrNull(recordOrNull(issuesRead)?.issues);
   if (!list || typeof list.emailOn !== 'boolean') return null;
-  return { emailOn: list.emailOn, emailTo: textOf(list.emailTo) };
+  return { emailOn: list.emailOn, emailTo: nonBlankText(list.emailTo) };
 }
 
 /** Where a fix stands for the third box; null for one that ended without a merge. */
@@ -192,11 +190,11 @@ export function homeFixStateOf(row: Pick<PullRequestListRow, 'group' | 'mark'>):
  * zero). None answered: no box, and the home is as it was. A fix row that has ended is left out of the rows.
  */
 export function homeRealOf(issuesRead: unknown, fixesRead: unknown, mergedRead: unknown = null): HomeReal {
-  const issuesHome = recordOf(issuesRead);
-  const fixesHome = recordOf(fixesRead);
-  const issuesBox = recordOf(issuesHome?.thirdBox);
+  const issuesHome = recordOrNull(issuesRead);
+  const fixesHome = recordOrNull(fixesRead);
+  const issuesBox = recordOrNull(issuesHome?.thirdBox);
   const openIssues = countOf(issuesBox?.openIssues);
-  const fixBox = recordOf(fixesHome?.thirdBox);
+  const fixBox = recordOrNull(fixesHome?.thirdBox);
   const allFixes = (Array.isArray(fixesHome?.fixes) ? fixesHome.fixes : [])
     .map(pullRequestRowOf)
     .filter((row): row is PullRequestListRow => row !== null);
@@ -206,7 +204,7 @@ export function homeRealOf(issuesRead: unknown, fixesRead: unknown, mergedRead: 
     null;
   // The merged fix only while no read says a fix needs the person: the merged read must say so itself (`needsYou`
   // false), so a fixes' read that failed, or a needs-you fix that could not be read, never lets it take the box.
-  const mergedBox = recordOf(recordOf(mergedRead)?.thirdBox);
+  const mergedBox = recordOrNull(recordOrNull(mergedRead)?.thirdBox);
   const merged =
     needsYou || fixBox?.needsYou === true || mergedBox?.needsYou !== false ? null : mergedFixOf(mergedBox.merged);
   const followed =
@@ -215,14 +213,14 @@ export function homeRealOf(issuesRead: unknown, fixesRead: unknown, mergedRead: 
     allFixes.find((row) => homeFixStateOf(row) === 'merged') ??
     null;
   const state = followed ? homeFixStateOf(followed) : null;
-  const list = recordOf(issuesHome?.issues);
+  const list = recordOrNull(issuesHome?.issues);
   const issues = realRowsOf(list) ?? [];
   let box: HomeThirdBox | null = null;
   if (merged) box = { kind: 'merged', fix: merged };
   else if (followed && state) box = { kind: 'fix', row: followed, state, openIssues };
   else if (openIssues) box = { kind: 'issues', count: openIssues };
   else if (issuesBox && list) {
-    box = { kind: 'none', emailOn: list.emailOn === true, emailTo: textOf(list.emailTo) };
+    box = { kind: 'none', emailOn: list.emailOn === true, emailTo: nonBlankText(list.emailTo) };
   }
   return { box, fixes: allFixes.filter((row) => row.group !== 'ENDED'), issues };
 }

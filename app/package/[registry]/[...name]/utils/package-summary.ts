@@ -10,6 +10,7 @@ import {
   type RegistryId,
   spelledNameOf,
 } from '@/lib/packages/registries';
+import { pluralGrouped } from '@/lib/text/words';
 import { getRepoPath } from '@/utils/repo-paths';
 
 const COMPACT_LONG = new Intl.NumberFormat('en-US', {
@@ -20,8 +21,6 @@ const COMPACT_LONG = new Intl.NumberFormat('en-US', {
 
 /** "77.9 million", "54.2 thousand" from 10,000; plain digits below. */
 export const formatCountLong = (value: number) => (value < 10_000 ? formatCount(value) : COMPACT_LONG.format(value));
-
-const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
 const repoLink = (nameWithOwner: string): SummaryPart => ({ text: nameWithOwner, href: getRepoPath(nameWithOwner) });
 
@@ -62,21 +61,21 @@ function dependentsParts(pkg: SummaryPackage, top: Pick<PackageDependent, 'nameW
   if (count === 0) {
     return [' No repository with 100+ stars depends on it directly yet.'];
   }
-  const head = ` ${plural(count, 'repository', 'repositories')} with 100+ stars ${count === 1 ? 'depends' : 'depend'} on it directly`;
-  const starsText = count === 1 ? '' : `, with ${plural(stars, 'star', 'stars')} between them`;
+  const head = ` ${pluralGrouped(count, 'repository', 'repositories')} with 100+ stars ${count === 1 ? 'depends' : 'depend'} on it directly`;
+  const starsText = count === 1 ? '' : `, with ${pluralGrouped(stars, 'star', 'stars')} between them`;
   if (!top) {
     return [`${head}${starsText}.`];
   }
   return [
     `${head}${starsText}; the most-starred is `,
     repoLink(top.nameWithOwner),
-    ` (${plural(top.stars, 'star', 'stars')}).`,
+    ` (${pluralGrouped(top.stars, 'star', 'stars')}).`,
   ];
 }
 
 function sourceParts({ repo, repositoryName }: SummaryPackage): SummaryPart[] {
   if (repo) {
-    return [' Its source is ', repoLink(repo.nameWithOwner), ` (${plural(repo.stars, 'star', 'stars')}).`];
+    return [' Its source is ', repoLink(repo.nameWithOwner), ` (${pluralGrouped(repo.stars, 'star', 'stars')}).`];
   }
   return repositoryName ? [` Its source is ${repositoryName}.`] : [];
 }

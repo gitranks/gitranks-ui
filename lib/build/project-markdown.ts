@@ -4,6 +4,7 @@ import { lessonsWordsOf, type ProjectCourseRow } from './project-courses';
 import { buildBaseUrlOf } from './step-page';
 import type { BuildProjectPage, BuildStepRef } from './types';
 import { absoluteUrl } from '@/lib/seo/site';
+import { lineSentence, oneLine } from '@/lib/text/words';
 
 /*
  * A project's Markdown copy, for agents: what its page shows everyone, in its order. The box "what to do now" as a
@@ -11,17 +12,8 @@ import { absoluteUrl } from '@/lib/seo/site';
  * and who wrote it. Nothing of a person: a copy is the same for everyone. Pure, so the route and the specs agree.
  */
 
-/** One line of text: a name or a title cannot start a heading or a list of its own. */
-const oneLine = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
-
 /** Text inside a link's brackets: one line, with none of the characters that would end or escape the link. */
 const linkText = (text: string) => oneLine(text).replace(/[[\]\\]/g, '');
-
-/** A line that ends as a sentence does. */
-const sentence = (text: string | null | undefined) => {
-  const line = oneLine(text);
-  return !line || /[.!?:]$/.test(line) ? line : `${line}.`;
-};
 
 /** A link to one of our pages, by its path. */
 const linkTo = (text: string, path: string) => `[${linkText(text)}](${absoluteUrl(path)})`;
@@ -33,9 +25,9 @@ const stepsListOf = (project: string, steps: readonly BuildStepRef[]) =>
 /** The page's Markdown copy. `courses`: the Learn courses that help, as the page draws them. */
 export function buildProjectMarkdownOf(project: BuildProjectPage, courses: readonly ProjectCourseRow[]): string {
   const blocks: string[] = [`# ${oneLine(project.name)}`];
-  if (oneLine(project.line)) blocks.push(sentence(project.line));
+  if (oneLine(project.line)) blocks.push(lineSentence(project.line));
   const facts = projectFactsOf(project).map(oneLine).filter(Boolean);
-  if (facts.length) blocks.push(sentence(facts.join(' · ')));
+  if (facts.length) blocks.push(lineSentence(facts.join(' · ')));
 
   blocks.push(
     '## Build it with your own agent',
@@ -57,7 +49,7 @@ export function buildProjectMarkdownOf(project: BuildProjectPage, courses: reado
     blocks.push('### Optional parts', 'After the base, in any order. Each ends in something that works.');
     for (const part of project.partsFull) {
       blocks.push(`#### ${oneLine(part.name)}`);
-      if (oneLine(part.line)) blocks.push(sentence(part.line));
+      if (oneLine(part.line)) blocks.push(lineSentence(part.line));
       if (part.steps.length) blocks.push(stepsListOf(project.slug, part.steps));
     }
   }
@@ -81,7 +73,7 @@ export function buildProjectMarkdownOf(project: BuildProjectPage, courses: reado
   if (needs.length) {
     blocks.push(
       '## What you need',
-      needs.map((row) => `- ${oneLine(row.name)}${oneLine(row.why) ? `: ${sentence(row.why)}` : ''}`).join('\n'),
+      needs.map((row) => `- ${oneLine(row.name)}${oneLine(row.why) ? `: ${lineSentence(row.why)}` : ''}`).join('\n'),
     );
   }
 

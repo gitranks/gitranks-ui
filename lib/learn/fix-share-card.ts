@@ -1,6 +1,7 @@
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { clipText } from '@/lib/seo/clip-text';
 import { absoluteUrl } from '@/lib/seo/site';
+import { hashOf } from '@/lib/social-card/version-hash';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelineCardPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 import type { LearnFixMade, LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
@@ -96,16 +97,6 @@ export const fixCardAddressOf = (fix: Pick<LearnFixCard, 'repo' | 'number'>) =>
 
 /** The address's size: smaller in two steps for a long one, so it keeps to one line (a project's name of 100). */
 export const fixCardAddressSize = (address: string) => (address.length > 84 ? 16 : address.length > 64 ? 20 : 24);
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 /** A picture's version: a hash of everything it draws, so a change to any of it is a new address. */
 export function fixCardVersionOf(fix: LearnFixCard): string {

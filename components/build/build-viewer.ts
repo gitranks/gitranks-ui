@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { forgetBuildBarRead, readBuildBarWithin } from './build-bar-read';
+import { readPersonalKey, readPersonalKeyWithin } from '@/lib/personal/read-key';
 import { hasSessionHint } from '@/lib/session-hint';
 
 /*
@@ -26,32 +27,11 @@ let asked = false;
 const listeners = new Set<() => void>();
 
 /** One key of the JSON answer of one of the person's routes; undefined on any failure. */
-export async function readBuildKey(path: string, key: string, signal?: AbortSignal): Promise<unknown> {
-  try {
-    const res = await fetch(path, { cache: 'no-store', ...(signal ? { signal } : {}) });
-    if (!res.ok) return undefined;
-    return ((await res.json()) as Record<string, unknown> | null)?.[key];
-  } catch {
-    return undefined;
-  }
-}
+export const readBuildKey = readPersonalKey;
 
 /** `readBuildKey` within `waitMs`: later, undefined, and the read stops. */
-export async function readBuildKeyWithin(path: string, key: string, waitMs = BUILD_READ_WAIT_MS): Promise<unknown> {
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      resolve(undefined);
-    }, waitMs);
-  });
-  try {
-    return await Promise.race([readBuildKey(path, key, controller.signal), late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
+export const readBuildKeyWithin = (path: string, key: string, waitMs = BUILD_READ_WAIT_MS): Promise<unknown> =>
+  readPersonalKeyWithin(path, key, waitMs);
 
 /**
  * Asks once for this document. A browser with no session asks nothing and keeps what was served; a signed-in person's

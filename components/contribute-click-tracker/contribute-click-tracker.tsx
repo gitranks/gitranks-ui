@@ -14,6 +14,7 @@ import {
   firstEntryOf,
   isFlowSource,
   isLanding,
+  isStepSource,
   type LearnEvent,
   lastClickOf,
   namesChannel,
@@ -23,6 +24,8 @@ import {
 const ENTRY_KEY = 'contribute_entry_v1';
 /** The last click into Contribute, kept in this browser so a later connect can name it. */
 const LAST_CLICK_KEY = 'contribute_last_click_v1';
+/** The steps counted once for this browser (`reportContributeStepOnce`). */
+const ONCE_KEY = 'contribute_steps_once_v1';
 /** The first visit that came from a channel (tags or another site), kept so a later connect can name it. */
 const FIRST_ENTRY_KEY = 'contribute_first_entry_v1';
 
@@ -122,6 +125,31 @@ export function reportContributeConnect(way: ConnectWay, from?: ContributeSource
 }
 
 /**
+ * Tells us of a step on the way to a first pull request that is no click on a marked control: the Contribute sign set,
+ * Approve and send pressed by its key or its button, GitHub's permission asked for. Counted as a click from `source` on
+ * this page, never remembered for a later connect.
+ */
+export function reportContributeStep(source: ContributeSource) {
+  send({ kind: 'click', path: window.location.pathname, source, ...entryNow() });
+}
+
+/**
+ * A step counted once for this browser (the Contribute sign set): a page drawn again from stale data, or open in two
+ * tabs, does not count it again. With storage off it is counted each time.
+ */
+export function reportContributeStepOnce(source: ContributeSource) {
+  try {
+    const done: unknown = JSON.parse(window.localStorage.getItem(ONCE_KEY) ?? '[]');
+    const list = Array.isArray(done) ? done.filter((item): item is string => typeof item === 'string') : [];
+    if (list.includes(source)) return;
+    window.localStorage.setItem(ONCE_KEY, JSON.stringify([...list, source]));
+  } catch {
+    // Storage is off: counted each time.
+  }
+  reportContributeStep(source);
+}
+
+/**
  * Tells us something of Learn's was shown or clicked on, for visitors without a sign-in too (the pages are served the
  * same to everyone): the event, where, the lesson when there is one, and the page, never who the visitor is. `path`:
  * the page to name in place of this one, where this one would name the visitor (their own profile).
@@ -161,8 +189,9 @@ export function ContributeClickTracker() {
 
       const path = window.location.pathname;
       send({ kind: 'click', path, ...click, ...entryNow() });
-      // A step of a flow is counted, but the connect keeps naming the click that led into the flow.
-      if (isFlowSource(click.source)) return;
+      // A step of a flow, or on the way to a first pull request, is counted, but the connect keeps naming the click
+      // that led in.
+      if (isFlowSource(click.source) || isStepSource(click.source)) return;
       try {
         window.localStorage.setItem(LAST_CLICK_KEY, JSON.stringify({ source: click.source, path, at: Date.now() }));
       } catch {

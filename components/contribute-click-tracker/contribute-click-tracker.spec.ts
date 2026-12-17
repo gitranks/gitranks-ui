@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { reportContributeConnect, reportLearnEvent } from './contribute-click-tracker';
+import {
+  reportContributeConnect,
+  reportContributeStep,
+  reportContributeStepOnce,
+  reportLearnEvent,
+} from './contribute-click-tracker';
 
 /** What the browser sent, read back from its beacons. */
 const sent = async (beacon: ReturnType<typeof vi.fn>) =>
@@ -54,5 +59,19 @@ describe('reports from the browser', () => {
       ['learn_start_view', 'learn_start', '/my/start/driftwood-js/driftwood/934'],
       ['learn_start_claimed', 'learn_start', '/my/start/driftwood-js/driftwood/934'],
     ]);
+  });
+
+  it('counts a step that is no click as a click from its source, and keeps the click a connect names', async () => {
+    reportContributeStep('contribute_approve');
+    expect(await sent(beacon)).toEqual([
+      { kind: 'click', path: '/my/start/driftwood-js/driftwood/934', source: 'contribute_approve' },
+    ]);
+    expect(stored.has('contribute_last_click_v1')).toBe(true);
+  });
+
+  it('counts a once-only step once for this browser', async () => {
+    reportContributeStepOnce('contribute_setup_marked');
+    reportContributeStepOnce('contribute_setup_marked');
+    expect((await sent(beacon)).map(({ source }) => source)).toEqual(['contribute_setup_marked']);
   });
 });

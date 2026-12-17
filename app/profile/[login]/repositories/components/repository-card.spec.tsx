@@ -68,6 +68,14 @@ describe('RepositoryCard', () => {
     expect(html).toMatch(/<s [^>]*>.*27,900.*<\/s><span class="font-mono tabular-nums">21,400<\/span>/);
   });
 
+  // A client component draws contribution cards during prerender, where reading the clock fails the build.
+  it("never reads the clock for a contribution's card", () => {
+    const now = vi.spyOn(Date, 'now');
+    renderToStaticMarkup(<RepositoryCard type="contribution" repository={repository(10) as unknown as Repository} />);
+    expect(now).not.toHaveBeenCalled();
+    now.mockRestore();
+  });
+
   describe('dates', () => {
     afterEach(() => {
       vi.useRealTimers();

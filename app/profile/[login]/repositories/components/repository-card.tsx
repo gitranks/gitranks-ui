@@ -43,10 +43,15 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
   }
 
   const { name, url, pushedAt, createdAt, stargazerCount, forkCount, releasesCount, isArchived, rank } = repository;
-  // An unknown date (null from the API) leaves its part of the line out.
-  const pushed = distanceToNow(pushedAt, { addSuffix: true });
-  const created = distanceToNow(createdAt);
-  const dates = [pushed && `updated ${pushed}`, created && `age ${created}`].filter(Boolean).join(' · ');
+  // Read only for a repository's own card: the clock is read here, and a contribution's card (also drawn by client
+  // components during prerender) must not read it. An unknown date (null from the API) leaves its part out.
+  const dates =
+    type === 'repository'
+      ? [distanceToNow(pushedAt, { addSuffix: true }), distanceToNow(createdAt)]
+          .map((distance, i) => distance && `${i === 0 ? 'updated' : 'age'} ${distance}`)
+          .filter(Boolean)
+          .join(' · ')
+      : '';
 
   const title = type === 'repository' ? name : getRepoName({ name: name ?? '', url });
   // A repository, own or contributed to, opens its page here once it has one; below that, GitHub. A contribution's
@@ -117,7 +122,7 @@ export const RepositoryCard: FC<RepositoryCardProps> = ({ repository, meta, clas
             {!!releasesCount && <RepositoryDetail Icon={Package} value={releasesCount} label="Releases" />}
           </div>
 
-          {type === 'repository' && !!dates && (
+          {!!dates && (
             <div className="flex gap-1 items-center text-muted-foreground">
               <Clock className="size-4 shrink-0" aria-hidden />
               <span>{dates}</span>

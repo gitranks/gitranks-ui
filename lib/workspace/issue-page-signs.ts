@@ -3,7 +3,8 @@ import type { Route } from 'next';
 import { withFlowWayBack } from './flow-way-back';
 import type { WorkspaceSigns } from './gate';
 import { type IssuePageFrom, issuePageHrefOf } from './masked-issue';
-import { GETTING_IN_PATHS, learnSetupHrefOf } from './paths';
+import { learnSetupHrefOf } from './path-matchers';
+import { GETTING_IN_PATHS } from './paths';
 
 /*
  * The page of one issue by the signs: reading it is open to any signed-in person, and only starting a fix needs the

@@ -9,7 +9,8 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));

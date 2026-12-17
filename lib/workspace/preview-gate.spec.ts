@@ -21,7 +21,7 @@ const {
   isOpenAtLaunchPath,
   isTablessPath,
   settingUpHomeOf,
-} = await import('./paths');
+} = await import('./path-matchers');
 
 const req = { headers: new Headers({ cookie: 'authjs.session-token=t' }) };
 

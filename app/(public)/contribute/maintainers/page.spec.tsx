@@ -14,7 +14,6 @@ vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
   optOutMaintainerRepos: vi.fn(),
   optInMaintainerRepos: vi.fn(),
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
 vi.mock('@/components/workspace/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
 vi.mock('@/app/contribute/components/launched-more-pages', () => ({ LaunchedMorePages: () => null }));
 vi.mock('@/app/contribute/components/contribute-badge-preview', () => ({ ContributeBadgePreview: () => null }));

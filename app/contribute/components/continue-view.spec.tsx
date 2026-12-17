@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ContinueScreen } from './continue-view';
-import { AGENT_FIRST_PROMPT, MCP_URL } from '@/lib/workspace/mcp-setup';
+import { AGENT_FIRST_PROMPT, MCP_URL } from '@/lib/workspace/mcp/clients';
 
 describe('ContinueScreen', () => {
   beforeEach(() => {

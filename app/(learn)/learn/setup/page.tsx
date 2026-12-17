@@ -9,7 +9,7 @@ import { learnSetupPageOf } from '@/lib/learn/onboarding';
 import { LEARN_SETUP_METADATA } from '@/lib/learn/seo/setup';
 import { loadLearnSetup } from '@/lib/learn/setup.data';
 import { loadContributeSetupState, viewerLogin } from '@/lib/workspace/contribute.data';
-import { learnBackOf } from '@/lib/workspace/paths';
+import { learnBackOf } from '@/lib/workspace/path-matchers';
 
 /**
  * Learn's setup page: the onboarding for a person without the Learn sign, the editor of their languages and level for

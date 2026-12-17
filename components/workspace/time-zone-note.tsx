@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 
-import { setContributeEmailSettings } from '@/lib/workspace/actions';
 import { browserTimeZone, rememberSentTimeZone, sentTimeZone } from '@/lib/workspace/email-settings';
+import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
 
 /**
  * Tells the API the browser's time zone, for the morning summary at 8:00 the user's time: once per browser, and again

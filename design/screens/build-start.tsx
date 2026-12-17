@@ -6,7 +6,7 @@ import { codingAgentCard } from '@/lib/build/__fixtures__/projects';
 import { startedBuild, startProject, startProjects } from '@/lib/build/__fixtures__/start';
 import { buildStartPath } from '@/lib/build/paths';
 import { BUILD_AGENT_VARIANT } from '@/lib/build/start';
-import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp/clients';
 
 /**
  * Build's start flow, `/build/start`: the site header, the flow's two steps at the top, no bar, one narrow column.

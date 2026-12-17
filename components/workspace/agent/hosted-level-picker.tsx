@@ -16,7 +16,6 @@ import {
 import { HEADING } from '@/components/workspace/primitives';
 import { useSettledPick } from '@/components/workspace/settings/radio-pills';
 import { cn } from '@/lib/utils';
-import { saveContributeSettings } from '@/lib/workspace/actions';
 import type { ContributeAutopilot, ContributeHostedLevel } from '@/lib/workspace/contribute.types';
 import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
 import {
@@ -27,6 +26,7 @@ import {
   type LevelPicking,
   levelPickStep,
 } from '@/lib/workspace/hosted-level';
+import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 
 /**
  * "How much it does by itself": the hosted agent's three levels as cards, the stored one selected. A pick is shown at

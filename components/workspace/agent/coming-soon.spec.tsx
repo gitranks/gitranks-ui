@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({ noteProviderInterest: vi.fn(), withdrawProviderInterest: vi.fn() }));
 const { toast } = vi.hoisted(() => ({ toast: { error: vi.fn() } }));
-vi.mock('@/lib/workspace/actions', () => actions);
+vi.mock('@/lib/workspace/key-settings.actions', () => actions);
 vi.mock('sonner', () => ({ toast }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 

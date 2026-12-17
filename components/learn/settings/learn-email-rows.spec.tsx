@@ -21,7 +21,7 @@ vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction, setLea
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('@/lib/learn/settings.actions', () => ({ saveLearnEmailSettingsAction }));
-vi.mock('@/lib/workspace/actions', () => ({ setContributeEmailSettings }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
 
 const { LearnEmailFailedRow, LessonIssuesRow, LessonsToRepeatRow, NewIssuesRow, TimeZoneRow } = await import(
   './learn-email-rows'

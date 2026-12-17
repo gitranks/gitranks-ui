@@ -35,7 +35,7 @@ import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { hasSessionHint } from '@/lib/session-hint';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /** A JSON answer of one of the person's routes; null on any failure. */
 async function readJson<T>(path: string): Promise<T | null> {

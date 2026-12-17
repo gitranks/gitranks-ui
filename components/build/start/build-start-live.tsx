@@ -11,7 +11,7 @@ import { buildStartMinePath } from '@/lib/build/paths';
 import { BUILD_AGENT_VARIANT, buildStartStageOf, mergeBuildStart } from '@/lib/build/start';
 import type { BuildProjectCard, BuildStart } from '@/lib/build/types';
 import { AGENT_POLL_MS } from '@/lib/workspace/agent-connect';
-import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 
 export type BuildStartLiveProps = {
   signedIn: boolean;

@@ -23,7 +23,8 @@ import type {
 } from '@/lib/workspace/contribute.types';
 import { accessNoticesOf } from '@/lib/workspace/contribute-state';
 import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant-refusal';
-import { SETTINGS_PATHS, switchModeOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { switchModeOf } from '@/lib/workspace/path-matchers';
+import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
 
 /** Settings' own pages: Save goes back to it. */

@@ -12,7 +12,7 @@ import type { CoursePerson } from '@/lib/learn/course-boxes';
 import { learnCourseMinePath, learnCourseRealMinePath, learnCourseSidePath } from '@/lib/learn/mine-paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { hasSessionHint } from '@/lib/session-hint';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /**
  * The signed-in person's side of a course, whether the check leads the page, and their setup's main language (asked

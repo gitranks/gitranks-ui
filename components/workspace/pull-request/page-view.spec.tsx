@@ -19,7 +19,8 @@ const actions = vi.hoisted(() => ({
 }));
 const learnActions = vi.hoisted(() => ({ removeLesson: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/lib/workspace/actions', () => actions);
+vi.mock('@/lib/workspace/attempts.actions', () => actions);
+vi.mock('@/lib/workspace/replies.actions', () => actions);
 vi.mock('@/lib/learn/actions', () => learnActions);
 vi.mock('@/lib/workspace/pull-request.actions', () => ({
   markCommentAsksAction: vi.fn(),

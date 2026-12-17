@@ -7,7 +7,7 @@ vi.mock('@/lib/workspace/email-settings', async (original) => ({
   browserTimeZone: () => browser.zone,
 }));
 const { setContributeEmailSettings } = vi.hoisted(() => ({ setContributeEmailSettings: vi.fn() }));
-vi.mock('@/lib/workspace/actions', () => ({ setContributeEmailSettings }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
 
 const { forgetZoneTried, zoneSent } = await import('./zone-live');
 

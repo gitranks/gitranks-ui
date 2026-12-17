@@ -11,7 +11,7 @@ import { loadIssuePageLearn } from '@/lib/workspace/issue-page-learn.data';
 import { issuePageProductOf, issueSetupOf, issueStartSignsOf } from '@/lib/workspace/issue-page-signs';
 import { ISSUE_LOOK_PARAM, issuePageBackOf, maskIdOf, usesLearnOf } from '@/lib/workspace/masked-issue';
 import { loadIssueNumbers, loadIssuePage, loadIssueStartReads } from '@/lib/workspace/masked-issue.data';
-import { learnIssuesViewOf, searchParamsOf } from '@/lib/workspace/paths';
+import { learnIssuesViewOf, searchParamsOf } from '@/lib/workspace/path-matchers';
 
 export const metadata: Metadata = { title: 'An issue', robots: { index: false, follow: false } };
 

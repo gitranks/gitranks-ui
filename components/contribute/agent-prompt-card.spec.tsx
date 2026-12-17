@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AgentPromptCard } from './agent-prompt-card';
 import { agentPromptLineOf, agentPromptTitleOf } from '@/lib/contribute/agent-prompt';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 
 describe('AgentPromptCard', () => {
   it('names the agent, says where to paste the prompt, and counts its copy from its place', () => {

@@ -25,7 +25,7 @@ import {
   startedTextOf,
   stripStepOf,
 } from './start';
-import { mcpSignInSetupOf } from '@/lib/workspace/mcp-setup';
+import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 
 describe("the start flow's words", () => {
   it('give the sentence to say from the thing a project builds', () => {

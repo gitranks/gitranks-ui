@@ -9,8 +9,8 @@ import { HEADING } from './primitives';
 import { useOnboardedPush } from './use-onboarded-push';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { readFeedComputedAt } from '@/lib/workspace/actions';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { readFeedComputedAt } from '@/lib/workspace/key-settings.actions';
 import {
   MATCHING_CONTINUE_MS,
   MATCHING_GIVE_UP_MS,

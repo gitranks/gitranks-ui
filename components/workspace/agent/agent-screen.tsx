@@ -20,7 +20,7 @@ import {
   hasNoAgent,
   isSuspended,
 } from '@/lib/workspace/contribute-state';
-import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import type { ContributeRunsPage } from '@/lib/workspace/runs';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 

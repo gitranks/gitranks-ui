@@ -14,7 +14,6 @@ import { HEADING, Panel } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { cn } from '@/lib/utils';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
-import { saveContributeSettings } from '@/lib/workspace/actions';
 import type {
   ContributeDcoMode,
   ContributeEffort,
@@ -26,6 +25,7 @@ import type {
 } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { EFFORTS, MODELS, ordinalDay, PACES, parseAmount } from '@/lib/workspace/format';
+import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 import { WORKSPACE_ANCHORS } from '@/lib/workspace/paths';
 
 /** The sign-off choices, as the form and the Settings row say them. */

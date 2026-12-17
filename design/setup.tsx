@@ -76,7 +76,12 @@ vi.mock('@/graphql/helpers/fetch-countries', async () => {
   const { countries } = await import('@/components/ranking-table/__fixtures__/global-rankings');
   return { fetchCountries: async () => countries };
 });
-vi.mock('@/lib/workspace/actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/key-settings.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/attempts.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/replies.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/mcp-oauth.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/proof.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/polling.actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/issue-actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/start/start-page.actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/actions', async () => (await import('./inert')).inert());

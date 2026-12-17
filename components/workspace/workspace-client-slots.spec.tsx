@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const { loadWorkspaceGate } = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({ loadWorkspaceGate }));
-vi.mock('@/lib/workspace/actions', () => ({ setContributeEmailSettings: vi.fn() }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings: vi.fn() }));
 
 const { WorkspaceClientSlots } = await import('./workspace-client-slots');
 const { TimeZoneNote } = await import('./time-zone-note');

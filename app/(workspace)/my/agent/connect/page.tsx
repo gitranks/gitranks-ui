@@ -6,7 +6,8 @@ import { OwnAgentConnectView } from '@/components/workspace/agent/connect-view';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { signTargetOf } from '@/lib/workspace/gate';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { searchParamsOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 export const metadata: Metadata = { title: 'Connect your agent' };
 

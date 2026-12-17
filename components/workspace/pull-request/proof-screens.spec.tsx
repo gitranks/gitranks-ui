@@ -9,7 +9,11 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/attempts.actions', () => ({}));
+vi.mock('@/lib/workspace/replies.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/proof.actions', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => ({
   loadContribute: vi.fn(),
   loadAttempt: vi.fn(),

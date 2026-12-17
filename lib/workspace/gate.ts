@@ -2,7 +2,8 @@ import type { Route } from 'next';
 
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isOnboarded } from '@/lib/workspace/contribute-state';
-import { GETTING_IN_PATHS, learnSetupHrefOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
+import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeAccess } from '@/lib/workspace/preview-gate';
 
 /**

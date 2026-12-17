@@ -1,23 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  GITHUB_ACCESS_PATH,
   isByAttemptPath,
   isFairUseAnswerPath,
   isInsidePath,
   isMyPath,
   isTablessPath,
   isWorkspacePath,
-  KEY_REPLACE_PATH,
   learnIssuesPathOf,
   learnIssuesViewOf,
+  settingUpHomeOf,
+} from './path-matchers';
+import {
+  GITHUB_ACCESS_PATH,
+  KEY_REPLACE_PATH,
   movedAnchorOf,
   PICK_ISSUE_PATHS,
   pullRequestByAttemptPath,
   pullRequestPath,
   SETTINGS_PATHS,
   settingsPathOf,
-  settingUpHomeOf,
   switchPathOf,
   WORKSPACE_ANCHORS,
   WORKSPACE_PATHS,

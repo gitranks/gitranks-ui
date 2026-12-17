@@ -38,10 +38,8 @@ import { isImpossibleEntityPath } from './lib/routing/entity-routes';
 import { isInvalidRankingPath } from './lib/routing/ranking-routes';
 import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/session-hint';
 import { isSkillsCardPath } from './lib/skills/paths';
+import { CONTRIBUTE_LANDING_MARKDOWN_ROUTE } from './lib/workspace/api-paths';
 import {
-  AGENTS_DOC_PATH,
-  CONTRIBUTE_LANDING_MARKDOWN_PATH,
-  CONTRIBUTE_LANDING_MARKDOWN_ROUTE,
   isAuthorizePath,
   isByAttemptPath,
   isContributeFlowPath,
@@ -53,8 +51,8 @@ import {
   isMyPath,
   isOpenAtLaunchPath,
   settingUpHomeOf,
-  WORKSPACE_PATHS,
-} from './lib/workspace/paths';
+} from './lib/workspace/path-matchers';
+import { AGENTS_DOC_PATH, CONTRIBUTE_LANDING_MARKDOWN_PATH, WORKSPACE_PATHS } from './lib/workspace/paths';
 import {
   isPrTimelinePath,
   prTimelineMarkdownPath,

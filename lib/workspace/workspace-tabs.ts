@@ -2,7 +2,8 @@ import type { Route } from 'next';
 
 import { isAsVisitor } from './contribute-state';
 import type { WorkspaceTab } from './gate';
-import { isTablessPath, WORKSPACE_PATHS } from './paths';
+import { isTablessPath } from './path-matchers';
+import { WORKSPACE_PATHS } from './paths';
 
 /** Each tab's label and page. */
 export const WORKSPACE_TABS: Record<WorkspaceTab, { label: string; href: Route }> = {

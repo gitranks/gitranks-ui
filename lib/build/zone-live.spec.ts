@@ -7,7 +7,7 @@ vi.mock('@/lib/workspace/email-settings', async (original) => ({
 }));
 
 // The save of the zone is a server action: not reached by these reads.
-vi.mock('@/lib/workspace/actions', () => ({ setContributeEmailSettings: vi.fn() }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings: vi.fn() }));
 
 const { readBuildZone } = await import('./zone-live');
 

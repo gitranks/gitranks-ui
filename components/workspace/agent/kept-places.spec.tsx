@@ -9,7 +9,7 @@ const actions = vi.hoisted(() => ({
   withdrawProviderInterest: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }));
-vi.mock('@/lib/workspace/actions', () => actions);
+vi.mock('@/lib/workspace/key-settings.actions', () => actions);
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 

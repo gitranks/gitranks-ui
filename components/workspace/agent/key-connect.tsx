@@ -15,7 +15,6 @@ import { ISSUES_PATH, Matching } from '@/components/workspace/matching';
 import { HEADING } from '@/components/workspace/primitives';
 import { LimitsManual } from '@/components/workspace/settings/limits-manual';
 import { cn } from '@/lib/utils';
-import { connectClaudeKey } from '@/lib/workspace/actions';
 import {
   appliedLimitsOf,
   connectLimitsOf,
@@ -29,6 +28,7 @@ import {
 } from '@/lib/workspace/connect-limits';
 import type { ContributeClaudePlan, ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import { connectClaudeKey } from '@/lib/workspace/key-settings.actions';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const CONSOLE_URL = 'https://platform.claude.com/settings/workspaces';

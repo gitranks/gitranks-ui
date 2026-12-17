@@ -21,7 +21,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/actions', () => ({}));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/workspace/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 const data = vi.hoisted(() => ({
   loadContribute: vi.fn(),

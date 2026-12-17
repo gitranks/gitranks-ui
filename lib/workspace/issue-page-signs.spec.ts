@@ -7,7 +7,7 @@ import {
   issueSetupOf,
   issueStartSignsOf,
 } from './issue-page-signs';
-import { learnBackOf } from './paths';
+import { learnBackOf } from './path-matchers';
 
 const NONE = { contribute: false, learn: false };
 const CONTRIBUTE = { contribute: true, learn: false };

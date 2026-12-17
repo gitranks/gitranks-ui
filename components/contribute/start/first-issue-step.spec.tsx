@@ -9,7 +9,7 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 const mark = vi.hoisted(() => ({ markContributeOnboarded: vi.fn() }));
 vi.mock('@/lib/workspace/onboarding.actions', () => mark);
 const actions = vi.hoisted(() => ({ readFeedComputedAt: vi.fn() }));
-vi.mock('@/lib/workspace/actions', () => actions);
+vi.mock('@/lib/workspace/key-settings.actions', () => actions);
 vi.mock('@/lib/workspace/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
 // The dialog has its own spec: here it is its trigger and a save that runs its two callbacks in order.

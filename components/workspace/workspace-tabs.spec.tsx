@@ -27,7 +27,8 @@ vi.mock('next/navigation', () => ({
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'unauthenticated' }) }));
 vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
-vi.mock('@/lib/workspace/actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
 

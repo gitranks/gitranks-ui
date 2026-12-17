@@ -20,7 +20,7 @@
   "components/workspace/agent/agent-connect.tsx": 1203,
   "components/workspace/masked-issue/issue-page-screen.tsx": 564,
   "components/workspace/pr-parts/rounds-list.tsx": 615,
-  "components/workspace/pull-request/page-view.tsx": 582,
+  "components/workspace/pull-request/page-view.tsx": 580,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
@@ -28,13 +28,10 @@
   "design/screens/workspace.tsx": 591,
   "lib/learn/walkthrough.ts": 521,
   "lib/profile-share/share-card.ts": 510,
-  "lib/workspace/actions.ts": 742,
   "lib/workspace/contribute.data.ts": 932,
   "lib/workspace/contribute.documents.ts": 1210,
   "lib/workspace/contribute.types.ts": 1787,
-  "lib/workspace/mcp-setup.ts": 584,
-  "lib/workspace/paths.ts": 573,
   "lib/workspace/pr-moves.ts": 668,
   "lib/workspace/pull-request-page.ts": 860,
-  "proxy.ts": 577
+  "proxy.ts": 575
 }

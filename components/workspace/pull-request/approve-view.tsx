@@ -10,7 +10,7 @@ import {
   type ApproveSend,
 } from '@/components/workspace/pr-parts/approve-screen';
 import { useGrantGithub } from '@/components/workspace/use-grant-github';
-import { sendBackToAgent } from '@/lib/workspace/actions';
+import { sendBackToAgent } from '@/lib/workspace/attempts.actions';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
 import { RESUME_PARAM, savePendingApproval, tabStoreOf, takePendingApproval } from '@/lib/workspace/grant-resume';
 import { requestKeyOf } from '@/lib/workspace/one-comment';

@@ -35,8 +35,8 @@ import {
   zoneSourceOf,
 } from '@/lib/learn/settings';
 import { saveLearnEmailSettingsAction } from '@/lib/learn/settings.actions';
-import { setContributeEmailSettings } from '@/lib/workspace/actions';
 import { browserTimeZone, forgetSentTimeZone, rememberSentTimeZone } from '@/lib/workspace/email-settings';
+import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
 
 /*
  * Learn's rows of Settings' Email group: "Lessons to repeat", "New issues for you", "Issues for my lessons"

@@ -18,7 +18,6 @@ import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/inst
 import { HEADING } from '@/components/workspace/primitives';
 import { useOnboardedPush } from '@/components/workspace/use-onboarded-push';
 import { cn } from '@/lib/utils';
-import { createMcpToken, readAgentConnected, revokeMcpToken } from '@/lib/workspace/actions';
 import {
   AGENT_HINT_MS,
   AGENT_POLL_MS,
@@ -30,25 +29,26 @@ import { type ContributeSource, contributeSource } from '@/lib/workspace/click-t
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
-import { mcpAgentInstallLinkOf, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RELOAD,
   MCP_CLIENT_NAMES,
   MCP_CLIENTS_WITH_VS_CODE,
-  MCP_TOKEN_NAME_MAX,
-  MCP_TOKENS_MAX,
   type McpClient,
   type McpOs,
   mcpOsOf,
-  mcpSignInSetupOf,
+  type NavigatorLike,
+} from '@/lib/workspace/mcp/clients';
+import { mcpSignInSetupOf, SET_IT_UP_BY_HAND, USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
+import {
+  MCP_TOKEN_NAME_MAX,
+  MCP_TOKENS_MAX,
   mcpTokenCheckOf,
   mcpTokenNameOf,
-  type NavigatorLike,
-  SET_IT_UP_BY_HAND,
   tokenInConfigOf,
-  USE_A_TOKEN_INSTEAD,
-} from '@/lib/workspace/mcp-setup';
+} from '@/lib/workspace/mcp/token';
+import { mcpAgentInstallLinkOf, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
+import { createMcpToken, readAgentConnected, revokeMcpToken } from '@/lib/workspace/mcp-oauth.actions';
 import { personalTokensOf } from '@/lib/workspace/oauth-consent';
 import {
   GETTING_IN_PATHS,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { learnBackOf, learnSetupHrefOf } from './paths';
+import { learnBackOf, learnSetupHrefOf } from './path-matchers';
 
 describe('learnBackOf', () => {
   it.each([

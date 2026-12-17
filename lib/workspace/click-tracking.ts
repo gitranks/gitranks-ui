@@ -1,4 +1,4 @@
-import { isContributePath, isInsidePath, isMyPath } from './paths';
+import { isContributePath, isInsidePath, isMyPath } from './path-matchers';
 
 /**
  * Where a click into Contribute came from: one id per place on the site that links there. Add a place here, then mark

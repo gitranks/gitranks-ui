@@ -10,7 +10,7 @@ const actions = vi.hoisted(() => ({
   revokeMcpToken: vi.fn(),
   readAgentConnected: vi.fn(async () => ({ ok: true, data: true })),
 }));
-vi.mock('@/lib/workspace/actions', () => actions);
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => actions);
 const tracker = vi.hoisted(() => ({ reportContributeConnect: vi.fn() }));
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
 

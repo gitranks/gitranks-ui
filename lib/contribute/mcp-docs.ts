@@ -1,4 +1,3 @@
-import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import {
   AGENT_FIRST_PROMPT,
   CLAUDE_PLUGIN_INSTALL,
@@ -10,15 +9,18 @@ import {
   MCP_OS_NAMES,
   MCP_OSES,
   MCP_PLUGIN_REPO,
+  MCP_URL,
+  type McpClient,
+} from '@/lib/workspace/mcp/clients';
+import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
+import {
   MCP_TOKEN_ENV,
   MCP_TOKEN_PLACEHOLDER,
   MCP_TOKENS_MAX,
-  MCP_URL,
-  type McpClient,
   mcpClientSetupOf,
-  mcpSignInSetupOf,
   mcpTokenSaveOf,
-} from '@/lib/workspace/mcp-setup';
+} from '@/lib/workspace/mcp/token';
+import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
 import { VS_CODE_TOKEN_FILE, VS_CODE_TOKEN_LINES, VS_CODE_TOKEN_WHERE } from '@/lib/workspace/own-agent-setups';
 import { GETTING_IN_PATHS, settingsPathOf } from '@/lib/workspace/paths';
 

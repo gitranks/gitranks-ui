@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { McpStep } from '@/lib/workspace/mcp-setup';
+import type { McpStep } from '@/lib/workspace/mcp/sign-in';
 
 /** A step's text: `**…**` in bold (what the client shows), `` `…` `` in code (what to type). */
 function stepTextOf(step: McpStep): ReactNode[] {

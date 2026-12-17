@@ -5,7 +5,7 @@ import { type ReactNode, useState } from 'react';
 
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
 import { LEARN_PATH } from '@/lib/learn/learn-path';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /**
  * A visitor's "Start learning": the GitHub sign-in, then Learn's onboarding, which leads back to Learn home (or to

@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/actions', () => ({}));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
 vi.mock('@/lib/workspace/contribute.data', () => ({

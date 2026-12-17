@@ -52,7 +52,7 @@ import { checkPath, coursePath, LEARN_COURSES_PATH, learnKnownPath, learnLessonP
 import { MainLanguageContext, useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { hasSessionHint } from '@/lib/session-hint';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { runWordsOf } from '@/lib/workspace/player';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 

@@ -1,7 +1,7 @@
 import type { ContributeAttemptState, ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import type { LimitCounts } from '@/lib/workspace/limit-words';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
-import type { McpClient } from '@/lib/workspace/mcp-setup';
+import type { McpClient } from '@/lib/workspace/mcp/clients';
 
 /** The Start page for one issue, as the API answers it: `startPageIssue` and `startPageAttempt`. */
 

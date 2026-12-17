@@ -18,7 +18,8 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/actions', () => workspace);
+vi.mock('@/lib/workspace/key-settings.actions', () => workspace);
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => workspace);
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/learn/actions', () => ({}));
 const reads = vi.hoisted(() => ({

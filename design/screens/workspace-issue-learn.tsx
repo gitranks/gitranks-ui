@@ -9,7 +9,7 @@ import { fullPage, issueNumbers, issuePage, MASKED_NOW } from '@/lib/workspace/_
 import { issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
 import { ISSUE_SETUP_LINES } from '@/lib/workspace/issue-page-signs';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
-import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp/clients';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 
 /**

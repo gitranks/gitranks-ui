@@ -12,7 +12,8 @@ import { HEADING } from '@/components/workspace/primitives';
 import { loadContribute } from '@/lib/workspace/contribute.data';
 import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
 import { loadContributeFlowPlace } from '@/lib/workspace/getting-in.data';
-import { GETTING_IN_PATHS, searchParamsOf } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 
 export const metadata: Metadata = { title: OWN_AGENT_HEAD.title };
 

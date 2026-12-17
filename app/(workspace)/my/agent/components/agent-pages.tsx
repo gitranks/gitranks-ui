@@ -16,7 +16,8 @@ import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, contributeNoticesOf, isOwnAgentOnly, settingsOf } from '@/lib/workspace/contribute-state';
 import { signsOf, signTargetOf } from '@/lib/workspace/gate';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
-import { SETTINGS_PATHS, searchParamsOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
 
 /** The Agent tab's own pages: Save goes back to it. */

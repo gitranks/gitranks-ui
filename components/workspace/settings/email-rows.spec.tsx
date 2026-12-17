@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/actions', () => ({ setContributeEmailSettings }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));

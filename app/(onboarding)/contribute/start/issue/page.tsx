@@ -31,7 +31,7 @@ import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/gettin
 import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
-import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 

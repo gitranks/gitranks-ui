@@ -19,7 +19,7 @@ import {
   listAfterLessonSave,
 } from '@/lib/learn/lesson-issues-email';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /*
  * "Email me issues for my lessons" in the empty box of a lesson's view. The button and what takes its place keep one

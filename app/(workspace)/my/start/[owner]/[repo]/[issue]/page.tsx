@@ -7,7 +7,8 @@ import { StartPageBody } from '@/components/workspace/start/start-page-body';
 import { signTargetOf } from '@/lib/workspace/gate';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { loadStartPageWithMask } from '@/lib/workspace/masked-issue.data';
-import { searchParamsOf, startPath } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { startPath } from '@/lib/workspace/paths';
 import { learnStartIssueOf, startBackOf, startModeOf } from '@/lib/workspace/start/start-page';
 import { loadStartPageView } from '@/lib/workspace/start/start-page.data';
 

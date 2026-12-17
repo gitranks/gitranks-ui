@@ -8,7 +8,7 @@ import { reportLearnEvent } from '@/components/contribute-click-tracker/contribu
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
 import { changesPollRunning } from '@/lib/workspace/changes-bus';
-import type { McpClient } from '@/lib/workspace/mcp-setup';
+import type { McpClient } from '@/lib/workspace/mcp/clients';
 import {
   learnStartFixOf,
   startClaimOf,

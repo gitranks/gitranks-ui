@@ -4,7 +4,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { ActivityProvider } from './activity';
-import { readNeedsYouCount, readWorkspaceChanges } from '@/lib/workspace/actions';
 import { ACTIVITY_STARTED_EVENT } from '@/lib/workspace/activity-format';
 import {
   changesPollRunning,
@@ -21,6 +20,7 @@ import {
   startChangesPolling,
 } from '@/lib/workspace/changes-poll';
 import type { ContributeActivity } from '@/lib/workspace/contribute.types';
+import { readNeedsYouCount, readWorkspaceChanges } from '@/lib/workspace/polling.actions';
 
 /** A move to another page asks for the count again, at most this often: a layout is not read again on the way. */
 export const NEEDS_YOU_RECOUNT_MS = 10_000;

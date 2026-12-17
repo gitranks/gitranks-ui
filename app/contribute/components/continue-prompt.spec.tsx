@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ContinuePrompt } from './continue-prompt';
 import { continueIssueOf } from '@/lib/contribute/continue-page';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 
 const draw = (raw: string | null) => {
   document.body.innerHTML = renderToStaticMarkup(<ContinuePrompt issue={continueIssueOf(raw)} />);

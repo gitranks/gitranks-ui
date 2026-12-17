@@ -17,6 +17,9 @@ export const isSkillsCardPath = (pathname: string): boolean => /^\/profile\/[^/]
 /** A Skills page's Markdown copy, at the page's own address with `.md`. */
 export const skillsMarkdownPath = (login: string) => `${skillsPath(login)}.md`;
 
+/** Whether a path is a Skills page's Markdown copy, which keeps the headers its route gives it. */
+export const isSkillsMarkdownPath = (pathname: string): boolean => /^\/profile\/[^/]+\/skills\.md$/.test(pathname);
+
 /**
  * A Skills page's cache tag, on its page, its picture and its Markdown copy: `skills:<login>`, in lower case (GitHub's
  * logins are not case-sensitive, and an address keeps the case the visitor typed).

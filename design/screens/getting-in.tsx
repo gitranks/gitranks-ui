@@ -85,7 +85,7 @@ function firstIssue({
         languages={{ saved, profile: PROFILE, preferences: null }}
         nothingConnected={startWaysOf(startRead())}
         picking={<StillRanking reads={false} />}
-        prompt={<AgentPromptCard agent="Claude Code" source="contribute_flow_copy" />}
+        prompt={state === 'list' ? <AgentPromptCard agent="Claude" source="contribute_flow_copy" /> : null}
         opened={
           opened ? (
             <section className="flex flex-col gap-3" data-opened-issue="">

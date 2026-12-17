@@ -20,6 +20,7 @@ import {
   loadTimelineSwitch,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request.data';
+import { endingOf } from '@/lib/workspace/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 
 /** The run a round's send-back goes to: the one under way, else the newest. */
@@ -144,6 +145,7 @@ export async function PullRequestPageScreen({
       ops={ops}
       openRound={openRound}
       walkthroughBlocked={blocked?.get(first.attemptId) ?? null}
+      ending={endingOf(first)}
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
       takeDown={takeDown ? <WalkthroughTakeDown slug={takeDown} /> : null}
       proof={

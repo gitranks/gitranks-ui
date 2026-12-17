@@ -182,7 +182,7 @@ export const MCP_DOC_MORE_CLIENTS: readonly McpDocClient[] = [
     file: false,
     lines: CHATGPT_PLUGIN_PAGE,
     after:
-      'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
+      'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took. How, step by step: gitranks.com/contribute/continue.',
   },
   {
     id: 'copilot-cli',

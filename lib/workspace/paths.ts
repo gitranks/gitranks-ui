@@ -194,8 +194,8 @@ export const isContributeFlowPath = (pathname: string): boolean =>
 
 /**
  * Whether the path is a page every visitor sees once Contribute is launched: the landing and how Contribute works, the
- * MCP docs, the questions, the page for a client with no terminal and the steps of Contribute's flow, in any spelling the router reads as them. Until then only the preview list sees
- * them.
+ * MCP docs, the questions, the page for a client with no terminal and the steps of Contribute's flow, in any spelling
+ * the router reads as them. Until then only the preview list sees them.
  */
 export const isOpenAtLaunchPath = (pathname: string): boolean =>
   isLandingPath(pathname) ||
@@ -205,7 +205,8 @@ export const isOpenAtLaunchPath = (pathname: string): boolean =>
 /**
  * Whether the path is one of the pages about Contribute or Learn rather than the user's workspace, which show no tabs:
  * how Contribute works, Contribute's maintainers page and its report page, the ledger, the MCP docs, the questions, the
- * page for a client with no terminal and the agent sign-in's consent page; the steps of Contribute's flow; how Learn works, and a lesson's page.
+ * page for a client with no terminal and the agent sign-in's consent page; the steps of Contribute's flow; how Learn
+ * works, and a lesson's page.
  */
 export const isTablessPath = (pathname: string): boolean =>
   decodedMatches(

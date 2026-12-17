@@ -25,6 +25,8 @@ describe('ContinueScreen', () => {
     expect(codex?.querySelector('pre')?.textContent).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
     expect(claude?.querySelector('[data-install-link]')?.getAttribute('href')).toMatch(/^claude:\/\//);
     expect(codex?.querySelector('[data-install-link]')).toBeNull();
+    expect(claude?.textContent).toContain('press Sync, then Add to this computer, then Connect');
+    expect(codex?.textContent).not.toContain('Add to this computer');
   });
 
   it('gives the prompt to go on with, its copy counted, and the one that names an issue', () => {

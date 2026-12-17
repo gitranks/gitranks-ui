@@ -20,7 +20,7 @@ import {
 } from './mcp-docs';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
 import { MCP_INSTALL_LINKS, type McpInstallClient } from '@/lib/workspace/mcp-install-links';
-import { START_AGENT_PATH } from '@/lib/workspace/paths';
+import { CONTINUE_PATH, START_AGENT_PATH } from '@/lib/workspace/paths';
 
 const SITE = 'https://gitranks.com';
 
@@ -242,6 +242,7 @@ export function agentsDocOf(
     '',
     `- MCP server docs, for your person: ${SITE}/contribute/mcp`,
     `- Questions: ${SITE}/contribute/faq`,
+    `- For a person whose client has no terminal (ChatGPT, claude.ai), how to go on in Claude Code or Codex: ${SITE}${CONTINUE_PATH}`,
     `- Terms, the rules for issues from GitRanks: ${SITE}${CONTRIBUTE_RULES_PATH}`,
     ...(plugin ? [`- The plugin for Claude Code and Gemini CLI: ${MCP_PLUGIN_REPO_URL}`] : []),
     '- Server card: https://mcp.gitranks.com/mcp/server-card',

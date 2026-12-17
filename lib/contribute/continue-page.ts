@@ -19,9 +19,11 @@ export type ContinueAgent = {
   after: string;
   /** The app's one-click way, when the agent has one. */
   link: McpInstallLink | null;
+  /** What the app asks for after its one-click way. */
+  linkAfter: string | null;
 };
 
-/** Claude Code and Codex: the same lines as the connect page's, signed in from the browser on the first call. */
+/** Claude Code and Codex: the same lines as the connect page's, each followed by its sign-in in the browser. */
 export const CONTINUE_AGENTS: readonly ContinueAgent[] = (['claude-code', 'codex'] as const).map((client) => {
   const setup = mcpSignInSetupOf(client, 'mac');
   return {
@@ -31,6 +33,11 @@ export const CONTINUE_AGENTS: readonly ContinueAgent[] = (['claude-code', 'codex
     line: setup.lines,
     after: setup.where,
     link: mcpAgentInstallLinkOf(client) ?? null,
+    // The Claude app's plugin: its own steps, and the server under the plugin's name in /mcp.
+    linkAfter:
+      client === 'claude-code'
+        ? 'The Claude app opens: press Sync, then Add to this computer, then Connect, and allow it on the GitRanks page. In /mcp the server shows as plugin:gitranks-contribute:gitranks.'
+        : null,
   };
 });
 

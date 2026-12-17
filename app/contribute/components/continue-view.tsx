@@ -32,6 +32,7 @@ function AgentCard({ agent }: { agent: ContinueAgent }) {
           <InstallButton link={agent.link} />
         </p>
       ) : null}
+      {agent.link && agent.linkAfter ? <p className="m-0 text-sm text-muted-foreground">{agent.linkAfter}</p> : null}
     </div>
   );
 }

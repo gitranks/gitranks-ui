@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { buildProjectPath, buildStepPath } from './paths';
+import { buildProjectMarkdownPath, buildProjectPath, buildStepPath } from './paths';
 import { buildShareUrlOf } from './project-share';
 import { type BuildSharedRow, personCardUrlOf, personPreviewOf, projectCardUrlOf, stepCardUrlOf } from './share-card';
 import { stepDescriptionOf } from './step-page';
@@ -34,7 +34,7 @@ type MetadataProject = Pick<
  * as a person's build (`?by=<login>`, with the Built row of their public Skills page for the project), the preview is
  * that build's: "octocat built an MCP server", and that link is its own canonical and `og:url`, since some networks
  * read the preview of the canonical page instead of the link's. It is kept out of search, so the project's page stays
- * the one indexed.
+ * the one indexed. The project's own names its Markdown copy as an alternate.
  */
 export function buildProjectMetadata(
   project: MetadataProject,
@@ -55,7 +55,11 @@ export function buildProjectMetadata(
       },
     );
   }
-  return withBuildPreview(metadata, {
+  const withMarkdown: Metadata = {
+    ...metadata,
+    alternates: { ...metadata.alternates, types: { 'text/markdown': buildProjectMarkdownPath(project.slug) } },
+  };
+  return withBuildPreview(withMarkdown, {
     picture: projectCardUrlOf(project),
     alt: project.name,
     title: `${project.name} · GitRanks Build`,

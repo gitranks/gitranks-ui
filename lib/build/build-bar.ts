@@ -6,11 +6,11 @@ import {
   BUILD_MINE_PATH,
   BUILD_PROJECTS_PATH,
   BUILD_SETTINGS_PATH,
-  FROM_BUILD,
   isBuildPath,
   RESERVED_PROJECT_SLUGS,
 } from './paths';
 import type { BuildBar } from './types';
+import { buildOpensPage } from '@/lib/workspace/settings-bar';
 
 /*
  * Build's bar, as the approved designs draw it: Home and Projects for everyone; My builds and Settings for a person
@@ -80,7 +80,5 @@ export function buildBarPlaceOf(pathname: string, from: string | null = null): B
     const project = firstSegmentOf(pathname);
     return project && !RESERVED_PROJECT_SLUGS.has(project) ? 'projects' : null;
   }
-  if (from !== FROM_BUILD) return null;
-  if (/^\/my\/(?:settings|agent)(?:\/|$)/.test(pathname)) return 'settings';
-  return null;
+  return buildOpensPage(pathname, from) ? 'settings' : null;
 }

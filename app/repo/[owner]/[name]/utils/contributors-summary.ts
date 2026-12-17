@@ -4,7 +4,7 @@ import { formatCount, formatDay, listText } from './used-by-summary';
 import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
 import type { PulseFactsData } from '@/components/pulse/pulse.utils';
 import type { QuestionItem } from '@/components/questions-block/questions-block';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocale } from '@/lib/text/words';
 import { OrgPulseCountryGroup } from '@/types/generated/graphql';
 
 type Pulse = Pick<PulseFactsData, 'last12' | 'snapshot' | 'topContributors' | 'countries' | 'computedAt'>;
@@ -35,19 +35,19 @@ export function buildContributorsSummary(nameWithOwner: string, pulse: Pulse): S
   const { last12 } = pulse;
   const parts: SummaryPart[] = [];
 
-  const active = `${nameWithOwner} had ${pluralGrouped(last12.activeContributors, 'active contributor', 'active contributors')} in the last 12 months`;
+  const active = `${nameWithOwner} had ${pluralToLocale(last12.activeContributors, 'active contributor', 'active contributors')} in the last 12 months`;
   parts.push(
     last12.newContributors > 0 ? `${active}, ${formatCount(last12.newContributors)} of them first-time.` : `${active}.`,
   );
   parts.push(
-    ` They made ${pluralGrouped(last12.commits, 'commit', 'commits')} and merged ${pluralGrouped(last12.pullRequests, 'pull request', 'pull requests')}.`,
+    ` They made ${pluralToLocale(last12.commits, 'commit', 'commits')} and merged ${pluralToLocale(last12.pullRequests, 'pull request', 'pull requests')}.`,
   );
 
   const lines = pulse.snapshot.reduce((sum, { lines: count }) => sum + count, 0);
   if (lines > 0) {
     const types = linesByType(pulse);
     parts.push(
-      ` The code base has ${pluralGrouped(lines, 'line', 'lines')} of code: ${formatCount(last12.added)} added and ${formatCount(last12.deleted)} deleted in the last 12 months${types ? `, ${types}` : ''}.`,
+      ` The code base has ${pluralToLocale(lines, 'line', 'lines')} of code: ${formatCount(last12.added)} added and ${formatCount(last12.deleted)} deleted in the last 12 months${types ? `, ${types}` : ''}.`,
     );
   }
 
@@ -81,11 +81,11 @@ export function buildContributorsQuestions(nameWithOwner: string, pulse: Pulse):
   const top = topContributorOf(pulse);
 
   if (last12.activeContributors > 0) {
-    const people = `${pluralGrouped(last12.activeContributors, 'person', 'people')} in the last 12 months.`;
+    const people = `${pluralToLocale(last12.activeContributors, 'person', 'people')} in the last 12 months.`;
     items.push({
       question: `Who contributes to ${nameWithOwner}?`,
       answer: top
-        ? `${people} ${top.login} made the most changes (${pluralGrouped(top.linesAdded, 'line', 'lines')} added, ${pluralGrouped(top.commits, 'commit', 'commits')}).`
+        ? `${people} ${top.login} made the most changes (${pluralToLocale(top.linesAdded, 'line', 'lines')} added, ${pluralToLocale(top.commits, 'commit', 'commits')}).`
         : people,
     });
   }
@@ -94,7 +94,7 @@ export function buildContributorsQuestions(nameWithOwner: string, pulse: Pulse):
     question: `Is ${nameWithOwner} actively maintained?`,
     answer:
       last12.commits > 0
-        ? `Yes: ${pluralGrouped(last12.commits, 'commit', 'commits')} and ${pluralGrouped(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months, by ${pluralGrouped(last12.activeContributors, 'contributor', 'contributors')}.`
+        ? `Yes: ${pluralToLocale(last12.commits, 'commit', 'commits')} and ${pluralToLocale(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months, by ${pluralToLocale(last12.activeContributors, 'contributor', 'contributors')}.`
         : 'No commits in the last 12 months.',
   });
 

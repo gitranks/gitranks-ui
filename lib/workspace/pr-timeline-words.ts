@@ -1,5 +1,5 @@
 import type { PrTimeline, PrTimelineActor, PrTimelineMilestone } from './pr-timeline.types';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocaleOrS } from '@/lib/text/words';
 
 /** A row as the page draws it: the title, who did it, a paragraph, small numbers, links. */
 export type PrTimelineRowWords = {
@@ -55,9 +55,9 @@ const ACTORS: Readonly<Record<PrTimelineActor, string | null>> = {
 function workPills(row: PrTimelineMilestone): string[] {
   const pills: string[] = [];
   if (row.minutes !== null) pills.push(durationOf(row.minutes));
-  if (row.files) pills.push(pluralGrouped(row.files, 'file'));
+  if (row.files) pills.push(pluralToLocaleOrS(row.files, 'file'));
   if (row.added || row.removed) pills.push(`+${row.added ?? 0} −${row.removed ?? 0}`);
-  if (row.testsAdded) pills.push(`${pluralGrouped(row.testsAdded, 'test')} added`);
+  if (row.testsAdded) pills.push(`${pluralToLocaleOrS(row.testsAdded, 'test')} added`);
   return pills;
 }
 
@@ -139,8 +139,8 @@ export function milestoneWordsOf(row: PrTimelineMilestone, timeline: PrTimeline)
       };
     case 'PUSHED': {
       const parts = [
-        row.commits ? `pushed ${pluralGrouped(row.commits, 'commit')}` : null,
-        row.replies ? `posted ${pluralGrouped(row.replies, 'reply', 'replies')}` : null,
+        row.commits ? `pushed ${pluralToLocaleOrS(row.commits, 'commit')}` : null,
+        row.replies ? `posted ${pluralToLocaleOrS(row.replies, 'reply', 'replies')}` : null,
       ].filter(Boolean) as string[];
       const title = parts.length ? parts.join(' and ') : 'updated the description';
       return { ...base, title: `${title[0].toUpperCase()}${title.slice(1)}` };
@@ -192,7 +192,7 @@ export function factsOf(timeline: PrTimeline): PrTimelineFact[] {
     {
       label: 'Agent work',
       value: minutes ? durationOf(minutes) : null,
-      note: runs.length ? pluralGrouped(runs.length, 'run') : null,
+      note: runs.length ? pluralToLocaleOrS(runs.length, 'run') : null,
     },
     {
       label: 'Our checks',
@@ -207,7 +207,7 @@ export function factsOf(timeline: PrTimeline): PrTimelineFact[] {
     {
       label: 'Review rounds',
       value: String(rounds),
-      note: reviews ? pluralGrouped(reviews, 'maintainer review') : null,
+      note: reviews ? pluralToLocaleOrS(reviews, 'maintainer review') : null,
     },
     endFactOf(timeline),
   ];
@@ -216,7 +216,7 @@ export function factsOf(timeline: PrTimeline): PrTimelineFact[] {
 
 function endFactOf(timeline: PrTimeline): PrTimelineFact {
   const days = (end: string) => Math.max(0, Math.round((Date.parse(end) - Date.parse(timeline.openedAt)) / DAY_MS));
-  const span = (end: string) => (days(end) ? pluralGrouped(days(end), 'day') : 'Same day');
+  const span = (end: string) => (days(end) ? pluralToLocaleOrS(days(end), 'day') : 'Same day');
   if (timeline.state === 'MERGED' && timeline.mergedAt) {
     return {
       label: 'Opened to merged',
@@ -228,7 +228,7 @@ function endFactOf(timeline: PrTimeline): PrTimelineFact {
     return {
       label: 'Opened to closed',
       value: span(timeline.closedAt),
-      note: `Closed after ${days(timeline.closedAt) ? pluralGrouped(days(timeline.closedAt), 'day') : 'less than a day'}`,
+      note: `Closed after ${days(timeline.closedAt) ? pluralToLocaleOrS(days(timeline.closedAt), 'day') : 'less than a day'}`,
     };
   }
   return { label: 'Open', value: `Since ${shortDateOf(timeline.openedAt)}`, note: null };

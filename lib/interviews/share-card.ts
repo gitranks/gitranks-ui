@@ -16,7 +16,7 @@ import type {
 } from './types';
 import { clipText } from '@/lib/seo/clip-text';
 import { hashOf } from '@/lib/social-card/version-hash';
-import { pluralUngrouped } from '@/lib/text/words';
+import { pluralRaw } from '@/lib/text/words';
 
 /*
  * The share pictures of Interviews home, a company and a plan: what each says, where each lives, and its version.
@@ -64,7 +64,7 @@ export function companyCardLineOf(page: Pick<InterviewCompanyPage, 'positions'>)
   const plans = planCardsOf(page).length;
   const positions = page.positions.filter((one) => one.plans.length > 0).length;
   if (plans < 1 || positions < 1) return null;
-  return `${pluralUngrouped(plans, 'plan', 'plans')} for ${pluralUngrouped(positions, 'position', 'positions')}`;
+  return `${pluralRaw(plans, 'plan', 'plans')} for ${pluralRaw(positions, 'position', 'positions')}`;
 }
 
 /** Words only, in lower case: "Take-home" and "take_home" read alike. */

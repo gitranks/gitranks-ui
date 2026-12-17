@@ -4,7 +4,7 @@ import { buildsInProgressOf, placeWordsOf, stepOfBuild } from './home';
 import { BUILD_TEST_NEED, BUILD_TEST_QUESTIONS, CONTINUE_SENTENCE } from './mine';
 import { BUILD_HOME_PATH, BUILD_MINE_PATH, BUILD_PROJECTS_PATH, buildProjectPath, buildTestPath } from './paths';
 import type { BuildHome, BuildMine } from './types';
-import { pluralUngrouped } from '@/lib/text/words';
+import { pluralRaw } from '@/lib/text/words';
 
 /*
  * Build's card in the home page's block, beside Learn's and Contribute's: the same four parts in the same places (a
@@ -98,7 +98,7 @@ export function buildCardOf(side: BuildCardSide | null): BuildCardWords {
       ...base,
       title: `${last.project.name}: ${placeWordsOf(place)}`,
       line: others
-        ? `${next} And ${pluralUngrouped(others, 'more build', 'more builds')} in progress.`
+        ? `${next} And ${pluralRaw(others, 'more build', 'more builds')} in progress.`
         : `${next} Say “${CONTINUE_SENTENCE}” in your agent.`,
       action: others ? 'Open your builds' : 'Open your build',
       href: others ? BUILD_MINE_PATH : buildProjectPath(last.project.slug),
@@ -110,7 +110,7 @@ export function buildCardOf(side: BuildCardSide | null): BuildCardWords {
     const next = home.next[0];
     return {
       ...base,
-      title: `${pluralUngrouped(built, 'project built', 'projects built')}`,
+      title: `${pluralRaw(built, 'project built', 'projects built')}`,
       line: next ? `Next for you: ${sentence(next.name)}` : 'You built every project there is so far.',
       action: next ? 'Pick your next project' : 'Open your builds',
       href: next ? BUILD_PROJECTS_PATH : BUILD_MINE_PATH,

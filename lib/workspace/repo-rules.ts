@@ -10,7 +10,7 @@ import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './
 import { CONFIG_FILE } from './maintainer-config';
 import { fullDayLabel } from './maintainers-format';
 import { TIER_NAMES } from '@/app/app.consts';
-import { pluralUngrouped } from '@/lib/text/words';
+import { pluralRaw } from '@/lib/text/words';
 
 /** A repo with no rules, on the issue card and the attempt page. */
 export const RULES_NONE = 'This repo sets no rules for AI contributions beyond its CONTRIBUTING.';
@@ -28,7 +28,7 @@ const AUTOPILOT_KINDS: readonly ContributeRepoRuleKind[] = ['AUTOPILOT', 'NO_AUT
 export function rulesSummaryOf(rules: ContributeIssueRepoRules): string[] {
   const autopilot = rules.manualOnly ? rules.lines.filter(({ kind }) => AUTOPILOT_KINDS.includes(kind)).length : 0;
   const rest = rules.lines.length - autopilot;
-  if (!rules.manualOnly) return rest ? [pluralUngrouped(rest, 'rule', 'rules')] : [];
+  if (!rules.manualOnly) return rest ? [pluralRaw(rest, 'rule', 'rules')] : [];
   return rest ? ['autopilot off', `${rest} more`] : ['autopilot off'];
 }
 

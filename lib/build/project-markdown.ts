@@ -4,7 +4,7 @@ import { lessonsWordsOf, type ProjectCourseRow } from './project-courses';
 import { buildBaseUrlOf } from './step-page';
 import type { BuildProjectPage, BuildStepRef } from './types';
 import { absoluteUrl } from '@/lib/seo/site';
-import { lineSentence, oneLine } from '@/lib/text/words';
+import { lineSentence, oneLineOrEmpty } from '@/lib/text/words';
 
 /*
  * A project's Markdown copy, for agents: what its page shows everyone, in its order. The box "what to do now" as a
@@ -13,7 +13,7 @@ import { lineSentence, oneLine } from '@/lib/text/words';
  */
 
 /** Text inside a link's brackets: one line, with none of the characters that would end or escape the link. */
-const linkText = (text: string) => oneLine(text).replace(/[[\]\\]/g, '');
+const linkText = (text: string) => oneLineOrEmpty(text).replace(/[[\]\\]/g, '');
 
 /** A link to one of our pages, by its path. */
 const linkTo = (text: string, path: string) => `[${linkText(text)}](${absoluteUrl(path)})`;
@@ -24,19 +24,19 @@ const stepsListOf = (project: string, steps: readonly BuildStepRef[]) =>
 
 /** The page's Markdown copy. `courses`: the Learn courses that help, as the page draws them. */
 export function buildProjectMarkdownOf(project: BuildProjectPage, courses: readonly ProjectCourseRow[]): string {
-  const blocks: string[] = [`# ${oneLine(project.name)}`];
-  if (oneLine(project.line)) blocks.push(lineSentence(project.line));
-  const facts = projectFactsOf(project).map(oneLine).filter(Boolean);
+  const blocks: string[] = [`# ${oneLineOrEmpty(project.name)}`];
+  if (oneLineOrEmpty(project.line)) blocks.push(lineSentence(project.line));
+  const facts = projectFactsOf(project).map(oneLineOrEmpty).filter(Boolean);
   if (facts.length) blocks.push(lineSentence(facts.join(' · ')));
 
   blocks.push(
     '## Build it with your own agent',
     `You need an agent of your own, connected to GitRanks: ${BUILD_AGENTS}. Connecting takes about a minute. Then say this in it:`,
-    `> ${oneLine(startSentenceOf(project))}`,
+    `> ${oneLineOrEmpty(startSentenceOf(project))}`,
     `${linkTo('Connect your agent', buildStartPath(project.slug))} · ${linkTo('How Build works', BUILD_ABOUT_PATH)}`,
   );
 
-  const have = project.about.map(oneLine).filter(Boolean);
+  const have = project.about.map(oneLineOrEmpty).filter(Boolean);
   if (have.length) blocks.push('## What you will have', have.map((line) => `- ${line}`).join('\n'));
 
   blocks.push(
@@ -48,8 +48,8 @@ export function buildProjectMarkdownOf(project: BuildProjectPage, courses: reado
   if (project.partsFull.length) {
     blocks.push('### Optional parts', 'After the base, in any order. Each ends in something that works.');
     for (const part of project.partsFull) {
-      blocks.push(`#### ${oneLine(part.name)}`);
-      if (oneLine(part.line)) blocks.push(lineSentence(part.line));
+      blocks.push(`#### ${oneLineOrEmpty(part.name)}`);
+      if (oneLineOrEmpty(part.line)) blocks.push(lineSentence(part.line));
       if (part.steps.length) blocks.push(stepsListOf(project.slug, part.steps));
     }
   }
@@ -62,7 +62,7 @@ export function buildProjectMarkdownOf(project: BuildProjectPage, courses: reado
         : 'These Learn courses help. None is needed: you can start now.',
       courses
         .map((course) => {
-          const words = [oneLine(course.line), lessonsWordsOf(course.lessons)].filter(Boolean).join(' · ');
+          const words = [oneLineOrEmpty(course.line), lessonsWordsOf(course.lessons)].filter(Boolean).join(' · ');
           return `- ${linkTo(course.name, buildCoursePath(course.slug))}${words ? `: ${words}` : ''}`;
         })
         .join('\n'),
@@ -73,7 +73,9 @@ export function buildProjectMarkdownOf(project: BuildProjectPage, courses: reado
   if (needs.length) {
     blocks.push(
       '## What you need',
-      needs.map((row) => `- ${oneLine(row.name)}${oneLine(row.why) ? `: ${lineSentence(row.why)}` : ''}`).join('\n'),
+      needs
+        .map((row) => `- ${oneLineOrEmpty(row.name)}${oneLineOrEmpty(row.why) ? `: ${lineSentence(row.why)}` : ''}`)
+        .join('\n'),
     );
   }
 

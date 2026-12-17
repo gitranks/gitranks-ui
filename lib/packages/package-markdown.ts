@@ -14,7 +14,7 @@ import {
 } from '@/lib/packages/registries';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { absoluteUrl } from '@/lib/seo/site';
-import { oneLine, pluralGrouped } from '@/lib/text/words';
+import { oneLine, pluralToLocale } from '@/lib/text/words';
 import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -67,14 +67,14 @@ export function packageMarkdownOf(pkg: PackagePage, registry: RegistryId): strin
     source && `- Source: https://github.com/${source}`,
     pkg.repo && `- Source on GitRanks: ${absoluteUrl(getRepoPath(pkg.repo.nameWithOwner))}`,
     pkg.latestVersion &&
-      `- Latest version: ${pkg.latestVersion}${pkg.releaseCount ? ` (${pluralGrouped(pkg.releaseCount, 'release', 'releases')})` : ''}`,
+      `- Latest version: ${pkg.latestVersion}${pkg.releaseCount ? ` (${pluralToLocale(pkg.releaseCount, 'release', 'releases')})` : ''}`,
     pkg.license && `- License: ${oneLine(pkg.license)}`,
     pkg.deprecated && `- Deprecated: ${oneLine(pkg.deprecated)}`,
     registryOf(registry).factsCredit && `- Facts from: ${registryOf(registry).factsCredit?.url}`,
   ];
   const usage = [
     pkg.dependentsCount > 0
-      ? `- Used by ${pluralGrouped(pkg.dependentsCount, 'public repository', 'public repositories')} with ${DEPENDENT_MIN_STARS}+ stars (${pluralGrouped(pkg.dependentsStars, 'star', 'stars')} between them), each listing it in its own ${manifest}.`
+      ? `- Used by ${pluralToLocale(pkg.dependentsCount, 'public repository', 'public repositories')} with ${DEPENDENT_MIN_STARS}+ stars (${pluralToLocale(pkg.dependentsStars, 'star', 'stars')} between them), each listing it in its own ${manifest}.`
       : `- No public repository with ${DEPENDENT_MIN_STARS}+ stars lists it in its own ${manifest} yet.`,
     // A registry whose first count is not read yet does count downloads: nothing is said of them.
     registryHasDownloads(registry)
@@ -85,7 +85,7 @@ export function packageMarkdownOf(pkg: PackagePage, registry: RegistryId): strin
   const ranks = rankLines(registry, pkg.ranks);
   const dependents = rows.map(
     (row, i) =>
-      `${i + 1}. ${row.nameWithOwner} (${pluralGrouped(row.stars, 'star', 'stars')}${row.archived ? ', archived' : ''}): ${absoluteUrl(getRepoPath(row.nameWithOwner))}`,
+      `${i + 1}. ${row.nameWithOwner} (${pluralToLocale(row.stars, 'star', 'stars')}${row.archived ? ', archived' : ''}): ${absoluteUrl(getRepoPath(row.nameWithOwner))}`,
   );
 
   return [

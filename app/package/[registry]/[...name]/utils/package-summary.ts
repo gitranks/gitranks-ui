@@ -10,7 +10,7 @@ import {
   type RegistryId,
   spelledNameOf,
 } from '@/lib/packages/registries';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocale } from '@/lib/text/words';
 import { getRepoPath } from '@/utils/repo-paths';
 
 const COMPACT_LONG = new Intl.NumberFormat('en-US', {
@@ -61,21 +61,21 @@ function dependentsParts(pkg: SummaryPackage, top: Pick<PackageDependent, 'nameW
   if (count === 0) {
     return [' No repository with 100+ stars depends on it directly yet.'];
   }
-  const head = ` ${pluralGrouped(count, 'repository', 'repositories')} with 100+ stars ${count === 1 ? 'depends' : 'depend'} on it directly`;
-  const starsText = count === 1 ? '' : `, with ${pluralGrouped(stars, 'star', 'stars')} between them`;
+  const head = ` ${pluralToLocale(count, 'repository', 'repositories')} with 100+ stars ${count === 1 ? 'depends' : 'depend'} on it directly`;
+  const starsText = count === 1 ? '' : `, with ${pluralToLocale(stars, 'star', 'stars')} between them`;
   if (!top) {
     return [`${head}${starsText}.`];
   }
   return [
     `${head}${starsText}; the most-starred is `,
     repoLink(top.nameWithOwner),
-    ` (${pluralGrouped(top.stars, 'star', 'stars')}).`,
+    ` (${pluralToLocale(top.stars, 'star', 'stars')}).`,
   ];
 }
 
 function sourceParts({ repo, repositoryName }: SummaryPackage): SummaryPart[] {
   if (repo) {
-    return [' Its source is ', repoLink(repo.nameWithOwner), ` (${pluralGrouped(repo.stars, 'star', 'stars')}).`];
+    return [' Its source is ', repoLink(repo.nameWithOwner), ` (${pluralToLocale(repo.stars, 'star', 'stars')}).`];
   }
   return repositoryName ? [` Its source is ${repositoryName}.`] : [];
 }

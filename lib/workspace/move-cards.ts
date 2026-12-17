@@ -17,7 +17,7 @@ import { GROUPS, isGrantBounce, shortLeftOf } from './pr-moves';
 import { BLOCK_REASONS, type RunTrouble, reasonKeyOf, replyTroubleOf } from './reply-trouble';
 import { bounceOf, runNameOf } from './session-status';
 import { timeOrInfinity } from '@/lib/text/time';
-import { pluralUngrouped } from '@/lib/text/words';
+import { pluralRawOrS } from '@/lib/text/words';
 
 /**
  * The moves a contribution's sessions hold as sessions (2026-11-13): the first attempt's review, autopilot's countdown,
@@ -41,9 +41,9 @@ export const runFlowOf = (run: Pick<ContributeAttemptDetail, 'checkStatus' | 're
 /** "Push 2 commits and post 5 replies", "Push 2 commits", "Post 5 replies": what approving a run does. */
 export function runReadyTitleOf(commits: number, replies: number, describes = false): string {
   if (commits && replies)
-    return `Push ${pluralUngrouped(commits, 'commit')} and post ${pluralUngrouped(replies, 'reply', 'replies')}`;
-  if (commits) return `Push ${pluralUngrouped(commits, 'commit')}`;
-  if (replies) return `Post ${pluralUngrouped(replies, 'reply', 'replies')}`;
+    return `Push ${pluralRawOrS(commits, 'commit')} and post ${pluralRawOrS(replies, 'reply', 'replies')}`;
+  if (commits) return `Push ${pluralRawOrS(commits, 'commit')}`;
+  if (replies) return `Post ${pluralRawOrS(replies, 'reply', 'replies')}`;
   // A run whose only change is the pull request's new description.
   return describes ? 'Update the description' : 'Post the replies';
 }
@@ -111,7 +111,7 @@ function reviewLeftOf(first: ContributeAttemptDetail, now: Date): string | null 
   const since = timeOrInfinity(readySince(first));
   if (!Number.isFinite(since)) return null;
   const days = Math.ceil((since + 7 * 24 * 3_600_000 - now.getTime()) / (24 * 3_600_000));
-  return days >= 1 && days <= 7 ? `${pluralUngrouped(days, 'day')} left` : null;
+  return days >= 1 && days <= 7 ? `${pluralRawOrS(days, 'day')} left` : null;
 }
 
 /** How long the user's own agent's change still waits: its hold, else the 48 hours from its review. */

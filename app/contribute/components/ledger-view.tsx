@@ -13,7 +13,7 @@ import type {
   ContributeLedgerTotals,
   ContributeLedgerWeek,
 } from '@/lib/contribute/ledger.types';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocale } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import { dayLabel } from '@/lib/workspace/format';
 
@@ -155,7 +155,7 @@ function Totals({ totals }: { totals: ContributeLedgerTotals }) {
         name="opened"
         label="Pull requests opened"
         value={count(totals.opened)}
-        text={`in ${pluralGrouped(totals.repos, 'repository', 'repositories')}, by ${pluralGrouped(totals.people, 'person', 'people')}`}
+        text={`in ${pluralToLocale(totals.repos, 'repository', 'repositories')}, by ${pluralToLocale(totals.people, 'person', 'people')}`}
         className="col-span-2 lg:col-span-1"
       />
       <Tile

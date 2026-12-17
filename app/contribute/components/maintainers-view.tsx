@@ -13,7 +13,7 @@ import { CopyButton } from '@/components/workspace/copy-button';
 import { PrCardFacts } from '@/components/workspace/pull-request/pr-card';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import { pluralUngrouped } from '@/lib/text/words';
+import { pluralRaw } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import type { ContributeMaintainerFacts, ContributePrCard } from '@/lib/workspace/contribute.types';
 import { type MaintainerErrorCode, maintainerErrorMessage } from '@/lib/workspace/errors';
@@ -342,8 +342,8 @@ function LimitTiles({ facts }: { facts: ContributeMaintainerFacts }) {
     { count: facts.prsPerMonth, title: `PRs in ${facts.monthDays} days`, text: 'at most, in your repo' },
     {
       count: facts.missesMax,
-      title: `misses in ${pluralUngrouped(facts.outDays, 'day', 'days')}`,
-      text: `pause your repo for ${pluralUngrouped(facts.outDays, 'day', 'days')}, with no ask needed`,
+      title: `misses in ${pluralRaw(facts.outDays, 'day', 'days')}`,
+      text: `pause your repo for ${pluralRaw(facts.outDays, 'day', 'days')}, with no ask needed`,
     },
     { count: 0, title: 'replies without their OK', text: 'an agent may draft one; the PR’s author approves each' },
     { count: 0, title: 'CI or workflow edits', text: 'nor license files or unrelated lockfiles' },
@@ -360,8 +360,8 @@ function LimitTiles({ facts }: { facts: ContributeMaintainerFacts }) {
         ))}
       </ul>
       <p data-miss="" className={cn(SMALL, '-mt-2')}>
-        A miss is a PR with no answer for {pluralUngrouped(facts.silentDays, 'day', 'days')}, or one closed as wrong,
-        low quality or harshly. A merge cancels its own miss. During a pause your repo is out of the shared pool, and
+        A miss is a PR with no answer for {pluralRaw(facts.silentDays, 'day', 'days')}, or one closed as wrong, low
+        quality or harshly. A merge cancels its own miss. During a pause your repo is out of the shared pool, and
         someone who picked it themselves may still send a PR.
       </p>
     </>

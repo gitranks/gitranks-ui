@@ -178,5 +178,5 @@ export const maskedKey = (last4: string) => `…${last4}`;
 export const shortId = (id: string | null | undefined) =>
   !id ? '' : id.length > 14 ? `${id.slice(0, 10)}…${id.slice(-4)}` : id;
 
-/** `1 attempt`, `1,234 PRs`: a count with its word (see `pluralGrouped`). */
-export { pluralGrouped as plural } from '@/lib/text/words';
+/** `1 attempt`, `1,234 PRs`: a count with its word (see `pluralToLocaleOrS`). */
+export { pluralToLocaleOrS as plural } from '@/lib/text/words';

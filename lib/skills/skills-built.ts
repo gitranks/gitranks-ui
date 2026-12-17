@@ -5,7 +5,7 @@ import { countOf, dayWordsOf, type LinePart, listWords } from './skills-figures'
 import { buildProjectPath } from '@/lib/build/paths';
 import { type BuildCardMark, LANGUAGE_NAMES } from '@/lib/build/project-card';
 import { isBuildLanguage } from '@/lib/build/types';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralIntl } from '@/lib/text/words';
 
 /*
  * The "Built" section of a Skills page: one row for each project the person built with GitRanks Build, both languages
@@ -39,9 +39,9 @@ export function builtRowOf(row: SkillsBuilt, now: Date): BuiltRowWords {
   const languages = builtLanguagesOf(row.languages);
   const facts = [
     languages,
-    row.steps > 0 ? pluralGrouped(row.steps, 'step', 'steps') : '',
+    row.steps > 0 ? pluralIntl(row.steps, 'step', 'steps') : '',
     row.parts > 0 && row.partsOf > 0
-      ? `${countOf(row.parts)} of ${pluralGrouped(row.partsOf, 'optional part', 'optional parts')}`
+      ? `${countOf(row.parts)} of ${pluralIntl(row.partsOf, 'optional part', 'optional parts')}`
       : '',
   ].filter(Boolean);
   const thing = row.thing.trim();

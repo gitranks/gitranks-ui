@@ -13,7 +13,7 @@ import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocale } from '@/lib/text/words';
 import { getRepoPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = Parameters<typeof repoImagesOf>[0];
@@ -89,16 +89,16 @@ export function buildUsedBySEO(
 
   const { dependents } = packages;
   const title = dependents
-    ? `Who uses ${repo.nameWithOwner}: ${pluralGrouped(dependents, 'repository', 'repositories')} with 100+ stars`
+    ? `Who uses ${repo.nameWithOwner}: ${pluralToLocale(dependents, 'repository', 'repositories')} with 100+ stars`
     : `Who uses ${repo.nameWithOwner}: no repositories with 100+ stars yet`;
   const [first] = rows;
   const description = clipText(
     [
       dependents
-        ? `${pluralGrouped(dependents, 'repository', 'repositories')} with 100+ stars ${dependents === 1 ? 'depends' : 'depend'} on ${packageNames(packages)}.`
+        ? `${pluralToLocale(dependents, 'repository', 'repositories')} with 100+ stars ${dependents === 1 ? 'depends' : 'depend'} on ${packageNames(packages)}.`
         : `No repository with 100+ stars depends on ${packageNames(packages)} yet.`,
       first
-        ? `The most-starred is ${first.nameWithOwner} (${pluralGrouped(first.stars, 'star', 'stars')}).`
+        ? `The most-starred is ${first.nameWithOwner} (${pluralToLocale(first.stars, 'star', 'stars')}).`
         : undefined,
       downloadsLine(packages),
     ]
@@ -167,7 +167,7 @@ export function buildContributorsSEO(repo: Repo, pulse: Pulse | null): { metadat
   const top = topContributorOf(pulse);
   const description = clipText(
     [
-      `${pluralGrouped(last12.activeContributors, 'active contributor', 'active contributors')}, ${pluralGrouped(last12.commits, 'commit', 'commits')} and ${pluralGrouped(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months.`,
+      `${pluralToLocale(last12.activeContributors, 'active contributor', 'active contributors')}, ${pluralToLocale(last12.commits, 'commit', 'commits')} and ${pluralToLocale(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months.`,
       top ? `Most active: ${top.login}.` : undefined,
     ]
       .filter(Boolean)

@@ -4,7 +4,7 @@ import { type IssuesRow, issuesRowOf, type LearnIssueLesson } from './issues';
 import { coursePath, learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLessonPath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
 import { positiveIntOrNull, recordOrNull } from '@/lib/parse/unknown';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocaleOrS } from '@/lib/text/words';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { dayMonthOf } from '@/lib/workspace/pr-timeline-made';
 
@@ -184,7 +184,7 @@ export function walkthroughCardOf(pr: PrRef, fix: LearnFixPage, marks: FixMarks 
   return {
     kind: 'walkthrough',
     eyebrow: 'The walkthrough',
-    title: `${pluralGrouped(fix.questions, 'question')} about this change`,
+    title: `${pluralToLocaleOrS(fix.questions, 'question')} about this change`,
     course: null,
     text: `What went wrong and how the fix works. ${own ? 'You' : fix.fixer} answered them before the pull request opened.`,
     link,
@@ -258,7 +258,7 @@ export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPage | null): FixLearnBl
   const questions = fix.questions;
   return {
     title: questions
-      ? `${fix.fixer} answered ${pluralGrouped(questions, 'question')} about this change before sending it`
+      ? `${fix.fixer} answered ${pluralToLocaleOrS(questions, 'question')} about this change before sending it`
       : null,
     text: questions
       ? 'In GitRanks Learn the agent that writes a fix also has to teach it. The questions are about this change only, and the pull request cannot be sent until the person answers them.'
@@ -284,9 +284,9 @@ export function fixMarkdownOf(pr: PrRef, fix: LearnFixPage | null, absolute: (pa
   if (hasLearnView(fix))
     lines.push(`- [Learn from it](${absolute(learnFixPath(pr))}): the walkthrough and the lesson.`);
   if (fix.questions) {
-    const passes = fix.passes ? `, passed by ${pluralGrouped(fix.passes, 'person', 'people')}` : '';
+    const passes = fix.passes ? `, passed by ${pluralToLocaleOrS(fix.passes, 'person', 'people')}` : '';
     lines.push(
-      `- [The walkthrough](${absolute(learnFixWalkthroughPath(pr))}): ${pluralGrouped(fix.questions, 'question')} about the change${passes}. ${fix.fixer} answered them before the pull request opened.`,
+      `- [The walkthrough](${absolute(learnFixWalkthroughPath(pr))}): ${pluralToLocaleOrS(fix.questions, 'question')} about the change${passes}. ${fix.fixer} answered them before the pull request opened.`,
     );
     if (fix.answersShared) lines.push(`- [${fix.fixer}’s answers](${absolute(learnFixAnswersPath(pr, fix.fixer))})`);
   }

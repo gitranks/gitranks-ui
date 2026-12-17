@@ -23,7 +23,7 @@ import { pullRequestByAttemptPath } from './paths';
 import { type ContributePrConventionIssue, httpsOnly, PR_FIX_WORDS } from './pr-conventions';
 import { askedForOf, type ProofStage, proofStageOf, proofTellsBlock, proofWaits } from './proof';
 import { timeOrInfinity } from '@/lib/text/time';
-import { endSentence, pluralUngrouped } from '@/lib/text/words';
+import { endSentence, pluralRawOrS } from '@/lib/text/words';
 
 /**
  * What waits on an open pull request, as its page builds its moves from it (2026-11-03): each reason with its pill,
@@ -362,7 +362,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       kind: 'replies',
       tone: 'amber',
       pill: 'Replies to approve',
-      move: `${by ? `Run ${by}` : 'A run'} drafted ${pluralUngrouped(waiting.length, 'reply', 'replies')} to ${draftsTo(waiting)}. Read and post them.`,
+      move: `${by ? `Run ${by}` : 'A run'} drafted ${pluralRawOrS(waiting.length, 'reply', 'replies')} to ${draftsTo(waiting)}. Read and post them.`,
       action: {
         label: waiting.length === 1 ? 'Approve the reply' : 'Approve replies',
         href: pullRequestByAttemptPath(waiting[0].attemptId),

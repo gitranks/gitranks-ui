@@ -1,6 +1,6 @@
 import { AGENT_PROMPT_ANCHOR, askAgentTitleOf } from '@/lib/contribute/agent-prompt';
 import { dayMonthOf } from '@/lib/contribute/landing-proof';
-import { pluralGrouped } from '@/lib/text/words';
+import { pluralToLocale } from '@/lib/text/words';
 import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
 import { usd } from '@/lib/workspace/format';
 import { type KeyNotice, keyNoticeWordsOf } from '@/lib/workspace/notice-words';
@@ -151,7 +151,7 @@ export function needsYouBoxOf(read: readonly HomeNeedsYouRow[] | null): HomeBoxW
   const more = rows.length - 1;
   const moreLink = more
     ? {
-        label: `${pluralGrouped(more, 'more pull request needs', 'more pull requests need')} you →`,
+        label: `${pluralToLocale(more, 'more pull request needs', 'more pull requests need')} you →`,
         href: WORKSPACE_PATHS.pullRequests,
       }
     : null;
@@ -217,7 +217,7 @@ export function runLineOf(run: NonNullable<HomeAgentRead['runs']>[number]): stri
   return [
     run.label,
     at < steps.length ? `Step ${at + 1} of ${steps.length}` : null,
-    minutes >= 1 ? pluralGrouped(minutes, 'minute', 'minutes') : null,
+    minutes >= 1 ? pluralToLocale(minutes, 'minute', 'minutes') : null,
   ]
     .filter((part): part is string => !!part)
     .join(' · ');
@@ -246,7 +246,7 @@ export function agentBoxOf(agent: HomeAgentRead): HomeBoxWords {
       own ? { who: agent.own ?? 'Your agent', count: own } : null,
     ]
       .filter((part): part is { who: string; count: number } => !!part)
-      .map(({ who, count }, index) => `${who} on ${index ? count : pluralGrouped(count, 'issue', 'issues')}`);
+      .map(({ who, count }, index) => `${who} on ${index ? count : pluralToLocale(count, 'issue', 'issues')}`);
     return box({
       top: 'Your agents',
       title: `${working.length} fixes are under way`,

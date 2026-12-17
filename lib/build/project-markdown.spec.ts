@@ -108,5 +108,14 @@ describe("a project's Markdown copy", () => {
     expect(buildProjectMetadata(mcpServerFiveParts).alternates?.types).toEqual({
       'text/markdown': `/build/${mcpServerFiveParts.slug}.md`,
     });
+    const row = {
+      project: mcpServerFiveParts.slug,
+      thing: mcpServerFiveParts.thing,
+      languages: ['typescript'],
+      steps: 16,
+      builtAt: '2026-11-26T10:00:00.000Z',
+      gold: false,
+    };
+    expect(buildProjectMetadata(mcpServerFiveParts, { login: 'octocat', row }).alternates?.types).toBeUndefined();
   });
 });

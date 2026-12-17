@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { FIRST_ISSUE } from '../copy';
 import { FirstIssueList } from '../first-issue-list';
 import { StillRanking } from '@/app/contribute/components/still-ranking';
+import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
 import { FirstIssueStep } from '@/components/contribute/start/first-issue-step';
 import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
@@ -111,6 +112,11 @@ async function ContributeFirstIssue({ searchParams }: Pick<PageProps<'/contribut
       }}
       nothingConnected={startWaysOf({ ...read, own: null, key: 'none', sign: false })}
       picking={<StillRanking reads={false} />}
+      prompt={
+        facts.connected.own && !held ? (
+          <AgentPromptCard agent={client ? MCP_CLIENT_NAMES[client] : null} source="contribute_flow_copy" />
+        ) : null
+      }
       opened={
         opened?.masked ? (
           <section className="flex flex-col gap-3" data-opened-issue="">

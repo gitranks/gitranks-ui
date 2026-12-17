@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
+import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
+import { ISSUE_PROMPT_LINE } from '@/lib/contribute/agent-prompt';
 import { cn } from '@/lib/utils';
 import { clockOf } from '@/lib/workspace/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -149,6 +151,9 @@ function PromptBox({
 }) {
   return (
     <>
+      <p className="m-0 text-sm text-muted-foreground" data-prompt-line="">
+        {ISSUE_PROMPT_LINE}
+      </p>
       <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#0a0a0a] px-4 py-3 font-mono text-sm text-[#fafafa]">
         <span className="min-w-0 flex-[1_1_240px] break-words" data-prompt="">
           {prompt}
@@ -226,6 +231,8 @@ export function IssueStartForm({
       ?.writeText(prompt)
       .then(() => {
         setCopied(true);
+        // Each copy counts, by its button or by Enter.
+        reportContributeStep('contribute_issue_copy');
         if (reported.current) return;
         reported.current = true;
         onCopy?.();

@@ -1,3 +1,4 @@
+import { askAgentTitleOf } from '@/lib/contribute/agent-prompt';
 import { dayMonthOf } from '@/lib/contribute/landing-proof';
 import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
 import { usd } from '@/lib/workspace/format';
@@ -332,9 +333,24 @@ export const FIRST_DAY_BOXES: [HomeBoxWords, HomeBoxWords, HomeBoxWords] = [
 ];
 
 /**
+ * The first day's first box for a person whose own agent is connected: ask it for an issue, with the prompt under the
+ * boxes (`#agent-prompt`), or see one in full below.
+ */
+export function askAgentBoxOf(own: string): HomeBoxWords {
+  return box({
+    top: 'First',
+    chip: true,
+    title: askAgentTitleOf(own),
+    lines: ['Paste the prompt below. It shows you a few issues picked for you and starts on the one you choose.'],
+    link: { label: 'Or see an issue in full below →', href: '#issues' },
+    button: { label: 'See the prompt', href: '#agent-prompt' },
+  });
+}
+
+/**
  * The three boxes and the one with the highlight: a pull request that needs the person, else connecting an agent when
- * none is, else the first day's first box, else none. On the first day the boxes say what will happen; box 2's words
- * give way to anything wrong or missing.
+ * none is, else the first day's first box, else none. On the first day the boxes say what will happen, the first one
+ * asking the own agent for an issue when one is connected; box 2's words give way to anything wrong or missing.
  */
 export function homeBoxesOf(read: HomeBoxesRead): HomeBoxes {
   // Lit only for a row box 1 can say, so it is never lit while it says nothing needs the person.
@@ -343,7 +359,11 @@ export function homeBoxesOf(read: HomeBoxesRead): HomeBoxes {
   if (read.firstDay && !needsYou) {
     const agent = wrongBoxOf(read.agent) ?? FIRST_DAY_BOXES[1];
     // With nothing connected, connecting takes the highlight, and the first box stays plain.
-    const first = empty ? { ...FIRST_DAY_BOXES[0], chip: false } : FIRST_DAY_BOXES[0];
+    const first = empty
+      ? { ...FIRST_DAY_BOXES[0], chip: false }
+      : read.agent.own
+        ? askAgentBoxOf(read.agent.own)
+        : FIRST_DAY_BOXES[0];
     return { boxes: [first, agent, FIRST_DAY_BOXES[2]], lit: empty ? 1 : 0 };
   }
   return {

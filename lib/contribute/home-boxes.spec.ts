@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   agentBoxOf,
+  askAgentBoxOf,
   connectedLineOf,
   FIRST_DAY_BOXES,
   type HomeAgentRead,
@@ -457,8 +458,19 @@ describe('homeBoxesOf: the highlight and the first day', () => {
     expect(homeBoxesOf({ ...READ, ...over }).lit).toBe(lit);
   });
 
-  it('says what will happen on the first day', () => {
-    expect(homeBoxesOf({ ...READ, firstDay: true }).boxes).toEqual(FIRST_DAY_BOXES);
+  it('says what will happen on the first day, with a key alone', () => {
+    const agent = { ...AGENT, own: null, key: true };
+    expect(homeBoxesOf({ ...READ, firstDay: true, agent }).boxes).toEqual(FIRST_DAY_BOXES);
+  });
+
+  it('on the first day with the own agent connected, box 1 asks it for an issue, by its name', () => {
+    const { boxes, lit } = homeBoxesOf({ ...READ, firstDay: true });
+    expect(lit).toBe(0);
+    expect(boxes[0]).toEqual(askAgentBoxOf('Claude Code'));
+    expect(boxes[0].title).toBe('Ask Claude Code for an issue');
+    expect(boxes[0].button).toEqual({ label: 'See the prompt', href: '#agent-prompt' });
+    expect(boxes.slice(1)).toEqual(FIRST_DAY_BOXES.slice(1));
+    expect(askAgentBoxOf('Your agent').title).toBe('Ask your agent for an issue');
   });
 
   it('on the first day with nothing connected, connecting takes the highlight and box 1 loses its mark', () => {

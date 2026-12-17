@@ -10,7 +10,6 @@ import { ActivityBar, ActivityDot, useWorkspaceLive } from '@/components/workspa
 import { ChangesProvider } from '@/components/workspace/changes-provider';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { scrollToHash } from '@/components/workspace/scroll-to-hash';
-import { buildBarPlaceOf } from '@/lib/build/build-bar';
 import { runsOf, runsTabMarkOf } from '@/lib/workspace/agent-runs';
 import type { Audience } from '@/lib/workspace/audience';
 import { contributeSource } from '@/lib/workspace/click-tracking';
@@ -18,6 +17,7 @@ import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 import type { WorkspaceTab } from '@/lib/workspace/gate';
 import { isMyPath } from '@/lib/workspace/paths';
 import {
+  buildOpensPage,
   isSharedSettingsPath,
   lastBarInCookies,
   learnOwnsPage,
@@ -81,7 +81,7 @@ export function WorkspaceTabsNav({
     () => lastBarInCookies(document.cookie),
     () => learn?.lastBar ?? null,
   );
-  const showBuild = !!build && buildBarPlaceOf(pathname, search.get('from')) === 'settings';
+  const showBuild = !!build && buildOpensPage(pathname, search.get('from'));
   const showLearn =
     !showBuild &&
     !!learn &&

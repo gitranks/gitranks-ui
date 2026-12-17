@@ -57,6 +57,19 @@ export function learnOwnsPage(pathname: string, search: Pick<URLSearchParams, 'g
   return search.get('from') === 'learn';
 }
 
+/** The query a link from Build adds to a page every product shares, so the page shows Build's bar. */
+export const FROM_BUILD = 'build';
+
+/** The shared pages Build's bar shows on when Build opened them: Settings and its own pages, and the Agent page. */
+const BUILD_OPENED_PAGE = /^\/my\/(?:settings|agent)(?:\/|$)/;
+
+/** Whether Build opened this shared page (`?from=build` on Settings or the Agent page): Build's bar shows there. */
+export const buildOpensPage = (pathname: string, from: string | null | undefined): boolean =>
+  from === FROM_BUILD && BUILD_OPENED_PAGE.test(pathname);
+
+/** The pattern of `buildOpensPage`'s pages, for the inline script that guesses the bar before the first paint. */
+export const BUILD_OPENED_PAGE_SOURCE = BUILD_OPENED_PAGE.source;
+
 /** Settings and its own pages: the shared pages whose bar is chosen here. */
 export const isSharedSettingsPath = (pathname: string): boolean => /^\/my\/settings(?:\/|$)/.test(pathname);
 

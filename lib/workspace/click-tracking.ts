@@ -61,6 +61,21 @@ export const CONTRIBUTE_SOURCES = [
   'contribute_flow_skip',
   /** Start learning, on Learn's landing. */
   'learn_landing',
+  /** "Finish setting up", once an agent is connected: the connect page that stays, and the consent page. */
+  'contribute_finish_setup',
+  /** The Contribute sign set from the browser, on Your first issue: reported once it is set, never clicked. */
+  'contribute_setup_marked',
+  /**
+   * Copy the prompt that asks the agent for an issue: on Contribute home, on Your first issue, on the page for a client
+   * with no terminal. Copy the prompt on an issue held in full, which names that issue.
+   */
+  'contribute_home_copy',
+  'contribute_flow_copy',
+  'contribute_continue_copy',
+  'contribute_issue_copy',
+  /** Approve and send pressed, by click or by its key; `contribute_github_grant`: GitHub's permission asked for. */
+  'contribute_approve',
+  'contribute_github_grant',
   /** The workspace's own tabs: moving between them is never counted (`clickOf` drops it on every page). */
   'workspace_tab',
   /** A link to Contribute that carries no mark. */
@@ -93,7 +108,30 @@ const INSIDE_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'learn_menu',
   'learn_start_copy',
   'contribute_start_copy',
+  'contribute_finish_setup',
+  'contribute_home_copy',
+  'contribute_flow_copy',
+  'contribute_continue_copy',
+  'contribute_issue_copy',
 ]);
+
+/**
+ * The steps on the way to a first pull request (setup finished, a prompt copied, approve, GitHub's permission): counted,
+ * never remembered for a later connect, which keeps naming the click that led into Contribute.
+ */
+const STEP_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
+  'contribute_finish_setup',
+  'contribute_setup_marked',
+  'contribute_home_copy',
+  'contribute_flow_copy',
+  'contribute_continue_copy',
+  'contribute_issue_copy',
+  'contribute_approve',
+  'contribute_github_grant',
+]);
+
+/** A source that is a step on the way to a first pull request (`STEP_SOURCES`). */
+export const isStepSource = (source: string): boolean => STEP_SOURCES.has(source);
 
 /**
  * A click on a step of the flow that starts Contribute: counted, never remembered for a later connect, which keeps

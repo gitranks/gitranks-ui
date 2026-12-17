@@ -14,6 +14,7 @@ import {
   firstEntryOf,
   isFlowSource,
   isLanding,
+  isStepSource,
   type LearnEvent,
   lastClickOf,
   namesChannel,
@@ -122,6 +123,15 @@ export function reportContributeConnect(way: ConnectWay, from?: ContributeSource
 }
 
 /**
+ * Tells us of a step on the way to a first pull request that is no click on a marked control: the Contribute sign set,
+ * Approve and send pressed by its key or its button, GitHub's permission asked for. Counted as a click from `source` on
+ * this page, never remembered for a later connect.
+ */
+export function reportContributeStep(source: ContributeSource) {
+  send({ kind: 'click', path: window.location.pathname, source, ...entryNow() });
+}
+
+/**
  * Tells us something of Learn's was shown or clicked on, for visitors without a sign-in too (the pages are served the
  * same to everyone): the event, where, the lesson when there is one, and the page, never who the visitor is. `path`:
  * the page to name in place of this one, where this one would name the visitor (their own profile).
@@ -161,8 +171,9 @@ export function ContributeClickTracker() {
 
       const path = window.location.pathname;
       send({ kind: 'click', path, ...click, ...entryNow() });
-      // A step of a flow is counted, but the connect keeps naming the click that led into the flow.
-      if (isFlowSource(click.source)) return;
+      // A step of a flow, or on the way to a first pull request, is counted, but the connect keeps naming the click
+      // that led in.
+      if (isFlowSource(click.source) || isStepSource(click.source)) return;
       try {
         window.localStorage.setItem(LAST_CLICK_KEY, JSON.stringify({ source: click.source, path, at: Date.now() }));
       } catch {

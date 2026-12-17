@@ -15,6 +15,7 @@ import {
 
 import { WhoDoesTheWork } from './who-does-the-work';
 import { LanguagesDialog } from '@/components/contribute/languages-dialog';
+import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { FLOW_WAYS_OUT, FlowBookmark, FlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';
@@ -120,6 +121,8 @@ export function FirstIssueStep({
     asking.current ??= markOnce().then((outcome) => {
       asking.current = null;
       const next: MarkState = outcome === 'failed' ? (markNow.current === 'pending' ? 'failed' : 'error') : outcome;
+      // Set by this page just now: counted once, as the step that finishes the setup.
+      if (next === 'done' && markNow.current !== 'done') reportContributeStep('contribute_setup_marked');
       markNow.current = next;
       setMark(next);
       return next;

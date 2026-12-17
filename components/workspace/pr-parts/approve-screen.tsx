@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -136,7 +137,10 @@ export function ApproveScreen({
   // While a send is under way, nothing else goes: neither the send again nor sending it back.
   const sending = state === 'sending';
   const send = () => {
-    if (ready) onSend?.({ title: title.trim(), description, signOff });
+    if (!ready) return;
+    // Counted by click and by its key alike.
+    reportContributeStep('contribute_approve');
+    onSend?.({ title: title.trim(), description, signOff });
   };
   const back = () => {
     if (!sending && sendBack?.trim()) onSendBack?.(sendBack.trim());

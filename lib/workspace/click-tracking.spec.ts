@@ -7,6 +7,7 @@ import {
   firstEntryOf,
   isFlowSource,
   isLanding,
+  isStepSource,
   LAST_CLICK_DAYS,
   lastClickOf,
 } from './click-tracking';
@@ -229,5 +230,38 @@ describe('firstEntryOf', () => {
     expect(firstEntryOf(JSON.stringify(old), now)).toBeNull();
     expect(firstEntryOf(JSON.stringify({ entry: {}, at: now }), now)).toBeNull();
     expect(firstEntryOf('[', now)).toBeNull();
+  });
+});
+
+describe('the steps on the way to a first pull request', () => {
+  it('count the marked ones on the workspace’s own pages: finish setting up and each prompt copied', () => {
+    const marked: [string, string][] = [
+      ['contribute_finish_setup', '/my/agent/connect'],
+      ['contribute_home_copy', '/contribute'],
+      ['contribute_flow_copy', '/contribute/start/issue'],
+      ['contribute_continue_copy', '/contribute/continue'],
+      ['contribute_issue_copy', '/my/issues/m_1'],
+    ];
+    for (const [own, pagePath] of marked) {
+      expect(clickOf({ own, pagePath, origin }), own).toEqual({ source: own });
+    }
+  });
+
+  it('are counted but never remembered for a connect', () => {
+    for (const source of [
+      'contribute_finish_setup',
+      'contribute_setup_marked',
+      'contribute_home_copy',
+      'contribute_flow_copy',
+      'contribute_continue_copy',
+      'contribute_issue_copy',
+      'contribute_approve',
+      'contribute_github_grant',
+    ]) {
+      expect(isStepSource(source), source).toBe(true);
+    }
+    for (const source of ['contribute_landing', 'contribute_start_copy', 'main_menu']) {
+      expect(isStepSource(source), source).toBe(false);
+    }
   });
 });

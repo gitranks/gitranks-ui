@@ -183,6 +183,14 @@ describe('connectedLandingOf: /contribute for a person connected without the sig
     expect(connectedLandingOf(view({ contributeOnboardedAt: null }, true, [token({})]))).toBeNull();
     expect(connectedLandingOf(view({ contributeOnboardedAt: '2026-11-25T09:00:00.000Z' }, true, [used]))).toBeNull();
     expect(connectedLandingOf(view(null, true, [used]))).toBeNull();
+    // The sign not known (its read failed): nobody is sent into the onboarding.
+    expect(connectedLandingOf(view({}, true, [used]))).toBeNull();
+    // A learner keeps the landing: Contribute's sign is set only by their choice.
+    expect(
+      connectedLandingOf(
+        view({ contributeOnboardedAt: null, learnOnboardedAt: '2026-11-25T09:00:00.000Z' }, true, [used]),
+      ),
+    ).toBeNull();
     expect(connectedLandingOf(null)).toBeNull();
   });
 });

@@ -18,6 +18,7 @@ import {
   hasContributeSignIn,
   hasEitherSignIn,
   hasNoAgent,
+  isSuspended,
 } from '@/lib/workspace/contribute-state';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp-setup';
 import type { ContributeRunsPage } from '@/lib/workspace/runs';
@@ -96,7 +97,12 @@ export function AgentScreen({ view, runs, activity, noted = [], counts, now }: A
         counts={counts}
         now={now}
       />
-      <RunsPreview page={runs} learner={learner} atWork={atWork} ownAgent={learner ? null : ownAgentInTextOf(view)} />
+      <RunsPreview
+        page={runs}
+        learner={learner}
+        atWork={atWork}
+        ownAgent={learner || isSuspended(view) ? null : ownAgentInTextOf(view)}
+      />
     </>
   );
 }

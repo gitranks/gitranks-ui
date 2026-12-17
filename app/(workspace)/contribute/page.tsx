@@ -85,7 +85,7 @@ async function ContributeHome({ searchParams }: Pick<PageProps<'/contribute'>, '
     // An old address's filters (`kind`, `size`, `language`) are left in it: nothing reads them.
     return <ContributeTab view={view} agents={open ? gate.agents : { hosted: false, own: false }} />;
   }
-  // Connected without the sign: the landing would be a dead end, so Your first issue, which sets it.
+  // Connected and known to lack the sign (not a learner): the landing would be a dead end, so Your first issue.
   const connected = home.preview ? null : connectedLandingOf(view);
   if (connected) redirect(connected);
   // A visitor's page starts with nothing noted and at the flow's first step, the preview of it too.

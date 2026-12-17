@@ -1,4 +1,3 @@
-import { formatDistanceToNow } from 'date-fns';
 import { BriefcaseBusiness, Hourglass, Link2, Mail, Timer, UsersRound } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -27,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
+import { distanceToNow } from '@/utils/distance-to-now';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 
 type LayoutLeftColumnProps = Readonly<{
@@ -39,6 +39,8 @@ const AVATAR_SIZE = 288;
 
 export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ user, children, className }) => {
   const showContact = !!user?.email || !!user?.websiteUrl || !!user?.socialAccounts?.nodes?.length;
+  const age = distanceToNow(user?.githubCreatedAt);
+  const updated = distanceToNow(user?.githubFetchedAt, { addSuffix: true });
 
   if (!user) {
     return null;
@@ -93,15 +95,9 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ user, children, cl
               <ProfileLocation location={user.location} country={user.country} countryFlag={user.countryFlag} />
             )}
             <ProfileListItem value={user.company} Icon={BriefcaseBusiness} />
-            {/* `?? 0`: the API sends null for an unknown date, which date-fns reads as the epoch (kept as it is). */}
-            <ProfileListItem
-              value={`Profile age: ${formatDistanceToNow(user.githubCreatedAt ?? 0)}`}
-              Icon={Hourglass}
-            />
-            <ProfileListItem
-              value={`Updated ${formatDistanceToNow(user.githubFetchedAt ?? 0, { addSuffix: true })}`}
-              Icon={Timer}
-            />
+            {/* An unknown date (null from the API) leaves its line out. */}
+            <ProfileListItem value={age && `Profile age: ${age}`} Icon={Hourglass} />
+            <ProfileListItem value={updated && `Updated ${updated}`} Icon={Timer} />
             <ProfileListItem
               value={
                 <>

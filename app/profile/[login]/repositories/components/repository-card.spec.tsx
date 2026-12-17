@@ -78,16 +78,17 @@ describe('RepositoryCard', () => {
       const html = renderToStaticMarkup(
         <RepositoryCard repository={{ ...repository(10), ...dates } as unknown as Repository} />,
       );
-      return html.match(/updated [^<]*·[^<]*/)?.[0];
+      return html.match(/\b(?:updated|age) [^<]*/)?.[0];
     };
 
     it('shows when it was updated and its age', () => {
       expect(line({})).toBe('updated 12 months ago · age almost 7 years');
     });
 
-    // A bug kept as it is: the API sends null for an unknown date, which reads as the epoch.
-    it('shows a null date as the epoch, as it does today', () => {
-      expect(line({ pushedAt: null, createdAt: null })).toBe('updated almost 57 years ago · age almost 57 years');
+    it('leaves out a date the API does not know, never showing the epoch', () => {
+      expect(line({ pushedAt: null })).toBe('age almost 7 years');
+      expect(line({ createdAt: null })).toBe('updated 12 months ago');
+      expect(line({ pushedAt: null, createdAt: null })).toBeUndefined();
     });
   });
 });

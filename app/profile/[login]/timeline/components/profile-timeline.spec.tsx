@@ -38,15 +38,21 @@ describe('ProfileTimeline', () => {
     expect(html).toContain('(removed)');
   });
 
-  // Malformed JSON, read as it always was (bugs kept as they are, fixed later in their own change).
-  describe('malformed changes, as today', () => {
+  describe('malformed changes', () => {
     const renderRaw = (changes: unknown) =>
       renderToStaticMarkup(<ProfileTimeline timeline={[{ createdAt: '2026-10-01T00:00:00Z', changes }]} />);
     const descriptionOf = (html: string) => html.match(/01 Oct 2026<\/[a-z]+>(.*?)<\/li>/)?.[1];
 
-    it('fails to render null changes or a null changeset', () => {
-      expect(() => renderRaw(null)).toThrow(TypeError);
-      expect(() => renderRaw({ bio: null })).toThrow(TypeError);
+    it('shows the date with no change for null changes or a null changeset', () => {
+      const empty = descriptionOf(renderRaw({}));
+      expect(empty).toBeDefined();
+
+      expect(descriptionOf(renderRaw(null))).toBe(empty);
+      expect(descriptionOf(renderRaw({ bio: null }))).toBe(empty);
+      const kept = descriptionOf(renderRaw({ bio: null, company: { b: 'old', a: 'new' } }));
+      expect(kept).not.toBe(empty);
+      expect(kept).toContain('Company:');
+      expect(kept).toContain('>old <');
     });
 
     it("skips a string's characters and a changeset with no a or b", () => {

@@ -5,12 +5,19 @@ import { type InsightsQuery, SegmentType } from '@/types/generated/graphql';
 
 type InsightTextData = Pick<InsightsQuery['insights'][number], 'segments' | 'entities'>;
 
-/**
- * The entities JSON (`{ [entityKey]: { github } }`, `{ [entityKey]: { url } }`) as this component has always read it,
- * unchecked: a missing mention links to `/profile/undefined`, a missing link reaches `Link` with no `href`, and a null
- * map throws. Kept as it is here; narrowing it changes what renders, so that is its own change.
- */
-type EntityMaps = { mentions: Record<string, { github?: string }>; links: Record<string, { url: string }> };
+/** The entities JSON: `{ mentions: { [entityKey]: { github } }, links: { [entityKey]: { url } } }`, unchecked. */
+type EntityMaps = {
+  mentions?: Record<string, { github?: unknown } | null> | null;
+  links?: Record<string, { url?: unknown } | null> | null;
+};
+
+/** A non-empty string or a finite number as text; null for anything else. */
+const textOf = (value: unknown): string | null =>
+  typeof value === 'string' && value
+    ? value
+    : typeof value === 'number' && Number.isFinite(value)
+      ? String(value)
+      : null;
 
 type InsightTextProps = {
   insight: InsightTextData;
@@ -23,8 +30,10 @@ const InsightText: React.FC<InsightTextProps> = ({ insight }) => {
   return segments.map((segment) => {
     if (!segment) return null;
 
+    // A mention or a link whose entity is missing shows as plain text rather than a broken link.
     if (segment.type === SegmentType.Mention) {
-      const githubHandle = entities?.mentions[segment.entityKey!]?.github;
+      const githubHandle = segment.entityKey ? textOf(entities?.mentions?.[segment.entityKey]?.github) : null;
+      if (!githubHandle) return segment.text;
       return (
         <Link
           key={`${segment.type}-${segment.entityKey}`}
@@ -37,11 +46,12 @@ const InsightText: React.FC<InsightTextProps> = ({ insight }) => {
     }
 
     if (segment.type === SegmentType.Link) {
-      const link = entities?.links[segment.entityKey!]?.url;
+      const link = segment.entityKey ? textOf(entities?.links?.[segment.entityKey]?.url) : null;
+      if (!link) return segment.text;
       return (
         <Link
           key={`${segment.type}-${segment.entityKey}`}
-          href={link!}
+          href={link}
           className="text-foreground hover:text-foreground/80"
         >
           {segment.text}

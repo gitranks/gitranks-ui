@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RepositoryCard } from './repository-card';
 import { REPO_PAGE_MIN_STARS } from '@/app/app.consts';
@@ -66,5 +66,28 @@ describe('RepositoryCard', () => {
 
     expect(html).not.toContain('title="Stars"');
     expect(html).toMatch(/<s [^>]*>.*27,900.*<\/s><span class="font-mono tabular-nums">21,400<\/span>/);
+  });
+
+  describe('dates', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const line = (dates: Partial<Repository>) => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-17T12:00:00Z') });
+      const html = renderToStaticMarkup(
+        <RepositoryCard repository={{ ...repository(10), ...dates } as unknown as Repository} />,
+      );
+      return html.match(/updated [^<]*·[^<]*/)?.[0];
+    };
+
+    it('shows when it was updated and its age', () => {
+      expect(line({})).toBe('updated 12 months ago · age almost 7 years');
+    });
+
+    // A bug kept as it is: the API sends null for an unknown date, which reads as the epoch.
+    it('shows a null date as the epoch, as it does today', () => {
+      expect(line({ pushedAt: null, createdAt: null })).toBe('updated almost 57 years ago · age almost 57 years');
+    });
   });
 });

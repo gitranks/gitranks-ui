@@ -41,4 +41,21 @@ describe('badgeDataLoader', () => {
 
     await expect(load()).rejects.toBeInstanceOf(InvalidScoreError);
   });
+
+  it("reads last month's score from the latest snapshot", async () => {
+    const answer = profile({ f: 4000 });
+    answer.user.snapshots = { '2026-10-01': { f: 10 }, '2026-11-01': { f: 11 } } as never;
+    vi.mocked(graphqlDirect).mockResolvedValueOnce(answer);
+
+    await expect(load()).resolves.toMatchObject({ scoreM: 11 });
+  });
+
+  // Malformed JSON, read as it always was (kept as it is, fixed later in its own change).
+  it('passes a malformed snapshot score on as it is', async () => {
+    const answer = profile({ f: 4000 });
+    answer.user.snapshots = { '2026-11-01': { f: '11' } } as never;
+    vi.mocked(graphqlDirect).mockResolvedValueOnce(answer);
+
+    await expect(load()).resolves.toMatchObject({ scoreM: '11' });
+  });
 });

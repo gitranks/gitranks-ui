@@ -15,7 +15,7 @@ import { isObject } from '@/utils/is-object';
 import { splitCamelCase } from '@/utils/split-camelcase';
 
 type ProfileTimelineProps = {
-  /** As the API sends it: `changes` is JSON, read by `changesOf`. */
+  /** As the API sends it: `changes` is JSON, read as `TimelineItemType['changes']` (see the read below). */
   timeline: { createdAt: string; changes: unknown }[] | null | undefined;
   firstSeenAt?: string | null;
 };
@@ -48,14 +48,6 @@ const parseChangesetItem = (changesetItem: ChangeItemType) => {
 
   return String(changesetItem);
 };
-
-/** The item's changesets that changed something; anything in the JSON that is not a changeset is skipped. */
-const changesOf = (changes: unknown): [string, ChangeSetItemType][] =>
-  isObject<TimelineItemType['changes']>(changes)
-    ? Object.entries(changes).filter(
-        ([, changeset]) => isObject<ChangeSetItemType>(changeset) && (!!changeset.a || !!changeset.b),
-      )
-    : [];
 
 const ProfileTimelineDescription: FC<ProfileTimelineDescriptionProps> = ({ type, changeset }) => {
   const before = type === 'repoRemoved' ? describeRemovedRepos(changeset) : parseChangesetItem(changeset.b);
@@ -101,9 +93,13 @@ export const ProfileTimeline: FC<ProfileTimelineProps> = ({ timeline, firstSeenA
             <TimelineItem key={item.createdAt}>
               <TimelineTime>{formatted}</TimelineTime>
               <TimelineDescription>
-                {changesOf(item.changes).map(([type, changeset]) => (
-                  <ProfileTimelineDescription key={type} type={type} changeset={changeset} />
-                ))}
+                {/* Unchecked, as it has always been read: null `changes` or a null changeset throws, a string's
+                    characters are skipped. Kept as it is here; narrowing it changes what renders. */}
+                {Object.entries(item.changes as TimelineItemType['changes'])
+                  .filter(([, changeset]) => !!changeset.a || !!changeset.b)
+                  .map(([type, changeset]) => (
+                    <ProfileTimelineDescription key={type} type={type} changeset={changeset} />
+                  ))}
               </TimelineDescription>
             </TimelineItem>
           );

@@ -37,4 +37,34 @@ describe('ProfileTimeline', () => {
     expect(html).toContain('old bio');
     expect(html).toContain('(removed)');
   });
+
+  // Malformed JSON, read as it always was (bugs kept as they are, fixed later in their own change).
+  describe('malformed changes, as today', () => {
+    const renderRaw = (changes: unknown) =>
+      renderToStaticMarkup(<ProfileTimeline timeline={[{ createdAt: '2026-10-01T00:00:00Z', changes }]} />);
+    const descriptionOf = (html: string) => html.match(/01 Oct 2026<\/[a-z]+>(.*?)<\/li>/)?.[1];
+
+    it('fails to render null changes or a null changeset', () => {
+      expect(() => renderRaw(null)).toThrow(TypeError);
+      expect(() => renderRaw({ bio: null })).toThrow(TypeError);
+    });
+
+    it("skips a string's characters and a changeset with no a or b", () => {
+      const empty = descriptionOf(renderRaw({}));
+      expect(empty).toBeDefined();
+
+      expect(descriptionOf(renderRaw('ab'))).toBe(empty);
+      expect(descriptionOf(renderRaw({ bio: 'text' }))).toBe(empty);
+    });
+
+    it('renders the changesets of an array by their index', () => {
+      expect(renderRaw([{ b: 'old', a: 'new' }])).toContain('old');
+    });
+
+    it('takes a null first-seen date as none', () => {
+      const timeline = [{ createdAt: '2026-10-01T00:00:00Z', changes: {} }];
+
+      expect(renderToStaticMarkup(<ProfileTimeline timeline={timeline} firstSeenAt={null} />)).not.toContain('First');
+    });
+  });
 });

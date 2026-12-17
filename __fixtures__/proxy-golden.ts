@@ -1936,6 +1936,17 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
       },
     },
     {
+      path: '/learn/check/algorithms',
+      who: 'none',
+      gates: { checkGateOf: { kind: 'gone', status: 410, path: '/learn/courses/_gone/algorithms' } },
+      expect: {
+        status: 410,
+        rewrite: '/learn/courses/_gone/algorithms',
+        cacheControl: 'private, no-store',
+        asked: { checkGateOf: ['algorithms'] },
+      },
+    },
+    {
       path: '/learn/check/algorithms/?known',
       who: 'session',
       gates: {},

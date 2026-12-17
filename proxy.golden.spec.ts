@@ -36,29 +36,62 @@ const gates = vi.hoisted(() => {
   return { calls, answers, gate };
 });
 
-vi.mock('./lib/workspace/preview-gate', () => ({
+// The Interviews gate's module is marked server-only; the marker throws outside a server build.
+vi.mock('server-only', () => ({}));
+
+// Each gate's own module, with its gate functions alone replaced: every constant the proxy reads from it stays real.
+vi.mock('./lib/workspace/preview-gate', async (original) => ({
+  ...(await original<typeof import('./lib/workspace/preview-gate')>()),
   requestContributeAccess: gates.gate('requestContributeAccess'),
   requestWorkspaceAccess: gates.gate('requestWorkspaceAccess'),
   contributeOpen: gates.gate('contributeOpen'),
 }));
-vi.mock('./lib/contribute/ledger-gate', () => ({ contributeLedgerOpen: gates.gate('contributeLedgerOpen') }));
-vi.mock('./lib/contribute/pr-timeline-gate', () => ({ prTimelineGateOf: gates.gate('prTimelineGateOf') }));
-vi.mock('./lib/learn/lesson-gate', () => ({
-  LESSON_MISSING_PATH: '/learn/lessons/_missing',
+vi.mock('./lib/contribute/ledger-gate', async (original) => ({
+  ...(await original<typeof import('./lib/contribute/ledger-gate')>()),
+  contributeLedgerOpen: gates.gate('contributeLedgerOpen'),
+}));
+vi.mock('./lib/contribute/pr-timeline-gate', async (original) => ({
+  ...(await original<typeof import('./lib/contribute/pr-timeline-gate')>()),
+  prTimelineGateOf: gates.gate('prTimelineGateOf'),
+}));
+vi.mock('./lib/learn/lesson-gate', async (original) => ({
+  ...(await original<typeof import('./lib/learn/lesson-gate')>()),
   lessonGateOf: gates.gate('lessonGateOf'),
 }));
-vi.mock('./lib/learn/real-projects-gate', () => ({ realProjectsGateOf: gates.gate('realProjectsGateOf') }));
-vi.mock('./lib/learn/course-gate', () => ({
+vi.mock('./lib/learn/real-projects-gate', async (original) => ({
+  ...(await original<typeof import('./lib/learn/real-projects-gate')>()),
+  realProjectsGateOf: gates.gate('realProjectsGateOf'),
+}));
+vi.mock('./lib/learn/course-gate', async (original) => ({
+  ...(await original<typeof import('./lib/learn/course-gate')>()),
   courseGateOf: gates.gate('courseGateOf'),
   checkGateOf: gates.gate('checkGateOf'),
   projectCourseGateOf: gates.gate('projectCourseGateOf'),
 }));
-vi.mock('./lib/learn/fix-gate', () => ({
+vi.mock('./lib/learn/fix-gate', async (original) => ({
+  ...(await original<typeof import('./lib/learn/fix-gate')>()),
   fixRouteGateOf: gates.gate('fixRouteGateOf'),
   fixByAttemptRouteGateOf: gates.gate('fixByAttemptRouteGateOf'),
   fixViewRouteGateOf: gates.gate('fixViewRouteGateOf'),
 }));
-vi.mock('./lib/interviews/interviews-gate', () => ({ interviewsGateOf: gates.gate('interviewsGateOf') }));
+vi.mock('./lib/interviews/interviews-gate', async (original) => ({
+  ...(await original<typeof import('./lib/interviews/interviews-gate')>()),
+  interviewsGateOf: gates.gate('interviewsGateOf'),
+}));
+
+/** The clock, frozen: a gate asked with it records `<now>`, and any other number as it is. */
+const NOW = Date.UTC(2026, 0, 1, 12);
+vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+
+/**
+ * No request leaves the spec: a gate that moved out of the modules mocked above would ask the network, and fails
+ * here instead. Every call is counted, so a gate that swallows the failure is caught by the last test.
+ */
+const fetches = { count: 0 };
+vi.stubGlobal('fetch', () => {
+  fetches.count += 1;
+  throw new Error('unmocked gate');
+});
 
 const { default: proxy, config } = await import('./proxy');
 
@@ -95,9 +128,9 @@ const matched = (pathname: string) => new RegExp(`^${config.matcher[0]}$`).test(
 /** A URL on the site's own origin as its path; any other kept whole. */
 const local = (url: string) => (url.startsWith(ORIGIN) ? url.slice(ORIGIN.length) || '/' : url);
 
-/** A gate's arguments as the row writes them: the request and the clock by name, a single argument unwrapped. */
+/** A gate's arguments as the row writes them: the request and the frozen clock by name, a single argument unwrapped. */
 function askedWith(args: unknown[]): unknown {
-  const named = args.map((arg) => (arg instanceof NextRequest ? '<request>' : typeof arg === 'number' ? '<now>' : arg));
+  const named = args.map((arg) => (arg instanceof NextRequest ? '<request>' : arg === NOW ? '<now>' : arg));
   return named.length === 1 ? named[0] : named;
 }
 
@@ -155,12 +188,15 @@ const nameOf = (row: GoldenRow) =>
     .filter(Boolean)
     .join(' ');
 
+/** Clears what the last row left: Auth.js's calls, the gates' calls and their answers. */
+function reset() {
+  withSession.mockClear();
+  gates.calls.length = 0;
+  for (const key of Object.keys(gates.answers)) delete gates.answers[key];
+}
+
 describe('proxy golden master', () => {
-  beforeEach(() => {
-    withSession.mockClear();
-    gates.calls.length = 0;
-    for (const key of Object.keys(gates.answers)) delete gates.answers[key];
-  });
+  beforeEach(reset);
 
   for (const [section, rows] of Object.entries(GOLDEN)) {
     describe(section, () => {
@@ -169,4 +205,16 @@ describe('proxy golden master', () => {
       });
     });
   }
+
+  // Runs the whole corpus itself, so it holds in any test order.
+  it('asks every mocked gate somewhere in the corpus, and never the network', async () => {
+    const asked = new Set<string>();
+    for (const row of Object.values(GOLDEN).flat()) {
+      reset();
+      await answerOf(row);
+      for (const { name } of gates.calls) asked.add(name);
+    }
+    expect([...asked].sort()).toEqual(Object.keys(DEFAULT_GATES).sort());
+    expect(fetches.count).toBe(0);
+  });
 });

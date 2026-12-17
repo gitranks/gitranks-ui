@@ -3,8 +3,8 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
 
-import type { LearnLessonFixesListed } from '@/lib/learn/course';
 import { loadLearnCourses, loadLearnLessons, loadLearnLessonsFixesListed } from '@/lib/learn/course.data';
+import type { LearnLessonFixesListed } from '@/lib/learn/course.types';
 import { type LearnSitemapContent, learnSitemapEntries } from '@/lib/sitemap/learn-sitemap';
 
 /** The courses and their lessons; null when either cannot be read. */

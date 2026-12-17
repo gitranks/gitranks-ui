@@ -1,6 +1,6 @@
 import { parse } from 'graphql';
 
-import type { LearnProject } from './paths';
+import type { LearnProject } from './project-paths';
 import type DocumentNode from '@/types/typed-document-node';
 
 /** The Learn card of a repository or an organisation, as everyone reads it. Read through `learnEntityCardOf`. */

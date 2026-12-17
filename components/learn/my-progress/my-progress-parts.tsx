@@ -10,8 +10,8 @@ import {
   courseBarLabelOf,
   courseBarOf,
   courseCardStandingOf,
-  type LearnCourseMineCard,
 } from '@/lib/learn/course';
+import type { LearnCourseMineCard } from '@/lib/learn/course.types';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import {
   CALENDAR_WEEKS,

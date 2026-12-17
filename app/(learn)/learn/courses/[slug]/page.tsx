@@ -7,7 +7,8 @@ import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { loadInterviewsForCourse } from '@/lib/interviews/learn.data';
 import { withInterviewsSectionNoindex } from '@/lib/interviews/learn-noindex';
 import { loadLearnCourse, loadLearnCourses } from '@/lib/learn/course.data';
-import { courseHrefOf, coursePath } from '@/lib/learn/paths';
+import { coursePath } from '@/lib/learn/paths';
+import { courseHrefOf } from '@/lib/learn/project-paths';
 import { LEARN_MISSING_METADATA, learnCourseJsonLd, learnCourseMetadata } from '@/lib/learn/seo/course';
 
 /**

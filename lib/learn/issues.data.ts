@@ -3,20 +3,13 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { loadLearnCourse } from './course.data';
-import {
-  type IssuesList,
-  type IssuesListPublic,
-  type IssuesNames,
-  type IssuesView,
-  issuesInputOf,
-  issuesListOf,
-  issuesListPublicOf,
-  issuesPublicInputOf,
-  type LearnFixes,
-} from './issues';
 import { IssuesListDocument, IssuesListPublicDocument, LearnFixesDocument } from './issues.documents';
+import type { IssuesList, IssuesListPublic, LearnFixes } from './issues.types';
+import type { IssuesNames } from './issues-chips';
+import { issuesListOf, issuesListPublicOf } from './issues-read';
+import { type IssuesView, issuesInputOf, issuesPublicInputOf } from './issues-view';
 import { loadLearnLessonPage } from './lesson-page.data';
-import { LEARN_FIXES_TAG } from './paths';
+import { LEARN_FIXES_TAG } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 

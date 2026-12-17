@@ -20,24 +20,19 @@ import {
 } from '@/components/learn/issues/real-projects';
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
+import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
+import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import { type IssuesNames, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';
+import { ISSUES_FAILED, ISSUES_UNAVAILABLE, issuesEndOf } from '@/lib/learn/issues-ends';
+import { rowLessonOf } from '@/lib/learn/issues-read';
 import {
-  ISSUES_FAILED,
-  ISSUES_UNAVAILABLE,
   type IssuesAt,
-  type IssuesNames,
-  type IssuesRow,
   type IssuesView,
-  issuesChipsOf,
-  issuesEndOf,
   issuesHrefOf,
   issuesMarkdownPathOf,
   issuesPublicInputOf,
-  issuesSwitchesOf,
   issuesViewQueryOf,
-  type LearnFixes,
-  rowLessonOf,
-} from '@/lib/learn/issues';
-import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
+} from '@/lib/learn/issues-view';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { coursePath, LEARN_COURSES_PATH, learnLessonPath } from '@/lib/learn/paths';
 import { fixKeyOf, fixLanguageWordsOf, realProjectsEndsOf, realProjectsWordsOf } from '@/lib/learn/real-projects';

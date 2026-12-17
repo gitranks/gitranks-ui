@@ -3,8 +3,9 @@ import type { SharedFixes } from './lesson-real-world';
 import { lessonPartsOf } from './lesson-view';
 import { LessonInterviewsNote, type ServedCourseInterviews } from '@/components/interviews/learn-gate/course-gate';
 import { JsonLd } from '@/components/json-ld/json-ld';
+import { lessonMistakeHref } from '@/lib/learn/learn-links';
 import type { LearnLessonPage } from '@/lib/learn/lesson-page.data';
-import { learnLessonMarkdownPath, lessonMistakeHref } from '@/lib/learn/paths';
+import { learnLessonMarkdownPath } from '@/lib/learn/paths';
 import { learnLessonJsonLd } from '@/lib/learn/seo/lesson';
 
 /**

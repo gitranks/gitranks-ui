@@ -1,4 +1,5 @@
-import { ISSUES_VIEW, type IssuesList, type IssuesRow, type IssuesView, type LearnFixes } from '../issues';
+import type { IssuesList, IssuesRow, LearnFixes } from '../issues.types';
+import { ISSUES_VIEW, type IssuesView } from '../issues-view';
 import { fullIssue, maskedIssue, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
 
 /** Issues' rows, counts and ends, as the API answers them, for the specs and the catalogue. */

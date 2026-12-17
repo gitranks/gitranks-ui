@@ -1,17 +1,12 @@
 import type { Route } from 'next';
 
-import {
-  ISSUES_VIEW,
-  type IssuesRow,
-  issuesCountTextOf,
-  issuesHrefOf,
-  issuesRowOf,
-  type LearnFixes,
-  type LearnFixRow,
-  type LearnIssueLesson,
-  mergedOnOf,
-} from './issues';
-import { fromLearn, LEARN_ISSUES_PATH, learnLessonRealWorldPath } from './paths';
+import type { IssuesRow, LearnFixes, LearnFixRow, LearnIssueLesson } from './issues.types';
+import { issuesCountTextOf } from './issues-chips';
+import { mergedOnOf } from './issues-ends';
+import { issuesRowOf } from './issues-read';
+import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
+import { fromLearn } from './learn-links';
+import { LEARN_ISSUES_PATH, learnLessonRealWorldPath } from './paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/blocked-walkthrough';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';

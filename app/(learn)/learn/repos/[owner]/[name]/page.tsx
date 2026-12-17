@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ProjectCoursePage, projectCourseMetadata } from '@/components/learn/course/project-course-page';
-import { learnProjectRouteOfSegments } from '@/lib/learn/paths';
+import { learnProjectRouteOfSegments } from '@/lib/learn/route-parsers';
 
 /**
  * A repository's course, at `/learn/repos/<owner>/<name>`: the same for everyone, read from the cached

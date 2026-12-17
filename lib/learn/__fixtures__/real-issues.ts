@@ -1,4 +1,4 @@
-import type { LearnFixes } from '../issues';
+import type { LearnFixes } from '../issues.types';
 import type { HomeFixState, HomeReal, LearnMergedFix, LearnMyFix, LessonRealMine } from '../real-issues';
 import { issueRows, learnFixes } from './issues';
 import { prLesson, prRow, prRowsLearn } from '@/lib/workspace/__fixtures__/pull-request';

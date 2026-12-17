@@ -33,6 +33,12 @@ import { LearnPlanRowView, useLearnPlanRowRead } from '@/components/interviews/l
 import { useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
 import {
+  LEARN_MY_FIXES_MINE_PATH,
+  LEARN_MY_PROGRESS_MINE_PATH,
+  LEARN_MY_WALKTHROUGHS_MINE_PATH,
+  learnHistoryMinePath,
+} from '@/lib/learn/mine-paths';
+import {
   calendarOf,
   daysLineOf,
   historyAfter,
@@ -54,12 +60,6 @@ import {
   myWalkthroughsOf,
   type NoFixEnd,
 } from '@/lib/learn/my-progress-fixes';
-import {
-  LEARN_MY_FIXES_MINE_PATH,
-  LEARN_MY_PROGRESS_MINE_PATH,
-  LEARN_MY_WALKTHROUGHS_MINE_PATH,
-  learnHistoryMinePath,
-} from '@/lib/learn/paths';
 import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/paths';
 

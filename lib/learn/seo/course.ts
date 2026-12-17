@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import type { LearnAddress } from '../address-gate';
-import type { LearnCourse, LearnCourseCard } from '../course';
+import type { LearnCourse, LearnCourseCard } from '../course.types';
 import {
   courseShareDescriptionOf,
   LEARN_CARD_HEADLINE,
@@ -9,14 +9,8 @@ import {
   learnCoursesCardUrlOf,
 } from '../course-share-card';
 import { learnShareTitleOf } from '../lesson-share-card';
-import {
-  courseHrefOf,
-  courseMarkdownHrefOf,
-  LEARN_COURSES_MARKDOWN_PATH,
-  LEARN_COURSES_PATH,
-  LEARN_HOME_PATH,
-  learnLessonPath,
-} from '../paths';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_HOME_PATH, learnLessonPath } from '../paths';
+import { courseHrefOf, courseMarkdownHrefOf } from '../project-paths';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';

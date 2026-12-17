@@ -13,7 +13,7 @@ vi.mock('next-auth/react', () => ({ signIn }));
 
 const { IssuesScreen } = await import('./issues-screen');
 const { IssuesEmail } = await import('./issues-parts');
-const { ISSUES_VIEW } = await import('@/lib/learn/issues');
+const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');
 const { issueRows, issuesNames, learnFixes, listNone, listOutsideForYou, namedRow, personalList, views, visitorRows } =
   await import('@/lib/learn/__fixtures__/issues');
 const { passedFixes } = await import('@/lib/learn/__fixtures__/real-projects');

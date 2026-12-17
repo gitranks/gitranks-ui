@@ -1,14 +1,13 @@
 import type { Route } from 'next';
 
 import { LEARN_ADDRESS_TIMEOUT_MS, type LearnAddressGate, learnAddressGateOf } from './address-gate';
+import { checkPath, learnCourseGonePath } from './paths';
 import {
-  checkPath,
   type LearnProjectRoute,
-  learnCourseGonePath,
   learnProjectCourseGonePath,
   learnProjectCoursePath,
   projectOfRoute,
-} from './paths';
+} from './project-paths';
 
 /*
  * A course's page streams: the response starts with a 200 before the page reads the course, so the page's notFound()

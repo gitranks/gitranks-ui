@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server';
 
 import { courseCardResponse } from '@/components/learn/share/course-card-response';
 import { loadProjectCourseShareState } from '@/lib/learn/course-share.data';
-import { learnProjectRouteOfSegments } from '@/lib/learn/paths';
+import { learnProjectRouteOfSegments } from '@/lib/learn/route-parsers';
 
 /** The picture a posted link to an organisation's course shows; not found for a project with no course. */
 export async function GET(req: NextRequest, { params }: RouteContext<'/learn/orgs/[login]/card.png'>) {

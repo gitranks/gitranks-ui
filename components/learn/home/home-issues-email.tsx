@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { ADDRESS_READ_GAP_MS } from '@/components/learn/issues/issues-live';
 import { IssuesEmail } from '@/components/learn/issues/issues-parts';
-import { issuesEmailStateOf } from '@/lib/learn/issues';
 import { setLearnIssuesEmailAction } from '@/lib/learn/issues.actions';
-import { LEARN_HOME_ISSUES_EMAIL_MINE_PATH } from '@/lib/learn/paths';
+import { issuesEmailStateOf } from '@/lib/learn/issues-ends';
+import { LEARN_HOME_ISSUES_EMAIL_MINE_PATH } from '@/lib/learn/mine-paths';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
 
 type HomeEmail = { emailOn: boolean; emailTo: string | null };

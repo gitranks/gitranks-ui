@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { courseBoxesOf, type LearnCourseMine } from './course';
+import type { LearnCourseMine } from './course.types';
+import { courseBoxesOf } from './course-boxes';
 import {
   type CourseCompanyOwn,
   companyCourseLessonsFactOf,

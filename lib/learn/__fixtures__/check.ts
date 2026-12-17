@@ -1,5 +1,5 @@
 import type { CheckSide, LearnCheckGroup, LearnCheckOutcome } from '../check';
-import type { LearnCourseMine } from '../course';
+import type { LearnCourseMine } from '../course.types';
 import { algorithmsCourse } from './course';
 import { hasDuplicateCodes } from './player';
 import { checkQuestion } from '@/lib/workspace/__fixtures__/learn-question';

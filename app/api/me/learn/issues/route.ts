@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
-import { issuesViewOf } from '@/lib/learn/issues';
 import { loadIssuesList } from '@/lib/learn/issues.data';
+import { issuesViewOf } from '@/lib/learn/issues-view';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';

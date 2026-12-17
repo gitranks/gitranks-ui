@@ -1,4 +1,4 @@
-import type { LearnFixRow } from '../issues';
+import type { LearnFixRow } from '../issues.types';
 import { learnFixes } from './issues';
 
 /** A lesson's merged fixes as the "Fixed" group reads them, for the catalogue and the specs. */

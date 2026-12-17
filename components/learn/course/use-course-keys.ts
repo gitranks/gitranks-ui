@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect, useRef } from 'react';
 
-import { coursePageKeyOf } from '@/lib/learn/course';
+import { coursePageKeyOf } from '@/lib/learn/course-search';
 
 /**
  * Where a key takes text or choices of its own: a text field, and a menu, a list box or a dialog, whose letters jump

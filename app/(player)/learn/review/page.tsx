@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { ReviewLive } from '@/components/learn/review/review-live';
 import { loadLearnCourse } from '@/lib/learn/course.data';
-import { isContentSlug } from '@/lib/learn/paths';
+import { isContentSlug } from '@/lib/learn/route-parsers';
 import { LEARN_REVIEW_METADATA } from '@/lib/learn/seo/player';
 
 /**

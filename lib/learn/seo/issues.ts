@@ -1,15 +1,8 @@
 import type { Metadata } from 'next';
 
-import {
-  ISSUES_DESCRIPTION,
-  ISSUES_TITLE,
-  type IssuesAt,
-  type IssuesNames,
-  type IssuesView,
-  isOwnView,
-  issuesCanonicalOf,
-  issuesMarkdownPathOf,
-} from '../issues';
+import type { IssuesNames } from '../issues-chips';
+import { ISSUES_DESCRIPTION, ISSUES_TITLE } from '../issues-ends';
+import { type IssuesAt, type IssuesView, isOwnView, issuesCanonicalOf, issuesMarkdownPathOf } from '../issues-view';
 import { realProjectsTitleOf, realProjectsWordsOf } from '../real-projects';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 

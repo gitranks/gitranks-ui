@@ -16,19 +16,15 @@ import { CourseMark, SQUARE_CLASS } from '@/components/learn/course/course-marks
 import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
-import {
-  type CourseSectionKind,
-  type CourseSquareKind,
-  countWords,
-  coursesSearchOf,
-  foundWordsOf,
-  LESSONS_SHOWN_FIRST,
-  type LearnCourseCard,
-  type LearnCourseMineCard,
-  type LearnLessonListItem,
-  markedTextOf,
-  SQUARE_WORDS,
-} from '@/lib/learn/course';
+import { countWords } from '@/lib/learn/course';
+import type {
+  CourseSectionKind,
+  LearnCourseCard,
+  LearnCourseMineCard,
+  LearnLessonListItem,
+} from '@/lib/learn/course.types';
+import { coursesSearchOf, foundWordsOf, LESSONS_SHOWN_FIRST, markedTextOf } from '@/lib/learn/course-search';
+import { type CourseSquareKind, SQUARE_WORDS } from '@/lib/learn/course-squares';
 import {
   type CoursesInterviews,
   courseCompanyUsesOf,

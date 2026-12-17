@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
 import { RefChips } from '@/components/workspace/ref-chips';
-import { type IssuesRow, type LearnFixes, rowsAfterSkip } from '@/lib/learn/issues';
+import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import { rowsAfterSkip } from '@/lib/learn/issues-read';
 import {
   allFixesWordsOf,
   LESSON_FIXES_SHOWN,

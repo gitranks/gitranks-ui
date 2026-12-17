@@ -23,8 +23,9 @@ import {
   marksHalfWay,
 } from '@/lib/learn/__fixtures__/fix-page';
 import { type FixMarks, fixLearnBlockOf, hasLearnView, type LearnFixPage } from '@/lib/learn/fix-page';
+import { fromLearn } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { fromLearn, learnFixPath } from '@/lib/learn/paths';
+import { learnFixPath } from '@/lib/learn/paths';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { fixTitleOf } from '@/lib/learn/seo/fix';
 import { closedTimeline, learnTimeline, openTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';

@@ -3,7 +3,7 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { isAddressSlug, type LearnAddress, type LearnAddressKind } from './address-gate';
-import type { LearnCourseMine } from './course';
+import type { LearnCourseMine } from './course.types';
 import type {
   HighlightedExample,
   LearnCourseGroup,
@@ -19,7 +19,8 @@ import {
   LearnLessonDocument,
   LearnLessonMineDocument,
 } from './lesson-page.documents';
-import { isContentSlug, LEARN_COURSES_TAG, learnCourseTag, learnLessonTag } from './paths';
+import { isContentSlug } from './route-parsers';
+import { LEARN_COURSES_TAG, learnCourseTag, learnLessonTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { contributeErrorOf } from '@/lib/workspace/errors';

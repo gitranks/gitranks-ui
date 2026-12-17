@@ -11,8 +11,9 @@ import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-key
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
 import { keptAnswerFor, readKeptAnswer } from '@/lib/learn/kept-answer';
 import type { LearnActionResult } from '@/lib/learn/learn-action';
+import { LEARN_SETUP_MINE_PATH } from '@/lib/learn/mine-paths';
 import { lessonSlugOfBack, onboardingLineOf, onboardingSaveOf, onboardingTicksOf } from '@/lib/learn/onboarding';
-import { LEARN_HOME_PATH, LEARN_SETUP_MINE_PATH } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/paths';
 import {
   type LearnSetupRead,
   missingOf,

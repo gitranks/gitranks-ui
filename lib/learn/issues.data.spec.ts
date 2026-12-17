@@ -18,7 +18,7 @@ const {
   loadLearnFixes,
   publicIssuesCached,
 } = await import('./issues.data');
-const { ISSUES_VIEW } = await import('./issues');
+const { ISSUES_VIEW } = await import('./issues-view');
 const { issueRows, learnFixes, personalList, views } = await import('./__fixtures__/issues');
 
 /** The API's answer to a field it does not know yet, as it throws it. */

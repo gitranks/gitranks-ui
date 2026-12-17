@@ -12,15 +12,14 @@ import {
   courseCardStandingOf,
   goodShareOf,
   goodShareWords,
-  type LearnCourseCard,
-  type LearnCourseMineCard,
   learnersOf,
   learnersWords,
   lessonsWords,
-  type MarkedText,
 } from '@/lib/learn/course';
-import { courseHrefOf } from '@/lib/learn/paths';
+import type { LearnCourseCard, LearnCourseMineCard } from '@/lib/learn/course.types';
+import type { MarkedText } from '@/lib/learn/course-search';
 import { projectLanguageOf } from '@/lib/learn/project-course';
+import { courseHrefOf } from '@/lib/learn/project-paths';
 import { cn } from '@/lib/utils';
 
 /*

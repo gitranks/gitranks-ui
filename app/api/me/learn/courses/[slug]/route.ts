@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 
 import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
-import { checkFirstOf, courseNotStartedOf } from '@/lib/learn/course';
 import { loadLearnLevel } from '@/lib/learn/course.data';
+import { checkFirstOf, courseNotStartedOf } from '@/lib/learn/course-boxes';
 import { loadLearnCourseMine } from '@/lib/learn/lesson-page.data';
-import { CHECK_FIRST_QUERY } from '@/lib/learn/paths';
+import { CHECK_FIRST_QUERY } from '@/lib/learn/mine-paths';
 import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
 
 /**

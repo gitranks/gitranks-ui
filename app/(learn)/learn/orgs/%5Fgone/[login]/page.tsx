@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ProjectCourseGonePage, projectCourseGoneMetadata } from '@/components/learn/course/project-course-gone';
-import { learnProjectRouteOfSegments } from '@/lib/learn/paths';
+import { learnProjectRouteOfSegments } from '@/lib/learn/route-parsers';
 
 /**
  * `/learn/orgs/_gone/<login>`, where the proxy sends an organisation's course that was removed (with a 410) or paused

@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { toRepeatWords } from '@/lib/learn/course';
+import { toRepeatWords } from '@/lib/learn/course-boxes';
 import { type CourseInLine, landingCoursesLineOf } from '@/lib/learn/courses-line';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { LEARN_HOME_PATH } from '@/lib/learn/paths';

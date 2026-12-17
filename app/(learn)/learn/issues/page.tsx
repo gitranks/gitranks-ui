@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { IssuesPage, issuesNamesOf } from '@/components/learn/issues/issues-page';
-import { issuesViewOf } from '@/lib/learn/issues';
+import { issuesViewOf } from '@/lib/learn/issues-view';
 import { learnIssuesMetadata } from '@/lib/learn/seo/issues';
 
 /**

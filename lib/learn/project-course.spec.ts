@@ -2,19 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { djangoCourse, kubernetesCourse } from './__fixtures__/course';
 import {
-  courseCardHrefOf,
-  courseHrefOf,
-  courseMarkdownHrefOf,
-  learnProjectCourseGonePath,
-  learnProjectCourseMarkdownRoute,
-  learnProjectCourseMarkdownRouteOf,
-  learnProjectCourseRouteOf,
-  learnProjectRouteOfSegments,
-  orgLoginOf,
-  projectOfRoute,
-  repoNameOf,
-} from './paths';
-import {
   learnCourseProjectOf,
   possessiveOf,
   projectAuthorLineOf,
@@ -30,6 +17,21 @@ import {
   quoteLineOf,
   quoteUrlOf,
 } from './project-course';
+import {
+  courseCardHrefOf,
+  courseHrefOf,
+  courseMarkdownHrefOf,
+  learnProjectCourseGonePath,
+  learnProjectCourseMarkdownRoute,
+  projectOfRoute,
+} from './project-paths';
+import {
+  learnProjectCourseMarkdownRouteOf,
+  learnProjectCourseRouteOf,
+  learnProjectRouteOfSegments,
+  orgLoginOf,
+  repoNameOf,
+} from './route-parsers';
 
 // The project course's own page, built or not: each case below sets it.
 const built = vi.hoisted(() => ({ projectCourse: true }));

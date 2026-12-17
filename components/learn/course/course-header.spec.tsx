@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CourseHeader } from './course-header';
 import { algorithmsCourse, djangoCourse, goCourse, kubernetesCourse } from '@/lib/learn/__fixtures__/course';
-import type { LearnCourse, LearnCourseNumbers } from '@/lib/learn/course';
+import type { LearnCourse, LearnCourseNumbers } from '@/lib/learn/course.types';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 

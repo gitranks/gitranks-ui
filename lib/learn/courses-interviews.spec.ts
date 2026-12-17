@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { courseCards, kubernetesCourse, lessonList } from './__fixtures__/course';
-import { courseSectionsOf, coursesSearchOf, isWholeNameOf, type LearnCourseCard } from './course';
+import type { LearnCourseCard } from './course.types';
+import { coursesSearchOf, isWholeNameOf } from './course-search';
 import {
   companyUseLineOf,
   courseCompanyUsesOf,
@@ -11,6 +12,7 @@ import {
   roundsWordsOf,
   sectionCompaniesOf,
 } from './courses-interviews';
+import { courseSectionsOf } from './courses-sections';
 import {
   coursesInterviews,
   hundredCards,

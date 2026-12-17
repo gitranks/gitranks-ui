@@ -25,42 +25,41 @@ import {
   progressMine,
 } from './__fixtures__/course';
 import {
-  checkFirstOf,
   courseBarLabelOf,
   courseBarOf,
-  courseBoxesOf,
   courseCardStandingOf,
-  courseFinishedOf,
   courseLessonsFactOf,
-  courseNotStartedOf,
+  goodShareOf,
+  learnersOf,
+  learnersWords,
+  listedCoursesOf,
+} from './course';
+import { checkFirstOf, courseBoxesOf, courseNotStartedOf, reviewMinutesWords } from './course-boxes';
+import {
   coursePageKeyOf,
-  courseProgressLineOf,
   courseSearchOf,
-  courseSectionsOf,
-  courseSquareOf,
   coursesSearchOf,
   filterCountsOf,
   foldedOf,
   foundWordsOf,
-  goodShareOf,
+  markedTextOf,
+  passesFilter,
+  searchQueryOf,
+  wordStartMatchOf,
+} from './course-search';
+import {
+  courseFinishedOf,
+  courseProgressLineOf,
+  courseSquareOf,
   groupHeadOf,
   groupSquaresCountOf,
   groupStandingOf,
   isPausedSquare,
-  isProjectCourse,
-  learnersOf,
-  learnersWords,
-  listedCoursesOf,
-  markedTextOf,
   mineBySlugOf,
-  passesFilter,
-  reviewMinutesWords,
-  searchQueryOf,
   squareHintOf,
   squareLabelOf,
-  topicLanguagesLineOf,
-  wordStartMatchOf,
-} from './course';
+} from './course-squares';
+import { courseSectionsOf, isProjectCourse, topicLanguagesLineOf } from './courses-sections';
 import { courseMarkdownPath, coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH } from './paths';
 
 const LONG_DASH = String.fromCodePoint(0x2014);

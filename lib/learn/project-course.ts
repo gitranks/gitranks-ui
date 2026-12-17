@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
-import type { LearnCourseProject } from './course';
-import { issuesCountTextOf } from './issues';
+import type { LearnCourseProject } from './course.types';
+import { issuesCountTextOf } from './issues-chips';
 import type { LearnCodeSource } from './lesson-page';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { languageNameOf } from '@/lib/workspace/learn-question';

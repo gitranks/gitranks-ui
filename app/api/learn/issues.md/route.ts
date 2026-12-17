@@ -1,8 +1,8 @@
 import { connection, type NextRequest } from 'next/server';
 
-import { isOwnView } from '@/lib/learn/issues';
 import { issuesNamesOf, loadIssuesListPublic, loadLearnFixes } from '@/lib/learn/issues.data';
 import { learnIssuesMarkdownResponse, markdownViewOf } from '@/lib/learn/issues-markdown';
+import { isOwnView } from '@/lib/learn/issues-view';
 
 /**
  * The Markdown copy of Issues and of a lesson's and a course's view of it, for agents: the proxy answers

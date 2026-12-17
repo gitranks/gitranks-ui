@@ -35,7 +35,8 @@ import {
   setLessonLast,
 } from '@/lib/learn/__fixtures__/lesson-page';
 import { ANSWER_KEPT_NOTE } from '@/lib/learn/kept-answer';
-import { learnLessonMarkdownPath, lessonMistakeHref } from '@/lib/learn/paths';
+import { lessonMistakeHref } from '@/lib/learn/learn-links';
+import { learnLessonMarkdownPath } from '@/lib/learn/paths';
 
 const noop = () => {};
 const saved = async () => true;

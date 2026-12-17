@@ -16,7 +16,8 @@ import {
   visitorRows,
 } from '@/lib/learn/__fixtures__/issues';
 import { passedFixes, tenOfMany } from '@/lib/learn/__fixtures__/real-projects';
-import type { IssuesAt, IssuesView, LearnFixes } from '@/lib/learn/issues';
+import type { LearnFixes } from '@/lib/learn/issues.types';
+import type { IssuesAt, IssuesView } from '@/lib/learn/issues-view';
 import type { LessonIssuesEmailState } from '@/lib/learn/lesson-issues-email';
 import { OPEN_NONE } from '@/lib/learn/real-projects';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
@@ -80,7 +81,7 @@ export const LEARN_REAL_PROJECTS_SCREENS: Screen[] = [
       'components/learn/issues/lesson-issues-email.tsx',
       'lib/learn/real-projects.ts',
       'lib/learn/lesson-issues-email.ts',
-      'lib/learn/issues.ts',
+      'lib/learn/issues-view.ts',
     ],
     states: [
       {

@@ -2,13 +2,6 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import type {
-  LearnCourse,
-  LearnCourseCard,
-  LearnCourseMineCard,
-  LearnLessonFixesListed,
-  LearnLessonListItem,
-} from './course';
 import { listedCoursesOf } from './course';
 import {
   LearnCourseDocument,
@@ -20,9 +13,18 @@ import {
   LearnProjectOpenIssuesDocument,
   LearnSetupLevelDocument,
 } from './course.documents';
+import type {
+  LearnCourse,
+  LearnCourseCard,
+  LearnCourseMineCard,
+  LearnLessonFixesListed,
+  LearnLessonListItem,
+} from './course.types';
 import type { LearnDepth } from './lesson-page';
 import { loadLearnCourseMine } from './lesson-page.data';
-import { isContentSlug, LEARN_COURSES_TAG, type LearnProject, learnCourseTag } from './paths';
+import type { LearnProject } from './project-paths';
+import { isContentSlug } from './route-parsers';
+import { LEARN_COURSES_TAG, learnCourseTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 

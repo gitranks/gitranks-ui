@@ -1,4 +1,6 @@
-import { type CourseBoxes, type LearnCourse, lessonsWords } from './course';
+import { lessonsWords } from './course';
+import type { LearnCourse } from './course.types';
+import type { CourseBoxes } from './course-boxes';
 import type { CoursesCompany } from './courses-interviews';
 
 /*

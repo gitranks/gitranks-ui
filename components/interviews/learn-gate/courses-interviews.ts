@@ -1,5 +1,5 @@
 import type { InterviewsForCourses } from '@/lib/interviews/types';
-import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course';
+import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews';
 
 /*

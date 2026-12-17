@@ -2,14 +2,11 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
 import { agentSetupLineOf } from '@/lib/contribute/mcp-docs';
 import { interviewsLlmsLinesOf } from '@/lib/interviews/llms-lines';
 import type { InterviewsHome } from '@/lib/interviews/types';
-import { isProjectCourse, type LearnCourseCard, PROJECT_SECTION } from '@/lib/learn/course';
+import type { LearnCourseCard } from '@/lib/learn/course.types';
+import { isProjectCourse, PROJECT_SECTION } from '@/lib/learn/courses-sections';
 import { LEARN_MAINTAINERS_PATH, LEARN_PATH } from '@/lib/learn/learn-path';
-import {
-  courseMarkdownHrefOf,
-  LEARN_COURSES_MARKDOWN_PATH,
-  LEARN_COURSES_PATH,
-  LEARN_LANDING_MARKDOWN_PATH,
-} from '@/lib/learn/paths';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH } from '@/lib/learn/paths';
+import { courseMarkdownHrefOf } from '@/lib/learn/project-paths';
 import {
   downloadsUnitOf,
   isDownloadsPending,

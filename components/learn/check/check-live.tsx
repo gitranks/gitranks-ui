@@ -45,17 +45,10 @@ import {
   toggledLessonOf,
 } from '@/lib/learn/check';
 import { answerLearnCheckAction, saveLearnKnownAction, stopLearnCheckAction } from '@/lib/learn/check.actions';
-import type { LearnCourse, LearnCourseMine } from '@/lib/learn/course';
+import type { LearnCourse, LearnCourseMine } from '@/lib/learn/course.types';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import {
-  checkPath,
-  coursePath,
-  LEARN_COURSES_PATH,
-  learnCheckMinePath,
-  learnCourseMinePath,
-  learnKnownPath,
-  learnLessonPath,
-} from '@/lib/learn/paths';
+import { learnCheckMinePath, learnCourseMinePath } from '@/lib/learn/mine-paths';
+import { checkPath, coursePath, LEARN_COURSES_PATH, learnKnownPath, learnLessonPath } from '@/lib/learn/paths';
 import { MainLanguageContext, useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { hasSessionHint } from '@/lib/session-hint';

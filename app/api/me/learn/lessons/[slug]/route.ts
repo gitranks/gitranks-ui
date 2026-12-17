@@ -4,7 +4,7 @@ import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 import { loadLearnLessonMine } from '@/lib/learn/lesson-page.data';
-import { MAIN_LANGUAGE_QUERY } from '@/lib/learn/paths';
+import { MAIN_LANGUAGE_QUERY } from '@/lib/learn/mine-paths';
 import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
 
 /**

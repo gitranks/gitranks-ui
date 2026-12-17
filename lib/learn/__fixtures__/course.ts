@@ -5,7 +5,7 @@ import type {
   LearnCourseMine,
   LearnCourseMineCard,
   LearnLessonListItem,
-} from '../course';
+} from '../course.types';
 import type { LearnCourseGroup, LearnDepth, LearnLessonLevel } from '../lesson-page';
 
 /*

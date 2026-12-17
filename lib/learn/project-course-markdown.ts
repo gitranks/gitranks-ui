@@ -3,7 +3,8 @@ import 'server-only';
 import { loadLearnProjectOpenIssues } from './course.data';
 import { courseMarkdownResponse } from './course-markdown-response';
 import { loadProjectCourseShareState } from './course-share.data';
-import { learnProjectRouteOfSegments, projectOfRoute } from './paths';
+import { projectOfRoute } from './project-paths';
+import { learnProjectRouteOfSegments } from './route-parsers';
 
 /**
  * A project course's Markdown copy by its address's segments (`owner`, `name`, or `login`): the course's copy with its

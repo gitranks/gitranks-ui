@@ -6,8 +6,8 @@ import { coursesInterviewsOf } from '@/components/interviews/learn-gate/courses-
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
 import { INTERVIEWS_NO_STORE, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 import { loadInterviewsForCourses } from '@/lib/interviews/learn.data';
-import type { LearnCourse } from '@/lib/learn/course';
 import { loadLearnCourse } from '@/lib/learn/course.data';
+import type { LearnCourse } from '@/lib/learn/course.types';
 
 /**
  * What the list of all courses shows of Interviews, for a person Interviews is open to, read in the browser after the

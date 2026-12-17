@@ -5,7 +5,7 @@ import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
 import type { LearnActionError } from '@/lib/learn/learn-action';
-import { LEARN_PREFERENCES_PATH } from '@/lib/learn/paths';
+import { LEARN_PREFERENCES_PATH } from '@/lib/learn/learn-links';
 import {
   levelHintOf,
   MAIN_LANGUAGE_HINT,

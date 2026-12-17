@@ -6,21 +6,12 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { type IssuesLayer, IssuesScreen } from '@/components/learn/issues/issues-screen';
 import { useLessonIssuesEmail } from '@/components/learn/issues/lesson-issues-email';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';
-import {
-  bareRowOf,
-  emailCoverOf,
-  type IssuesAt,
-  type IssuesList,
-  type IssuesNames,
-  type IssuesView,
-  isOwnView,
-  issuesEmailStateOf,
-  issuesEndOf,
-  issuesListOf,
-  issuesMinePathOf,
-  rowsAfterSkip,
-} from '@/lib/learn/issues';
 import { setLearnIssuesEmailAction } from '@/lib/learn/issues.actions';
+import type { IssuesList } from '@/lib/learn/issues.types';
+import type { IssuesNames } from '@/lib/learn/issues-chips';
+import { emailCoverOf, issuesEmailStateOf, issuesEndOf } from '@/lib/learn/issues-ends';
+import { bareRowOf, issuesListOf, rowsAfterSkip } from '@/lib/learn/issues-read';
+import { type IssuesAt, type IssuesView, isOwnView, issuesMinePathOf } from '@/lib/learn/issues-view';
 import { learnSignFrom } from '@/lib/learn/learn-sign';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { readPassedFixes } from '@/lib/learn/real-projects';

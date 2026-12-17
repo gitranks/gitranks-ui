@@ -27,13 +27,9 @@ import {
 } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
 import type { LearnCourseLessonMine } from '@/lib/learn/lesson-page.documents';
-import {
-  courseHrefOf,
-  learnCourseMinePath,
-  learnLessonPath,
-  learnLessonRealMinePath,
-  learnLessonSidePath,
-} from '@/lib/learn/paths';
+import { learnCourseMinePath, learnLessonRealMinePath, learnLessonSidePath } from '@/lib/learn/mine-paths';
+import { learnLessonPath } from '@/lib/learn/paths';
+import { courseHrefOf } from '@/lib/learn/project-paths';
 import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';

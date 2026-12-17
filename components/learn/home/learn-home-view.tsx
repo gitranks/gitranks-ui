@@ -19,7 +19,7 @@ import {
   Title,
 } from '@/components/workspace/home-box';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
-import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course';
+import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course.types';
 import {
   dueLineOf,
   dueTitleOf,
@@ -39,7 +39,6 @@ import {
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { learnTodayIn } from '@/lib/learn/my-progress';
 import {
-  courseHrefOf,
   coursePath,
   LEARN_COURSES_PATH,
   LEARN_ISSUES_PATH,
@@ -49,6 +48,7 @@ import {
   learnLessonPath,
 } from '@/lib/learn/paths';
 import { projectLanguageOf } from '@/lib/learn/project-course';
+import { courseHrefOf } from '@/lib/learn/project-paths';
 import {
   fixBoxIssuesLineOf,
   fixBoxWordsOf,

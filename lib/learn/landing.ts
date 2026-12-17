@@ -1,8 +1,11 @@
-import { type CourseSection, courseSectionsOf, type LearnCourseCard, lessonsWords } from './course';
+import { lessonsWords } from './course';
+import type { CourseSection, LearnCourseCard } from './course.types';
 import { type CourseInLine, landingCoursesLineOf } from './courses-line';
+import { courseSectionsOf } from './courses-sections';
 import { LEARN_MAINTAINERS_PATH } from './learn-path';
 import type { LearnLesson } from './lesson-page';
-import { courseMarkdownHrefOf, LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_HOME_PATH } from './paths';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_HOME_PATH } from './paths';
+import { courseMarkdownHrefOf } from './project-paths';
 import { lessonPlainTextOf } from './seo/lesson';
 import { clipText } from '@/lib/seo/clip-text';
 import { absoluteUrl } from '@/lib/seo/site';

@@ -1,4 +1,4 @@
-import type { LearnCourseCard, LearnCourseKind } from '@/lib/learn/course';
+import type { LearnCourseCard, LearnCourseKind } from '@/lib/learn/course.types';
 import type { LearnDepth, LearnLessonLevel } from '@/lib/learn/lesson-page';
 import type { LearnFixMade, LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
 

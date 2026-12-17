@@ -8,8 +8,10 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState, useTransit
 import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
-import { emailOnLineOf, type IssuesList, type IssuesView } from '@/lib/learn/issues';
 import { setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
+import type { IssuesList } from '@/lib/learn/issues.types';
+import { emailOnLineOf } from '@/lib/learn/issues-ends';
+import type { IssuesView } from '@/lib/learn/issues-view';
 import {
   LESSON_ISSUES_EMAIL_LABEL,
   LESSON_ISSUES_EMAIL_LINE,

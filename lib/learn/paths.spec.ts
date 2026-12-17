@@ -1,51 +1,57 @@
 import { describe, expect, it } from 'vitest';
 
+import { fromLearn, LEARN_PULL_REQUESTS_PATH, LEARN_SETTINGS_PATH } from './learn-links';
+import {
+  LEARN_COURSES_MINE_PATH,
+  learnCheckMinePath,
+  learnCourseMinePath,
+  learnFixMarksPath,
+  learnLessonMinePath,
+  learnReviewMinePath,
+} from './mine-paths';
 import {
   checkPath,
-  checkRouteOf,
   coursePath,
-  courseRouteOf,
-  fromLearn,
-  isContentSlug,
-  isLearnTag,
   LEARN_COURSES_CARD_PATH,
-  LEARN_COURSES_MINE_PATH,
-  LEARN_FIXES_TAG,
-  LEARN_PULL_REQUESTS_PATH,
-  LEARN_SETTINGS_PATH,
-  learnCheckMinePath,
   learnCourseCardPath,
   learnCourseGonePath,
-  learnCourseMarkdownRouteOf,
-  learnCourseMinePath,
   learnCourseRealWorldPath,
-  learnCourseTag,
-  learnEntityTag,
   learnFactCardPath,
-  learnFixMarksPath,
   learnFixPath,
-  learnFixTag,
-  learnFixTagOf,
-  learnFixViewOf,
-  learnIssuesMarkdownRouteOf,
   learnKnownPath,
   learnLessonCardPath,
   learnLessonGonePath,
   learnLessonMarkdownPath,
-  learnLessonMarkdownRouteOf,
-  learnLessonMinePath,
   learnLessonPath,
   learnLessonRealWorldPath,
-  learnLessonTag,
+  learnReviewPath,
+  markdownPathOf,
+} from './paths';
+import {
   learnProjectCourseCardPath,
   learnProjectCourseMarkdownPath,
   learnProjectCoursePath,
   learnProjectIssuesPath,
-  learnReviewMinePath,
-  learnReviewPath,
-  markdownPathOf,
+} from './project-paths';
+import {
+  checkRouteOf,
+  courseRouteOf,
+  isContentSlug,
+  learnCourseMarkdownRouteOf,
+  learnFixViewOf,
+  learnIssuesMarkdownRouteOf,
+  learnLessonMarkdownRouteOf,
   realProjectsRouteOf,
-} from './paths';
+} from './route-parsers';
+import {
+  isLearnTag,
+  LEARN_FIXES_TAG,
+  learnCourseTag,
+  learnEntityTag,
+  learnFixTag,
+  learnFixTagOf,
+  learnLessonTag,
+} from './tags';
 
 describe("Learn's addresses", () => {
   it('builds a course, a check and a lesson by their slugs, encoded', () => {

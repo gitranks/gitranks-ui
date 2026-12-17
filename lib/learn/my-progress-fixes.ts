@@ -1,9 +1,11 @@
 import type { Route } from 'next';
 
 import { countWords } from './course';
-import { ISSUES_VIEW, issuesHrefOf, type LearnIssueLesson } from './issues';
+import type { LearnIssueLesson } from './issues.types';
+import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
+import { fromLearn } from './learn-links';
 import { learnDayOfDate, shortDayWords } from './my-progress';
-import { fromLearn, learnFixPath, learnFixWalkthroughPath } from './paths';
+import { learnFixPath, learnFixWalkthroughPath } from './paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { pullRequestPath } from '@/lib/workspace/paths';
 

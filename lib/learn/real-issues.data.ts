@@ -1,8 +1,7 @@
 import 'server-only';
 
-import type { LearnFixes } from './issues';
 import { fixesCached } from './issues.data';
-import { isContentSlug } from './paths';
+import type { LearnFixes } from './issues.types';
 import {
   type HomeReal,
   homeIssuesEmailOf,
@@ -20,6 +19,7 @@ import {
   LessonRealDocument,
   RealIssuesListDocument,
 } from './real-issues.documents';
+import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { withBlockedWalkthrough } from '@/lib/workspace/blocked-walkthrough';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';

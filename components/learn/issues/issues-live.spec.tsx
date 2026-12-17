@@ -17,7 +17,7 @@ const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { ADDRESS_READ_GAP_MS, IssuesLive, readIssuesMine } = await import('./issues-live');
-const { ISSUES_VIEW } = await import('@/lib/learn/issues');
+const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');
 const { learnFixes, listNone, personalList, views, visitorRows } = await import('@/lib/learn/__fixtures__/issues');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

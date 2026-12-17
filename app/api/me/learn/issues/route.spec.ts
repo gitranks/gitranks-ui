@@ -25,7 +25,7 @@ vi.mock('@/lib/workspace/contribute.data', () => ({ loadContributeSetupState }))
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 const { personalList } = await import('@/lib/learn/__fixtures__/issues');
-const { ISSUES_VIEW } = await import('@/lib/learn/issues');
+const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');
 
 const get = (query = '') => GET(new NextRequest(`https://gitranks.com/api/me/learn/issues${query}`));
 const signIn = (error?: string) => {

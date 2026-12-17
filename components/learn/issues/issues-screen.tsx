@@ -19,33 +19,30 @@ import { type FixesLayer, RealProjectsScreen } from '@/components/learn/issues/r
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
+import type { IssuesList, IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import { type IssuesNames, issuesBackOf, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';
 import {
   FIXES_EMPTY,
   ISSUES_FAILED,
   ISSUES_TITLE,
   ISSUES_UNAVAILABLE,
-  type IssuesAt,
-  type IssuesList,
-  type IssuesNames,
-  type IssuesRow,
-  type IssuesView,
-  isOwnView,
-  issuesBackOf,
-  issuesChipsOf,
   issuesEmailStateOf,
   issuesEndOf,
+  VISITOR_NOTE,
+  visitorEndOf,
+} from '@/lib/learn/issues-ends';
+import { rowLessonOf } from '@/lib/learn/issues-read';
+import {
+  type IssuesAt,
+  type IssuesView,
+  isOwnView,
   issuesHrefOf,
   issuesMarkdownPathOf,
   issuesPublicInputOf,
-  issuesSwitchesOf,
   issuesViewQueryOf,
-  type LearnFixes,
-  rowLessonOf,
   unchippedOf,
-  VISITOR_NOTE,
-  visitorEndOf,
-} from '@/lib/learn/issues';
-import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
+} from '@/lib/learn/issues-view';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { LEARN_MASKED_LINE, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { issuesNames, views } from '../__fixtures__/issues';
-import { ISSUES_VIEW } from '../issues';
+import { ISSUES_VIEW } from '../issues-view';
 import { learnIssuesMetadata } from './issues';
 
 describe("Issues' metadata", () => {

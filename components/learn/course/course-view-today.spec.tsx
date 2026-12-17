@@ -16,7 +16,7 @@ import {
   otherCourses,
   progressMine,
 } from '@/lib/learn/__fixtures__/course';
-import type { LearnCourse } from '@/lib/learn/course';
+import type { LearnCourse } from '@/lib/learn/course.types';
 
 /*
  * A course's page without Interviews' part, as a visitor and a learner get it while Interviews is closed: the stored

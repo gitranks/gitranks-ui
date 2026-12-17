@@ -12,7 +12,7 @@ import {
   views,
   visitorRows,
 } from '@/lib/learn/__fixtures__/issues';
-import { ISSUES_VIEW, type IssuesAt, type IssuesView } from '@/lib/learn/issues';
+import { ISSUES_VIEW, type IssuesAt, type IssuesView } from '@/lib/learn/issues-view';
 
 /**
  * Issues (Learn's lists of real issues to learn from), from fixtures, in every state. Held back from the export
@@ -23,7 +23,7 @@ const SOURCES = [
   'components/learn/issues/issues-screen.tsx',
   'components/learn/issues/issues-parts.tsx',
   'components/learn/issues/issues-live.tsx',
-  'lib/learn/issues.ts',
+  'lib/learn/issues-view.ts',
 ];
 
 const draw = (view: IssuesView, layer: IssuesLayer, at: IssuesAt = 'issues') => (

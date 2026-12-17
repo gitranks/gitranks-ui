@@ -10,24 +10,20 @@ import { type CourseLessonsView, CourseList, CourseSquares, CourseToolbar } from
 import { CourseLegend } from './course-marks';
 import { ProjectFoot } from './project-course-parts';
 import { useCoursePageKeys } from './use-course-keys';
+import { lessonsWords } from '@/lib/learn/course';
+import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
+import { type CoursePerson, courseBoxesOf } from '@/lib/learn/course-boxes';
+import { type CourseCompanyOwn, type CourseInterviews, companyPlansBoxesOf } from '@/lib/learn/course-interviews';
 import {
   type CourseFilter,
-  type CoursePerson,
-  courseBoxesOf,
   courseSearchOf,
-  courseSquareOf,
   filterCountsOf,
-  type LearnCourse,
-  type LearnCourseCard,
-  type LearnCourseMine,
-  lessonsWords,
-  mineBySlugOf,
   passesFilter,
   searchQueryOf,
-} from '@/lib/learn/course';
-import { type CourseCompanyOwn, type CourseInterviews, companyPlansBoxesOf } from '@/lib/learn/course-interviews';
+} from '@/lib/learn/course-search';
+import { courseSquareOf, mineBySlugOf } from '@/lib/learn/course-squares';
 import type { LearnGroupLesson } from '@/lib/learn/lesson-page';
-import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/paths';
+import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/project-paths';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 

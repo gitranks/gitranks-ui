@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { isContentSlug } from './paths';
 import type { ReviewNext, ReviewSide } from './review';
 import { LearnCourseNextDocument, LearnHomeNextDocument, LearnReviewDocument } from './review.documents';
+import { isContentSlug } from './route-parsers';
 import { loadLearnMainLanguage } from './setup.data';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { plainCodeOf } from '@/lib/workspace/code-tokens';

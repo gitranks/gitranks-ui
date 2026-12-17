@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import type { LearnCourse } from '@/lib/learn/course';
+import type { LearnCourse } from '@/lib/learn/course.types';
 import {
   type CardFigure,
   COURSES_CARD_ADDRESS,

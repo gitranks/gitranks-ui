@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { learnFixTag } from './paths';
+import { learnFixTag } from './tags';
 import {
   type FixMine,
   fixMineOf,

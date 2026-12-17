@@ -18,7 +18,7 @@ import {
   similarBecauseOf,
   walkthroughCardOf,
 } from '@/lib/learn/fix-page';
-import { learnFixMarksPath } from '@/lib/learn/paths';
+import { learnFixMarksPath } from '@/lib/learn/mine-paths';
 import { hasSessionHint } from '@/lib/session-hint';
 import { cn } from '@/lib/utils';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';

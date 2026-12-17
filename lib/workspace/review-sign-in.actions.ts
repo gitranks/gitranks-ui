@@ -6,7 +6,7 @@ import { type ContributeActionResult, REVIEW_SIGN_IN_REFUSALS, reviewSignInError
 import { isSafeRedirect, REVIEW_PASSWORD_MAX, REVIEW_USERNAME_MAX, requestIdOf } from '@/lib/workspace/oauth-consent';
 
 /*
- * Apart from `actions.ts` on purpose: every action there runs as the session's user, and this one never has a session.
+ * Apart from the workspace `*.actions.ts` files on purpose: every action there runs as the session's user, and this one never has a session.
  */
 
 /**

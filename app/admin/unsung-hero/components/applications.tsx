@@ -29,8 +29,6 @@ export function scheduleSubjectOf(row: HeroApplicationRow): HeroCandidate | null
     position: 0,
     repo: { githubId: row.repo.githubId, nameWithOwner: row.repo.nameWithOwner, createdAt: null },
     package: row.package,
-    weeklyDownloads: 0,
-    downloadsRank: 0,
     downloads: row.downloads ?? null,
     downloadsPer: row.downloadsPer ?? null,
     dependents: row.dependents,

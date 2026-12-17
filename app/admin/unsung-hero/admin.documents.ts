@@ -36,7 +36,7 @@ const SLOT = `
 const LIVE_CHECK = `
   at outcome package { ${PACKAGE} } nameWithOwner githubStars isFork isArchived licenseSpdx pushedAt
   ownerLogin ownerType ownerFollowers firstName hasEmail advisories advisoriesIncomplete
-  lookupAnswered linked weeklyDownloads downloads downloadsPer dependents optedOut
+  lookupAnswered linked downloads downloadsPer dependents optedOut
   misses { ${MISS} }
   refusals refusalsWithoutHeadsUp
 `;
@@ -71,7 +71,7 @@ export const UnsungHeroAdminDocument = doc<{ unsungHeroAdmin: HeroBoard | null }
         position
         repo { githubId nameWithOwner createdAt }
         package { ${PACKAGE} }
-        weeklyDownloads downloadsRank downloads downloadsPer rank rankBy dependents stars pushedAt
+        downloads downloadsPer rank rankBy dependents stars pushedAt
         owner { githubId login type followers hasEmail }
         score
         misses { ${MISS} }

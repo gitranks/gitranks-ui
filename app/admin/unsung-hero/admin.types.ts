@@ -141,7 +141,6 @@ export type HeroLiveCheck = HeroDownloads & {
   advisoriesIncomplete: boolean;
   lookupAnswered: boolean;
   linked: boolean | null;
-  weeklyDownloads: number | null;
   dependents: number | null;
   optedOut: boolean;
   misses: HeroMiss[];
@@ -155,8 +154,6 @@ export type HeroCandidate = HeroDownloads & {
   position: number;
   repo: HeroRepo;
   package: HeroPackage;
-  weeklyDownloads: number;
-  downloadsRank: number;
   /** The place in the ranking its registry's list is read by: `DOWNLOADS`, or `DEPENDENTS` for Maven and Go. */
   rank?: number;
   rankBy?: string;

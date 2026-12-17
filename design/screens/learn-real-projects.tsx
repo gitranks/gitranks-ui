@@ -81,7 +81,7 @@ export const LEARN_REAL_PROJECTS_SCREENS: Screen[] = [
       'components/learn/issues/lesson-issues-email.tsx',
       'lib/learn/real-projects.ts',
       'lib/learn/lesson-issues-email.ts',
-      'lib/learn/issues.ts',
+      'lib/learn/issues-view.ts',
     ],
     states: [
       {

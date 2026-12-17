@@ -23,7 +23,7 @@ const SOURCES = [
   'components/learn/issues/issues-screen.tsx',
   'components/learn/issues/issues-parts.tsx',
   'components/learn/issues/issues-live.tsx',
-  'lib/learn/issues.ts',
+  'lib/learn/issues-view.ts',
 ];
 
 const draw = (view: IssuesView, layer: IssuesLayer, at: IssuesAt = 'issues') => (

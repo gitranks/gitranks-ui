@@ -723,10 +723,9 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
         : read;
     const extra = (await followUps)?.contributeAttempt;
     const reason = (await reviewReason)?.contributeAttempt;
+    // Why autopilot left it for the review, and when it became ready (the ready cards' order and wait run from it).
     const withFollowUps = withFields(
-      reason?.attemptId === contributeAttempt.attemptId && reason.reviewReason !== undefined
-        ? { ...contributeAttempt, reviewReason: reason.reviewReason }
-        : contributeAttempt,
+      reason?.attemptId === contributeAttempt.attemptId ? withFields(contributeAttempt, reason) : contributeAttempt,
       extra?.attemptId === contributeAttempt.attemptId ? extra : undefined,
     );
     const flowRead = (await flow)?.contributeAttempt;

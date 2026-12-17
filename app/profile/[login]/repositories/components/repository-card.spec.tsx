@@ -71,9 +71,12 @@ describe('RepositoryCard', () => {
   // A client component draws contribution cards during prerender, where reading the clock fails the build.
   it("never reads the clock for a contribution's card", () => {
     const now = vi.spyOn(Date, 'now');
-    renderToStaticMarkup(<RepositoryCard type="contribution" repository={repository(10) as unknown as Repository} />);
-    expect(now).not.toHaveBeenCalled();
-    now.mockRestore();
+    try {
+      renderToStaticMarkup(<RepositoryCard type="contribution" repository={repository(10) as unknown as Repository} />);
+      expect(now).not.toHaveBeenCalled();
+    } finally {
+      now.mockRestore();
+    }
   });
 
   describe('dates', () => {

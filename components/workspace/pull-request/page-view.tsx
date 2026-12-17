@@ -43,7 +43,7 @@ import {
   setReplyAction,
 } from '@/lib/workspace/pull-request.actions';
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
-import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
+import { type BoxEnding, PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
 import type { PullRequestBox as Box, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 import { useFastChanges } from '@/lib/workspace/use-changes';
 
@@ -115,6 +115,7 @@ export function PullRequestPageView({
   maintainers,
   takeDown,
   walkthroughBlocked = null,
+  ending = null,
 }: {
   page: PullRequestPage;
   now: Date;
@@ -133,6 +134,8 @@ export function PullRequestPageView({
   takeDown?: ReactNode;
   /** A walkthrough of an older version waits for another pass by the person's agent, read apart. */
   walkthroughBlocked?: { reason: string | null } | null;
+  /** How the first attempt ended, or why its last send came back to the review, read apart (`endingOf`). */
+  ending?: BoxEnding | null;
 }) {
   const router = useRouter();
   // The page a call answered, kept until the next read of the page arrives.
@@ -275,6 +278,7 @@ export function PullRequestPageView({
         agent={page.agent}
         stoppedAtLimit={page.stoppedAtLimit}
         walkthroughBlocked={blocked}
+        ending={ending}
         pending={pending || grant.pending}
         enterKey={!formShown}
         {...presses}

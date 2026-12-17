@@ -15,6 +15,7 @@ import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
 import {
   type BoxAction,
   type BoxActionId,
+  type BoxEnding,
   boxOf,
   boxRoundOf,
   OUTCOME_WORDS,
@@ -45,6 +46,8 @@ export type PullRequestBoxProps = PullRequestBoxPresses & {
   stoppedAtLimit?: boolean;
   /** A walkthrough of an older version waits for another pass by the person's agent: why, when known. */
   walkthroughBlocked?: { reason: string | null; sendBack?: WalkthroughSendBack } | null;
+  /** How the first attempt ended, or why its last send came back to the review (`endingOf`). */
+  ending?: BoxEnding | null;
   /** A press went through and waits for the API: the buttons wait. */
   pending?: boolean;
   /** Enter does the main action (the page's one Enter key); a round's send takes Ctrl + Enter, as Approve does. */
@@ -194,12 +197,13 @@ export function PullRequestBox({
   agent,
   stoppedAtLimit = false,
   walkthroughBlocked = null,
+  ending = null,
   pending = false,
   enterKey = true,
   initialMoreOpen = false,
   ...presses
 }: PullRequestBoxProps) {
-  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked });
+  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending });
   const shown = shownOf(words.actions, { page, links, ...presses });
   const actions = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLElement>(null);

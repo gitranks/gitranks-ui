@@ -19,6 +19,7 @@ import {
   boxOf,
   changeCardOf,
   checkChipsOf,
+  endingOf,
   notNeededLineOf,
   onDayOf,
   onlyYouWordsOf,
@@ -374,5 +375,57 @@ describe('the box', () => {
       ...['cla', 'dco', 'conversation', 'title', 'github', 'bot_blocked', 'replies_failed'].map(prOnlyYouPage),
     ];
     for (const page of pages) expect(JSON.stringify(box(page))).not.toContain('—');
+  });
+});
+
+describe('how a fix ended, read from its first attempt', () => {
+  const attempt = {
+    kind: 'FIRST',
+    runner: 'MCP',
+    state: 'STOPPED',
+    endReason: null,
+    endDetail: null,
+    submit: null,
+  } as unknown as Parameters<typeof endingOf>[0];
+  const note = 'Your fork has no develop branch. Add it, then approve again here.';
+
+  it('a submission GitHub refused says so, with our note, and never blames the agent', () => {
+    const ending = endingOf({
+      ...attempt,
+      endReason: 'SUBMIT_FAILED',
+      endDetail: 'forbidden',
+      submit: { lastError: { reason: 'forbidden', note, at: '2026-12-01T00:00:00Z' } },
+    } as never);
+    expect(ending).toEqual({ kind: 'submit_failed', text: note });
+    const words = boxOf(prEnds.stoppedEarly, { now: PR_NOW, ending });
+    expect(words.title).toBe('The pull request could not be opened');
+    expect(words.text).toBe(note);
+    expect(words.title).not.toMatch(/agent/);
+    // Without its note: still GitHub's refusal, not the agent's stop.
+    expect(endingOf({ ...attempt, endReason: 'SUBMIT_FAILED' } as never)?.text).toMatch(/GitHub refused/);
+  });
+
+  it('a review that ran out is not "you discarded"; it names the wait', () => {
+    const ending = endingOf({ ...attempt, state: 'DISCARDED', endReason: 'REVIEW_EXPIRED' } as never);
+    expect(ending?.kind).toBe('expired');
+    const words = boxOf(prEnds.discarded, { now: PR_NOW, ending });
+    expect(words.title).toBe('The review ended before the pull request was sent');
+    expect(words.text).toMatch(/^It waited 48 hours for a review/);
+    expect(box(prEnds.discarded).title).toBe('You discarded this fix');
+  });
+
+  it('a send that came back to the review says why, and offers to send it again', () => {
+    const ending = endingOf({
+      ...attempt,
+      state: 'REVIEW',
+      submit: { lastError: { reason: 'fork_base_missing', note, at: '2026-12-01T00:00:00Z' } },
+    } as never);
+    expect(ending).toEqual({ kind: 'bounced', text: note });
+    const words = boxOf(prStages.approve, { now: PR_NOW, ending });
+    expect(words.title).toBe('Your last send did not open the pull request');
+    expect(words.text).toContain(note);
+    expect(words.actions.map((action) => action.id)).toEqual(['approve']);
+    // A review with no failed send is the plain box.
+    expect(endingOf({ ...attempt, state: 'REVIEW' } as never)).toBeNull();
   });
 });

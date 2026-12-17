@@ -13,8 +13,8 @@ import {
   WORKSPACE_PATHS,
 } from '@/lib/workspace/paths';
 
-/** Contribute's pages open to every visitor, linked from each other's foot. */
-export type PublicPage = 'landing' | 'maintainers' | 'mcp' | 'faq' | 'terms';
+/** Contribute's pages open to every visitor, linked from each other's foot (all but `continue`, which agents link). */
+export type PublicPage = 'landing' | 'maintainers' | 'mcp' | 'faq' | 'terms' | 'continue';
 
 /** The pages a foot may link: Contribute's own, and Learn's landing from a page about both products. */
 type FootPage = PublicPage | 'learn';

@@ -422,8 +422,8 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
   // Contribute is open only to signed-in users the API lets in; everyone else gets a real 404, never kept by a shared
   // cache (it would be served to someone who is let in). The page for maintainers and the agent sign-in's consent page
   // (which tells a visitor off the preview so itself) are open to everyone, and once
-  // Contribute is launched so are the landing, the MCP docs, the questions and the steps of Contribute's flow, to
-  // visitors without a session too.
+  // Contribute is launched so are the landing, the MCP docs, the questions, the page for a client with no terminal and
+  // the steps of Contribute's flow, to visitors without a session too.
   // A fair-use message's answer page is what its email and the user's agent link, often opened where the user is not
   // signed in: asked about as the pages under `/my` are (below), never with Contribute's 404 for visitors.
   const answerPage = isFairUseAnswerPath(pathname);

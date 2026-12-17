@@ -161,6 +161,12 @@ export const MCP_DOCS_PATH = '/contribute/mcp' as Route;
 /** The questions people ask before they start. Everyone's once launched. */
 export const FAQ_PATH = '/contribute/faq' as Route;
 
+/**
+ * For a person whose client has no terminal (ChatGPT, claude.ai in the browser): what fixing an issue needs, how to add
+ * GitRanks to Claude Code or Codex, and the prompt to go on with. Everyone's once launched; agents link it.
+ */
+export const CONTINUE_PATH = '/contribute/continue' as Route;
+
 /** How Contribute works: the landing for anyone, members too (a member's `/contribute` is the Contribute tab). */
 export const ABOUT_PATH = '/contribute/about' as Route;
 
@@ -188,21 +194,25 @@ export const isContributeFlowPath = (pathname: string): boolean =>
 
 /**
  * Whether the path is a page every visitor sees once Contribute is launched: the landing and how Contribute works, the
- * MCP docs, the questions and the steps of Contribute's flow, in any spelling the router reads as them. Until then only the preview list sees
- * them.
+ * MCP docs, the questions, the page for a client with no terminal and the steps of Contribute's flow, in any spelling
+ * the router reads as them. Until then only the preview list sees them.
  */
 export const isOpenAtLaunchPath = (pathname: string): boolean =>
   isLandingPath(pathname) ||
   isContributeFlowPath(pathname) ||
-  decodedMatches(pathname, /^\/+contribute\/+(?:about|mcp|faq|agents\.md)\/?$/i);
+  decodedMatches(pathname, /^\/+contribute\/+(?:about|mcp|faq|continue|agents\.md)\/?$/i);
 
 /**
  * Whether the path is one of the pages about Contribute or Learn rather than the user's workspace, which show no tabs:
- * how Contribute works, Contribute's maintainers page and its report page, the ledger, the MCP docs, the questions and
- * the agent sign-in's consent page; the steps of Contribute's flow; how Learn works, and a lesson's page.
+ * how Contribute works, Contribute's maintainers page and its report page, the ledger, the MCP docs, the questions, the
+ * page for a client with no terminal and the agent sign-in's consent page; the steps of Contribute's flow; how Learn
+ * works, and a lesson's page.
  */
 export const isTablessPath = (pathname: string): boolean =>
-  decodedMatches(pathname, /^\/+contribute\/+(?:about|maintainers(?:\/+report)?|ledger|mcp|faq|authorize)\/?$/i) ||
+  decodedMatches(
+    pathname,
+    /^\/+contribute\/+(?:about|maintainers(?:\/+report)?|ledger|mcp|faq|continue|authorize)\/?$/i,
+  ) ||
   isContributeFlowPath(pathname) ||
   decodedMatches(pathname, /^\/+learn\/+about\/?$/i) ||
   decodedMatches(pathname, /^\/+learn\/+lessons\/+[^/\\]+(?:[/\\].*)?$/i);

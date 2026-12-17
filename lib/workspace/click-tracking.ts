@@ -65,6 +65,8 @@ export const CONTRIBUTE_SOURCES = [
   'contribute_finish_setup',
   /** The Contribute sign set from the browser, on Your first issue: reported once it is set, never clicked. */
   'contribute_setup_marked',
+  /** Copy the prompt on the page for a client with no terminal. */
+  'contribute_continue_copy',
   /**
    * Copy the prompt that asks the own agent for an issue: on Contribute home and on Your first issue; on an issue held in
    * full, the prompt that names that issue (by its button or Enter).
@@ -114,6 +116,7 @@ const INSIDE_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'contribute_home_copy',
   'contribute_flow_copy',
   'contribute_issue_copy',
+  'contribute_continue_copy',
 ]);
 
 /**
@@ -126,6 +129,7 @@ const STEP_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'contribute_home_copy',
   'contribute_flow_copy',
   'contribute_issue_copy',
+  'contribute_continue_copy',
   'contribute_approve',
   'contribute_github_grant',
 ]);

@@ -26,7 +26,7 @@ import {
   replaceToken,
   unusedTokenOf,
 } from '@/lib/workspace/agent-connect';
-import type { ContributeSource } from '@/lib/workspace/click-tracking';
+import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
@@ -324,6 +324,7 @@ export function AgentConnectView({
         href={GETTING_IN_PATHS.contributeStart}
         prefetch={false}
         className="font-semibold text-link hover:underline"
+        {...contributeSource('contribute_finish_setup')}
       >
         finish setting up
       </Link>
@@ -350,7 +351,11 @@ export function AgentConnectView({
       </p>
       <div className="flex flex-wrap gap-2">
         <Button asChild className={INSTALL_BUTTON_CLASS}>
-          <Link href={finishSetup ? GETTING_IN_PATHS.contributeStart : WORKSPACE_PATHS.contribute} prefetch={false}>
+          <Link
+            href={finishSetup ? GETTING_IN_PATHS.contributeStart : WORKSPACE_PATHS.contribute}
+            prefetch={false}
+            {...(finishSetup ? contributeSource('contribute_finish_setup') : {})}
+          >
             {finishSetup ? 'Finish setting up' : 'Go to Contribute'}
           </Link>
         </Button>

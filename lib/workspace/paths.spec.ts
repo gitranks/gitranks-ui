@@ -122,6 +122,7 @@ describe('which pages are which', () => {
       '/contribute/ledger',
       '/contribute/mcp',
       '/contribute/faq',
+      '/contribute/continue',
       '/contribute/authorize',
       '/contribute/start',
       '/contribute/start/agent/own',

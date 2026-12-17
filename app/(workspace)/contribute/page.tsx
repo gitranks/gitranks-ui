@@ -17,7 +17,7 @@ import { pageMetadata } from '@/lib/seo/page-metadata';
 import { loadAttempts, loadContribute, loadProviderInterests } from '@/lib/workspace/contribute.data';
 import { contributeHomeOf } from '@/lib/workspace/contribute-state';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { hasAnyAttempt } from '@/lib/workspace/getting-in';
+import { connectedLandingOf, hasAnyAttempt } from '@/lib/workspace/getting-in';
 import { issuePageCarriedOf } from '@/lib/workspace/masked-issue';
 import { AGENTS_DOC_PATH, GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
@@ -41,8 +41,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Contribute's home: the landing until the user is onboarded, then Contribute home. The landing is the page search
- * engines get.
+ * Contribute's home: the landing until the user is onboarded, then Contribute home; a signed-in person connected but
+ * without the sign goes on to Your first issue. The landing is the page search engines get.
  */
 export default function ContributeHomePage({ searchParams }: PageProps<'/contribute'>) {
   return (
@@ -85,6 +85,9 @@ async function ContributeHome({ searchParams }: Pick<PageProps<'/contribute'>, '
     // An old address's filters (`kind`, `size`, `language`) are left in it: nothing reads them.
     return <ContributeTab view={view} agents={open ? gate.agents : { hosted: false, own: false }} />;
   }
+  // Connected and known to lack the sign (not a learner): the landing would be a dead end, so Your first issue.
+  const connected = home.preview ? null : connectedLandingOf(view);
+  if (connected) redirect(connected);
   // A visitor's page starts with nothing noted and at the flow's first step, the preview of it too.
   const visitor = home.viewer === 'visitor';
   const [noted, live] = await Promise.all([visitor ? [] : loadProviderInterests(), landingLiveOf(reads)]);

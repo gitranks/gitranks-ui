@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * The pages about Contribute, open to visitors (for maintainers, the ledger, the MCP docs, the questions, the agent
- * sign-in's consent page): the site header and its line, no tabs.
+ * The pages about Contribute, open to visitors (for maintainers, the ledger, the MCP docs, the questions, the page for a client with
+ * no terminal, the agent sign-in's consent page): the site header and its line, no tabs.
  */
 export default function ContributePublicLayout({ children }: { children: ReactNode }) {
   return (

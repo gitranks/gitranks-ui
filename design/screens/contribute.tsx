@@ -5,6 +5,7 @@ import { CONTRIBUTE_HOME_BOX_SCREENS } from './contribute-wave-4-parts';
 import { CONTRIBUTE_FLOW_SCREENS } from './getting-in';
 import { type ContributeTabData, ContributeTabScreen } from '@/app/(workspace)/contribute/components/contribute-tab';
 import { FairUseAnswerScreen } from '@/app/(workspace)/contribute/components/fair-use-answer';
+import { ContinueScreen } from '@/app/contribute/components/continue-view';
 import { ContributeBadgePreview } from '@/app/contribute/components/contribute-badge-preview';
 import { FaqScreen } from '@/app/contribute/components/faq';
 import { Landing } from '@/app/contribute/components/landing';
@@ -372,6 +373,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
       'app/(workspace)/contribute/page.tsx',
       'app/(workspace)/contribute/components/contribute-tab.tsx',
       'app/(workspace)/contribute/components/contribute-tab-view.tsx',
+      'components/contribute/agent-prompt-card.tsx',
       'app/(workspace)/contribute/components/home-boxes.tsx',
       'app/(workspace)/contribute/components/issue-list.tsx',
       'components/workspace/home-box.tsx',
@@ -393,6 +395,13 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
         path: '/contribute',
         height: 1600,
         render: () => home({ home: homeRead({ firstDay: true, agent: agentRead({ key: true }) }) }),
+      },
+      {
+        id: 'first-day-own',
+        title: 'The first day with your own agent: box 1 asks it for an issue, the prompt under the boxes',
+        path: '/contribute',
+        height: 1700,
+        render: () => home({ home: homeRead({ firstDay: true }) }),
       },
       {
         id: 'first-picks',
@@ -881,6 +890,37 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
         signedOut: true,
         height: 2900,
         render: () => publicPage(<FaqScreen />),
+      },
+    ],
+  },
+  {
+    id: 'contribute-continue',
+    title: 'Continue in another agent: for a client with no terminal',
+    area: 'contribute',
+    route: '/contribute/continue',
+    sources: [
+      'app/(public)/contribute/continue/page.tsx',
+      'app/contribute/components/continue-view.tsx',
+      'app/contribute/components/public-pages.tsx',
+      'lib/contribute/continue-page.ts',
+    ],
+    states: [
+      {
+        id: 'signed-out',
+        title: 'Signed out',
+        path: '/contribute/continue',
+        signedOut: true,
+        height: 1500,
+        render: () => publicPage(<ContinueScreen />),
+      },
+      {
+        id: 'phone',
+        title: 'On a phone',
+        path: '/contribute/continue',
+        signedOut: true,
+        width: 390,
+        height: 2400,
+        render: () => publicPage(<ContinueScreen />),
       },
     ],
   },

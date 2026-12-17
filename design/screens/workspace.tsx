@@ -403,6 +403,18 @@ export const WORKSPACE_SCREENS: Screen[] = [
           ),
       },
       {
+        id: 'own-no-runs',
+        title: 'Their own agent just connected, no runs yet: the line says what to ask it',
+        path: '/my/agent',
+        height: 1500,
+        render: () =>
+          frame(
+            <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-8 pb-16">
+              <AgentScreen view={agentTabViews.ownOnly} runs={pageOf({ items: [] })} now={NOW} />
+            </main>,
+          ),
+      },
+      {
         id: 'hosted-only',
         title: 'The hosted agent alone: no agent connected',
         path: '/my/agent',

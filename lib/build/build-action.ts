@@ -1,3 +1,5 @@
+import { graphqlCodesOf } from '@/lib/personal/action-result';
+
 /*
  * What Build's writes from the browser get back: the API's data, or why it was not taken. A test refuses an answer
  * that came twice or after the end (`CONFLICT`), which the page answers by reading the test again.
@@ -15,21 +17,9 @@ export type BuildActionError = 'SIGNED_OUT' | 'CONFLICT' | 'NOT_FOUND' | 'INVALI
 
 export type BuildActionResult<T> = { ok: true; data: T } | { ok: false; error: BuildActionError };
 
-type GraphqlError = { extensions?: { code?: string } };
-
-/** GraphQL errors as the client throws them: the `errors` array as JSON in the message. */
-const codesOf = (error: unknown): string[] => {
-  try {
-    const parsed = JSON.parse((error as Error)?.message ?? '');
-    return Array.isArray(parsed) ? parsed.map((item: GraphqlError) => item?.extensions?.code ?? '') : [];
-  } catch {
-    return [];
-  }
-};
-
 /** Why a call failed, as a Build page acts on it. */
 export function buildErrorOf(error: unknown): BuildActionError {
-  const codes = codesOf(error);
+  const codes = graphqlCodesOf(error);
   if (codes.includes('CONFLICT')) return 'CONFLICT';
   if (codes.includes('NOT_FOUND')) return 'NOT_FOUND';
   if (codes.includes('UNAUTHENTICATED')) return 'SIGNED_OUT';

@@ -2,6 +2,7 @@ import { countWords } from './course';
 import type { LearnLesson } from './lesson-page';
 import { learnFactCardPath, learnLessonCardPath, learnLessonPath } from './paths';
 import { clipText } from '@/lib/seo/clip-text';
+import { hashOf } from '@/lib/social-card/version-hash';
 
 /*
  * A lesson's two share pictures: where each lives, and what each says. Pure and free of server reads, so the cards,
@@ -22,16 +23,6 @@ export function lessonCardFixesOf(lesson: Pick<LearnLesson, 'fixesMerged'>): { v
   const fixes = lesson.fixesMerged;
   if (typeof fixes !== 'number' || !Number.isInteger(fixes) || fixes < FIXES_SHOWN_FROM) return null;
   return { value: countWords(fixes), label: 'merged fixes in real projects used it' };
-}
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
 }
 
 /**

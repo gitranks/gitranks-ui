@@ -1,4 +1,5 @@
 import type { LearnIssueLesson } from './issues';
+import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 import type { LessonBlock, LessonDiagramTone } from '@/lib/workspace/blocks/block.types';
 import type { LearnQuestion, LearnVerdict } from '@/lib/workspace/learn-question';
 import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';
@@ -71,9 +72,6 @@ export type FixMine = {
   similar: string | null;
 };
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const textOf = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 const countOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
 
@@ -90,27 +88,27 @@ export const fixRefInputOf = ({ nameWithOwner, number }: PrRef) => {
 };
 
 export function lessonOf(value: unknown): LearnIssueLesson | null {
-  const lesson = recordOf(value);
-  const slug = textOf(lesson?.slug);
-  const title = textOf(lesson?.title);
+  const lesson = recordOrNull(value);
+  const slug = stringOrNull(lesson?.slug);
+  const title = stringOrNull(lesson?.title);
   if (!lesson || !slug || !title) return null;
-  return { slug, title, course: textOf(lesson.course) ?? '', courseName: textOf(lesson.courseName) ?? '' };
+  return { slug, title, course: stringOrNull(lesson.course) ?? '', courseName: stringOrNull(lesson.courseName) ?? '' };
 }
 
 function questionOf(value: unknown): WalkthroughQuestion | null {
-  const question = recordOf(value);
-  const id = textOf(question?.id);
-  const prompt = textOf(question?.prompt);
+  const question = recordOrNull(value);
+  const id = stringOrNull(question?.id);
+  const prompt = stringOrNull(question?.prompt);
   if (!question || !id || prompt === null || !Array.isArray(question.options) || question.options.length < 2) {
     return null;
   }
   const options: WalkthroughOption[] = [];
   for (const raw of question.options) {
-    const option = recordOf(raw);
-    const optionId = textOf(option?.id);
-    const text = textOf(option?.text);
+    const option = recordOrNull(raw);
+    const optionId = stringOrNull(option?.id);
+    const text = stringOrNull(option?.text);
     if (!option || !optionId || text === null || typeof option.right !== 'boolean') return null;
-    options.push({ id: optionId, text, right: option.right, why: textOf(option.why) ?? '' });
+    options.push({ id: optionId, text, right: option.right, why: stringOrNull(option.why) ?? '' });
   }
   if (!options.some((option) => option.right)) return null;
   return { id, multi: question.multi === true, prompt, options };
@@ -152,11 +150,11 @@ function nodesOf(value: unknown): LessonBlock['nodes'] {
   if (!Array.isArray(value) || !value.length) return null;
   const nodes: NonNullable<LessonBlock['nodes']> = [];
   for (const raw of value) {
-    const node = recordOf(raw);
-    const id = textOf(node?.id);
-    const label = textOf(node?.label);
+    const node = recordOrNull(raw);
+    const id = stringOrNull(node?.id);
+    const label = stringOrNull(node?.label);
     if (!node || !id || label === null) return null;
-    nodes.push({ id, label, sub: textOf(node.sub), tone: toneOf(node.tone), mono: node.mono === true });
+    nodes.push({ id, label, sub: stringOrNull(node.sub), tone: toneOf(node.tone), mono: node.mono === true });
   }
   return nodes;
 }
@@ -165,18 +163,18 @@ function edgesOf(value: unknown): LessonBlock['edges'] {
   if (!Array.isArray(value)) return null;
   const edges: NonNullable<LessonBlock['edges']> = [];
   for (const raw of value) {
-    const edge = recordOf(raw);
-    const from = textOf(edge?.from);
-    const to = textOf(edge?.to);
+    const edge = recordOrNull(raw);
+    const from = stringOrNull(edge?.from);
+    const to = stringOrNull(edge?.to);
     if (!edge || !from || !to) return null;
-    edges.push({ from, to, label: textOf(edge.label), reply: edge.reply === true, tone: toneOf(edge.tone) });
+    edges.push({ from, to, label: stringOrNull(edge.label), reply: edge.reply === true, tone: toneOf(edge.tone) });
   }
   return edges;
 }
 
 /** A side of a before-and-after: a small diagram, or a code excerpt (`lines` as [first, last], or the flat fields). */
 function sideOf(value: unknown): NonNullable<LessonBlock['before']> | null {
-  const side = recordOf(value);
+  const side = recordOrNull(value);
   if (!side) return null;
   if (side.nodes != null) {
     const nodes = nodesOf(side.nodes);
@@ -185,8 +183,8 @@ function sideOf(value: unknown): NonNullable<LessonBlock['before']> | null {
   }
   const lines = Array.isArray(side.lines) ? side.lines : [side.fromLine, side.toLine];
   const [fromLine, toLine] = lines.map(countOf);
-  const path = textOf(side.path);
-  const excerpt = textOf(side.excerpt);
+  const path = stringOrNull(side.path);
+  const excerpt = stringOrNull(side.excerpt);
   if (!path || excerpt === null || fromLine == null || toLine == null) return null;
   return { nodes: null, edges: null, path, fromLine, toLine, excerpt };
 }
@@ -201,16 +199,16 @@ const DIFF_KINDS: Record<string, 'HUNK' | 'CTX' | 'ADD' | 'DEL'> = {
 /** A diff's lines: the flat shape's `{ kind, text }`, or the stored shape's header and lines marked ` `, `+`, `-`. */
 function diffLinesOf(block: Record<string, unknown>): NonNullable<LessonBlock['lines']> | null {
   if (!Array.isArray(block.lines)) return null;
-  const header = textOf(block.header);
+  const header = stringOrNull(block.header);
   const lines: NonNullable<LessonBlock['lines']> = header === null ? [] : [{ kind: 'HUNK', text: header }];
   for (const raw of block.lines) {
     if (typeof raw === 'string') {
       lines.push({ kind: raw.startsWith('+') ? 'ADD' : raw.startsWith('-') ? 'DEL' : 'CTX', text: raw });
       continue;
     }
-    const line = recordOf(raw);
+    const line = recordOrNull(raw);
     const kind = DIFF_KINDS[String(line?.kind).toLowerCase()];
-    const text = textOf(line?.text);
+    const text = stringOrNull(line?.text);
     if (!kind || text === null) return null;
     lines.push({ kind, text });
   }
@@ -224,13 +222,13 @@ function diffLinesOf(block: Record<string, unknown>): NonNullable<LessonBlock['l
  * skipped.
  */
 export function walkthroughBlockOf(value: unknown): LessonBlock | null {
-  const block = recordOf(value);
+  const block = recordOrNull(value);
   const type = typeof block?.type === 'string' ? block.type.toUpperCase() : '';
   if (!block) return null;
-  const caption = textOf(block.caption);
+  const caption = stringOrNull(block.caption);
   switch (type) {
     case 'TEXT': {
-      const text = textOf(block.text);
+      const text = stringOrNull(block.text);
       return text ? { ...EMPTY_BLOCK, type: 'TEXT', text } : null;
     }
     case 'DIAGRAM': {
@@ -242,10 +240,10 @@ export function walkthroughBlockOf(value: unknown): LessonBlock | null {
     }
     case 'DIFF': {
       const lines = diffLinesOf(block);
-      const file = textOf(block.file);
+      const file = stringOrNull(block.file);
       if (!lines || !file) return null;
       // The stored shape counts its marks from the hunk's first line; the header drawn first moves them by one.
-      const shift = textOf(block.header) === null ? 0 : 1;
+      const shift = stringOrNull(block.header) === null ? 0 : 1;
       const mark = Array.isArray(block.mark)
         ? block.mark.filter((index): index is number => Number.isInteger(index)).map((index) => index + shift)
         : null;
@@ -254,14 +252,14 @@ export function walkthroughBlockOf(value: unknown): LessonBlock | null {
     case 'CODE': {
       const range = Array.isArray(block.lines) ? block.lines : [block.fromLine, block.toLine];
       const [fromLine, toLine] = range.map(countOf);
-      const path = textOf(block.path);
-      const excerpt = textOf(block.excerpt);
+      const path = stringOrNull(block.path);
+      const excerpt = stringOrNull(block.excerpt);
       if (!path || excerpt === null || fromLine == null || toLine == null) return null;
       return {
         ...EMPTY_BLOCK,
         type: 'CODE',
-        repo: textOf(block.repo),
-        commit: textOf(block.commit),
+        repo: stringOrNull(block.repo),
+        commit: stringOrNull(block.commit),
         path,
         fromLine,
         toLine,
@@ -278,8 +276,8 @@ export function walkthroughBlockOf(value: unknown): LessonBlock | null {
         ...EMPTY_BLOCK,
         type: 'COMPARE',
         compareOf: of,
-        repo: textOf(block.repo),
-        commit: textOf(block.commit),
+        repo: stringOrNull(block.repo),
+        commit: stringOrNull(block.commit),
         before,
         after,
         caption,
@@ -314,9 +312,9 @@ export const walkthroughBlocksOf = (value: unknown): LessonBlock[] =>
 
 /** A public walkthrough, or null when the read is not of its shape or has no part to ask. */
 export function walkthroughOf(value: unknown): Walkthrough | null {
-  const read = recordOf(value);
-  const repo = textOf(read?.repo);
-  const fixer = textOf(read?.fixer);
+  const read = recordOrNull(value);
+  const repo = stringOrNull(read?.repo);
+  const fixer = stringOrNull(read?.fixer);
   const issueNumber = countOf(read?.issueNumber);
   const number = countOf(read?.number);
   const version = countOf(read?.version);
@@ -325,19 +323,19 @@ export function walkthroughOf(value: unknown): Walkthrough | null {
   }
   const parts: WalkthroughPart[] = [];
   for (const raw of read.parts) {
-    const part = recordOf(raw);
-    const id = textOf(part?.id);
+    const part = recordOrNull(raw);
+    const id = stringOrNull(part?.id);
     const question = questionOf(part?.question);
     if (!part || !id || !question) return null;
-    parts.push({ id, heading: textOf(part.heading) ?? '', blocks: walkthroughBlocksOf(part.blocks), question });
+    parts.push({ id, heading: stringOrNull(part.heading) ?? '', blocks: walkthroughBlocksOf(part.blocks), question });
   }
   if (!parts.length) return null;
   return {
     repo,
     issueNumber,
     number,
-    title: textOf(read.title) ?? '',
-    language: textOf(read.language),
+    title: stringOrNull(read.title) ?? '',
+    language: stringOrNull(read.language),
     fixer,
     version,
     lesson: lessonOf(read.lesson),
@@ -354,14 +352,14 @@ export function walkthroughAnswersOf(
   value: unknown,
   { own = false }: { own?: boolean } = {},
 ): WalkthroughAnswers | null {
-  const read = recordOf(value);
-  const login = textOf(read?.login);
+  const read = recordOrNull(value);
+  const login = stringOrNull(read?.login);
   if (!read || !login || typeof read.shared !== 'boolean') return null;
   const walkthrough = walkthroughOf(read.walkthrough);
   const answers = Array.isArray(read.answers)
     ? read.answers.flatMap((raw) => {
-        const answer = recordOf(raw);
-        const question = textOf(answer?.question);
+        const answer = recordOrNull(raw);
+        const question = stringOrNull(answer?.question);
         const tries = countOf(answer?.tries);
         return question && tries ? [{ question, tries }] : [];
       })
@@ -369,7 +367,7 @@ export function walkthroughAnswersOf(
   const shown = (read.shared || own) && walkthrough && answers ? { walkthrough, answers } : null;
   return {
     login,
-    passedAt: textOf(read.passedAt),
+    passedAt: stringOrNull(read.passedAt),
     shared: read.shared && (own || !!shown),
     readers: countOf(read.readers) || null,
     walkthrough: shown?.walkthrough ?? null,
@@ -381,28 +379,28 @@ const ADDRESS_STATES = new Set<FixAddressState>(['LIVE', 'REMOVED', 'PRIVATE', '
 
 /** Where a fix's address leads, or null for a read of another shape. */
 export function fixAddressOf(value: unknown): FixAddress | null {
-  const read = recordOf(value);
-  const state = textOf(read?.state)?.toUpperCase() as FixAddressState | undefined;
+  const read = recordOrNull(value);
+  const state = stringOrNull(read?.state)?.toUpperCase() as FixAddressState | undefined;
   if (!read || !state || !ADDRESS_STATES.has(state)) return null;
   return {
     state,
-    owner: textOf(read.owner),
-    repo: textOf(read.repo),
+    owner: stringOrNull(read.owner),
+    repo: stringOrNull(read.repo),
     number: countOf(read.number) || null,
-    login: textOf(read.login),
+    login: stringOrNull(read.login),
   };
 }
 
 /** The person's side of a fix, or null for none (signed out, Learn not open to them, a read of another shape). */
 export function fixMineOf(value: unknown): FixMine | null {
-  const read = recordOf(value);
+  const read = recordOrNull(value);
   if (!read || typeof read.fixer !== 'boolean') return null;
-  const first = Array.isArray(read.similar) ? recordOf(read.similar[0]) : null;
-  const similar = textOf(recordOf(recordOf(first?.issue)?.issue)?.id);
+  const first = Array.isArray(read.similar) ? recordOrNull(read.similar[0]) : null;
+  const similar = stringOrNull(recordOrNull(recordOrNull(first?.issue)?.issue)?.id);
   return {
     fixer: read.fixer,
     held: read.fixer && read.walkthroughHeld === true,
-    passedAt: textOf(read.passedAt),
+    passedAt: stringOrNull(read.passedAt),
     similar: similar || null,
   };
 }

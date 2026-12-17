@@ -1,3 +1,5 @@
+import { graphqlCodesOf } from '@/lib/personal/action-result';
+
 /*
  * What Interviews' writes from the browser get back: the API's data, or why it was not taken.
  */
@@ -14,24 +16,12 @@ export type InterviewsActionError = 'SIGNED_OUT' | 'NOT_FOUND' | 'INVALID' | 'LI
 
 export type InterviewsActionResult<T> = { ok: true; data: T } | { ok: false; error: InterviewsActionError };
 
-type GraphqlError = { extensions?: { code?: string } };
-
-/** GraphQL errors as the client throws them: the `errors` array as JSON in the message. */
-const codesOf = (error: unknown): string[] => {
-  try {
-    const parsed = JSON.parse((error as Error)?.message ?? '');
-    return Array.isArray(parsed) ? parsed.map((item: GraphqlError) => item?.extensions?.code ?? '') : [];
-  } catch {
-    return [];
-  }
-};
-
 /** The codes a refusal for too many reports may carry. */
 const LIMIT_CODES: ReadonlySet<string> = new Set(['TOO_MANY_REQUESTS', 'RATE_LIMITED']);
 
 /** Why a call failed, as an Interviews page acts on it. */
 export function interviewsErrorOf(error: unknown): InterviewsActionError {
-  const codes = codesOf(error);
+  const codes = graphqlCodesOf(error);
   if (codes.some((code) => LIMIT_CODES.has(code))) return 'LIMITED';
   if (codes.includes('NOT_FOUND')) return 'NOT_FOUND';
   if (codes.includes('UNAUTHENTICATED')) return 'SIGNED_OUT';

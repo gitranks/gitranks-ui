@@ -15,6 +15,8 @@ import type {
   InterviewsHome,
 } from './types';
 import { clipText } from '@/lib/seo/clip-text';
+import { hashOf } from '@/lib/social-card/version-hash';
+import { pluralRaw } from '@/lib/text/words';
 
 /*
  * The share pictures of Interviews home, a company and a plan: what each says, where each lives, and its version.
@@ -36,9 +38,6 @@ export const CARD_TOP_COMPANIES = 5;
 
 /** The notice every picture of a company or a plan carries. */
 export const cardNoticeOf = (company: string): string => `Not an official ${company} page`;
-
-/** A count with its noun: "1 plan", "6 plans". */
-const countOf = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** A company picture's name: "Northwind interviews". */
 export const companyCardTitleOf = (company: Pick<InterviewCompanyRef, 'name'>): string =>
@@ -65,7 +64,7 @@ export function companyCardLineOf(page: Pick<InterviewCompanyPage, 'positions'>)
   const plans = planCardsOf(page).length;
   const positions = page.positions.filter((one) => one.plans.length > 0).length;
   if (plans < 1 || positions < 1) return null;
-  return `${countOf(plans, 'plan', 'plans')} for ${countOf(positions, 'position', 'positions')}`;
+  return `${pluralRaw(plans, 'plan', 'plans')} for ${pluralRaw(positions, 'position', 'positions')}`;
 }
 
 /** Words only, in lower case: "Take-home" and "take_home" read alike. */
@@ -108,16 +107,6 @@ export const planCardAddressOf = (company: string): string => `${companyCardAddr
 
 /** The address's size: smaller for a long one, so it keeps to one line beside the notice. */
 export const cardAddressSizeOf = (address: string): number => (address.length > 40 ? 20 : 24);
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 /** Interviews picture's version: a hash of what it draws. A change to anything it shows is a new address. */
 export const interviewsCardVersionOf = (home: Pick<InterviewsHome, 'top'>): string =>

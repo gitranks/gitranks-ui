@@ -4,6 +4,7 @@ import { buildsInProgressOf, placeWordsOf, stepOfBuild } from './home';
 import { BUILD_TEST_NEED, BUILD_TEST_QUESTIONS, CONTINUE_SENTENCE } from './mine';
 import { BUILD_HOME_PATH, BUILD_MINE_PATH, BUILD_PROJECTS_PATH, buildProjectPath, buildTestPath } from './paths';
 import type { BuildHome, BuildMine } from './types';
+import { pluralRaw } from '@/lib/text/words';
 
 /*
  * Build's card in the home page's block, beside Learn's and Contribute's: the same four parts in the same places (a
@@ -44,8 +45,6 @@ const USED_PROMO: BuildCardWords = { ...BUILD_CARD_PROMO, action: 'Open Build', 
 
 /** A title ended as a sentence: "Check the input." and "Why does it hang?" alike. */
 const sentence = (text: string) => (/[.?!]$/.test(text) ? text : `${text}.`);
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** How many projects the person built, each counted once whatever its languages. */
 function builtProjectsOf(builds: readonly BuildMine[] | null): number {
@@ -99,7 +98,7 @@ export function buildCardOf(side: BuildCardSide | null): BuildCardWords {
       ...base,
       title: `${last.project.name}: ${placeWordsOf(place)}`,
       line: others
-        ? `${next} And ${plural(others, 'more build', 'more builds')} in progress.`
+        ? `${next} And ${pluralRaw(others, 'more build', 'more builds')} in progress.`
         : `${next} Say “${CONTINUE_SENTENCE}” in your agent.`,
       action: others ? 'Open your builds' : 'Open your build',
       href: others ? BUILD_MINE_PATH : buildProjectPath(last.project.slug),
@@ -111,7 +110,7 @@ export function buildCardOf(side: BuildCardSide | null): BuildCardWords {
     const next = home.next[0];
     return {
       ...base,
-      title: `${plural(built, 'project built', 'projects built')}`,
+      title: `${pluralRaw(built, 'project built', 'projects built')}`,
       line: next ? `Next for you: ${sentence(next.name)}` : 'You built every project there is so far.',
       action: next ? 'Pick your next project' : 'Open your builds',
       href: next ? BUILD_PROJECTS_PATH : BUILD_MINE_PATH,

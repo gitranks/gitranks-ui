@@ -31,15 +31,13 @@ import {
   projectOpenIssuesWordsOf,
 } from './project-course';
 import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine } from '@/lib/text/words';
 import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * The Markdown copies of a course and of all courses, for agents: what the pages show everyone, in their order, each
  * lesson and course linked to its own copy. Pure, so the routes, the specs and anything else that writes them agree.
  */
-
-/** One line of text: a name or a title cannot start a heading or a list of its own. */
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** A line that ends as a sentence does. */
 const sentence = (text: string) => (/[.!?]$/.test(oneLine(text)) ? oneLine(text) : `${oneLine(text)}.`);

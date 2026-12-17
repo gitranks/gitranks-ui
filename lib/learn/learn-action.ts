@@ -1,3 +1,5 @@
+import { graphqlCodesOf } from '@/lib/personal/action-result';
+
 /*
  * What Learn's answers from the browser get back: the API's data, or why it was not taken. The review and the check
  * refuse an answer that came twice or too late (`CONFLICT`), which the page answers by reading again, not by asking
@@ -16,21 +18,9 @@ export type LearnActionError = 'SIGNED_OUT' | 'CONFLICT' | 'NOT_FOUND' | 'INVALI
 
 export type LearnActionResult<T> = { ok: true; data: T } | { ok: false; error: LearnActionError };
 
-type GraphqlError = { extensions?: { code?: string } };
-
-/** GraphQL errors as the client throws them: the `errors` array as JSON in the message. */
-const codesOf = (error: unknown): string[] => {
-  try {
-    const parsed = JSON.parse((error as Error)?.message ?? '');
-    return Array.isArray(parsed) ? parsed.map((item: GraphqlError) => item?.extensions?.code ?? '') : [];
-  } catch {
-    return [];
-  }
-};
-
 /** Why a call failed, as a Learn page acts on it. */
 export function learnErrorOf(error: unknown): LearnActionError {
-  const codes = codesOf(error);
+  const codes = graphqlCodesOf(error);
   if (codes.includes('CONFLICT')) return 'CONFLICT';
   if (codes.includes('NOT_FOUND')) return 'NOT_FOUND';
   if (codes.includes('UNAUTHENTICATED')) return 'SIGNED_OUT';

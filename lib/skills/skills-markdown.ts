@@ -17,15 +17,13 @@ import { BUILD_HOME_PATH } from '@/lib/build/paths';
 import { MARK_WORDS } from '@/lib/build/project-card';
 import { coursePath, LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/paths';
 import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine } from '@/lib/text/words';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { LearnFixMade } from '@/lib/workspace/pull-request-page.types';
 
 /*
  * A Skills page's Markdown copy, for agents: what the page shows everyone, in its order. Pure, from the public answer.
  */
-
-/** One line of text: a title cannot start a heading or a list of its own. */
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 /** Square brackets in a link's words would end the link early. */
 const linkWords = (text: string) => oneLine(text).replace(/[[\]]/g, '');

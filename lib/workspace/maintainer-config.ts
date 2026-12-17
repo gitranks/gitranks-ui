@@ -85,6 +85,3 @@ export function configAbilitiesOf(keys: ContributeConfigKey[]): string | null {
 
 /** Whether a live key can also be set on the page, after signing in. */
 export const anyPageKey = (keys: ContributeConfigKey[]) => keys.some(({ page }) => page);
-
-/** `1 attempt`, `4 PRs`: a count with its word. */
-export const countOf = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;

@@ -13,6 +13,7 @@ import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
+import { pluralToLocale } from '@/lib/text/words';
 import { getRepoPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = Parameters<typeof repoImagesOf>[0];
@@ -28,8 +29,6 @@ const INDEXED: Metadata['robots'] = {
   'max-video-preview': -1,
 };
 const NOT_INDEXED: Metadata['robots'] = { index: false };
-
-const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
 /** Home, the repository rankings, the repository, then the tab. */
 function tabBreadcrumbs(nameWithOwner: string, tab: { name: string; path: string }) {
@@ -90,15 +89,17 @@ export function buildUsedBySEO(
 
   const { dependents } = packages;
   const title = dependents
-    ? `Who uses ${repo.nameWithOwner}: ${plural(dependents, 'repository', 'repositories')} with 100+ stars`
+    ? `Who uses ${repo.nameWithOwner}: ${pluralToLocale(dependents, 'repository', 'repositories')} with 100+ stars`
     : `Who uses ${repo.nameWithOwner}: no repositories with 100+ stars yet`;
   const [first] = rows;
   const description = clipText(
     [
       dependents
-        ? `${plural(dependents, 'repository', 'repositories')} with 100+ stars ${dependents === 1 ? 'depends' : 'depend'} on ${packageNames(packages)}.`
+        ? `${pluralToLocale(dependents, 'repository', 'repositories')} with 100+ stars ${dependents === 1 ? 'depends' : 'depend'} on ${packageNames(packages)}.`
         : `No repository with 100+ stars depends on ${packageNames(packages)} yet.`,
-      first ? `The most-starred is ${first.nameWithOwner} (${plural(first.stars, 'star', 'stars')}).` : undefined,
+      first
+        ? `The most-starred is ${first.nameWithOwner} (${pluralToLocale(first.stars, 'star', 'stars')}).`
+        : undefined,
       downloadsLine(packages),
     ]
       .filter(Boolean)
@@ -166,7 +167,7 @@ export function buildContributorsSEO(repo: Repo, pulse: Pulse | null): { metadat
   const top = topContributorOf(pulse);
   const description = clipText(
     [
-      `${plural(last12.activeContributors, 'active contributor', 'active contributors')}, ${plural(last12.commits, 'commit', 'commits')} and ${plural(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months.`,
+      `${pluralToLocale(last12.activeContributors, 'active contributor', 'active contributors')}, ${pluralToLocale(last12.commits, 'commit', 'commits')} and ${pluralToLocale(last12.pullRequests, 'merged pull request', 'merged pull requests')} in the last 12 months.`,
       top ? `Most active: ${top.login}.` : undefined,
     ]
       .filter(Boolean)

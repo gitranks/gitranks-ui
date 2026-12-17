@@ -3,6 +3,8 @@ import type { Route } from 'next';
 import { type IssuesRow, issuesRowOf, type LearnIssueLesson } from './issues';
 import { coursePath, learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLessonPath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
+import { positiveIntOrNull, recordOrNull } from '@/lib/parse/unknown';
+import { pluralToLocaleOrS } from '@/lib/text/words';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { dayMonthOf } from '@/lib/workspace/pr-timeline-made';
 
@@ -37,14 +39,10 @@ export type LearnFixPage = {
   mergedAt: string | null;
 };
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
 const textOf = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
-const countOf = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
 
 function lessonOf(value: unknown): LearnIssueLesson | null {
-  const lesson = recordOf(value);
+  const lesson = recordOrNull(value);
   const slug = textOf(lesson?.slug);
   const title = textOf(lesson?.title);
   if (!lesson || !slug || !title) return null;
@@ -55,22 +53,22 @@ const STATES: readonly LearnFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
 
 /** The public read as the page takes it; null for none, or one not of its shape. */
 export function learnFixOf(value: unknown): LearnFixPage | null {
-  const read = recordOf(value);
+  const read = recordOrNull(value);
   if (!read) return null;
   const repo = textOf(read.repo);
-  const number = countOf(read.number);
+  const number = positiveIntOrNull(read.number);
   const fixer = textOf(read.fixer);
   const state = STATES.find((each) => each === read.state);
   if (!repo || !number || !fixer || !state || (read.made !== 'LEARN' && read.made !== 'CONTRIBUTE')) return null;
   return {
     repo,
-    issueNumber: countOf(read.issueNumber) ?? 0,
+    issueNumber: positiveIntOrNull(read.issueNumber) ?? 0,
     number,
     state,
     made: read.made,
     fixer,
-    questions: countOf(read.questions),
-    passes: countOf(read.passes),
+    questions: positiveIntOrNull(read.questions),
+    passes: positiveIntOrNull(read.passes),
     lesson: lessonOf(read.lesson),
     answersShared: read.answersShared === true,
     title: textOf(read.title),
@@ -124,11 +122,11 @@ export const FIX_SIMILAR_SHOWN = 3;
 
 /** The person's read as the page takes it; null for none (signed out, Learn not open to them) or one not of its shape. */
 export function fixMarksOf(value: unknown): FixMarks | null {
-  const read = recordOf(value);
+  const read = recordOrNull(value);
   if (!read || typeof read.fixer !== 'boolean') return null;
   const similar = (Array.isArray(read.similar) ? read.similar : [])
     .map((each): FixSimilar | null => {
-      const item = recordOf(each);
+      const item = recordOrNull(each);
       const row = issuesRowOf(item?.issue);
       const because = BECAUSE.find((one) => one === item?.because);
       return row && because ? { row, because } : null;
@@ -138,7 +136,7 @@ export function fixMarksOf(value: unknown): FixMarks | null {
   return {
     fixer: read.fixer,
     held: read.fixer && read.walkthroughHeld === true,
-    answered: countOf(read.answered),
+    answered: positiveIntOrNull(read.answered),
     passedAt: textOf(read.passedAt),
     lesson: MARKS.find((mark) => mark === read.lesson) ?? null,
     lessonAt: textOf(read.lessonAt),
@@ -168,9 +166,6 @@ export type FixCardWords = {
   done: boolean;
 };
 
-const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
-
 /** The walkthrough's card; null when the page shows no walkthrough. */
 export function walkthroughCardOf(pr: PrRef, fix: LearnFixPage, marks: FixMarks | null): FixCardWords | null {
   if (!fix.questions) return null;
@@ -189,7 +184,7 @@ export function walkthroughCardOf(pr: PrRef, fix: LearnFixPage, marks: FixMarks 
   return {
     kind: 'walkthrough',
     eyebrow: 'The walkthrough',
-    title: `${plural(fix.questions, 'question')} about this change`,
+    title: `${pluralToLocaleOrS(fix.questions, 'question')} about this change`,
     course: null,
     text: `What went wrong and how the fix works. ${own ? 'You' : fix.fixer} answered them before the pull request opened.`,
     link,
@@ -263,7 +258,7 @@ export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPage | null): FixLearnBl
   const questions = fix.questions;
   return {
     title: questions
-      ? `${fix.fixer} answered ${plural(questions, 'question')} about this change before sending it`
+      ? `${fix.fixer} answered ${pluralToLocaleOrS(questions, 'question')} about this change before sending it`
       : null,
     text: questions
       ? 'In GitRanks Learn the agent that writes a fix also has to teach it. The questions are about this change only, and the pull request cannot be sent until the person answers them.'
@@ -289,9 +284,9 @@ export function fixMarkdownOf(pr: PrRef, fix: LearnFixPage | null, absolute: (pa
   if (hasLearnView(fix))
     lines.push(`- [Learn from it](${absolute(learnFixPath(pr))}): the walkthrough and the lesson.`);
   if (fix.questions) {
-    const passes = fix.passes ? `, passed by ${plural(fix.passes, 'person', 'people')}` : '';
+    const passes = fix.passes ? `, passed by ${pluralToLocaleOrS(fix.passes, 'person', 'people')}` : '';
     lines.push(
-      `- [The walkthrough](${absolute(learnFixWalkthroughPath(pr))}): ${plural(fix.questions, 'question')} about the change${passes}. ${fix.fixer} answered them before the pull request opened.`,
+      `- [The walkthrough](${absolute(learnFixWalkthroughPath(pr))}): ${pluralToLocaleOrS(fix.questions, 'question')} about the change${passes}. ${fix.fixer} answered them before the pull request opened.`,
     );
     if (fix.answersShared) lines.push(`- [${fix.fixer}’s answers](${absolute(learnFixAnswersPath(pr, fix.fixer))})`);
   }

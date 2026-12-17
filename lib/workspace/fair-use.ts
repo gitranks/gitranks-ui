@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
 import type { ContributeFairUseNotice, ContributeFairUsePr } from './contribute.types';
+import { escapeRegExp } from '@/lib/text/words';
 
 /** The anchor of Contribute's rule for pull requests on issues from a contributor's list, in the Terms of service. */
 export const CONTRIBUTE_RULES_ID = 'contribute-rules';
@@ -53,8 +54,6 @@ export type FairUseMessagePart =
 
 /** The words in a message that mean its answer page. */
 const ANSWER_WORDS = ['tell us here', 'answer here'];
-
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * A message as the API words it, cut into its pieces: the pull requests it names by name, and the words that mean its

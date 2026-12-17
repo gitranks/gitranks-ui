@@ -4,6 +4,7 @@ import { LEARN_ISSUES_PAGE_BUILT, LEARN_PROJECT_COURSE_PAGE_BUILT } from './buil
 import { countWords } from './course';
 import { issuesCountTextOf } from './issues';
 import { courseHrefOf, coursesSearchPath, type LearnProject, learnProjectIssuesPath } from './paths';
+import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*
  * The Learn card on a repository's and an organisation's page: one row for each thing Learn has about the project.
@@ -39,20 +40,17 @@ export type EntityRowTitle = (string | number | EntityFigure)[];
 
 export type EntityRow = { id: string; title: EntityRowTitle; text: string; action: string; href: Route };
 
-const recordOf = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
 const countOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : null;
 
 /** A course as the API names it on the card; null for one the card cannot draw. */
 function entityCourseOf(value: unknown): LearnEntityCourse | null {
-  const raw = recordOf(value);
-  const slug = textOf(raw?.slug);
-  const name = textOf(raw?.name);
+  const raw = recordOrNull(value);
+  const slug = nonBlankText(raw?.slug);
+  const name = nonBlankText(raw?.name);
   const lessons = countOf(raw?.lessons);
   if (!raw || !slug || !name || !lessons) return null;
-  return { slug, name, lessons, repo: textOf(raw.repo), org: textOf(raw.org) };
+  return { slug, name, lessons, repo: nonBlankText(raw.repo), org: nonBlankText(raw.org) };
 }
 
 /**
@@ -60,7 +58,7 @@ function entityCourseOf(value: unknown): LearnEntityCourse | null {
  * keeps GitRanks out, or whose course was taken down); a course or a number it cannot draw is left out.
  */
 export function learnEntityCardOf(value: unknown): LearnEntityCard | null {
-  const raw = recordOf(value);
+  const raw = recordOrNull(value);
   if (!raw) return null;
   const repoCourses = Array.isArray(raw.repoCourses) ? raw.repoCourses.map(entityCourseOf) : [];
   return {

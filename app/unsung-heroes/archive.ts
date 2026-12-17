@@ -1,4 +1,5 @@
 import type { ApiArchive, ApiArchiveHero } from './archive.documents';
+import { pluralIntl } from '@/lib/text/words';
 import { type HeroUsage, heroUsageOf } from '@/lib/unsung-hero/hero-usage';
 
 /** A hero as the archive draws it, in "This week" or among the past heroes. Star numbers are GitHub's own count. */
@@ -107,8 +108,6 @@ export const formatCountWords = (value: number) =>
 /** "January 2019". */
 export const formatMonthYear = (iso: string) => monthYear.format(new Date(iso));
 
-const plural = (value: number, one: string, many: string) => `${formatFullCount(value)} ${value === 1 ? one : many}`;
-
 /**
  * The sentence under the totals, for readers and search engines alike: "This week's Unsung hero is acme/left-trim,
  * downloaded 98.8 million times a week with 942 stars. 5 projects have been featured since October 2026."
@@ -121,16 +120,16 @@ export function archiveSummaryOf({ live, totals }: Archive): string {
     const used = counted
       ? `downloaded ${formatCountWords(downloads)} times a ${downloadsPer}`
       : dependents
-        ? `used by ${plural(dependents, 'GitHub repository', 'GitHub repositories')} with 100+ stars`
+        ? `used by ${pluralIntl(dependents, 'GitHub repository', 'GitHub repositories')} with 100+ stars`
         : null;
     // "with 942 stars" after downloads; after "with 100+ stars" a second "with" would read twice.
-    const starCount = live.starsAtStart === null ? null : plural(live.starsAtStart, 'star', 'stars');
+    const starCount = live.starsAtStart === null ? null : pluralIntl(live.starsAtStart, 'star', 'stars');
     const stars = starCount === null ? '' : counted || !used ? ` with ${starCount}` : `, and has ${starCount}`;
     parts.push(`This week's Unsung hero is ${live.repo.nameWithOwner}${used ? `, ${used}` : ''}${stars}.`);
   }
   if (totals.heroes > 0) {
     const since = totals.since ? ` since ${formatMonthYear(totals.since)}` : '';
-    parts.push(`${plural(totals.heroes, 'project has', 'projects have')} been featured${since}.`);
+    parts.push(`${pluralIntl(totals.heroes, 'project has', 'projects have')} been featured${since}.`);
   }
   return parts.join(' ');
 }
@@ -154,5 +153,5 @@ export function archiveDescriptionOf(archive: Archive | null): string {
   const first = 'One open-source project a week that a lot of software runs on, and few people star.';
   const heroes = archive?.totals.heroes ?? 0;
   if (!archive || heroes === 0) return first;
-  return `${first} ${plural(heroes, 'hero', 'heroes')} so far, +${formatFullCount(archive.totals.starsGained)} stars while featured.`;
+  return `${first} ${pluralIntl(heroes, 'hero', 'heroes')} so far, +${formatFullCount(archive.totals.starsGained)} stars while featured.`;
 }

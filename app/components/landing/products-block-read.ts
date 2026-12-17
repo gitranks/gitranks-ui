@@ -5,6 +5,7 @@ import type {
   HomeLearnState,
   HomeProducts,
 } from './products-block-words';
+import { nonBlankText } from '@/lib/parse/unknown';
 import type { PullRequestBox } from '@/lib/workspace/pull-request-page.types';
 
 /*
@@ -28,7 +29,6 @@ export const HOME_LEARN_STATES = Object.keys(LEARN_STATES) as HomeLearnState[];
 type Raw = Record<string, unknown>;
 
 const isRaw = (value: unknown): value is Raw => typeof value === 'object' && value !== null && !Array.isArray(value);
-const textOf = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
 const numberOf = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
 function contributeOf(raw: unknown): HomeContributeCard | null {
@@ -36,8 +36,8 @@ function contributeOf(raw: unknown): HomeContributeCard | null {
   return {
     state: raw.state as HomeContributeState,
     count: numberOf(raw.count),
-    repo: textOf(raw.repo),
-    box: textOf(raw.box) as PullRequestBox | null,
+    repo: nonBlankText(raw.repo),
+    box: nonBlankText(raw.box) as PullRequestBox | null,
     round: numberOf(raw.round),
   };
 }
@@ -45,15 +45,15 @@ function contributeOf(raw: unknown): HomeContributeCard | null {
 function learnOf(raw: unknown): HomeLearnCard | null {
   if (!isRaw(raw) || typeof raw.state !== 'string' || !Object.hasOwn(LEARN_STATES, raw.state)) return null;
   const lesson = isRaw(raw.lesson) ? raw.lesson : null;
-  const slug = textOf(lesson?.slug);
-  const title = textOf(lesson?.title);
+  const slug = nonBlankText(lesson?.slug);
+  const title = nonBlankText(lesson?.title);
   return {
     state: raw.state as HomeLearnState,
     count: numberOf(raw.count),
     lesson: slug && title ? { slug, title } : null,
-    course: textOf(raw.course),
-    group: textOf(raw.group),
-    at: textOf(raw.at),
+    course: nonBlankText(raw.course),
+    group: nonBlankText(raw.group),
+    at: nonBlankText(raw.at),
   };
 }
 

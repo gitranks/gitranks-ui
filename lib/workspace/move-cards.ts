@@ -16,19 +16,14 @@ import { commitsOf } from './patch';
 import { GROUPS, isGrantBounce, shortLeftOf } from './pr-moves';
 import { BLOCK_REASONS, type RunTrouble, reasonKeyOf, replyTroubleOf } from './reply-trouble';
 import { bounceOf, runNameOf } from './session-status';
+import { timeOrInfinity } from '@/lib/text/time';
+import { pluralRawOrS } from '@/lib/text/words';
 
 /**
  * The moves a contribution's sessions hold as sessions (2026-11-13): the first attempt's review, autopilot's countdown,
  * a retry; a run's review, countdown and push that came back; and each run's replies left out or refused. Each with
  * its card's words. Pure: `contributionMovesOf` puts them in order.
  */
-
-export const timeOf = (iso: string | null | undefined) => {
-  const time = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
-};
-
-export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /** The run's number: its round, the history's, else (the run under way, not listed yet) one past the runs listed. */
 export function runRoundOf(first: ContributeAttemptDetail | undefined, run: ContributeAttemptDetail): number | null {
@@ -45,9 +40,10 @@ export const runFlowOf = (run: Pick<ContributeAttemptDetail, 'checkStatus' | 're
 
 /** "Push 2 commits and post 5 replies", "Push 2 commits", "Post 5 replies": what approving a run does. */
 export function runReadyTitleOf(commits: number, replies: number, describes = false): string {
-  if (commits && replies) return `Push ${plural(commits, 'commit')} and post ${plural(replies, 'reply', 'replies')}`;
-  if (commits) return `Push ${plural(commits, 'commit')}`;
-  if (replies) return `Post ${plural(replies, 'reply', 'replies')}`;
+  if (commits && replies)
+    return `Push ${pluralRawOrS(commits, 'commit')} and post ${pluralRawOrS(replies, 'reply', 'replies')}`;
+  if (commits) return `Push ${pluralRawOrS(commits, 'commit')}`;
+  if (replies) return `Post ${pluralRawOrS(replies, 'reply', 'replies')}`;
   // A run whose only change is the pull request's new description.
   return describes ? 'Update the description' : 'Post the replies';
 }
@@ -112,17 +108,17 @@ export const readySince = (attempt: ContributeAttemptDetail) => attempt.reviewAt
 
 /** "7 days left": how long a first attempt's review still waits. */
 function reviewLeftOf(first: ContributeAttemptDetail, now: Date): string | null {
-  const since = timeOf(readySince(first));
+  const since = timeOrInfinity(readySince(first));
   if (!Number.isFinite(since)) return null;
   const days = Math.ceil((since + 7 * 24 * 3_600_000 - now.getTime()) / (24 * 3_600_000));
-  return days >= 1 && days <= 7 ? `${plural(days, 'day')} left` : null;
+  return days >= 1 && days <= 7 ? `${pluralRawOrS(days, 'day')} left` : null;
 }
 
 /** How long the user's own agent's change still waits: its hold, else the 48 hours from its review. */
 function ownLeftOf(first: ContributeAttemptDetail, now: Date): string | null {
   const lease = timeLeftLabel(first.leaseUntil, now);
   if (lease) return `${lease} left`;
-  const since = timeOf(readySince(first));
+  const since = timeOrInfinity(readySince(first));
   if (!Number.isFinite(since)) return null;
   const left = timeLeftLabel(new Date(since + 48 * 3_600_000).toISOString(), now);
   return left ? `${left} left` : null;
@@ -162,7 +158,7 @@ export function firstMovesOf(
         run: false,
       },
       group: GROUPS.grant,
-      at: timeOf(readySince(first)),
+      at: timeOrInfinity(readySince(first)),
     });
   } else if (first.state === 'PENDING_AUTOSUBMIT') {
     moves.push({
@@ -180,7 +176,7 @@ export function firstMovesOf(
       actions: [],
       data: { card: 'autopilot', attemptId: first.attemptId, at: first.autosubmitAt },
       group: GROUPS.autopilot,
-      at: timeOf(first.autosubmitAt),
+      at: timeOrInfinity(first.autosubmitAt),
     });
   } else if (first.state === 'REVIEW') {
     const error = first.submit?.lastError ?? null;
@@ -202,7 +198,7 @@ export function firstMovesOf(
         ? { card: 'own-review', attemptId: first.attemptId, bounce, leftLabel: left }
         : { card: 'review', attemptId: first.attemptId, bounce },
       group: GROUPS.review,
-      at: timeOf(readySince(first)),
+      at: timeOrInfinity(readySince(first)),
     });
   } else if (
     first.state === 'STOPPED' &&
@@ -221,7 +217,7 @@ export function firstMovesOf(
       actions: ['retry'],
       data: { card: 'retry', attemptId: first.attemptId, retry: first.retry.kind },
       group: GROUPS.review,
-      at: timeOf(first.updatedAt),
+      at: timeOrInfinity(first.updatedAt),
     });
   }
   return moves;
@@ -250,7 +246,7 @@ export function runMovesOf(view: ContributeView, run: ContributeAttemptDetail, r
           run: true,
         },
         group: GROUPS.grant,
-        at: timeOf(readySince(run)),
+        at: timeOrInfinity(readySince(run)),
       },
     ];
   }
@@ -269,11 +265,12 @@ export function runMovesOf(view: ContributeView, run: ContributeAttemptDetail, r
         actions: [],
         data: { card: 'run-autopilot' as const, attemptId: run.attemptId, round, at: run.autosubmitAt },
         group: GROUPS.autopilot,
-        at: timeOf(run.autosubmitAt),
+        at: timeOrInfinity(run.autosubmitAt),
       },
     ];
   }
-  if (run.state === 'REVIEW') return [{ ...runReadyOf(run, round), group: GROUPS.review, at: timeOf(readySince(run)) }];
+  if (run.state === 'REVIEW')
+    return [{ ...runReadyOf(run, round), group: GROUPS.review, at: timeOrInfinity(readySince(run)) }];
   return [];
 }
 
@@ -307,7 +304,7 @@ export function replyMovesOf({
     if (draft.attemptId === first.attemptId || isNoReply(draft)) continue;
     byRun.set(draft.attemptId, [...(byRun.get(draft.attemptId) ?? []), draft]);
   }
-  const oldest = (list: ContributeReplyDraft[]) => Math.min(...list.map(({ createdAt }) => timeOf(createdAt)));
+  const oldest = (list: ContributeReplyDraft[]) => Math.min(...list.map(({ createdAt }) => timeOrInfinity(createdAt)));
   const runsInOrder = [...byRun.entries()].sort(([, a], [, b]) => oldest(a) - oldest(b));
   const unsent: Move[] = [];
   const failed: Move[] = [];

@@ -10,6 +10,7 @@ import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './
 import { CONFIG_FILE } from './maintainer-config';
 import { fullDayLabel } from './maintainers-format';
 import { TIER_NAMES } from '@/app/app.consts';
+import { pluralRaw } from '@/lib/text/words';
 
 /** A repo with no rules, on the issue card and the attempt page. */
 export const RULES_NONE = 'This repo sets no rules for AI contributions beyond its CONTRIBUTING.';
@@ -20,8 +21,6 @@ export const REPOS_ASK_LESS =
 /** The rules that say autopilot never submits in a repo: one "autopilot off" in a summary. */
 const AUTOPILOT_KINDS: readonly ContributeRepoRuleKind[] = ['AUTOPILOT', 'NO_AUTONOMOUS'];
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
 /**
  * The closed issue card's line after "This repo's rules": `autopilot off` where a person submits every PR, then how
  * many rules more (`2 more`), or how many there are (`3 rules`). Empty for a repo with none.
@@ -29,7 +28,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 export function rulesSummaryOf(rules: ContributeIssueRepoRules): string[] {
   const autopilot = rules.manualOnly ? rules.lines.filter(({ kind }) => AUTOPILOT_KINDS.includes(kind)).length : 0;
   const rest = rules.lines.length - autopilot;
-  if (!rules.manualOnly) return rest ? [plural(rest, 'rule', 'rules')] : [];
+  if (!rules.manualOnly) return rest ? [pluralRaw(rest, 'rule', 'rules')] : [];
   return rest ? ['autopilot off', `${rest} more`] : ['autopilot off'];
 }
 

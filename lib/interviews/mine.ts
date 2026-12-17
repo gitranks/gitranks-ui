@@ -2,6 +2,7 @@ import type { Route } from 'next';
 
 import { interviewPlanPath, isProjectKey } from './paths';
 import type { InterviewCompanyRef, InterviewPlanRow, InterviewsMine } from './types';
+import { timeOrMinusInfinity } from '@/lib/text/time';
 
 /*
  * My interviews, as its page draws it: every plan of the person, one row each. The plans in progress first, the one
@@ -57,16 +58,10 @@ export function interviewsMineOf(value: unknown): InterviewsMine | null {
 /** Whether the person has no plan to list: no plan in progress and none finished. */
 export const isEmptyMine = (mine: InterviewsMine): boolean => !mine.inProgress.length && !mine.finished.length;
 
-/** A time as a number to order by; a time that cannot be read sorts last. */
-const timeOf = (value: string | null | undefined): number => {
-  const time = value ? Date.parse(value) : Number.NaN;
-  return Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
-};
-
 /** Newest first, by `at`; rows with the same time keep the API's order. */
 const newestFirst = (rows: readonly InterviewPlanRow[], at: (row: InterviewPlanRow) => string | null) =>
   rows
-    .map((row, index) => ({ row, index, time: timeOf(at(row)) }))
+    .map((row, index) => ({ row, index, time: timeOrMinusInfinity(at(row)) }))
     .sort((a, b) => b.time - a.time || a.index - b.index)
     .map(({ row }) => row);
 

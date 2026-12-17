@@ -14,17 +14,13 @@ import {
 } from '@/lib/packages/registries';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine, pluralToLocale } from '@/lib/text/words';
 import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
 /** Where a package's facts are, in markdown: `/package/<registry>/<name>/facts.md`. */
 export const packageMarkdownPath = (name: string, registry: RegistryId = DEFAULT_REGISTRY) =>
   `${packagePath(name, registry)}/facts.md`;
-
-/** One line of registry text, as it is but for its line breaks: a description cannot start a heading or a list. */
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
-
-const plural = (count: number, one: string, many: string) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
 /** "#12 by downloads in the last whole month: <its ranking page>", for each rank the package has, in the rankings' order; a rank past
  * the pages a ranking lists has no link. */
@@ -71,14 +67,14 @@ export function packageMarkdownOf(pkg: PackagePage, registry: RegistryId): strin
     source && `- Source: https://github.com/${source}`,
     pkg.repo && `- Source on GitRanks: ${absoluteUrl(getRepoPath(pkg.repo.nameWithOwner))}`,
     pkg.latestVersion &&
-      `- Latest version: ${pkg.latestVersion}${pkg.releaseCount ? ` (${plural(pkg.releaseCount, 'release', 'releases')})` : ''}`,
+      `- Latest version: ${pkg.latestVersion}${pkg.releaseCount ? ` (${pluralToLocale(pkg.releaseCount, 'release', 'releases')})` : ''}`,
     pkg.license && `- License: ${oneLine(pkg.license)}`,
     pkg.deprecated && `- Deprecated: ${oneLine(pkg.deprecated)}`,
     registryOf(registry).factsCredit && `- Facts from: ${registryOf(registry).factsCredit?.url}`,
   ];
   const usage = [
     pkg.dependentsCount > 0
-      ? `- Used by ${plural(pkg.dependentsCount, 'public repository', 'public repositories')} with ${DEPENDENT_MIN_STARS}+ stars (${plural(pkg.dependentsStars, 'star', 'stars')} between them), each listing it in its own ${manifest}.`
+      ? `- Used by ${pluralToLocale(pkg.dependentsCount, 'public repository', 'public repositories')} with ${DEPENDENT_MIN_STARS}+ stars (${pluralToLocale(pkg.dependentsStars, 'star', 'stars')} between them), each listing it in its own ${manifest}.`
       : `- No public repository with ${DEPENDENT_MIN_STARS}+ stars lists it in its own ${manifest} yet.`,
     // A registry whose first count is not read yet does count downloads: nothing is said of them.
     registryHasDownloads(registry)
@@ -89,7 +85,7 @@ export function packageMarkdownOf(pkg: PackagePage, registry: RegistryId): strin
   const ranks = rankLines(registry, pkg.ranks);
   const dependents = rows.map(
     (row, i) =>
-      `${i + 1}. ${row.nameWithOwner} (${plural(row.stars, 'star', 'stars')}${row.archived ? ', archived' : ''}): ${absoluteUrl(getRepoPath(row.nameWithOwner))}`,
+      `${i + 1}. ${row.nameWithOwner} (${pluralToLocale(row.stars, 'star', 'stars')}${row.archived ? ', archived' : ''}): ${absoluteUrl(getRepoPath(row.nameWithOwner))}`,
   );
 
   return [

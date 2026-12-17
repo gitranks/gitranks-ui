@@ -5,6 +5,7 @@ import type {
   InterviewPosition,
   InterviewsHome,
 } from './types';
+import { escapeRegExp } from '@/lib/text/words';
 
 /*
  * The search of Interviews home, run in the browser over the home read. Typing offers tags of two kinds: a company
@@ -44,7 +45,6 @@ export const HOME_COMPANIES_SHOWN = 12;
 export const HOME_SUGGESTIONS_MAX = 8;
 
 const MARK = /\p{M}/u;
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The typed words, trimmed and with single spaces; empty for nothing typed. */
 export const homeQueryOf = (raw: string | null | undefined) => (raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);

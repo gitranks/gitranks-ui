@@ -12,7 +12,7 @@ import type {
 import { shortSha } from './follow-up-flow';
 import { type RepoOutReason, repoSaidNoOf } from './follow-up-format';
 import { type ActionId, type HardStop, hardStopOf } from './hard-stop';
-import { firstMovesOf, type RunRead, replyMovesOf, runMovesOf, runRoundOf, timeOf } from './move-cards';
+import { firstMovesOf, type RunRead, replyMovesOf, runMovesOf, runRoundOf } from './move-cards';
 import { prCardsOf } from './move-cards-pr';
 import type { RunFinding, UserMove } from './next-step';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
@@ -22,6 +22,7 @@ import type { RunTrouble } from './reply-trouble';
 import { mayStartOf } from './session-head-logic';
 import { type BounceWords, firstStatusOf, nextStatusOf, roundLeadOf, runStatusOf } from './session-status';
 import { nextRunNumberOf, proofTileStageOf, waitingThreadsOf } from './sessions';
+import { timeOrInfinity } from '@/lib/text/time';
 
 export { runFlowOf, runRoundOf } from './move-cards';
 export { addressTitleOf, ruleItemTitleOf } from './move-cards-pr';
@@ -326,7 +327,7 @@ export function contributionMovesOf({
     open &&
     !underWay &&
     !!followUps?.lastEndedAt &&
-    timeOf(pr?.syncedAt) < timeOf(followUps.lastEndedAt) &&
+    timeOrInfinity(pr?.syncedAt) < timeOrInfinity(followUps.lastEndedAt) &&
     !signals.some(({ kind }) => kind === 'RUN_ENDED') &&
     (!latest || latest.state === 'DONE');
   const signingOff = first.prFix?.kind === 'SIGN_OFF' && first.prFix.state === 'SENDING';

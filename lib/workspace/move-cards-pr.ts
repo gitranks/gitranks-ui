@@ -1,11 +1,11 @@
 import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
 import type { Move, MoveKind, NoRun, RuleItem, SessionRef } from './contribution-moves';
 import type { ActionId } from './hard-stop';
-import { plural } from './move-cards';
 import { contributionOf, nextStepOf } from './next-step';
 import { type Candidate, candidatesOf, FIXED_BY, type NeedsYouKind } from './pr-moves';
 import { agentConnectedOf, type ProofStage } from './proof';
 import { waitingThreadsOf } from './sessions';
+import { pluralRawOrS } from '@/lib/text/words';
 
 /**
  * The moves an open pull request's next step and proof hold (2026-11-13), on their cards, in Needs you's order
@@ -445,7 +445,7 @@ export function addressTitleOf(threads: { author: string | null }[]): string {
   const authors = [...new Set(threads.map(({ author }) => author || 'a reviewer'))];
   const count = threads.length;
   if (authors.length > 3) return `Address ${count} review comments`;
-  return `Address ${plural(count, 'comment')} from ${listed(authors)}`;
+  return `Address ${pluralRawOrS(count, 'comment')} from ${listed(authors)}`;
 }
 
 /** A rule item's title, as the rules card says it alone or among others. */

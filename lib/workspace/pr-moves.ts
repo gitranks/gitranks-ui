@@ -22,6 +22,8 @@ import { isToApprove } from './one-comment';
 import { pullRequestByAttemptPath } from './paths';
 import { type ContributePrConventionIssue, httpsOnly, PR_FIX_WORDS } from './pr-conventions';
 import { askedForOf, type ProofStage, proofStageOf, proofTellsBlock, proofWaits } from './proof';
+import { timeOrInfinity } from '@/lib/text/time';
+import { endSentence, pluralRawOrS } from '@/lib/text/words';
 
 /**
  * What waits on an open pull request, as its page builds its moves from it (2026-11-03): each reason with its pill,
@@ -106,19 +108,6 @@ export type NeedsYouItem = {
 // ---------------------------------------------------------------------------------------------------------------------
 // Words
 
-const timeOf = (iso: string | null | undefined) => {
-  const time = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isFinite(time) ? time : Number.POSITIVE_INFINITY;
-};
-
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
-/** A sentence's end: one full stop, none doubled. */
-const sentence = (text: string) => {
-  const trimmed = text.trim();
-  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
-};
-
 /** Text set in brackets inside a sentence: without its own closing full stop. */
 export const bracketed = (text: string) => text.trim().replace(/[.!?…]+$/, '');
 
@@ -139,7 +128,7 @@ export const clipped = (text: string, max = 160) => {
 
 /** `42 min`, `3 h`, `2 d`: how long until `at`, for a pill. */
 export function shortLeftOf(at: string | null | undefined, now: Date): string | null {
-  const ms = timeOf(at) - now.getTime();
+  const ms = timeOrInfinity(at) - now.getTime();
   if (!Number.isFinite(ms)) return null;
   const minutes = Math.max(1, Math.round(ms / 60_000));
   if (minutes < 60) return `${minutes} min`;
@@ -331,7 +320,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : `A reviewer asked for changes. Start run ${run} on them.`,
       action: noRun ? onGithub('Open the pull request') : toNext(`Start run ${run}`),
       secondary: noRun ? handled("I've done it", ['CHANGES_REQUESTED']) : null,
-      at: timeOf(changes.at),
+      at: timeOrInfinity(changes.at),
     });
   }
   const comment = first('COMMENT');
@@ -345,7 +334,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : `Someone commented on it. Let run ${run} answer, or reply on GitHub.`,
       action: noRun ? onGithub('Reply on GitHub') : toNext(`Answer with run ${run}`),
       secondary: noRun ? handled("I've replied", ['COMMENT']) : null,
-      at: timeOf(comment.at),
+      at: timeOrInfinity(comment.at),
     });
   }
   const check = first('CHECK_FAILED');
@@ -361,7 +350,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : `${names} ${fails} on your pull request. Start run ${run} to fix it.`,
       action: noRun ? onGithub('Open the pull request') : toNext(`Fix with run ${run}`),
       secondary: noRun ? handled("I've fixed it", ['CHECK_FAILED']) : null,
-      at: timeOf(check.at),
+      at: timeOrInfinity(check.at),
     });
   }
 
@@ -373,14 +362,14 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       kind: 'replies',
       tone: 'amber',
       pill: 'Replies to approve',
-      move: `${by ? `Run ${by}` : 'A run'} drafted ${plural(waiting.length, 'reply', 'replies')} to ${draftsTo(waiting)}. Read and post them.`,
+      move: `${by ? `Run ${by}` : 'A run'} drafted ${pluralRawOrS(waiting.length, 'reply', 'replies')} to ${draftsTo(waiting)}. Read and post them.`,
       action: {
         label: waiting.length === 1 ? 'Approve the reply' : 'Approve replies',
         href: pullRequestByAttemptPath(waiting[0].attemptId),
         aria: `Approve the replies on PR #${number}`,
       },
       secondary: null,
-      at: Math.min(...waiting.map(({ createdAt }) => timeOf(createdAt))),
+      at: Math.min(...waiting.map(({ createdAt }) => timeOrInfinity(createdAt))),
     });
   }
   const notPosted = replyRowOf(drafts, runs, orgOf(pr.nameWithOwner));
@@ -396,7 +385,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         aria: `${notPosted.label} on PR #${number}`,
       },
       secondary: null,
-      at: Math.min(...notPosted.drafts.map(({ updatedAt }) => timeOf(updatedAt))),
+      at: Math.min(...notPosted.drafts.map(({ updatedAt }) => timeOrInfinity(updatedAt))),
     });
   }
 
@@ -411,7 +400,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       move: "Someone commented in the pull request's conversation. Read it, and reply on GitHub if it asks for one.",
       action: toNext('See the comment'),
       secondary: handled("I've replied", ['CONVERSATION']),
-      at: timeOf(talk.at),
+      at: timeOrInfinity(talk.at),
     });
   }
   const yours = first('CHECK_YOURS');
@@ -421,10 +410,10 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       kind: 'check-yours',
       tone: 'amber',
       pill: 'Check only you can clear',
-      move: todo ? sentence(clipped(todo, 300)) : 'A failing check is yours to clear: no run can. See it on GitHub.',
+      move: todo ? endSentence(clipped(todo, 300)) : 'A failing check is yours to clear: no run can. See it on GitHub.',
       action: onGithub('Open the pull request'),
       secondary: handled("I've done it", ['CHECK_YOURS']),
-      at: timeOf(yours.at),
+      at: timeOrInfinity(yours.at),
     });
   }
 
@@ -451,7 +440,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
                 }
               : toNext('See the comment'),
             secondary: handled('I posted it', ['CLA']),
-            at: timeOf(cla.at),
+            at: timeOrInfinity(cla.at),
           }
         : {
             kind: 'cla',
@@ -469,7 +458,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
                   }
                 : toNext(`Sign the ${agreement}`),
             secondary: handled('I signed it', ['CLA']),
-            at: timeOf(cla.at),
+            at: timeOrInfinity(cla.at),
           },
     );
   }
@@ -487,7 +476,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       }`,
       action: toNext('Fix the title'),
       secondary: null,
-      at: timeOf(title?.at ?? pr.pullRequest.openedAt),
+      at: timeOrInfinity(title?.at ?? pr.pullRequest.openedAt),
     });
   }
   const template = issues.find(({ kind }) => kind === 'TEMPLATE');
@@ -503,7 +492,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : `The repo's ${template.check ? `"${template.check}"` : 'template'} check fails on the description. Edit it on the rules card, with the check's own words beside it.`,
       action: toNext(yours ? 'Fill in the description' : 'Fix the description'),
       secondary: null,
-      at: timeOf(pr.pullRequest.openedAt),
+      at: timeOrInfinity(pr.pullRequest.openedAt),
     });
   }
   if (issues.some(({ kind }) => kind === 'CHANGELOG')) {
@@ -517,7 +506,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       )}, and this one is missing or off. Fix it in one click.`,
       action: toNext('Fix the changelog'),
       secondary: null,
-      at: timeOf(pr.pullRequest.openedAt),
+      at: timeOrInfinity(pr.pullRequest.openedAt),
     });
   }
 
@@ -529,7 +518,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
     stage && (proofWaits(stage) || (blocked && proofTellsBlock(stage, pr.proof?.session, blocked.at)))
       ? proofCandidateOf(pr, stage, blocked ? botVerdictOf(blocked).by : null, toNext)
       : null;
-  if (proofRow) list.push({ ...proofRow, at: timeOf(blocked?.at ?? pr.proof?.session?.stateAt) });
+  if (proofRow) list.push({ ...proofRow, at: timeOrInfinity(blocked?.at ?? pr.proof?.session?.stateAt) });
   if (blocked && !proofTellsBlock(stage, pr.proof?.session, blocked.at)) {
     const { by, verdict } = botVerdictOf(blocked);
     list.push({
@@ -539,7 +528,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       move: `${by ?? 'A review bot'} holds the merge until you do what it asks: "${clipped(verdict || 'Blocked before merge', 120)}" Read what it asks.`,
       action: toNext('See what it asks'),
       secondary: null,
-      at: timeOf(blocked.at),
+      at: timeOrInfinity(blocked.at),
     });
   }
 
@@ -556,29 +545,29 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
             kind: 'push-failed',
             tone: 'red',
             pill: round ? `Run ${round} not pushed` : 'Push failed',
-            move: `${name}'s commits could not be pushed${detail ? `: ${sentence(detail)}` : '.'} Start run ${run} to make the change again on the pull request as it is now.`,
+            move: `${name}'s commits could not be pushed${detail ? `: ${endSentence(detail)}` : '.'} Start run ${run} to make the change again on the pull request as it is now.`,
             action: toNext(`Try run ${run}`),
             secondary: null,
-            at: timeOf(ended.at),
+            at: timeOrInfinity(ended.at),
           }
         : outcome === 'stopped'
           ? {
               kind: 'run-stopped',
               tone: 'red',
               pill: round ? `Run ${round} stopped` : 'Run stopped',
-              move: `${name} stopped${detail ? `: ${sentence(detail)}` : '.'} Start run ${run}, or handle it yourself.`,
+              move: `${name} stopped${detail ? `: ${endSentence(detail)}` : '.'} Start run ${run}, or handle it yourself.`,
               action: toNext(`Try run ${run}`),
               secondary: null,
-              at: timeOf(ended.at),
+              at: timeOrInfinity(ended.at),
             }
           : {
               kind: 'run-found',
               tone: 'amber',
               pill: 'Only you can do this',
-              move: `${name} changed nothing: ${detail ? sentence(detail) : 'what is left is yours to do.'}`,
+              move: `${name} changed nothing: ${detail ? endSentence(detail) : 'what is left is yours to do.'}`,
               action: toNext('See what to do'),
               secondary: null,
-              at: timeOf(ended.at),
+              at: timeOrInfinity(ended.at),
             },
     );
   }
@@ -595,7 +584,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : `Something changed on it. Start run ${run} to look at it, or see what on GitHub.`,
       action: noRun ? onGithub('Open the pull request') : toNext(`Start run ${run}`),
       secondary: null,
-      at: timeOf(unknown.at),
+      at: timeOrInfinity(unknown.at),
     });
   }
 
@@ -610,7 +599,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
         : 'The repo needs your Signed-off-by on every commit, and only you can certify it. One click adds it; the code stays the same.',
       action: toNext(byHand ? 'See how to sign off' : 'Sign off and push'),
       secondary: null,
-      at: timeOf(dco.at),
+      at: timeOrInfinity(dco.at),
     });
   }
 
@@ -630,7 +619,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       }`,
       action: toNext('See your options'),
       secondary: handled('Keep it open', ['REPO_OUT']),
-      at: timeOf(out.at),
+      at: timeOrInfinity(out.at),
     });
   }
   const silent = first('SILENT');
@@ -642,7 +631,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       move: `${silentTextOf(silent.detail)} Click Keep it open to keep it, or close it yourself on GitHub.`,
       action: toNext('See your options'),
       secondary: handled('Keep it open', ['SILENT']),
-      at: timeOf(silent.at),
+      at: timeOrInfinity(silent.at),
     });
   }
 
@@ -651,7 +640,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
   const fixed = fix ? FIXED_BY[fix.kind] : undefined;
   const at = fixed ? list.findIndex(({ kind }) => kind === fixed) : -1;
   if (fix?.state === 'FAILED' && at >= 0) {
-    const note = fix.note?.trim() ? `: ${sentence(clipped(fix.note, 160))}` : '.';
+    const note = fix.note?.trim() ? `: ${endSentence(clipped(fix.note, 160))}` : '.';
     list[at] = {
       kind: 'fix-failed',
       tone: 'red',
@@ -663,7 +652,7 @@ export function candidatesOf({ pr, drafts, runs, now }: PrContext): Candidate[] 
       }`,
       action: toNext('See what happened'),
       secondary: null,
-      at: timeOf(fix.at),
+      at: timeOrInfinity(fix.at),
     };
   }
   return list;

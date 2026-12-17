@@ -6,6 +6,7 @@ import { courseMarkdownHrefOf, LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, 
 import { lessonPlainTextOf } from './seo/lesson';
 import { clipText } from '@/lib/seo/clip-text';
 import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine } from '@/lib/text/words';
 import { type HighlightedCode, highlightedOf } from '@/lib/workspace/code-tokens';
 import { languageNameOf } from '@/lib/workspace/learn-question';
 
@@ -112,7 +113,6 @@ export const landingSectionsOf = (courses: readonly LearnCourseCard[]): CourseSe
 /** Who reads the landing: a visitor, a signed-in person not set up, or a learner (How Learn works). */
 export type LandingViewer = 'visitor' | 'member' | 'learner';
 
-const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 const sentence = (text: string) => {
   const line = oneLine(text);
   return !line || /[.!?]$/.test(line) ? line : `${line}.`;

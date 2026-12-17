@@ -4,22 +4,13 @@ import { durationWordsOf } from './duration';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from './paths';
 import { dayYearOf, languageNameOf, languagesWordsOf, stepsWordsOf } from './project';
 import { type BuildProjectPage, type BuildStepPage, isBuildLanguage } from './types';
+import { hashOf } from '@/lib/social-card/version-hash';
 
 /*
  * Build's four share pictures, as the approved designs draw them: a project a person built, a project, a step and
  * Build's home. What each says, where each lives and its version. Pure and free of server reads, so the pictures, the
  * metadata and the design catalogue use the same rules. No picture shows a zero or an avatar.
  */
-
-/** A short, stable hash of a text (32-bit FNV-1a), in base 36. */
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let at = 0; at < text.length; at++) {
-    hash ^= text.charCodeAt(at);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash.toString(36);
-}
 
 /** The file name of a picture, beside its page. */
 const CARD_FILE = 'card.png';

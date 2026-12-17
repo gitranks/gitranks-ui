@@ -8,6 +8,7 @@ import { CopyButton } from '@/components/workspace/copy-button';
 import { PageLink } from '@/components/workspace/page-link';
 import { ChecksLine } from '@/components/workspace/pr-parts/checks-line';
 import { Fold, Replies, type ReplyPresses, SMALL, SMALL_MAIN } from '@/components/workspace/pr-parts/round-replies';
+import { upperFirst } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import { githubUrlOf } from '@/lib/workspace/attempt-format';
 import {
@@ -59,13 +60,10 @@ const PILL = 'rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap';
 const PILL_OPEN = 'bg-brand-soft text-brand-soft-foreground';
 const PILL_DONE = 'bg-positive/10 text-positive';
 
-/** The first letter as a capital. */
-const sentence = (text: string) => (text ? `${text[0].toUpperCase()}${text.slice(1)}` : text);
-
 /** "2 commits and 8 replies, sent on 21 Oct.", or "The answer, sent." when the day is not known. */
 function sentLineOf(round: PullRequestRound, now: Date): string {
   const day = onDayOf(round.sentAt, now);
-  return `${sentence(sendsOf(round) || 'the answer')}, ${day ? `sent ${day}` : 'sent'}.`;
+  return `${upperFirst(sendsOf(round) || 'the answer')}, ${day ? `sent ${day}` : 'sent'}.`;
 }
 
 /** Gives a round's row the focus. */
@@ -431,7 +429,7 @@ function OpenRound({
           <div className="flex flex-col gap-1.5 rounded-lg border px-3.5 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span className="text-sm text-foreground">
-                {round.state === 'SENT' ? sentLineOf(round, now) : sends ? sentence(sends) : 'Nothing to send.'}
+                {round.state === 'SENT' ? sentLineOf(round, now) : sends ? upperFirst(sends) : 'Nothing to send.'}
               </span>
               {round.commits && links.change ? (
                 <PageLink className="text-sm font-semibold text-link hover:underline" href={links.change}>

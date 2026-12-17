@@ -8,11 +8,10 @@ import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
-import { ISSUE_PROMPT_LINE } from '@/lib/contribute/agent-prompt';
 import { cn } from '@/lib/utils';
 import { clockOf } from '@/lib/workspace/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { startPromptOf } from '@/lib/workspace/start/prompt';
+import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 
 /** How the fix is made, from Learn: with the walkthrough, or the fix alone. */
 export type StartWay = 'teach' | 'fix';
@@ -136,6 +135,7 @@ function Tiles<T extends string>({
 /** The prompt in a dark box with its copy button, and what happens next under it. */
 function PromptBox({
   prompt,
+  line,
   agentName,
   copied,
   onCopy,
@@ -143,6 +143,8 @@ function PromptBox({
   timeZone,
 }: {
   prompt: string;
+  /** The line over it: the prompt names this issue. */
+  line: string;
   agentName: string;
   copied: boolean;
   onCopy: () => void;
@@ -152,7 +154,7 @@ function PromptBox({
   return (
     <>
       <p className="m-0 text-sm text-muted-foreground" data-prompt-line="">
-        {ISSUE_PROMPT_LINE}
+        {line}
       </p>
       <div className="flex flex-wrap items-center gap-3 rounded-lg bg-[#0a0a0a] px-4 py-3 font-mono text-sm text-[#fafafa]">
         <span className="min-w-0 flex-[1_1_240px] break-words" data-prompt="">
@@ -231,8 +233,8 @@ export function IssueStartForm({
       ?.writeText(prompt)
       .then(() => {
         setCopied(true);
-        // Each copy counts, by its button or by Enter.
-        reportContributeStep('contribute_issue_copy');
+        // Each copy from Contribute counts, by its button or by Enter.
+        if (!learn) reportContributeStep('contribute_issue_copy');
         if (reported.current) return;
         reported.current = true;
         onCopy?.();
@@ -345,6 +347,7 @@ export function IssueStartForm({
         ) : chosen === 'own' ? (
           <PromptBox
             prompt={prompt}
+            line={issuePromptLineOf(agentName, way === 'teach' ? 'lesson' : 'fix')}
             agentName={agentName}
             copied={copied}
             onCopy={copy}

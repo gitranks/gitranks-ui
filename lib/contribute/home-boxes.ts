@@ -1,4 +1,4 @@
-import { askAgentTitleOf } from '@/lib/contribute/agent-prompt';
+import { AGENT_PROMPT_ANCHOR, askAgentTitleOf } from '@/lib/contribute/agent-prompt';
 import { dayMonthOf } from '@/lib/contribute/landing-proof';
 import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
 import { usd } from '@/lib/workspace/format';
@@ -95,6 +95,11 @@ export type HomeBoxesRead = {
   merged: HomeMergedRead | null;
   /** The person's Skills page; null when the login is not known, and box 3 then draws no button. */
   skillsHref: string | null;
+  /**
+   * The page draws the prompt that asks the own agent for an issue (`askAgentOf`): box 1 asks for it on the first day.
+   * Left out: not drawn.
+   */
+  askAgent?: boolean;
 };
 
 export type HomeBoxes = {
@@ -343,14 +348,32 @@ export function askAgentBoxOf(own: string): HomeBoxWords {
     title: askAgentTitleOf(own),
     lines: ['Paste the prompt below. It shows you a few issues picked for you and starts on the one you choose.'],
     link: { label: 'Or see an issue in full below →', href: '#issues' },
-    button: { label: 'See the prompt', href: '#agent-prompt' },
+    button: { label: 'See the prompt', href: `#${AGENT_PROMPT_ANCHOR}` },
   });
+}
+
+/**
+ * Whether Contribute home draws the prompt for the own agent: one is connected, and it has something to start on now,
+ * so not held, not at the limit of open pull requests, and with issues picked and listed.
+ */
+export function askAgentOf({
+  own,
+  held,
+  limited,
+  issues,
+}: {
+  own: string | null;
+  held: boolean;
+  limited: boolean;
+  issues: number;
+}): boolean {
+  return !!own && !held && !limited && issues > 0;
 }
 
 /**
  * The three boxes and the one with the highlight: a pull request that needs the person, else connecting an agent when
  * none is, else the first day's first box, else none. On the first day the boxes say what will happen, the first one
- * asking the own agent for an issue when one is connected; box 2's words give way to anything wrong or missing.
+ * asking the own agent for an issue when the page draws its prompt; box 2's words give way to anything wrong or missing.
  */
 export function homeBoxesOf(read: HomeBoxesRead): HomeBoxes {
   // Lit only for a row box 1 can say, so it is never lit while it says nothing needs the person.
@@ -361,7 +384,7 @@ export function homeBoxesOf(read: HomeBoxesRead): HomeBoxes {
     // With nothing connected, connecting takes the highlight, and the first box stays plain.
     const first = empty
       ? { ...FIRST_DAY_BOXES[0], chip: false }
-      : read.agent.own
+      : read.askAgent && read.agent.own
         ? askAgentBoxOf(read.agent.own)
         : FIRST_DAY_BOXES[0];
     return { boxes: [first, agent, FIRST_DAY_BOXES[2]], lit: empty ? 1 : 0 };

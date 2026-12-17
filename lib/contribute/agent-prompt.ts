@@ -22,5 +22,5 @@ export function agentPromptLineOf(agent: string | null | undefined): string {
   return name === 'your agent' ? `The agent you connected ${DOES}` : `${name} is the agent you connected. It ${DOES}`;
 }
 
-/** The line over the prompt on an issue held in full: the prompt there names that issue. */
-export const ISSUE_PROMPT_LINE = 'It names this issue: your agent claims it and starts the fix.';
+/** Where Contribute home's first box links: the card with the prompt under the boxes. */
+export const AGENT_PROMPT_ANCHOR = 'agent-prompt';

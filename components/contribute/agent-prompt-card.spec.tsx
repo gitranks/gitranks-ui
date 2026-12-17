@@ -11,7 +11,7 @@ describe('AgentPromptCard', () => {
     document.body.innerHTML = renderToStaticMarkup(
       <AgentPromptCard agent="Claude Code" source="contribute_home_copy" />,
     );
-    const card = document.querySelector('[data-agent-prompt]');
+    const card = document.querySelector('[data-agent-prompt-card]');
     expect(card?.id).toBe('agent-prompt');
     expect(card?.querySelector('h2')?.textContent).toBe('Paste this into Claude Code');
     expect(card?.querySelector('p')?.textContent).toBe(

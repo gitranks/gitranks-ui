@@ -7,7 +7,7 @@ import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip'
 import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
 import { FairUseBanners } from '@/components/workspace/fair-use-banners';
 import { HEADING } from '@/components/workspace/primitives';
-import type { HomeBoxesRead } from '@/lib/contribute/home-boxes';
+import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';
 import type {
   ContributeActivity,
   ContributeFairUseNotices,
@@ -95,7 +95,7 @@ function LooksShortLine({ looks }: { looks: IssueLooksToday }) {
 
 /**
  * Contribute home: the messages about fair use, the three boxes (a pull request that needs the person, their agent,
- * what was merged), the prompt that asks their own agent for an issue (while one is connected), "Issues for you" with its line, the day's full issues and the list, then a line about Learn and
+ * what was merged), the prompt that asks their own agent for an issue (`askAgentOf`), "Issues for you" with its line, the day's full issues and the list, then a line about Learn and
  * one on where the rest lives.
  */
 export function ContributeTabScreen({
@@ -116,13 +116,14 @@ export function ContributeTabScreen({
   const limit = held ? null : limitReachedOf(counts, settings, limits);
   const key = claudeKeyOf(view);
   const keyWaiting = key?.state === 'EXHAUSTED' || key?.state === 'LIMIT_REACHED' ? key.state : null;
+  const askAgent = askAgentOf({ own: home.agent.own, held, limited: !!limit, issues: page?.items.length ?? 0 });
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-7 pb-16" data-contribute-tab="">
       <h1 className="sr-only">Contribute</h1>
       <FairUseBanners fairUse={fairUse} />
-      <ContributeHomeBoxes read={home} activity={activity} />
-      {home.agent.own && !held ? <AgentPromptCard agent={home.agent.own} source="contribute_home_copy" /> : null}
+      <ContributeHomeBoxes read={{ ...home, askAgent }} activity={activity} />
+      {askAgent ? <AgentPromptCard agent={home.agent.own} source="contribute_home_copy" /> : null}
 
       <section aria-labelledby="issues-heading" id="issues" className="flex scroll-mt-24 flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">

@@ -1,7 +1,8 @@
 import { type LearnAddress, learnAddressGateFrom } from './address-gate';
-import type { LearnCourse } from './course';
+import type { LearnCourse } from './course.types';
 import { PAUSED_RETRY_AFTER } from './lesson-share';
-import { isContentSlug, type LearnProjectRoute } from './paths';
+import type { LearnProjectRoute } from './project-paths';
+import { isContentSlug } from './route-parsers';
 
 /*
  * What a course's Markdown copy and its share picture answer, by the course's state. They follow the page's own gate:

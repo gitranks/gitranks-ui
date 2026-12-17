@@ -1,6 +1,6 @@
 import { parse } from 'graphql';
 
-import type { IssuesEmailCover, LearnFixes, LearnIssuesEmail } from './issues';
+import type { IssuesEmailCover, LearnFixes, LearnIssuesEmail } from './issues.types';
 import type { LearnLessonIssuesEmail } from './lesson-issues-email';
 import { MASKED_ISSUE_FIELDS } from '@/lib/workspace/masked-issue.fields';
 import type DocumentNode from '@/types/typed-document-node';

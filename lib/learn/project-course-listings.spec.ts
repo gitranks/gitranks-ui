@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { courseCards, djangoCourse, kubernetesCourse } from './__fixtures__/course';
-import { coursesSearchOf } from './course';
+import { coursesSearchOf } from './course-search';
 import { courseCardVersionOf } from './course-share-card';
 import { courseCardOf } from './home';
 import { learnLandingMarkdownOf } from './landing';

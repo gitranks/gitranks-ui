@@ -11,15 +11,15 @@ import { interviewsGateOf } from './lib/interviews/interviews-gate';
 import { interviewsMarkdownRouteOf, isInterviewsPath } from './lib/interviews/paths';
 import { checkGateOf, courseGateOf, projectCourseGateOf } from './lib/learn/course-gate';
 import { fixByAttemptRouteGateOf, fixRouteGateOf, fixViewRouteGateOf } from './lib/learn/fix-gate';
-import { issuesShowFixedRedirectOf } from './lib/learn/issues';
+import { issuesShowFixedRedirectOf } from './lib/learn/issues-view';
 import { isLearnAboutPath, LEARN_PATH, lessonRouteOf } from './lib/learn/learn-path';
 import { LESSON_MISSING_PATH, lessonGateOf } from './lib/learn/lesson-gate';
+import { LEARN_COURSE_MISSING_PATH, LEARN_SETUP_PATH } from './lib/learn/paths';
+import { realProjectsGateOf } from './lib/learn/real-projects-gate';
 import {
   checkRouteOf,
   courseRouteOf,
   isLearnFixRemovedPath,
-  LEARN_COURSE_MISSING_PATH,
-  LEARN_SETUP_PATH,
   learnCourseMarkdownRouteOf,
   learnFixByAttemptOf,
   learnFixRouteOf,
@@ -30,8 +30,7 @@ import {
   learnProjectCourseMarkdownRouteOf,
   learnProjectCourseRouteOf,
   realProjectsRouteOf,
-} from './lib/learn/paths';
-import { realProjectsGateOf } from './lib/learn/real-projects-gate';
+} from './lib/learn/route-parsers';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from './lib/link-token/link-token';
 import { packageMarkdownRewriteOf } from './lib/packages/package-paths';
 import { isProfileCardPath, sharedProfileRewriteOf } from './lib/profile-share/paths';

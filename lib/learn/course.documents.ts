@@ -6,8 +6,8 @@ import type {
   LearnCourseMineCard,
   LearnLessonFixesListed,
   LearnLessonListItem,
-} from './course';
-import type { LearnProject } from './paths';
+} from './course.types';
+import type { LearnProject } from './project-paths';
 import type DocumentNode from '@/types/typed-document-node';
 
 /*

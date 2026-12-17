@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { isBuildTag } from '@/lib/build/paths';
 import { isInterviewsTag } from '@/lib/interviews/paths';
-import { isLearnTag, learnFixTagOf } from '@/lib/learn/paths';
+import { isLearnTag, learnFixTagOf } from '@/lib/learn/tags';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { ALL_REGISTRY_IDS, isRegistryRow, type RegistryId, registryOf } from '@/lib/packages/registries';
 import { isSkillsTag } from '@/lib/skills/paths';

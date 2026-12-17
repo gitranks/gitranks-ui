@@ -1,12 +1,7 @@
 import type { Route } from 'next';
 
-import {
-  LEARN_ISSUES_PATH,
-  LEARN_PULL_REQUESTS_PATH,
-  learnFixAnswersPath,
-  learnFixPath,
-  learnLessonPath,
-} from '@/lib/learn/paths';
+import { LEARN_PULL_REQUESTS_PATH } from '@/lib/learn/learn-links';
+import { LEARN_ISSUES_PATH, learnFixAnswersPath, learnFixPath, learnLessonPath } from '@/lib/learn/paths';
 import { githubUrlOf } from '@/lib/workspace/attempt-format';
 import {
   PICK_ISSUE_PATHS,

@@ -1,6 +1,6 @@
 import type { SkillsCourse, SkillsCourseKind, SkillsGroup, SkillsLesson } from './skills.types';
 import { countOf, dayWordsOf } from './skills-figures';
-import type { CourseSquare } from '@/lib/learn/course';
+import type { CourseSquare } from '@/lib/learn/course-squares';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
 
 /*

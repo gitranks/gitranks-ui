@@ -1,6 +1,6 @@
 import { type LearnAddress, learnAddressGateFrom } from './address-gate';
 import type { LearnLesson } from './lesson-page';
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 
 /*
  * What a lesson's Markdown copy and its two share pictures answer, by the lesson's state, and what the pictures say.

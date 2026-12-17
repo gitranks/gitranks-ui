@@ -1,7 +1,7 @@
-import type { LearnCourse, LearnCourseMine } from './course';
+import type { LearnCourse, LearnCourseMine } from './course.types';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
 import type { LearnLessonLink } from './lesson-page';
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import type { LearnPicked, LearnQuestion } from '@/lib/workspace/learn-question';
 

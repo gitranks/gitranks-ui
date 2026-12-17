@@ -12,8 +12,9 @@ import {
 } from '@/components/workspace/fix-page/fix-frame';
 import { hasLearnView } from '@/lib/learn/fix-page';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
+import { fromLearn } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH } from '@/lib/learn/learn-path';
-import { fromLearn, learnFixPath } from '@/lib/learn/paths';
+import { learnFixPath } from '@/lib/learn/paths';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { fixTitleOf, learnFixJsonLd, learnFixMetadata } from '@/lib/learn/seo/fix';
 import { fixRefOf } from '@/lib/learn/walkthrough';

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { issueRows, issuesNames, learnFixes, views } from './__fixtures__/issues';
-import { ISSUES_VIEW } from './issues';
 import { learnIssuesMarkdownOf, learnIssuesMarkdownResponse, markdownViewOf } from './issues-markdown';
+import { ISSUES_VIEW } from './issues-view';
 
 const query = (search: string) => new URLSearchParams(search);
 

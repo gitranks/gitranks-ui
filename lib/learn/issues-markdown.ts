@@ -1,22 +1,15 @@
+import type { IssuesRow, LearnFixes, LearnFixRow } from './issues.types';
+import { type IssuesNames, issuesChipsOf } from './issues-chips';
+import { ISSUES_DESCRIPTION, ISSUES_FAILED, ISSUES_TITLE, ISSUES_UNAVAILABLE, mergedOnOf } from './issues-ends';
+import { rowLessonOf } from './issues-read';
 import {
-  ISSUES_DESCRIPTION,
-  ISSUES_FAILED,
-  ISSUES_TITLE,
-  ISSUES_UNAVAILABLE,
   type IssuesAt,
-  type IssuesNames,
-  type IssuesRow,
   type IssuesView,
   isOwnView,
   issuesCanonicalOf,
-  issuesChipsOf,
   issuesLanguageOf,
   issuesViewOf,
-  type LearnFixes,
-  type LearnFixRow,
-  mergedOnOf,
-  rowLessonOf,
-} from './issues';
+} from './issues-view';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
 import { learnFixPath } from './paths';
 import { fixesCountLineOf, fixLanguageWordsOf, realProjectsTitleOf, realProjectsWordsOf } from './real-projects';

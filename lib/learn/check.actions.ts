@@ -9,7 +9,7 @@ import {
 } from './check';
 import { AnswerLearnCheckDocument, SaveLearnKnownDocument, StopLearnCheckDocument } from './check.documents';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { viewerLogin } from '@/lib/workspace/contribute.data';
 

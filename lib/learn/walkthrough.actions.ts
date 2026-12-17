@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { revalidateTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { learnFixTag } from '@/lib/learn/paths';
+import { learnFixTag } from '@/lib/learn/tags';
 import { fixMineOf, fixRefInputOf, type WalkthroughAnswers, walkthroughAnswersOf } from '@/lib/learn/walkthrough';
 import {
   LearnFixMineDocument,

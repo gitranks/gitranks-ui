@@ -2,13 +2,8 @@ import type { Route } from 'next';
 
 import { LearnFixViewGateDocument } from './fix-page.documents';
 import { LEARN_MAINTAINERS_PATH } from './learn-path';
-import {
-  type LearnFixRoute,
-  learnFixAnswersPath,
-  learnFixPath,
-  learnFixRemovedPath,
-  learnFixWalkthroughPath,
-} from './paths';
+import { learnFixAnswersPath, learnFixPath, learnFixRemovedPath, learnFixWalkthroughPath } from './paths';
+import type { LearnFixRoute } from './route-parsers';
 import { type FixAddress, fixAddressOf, fixRefInputOf } from './walkthrough';
 import { LearnFixAddressByAttemptDocument, LearnFixAddressDocument } from './walkthrough.documents';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

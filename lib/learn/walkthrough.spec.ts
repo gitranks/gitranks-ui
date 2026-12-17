@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { octocatAnswers, walkthrough, walkthroughParts } from './__fixtures__/walkthrough';
+import { learnFixMinePath } from './mine-paths';
 import {
-  isLearnFixRemovedPath,
   learnFixAnswersByAttemptPath,
   learnFixAnswersPath,
-  learnFixByAttemptOf,
-  learnFixMinePath,
   learnFixRemovedPath,
-  learnFixRouteOf,
   learnFixWalkthroughPath,
 } from './paths';
+import { isLearnFixRemovedPath, learnFixByAttemptOf, learnFixRouteOf } from './route-parsers';
 import { learnAnswersMetadata, learnWalkthroughJsonLd, learnWalkthroughMetadata } from './seo/walkthrough';
 import {
   answeredDateOf,

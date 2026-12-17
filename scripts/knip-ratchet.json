@@ -259,7 +259,11 @@
   },
   "lib/learn/paths.ts": {
     "exports": [
-      "learnFixAnswersByAttemptPath",
+      "learnFixAnswersByAttemptPath"
+    ]
+  },
+  "lib/learn/project-paths.ts": {
+    "exports": [
       "learnProjectCourseCardPath",
       "learnProjectCourseMarkdownPath"
     ]

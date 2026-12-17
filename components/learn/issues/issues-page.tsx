@@ -3,8 +3,9 @@ import 'server-only';
 import { IssuesLive } from '@/components/learn/issues/issues-live';
 import type { IssuesLayer } from '@/components/learn/issues/issues-screen';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';
-import { type IssuesAt, type IssuesNames, type IssuesView, isOwnView } from '@/lib/learn/issues';
 import { loadIssuesListPublic, loadLearnFixes } from '@/lib/learn/issues.data';
+import type { IssuesNames } from '@/lib/learn/issues-chips';
+import { type IssuesAt, type IssuesView, isOwnView } from '@/lib/learn/issues-view';
 
 /** The merged fixes of a view as a layer: the first ten, or the API answering none, or a failure. */
 async function fixesLayerOf(view: IssuesView): Promise<FixesLayer> {

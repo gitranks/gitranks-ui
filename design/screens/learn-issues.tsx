@@ -12,7 +12,7 @@ import {
   views,
   visitorRows,
 } from '@/lib/learn/__fixtures__/issues';
-import { ISSUES_VIEW, type IssuesAt, type IssuesView } from '@/lib/learn/issues';
+import { ISSUES_VIEW, type IssuesAt, type IssuesView } from '@/lib/learn/issues-view';
 
 /**
  * Issues (Learn's lists of real issues to learn from), from fixtures, in every state. Held back from the export

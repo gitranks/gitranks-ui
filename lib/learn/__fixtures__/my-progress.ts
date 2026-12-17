@@ -1,4 +1,4 @@
-import type { LearnCourseCard, LearnCourseMineCard } from '../course';
+import type { LearnCourseCard, LearnCourseMineCard } from '../course.types';
 import { addLearnDays, type LearnDay, type LearnHistory, type LearnMyProgress } from '../my-progress';
 import { type LearnDayFixes, type MyFixRow, type MyWalkthroughRow, withDayFixes } from '../my-progress-fixes';
 import { courseCards } from './course';

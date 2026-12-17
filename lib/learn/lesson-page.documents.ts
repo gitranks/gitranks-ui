@@ -1,7 +1,7 @@
 import { parse } from 'graphql';
 
 import type { LearnAddress } from './address-gate';
-import type { LearnCourseMine } from './course';
+import type { LearnCourseMine } from './course.types';
 import type {
   LearnCourseGroup,
   LearnDepth,

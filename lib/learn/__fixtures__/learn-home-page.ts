@@ -1,4 +1,4 @@
-import type { LearnCourseCard, LearnCourseMineCard } from '../course';
+import type { LearnCourseCard, LearnCourseMineCard } from '../course.types';
 import type { LearnHomeRead } from '../home';
 import { type TryLesson, tryLessonOf } from '../landing';
 import type { LearnSetupRead } from '../setup';

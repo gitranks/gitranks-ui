@@ -1,4 +1,4 @@
-import type { LearnIssueLesson } from './issues';
+import type { LearnIssueLesson } from './issues.types';
 import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 import type { LessonBlock, LessonDiagramTone } from '@/lib/workspace/blocks/block.types';
 import type { LearnQuestion, LearnVerdict } from '@/lib/workspace/learn-question';

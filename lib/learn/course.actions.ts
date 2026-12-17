@@ -2,7 +2,7 @@
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { SendLearnCourseFeedbackDocument } from '@/lib/learn/course.documents';
-import { isContentSlug } from '@/lib/learn/paths';
+import { isContentSlug } from '@/lib/learn/route-parsers';
 import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 

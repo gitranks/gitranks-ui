@@ -8,7 +8,7 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
-import { LEARN_COURSES_TAG } from '@/lib/learn/paths';
+import { LEARN_COURSES_TAG } from '@/lib/learn/tags';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/contribute.documents';
 import {

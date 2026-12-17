@@ -4,7 +4,9 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { type LearnEntityCard, learnEntityCardOf } from './entity-card';
 import { LearnEntityCardDocument } from './entity-card.documents';
-import { type LearnProject, learnEntityTag, orgLoginOf, repoNameOf } from './paths';
+import type { LearnProject } from './project-paths';
+import { orgLoginOf, repoNameOf } from './route-parsers';
+import { learnEntityTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** How long a page waits for its Learn card: a slower answer draws the page without it, as a failed one does. */

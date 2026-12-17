@@ -1,5 +1,7 @@
-import { countWords, type LearnCourse, type LearnCourseCard, learnersOf } from './course';
-import { type CourseRef, courseCardHrefOf, courseHrefOf, LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
+import { countWords, learnersOf } from './course';
+import type { LearnCourse, LearnCourseCard } from './course.types';
+import { LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
+import { type CourseRef, courseCardHrefOf, courseHrefOf } from './project-paths';
 import { hashOf } from '@/lib/social-card/version-hash';
 import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 

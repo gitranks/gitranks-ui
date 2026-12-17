@@ -2,7 +2,8 @@ import type { Route } from 'next';
 
 import { learnAddressGateOf } from './address-gate';
 import type { LessonRoute } from './learn-path';
-import { isContentSlug, learnFixAnswersPath, learnFixPath, learnLessonGonePath } from './paths';
+import { learnFixAnswersPath, learnFixPath, learnLessonGonePath } from './paths';
+import { isContentSlug } from './route-parsers';
 import { fixAddressOf } from './walkthrough';
 import { LearnFixAddressBySlugDocument } from './walkthrough.documents';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

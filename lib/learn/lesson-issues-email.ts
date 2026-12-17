@@ -1,4 +1,4 @@
-import type { IssuesList } from './issues';
+import type { IssuesList } from './issues.types';
 
 /*
  * "Email me issues for my lessons": one email a day at most with new issues for the lessons a person pressed it on and

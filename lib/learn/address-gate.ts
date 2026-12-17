@@ -2,7 +2,8 @@ import type { Route } from 'next';
 
 import type { LearnLessonLink } from './lesson-page';
 import { LearnAddressDocument } from './lesson-page.documents';
-import { coursePath, isContentSlug, learnLessonPath, learnProjectCourseRouteOf, orgLoginOf, repoNameOf } from './paths';
+import { coursePath, learnLessonPath } from './paths';
+import { isContentSlug, learnProjectCourseRouteOf, orgLoginOf, repoNameOf } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*

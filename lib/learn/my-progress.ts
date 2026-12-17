@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import { countWords, type LearnCourseMineCard } from './course';
+import { countWords } from './course';
+import type { LearnCourseMineCard } from './course.types';
 import type { LearnLessonLink } from './lesson-page';
 import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes';
 import { LEARN_PROGRESS_PATH } from './paths';

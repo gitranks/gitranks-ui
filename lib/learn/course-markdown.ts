@@ -1,26 +1,17 @@
 import {
   COURSE_KIND_LABELS,
   courseLessonsFactOf,
-  courseSectionsOf,
   goodShareOf,
   goodShareWords,
   LEVEL_WORDS,
-  type LearnCourse,
-  type LearnCourseCard,
   learnersOf,
   learnersWords,
   lessonsWords,
 } from './course';
+import type { LearnCourse, LearnCourseCard } from './course.types';
 import { courseCardSubOf } from './course-share-card';
-import {
-  courseHrefOf,
-  courseMarkdownHrefOf,
-  courseProjectOf,
-  LEARN_COURSES_MARKDOWN_PATH,
-  LEARN_COURSES_PATH,
-  learnLessonMarkdownPath,
-  learnProjectIssuesPath,
-} from './paths';
+import { courseSectionsOf } from './courses-sections';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, learnLessonMarkdownPath } from './paths';
 import {
   PROJECT_WRITTEN_BY,
   projectAuthorLineOf,
@@ -30,6 +21,7 @@ import {
   projectGitranksPathOf,
   projectOpenIssuesWordsOf,
 } from './project-course';
+import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from './project-paths';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
 import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';

@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { LearnFixCardDocument } from './fix-share.documents';
 import type { LearnFixCard } from './fix-share-card';
-import { learnFixTag } from './paths';
+import { learnFixTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';

@@ -1,4 +1,4 @@
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 
 /*
  * What a lesson's page sends from the browser, checked before the API is asked: nothing but short strings, small

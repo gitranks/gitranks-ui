@@ -1,16 +1,10 @@
-import type { LearnCourseCard } from './course';
+import type { LearnCourseCard } from './course.types';
 import { learnCourseMarkdownOf, learnCoursesMarkdownOf } from './course-markdown';
 import { type CourseShareState, courseNotServedResponse, courseUnavailableResponse } from './course-share';
 import { learnLandingMarkdownOf } from './landing';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
-import {
-  courseHrefOf,
-  courseMarkdownHrefOf,
-  courseMarkdownPath,
-  courseProjectOf,
-  LEARN_COURSES_PATH,
-  LEARN_HOME_PATH,
-} from './paths';
+import { courseMarkdownPath, LEARN_COURSES_PATH, LEARN_HOME_PATH } from './paths';
+import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf } from './project-paths';
 
 /**
  * A course's copy as Markdown, by the course's state (`course-share.ts`); a moved one goes to its new copy. A project

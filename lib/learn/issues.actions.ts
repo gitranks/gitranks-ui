@@ -1,11 +1,12 @@
 'use server';
 
-import { type IssuesEmailCover, type IssuesView, issuesViewOf, type LearnFixes, type LearnIssuesEmail } from './issues';
 import { loadLearnFixes } from './issues.data';
 import { SetLearnIssuesEmailDocument, SetLearnLessonIssuesEmailDocument } from './issues.documents';
+import type { IssuesEmailCover, LearnFixes, LearnIssuesEmail } from './issues.types';
+import { type IssuesView, issuesViewOf } from './issues-view';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnLessonIssuesEmail, learnLessonIssuesEmailOf } from './lesson-issues-email';
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { viewerLogin } from '@/lib/workspace/contribute.data';
 

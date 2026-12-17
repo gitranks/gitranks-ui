@@ -13,6 +13,7 @@ import {
   setLesson,
   setQuestion,
 } from './__fixtures__/lesson-page';
+import { lessonMistakeHref } from './learn-links';
 import {
   bodyPartsOf,
   checkedDateOf,
@@ -29,7 +30,7 @@ import {
   storedAnswerOf,
   storedLanguageOf,
 } from './lesson-page';
-import { learnFactPath, learnLessonMarkdownPath, lessonMistakeHref } from './paths';
+import { learnFactPath, learnLessonMarkdownPath } from './paths';
 
 const slug = setLesson.slug;
 

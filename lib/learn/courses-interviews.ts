@@ -1,4 +1,6 @@
-import { countWords, type FoundCourse, isWholeNameOf, type LearnCourseCard, lessonsWords } from './course';
+import { countWords, lessonsWords } from './course';
+import type { LearnCourseCard } from './course.types';
+import { type FoundCourse, isWholeNameOf } from './course-search';
 
 /*
  * What the list of all courses shows of Interviews, as Learn reads it: the top five companies for the row under the

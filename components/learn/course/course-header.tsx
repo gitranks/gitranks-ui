@@ -12,20 +12,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  COURSE_KIND_LABELS,
-  type CountPart,
-  courseLessonsFactOf,
-  courseProgressLineOf,
-  type LearnCourse,
-  type LearnCourseMine,
-  learnersOf,
-} from '@/lib/learn/course';
+import { COURSE_KIND_LABELS, courseLessonsFactOf, learnersOf } from '@/lib/learn/course';
+import type { CountPart, LearnCourse, LearnCourseMine } from '@/lib/learn/course.types';
 import {
   type CourseInterviews,
   companyCourseLessonsFactOf,
   companyCourseNoticeOf,
 } from '@/lib/learn/course-interviews';
+import { courseProgressLineOf } from '@/lib/learn/course-squares';
 import { checkPath, LEARN_COURSES_PATH, learnKnownPath } from '@/lib/learn/paths';
 import { courseFixesCountOf, courseFixesPathOf } from '@/lib/learn/real-issues';
 import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';

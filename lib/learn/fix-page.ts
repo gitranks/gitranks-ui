@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import { type IssuesRow, issuesRowOf, type LearnIssueLesson } from './issues';
+import type { IssuesRow, LearnIssueLesson } from './issues.types';
+import { issuesRowOf } from './issues-read';
 import { coursePath, learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLessonPath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
 import { positiveIntOrNull, recordOrNull } from '@/lib/parse/unknown';

@@ -1,8 +1,7 @@
 import Link from 'next/link';
 
-import type { LearnCourseProject } from '@/lib/learn/course';
+import type { LearnCourseProject } from '@/lib/learn/course.types';
 import { LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/paths';
 import {
   PROJECT_WRITTEN_BY,
   projectAuthorLineOf,
@@ -14,6 +13,7 @@ import {
   projectMaintainerLineOf,
   projectOpenIssuesWordsOf,
 } from '@/lib/learn/project-course';
+import { courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/project-paths';
 
 /*
  * What a project course's page has of its own: the line of facts, who wrote it, and the foot for

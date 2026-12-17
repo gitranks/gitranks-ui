@@ -11,19 +11,21 @@ import { MANAGED_ACCOUNT_TITLE, managedAccountText } from '@/components/workspac
 import { ManagedSignOut } from '@/components/workspace/managed-sign-out';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
+import type { LearnFixRow } from '@/lib/learn/issues.types';
 import {
-  EMAIL_ME_LABEL,
-  emailOnLineOf,
   FOR_YOU_CHANGE,
   FOR_YOU_LINE,
   type IssuesChip,
+  type IssuesSwitch,
+  switchCountLabelOf,
+} from '@/lib/learn/issues-chips';
+import {
+  EMAIL_ME_LABEL,
+  emailOnLineOf,
   type IssuesEmailState,
   type IssuesEnd,
-  type IssuesSwitch,
-  type LearnFixRow,
   mergedOnOf,
-  switchCountLabelOf,
-} from '@/lib/learn/issues';
+} from '@/lib/learn/issues-ends';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { learnFixPath, learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';

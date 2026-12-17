@@ -1,5 +1,6 @@
 import { DEPTH_SQUARE_CLASS } from '@/components/learn/lesson/lesson-strip-end';
-import { type CourseSquare, type CourseSquareKind, LEVEL_WORDS, SQUARE_WORDS, squareHintOf } from '@/lib/learn/course';
+import { LEVEL_WORDS } from '@/lib/learn/course';
+import { type CourseSquare, type CourseSquareKind, SQUARE_WORDS, squareHintOf } from '@/lib/learn/course-squares';
 import type { LearnLessonLevel } from '@/lib/learn/lesson-page';
 import { cn } from '@/lib/utils';
 

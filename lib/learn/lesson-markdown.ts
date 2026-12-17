@@ -7,8 +7,9 @@ import {
   type LearnLessonLink,
   visualsOf,
 } from './lesson-page';
-import { courseHrefOf, learnLessonMarkdownPath, learnLessonPath } from './paths';
+import { learnLessonMarkdownPath, learnLessonPath } from './paths';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from './project-course';
+import { courseHrefOf } from './project-paths';
 import { recordOrEmpty } from '@/lib/parse/unknown';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';

@@ -3,7 +3,7 @@ import 'server-only';
 import type { CheckSide, LearnCheck } from './check';
 import { LearnCheckDocument } from './check.documents';
 import { learnErrorOf } from './learn-action';
-import { isContentSlug } from './paths';
+import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { plainCodeOf } from '@/lib/workspace/code-tokens';
 import { highlightCodes } from '@/lib/workspace/highlight';

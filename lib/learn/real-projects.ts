@@ -1,5 +1,5 @@
+import { LEARN_MY_WALKTHROUGHS_MINE_PATH } from './mine-paths';
 import { myWalkthroughsOf } from './my-progress-fixes';
-import { LEARN_MY_WALKTHROUGHS_MINE_PATH } from './paths';
 import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*

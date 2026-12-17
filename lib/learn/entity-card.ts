@@ -2,8 +2,9 @@ import type { Route } from 'next';
 
 import { LEARN_ISSUES_PAGE_BUILT, LEARN_PROJECT_COURSE_PAGE_BUILT } from './built-pages';
 import { countWords } from './course';
-import { issuesCountTextOf } from './issues';
-import { courseHrefOf, coursesSearchPath, type LearnProject, learnProjectIssuesPath } from './paths';
+import { issuesCountTextOf } from './issues-chips';
+import { coursesSearchPath } from './paths';
+import { courseHrefOf, type LearnProject, learnProjectIssuesPath } from './project-paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*

@@ -32,7 +32,8 @@ import {
   storedAnswerOf,
   storedLanguageOf,
 } from '@/lib/learn/lesson-page';
-import { courseHrefOf, LEARN_HOME_PATH, learnFactPath } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH, learnFactPath } from '@/lib/learn/paths';
+import { courseHrefOf } from '@/lib/learn/project-paths';
 import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay, type LessonReal } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';

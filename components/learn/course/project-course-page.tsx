@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { CourseLive } from '@/components/learn/course/course-live';
 import { loadLearnProjectCourse, loadLearnProjectOpenIssues } from '@/lib/learn/course.data';
-import { type LearnProjectRoute, projectOfRoute } from '@/lib/learn/paths';
+import { type LearnProjectRoute, projectOfRoute } from '@/lib/learn/project-paths';
 import { LEARN_MISSING_METADATA, learnCourseJsonLd, learnCourseMetadata } from '@/lib/learn/seo/course';
 
 /*

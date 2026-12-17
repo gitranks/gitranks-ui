@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { LessonGoneLearnerBox } from './lesson-gone';
 import { type LessonGoneState, lessonGoneLearnerLineOf } from '@/lib/learn/lesson-gone';
 import type { LearnLessonMine } from '@/lib/learn/lesson-page';
-import { learnLessonMinePath } from '@/lib/learn/paths';
+import { learnLessonMinePath } from '@/lib/learn/mine-paths';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { hasSessionHint } from '@/lib/session-hint';
 

@@ -1,5 +1,5 @@
 import { interviewSkillsCard, northwindCourseCard } from './courses';
-import type { LearnCourse } from '@/lib/learn/course';
+import type { LearnCourse } from '@/lib/learn/course.types';
 import type { LearnGroupLesson, LearnLessonLevel } from '@/lib/learn/lesson-page';
 
 /*

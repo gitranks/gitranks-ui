@@ -1,14 +1,9 @@
 import type { Route } from 'next';
 
 import { LEARN_ADDRESS_TIMEOUT_MS } from './address-gate';
-import {
-  courseMarkdownPath,
-  coursePath,
-  learnLessonMarkdownPath,
-  learnLessonPath,
-  type RealProjectsRoute,
-} from './paths';
+import { courseMarkdownPath, coursePath, learnLessonMarkdownPath, learnLessonPath } from './paths';
 import { RealProjectsFixesTotalDocument, RealProjectsOpenDocument } from './real-projects.documents';
+import type { RealProjectsRoute } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*

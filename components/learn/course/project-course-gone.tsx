@@ -7,7 +7,7 @@ import { CourseGoneView } from '@/components/learn/course/course-gone';
 import { courseGoneTextOf } from '@/lib/learn/course-gone';
 import { lessonGoneStateOf } from '@/lib/learn/lesson-gone';
 import { loadLearnAddress } from '@/lib/learn/lesson-page.data';
-import type { LearnProjectRoute } from '@/lib/learn/paths';
+import type { LearnProjectRoute } from '@/lib/learn/project-paths';
 import { learnCourseGoneMetadata } from '@/lib/learn/seo/course';
 
 /*

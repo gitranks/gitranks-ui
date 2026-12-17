@@ -31,7 +31,8 @@ import {
   lessonRealIssues,
   lessonRealWithFix,
 } from '@/lib/learn/__fixtures__/real-issues';
-import { learnLessonMarkdownPath, lessonMistakeHref } from '@/lib/learn/paths';
+import { lessonMistakeHref } from '@/lib/learn/learn-links';
+import { learnLessonMarkdownPath } from '@/lib/learn/paths';
 import type { LessonRealMine } from '@/lib/learn/real-issues';
 
 /**

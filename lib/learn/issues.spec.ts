@@ -1,36 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import { issueRows, listNone, listOutsideForYou, personalList, views } from './__fixtures__/issues';
+import { issuesBackOf, issuesChipsOf, issuesCountTextOf, issuesSwitchesOf, switchCountLabelOf } from './issues-chips';
+import { emailCoverOf, emailOnLineOf, issuesEmailStateOf, issuesEndOf, mergedOnOf, visitorEndOf } from './issues-ends';
+import { bareRowOf, issuesListOf, issuesListPublicOf, issuesRowOf, rowLessonOf, rowsAfterSkip } from './issues-read';
 import {
-  bareRowOf,
-  emailCoverOf,
-  emailOnLineOf,
   ISSUES_VIEW,
-  issuesBackOf,
   issuesCanonicalOf,
-  issuesChipsOf,
-  issuesCountTextOf,
-  issuesEmailStateOf,
-  issuesEndOf,
   issuesHrefOf,
   issuesInputOf,
-  issuesListOf,
-  issuesListPublicOf,
   issuesMarkdownPathOf,
   issuesMinePathOf,
   issuesPublicInputOf,
-  issuesRowOf,
   issuesShowFixedRedirectOf,
-  issuesSwitchesOf,
   issuesViewOf,
   issuesViewQueryOf,
-  mergedOnOf,
-  rowLessonOf,
-  rowsAfterSkip,
-  switchCountLabelOf,
   unchippedOf,
-  visitorEndOf,
-} from './issues';
+} from './issues-view';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 import { learnIssuesPathOf } from '@/lib/workspace/paths';
 

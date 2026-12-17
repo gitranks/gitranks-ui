@@ -20,7 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
 import { PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
-import { learnFixMinePath, learnFixWalkthroughPath } from '@/lib/learn/paths';
+import { learnFixMinePath } from '@/lib/learn/mine-paths';
+import { learnFixWalkthroughPath } from '@/lib/learn/paths';
 import {
   answeredDateOf,
   type FixMine,

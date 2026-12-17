@@ -23,7 +23,7 @@ vi.mock('@/components/learn/issues/issues-screen', () => ({
 }));
 
 const { IssuesLive } = await import('./issues-live');
-const { ISSUES_VIEW } = await import('@/lib/learn/issues');
+const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');
 const { issueRows, personalList, views } = await import('@/lib/learn/__fixtures__/issues');
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 

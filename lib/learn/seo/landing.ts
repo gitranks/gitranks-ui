@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import type { LearnCourseCard } from '../course';
+import type { LearnCourseCard } from '../course.types';
 import { LEARN_CARD_HEADLINE, learnCoursesCardUrlOf } from '../course-share-card';
 import { LANDING_QUESTIONS, LANDING_SEARCH_TITLE, landingTextOf } from '../landing';
 import type { LearnLesson } from '../lesson-page';

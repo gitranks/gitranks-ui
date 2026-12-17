@@ -8,7 +8,7 @@ vi.mock('server-only', () => ({}));
 import { algorithmsCourse, courseCards } from './__fixtures__/course';
 import { tryLessons } from './__fixtures__/learn-home-page';
 import { outputLesson, setExampleCodes, setLesson } from './__fixtures__/lesson-page';
-import type { LearnCourseCard } from './course';
+import type { LearnCourseCard } from './course.types';
 import { landingMarkdownResponse } from './course-markdown-response';
 import { LANDING_COURSES_LINE_EMPTY, landingCoursesLineOf } from './courses-line';
 import {
@@ -26,7 +26,8 @@ import {
   tryLessonOf,
   tryTextOf,
 } from './landing';
-import { LEARN_LANDING_MARKDOWN_PATH, LEARN_LANDING_MARKDOWN_ROUTE, learnLandingMarkdownRouteOf } from './paths';
+import { LEARN_LANDING_MARKDOWN_PATH, LEARN_LANDING_MARKDOWN_ROUTE } from './paths';
+import { learnLandingMarkdownRouteOf } from './route-parsers';
 import { learnCourseMetadata, learnCoursesMetadata } from './seo/course';
 import { landingDescriptionOf, learnLandingJsonLd, learnLandingMetadata } from './seo/landing';
 import { learnLessonMetadata } from './seo/lesson';

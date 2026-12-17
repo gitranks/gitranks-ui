@@ -9,28 +9,29 @@ import { CourseMark, SquareCard } from './course-marks';
 import { GroupRepo } from './project-course-parts';
 import { GroupAskedAt } from '@/components/interviews/learn-gate/course-gate';
 import { Kbd } from '@/components/workspace/kbd';
-import {
-  type CourseFilter,
-  type CourseSearchGroup,
-  type CourseSquare,
-  countWords,
-  groupHeadOf,
-  groupSquaresCountOf,
-  groupStandingOf,
-  isPausedSquare,
-  LEVEL_WORDS,
-  type LearnCourseLessonMine,
-  type MarkedText,
-  markedTextOf,
-  passesFilter,
-  SQUARE_WORDS,
-  squareLabelOf,
-} from '@/lib/learn/course';
+import { countWords, LEVEL_WORDS } from '@/lib/learn/course';
+import type { LearnCourseLessonMine } from '@/lib/learn/course.types';
 import {
   type CourseInterviews,
   type CourseInterviewsGroup,
   courseGroupInterviewsOf,
 } from '@/lib/learn/course-interviews';
+import {
+  type CourseFilter,
+  type CourseSearchGroup,
+  type MarkedText,
+  markedTextOf,
+  passesFilter,
+} from '@/lib/learn/course-search';
+import {
+  type CourseSquare,
+  groupHeadOf,
+  groupSquaresCountOf,
+  groupStandingOf,
+  isPausedSquare,
+  SQUARE_WORDS,
+  squareLabelOf,
+} from '@/lib/learn/course-squares';
 import type { LearnCourseGroup, LearnGroupLesson } from '@/lib/learn/lesson-page';
 import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';

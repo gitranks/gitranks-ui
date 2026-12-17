@@ -2,10 +2,11 @@ import 'server-only';
 
 import { CourseShareCard, LearnShareCard } from './course-cards';
 import { LESSON_CARD_HEADERS } from './lesson-card-response';
-import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course';
+import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
 import { type CourseShareState, courseNotServedResponse, courseUnavailableResponse } from '@/lib/learn/course-share';
 import { courseCardVersionOf, coursesCardFiguresOf, coursesCardVersionOf } from '@/lib/learn/course-share-card';
-import { courseCardHrefOf, LEARN_COURSES_CARD_PATH, learnCourseCardPath } from '@/lib/learn/paths';
+import { LEARN_COURSES_CARD_PATH, learnCourseCardPath } from '@/lib/learn/paths';
+import { courseCardHrefOf } from '@/lib/learn/project-paths';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 
 /** A course's picture drawn as a PNG. */

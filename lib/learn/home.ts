@@ -1,15 +1,7 @@
-import {
-  COURSE_KIND_LABELS,
-  type CourseSection,
-  countWords,
-  courseSectionsOf,
-  type LearnCourseCard,
-  type LearnCourseKind,
-  type LearnCourseMineCard,
-  lessonsWords,
-  reviewMinutesWords,
-  toRepeatWords,
-} from './course';
+import { COURSE_KIND_LABELS, countWords, lessonsWords } from './course';
+import type { CourseSection, LearnCourseCard, LearnCourseKind, LearnCourseMineCard } from './course.types';
+import { reviewMinutesWords, toRepeatWords } from './course-boxes';
+import { courseSectionsOf } from './courses-sections';
 import type { LearnLessonLink } from './lesson-page';
 import { addLearnDays, learnTodayIn, shortDayWords } from './my-progress';
 import { learnCourseProjectOf } from './project-course';

@@ -7,7 +7,8 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
-import { type LearnFixRow, mergedOnOf } from '@/lib/learn/issues';
+import type { LearnFixRow } from '@/lib/learn/issues.types';
+import { mergedOnOf } from '@/lib/learn/issues-ends';
 import { learnFixPath } from '@/lib/learn/paths';
 import {
   fixesCountLineOf,

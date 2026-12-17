@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation';
 import { IssuesPage, issuesNamesOf } from '@/components/learn/issues/issues-page';
 import { COURSE_NOT_READ, withInterviewsSectionNoindex } from '@/lib/interviews/learn-noindex';
 import { loadLearnCourse } from '@/lib/learn/course.data';
-import { issuesViewOf } from '@/lib/learn/issues';
 import { hasMergedFixOf } from '@/lib/learn/issues.data';
+import { issuesViewOf } from '@/lib/learn/issues-view';
 import { loadLearnLessonPage } from '@/lib/learn/lesson-page.data';
 import { learnIssuesMetadata } from '@/lib/learn/seo/issues';
 

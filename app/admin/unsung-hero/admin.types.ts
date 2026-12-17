@@ -77,6 +77,9 @@ export type HeroPackage = { registry: HeroRegistry; name: string; displayName?: 
 /** Downloads in the registry's period (`WEEK` or `MONTH`); null for a registry read by its dependents. */
 export type HeroDownloads = { downloads?: number | null; downloadsPer?: string | null };
 
+/** The same, always answered: a row with no `weeklyDownloads` to fall back on must say its period. */
+export type HeroDownloadsAnswered = { downloads: number | null; downloadsPer: string | null };
+
 /** One of a slot's two emails. `noReceipt`: queued long enough ago with neither outcome. */
 export type HeroMail = {
   queuedAt: string | null;
@@ -121,7 +124,7 @@ export type RankingMonth = { month: string; ranksAt: string | null };
 /** Each registry's downloads ranking (`RankingMonth`), by the registry as the API names it (`NPM`). */
 export type DownloadsMonths = Readonly<Record<string, RankingMonth>>;
 
-export type HeroLiveCheck = HeroDownloads & {
+export type HeroLiveCheck = HeroDownloadsAnswered & {
   at: string;
   outcome: HeroLiveOutcome;
   package: HeroPackage;
@@ -141,7 +144,6 @@ export type HeroLiveCheck = HeroDownloads & {
   advisoriesIncomplete: boolean;
   lookupAnswered: boolean;
   linked: boolean | null;
-  weeklyDownloads: number | null;
   dependents: number | null;
   optedOut: boolean;
   misses: HeroMiss[];
@@ -151,12 +153,10 @@ export type HeroLiveCheck = HeroDownloads & {
   refusalsWithoutHeadsUp: HeroRefusal[];
 };
 
-export type HeroCandidate = HeroDownloads & {
+export type HeroCandidate = HeroDownloadsAnswered & {
   position: number;
   repo: HeroRepo;
   package: HeroPackage;
-  weeklyDownloads: number;
-  downloadsRank: number;
   /** The place in the ranking its registry's list is read by: `DOWNLOADS`, or `DEPENDENTS` for Maven and Go. */
   rank?: number;
   rankBy?: string;

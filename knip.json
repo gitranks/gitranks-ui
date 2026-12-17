@@ -1,0 +1,41 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "next": true,
+  "graphql-codegen": false,
+  "entry": [
+    "proxy.ts!",
+    "codegen.ts",
+    "scripts/**/*.{ts,mts,mjs,js,cjs}!",
+    "lib/figma/download-icons.ts!",
+    "lib/cache/page-cache-handler.cjs!",
+    "lib/skills/old-addresses.ts!"
+  ],
+  "project": [
+    "**/*.{ts,tsx,mts,cts,js,mjs,cjs}!",
+    "!design/**",
+    "!**/__fixtures__/**",
+    "!**/*.fixtures.*",
+    "!**/fixtures.ts",
+    "!**/*.spec.*"
+  ],
+  "ignoreDependencies": [
+    "@graphql-codegen/schema-ast",
+    "@graphql-codegen/typed-document-node",
+    "@graphql-codegen/typescript",
+    "@graphql-codegen/typescript-operations",
+    "tailwindcss",
+    "tw-animate-css",
+    "postcss-load-config"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "types/generated/**": [
+      "exports",
+      "types",
+      "nsExports",
+      "nsTypes",
+      "enumMembers",
+      "duplicates"
+    ]
+  }
+}

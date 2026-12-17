@@ -3,6 +3,7 @@ import NextAuth from 'next-auth';
 
 import authConfig from './auth.config';
 import { isV2BuilderRequest, mapV2BuilderQuery } from './badge/v3/v2-mapping';
+import { buildProjectMarkdownRouteOf } from './lib/build/paths';
 import { prefersMarkdown } from './lib/contribute/accept-markdown';
 import { contributeLedgerOpen } from './lib/contribute/ledger-gate';
 import { prTimelineGateOf } from './lib/contribute/pr-timeline-gate';
@@ -195,6 +196,12 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
   const interviewsMarkdown = interviewsMarkdownRouteOf(request.nextUrl.pathname);
   if (interviewsMarkdown) {
     return NextResponse.rewrite(new URL(interviewsMarkdown, request.url));
+  }
+  // A Build project's Markdown copy, at its page's address with `.md`: answered by its route handler, which answers 404
+  // for an address that is no live project, as the page does.
+  const buildMarkdown = buildProjectMarkdownRouteOf(request.nextUrl.pathname);
+  if (buildMarkdown) {
+    return NextResponse.rewrite(new URL(buildMarkdown, request.url));
   }
 
   // A lesson's Markdown copy, for agents, at the page's address with `.md`: answered by its route handler, which follows

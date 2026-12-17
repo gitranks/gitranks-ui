@@ -373,6 +373,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
       'app/(workspace)/contribute/page.tsx',
       'app/(workspace)/contribute/components/contribute-tab.tsx',
       'app/(workspace)/contribute/components/contribute-tab-view.tsx',
+      'components/contribute/agent-prompt-card.tsx',
       'app/(workspace)/contribute/components/home-boxes.tsx',
       'app/(workspace)/contribute/components/issue-list.tsx',
       'components/workspace/home-box.tsx',
@@ -394,6 +395,13 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
         path: '/contribute',
         height: 1600,
         render: () => home({ home: homeRead({ firstDay: true, agent: agentRead({ key: true }) }) }),
+      },
+      {
+        id: 'first-day-own',
+        title: 'The first day with your own agent: box 1 asks it for an issue, the prompt under the boxes',
+        path: '/contribute',
+        height: 1700,
+        render: () => home({ home: homeRead({ firstDay: true }) }),
       },
       {
         id: 'first-picks',

@@ -57,6 +57,19 @@ export const flowConnectedOf = (view: ContributeView | null | undefined): FlowCo
 });
 
 /**
+ * Where `/contribute` sends a signed-in person who has an agent or a key connected and is known to lack the Contribute
+ * sign: Your first issue, which sets the sign and names what to do next, in place of the landing. Null for anyone else:
+ * a sign not known (its read failed) sends nobody into the onboarding; a learner keeps the landing, so Contribute's sign
+ * is never set for them without their choice; one with nothing connected gets the landing and its way into the flow.
+ */
+export function connectedLandingOf(view: ContributeView | null | undefined): Route | null {
+  const contributor = view?.contributor;
+  if (!contributor || contributor.contributeOnboardedAt !== null || contributor.learnOnboardedAt) return null;
+  const { own, hosted } = flowConnectedOf(view);
+  return own || hosted ? GETTING_IN_PATHS.contributeIssue : null;
+}
+
+/**
  * The facts a Contribute step is decided by. `hasAttempt` is read only for a person with the Contribute sign;
  * `connected` by `flowConnectedOf`; `query` is the step's own (`?from=agent`), kept where the step sends someone on to
  * the same thing elsewhere; `issue` is the way back (`?issue=`), kept by every move inside the flow.

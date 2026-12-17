@@ -6,6 +6,7 @@ import { RunsTiles } from './runs-tiles';
 import { HEADING } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
 import { dayLabel, isSpent, usd } from '@/lib/workspace/format';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRun,
@@ -75,11 +76,14 @@ export function RunsPreview({
   page,
   learner = false,
   atWork = 0,
+  ownAgent = null,
 }: {
   page: ContributeRunsPage | undefined;
   learner?: boolean;
   /** Runs an agent works on now. */
   atWork?: number;
+  /** The own agent's name when one is connected ("Claude", "your agent"): with no runs yet, the line says what to ask it. */
+  ownAgent?: string | null;
 }) {
   const runs = page?.items.slice(0, RUNS_PREVIEW_SIZE) ?? [];
   const cost = !learner;
@@ -93,7 +97,15 @@ export function RunsPreview({
   } else if (!runs.length) {
     body = (
       <p className="rounded-xl border border-dashed px-4 py-3.5 text-sm text-muted-foreground" data-runs="none">
-        No runs yet. Start an issue on{' '}
+        No runs yet.{' '}
+        {ownAgent ? (
+          <>
+            Ask {ownAgent}: <span className="font-medium text-foreground">“{AGENT_FIRST_PROMPT}”</span> Or start an
+            issue on{' '}
+          </>
+        ) : (
+          'Start an issue on '
+        )}
         <Link href={WORKSPACE_PATHS.contribute} prefetch={false} className="font-semibold text-link hover:underline">
           Contribute
         </Link>{' '}

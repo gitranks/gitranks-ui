@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
 import type { BuildLanguage, BuildTestKind } from './types';
+import { FROM_BUILD } from '@/lib/workspace/settings-bar';
 
 /**
  * Every address of Build's pages, of the routes the browser reads a person's side from, and Build's cache tags, built
@@ -18,9 +19,7 @@ export const BUILD_START_PATH = '/build/start' as Route;
 /** "How Build works": the landing, kept reachable for a person with a build. */
 export const BUILD_ABOUT_PATH = '/build/about' as Route;
 
-/** The query a link from Build adds to a page every product shares (Settings), so the page shows Build's bar. */
-export const FROM_BUILD = 'build';
-/** Settings, reached from Build. */
+/** Settings, reached from Build (`FROM_BUILD`: the query that makes a shared page show Build's bar). */
 export const BUILD_SETTINGS_PATH = `/my/settings?from=${FROM_BUILD}` as Route;
 /** A person's Skills page, where their built projects show too. */
 export const buildSkillsPath = (login: string) => `/profile/${encodeURIComponent(login)}/skills` as Route;
@@ -33,6 +32,16 @@ const languageQuery = (language: BuildLanguage | null | undefined) =>
 
 /** A project's page. */
 export const buildProjectPath = (project: string) => `/build/${encodeURIComponent(project)}` as Route;
+/** A project's Markdown copy, for agents: its page's address with `.md`. */
+export const buildProjectMarkdownPath = (project: string) => `${buildProjectPath(project)}.md` as Route;
+/** Where the proxy answers a project's Markdown copy from, since a page and a route handler cannot share `[project]`. */
+export const buildProjectMarkdownRoute = (project: string) => `${buildProjectPath(project)}/copy.md`;
+const PROJECT_MARKDOWN = /^\/build\/([^/]+)\.md$/;
+/** Where the proxy answers `/build/<project>.md` from, for a slug a project can have; null for any other path. */
+export function buildProjectMarkdownRouteOf(pathname: string): string | null {
+  const slug = PROJECT_MARKDOWN.exec(pathname)?.[1];
+  return slug !== undefined && isBuildProjectSlug(slug) ? buildProjectMarkdownRoute(slug) : null;
+}
 /** A step's page. */
 export const buildStepPath = (project: string, step: string) =>
   `${buildProjectPath(project)}/${encodeURIComponent(step)}` as Route;

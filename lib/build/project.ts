@@ -56,6 +56,9 @@ export function projectFactsOf(project: BuildProjectPage): string[] {
   return [levelWordOf(project.level), baseWordsOf(project), languagesWordsOf(project.languages)].filter(Boolean);
 }
 
+/** The agents a person can connect to build with, as a project's page names them. */
+export const BUILD_AGENTS = 'Claude Code, Codex, Cursor, Gemini CLI or VS Code';
+
 /** What a person with no build says in their agent to start the project. */
 export const startSentenceOf = (project: Pick<BuildProjectPage, 'thing'>): string =>
   `Teach me how to build ${project.thing} with GitRanks`;

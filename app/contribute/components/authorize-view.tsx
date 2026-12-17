@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { AuthorizeActions, AuthorizeCancel, AuthorizeReviewSignIn, AuthorizeSignIn } from './authorize-actions';
-import { AuthorizeDocsLine, AuthorizeNextStep, AuthorizeSetupStep } from './authorize-next-step';
+import { AuthorizeDocsLine, AuthorizeNextStep } from './authorize-next-step';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ManagedSignOut } from '@/components/workspace/managed-sign-out';
 import {
@@ -16,6 +16,7 @@ import {
 import { SettingUpAutoRefresh } from '@/components/workspace/setting-up-refresh';
 import { LearnSetupRefresh } from '@/components/workspace/setup-refresh';
 import { SetupRetry } from '@/components/workspace/setup-retry';
+import { HOW_CONTRIBUTE_WORKS } from '@/lib/contribute/start-ways';
 import type { ContributeOAuthRequest, ContributeSetupState } from '@/lib/workspace/contribute.types';
 import {
   AGENT_CAN,
@@ -23,7 +24,6 @@ import {
   authorizeHrefOf,
   authorizeReviewHrefOf,
   clientWhereTextOf,
-  HOW_IT_WORKS,
   REVIEW_SIGN_IN_SHOWN,
   waitingLineOf,
 } from '@/lib/workspace/oauth-consent';
@@ -35,11 +35,8 @@ export type AuthorizeState =
   | { kind: 'signed-out'; requestId: string }
   /** Signed out, on the directory reviewers' sign-in (`&review=1`): username and password, no session. */
   | { kind: 'review-sign-in'; requestId: string }
-  /**
-   * Signed in, and the request waits for Allow. `setup`: the person has gone through neither onboarding, so after Allow
-   * the page says what is left (left out: as before the signs).
-   */
-  | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequest; setup?: boolean }
+  /** Signed in, and the request waits for Allow, which also finishes Contribute's setup (the API stamps it). */
+  | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequest }
   /** The preview, and this account is not on it: Cancel alone. */
   | { kind: 'not-open'; requestId: string }
   /** A new account, read for the first time now: Refresh and Cancel, and the page reads itself again. */
@@ -51,8 +48,8 @@ export type AuthorizeState =
   | { kind: 'no-profile'; requestId: string; failed?: boolean }
   /** A company-managed GitHub account: why it can't be used, Sign out and Cancel. */
   | { kind: 'managed'; requestId: string }
-  /** Allowed already. `setup`: as the ask's, "Finish setting up" follows. */
-  | { kind: 'approved'; requestId: string; clientName: string | null; setup?: boolean }
+  /** Allowed already: what to ask the agent. */
+  | { kind: 'approved'; requestId: string; clientName: string | null }
   /** Unknown, expired or used, or a link without a request. */
   | { kind: 'expired' }
   /** The request could not be read now. */
@@ -65,16 +62,8 @@ export type AuthorizeRead = {
   contributeOpen: boolean;
 };
 
-/**
- * The signed-in viewer's state for one request, from the API's one read. `setup`: the person has gone through neither
- * onboarding (`authorizeNeedsSetupOf`).
- */
-export function authorizeStateFor(
-  read: AuthorizeRead,
-  requestId: string,
-  login: string,
-  setup = false,
-): AuthorizeState {
+/** The signed-in viewer's state for one request, from the API's one read. */
+export function authorizeStateFor(read: AuthorizeRead, requestId: string, login: string): AuthorizeState {
   const { contributeOAuthRequest: request, contributeSetup, contributeOpen } = read;
   // Null: Contribute is hidden from this account: being set up (a new account, read now), no profile here (launched),
   // or off the preview.
@@ -83,9 +72,9 @@ export function authorizeStateFor(
     return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
   }
   if (request.status === 'EXPIRED') return { kind: 'expired' };
-  if (request.status === 'APPROVED') return { kind: 'approved', requestId, clientName: request.clientName, setup };
+  if (request.status === 'APPROVED') return { kind: 'approved', requestId, clientName: request.clientName };
   if (!request.previewAllowed) return { kind: 'not-open', requestId };
-  return { kind: 'pending', requestId, login, request, setup };
+  return { kind: 'pending', requestId, login, request };
 }
 
 /**
@@ -122,13 +111,17 @@ function Frame({ title, text, children }: { title: string; text?: ReactNode; chi
   );
 }
 
-/** "How it works": three numbered lines, each led by its first sentence. */
+/**
+ * "How it works": three numbered lines, each led by its first sentence. Allow finishes Contribute's setup, so these are
+ * the setup's own lines (`HOW_CONTRIBUTE_WORKS`): who does the work, that the person approves every pull request, and
+ * the full issues a day.
+ */
 function HowItWorks() {
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4" data-authorize-how="">
       <h2 className="m-0 text-base font-semibold">How it works</h2>
       <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {HOW_IT_WORKS.map(({ lead, rest }, index) => (
+        {HOW_CONTRIBUTE_WORKS.map(({ lead, rest }, index) => (
           <li key={lead} className="flex items-start gap-3">
             <span
               aria-hidden="true"
@@ -152,12 +145,10 @@ function PendingCard({
   requestId,
   login,
   request,
-  setup,
 }: {
   requestId: string;
   login: string;
   request: ContributeOAuthRequest;
-  setup: boolean;
 }) {
   const named = request.clientName?.trim() || null;
   const where = clientWhereTextOf(request.clientWhere);
@@ -201,12 +192,7 @@ function PendingCard({
         ) : null}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-3">
-        <AuthorizeActions
-          requestId={requestId}
-          clientName={named ?? undefined}
-          kind={request.clientWhere?.kind ?? null}
-          setup={setup}
-        >
+        <AuthorizeActions requestId={requestId} clientName={named ?? undefined}>
           <p className="text-sm text-muted-foreground">
             You can disconnect it any time on the{' '}
             <Link href={settingsPathOf('own-agent')} prefetch={false} className={LINK}>
@@ -233,14 +219,7 @@ function PendingCard({
 export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
   switch (state.kind) {
     case 'pending':
-      return (
-        <PendingCard
-          requestId={state.requestId}
-          login={state.login}
-          request={state.request}
-          setup={state.setup ?? false}
-        />
-      );
+      return <PendingCard requestId={state.requestId} login={state.login} request={state.request} />;
     case 'signed-out':
       return (
         <Frame
@@ -349,11 +328,7 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
           text={`You allowed ${state.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
         >
           <CardFooter className="flex flex-col items-stretch">
-            {state.setup ? (
-              <AuthorizeSetupStep />
-            ) : (
-              <AuthorizeNextStep clientName={state.clientName?.trim() || undefined} />
-            )}
+            <AuthorizeNextStep clientName={state.clientName?.trim() || undefined} />
           </CardFooter>
         </Frame>
       );

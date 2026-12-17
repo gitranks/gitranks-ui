@@ -214,8 +214,16 @@ describe('the Agent tab, by who uses it (W1 §9.4)', () => {
   it('says there are no runs yet, naming both sides', () => {
     const none = pageOf({ items: [], repos: [], days: [] });
     const { plain, html } = render({ runs: none });
-    expect(plain).toContain('No runs yet. Start an issue on Contribute or Learn .');
+    expect(plain).toContain(
+      'No runs yet. Ask Claude: “Find me an open-source issue to work on with GitRanks.” Or start an issue on Contribute or Learn .',
+    );
     expect(html).toMatch(/data-runs="none"[^>]*>.*href="\/contribute".*href="\/learn\/issues"/);
+  });
+
+  it('with no agent of its own connected, the no-runs line asks nothing of one', () => {
+    const none = pageOf({ items: [], repos: [], days: [] });
+    const { plain } = render({ runs: none, view: { ...agentTabViews.both, ownAgent: undefined } });
+    expect(plain).toContain('No runs yet. Start an issue on Contribute or Learn .');
   });
 
   it("says when the runs or the connections didn't load, and the rest of the page works", () => {

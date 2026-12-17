@@ -73,8 +73,8 @@ export type FirstIssueLanguages = {
 
 /**
  * The second step of Contribute's flow, "Pick your first issue", around what the server drew of it: the issue the
- * person opened (`opened`), the list or its case (`children`), and the ways out under it (`foot`). It owns three things
- * the browser does:
+ * person opened (`opened`), the list or its case (`children`), and the ways out under it (`foot`), with the prompt for
+ * the own agent (`prompt`) above them, under the line of languages. It owns three things the browser does:
  * - the Contribute sign: for a person without it (`mark`), it is set from here once the page is drawn, never while the
  *   server renders it and never on a prefetch. Until it answers, every way out (a Start control, anything marked
  *   `data-flow-leave`) waits for it, then goes on. A false answer (nothing connected) draws the first step's case in
@@ -91,6 +91,7 @@ export function FirstIssueStep({
   languages,
   nothingConnected,
   picking,
+  prompt,
   opened,
   children,
   foot,
@@ -103,6 +104,8 @@ export function FirstIssueStep({
   nothingConnected: StartWays;
   /** The list's "being picked" box. */
   picking: ReactNode;
+  /** The prompt that asks the own agent for an issue, above the list, while one is connected. */
+  prompt?: ReactNode;
   /** "The issue you opened", first, when the flow was opened from an issue that still reads. */
   opened?: ReactNode;
   children: ReactNode;
@@ -235,6 +238,7 @@ export function FirstIssueStep({
                 }}
               />
             </p>
+            {prompt}
             <FlowExit side="contribute">
               {opened}
               {repicking ? picking : children}

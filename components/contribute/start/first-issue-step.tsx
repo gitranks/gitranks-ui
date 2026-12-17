@@ -28,8 +28,8 @@ import {
   startingLanguagesOf,
 } from '@/lib/contribute/start-flow';
 import type { StartWays } from '@/lib/contribute/start-ways';
-import { readFeedComputedAt } from '@/lib/workspace/actions';
 import type { ContributeLanguage, ContributePreferences } from '@/lib/workspace/contribute.types';
+import { readFeedComputedAt } from '@/lib/workspace/key-settings.actions';
 import { markContributeOnboarded } from '@/lib/workspace/onboarding.actions';
 
 /** The one line under the head when the sign could not be set twice in a row. */

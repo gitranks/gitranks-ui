@@ -1,6 +1,6 @@
 import type { ContributeMcpToken, ContributeMcpTokenCreated } from './contribute.types';
 import type { ContributeActionResult } from './errors';
-import type { McpClient } from './mcp-setup';
+import type { McpClient } from './mcp/clients';
 
 /** The own-agent path: the token, the setup, then the agent's first call. */
 

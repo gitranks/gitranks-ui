@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/lib/workspace/actions', () => ({ readFeedComputedAt: vi.fn(async () => ({ ok: true, data: null })) }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({
+  readFeedComputedAt: vi.fn(async () => ({ ok: true, data: null })),
+}));
 
 const { Matching } = await import('./matching');
 const { MATCHING_CONTINUE_MS } = await import('@/lib/workspace/matching');

@@ -10,10 +10,10 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
 import { HEADING } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
-import { revokeMcpToken } from '@/lib/workspace/actions';
 import type { ContributeMcpToken, ContributeOwnAgent } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel, relativeLabel } from '@/lib/workspace/format';
+import { revokeMcpToken } from '@/lib/workspace/mcp-oauth.actions';
 import { isSignedInAgent } from '@/lib/workspace/oauth-consent';
 import { MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

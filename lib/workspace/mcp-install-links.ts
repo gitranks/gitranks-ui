@@ -1,4 +1,4 @@
-import { MCP_PLUGIN_REPO, MCP_URL, type McpClient } from './mcp-setup';
+import { MCP_PLUGIN_REPO, MCP_URL, type McpClient } from './mcp/clients';
 
 /** The name clients give the server, as in every setup line. */
 export const MCP_SERVER_NAME = 'gitranks';

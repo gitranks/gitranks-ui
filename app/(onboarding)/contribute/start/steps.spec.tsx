@@ -22,7 +22,8 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/actions', () => ({ readFeedComputedAt: vi.fn() }));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({ readFeedComputedAt: vi.fn() }));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 const mark = vi.hoisted(() => ({ markContributeOnboarded: vi.fn() }));
 vi.mock('@/lib/workspace/onboarding.actions', () => mark);
 vi.mock('@/lib/contribute/actions', () => ({ savePreferences: vi.fn(), readIssuesPage: vi.fn() }));

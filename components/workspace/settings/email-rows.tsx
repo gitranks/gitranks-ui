@@ -7,7 +7,6 @@ import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStor
 import { Button } from '@/components/ui/button';
 import { SegmentedRadios, useSettledPick } from '@/components/workspace/settings/radio-pills';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
-import { setContributeEmailSettings } from '@/lib/workspace/actions';
 import type { ContributeEmailSettings, ContributeNeedsYouEmail } from '@/lib/workspace/contribute.types';
 import {
   addressLineOf,
@@ -26,6 +25,7 @@ import {
   withoutEmailHint,
 } from '@/lib/workspace/email-settings';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
 
 const CHOICES = (Object.keys(NEEDS_YOU_LABELS) as ContributeNeedsYouEmail[]).map((value) => ({
   value,

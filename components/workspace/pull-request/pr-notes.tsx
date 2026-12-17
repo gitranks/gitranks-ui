@@ -5,7 +5,7 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
-import { hidePrNote } from '@/lib/workspace/actions';
+import { hidePrNote } from '@/lib/workspace/attempts.actions';
 import type { ContributePrNote, ContributePrNotes } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel } from '@/lib/workspace/format';

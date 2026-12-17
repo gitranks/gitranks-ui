@@ -14,7 +14,6 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/contribute',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { fixByAttemptRouteGateOf } from '@/lib/learn/fix-gate';
 import { SITE_URL } from '@/lib/seo/site';
-import { ATTEMPT_ID } from '@/lib/workspace/paths';
+import { ATTEMPT_ID } from '@/lib/workspace/path-matchers';
 
 /**
  * The fixer's answers by the attempt that made the fix: the link a Learn pull request's footer gives, written before

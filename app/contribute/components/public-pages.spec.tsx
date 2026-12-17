@@ -23,9 +23,9 @@ const {
   MCP_PLUGIN_DOCS_SHOWN,
 } = await import('@/lib/contribute/mcp-docs');
 const { MCP_INSTALL_LINKS } = await import('@/lib/workspace/mcp-install-links');
-const { AGENT_FIRST_PROMPT, MCP_CLIENTS, mcpSetupLinesOf, mcpSignInSetupOf } = await import(
-  '@/lib/workspace/mcp-setup'
-);
+const { AGENT_FIRST_PROMPT, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
+const { mcpSetupLinesOf } = await import('@/lib/workspace/mcp/token');
+const { mcpSignInSetupOf } = await import('@/lib/workspace/mcp/sign-in');
 
 const text = (html: string) =>
   html

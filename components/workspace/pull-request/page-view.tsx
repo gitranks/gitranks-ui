@@ -16,22 +16,19 @@ import { FixLinkLine, PullRequestCards } from '@/components/workspace/pr-parts/p
 import { RoundsList, SinceOpened } from '@/components/workspace/pr-parts/rounds-list';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
 import { useGrantGithub } from '@/components/workspace/use-grant-github';
+import { PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
 import {
-  approveRepliesAsOneComment,
-  approveReply,
   discardAttempt,
   fixPullRequest,
   retryAttempt,
   sendBackToAgent,
   setPrTimeline,
-  startFollowUp,
   vetoAutopilot,
-} from '@/lib/workspace/actions';
-import { PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
+} from '@/lib/workspace/attempts.actions';
 import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
 import { attemptActionErrorMessage, type ContributeActionResult, retryErrorMessage } from '@/lib/workspace/errors';
 import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
-import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp-setup';
+import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import { requestKeyOf } from '@/lib/workspace/one-comment';
 import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
@@ -45,6 +42,7 @@ import {
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
 import { type BoxEnding, PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
 import type { PullRequestBox as Box, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/replies.actions';
 import { useFastChanges } from '@/lib/workspace/use-changes';
 
 /** The boxes in which the agent or GitRanks works: the page moves on by itself then. */

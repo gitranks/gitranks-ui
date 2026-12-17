@@ -31,7 +31,7 @@ import {
 import { saveLearnSetupAction, startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
 import { readPicked } from '@/lib/learn/use-example-language';
 import { hasSessionHint } from '@/lib/session-hint';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** How often the setup is read again while our guess runs, and how many times at most. */

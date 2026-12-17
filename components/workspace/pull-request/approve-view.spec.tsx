@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock('@/components/workspace/use-grant-github', () => ({
   useGrantGithub: () => ({ grant: vi.fn(), pending: false }),
 }));
-vi.mock('@/lib/workspace/actions', () => ({ sendBackToAgent: vi.fn() }));
+vi.mock('@/lib/workspace/attempts.actions', () => ({ sendBackToAgent: vi.fn() }));
 vi.mock('@/lib/workspace/pull-request.actions', () => ({
   sendPullRequestAction: vi.fn(),
   setAttemptFileLeftOutAction: setLeftOut,

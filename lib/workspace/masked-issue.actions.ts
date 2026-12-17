@@ -25,7 +25,7 @@ import {
   StartMaskedIssueDocument,
 } from './masked-issue.documents';
 import type { IssueLooked, IssueOutReason, IssuePage, MaskedIssue } from './masked-issue.types';
-import { learnSetupHrefOf } from './paths';
+import { learnSetupHrefOf } from './path-matchers';
 import { signIn } from '@/auth';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
 

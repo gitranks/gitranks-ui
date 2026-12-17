@@ -335,7 +335,7 @@ const e = await import('@/lib/learn/learn-path');`;
     const isServerAction = serverActionsUnder('.');
     expect(isServerAction('lib/workspace/issue-actions')).toBe(true);
     expect(isServerAction('lib/workspace/fair-use.actions')).toBe(true);
-    expect(isServerAction('lib/workspace/actions')).toBe(true);
+    expect(isServerAction('lib/workspace/key-settings.actions')).toBe(true);
     expect(isServerAction('app/following/actions')).toBe(true);
     expect(isServerAction('lib/workspace/format')).toBe(false);
     expect(isServerAction('lib/workspace/no-such-module')).toBe(false);

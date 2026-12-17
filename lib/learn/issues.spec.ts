@@ -18,7 +18,7 @@ import {
   unchippedOf,
 } from './issues-view';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
-import { learnIssuesPathOf } from '@/lib/workspace/paths';
+import { learnIssuesPathOf } from '@/lib/workspace/path-matchers';
 
 describe('the view in the address', () => {
   it('reads "For you" on unless turned off, the rest off unless set', () => {

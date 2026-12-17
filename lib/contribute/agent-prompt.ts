@@ -1,4 +1,4 @@
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 
 /** The prompt that asks the person's own agent for an issue: the one prompt everywhere we show one. */
 export { AGENT_FIRST_PROMPT };

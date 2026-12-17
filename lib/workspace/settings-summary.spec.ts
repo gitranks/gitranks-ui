@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { movedAnchorOf, renamedAnchorOf, settingsPathOf, switchModeOf, switchPathOf } from './paths';
+import { switchModeOf } from './path-matchers';
+import { movedAnchorOf, renamedAnchorOf, settingsPathOf, switchPathOf } from './paths';
 import {
   agentSummaryOf,
   attemptsSummaryOf,

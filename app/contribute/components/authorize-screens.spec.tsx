@@ -3,13 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock('@/lib/workspace/actions', () => ({ approveContributeOAuth: vi.fn() }));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({ approveContributeOAuth: vi.fn() }));
 vi.mock('@/lib/workspace/review-sign-in.actions', () => ({ approveContributeOAuthAsReviewer: vi.fn() }));
 vi.mock('@/lib/workspace/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 
 const { AuthorizeScreen, authorizeStateFor, authorizeWithSetup } = await import('./authorize-view');
 const { AuthorizeNextStep } = await import('./authorize-next-step');
-const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp-setup');
+const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
 
 import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';

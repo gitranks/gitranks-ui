@@ -15,7 +15,7 @@ import type { Audience } from '@/lib/workspace/audience';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 import type { WorkspaceTab } from '@/lib/workspace/gate';
-import { isMyPath } from '@/lib/workspace/paths';
+import { isMyPath } from '@/lib/workspace/path-matchers';
 import {
   buildOpensPage,
   isSharedSettingsPath,

@@ -1,23 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
+import { MCP_CLIENT_NAMES, MCP_CLIENTS, MCP_CLIENTS_WITH_VS_CODE, MCP_URL, mcpOsOf } from './mcp/clients';
+import { MCP_SIGN_IN_SETUPS, mcpSignInSetupOf } from './mcp/sign-in';
 import {
-  MCP_CLIENT_NAMES,
-  MCP_CLIENTS,
-  MCP_CLIENTS_WITH_VS_CODE,
   MCP_SETUPS,
-  MCP_SIGN_IN_SETUPS,
   MCP_TOKEN_NAME_MAX,
-  MCP_URL,
   mcpClientSetupOf,
-  mcpOsOf,
   mcpSetupLinesOf,
-  mcpSignInSetupOf,
   mcpTokenByHandOf,
   mcpTokenCheckOf,
   mcpTokenNameOf,
   mcpTokenSaveOf,
   tokenInConfigOf,
-} from './mcp-setup';
+} from './mcp/token';
 
 /** A made-up token of the real shape: `gr_` and 43 base62 characters. */
 const TOKEN = 'gr_8Kq2vN4tXb7RwL1mZc9HpYe3Ud6SfA0jQg5Ko2Ti8Lm';

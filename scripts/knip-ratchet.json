@@ -303,12 +303,6 @@
       "resetUnsungHero"
     ]
   },
-  "lib/workspace/actions.ts": {
-    "exports": [
-      "dismissReply",
-      "takeBackContributeProof"
-    ]
-  },
   "lib/workspace/attempt-format.ts": {
     "exports": [
       "attemptTitleOf",
@@ -361,16 +355,24 @@
       "limitLineOf"
     ]
   },
-  "lib/workspace/mcp-setup.ts": {
-    "exports": [
-      "MCP_SETUPS",
-      "MCP_SIGN_IN_SETUPS",
-      "isMcpClient"
-    ]
-  },
   "lib/workspace/mcp-sign-in.ts": {
     "exports": [
       "resetContributeMcpSignIn"
+    ]
+  },
+  "lib/workspace/mcp/clients.ts": {
+    "exports": [
+      "isMcpClient"
+    ]
+  },
+  "lib/workspace/mcp/sign-in.ts": {
+    "exports": [
+      "MCP_SIGN_IN_SETUPS"
+    ]
+  },
+  "lib/workspace/mcp/token.ts": {
+    "exports": [
+      "MCP_SETUPS"
     ]
   },
   "lib/workspace/one-comment.ts": {
@@ -386,7 +388,7 @@
       "ORG_RESTRICTED"
     ]
   },
-  "lib/workspace/paths.ts": {
+  "lib/workspace/path-matchers.ts": {
     "exports": [
       "isWorkspacePath"
     ]
@@ -417,9 +419,19 @@
       "resetContributeOpen"
     ]
   },
+  "lib/workspace/proof.actions.ts": {
+    "exports": [
+      "takeBackContributeProof"
+    ]
+  },
   "lib/workspace/pull-request-list.ts": {
     "exports": [
       "LIST_PLACE"
+    ]
+  },
+  "lib/workspace/replies.actions.ts": {
+    "exports": [
+      "dismissReply"
     ]
   },
   "lib/workspace/session-head-logic.ts": {

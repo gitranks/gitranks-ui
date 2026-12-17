@@ -21,7 +21,7 @@ import { shortDayWords } from '@/lib/learn/my-progress';
 import { coursePath, LEARN_HOME_PATH, LEARN_SETUP_PATH, learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /*

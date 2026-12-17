@@ -3,7 +3,7 @@ import { RiClaudeFill, RiCursorAiFill, RiGeminiLine, RiOpenaiFill, RiPlanetLine 
 import { VscVscode } from 'react-icons/vsc';
 
 import { cn } from '@/lib/utils';
-import type { McpClient } from '@/lib/workspace/mcp-setup';
+import type { McpClient } from '@/lib/workspace/mcp/clients';
 
 /** Each agent's mark, from react-icons, the same as the coming-soon cards. Antigravity has none there: a planet stands in. */
 const AGENT_ICONS: Record<McpClient, IconType> = {

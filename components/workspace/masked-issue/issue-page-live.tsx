@@ -34,7 +34,7 @@ import type {
   IssuePage,
   IssuePageState,
 } from '@/lib/workspace/masked-issue.types';
-import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
 import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
 

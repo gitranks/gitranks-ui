@@ -10,7 +10,7 @@ import {
 } from './pr-timeline.documents';
 import type { PrTimeline, PrTimelineHelped, PublicPrTimeline } from './pr-timeline.types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { GITHUB_LOGIN } from '@/lib/workspace/paths';
+import { GITHUB_LOGIN } from '@/lib/workspace/path-matchers';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelineAttemptTagOf, prTimelinePath, prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
 

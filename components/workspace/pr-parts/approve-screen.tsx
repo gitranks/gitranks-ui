@@ -25,7 +25,7 @@ import {
   fileAnchorOf,
   flaggedStatusOf,
 } from '@/lib/workspace/flagged-files';
-import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp-setup';
+import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import { type ApproveCardState, approveCardOf, titleHasPrefix, withPrefix } from '@/lib/workspace/pull-request-approve';
 import type { LearnFixMade, PullRequestApproval } from '@/lib/workspace/pull-request-page.types';
 

@@ -17,7 +17,7 @@ import { BUILD_HOME_PATH, isBuildPath } from '@/lib/build/paths';
 import { INTERVIEWS_HOME_PATH, isInterviewsPath } from '@/lib/interviews/paths';
 import { isLearnPath, LEARN_PATH } from '@/lib/learn/learn-path';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import { isContributePath } from '@/lib/workspace/paths';
+import { isContributePath } from '@/lib/workspace/path-matchers';
 
 /** The sections Grow lists, in their order everywhere. */
 export type GrowSection = 'learn' | 'build' | 'contribute' | 'interviews';

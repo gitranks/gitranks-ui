@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
-import { approveContributeOAuth } from '@/lib/workspace/actions';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import { approveContributeOAuth } from '@/lib/workspace/mcp-oauth.actions';
 import {
   authorizeCancelHrefOf,
   authorizeHrefOf,

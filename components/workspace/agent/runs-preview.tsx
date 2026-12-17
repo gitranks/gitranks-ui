@@ -6,7 +6,7 @@ import { RunsTiles } from './runs-tiles';
 import { HEADING } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
 import { dayLabel, isSpent, usd } from '@/lib/workspace/format';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRun,

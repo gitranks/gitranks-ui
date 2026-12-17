@@ -18,7 +18,8 @@ import type { ContributeActivity, ContributeView } from '@/lib/workspace/contrib
 import { contributeNoticesOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { plural } from '@/lib/workspace/format';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
-import { PICK_ISSUE_PATHS, searchParamsOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRunsPage,
   type ContributeRunsTotals,

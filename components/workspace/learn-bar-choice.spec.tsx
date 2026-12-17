@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => at.path,
   useSearchParams: () => new URLSearchParams(at.search),
 }));
-vi.mock('@/lib/workspace/actions', () => ({
+vi.mock('@/lib/workspace/polling.actions', () => ({
   readWorkspaceChanges: vi.fn(async () => ({ ok: false })),
   readNeedsYouCount: vi.fn(async () => ({ ok: false })),
 }));

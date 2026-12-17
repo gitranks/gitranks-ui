@@ -45,8 +45,8 @@ import {
 } from '@/lib/contribute/mcp-docs';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
+import { USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
 import { MCP_INSTALL_LINKS, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
-import { USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp-setup';
 import { AGENTS_DOC_PATH, FAQ_PATH, MAINTAINERS_PATH, START_AGENT_PATH } from '@/lib/workspace/paths';
 
 const SECTIONS = [

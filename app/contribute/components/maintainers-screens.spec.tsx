@@ -9,7 +9,6 @@ vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
   sendPrHelped: vi.fn(),
   undoPrAction: vi.fn(),
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/my/pull-requests/driftwood-js/driftwood/871',

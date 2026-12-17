@@ -4,16 +4,7 @@ import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useContext, useMemo, useReducer, useState } from 'react';
 
-import {
-  approveAttempt,
-  approveFollowUp,
-  discardAttempt,
-  type FollowUpReplyInput,
-  ignoreReviewThreads,
-  sendBackToAgent,
-  setResolveHumanThreads,
-  startFollowUp,
-} from '@/lib/workspace/actions';
+import { approveAttempt, discardAttempt, sendBackToAgent } from '@/lib/workspace/attempts.actions';
 import {
   type ActionError,
   type ActionSource,
@@ -32,6 +23,13 @@ import {
 } from '@/lib/workspace/comment-actions';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
 import { followUpErrorMessage } from '@/lib/workspace/follow-up-format';
+import { setResolveHumanThreads } from '@/lib/workspace/key-settings.actions';
+import {
+  approveFollowUp,
+  type FollowUpReplyInput,
+  ignoreReviewThreads,
+  startFollowUp,
+} from '@/lib/workspace/replies.actions';
 import { CONNECTION_FAILED_OF, runLong } from '@/lib/workspace/session-head-logic';
 import { pageBaseOf } from '@/lib/workspace/sessions';
 

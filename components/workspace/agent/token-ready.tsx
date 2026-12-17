@@ -6,17 +6,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CodeBlock, CopyIcon } from '@/components/workspace/code-block';
 import { cn } from '@/lib/utils';
+import { MCP_OS_NAMES, MCP_OSES, type McpClient, type McpOs } from '@/lib/workspace/mcp/clients';
 import {
-  MCP_OS_NAMES,
-  MCP_OSES,
   MCP_TOKENS_MAX,
-  type McpClient,
-  type McpOs,
   mcpClientSetupOf,
   mcpTokenByHandOf,
   mcpTokenSaveOf,
   tokenInConfigOf,
-} from '@/lib/workspace/mcp-setup';
+} from '@/lib/workspace/mcp/token';
 
 const rise = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-400';
 

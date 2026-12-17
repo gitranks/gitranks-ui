@@ -6,7 +6,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/my/agent',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/actions', () => ({}));
+vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 const reads = vi.hoisted(() => ({
   loadContribute: vi.fn(),
   loadContributeActivity: vi.fn(async () => null),

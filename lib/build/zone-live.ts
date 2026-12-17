@@ -1,7 +1,7 @@
 import { BUILD_ZONE_MINE_PATH } from './paths';
 import { isTimeZone } from './zone';
-import { setContributeEmailSettings } from '@/lib/workspace/actions';
 import { browserTimeZone, rememberSentTimeZone, sentTimeZone } from '@/lib/workspace/email-settings';
+import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
 
 /**
  * How long a page of Build waits for the browser's zone to be saved before it reads the person's side anyway. The wait

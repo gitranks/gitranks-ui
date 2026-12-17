@@ -46,7 +46,7 @@ import {
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { LEARN_MASKED_LINE, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
-import { learnSetupHrefOf } from '@/lib/workspace/paths';
+import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /**
  * What the list shows:

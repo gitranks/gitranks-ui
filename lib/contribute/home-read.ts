@@ -3,7 +3,7 @@ import type { HomeAgentRead, HomeBoxesRead, HomeMergedRead, HomeNeedsYouRow } fr
 import type { ContributeActivity, ContributeView } from '@/lib/workspace/contribute.types';
 import { connectedKeyOf, contributeNoticesOf } from '@/lib/workspace/contribute-state';
 import { dayLabel } from '@/lib/workspace/format';
-import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp-setup';
+import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import { KEY_NOTICE_KINDS, type KeyNotice } from '@/lib/workspace/notice-words';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request-page.types';

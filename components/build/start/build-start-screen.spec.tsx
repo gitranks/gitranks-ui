@@ -21,7 +21,7 @@ vi.mock('next/link', () => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
-vi.mock('@/lib/workspace/actions', () => ({
+vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({
   createMcpToken: vi.fn(),
   revokeMcpToken: vi.fn(),
   readAgentConnected: vi.fn(),
@@ -32,7 +32,7 @@ const { AgentConnectView } = await import('@/components/workspace/agent/agent-co
 const { BUILD_AGENT_VARIANT } = await import('@/lib/build/start');
 const { startedBuild, startProject, startProjects } = await import('@/lib/build/__fixtures__/start');
 const { codingAgentCard } = await import('@/lib/build/__fixtures__/projects');
-const { MCP_CLIENTS_WITH_VS_CODE } = await import('@/lib/workspace/mcp-setup');
+const { MCP_CLIENTS_WITH_VS_CODE } = await import('@/lib/workspace/mcp/clients');
 
 type Props = Parameters<typeof BuildStartScreen>[0];
 const noop = () => {};

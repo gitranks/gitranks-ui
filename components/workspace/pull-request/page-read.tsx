@@ -13,7 +13,8 @@ import {
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
-import { type IssueRef, pullRequestPath, searchParamsOf, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { type IssueRef, pullRequestPath, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
 
 /** The page's address, as the router reads it: the issue, and on an earlier attempt's page its id. */

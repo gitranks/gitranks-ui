@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { GITHUB_LOGIN as LOGIN, LESSON_SLUG as SLUG } from '@/lib/workspace/paths';
+import { GITHUB_LOGIN as LOGIN, LESSON_SLUG as SLUG } from '@/lib/workspace/path-matchers';
 
 /** Learn home for a signed-in learner; the landing for everyone else. */
 export const LEARN_PATH = '/learn' as Route;

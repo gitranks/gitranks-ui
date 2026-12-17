@@ -41,6 +41,7 @@ describe('LayoutLeftColumn (profile) dates', () => {
   it('leaves out a date the API does not know, never showing the epoch', async () => {
     const html = await text(user({ githubCreatedAt: null, githubFetchedAt: null }));
 
+    expect(html).toContain('followers');
     expect(html).not.toContain('Profile age');
     expect(html).not.toContain('Updated');
     expect(html).not.toContain('57 years');

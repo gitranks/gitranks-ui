@@ -23,6 +23,7 @@ describe('LayoutLeftColumn (organization) dates', () => {
   });
 
   it('leaves out a creation date the API does not know, never showing the epoch', () => {
+    expect(text(null)).toContain('Updated');
     expect(text(null)).not.toContain('Profile age');
     expect(text(null)).not.toContain('57 years');
   });

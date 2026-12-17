@@ -45,10 +45,14 @@ describe('ProfileTimeline', () => {
 
     it('shows the date with no change for null changes or a null changeset', () => {
       const empty = descriptionOf(renderRaw({}));
+      expect(empty).toBeDefined();
 
       expect(descriptionOf(renderRaw(null))).toBe(empty);
       expect(descriptionOf(renderRaw({ bio: null }))).toBe(empty);
-      expect(renderRaw({ bio: null, company: { b: 'old', a: 'new' } })).toContain('old');
+      const kept = descriptionOf(renderRaw({ bio: null, company: { b: 'old', a: 'new' } }));
+      expect(kept).not.toBe(empty);
+      expect(kept).toContain('Company:');
+      expect(kept).toContain('>old <');
     });
 
     it("skips a string's characters and a changeset with no a or b", () => {

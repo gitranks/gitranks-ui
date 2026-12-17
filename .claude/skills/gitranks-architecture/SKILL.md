@@ -5,20 +5,20 @@ description: 'Where code goes in gitranks-ui and the guards that keep it there: 
 
 # gitranks-ui architecture
 
-The placement rule decides where a file goes; the reference files say the rest, one topic each.
+The placement rule decides where new code goes; the reference files say the rest, one topic each. Much of today's code predates the rule (most of `components/` is one folder per component, `utils/` and `types/` hold some files the rule puts elsewhere); it moves in its own PRs, never inside a logic change.
 
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
-- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
+- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain (created by the first one). `components/<domain>` holds one domain's components.
 - `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `build`, `contribute`, `follow`, `interviews`, `learn`, `link-token`, `packages`, `profile-share`, `rankings`, `skills`, `unsung-hero`, `workspace`.
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
 - `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types only.
-- A helper two domains need goes to the shared folder its kind names (text, parsing, time), not into one of the domains.
+- A helper two domains need goes to a shared folder under `lib/` named for its kind (such as `lib/text`), not into one of the domains.
 
 ## Guards
 
-All run in `pnpm lint`, so in the PR check. Each takes its file list from `git ls-files`.
+All run in `pnpm lint`, so in the PR check. A new guard takes its file list from `git ls-files`, never from walking the folders.
 
 | Guard | Fails on |
 | --- | --- |

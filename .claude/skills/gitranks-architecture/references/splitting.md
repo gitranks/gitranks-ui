@@ -17,7 +17,7 @@ Files over the limit today are listed in `scripts/max-lines-ratchet.json` with t
 
 A PR that moves or splits code (or deletes unreachable code) changes no logic, and a logic PR moves nothing. A move PR shows it changed nothing users see with two before-and-after checks on the same commits, pasted into its body:
 
-- Routes: `next build --experimental-build-mode=compile` compiles every route without prerendering (no API needed). The route table it prints, `.next/app-path-routes-manifest.json`, `.next/routes-manifest.json` (without its build id) and the proxy's matchers must come out identical.
-- Screens: `pnpm design:export` before and after; every exported screen must be identical once the commit stamp each file carries (`data-design-commit`) is ignored. A deletion lists the screens it changes on purpose; the stylesheet may lose utility classes only deleted files used.
+- Routes: `pnpm exec next build --experimental-build-mode=compile` compiles every route without prerendering (no API needed). The list of routes it prints (compile mode does not decide static or dynamic, so compare route names only), `.next/app-path-routes-manifest.json`, `.next/routes-manifest.json` (without its build id) and the proxy's matchers must come out identical.
+- Screens: `pnpm design:export` before and after (it overwrites `.design/`, so copy the first run aside); every exported screen must be identical once the commit stamp each file carries (`data-design-commit`) is ignored. A deletion lists the screens it changes on purpose; the stylesheet may lose utility classes only deleted files used.
 
 `git diff -M` of a move PR shows renames and import lines only.

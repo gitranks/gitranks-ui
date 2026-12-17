@@ -20,16 +20,16 @@ describe('check-max-lines', () => {
     expect(linesOf('a\nb')).toBe(2);
   });
 
-  it('fails a new file over the limit, a listed one past its ceiling, under the limit or gone', () => {
+  it('fails a new file over the limit, a listed one past or under its ceiling, under the limit or gone', () => {
     const counts = { 'new.ts': 6, 'grew.ts': 9, 'fits.ts': 5, 'same.ts': 8, 'shrank.ts': 7 };
     const ratchet = { 'grew.ts': 8, 'fits.ts': 8, 'same.ts': 8, 'shrank.ts': 8, 'gone.ts': 9 };
-    const { problems, notes } = problemsOf(counts, ratchet, 5);
+    const problems = problemsOf(counts, ratchet, 5);
     expect(problems).toEqual([
       'new.ts: 6 lines, over 5: split it',
       'grew.ts: 9 lines, over its listed 8: split it first',
       'fits.ts: 5 lines, under 5 now, remove it from max-lines-ratchet.json',
+      'shrank.ts: 7 lines, under its listed 8: set its ceiling to 7 in max-lines-ratchet.json',
       'gone.ts: listed but gone, remove it from max-lines-ratchet.json',
     ]);
-    expect(notes).toEqual(['shrank.ts: 7 lines, its ceiling 8 in max-lines-ratchet.json may be lowered']);
   });
 });

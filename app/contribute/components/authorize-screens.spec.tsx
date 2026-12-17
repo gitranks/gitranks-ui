@@ -10,7 +10,6 @@ vi.mock('@/lib/workspace/setup.actions', () => ({ retryContributeSetup: vi.fn() 
 const { AuthorizeScreen, authorizeStateFor, authorizeWithSetup } = await import('./authorize-view');
 const { AuthorizeNextStep } = await import('./authorize-next-step');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp-setup');
-const { authorizeNeedsSetupOf, authorizeSignsOf } = await import('@/lib/workspace/oauth-consent');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
 
 import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';
@@ -245,7 +244,6 @@ describe("the consent page's state, from the API's one read", () => {
       requestId: ID,
       login: 'octocat',
       request: REQUEST,
-      setup: false,
     });
     expect(authorizeStateFor(read({ ...REQUEST, status: 'EXPIRED' }), ID, 'octocat')).toEqual({ kind: 'expired' });
     expect(authorizeStateFor(read({ ...REQUEST, status: 'APPROVED' }), ID, 'octocat')).toMatchObject({
@@ -254,71 +252,27 @@ describe("the consent page's state, from the API's one read", () => {
   });
 });
 
-describe('the Authorize page and the signs', () => {
+describe('the Authorize page: how it works, and after Allow', () => {
   it('says how it works, above what the agent will be able to do', () => {
     const { html, plain } = pending();
     expect(plain).toContain('How it works');
-    expect(plain).toContain('1 Your agent fixes open-source issues picked for you.');
+    // What the setup said, as Allow finishes it: each pull request approved here, the full issues a day.
     expect(plain).toContain(
-      '2 You read every change and approve each pull request on GitRanks. It opens in your name.',
+      '1 Your agent does the work. It takes an issue picked for you, fixes it on its own copy of the project, and hands the change back.',
     );
     expect(plain).toContain(
-      '3 It is free. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100.',
+      '2 You approve every pull request. Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
+    );
+    expect(plain).toContain(
+      '3 It is free and fair to maintainers. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
     );
     expect(html.indexOf('data-authorize-how')).toBeLessThan(html.indexOf('It will be able to:'));
     expect(plain).not.toMatch(/\u2014|claim/i);
   });
 
-  it('needs the setup only when both signs are read and neither is set', () => {
-    expect(authorizeNeedsSetupOf({ contributeOnboardedAt: null, learnOnboardedAt: null })).toBe(true);
-    expect(authorizeNeedsSetupOf({ contributeOnboardedAt: '2026-11-20T10:00:00.000Z', learnOnboardedAt: null })).toBe(
-      false,
-    );
-    expect(authorizeNeedsSetupOf({ contributeOnboardedAt: null, learnOnboardedAt: '2026-11-20T10:00:00.000Z' })).toBe(
-      false,
-    );
-    expect(authorizeNeedsSetupOf({ contributeOnboardedAt: null })).toBe(false);
-    expect(authorizeNeedsSetupOf(null)).toBe(false);
-  });
-
-  it('reads an account with no contributor yet as having neither sign, and no answer as not read', () => {
-    expect(authorizeNeedsSetupOf(authorizeSignsOf({ contributor: null }))).toBe(true);
-    expect(authorizeSignsOf(null)).toBeNull();
-    expect(authorizeNeedsSetupOf(authorizeSignsOf(undefined))).toBe(false);
-    const signed = { contributeOnboardedAt: '2026-11-20T10:00:00.000Z', learnOnboardedAt: null };
-    expect(authorizeSignsOf({ contributor: signed })).toBe(signed);
-  });
-
-  it('carries the setup into the ask and into "Already allowed"', () => {
-    const read = (request: ContributeOAuthRequest) => ({
-      contributeOAuthRequest: request,
-      contributeSetup: false,
-      contributeOpen: true,
-    });
-    expect(authorizeStateFor(read(REQUEST), ID, 'octocat', true)).toMatchObject({ kind: 'pending', setup: true });
-    expect(authorizeStateFor(read({ ...REQUEST, status: 'APPROVED' }), ID, 'octocat', true)).toMatchObject({
-      kind: 'approved',
-      setup: true,
-    });
-  });
-
-  it('"Already allowed" with neither sign: its line, then "Finish setting up" and the way back to a tab', () => {
+  it('"Already allowed": what to ask the agent, never a setup step (Allow finished it)', () => {
     const html = renderToStaticMarkup(
-      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex', setup: true }} />,
-    );
-    const plain = text(html);
-    expect(plain).toContain('Already allowed');
-    expect(plain).toContain('You allowed Codex already.');
-    expect(html).toContain('href="/contribute/start"');
-    expect(plain).toContain('Finish setting up');
-    expect(plain).toContain('Started on gitranks.com? Go back to that tab: it moves on by itself.');
-    expect(html).not.toContain('data-authorize-next');
-    expect(plain.indexOf('You allowed Codex already.')).toBeLessThan(plain.indexOf('Finish setting up'));
-  });
-
-  it('"Already allowed" with a sign: as before, what to ask the agent', () => {
-    const html = renderToStaticMarkup(
-      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex', setup: false }} />,
+      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex' }} />,
     );
     expect(html).toContain('data-authorize-next');
     expect(html).not.toContain('Finish setting up');

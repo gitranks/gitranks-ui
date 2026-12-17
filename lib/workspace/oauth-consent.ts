@@ -126,36 +126,25 @@ export function waitingLineOf(waiting: Pick<ContributeOAuthWaiting, 'count'> | n
   return count === 1 ? '1 issue is waiting for you.' : `${count.toLocaleString('en-US')} issues are waiting for you.`;
 }
 
-/** "How it works", above what the agent can do: each line's first sentence, then the rest. */
+/**
+ * "How it works", above what the agent can do: each line's first sentence, then the rest. Allow finishes Contribute's
+ * setup, so these are the lines the setup's first step says (`HOW_CONTRIBUTE_WORKS`): who does the work, that the
+ * person approves every pull request, and the full issues a day.
+ */
 export const HOW_IT_WORKS = [
-  { lead: 'Your agent fixes open-source issues picked for you.', rest: null },
-  { lead: 'You read every change and approve each pull request on GitRanks.', rest: 'It opens in your name.' },
   {
-    lead: 'It is free.',
-    rest: 'You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100.',
+    lead: 'Your agent does the work.',
+    rest: 'It takes an issue picked for you, fixes it on its own copy of the project, and hands the change back.',
+  },
+  {
+    lead: 'You approve every pull request.',
+    rest: 'Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
+  },
+  {
+    lead: 'It is free and fair to maintainers.',
+    rest: 'You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
   },
 ] as const;
-
-type AuthorizeSigns = { contributeOnboardedAt?: string | null; learnOnboardedAt?: string | null };
-
-/**
- * The signs from the API's answer of the person's Contribute data: not read without that answer; neither set when it
- * names no contributor (a new account has no row until its first write); else the contributor's.
- */
-export function authorizeSignsOf(
-  contribute: { contributor: AuthorizeSigns | null } | null | undefined,
-): AuthorizeSigns | null {
-  if (!contribute) return null;
-  return contribute.contributor ?? { contributeOnboardedAt: null, learnOnboardedAt: null };
-}
-
-/**
- * Whether the person who allows an agent has gone through neither product's onboarding: both signs read, and neither
- * set. A sign that was not read counts as there, so the page says what it said before the signs.
- */
-export function authorizeNeedsSetupOf(signs: AuthorizeSigns | null | undefined): boolean {
-  return !!signs && signs.contributeOnboardedAt === null && signs.learnOnboardedAt === null;
-}
 
 /** What the connected agent can do, as the consent page lists it. */
 export const AGENT_CAN = [

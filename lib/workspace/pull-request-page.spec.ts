@@ -427,5 +427,16 @@ describe('how a fix ended, read from its first attempt', () => {
     expect(words.actions.map((action) => action.id)).toEqual(['approve']);
     // A review with no failed send is the plain box.
     expect(endingOf({ ...attempt, state: 'REVIEW' } as never)).toBeNull();
+    // A send-back after the failed send: the agent's new version reached the review again, never sent.
+    const failed = { reason: 'no_answer', note, at: '2026-12-01T00:00:00Z' };
+    const events = [
+      { state: 'REVIEW', detail: 'submit: no_answer', at: '2026-12-01T00:00:00Z' },
+      { state: 'RUNNING', detail: 'sent back to the agent (1 of 3)', at: '2026-12-01T01:00:00Z' },
+      { state: 'REVIEW', detail: null, at: '2026-12-01T02:00:00Z' },
+    ];
+    expect(endingOf({ ...attempt, state: 'REVIEW', submit: { lastError: failed }, events } as never)).toBeNull();
+    expect(
+      endingOf({ ...attempt, state: 'REVIEW', submit: { lastError: failed }, events: events.slice(0, 1) } as never),
+    ).toEqual({ kind: 'bounced', text: note });
   });
 });

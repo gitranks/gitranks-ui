@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import { endReasonLabelOf, githubUrlOf } from './attempt-format';
 import { BLOCKED_WALKTHROUGH_WORDS, type WalkthroughSendBack } from './blocked-walkthrough';
-import type { ContributeAttempt } from './contribute.types';
+import type { ContributeAttempt, ContributeAttemptEvent } from './contribute.types';
 import type {
   PullRequestBox,
   PullRequestCheckClass,
@@ -356,9 +356,19 @@ export type BoxWords = {
  */
 export type BoxEnding = { kind: 'expired' | 'submit_failed' | 'bounced'; text: string };
 
-/** The attempt's fields `endingOf` reads. */
+/** The attempt's fields `endingOf` reads; `events` its moves, oldest first, when read. */
 type EndingFields = Pick<ContributeAttempt, 'state' | 'endReason' | 'endDetail' | 'kind' | 'submit'> & {
   runner?: ContributeAttempt['runner'] | null;
+  events?: readonly Pick<ContributeAttemptEvent, 'state' | 'detail'>[];
+};
+
+/**
+ * Whether the review is the one a failed send came back to: its newest move into the review says `submit: <reason>`.
+ * A review the person's agent reached again after a send-back keeps the old failure on the row, and is not one.
+ */
+const backFromSendOf = (first: EndingFields): boolean => {
+  const last = first.events?.findLast((event) => event.state === 'REVIEW');
+  return first.events === undefined || Boolean(last?.detail?.startsWith('submit:'));
 };
 
 export function endingOf(first: EndingFields): BoxEnding | null {
@@ -369,7 +379,7 @@ export function endingOf(first: EndingFields): BoxEnding | null {
   if (first.endReason === 'SUBMIT_FAILED') {
     return { kind: 'submit_failed', text: note ?? 'GitHub refused the submission, so nothing was opened.' };
   }
-  if (first.state === 'REVIEW' && note) return { kind: 'bounced', text: note };
+  if (first.state === 'REVIEW' && note && backFromSendOf(first)) return { kind: 'bounced', text: note };
   return null;
 }
 

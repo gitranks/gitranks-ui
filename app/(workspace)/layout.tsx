@@ -7,8 +7,8 @@ import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
 import { WorkspaceBarFallback } from '@/components/workspace/workspace-bar-fallback';
 import { WorkspaceClientSlots } from '@/components/workspace/workspace-client-slots';
 import { WorkspaceTabs } from '@/components/workspace/workspace-tabs';
-import { FROM_BUILD } from '@/lib/build/paths';
 import { FROM_LEARN } from '@/lib/learn/paths';
+import { FROM_BUILD } from '@/lib/workspace/settings-bar';
 
 /**
  * The signed-in workspace, Contribute's and Learn's: the site header (its menu marks itself by the path), then the

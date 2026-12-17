@@ -16,6 +16,7 @@ import {
 import { SettingUpAutoRefresh } from '@/components/workspace/setting-up-refresh';
 import { LearnSetupRefresh } from '@/components/workspace/setup-refresh';
 import { SetupRetry } from '@/components/workspace/setup-retry';
+import { HOW_CONTRIBUTE_WORKS } from '@/lib/contribute/start-ways';
 import type { ContributeOAuthRequest, ContributeSetupState } from '@/lib/workspace/contribute.types';
 import {
   AGENT_CAN,
@@ -23,7 +24,6 @@ import {
   authorizeHrefOf,
   authorizeReviewHrefOf,
   clientWhereTextOf,
-  HOW_IT_WORKS,
   REVIEW_SIGN_IN_SHOWN,
   waitingLineOf,
 } from '@/lib/workspace/oauth-consent';
@@ -111,13 +111,17 @@ function Frame({ title, text, children }: { title: string; text?: ReactNode; chi
   );
 }
 
-/** "How it works": three numbered lines, each led by its first sentence. */
+/**
+ * "How it works": three numbered lines, each led by its first sentence. Allow finishes Contribute's setup, so these are
+ * the setup's own lines (`HOW_CONTRIBUTE_WORKS`): who does the work, that the person approves every pull request, and
+ * the full issues a day.
+ */
 function HowItWorks() {
   return (
     <section className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4" data-authorize-how="">
       <h2 className="m-0 text-base font-semibold">How it works</h2>
       <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {HOW_IT_WORKS.map(({ lead, rest }, index) => (
+        {HOW_CONTRIBUTE_WORKS.map(({ lead, rest }, index) => (
           <li key={lead} className="flex items-start gap-3">
             <span
               aria-hidden="true"

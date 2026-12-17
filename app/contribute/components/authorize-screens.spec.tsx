@@ -256,15 +256,15 @@ describe('the Authorize page: how it works, and after Allow', () => {
   it('says how it works, above what the agent will be able to do', () => {
     const { html, plain } = pending();
     expect(plain).toContain('How it works');
-    // What the setup said, as Allow finishes it: each pull request approved here, the full issues a day.
+    // The setup's own lines, as Allow finishes it: each pull request approved here, the full issues a day.
     expect(plain).toContain(
-      '1 Your agent does the work. It takes an issue picked for you, fixes it on its own copy of the project, and hands the change back.',
+      '1 Your agent does the work. It takes an issue we picked for you, fixes it on its own copy of the project, and hands the change back.',
     );
     expect(plain).toContain(
       '2 You approve every pull request. Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
     );
     expect(plain).toContain(
-      '3 It is free and fair to maintainers. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
+      '3 It is fair to maintainers. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
     );
     expect(html.indexOf('data-authorize-how')).toBeLessThan(html.indexOf('It will be able to:'));
     expect(plain).not.toMatch(/\u2014|claim/i);

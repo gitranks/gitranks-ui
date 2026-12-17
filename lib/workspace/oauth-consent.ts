@@ -126,26 +126,6 @@ export function waitingLineOf(waiting: Pick<ContributeOAuthWaiting, 'count'> | n
   return count === 1 ? '1 issue is waiting for you.' : `${count.toLocaleString('en-US')} issues are waiting for you.`;
 }
 
-/**
- * "How it works", above what the agent can do: each line's first sentence, then the rest. Allow finishes Contribute's
- * setup, so these are the lines the setup's first step says (`HOW_CONTRIBUTE_WORKS`): who does the work, that the
- * person approves every pull request, and the full issues a day.
- */
-export const HOW_IT_WORKS = [
-  {
-    lead: 'Your agent does the work.',
-    rest: 'It takes an issue picked for you, fixes it on its own copy of the project, and hands the change back.',
-  },
-  {
-    lead: 'You approve every pull request.',
-    rest: 'Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
-  },
-  {
-    lead: 'It is free and fair to maintainers.',
-    rest: 'You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
-  },
-] as const;
-
 /** What the connected agent can do, as the consent page lists it. */
 export const AGENT_CAN = [
   'see the issues picked for you, and take one;',

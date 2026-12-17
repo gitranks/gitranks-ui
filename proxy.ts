@@ -495,8 +495,8 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     }
   }
 
-  // The landing in markdown, for an agent that asks for it at least as much as HTML (GET or HEAD): rewritten here, before Auth.js, which would turn
-  // the rewrite into an external one. Never kept by a shared cache: the same URL answers HTML to everyone else. Every
+  // The landing in markdown, for an agent that asks for it at least as much as HTML, by GET or HEAD: rewritten here,
+  // before Auth.js, which would turn the rewrite into an external one. Never kept by a shared cache: the same URL answers HTML to everyone else. Every
   // other answer of the landing says where its markdown is and that it differs by `Accept`.
   const landing = isLandingPath(pathname);
   if (landing && ['GET', 'HEAD'].includes(request.method) && prefersMarkdown(request.headers.get('accept'))) {

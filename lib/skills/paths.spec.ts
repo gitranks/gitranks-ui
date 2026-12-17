@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   isSkillsCardPath,
+  isSkillsMarkdownPath,
   isSkillsTag,
   SKILLS_LOGINS_TAG,
   skillsCardPath,
@@ -26,6 +27,18 @@ describe("a Skills page's addresses", () => {
       '/profile/a/b/skills/card.png',
     ]) {
       expect(isSkillsCardPath(path), path).toBe(false);
+    }
+  });
+
+  it('knows its Markdown copy by its path alone', () => {
+    expect(isSkillsMarkdownPath(skillsMarkdownPath('octocat'))).toBe(true);
+    for (const path of [
+      '/profile/octocat/skills',
+      '/profile/x/skills.md/',
+      '/profile/x/skills.mdx',
+      '/profile/a/b/skills.md',
+    ]) {
+      expect(isSkillsMarkdownPath(path), path).toBe(false);
     }
   });
 

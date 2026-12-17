@@ -383,8 +383,9 @@ describe('hard stops', () => {
     expect(proof?.data.card === 'proof' && proof.data.mayStart).toBe(false);
   });
 
-  it('puts the ready cards in the order they became ready, not the order they were last touched', () => {
-    // The first attempt was touched first but became ready last; the run became ready first but was touched last.
+  it('sorts ready cards by when they became ready, not by when they were last touched', () => {
+    // The sort rule alone: a page shows the first attempt's cards only before its pull request, and a run's only after,
+    // so the two never meet today. The first attempt was touched first but became ready last; the run the other way.
     const first = detail({
       followUps: followUps({ used: 1, currentAttemptId: 'A_F1' }),
       reviewAt: '2026-10-28T10:00:00.000Z',

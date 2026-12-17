@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isChecked, problemsOf, readsOf } from './check-process-env.mjs';
+import { isChecked, namesOf, problemsOf } from './check-process-env.mjs';
 
 describe('check-process-env', () => {
   it('reads source files, not the env modules, tooling, specs, fixtures or generated types', () => {
@@ -10,31 +10,56 @@ describe('check-process-env', () => {
     expect(isChecked('lib/env.ts')).toBe(false);
     expect(isChecked('lib/env.public.ts')).toBe(false);
     expect(isChecked('lib/environment.ts')).toBe(true);
-    expect(isChecked('next.config.ts')).toBe(false);
-    expect(isChecked('codegen.ts')).toBe(false);
-    expect(isChecked('scripts/x.mjs')).toBe(false);
-    expect(isChecked('lib/figma/download-icons.ts')).toBe(false);
+    for (const tooling of [
+      'next.config.ts',
+      'codegen.ts',
+      'scripts/x.mjs',
+      'guides/a.ts',
+      'lib/figma/download-icons.ts',
+      'vitest.config.mts',
+      'design/vitest.config.mts',
+      'design/setup.tsx',
+      'postcss.config.mjs',
+    ]) {
+      expect(isChecked(tooling), tooling).toBe(false);
+    }
     expect(isChecked('lib/a.spec.ts')).toBe(false);
     expect(isChecked('lib/__fixtures__/a.ts')).toBe(false);
     expect(isChecked('types/generated/graphql.ts')).toBe(false);
     expect(isChecked('README.md')).toBe(false);
   });
 
-  it('counts every read but NODE_ENV and NEXT_PHASE', () => {
-    expect(readsOf('const a = process.env.NEXT_PUBLIC_URI;')).toBe(1);
-    expect(readsOf('const a = process.env[NAME]; f(process.env);')).toBe(2);
-    expect(readsOf("process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE")).toBe(0);
-    expect(readsOf('process.env.NODE_ENV_EXTRA')).toBe(1);
-    expect(readsOf('const myprocess.envelope = 1;')).toBe(0);
+  it('names what a text reads, but NODE_ENV and NEXT_PHASE', () => {
+    expect(
+      namesOf('const a = process.env.NEXT_PUBLIC_URI; const b = process.env.B ?? process.env.NEXT_PUBLIC_URI;'),
+    ).toEqual(['B', 'NEXT_PUBLIC_URI']);
+    expect(namesOf("process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE")).toEqual([]);
+    expect(namesOf('process.env.NODE_ENV_EXTRA')).toEqual(['NODE_ENV_EXTRA']);
+    expect(namesOf("process?.env.A; process['env'].B; process.env?.C")).toEqual(['A', 'B', 'C']);
+    expect(namesOf('const myprocess.envelope = 1;')).toEqual([]);
   });
 
-  it('fails a new reader, a listed one past or under its ceiling, or one that reads nothing now', () => {
-    const counts = { 'new.ts': 1, 'grew.ts': 3, 'same.ts': 2, 'shrank.ts': 1, 'done.ts': 0, 'clean.ts': 0 };
-    const ratchet = { 'grew.ts': 2, 'same.ts': 2, 'shrank.ts': 2, 'done.ts': 1, 'gone.ts': 1 };
-    expect(problemsOf(counts, ratchet)).toEqual([
-      'new.ts: reads process.env 1×: read it through lib/env.ts or lib/env.public.ts',
-      'grew.ts: reads process.env 3×, over its listed 2: read the new ones through lib/env.ts',
-      'shrank.ts: reads process.env 1×, under its listed 2: set its ceiling to 1 in process-env-ratchet.json',
+  it('names any other read `*`', () => {
+    expect(namesOf('const a = process.env[NAME];')).toEqual(['*']);
+    expect(namesOf('f(process.env);')).toEqual(['*']);
+    expect(namesOf('const { env } = process; env.SECRET;')).toEqual(['*']);
+    expect(namesOf("import { env } from 'node:process';")).toEqual(['*']);
+  });
+
+  it('fails a new reader, a new name in a listed file, a dropped name still listed, or a file that reads nothing now', () => {
+    const names = {
+      'new.ts': ['A'],
+      'grew.ts': ['A', 'B'],
+      'same.ts': ['A'],
+      'shrank.ts': ['A'],
+      'done.ts': [],
+      'clean.ts': [],
+    };
+    const ratchet = { 'grew.ts': ['A'], 'same.ts': ['A'], 'shrank.ts': ['A', 'B'], 'done.ts': ['A'], 'gone.ts': ['A'] };
+    expect(problemsOf(names, ratchet)).toEqual([
+      'new.ts: reads A from process.env: read it through lib/env.ts or lib/env.public.ts',
+      'grew.ts: reads B from process.env, not listed: read it through lib/env.ts',
+      'shrank.ts: no longer reads B: remove it from process-env-ratchet.json',
       'done.ts: listed but reads nothing now, remove it from process-env-ratchet.json',
       'gone.ts: listed but reads nothing now, remove it from process-env-ratchet.json',
     ]);

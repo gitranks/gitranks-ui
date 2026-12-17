@@ -1,12 +1,38 @@
 {
-  "app/api/cache/expire/route.ts": 1,
-  "auth.config.ts": 4,
-  "lib/auth-callbacks.ts": 2,
-  "lib/mongo-client.ts": 2,
-  "lib/signed-fetch.ts": 4,
-  "lib/workspace/grant-account.ts": 1,
-  "lib/workspace/grant-availability.ts": 1,
-  "lib/workspace/org-access.ts": 1,
-  "lib/workspace/session-token.ts": 1,
-  "utils/reject-wrong-origin.ts": 1
+  "app/api/cache/expire/route.ts": [
+    "INTERNAL_JWT_SECRET"
+  ],
+  "auth.config.ts": [
+    "AUTH_GITHUB_BASIC_ID",
+    "AUTH_GITHUB_BASIC_SECRET",
+    "AUTH_GITHUB_CONTRIBUTE_ID",
+    "AUTH_GITHUB_CONTRIBUTE_SECRET"
+  ],
+  "lib/auth-callbacks.ts": [
+    "AUTH_GITHUB_ID",
+    "AUTH_GITHUB_SECRET"
+  ],
+  "lib/mongo-client.ts": [
+    "MONGODB_URI_AUTH"
+  ],
+  "lib/signed-fetch.ts": [
+    "CF_BUILD_BYPASS_TOKEN",
+    "INTERNAL_JWT_SECRET",
+    "URI_GITRANKS"
+  ],
+  "lib/workspace/grant-account.ts": [
+    "*"
+  ],
+  "lib/workspace/grant-availability.ts": [
+    "*"
+  ],
+  "lib/workspace/org-access.ts": [
+    "AUTH_GITHUB_CONTRIBUTE_ID"
+  ],
+  "lib/workspace/session-token.ts": [
+    "AUTH_SECRET"
+  ],
+  "utils/reject-wrong-origin.ts": [
+    "NEXT_PUBLIC_URI"
+  ]
 }

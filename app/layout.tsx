@@ -17,13 +17,13 @@ import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { WebAnalytics } from '@/components/web-analytics/web-analytics';
 import { WorkspaceBarGuess } from '@/components/workspace/workspace-bar-guess';
+import { publicSiteUri } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
 import { SESSION_HINT_SCRIPT } from '@/lib/session-hint';
 import { BAR_GUESS_SCRIPT } from '@/lib/workspace/workspace-bar-guess';
 
 import './globals.css';
-import { publicSiteUri } from '@/lib/env.public';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 // Ranks, counts and code (also code/kbd/pre through Tailwind's preflight). Not preloaded: today only the badge

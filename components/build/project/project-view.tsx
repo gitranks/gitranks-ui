@@ -5,7 +5,7 @@ import { Fragment } from 'react';
 import { ProjectBox } from './project-box';
 import { ProjectSteps } from './project-steps';
 import { BUILD_COLUMN } from '@/components/build/column';
-import { BUILD_PROJECTS_PATH, buildCoursePath } from '@/lib/build/paths';
+import { BUILD_PROJECTS_PATH, buildCoursePath, buildProjectMarkdownPath } from '@/lib/build/paths';
 import { boxBuildOf, needRowsOf, type ProjectSide, projectFactsOf, whatNextOf } from '@/lib/build/project';
 import { courseDoorLineOf, courseRowsOf, lessonsWordsOf, type ProjectCourseRow } from '@/lib/build/project-courses';
 import { buildBaseUrlOf } from '@/lib/build/step-page';
@@ -232,6 +232,10 @@ export function ProjectView({ project, side, openParts, reading = false, courses
               </a>
             </>
           )}
+          <span aria-hidden="true"> · </span>
+          <a href={buildProjectMarkdownPath(project.slug)} className="hover:underline">
+            Markdown version
+          </a>
         </p>
       </div>
     </main>

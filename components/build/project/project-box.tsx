@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { CONTINUE_SENTENCE, startedWords } from '@/lib/build/home';
 import { BUILD_ABOUT_PATH, buildStartPath, buildStepPath, buildTestPath } from '@/lib/build/paths';
 import {
+  BUILD_AGENTS,
   boxTestOf,
   dayOf,
   dayYearOf,
@@ -42,9 +43,6 @@ import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
  * Someone whose agent is connected gets the sentence to say. A build shows where it stands; a test that waits is the
  * main button. A person with two builds of the project sees the one touched last, and the other in one line.
  */
-
-/** The agents a person can connect, as the box names them. */
-const AGENTS = 'Claude Code, Codex, Cursor, Gemini CLI or VS Code';
 
 /** The questions of a test, and how long it takes. */
 const TEST_QUESTIONS = 10;
@@ -171,7 +169,7 @@ function StartBox({ project, side }: { project: BuildProjectPage; side: ProjectS
       <Words>
         {side.kind === 'person'
           ? 'No agent is connected to your GitRanks account yet. Connecting one takes about a minute. Then say this in it:'
-          : `You need an agent of your own, connected to GitRanks: ${AGENTS}. Connecting takes about a minute. Then say this in it:`}
+          : `You need an agent of your own, connected to GitRanks: ${BUILD_AGENTS}. Connecting takes about a minute. Then say this in it:`}
       </Words>
       <ProjectSay sentence={start} />
       <Actions>

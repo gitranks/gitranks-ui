@@ -62,8 +62,9 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * The crossings left today, as `<file> -> <module>` (the module's path without its extension): the shared pages under
- * `/my` that still draw a product's own parts (Settings' two groups, the start page, an issue's page),
- * until those parts move to the shared folders or the pages are replaced.
+ * `/my` that still draw a product's own parts (Settings' two groups, the start page, an issue's page), and the
+ * workspace's bar, which yields its place to Build's bar on the pages Build opens (`?from=build`), until those parts
+ * move to the shared folders or the pages are replaced.
  */
 export const ALLOWED = [
   'app/(workspace)/my/issues/[id]/page.tsx -> lib/learn/learn.data',
@@ -79,6 +80,8 @@ export const ALLOWED = [
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/settings',
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/settings.data',
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/setup',
+  'components/workspace/workspace-tabs-nav.tsx -> lib/build/build-bar',
+  'lib/workspace/workspace-bar-guess.ts -> lib/build/paths',
 ];
 
 /** Build's routes: its two groups, its start flow inside the flow frame, and its personal API routes. */

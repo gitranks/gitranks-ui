@@ -444,7 +444,7 @@ export const WARMUP: LessonQuestion[] = [
 ];
 
 /** Step 2's two questions: the one asked first, and the one asked after a wrong answer. */
-export const CAUSE_QUESTION = question('q2a', 's2', 'Why did the cache miss when you went from /docs/ to /docs?', [
+const CAUSE_QUESTION = question('q2a', 's2', 'Why did the cache miss when you went from /docs/ to /docs?', [
   ['q2a1', 'The cache was emptied on every navigation'],
   ['q2a2', 'The two paths are different strings, so they were different keys'],
   ['q2a3', 'Nested routes can never be cached'],
@@ -459,18 +459,6 @@ export const BEFORE_QUESTION = question('q1a', 's1', 'What did a navigation betw
   ['q1a2', 'It showed a 404'],
   ['q1a3', 'It reloaded the whole page from the server'],
 ]);
-export const FIX_QUESTION = question(
-  'q3a',
-  's3',
-  'What does the fix change?',
-  [
-    ['q3a1', 'The path is normalised before it becomes the cache key'],
-    ['q3a2', 'The cache is emptied after each navigation'],
-    ['q3a3', 'Layouts that are already built are returned at once'],
-    ['q3a4', 'Layouts are no longer cached'],
-  ],
-  { type: 'MULTI' },
-);
 
 /** The why of a wrong pick on step 2's first question: the hint. */
 export const CAUSE_HINT: LessonWhy[] = [

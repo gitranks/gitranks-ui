@@ -1,17 +1,17 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "next": true,
+  "next": {
+    "config": []
+  },
   "graphql-codegen": false,
   "entry": [
-    "proxy.ts!",
+    "next.config.ts!",
     "codegen.ts",
     "scripts/**/*.{ts,mts,mjs,js,cjs}!",
-    "lib/figma/download-icons.ts!",
-    "lib/cache/page-cache-handler.cjs!",
-    "lib/skills/old-addresses.ts!"
+    "lib/figma/download-icons.ts!"
   ],
   "project": [
-    "**/*.{ts,tsx,mts,cts,js,mjs,cjs}!",
+    "**/*.{ts,tsx,mts,cts,js,mjs,cjs,css}!",
     "!design/**",
     "!**/__fixtures__/**",
     "!**/*.fixtures.*",
@@ -23,8 +23,6 @@
     "@graphql-codegen/typed-document-node",
     "@graphql-codegen/typescript",
     "@graphql-codegen/typescript-operations",
-    "tailwindcss",
-    "tw-animate-css",
     "postcss-load-config"
   ],
   "ignoreExportsUsedInFile": true,

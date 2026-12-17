@@ -34,7 +34,8 @@ export function findingsOf(report) {
       listed[issue.file][kind] = names;
     }
   }
-  return { fatal, listed };
+  const sorted = Object.fromEntries(Object.entries(listed).sort(([a], [b]) => a.localeCompare(b)));
+  return { fatal: fatal.sort(), listed: sorted };
 }
 
 /** The problems: every fatal finding, every listed-kind finding the list lacks, and every list entry no longer found. */
@@ -51,9 +52,12 @@ export function problemsOf({ fatal, listed }, ratchet) {
   return problems;
 }
 
+/** knip's own bin, run with this Node: no package manager in between, so it runs the same on every system. */
+const KNIP = fileURLToPath(new URL('../node_modules/knip/bin/knip.js', import.meta.url));
+
 const knip = (root, args) =>
   JSON.parse(
-    execFileSync('pnpm', ['exec', 'knip', '--reporter', 'json', '--no-exit-code', ...args], {
+    execFileSync(process.execPath, [KNIP, '--reporter', 'json', '--no-exit-code', ...args], {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,

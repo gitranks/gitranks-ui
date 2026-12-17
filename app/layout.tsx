@@ -96,9 +96,6 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
                 <Footer />
               </div>
               <Suspense fallback={null}>{modal}</Suspense>
-              {/* The star-the-repo banner (components/announcement) is off for now. To bring it back, render
-                  <Announcement /> here inside <Suspense fallback={null}>: it reads the pathname, which can
-                  suspend on routes rendered on request. */}
               <Toaster richColors position="top-right" />
             </ThemeProvider>
           </NuqsAdapter>

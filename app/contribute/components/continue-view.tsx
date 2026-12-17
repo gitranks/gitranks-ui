@@ -1,17 +1,12 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 
+import { ContinuePrompt, ContinuePromptFromQuery } from './continue-prompt';
 import { MorePages, PublicPageHead } from './public-pages';
 import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
 import { InstallButton } from '@/components/workspace/install-button';
 import { HEADING } from '@/components/workspace/primitives';
-import {
-  CONTINUE_AGENTS,
-  CONTINUE_HEAD,
-  CONTINUE_ISSUE_PROMPT,
-  CONTINUE_PROMPT,
-  type ContinueAgent,
-} from '@/lib/contribute/continue-page';
+import { CONTINUE_AGENTS, CONTINUE_HEAD, type ContinueAgent } from '@/lib/contribute/continue-page';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
 const CARD = 'flex min-w-0 flex-col gap-3.5 rounded-xl border bg-card p-4.5 shadow-sm sm:p-5.5';
@@ -39,7 +34,9 @@ function AgentCard({ agent }: { agent: ContinueAgent }) {
 
 /**
  * `/contribute/continue`, for a person whose client has no terminal: what Contribute needs, GitRanks added to Claude
- * Code or Codex in one step each, and the prompt to go on with there. It reads nothing of the visitor's.
+ * Code or Codex in one step each, and the prompt to go on with there: the one naming the issue `?issue=` carries
+ * (`<owner>/<repo>#<number>`, from the agent's link), else the one asking for an issue. It reads nothing of the
+ * visitor's.
  */
 export function ContinueScreen() {
   return (
@@ -67,27 +64,10 @@ export function ContinueScreen() {
         <li className="flex flex-col gap-4" data-continue-step="prompt">
           <h2 className={HEADING.section}>2 · Paste this prompt</h2>
           <div className={CARD}>
-            <p className="m-0 text-sm text-muted-foreground">
-              Start your agent in any folder and ask it. It shows you the issues picked for you and starts on the one
-              you choose. Nothing reaches GitHub before you approve.
-            </p>
-            {/* The card's one copy control is the button under it. */}
-            <CodeBlock label="Prompt for your agent" wrap>
-              {CONTINUE_PROMPT}
-            </CodeBlock>
-            <CopyButton
-              text={CONTINUE_PROMPT}
-              label="Copy the prompt"
-              variant="default"
-              source="contribute_continue_copy"
-              className="self-start px-4 font-semibold max-sm:w-full"
-            />
-            <p className="m-0 border-t pt-3.5 text-sm text-muted-foreground" data-continue-issue="">
-              Already picked an issue? Name it:{' '}
-              <code className="font-mono text-[13px] text-foreground [overflow-wrap:anywhere]">
-                {CONTINUE_ISSUE_PROMPT}
-              </code>
-            </p>
+            {/* The static page has no query: the generic prompt, then the named issue's once the address is read. */}
+            <Suspense fallback={<ContinuePrompt issue={null} />}>
+              <ContinuePromptFromQuery />
+            </Suspense>
           </div>
         </li>
       </ol>

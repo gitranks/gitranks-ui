@@ -44,3 +44,23 @@ export const CONTINUE_AGENTS: readonly ContinueAgent[] = (['claude-code', 'codex
 /** The prompt to go on with, and the one that names an issue the person already picked. */
 export const CONTINUE_PROMPT = AGENT_FIRST_PROMPT;
 export const CONTINUE_ISSUE_PROMPT = startPromptOf('<the issue’s GitHub link>', 'fix');
+
+/** The `issue` query the agent's link carries: `<owner>/<repo>#<number>`, as the MCP server names an issue. */
+export const CONTINUE_ISSUE_PARAM = 'issue';
+
+/** One issue the link named: its name as shown, and the prompt that names its GitHub link. */
+export type ContinueIssue = { name: string; prompt: string };
+
+const ISSUE_NAME = /^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})#([1-9]\d{0,9})$/;
+
+/** The issue `?issue=` names, or null for none or anything else: the page then gives the generic prompt. */
+export function continueIssueOf(raw: string | null | undefined): ContinueIssue | null {
+  const match = raw?.trim().match(ISSUE_NAME);
+  if (!match) return null;
+  const [, owner, repo, number] = match;
+  if (repo === '.' || repo === '..') return null;
+  return {
+    name: `${owner}/${repo}#${number}`,
+    prompt: startPromptOf(`https://github.com/${owner}/${repo}/issues/${number}`, 'fix'),
+  };
+}

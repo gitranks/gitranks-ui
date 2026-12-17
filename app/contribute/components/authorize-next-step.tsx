@@ -1,10 +1,9 @@
 import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/workspace/code-block';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp-setup';
-import { GETTING_IN_PATHS, MCP_DOCS_PATH } from '@/lib/workspace/paths';
+import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
 const LINK = 'font-semibold text-link hover:underline';
 
@@ -30,30 +29,7 @@ export function AuthorizeDocsLine({ contact = false }: { contact?: boolean }) {
   );
 }
 
-/** Said once the agent is allowed by a person who has gone through neither onboarding, while the page stays. */
-export const AUTHORIZE_SETUP_LINE =
-  'Your agent is connected. One step left before it can take an issue: a 2-minute setup that shows how you approve its pull requests.';
-
 const BACK_LINE = 'Started on gitranks.com? Go back to that tab: it moves on by itself.';
-
-/**
- * What a person who has gone through neither onboarding does once the agent is allowed: "Finish setting up", to
- * Contribute's first step (which shows the agent connected), and the line for a person who began on its connect page.
- */
-export function AuthorizeSetupStep() {
-  return (
-    <div className="flex flex-col items-start gap-3 text-sm" data-authorize-setup="">
-      <Button asChild className="min-h-11 px-5 font-semibold">
-        <Link href={GETTING_IN_PATHS.contributeStart} prefetch={false} data-authorize="finish-setup">
-          Finish setting up
-        </Link>
-      </Button>
-      <p className="text-muted-foreground" data-authorize-back="">
-        {BACK_LINE}
-      </p>
-    </div>
-  );
-}
 
 /**
  * What to do once the agent is allowed: the prompt to ask it, that each pull request waits for the user's approval on

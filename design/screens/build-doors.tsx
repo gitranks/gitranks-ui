@@ -2,10 +2,13 @@ import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
+import { SettingsScreen } from '@/app/(workspace)/my/settings/components/settings-view';
+import { BuildBar } from '@/components/build/bar/build-bar';
 import { CourseBuildLine } from '@/components/build/doors/course-build-line';
 import { type GoFurtherParts, GoFurtherRows } from '@/components/build/doors/go-further-rows';
 import { IssueBuildLine } from '@/components/build/doors/issue-build-line';
 import { BuildRemindersRow } from '@/components/build/settings/build-reminders-row';
+import { Header } from '@/components/header/header';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
 import {
   doorsAllBuilt,
@@ -18,6 +21,7 @@ import {
   doorsTwo,
 } from '@/lib/build/__fixtures__/doors';
 import type { BuildDoors } from '@/lib/build/types';
+import { email, settingsViews } from '@/lib/contribute/__fixtures__/contribute-views';
 
 /*
  * The doors into Build on Learn's and Contribute's pages, for a signed-in person, and Build's row in Settings.
@@ -78,12 +82,24 @@ const LESSON = {
   learned: false,
 };
 
+/** Settings as Build's bar opens it, for someone who builds: Build's bar, Settings marked, a test waiting. */
+const settingsFromBuild = (
+  <>
+    <Header />
+    <BuildBar view={{ tabs: ['home', 'projects', 'mine', 'settings'], tests: 1 }} place="settings" />
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-8 pb-16">
+      <SettingsScreen view={settingsViews.learner} email={email.on} buildSettings={{ reminders: true }} fromBuild />
+    </main>
+  </>
+);
+
 const SOURCES = [
   'components/build/doors/course-build-line.tsx',
   'components/build/doors/go-further-rows.tsx',
   'components/build/doors/issue-build-line.tsx',
   'components/build/doors/door-marks.tsx',
   'components/build/settings/build-reminders-row.tsx',
+  'components/workspace/workspace-tabs-nav.tsx',
   'lib/build/doors.ts',
   'lib/build/settings.ts',
 ];
@@ -184,6 +200,13 @@ export const BUILD_DOORS_SCREENS: Screen[] = [
             </SettingsGroup>
           </Cases>
         ),
+      },
+      {
+        id: 'settings-page',
+        title: "Settings opened from Build's bar: Build's bar in place of the other products', Settings marked",
+        path: '/my/settings?from=build',
+        height: 1400,
+        render: () => settingsFromBuild,
       },
     ],
   },

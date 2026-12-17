@@ -21,7 +21,6 @@ import { DeleteDataSection } from '@/components/workspace/settings/delete-data-s
 import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
-import { FROM_BUILD } from '@/lib/build/paths';
 import { loadBuildSettings } from '@/lib/build/settings.data';
 import type { BuildSettings } from '@/lib/build/types';
 import { modeTitleOf } from '@/lib/contribute/set-format';
@@ -57,7 +56,7 @@ import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
 import { autopilotOnOf } from '@/lib/workspace/hosted-level';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
-import { LAST_BAR_COOKIE, lastBarOf, type ProductBar, settingsBarOf } from '@/lib/workspace/settings-bar';
+import { FROM_BUILD, LAST_BAR_COOKIE, lastBarOf, type ProductBar, settingsBarOf } from '@/lib/workspace/settings-bar';
 import {
   agentSummaryOf,
   attemptsSummaryOf,

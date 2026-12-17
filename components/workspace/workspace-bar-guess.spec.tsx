@@ -71,6 +71,13 @@ describe('the guess, made again on each move', () => {
     expect(moveTo('/my/settings')).toEqual({ shown: true, tab: 'settings' });
   });
 
+  it("Settings and the Agent page opened from Build: no guess, since Build's bar shows there", () => {
+    setCookies('contribute');
+    expect(moveTo('/my/settings', 'from=build')).toEqual({ shown: false, tab: null });
+    expect(moveTo('/my/agent', 'from=build')).toEqual({ shown: false, tab: null });
+    expect(moveTo('/my/pull-requests', 'from=build')).toEqual({ shown: true, tab: 'pull-requests' });
+  });
+
   it("a fair-use message's answer page: the tabs, none current", () => {
     setCookies('contribute');
     expect(moveTo('/contribute/answer/N_1')).toEqual({ shown: true, tab: null });
@@ -135,6 +142,8 @@ describe("the bar's place", () => {
       ['/my/agent', null],
       ['/contribute?as=visitor', 'contribute'],
       ['/my/settings?from=learn', 'contribute'],
+      ['/my/settings?from=build', 'contribute'],
+      ['/my/agent?from=build', 'contribute'],
       ['/my/settings', 'learn'],
     ] as const) {
       setCookies(cookies, cookies !== null);

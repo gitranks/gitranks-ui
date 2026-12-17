@@ -27,6 +27,7 @@ import { lastBarInCookies, type ProductBar, settingsBarOf } from '@/lib/workspac
 
 const TABS: WorkspaceTab[] = ['contribute', 'pull-requests', 'agent', 'settings'];
 const LEARN = <nav data-bar="learn" />;
+const BUILD = <nav data-bar="build" />;
 
 /** Work on Settings: the stack being read, so the work's bar shows there. */
 const READING: ContributeActivity = {
@@ -57,15 +58,24 @@ type Choice = {
   withLearn?: boolean;
   tabs?: WorkspaceTab[];
   poll?: boolean;
+  withBuild?: boolean;
 };
 
-const nav = ({ audience = 'both', lastBar = null, withLearn = true, tabs = TABS, poll = true }: Choice = {}) => (
+const nav = ({
+  audience = 'both',
+  lastBar = null,
+  withLearn = true,
+  tabs = TABS,
+  poll = true,
+  withBuild = true,
+}: Choice = {}) => (
   <WorkspaceTabsNav
     tabs={tabs}
     poll={poll}
     activity={READING}
     version="4.2"
     learn={withLearn ? { bar: LEARN, audience, lastBar } : undefined}
+    build={withBuild ? BUILD : undefined}
   />
 );
 
@@ -88,6 +98,7 @@ describe('the bar on the workspace pages', () => {
   const shown = (choice: Choice = {}) => {
     act(() => root.render(nav(choice)));
     if (container.querySelector('[data-bar="learn"]')) return 'learn';
+    if (container.querySelector('[data-bar="build"]')) return 'build';
     if (container.querySelector('[data-workspace-tabs]')) return 'contribute';
     return null;
   };
@@ -97,6 +108,33 @@ describe('the bar on the workspace pages', () => {
     expect(shown()).toBe('learn');
     at.path = '/my/settings/github';
     expect(shown()).toBe('learn');
+  });
+
+  it("shows Build's bar on Settings and the Agent page opened from Build, over the bar seen last", () => {
+    setCookie('learn');
+    at.search = 'from=build';
+    for (const path of ['/my/settings', '/my/settings/github', '/my/agent']) {
+      at.path = path;
+      expect(shown(), path).toBe('build');
+      expect(changesPollRunning()).toBe(true);
+    }
+    // The work's bar stays under it, once.
+    at.path = '/my/settings';
+    expect(shown()).toBe('build');
+    expect(container.querySelectorAll('[data-activity-bar]')).toHaveLength(1);
+    // It records no bar as the one seen last: Learn's stays.
+    expect(lastBarInCookies(document.cookie)).toBe('learn');
+    expect(shown({ tabs: [], poll: false })).toBe('build');
+  });
+
+  it('keeps the other bars where Build did not open the page, or no Build bar is given', () => {
+    at.search = 'from=build';
+    at.path = '/my/pull-requests';
+    expect(shown()).toBe('contribute');
+    at.path = '/my/settings';
+    expect(shown({ withBuild: false })).toBe('contribute');
+    at.search = '';
+    expect(shown()).toBe('contribute');
   });
 
   it("shows the bar seen last, read again on each move, else Learn's for someone who only learns", () => {

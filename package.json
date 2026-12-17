@@ -7,7 +7,7 @@
     "dev": "next dev --turbopack",
     "build": "node scripts/check-prerender-reads.mjs && next build --turbopack && node scripts/check-blocking-routes.mjs && node scripts/check-workspace-imports.mjs",
     "start": "next start",
-    "lint": "biome check && node scripts/check-workspace-imports.mjs && node scripts/check-prerender-reads.mjs && node scripts/check-public.mjs && node scripts/check-knip.mjs",
+    "lint": "biome check && node scripts/check-workspace-imports.mjs && node scripts/check-prerender-reads.mjs && node scripts/check-public.mjs && node scripts/check-knip.mjs && node scripts/check-max-lines.mjs",
     "test": "vitest run",
     "format": "biome format --write",
     "design:export": "vitest run -c design/vitest.config.mts && node scripts/design-css.mjs",

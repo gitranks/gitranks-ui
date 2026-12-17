@@ -5,6 +5,7 @@ import type { Screen } from '../registry';
 import { BACK_TO_CHOICE, FIRST_ISSUE, OWN_AGENT_HEAD } from '@/app/(onboarding)/contribute/start/copy';
 import { FirstIssueList } from '@/app/(onboarding)/contribute/start/first-issue-list';
 import { StillRanking } from '@/app/contribute/components/still-ranking';
+import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
 import { FirstIssueStep, type MarkState } from '@/components/contribute/start/first-issue-step';
 import { OwnAgentStep } from '@/components/contribute/start/own-agent-step';
 import { WhoDoesTheWork } from '@/components/contribute/start/who-does-the-work';
@@ -84,6 +85,7 @@ function firstIssue({
         languages={{ saved, profile: PROFILE, preferences: null }}
         nothingConnected={startWaysOf(startRead())}
         picking={<StillRanking reads={false} />}
+        prompt={state === 'list' ? <AgentPromptCard agent="Claude" source="contribute_flow_copy" /> : null}
         opened={
           opened ? (
             <section className="flex flex-col gap-3" data-opened-issue="">
@@ -320,6 +322,7 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'app/(onboarding)/contribute/start/first-issue-list.tsx',
       'app/(workspace)/contribute/components/issue-list.tsx',
       'components/contribute/start/first-issue-step.tsx',
+      'components/contribute/agent-prompt-card.tsx',
       'components/contribute/languages-dialog.tsx',
       'components/workspace/getting-in/flow-bookmark.tsx',
       'lib/contribute/start-flow.ts',
@@ -328,7 +331,8 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
     states: [
       {
         id: 'list',
-        title: 'Your own agent connected, nothing saved: the profile’s languages, the list, the ways out',
+        title:
+          'Your own agent connected, nothing saved: the profile’s languages, the prompt for it, the list, the ways out',
         path: GETTING_IN_PATHS.contributeIssue,
         height: 1000,
         render: () => firstIssue(),

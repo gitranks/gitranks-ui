@@ -383,6 +383,30 @@ describe('hard stops', () => {
     expect(proof?.data.card === 'proof' && proof.data.mayStart).toBe(false);
   });
 
+  it('puts the ready cards in the order they became ready, not the order they were last touched', () => {
+    // The first attempt was touched first but became ready last; the run became ready first but was touched last.
+    const first = detail({
+      followUps: followUps({ used: 1, currentAttemptId: 'A_F1' }),
+      reviewAt: '2026-10-28T10:00:00.000Z',
+      updatedAt: '2026-10-27T09:00:00.000Z',
+    });
+    const run = followUp({
+      state: 'REVIEW',
+      reviewAt: '2026-10-27T12:00:00.000Z',
+      updatedAt: '2026-10-28T11:30:00.000Z',
+    });
+    expect(cards(first, { current: run })).toEqual(['run-ready:run-ready@run:A_F1', 'review:review@first']);
+  });
+
+  it("counts a review's wait from when it became ready, not from its last change", () => {
+    const ready = detail({ reviewAt: '2026-10-22T12:00:00.000Z', updatedAt: '2026-10-28T11:04:00.000Z' });
+    expect(model(ready).moves[0].kindLine).toBe('First attempt · ready for you · 1 day left');
+    // An API that does not answer it: the last change stands in.
+    expect(model(detail({ reviewAt: undefined })).moves[0].kindLine).toBe(
+      'First attempt · ready for you · 7 days left',
+    );
+  });
+
   it('withholds the retry under a stop, and while the account is suspended, and nothing else for it', () => {
     const noGo = detail({
       ...detail(),

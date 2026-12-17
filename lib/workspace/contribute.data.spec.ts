@@ -1,3 +1,4 @@
+import { type DocumentNode, Kind } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, auth } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), auth: vi.fn() }));
@@ -18,6 +19,7 @@ const {
   ownAgentOf,
 } = await import('./contribute.data');
 const { loadIssues } = await import('@/lib/contribute/contribute.data');
+const { readySince } = await import('./move-cards');
 const {
   ContributeAttemptDocument,
   ContributeAttemptFollowUpsDocument,
@@ -195,6 +197,32 @@ describe('loadAttempt', () => {
     expect(await loadAttempt('A_2')).toBeNull();
     graphqlDirect.mockRejectedValueOnce(graphqlError('BAD_USER_INPUT'));
     expect(await loadAttempt('not-an-id')).toBeNull();
+  });
+
+  it('asks the API when the attempt became ready: the ready cards sort and count their wait from it', async () => {
+    // The API's row; each document is answered only the fields it selects, as the API would.
+    const row: Record<string, unknown> = {
+      attemptId: 'A_1',
+      state: 'REVIEW',
+      updatedAt: '2026-10-28T11:30:00.000Z',
+      reviewAt: '2026-10-27T12:00:00.000Z',
+      reviewReason: null,
+    };
+    const selected = (document: DocumentNode) => {
+      const [operation] = document.definitions;
+      const [root] = operation.kind === Kind.OPERATION_DEFINITION ? operation.selectionSet.selections : [];
+      const fields = root?.kind === Kind.FIELD ? (root.selectionSet?.selections ?? []) : [];
+      return fields.flatMap((field) =>
+        field.kind === Kind.FIELD && field.name.value in row ? [field.name.value] : [],
+      );
+    };
+    graphqlDirect.mockImplementation((document: DocumentNode) =>
+      Promise.resolve({ contributeAttempt: Object.fromEntries(selected(document).map((name) => [name, row[name]])) }),
+    );
+
+    const read = await loadAttempt('A_1');
+    expect(read?.reviewAt).toBe('2026-10-27T12:00:00.000Z');
+    expect(read && readySince(read)).toBe('2026-10-27T12:00:00.000Z');
   });
 
   it('is undefined while the API does not answer the review, and throws on an outage', async () => {

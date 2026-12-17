@@ -268,13 +268,11 @@ export const ContributeAutopilotNoticeDocument = doc<{
   contribute: { contributor: { autopilot: Pick<ContributeAutopilot, 'noticeTo'> } | null } | null;
 }>('query ContributeAutopilotNotice { contribute { contributor { autopilot { noticeTo } } } }');
 
-/** Why autopilot left an attempt for the review: read on its own, so an API without it leaves the rest. */
+/** Why autopilot left an attempt for the review, and when it became ready (`readySince`): read on their own. */
 export const ContributeAttemptReviewReasonDocument = doc<
-  {
-    contributeAttempt: { attemptId: string; reviewReason: ContributeAutopilotReviewReason | null } | null;
-  },
+  { contributeAttempt: Pick<ContributeAttemptDetail, 'attemptId' | 'reviewReason' | 'reviewAt'> | null },
   { id: string }
->('query ContributeAttemptReviewReason($id: ID!) { contributeAttempt(id: $id) { attemptId reviewReason } }');
+>('query ContributeAttemptReviewReason($id: ID!) { contributeAttempt(id: $id) { attemptId reviewReason reviewAt } }');
 
 /** A hold's source and the issue's first-timers label (autopilot limits): read on their own, like the reason. */
 export const ContributeAttemptHoldDocument = doc<

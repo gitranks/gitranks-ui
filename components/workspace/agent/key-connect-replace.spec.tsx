@@ -12,6 +12,7 @@ vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => 
 }));
 
 const { KeyConnect } = await import('./key-connect');
+const { STORED_RESULTS } = await import('./connect-result');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,14 +51,18 @@ const answer = (result: string) => ({
 });
 
 describe('replacing a connected key', () => {
-  it("goes back to the key on the Agent tab's key page once the new one is saved", async () => {
-    actions.connectClaudeKey.mockResolvedValue(answer('CONNECTED'));
-    await act(async () => root.render(<KeyConnect guessDay={14} replacing inWorkspace />));
-    await connect();
-    expect(actions.connectClaudeKey).toHaveBeenCalledWith(expect.objectContaining({ key: 'sk-ant-new' }));
-    expect(router.replace).toHaveBeenCalledWith('/my/agent/key?saved=1');
-    expect(router.refresh).not.toHaveBeenCalled();
-  });
+  it.each(['CONNECTED', 'EXHAUSTED', 'LIMIT_REACHED'])(
+    "goes back to the key on the Agent tab's key page once the new one is saved (%s)",
+    async (result) => {
+      expect(STORED_RESULTS.has(result as never)).toBe(true);
+      actions.connectClaudeKey.mockResolvedValue(answer(result));
+      await act(async () => root.render(<KeyConnect guessDay={14} replacing inWorkspace />));
+      await connect();
+      expect(actions.connectClaudeKey).toHaveBeenCalledWith(expect.objectContaining({ key: 'sk-ant-new' }));
+      expect(router.replace).toHaveBeenCalledWith('/my/agent/key?saved=1');
+      expect(router.refresh).not.toHaveBeenCalled();
+    },
+  );
 
   it("stays in Contribute's flow, saying the check under the button", async () => {
     actions.connectClaudeKey.mockResolvedValue(answer('CONNECTED'));

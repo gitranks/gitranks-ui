@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -6,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { loadSettingsView } from '@/app/(workspace)/my/settings/components/settings-view';
 import { KeyPanel } from '@/components/workspace/agent/access-section';
 import { ConnectScreen } from '@/components/workspace/agent/connect-view';
+import { KEY_SAVED_PARAM, KeySaved } from '@/components/workspace/agent/key-saved';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
 import { Panel, PanelTitle } from '@/components/workspace/primitives';
 import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
@@ -110,7 +110,7 @@ export async function KeyView({
     <KeyScreen
       view={view}
       replace={params.replace === '1'}
-      saved={params.saved === '1'}
+      saved={params[KEY_SAVED_PARAM] === '1'}
       today={new Date().getUTCDate()}
       profileLanguages={languages}
     />
@@ -154,12 +154,7 @@ export function KeyScreen({
       {github}
       <SettingsPageHead title="Claude API key" text="The key hosted attempts run on." back="agent" />
       <PageNotices view={view} />
-      {saved ? (
-        <p role="status" data-key-saved className="flex items-center gap-2 text-sm font-semibold text-positive">
-          <Check aria-hidden="true" className="size-4 flex-none" />
-          Your new key is saved. Hosted attempts run on it from now on.
-        </p>
-      ) : null}
+      {saved ? <KeySaved state={key.state} /> : null}
       <KeyPanel credential={key} now={now} />
     </div>
   );

@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { loadSettingsView } from '@/app/(workspace)/my/settings/components/settings-view';
 import { KeyPanel } from '@/components/workspace/agent/access-section';
 import { ConnectScreen } from '@/components/workspace/agent/connect-view';
-import { KEY_SAVED_PARAM, KeySaved } from '@/components/workspace/agent/key-saved';
+import { KeySaved } from '@/components/workspace/agent/key-saved';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
 import { Panel, PanelTitle } from '@/components/workspace/primitives';
 import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
@@ -18,7 +18,7 @@ import { claudeKeyOf, contributeNoticesOf, isOwnAgentOnly, settingsOf } from '@/
 import { signsOf, signTargetOf } from '@/lib/workspace/gate';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
-import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { KEY_SAVED_PARAM, SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
 
 /** The Agent tab's own pages: Save goes back to it. */

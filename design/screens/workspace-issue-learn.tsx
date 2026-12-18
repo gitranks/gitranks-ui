@@ -116,10 +116,17 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
       },
       {
         id: 'full-lesson',
-        title: 'After the press: the lesson you learned, and the two ways of the same size',
+        title: 'After the press: reading the issue is the main step, the start waits as step 2',
         path: PATH,
         height: 1240,
         render: () => draw({ page: fullPage(), lesson: uses }),
+      },
+      {
+        id: 'full-read',
+        title: 'The issue opened on GitHub: step 1 says when, and the start is the main step',
+        path: PATH,
+        height: 1240,
+        render: () => draw({ page: fullPage(), lesson: uses, readAt: '2026-10-28T11:58:00.000Z' }),
       },
       {
         id: 'learn-only',

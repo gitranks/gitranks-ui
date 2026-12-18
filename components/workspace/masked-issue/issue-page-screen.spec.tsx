@@ -142,7 +142,7 @@ describe('after the press', () => {
     expect(card?.textContent).toContain('18.4k stars');
     expect(card?.querySelector('[data-masked-facts]')).not.toBeNull();
     expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
-    expect(button('Read the whole thread on GitHub ↗ (opens GitHub)')?.getAttribute('href')).toBe(
+    expect(button('Read the issue on GitHub (opens GitHub in a new tab)')?.getAttribute('href')).toBe(
       'https://github.com/acme/notebook/issues/1290',
     );
     expect([...container.querySelectorAll('[data-hints] li')].map((each) => each.textContent)).toEqual([
@@ -223,6 +223,65 @@ describe('after the press', () => {
     await screen(fullPage({ full: { ...fullPage().full!, agreementToSign: true } }));
     expect(container.textContent).toContain('The project asks you to sign an agreement before it merges.');
     expect(container.textContent).not.toContain('No agreement to sign');
+  });
+});
+
+describe('the two steps of a held issue', () => {
+  const marks = () =>
+    [...container.querySelectorAll('[data-step-mark]')].map((each) => each.getAttribute('data-step-mark'));
+  const copy = () => button('Copy the prompt');
+  // The link opens GitHub in a new tab: here the click goes no further than the page's own handler.
+  beforeEach(() => container.addEventListener('click', (event) => event.preventDefault()));
+
+  it('makes reading the issue the main step until it is opened, with Enter; the start waits, working, as step 2', async () => {
+    const onRead = vi.fn();
+    await screen(fullPage(), { onRead });
+    expect(marks()).toEqual(['main', 'later']);
+    const read = button('Read the issue on GitHub (opens GitHub in a new tab)');
+    expect(read?.getAttribute('target')).toBe('_blank');
+    expect(read?.getAttribute('data-variant')).toBe('default');
+    expect(container.querySelector('[data-read-line]')?.textContent).toBe(
+      'Opens in a new tab: what is broken, and what the maintainers said. This page waits here.',
+    );
+    expect(container.querySelector('[data-start-form]')?.hasAttribute('data-later')).toBe(true);
+    expect(container.querySelector('[data-start-form]')?.textContent).toContain('once you have read it');
+    expect(copy()?.getAttribute('data-variant')).toBe('outline');
+    await enter();
+    expect(onRead).toHaveBeenCalledOnce();
+    await press(read);
+    expect(onRead).toHaveBeenCalledTimes(2);
+  });
+
+  it('once opened, says when in place and makes the start the main step, with Enter', async () => {
+    const onRead = vi.fn();
+    await screen(fullPage(), { onRead, readAt: '2026-10-28T11:58:00.000Z' });
+    expect(marks()).toEqual(['done', 'main']);
+    expect(container.querySelector('[data-read-at]')?.textContent).toBe('Opened on GitHub at 11:58');
+    expect(button('Open it again (opens GitHub in a new tab)')?.getAttribute('data-variant')).toBe('outline');
+    expect(container.querySelector('[data-read-line]')?.textContent).toBe('Back from GitHub? Start the fix below.');
+    expect(container.querySelector('[data-start-form]')?.hasAttribute('data-later')).toBe(false);
+    expect(copy()?.getAttribute('data-variant')).toBe('default');
+    await enter();
+    expect(onRead).not.toHaveBeenCalled();
+  });
+
+  it('keeps the setup button outlined and off Enter until the issue is opened', async () => {
+    const onRead = vi.fn();
+    const onPress = vi.fn();
+    await screen(fullPage(), { onRead, setup: { line: 'First time here?', onPress } });
+    const setup = container.querySelector('[data-setup-press]');
+    expect(setup?.getAttribute('data-variant')).toBe('outline');
+    await enter();
+    expect(onRead).toHaveBeenCalledOnce();
+    expect(onPress).not.toHaveBeenCalled();
+    await screen(fullPage(), {
+      onRead,
+      readAt: '2026-10-28T11:58:00.000Z',
+      setup: { line: 'First time here?', onPress },
+    });
+    expect(container.querySelector('[data-setup-press]')?.getAttribute('data-variant')).toBe('default');
+    await enter();
+    expect(onPress).toHaveBeenCalledOnce();
   });
 });
 

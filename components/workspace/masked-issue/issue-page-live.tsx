@@ -35,6 +35,7 @@ import type {
   IssuePageState,
 } from '@/lib/workspace/masked-issue.types';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
+import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
 import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
 import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
 
@@ -151,6 +152,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   // second extension. Read in the browser, once the page is there.
   const [extended, setExtended] = useState(false);
   useEffect(() => setExtended(isLookExtended(id, Date.now())), [id]);
+  // When the issue was opened on GitHub from this page: then the start is the page's main step. Read in the browser.
+  const [readAt, setReadAt] = useState<string | null>(null);
+  useEffect(() => setReadAt(issueReadAt(id, Date.now())), [id]);
   // A page opened in full with the person's agent connected (a reload) waits for the agent at once, unless the fix
   // needs an onboarding first.
   const [waiting, setWaiting] = useState(props.page.state === 'FULL' && !!props.start.connection && !props.setup);
@@ -200,6 +204,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const see = useCallback(async () => {
     setPressing(true);
     setNotice(null);
+    // A new look starts unread, though an earlier one of this issue was read.
+    forgetIssueRead(id);
+    setReadAt(null);
     const result = await lookAtIssue(id, from).catch(() => null);
     await onLooked(result ?? { ok: false, error: 'FAILED' });
     setPressing(false);
@@ -334,6 +341,19 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     } else setNotice({ text: ISSUE_PAGE_NOTICES.giveBack });
   }, [id]);
 
+  // The mark lasts as long as the hold: held longer (the onboarding, a copy), it is written again with the new end.
+  useEffect(() => {
+    if (readAt && page.state === 'FULL' && page.until) markIssueRead({ id, at: readAt, until: page.until });
+  }, [id, readAt, page.state, page.until]);
+
+  /** "Read the issue on GitHub": the link opens it; the page marks it read, once, for this hold. */
+  const read = useCallback(() => {
+    if (readAt) return;
+    const at = new Date().toISOString();
+    markIssueRead({ id, at, until: page.state === 'FULL' ? page.until : null });
+    setReadAt(at);
+  }, [id, readAt, page.state, page.until]);
+
   const ownName = connection?.client ? MCP_CLIENT_NAMES[connection.client] : null;
   // Learn's parts show only from Learn: Contribute's page stays as it is.
   const learn = from === 'learn' ? (props.learn ?? null) : null;
@@ -352,6 +372,8 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       now={new Date(props.openedAt)}
       pressing={pressing}
       onSee={see}
+      readAt={readAt}
+      onRead={read}
       notice={notice}
       setup={
         setup ? { line: ISSUE_SETUP_LINES[setup], onPress: () => void pressSetup(), pressing: setupPressing } : null

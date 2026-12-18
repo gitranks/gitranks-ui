@@ -7,6 +7,7 @@ import { reportContributeStep } from '@/components/contribute-click-tracker/cont
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
+import { StepMark, stepBoxOf } from '@/components/workspace/masked-issue/issue-steps';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { cn } from '@/lib/utils';
 import { clockOf } from '@/lib/workspace/masked-issue';
@@ -50,6 +51,11 @@ export type IssueStartFormProps = {
   connect?: ReactNode;
   /** Pull requests waiting on maintainers, when they are too many to start another; null: room to start. */
   waitingPrs?: number | null;
+  /**
+   * The issue is not read yet: the form waits as the page's second step, quiet (a plain border, its button outlined,
+   * Enter not its own). Everything in it still works.
+   */
+  later?: boolean;
   /** The prompt was copied already (the catalogue's state). */
   initialCopied?: boolean;
   initialWay?: StartWay;
@@ -67,7 +73,7 @@ const TILE =
 const STEP_TITLE = 'text-sm font-semibold leading-6';
 const LINK = 'font-medium text-link hover:underline';
 
-/** One numbered step: its number in a circle, its title, its body; dimmed while it waits for the step before. */
+/** One part of the form: its title and its body; dimmed while it waits for the part before. `n` counts it. */
 function Step({
   n,
   title,
@@ -81,20 +87,12 @@ function Step({
 }) {
   return (
     <li
-      className={cn('flex min-w-0 gap-3.5', waiting && 'opacity-50')}
+      className={cn('flex min-w-0 flex-col gap-2.5', waiting && 'opacity-50')}
       data-step={n}
       aria-disabled={waiting || undefined}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-6 flex-none items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
-      >
-        {n}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-        <h3 className={cn(STEP_TITLE, 'm-0')}>{title}</h3>
-        {children}
-      </div>
+      <h3 className={cn(STEP_TITLE, 'm-0')}>{title}</h3>
+      {children}
     </li>
   );
 }
@@ -141,6 +139,7 @@ function PromptBox({
   onCopy,
   heldUntil,
   timeZone,
+  later,
 }: {
   prompt: string;
   /** The line over it: the prompt names this issue. */
@@ -150,6 +149,8 @@ function PromptBox({
   onCopy: () => void;
   heldUntil: string | null;
   timeZone?: string;
+  /** The form is the page's second step: the button outlined, with no Enter. */
+  later: boolean;
 }) {
   return (
     <>
@@ -162,12 +163,12 @@ function PromptBox({
         </span>
         <Button
           type="button"
-          variant={copied ? 'outline' : 'default'}
+          variant={copied || later ? 'outline' : 'default'}
           onClick={onCopy}
-          className={cn('h-9 font-sans font-semibold max-sm:min-h-11', copied ? 'text-foreground' : 'px-5')}
+          className={cn('h-9 font-sans font-semibold max-sm:min-h-11', copied || later ? 'text-foreground' : 'px-5')}
         >
           {copied ? 'Copy again' : 'Copy the prompt'}
-          {copied ? null : <EnterKey />}
+          {copied || later ? null : <EnterKey />}
         </Button>
       </div>
       {copied ? (
@@ -186,13 +187,26 @@ function PromptBox({
   );
 }
 
+/** Step 2's head: its mark, "Start fixing it", and, while the issue is not read yet, when it comes. */
+function StartHead({ later, className }: { later: boolean; className?: string }) {
+  return (
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1', className)}>
+      <StepMark n={2} state={later ? 'later' : 'main'} />
+      <h2 id="start-fixing-title" tabIndex={-1} className="m-0 text-lg font-semibold outline-none">
+        Start fixing it
+      </h2>
+      {later ? <span className="text-sm text-muted-foreground">once you have read it</span> : null}
+    </div>
+  );
+}
+
 /**
- * "Start fixing it": a form of numbered steps under the full issue, full width, with the brand's border. Its steps
- * follow where the person came from and which agent they have. From Learn the first step is how (with the walkthrough
- * or not), and the hosted agent is not offered, since it has no Learn mode. From Contribute there is no choice of how;
- * a person who also uses Learn gets one quiet line that adds the walkthrough. With no agent connected the first step
- * connects one, and the prompt waits dimmed. When too many pull requests wait for maintainers, the last step says so,
- * with nothing to paste.
+ * "Start fixing it": the page's step 2, under the issue, full width. With the brand's border and the filled button once
+ * the issue is read; quiet before (`later`), though it works the same. Its parts follow where the person came from and
+ * which agent they have. From Learn the first part is how (with the walkthrough or not), and the hosted agent is not
+ * offered, since it has no Learn mode. From Contribute there is no choice of how; a person who also uses Learn gets one
+ * quiet line that adds the walkthrough. With no agent connected the first part connects one, and the prompt waits
+ * dimmed. When too many pull requests wait for maintainers, the last part says so, with nothing to paste.
  */
 export function IssueStartForm({
   from,
@@ -212,6 +226,7 @@ export function IssueStartForm({
   onCopy,
   onHostedStart,
   hostedSending = false,
+  later = false,
 }: IssueStartFormProps) {
   const learn = from === 'learn';
   // Kept for learners from Learn, or "Just fix it" not offered: the walkthrough is always on, with nothing to choose.
@@ -242,7 +257,7 @@ export function IssueStartForm({
       .catch(() => {});
   };
   const ready = !waitingPrs && chosen !== null;
-  useEnterKey(!ready ? null : chosen === 'own' ? copy : hostedSending ? null : (onHostedStart ?? null));
+  useEnterKey(!ready || later ? null : chosen === 'own' ? copy : hostedSending ? null : (onHostedStart ?? null));
 
   // A new prompt (the way changed) has not been copied yet.
   const shownPrompt = useRef(prompt);
@@ -353,17 +368,19 @@ export function IssueStartForm({
             onCopy={copy}
             heldUntil={heldUntil}
             timeZone={timeZone}
+            later={later}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <Button
               type="button"
+              variant={later ? 'outline' : 'default'}
               onClick={hostedSending ? undefined : onHostedStart}
               aria-disabled={hostedSending || undefined}
               className="h-10 px-6 font-semibold aria-disabled:opacity-60 max-sm:min-h-11"
             >
               {hostedSending ? 'Starting…' : 'Start with the hosted agent'}
-              {hostedSending ? null : <EnterKey />}
+              {hostedSending || later ? null : <EnterKey />}
             </Button>
             <span className="text-sm text-muted-foreground">
               It brings you a tested change to review. Nothing reaches GitHub before you approve.
@@ -376,22 +393,21 @@ export function IssueStartForm({
 
   return (
     <section
-      className="flex min-w-0 flex-col gap-5 rounded-xl border-2 border-primary bg-card p-5"
+      className={cn(stepBoxOf(later ? 'later' : 'main'), 'gap-5')}
       aria-labelledby="start-fixing-title"
       data-start-form={from}
+      data-later={later ? '' : undefined}
     >
-      <h2 id="start-fixing-title" className="m-0 text-lg font-semibold">
-        Start fixing it
-      </h2>
+      <StartHead later={later} />
       {learn && learnOnly ? (
-        <p className="m-0 max-w-[70ch] text-sm text-muted-foreground" data-learn-only="">
+        <p className="m-0 max-w-[70ch] text-sm text-muted-foreground sm:pl-9" data-learn-only="">
           Your agent fixes it and writes the walkthrough. You answer a few questions, then send the pull request. This
           issue is kept for people who are learning, so it always comes with its walkthrough.
         </p>
       ) : null}
-      <ol className="m-0 flex list-none flex-col gap-5 p-0">{steps}</ol>
+      <ol className="m-0 flex list-none flex-col gap-5 p-0 sm:pl-9">{steps}</ol>
       {!learn && alsoLearn && chosen === 'own' && !waitingPrs ? (
-        <p className="m-0 border-t pt-3 text-sm text-muted-foreground" data-walkthrough-line="">
+        <p className="m-0 border-t pt-3 text-sm text-muted-foreground sm:ml-9" data-walkthrough-line="">
           {way === 'teach' ? 'The walkthrough is added to this fix. ' : 'You also use GitRanks Learn. '}
           <button type="button" className={LINK} onClick={() => setWay(way === 'teach' ? 'fix' : 'teach')}>
             {way === 'teach' ? 'Leave it out' : 'Add the walkthrough to this fix'}
@@ -409,34 +425,36 @@ export type IssueSetupFormProps = {
   onPress: () => void;
   /** The press is on its way. */
   pressing?: boolean;
+  /** The issue is not read yet: the page's second step, its button outlined, with no Enter. */
+  later?: boolean;
 };
 
 /**
  * "Start fixing it" for a person who has not gone through the onboarding the fix needs: in the form's place, its
  * heading, one button with Enter, and one line that says the setup comes back to this issue.
  */
-export function IssueSetupForm({ line, onPress, pressing = false }: IssueSetupFormProps) {
-  useEnterKey(pressing ? null : onPress);
+export function IssueSetupForm({ line, onPress, pressing = false, later = false }: IssueSetupFormProps) {
+  useEnterKey(pressing || later ? null : onPress);
   return (
     <section
-      className="flex min-w-0 flex-col items-start gap-2.5 rounded-xl border-2 border-primary bg-card p-5"
+      className={cn(stepBoxOf(later ? 'later' : 'main'), 'items-start gap-2.5')}
       aria-labelledby="start-fixing-title"
       data-start-setup=""
+      data-later={later ? '' : undefined}
     >
-      <h2 id="start-fixing-title" className="m-0 mb-2.5 text-lg font-semibold">
-        Start fixing it
-      </h2>
+      <StartHead later={later} className="mb-2.5" />
       <Button
         type="button"
+        variant={later ? 'outline' : 'default'}
         onClick={pressing ? undefined : onPress}
         aria-disabled={pressing || undefined}
-        className="h-10 px-6 font-semibold aria-disabled:opacity-60 max-sm:min-h-11"
+        className="h-10 px-6 font-semibold aria-disabled:opacity-60 max-sm:min-h-11 sm:ml-9"
         data-setup-press=""
       >
         Start fixing it
-        <EnterKey />
+        {later ? null : <EnterKey />}
       </Button>
-      <p className="m-0 text-sm text-muted-foreground" data-setup-line="">
+      <p className="m-0 text-sm text-muted-foreground sm:pl-9" data-setup-line="">
         {line}
       </p>
     </section>

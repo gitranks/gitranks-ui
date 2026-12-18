@@ -46,6 +46,9 @@ export const GITHUB_ACCESS_PATH = WORKSPACE_PATHS.settingsGithub;
 /** Where a Claude key is connected over the one there is: the key's page shows the key itself otherwise. */
 export const KEY_REPLACE_PATH = `${WORKSPACE_PATHS.agentKey}?replace=1` as Route;
 
+/** Where a new key connected over the old one lands: the key's page, saying it is saved. */
+export const KEY_SAVED_PATH = `${WORKSPACE_PATHS.agentKey}?saved=1` as Route;
+
 /** The page for maintainers: open to every visitor, outside the preview. */
 export const MAINTAINERS_PATH = '/contribute/maintainers';
 

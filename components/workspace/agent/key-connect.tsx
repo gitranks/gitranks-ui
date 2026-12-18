@@ -29,7 +29,7 @@ import {
 import type { ContributeClaudePlan, ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { connectClaudeKey } from '@/lib/workspace/key-settings.actions';
-import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const CONSOLE_URL = 'https://platform.claude.com/settings/workspaces';
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
@@ -52,7 +52,7 @@ export type KeyConnectProps = {
   renewalDay?: number | null;
   /** Today (UTC): our guess at the reset day. */
   guessDay: number;
-  /** A key is connected: a new one replaces it, and the page stays here. */
+  /** A key is connected: a new one replaces it; a stored one goes back to the key on the Agent tab, else stays here. */
   replacing?: boolean;
   /** Not onboarded yet: a stored key goes on to the matching moment. */
   firstKey?: boolean;
@@ -140,6 +140,9 @@ export function KeyConnect({
       if (firstKey) reportContributeConnect('key');
       setKey('');
       if (firstKey) setMatching(true);
+      // A replace on the Agent tab's key page goes back to the key, which says it is saved; the page with `replace`
+      // would only show the empty form again.
+      else if (inWorkspace) router.replace(KEY_SAVED_PATH);
       else router.refresh();
     });
   };

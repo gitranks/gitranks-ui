@@ -477,6 +477,25 @@ describe('the reads of Settings and the key page', () => {
       else expect(await read).toBeTruthy();
     },
   );
+
+  it('says a new key is saved above the key, only when it was just connected', async () => {
+    reads.loadContribute.mockResolvedValue(views.active);
+    const saved = text(renderToStaticMarkup(await KeyView(params({ saved: '1' }))));
+    expect(saved).toContain('Your new key is saved. Hosted attempts run on it from now on.');
+    expect(saved).toContain('Remove key');
+    const plain = text(renderToStaticMarkup(await KeyView(params())));
+    expect(plain).not.toContain('Your new key is saved');
+  });
+
+  it.each([
+    ['used up', views.exhausted],
+    ['at its spend limit', views.limitReached],
+  ])('says a saved key %s is saved, and leaves when work starts to its notice', async (_, view) => {
+    reads.loadContribute.mockResolvedValue(view);
+    const saved = text(renderToStaticMarkup(await KeyView(params({ saved: '1' }))));
+    expect(saved).toContain('Your new key is saved.');
+    expect(saved).not.toContain('Hosted attempts run on it from now on');
+  });
 });
 
 describe("the key page's old #github", () => {
@@ -501,5 +520,27 @@ describe("the key page's old #github", () => {
     window.history.replaceState(null, '', '/my/agent/key#github');
     await act(async () => root.render(<KeyScreen view={view} today={14} />));
     expect(router.replace).toHaveBeenCalledWith('/my/settings/github');
+  });
+});
+
+describe('the key page right after a new key is saved', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('moves the focus to the saved line and takes `saved` out of the address', async () => {
+    window.history.replaceState(null, '', '/my/agent/key?saved=1');
+    await act(async () => root.render(<KeyScreen view={views.active} saved today={14} />));
+    expect(document.activeElement?.hasAttribute('data-key-saved')).toBe(true);
+    expect(window.location.pathname + window.location.search).toBe('/my/agent/key');
   });
 });

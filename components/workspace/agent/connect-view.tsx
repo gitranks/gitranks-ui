@@ -68,8 +68,9 @@ async function proofOf(attemptId: string | null): Promise<AgentConnectProof | nu
 
 /**
  * A1, the hosted path: the key, the limits and the reset day on one screen. A first key goes on to the matching
- * moment; a connected one is replaced here (from Settings or a notice), and the page stays. The languages the matching moment floats are
- * the user's preferences when set, else their profile's.
+ * moment; a connected one is replaced here (from Settings or a notice), then the Agent tab's key page goes back to the
+ * key and the flow's page stays. The languages the matching moment floats are the user's preferences when set, else
+ * their profile's.
  */
 export function ConnectScreen({
   view,

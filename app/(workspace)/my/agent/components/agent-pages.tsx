@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { loadSettingsView } from '@/app/(workspace)/my/settings/components/settings-view';
 import { KeyPanel } from '@/components/workspace/agent/access-section';
 import { ConnectScreen } from '@/components/workspace/agent/connect-view';
+import { KEY_SAVED_PARAM, KeySaved } from '@/components/workspace/agent/key-saved';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
 import { Panel, PanelTitle } from '@/components/workspace/primitives';
 import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
@@ -109,6 +110,7 @@ export async function KeyView({
     <KeyScreen
       view={view}
       replace={params.replace === '1'}
+      saved={params[KEY_SAVED_PARAM] === '1'}
       today={new Date().getUTCDate()}
       profileLanguages={languages}
     />
@@ -117,17 +119,21 @@ export async function KeyView({
 
 /**
  * The Claude key the hosted agent runs on: connect one when there is none (or over the one there is, `replace`), else
- * the key itself. GitHub's permission to open pull requests is in Settings.
+ * the key itself, said saved when a new one was just connected (`saved`). GitHub's permission to open pull requests is
+ * in Settings.
  */
 export function KeyScreen({
   view,
   replace = false,
+  saved = false,
   today,
   profileLanguages,
   now,
 }: {
   view: ContributeView;
   replace?: boolean;
+  /** A new key was just connected over the old one: the page says so above the key. */
+  saved?: boolean;
   today: number;
   profileLanguages?: string[];
   now?: Date;
@@ -148,6 +154,7 @@ export function KeyScreen({
       {github}
       <SettingsPageHead title="Claude API key" text="The key hosted attempts run on." back="agent" />
       <PageNotices view={view} />
+      {saved ? <KeySaved state={key.state} /> : null}
       <KeyPanel credential={key} now={now} />
     </div>
   );

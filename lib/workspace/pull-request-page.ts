@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 
-import { endReasonLabelOf, githubUrlOf } from './attempt-format';
+import { githubUrlOf } from './attempt-format';
 import { BLOCKED_WALKTHROUGH_WORDS, type WalkthroughSendBack } from './blocked-walkthrough';
-import type { ContributeAttempt, ContributeAttemptEvent } from './contribute.types';
+import { type BoxEnding, NOTHING_SENT, sentenceOf } from './pull-request-ending';
 import type {
   PullRequestBox,
   PullRequestCheckClass,
@@ -18,6 +18,8 @@ import type {
   PullRequestStage,
 } from './pull-request-page.types';
 import { upperFirst } from '@/lib/text/words';
+
+export type { BoxEnding } from './pull-request-ending';
 
 /**
  * The words of a pull request's page, for Learn and Contribute: the strip, the box and its one action, the two cards,
@@ -345,41 +347,6 @@ export type BoxWords = {
   actions: BoxAction[];
   quiet: boolean;
 };
-
-/**
- * How the fix's first attempt ended, or why its last send came back to the review, from the attempt's own read
- * (`contributeAttempt`), which the page's read does not carry: `expired` (the review ran out), `submit_failed` (GitHub
- * refused the submission; our note says why and what is left to do), `bounced` (the send came back to the review with
- * a note). Null when none applies.
- */
-export type BoxEnding = { kind: 'expired' | 'submit_failed' | 'bounced'; text: string };
-
-/** The attempt's fields `endingOf` reads; `events` its moves, oldest first, when read. */
-type EndingFields = Pick<ContributeAttempt, 'state' | 'endReason' | 'endDetail' | 'kind' | 'submit'> & {
-  runner?: ContributeAttempt['runner'] | null;
-  events?: readonly Pick<ContributeAttemptEvent, 'state' | 'detail'>[];
-};
-
-/**
- * Whether the review is the one a failed send came back to: its newest move into the review says `submit: <reason>`.
- * A review the person's agent reached again after a send-back keeps the old failure on the row, and is not one.
- */
-const backFromSendOf = (first: EndingFields): boolean => {
-  const last = first.events?.findLast((event) => event.state === 'REVIEW');
-  return first.events === undefined || Boolean(last?.detail?.startsWith('submit:'));
-};
-
-export function endingOf(first: EndingFields): BoxEnding | null {
-  const note = first.submit?.lastError?.note?.trim() || null;
-  if (first.endReason === 'REVIEW_EXPIRED') {
-    return { kind: 'expired', text: endReasonLabelOf(first) ?? 'The review ran out, so it was let go.' };
-  }
-  if (first.endReason === 'SUBMIT_FAILED') {
-    return { kind: 'submit_failed', text: note ?? 'GitHub refused the submission, so nothing was opened.' };
-  }
-  if (first.state === 'REVIEW' && note && backFromSendOf(first)) return { kind: 'bounced', text: note };
-  return null;
-}
 
 /** The parts of opening a pull request, in plain words. */
 export const OPENING_STEPS = [
@@ -789,16 +756,27 @@ export function boxOf(
               text: ending.text,
               actions: [{ id: 'issues', label: 'Back to Issues' }],
             }
-          : {
-              ...base,
-              quiet: true,
-              title: `${page.hosted ? 'The hosted agent' : 'The agent'} stopped before a pull request`,
-              text: 'Nothing reached GitHub, and it does not count against you.',
-              actions: [
-                { id: 'retry', label: 'Try again' },
-                { id: 'issues', label: 'Back to Issues' },
-              ],
-            };
+          : ending?.kind === 'no_go'
+            ? {
+                ...base,
+                quiet: true,
+                title: `${page.hosted ? 'The hosted agent' : 'The agent'} decided not to fix this issue`,
+                text: `Its reason: ${sentenceOf(ending.text)} ${NOTHING_SENT}`,
+                actions: [
+                  { id: 'issues', label: 'Back to Issues' },
+                  { id: 'retry', label: 'Try again' },
+                ],
+              }
+            : {
+                ...base,
+                quiet: true,
+                title: `${page.hosted ? 'The hosted agent' : 'The agent'} stopped before a pull request`,
+                text: ending?.kind === 'stopped' ? `${ending.text} ${NOTHING_SENT}` : NOTHING_SENT,
+                actions: [
+                  { id: 'retry', label: 'Try again' },
+                  { id: 'issues', label: 'Back to Issues' },
+                ],
+              };
     case 'DISCARDED':
       if (ending?.kind === 'expired') {
         return {

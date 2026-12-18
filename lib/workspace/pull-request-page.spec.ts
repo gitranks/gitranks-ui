@@ -14,12 +14,12 @@ import {
   prRoundReady,
   prStages,
 } from './__fixtures__/pull-request';
+import { endingOf } from './pull-request-ending';
 import {
   askedSummaryOf,
   boxOf,
   changeCardOf,
   checkChipsOf,
-  endingOf,
   notNeededLineOf,
   onDayOf,
   onlyYouWordsOf,
@@ -403,6 +403,51 @@ describe('how a fix ended, read from its first attempt', () => {
     expect(words.title).not.toMatch(/agent/);
     // Without its note: still GitHub's refusal, not the agent's stop.
     expect(endingOf({ ...attempt, endReason: 'SUBMIT_FAILED' } as never)?.text).toMatch(/GitHub refused/);
+  });
+
+  it('a no-go says the agent decided, with its own reason, and leads back to Issues', () => {
+    const reason = 'The agreed fix will not fit in 400 changed lines and 15 files.';
+    const ending = endingOf({ ...attempt, endReason: 'NO_GO', endDetail: reason } as never);
+    expect(ending).toEqual({ kind: 'no_go', text: reason });
+    const words = boxOf({ ...prEnds.stoppedEarly, hosted: true }, { now: PR_NOW, ending });
+    expect(words.title).toBe('The hosted agent decided not to fix this issue');
+    expect(words.text).toBe(`Its reason: ${reason} Nothing reached GitHub, and it does not count against you.`);
+    expect(words.actions.map((action) => action.id)).toEqual(['issues', 'retry']);
+    // The note on a verdict written at the check's limit is left out; a cut reason keeps its ellipsis.
+    const atLimit = endingOf({
+      ...attempt,
+      endReason: 'NO_GO',
+      endDetail: "Too big to finish… Decided at the check's budget limit.",
+    } as never);
+    expect(atLimit).toEqual({ kind: 'no_go', text: 'Too big to finish…' });
+    expect(boxOf(prEnds.stoppedEarly, { now: PR_NOW, ending: atLimit }).text).toMatch(
+      /^Its reason: Too big to finish… /,
+    );
+  });
+
+  it('any other stop before a pull request says why, with its detail', () => {
+    const ranOut = endingOf({
+      ...attempt,
+      endReason: 'NO_GO',
+      endDetail: "No verdict: the check's $0.60 budget ran out.",
+    } as never);
+    expect(ranOut).toEqual({ kind: 'stopped', text: 'Stopped: ran out of budget while checking the issue.' });
+    const key = endingOf({ ...attempt, endReason: 'KEY_INVALID', endDetail: 'authentication_error' } as never);
+    expect(key).toEqual({
+      kind: 'stopped',
+      text: 'Anthropic refused your Claude key, so the agent could not go on. Detail: authentication error.',
+    });
+    const words = boxOf(prEnds.stoppedEarly, { now: PR_NOW, ending: key });
+    expect(words.title).toBe('The agent stopped before a pull request');
+    expect(words.text).toBe(`${key?.text} Nothing reached GitHub, and it does not count against you.`);
+    expect(words.actions.map((action) => action.id)).toEqual(['retry', 'issues']);
+    expect(endingOf({ ...attempt, endReason: 'FAILED' } as never)).toEqual({
+      kind: 'stopped',
+      text: 'The agent session failed before it finished.',
+    });
+    // No reason on the attempt: the box as before.
+    expect(endingOf(attempt)).toBeNull();
+    expect(box(prEnds.stoppedEarly).text).toBe('Nothing reached GitHub, and it does not count against you.');
   });
 
   it('a review that ran out is not "you discarded"; it names the wait', () => {

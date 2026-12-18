@@ -20,7 +20,7 @@ import {
   loadTimelineSwitch,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request.data';
-import { endingOf } from '@/lib/workspace/pull-request-page';
+import { endingOf } from '@/lib/workspace/pull-request-ending';
 import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 
 /** The run a round's send-back goes to: the one under way, else the newest. */

@@ -17,12 +17,7 @@ import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
 import { countWords } from '@/lib/learn/course';
-import type {
-  CourseSectionKind,
-  LearnCourseCard,
-  LearnCourseMineCard,
-  LearnLessonListItem,
-} from '@/lib/learn/course.types';
+import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
 import { coursesSearchOf, foundWordsOf, LESSONS_SHOWN_FIRST, markedTextOf } from '@/lib/learn/course-search';
 import { type CourseSquareKind, SQUARE_WORDS } from '@/lib/learn/course-squares';
 import {
@@ -32,6 +27,7 @@ import {
   interviewsSectionShownOf,
   sectionCompaniesOf,
 } from '@/lib/learn/courses-interviews';
+import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
 import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH, learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
@@ -55,14 +51,6 @@ export type CoursesViewProps = {
   /** For the catalogue: the lessons opened in place, and the key hints. */
   drawn?: { allLessons?: boolean };
   hints?: boolean;
-};
-
-/** Each section's heading id, a link's target. */
-const SECTION_IDS: Record<CourseSectionKind, string> = {
-  TOPIC: 'topics',
-  LANGUAGE: 'languages',
-  PROJECT: 'projects',
-  INTERVIEWS: 'interviews',
 };
 
 const SQUARE_OF_DEPTH: Record<LearnDepth, CourseSquareKind> = {
@@ -289,7 +277,7 @@ export function CoursesView({
       ) : (
         <>
           {search.sections.map((section) => {
-            const id = SECTION_IDS[section.kind];
+            const id = COURSE_SECTION_IDS[section.kind];
             const shown =
               section.kind === 'INTERVIEWS'
                 ? interviewsSectionShownOf(section.found, interviews, {

@@ -1,14 +1,47 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 
 import { CourseStats } from '@/components/learn/courses/course-card';
+import { PHONE_LINK } from '@/components/workspace/phone-link';
 import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course.types';
+import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
+import { moreCoursesWordsOf } from '@/lib/learn/home';
+import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { projectLanguageOf } from '@/lib/learn/project-course';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { cn } from '@/lib/utils';
 
-/* Courses by kind, one column each: on Learn home (Other courses) and on Learn's landing. */
+/*
+ * Courses by kind, one column each: on Learn home (Other courses, the first five of each kind and a link to the rest)
+ * and on Learn's landing.
+ */
 
 const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
+
+/** A column of courses; on Learn home, with how many of its courses are left out. */
+type ColumnSection = CourseSection & { more?: number };
+
+/**
+ * Under a column of courses: on Learn home, the link to the courses left out of it ("19 more topics"), which opens All
+ * courses at the column's section; then the column's line.
+ */
+function CourseColumnFoot({ section }: { section: ColumnSection }) {
+  const more = section.more ?? 0;
+  return (
+    <>
+      {more > 0 ? (
+        <Link
+          href={`${LEARN_COURSES_PATH}#${COURSE_SECTION_IDS[section.kind]}` as Route}
+          className={cn('self-start text-sm font-semibold text-link hover:underline', PHONE_LINK)}
+          data-course-column-more=""
+        >
+          {moreCoursesWordsOf({ kind: section.kind, more })} →
+        </Link>
+      ) : null}
+      <p className="m-0 text-xs text-muted-foreground">{section.sub}</p>
+    </>
+  );
+}
 
 /** A project course's main language, beside its name in a column. */
 const languageOf = (course: LearnCourseCard) => (course.project ? projectLanguageOf(course.project) : null);
@@ -38,10 +71,10 @@ function CourseRow({ course }: { course: LearnCourseCard }) {
 }
 
 /**
- * Courses by kind, one column each, and each kind's line under its courses. `full`: the landing's titles ("Topics, in
- * any language"); else the short ones Learn home uses.
+ * Courses by kind, one column each, and each kind's line under its courses; on Learn home, a link to the ones left out.
+ * `full`: the landing's titles ("Topics, in any language"); else the short ones Learn home uses.
  */
-export function CourseColumns({ sections, full = false }: { sections: readonly CourseSection[]; full?: boolean }) {
+export function CourseColumns({ sections, full = false }: { sections: readonly ColumnSection[]; full?: boolean }) {
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-course-columns="">
       {sections.map((section) => (
@@ -52,7 +85,7 @@ export function CourseColumns({ sections, full = false }: { sections: readonly C
               <CourseRow key={course.slug} course={course} />
             ))}
           </ul>
-          <p className="m-0 text-xs text-muted-foreground">{section.sub}</p>
+          <CourseColumnFoot section={section} />
         </div>
       ))}
     </div>

@@ -12,6 +12,7 @@ import {
   checkOpenedMine,
   checkSavedMine,
   checkUnfinishedMine,
+  courseCards,
   doneMine,
   donePausedMine,
   donePausedUnstampedMine,
@@ -77,6 +78,18 @@ describe("a course's page, not signed in", () => {
       'Written and checked by GitRanks · Markdown version · Other courses: Databases and SQL, Design patterns, System design',
     );
     expect(foot.querySelector('a')!.getAttribute('href')).toBe('/learn/courses/algorithms.md');
+  });
+
+  it('names five other courses and links to the rest', () => {
+    const many = courseCards.filter((card) => card.slug !== algorithmsCourse.slug);
+    expect(many.length).toBeGreaterThan(6);
+    const foot = draw({ others: many }).querySelector('main > p:last-child')!;
+    const named = [...foot.querySelectorAll('a')].slice(1);
+    expect(named).toHaveLength(6);
+    const more = foot.querySelector('[data-course-foot-more]')!;
+    expect(more.textContent).toBe(`${many.length - 5} more`);
+    expect(more.getAttribute('href')).toBe('/learn/courses');
+    expect(foot.textContent).toMatch(new RegExp(` and ${many.length - 5} more$`));
   });
 
   it('hides learners under 10', () => {

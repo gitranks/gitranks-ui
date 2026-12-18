@@ -126,3 +126,32 @@ export function courseBarLabelOf(
  */
 export const listedCoursesOf = <T extends Pick<LearnCourseCard, 'lessons'>>(courses: readonly T[]): T[] =>
   courses.filter((course) => course.lessons > 0);
+
+/**
+ * A short list's cut: its first `max` items and how many more there are; with a single one past `max`, all of them, as a
+ * link to that one takes the room of the item itself.
+ */
+export function shortListOf<T>(items: readonly T[], max: number): { shown: T[]; more: number } {
+  return items.length > max + 1
+    ? { shown: items.slice(0, max), more: items.length - max }
+    : { shown: [...items], more: 0 };
+}
+
+/** A course page's foot names this many other courses; the rest are one link to All courses. */
+export const FOOT_COURSES_NAMED = 5;
+
+/**
+ * The other courses a course page's foot names: those of the course's own kind first, then the rest in the given
+ * order, five at most (six when that names them all), the course itself left out; and how many more.
+ */
+export function footCoursesOf<T extends Pick<LearnCourseCard, 'slug' | 'kind'>>(
+  course: Pick<LearnCourseCard, 'slug' | 'kind'>,
+  others: readonly T[],
+): { shown: T[]; more: number } {
+  const rest = others.filter((other) => other.slug !== course.slug);
+  const ordered = [
+    ...rest.filter((other) => other.kind === course.kind),
+    ...rest.filter((other) => other.kind !== course.kind),
+  ];
+  return shortListOf(ordered, FOOT_COURSES_NAMED);
+}

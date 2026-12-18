@@ -10,7 +10,7 @@ import { type CourseLessonsView, CourseList, CourseSquares, CourseToolbar } from
 import { CourseLegend } from './course-marks';
 import { ProjectFoot } from './project-course-parts';
 import { useCoursePageKeys } from './use-course-keys';
-import { lessonsWords } from '@/lib/learn/course';
+import { countWords, footCoursesOf, lessonsWords } from '@/lib/learn/course';
 import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
 import { type CoursePerson, courseBoxesOf } from '@/lib/learn/course-boxes';
 import { type CourseCompanyOwn, type CourseInterviews, companyPlansBoxesOf } from '@/lib/learn/course-interviews';
@@ -23,6 +23,7 @@ import {
 } from '@/lib/learn/course-search';
 import { courseSquareOf, mineBySlugOf } from '@/lib/learn/course-squares';
 import type { LearnGroupLesson } from '@/lib/learn/lesson-page';
+import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/project-paths';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
@@ -232,9 +233,9 @@ export function CourseView({
   );
 }
 
-/** Who wrote the course, its Markdown copy, and the other courses. */
+/** Who wrote the course, its Markdown copy, and five other courses (its own kind first) with a link to the rest. */
 function CourseFooter({ course, others }: { course: LearnCourseCard; others: readonly LearnCourseCard[] }) {
-  const rest = others.filter((other) => other.slug !== course.slug);
+  const { shown: rest, more } = footCoursesOf(course, others);
   return (
     <p className="m-0 text-xs text-muted-foreground">
       Written and checked by GitRanks ·{' '}
@@ -252,6 +253,14 @@ function CourseFooter({ course, others }: { course: LearnCourseCard; others: rea
               </Link>
             </Fragment>
           ))}
+          {more > 0 ? (
+            <>
+              {' and '}
+              <Link href={LEARN_COURSES_PATH} className="hover:underline" data-course-foot-more="">
+                {countWords(more)} more
+              </Link>
+            </>
+          ) : null}
         </>
       ) : null}
     </p>

@@ -1,5 +1,11 @@
-import { COURSE_KIND_LABELS, countWords, lessonsWords } from './course';
-import type { CourseSection, LearnCourseCard, LearnCourseKind, LearnCourseMineCard } from './course.types';
+import { COURSE_KIND_LABELS, countWords, lessonsWords, shortListOf } from './course';
+import type {
+  CourseSection,
+  CourseSectionKind,
+  LearnCourseCard,
+  LearnCourseKind,
+  LearnCourseMineCard,
+} from './course.types';
 import { reviewMinutesWords, toRepeatWords } from './course-boxes';
 import { courseSectionsOf } from './courses-sections';
 import type { LearnLessonLink } from './lesson-page';
@@ -316,9 +322,35 @@ export function totalsLineOf(home: Pick<LearnHomeRead, 'learned' | 'practised' |
     .join(' · ');
 }
 
-/** Other courses: only courses not started, by kind; a kind with none is left out. */
-export const otherSectionsOf = (home: Pick<LearnHomeRead, 'otherCourses'>): CourseSection[] =>
-  courseSectionsOf(home.otherCourses);
+/** Learn home shows this many courses in each column of Other courses; the rest are one link to All courses. */
+export const HOME_COURSES_PER_KIND = 5;
+
+/** A column of Other courses: its first courses, and how many more are left out. */
+type HomeCourseSection = CourseSection & { more: number };
+
+/**
+ * Other courses: only courses not started, by kind, the first five of each (six when that shows them all); a kind with
+ * none is left out.
+ */
+export const otherSectionsOf = (home: Pick<LearnHomeRead, 'otherCourses'>): HomeCourseSection[] =>
+  courseSectionsOf(home.otherCourses).map((section) => {
+    const { shown, more } = shortListOf(section.courses, HOME_COURSES_PER_KIND);
+    return { ...section, courses: shown, more };
+  });
+
+/** What a column's left-out courses are called: "19 more topics", "1 more language". */
+const MORE_COURSES_WORDS: Record<CourseSectionKind, [one: string, many: string]> = {
+  TOPIC: ['topic', 'topics'],
+  LANGUAGE: ['language', 'languages'],
+  PROJECT: ['project', 'projects'],
+  INTERVIEWS: ['interview course', 'interview courses'],
+};
+
+/** "19 more topics", under a column of Other courses. */
+export function moreCoursesWordsOf(section: Pick<HomeCourseSection, 'kind' | 'more'>): string {
+  const [one, many] = MORE_COURSES_WORDS[section.kind];
+  return `${countWords(section.more)} more ${section.more === 1 ? one : many}`;
+}
 
 /**
  * Nothing learned, a lesson learned inside an interview plan aside: the API counts those in `learned`, and suggests

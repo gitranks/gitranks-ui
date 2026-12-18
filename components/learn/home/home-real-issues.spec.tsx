@@ -16,7 +16,9 @@ const { HomeRealIssues } = await import('./home-real-issues');
 const { LearnHomeView } = await import('./learn-home-view');
 const { issueRows } = await import('@/lib/learn/__fixtures__/issues');
 const { HOME_NOW, homeDay, homeSetup } = await import('@/lib/learn/__fixtures__/learn-home-page');
-const { homeRealIssues, homeRealNone } = await import('@/lib/learn/__fixtures__/real-issues');
+const { homeFixNeedsYou, homeFixOpen, homeFixWorking, homeRealIssues, homeRealNone } = await import(
+  '@/lib/learn/__fixtures__/real-issues'
+);
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -56,6 +58,25 @@ const press = (element: HTMLElement | null) =>
   });
 
 describe("Learn home's real issues", () => {
+  it("shows three of the person's fixes, the one that needs them first, and links to the rest", async () => {
+    const fixing = (attemptId: string) => ({ ...homeFixWorking, attemptId });
+    const fixes = [homeFixWorking, homeFixOpen, fixing('att_3'), fixing('att_4'), homeFixNeedsYou];
+    await draw(<HomeRealIssues fixes={fixes} issues={issueRows} reads={null} now={new Date(HOME_NOW)} />);
+    expect(host.querySelectorAll('[data-home-fix]')).toHaveLength(3);
+    expect(host.querySelector('[data-home-fix] a')!.getAttribute('href')).toContain(homeFixNeedsYou.repo);
+    const more = host.querySelector('[data-home-fixes-more] a')!;
+    expect(more.textContent).toBe('2 more pull requests →');
+    expect(more.getAttribute('href')).toBe('/my/pull-requests?from=learn');
+    expect(rows()).toHaveLength(issueRows.length);
+  });
+
+  it('shows every fix with no link when only one would be left out', async () => {
+    const fixes = [homeFixWorking, homeFixOpen, homeFixNeedsYou, { ...homeFixWorking, attemptId: 'att_4' }];
+    await draw(<HomeRealIssues fixes={fixes} issues={issueRows} reads={null} now={new Date(HOME_NOW)} />);
+    expect(host.querySelectorAll('[data-home-fix]')).toHaveLength(4);
+    expect(host.querySelector('[data-home-fixes-more]')).toBeNull();
+  });
+
   it("lets a skipped row leave, every other row keeping its lesson line, and never takes the skip's bare next issue", async () => {
     actions.skipMaskedIssue.mockResolvedValue({ ok: true, data: maskedIssue({ id: 'zz-bare' }) });
     await draw(<HomeRealIssues fixes={[]} issues={issueRows} reads={null} now={new Date(HOME_NOW)} />);

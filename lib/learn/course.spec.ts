@@ -29,11 +29,15 @@ import {
   courseBarOf,
   courseCardStandingOf,
   courseLessonsFactOf,
+  FOOT_COURSES_NAMED,
+  footCoursesOf,
   goodShareOf,
   learnersOf,
   learnersWords,
   listedCoursesOf,
+  shortListOf,
 } from './course';
+import type { LearnCourseKind } from './course.types';
 import { checkFirstOf, courseBoxesOf, courseNotStartedOf, reviewMinutesWords } from './course-boxes';
 import {
   coursePageKeyOf,
@@ -602,5 +606,44 @@ describe('the courses a list shows', () => {
     const live = { slug: 'algorithms', lessons: 86 };
     expect(listedCoursesOf([live, drafts])).toEqual([live]);
     expect(listedCoursesOf([])).toEqual([]);
+  });
+});
+
+describe('a short list', () => {
+  it('keeps the first ones and counts the rest, but shows a single one past the cut instead of a link to it', () => {
+    const items = [1, 2, 3, 4, 5, 6, 7, 8];
+    expect(shortListOf(items, 5)).toEqual({ shown: [1, 2, 3, 4, 5], more: 3 });
+    expect(shortListOf(items.slice(0, 7), 5)).toEqual({ shown: [1, 2, 3, 4, 5], more: 2 });
+    expect(shortListOf(items.slice(0, 6), 5)).toEqual({ shown: [1, 2, 3, 4, 5, 6], more: 0 });
+    expect(shortListOf(items.slice(0, 2), 5)).toEqual({ shown: [1, 2], more: 0 });
+    expect(shortListOf([], 5)).toEqual({ shown: [], more: 0 });
+  });
+});
+
+describe("a course page's foot", () => {
+  const card = (slug: string, kind: LearnCourseKind) => ({ slug, kind });
+
+  it('names five other courses, its own kind first, and counts the rest', () => {
+    const course = card('go', 'LANGUAGE');
+    const others = [
+      card('algorithms', 'TOPIC'),
+      card('go', 'LANGUAGE'),
+      card('testing', 'TOPIC'),
+      card('python', 'LANGUAGE'),
+      card('databases', 'TOPIC'),
+      card('rust', 'LANGUAGE'),
+      card('react', 'TOPIC'),
+      card('vscode', 'REPOSITORY'),
+    ];
+    const { shown, more } = footCoursesOf(course, others);
+    expect(shown.map((other) => other.slug)).toEqual(['python', 'rust', 'algorithms', 'testing', 'databases']);
+    expect(shown).toHaveLength(FOOT_COURSES_NAMED);
+    expect(more).toBe(2);
+  });
+
+  it('names them all when there are six or fewer', () => {
+    const others = ['a', 'b', 'c', 'd', 'e', 'f'].map((slug) => card(slug, 'TOPIC'));
+    expect(footCoursesOf(card('a', 'TOPIC'), others)).toEqual({ shown: others.slice(1), more: 0 });
+    expect(footCoursesOf(card('z', 'TOPIC'), others)).toEqual({ shown: others, more: 0 });
   });
 });

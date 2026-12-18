@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { LearnPlanRowLive, type ServedLearnPlans } from '@/components/interviews/learn-gate/plan-row';
 import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
 import { CourseStats } from '@/components/learn/courses/course-card';
+import { CourseColumns } from '@/components/learn/home/course-columns';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
 import { HomeRealIssues } from '@/components/learn/home/home-real-issues';
 import { MyCourseCard } from '@/components/learn/my-progress/my-progress-parts';
@@ -19,7 +20,6 @@ import {
   Title,
 } from '@/components/workspace/home-box';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
-import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course.types';
 import {
   dueLineOf,
   dueTitleOf,
@@ -47,7 +47,6 @@ import {
   LEARN_SETUP_PATH,
   learnLessonPath,
 } from '@/lib/learn/paths';
-import { projectLanguageOf } from '@/lib/learn/project-course';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import {
   fixBoxIssuesLineOf,
@@ -78,7 +77,6 @@ import { useKeyHints } from '@/lib/workspace/use-key-hints';
 const NO_SEARCH = { current: null };
 const ignore = () => {};
 
-const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 const H2 = 'm-0 text-xl font-semibold';
 
 /** Learn home's keys find a box's action by these marks (`useCoursePageKeys`): Enter's, and the review's R. */
@@ -280,55 +278,6 @@ function ThirdBox({
         {words.button}
       </Action>
     </Box>
-  );
-}
-
-/** A project course's main language, beside its name in a column. */
-const languageOf = (course: LearnCourseCard) => (course.project ? projectLanguageOf(course.project) : null);
-
-/** A column's short title on Learn home. */
-const SHORT_SECTION_TITLES: Record<CourseSectionKind, string> = {
-  TOPIC: 'Topics',
-  LANGUAGE: 'Languages',
-  PROJECT: 'Projects',
-  INTERVIEWS: 'Interviews',
-};
-
-/** One course of a column: its name (a project course's with its main language), then its lessons and numbers. */
-function CourseRow({ course }: { course: LearnCourseCard }) {
-  return (
-    <li className="flex min-w-0 flex-col gap-0.5">
-      <Link
-        href={courseHrefOf(course)}
-        className="truncate text-sm font-semibold hover:underline max-sm:min-h-11 max-sm:leading-11"
-      >
-        {course.name}
-        {languageOf(course) ? <span className="font-normal text-muted-foreground"> · {languageOf(course)}</span> : null}
-      </Link>
-      <CourseStats course={course} mine={null} />
-    </li>
-  );
-}
-
-/**
- * Courses by kind, one column each, and each kind's line under its courses. `full`: the landing's titles ("Topics, in
- * any language"); else the short ones Learn home uses.
- */
-export function CourseColumns({ sections, full = false }: { sections: readonly CourseSection[]; full?: boolean }) {
-  return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-course-columns="">
-      {sections.map((section) => (
-        <div key={section.kind} className="flex min-w-0 flex-col gap-3" data-course-column={section.kind}>
-          <h3 className={cn(EYEBROW, 'm-0')}>{full ? section.title : SHORT_SECTION_TITLES[section.kind]}</h3>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {section.courses.map((course) => (
-              <CourseRow key={course.slug} course={course} />
-            ))}
-          </ul>
-          <p className="m-0 text-xs text-muted-foreground">{section.sub}</p>
-        </div>
-      ))}
-    </div>
   );
 }
 

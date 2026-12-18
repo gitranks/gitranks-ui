@@ -8,7 +8,11 @@ import { SiteError } from '@/components/workspace/try-again';
  * repositories, packages, Build, Interviews and the rest): the site's header, then "try again". It replaces the page's
  * own layouts, so it draws the header itself. `notFound()` and redirects never reach it.
  */
-export default function RootError(props: { error: Error & { digest?: string }; reset: () => void }) {
+export default function RootError(props: {
+  error: Error & { digest?: string };
+  reset: () => void;
+  retry?: () => void;
+}) {
   return (
     <>
       <Header />

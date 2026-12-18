@@ -10,7 +10,15 @@ import './globals.css';
  * The root layout itself threw: nothing of the site's frame can be drawn, so this page brings its own `html` and
  * `body`, a heading, "Try again" and the way home. What it caught is reported once for the server's log.
  */
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({
+  error,
+  reset,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+  retry?: () => void;
+}) {
   useEffect(() => reportPageError(error), [error]);
   return (
     <html lang="en">
@@ -24,7 +32,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={reset}
+              onClick={retry ?? reset}
               className="min-h-11 rounded-md bg-primary px-5 font-semibold text-primary-foreground"
             >
               Try again

@@ -344,6 +344,39 @@ describe('"Give it back"', () => {
   });
 });
 
+describe('"Read the issue on GitHub"', () => {
+  const marks = () =>
+    [...container.querySelectorAll('[data-step-mark]')].map((each) => each.getAttribute('data-step-mark'));
+  // The link opens GitHub in a new tab: here the click goes no further than the page's own handler.
+  beforeEach(() => container.addEventListener('click', (event) => event.preventDefault()));
+
+  it('turns the page to the start once the issue is opened, and a reload keeps it so', async () => {
+    await live({ page: fullPage() });
+    expect(marks()).toEqual(['main', 'later']);
+    await press('Read the issue on GitHub (opens GitHub in a new tab)');
+    expect(marks()).toEqual(['done', 'main']);
+    expect(container.querySelector('[data-read-at]')?.textContent).toBe('Opened on GitHub at 12:00');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await live({ page: fullPage() });
+    expect(marks()).toEqual(['done', 'main']);
+  });
+
+  it('keeps the mark for that issue alone, and only while it is held', async () => {
+    await live({ page: fullPage() });
+    await press('Read the issue on GitHub (opens GitHub in a new tab)');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await live({ id: 'w4n8c3pe', page: fullPage() });
+    expect(marks()).toEqual(['main', 'later']);
+    act(() => root.unmount());
+    vi.setSystemTime(new Date(Date.parse(HELD_UNTIL) + 1000));
+    root = createRoot(container);
+    await live({ page: fullPage({ until: '2026-10-28T12:40:00.000Z' }) });
+    expect(marks()).toEqual(['main', 'later']);
+  });
+});
+
 describe("the browser's mark of the held issue, for the lists", () => {
   const mark = () => {
     const raw = window.localStorage.getItem('gitranks:held-issue');

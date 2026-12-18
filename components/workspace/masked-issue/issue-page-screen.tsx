@@ -22,9 +22,9 @@ import {
   IssueStartForm,
   type IssueStartFormProps,
 } from '@/components/workspace/masked-issue/issue-start-form';
+import { ReadStep } from '@/components/workspace/masked-issue/issue-steps';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { MaskedListFoot, WhyHiddenDialog } from '@/components/workspace/masked-issue/why-hidden';
-import { RefChips } from '@/components/workspace/ref-chips';
 import { type IssueKeptForLearners, keptLineOf, keptNowOf, keptOpensLineOf } from '@/lib/workspace/issue-page-kept';
 import { type IssueStarted, startedLineOf } from '@/lib/workspace/issue-page-learn';
 import {
@@ -33,15 +33,8 @@ import {
   heldMinutesLineOf,
   limitEndOf,
   minutesLeftOf,
-  starsTextOf,
 } from '@/lib/workspace/masked-issue';
-import type {
-  FullIssue,
-  IssueNumbers,
-  IssuePage,
-  IssuePageState,
-  MaskedIssue,
-} from '@/lib/workspace/masked-issue.types';
+import type { IssueNumbers, IssuePage, IssuePageState, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { StartRefusalAction } from '@/lib/workspace/start-refusals';
 
 /** How often the hold's minutes are counted again. */
@@ -108,6 +101,13 @@ export type IssuePageScreenProps = {
   pressing?: boolean;
   /** "See the full issue", and "See the full issue again". */
   onSee?: () => void;
+  /**
+   * In full: when the person opened the issue on GitHub from this page. Until then reading it is the page's main step
+   * and "Start fixing it" waits as the second; after, the start is the main step. Null or left out: not yet.
+   */
+  readAt?: string | null;
+  /** "Read the issue on GitHub". */
+  onRead?: () => void;
   /** "Start fixing it": the agents and what its buttons do. */
   start: Omit<IssueStartFormProps, 'from' | 'issueUrl' | 'learnOnly'>;
   /**
@@ -131,7 +131,6 @@ export type IssuePageNotice = { text: string; action?: StartRefusalAction | null
 
 const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-5';
 const LINK = 'self-start text-sm font-semibold text-link hover:underline';
-const THREAD_LINK = 'self-start text-sm font-medium text-link hover:underline';
 
 /** The issue as the page shows it before the press: its facts, its rewritten title, its lesson and hints. */
 function MaskedCard({
@@ -152,45 +151,6 @@ function MaskedCard({
       </h1>
       {lesson ? <LessonLine lesson={lesson} /> : null}
       <IssueHints hints={masked.hints} />
-    </section>
-  );
-}
-
-/**
- * The issue in full, for the person who holds it: the project, the issue's chip and the stars, then the same line of
- * facts in its place, the real title, the link to the whole thread on GitHub, and the hints.
- */
-function FullCard({
-  masked,
-  full,
-  lesson,
-  colors,
-}: {
-  masked: MaskedIssue | null;
-  full: FullIssue;
-  lesson: MaskedIssueLesson | null;
-  colors?: Readonly<Record<string, string>>;
-}) {
-  const stars = starsTextOf(full.stars);
-  const extra = full.agreementToSign === false ? ['No agreement to sign'] : [];
-  return (
-    <section className={CARD} data-issue-card="full">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <RefChips repo={full.repo} issue={full.number} />
-        {stars ? <span>{stars}</span> : null}
-      </div>
-      {masked ? <MaskedIssueFacts issue={masked} colors={colors} /> : null}
-      <h1 tabIndex={-1} className="m-0 text-2xl font-bold tracking-tight text-balance outline-none">
-        {full.title}
-      </h1>
-      {lesson ? <LessonLine lesson={lesson} /> : null}
-      <a href={full.url} target="_blank" rel="noopener noreferrer" className={THREAD_LINK}>
-        Read the whole thread on GitHub ↗<span className="sr-only"> (opens GitHub)</span>
-      </a>
-      <IssueHints hints={masked?.hints ?? []} extra={extra} />
-      {full.agreementToSign ? (
-        <p className="m-0 text-xs text-muted-foreground">The project asks you to sign an agreement before it merges.</p>
-      ) : null}
     </section>
   );
 }
@@ -394,12 +354,15 @@ export const HOLD_OVER_SAID = 'The 15 minutes are over. The issue went back to t
 
 /** Presses the page's main link or button, for Enter. */
 const pressPrimary = () => document.querySelector<HTMLElement>('[data-primary-action]')?.click();
+/** Opens the issue on GitHub, for Enter while reading it is the main step. */
+const pressRead = () => document.querySelector<HTMLElement>('[data-read-issue]')?.click();
 
 /**
  * The page of one issue, at an address that names no project, in each of its states. Before the press: the masked
  * card, "See the full issue" with Enter, what the press does, then the link to the window and the day's count. After
- * the press: a strip with the hold's end and its minutes, the issue in full, then "Start fixing it" and, under it,
- * "Not for me"; once the 15 minutes run out the page says so in place. After "Give it back": the reasons and the
+ * the press: a strip with the hold's end and its minutes, then two steps: 1 the issue in full with "Read the issue on
+ * GitHub", 2 "Start fixing it"; the main one is the first until the issue is opened, then the second. Under them "Not
+ * for me"; once the 15 minutes run out the page says so in place. After "Give it back": the reasons and the
  * note. The other ends are one sentence and one way on. A closed access shows its words and the request to look again.
  * From Contribute, an issue kept for learners offers no press and no start: one line says so in their place (and in
  * place of the ends that would offer the press again), with "Open it in Learn" for a person who uses Learn.
@@ -429,12 +392,16 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
     : null;
   const learnHref = props.learnHref ?? null;
 
+  // In full, Enter opens the issue until it is read; after that it is the start form's own.
+  const unread = state === 'FULL' && !props.readAt;
   const enter =
-    props.suspended || state === 'FULL' || pressing
+    props.suspended || pressing || (state === 'FULL' && !unread)
       ? null
-      : state === 'MASKED' && !keptWords
-        ? (props.onSee ?? null)
-        : pressPrimary;
+      : unread
+        ? pressRead
+        : state === 'MASKED' && !keptWords
+          ? (props.onSee ?? null)
+          : pressPrimary;
   useEnterKey(enter);
 
   // Each new state takes the focus to its heading, so a keyboard or a screen reader starts at the top of what changed.
@@ -500,17 +467,26 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
           </span>
           <span className="text-muted-foreground">Nobody else sees this issue while you hold it.</span>
         </div>
-        <FullCard masked={masked} full={page.full} lesson={lesson} colors={colors} />
+        <ReadStep
+          masked={masked}
+          full={page.full}
+          lesson={lesson}
+          colors={colors}
+          readAt={props.readAt ?? null}
+          timeZone={timeZone}
+          onRead={props.onRead}
+        />
         {keptWords ? (
           <KeptForLearners words={keptWords} learnHref={learnHref} />
         ) : props.setup ? (
-          <IssueSetupForm {...props.setup} />
+          <IssueSetupForm {...props.setup} later={unread} />
         ) : (
           <IssueStartForm
             from={from}
             issueUrl={page.full.url}
             learnOnly={props.learnOnly}
             timeZone={timeZone}
+            later={unread}
             {...props.start}
           />
         )}

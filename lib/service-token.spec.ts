@@ -5,16 +5,29 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
+/** The pinned key of these specs: `gitranks-ui-1` is pinned to its public half, as the real line pins the real key. */
+const pinned = await vi.hoisted(async () => {
+  const crypto = await import('node:crypto');
+  const pair = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  return {
+    privateKey: pair.privateKey,
+    publicPem: pair.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+  };
+});
+vi.mock('./signing-keys', () => ({ PINNED_PUBLIC_KEYS: { 'gitranks-ui-1': pinned.publicPem } }));
+
 const SECRET = 'test-secret';
 
 const derOf = (privateKey: KeyObject) => privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
-const p256 = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const P256_KEY = derOf(p256.privateKey);
-const P256_PUBLIC = createPublicKey(p256.privateKey);
+const P256_KEY = derOf(pinned.privateKey);
+const P256_PUBLIC = createPublicKey(pinned.privateKey);
+/** A valid P-256 key whose public half is not the pinned one. */
+const OTHER_P256_KEY = derOf(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey);
 
-/** A fresh module, so the key is read again from the environment the test set. */
+/** A fresh module and no key kept on the process, so the key is read again from the environment the test set. */
 const load = async () => {
   vi.resetModules();
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for('gitranks-ui.signingKey')];
   return import('./service-token');
 };
 
@@ -41,6 +54,8 @@ describe('readSigningKey', () => {
     ['the kid alone', { kid: 'gitranks-ui-1' }, 'set together'],
     ["another signer's kid", { key: P256_KEY, kid: 'gitranks-1' }, 'not shaped gitranks-ui-<n>'],
     ['a kid numbered 0', { key: P256_KEY, kid: 'gitranks-ui-0' }, 'not shaped'],
+    ['a kid with no pinned key', { key: P256_KEY, kid: 'gitranks-ui-2' }, "'gitranks-ui-2' has no pinned public key"],
+    ['a P-256 key that is not the pinned one', { key: OTHER_P256_KEY, kid: 'gitranks-ui-1' }, 'not the key pinned'],
     ['a value that is not DER', { key: 'bm90IGEga2V5', kid: 'gitranks-ui-1' }, 'does not decode'],
     [
       'a P-384 key',
@@ -168,6 +183,36 @@ describe('signServiceToken', () => {
     expect(String(error.mock.calls[0][0])).toContain('JWT_SIGNING_KID is not shaped gitranks-ui-<n>');
     expect(logged()).not.toContain(P256_KEY);
     expect(logged()).not.toContain('other-site-1');
+  });
+
+  it('signs HS256 with an error line when a valid P-256 key is not the pinned one', async () => {
+    vi.stubEnv('JWT_SIGNING_KEY', OTHER_P256_KEY);
+    vi.stubEnv('JWT_SIGNING_KID', 'gitranks-ui-1');
+    const { signServiceToken } = await load();
+
+    const token = signServiceToken(claims, target, SECRET);
+
+    expect(jwt.decode(token, { complete: true })?.header.alg).toBe('HS256');
+    expect(() => jwt.verify(token, SECRET, { algorithms: ['HS256'] })).not.toThrow();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith(
+      "[signing] JWT_SIGNING_KEY is not the key pinned for 'gitranks-ui-1': the key is not used; calls are signed with the shared secret (HS256)",
+    );
+    expect(info).not.toHaveBeenCalled();
+    expect(logged()).not.toContain(OTHER_P256_KEY);
+  });
+
+  it('keeps the key on the process: a fresh copy of the module neither reads nor logs it again', async () => {
+    vi.stubEnv('JWT_SIGNING_KEY', P256_KEY);
+    vi.stubEnv('JWT_SIGNING_KID', 'gitranks-ui-1');
+    (await load()).signServiceToken(claims, target, SECRET);
+
+    vi.resetModules();
+    const again = await import('./service-token');
+    const token = again.signServiceToken(claims, target, SECRET);
+
+    expect(jwt.decode(token, { complete: true })?.header.alg).toBe('ES256');
+    expect(info).toHaveBeenCalledTimes(1);
   });
 
   it('fails the call when there is neither a key nor a secret', async () => {

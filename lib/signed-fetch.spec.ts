@@ -1,18 +1,29 @@
-import { createPublicKey, generateKeyPairSync } from 'node:crypto';
+import { createPublicKey } from 'node:crypto';
 
 import jwt from 'jsonwebtoken';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const SECRET = 'test-secret';
-const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const KEY = pair.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
-const PUBLIC = createPublicKey(pair.privateKey);
+/** The pinned key of these specs: `gitranks-ui-1` is pinned to its public half, as the real line pins the real key. */
+const pinned = await vi.hoisted(async () => {
+  const crypto = await import('node:crypto');
+  const pair = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  return {
+    privateKey: pair.privateKey,
+    publicPem: pair.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+  };
+});
+vi.mock('./signing-keys', () => ({ PINNED_PUBLIC_KEYS: { 'gitranks-ui-1': pinned.publicPem } }));
 
-/** A fresh module, so the key is read again from the environment the test set. */
+const SECRET = 'test-secret';
+const KEY = pinned.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
+const PUBLIC = createPublicKey(pinned.privateKey);
+
+/** A fresh module and no key kept on the process, so the key is read again from the environment the test set. */
 const load = async () => {
   vi.resetModules();
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for('gitranks-ui.signingKey')];
   return (await import('./signed-fetch')).signedFetch;
 };
 
@@ -67,15 +78,17 @@ describe('signedFetch', () => {
       expect(jwt.decode(sentToken())).toMatchObject({ surface: 'ssr', source: 'ssr' });
     });
 
-    it('sends the build no surface, only its source', async () => {
+    it('signs the build HS256 with the shared secret, its source and no surface, even with a key', async () => {
       vi.stubEnv('NEXT_PHASE', 'phase-production-build');
       const signedFetch = await load();
       await signedFetch('/graphql', {}, 'ssr', 'octocat');
 
-      const payload = jwt.decode(sentToken()) as jwt.JwtPayload;
+      const token = sentToken();
+      expect(jwt.decode(token, { complete: true })?.header.alg).toBe('HS256');
+      const payload = jwt.verify(token, SECRET, { algorithms: ['HS256'] }) as jwt.JwtPayload;
+      expect(payload.source).toBe('build');
       expect(payload).not.toHaveProperty('surface');
       expect(payload).not.toHaveProperty('githubLogin');
-      expect(payload.source).toBe('build');
     });
   });
 

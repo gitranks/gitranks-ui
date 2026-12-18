@@ -1,10 +1,11 @@
 import 'server-only';
 
-import { createPrivateKey, type KeyObject } from 'node:crypto';
+import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 
 import jwt from 'jsonwebtoken';
 
 import { signingKeyEnv } from '@/lib/env';
+import { PINNED_PUBLIC_KEYS } from '@/lib/signing-keys';
 
 /** Who this server signs as: its key ids are `gitranks-ui-<n>`, n from 1. */
 const SIGNER = 'gitranks-ui';
@@ -18,8 +19,9 @@ type KeyRead = { state: 'key'; key: SigningKey } | { state: 'none' } | { state: 
 
 /**
  * The key the environment holds. Both values unset: none. Refused, with the reason, when one is set without the other,
- * the kid is not shaped `gitranks-ui-<n>`, the value does not decode as base64 PKCS#8 DER, or the key is not P-256. A
- * kid that fails its shape is never repeated in the reason: it may be the key itself, the two values swapped.
+ * the kid is not shaped `gitranks-ui-<n>`, the value does not decode as base64 PKCS#8 DER, the key is not P-256, the
+ * kid has no line in `PINNED_PUBLIC_KEYS`, or the key's public half is not that line's. A kid that fails its shape is
+ * never repeated in the reason: it may be the key itself, the two values swapped.
  */
 export function readSigningKey(env: { key?: string; kid?: string }): KeyRead {
   const value = env.key?.trim();
@@ -38,14 +40,42 @@ export function readSigningKey(env: { key?: string; kid?: string }): KeyRead {
   if (privateKey.asymmetricKeyType !== 'ec' || privateKey.asymmetricKeyDetails?.namedCurve !== 'prime256v1') {
     return { state: 'refused', reason: 'JWT_SIGNING_KEY is not a P-256 key' };
   }
+  const pinned = Object.hasOwn(PINNED_PUBLIC_KEYS, kid) ? PINNED_PUBLIC_KEYS[kid] : undefined;
+  if (!pinned) return { state: 'refused', reason: `JWT_SIGNING_KID '${kid}' has no pinned public key` };
+  if (!samePublicKey(pinned, privateKey)) {
+    return { state: 'refused', reason: `JWT_SIGNING_KEY is not the key pinned for '${kid}'` };
+  }
   return { state: 'key', key: { kid, privateKey } };
 }
 
-let loaded: SigningKey | null | undefined;
+/** Whether `publicKeyPem` is the public half of `key`, compared decoded (line breaks and wrapping do not matter). */
+function samePublicKey(publicKeyPem: string, key: KeyObject): boolean {
+  const der = (k: KeyObject) => k.export({ type: 'spki', format: 'der' });
+  const pem = publicKeyPem
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+  try {
+    return der(createPublicKey(pem)).equals(der(createPublicKey(key)));
+  } catch {
+    // A pinned line that does not parse matches no key: the key is refused, and the reason says so.
+    return false;
+  }
+}
+
+/**
+ * Where the key is kept once read: on the process, not the module, so the server reads and logs it once even when the
+ * bundler gives several routes their own copy of this module.
+ */
+const LOADED = Symbol.for('gitranks-ui.signingKey');
+type KeyHolder = { [LOADED]?: SigningKey | null };
 
 /** The server's key, read once a process; that first read logs how calls are signed (the kid, never the key). */
 function signingKey(): SigningKey | null {
-  if (loaded !== undefined) return loaded;
+  const holder = globalThis as KeyHolder;
+  const kept = holder[LOADED];
+  if (kept !== undefined) return kept;
   const read = readSigningKey(signingKeyEnv());
   if (read.state === 'key') {
     console.info(`[signing] signing with key ${read.key.kid} (ES256)`);
@@ -54,8 +84,8 @@ function signingKey(): SigningKey | null {
   } else {
     console.error(`[signing] ${read.reason}: the key is not used; calls are signed with the shared secret (HS256)`);
   }
-  loaded = read.state === 'key' ? read.key : null;
-  return loaded;
+  holder[LOADED] = read.state === 'key' ? read.key : null;
+  return holder[LOADED];
 }
 
 export type ServiceClaims = {
@@ -65,10 +95,16 @@ export type ServiceClaims = {
   accountEmailVerified?: true;
 };
 
+/** An HS256 token with the shared secret, 5 minutes, the claims alone. Neither key nor secret: the call fails. */
+export function signWithSharedSecret(claims: ServiceClaims, secret: string | undefined): string {
+  if (!secret) throw new Error('no signing key and no shared secret to sign the call with');
+  return jwt.sign(claims, secret, { expiresIn: '5m' });
+}
+
 /**
  * The bearer token of a call to the API named `audience`. With the server's key: ES256, its `kid` in the header, `iss`
  * the signer, `aud` the audience, 300 seconds, and `surface` when given (the API reads the request's surface from it;
- * `source` is kept beside it). Without a key: HS256 with `secret`, 5 minutes, the claims alone.
+ * `source` is kept beside it). Without a key: `signWithSharedSecret`.
  */
 export function signServiceToken(
   claims: ServiceClaims,
@@ -76,15 +112,12 @@ export function signServiceToken(
   secret: string | undefined,
 ): string {
   const key = signingKey();
-  if (key) {
-    const payload = {
-      ...claims,
-      ...(target.surface ? { surface: target.surface } : {}),
-      iss: SIGNER,
-      aud: target.audience,
-    };
-    return jwt.sign(payload, key.privateKey, { algorithm: 'ES256', keyid: key.kid, expiresIn: KEY_TOKEN_LIFE_S });
-  }
-  if (!secret) throw new Error('no signing key and no shared secret to sign the call with');
-  return jwt.sign(claims, secret, { expiresIn: '5m' });
+  if (!key) return signWithSharedSecret(claims, secret);
+  const payload = {
+    ...claims,
+    ...(target.surface ? { surface: target.surface } : {}),
+    iss: SIGNER,
+    aud: target.audience,
+  };
+  return jwt.sign(payload, key.privateKey, { algorithm: 'ES256', keyid: key.kid, expiresIn: KEY_TOKEN_LIFE_S });
 }

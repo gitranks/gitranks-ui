@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from 'react';
+import { Activity, act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -141,6 +141,27 @@ describe('"See the full issue" in a list', () => {
     await press(button('See the full issue'));
     expect(rowState()).toBe('opening');
     await act(async () => done(looked('OK')));
+  });
+
+  it('is pressable again when the page is shown again by Back, its state kept', async () => {
+    actions.lookAtIssue.mockResolvedValue(looked('OK'));
+    // Next keeps a page left for another in a hidden Activity, as `cacheComponents` does.
+    const page = (mode: 'visible' | 'hidden') =>
+      render(
+        <Activity mode={mode}>
+          <MaskedList from="contribute" pageFrom="contribute" reads={LIVE}>
+            <MaskedListRow issue={maskedIssue()} />
+          </MaskedList>
+        </Activity>,
+      );
+    await page('visible');
+    await press(button('See the full issue'));
+    expect(router.push).toHaveBeenCalledOnce();
+    expect(rowState()).toBe('opening');
+    await page('hidden');
+    await page('visible');
+    expect(rowState()).toBe('masked');
+    expect(button('See the full issue')?.getAttribute('aria-disabled')).toBeNull();
   });
 
   it('says someone else holds it, and "Show the next one" takes the row away', async () => {

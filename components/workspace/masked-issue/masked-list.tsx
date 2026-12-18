@@ -1,7 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/facts';
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
@@ -170,6 +180,12 @@ export function MaskedListRow({ issue, lesson = null, full = null, onLeave, onRe
   if (!list) throw new Error('MaskedListRow is used inside a MaskedList');
   const { from, pageFrom, pageView, visitor, shown, say, onLimit, onClosed, held } = list;
   const holdsThis = held?.id === issue.id;
+
+  // A press that opened the issue's page leaves the row waiting. Pages are kept for Back (`cacheComponents`), state and
+  // all: when the row is shown again its wait is over, before the browser paints it.
+  useLayoutEffect(() => {
+    setState((was) => (was === 'opening' ? 'masked' : was));
+  }, []);
 
   useEffect(() => {
     shown.add(issue.id);

@@ -35,7 +35,7 @@ import type {
   IssuePageState,
 } from '@/lib/workspace/masked-issue.types';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
-import { issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
+import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
 import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
 import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
 
@@ -204,6 +204,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const see = useCallback(async () => {
     setPressing(true);
     setNotice(null);
+    // A new look starts unread, though an earlier one of this issue was read.
+    forgetIssueRead(id);
+    setReadAt(null);
     const result = await lookAtIssue(id, from).catch(() => null);
     await onLooked(result ?? { ok: false, error: 'FAILED' });
     setPressing(false);
@@ -337,6 +340,11 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       setPage(result.data);
     } else setNotice({ text: ISSUE_PAGE_NOTICES.giveBack });
   }, [id]);
+
+  // The mark lasts as long as the hold: held longer (the onboarding, a copy), it is written again with the new end.
+  useEffect(() => {
+    if (readAt && page.state === 'FULL' && page.until) markIssueRead({ id, at: readAt, until: page.until });
+  }, [id, readAt, page.state, page.until]);
 
   /** "Read the issue on GitHub": the link opens it; the page marks it read, once, for this hold. */
   const read = useCallback(() => {

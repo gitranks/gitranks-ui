@@ -29,30 +29,40 @@ export function markIssueRead(mark: ReadMark): void {
   }
 }
 
-/** When the issue `id` was opened on GitHub, while its mark lasts at `now`; null otherwise. A mark past its end is dropped. */
-export function issueReadAt(id: string, now: number): string | null {
-  let raw: string | null = null;
+/** The mark the browser keeps, as stored; null when there is none or it does not parse. */
+function storedMark(): Partial<ReadMark> | null {
   try {
-    raw = storage()?.getItem(KEY) ?? null;
+    const raw = storage()?.getItem(KEY) ?? null;
+    return raw ? (JSON.parse(raw) as Partial<ReadMark> | null) : null;
   } catch {
+    // Storage closed, or a value that is not JSON: no mark.
     return null;
   }
-  if (!raw) return null;
-  let mark: Partial<ReadMark> | null = null;
-  try {
-    mark = JSON.parse(raw) as Partial<ReadMark> | null;
-  } catch {
-    mark = null;
-  }
-  const at = typeof mark?.at === 'string' ? Date.parse(mark.at) : Number.NaN;
-  const until = typeof mark?.until === 'string' ? Date.parse(mark.until) : at + DAY_MS;
-  if (Number.isFinite(at) && Number.isFinite(until) && until > now) {
-    return maskIdOf(mark?.id) === id ? (mark?.at as string) : null;
-  }
+}
+
+const dropMark = () => {
   try {
     storage()?.removeItem(KEY);
   } catch {
     // Nothing to drop.
   }
+};
+
+/** When the issue `id` was opened on GitHub, while its mark lasts at `now`; null otherwise. A mark past its end is dropped. */
+export function issueReadAt(id: string, now: number): string | null {
+  const mark = storedMark();
+  if (!mark) return null;
+  const at = typeof mark.at === 'string' ? Date.parse(mark.at) : Number.NaN;
+  const until = typeof mark.until === 'string' ? Date.parse(mark.until) : at + DAY_MS;
+  if (Number.isFinite(at) && Number.isFinite(until) && until > now) {
+    return maskIdOf(mark.id) === id ? (mark.at as string) : null;
+  }
+  dropMark();
   return null;
+}
+
+/** A new look at the issue `id` starts unread: its mark, if any, is dropped. */
+export function forgetIssueRead(id: string): void {
+  const mark = storedMark();
+  if (mark && maskIdOf(mark.id) === maskIdOf(id)) dropMark();
 }

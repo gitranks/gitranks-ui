@@ -192,7 +192,7 @@ function StartHead({ later, className }: { later: boolean; className?: string })
   return (
     <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1', className)}>
       <StepMark n={2} state={later ? 'later' : 'main'} />
-      <h2 id="start-fixing-title" className="m-0 text-lg font-semibold">
+      <h2 id="start-fixing-title" tabIndex={-1} className="m-0 text-lg font-semibold outline-none">
         Start fixing it
       </h2>
       {later ? <span className="text-sm text-muted-foreground">once you have read it</span> : null}

@@ -375,6 +375,33 @@ describe('"Read the issue on GitHub"', () => {
     await live({ page: fullPage({ until: '2026-10-28T12:40:00.000Z' }) });
     expect(marks()).toEqual(['main', 'later']);
   });
+
+  it('moves the focus on to the start, so Enter back from GitHub does not open the issue again', async () => {
+    await live({ page: fullPage() });
+    await press('Read the issue on GitHub (opens GitHub in a new tab)');
+    expect(document.activeElement?.id).toBe('start-fixing-title');
+  });
+
+  it('lasts as long as the hold, when it is held longer', async () => {
+    const longer = '2026-10-28T12:30:00.000Z';
+    actions.extendIssueLook.mockResolvedValue({ ok: true, data: fullPage({ until: longer }) });
+    await live({ page: fullPage() });
+    await press('Read the issue on GitHub (opens GitHub in a new tab)');
+    await press('Copy the prompt');
+    expect(JSON.parse(window.localStorage.getItem('gitranks:issue-read') ?? 'null')?.until).toBe(longer);
+  });
+
+  it('starts a new look unread', async () => {
+    window.localStorage.setItem(
+      'gitranks:issue-read',
+      JSON.stringify({ id: 'q7k2m9xa', at: '2026-10-28T11:50:00.000Z', until: '2026-10-28T13:00:00.000Z' }),
+    );
+    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: fullPage() } });
+    await live({ page: issuePage({ state: 'EXPIRED' }) });
+    await press('See the full issue again');
+    expect(marks()).toEqual(['main', 'later']);
+    expect(window.localStorage.getItem('gitranks:issue-read')).toBeNull();
+  });
 });
 
 describe("the browser's mark of the held issue, for the lists", () => {

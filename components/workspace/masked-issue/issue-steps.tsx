@@ -42,6 +42,17 @@ export const stepBoxOf = (state: StepState) =>
   cn('flex min-w-0 flex-col rounded-xl bg-card p-5', state === 'main' ? 'border-2 border-primary' : 'border');
 
 /**
+ * The read link's press: the page marks it, then the focus moves on to "Start fixing it" (or off the link when the page
+ * has no start), so Enter on the way back from GitHub starts the fix instead of opening the issue again.
+ */
+function readThen(onRead?: () => void) {
+  onRead?.();
+  const next = document.getElementById('start-fixing-title');
+  if (next) next.focus();
+  else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+/**
  * Step 1 of a held issue's page: the issue in full and one way to read it, "Read the issue on GitHub", which opens the
  * whole thread in a new tab. Until it is opened this is the page's main step (the brand's border, the filled button,
  * Enter). Once opened (`readAt`) it stays in place, quiet: a check, when it was opened, and "Open it again".
@@ -107,7 +118,13 @@ export function ReadStep({
             variant={read ? 'outline' : 'default'}
             className={read ? 'max-sm:min-h-11 max-sm:w-full' : 'h-11 px-6 font-semibold max-sm:w-full'}
           >
-            <a href={full.url} target="_blank" rel="noopener noreferrer" onClick={onRead} data-read-issue="">
+            <a
+              href={full.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => readThen(onRead)}
+              data-read-issue=""
+            >
               {read ? 'Open it again' : 'Read the issue on GitHub'}
               <ArrowUpRight aria-hidden="true" />
               {read ? null : <EnterKey />}

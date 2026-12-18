@@ -4,9 +4,7 @@ import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import type { ContributeKeyState } from '@/lib/workspace/contribute.types';
-
-/** The parameter a key page is reached with right after a new key is saved over the old one. */
-export const KEY_SAVED_PARAM = 'saved';
+import { KEY_SAVED_PARAM } from '@/lib/workspace/paths';
 
 /**
  * The line on the key page right after a new key is saved over the old one. The Save button is gone with its form, so

@@ -19,7 +19,8 @@ import {
 import { ArchivedChip } from '@/components/dependents/archived-chip';
 import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
 import { RepoTierChip } from '@/components/repo-tier-chip/repo-tier-chip';
-import { hasStarsNotCounted, StarCount, StarsNotCountedTag } from '@/components/star-count/star-count';
+import { StarCount, StarsNotCountedTag } from '@/components/star-count/star-count';
+import { hasStarsNotCounted } from '@/lib/stars-check';
 import type { PageRepoQuery } from '@/types/generated/graphql';
 import { avatarPath, repoOwnerAvatarAlt } from '@/utils/avatar-path';
 import { getRepoOwnerPath } from '@/utils/repo-paths';

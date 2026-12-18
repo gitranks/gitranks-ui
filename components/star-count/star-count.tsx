@@ -4,6 +4,7 @@ import type { FC, MouseEvent, ReactNode } from 'react';
 
 import { AdaptiveTooltip } from '../adaptive-tooltip/adaptive-tooltip';
 import { Badge } from '../ui/badge';
+import { hasStarsNotCounted, type StarsCheck } from '@/lib/stars-check';
 import { cn } from '@/lib/utils';
 import { formatNumberShort } from '@/utils/format-number-short';
 
@@ -31,18 +32,6 @@ export const repoStarsNotCountedText = (notCounted: number, githubStars: number)
  */
 export const totalStarsNotCountedText = ({ stars: count, repositories }: StarsNotCountedTotal) =>
   `${stars(count)} from suspected fake accounts on ${FULL.format(repositories)} ${repositories === 1 ? 'repository' : 'repositories'} ${isNot(count)} counted.`;
-
-/** A repository's star check: GitHub's count and the stars from suspected fake accounts (`Repo.starsCheck`). */
-export type StarsCheck = { notCounted?: number | null; githubStars?: number | null };
-
-/**
- * Whether some of a repository's stars don't count: stars from suspected fake accounts, and a GitHub count to show.
- * The repository page's chip row, `StarsNotCountedTag` and `StarCount`'s strike all ask this, so they agree.
- */
-export const hasStarsNotCounted = (
-  check: StarsCheck | null | undefined,
-): check is { notCounted: number; githubStars: number } =>
-  !!check && (check.notCounted ?? 0) > 0 && (check.githubStars ?? 0) > 0;
 
 /** A row the pointer opens (`ClickableRow`) must not open when the hover's trigger is tapped. */
 const stopPropagation = (event: MouseEvent) => event.stopPropagation();

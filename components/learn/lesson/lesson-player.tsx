@@ -43,10 +43,6 @@ import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
-/** The key of a lesson's player: another lesson, or a changed question, starts a new answer. */
-export const lessonPlayerKeyOf = (lesson: Pick<LearnLesson, 'slug' | 'question'>) =>
-  `${lesson.slug}:${lesson.question.id}`;
-
 /** A signed-in person's side: the lesson's, and the depth of each lesson of the group (by slug). */
 export type LessonViewer = { mine: LearnLessonMine; depths: Readonly<Record<string, LearnDepth>> };
 

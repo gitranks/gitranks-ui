@@ -2,14 +2,8 @@ import type { ReactNode } from 'react';
 
 import { type HighlightedExample, LessonArticle } from './lesson-article';
 import { LessonFooter, type LessonFooterLinks, LessonNeighbours } from './lesson-more';
-import {
-  type LessonCalls,
-  type LessonDrawn,
-  LessonPlayer,
-  type LessonViewer,
-  lessonPlayerKeyOf,
-} from './lesson-player';
-import { type LearnGroupLesson, type LearnLesson, lessonPlaceOf } from '@/lib/learn/lesson-page';
+import { type LessonCalls, type LessonDrawn, LessonPlayer, type LessonViewer } from './lesson-player';
+import { type LearnGroupLesson, type LearnLesson, lessonPlaceOf, lessonPlayerKeyOf } from '@/lib/learn/lesson-page';
 import type { LessonReal } from '@/lib/learn/real-issues';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import type { LessonSetting } from '@/lib/workspace/lesson-setting';
@@ -17,7 +11,6 @@ import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 export type { HighlightedExample } from './lesson-article';
 export type { LessonFooterLinks } from './lesson-more';
 export type { LessonCalls, LessonDrawn, LessonViewer } from './lesson-player';
-export { lessonPlayerKeyOf } from './lesson-player';
 
 /** Everything a lesson's page draws from: plain data and the page's calls. */
 export type LessonViewProps = {

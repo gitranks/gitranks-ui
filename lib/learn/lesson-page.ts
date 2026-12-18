@@ -171,6 +171,13 @@ const SQUARE_OF: Record<LearnDepth, LessonSquare> = {
 };
 
 /**
+ * The key of a lesson's player: another lesson, or a changed question, starts a new answer. Plain code, not in the
+ * `'use client'` player: the lesson's server view keys the player with it too.
+ */
+export const lessonPlayerKeyOf = (lesson: Pick<LearnLesson, 'slug' | 'question'>) =>
+  `${lesson.slug}:${lesson.question.id}`;
+
+/**
  * The lesson's place in its group. For a member, each lesson's square by its depth (`depths`, by slug): a paused one
  * dashed, the current one ringed while it is not learned. `current` is this lesson's own depth, which wins over the
  * group's (it is the fresher). A lesson not in the group is placed first, so the page still draws.

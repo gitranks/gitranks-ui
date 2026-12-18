@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { type TryDrawn, TryLessonCard } from './try-lesson';
 import { SQUARE_CLASS } from '@/components/learn/course/course-marks';
-import { CourseColumns } from '@/components/learn/home/learn-home-view';
+import { CourseColumns } from '@/components/learn/home/course-columns';
 import { FixCard } from '@/components/learn/issues/issues-parts';
 import { LearnSignInButton } from '@/components/learn/learn-sign-in';
 import { QuestionsBlock } from '@/components/questions-block/questions-block';

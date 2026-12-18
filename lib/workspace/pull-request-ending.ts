@@ -1,12 +1,6 @@
-import {
-  checkLimitOf,
-  claimRefusedOf,
-  detailText,
-  endReasonLabelOf,
-  endReasonTextOf,
-  noGoReasonOf,
-} from './attempt-format';
-import type { ContributeAttempt, ContributeAttemptEvent } from './contribute.types';
+import { checkLimitOf, detailText, endReasonLabelOf, endReasonTextOf, noGoReasonOf } from './attempt-format';
+import type { ContributeAttempt, ContributeAttemptCheckName, ContributeAttemptEvent } from './contribute.types';
+import { FAILED_CHECKS, NOT_STARTED } from './runs';
 
 /**
  * How the fix's first attempt ended, or why its last send came back to the review, from the attempt's own read
@@ -45,20 +39,56 @@ export function endingOf(first: EndingFields): BoxEnding | null {
   return null;
 }
 
+/** A no-go's details that carry no verdict: the session wrote none, or the API filled the reason in. */
+const NO_VERDICT = new Set(['no_verdict', 'no_go']);
+
+/** A no-go that carries no verdict: the agent decided nothing. */
+const NO_VERDICT_WORDS = 'The run ended without a verdict.';
+
+/** A detail that is only codes (`session_gone`, `max_files, max_changed_lines`): never shown as words. */
+const CODES = /^[a-z_]+(?:,\s*[a-z_]+)*$/;
+
+/** A failed check's detail in words: each code the checks know, joined; null when none is known. */
+function failedChecksOf(detail: string): string | null {
+  const words = detail
+    .split(/,\s*/)
+    .map((code) => FAILED_CHECKS[code.toUpperCase() as ContributeAttemptCheckName])
+    .filter(Boolean);
+  return words.length
+    ? words.map((word, i) => (i ? word.charAt(0).toLowerCase() + word.slice(1) : word)).join(', ')
+    : null;
+}
+
+/** A stop's detail as words: the failed checks, why the issue was not open to work, or free text; a bare code none. */
+function stopDetailOf(first: EndingFields, detail: string | null): string | null {
+  if (!detail) return null;
+  if (first.endReason === 'CHECKS_FAILED') return failedChecksOf(detail);
+  if (first.endReason === 'CLAIM_LOST') return NOT_STARTED[detail] ?? null;
+  return CODES.test(detail) ? null : detail;
+}
+
 /**
- * Why a run stopped before its pull request: a no-go the agent decided gives its own reason; any other stop says why
- * in words, with its detail when the API gave one (a check that ran out with no verdict says so alone: its detail is
- * the API's own words for it). Null when the attempt names no reason.
+ * Why a run stopped before its pull request. A no-go the agent decided, or an issue the person's own agent gave back
+ * with a note, gives the agent's own reason (`no_go`). Any other stop says why in words (`stopped`), with its detail
+ * only when it reads as words (`stopDetailOf`). A no-go with no verdict (none written, or a check that ran out) is a
+ * stop. Null when the attempt names no reason.
  */
 function stoppedEndingOf(first: EndingFields): BoxEnding | null {
   const why = endReasonTextOf(first);
   if (!why) return null;
   const limit = checkLimitOf(first);
-  const ranOut = !!limit && !limit.decided;
-  const raw = first.endDetail?.trim();
-  const detail = raw && raw !== 'not_empty' && !ranOut && !claimRefusedOf(first) ? raw : null;
-  if (first.endReason === 'NO_GO' && detail) return { kind: 'no_go', text: detailText(noGoReasonOf(detail)) };
-  return { kind: 'stopped', text: detail ? `${why} Detail: ${sentenceOf(detailText(detail))}` : why };
+  const detail = first.endDetail?.trim() || null;
+  if (first.endReason === 'NO_GO') {
+    if (limit && !limit.decided) return { kind: 'stopped', text: why };
+    if (!detail || NO_VERDICT.has(detail)) return { kind: 'stopped', text: NO_VERDICT_WORDS };
+    return { kind: 'no_go', text: detailText(noGoReasonOf(detail)) };
+  }
+  if (first.endReason === 'RELEASED') {
+    const note = detail?.replace(/^[a-z_]+:\s*/, '').trim();
+    return note && !CODES.test(note) ? { kind: 'no_go', text: note } : { kind: 'stopped', text: why };
+  }
+  const said = stopDetailOf(first, detail);
+  return { kind: 'stopped', text: said ? `${why} ${sentenceOf(said)}` : why };
 }
 
 /** Said under a run that stopped before its pull request. */

@@ -275,7 +275,7 @@ export function durationLabel(startedAt: string | null, finishedAt: string | nul
 }
 
 /** What a failed check reads as: the check that failed, from the code the API keeps. */
-const FAILED_CHECKS: Record<ContributeAttemptCheckName, string> = {
+export const FAILED_CHECKS: Record<ContributeAttemptCheckName, string> = {
   PATCH_PARSED: 'The patch did not read as a valid change',
   NOT_EMPTY: 'The change was empty',
   MAX_CHANGED_LINES: 'Over your limit of changed lines',
@@ -291,7 +291,7 @@ const FAILED_CHECKS: Record<ContributeAttemptCheckName, string> = {
 };
 
 /** Why the issue was not open to work when the run came to start it. */
-const NOT_STARTED: Record<string, string> = {
+export const NOT_STARTED: Record<string, string> = {
   gone: 'The issue is gone from GitHub',
   closed: 'The issue was closed',
   locked: 'The issue was locked',

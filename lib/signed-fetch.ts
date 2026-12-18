@@ -1,6 +1,6 @@
 import 'server-only';
 
-import jwt from 'jsonwebtoken';
+import { signServiceToken } from '@/lib/service-token';
 
 /**
  * Which surface issued the call, so the API can bucket traffic. Defaults to page renders. `browser` is the GraphQL
@@ -19,6 +19,9 @@ type InternalClaims = {
 };
 
 const isBuildPhase = () => process.env.NEXT_PHASE === 'phase-production-build';
+
+/** The API's name, the audience of a key-signed token. */
+const API_AUDIENCE = 'gitranks';
 
 /** Sent during `next build` only. */
 const CF_BUILD_BYPASS_HEADER = 'x-gitranks-build';
@@ -56,7 +59,9 @@ export async function signedFetch(
   accountEmailVerified?: boolean,
 ) {
   const claims = resolveClaims(source, githubLogin, accountEmail, accountEmailVerified);
-  const token = jwt.sign(claims, process.env.INTERNAL_JWT_SECRET!, { expiresIn: '5m' });
+  // The build's pages carry no surface: the API takes only the site's request surfaces there.
+  const surface = claims.source === 'build' ? undefined : claims.source;
+  const token = signServiceToken(claims, { audience: API_AUDIENCE, surface }, process.env.INTERNAL_JWT_SECRET);
 
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);

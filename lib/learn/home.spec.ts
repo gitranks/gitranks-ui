@@ -19,6 +19,7 @@ import {
   dueLineOf,
   dueTitleOf,
   firstReviewTitleOf,
+  HOME_COURSES_PER_KIND,
   homeBoxesOf,
   isNewLearner,
   type LearnHomeRead,
@@ -26,6 +27,7 @@ import {
   learnPageOf,
   lessonBoxOf,
   linkOf,
+  moreCoursesWordsOf,
   nextCourseLineOf,
   nextReviewWordsOf,
   otherSectionsOf,
@@ -301,6 +303,30 @@ describe('the courses below the boxes', () => {
     expect(sections.every((section) => section.courses.length > 0)).toBe(true);
     expect(sections.flatMap((section) => section.courses.map((course) => course.slug))).not.toContain('go');
     expect(otherSectionsOf(homeNoCourses)).toEqual([]);
+  });
+
+  it('shows five courses of each kind and counts the rest, or six when that shows them all', () => {
+    const topics = Array.from({ length: 24 }, (_, index) => ({
+      ...go!,
+      slug: `topic-${index}`,
+      kind: 'TOPIC' as const,
+    }));
+    const languages = Array.from({ length: 6 }, (_, index) => ({ ...go!, slug: `language-${index}` }));
+    const [topicColumn, languageColumn] = otherSectionsOf({ otherCourses: [...topics, ...languages] });
+    expect(topicColumn.kind).toBe('TOPIC');
+    expect(topicColumn.courses.map((course) => course.slug)).toEqual(
+      topics.slice(0, HOME_COURSES_PER_KIND).map((course) => course.slug),
+    );
+    expect(topicColumn.more).toBe(19);
+    expect(languageColumn.courses).toHaveLength(6);
+    expect(languageColumn.more).toBe(0);
+  });
+
+  it('names what a column leaves out', () => {
+    expect(moreCoursesWordsOf({ kind: 'TOPIC', more: 19 })).toBe('19 more topics');
+    expect(moreCoursesWordsOf({ kind: 'LANGUAGE', more: 1 })).toBe('1 more language');
+    expect(moreCoursesWordsOf({ kind: 'PROJECT', more: 2 })).toBe('2 more projects');
+    expect(moreCoursesWordsOf({ kind: 'INTERVIEWS', more: 3 })).toBe('3 more interview courses');
   });
 
   it('knows a new learner: no course started and nothing learned', () => {

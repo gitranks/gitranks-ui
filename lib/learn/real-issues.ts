@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import { shortListOf } from './course';
 import type { IssuesRow, LearnFixes, LearnFixRow, LearnIssueLesson } from './issues.types';
 import { issuesCountTextOf } from './issues-chips';
 import { mergedOnOf } from './issues-ends';
@@ -450,6 +451,22 @@ export const FIX_A_REAL_ISSUE = 'Fix a real issue';
 
 /** Learn home's rows of real issues: its heading and its link. */
 export const HOME_REAL_WORDS = { title: 'Real issues', all: 'All issues', allHref: LEARN_ISSUES_PATH } as const;
+
+/** Learn home's "Real issues" shows this many of the person's fixes; the rest are one link to their pull requests. */
+export const HOME_FIXES_SHOWN = 3;
+
+/**
+ * The fixes Learn home's "Real issues" shows: the ones that need the person first, then the rest in the API's order,
+ * three at most (four when that shows them all); and how many are left out.
+ */
+export function homeFixesShownOf(fixes: readonly PullRequestListRow[]): { shown: PullRequestListRow[]; more: number } {
+  const needsYou = fixes.filter((row) => row.group === 'NEEDS_YOU');
+  const ordered = [...needsYou, ...fixes.filter((row) => row.group !== 'NEEDS_YOU')];
+  return shortListOf(ordered, HOME_FIXES_SHOWN);
+}
+
+/** "3 more pull requests", the link under the fixes Learn home shows. */
+export const moreFixesWordsOf = (more: number) => `${more} more ${more === 1 ? 'pull request' : 'pull requests'}`;
 
 /** The landing's merged fixes. */
 export function landingFixesLineOf(total: number | null): string {

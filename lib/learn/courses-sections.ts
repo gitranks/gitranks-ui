@@ -1,5 +1,5 @@
 import { countWords } from './course';
-import type { CourseSection, LearnCourseCard } from './course.types';
+import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course.types';
 import { SETUP_LANGUAGES } from './setup';
 import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
@@ -10,6 +10,14 @@ export const isProjectCourse = (course: Partial<Pick<LearnCourseCard, 'kind'>>):
 /** Whether a course is in the section Interviews: a company course, and a course that says so (Interview skills). */
 export const isInterviewsCourse = (course: Partial<Pick<LearnCourseCard, 'kind' | 'section'>>): boolean =>
   course.section === 'INTERVIEWS' || course.kind === 'COMPANY';
+
+/** Each section's id on All courses, so a link can open the page at it (`/learn/courses#topics`). */
+export const COURSE_SECTION_IDS: Record<CourseSectionKind, string> = {
+  TOPIC: 'topics',
+  LANGUAGE: 'languages',
+  PROJECT: 'projects',
+  INTERVIEWS: 'interviews',
+};
 
 /** The title and the line of the section Interviews. */
 export const INTERVIEWS_SECTION = { title: 'Interviews', sub: 'What each company asks, round by round.' };

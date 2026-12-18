@@ -100,6 +100,7 @@ describe('the landing for a visitor', () => {
   it('has its sections in order, the courses by kind, and the questions', () => {
     expect(headings(page)).toEqual(['How it works', 'Courses', 'What you get', 'Honest with maintainers', 'Questions']);
     expect(page.querySelectorAll('[data-course-column]').length).toBeGreaterThan(0);
+    expect(page.querySelector('[data-course-column-more]')).toBeNull();
     for (const each of LANDING_QUESTIONS) expect(page.textContent).toContain(each.question);
   });
 

@@ -23,6 +23,8 @@ import {
   fixBoxWordsOf,
   fixesOf,
   fixOnItsWay,
+  HOME_FIXES_SHOWN,
+  homeFixesShownOf,
   homeFixStateOf,
   homeRealOf,
   issuesBoxWordsOf,
@@ -33,6 +35,7 @@ import {
   lessonRealOf,
   mergedBoxWordsOf,
   mergedFixOf,
+  moreFixesWordsOf,
   myFixOf,
   myFixPathOf,
   myFixWordsOf,
@@ -390,5 +393,28 @@ describe('words', () => {
       mergedBoxWordsOf({ ...homeMergedFix, mastered: false }),
     ];
     expect(JSON.stringify(all)).not.toContain(LONG_DASH);
+  });
+});
+
+describe("Learn home's fixes", () => {
+  const fixing = (attemptId: string) => ({ ...homeFixWorking, attemptId });
+
+  it('shows three, the one that needs the person first, and counts the rest', () => {
+    const fixes = [homeFixWorking, homeFixOpen, fixing('att_3'), fixing('att_4'), homeFixNeedsYou];
+    const { shown, more } = homeFixesShownOf(fixes);
+    expect(shown).toEqual([homeFixNeedsYou, homeFixWorking, homeFixOpen]);
+    expect(shown).toHaveLength(HOME_FIXES_SHOWN);
+    expect(more).toBe(2);
+  });
+
+  it('shows all of them when a link would leave out only one', () => {
+    const fixes = [homeFixWorking, homeFixOpen, fixing('att_3'), fixing('att_4')];
+    expect(homeFixesShownOf(fixes)).toEqual({ shown: fixes, more: 0 });
+    expect(homeFixesShownOf([])).toEqual({ shown: [], more: 0 });
+  });
+
+  it('names the ones left out', () => {
+    expect(moreFixesWordsOf(2)).toBe('2 more pull requests');
+    expect(moreFixesWordsOf(1)).toBe('1 more pull request');
   });
 });

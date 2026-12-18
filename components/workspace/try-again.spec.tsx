@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ContributeError, LearnError, PAGE_ERROR_PATH, reportPageError, SharedPageError } from './try-again';
+import { ContributeError, LearnError, PAGE_ERROR_PATH, reportPageError, SharedPageError, SiteError } from './try-again';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -34,6 +34,9 @@ describe('the "try again" pages', () => {
     );
     expect(textOf(SharedPageError)).toBe(
       'This page did not load Your work is safe; we could not read it just now. Try again in a minute. Try again Back to GitRanks',
+    );
+    expect(textOf(SiteError)).toBe(
+      'This page did not load We could not read it just now. Try again in a minute. Try again Back to GitRanks',
     );
   });
 

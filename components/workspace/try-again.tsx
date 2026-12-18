@@ -94,3 +94,15 @@ export function SharedPageError({ error, reset }: ErrorProps) {
     />
   );
 }
+
+/** Any other page that could not load its data (the site's own boundary, under the site's header): it names no product. */
+export function SiteError({ error, reset }: ErrorProps) {
+  return (
+    <TryAgain
+      error={error}
+      reset={reset}
+      title="This page did not load"
+      text="We could not read it just now. Try again in a minute."
+    />
+  );
+}

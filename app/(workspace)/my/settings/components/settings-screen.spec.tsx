@@ -477,6 +477,15 @@ describe('the reads of Settings and the key page', () => {
       else expect(await read).toBeTruthy();
     },
   );
+
+  it('says a new key is saved above the key, only when it was just connected', async () => {
+    reads.loadContribute.mockResolvedValue(views.active);
+    const saved = text(renderToStaticMarkup(await KeyView(params({ saved: '1' }))));
+    expect(saved).toContain('Your new key is saved. Hosted attempts run on it from now on.');
+    expect(saved).toContain('Remove key');
+    const plain = text(renderToStaticMarkup(await KeyView(params())));
+    expect(plain).not.toContain('Your new key is saved');
+  });
 });
 
 describe("the key page's old #github", () => {

@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -109,6 +110,7 @@ export async function KeyView({
     <KeyScreen
       view={view}
       replace={params.replace === '1'}
+      saved={params.saved === '1'}
       today={new Date().getUTCDate()}
       profileLanguages={languages}
     />
@@ -117,17 +119,21 @@ export async function KeyView({
 
 /**
  * The Claude key the hosted agent runs on: connect one when there is none (or over the one there is, `replace`), else
- * the key itself. GitHub's permission to open pull requests is in Settings.
+ * the key itself, said saved when a new one was just connected (`saved`). GitHub's permission to open pull requests is
+ * in Settings.
  */
 export function KeyScreen({
   view,
   replace = false,
+  saved = false,
   today,
   profileLanguages,
   now,
 }: {
   view: ContributeView;
   replace?: boolean;
+  /** A new key was just connected over the old one: the page says so above the key. */
+  saved?: boolean;
   today: number;
   profileLanguages?: string[];
   now?: Date;
@@ -148,6 +154,12 @@ export function KeyScreen({
       {github}
       <SettingsPageHead title="Claude API key" text="The key hosted attempts run on." back="agent" />
       <PageNotices view={view} />
+      {saved ? (
+        <p role="status" data-key-saved className="flex items-center gap-2 text-sm font-semibold text-positive">
+          <Check aria-hidden="true" className="size-4 flex-none" />
+          Your new key is saved. Hosted attempts run on it from now on.
+        </p>
+      ) : null}
       <KeyPanel credential={key} now={now} />
     </div>
   );

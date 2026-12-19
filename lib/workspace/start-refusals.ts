@@ -11,6 +11,7 @@ import {
   WORKSPACE_ANCHORS,
   WORKSPACE_PATHS,
 } from './paths';
+import { type PlacesWords, placesRowOf, placesWordsOf } from './places-words';
 import { isOpenPrsLimit } from './start/start-page';
 import type { StartPageIssueView, StartPageRefusal } from './start/start-page.types';
 import { CONTACT_EMAIL } from '@/lib/legal';
@@ -31,7 +32,10 @@ export type StartRefusalAction =
 
 export type StartRefusalCopy =
   /** The open pull request limit: `LimitNotice`, its one wording, with its two links. */
-  { kind: 'limit'; counts: LimitCounts } | { kind: 'notice'; text: string; action: StartRefusalAction | null };
+  | { kind: 'limit'; counts: LimitCounts }
+  /** Attempts at a time, with who holds each place: `PlacesNotice`, which can allow one more place. */
+  | { kind: 'places'; words: PlacesWords }
+  | { kind: 'notice'; text: string; action: StartRefusalAction | null };
 
 /** "One of your issues is being worked on, …", "3 of your issues are being worked on, …": `limit` is what holds. */
 export function busyText(limit: number | null): string {
@@ -76,6 +80,10 @@ export function startRefusalOf(
       });
     case 'LIMIT_REACHED':
       if (isOpenPrsLimit(start.limit)) return { kind: 'limit', counts: limits.openPrs ?? { count: 0, limit: 0 } };
+      {
+        const words = placesWordsOf(start.places);
+        if (words) return { kind: 'places', words };
+      }
       return notice(busyText(limits.attempts), { href: WORKSPACE_PATHS.pullRequests, label: 'Pull requests' });
     case 'DAILY_LIMIT':
       return notice("You've started as many issues as one day allows. You can start more after 00:00 UTC.");
@@ -132,13 +140,16 @@ export function issueStartRefusalOf(answer: IssueStart, facts: IssueStartFacts =
     row: IssueStartRefusalCopy['row'] = 'stays',
   ): IssueStartRefusalCopy => ({ code: refusal, text, limit: null, action, row });
   switch (refusal) {
-    case 'AGENT_BUSY':
+    case 'AGENT_BUSY': {
+      const places = placesRowOf(answer.places);
+      if (places) return say(places.text, places.action);
       return say(
         busyText(answer.value),
         answer.holder
           ? { href: pullRequestByAttemptPath(answer.holder.id), label: 'See the run' }
           : { href: WORKSPACE_PATHS.agentRuns, label: 'All runs' },
       );
+    }
     case 'CLAIM_PENDING':
       return say('Your last Start is still being checked. Try again in a minute.', TRY_AGAIN);
     case 'LIMIT_REACHED': {

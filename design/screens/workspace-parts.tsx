@@ -54,7 +54,7 @@ const contributeRows = (props: Partial<IssueRowProps> = {}, picks = PICKS) =>
 
 const refused = (refusal: Parameters<typeof issueStartRefusalOf>[0]['refusal'], patch = {}) =>
   issueStartRefusalOf(
-    { attempt: null, started: false, refusal, value: null, holder: null, until: null, ...patch },
+    { attempt: null, started: false, refusal, value: null, holder: null, places: null, until: null, ...patch },
     { capUsd: 2 },
   );
 

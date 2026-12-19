@@ -6,6 +6,7 @@ import { hostedStartOutcomeOf } from './start-action';
 const REF = { repo: 'acme/widgets', issue: 42 };
 const answer = (patch: Partial<IssueStart>): IssueStart => ({
   attempt: null,
+  places: null,
   started: false,
   refusal: null,
   value: null,

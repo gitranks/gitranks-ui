@@ -8,18 +8,7 @@ import { verifiedEmailOf } from './follow/verified-email';
 import { grantSignInAllowed } from './workspace/grant-adapter';
 import { currentSessionToken } from './workspace/session-token';
 
-/** The store of sign-in accounts, as the callbacks use it: one row updated after a token refresh. */
-export type AuthAccounts = {
-  updateOne: (filter: Record<string, unknown>, update: { $set: Record<string, unknown> }) => Promise<unknown>;
-};
-
-/**
- * Where sign-ins are kept (`AUTH_STORE`). `http`: the token sign-in's tokens go to the sign-in store, and the session
- * keeps none. `mongo`: the session keeps them and refreshes them here, writing `accounts`.
- */
-export type CallbackStore = { kind: 'http' } | { kind: 'mongo'; accounts: () => Promise<AuthAccounts> };
-
-/** The GitHub tokens a token sign-in's session held, left out: what the session keeps with `AUTH_STORE=http`. */
+/** The GitHub tokens a token sign-in's session held, left out: the sign-in store keeps them, the session none. */
 const withoutGithubTokens = (token: JWT): JWT => ({
   ...token,
   access_token: undefined,
@@ -31,7 +20,7 @@ const withoutGithubTokens = (token: JWT): JWT => ({
  * Auth.js's callbacks for `auth.ts`: who may sign in, what the session token keeps, and what the browser is given.
  * Kept here, apart from the adapter and its store, so they can be tested on their own.
  */
-export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthConfig['callbacks']> => ({
+export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> => ({
   // Pull request access is linked to the signed-in user, never a way in.
   signIn: ({ account, profile }) =>
     account?.provider === CONTRIBUTE_PROVIDER ? grantSignInAllowed(profile, currentSessionToken) : true,
@@ -73,91 +62,20 @@ export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthC
         return { ...signedIn, verifiedEmail };
       }
 
-      if (store.kind === 'http') {
-        // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
-        // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
-        if (account.provider === TOKEN_PROVIDER) await githubSignedIn(account, profile);
-        return withoutGithubTokens({
-          ...token,
-          verifiedEmail,
-          githubLogin: profile.login as string,
-          authMode: 'token',
-        });
-      }
-
-      // First-time login, save the `access_token`, its expiry and the `refresh_token`
-      return {
+      // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
+      // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
+      if (account.provider === TOKEN_PROVIDER) await githubSignedIn(account, profile);
+      return withoutGithubTokens({
         ...token,
         verifiedEmail,
-        access_token: account.access_token,
-        expires_at: account.expires_at,
-        refresh_token: account.refresh_token,
         githubLogin: profile.login as string,
         authMode: 'token',
-      };
-    } else if (authModeOf(token) === 'identity') {
-      return token;
-    } else if (store.kind === 'http') {
-      // A session from before keeps its token sign-in: the mode is stamped before the tokens go, since a session with
-      // neither reads as the light sign-in (`authModeOf`). Nothing is refreshed here.
-      return withoutGithubTokens({ ...token, authMode: 'token' });
-    } else if (!token.access_token && !token.refresh_token) {
-      // A token session made on the `http` store holds no token: back on `mongo` it runs without one, never refreshed.
-      return token;
-    } else if (Date.now() < (token.expires_at as number) * 1000) {
-      // Subsequent logins, but the `access_token` is still valid
-      return token;
-    }
-
-    // Subsequent logins, but the `access_token` has expired, try to refresh it
-    if (!token.refresh_token) {
-      throw new TypeError('Missing refresh_token');
-    }
-
-    try {
-      const response = await fetch('https://github.com/login/oauth/access_token', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Accept: 'application/json',
-        },
-        body: new URLSearchParams({
-          client_id: process.env.AUTH_GITHUB_ID!,
-          client_secret: process.env.AUTH_GITHUB_SECRET!,
-          grant_type: 'refresh_token',
-          refresh_token: token.refresh_token as string,
-        }),
       });
-
-      const tokensOrError = await response.json();
-
-      if (!response.ok) {
-        throw tokensOrError;
-      }
-
-      const newTokens = tokensOrError as {
-        access_token: string;
-        expires_in: number;
-        refresh_token?: string;
-      };
-
-      const newData = {
-        access_token: newTokens.access_token,
-        expires_at: Math.floor(Date.now() / 1000 + newTokens.expires_in),
-        refresh_token: newTokens.refresh_token,
-      };
-
-      await (await store.accounts()).updateOne(
-        { githubLogin: token.githubLogin, provider: TOKEN_PROVIDER },
-        { $set: newData },
-      );
-
-      return { ...token, ...newData };
-    } catch {
-      // If we fail to refresh the token, return an error so we can handle it on the page
-      token.error = 'RefreshTokenError';
-      return token;
     }
+    if (authModeOf(token) === 'identity') return token;
+    // A session from before keeps its token sign-in: the mode is stamped before the tokens go, since a session with
+    // neither reads as the light sign-in (`authModeOf`). Nothing is refreshed here: the sign-in store refreshes.
+    return withoutGithubTokens({ ...token, authMode: 'token' });
   },
 
   async session({ session, token }) {

@@ -1,14 +1,15 @@
-import { ObjectId } from 'mongodb';
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
-import { authStore } from '@/lib/env';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
 import { profileCacheTag } from '@/utils/profile-refresh';
+
+/** A user id as the sign-in store makes them. */
+const USER_ID = /^[a-f\d]{24}$/i;
 
 const signedInLogin = (req: AuthRequest) => req.auth?.user.githubLogin;
 
@@ -73,9 +74,9 @@ export const POST = auth(async function POST(req: AuthRequest) {
   // The server removes the sign-in rows it can find by GitHub id and login; this session's own row goes here too,
   // so it is gone even when GitRanks never held a profile to tell the id from.
   const userId = req.auth?.user.id;
-  if (userId && ObjectId.isValid(userId)) {
+  if (userId && USER_ID.test(userId)) {
     try {
-      await deleteSignIn(userId);
+      await deleteSignInUser(userId, 'client');
     } catch (error) {
       console.error('data removal: this sign-in was not deleted here; the server removes it too', error);
     }
@@ -83,15 +84,3 @@ export const POST = auth(async function POST(req: AuthRequest) {
 
   return NextResponse.json({ status: 'removed', profile: result?.profile ?? false } satisfies DataRemovalResult);
 });
-
-/** The user's sign-in rows and the user: through the sign-in store with `AUTH_STORE=http`, else in the database. */
-async function deleteSignIn(userId: string) {
-  if (authStore() === 'http') {
-    await deleteSignInUser(userId, 'client');
-    return;
-  }
-  const db = (await (await import('@/lib/mongo-client')).default).db('auth');
-  const _id = new ObjectId(userId);
-  await db.collection('accounts').deleteMany({ userId: _id });
-  await db.collection('users').deleteOne({ _id });
-}

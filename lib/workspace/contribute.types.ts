@@ -364,7 +364,7 @@ export type ContributeView = {
   /** Which sides the user uses; `undefined` while the API does not answer it. */
   sides?: ContributeSides | null;
   grant: ContributeGrant | undefined;
-  /** Pull request access can be granted here (the app and its key ring are configured). */
+  /** Pull request access can be granted here (the sign-in store says the GitHub app is configured). */
   grantAvailable: boolean;
   /** The user's own agent: their paths and live tokens; `undefined` while the API does not answer them. */
   ownAgent?: ContributeOwnAgent;

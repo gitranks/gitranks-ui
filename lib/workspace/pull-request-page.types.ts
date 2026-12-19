@@ -3,6 +3,8 @@
  * Learn and Contribute. The parts in `components/workspace/pr-parts/` draw them from this data alone.
  */
 
+import type { PullRequestProgress } from './pull-request-progress';
+
 /** Which product a fix was made in. */
 export type LearnFixMade = 'LEARN' | 'CONTRIBUTE';
 
@@ -207,6 +209,8 @@ export type PullRequestPage = {
   outcome: PullRequestOutcome | null;
   /** A Learn fix's ways on; null for Contribute and before the pull request is sent. */
   waysOn?: PullRequestWaysOn | null;
+  /** The run under way while an agent works; null when none does, and from an API that tells none. */
+  progress?: PullRequestProgress | null;
 };
 
 /** What Approve needs before the press. */

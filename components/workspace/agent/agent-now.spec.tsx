@@ -57,16 +57,29 @@ describe('Right now on the Agent tab', () => {
     expect(plain).toContain('Right now');
     expect(plain).toContain('acme/widgets');
     // The lane says which model works, at which level, and what the cycle has spent.
-    expect(plain).toContain('Claude Sonnet 5.5, medium effort');
-    expect(plain).toContain('$63.40 of $200 this cycle');
+    const lanes = text(html.slice(html.indexOf('data-agent-now'), html.indexOf('id="runs"')));
+    expect(lanes).toContain('Hosted agent Claude Sonnet 5.5, medium effort · You start each issue');
+    expect(lanes).toContain('$63.40 of $200 this cycle');
   });
 
   it('is not on the page with no run at work: none at all, or one that waits for the user', () => {
-    for (const activity of [undefined, null, activityOf(), activityOf(READY)]) {
+    const waiting = runOf({ attemptId: 'att_waiting', phase: 'WAITING_FOR_YOU', active: false });
+    for (const activity of [undefined, null, activityOf(), activityOf(READY), activityOf(waiting)]) {
       const { html, plain } = render({ activity });
       expect(html).not.toContain('data-agent-now');
       expect(plain).not.toContain('Right now');
       expect(html.indexOf('id="runs"')).toBeLessThan(html.indexOf('id="hosted-agent"'));
+    }
+  });
+
+  it('stays for a run that just ended, with no lane: Just finished alone', () => {
+    for (const phase of ['DONE', 'STOPPED'] as const) {
+      const { html } = render({ activity: activityOf({ ...READY, attemptId: 'att_ended', phase }) });
+      const lanes = text(html.slice(html.indexOf('data-agent-now'), html.indexOf('id="runs"')));
+      expect(html).toContain('data-agent-now');
+      expect(lanes).toContain('Just finished');
+      expect(lanes).not.toContain('Hosted agent');
+      expect(lanes).not.toContain('Your own agent');
     }
   });
 
@@ -123,10 +136,16 @@ describe("the hosted agent's level, on its own page", () => {
     expect(html.match(/role="radio"/g)).toHaveLength(3);
   });
 
-  it('says what brings the levels to someone without a key', () => {
-    const html = renderToStaticMarkup(<LevelScreen view={agentTabViews.ownOnly} now={NOW} />);
-    expect(html).not.toContain('role="radio"');
-    expect(html).toMatch(/href="\/my\/agent\/key"[^>]*>Connect your Claude key/);
+  it('says what brings the levels to someone without a key, a contributor with settings and no key too', () => {
+    const noKey = {
+      ...agentTabViews.both,
+      contributor: agentTabViews.both.contributor ? { ...agentTabViews.both.contributor, credentials: [] } : null,
+    };
+    for (const view of [agentTabViews.ownOnly, noKey]) {
+      const html = renderToStaticMarkup(<LevelScreen view={view} now={NOW} />);
+      expect(html).not.toContain('role="radio"');
+      expect(html).toMatch(/href="\/my\/agent\/key"[^>]*>Connect your Claude key/);
+    }
   });
 
   it('sums the level up in its row: with the next issue, without it, and locked', () => {
@@ -134,5 +153,9 @@ describe("the hosted agent's level, on its own page", () => {
     expect(levelSummaryOf('NEXT', null, 'Next issue: in about 2 hours')).toMatch(/ · Next issue: in about 2 hours$/);
     expect(levelSummaryOf('AUTOPILOT', { unlocked: false }, null)).toContain('locked: it works as the level above');
     expect(levelSummaryOf('AUTOPILOT', { unlocked: true }, null)).not.toContain('locked');
+    // Paused, the row does not say the level starts anything.
+    expect(levelSummaryOf('NEXT', null, null, true)).toBe(
+      'It starts the next issue by itself · contributing is paused',
+    );
   });
 });

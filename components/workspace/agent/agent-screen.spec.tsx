@@ -68,8 +68,8 @@ describe('the Agent tab, both agents set up', () => {
     expect(html).not.toContain('id="hosted-level"');
     expect(html).not.toContain('id="autopilot"');
     expect(html).not.toContain('role="radio"');
-    expect(plain).toMatch(
-      /How much it does by itself (You start each issue|It starts the next issue|Autopilot)[^$]*? Edit/,
+    expect(plain).toContain(
+      'How much it does by itself You start each issue. Nothing runs until you press Start on an issue. Edit',
     );
     expect(plain).not.toContain('Pause contributing');
     expect(html.indexOf('href="/my/agent/level"')).toBeLessThan(html.indexOf('href="/my/agent/key"'));
@@ -92,6 +92,8 @@ describe('the Agent tab, both agents set up', () => {
     expect(plain).toContain('Contributing is paused until you connect a working one.');
     expect(plain).not.toContain('Resume');
     expect(html).toContain('data-hosted-level=');
+    // The level row does not say the level starts anything while paused.
+    expect(plain).toContain('How much it does by itself You start each issue · contributing is paused Edit');
     expect(html).not.toContain('data-notice="paused"');
   });
 

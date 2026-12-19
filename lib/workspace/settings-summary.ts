@@ -41,16 +41,19 @@ export const budgetSummaryOf = (settings: ContributeSettings, spend?: Contribute
 /**
  * The level row: the level, then when the agent starts its next issue by itself ("It starts the next issue by itself ·
  * Next issue: in about 2 hours"), or with nothing to say of the next issue what the level does. Autopilot chosen and
- * then locked again says it works as the level above.
+ * then locked again says it works as the level above. While contributing is paused the row says so, instead of what
+ * the level would do.
  */
 export function levelSummaryOf(
   level: ContributeHostedLevel,
   autopilot: Pick<ContributeAutopilot, 'unlocked'> | null | undefined,
   nextIssue: string | null,
+  paused = false,
 ): string {
   const { title, text } = HOSTED_LEVELS.find((card) => card.level === level) ?? HOSTED_LEVELS[0];
   const name =
     level === 'AUTOPILOT' && autopilot && !autopilot.unlocked ? `${title}, locked: it works as the level above` : title;
+  if (paused) return `${name} · contributing is paused`;
   return nextIssue ? `${name} · ${nextIssue}` : name === title ? `${title}. ${text}` : name;
 }
 

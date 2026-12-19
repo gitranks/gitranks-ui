@@ -156,6 +156,7 @@ export function HostedAgentBlock({
                 { paused: isPaused(view), spend, counts, settings, limits: contributor.limits },
                 now,
               ),
+              isPaused(view),
             )}
             data={{ 'data-hosted-level': settings.hostedLevel }}
           />

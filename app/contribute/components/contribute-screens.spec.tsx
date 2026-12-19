@@ -245,7 +245,7 @@ describe('the Agent and Settings tabs', () => {
       'Hosted agent Contribute only',
       'Budget and pacing $63.40 of $200 used this cycle · renews Nov 14 · up to $5 a run',
       'Model and effort Claude Sonnet 5.5, medium effort',
-      'How much it does by itself',
+      'How much it does by itself You start each issue.',
       'Autopilot',
       'Claude API key …k3Qa · works',
       'GitHub access public_repo, as @octocat',

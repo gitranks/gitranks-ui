@@ -4,6 +4,7 @@ import { SquareTerminal } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Pill } from '@/components/pill/pill';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -139,6 +140,12 @@ const byLastUse = (tokens: readonly ContributeMcpToken[]) =>
  */
 function ConnectionList({ tokens, now }: { tokens: readonly ContributeMcpToken[]; now?: Date }) {
   const [all, setAll] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  // The button leaves the page once pressed: the focus goes on to the first connection it opened.
+  const showAll = () => {
+    flushSync(() => setAll(true));
+    list.current?.children[CONNECTIONS_SHOWN]?.querySelector<HTMLElement>('button, a')?.focus();
+  };
   const sorted = byLastUse(tokens);
   const folds = !all && sorted.length > CONNECTIONS_UNFOLDED;
   const shown = folds ? sorted.slice(0, CONNECTIONS_SHOWN) : sorted;
@@ -146,7 +153,7 @@ function ConnectionList({ tokens, now }: { tokens: readonly ContributeMcpToken[]
   const latest = rest.find((token) => token.lastUsedAt)?.lastUsedAt;
   return (
     <>
-      <ul className="flex flex-col gap-2" data-own-agent="connected">
+      <ul ref={list} className="flex flex-col gap-2" data-own-agent="connected">
         {shown.map((token) => (
           <ConnectionCard key={token.id} token={token} now={now} />
         ))}
@@ -160,7 +167,7 @@ function ConnectionList({ tokens, now }: { tokens: readonly ContributeMcpToken[]
           {latest ? `the latest call ${relativeLabel(latest, now ?? new Date())}` : 'none has called yet'}.{' '}
           <button
             type="button"
-            onClick={() => setAll(true)}
+            onClick={showAll}
             className="inline-flex font-semibold text-link hover:underline max-sm:min-h-11 max-sm:items-center"
           >
             Show all {sorted.length}

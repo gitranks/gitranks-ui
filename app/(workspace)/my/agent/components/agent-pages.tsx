@@ -126,7 +126,7 @@ export function LevelScreen({
         back="agent"
       />
       <PageNotices view={view} />
-      {view.contributor && settingsOf(view) ? (
+      {claudeKeyOf(view) && view.contributor && settingsOf(view) ? (
         <HostedAgentControl view={view} counts={counts} now={now} />
       ) : (
         <Panel>

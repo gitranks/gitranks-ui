@@ -464,7 +464,7 @@ const githubLinkOf = (url: string | null, label: string) => {
 };
 
 /** Who works: the agent's name when the page knows it, the hosted agent, or "your agent". */
-const agentOf = (page: Pick<PullRequestPage, 'hosted'>, agent: string | null | undefined) =>
+export const agentOf = (page: Pick<PullRequestPage, 'hosted'>, agent: string | null | undefined) =>
   agent?.trim() || (page.hosted ? 'The hosted agent' : 'Your agent');
 
 const NOTHING_NEEDED = 'Nothing is needed from you. This page moves on by itself.';

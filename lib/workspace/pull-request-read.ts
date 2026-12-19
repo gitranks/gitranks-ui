@@ -25,6 +25,7 @@ import type {
   PullRequestWalkthroughCard,
   PullRequestWaysOn,
 } from './pull-request-page.types';
+import { pullRequestProgressOf } from './pull-request-progress';
 import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*
@@ -238,6 +239,7 @@ export function pullRequestPageOf(value: unknown): PullRequestPage | null {
     lessonToAsk: page.lessonToAsk === true,
     outcome: oneOf(page.outcome, OUTCOMES),
     waysOn: made === 'LEARN' ? waysOnOf(page.waysOn) : null,
+    progress: pullRequestProgressOf(page.progress),
   };
 }
 

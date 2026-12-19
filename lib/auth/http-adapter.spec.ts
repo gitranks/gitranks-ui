@@ -100,6 +100,15 @@ describe('the sign-in store adapter', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('releases the answer it does not read before it throws', async () => {
+      const response = Response.json({ message: 'nope' }, { status: 503 });
+      const cancel = vi.spyOn(response.body!, 'cancel');
+      fetchMock.mockResolvedValueOnce(response);
+
+      await expect(adapter.getUser?.(USER_ID)).rejects.toThrow('answered 503');
+      expect(cancel).toHaveBeenCalledOnce();
+    });
+
     it('throws on any other status, naming the route but never the id or the email', async () => {
       answer({ message: 'nope' }, 500);
       await expect(adapter.getUser?.(USER_ID)).rejects.toThrow('sign-in store: GET /signin/users/:id answered 500');

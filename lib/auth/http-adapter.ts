@@ -44,7 +44,10 @@ async function call<T>(
       ? { method }
       : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
   const response = await authFetch(path, init, surface, timeoutMs);
-  if (!response.ok) throw new Error(`sign-in store: ${method} ${route} answered ${response.status}`);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`sign-in store: ${method} ${route} answered ${response.status}`);
+  }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 

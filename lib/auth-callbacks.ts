@@ -76,7 +76,7 @@ export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthC
       if (store.kind === 'http') {
         // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
         // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
-        await githubSignedIn(account, profile);
+        if (account.provider === TOKEN_PROVIDER) await githubSignedIn(account, profile);
         return withoutGithubTokens({
           ...token,
           verifiedEmail,

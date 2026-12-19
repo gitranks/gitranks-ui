@@ -36,12 +36,41 @@ export type GrantStore = { kind: 'http' } | { kind: 'mongo'; removeOtherGrants: 
  * written in the clear (sealing throws before anything is written).
  */
 export function withContributeGrant(adapter: Adapter, readSession: ReadSession, store: GrantStore): Adapter {
+  const made = madeUsers();
+
+  /**
+   * A refused grant's user: Auth.js made it just before (`createUser`, then `linkAccount`), so it would be left with no
+   * account. Deleted only when this adapter made it in this sign-in, so it holds nothing else; any other is kept, its
+   * id logged.
+   */
+  const dropRefusedUser = async (userId: string) => {
+    if (!made.take(userId)) {
+      console.error(`grant refused: user ${userId} was not made by this sign-in, so it is kept`);
+      return;
+    }
+    try {
+      await adapter.deleteUser?.(userId);
+    } catch (error) {
+      console.error(`grant refused: the user made for it (${userId}) was not deleted: ${(error as Error)?.message}`);
+    }
+  };
+
   return {
     ...adapter,
+    ...(adapter.createUser
+      ? {
+          createUser: async (user) => {
+            const created = await adapter.createUser!(user);
+            made.add(created.id);
+            return created;
+          },
+        }
+      : {}),
     getUserByAccount: async (account) =>
       account.provider === CONTRIBUTE_PROVIDER ? null : ((await adapter.getUserByAccount?.(account)) ?? null),
     linkAccount: async (account) => {
       if (account.provider !== CONTRIBUTE_PROVIDER) {
+        made.take(account.userId);
         await adapter.linkAccount?.(account);
         return;
       }
@@ -49,8 +78,10 @@ export function withContributeGrant(adapter: Adapter, readSession: ReadSession, 
       // Only to the signed-in user: a user lookup that failed reads as signed out, and Auth.js would then link the grant
       // to a user it just made.
       if (!session?.sub || account.userId !== session.sub) {
+        await dropRefusedUser(account.userId);
         throw new Error('The GitHub grant is linked to the signed-in user only');
       }
+      made.take(account.userId);
       const githubLogin = session.githubLogin;
       if (store.kind === 'http') {
         await adapter.linkAccount?.({ ...account, ...(githubLogin ? { githubLogin } : {}) });
@@ -61,6 +92,29 @@ export function withContributeGrant(adapter: Adapter, readSession: ReadSession, 
       if (inserted?._id && inserted.userId) {
         await store.removeOtherGrants({ provider: CONTRIBUTE_PROVIDER, userId: inserted.userId, keep: inserted._id });
       }
+    },
+  };
+}
+
+/** How long a user made by `createUser` counts as made by this sign-in, waiting for its first link. */
+const MADE_TTL_MS = 60_000;
+
+/** The ids `createUser` made and no link has taken yet, each for `MADE_TTL_MS` at most. */
+function madeUsers(now: () => number = Date.now) {
+  const until = new Map<string, number>();
+  const prune = () => {
+    const at = now();
+    for (const [id, end] of until) if (end <= at) until.delete(id);
+  };
+  return {
+    add(id: string) {
+      prune();
+      until.set(id, now() + MADE_TTL_MS);
+    },
+    /** Whether `id` was made here and is still waiting; it waits no more either way. */
+    take(id: string): boolean {
+      prune();
+      return until.delete(id);
     },
   };
 }

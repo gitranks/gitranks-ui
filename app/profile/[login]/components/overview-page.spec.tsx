@@ -8,7 +8,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 
-import { type ProfileUser, rankedProfile, profileUser as user } from '../__fixtures__/overview';
+import { type ProfileUser, rankedProfile, strongProfile, profileUser as user } from '../__fixtures__/overview';
 import { OverviewPage } from './overview-page';
 
 // The left column needs a signed-in session and route params; the cards are all this spec reads.
@@ -117,5 +117,36 @@ describe('OverviewPage text', () => {
     expect(pageText({ user: { ...ranked, rankCountry: { s: 4, snapshots: { '2026-10-01': { s: 5 } } } } })).toContain(
       'Ranks in Germany now and at the start of each month.',
     );
+  });
+});
+
+describe('OverviewPage repositories', () => {
+  const NEVER_FETCHED_LINE = 'Repositories appear once this profile is read from GitHub.';
+  const markup = (profile: ProfileUser) =>
+    renderToStaticMarkup(<OverviewPage shareCard={null} now={new Date('2026-11-24T00:00:00Z')} user={profile} />);
+
+  it('shows one muted line in place of the repositories of a profile never read from GitHub', () => {
+    const html = markup({ ...strongProfile, githubFetchedAt: null });
+
+    expect(html).toContain(`<p class="text-sm text-muted-foreground">${NEVER_FETCHED_LINE}</p>`);
+    expect(html.split(NEVER_FETCHED_LINE)).toHaveLength(2);
+    expect(html).toContain('>Repositories</h3>');
+    expect(html).not.toContain('Top 5 repositories');
+    expect(html).not.toContain('All 142 repositories');
+  });
+
+  it('lists the repositories of a fetched profile as before', () => {
+    const html = markup(strongProfile);
+
+    expect(html).toContain('Top 5 repositories');
+    expect(html).toContain('All 142 repositories');
+    expect(html).not.toContain(NEVER_FETCHED_LINE);
+  });
+
+  it('leaves the repositories section out of a fetched profile with none', () => {
+    const html = markup({ ...strongProfile, repositoriesCount: 0, repositories: [] });
+
+    expect(html).not.toContain('id="top-repositories"');
+    expect(html).not.toContain(NEVER_FETCHED_LINE);
   });
 });

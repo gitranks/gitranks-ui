@@ -9,6 +9,7 @@ export const profileUser = (rankGlobal: ProfileUser['rankGlobal']): ProfileUser 
   githubId: '1',
   login: 'contributor',
   avatarUrl: 'https://avatars.example/1',
+  githubFetchedAt: '2026-11-20T06:00:00Z',
   s: 120,
   c: 40,
   repositoriesCount: 3,

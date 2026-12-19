@@ -140,20 +140,28 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
           page loads. Below the cards, so they never push them down. */}
       <ProfileSkills login={login} colors={languageColorsOf([...(sLangs ?? []), ...(cLangs ?? [])])} />
 
-      {!!repositoriesCount && (
-        <ProfileSection
-          id="top-repositories"
-          title={repositoriesCount > 5 ? 'Top 5 repositories' : 'Repositories'}
-          action={
-            repositoriesCount > 5 && (
-              <MoreLink href={`/profile/${login}/repositories`}>
-                All {repositoriesCount.toLocaleString('en-US')} repositories
-              </MoreLink>
-            )
-          }
-        >
-          <UserRepositoriesList repositories={repositories} login={login} loadMore={false} />
+      {/* A profile never read from GitHub has no repositories yet, and its languages no per-repository breakdown:
+          one line says so, and the Refresh button beside the avatar reads it. */}
+      {!user.githubFetchedAt ? (
+        <ProfileSection id="top-repositories" title="Repositories">
+          <p className="text-sm text-muted-foreground">Repositories appear once this profile is read from GitHub.</p>
         </ProfileSection>
+      ) : (
+        !!repositoriesCount && (
+          <ProfileSection
+            id="top-repositories"
+            title={repositoriesCount > 5 ? 'Top 5 repositories' : 'Repositories'}
+            action={
+              repositoriesCount > 5 && (
+                <MoreLink href={`/profile/${login}/repositories`}>
+                  All {repositoriesCount.toLocaleString('en-US')} repositories
+                </MoreLink>
+              )
+            }
+          >
+            <UserRepositoriesList repositories={repositories} login={login} loadMore={false} />
+          </ProfileSection>
+        )
       )}
 
       {!!contributions?.length && (

@@ -176,7 +176,7 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
   describe('with the sign-in store (AUTH_STORE=http)', () => {
     const httpAdapter = withContributeGrant(base as Adapter, readSession, { kind: 'http' });
 
-    it('sends the row as Auth.js gave it, with the signed-in login: the store seals it and replaces older rows', async () => {
+    it('sends the row as Auth.js gave it, with the signed-in login, and nothing else', async () => {
       const account = grantAccount({ refresh_token: REFRESH, expires_at: 1_793_000_000 });
       await httpAdapter.linkAccount?.(account);
 

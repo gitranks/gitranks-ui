@@ -255,7 +255,7 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
       : withAutopilot,
     grant: settled(grant)?.contribute?.grant ?? undefined,
     ...sidesOf(settled(sides)?.contribute?.sides),
-    grantAvailable: isGrantAvailable(),
+    grantAvailable: await isGrantAvailable(),
     ownAgent: ownAgentOf(
       settled(ownAgent)?.contribute,
       settled(connections)?.contribute?.mcpTokens,

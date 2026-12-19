@@ -13,14 +13,24 @@ export type AuthAccounts = {
 };
 
 /**
+ * Where sign-ins are kept (`AUTH_STORE`). `http`: the sign-in store keeps the token sign-in's tokens and refreshes
+ * them, so the session keeps none. `mongo`: the session keeps them and refreshes them here, writing `accounts`.
+ */
+export type CallbackStore = { kind: 'http' } | { kind: 'mongo'; accounts: () => Promise<AuthAccounts> };
+
+/** The GitHub tokens a token sign-in's session held, left out: what the session keeps with `AUTH_STORE=http`. */
+const withoutGithubTokens = (token: JWT): JWT => ({
+  ...token,
+  access_token: undefined,
+  expires_at: undefined,
+  refresh_token: undefined,
+});
+
+/**
  * Auth.js's callbacks for `auth.ts`: who may sign in, what the session token keeps, and what the browser is given.
  * Kept here, apart from the adapter and its store, so they can be tested on their own.
  */
-export const createAuthCallbacks = ({
-  accounts,
-}: {
-  accounts: () => Promise<AuthAccounts>;
-}): NonNullable<NextAuthConfig['callbacks']> => ({
+export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthConfig['callbacks']> => ({
   // Pull request access is linked to the signed-in user, never a way in.
   signIn: ({ account, profile }) =>
     account?.provider === CONTRIBUTE_PROVIDER ? grantSignInAllowed(profile, currentSessionToken) : true,
@@ -62,6 +72,16 @@ export const createAuthCallbacks = ({
         return { ...signedIn, verifiedEmail };
       }
 
+      if (store.kind === 'http') {
+        // The sign-in store keeps the tokens (the sign-in event sends them); the session holds none, as the light one.
+        return withoutGithubTokens({
+          ...token,
+          verifiedEmail,
+          githubLogin: profile.login as string,
+          authMode: 'token',
+        });
+      }
+
       // First-time login, save the `access_token`, its expiry and the `refresh_token`
       return {
         ...token,
@@ -74,6 +94,10 @@ export const createAuthCallbacks = ({
       };
     } else if (authModeOf(token) === 'identity') {
       return token;
+    } else if (store.kind === 'http') {
+      // A session from before keeps its token sign-in: the mode is stamped before the tokens go, since a session with
+      // neither reads as the light sign-in (`authModeOf`). Nothing is refreshed here.
+      return withoutGithubTokens({ ...token, authMode: 'token' });
     } else if (Date.now() < (token.expires_at as number) * 1000) {
       // Subsequent logins, but the `access_token` is still valid
       return token;
@@ -117,7 +141,7 @@ export const createAuthCallbacks = ({
         refresh_token: newTokens.refresh_token,
       };
 
-      await (await accounts()).updateOne(
+      await (await store.accounts()).updateOne(
         { githubLogin: token.githubLogin, provider: TOKEN_PROVIDER },
         { $set: newData },
       );

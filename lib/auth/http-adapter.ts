@@ -1,0 +1,179 @@
+import 'server-only';
+
+import type { Account, Profile } from 'next-auth';
+import type { Adapter, AdapterAccount, AdapterUser } from 'next-auth/adapters';
+
+import { authFetch, type SignInSurface } from './auth-fetch';
+import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
+
+/**
+ * Auth.js's adapter over the sign-in store's routes (`authFetch`), used when `AUTH_STORE=http`. The store keeps users
+ * and accounts as Auth.js's MongoDB adapter did: ids are the 24-character hex strings it answers, dates ISO strings on
+ * the wire (revived here). It applies the site's account rules itself: a light sign-in with no row of its own finds the
+ * token sign-in's user, the GitHub grant never finds a user, the light sign-in keeps no token, every other token is
+ * sealed there, and a grant replaces the user's older grant rows. No answer carries a token. Session and verification
+ * token methods are left out: sessions are JWTs and there is no email sign-in.
+ */
+
+const SIGN_IN_PROVIDERS: readonly string[] = [IDENTITY_PROVIDER, TOKEN_PROVIDER, CONTRIBUTE_PROVIDER];
+const USER_ID = /^[a-f\d]{24}$/i;
+const GITHUB_ACCOUNT_ID = /^\d{1,20}$/;
+
+/** A user as the store answers it: every field of the row, `emailVerified` an ISO string or null. */
+type WireUser = { id: string; emailVerified?: string | null } & Record<string, unknown>;
+
+/**
+ * One call to the store; its JSON answer, nothing for a 204. Any other status throws, naming the route's shape and the
+ * status, never an id or an email.
+ */
+async function call<T>(
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+  route: string,
+  path: string,
+  body?: unknown,
+  surface: SignInSurface = 'ssr',
+): Promise<T> {
+  const init: RequestInit =
+    body === undefined
+      ? { method }
+      : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const response = await authFetch(path, init, surface);
+  if (!response.ok) throw new Error(`sign-in store: ${method} ${route} answered ${response.status}`);
+  return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+const segment = (value: string) => encodeURIComponent(value);
+
+const reviveUser = (user: WireUser): AdapterUser =>
+  ({ ...user, emailVerified: user.emailVerified ? new Date(user.emailVerified) : null }) as AdapterUser;
+
+const revivedOrNull = ({ user }: { user: WireUser | null }) => (user ? reviveUser(user) : null);
+
+/** The fields of a user the store writes: those given (a left-out field is not written), `emailVerified` as ISO. */
+function userBody(user: Partial<AdapterUser>) {
+  const body: Record<string, unknown> = {};
+  for (const key of ['name', 'email', 'image'] as const) if (user[key] !== undefined) body[key] = user[key];
+  if (user.emailVerified !== undefined) {
+    body.emailVerified = user.emailVerified === null ? null : new Date(user.emailVerified).toISOString();
+  }
+  return body;
+}
+
+const isEpochSeconds = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0;
+
+/** The token fields of a sign-in the store takes: the tokens, their expiry (whole epoch seconds), type and scope. */
+function tokenFields(account: Pick<Account, 'refresh_token' | 'expires_at' | 'token_type' | 'scope'>) {
+  return {
+    ...(account.refresh_token ? { refresh_token: account.refresh_token } : {}),
+    ...(isEpochSeconds(account.expires_at) ? { expires_at: account.expires_at } : {}),
+    ...(account.token_type ? { token_type: account.token_type } : {}),
+    ...(account.scope ? { scope: account.scope } : {}),
+  };
+}
+
+/**
+ * The account row `linkAccount` sends: Auth.js's fields the store keeps, nothing else it passes (`id_token`,
+ * `expires_in`, ...). The light sign-in's tokens are never sent. The grant carries the signed-in person's GitHub
+ * login, added by `withContributeGrant`.
+ */
+function accountBody(account: AdapterAccount) {
+  const base = {
+    userId: account.userId,
+    type: account.type,
+    provider: account.provider,
+    providerAccountId: String(account.providerAccountId),
+  };
+  if (account.provider === IDENTITY_PROVIDER) return base;
+  const githubLogin = typeof account.githubLogin === 'string' && account.githubLogin ? account.githubLogin : undefined;
+  return {
+    ...base,
+    ...(account.access_token ? { access_token: account.access_token } : {}),
+    ...tokenFields(account),
+    ...(githubLogin ? { githubLogin } : {}),
+  };
+}
+
+/** Auth.js's adapter over the store. */
+export function httpAdapter(): Adapter {
+  return {
+    createUser: async (user) =>
+      reviveUser(await call<WireUser>('POST', '/signin/users', '/signin/users', userBody(user))),
+
+    getUser: async (id) =>
+      USER_ID.test(id) ? revivedOrNull(await call('GET', '/signin/users/:id', `/signin/users/${segment(id)}`)) : null,
+
+    getUserByEmail: async (email) =>
+      revivedOrNull(await call('POST', '/signin/users/by-email', '/signin/users/by-email', { email })),
+
+    getUserByAccount: async ({ provider, providerAccountId }) => {
+      const id = String(providerAccountId);
+      if (!SIGN_IN_PROVIDERS.includes(provider) || !GITHUB_ACCOUNT_ID.test(id)) return null;
+      return revivedOrNull(
+        await call(
+          'GET',
+          '/signin/users/by-account/:provider/:providerAccountId',
+          `/signin/users/by-account/${segment(provider)}/${segment(id)}`,
+        ),
+      );
+    },
+
+    updateUser: async ({ id, ...fields }) =>
+      reviveUser(await call<WireUser>('PATCH', '/signin/users/:id', `/signin/users/${segment(id)}`, userBody(fields))),
+
+    deleteUser: async (id) => {
+      await deleteSignInUser(id, 'ssr');
+    },
+
+    linkAccount: async (account) => {
+      await call('POST', '/signin/accounts', '/signin/accounts', accountBody(account));
+    },
+
+    unlinkAccount: async ({ provider, providerAccountId }) => {
+      await call(
+        'DELETE',
+        '/signin/accounts/:provider/:providerAccountId',
+        `/signin/accounts/${segment(provider)}/${segment(String(providerAccountId))}`,
+      );
+    },
+  };
+}
+
+/**
+ * The token sign-in's event: its fresh tokens, and the GitHub account's node id and login, on that account's row (the
+ * store seals the tokens). Throws when the row is missing or the store does not answer.
+ */
+export async function githubSignedIn(account: Account, profile?: Profile) {
+  const id = String(account.providerAccountId);
+  const githubId = typeof profile?.node_id === 'string' ? profile.node_id : undefined;
+  const githubLogin = typeof profile?.login === 'string' ? profile.login : undefined;
+  await call('PUT', '/signin/accounts/github/:providerAccountId', `/signin/accounts/github/${segment(id)}`, {
+    access_token: account.access_token,
+    ...tokenFields(account),
+    ...(githubId ? { githubId } : {}),
+    ...(githubLogin ? { githubLogin } : {}),
+  });
+}
+
+/**
+ * Deletes the user and every sign-in row of theirs (a GitHub grant revoked first, by the store). `client` when the
+ * person removes their data, `ssr` from Auth.js. How many rows went.
+ */
+export async function deleteSignInUser(id: string, surface: SignInSurface) {
+  return call<{ accounts: number; users: number }>(
+    'DELETE',
+    '/signin/users/:id',
+    `/signin/users/${segment(id)}`,
+    undefined,
+    surface,
+  );
+}
+
+/** Whether the store can keep a GitHub grant (its app and key ring are set). Throws when it does not answer. */
+export async function storeGrantAvailability(): Promise<boolean> {
+  const { available } = await call<{ available?: unknown }>(
+    'GET',
+    '/signin/grant-availability',
+    '/signin/grant-availability',
+  );
+  return available === true;
+}

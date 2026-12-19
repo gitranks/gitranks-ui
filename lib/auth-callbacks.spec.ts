@@ -20,7 +20,7 @@ const { withMaintainerToken } = await import('./auth/light-sign-in');
 
 const TOKEN = 'gho_maintainerPageToken123';
 const updateOne = vi.fn(async () => ({}));
-const callbacks = createAuthCallbacks({ accounts: async () => ({ updateOne }) }) as unknown as {
+const callbacks = createAuthCallbacks({ kind: 'mongo', accounts: async () => ({ updateOne }) }) as unknown as {
   jwt: (params: Record<string, unknown>) => Promise<JWT>;
   session: (params: Record<string, unknown>) => Promise<Session>;
 };
@@ -214,6 +214,54 @@ describe('the Auth.js callbacks', () => {
         token: kept,
       });
       expect(JSON.stringify(session)).not.toContain('verifiedEmail');
+    });
+  });
+
+  describe('with the sign-in store (AUTH_STORE=http)', () => {
+    const http = createAuthCallbacks({ kind: 'http' }) as unknown as typeof callbacks;
+    const session = (token: JWT) =>
+      http.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token }) as Promise<Session>;
+
+    it('keeps no GitHub token in the session after the token sign-in', async () => {
+      const token = await http.jwt(signInWith('github'));
+
+      expect(token).toMatchObject({ githubLogin: 'octocat', authMode: 'token' });
+      expect(token.access_token).toBeUndefined();
+      expect(token.refresh_token).toBeUndefined();
+      expect(token.expires_at).toBeUndefined();
+      expect(JSON.stringify(token)).not.toContain('github-access');
+      expect((await session(token)).user.authMode).toBe('token');
+    });
+
+    it('keeps the light sign-in as it is', async () => {
+      expect(await http.jwt(signInWith('github-basic'))).toEqual(await callbacks.jwt(signInWith('github-basic')));
+    });
+
+    it("drops an older session's tokens without refreshing them, stamping it a token session first", async () => {
+      const fetchMock = vi.fn(async () => Response.json({ access_token: 'ghu_new', expires_in: 28_800 }));
+      vi.stubGlobal('fetch', fetchMock);
+      const older = {
+        ...fresh(),
+        githubLogin: 'octocat',
+        access_token: 'ghu_old',
+        refresh_token: 'ghr_old',
+        expires_at: 1,
+      };
+
+      const token = await http.jwt({ token: older });
+
+      expect(token).toMatchObject({ githubLogin: 'octocat', authMode: 'token', error: undefined });
+      expect(JSON.stringify(token)).not.toMatch(/ghu_old|ghr_old/);
+      expect((await session(token)).user.authMode).toBe('token');
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(updateOne).not.toHaveBeenCalled();
+    });
+
+    it('never sets the refresh error', async () => {
+      const token = await http.jwt({
+        token: { ...fresh(), githubLogin: 'octocat', authMode: 'token', access_token: 'ghu_old', expires_at: 1 },
+      });
+      expect((await session(token)).error).toBeUndefined();
     });
   });
 });

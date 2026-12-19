@@ -22,17 +22,20 @@ type InsertedRow = { _id?: unknown; userId?: unknown };
 export type RemoveOtherGrants = (rows: { provider: string; userId: unknown; keep: unknown }) => Promise<void>;
 
 /**
+ * Where the grant row goes. `http`: to the sign-in store as Auth.js gave it, with the signed-in person's login; the
+ * store seals its tokens and replaces the user's older grant rows in the same call. `mongo`: sealed here, then the
+ * older rows removed through `removeOtherGrants`.
+ */
+export type GrantStore = { kind: 'http' } | { kind: 'mongo'; removeOtherGrants: RemoveOtherGrants };
+
+/**
  * The adapter with the GitHub grant's rows. The grant never finds a user, so each time it is given it is linked to
  * the signed-in user: the new row is inserted first, then the user's older grant rows go, so a grant given again (after
  * a revoke on GitHub, say) keeps the new token, and a failed insert keeps the old row. The row carries the signed-in
- * user's GitHub login, and its token sealed; the token is never written in the clear (sealing throws before anything
- * is written).
+ * user's GitHub login, and its token sealed (here, or by the sign-in store); the token is never written in the clear
+ * (sealing throws before anything is written).
  */
-export function withContributeGrant(
-  adapter: Adapter,
-  readSession: ReadSession,
-  removeOtherGrants: RemoveOtherGrants,
-): Adapter {
+export function withContributeGrant(adapter: Adapter, readSession: ReadSession, store: GrantStore): Adapter {
   return {
     ...adapter,
     getUserByAccount: async (account) =>
@@ -42,10 +45,15 @@ export function withContributeGrant(
         await adapter.linkAccount?.(account);
         return;
       }
-      const row = sealedGrantAccount(account, { githubLogin: (await readSession())?.githubLogin });
+      const githubLogin = (await readSession())?.githubLogin;
+      if (store.kind === 'http') {
+        await adapter.linkAccount?.({ ...account, ...(githubLogin ? { githubLogin } : {}) });
+        return;
+      }
+      const row = sealedGrantAccount(account, { githubLogin });
       const inserted = (await adapter.linkAccount?.(row)) as InsertedRow | null | undefined;
       if (inserted?._id && inserted.userId) {
-        await removeOtherGrants({ provider: CONTRIBUTE_PROVIDER, userId: inserted.userId, keep: inserted._id });
+        await store.removeOtherGrants({ provider: CONTRIBUTE_PROVIDER, userId: inserted.userId, keep: inserted._id });
       }
     },
   };
@@ -61,9 +69,9 @@ const sameLogin = (a: unknown, b: unknown) =>
 export async function grantSignInAllowed(
   profile: Record<string, unknown> | undefined,
   readSession: ReadSession,
-  available: () => boolean = isGrantAvailable,
+  available: () => boolean | Promise<boolean> = isGrantAvailable,
 ): Promise<true | string> {
-  if (!available()) return GRANT_UNAVAILABLE_PATH;
+  if (!(await available())) return GRANT_UNAVAILABLE_PATH;
   const session = await readSession();
   return sameLogin(session?.githubLogin, profile?.login) || GRANT_REFUSED_PATH;
 }

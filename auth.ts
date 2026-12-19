@@ -3,37 +3,47 @@ import NextAuth from 'next-auth';
 import type { Adapter, AdapterAccount } from 'next-auth/adapters';
 
 import authConfig from './auth.config';
+import { githubSignedIn, httpAdapter } from './lib/auth/http-adapter';
 import { createAuthCallbacks } from './lib/auth-callbacks';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth-providers';
-import mongoClientPromise from './lib/mongo-client';
+import { authStore } from './lib/env';
 import { askFirstFetch } from './lib/workspace/first-fetch';
 import { type RemoveOtherGrants, withContributeGrant } from './lib/workspace/grant-adapter';
 import { currentSessionToken } from './lib/workspace/session-token';
 
-const baseAdapter = MongoDBAdapter(mongoClientPromise);
+/**
+ * Where sign-ins are kept (`AUTH_STORE`, read once at start): `http`, the sign-in store's routes
+ * (`lib/auth/http-adapter.ts`), which apply the account rules below themselves; `mongo` (the default), the database.
+ */
+const store = authStore();
+
+// Loaded only on the `mongo` path, so the `http` one never opens a database connection.
+const mongoClient = () => import('./lib/mongo-client').then((module) => module.default);
 
 // The identity sign-in's token is never used, so none of it is stored.
 const withoutTokens = ({ access_token, refresh_token, id_token, expires_at, ...account }: AdapterAccount) => account;
 
-const adapter: Adapter = {
-  ...baseAdapter,
-  // Both sign-ins are the same GitHub account, with the same id. Someone who once gave us a token is that user when
-  // they come back through the light sign-in, so their session, and a later token sign-in, stay on one user.
-  getUserByAccount: async (account) =>
-    (await baseAdapter.getUserByAccount?.(account)) ??
-    (account.provider === IDENTITY_PROVIDER
-      ? ((await baseAdapter.getUserByAccount?.({ ...account, provider: TOKEN_PROVIDER })) ?? null)
-      : null),
-  linkAccount: (account) =>
-    baseAdapter.linkAccount?.(account.provider === IDENTITY_PROVIDER ? withoutTokens(account) : account),
+const mongoAdapter = (): Adapter => {
+  const baseAdapter = MongoDBAdapter(mongoClient);
+  return {
+    ...baseAdapter,
+    // Both sign-ins are the same GitHub account, with the same id. Someone who once gave us a token is that user when
+    // they come back through the light sign-in, so their session, and a later token sign-in, stay on one user.
+    getUserByAccount: async (account) =>
+      (await baseAdapter.getUserByAccount?.(account)) ??
+      (account.provider === IDENTITY_PROVIDER
+        ? ((await baseAdapter.getUserByAccount?.({ ...account, provider: TOKEN_PROVIDER })) ?? null)
+        : null),
+    linkAccount: (account) =>
+      baseAdapter.linkAccount?.(account.provider === IDENTITY_PROVIDER ? withoutTokens(account) : account),
+  };
 };
 
-// A grant given again: the user's other grant rows go once the new one is in (`withContributeGrant`).
-const accounts = async () => (await mongoClientPromise).db('auth').collection('accounts');
+const accounts = async () => (await mongoClient()).db('auth').collection('accounts');
 
+// A grant given again: the user's other grant rows go once the new one is in (`withContributeGrant`).
 const removeOtherGrants: RemoveOtherGrants = async ({ provider, userId, keep }) => {
-  const accounts = (await mongoClientPromise).db('auth').collection('accounts');
-  await accounts.deleteMany({ provider, userId, _id: { $ne: keep } } as Record<string, unknown>);
+  await (await accounts()).deleteMany({ provider, userId, _id: { $ne: keep } } as Record<string, unknown>);
 };
 
 // database but jwt ¯\_(ツ)_/¯
@@ -41,7 +51,10 @@ const removeOtherGrants: RemoveOtherGrants = async ({ provider, userId, keep }) 
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   // Pull request access for Contribute: linked to the signed-in user, its token sealed (`lib/contribute`).
-  adapter: withContributeGrant(adapter, currentSessionToken, removeOtherGrants),
+  adapter:
+    store === 'http'
+      ? withContributeGrant(httpAdapter(), currentSessionToken, { kind: 'http' })
+      : withContributeGrant(mongoAdapter(), currentSessionToken, { kind: 'mongo', removeOtherGrants }),
   session: { strategy: 'jwt' },
   ...authConfig,
   // Never on, in any environment: Auth.js's debug log prints every adapter call's arguments, and linking the GitHub
@@ -61,8 +74,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       // Only the token sign-in's account row carries what refreshes run on.
       if (account?.provider === TOKEN_PROVIDER) {
-        const client = await mongoClientPromise;
-        const db = client.db('auth').collection('accounts');
+        if (store === 'http') {
+          await githubSignedIn(account, profile);
+          return;
+        }
+
+        const db = await accounts();
 
         const { expires_in, refresh_token_expires_in, ...accountData } = account;
 
@@ -73,5 +90,5 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
     },
   },
-  callbacks: createAuthCallbacks({ accounts }),
+  callbacks: createAuthCallbacks(store === 'http' ? { kind: 'http' } : { kind: 'mongo', accounts }),
 });

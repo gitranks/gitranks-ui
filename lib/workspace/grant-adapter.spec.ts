@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import type { Adapter, AdapterAccount } from 'next-auth/adapters';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('server-only', () => ({}));
+
 import { GRANT_REFUSED_PATH, GRANT_UNAVAILABLE_PATH, grantSignInAllowed, withContributeGrant } from './grant-adapter';
 import * as api from '@/lib/contribute/__fixtures__/api-grant-seal';
 
@@ -37,7 +39,7 @@ const readSession = vi.fn();
 const removeOtherGrants = vi.fn(async () => {
   calls.push('remove others');
 });
-const adapter = withContributeGrant(base as Adapter, readSession, removeOtherGrants);
+const adapter = withContributeGrant(base as Adapter, readSession, { kind: 'mongo', removeOtherGrants });
 
 const providerScopeOf = async (env: Record<string, string>) => {
   vi.resetModules();
@@ -157,5 +159,37 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
 
     expect(base.linkAccount).toHaveBeenCalledWith(identity);
     expect(removeOtherGrants).not.toHaveBeenCalled();
+  });
+
+  describe('with the sign-in store (AUTH_STORE=http)', () => {
+    const httpAdapter = withContributeGrant(base as Adapter, readSession, { kind: 'http' });
+
+    it('sends the row as Auth.js gave it, with the signed-in login: the store seals it and replaces older rows', async () => {
+      const account = grantAccount({ refresh_token: REFRESH, expires_at: 1_793_000_000 });
+      await httpAdapter.linkAccount?.(account);
+
+      expect(base.linkAccount).toHaveBeenCalledWith({ ...account, githubLogin: 'OctoCat' });
+      expect(removeOtherGrants).not.toHaveBeenCalled();
+    });
+
+    it('needs no key ring here', async () => {
+      delete process.env.CONTRIBUTE_GRANT_SEAL_KEYS;
+      await httpAdapter.linkAccount?.(grantAccount());
+      expect(base.linkAccount).toHaveBeenCalledOnce();
+    });
+
+    it('still never finds a user for the grant', async () => {
+      expect(
+        await httpAdapter.getUserByAccount?.({ provider: 'github-contribute', providerAccountId: '583231' }),
+      ).toBeNull();
+      expect(base.getUserByAccount).not.toHaveBeenCalled();
+    });
+
+    it('waits for an availability read that is asynchronous', async () => {
+      expect(await grantSignInAllowed({ login: 'octocat' }, readSession, async () => false)).toBe(
+        GRANT_UNAVAILABLE_PATH,
+      );
+      expect(await grantSignInAllowed({ login: 'octocat' }, readSession, async () => true)).toBe(true);
+    });
   });
 });

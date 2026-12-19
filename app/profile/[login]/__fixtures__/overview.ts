@@ -9,6 +9,7 @@ export const profileUser = (rankGlobal: ProfileUser['rankGlobal']): ProfileUser 
   githubId: '1',
   login: 'contributor',
   avatarUrl: 'https://avatars.example/1',
+  githubFetchedAt: '2026-11-20T06:00:00Z',
   s: 120,
   c: 40,
   repositoriesCount: 3,
@@ -324,4 +325,21 @@ export const newcomerExtras: ProfileOverviewExtras = {
   rankedGlobal: strongExtras.rankedGlobal,
   rankedCountry: { sUsers: 8_900, cUsers: 6_100, fUsers: 17_400 },
   complete: true,
+};
+
+/** A developer GitRanks has not read from GitHub yet: a name and followers, no repositories, contributions or languages. */
+export const notReadProfile: ProfileUser = {
+  ...newcomerProfile,
+  githubId: '3003',
+  login: 'not-read-dev',
+  githubFetchedAt: null,
+  s: 0,
+  c: 0,
+  repositoriesCount: 0,
+  contributedRepoCount: 0,
+  sLangs: [],
+  cLangs: [],
+  repositories: [],
+  contributions: [],
+  timeline: [],
 };

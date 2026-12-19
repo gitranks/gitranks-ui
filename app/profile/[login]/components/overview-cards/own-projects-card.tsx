@@ -17,6 +17,8 @@ type OwnProjectsCardProps = {
   starsNotCounted?: StarsNotCountedTotal | null;
   languages: NonNullable<PageProfileOverviewQuery['user']>['cLangs'];
   snapshots: NonNullable<PageProfileOverviewQuery['user']>['snapshots'];
+  /** Never read from GitHub: no repositories yet, which does not mean it has none. */
+  notRead?: boolean;
 };
 
 export const OwnProjectsCard: FC<OwnProjectsCardProps> = ({
@@ -28,6 +30,7 @@ export const OwnProjectsCard: FC<OwnProjectsCardProps> = ({
   snapshots,
   totalRankedUsers,
   userRank,
+  notRead,
 }) => {
   const getTopRankedMessage = () => {
     if (!totalRankedUsers || !userRank) {
@@ -46,7 +49,11 @@ export const OwnProjectsCard: FC<OwnProjectsCardProps> = ({
 
   const getCardContent = () => {
     if (!repoCount) {
-      return <p className="text-sm text-muted-foreground">No public repositories.</p>;
+      return (
+        <p className="text-sm text-muted-foreground">
+          {notRead ? 'Repositories appear once this profile is read from GitHub.' : 'No public repositories.'}
+        </p>
+      );
     }
 
     return (

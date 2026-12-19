@@ -9,10 +9,20 @@ import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 type ProfileLanguageCardProps = {
   login: string;
   languages?: NonNullable<PageProfileOverviewQuery['user']>['sLangs'];
+  /** Never read from GitHub: no languages yet, which does not mean it has none. */
+  notRead?: boolean;
 };
 
-export const ProfileLanguageCard: FC<ProfileLanguageCardProps> = ({ login, languages }) => {
+export const ProfileLanguageCard: FC<ProfileLanguageCardProps> = ({ login, languages, notRead }) => {
   const getCardContent = () => {
+    if (!languages?.length && notRead) {
+      return (
+        <p className="grow px-4 text-sm text-muted-foreground">
+          Languages appear once this profile is read from GitHub.
+        </p>
+      );
+    }
+
     if (!languages?.length) {
       return (
         <p className="grow px-4 text-sm text-muted-foreground">

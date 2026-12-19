@@ -19,6 +19,8 @@ export const WORKSPACE_PATHS = {
   agentKey: '/my/agent/key' as Route,
   agentModel: '/my/agent/model' as Route,
   agentBudget: '/my/agent/budget' as Route,
+  /** How much the hosted agent does by itself: its level, with Autopilot. */
+  agentLevel: '/my/agent/level' as Route,
   agentRuns: '/my/agent/runs' as Route,
   settings: '/my/settings' as Route,
   /** GitHub's permission to open pull requests, for every account. */
@@ -146,9 +148,10 @@ const ANCHORS: Record<string, Route> = {
   ignored: `${SETTINGS_PATHS.work}#ignored` as Route,
   rules: `${SETTINGS_PATHS.work}#rules` as Route,
   'own-agent': `${SETTINGS_PATHS.ownAgent}#own-agent` as Route,
-  // Pause and autopilot were here: the hosted agent's level and its Autopilot card.
-  pause: `${WORKSPACE_PATHS.agent}#hosted-level` as Route,
-  autopilot: `${WORKSPACE_PATHS.agent}#autopilot` as Route,
+  // Pause and autopilot were here, then on the Agent tab (`#hosted-level`): the hosted agent's level has its own page.
+  pause: WORKSPACE_PATHS.agentLevel,
+  'hosted-level': WORKSPACE_PATHS.agentLevel,
+  autopilot: `${WORKSPACE_PATHS.agentLevel}#autopilot` as Route,
 };
 
 /** The guided switch to a mode with a list. */

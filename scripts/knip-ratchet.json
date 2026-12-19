@@ -169,9 +169,7 @@
   },
   "components/workspace/agent/agent-runs.tsx": {
     "exports": [
-      "LiveRunPhaseView",
-      "LiveRunsLabel",
-      "RightNowLanes"
+      "LiveRunPhaseView"
     ]
   },
   "components/workspace/timeline-rail.tsx": {

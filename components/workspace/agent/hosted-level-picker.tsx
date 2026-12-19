@@ -29,7 +29,7 @@ import {
 import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 
 /**
- * "How much it does by itself": the hosted agent's three levels as cards, the stored one selected. A pick is shown at
+ * How much the hosted agent does by itself, on the level's page: its three levels as cards, the stored one selected. A pick is shown at
  * once and saved once the user stops picking (arrowing through the cards picks each in turn); Autopilot asks first.
  * A refused save puts the level back and says why under the card. Autopilot is disabled until it can be chosen (not
  * open yet, locked, no email), with its pill; chosen and then locked again, it stays selected and says it works as the
@@ -90,7 +90,7 @@ export function HostedLevelPicker({
     >
       <div className="flex flex-col gap-1">
         <h3 id={`${id}-title`} className={HEADING.card}>
-          How much it does by itself
+          Choose a level
         </h3>
         <p className="text-sm text-muted-foreground">Each level includes the one before it.</p>
       </div>

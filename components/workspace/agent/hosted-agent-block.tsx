@@ -1,9 +1,8 @@
-import { Cpu, KeyRound, Wallet } from 'lucide-react';
+import { Cpu, Gauge, KeyRound, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ComingSoon } from './coming-soon';
-import { HostedAgentControl } from './hosted-agent-control';
 import { Pill } from '@/components/pill/pill';
 import { buttonVariants } from '@/components/ui/button';
 import { ClosedGroupLine } from '@/components/workspace/closed-group-line';
@@ -18,9 +17,10 @@ import type {
   ContributeView,
 } from '@/lib/workspace/contribute.types';
 import type { ContributeNotice } from '@/lib/workspace/contribute-state';
-import { claudeKeyOf, settingsOf } from '@/lib/workspace/contribute-state';
+import { claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/contribute-state';
+import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { budgetSummaryOf, keySummaryOf, modelSummaryOf } from '@/lib/workspace/settings-summary';
+import { budgetSummaryOf, keySummaryOf, levelSummaryOf, modelSummaryOf } from '@/lib/workspace/settings-summary';
 
 /** What the hosted agent is, for someone without a key: where it runs, what it costs, and the way to start it. */
 export function HostedAgentPitch() {
@@ -79,8 +79,9 @@ function Block({ children, state }: { children: ReactNode; state: string }) {
 }
 
 /**
- * The Agent tab's "Hosted agent" (W1 §9.2, §9.4). With a Claude key: the key's trouble first, the control
- * (`HostedAgentControl`: its level), the key, model and budget rows, what repos can turn off, and what is coming.
+ * The Agent tab's "Hosted agent" (W1 §9.2, §9.4). With a Claude key: the key's trouble first, then four rows, each with
+ * the page it is changed on (how much it does by itself, with when it starts its next issue; the key; the model; the
+ * budget), what repos can turn off, and what is coming.
  * Without one: its pitch for a contributor, or one closed line for a learner, which opens the pitch in place.
  */
 export function HostedAgentBlock({
@@ -140,8 +141,26 @@ export function HostedAgentBlock({
     <Block state="set-up">
       <Head />
       <ContributeNotices notices={notices} />
-      <HostedAgentControl view={view} counts={counts} now={now} />
       <SettingsList>
+        {contributor && settings ? (
+          <SettingsRow
+            icon={Gauge}
+            href={WORKSPACE_PATHS.agentLevel}
+            cta="Edit"
+            title="How much it does by itself"
+            value={levelSummaryOf(
+              settings.hostedLevel,
+              contributor.autopilot,
+              nextIssueLineOf(
+                settings.hostedLevel,
+                { paused: isPaused(view), spend, counts, settings, limits: contributor.limits },
+                now,
+              ),
+              isPaused(view),
+            )}
+            data={{ 'data-hosted-level': settings.hostedLevel }}
+          />
+        ) : null}
         <SettingsRow
           icon={KeyRound}
           href={WORKSPACE_PATHS.agentKey}

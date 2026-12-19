@@ -1,13 +1,16 @@
 import { effectiveSettingOf } from './access-limits';
 import type {
+  ContributeAutopilot,
   ContributeCredential,
   ContributeGrant,
+  ContributeHostedLevel,
   ContributeLimits,
   ContributeSettings,
   ContributeSpend,
   ContributeView,
 } from './contribute.types';
 import { dayLabel, EFFORTS, isSpent, MODELS, maskedKey, ordinalDay, plural, usd } from './format';
+import { HOSTED_LEVELS } from './hosted-level';
 
 /** What we say of the Claude key's state, after its last 4. */
 export const KEY_STATES: Record<ContributeCredential['state'], string> = {
@@ -34,6 +37,25 @@ export const budgetSummaryOf = (settings: ContributeSettings, spend?: Contribute
   ]
     .filter(Boolean)
     .join(' · ');
+
+/**
+ * The level row: the level, then when the agent starts its next issue by itself ("It starts the next issue by itself ·
+ * Next issue: in about 2 hours"), or with nothing to say of the next issue what the level does. Autopilot chosen and
+ * then locked again says it works as the level above. While contributing is paused the row says so, instead of what
+ * the level would do.
+ */
+export function levelSummaryOf(
+  level: ContributeHostedLevel,
+  autopilot: Pick<ContributeAutopilot, 'unlocked'> | null | undefined,
+  nextIssue: string | null,
+  paused = false,
+): string {
+  const { title, text } = HOSTED_LEVELS.find((card) => card.level === level) ?? HOSTED_LEVELS[0];
+  const name =
+    level === 'AUTOPILOT' && autopilot && !autopilot.unlocked ? `${title}, locked: it works as the level above` : title;
+  if (paused) return `${name} · contributing is paused`;
+  return nextIssue ? `${name} · ${nextIssue}` : name === title ? `${title}. ${text}` : name;
+}
 
 /** The Model and effort row: "Claude Sonnet 5.5, medium effort". */
 export const modelSummaryOf = (settings: ContributeSettings) =>

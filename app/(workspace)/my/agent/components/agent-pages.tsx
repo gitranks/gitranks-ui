@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { loadSettingsView } from '@/app/(workspace)/my/settings/components/settings-view';
 import { KeyPanel } from '@/components/workspace/agent/access-section';
 import { ConnectScreen } from '@/components/workspace/agent/connect-view';
+import { HostedAgentControl } from '@/components/workspace/agent/hosted-agent-control';
 import { KeySaved } from '@/components/workspace/agent/key-saved';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
 import { Panel, PanelTitle } from '@/components/workspace/primitives';
@@ -12,8 +13,13 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsPageHead } from '@/components/workspace/settings-rows';
-import { loadContribute, loadContributeSetupState, loadProfileLanguages } from '@/lib/workspace/contribute.data';
-import type { ContributeView } from '@/lib/workspace/contribute.types';
+import {
+  loadContribute,
+  loadContributeSetupState,
+  loadProfileLanguages,
+  loadScheduleCounts,
+} from '@/lib/workspace/contribute.data';
+import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, contributeNoticesOf, isOwnAgentOnly, settingsOf } from '@/lib/workspace/contribute-state';
 import { signsOf, signTargetOf } from '@/lib/workspace/gate';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
@@ -89,6 +95,55 @@ export function FormSettingsScreen({ page, view }: { page: AgentFormPage; view: 
         <NoSettingsPanel view={view} page={page} />
       )}
       {page === 'model' ? <SettingsAnchors only={['prs']} /> : <ScrollToHash />}
+    </>
+  );
+}
+
+export async function LevelView() {
+  const [view, counts] = await Promise.all([loadSettingsView(), loadScheduleCounts()]);
+  return <LevelScreen view={view} counts={counts} now={new Date()} />;
+}
+
+/**
+ * How much the hosted agent does by itself: its three levels, Autopilot the last (`#autopilot`), with when it starts
+ * its next issue. Before a key there is nothing to set, and the page says what brings the levels.
+ */
+export function LevelScreen({
+  view,
+  counts,
+  now,
+}: {
+  view: ContributeView;
+  /** The pull requests open or on their way, against the limit; `undefined` when not answered. */
+  counts?: ContributeScheduleCounts;
+  now: Date;
+}) {
+  return (
+    <>
+      <SettingsPageHead
+        title="How much it does by itself"
+        text="What the hosted agent starts and sends without you."
+        back="agent"
+      />
+      <PageNotices view={view} />
+      {claudeKeyOf(view) && view.contributor && settingsOf(view) ? (
+        <HostedAgentControl view={view} counts={counts} now={now} />
+      ) : (
+        <Panel>
+          <PanelTitle
+            title="The hosted agent's levels"
+            text={
+              isOwnAgentOnly(view)
+                ? 'Your own agent starts an issue when you ask it to. The levels come with a Claude key, if you connect one for hosted attempts.'
+                : 'They come once a key is connected: you start each issue until you choose otherwise.'
+            }
+          />
+          <Link href={WORKSPACE_PATHS.agentKey} prefetch={false} className="text-sm font-semibold text-link">
+            Connect your Claude key →
+          </Link>
+        </Panel>
+      )}
+      <ScrollToHash />
     </>
   );
 }

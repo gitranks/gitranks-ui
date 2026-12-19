@@ -357,7 +357,8 @@ describe('the old anchors', () => {
   });
 
   it.each([
-    ['#pause', '/my/agent#hosted-level'],
+    ['#pause', '/my/agent/level'],
+    ['#autopilot', '/my/agent/level#autopilot'],
     ['#prs', '/my/settings/pull-requests'],
     ['#more-limits', '/my/agent/budget#more-limits'],
     ['#ignored', '/my/settings/work#ignored'],

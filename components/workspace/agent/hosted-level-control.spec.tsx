@@ -58,7 +58,7 @@ const checked = (html: string) =>
 describe("the hosted agent's levels", () => {
   it('draws the three levels in order, the stored one selected, under one title', () => {
     const { html, plain } = render(viewOf('MANUAL'));
-    expect(plain).toContain('How much it does by itself Each level includes the one before it.');
+    expect(plain).toContain('Choose a level Each level includes the one before it.');
     expect(plain).toMatch(
       /You start each issue Nothing runs until you press Start on an issue\. .*It starts the next issue by itself Paced across your budget\. You review every change before it goes out\. .*Autopilot .*It also submits the pull request, for changes the hosted agent made\. How autopilot works/,
     );

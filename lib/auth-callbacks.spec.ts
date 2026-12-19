@@ -2,14 +2,16 @@ import type { Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { jar, currentSessionToken, lightSignInSession } = vi.hoisted(() => ({
+const { jar, currentSessionToken, lightSignInSession, githubSignedIn } = vi.hoisted(() => ({
   jar: { get: vi.fn(), set: vi.fn() },
   currentSessionToken: vi.fn(),
   lightSignInSession: vi.fn(),
+  githubSignedIn: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => jar }));
 vi.mock('./workspace/session-token', () => ({ currentSessionToken }));
+vi.mock('./auth/http-adapter', () => ({ githubSignedIn }));
 vi.mock('./auth/light-sign-in', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./auth/light-sign-in')>();
   return { ...actual, lightSignInSession: lightSignInSession.mockImplementation(actual.lightSignInSession) };
@@ -38,6 +40,8 @@ describe('the Auth.js callbacks', () => {
     currentSessionToken.mockReset();
     currentSessionToken.mockResolvedValue(null);
     lightSignInSession.mockClear();
+    githubSignedIn.mockReset();
+    githubSignedIn.mockResolvedValue(undefined);
     // GitHub's email list, refused unless a test says otherwise: no spec reaches the network.
     vi.stubGlobal(
       'fetch',
@@ -187,6 +191,43 @@ describe('the Auth.js callbacks', () => {
   describe('with the sign-in store keeping the GitHub tokens', () => {
     const session = (token: JWT) =>
       callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token }) as Promise<Session>;
+
+    it("sends the token sign-in's tokens, node id and login to the store before the session is made", async () => {
+      const signIn = signInWith('github');
+      await callbacks.jwt(signIn);
+
+      expect(githubSignedIn).toHaveBeenCalledOnce();
+      expect(githubSignedIn).toHaveBeenCalledWith(signIn.account, signIn.profile);
+    });
+
+    it('fails the sign-in when the store does not take them, rather than leaving the row stale', async () => {
+      githubSignedIn.mockRejectedValueOnce(new Error('sign-in store: PUT answered 503'));
+      await expect(callbacks.jwt(signInWith('github'))).rejects.toThrow('answered 503');
+    });
+
+    it('sends nothing to the store for the light sign-in, the grant, or a later read', async () => {
+      await callbacks.jwt(signInWith('github-basic'));
+      currentSessionToken.mockResolvedValueOnce({ sub: 'user-1' });
+      await callbacks.jwt(signInWith('github-contribute'));
+      await callbacks.jwt({ token: { ...fresh(), githubLogin: 'octocat', authMode: 'token' } });
+
+      expect(githubSignedIn).not.toHaveBeenCalled();
+    });
+
+    it("keeps the maintainers page's token across later reads, and never gives it to the browser", async () => {
+      const token = withMaintainerToken(
+        { ...fresh(), githubLogin: 'octocat', authMode: 'token', access_token: 'ghu_old', expires_at: 1 },
+        TOKEN,
+        undefined,
+        Date.now(),
+      );
+
+      const read = await callbacks.jwt({ token });
+
+      expect(read).toMatchObject({ maintainerToken: TOKEN, authMode: 'token' });
+      expect(read.access_token).toBeUndefined();
+      expect(JSON.stringify(await session(read))).not.toContain(TOKEN);
+    });
 
     it('keeps no GitHub token in the session after the token sign-in', async () => {
       const token = await callbacks.jwt(signInWith('github'));

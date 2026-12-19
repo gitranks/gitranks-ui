@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 
+import { githubSignedIn } from './auth/http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './auth/light-sign-in';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER } from './auth-providers';
 import { verifiedEmailOf } from './follow/verified-email';
@@ -61,7 +62,9 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
         return { ...signedIn, verifiedEmail };
       }
 
-      // The sign-in store keeps the tokens (the sign-in event sends them); the session holds none, as the light one.
+      // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
+      // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
+      await githubSignedIn(account, profile);
       return withoutGithubTokens({
         ...token,
         verifiedEmail,

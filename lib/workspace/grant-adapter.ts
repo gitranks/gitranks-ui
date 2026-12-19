@@ -13,9 +13,8 @@ type ReadSession = () => Promise<JWT | null>;
 
 /**
  * The adapter with the GitHub grant's rows. The grant never finds a user, so each time it is given it is linked to
- * the signed-in user: the row goes to the sign-in store as Auth.js gave it, with the signed-in person's GitHub login,
- * and the store seals its tokens and replaces the user's older grant rows in the same call (a failed link keeps the
- * old row).
+ * the signed-in user (the session's own, never another): the row goes to the sign-in store as Auth.js gave it, with
+ * the signed-in person's GitHub login.
  */
 export function withContributeGrant(adapter: Adapter, readSession: ReadSession): Adapter {
   return {
@@ -27,7 +26,13 @@ export function withContributeGrant(adapter: Adapter, readSession: ReadSession):
         await adapter.linkAccount?.(account);
         return;
       }
-      const githubLogin = (await readSession())?.githubLogin;
+      const session = await readSession();
+      // Only to the signed-in user: a user lookup that failed reads as signed out, and Auth.js would then link the grant
+      // to a user it just made.
+      if (!session?.sub || account.userId !== session.sub) {
+        throw new Error('The GitHub grant is linked to the signed-in user only');
+      }
+      const githubLogin = session.githubLogin;
       await adapter.linkAccount?.({ ...account, ...(githubLogin ? { githubLogin } : {}) });
     },
   };

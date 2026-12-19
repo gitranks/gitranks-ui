@@ -43,15 +43,14 @@ describe('Auth.js over the sign-in store', () => {
     expect(store.adapter.getUserByAccount).toHaveBeenCalledOnce();
   });
 
-  it("hands the token sign-in's event its fresh tokens, and nothing for the light sign-in", async () => {
+  it("leaves the token sign-in's tokens to the jwt callback, sending nothing from the event", async () => {
     const account = { provider: 'github', type: 'oauth' as const, providerAccountId: '583231', access_token: 'gho_t' };
     const profile = { login: 'octocat', node_id: 'MDQ6VXNlcjU4MzIzMQ==' };
 
     await config.events?.signIn?.({ account, profile } as never);
     await config.events?.signIn?.({ account: { ...account, provider: 'github-basic' }, profile } as never);
 
-    expect(store.githubSignedIn).toHaveBeenCalledOnce();
-    expect(store.githubSignedIn).toHaveBeenCalledWith(account, profile);
+    expect(store.githubSignedIn).not.toHaveBeenCalled();
   });
 
   it('keeps JWT sessions and never turns the debug log on', () => {

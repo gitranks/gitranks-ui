@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth';
 
 import authConfig from './auth.config';
-import { githubSignedIn, httpAdapter } from './lib/auth/http-adapter';
+import { httpAdapter } from './lib/auth/http-adapter';
 import { createAuthCallbacks } from './lib/auth-callbacks';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth-providers';
 import { askFirstFetch } from './lib/workspace/first-fetch';
@@ -32,10 +32,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         void askFirstFetch(profile?.login as string | undefined, profile?.email);
       }
 
-      // Only the token sign-in's account row carries what refreshes run on: its fresh tokens go to the store.
-      if (account?.provider === TOKEN_PROVIDER) {
-        await githubSignedIn(account, profile);
-      }
+      // The token sign-in's tokens go to the store from the `jwt` callback (`lib/auth-callbacks.ts`), where a failure
+      // fails the sign-in: Auth.js only logs an event's.
     },
   },
   callbacks: createAuthCallbacks(),

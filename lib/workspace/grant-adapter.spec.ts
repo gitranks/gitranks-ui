@@ -83,7 +83,7 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
     });
   });
 
-  it('sends the row as Auth.js gave it, with the signed-in login: the store seals it and replaces older rows', async () => {
+  it('sends the row as Auth.js gave it, with the signed-in login, and nothing else', async () => {
     const account = grantAccount({ refresh_token: REFRESH, expires_at: 1_793_000_000 });
     await adapter.linkAccount?.(account);
 
@@ -95,6 +95,17 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
   it('fails the link the store refuses', async () => {
     base.linkAccount.mockRejectedValueOnce(new Error('sign-in store: POST /signin/accounts answered 400'));
     await expect(adapter.linkAccount?.(grantAccount())).rejects.toThrow('answered 400');
+  });
+
+  it.each([
+    ['another user', { ...SESSION, sub: 'user-9' }],
+    ['no session', null],
+    ['a session without its user', { githubLogin: 'OctoCat' }],
+  ])("refuses to link the grant to a user that is not the session's own: %s", async (_, session) => {
+    readSession.mockResolvedValue(session);
+
+    await expect(adapter.linkAccount?.(grantAccount())).rejects.toThrow(/signed-in user only/);
+    expect(base.linkAccount).not.toHaveBeenCalled();
   });
 
   it('leaves the other sign-ins to the adapter as they were', async () => {

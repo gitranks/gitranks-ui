@@ -5,6 +5,7 @@ vi.mock('server-only', () => ({}));
 /** A fresh module: nothing kept from another test's answer. */
 const load = async () => {
   vi.resetModules();
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for('gitranks-ui.grantAvailability')];
   return (await import('./grant-availability')).isGrantAvailable;
 };
 
@@ -23,7 +24,27 @@ describe('isGrantAvailable', () => {
       now = 1_000_000;
     });
 
-    it('is asked, and the app id and secret are still needed here', async () => {
+    it('reads the app id and secret from the env it is given', async () => {
+      vi.stubEnv('AUTH_GITHUB_CONTRIBUTE_ID', 'id');
+      vi.stubEnv('AUTH_GITHUB_CONTRIBUTE_SECRET', 'secret');
+      const isGrantAvailable = await load();
+      const ask = vi.fn(async () => true);
+
+      expect(await isGrantAvailable({}, ask, clock)).toBe(false);
+      expect(ask).not.toHaveBeenCalled();
+    });
+
+    it('keeps the answer on the process, shared by every copy of the module', async () => {
+      const ask = vi.fn(async () => true);
+      expect(await (await load())(APP, ask, clock)).toBe(true);
+
+      vi.resetModules();
+      const again = (await import('./grant-availability')).isGrantAvailable;
+      expect(await again(APP, ask, clock)).toBe(true);
+      expect(ask).toHaveBeenCalledOnce();
+    });
+
+    it('asks the sign-in store, and still needs the app id and secret here', async () => {
       const isGrantAvailable = await load();
       const ask = vi.fn(async () => true);
 

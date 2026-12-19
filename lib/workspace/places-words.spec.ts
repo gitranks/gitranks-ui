@@ -58,8 +58,15 @@ describe('the words for a full limit of attempts at a time (shared places)', () 
     };
     expect(placesWordsOf(places)?.allow).toBeNull();
     expect(sentence(places)).toBe(
-      'Your agents are working on 3 issues, the most at a time. The hosted agent on acme/widgets#7 and kite/router#88, your own agent on nova-db/nova#312. This one can start when one of them ends.',
+      'Your hosted agent is working on acme/widgets#7 and kite/router#88, and your own agent on nova-db/nova#312. You run 3 issues at a time, the most, across both agents. You can start it when one of them ends.',
     );
+  });
+
+  it('a limit lowered under the runs going: one more than the places held, none past the most', () => {
+    const two = [hosted('A_7', 'acme/widgets', 7), own('A_312', 'nova-db/nova', 312, 'Codex')];
+    expect(placesWordsOf({ holders: two, limit: 1, most: 3 })?.allow).toBe(3);
+    const three = [...two, hosted('A_88', 'kite/router', 88)];
+    expect(placesWordsOf({ holders: three, limit: 1, most: 3 })?.allow).toBeNull();
   });
 
   it('none named: no words, the page says the limit alone', () => {

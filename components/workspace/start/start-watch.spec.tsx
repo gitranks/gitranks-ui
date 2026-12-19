@@ -223,6 +223,26 @@ describe('the Start page, waiting for the agent', () => {
     expect(actions.readStartPageIssue).not.toHaveBeenCalled();
   });
 
+  it('saved, but the read after it does not go through: the button stays off and Check again reads it', async () => {
+    const places = {
+      holders: [{ id: 'A_7', repo: 'acme/widgets', number: 7, agent: 'HOSTED' as const, agentName: null }],
+      limit: 1,
+      most: 3,
+    };
+    const full = startViewOf({ refusal: 'LIMIT_REACHED', limit: 'attempts_at_a_time', places });
+    settings.saveContributeSettings.mockResolvedValue({ ok: true, data: { attemptsAtATime: 2 } });
+    actions.readStartPageIssue.mockResolvedValueOnce({ ok: false, error: 'FAILED' });
+    await mount('fix', startPageViewOf({ issue: full }));
+    const button = (label: string) => [...container.querySelectorAll('button')].find((b) => b.textContent === label);
+    await act(async () => button('Allow 2 at a time')?.click());
+    expect(button('Allow 2 at a time')?.getAttribute('aria-disabled')).toBe('true');
+    expect(container.textContent).toContain('Saved: 2 at a time.');
+    await act(async () => button('Check again')?.click());
+    expect(actions.readStartPageIssue).toHaveBeenCalledTimes(2);
+    expect(stage()).toBe('waiting');
+    expect(container.textContent).toContain('A place is free now: this one can start.');
+  });
+
   it('in lesson mode, stops waiting once the agent opened a regular pull request for the issue', async () => {
     actions.readStartPageAttempt.mockResolvedValue({ ok: true, data: fixAttemptOf('PR_OPEN') });
     await mount('lesson');

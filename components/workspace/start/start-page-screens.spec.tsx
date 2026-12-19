@@ -155,7 +155,9 @@ describe('the Start page, Fix it', () => {
       allow: { saving: false, saved: 2, failed: null, kept: words, onAllow: vi.fn() },
     });
     expect(saved.html).toContain('data-places-saved=""');
-    expect(saved.html).toMatch(/<button[^>]*disabled=""[^>]*>Allow 2 at a time/);
+    expect(saved.html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Allow 2 at a time/);
+    expect(saved.plain).toContain('A place is free now: this one can start.');
+    expect(saved.html).not.toContain('data-start-refusal');
     expect(saved.plain.replaceAll(' .', '.')).toContain('Saved: 2 at a time. You can change it in Settings.');
     expect(saved.plain).toContain('2 · ');
   });

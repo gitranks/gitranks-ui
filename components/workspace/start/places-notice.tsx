@@ -1,6 +1,5 @@
 'use client';
 
-import { LoaderCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -34,30 +33,64 @@ function Parts({ parts }: { parts: PlacesPart[] }) {
   );
 }
 
+const settingsLink = (
+  <Link href={WORKSPACE_ANCHORS.attemptsRow} prefetch={false} className={textLink}>
+    Settings
+  </Link>
+);
+
 /**
  * Every place of the attempts at a time is taken: who holds each, that both agents share them, and one more place to
- * allow. The button stays where it is once saved, off, and the status comes under the buttons.
+ * allow. Saving changes the notice in place: the button stays where it is, off, and the status line under the buttons
+ * says what happened. `kept`: the issue was read again with a place free, and the notice says so. A save whose new
+ * read still finds the old answer offers to read it again (`onCheckAgain`).
  */
-export function PlacesNotice({ words, allow, code }: { words: PlacesWords; allow?: PlacesAllow; code: string }) {
+export function PlacesNotice({
+  words,
+  allow,
+  code,
+  kept = false,
+  onCheckAgain,
+  checking = false,
+}: {
+  words: PlacesWords;
+  allow?: PlacesAllow;
+  /** The API's refusal, marked on the block; none once a place is free. */
+  code?: string;
+  kept?: boolean;
+  onCheckAgain?: () => void;
+  checking?: boolean;
+}) {
   const next = words.allow;
-  const saved = !!allow && next !== null && allow.saved === next;
+  const saved = allow?.saved ?? null;
+  // The limit this notice offers is already saved: its button stays off.
+  const done = saved !== null && next !== null && saved >= next;
+  const off = kept || done || !!allow?.saving;
+  // Saved, but the page still has the answer from before it: a read that did not go through.
+  const stale = !kept && done;
   return (
     <div
-      role="status"
-      data-start-refusal={code}
-      data-places-saved={saved ? '' : undefined}
+      data-start-refusal={code || undefined}
+      data-places-saved={saved !== null ? '' : undefined}
       className="flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3"
     >
       <p className="max-w-prose text-sm">
         <span className="font-semibold">
           <Parts parts={words.lead} />
         </span>{' '}
-        <Parts parts={words.rest} />
+        {kept ? 'A place is free now: this one can start.' : <Parts parts={words.rest} />}
       </p>
       <div className="flex flex-wrap gap-2">
         {next === null ? null : allow ? (
-          <Button size="sm" disabled={allow.saving || saved} onClick={() => allow.onAllow(words)}>
-            {allow.saving ? <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" /> : null}
+          <Button
+            size="sm"
+            aria-disabled={off}
+            data-off={off ? '' : undefined}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            onClick={() => {
+              if (!off) allow.onAllow(words);
+            }}
+          >
             Allow {next} at a time
           </Button>
         ) : (
@@ -73,18 +106,24 @@ export function PlacesNotice({ words, allow, code }: { words: PlacesWords; allow
           </Link>
         </Button>
       </div>
-      {saved ? (
-        <p className="text-sm text-muted-foreground" data-places-status="">
-          Saved: {next} at a time. You can change it in{' '}
-          <Link href={WORKSPACE_ANCHORS.attemptsRow} prefetch={false} className={textLink}>
-            Settings
-          </Link>
-          .
-        </p>
-      ) : allow?.failed ? (
-        <p className="text-sm text-destructive" data-places-status="">
-          {allow.failed}
-        </p>
+      {/* One live region, always there: only its words change. */}
+      <p role="status" className="text-sm empty:hidden" data-places-status="">
+        {allow?.saving ? (
+          'Saving…'
+        ) : allow?.failed ? (
+          <span className="text-destructive">
+            {allow.failed} You can change it in {settingsLink}.
+          </span>
+        ) : saved !== null ? (
+          <span className="text-muted-foreground">
+            Saved: {saved} at a time. You can change it in {settingsLink}.
+          </span>
+        ) : null}
+      </p>
+      {stale && onCheckAgain && !checking ? (
+        <Button size="sm" variant="outline" className="self-start" onClick={onCheckAgain}>
+          Check again
+        </Button>
       ) : null}
     </div>
   );

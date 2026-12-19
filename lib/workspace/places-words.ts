@@ -61,44 +61,30 @@ const limitText = (limit: number) =>
     ? 'You run 1 issue at a time, and both agents share it.'
     : `You run ${limit} issues at a time across both agents.`;
 
-/** The words for `places`; null when no holder is named (the page then says the limit alone). */
+/**
+ * The words for `places`; null when no holder is named (the page then says the limit alone). The next limit to allow
+ * is one more than the places held, which can outnumber the limit (a setting lowered under the runs going); none past
+ * the most the setting takes.
+ */
 export function placesWordsOf(places: Places | null | undefined): PlacesWords | null {
   if (!places?.holders.length) return null;
   const { holders, limit, most } = places;
-  const runs = runsOf(holders);
-  if (limit >= most) {
-    const groups = groupsOf(holders, 'the hosted agent');
-    return {
-      lead: [`Your agents are working on ${limit} issues, the most at a time.`],
-      rest: [
-        ...groups.flatMap((group, index) => [
-          index === 0 ? capitalized(group.who) : `, ${group.who}`,
-          ' on ',
-          ...refsOf(group.holders),
-        ]),
-        '. This one can start when one of them ends.',
-      ],
-      allow: null,
-      runs,
-    };
-  }
-  const allow = limit + 1;
-  const groups = groupsOf(holders, 'your hosted agent');
-  return {
-    lead: [
-      ...groups.flatMap((group, index) =>
-        index === 0
-          ? [`${capitalized(group.who)} is working on `, ...refsOf(group.holders)]
-          : [`, and ${group.who} on `, ...refsOf(group.holders)],
-      ),
-      '.',
-    ],
-    rest: [
-      `${limitText(limit)} Allow ${allow} to start this one now, or start it when ${holders.length === 1 ? 'that run' : 'one of them'} ends.`,
-    ],
-    allow,
-    runs,
-  };
+  const next = Math.max(limit, holders.length) + 1;
+  const allow = next <= most ? next : null;
+  const ends = `start it when ${holders.length === 1 ? 'that run' : 'one of them'} ends`;
+  const lead: PlacesPart[] = [
+    ...groupsOf(holders, 'your hosted agent').flatMap((group, index) =>
+      index === 0
+        ? [`${capitalized(group.who)} is working on `, ...refsOf(group.holders)]
+        : [`, and ${group.who} on `, ...refsOf(group.holders)],
+    ),
+    '.',
+  ];
+  const rest =
+    allow === null
+      ? `You run ${limit} issues at a time, the most, across both agents. You can ${ends}.`
+      : `${limitText(limit)} Allow ${allow} to start this one now, or ${ends}.`;
+  return { lead, rest: [rest], allow, runs: runsOf(holders) };
 }
 
 /** The parts as plain text, for a line with no links of its own. */

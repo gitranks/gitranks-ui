@@ -231,6 +231,8 @@ export function StartPageScreen({
   const id = useId();
   const words = WORDS[mode];
   const refusal = issue ? startRefusalOf(issue, back) : null;
+  // Every place taken, or a place just allowed here and now free: the notice that names the places.
+  const places = refusal?.kind === 'places' ? refusal.words : !refusal && allow?.saved != null ? allow.kept : null;
   const open = issue ? startStepsOpen(issue) : true;
   const agent = agentNameOf(connection?.client);
   const waits = !!issue && open && (!!connection || !!fix);
@@ -429,11 +431,18 @@ export function StartPageScreen({
 
       <IssueCard issueRef={issueRef} mode={mode} issue={issue} card={given} />
 
-      {refusal ? (
+      {places ? (
+        // The places' notice in one place, before a save and after it: it changes in place.
+        <PlacesNotice
+          words={places}
+          allow={allow}
+          code={refusal ? (issue?.start.refusal ?? '') : undefined}
+          kept={!refusal}
+          onCheckAgain={onCheckAgain}
+          checking={checking}
+        />
+      ) : refusal ? (
         <StartRefusal copy={refusal} code={issue?.start.refusal ?? ''} allow={allow} />
-      ) : allow?.saved && allow.kept ? (
-        // A place allowed here: the notice stays as it was, its button off and the status under it.
-        <PlacesNotice words={allow.kept} allow={allow} code="" />
       ) : null}
 
       {firstSection}

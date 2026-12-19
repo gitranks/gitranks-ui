@@ -133,6 +133,22 @@ describe("an issue row's hosted Start", () => {
     expect(container.textContent).toContain("You've started as many issues as one day allows.");
   });
 
+  it('every place taken: names who holds them, with a link to allow one more in Settings', async () => {
+    const places = {
+      holders: [{ id: 'A_7', repo: 'acme/widgets', number: 7, agent: 'OWN' as const, agentName: 'Claude Code' }],
+      limit: 1,
+      most: 3,
+    };
+    issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'AGENT_BUSY', value: 1, places }) });
+    await render(row());
+    await press(startOf('I_1'));
+    expect(container.textContent).toContain(
+      'Claude Code is working on acme/widgets#7. You run 1 issue at a time, and both agents share it.',
+    );
+    const allow = [...container.querySelectorAll('a')].find((a) => a.textContent?.includes('Allow 2 at a time'));
+    expect(allow?.getAttribute('href')).toBe('/my/settings/pull-requests#attempts');
+  });
+
   it('says a refusal where the focus was, tells the page, and keeps Try again in place while it is sent again', async () => {
     const onRefused = vi.fn();
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'CLAIM_PENDING' }) });

@@ -170,6 +170,17 @@ function LiveStartPage({
     if (result?.ok) onAttempt(result.data);
   }, [repo, number, onAttempt]);
 
+  // Each new read of the issue: a failed save's words go, and a save the read undoes (the limit set lower since, in
+  // another tab) is forgotten.
+  useEffect(() => {
+    setAllowed((now) => {
+      if (!now) return now;
+      const limit = issue.start.places?.limit;
+      if (typeof limit === 'number' && now.saved !== null && limit < now.saved) return null;
+      return now.failed ? { ...now, failed: null } : now;
+    });
+  }, [issue]);
+
   // One more place, saved at once (attempts at a time, shared by both agents); the issue is then asked again.
   const onAllow = useCallback(
     (words: PlacesWords) => {
@@ -261,7 +272,7 @@ function LiveStartPage({
   );
 }
 
-/** The words for a save of one more place that did not go through. */
+/** The words for a save of one more place that did not go through; the notice adds where else to change it. */
 function placesSaveErrorOf(result: { ok: false; error: ContributeErrorCode; message?: string } | null): string {
-  return `${contributeErrorMessage(result?.error ?? 'FAILED', result?.message)} You can change it in Settings.`;
+  return contributeErrorMessage(result?.error ?? 'FAILED', result?.message);
 }

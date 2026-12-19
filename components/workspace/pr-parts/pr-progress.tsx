@@ -91,7 +91,7 @@ export function PullRequestProgressBlock({
             <code className="block font-mono text-sm break-words" data-doing="">
               {progress.doing.text}
             </code>
-            <span className="text-muted-foreground">read {relativeLabel(progress.doing.at, clock)}</span>
+            <span className="text-muted-foreground">since {relativeLabel(progress.doing.at, clock)}</span>
           </Row>
         ) : null}
         <Row label="Time">

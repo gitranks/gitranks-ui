@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import type { Adapter, AdapterAccount } from 'next-auth/adapters';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('server-only', () => ({}));
+
 import { GRANT_REFUSED_PATH, GRANT_UNAVAILABLE_PATH, grantSignInAllowed, withContributeGrant } from './grant-adapter';
 import * as api from '@/lib/contribute/__fixtures__/api-grant-seal';
 
@@ -31,13 +33,15 @@ const base = {
     return { ...account, ...STORED } as AdapterAccount;
   }),
   unlinkAccount: vi.fn(),
+  createUser: vi.fn(async (user: { id: string }) => ({ ...user, id: 'user-new', email: 'x', emailVerified: null })),
+  deleteUser: vi.fn(async () => undefined),
 } satisfies Partial<Adapter>;
 
 const readSession = vi.fn();
 const removeOtherGrants = vi.fn(async () => {
   calls.push('remove others');
 });
-const adapter = withContributeGrant(base as Adapter, readSession, removeOtherGrants);
+const adapter = withContributeGrant(base as Adapter, readSession, { kind: 'mongo', removeOtherGrants });
 
 const providerScopeOf = async (env: Record<string, string>) => {
   vi.resetModules();
@@ -57,6 +61,8 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
     base.linkAccount.mockClear();
     base.unlinkAccount.mockClear();
     base.getUserByAccount.mockClear();
+    base.createUser.mockClear();
+    base.deleteUser.mockReset();
     removeOtherGrants.mockClear();
     readSession.mockReset();
     readSession.mockResolvedValue(SESSION);
@@ -157,5 +163,99 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
 
     expect(base.linkAccount).toHaveBeenCalledWith(identity);
     expect(removeOtherGrants).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['another user', { ...SESSION, sub: 'user-9' }],
+    ['no session', null],
+    ['a session without its user', { githubLogin: 'OctoCat' }],
+  ])("refuses to link the grant to a user that is not the session's own: %s", async (_, session) => {
+    readSession.mockResolvedValue(session);
+
+    await expect(adapter.linkAccount?.(grantAccount())).rejects.toThrow(/signed-in user only/);
+    expect(base.linkAccount).not.toHaveBeenCalled();
+    expect(removeOtherGrants).not.toHaveBeenCalled();
+  });
+
+  describe("a refused grant's user", () => {
+    const newUser = { id: 'auth-js-made-this', email: 'octo@example.com', emailVerified: null };
+
+    it('is deleted when Auth.js made it for this sign-in, so no user is left without an account', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const made = await adapter.createUser?.(newUser);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: made!.id }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).toHaveBeenCalledExactlyOnceWith('user-new');
+      expect(base.linkAccount).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('is kept, its id logged, when this sign-in did not make it', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-9' }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('user-9'));
+      error.mockRestore();
+    });
+
+    it('is kept once another sign-in row was linked to it', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await adapter.createUser?.(newUser);
+      await adapter.linkAccount?.(grantAccount({ provider: 'github', userId: 'user-new' }));
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-new' }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('still refuses the grant when the delete fails', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      base.deleteUser.mockRejectedValueOnce(new Error('down'));
+      await adapter.createUser?.(newUser);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-new' }))).rejects.toThrow(/signed-in user only/);
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('was not deleted'));
+      error.mockRestore();
+    });
+  });
+
+  describe('with the sign-in store (AUTH_STORE=http)', () => {
+    const httpAdapter = withContributeGrant(base as Adapter, readSession, { kind: 'http' });
+
+    it('sends the row as Auth.js gave it, with the signed-in login, and nothing else', async () => {
+      const account = grantAccount({ refresh_token: REFRESH, expires_at: 1_793_000_000 });
+      await httpAdapter.linkAccount?.(account);
+
+      expect(base.linkAccount).toHaveBeenCalledWith({ ...account, githubLogin: 'OctoCat' });
+      expect(removeOtherGrants).not.toHaveBeenCalled();
+    });
+
+    it('needs no key ring here', async () => {
+      delete process.env.CONTRIBUTE_GRANT_SEAL_KEYS;
+      await httpAdapter.linkAccount?.(grantAccount());
+      expect(base.linkAccount).toHaveBeenCalledOnce();
+    });
+
+    it('still never finds a user for the grant', async () => {
+      expect(
+        await httpAdapter.getUserByAccount?.({ provider: 'github-contribute', providerAccountId: '583231' }),
+      ).toBeNull();
+      expect(base.getUserByAccount).not.toHaveBeenCalled();
+    });
+
+    it("refuses a user that is not the session's own, as a lookup that failed would make", async () => {
+      readSession.mockResolvedValue({ ...SESSION, sub: 'user-9' });
+      await expect(httpAdapter.linkAccount?.(grantAccount())).rejects.toThrow(/signed-in user only/);
+      expect(base.linkAccount).not.toHaveBeenCalled();
+    });
+
+    it('waits for an availability read that is asynchronous', async () => {
+      expect(await grantSignInAllowed({ login: 'octocat' }, readSession, async () => false)).toBe(
+        GRANT_UNAVAILABLE_PATH,
+      );
+      expect(await grantSignInAllowed({ login: 'octocat' }, readSession, async () => true)).toBe(true);
+    });
   });
 });

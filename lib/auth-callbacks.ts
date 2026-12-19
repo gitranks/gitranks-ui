@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 
+import { githubSignedIn } from './auth/http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './auth/light-sign-in';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 import { verifiedEmailOf } from './follow/verified-email';
@@ -13,14 +14,24 @@ export type AuthAccounts = {
 };
 
 /**
+ * Where sign-ins are kept (`AUTH_STORE`). `http`: the token sign-in's tokens go to the sign-in store, and the session
+ * keeps none. `mongo`: the session keeps them and refreshes them here, writing `accounts`.
+ */
+export type CallbackStore = { kind: 'http' } | { kind: 'mongo'; accounts: () => Promise<AuthAccounts> };
+
+/** The GitHub tokens a token sign-in's session held, left out: what the session keeps with `AUTH_STORE=http`. */
+const withoutGithubTokens = (token: JWT): JWT => ({
+  ...token,
+  access_token: undefined,
+  expires_at: undefined,
+  refresh_token: undefined,
+});
+
+/**
  * Auth.js's callbacks for `auth.ts`: who may sign in, what the session token keeps, and what the browser is given.
  * Kept here, apart from the adapter and its store, so they can be tested on their own.
  */
-export const createAuthCallbacks = ({
-  accounts,
-}: {
-  accounts: () => Promise<AuthAccounts>;
-}): NonNullable<NextAuthConfig['callbacks']> => ({
+export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthConfig['callbacks']> => ({
   // Pull request access is linked to the signed-in user, never a way in.
   signIn: ({ account, profile }) =>
     account?.provider === CONTRIBUTE_PROVIDER ? grantSignInAllowed(profile, currentSessionToken) : true,
@@ -62,6 +73,18 @@ export const createAuthCallbacks = ({
         return { ...signedIn, verifiedEmail };
       }
 
+      if (store.kind === 'http') {
+        // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
+        // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
+        if (account.provider === TOKEN_PROVIDER) await githubSignedIn(account, profile);
+        return withoutGithubTokens({
+          ...token,
+          verifiedEmail,
+          githubLogin: profile.login as string,
+          authMode: 'token',
+        });
+      }
+
       // First-time login, save the `access_token`, its expiry and the `refresh_token`
       return {
         ...token,
@@ -73,6 +96,13 @@ export const createAuthCallbacks = ({
         authMode: 'token',
       };
     } else if (authModeOf(token) === 'identity') {
+      return token;
+    } else if (store.kind === 'http') {
+      // A session from before keeps its token sign-in: the mode is stamped before the tokens go, since a session with
+      // neither reads as the light sign-in (`authModeOf`). Nothing is refreshed here.
+      return withoutGithubTokens({ ...token, authMode: 'token' });
+    } else if (!token.access_token && !token.refresh_token) {
+      // A token session made on the `http` store holds no token: back on `mongo` it runs without one, never refreshed.
       return token;
     } else if (Date.now() < (token.expires_at as number) * 1000) {
       // Subsequent logins, but the `access_token` is still valid
@@ -117,7 +147,7 @@ export const createAuthCallbacks = ({
         refresh_token: newTokens.refresh_token,
       };
 
-      await (await accounts()).updateOne(
+      await (await store.accounts()).updateOne(
         { githubLogin: token.githubLogin, provider: TOKEN_PROVIDER },
         { $set: newData },
       );

@@ -1,9 +1,10 @@
 import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { signedFetch, revalidateTag, current, collections } = vi.hoisted(() => ({
+const { signedFetch, deleteSignInUser, revalidateTag, current, collections } = vi.hoisted(() => ({
   signedFetch: vi.fn(),
+  deleteSignInUser: vi.fn(),
   revalidateTag: vi.fn(),
   current: { session: null as Session | null },
   collections: {
@@ -20,7 +21,9 @@ vi.mock('@/auth', () => ({
     return handler(req);
   },
 }));
+vi.mock('server-only', () => ({}));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
+vi.mock('@/lib/auth/http-adapter', () => ({ deleteSignInUser }));
 vi.mock('next/cache', () => ({ revalidateTag }));
 vi.mock('@/lib/mongo-client', () => ({
   default: Promise.resolve({ db: () => ({ collection: (name: 'accounts' | 'users') => collections[name] }) }),
@@ -54,6 +57,7 @@ const upstream = (status: number, body: unknown) =>
 describe('data removal route', () => {
   beforeEach(() => {
     signedFetch.mockReset();
+    deleteSignInUser.mockReset();
     revalidateTag.mockReset();
     collections.accounts.deleteMany.mockReset();
     collections.users.deleteOne.mockReset();
@@ -133,5 +137,45 @@ describe('data removal route', () => {
     expect((await post({ confirm: 'OctoCat' })).status).toBe(502);
     expect(collections.accounts.deleteMany).not.toHaveBeenCalled();
     expect(collections.users.deleteOne).not.toHaveBeenCalled();
+  });
+
+  describe('with the sign-in store (AUTH_STORE=http)', () => {
+    beforeEach(() => vi.stubEnv('AUTH_STORE', 'http'));
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("deletes this sign-in's user and rows through the store, from the client surface, not in the database", async () => {
+      signIn('OctoCat');
+      upstream(200, { status: 'removed', login: 'octocat', profile: true });
+      deleteSignInUser.mockResolvedValueOnce({ accounts: 2, users: 1 });
+
+      const response = await post({ confirm: 'OctoCat' });
+
+      expect(response.status).toBe(200);
+      expect(deleteSignInUser).toHaveBeenCalledWith(USER_ID, 'client');
+      expect(collections.accounts.deleteMany).not.toHaveBeenCalled();
+      expect(collections.users.deleteOne).not.toHaveBeenCalled();
+    });
+
+    it('still reports the removal when the store fails', async () => {
+      signIn('OctoCat');
+      upstream(200, { status: 'removed', login: 'OctoCat', profile: false });
+      deleteSignInUser.mockRejectedValueOnce(new Error('sign-in store: DELETE /signin/users/:id answered 503'));
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      try {
+        const response = await post({ confirm: 'OctoCat' });
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ status: 'removed', profile: false });
+      } finally {
+        error.mockRestore();
+      }
+    });
+
+    it('keeps the sign-in when the API refused the removal', async () => {
+      signIn('OctoCat');
+      upstream(502, { message: 'down' });
+
+      expect((await post({ confirm: 'OctoCat' })).status).toBe(502);
+      expect(deleteSignInUser).not.toHaveBeenCalled();
+    });
   });
 });

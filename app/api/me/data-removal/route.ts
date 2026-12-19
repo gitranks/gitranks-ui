@@ -4,7 +4,8 @@ import { NextResponse } from 'next/server';
 
 import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
-import mongoClientPromise from '@/lib/mongo-client';
+import { deleteSignInUser } from '@/lib/auth/http-adapter';
+import { authStore } from '@/lib/env';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
 import { profileCacheTag } from '@/utils/profile-refresh';
@@ -74,10 +75,7 @@ export const POST = auth(async function POST(req: AuthRequest) {
   const userId = req.auth?.user.id;
   if (userId && ObjectId.isValid(userId)) {
     try {
-      const db = (await mongoClientPromise).db('auth');
-      const _id = new ObjectId(userId);
-      await db.collection('accounts').deleteMany({ userId: _id });
-      await db.collection('users').deleteOne({ _id });
+      await deleteSignIn(userId);
     } catch (error) {
       console.error('data removal: this sign-in was not deleted here; the server removes it too', error);
     }
@@ -85,3 +83,15 @@ export const POST = auth(async function POST(req: AuthRequest) {
 
   return NextResponse.json({ status: 'removed', profile: result?.profile ?? false } satisfies DataRemovalResult);
 });
+
+/** The user's sign-in rows and the user: through the sign-in store with `AUTH_STORE=http`, else in the database. */
+async function deleteSignIn(userId: string) {
+  if (authStore() === 'http') {
+    await deleteSignInUser(userId, 'client');
+    return;
+  }
+  const db = (await (await import('@/lib/mongo-client')).default).db('auth');
+  const _id = new ObjectId(userId);
+  await db.collection('accounts').deleteMany({ userId: _id });
+  await db.collection('users').deleteOne({ _id });
+}

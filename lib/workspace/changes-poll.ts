@@ -312,6 +312,22 @@ export const ANNOUNCE_MS = 12_000;
 export const ANNOUNCE_READ_WAIT_MS = 2_000;
 /** The answers no read can change until the page is read again; anything else is tried again, backing off. */
 const FINAL_ERRORS = new Set(['SIGNED_OUT', 'NOT_FOUND']);
+/**
+ * How long one read may take: past it the read counts as failed and the poll goes on, its answer dropped. A server
+ * action sent while the router moves to another page can be left without an answer, which would hold the poll for good.
+ */
+export const CHANGES_READ_LIMIT_MS = 20_000;
+/** A read past its limit. */
+const LATE = Symbol('late');
+
+/** `read`'s answer, or `LATE` past `ms`. */
+function withinLimit<T>(read: Promise<T>, ms: number): Promise<T | typeof LATE> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<typeof LATE>((resolve) => {
+    timer = setTimeout(() => resolve(LATE), ms);
+  });
+  return Promise.race([read, late]).finally(() => clearTimeout(timer));
+}
 
 export type ChangesSessionDeps = {
   read: (
@@ -359,8 +375,12 @@ export function createChangesSession(
         waitingReadDue: at - held.activityReadAt >= ACTIVITY_WAITING_READ_MS,
         runsReadDue: at - held.activityReadAt >= ACTIVITY_RUNS_READ_MS,
       });
-      const result = await deps.read(sent, { activity: withActivity, needsYou: false });
+      const result = await withinLimit(
+        deps.read(sent, { activity: withActivity, needsYou: false }),
+        CHANGES_READ_LIMIT_MS,
+      );
       if (!active) return 'stop';
+      if (result === LATE) return 'failed';
       if (!result.ok) return FINAL_ERRORS.has(result.error) ? 'stop' : 'failed';
       if (!result.data) return 'stop';
       const page = held.version !== sent ? held.version : null;

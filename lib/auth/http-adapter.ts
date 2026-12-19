@@ -7,11 +7,11 @@ import { authFetch, type SignInSurface } from './auth-fetch';
 import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
 
 /**
- * Auth.js's adapter over the sign-in store's routes (`authFetch`), used when `AUTH_STORE=http`. The store keeps users
- * and accounts as Auth.js's MongoDB adapter did: ids are the 24-character hex strings it answers, dates ISO strings on
- * the wire (revived here). It applies the site's account rules itself: a light sign-in with no row of its own finds the
- * token sign-in's user, the GitHub grant never finds a user, the light sign-in keeps no token, every other token is
- * sealed there, and a grant replaces the user's older grant rows. No answer carries a token. Session and verification
+ * Auth.js's adapter over the sign-in store's routes (`authFetch`), where users and accounts are kept. Ids are the
+ * 24-character hex strings the store answers, dates ISO strings on the wire (revived here). The store applies the
+ * site's account rules itself: a light sign-in with no row of its own finds the token sign-in's user, the GitHub grant
+ * never finds a user, the light sign-in keeps no token, every other token is sealed there, and a grant replaces the
+ * user's older grant rows. No answer carries a token. Session and verification
  * token methods are left out: sessions are JWTs and there is no email sign-in.
  */
 

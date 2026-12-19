@@ -19,8 +19,7 @@ const { createAuthCallbacks } = await import('./auth-callbacks');
 const { withMaintainerToken } = await import('./auth/light-sign-in');
 
 const TOKEN = 'gho_maintainerPageToken123';
-const updateOne = vi.fn(async () => ({}));
-const callbacks = createAuthCallbacks({ kind: 'mongo', accounts: async () => ({ updateOne }) }) as unknown as {
+const callbacks = createAuthCallbacks() as unknown as {
   jwt: (params: Record<string, unknown>) => Promise<JWT>;
   session: (params: Record<string, unknown>) => Promise<Session>;
 };
@@ -39,7 +38,6 @@ describe('the Auth.js callbacks', () => {
     currentSessionToken.mockReset();
     currentSessionToken.mockResolvedValue(null);
     lightSignInSession.mockClear();
-    updateOne.mockClear();
     // GitHub's email list, refused unless a test says otherwise: no spec reaches the network.
     vi.stubGlobal(
       'fetch',
@@ -80,44 +78,13 @@ describe('the Auth.js callbacks', () => {
   });
 
   it('never ask the maintainers page about the token sign-in or the pull request grant', async () => {
-    expect(await callbacks.jwt(signInWith('github'))).toMatchObject({
-      access_token: 'github-access',
-      authMode: 'token',
-    });
+    expect(await callbacks.jwt(signInWith('github'))).toMatchObject({ githubLogin: 'octocat', authMode: 'token' });
 
     const had = { sub: 'user-1', githubLogin: 'octocat', authMode: 'identity' as const };
     currentSessionToken.mockResolvedValueOnce(had);
     expect(await callbacks.jwt(signInWith('github-contribute'))).toEqual(had);
 
     expect(lightSignInSession).not.toHaveBeenCalled();
-  });
-
-  it("never write the maintainers page's token with a refreshed one", async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => Response.json({ access_token: 'ghu_new', expires_in: 28_800, refresh_token: 'ghr_new' })),
-    );
-    const expired = withMaintainerToken(
-      {
-        ...fresh(),
-        githubLogin: 'octocat',
-        authMode: 'token',
-        access_token: 'ghu_old',
-        refresh_token: 'ghr_old',
-        expires_at: 1,
-      },
-      TOKEN,
-      undefined,
-      // The callback reads the clock as it runs: the token is added at the same time.
-      Date.now(),
-    );
-
-    const token = await callbacks.jwt({ token: expired });
-
-    expect(token).toMatchObject({ access_token: 'ghu_new', maintainerToken: TOKEN });
-    expect(updateOne).toHaveBeenCalledOnce();
-    expect(JSON.stringify(updateOne.mock.calls)).not.toContain(TOKEN);
-    expect(JSON.stringify(updateOne.mock.calls)).not.toContain('maintainerToken');
   });
 
   describe("the session's verified email", () => {
@@ -217,13 +184,12 @@ describe('the Auth.js callbacks', () => {
     });
   });
 
-  describe('with the sign-in store (AUTH_STORE=http)', () => {
-    const http = createAuthCallbacks({ kind: 'http' }) as unknown as typeof callbacks;
+  describe('with the sign-in store keeping the GitHub tokens', () => {
     const session = (token: JWT) =>
-      http.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token }) as Promise<Session>;
+      callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token }) as Promise<Session>;
 
     it('keeps no GitHub token in the session after the token sign-in', async () => {
-      const token = await http.jwt(signInWith('github'));
+      const token = await callbacks.jwt(signInWith('github'));
 
       expect(token).toMatchObject({ githubLogin: 'octocat', authMode: 'token' });
       expect(token.access_token).toBeUndefined();
@@ -231,10 +197,6 @@ describe('the Auth.js callbacks', () => {
       expect(token.expires_at).toBeUndefined();
       expect(JSON.stringify(token)).not.toContain('github-access');
       expect((await session(token)).user.authMode).toBe('token');
-    });
-
-    it('keeps the light sign-in as it is', async () => {
-      expect(await http.jwt(signInWith('github-basic'))).toEqual(await callbacks.jwt(signInWith('github-basic')));
     });
 
     it("drops an older session's tokens without refreshing them, stamping it a token session first", async () => {
@@ -248,29 +210,26 @@ describe('the Auth.js callbacks', () => {
         expires_at: 1,
       };
 
-      const token = await http.jwt({ token: older });
+      const token = await callbacks.jwt({ token: older });
 
       expect(token).toMatchObject({ githubLogin: 'octocat', authMode: 'token', error: undefined });
       expect(JSON.stringify(token)).not.toMatch(/ghu_old|ghr_old/);
       expect((await session(token)).user.authMode).toBe('token');
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(updateOne).not.toHaveBeenCalled();
     });
 
-    it('never sets the refresh error', async () => {
-      const token = await http.jwt({
-        token: { ...fresh(), githubLogin: 'octocat', authMode: 'token', access_token: 'ghu_old', expires_at: 1 },
+    it('never sets the refresh error, and clears one an older session holds', async () => {
+      const token = await callbacks.jwt({
+        token: {
+          ...fresh(),
+          githubLogin: 'octocat',
+          authMode: 'token',
+          access_token: 'ghu_old',
+          expires_at: 1,
+          error: 'RefreshTokenError',
+        },
       });
       expect((await session(token)).error).toBeUndefined();
-    });
-
-    it('leaves such a session working when the store is switched back', async () => {
-      const token = await http.jwt(signInWith('github'));
-      vi.stubGlobal('fetch', vi.fn());
-
-      expect(await callbacks.jwt({ token })).toEqual({ ...token, error: undefined });
-      expect(fetch).not.toHaveBeenCalled();
-      expect(updateOne).not.toHaveBeenCalled();
     });
   });
 });

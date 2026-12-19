@@ -1,6 +1,4 @@
-import { SEAL_KEYS_ENV, sealKeyRingOf } from './grant-seal';
 import { storeGrantAvailability } from '@/lib/auth/http-adapter';
-import { authStore } from '@/lib/env';
 
 type Env = Record<string, string | undefined>;
 
@@ -36,8 +34,7 @@ async function keptStoreAnswer(ask: () => Promise<boolean>, now: () => number): 
 
 /**
  * Whether pull request access can be granted here: the OAuth App is configured (`auth.config.ts` registers the
- * provider only then) and the grant can be stored. With `AUTH_STORE=http` the sign-in store says whether it can keep a
- * grant (it seals it); otherwise the key ring must parse here, so the grant is stored sealed. Read on the server only.
+ * provider only then) and the sign-in store can keep a grant (it seals it). Read on the server only.
  */
 export async function isGrantAvailable(
   env: Env = process.env,
@@ -45,10 +42,5 @@ export async function isGrantAvailable(
   now: () => number = Date.now,
 ): Promise<boolean> {
   if (!env.AUTH_GITHUB_CONTRIBUTE_ID || !env.AUTH_GITHUB_CONTRIBUTE_SECRET) return false;
-  if (authStore() === 'http') return keptStoreAnswer(ask, now);
-  try {
-    return sealKeyRingOf(env[SEAL_KEYS_ENV]) !== null;
-  } catch {
-    return false;
-  }
+  return keptStoreAnswer(ask, now);
 }

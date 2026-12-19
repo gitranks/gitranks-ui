@@ -4,12 +4,13 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import { relativeLabel } from '@/lib/workspace/format';
 import {
   elapsedLabel,
   type PullRequestProgress,
+  progressAgoOf,
   progressCostOf,
   progressEventsOf,
+  progressForOf,
   progressModelOf,
   progressStepOf,
   progressTimeNoteOf,
@@ -37,6 +38,19 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** A line with its amounts of money in the mono face. */
+function Money({ text }: { text: string }) {
+  return text.split(/(\$[\d.,]*\d)/).map((part, index) =>
+    index % 2 ? (
+      <span key={index} className="font-mono tabular-nums">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * The run under way, inside the box while an agent works: the bar of its steps with one line that names the step, then
  * what it is doing now, the time passed, a hosted run's cost against the limit, its model and plan, and what happened
@@ -54,8 +68,11 @@ export function PullRequestProgressBlock({
 }) {
   const clock = useTicking(now);
   const router = useRouter();
-  // A run's spend and step move without the fix itself moving: the page reads itself again for those too.
-  useChanges(['ACTIVITY'], () => router.refresh());
+  // A run's spend and step move without the fix itself moving: the page reads itself again for those too. A change of
+  // the fix itself already has the page read again.
+  useChanges(['ACTIVITY'], (changed) => {
+    if (!changed.includes('ATTEMPTS')) router.refresh();
+  });
   const step = progressStepOf(progress, { round });
   const cost = progressCostOf(progress);
   const share = spendShareOf(progress);
@@ -66,11 +83,10 @@ export function PullRequestProgressBlock({
     <div className="flex flex-col gap-4 pt-1" data-progress={progress.step}>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {step.of ? (
-          <span className="flex items-center gap-1" role="img" aria-label={`Step ${step.at} of ${step.of}`}>
+          <span className="flex items-center gap-1" aria-hidden="true">
             {progress.steps.map((each, index) => (
               <span
                 key={each}
-                aria-hidden="true"
                 className={cn(
                   'h-1.5 w-10 rounded-full sm:w-13',
                   index + 1 < step.at
@@ -91,7 +107,7 @@ export function PullRequestProgressBlock({
             <code className="block font-mono text-sm break-words" data-doing="">
               {progress.doing.text}
             </code>
-            <span className="text-muted-foreground">since {relativeLabel(progress.doing.at, clock)}</span>
+            <span className="text-muted-foreground">for {progressForOf(progress.doing.at, clock)}</span>
           </Row>
         ) : null}
         <Row label="Time">
@@ -102,7 +118,9 @@ export function PullRequestProgressBlock({
         </Row>
         {cost ? (
           <Row label="Cost">
-            <span data-cost="">{cost.main}</span>
+            <span data-cost="">
+              <Money text={cost.main} />
+            </span>
             {share !== null ? (
               <span
                 className="mt-1.5 block h-1.5 w-full max-w-64 overflow-hidden rounded-full bg-muted"
@@ -112,12 +130,16 @@ export function PullRequestProgressBlock({
                 <span className="block h-full rounded-full bg-primary" style={{ width: `${share * 100}%` }} />
               </span>
             ) : null}
-            {cost.detail ? <span className="mt-1 block text-muted-foreground">{cost.detail}</span> : null}
+            {cost.detail ? (
+              <span className="mt-1 block text-muted-foreground">
+                <Money text={cost.detail} />
+              </span>
+            ) : null}
           </Row>
         ) : null}
         {model ? <Row label="Model">{model}</Row> : null}
         {progress.lastCallAt ? (
-          <Row label="Last call">Your agent last called GitRanks {relativeLabel(progress.lastCallAt, clock)}</Row>
+          <Row label="Last call">Your agent last called GitRanks {progressAgoOf(progress.lastCallAt, clock)}</Row>
         ) : null}
         {progress.plan ? (
           <Row label="Its plan">

@@ -4,8 +4,10 @@ import { PR_NOW } from './__fixtures__/pull-request';
 import { prProgress, prProgressPages } from './__fixtures__/pull-request-progress';
 import {
   elapsedLabel,
+  progressAgoOf,
   progressCostOf,
   progressEventsOf,
+  progressForOf,
   progressModelOf,
   progressStepOf,
   progressTimeNoteOf,
@@ -109,5 +111,23 @@ describe('the words of a run', () => {
       'The agent started reading · 24 minutes ago',
       'It decided it can fix the issue · 19 minutes ago',
     ]);
+  });
+});
+
+describe('review fixes', () => {
+  it('never tells a time as ahead of a clock that runs behind', () => {
+    const behind = new Date(new Date(prProgress.working.startedAt).getTime() - 120_000);
+    expect(progressAgoOf(prProgress.working.startedAt, behind)).not.toMatch(/^in /);
+    expect(progressForOf(prProgress.working.startedAt, behind)).not.toMatch(/ago|^in /);
+  });
+
+  it('words the effort as the settings do', () => {
+    expect(progressModelOf({ model: 'claude-opus-5-5', effort: 'xhigh' })).toMatch(/, extra high effort$/);
+  });
+
+  it('keeps each step once, and no deciding limit of nothing', () => {
+    const twice = pullRequestProgressOf({ ...prProgress.deciding, steps: ['DECIDING', 'DECIDING', 'WORKING'] });
+    expect(twice?.steps).toEqual(['DECIDING', 'WORKING']);
+    expect(progressCostOf({ ...prProgress.deciding, decidingLimitUsd: 0 })?.detail).not.toMatch(/up to/);
   });
 });

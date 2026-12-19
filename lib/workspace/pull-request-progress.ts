@@ -1,4 +1,4 @@
-import { MODELS, relativeLabel, timeLeftLabel, usd } from './format';
+import { EFFORTS, MODELS, relativeLabel, timeLeftLabel, usd } from './format';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*
@@ -64,9 +64,9 @@ export function pullRequestProgressOf(value: unknown): PullRequestProgress | nul
   const doingText = nonBlankText(doing?.text);
   const doingAt = timeOf(doing?.at);
   return {
-    steps: (Array.isArray(progress.steps) ? progress.steps : [])
-      .map(stepOf)
-      .filter((each): each is PullRequestProgressStep => each !== null && each !== 'QUEUED'),
+    steps: [...new Set((Array.isArray(progress.steps) ? progress.steps : []).map(stepOf))].filter(
+      (each): each is PullRequestProgressStep => each !== null && each !== 'QUEUED',
+    ),
     step,
     startedAt,
     spentUsd: amountOf(progress.spentUsd),
@@ -141,7 +141,9 @@ export function progressModelOf(progress: Pick<PullRequestProgress, 'model' | 'e
   if (!progress.model) return null;
   const key = progress.model.toUpperCase().replace(/[-.]/g, '_') as keyof typeof MODELS;
   const model = MODELS[key] ?? progress.model;
-  return progress.effort ? `${model}, ${progress.effort.toLowerCase().replace(/_/g, ' ')} effort` : model;
+  if (!progress.effort) return model;
+  const effort = EFFORTS[progress.effort.toUpperCase() as keyof typeof EFFORTS] ?? progress.effort.replace(/_/g, ' ');
+  return `${model}, ${effort.toLowerCase()} effort`;
 }
 
 /** The share of the limit spent, 0 to 1; null with no limit to hold it against. */
@@ -153,7 +155,7 @@ export function progressCostOf(progress: PullRequestProgress): { main: string; d
   if (progress.spentUsd === null) return null;
   const spent = usd(Math.round(progress.spentUsd * 100) / 100);
   const main = progress.limitUsd ? `${spent} of your ${usd(progress.limitUsd)} limit for one run` : `${spent} so far`;
-  if (progress.decidingLimitUsd !== null) {
+  if (progress.decidingLimitUsd) {
     return { main, detail: `Deciding may take up to ${usd(progress.decidingLimitUsd)}. The run stops at your limit.` };
   }
   if (progress.decidingUsd !== null && progress.spentUsd >= progress.decidingUsd) {
@@ -173,6 +175,16 @@ export function progressTimeNoteOf(progress: PullRequestProgress, now: Date): st
   return holds ? `it holds the issue for ${holds} more` : null;
 }
 
+/** A time the API gave, never after the clock: a browser's clock may run behind the API's. */
+const notAfter = (iso: string, now: Date): string =>
+  new Date(iso).getTime() > now.getTime() ? now.toISOString() : iso;
+
+/** "2 minutes ago", and never "in 2 minutes". */
+export const progressAgoOf = (iso: string, now: Date): string => relativeLabel(notAfter(iso, now), now);
+
+/** "20 seconds": for how long, after "for". */
+export const progressForOf = (iso: string, now: Date): string => progressAgoOf(iso, now).replace(/ ago$/, '');
+
 const EVENT_WORDS: Record<string, string> = {
   asked: 'You started this issue',
   picked: 'It was picked from your list',
@@ -191,5 +203,5 @@ export const progressEventsOf = (
 ): { key: string; text: string; ago: string }[] =>
   progress.events.flatMap((event) => {
     const text = EVENT_WORDS[event.kind];
-    return text ? [{ key: `${event.kind}-${event.at}`, text, ago: relativeLabel(event.at, now) }] : [];
+    return text ? [{ key: `${event.kind}-${event.at}`, text, ago: progressAgoOf(event.at, now) }] : [];
   });

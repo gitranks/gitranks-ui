@@ -2,6 +2,7 @@ import { parse } from 'graphql';
 
 import type { StartPageAttempt, StartPageCurrent, StartPageIssue } from './start-page.types';
 import type { ContributeLimits, ContributeScheduleCounts, ContributeSettings } from '@/lib/workspace/contribute.types';
+import { PLACES_FIELDS } from '@/lib/workspace/places-words';
 import type DocumentNode from '@/types/typed-document-node';
 
 const doc = <TData, TVariables extends Record<string, unknown> = Record<string, never>>(source: string) =>
@@ -13,6 +14,7 @@ const ATTEMPT = 'id mode state';
 export const START_PAGE_ISSUE_FIELDS = `repo number
     issue { issueId url repo number title language size why }
     refusal limit
+    places { ${PLACES_FIELDS} }
     attempt { ${ATTEMPT} }`;
 
 /** Whether the viewer can start the issue now in the page's mode, and the issue as the lists show it. Claims nothing. */

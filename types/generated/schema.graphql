@@ -1227,6 +1227,7 @@ enum ContributeIssueSize {
 type ContributeIssueStart {
   attempt: ContributeIssueStartAttempt
   holder: ContributeIssueStartHolder
+  places: ContributePlaces
   refusal: ContributeStartRefusal
   started: Boolean!
   until: String
@@ -1819,6 +1820,25 @@ enum ContributePace {
 type ContributePaths {
   hosted: Boolean!
   mcp: Boolean!
+}
+
+enum ContributePlaceAgent {
+  HOSTED
+  OWN
+}
+
+type ContributePlaceHolder {
+  agent: ContributePlaceAgent!
+  agentName: String
+  id: ID!
+  number: Int!
+  repo: String!
+}
+
+type ContributePlaces {
+  holders: [ContributePlaceHolder!]!
+  limit: Int!
+  most: Int!
 }
 
 type ContributePoolLanguage {
@@ -6266,6 +6286,7 @@ type StartPageIssue {
   limit: String
   masked: MaskedIssue
   number: Int
+  places: ContributePlaces
   refusal: StartPageRefusal
   repo: String
 }

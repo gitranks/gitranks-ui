@@ -81,6 +81,7 @@ describe("the Start page's refusals", () => {
 describe("an issue row's refused hosted Start", () => {
   const answer = (patch: Partial<IssueStart>): IssueStart => ({
     attempt: null,
+    places: null,
     started: false,
     refusal: null,
     value: null,
@@ -108,6 +109,19 @@ describe("an issue row's refused hosted Start", () => {
     expect(words({ refusal: 'AGENT_BUSY', value: 3 })).toMatchObject({
       text: '3 of your issues are being worked on, the most at a time. One more can start when a run ends.',
       action: { href: '/my/agent/runs', label: 'All runs' },
+    });
+  });
+
+  it('with the places: who holds them, both agents sharing the limit, and one more to allow in Settings', () => {
+    const places = {
+      holders: [{ id: 'A_3', repo: 'acme/widgets', number: 7, agent: 'HOSTED' as const, agentName: null }],
+      limit: 1,
+      most: 3,
+    };
+    expect(words({ refusal: 'AGENT_BUSY', value: 1, places })).toMatchObject({
+      text: 'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time, and both agents share it.',
+      action: { href: '/my/settings/pull-requests#attempts', label: 'Allow 2 at a time' },
+      row: 'stays',
     });
   });
 

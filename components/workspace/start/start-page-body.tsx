@@ -8,7 +8,10 @@ import { reportLearnEvent } from '@/components/contribute-click-tracker/contribu
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
 import { changesPollRunning } from '@/lib/workspace/changes-bus';
+import { type ContributeErrorCode, contributeErrorMessage } from '@/lib/workspace/errors';
+import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
+import type { PlacesWords } from '@/lib/workspace/places-words';
 import {
   learnStartFixOf,
   startClaimOf,
@@ -109,6 +112,10 @@ function LiveStartPage({
   // A new wait, with its 30 minutes, after each ask of the issue.
   const [round, setRound] = useState(0);
   const [checking, startChecking] = useTransition();
+  const [saving, startSaving] = useTransition();
+  const [allowed, setAllowed] = useState<{ words: PlacesWords; saved: number | null; failed: string | null } | null>(
+    null,
+  );
   const gone = useRef(false);
   // The issue as last read, for the repo's spelling in the pull request's address.
   const issueRead = useRef(issue);
@@ -162,6 +169,24 @@ function LiveStartPage({
     const result = await readStartPageAttempt(repo, number).catch(() => null);
     if (result?.ok) onAttempt(result.data);
   }, [repo, number, onAttempt]);
+
+  // One more place, saved at once (attempts at a time, shared by both agents); the issue is then asked again.
+  const onAllow = useCallback(
+    (words: PlacesWords) => {
+      const next = words.allow;
+      if (next === null) return;
+      startSaving(async () => {
+        const result = await saveContributeSettings({ attemptsAtATime: next }).catch(() => null);
+        if (!result?.ok) {
+          setAllowed({ words, saved: null, failed: placesSaveErrorOf(result) });
+          return;
+        }
+        setAllowed({ words, saved: result.data.attemptsAtATime, failed: null });
+        askIssue();
+      });
+    },
+    [askIssue],
+  );
 
   const onConnected = useCallback(
     (client: McpClient) => {
@@ -225,6 +250,18 @@ function LiveStartPage({
       back={{ href: backHref, label: backLabel }}
       frame={frame}
       now={new Date(initial.openedAt)}
+      allow={{
+        saving,
+        saved: allowed?.saved ?? null,
+        failed: allowed?.failed ?? null,
+        kept: allowed?.words ?? null,
+        onAllow,
+      }}
     />
   );
+}
+
+/** The words for a save of one more place that did not go through. */
+function placesSaveErrorOf(result: { ok: false; error: ContributeErrorCode; message?: string } | null): string {
+  return `${contributeErrorMessage(result?.error ?? 'FAILED', result?.message)} You can change it in Settings.`;
 }

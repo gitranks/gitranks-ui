@@ -9,6 +9,8 @@ const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn(), refresh: vi.fn() }) }));
 const actions = vi.hoisted(() => ({ readStartPageIssue: vi.fn(), readStartPageAttempt: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => actions);
+const settings = vi.hoisted(() => ({ saveContributeSettings: vi.fn() }));
+vi.mock('@/lib/workspace/key-settings.actions', () => settings);
 const tracker = vi.hoisted(() => ({ reportLearnEvent: vi.fn(), reportContributeConnect: vi.fn() }));
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
 // Step 1's connect steps, as a button that says the agent has called.
@@ -37,7 +39,7 @@ const { clearChangesWake, emitContributeChanges, fastChangesHeld, setChangesWake
   '@/lib/workspace/changes-bus'
 );
 const { START_FALLBACK_ASK_MS, START_WAIT_FOR_MS } = await import('@/lib/workspace/start/start-watch');
-const { fixAttemptOf, lessonAttempt, START_REF, startPageViewOf, startViews } = await import(
+const { fixAttemptOf, lessonAttempt, START_REF, startPageViewOf, startViewOf, startViews } = await import(
   '@/lib/workspace/start/__fixtures__/start-page'
 );
 
@@ -179,6 +181,46 @@ describe('the Start page, waiting for the agent', () => {
     );
     await poll('ATTEMPTS');
     expect(stage()).toBe('waiting');
+  });
+
+  it('every place taken: Allow saves one more place at once, asks the issue again, and keeps the notice', async () => {
+    const places = {
+      holders: [{ id: 'A_7', repo: 'acme/widgets', number: 7, agent: 'HOSTED' as const, agentName: null }],
+      limit: 1,
+      most: 3,
+    };
+    const full = startViewOf({ refusal: 'LIMIT_REACHED', limit: 'attempts_at_a_time', places });
+    settings.saveContributeSettings.mockResolvedValue({ ok: true, data: { attemptsAtATime: 2 } });
+    await mount('fix', startPageViewOf({ issue: full }));
+    const allow = [...container.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Allow 2 at a time',
+    );
+    expect(allow).toBeDefined();
+    await act(async () => allow?.click());
+    expect(settings.saveContributeSettings).toHaveBeenCalledWith({ attemptsAtATime: 2 });
+    expect(actions.readStartPageIssue).toHaveBeenCalledWith(START_REF.repo, START_REF.issue, 'fix');
+    // The issue read again has room: the steps open, the notice stays with its button off and the status under it.
+    expect(container.querySelector('[data-places-saved]')).not.toBeNull();
+    expect(container.textContent).toContain('Saved: 2 at a time. You can change it in Settings.');
+    expect(stage()).toBe('waiting');
+  });
+
+  it('a save that does not go through: says so under the buttons, and the button stays on', async () => {
+    const places = {
+      holders: [{ id: 'A_7', repo: 'acme/widgets', number: 7, agent: 'HOSTED' as const, agentName: null }],
+      limit: 1,
+      most: 3,
+    };
+    const full = startViewOf({ refusal: 'LIMIT_REACHED', limit: 'attempts_at_a_time', places });
+    settings.saveContributeSettings.mockResolvedValue({ ok: false, error: 'FAILED' });
+    await mount('fix', startPageViewOf({ issue: full }));
+    const allow = () => [...container.querySelectorAll('button')].find((b) => b.textContent === 'Allow 2 at a time');
+    await act(async () => allow()?.click());
+    expect(container.textContent).toContain(
+      'Something went wrong. Try again in a minute. You can change it in Settings.',
+    );
+    expect(allow()?.disabled).toBe(false);
+    expect(actions.readStartPageIssue).not.toHaveBeenCalled();
   });
 
   it('in lesson mode, stops waiting once the agent opened a regular pull request for the issue', async () => {

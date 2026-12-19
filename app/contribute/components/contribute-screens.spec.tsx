@@ -600,6 +600,9 @@ describe('the access level', () => {
   it('shows attempts and open PRs at a time on their page with no hint under them', () => {
     const standard = renderToStaticMarkup(<PullRequestsSettingsScreen view={views.active} />);
     expect(standard).not.toContain('data-cap-hint');
+    // Attempts at a time says once that both agents count, as its input's description.
+    expect(text(standard)).toContain('Both agents count: the hosted agent and your own. From 1 to 3.');
+    expect(standard).toMatch(/aria-describedby="([^"]*attemptsAtATime-help)".*id="\1"/s);
     // The large pull request note keeps its place, empty until the numbers are large.
     expect(standard).toMatch(/<span[^>]*data-large-note=""[^>]*><\/span>/);
   });

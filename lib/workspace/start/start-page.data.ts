@@ -130,7 +130,7 @@ export type StartPageLoad =
 
 /** An issue the API would not take as named: the page says it can't be started here, as for one it won't show. */
 const unavailable = (repo: string, number: number): StartPageIssueView => ({
-  start: { repo, number, issue: null, refusal: 'UNAVAILABLE', limit: null, attempt: null },
+  start: { repo, number, issue: null, refusal: 'UNAVAILABLE', limit: null, places: null, attempt: null },
   current: null,
   limits: NO_LIMITS,
 });

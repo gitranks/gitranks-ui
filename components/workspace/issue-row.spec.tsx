@@ -39,6 +39,7 @@ afterEach(() => {
 
 const answer = (patch: Partial<IssueStart>): IssueStart => ({
   attempt: null,
+  places: null,
   started: false,
   refusal: null,
   value: null,

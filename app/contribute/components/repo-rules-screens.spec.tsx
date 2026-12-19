@@ -103,11 +103,11 @@ describe('Settings: repos can ask for less', () => {
     expect(html).toContain('href="/contribute/maintainers"');
   });
 
-  it("sits under the hosted agent's rows on the Agent tab, above the runs", () => {
+  it("sits under the hosted agent's rows on the Agent tab, above their own agent", () => {
     const html = renderToStaticMarkup(<AgentScreen view={views.active} now={NOW} />);
 
     expect(html.indexOf('data-repo-rules-note')).toBeGreaterThan(html.indexOf('Budget and pacing'));
-    expect(html.indexOf('data-repo-rules-note')).toBeLessThan(html.indexOf('id="runs"'));
+    expect(html.indexOf('data-repo-rules-note')).toBeLessThan(html.indexOf('id="own-agent"'));
   });
 });
 

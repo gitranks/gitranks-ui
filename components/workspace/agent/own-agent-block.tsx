@@ -122,13 +122,63 @@ function ConnectionCard({ token, now }: { token: ContributeMcpToken; now?: Date 
   );
 }
 
+/** With more connections than this, the latest `CONNECTIONS_SHOWN` show and the rest fold into one line. */
+const CONNECTIONS_UNFOLDED = 3;
+const CONNECTIONS_SHOWN = 2;
+
+/** When a connection was last in use: its last call, or its making for one that has not called yet. */
+const lastUseOf = (token: ContributeMcpToken) => token.lastUsedAt ?? token.createdAt;
+
+/** The connections, the one used last first. */
+const byLastUse = (tokens: readonly ContributeMcpToken[]) =>
+  [...tokens].sort((a, b) => lastUseOf(b).localeCompare(lastUseOf(a)));
+
+/**
+ * The connections as cards, the one used last first. Up to three show whole; with more, the latest two, then one line
+ * for the rest ("3 more connections, the latest call 16 hours ago") whose button opens them in place.
+ */
+function ConnectionList({ tokens, now }: { tokens: readonly ContributeMcpToken[]; now?: Date }) {
+  const [all, setAll] = useState(false);
+  const sorted = byLastUse(tokens);
+  const folds = !all && sorted.length > CONNECTIONS_UNFOLDED;
+  const shown = folds ? sorted.slice(0, CONNECTIONS_SHOWN) : sorted;
+  const rest = folds ? sorted.slice(CONNECTIONS_SHOWN) : [];
+  const latest = rest.find((token) => token.lastUsedAt)?.lastUsedAt;
+  return (
+    <>
+      <ul className="flex flex-col gap-2" data-own-agent="connected">
+        {shown.map((token) => (
+          <ConnectionCard key={token.id} token={token} now={now} />
+        ))}
+      </ul>
+      {rest.length ? (
+        <p
+          className="rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground"
+          data-connections-folded={rest.length}
+        >
+          {rest.length} more connections,{' '}
+          {latest ? `the latest call ${relativeLabel(latest, now ?? new Date())}` : 'none has called yet'}.{' '}
+          <button
+            type="button"
+            onClick={() => setAll(true)}
+            className="inline-flex font-semibold text-link hover:underline max-sm:min-h-11 max-sm:items-center"
+          >
+            Show all {sorted.length}
+          </button>
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 const MCP_DOCS_LINK =
   'inline-flex items-center self-center text-sm font-semibold text-link hover:underline max-sm:min-h-11';
 
 /**
- * The Agent tab's "Your own agent" (`#own-agent`): one card per live connection, each with Revoke, then "Connect another
- * agent" and the MCP docs. None: "No agent is connected." and Connect your agent. `ownAgent` is `undefined` when its
- * read failed. The chip says what it serves: Contribute and Learn.
+ * The Agent tab's "Your own agent" (`#own-agent`): one card per live connection, each with Revoke (the one used last
+ * first; past three, the rest fold into a line), then "Connect another agent" and the MCP docs. None: "No agent is
+ * connected." and Connect your agent. `ownAgent` is `undefined` when its read failed. The chip says what it serves:
+ * Contribute and Learn.
  */
 export function OwnAgentBlock({ ownAgent, now }: { ownAgent: ContributeOwnAgent | undefined; now?: Date }) {
   const tokens = ownAgent?.tokens ?? [];
@@ -149,11 +199,7 @@ export function OwnAgentBlock({ ownAgent, now }: { ownAgent: ContributeOwnAgent 
         </p>
       ) : tokens.length ? (
         <>
-          <ul className="flex flex-col gap-2" data-own-agent="connected">
-            {tokens.map((token) => (
-              <ConnectionCard key={token.id} token={token} now={now} />
-            ))}
-          </ul>
+          <ConnectionList tokens={tokens} now={now} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={WORKSPACE_PATHS.agentConnect}

@@ -4,7 +4,7 @@ import { isPaused, settingsOf } from '@/lib/workspace/contribute-state';
 import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 
 /**
- * The hosted agent's control (W1 §9.3's slot): how much it does by itself, one of three levels, with when it starts its
+ * The hosted agent's control, on its own page: how much it does by itself, one of three levels, with when it starts its
  * next issue by itself. Drawn with a key and its settings; nothing otherwise (the own agent alone has no autopilot: it
  * acts on the hosted agent's changes only).
  */
@@ -33,7 +33,6 @@ export function HostedAgentControl({
     },
     now,
   );
-  // `#hosted-level`, where the old `#pause` link goes.
   return (
     <div id="hosted-level" className="scroll-mt-20">
       <HostedLevelPicker

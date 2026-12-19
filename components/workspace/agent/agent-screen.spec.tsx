@@ -44,12 +44,10 @@ const render = (props: Partial<ComponentProps<typeof AgentScreen>> = {}) => {
 };
 
 describe('the Agent tab, both agents set up', () => {
-  it('says who does the work, then the own agent, the hosted agent and the runs, in that order', () => {
+  it('says what the tab is for, then the runs, the hosted agent and the own agent, in that order', () => {
     const { html, plain } = render();
-    expect(plain).toContain(
-      'Agent Who does the work: your own agent on your computer, or the hosted agent on your Claude key.',
-    );
-    const order = ['id="own-agent"', 'id="hosted-agent"', 'id="runs"'].map((id) => html.indexOf(id));
+    expect(plain).toContain('Agent What your agents are doing now, what they did, and how each is set up.');
+    const order = ['id="runs"', 'id="hosted-agent"', 'id="own-agent"'].map((id) => html.indexOf(id));
     expect(order.every((at) => at > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
@@ -63,20 +61,23 @@ describe('the Agent tab, both agents set up', () => {
     expect(html).toContain('href="/contribute/mcp"');
   });
 
-  it("holds the hosted agent's control slot, its three rows with Edit, what repos can ask, and what is coming", () => {
+  it("holds the hosted agent's four rows with Edit, what repos can ask, and what is coming", () => {
     const { html, plain } = render();
     expect(plain).toContain('Hosted agent Contribute only');
-    // The level control in the slot, Autopilot at its old anchor; no Pause any more.
-    expect(html).toContain('id="hosted-level"');
-    expect(plain).toContain('How much it does by itself Each level includes the one before it.');
-    expect(html).toContain('id="autopilot"');
+    // The level is a row that opens its own page: no radio cards here, and no Pause any more.
+    expect(html).not.toContain('id="hosted-level"');
+    expect(html).not.toContain('id="autopilot"');
+    expect(html).not.toContain('role="radio"');
+    expect(plain).toMatch(
+      /How much it does by itself (You start each issue|It starts the next issue|Autopilot)[^$]*? Edit/,
+    );
     expect(plain).not.toContain('Pause contributing');
-    expect(html.indexOf('id="hosted-level"')).toBeLessThan(html.indexOf('href="/my/agent/key"'));
+    expect(html.indexOf('href="/my/agent/level"')).toBeLessThan(html.indexOf('href="/my/agent/key"'));
     expect(plain).toContain('Claude API key …k3Qa · works Edit');
     expect(plain).toContain('Model and effort Claude Sonnet 5.5, medium effort Edit');
     expect(plain).toContain('Budget and pacing $63.40 of $200 used this cycle · renews Nov 14 · up to $5 a run Edit');
     expect(html).toMatch(/<meter[^>]*aria-label="Spent this cycle"[^>]*max="200"[^>]*value="63.4"/);
-    for (const page of ['/my/agent/key', '/my/agent/model', '/my/agent/budget']) {
+    for (const page of ['/my/agent/level', '/my/agent/key', '/my/agent/model', '/my/agent/budget']) {
       expect(html).toContain(`href="${page}"`);
     }
     expect(html).toContain('data-repo-rules-note');
@@ -170,9 +171,8 @@ describe('the Agent tab, by who uses it (W1 §9.4)', () => {
       runs: learnerPageOf(),
       activity: activityOf(WORKING),
     });
-    expect(plain).toContain(
-      'Agent Who does the work: your own agent, on your computer, with the plan you already pay for.',
-    );
+    expect(plain).toContain('Agent What your agent is doing now, what it did, and how it is set up.');
+    expect(html.indexOf('id="runs"')).toBeLessThan(html.indexOf('id="own-agent"'));
     expect(plain).toContain('Hosted agent · for Contribute · not set up. What it is');
     expect(html).toMatch(/aria-expanded="false"[^>]*>What it is<\/button>/);
     // The pitch is there, folded, for the button to open.
@@ -192,15 +192,15 @@ describe('the Agent tab, by who uses it (W1 §9.4)', () => {
     const { html, plain } = render({ view: agentTabViews.hostedOnly });
     expect(plain).toContain('No agent is connected.');
     expect(html).toMatch(/href="\/my\/agent\/connect"[^>]*>Connect your agent/);
-    expect(html).toContain('id="hosted-level"');
+    expect(html).toContain('href="/my/agent/level"');
   });
 
   it("puts the key's trouble above the hosted agent, and its row says it", () => {
     const { html, plain } = render({ view: agentTabViews.keyInvalid });
     const notice = html.indexOf('data-notice="key-invalid"');
     expect(notice).toBeGreaterThan(html.indexOf('id="hosted-agent"'));
-    expect(notice).toBeLessThan(html.indexOf('id="hosted-level"'));
-    expect(notice).toBeGreaterThan(html.indexOf('id="own-agent"'));
+    expect(notice).toBeLessThan(html.indexOf('data-hosted-level='));
+    expect(notice).toBeLessThan(html.indexOf('id="own-agent"'));
     expect(plain).toContain('Claude API key …k3Qa · refused by Anthropic');
   });
 
@@ -231,7 +231,7 @@ describe('the Agent tab, by who uses it (W1 §9.4)', () => {
     const { plain, html } = render({ runs: undefined, view: { ...agentTabViews.both, ownAgent: undefined } });
     expect(plain).toContain("The runs didn't load. Reload to try again.");
     expect(plain).toContain("Your connections didn't load. Reload to try again.");
-    expect(html).toContain('id="hosted-level"');
+    expect(html).toContain('href="/my/agent/level"');
   });
 });
 

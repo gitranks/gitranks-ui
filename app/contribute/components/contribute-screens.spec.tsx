@@ -29,7 +29,9 @@ const { renewalDayOptionsOf } = await import('@/components/workspace/agent/key-c
 const { helperModelLabelOf, testModelLabelOf } = await import('@/components/workspace/settings/settings-form');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
-const { FormSettingsScreen, KeyScreen } = await import('@/app/(workspace)/my/agent/components/agent-pages');
+const { FormSettingsScreen, KeyScreen, LevelScreen } = await import(
+  '@/app/(workspace)/my/agent/components/agent-pages'
+);
 const { GithubSettingsScreen, PullRequestsSettingsScreen } = await import(
   '@/app/(workspace)/my/settings/components/settings-pages'
 );
@@ -211,11 +213,12 @@ describe("the key check's result", () => {
 });
 
 describe('the Agent and Settings tabs', () => {
-  /** The two tabs' summaries, one after the other: every setting is on one of them. */
+  /** The two tabs' summaries and the hosted agent's level page, one after the other: every setting is on one of them. */
   const render = (view: ContributeView) =>
     renderToStaticMarkup(
       <>
         <AgentScreen view={view} now={NOW} />
+        <LevelScreen view={view} now={NOW} />
         <SettingsScreen view={view} />
       </>,
     );
@@ -242,6 +245,7 @@ describe('the Agent and Settings tabs', () => {
       'Hosted agent Contribute only',
       'Budget and pacing $63.40 of $200 used this cycle · renews Nov 14 · up to $5 a run',
       'Model and effort Claude Sonnet 5.5, medium effort',
+      'How much it does by itself',
       'Autopilot',
       'Claude API key …k3Qa · works',
       'GitHub access public_repo, as @octocat',
@@ -255,6 +259,7 @@ describe('the Agent and Settings tabs', () => {
       expect(plain).toContain(label);
     }
     for (const page of [
+      '/my/agent/level',
       '/my/agent/budget',
       '/my/agent/model',
       '/my/agent/key',
@@ -272,12 +277,15 @@ describe('the Agent and Settings tabs', () => {
     expect(html).not.toContain('aria-label="Settings sections"');
   });
 
-  it('names the agent on Settings and opens the Agent tab from it, and anchors pause and autopilot there', () => {
+  it('names the agent on Settings and opens the Agent tab from it, and anchors the level and autopilot on their page', () => {
     const settings = renderToStaticMarkup(<SettingsScreen view={views.active} />);
     expect(text(settings)).toContain('AI agent The hosted agent, with your Claude key Edit');
     expect(settings).toMatch(/data-row="agent"[^>]*><a[^>]*href="\/my\/agent"/);
     const agent = renderToStaticMarkup(<AgentScreen view={views.active} now={NOW} />);
-    for (const id of ['hosted-level', 'autopilot', 'own-agent']) expect(agent).toContain(`id="${id}"`);
+    expect(agent).toContain('id="own-agent"');
+    expect(agent).toMatch(/data-hosted-level="[A-Z_]+"[^>]*><a[^>]*href="\/my\/agent\/level"/);
+    const level = renderToStaticMarkup(<LevelScreen view={views.active} now={NOW} />);
+    for (const id of ['hosted-level', 'autopilot']) expect(level).toContain(`id="${id}"`);
   });
 
   it('has every setting on the pages the rows open', () => {
@@ -556,6 +564,7 @@ describe('the confirms before what cannot be undone', () => {
         <KeyScreen view={view} today={30} now={NOW} />
         <GithubSettingsScreen view={view} />
         <AgentScreen view={view} now={NOW} />
+        <LevelScreen view={view} now={NOW} />
       </>,
     );
     // A popover's trigger (the list of what is coming) confirms nothing.

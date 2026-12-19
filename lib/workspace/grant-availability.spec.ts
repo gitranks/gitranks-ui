@@ -1,14 +1,6 @@
-import { randomBytes } from 'node:crypto';
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-
-const ENV = {
-  AUTH_GITHUB_CONTRIBUTE_ID: 'id',
-  AUTH_GITHUB_CONTRIBUTE_SECRET: 'secret',
-  CONTRIBUTE_GRANT_SEAL_KEYS: `k1:${randomBytes(32).toString('base64')}`,
-};
 
 /** A fresh module: nothing kept from another test's answer. */
 const load = async () => {
@@ -23,17 +15,8 @@ describe('isGrantAvailable', () => {
     vi.restoreAllMocks();
   });
 
-  it('needs the app id, its secret and a key ring that parses', async () => {
-    const isGrantAvailable = await load();
-    expect(await isGrantAvailable(ENV)).toBe(true);
-    expect(await isGrantAvailable({ ...ENV, AUTH_GITHUB_CONTRIBUTE_ID: undefined })).toBe(false);
-    expect(await isGrantAvailable({ ...ENV, AUTH_GITHUB_CONTRIBUTE_SECRET: '' })).toBe(false);
-    expect(await isGrantAvailable({ ...ENV, CONTRIBUTE_GRANT_SEAL_KEYS: undefined })).toBe(false);
-    expect(await isGrantAvailable({ ...ENV, CONTRIBUTE_GRANT_SEAL_KEYS: 'k1:short' })).toBe(false);
-  });
-
-  describe('with AUTH_STORE=http', () => {
-    const APP = { AUTH_GITHUB_CONTRIBUTE_ID: 'id', AUTH_GITHUB_CONTRIBUTE_SECRET: 'secret', AUTH_STORE: 'http' };
+  describe('the sign-in store', () => {
+    const APP = { AUTH_GITHUB_CONTRIBUTE_ID: 'id', AUTH_GITHUB_CONTRIBUTE_SECRET: 'secret' };
     let now = 1_000_000;
     const clock = () => now;
 
@@ -41,15 +24,14 @@ describe('isGrantAvailable', () => {
       now = 1_000_000;
     });
 
-    it('reads the store from the env it is given', async () => {
-      vi.stubEnv('AUTH_STORE', 'http');
+    it('reads the app id and secret from the env it is given', async () => {
+      vi.stubEnv('AUTH_GITHUB_CONTRIBUTE_ID', 'id');
+      vi.stubEnv('AUTH_GITHUB_CONTRIBUTE_SECRET', 'secret');
       const isGrantAvailable = await load();
       const ask = vi.fn(async () => true);
 
-      expect(await isGrantAvailable({ ...ENV, AUTH_STORE: undefined }, ask, clock)).toBe(true);
+      expect(await isGrantAvailable({}, ask, clock)).toBe(false);
       expect(ask).not.toHaveBeenCalled();
-      expect(await isGrantAvailable({ ...APP, CONTRIBUTE_GRANT_SEAL_KEYS: undefined }, ask, clock)).toBe(true);
-      expect(ask).toHaveBeenCalledOnce();
     });
 
     it('keeps the answer on the process, shared by every copy of the module', async () => {
@@ -62,7 +44,7 @@ describe('isGrantAvailable', () => {
       expect(ask).toHaveBeenCalledOnce();
     });
 
-    it('asks the sign-in store, with no key ring here, and still needs the app id and secret', async () => {
+    it('asks the sign-in store, and still needs the app id and secret here', async () => {
       const isGrantAvailable = await load();
       const ask = vi.fn(async () => true);
 

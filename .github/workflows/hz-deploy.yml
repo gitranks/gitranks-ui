@@ -15,6 +15,17 @@ jobs:
     env:
       IMAGE: ghcr.io/gitranks/gitranks-ui
     steps:
+      # First, before any image is built or pushed: sign-ins fail without the server's signing key.
+      - name: Check the signing key is set
+        env:
+          JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY_GITRANKS_UI_1 }}
+          JWT_SIGNING_KID: ${{ secrets.JWT_SIGNING_KID_GITRANKS_UI_1 }}
+        run: |
+          set -euo pipefail
+          for n in JWT_SIGNING_KEY JWT_SIGNING_KID; do
+            [ -n "${!n}" ] || { echo "$n is not set"; exit 1; }
+          done
+
       - name: Check out repository
         uses: actions/checkout@v7
 
@@ -72,14 +83,13 @@ jobs:
           # Contribute's pull request access: optional, so a deploy works before they exist (the link then stays off).
           AUTH_GITHUB_CONTRIBUTE_ID: ${{ vars.AUTH_GITHUB_CONTRIBUTE_ID }}
           AUTH_GITHUB_CONTRIBUTE_SECRET: ${{ secrets.AUTH_GITHUB_CONTRIBUTE_SECRET }}
-          CONTRIBUTE_GRANT_SEAL_KEYS: ${{ secrets.CONTRIBUTE_GRANT_SEAL_KEYS }}
-          # The server's signing key: optional, without it the server signs with the shared secret; its log says which at the first signed call.
+          # The server's signing key: required, sign-ins fail without it. Its log names the key at the first signed call.
           JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY_GITRANKS_UI_1 }}
           JWT_SIGNING_KID: ${{ secrets.JWT_SIGNING_KID_GITRANKS_UI_1 }}
         run: |
           set -euo pipefail
-          names="INTERNAL_JWT_SECRET AUTH_SECRET AUTH_GITHUB_SECRET AUTH_GITHUB_ID AUTH_GITHUB_BASIC_SECRET AUTH_GITHUB_BASIC_ID AUTH_URL NEXT_PUBLIC_URI"
-          optional="AUTH_GITHUB_CONTRIBUTE_ID AUTH_GITHUB_CONTRIBUTE_SECRET CONTRIBUTE_GRANT_SEAL_KEYS JWT_SIGNING_KEY JWT_SIGNING_KID"
+          names="INTERNAL_JWT_SECRET AUTH_SECRET AUTH_GITHUB_SECRET AUTH_GITHUB_ID AUTH_GITHUB_BASIC_SECRET AUTH_GITHUB_BASIC_ID AUTH_URL NEXT_PUBLIC_URI JWT_SIGNING_KEY JWT_SIGNING_KID"
+          optional="AUTH_GITHUB_CONTRIBUTE_ID AUTH_GITHUB_CONTRIBUTE_SECRET"
           for n in $names; do
             [ -n "${!n}" ] || { echo "$n is not set"; exit 1; }
           done

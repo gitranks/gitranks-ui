@@ -1,22 +1,17 @@
 import type { NextAuthConfig } from 'next-auth';
 import type { Adapter } from 'next-auth/adapters';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-const { seen, mongoAdapter, httpStore, updateOne } = vi.hoisted(() => {
-  const updateOne = vi.fn(async () => ({}));
-  return {
-    seen: { config: null as NextAuthConfig | null, mongoClientLoaded: false },
-    mongoAdapter: vi.fn(),
-    httpStore: {
-      adapter: {
-        getUserByAccount: vi.fn(async () => null),
-        linkAccount: vi.fn(async () => undefined),
-      },
-      githubSignedIn: vi.fn(async () => undefined),
+const { seen, store } = vi.hoisted(() => ({
+  seen: { config: null as NextAuthConfig | null },
+  store: {
+    adapter: {
+      getUserByAccount: vi.fn(async () => null),
+      linkAccount: vi.fn(async () => undefined),
     },
-    updateOne,
-  };
-});
+    githubSignedIn: vi.fn(async () => undefined),
+  },
+}));
 
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth', () => ({
@@ -25,98 +20,41 @@ vi.mock('next-auth', () => ({
     return { handlers: {}, signIn: vi.fn(), signOut: vi.fn(), auth: vi.fn() };
   },
 }));
-vi.mock('@auth/mongodb-adapter', () => ({
-  MongoDBAdapter: mongoAdapter.mockImplementation(() => ({ getUserByAccount: vi.fn(async () => null) })),
-}));
-vi.mock('@/lib/mongo-client', () => {
-  seen.mongoClientLoaded = true;
-  return { default: Promise.resolve({ db: () => ({ collection: () => ({ updateOne, deleteMany: vi.fn() }) }) }) };
-});
 vi.mock('@/lib/auth/http-adapter', () => ({
-  httpAdapter: () => httpStore.adapter,
-  githubSignedIn: httpStore.githubSignedIn,
+  httpAdapter: () => store.adapter,
+  githubSignedIn: store.githubSignedIn,
 }));
 vi.mock('@/lib/workspace/first-fetch', () => ({ askFirstFetch: vi.fn(async () => undefined) }));
 vi.mock('@/lib/workspace/session-token', () => ({ currentSessionToken: vi.fn(async () => null) }));
 
-/** `auth.ts` as a server starts with `AUTH_STORE` set to `store` (unset when undefined). */
-const start = async (store?: string) => {
-  vi.resetModules();
-  seen.config = null;
-  seen.mongoClientLoaded = false;
-  mongoAdapter.mockClear();
-  if (store !== undefined) vi.stubEnv('AUTH_STORE', store);
-  await import('./auth');
-  return seen.config as unknown as NextAuthConfig & { adapter: Adapter };
-};
+await import('./auth');
+const config = seen.config as unknown as NextAuthConfig & { adapter: Adapter };
 
-const tokenSignIn = {
-  account: {
-    provider: 'github',
-    type: 'oauth' as const,
-    providerAccountId: '583231',
-    access_token: 'gho_token',
-    expires_in: 28_800,
-  },
-  profile: { login: 'octocat', node_id: 'MDQ6VXNlcjU4MzIzMQ==' },
-};
+describe('Auth.js over the sign-in store', () => {
+  it('keeps users and accounts in the store, which applies the account rules itself', async () => {
+    await config.adapter.getUserByAccount?.({ provider: 'github-basic', providerAccountId: '583231' });
+    // The light sign-in's fallback to the token sign-in's user is the store's: one ask, not two.
+    expect(store.adapter.getUserByAccount).toHaveBeenCalledOnce();
 
-describe('the sign-in store switch (AUTH_STORE)', () => {
-  beforeEach(() => {
-    httpStore.githubSignedIn.mockClear();
-    httpStore.adapter.getUserByAccount.mockClear();
-    updateOne.mockClear();
+    // The grant never finds a user (`withContributeGrant`).
+    expect(
+      await config.adapter.getUserByAccount?.({ provider: 'github-contribute', providerAccountId: '583231' }),
+    ).toBeNull();
+    expect(store.adapter.getUserByAccount).toHaveBeenCalledOnce();
   });
 
-  afterEach(() => vi.unstubAllEnvs());
+  it("leaves the token sign-in's tokens to the jwt callback, sending nothing from the event", async () => {
+    const account = { provider: 'github', type: 'oauth' as const, providerAccountId: '583231', access_token: 'gho_t' };
+    const profile = { login: 'octocat', node_id: 'MDQ6VXNlcjU4MzIzMQ==' };
 
-  it('keeps the database by default, and for any value but http', async () => {
-    for (const store of [undefined, '', 'mongo', 'HTTP', 'https']) {
-      await start(store);
-      expect(mongoAdapter, String(store)).toHaveBeenCalledOnce();
-    }
+    await config.events?.signIn?.({ account, profile } as never);
+    await config.events?.signIn?.({ account: { ...account, provider: 'github-basic' }, profile } as never);
+
+    expect(store.githubSignedIn).not.toHaveBeenCalled();
   });
 
-  it('keeps the token sign-in event writing the database on the default path', async () => {
-    const config = await start();
-    await config.events?.signIn?.(tokenSignIn as never);
-
-    expect(updateOne).toHaveBeenCalledWith(
-      { provider: 'github', providerAccountId: '583231' },
-      {
-        $set: expect.objectContaining({
-          access_token: 'gho_token',
-          githubId: 'MDQ6VXNlcjU4MzIzMQ==',
-          githubLogin: 'octocat',
-        }),
-      },
-    );
-    expect(httpStore.githubSignedIn).not.toHaveBeenCalled();
-  });
-
-  describe('with http', () => {
-    it('uses the sign-in store and never loads the database client', async () => {
-      const config = await start('http');
-
-      expect(mongoAdapter).not.toHaveBeenCalled();
-      await config.adapter.getUserByAccount?.({ provider: 'github-basic', providerAccountId: '583231' });
-      // The store applies the light sign-in's fallback itself: one ask, not two.
-      expect(httpStore.adapter.getUserByAccount).toHaveBeenCalledOnce();
-      expect(seen.mongoClientLoaded).toBe(false);
-    });
-
-    it("leaves the token sign-in's tokens to the jwt callback, writing nothing in the event", async () => {
-      const config = await start('http');
-      await config.events?.signIn?.(tokenSignIn as never);
-
-      expect(httpStore.githubSignedIn).not.toHaveBeenCalled();
-      expect(updateOne).not.toHaveBeenCalled();
-      expect(seen.mongoClientLoaded).toBe(false);
-    });
-
-    it('takes the value with spaces around it', async () => {
-      await start(' http ');
-      expect(mongoAdapter).not.toHaveBeenCalled();
-    });
+  it('keeps JWT sessions and never turns the debug log on', () => {
+    expect(config.session).toEqual({ strategy: 'jwt' });
+    expect(config.debug).toBe(false);
   });
 });

@@ -8,20 +8,10 @@
     "AUTH_GITHUB_CONTRIBUTE_ID",
     "AUTH_GITHUB_CONTRIBUTE_SECRET"
   ],
-  "lib/auth-callbacks.ts": [
-    "AUTH_GITHUB_ID",
-    "AUTH_GITHUB_SECRET"
-  ],
-  "lib/mongo-client.ts": [
-    "MONGODB_URI_AUTH"
-  ],
   "lib/signed-fetch.ts": [
     "CF_BUILD_BYPASS_TOKEN",
     "INTERNAL_JWT_SECRET",
     "URI_GITRANKS"
-  ],
-  "lib/workspace/grant-account.ts": [
-    "*"
   ],
   "lib/workspace/grant-availability.ts": [
     "*"

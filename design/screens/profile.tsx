@@ -30,6 +30,7 @@ const LANGUAGE_COLORS = { typescript: '#3178c6', javascript: '#f1e05a' };
 // The strong profile is the badge fixtures' `userBig`; the newcomer has nothing a badge could show yet.
 const strongBadges = withBadgeFacts(userBig);
 const newcomerBadges = withBadgeFacts({ ...userUnranked, login: newcomerProfile.login });
+const notReadBadges = withBadgeFacts({ ...userUnranked, login: notReadProfile.login });
 
 /** The strong profile on daily updates for one reason, as anyone but its owner sees it. */
 const onDailyUpdates = (reason: DailyUpdateReason): ProfileUser => ({
@@ -117,6 +118,9 @@ export const PROFILE_SCREENS: Screen[] = [
       'app/profile/[login]/components/overview-page.tsx',
       'app/profile/[login]/components/layout-left-column.tsx',
       'app/profile/[login]/components/overview-cards/overview-cards.tsx',
+      'app/profile/[login]/components/overview-cards/overview-language-card.tsx',
+      'app/profile/[login]/components/overview-cards/own-projects-card.tsx',
+      'app/profile/[login]/components/overview-cards/os-contributions-card.tsx',
     ],
     states: [
       {
@@ -131,8 +135,7 @@ export const PROFILE_SCREENS: Screen[] = [
         title: 'Not yet read from GitHub',
         path: `/profile/${notReadProfile.login}`,
         height: 1100,
-        render: () =>
-          overview(notReadProfile, withBadgeFacts({ ...userUnranked, login: notReadProfile.login }), newcomerExtras),
+        render: () => overview(notReadProfile, notReadBadges, newcomerExtras),
       },
       {
         id: 'stars-not-counted',

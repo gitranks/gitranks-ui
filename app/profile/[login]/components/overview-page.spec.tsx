@@ -130,22 +130,23 @@ describe('OverviewPage of a profile never read from GitHub', () => {
   const REPOSITORIES_LINE = 'Repositories appear once this profile is read from GitHub.';
   const text = (profile: ProfileUser) => pageText({ user: profile, isGlobalContext: true });
 
-  it('shows one muted line in place of the repositories section', () => {
+  it('says once that repositories appear once it is read, with no repositories section', () => {
     const markup = renderToStaticMarkup(
       <OverviewPage shareCard={null} now={new Date('2026-11-24T00:00:00Z')} user={notReadProfile} isGlobalContext />,
     );
-    const section = markup.slice(markup.indexOf('id="top-repositories"'));
 
-    expect(section).toContain('>Repositories</h3>');
-    expect(section).toContain('text-muted-foreground');
-    expect(section.indexOf(REPOSITORIES_LINE)).toBeGreaterThan(-1);
-    expect(section.indexOf(REPOSITORIES_LINE)).toBeLessThan(section.indexOf('</section>'));
+    expect(text(notReadProfile).split(REPOSITORIES_LINE).length - 1).toBe(1);
+    expect(markup).not.toContain('id="top-repositories"');
   });
 
-  it('says on each card what appears once it is read, never that the profile has none', () => {
-    const page = text(notReadProfile);
+  it.each([
+    ['null', notReadProfile],
+    ['missing', { ...notReadProfile, githubFetchedAt: undefined }],
+  ])('says on each card what appears once it is read, never that the profile has none (date %s)', (_, profile) => {
+    const page = text(profile);
 
     expect(page).toContain('Languages appear once this profile is read from GitHub.');
+    expect(page).toContain(REPOSITORIES_LINE);
     expect(page).toContain('Contributions appear once this profile is read from GitHub.');
     expect(page).not.toContain('No public repositories.');
     expect(page).not.toContain('This profile has no public contributions.');

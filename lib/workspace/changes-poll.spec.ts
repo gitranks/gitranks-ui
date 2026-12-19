@@ -19,6 +19,7 @@ import {
   CHANGES_IDLE_AFTER_MS,
   CHANGES_IDLE_POLL_MS,
   CHANGES_POLL_MS,
+  CHANGES_READ_LIMIT_MS,
   type ChangesCadence,
   type ChangesTick,
   changesDelayOf,
@@ -481,6 +482,30 @@ describe('the poll session', () => {
     await session.tick();
     expect(deps.refresh).not.toHaveBeenCalled();
     expect(deps.emit).toHaveBeenCalledWith(['ISSUES']);
+  });
+
+  it('a read left without an answer fails at its limit, so the poll goes on; its late answer is dropped', async () => {
+    vi.useFakeTimers();
+    try {
+      const { session, deps } = sessionOf([], { path: '/my/pull-requests/acme/widgets/7' });
+      let finish: (read: Read) => void = () => undefined;
+      deps.read.mockImplementationOnce(() => new Promise<Read>((resolve) => (finish = resolve)));
+
+      const tick = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      expect(await tick).toBe('failed');
+      finish(answer('5.2', ['ATTEMPTS']));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(deps.refresh).not.toHaveBeenCalled();
+
+      // The next read starts from the version held, and the pull request's move reads the page again.
+      deps.read.mockResolvedValueOnce(answer('5.2', ['ATTEMPTS']));
+      expect(await session.tick()).toBe('ok');
+      expect(deps.read).toHaveBeenLastCalledWith('4.2', { activity: false, needsYou: false });
+      expect(deps.refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a page read during a read, as new: kept, and what it already shows is not read again', async () => {

@@ -110,6 +110,20 @@ describe('the sign-in store adapter', () => {
       await expect(failure).rejects.not.toThrow(/octo@example/);
     });
 
+    it('waits 5 seconds inside a sign-in, and 45 for a deletion, which may revoke a grant first', async () => {
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      answer({ user: null });
+      await adapter.getUser?.(USER_ID);
+      answer({ deleted: 1 });
+      await adapter.unlinkAccount?.({ provider: 'github-contribute', providerAccountId: '583231' });
+      answer({ accounts: 1, users: 1 });
+      await adapter.deleteUser?.(USER_ID);
+      answer({ accounts: 1, users: 1 });
+      await module.deleteSignInUser(USER_ID, 'client');
+
+      expect(timeout.mock.calls).toEqual([[5_000], [45_000], [45_000], [45_000]]);
+    });
+
     it('is tried once: a store that does not answer fails the call', async () => {
       fetchMock.mockRejectedValueOnce(new DOMException('The operation timed out.', 'TimeoutError'));
       await expect(adapter.getUser?.(USER_ID)).rejects.toThrow(/timed out/);

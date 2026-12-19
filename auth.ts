@@ -3,7 +3,7 @@ import NextAuth from 'next-auth';
 import type { Adapter, AdapterAccount } from 'next-auth/adapters';
 
 import authConfig from './auth.config';
-import { githubSignedIn, httpAdapter } from './lib/auth/http-adapter';
+import { httpAdapter } from './lib/auth/http-adapter';
 import { createAuthCallbacks } from './lib/auth-callbacks';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth-providers';
 import { authStore } from './lib/env';
@@ -72,13 +72,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         void askFirstFetch(profile?.login as string | undefined, profile?.email);
       }
 
-      // Only the token sign-in's account row carries what refreshes run on.
-      if (account?.provider === TOKEN_PROVIDER) {
-        if (store === 'http') {
-          await githubSignedIn(account, profile);
-          return;
-        }
-
+      // Only the token sign-in's account row carries what refreshes run on. With `http` the `jwt` callback sends it
+      // (`lib/auth-callbacks.ts`), where a failure fails the sign-in.
+      if (store === 'mongo' && account?.provider === TOKEN_PROVIDER) {
         const db = await accounts();
 
         const { expires_in, refresh_token_expires_in, ...accountData } = account;

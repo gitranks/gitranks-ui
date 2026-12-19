@@ -105,11 +105,11 @@ describe('the sign-in store switch (AUTH_STORE)', () => {
       expect(seen.mongoClientLoaded).toBe(false);
     });
 
-    it("hands the token sign-in's event to the store", async () => {
+    it("leaves the token sign-in's tokens to the jwt callback, writing nothing in the event", async () => {
       const config = await start('http');
       await config.events?.signIn?.(tokenSignIn as never);
 
-      expect(httpStore.githubSignedIn).toHaveBeenCalledWith(tokenSignIn.account, tokenSignIn.profile);
+      expect(httpStore.githubSignedIn).not.toHaveBeenCalled();
       expect(updateOne).not.toHaveBeenCalled();
       expect(seen.mongoClientLoaded).toBe(false);
     });

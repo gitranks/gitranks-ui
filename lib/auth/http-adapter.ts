@@ -3,16 +3,15 @@ import 'server-only';
 import type { Account, Profile } from 'next-auth';
 import type { Adapter, AdapterAccount, AdapterUser } from 'next-auth/adapters';
 
-import { authFetch, type SignInSurface } from './auth-fetch';
+import { authFetch, SIGN_IN_TIMEOUT_MS, type SignInSurface } from './auth-fetch';
 import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
 
 /**
- * Auth.js's adapter over the sign-in store's routes (`authFetch`), used when `AUTH_STORE=http`. The store keeps users
- * and accounts as Auth.js's MongoDB adapter did: ids are the 24-character hex strings it answers, dates ISO strings on
- * the wire (revived here). It applies the site's account rules itself: a light sign-in with no row of its own finds the
- * token sign-in's user, the GitHub grant never finds a user, the light sign-in keeps no token, every other token is
- * sealed there, and a grant replaces the user's older grant rows. No answer carries a token. Session and verification
- * token methods are left out: sessions are JWTs and there is no email sign-in.
+ * Auth.js's adapter over the sign-in store's routes (`authFetch`), used when `AUTH_STORE=http`. Ids are the
+ * 24-character hex strings the store answers, dates ISO strings on the wire (revived here). The store applies the
+ * site's account rules itself: a light sign-in with no row of its own finds the token sign-in's user, the GitHub grant
+ * never finds a user, and the light sign-in keeps no token. No answer carries a token. Session and verification token
+ * methods are left out: sessions are JWTs and there is no email sign-in.
  */
 
 const SIGN_IN_PROVIDERS: readonly string[] = [IDENTITY_PROVIDER, TOKEN_PROVIDER, CONTRIBUTE_PROVIDER];
@@ -23,6 +22,14 @@ const GITHUB_ACCOUNT_ID = /^\d{1,20}$/;
 type WireUser = { id: string; emailVerified?: string | null } & Record<string, unknown>;
 
 /**
+ * A deletion waits longer than a call inside a sign-in: the store may have to revoke a GitHub grant first, which can
+ * take tens of seconds.
+ */
+const DELETE_TIMEOUT_MS = 45_000;
+
+type CallOptions = { body?: unknown; surface?: SignInSurface; timeoutMs?: number };
+
+/**
  * One call to the store; its JSON answer, nothing for a 204. Any other status throws, naming the route's shape and the
  * status, never an id or an email.
  */
@@ -30,14 +37,13 @@ async function call<T>(
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
   route: string,
   path: string,
-  body?: unknown,
-  surface: SignInSurface = 'ssr',
+  { body, surface = 'ssr', timeoutMs = SIGN_IN_TIMEOUT_MS }: CallOptions = {},
 ): Promise<T> {
   const init: RequestInit =
     body === undefined
       ? { method }
       : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-  const response = await authFetch(path, init, surface);
+  const response = await authFetch(path, init, surface, timeoutMs);
   if (!response.ok) throw new Error(`sign-in store: ${method} ${route} answered ${response.status}`);
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
@@ -97,13 +103,13 @@ function accountBody(account: AdapterAccount) {
 export function httpAdapter(): Adapter {
   return {
     createUser: async (user) =>
-      reviveUser(await call<WireUser>('POST', '/signin/users', '/signin/users', userBody(user))),
+      reviveUser(await call<WireUser>('POST', '/signin/users', '/signin/users', { body: userBody(user) })),
 
     getUser: async (id) =>
       USER_ID.test(id) ? revivedOrNull(await call('GET', '/signin/users/:id', `/signin/users/${segment(id)}`)) : null,
 
     getUserByEmail: async (email) =>
-      revivedOrNull(await call('POST', '/signin/users/by-email', '/signin/users/by-email', { email })),
+      revivedOrNull(await call('POST', '/signin/users/by-email', '/signin/users/by-email', { body: { email } })),
 
     getUserByAccount: async ({ provider, providerAccountId }) => {
       const id = String(providerAccountId);
@@ -118,14 +124,16 @@ export function httpAdapter(): Adapter {
     },
 
     updateUser: async ({ id, ...fields }) =>
-      reviveUser(await call<WireUser>('PATCH', '/signin/users/:id', `/signin/users/${segment(id)}`, userBody(fields))),
+      reviveUser(
+        await call<WireUser>('PATCH', '/signin/users/:id', `/signin/users/${segment(id)}`, { body: userBody(fields) }),
+      ),
 
     deleteUser: async (id) => {
       await deleteSignInUser(id, 'ssr');
     },
 
     linkAccount: async (account) => {
-      await call('POST', '/signin/accounts', '/signin/accounts', accountBody(account));
+      await call('POST', '/signin/accounts', '/signin/accounts', { body: accountBody(account) });
     },
 
     unlinkAccount: async ({ provider, providerAccountId }) => {
@@ -133,42 +141,42 @@ export function httpAdapter(): Adapter {
         'DELETE',
         '/signin/accounts/:provider/:providerAccountId',
         `/signin/accounts/${segment(provider)}/${segment(String(providerAccountId))}`,
+        { timeoutMs: DELETE_TIMEOUT_MS },
       );
     },
   };
 }
 
 /**
- * The token sign-in's event: its fresh tokens, and the GitHub account's node id and login, on that account's row (the
- * store seals the tokens). Throws when the row is missing or the store does not answer.
+ * After a token sign-in: its fresh tokens, and the GitHub account's node id and login, on that account's row. Throws
+ * when the row is missing or the store does not answer, so the sign-in fails rather than leaving the row stale.
  */
 export async function githubSignedIn(account: Account, profile?: Profile) {
   const id = String(account.providerAccountId);
   const githubId = typeof profile?.node_id === 'string' ? profile.node_id : undefined;
   const githubLogin = typeof profile?.login === 'string' ? profile.login : undefined;
   await call('PUT', '/signin/accounts/github/:providerAccountId', `/signin/accounts/github/${segment(id)}`, {
-    access_token: account.access_token,
-    ...tokenFields(account),
-    ...(githubId ? { githubId } : {}),
-    ...(githubLogin ? { githubLogin } : {}),
+    body: {
+      access_token: account.access_token,
+      ...tokenFields(account),
+      ...(githubId ? { githubId } : {}),
+      ...(githubLogin ? { githubLogin } : {}),
+    },
   });
 }
 
 /**
- * Deletes the user and every sign-in row of theirs (a GitHub grant revoked first, by the store). `client` when the
- * person removes their data, `ssr` from Auth.js. How many rows went.
+ * Deletes the user and every sign-in row of theirs. `client` when the person removes their data, `ssr` from Auth.js.
+ * How many rows went.
  */
 export async function deleteSignInUser(id: string, surface: SignInSurface) {
-  return call<{ accounts: number; users: number }>(
-    'DELETE',
-    '/signin/users/:id',
-    `/signin/users/${segment(id)}`,
-    undefined,
+  return call<{ accounts: number; users: number }>('DELETE', '/signin/users/:id', `/signin/users/${segment(id)}`, {
     surface,
-  );
+    timeoutMs: DELETE_TIMEOUT_MS,
+  });
 }
 
-/** Whether the store can keep a GitHub grant (its app and key ring are set). Throws when it does not answer. */
+/** Whether the store can keep a GitHub grant. Throws when it does not answer. */
 export async function storeGrantAvailability(): Promise<boolean> {
   const { available } = await call<{ available?: unknown }>(
     'GET',

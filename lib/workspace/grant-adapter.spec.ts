@@ -161,6 +161,18 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
     expect(removeOtherGrants).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['another user', { ...SESSION, sub: 'user-9' }],
+    ['no session', null],
+    ['a session without its user', { githubLogin: 'OctoCat' }],
+  ])("refuses to link the grant to a user that is not the session's own: %s", async (_, session) => {
+    readSession.mockResolvedValue(session);
+
+    await expect(adapter.linkAccount?.(grantAccount())).rejects.toThrow(/signed-in user only/);
+    expect(base.linkAccount).not.toHaveBeenCalled();
+    expect(removeOtherGrants).not.toHaveBeenCalled();
+  });
+
   describe('with the sign-in store (AUTH_STORE=http)', () => {
     const httpAdapter = withContributeGrant(base as Adapter, readSession, { kind: 'http' });
 
@@ -183,6 +195,12 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
         await httpAdapter.getUserByAccount?.({ provider: 'github-contribute', providerAccountId: '583231' }),
       ).toBeNull();
       expect(base.getUserByAccount).not.toHaveBeenCalled();
+    });
+
+    it("refuses a user that is not the session's own, as a lookup that failed would make", async () => {
+      readSession.mockResolvedValue({ ...SESSION, sub: 'user-9' });
+      await expect(httpAdapter.linkAccount?.(grantAccount())).rejects.toThrow(/signed-in user only/);
+      expect(base.linkAccount).not.toHaveBeenCalled();
     });
 
     it('waits for an availability read that is asynchronous', async () => {

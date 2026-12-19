@@ -23,17 +23,17 @@ export type RemoveOtherGrants = (rows: { provider: string; userId: unknown; keep
 
 /**
  * Where the grant row goes. `http`: to the sign-in store as Auth.js gave it, with the signed-in person's login; the
- * store seals its tokens and replaces the user's older grant rows in the same call. `mongo`: sealed here, then the
- * older rows removed through `removeOtherGrants`.
+ * store replaces the user's older grant rows in the same call. `mongo`: sealed here, then the older rows removed
+ * through `removeOtherGrants`.
  */
 export type GrantStore = { kind: 'http' } | { kind: 'mongo'; removeOtherGrants: RemoveOtherGrants };
 
 /**
  * The adapter with the GitHub grant's rows. The grant never finds a user, so each time it is given it is linked to
- * the signed-in user: the new row is inserted first, then the user's older grant rows go, so a grant given again (after
- * a revoke on GitHub, say) keeps the new token, and a failed insert keeps the old row. The row carries the signed-in
- * user's GitHub login, and its token sealed (here, or by the sign-in store); the token is never written in the clear
- * (sealing throws before anything is written).
+ * the signed-in user (the session's own, never another): the new row is inserted first, then the user's older grant
+ * rows go, so a grant given again (after a revoke on GitHub, say) keeps the new token, and a failed insert keeps the
+ * old row. The row carries the signed-in user's GitHub login. On the `mongo` path its token is sealed here, never
+ * written in the clear (sealing throws before anything is written).
  */
 export function withContributeGrant(adapter: Adapter, readSession: ReadSession, store: GrantStore): Adapter {
   return {
@@ -45,7 +45,13 @@ export function withContributeGrant(adapter: Adapter, readSession: ReadSession, 
         await adapter.linkAccount?.(account);
         return;
       }
-      const githubLogin = (await readSession())?.githubLogin;
+      const session = await readSession();
+      // Only to the signed-in user: a user lookup that failed reads as signed out, and Auth.js would then link the grant
+      // to a user it just made.
+      if (!session?.sub || account.userId !== session.sub) {
+        throw new Error('The GitHub grant is linked to the signed-in user only');
+      }
+      const githubLogin = session.githubLogin;
       if (store.kind === 'http') {
         await adapter.linkAccount?.({ ...account, ...(githubLogin ? { githubLogin } : {}) });
         return;

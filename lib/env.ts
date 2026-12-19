@@ -20,10 +20,11 @@ export const signingKeyEnv = (): { key: string | undefined; kid: string | undefi
 
 /**
  * Where sign-ins are kept: `http`, the sign-in store's routes at `URI_AUTH` (`lib/auth/http-adapter.ts`); anything
- * else, unset included, `mongo`, the database the site reaches itself. Read per call, so a spec can set it.
+ * else, unset included, `mongo`, the database the site reaches itself. Read per call, from `env` when given.
  */
 export type AuthStore = 'http' | 'mongo';
-export const authStore = (): AuthStore => (process.env.AUTH_STORE?.trim() === 'http' ? 'http' : 'mongo');
+export const authStore = (env: Record<string, string | undefined> = process.env): AuthStore =>
+  env.AUTH_STORE?.trim() === 'http' ? 'http' : 'mongo';
 
 /** The base address of the sign-in store's routes, without a trailing slash; unset, the `http` store cannot be used. */
 export const authStoreUrl = (): string | undefined => process.env.URI_AUTH?.trim().replace(/\/+$/, '') || undefined;

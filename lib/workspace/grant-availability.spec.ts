@@ -13,6 +13,7 @@ const ENV = {
 /** A fresh module: nothing kept from another test's answer. */
 const load = async () => {
   vi.resetModules();
+  delete (globalThis as Record<symbol, unknown>)[Symbol.for('gitranks-ui.grantAvailability')];
   return (await import('./grant-availability')).isGrantAvailable;
 };
 
@@ -32,13 +33,33 @@ describe('isGrantAvailable', () => {
   });
 
   describe('with AUTH_STORE=http', () => {
-    const APP = { AUTH_GITHUB_CONTRIBUTE_ID: 'id', AUTH_GITHUB_CONTRIBUTE_SECRET: 'secret' };
+    const APP = { AUTH_GITHUB_CONTRIBUTE_ID: 'id', AUTH_GITHUB_CONTRIBUTE_SECRET: 'secret', AUTH_STORE: 'http' };
     let now = 1_000_000;
     const clock = () => now;
 
     beforeEach(() => {
-      vi.stubEnv('AUTH_STORE', 'http');
       now = 1_000_000;
+    });
+
+    it('reads the store from the env it is given', async () => {
+      vi.stubEnv('AUTH_STORE', 'http');
+      const isGrantAvailable = await load();
+      const ask = vi.fn(async () => true);
+
+      expect(await isGrantAvailable({ ...ENV, AUTH_STORE: undefined }, ask, clock)).toBe(true);
+      expect(ask).not.toHaveBeenCalled();
+      expect(await isGrantAvailable({ ...APP, CONTRIBUTE_GRANT_SEAL_KEYS: undefined }, ask, clock)).toBe(true);
+      expect(ask).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the answer on the process, shared by every copy of the module', async () => {
+      const ask = vi.fn(async () => true);
+      expect(await (await load())(APP, ask, clock)).toBe(true);
+
+      vi.resetModules();
+      const again = (await import('./grant-availability')).isGrantAvailable;
+      expect(await again(APP, ask, clock)).toBe(true);
+      expect(ask).toHaveBeenCalledOnce();
     });
 
     it('asks the sign-in store, with no key ring here, and still needs the app id and secret', async () => {

@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 
+import { githubSignedIn } from './auth/http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './auth/light-sign-in';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 import { verifiedEmailOf } from './follow/verified-email';
@@ -13,8 +14,8 @@ export type AuthAccounts = {
 };
 
 /**
- * Where sign-ins are kept (`AUTH_STORE`). `http`: the sign-in store keeps the token sign-in's tokens and refreshes
- * them, so the session keeps none. `mongo`: the session keeps them and refreshes them here, writing `accounts`.
+ * Where sign-ins are kept (`AUTH_STORE`). `http`: the token sign-in's tokens go to the sign-in store, and the session
+ * keeps none. `mongo`: the session keeps them and refreshes them here, writing `accounts`.
  */
 export type CallbackStore = { kind: 'http' } | { kind: 'mongo'; accounts: () => Promise<AuthAccounts> };
 
@@ -73,7 +74,9 @@ export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthC
       }
 
       if (store.kind === 'http') {
-        // The sign-in store keeps the tokens (the sign-in event sends them); the session holds none, as the light one.
+        // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
+        // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
+        await githubSignedIn(account, profile);
         return withoutGithubTokens({
           ...token,
           verifiedEmail,

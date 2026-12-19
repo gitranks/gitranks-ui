@@ -170,7 +170,7 @@ const FIXES = {
 };
 
 /** Whether a program is marked `'use client'` among its leading directives. */
-const isClient = (program) =>
+export const isClient = (program) =>
   program.body.some((statement) => statement.type === 'ExpressionStatement' && statement.directive === 'use client');
 
 /** The parser's language for a file, by its extension. */
@@ -211,7 +211,8 @@ export function problemsOf(file, source, parse) {
   return problems;
 }
 
-function filesUnder(root, dir) {
+/** The files under a folder of `root`, as paths from it with `/` (`app/a/page.tsx`); none when it is missing. */
+export function filesUnder(root, dir) {
   let entries;
   try {
     entries = readdirSync(join(root, dir), { withFileTypes: true });

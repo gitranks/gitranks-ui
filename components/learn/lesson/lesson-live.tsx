@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { type ReactNode, use, useEffect, useRef, useState } from 'react';
 
-import { type LessonCalls, LessonPlayer, type LessonViewer, lessonPlayerKeyOf } from './lesson-player';
+import { type LessonCalls, LessonPlayer, type LessonViewer } from './lesson-player';
 import { LessonRealWorldStreamed, type SharedFixes } from './lesson-real-world';
 import { LessonSettingContext } from '@/components/workspace/player/lesson-setting';
 import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
@@ -23,6 +23,7 @@ import {
   type LearnLesson,
   type LearnLessonMine,
   lessonPlaceOf,
+  lessonPlayerKeyOf,
   mineOutsideSettingOf,
 } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';

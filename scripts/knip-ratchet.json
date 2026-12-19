@@ -105,8 +105,7 @@
   },
   "components/learn/lesson/lesson-view.tsx": {
     "exports": [
-      "LessonView",
-      "lessonPlayerKeyOf"
+      "LessonView"
     ]
   },
   "components/rank-chart/rank-chart.consts.tsx": {

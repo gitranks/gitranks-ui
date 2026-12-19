@@ -326,3 +326,20 @@ export const newcomerExtras: ProfileOverviewExtras = {
   rankedCountry: { sUsers: 8_900, cUsers: 6_100, fUsers: 17_400 },
   complete: true,
 };
+
+/** A developer GitRanks has not read from GitHub yet: a name and followers, no repositories, contributions or languages. */
+export const notReadProfile: ProfileUser = {
+  ...newcomerProfile,
+  githubId: '3003',
+  login: 'not-read-dev',
+  githubFetchedAt: null,
+  s: 0,
+  c: 0,
+  repositoriesCount: 0,
+  contributedRepoCount: 0,
+  sLangs: [],
+  cLangs: [],
+  repositories: [],
+  contributions: [],
+  timeline: [],
+};

@@ -69,6 +69,8 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
     starsReview,
   } = user;
 
+  // A profile never read from GitHub has no repositories, contributions or languages yet; the cards say so.
+  const notRead = !user.githubFetchedAt;
   const ranks = isGlobalContext ? user.rankGlobal : user.rankCountry;
   const tiers = isGlobalContext ? user.tiersGlobal : user.tiersCountry;
   // The scope of `ranks`. A profile without a country has no country ranks, so the country tab has none.
@@ -112,11 +114,12 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             country={isGlobalContext ? null : country}
             scope={scope}
           />
-          <ProfileLanguageCard login={login} languages={sLangs} />
+          <ProfileLanguageCard login={login} languages={sLangs} notRead={notRead} />
           <OwnProjectsCard
             login={login}
             repoCount={repositoriesCount ?? 0}
             repoStars={s ?? 0}
+            notRead={notRead}
             starsNotCounted={user.starsNotCounted}
             languages={sLangs}
             snapshots={snapshots}
@@ -127,6 +130,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             login={login}
             repoCount={contributedRepoCount ?? 0}
             repoStars={c ?? 0}
+            notRead={notRead}
             languages={cLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.cUsers ?? 0}
@@ -140,9 +144,9 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
           page loads. Below the cards, so they never push them down. */}
       <ProfileSkills login={login} colors={languageColorsOf([...(sLangs ?? []), ...(cLangs ?? [])])} />
 
-      {/* A profile never read from GitHub has no repositories yet, and its languages no per-repository breakdown:
-          one line says so, and the Refresh button beside the avatar reads it. */}
-      {!user.githubFetchedAt ? (
+      {/* A profile never read from GitHub, with no repositories listed: one line says they come once the Refresh
+          button in the profile column reads it. */}
+      {notRead && !repositoriesCount ? (
         <ProfileSection id="top-repositories" title="Repositories">
           <p className="text-sm text-muted-foreground">Repositories appear once this profile is read from GitHub.</p>
         </ProfileSection>

@@ -16,6 +16,8 @@ type OsContributionsCardProps = {
   repoStars: number;
   languages: NonNullable<PageProfileOverviewQuery['user']>['cLangs'];
   snapshots: NonNullable<PageProfileOverviewQuery['user']>['snapshots'];
+  /** Never read from GitHub: no contributions yet, which does not mean it has none. */
+  notRead?: boolean;
 };
 
 export const OsContributionsCard: FC<OsContributionsCardProps> = ({
@@ -26,6 +28,7 @@ export const OsContributionsCard: FC<OsContributionsCardProps> = ({
   snapshots,
   totalRankedUsers,
   userRank,
+  notRead,
 }) => {
   const getTopRankedMessage = () => {
     if (!totalRankedUsers || !userRank) {
@@ -67,7 +70,13 @@ export const OsContributionsCard: FC<OsContributionsCardProps> = ({
 
   const getCardContent = () => {
     if (!repoCount) {
-      return <p className="text-sm text-muted-foreground">This profile has no public contributions.</p>;
+      return (
+        <p className="text-sm text-muted-foreground">
+          {notRead
+            ? 'Contributions appear once this profile is read from GitHub.'
+            : 'This profile has no public contributions.'}
+        </p>
+      );
     }
 
     return (

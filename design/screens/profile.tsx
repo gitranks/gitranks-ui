@@ -5,6 +5,7 @@ import { CONNECTED_ISSUES, NOT_CONNECTED_ISSUES } from '@/app/profile/[login]/__
 import {
   newcomerExtras,
   newcomerProfile,
+  notReadProfile,
   type ProfileUser,
   strongExtras,
   strongProfile,
@@ -124,6 +125,14 @@ export const PROFILE_SCREENS: Screen[] = [
         path: `/profile/${newcomerProfile.login}`,
         height: 1100,
         render: () => overview(newcomerProfile, newcomerBadges, newcomerExtras),
+      },
+      {
+        id: 'not-read',
+        title: 'Not yet read from GitHub',
+        path: `/profile/${notReadProfile.login}`,
+        height: 1100,
+        render: () =>
+          overview(notReadProfile, withBadgeFacts({ ...userUnranked, login: notReadProfile.login }), newcomerExtras),
       },
       {
         id: 'stars-not-counted',

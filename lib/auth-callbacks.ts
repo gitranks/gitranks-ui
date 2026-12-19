@@ -3,7 +3,7 @@ import type { JWT } from 'next-auth/jwt';
 
 import { githubSignedIn } from './auth/http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './auth/light-sign-in';
-import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER } from './auth-providers';
+import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 import { verifiedEmailOf } from './follow/verified-email';
 import { grantSignInAllowed } from './workspace/grant-adapter';
 import { currentSessionToken } from './workspace/session-token';
@@ -64,7 +64,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
 
       // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
       // Auth.js only logs an event's failure, and a throw here fails the sign-in instead of leaving the row stale.
-      await githubSignedIn(account, profile);
+      if (account.provider === TOKEN_PROVIDER) await githubSignedIn(account, profile);
       return withoutGithubTokens({
         ...token,
         verifiedEmail,

@@ -205,6 +205,11 @@ describe('the Auth.js callbacks', () => {
       await expect(callbacks.jwt(signInWith('github'))).rejects.toThrow('answered 503');
     });
 
+    it('sends the store write for the token sign-in by name, and for no other provider', async () => {
+      await callbacks.jwt(signInWith('some-other-provider'));
+      expect(githubSignedIn).not.toHaveBeenCalled();
+    });
+
     it('sends nothing to the store for the light sign-in, the grant, or a later read', async () => {
       await callbacks.jwt(signInWith('github-basic'));
       currentSessionToken.mockResolvedValueOnce({ sub: 'user-1' });

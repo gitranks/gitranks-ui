@@ -24,6 +24,8 @@ const base = {
   getUserByAccount: vi.fn(async () => ({ id: 'user-2', email: 'x', emailVerified: null })),
   linkAccount: vi.fn(async (account: AdapterAccount) => account),
   unlinkAccount: vi.fn(),
+  createUser: vi.fn(async (user: { id: string }) => ({ ...user, id: 'user-new', email: 'x', emailVerified: null })),
+  deleteUser: vi.fn(async () => undefined),
 } satisfies Partial<Adapter>;
 
 const readSession = vi.fn();
@@ -45,6 +47,8 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
     base.linkAccount.mockClear();
     base.unlinkAccount.mockClear();
     base.getUserByAccount.mockClear();
+    base.createUser.mockClear();
+    base.deleteUser.mockReset();
     readSession.mockReset();
     readSession.mockResolvedValue(SESSION);
   });
@@ -114,5 +118,49 @@ describe('the GitHub grant in Auth.js (pull request access)', () => {
 
     expect(base.linkAccount).toHaveBeenCalledWith(identity);
     expect(readSession).not.toHaveBeenCalled();
+  });
+
+  describe("a refused grant's user", () => {
+    const newUser = { id: 'auth-js-made-this', email: 'octo@example.com', emailVerified: null };
+
+    it('is deleted when Auth.js made it for this sign-in, so no user is left without an account', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const made = await adapter.createUser?.(newUser);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: made!.id }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).toHaveBeenCalledExactlyOnceWith('user-new');
+      expect(base.linkAccount).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('is kept, its id logged, when this sign-in did not make it', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-9' }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('user-9'));
+      error.mockRestore();
+    });
+
+    it('is kept once another sign-in row was linked to it', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      await adapter.createUser?.(newUser);
+      await adapter.linkAccount?.(grantAccount({ provider: 'github', userId: 'user-new' }));
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-new' }))).rejects.toThrow(/signed-in user only/);
+      expect(base.deleteUser).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('still refuses the grant when the delete fails', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      base.deleteUser.mockRejectedValueOnce(new Error('down'));
+      await adapter.createUser?.(newUser);
+
+      await expect(adapter.linkAccount?.(grantAccount({ userId: 'user-new' }))).rejects.toThrow(/signed-in user only/);
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('was not deleted'));
+      error.mockRestore();
+    });
   });
 });

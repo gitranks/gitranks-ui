@@ -263,5 +263,14 @@ describe('the Auth.js callbacks', () => {
       });
       expect((await session(token)).error).toBeUndefined();
     });
+
+    it('leaves such a session working when the store is switched back', async () => {
+      const token = await http.jwt(signInWith('github'));
+      vi.stubGlobal('fetch', vi.fn());
+
+      expect(await callbacks.jwt({ token })).toEqual({ ...token, error: undefined });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(updateOne).not.toHaveBeenCalled();
+    });
   });
 });

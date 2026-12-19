@@ -98,6 +98,9 @@ export const createAuthCallbacks = (store: CallbackStore): NonNullable<NextAuthC
       // A session from before keeps its token sign-in: the mode is stamped before the tokens go, since a session with
       // neither reads as the light sign-in (`authModeOf`). Nothing is refreshed here.
       return withoutGithubTokens({ ...token, authMode: 'token' });
+    } else if (!token.access_token && !token.refresh_token) {
+      // A token session made on the `http` store holds no token: back on `mongo` it runs without one, never refreshed.
+      return token;
     } else if (Date.now() < (token.expires_at as number) * 1000) {
       // Subsequent logins, but the `access_token` is still valid
       return token;

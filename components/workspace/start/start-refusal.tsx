@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { LimitNotice } from '@/components/workspace/limit-notice';
+import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
 import type { StartRefusalCopy } from '@/lib/workspace/start-refusals';
 
 const box =
@@ -11,11 +12,15 @@ const link = 'inline-flex items-center text-sm font-semibold text-link hover:und
 export function StartRefusal({
   copy,
   code,
+  allow,
 }: {
   copy: StartRefusalCopy;
   /** The API's refusal, marked on the block. */
   code: string;
+  /** Attempts at a time: one more place, saved from the notice. */
+  allow?: PlacesAllow;
 }) {
+  if (copy.kind === 'places') return <PlacesNotice words={copy.words} allow={allow} code={code} />;
   if (copy.kind === 'limit') {
     return (
       <div data-start-refusal={code}>

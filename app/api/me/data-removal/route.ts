@@ -1,13 +1,15 @@
-import { ObjectId } from 'mongodb';
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
-import mongoClientPromise from '@/lib/mongo-client';
+import { deleteSignInUser } from '@/lib/auth/http-adapter';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
 import { profileCacheTag } from '@/utils/profile-refresh';
+
+/** A user id as the sign-in store makes them. */
+const USER_ID = /^[a-f\d]{24}$/i;
 
 const signedInLogin = (req: AuthRequest) => req.auth?.user.githubLogin;
 
@@ -72,12 +74,9 @@ export const POST = auth(async function POST(req: AuthRequest) {
   // The server removes the sign-in rows it can find by GitHub id and login; this session's own row goes here too,
   // so it is gone even when GitRanks never held a profile to tell the id from.
   const userId = req.auth?.user.id;
-  if (userId && ObjectId.isValid(userId)) {
+  if (userId && USER_ID.test(userId)) {
     try {
-      const db = (await mongoClientPromise).db('auth');
-      const _id = new ObjectId(userId);
-      await db.collection('accounts').deleteMany({ userId: _id });
-      await db.collection('users').deleteOne({ _id });
+      await deleteSignInUser(userId, 'client');
     } catch (error) {
       console.error('data removal: this sign-in was not deleted here; the server removes it too', error);
     }

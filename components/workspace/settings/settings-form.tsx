@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { HEADING, Panel } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
+import { AttemptsAtATimeField } from '@/components/workspace/settings/attempts-field';
 import { cn } from '@/lib/utils';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import type {
@@ -339,9 +340,10 @@ export function SettingsForm({
   };
 
   const field = (key: keyof Draft) => `${id}-${key}`;
-  const textInput = (key: keyof Draft, placeholder?: string) => (
+  const textInput = (key: keyof Draft, placeholder?: string, helped = false) => (
     <Input
       id={field(key)}
+      aria-describedby={helped ? `${field(key)}-help` : undefined}
       inputMode="decimal"
       value={draft[key] as string}
       placeholder={placeholder}
@@ -568,11 +570,9 @@ export function SettingsForm({
                 </Field>
               )}
             </div>
-            <div id="attempts" className="scroll-mt-20">
-              <Field label="Attempts at a time" htmlFor={field('attemptsAtATime')}>
-                {textInput('attemptsAtATime')}
-              </Field>
-            </div>
+            <AttemptsAtATimeField id={field('attemptsAtATime')}>
+              {textInput('attemptsAtATime', undefined, true)}
+            </AttemptsAtATimeField>
           </div>
           <ReposAskLessNote text="Repos can ask for less: their rules lower these limits for their pull requests." />
           <div id="dco" className="flex scroll-mt-20 flex-col gap-2 border-t pt-4">

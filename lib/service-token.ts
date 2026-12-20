@@ -112,7 +112,20 @@ export function signServiceToken(
   secret: string | undefined,
 ): string {
   const key = signingKey();
-  if (!key) return signWithSharedSecret(claims, secret);
+  return key ? keyToken(key, claims, target) : signWithSharedSecret(claims, secret);
+}
+
+/**
+ * As `signServiceToken` with the server's key, for an API that takes the key alone: without a key it throws, and never
+ * falls back to the shared secret.
+ */
+export function signWithKeyOnly(claims: ServiceClaims, target: { audience: string; surface?: string }): string {
+  const key = signingKey();
+  if (!key) throw new Error(`no signing key: calls to ${target.audience} are signed with the key alone`);
+  return keyToken(key, claims, target);
+}
+
+function keyToken(key: SigningKey, claims: ServiceClaims, target: { audience: string; surface?: string }): string {
   const payload = {
     ...claims,
     ...(target.surface ? { surface: target.surface } : {}),

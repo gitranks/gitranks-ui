@@ -69,6 +69,8 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
     starsReview,
   } = user;
 
+  // A profile never read from GitHub has no repositories, contributions or languages yet; the cards say so.
+  const notRead = !user.githubFetchedAt;
   const ranks = isGlobalContext ? user.rankGlobal : user.rankCountry;
   const tiers = isGlobalContext ? user.tiersGlobal : user.tiersCountry;
   // The scope of `ranks`. A profile without a country has no country ranks, so the country tab has none.
@@ -112,11 +114,12 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             country={isGlobalContext ? null : country}
             scope={scope}
           />
-          <ProfileLanguageCard login={login} languages={sLangs} />
+          <ProfileLanguageCard login={login} languages={sLangs} notRead={notRead} />
           <OwnProjectsCard
             login={login}
             repoCount={repositoriesCount ?? 0}
             repoStars={s ?? 0}
+            notRead={notRead}
             starsNotCounted={user.starsNotCounted}
             languages={sLangs}
             snapshots={snapshots}
@@ -127,6 +130,7 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
             login={login}
             repoCount={contributedRepoCount ?? 0}
             repoStars={c ?? 0}
+            notRead={notRead}
             languages={cLangs}
             snapshots={snapshots}
             totalRankedUsers={tiers?.cUsers ?? 0}

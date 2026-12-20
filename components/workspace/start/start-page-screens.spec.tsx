@@ -12,10 +12,11 @@ vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 
 const { StartPageScreen, RESTART_HINT } = await import('./start-page-screen');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect');
-const { fixAttemptOf, START_REF, startConnection, startViews } = await import(
+const { fixAttemptOf, START_REF, startConnection, startViewOf, startViews } = await import(
   '@/lib/workspace/start/__fixtures__/start-page'
 );
 const { startBackOf } = await import('@/lib/workspace/start/start-page');
+const { placesWordsOf } = await import('@/lib/workspace/places-words');
 
 import type { StartMode } from '@/lib/workspace/start/start-page.types';
 
@@ -128,6 +129,37 @@ describe('the Start page, Fix it', () => {
     expect(limit.plain).toContain('2 of your pull requests are waiting on maintainers.');
     const held = screen('fix', { issue: startViews.accountPaused });
     expect(held.html).toContain('href="mailto:hello@gitranks.com"');
+  });
+
+  it('every place taken: names who holds them, offers one more, and keeps the notice in place once saved', () => {
+    const places = {
+      holders: [{ id: 'A_7', repo: 'acme/widgets', number: 7, agent: 'HOSTED' as const, agentName: null }],
+      limit: 1,
+      most: 3,
+    };
+    const issue = startViewOf({ refusal: 'LIMIT_REACHED', limit: 'attempts_at_a_time', places });
+    const full = screen('fix', { issue });
+    expect(full.html).toContain('data-start-refusal="LIMIT_REACHED"');
+    // The issue is a link: the text between tags reads "#7 ." here.
+    expect(full.plain.replaceAll(' .', '.')).toContain(
+      'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time, and both agents share it. Allow 2 to start this one now, or start it when that run ends.',
+    );
+    expect(full.plain).toContain('Allow 2 at a time');
+    expect(full.html).toContain('href="/my/pull-requests/by-attempt/A_7"');
+    expect(full.plain).not.toContain('2 · ');
+
+    // Saved: the issue read again has room; the notice stays, its button off and the status under it.
+    const words = placesWordsOf(places);
+    const saved = screen('fix', {
+      issue: startViewOf(),
+      allow: { saving: false, saved: 2, failed: null, kept: words, onAllow: vi.fn() },
+    });
+    expect(saved.html).toContain('data-places-saved=""');
+    expect(saved.html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Allow 2 at a time/);
+    expect(saved.plain).toContain('A place is free now: this one can start.');
+    expect(saved.html).not.toContain('data-start-refusal');
+    expect(saved.plain.replaceAll(' .', '.')).toContain('Saved: 2 at a time. You can change it in Settings.');
+    expect(saved.plain).toContain('2 · ');
   });
 
   it('after 30 minutes says so, with Check again', () => {

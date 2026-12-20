@@ -1383,6 +1383,7 @@ export type ContributeIssueStart = {
   __typename?: 'ContributeIssueStart';
   attempt?: Maybe<ContributeIssueStartAttempt>;
   holder?: Maybe<ContributeIssueStartHolder>;
+  places?: Maybe<ContributePlaces>;
   refusal?: Maybe<ContributeStartRefusal>;
   started: Scalars['Boolean']['output'];
   until?: Maybe<Scalars['String']['output']>;
@@ -2046,6 +2047,28 @@ export type ContributePaths = {
   __typename?: 'ContributePaths';
   hosted: Scalars['Boolean']['output'];
   mcp: Scalars['Boolean']['output'];
+};
+
+export const ContributePlaceAgent = {
+  Hosted: 'HOSTED',
+  Own: 'OWN'
+} as const;
+
+export type ContributePlaceAgent = typeof ContributePlaceAgent[keyof typeof ContributePlaceAgent];
+export type ContributePlaceHolder = {
+  __typename?: 'ContributePlaceHolder';
+  agent: ContributePlaceAgent;
+  agentName?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  number: Scalars['Int']['output'];
+  repo: Scalars['String']['output'];
+};
+
+export type ContributePlaces = {
+  __typename?: 'ContributePlaces';
+  holders: Array<ContributePlaceHolder>;
+  limit: Scalars['Int']['output'];
+  most: Scalars['Int']['output'];
 };
 
 export type ContributePoolLanguage = {
@@ -8275,6 +8298,7 @@ export type StartPageIssue = {
   limit?: Maybe<Scalars['String']['output']>;
   masked?: Maybe<MaskedIssue>;
   number?: Maybe<Scalars['Int']['output']>;
+  places?: Maybe<ContributePlaces>;
   refusal?: Maybe<StartPageRefusal>;
   repo?: Maybe<Scalars['String']['output']>;
 };

@@ -1,4 +1,5 @@
 import type { ContributeAttemptState, ContributeMcpToken } from '@/lib/workspace/contribute.types';
+import type { Places } from '@/lib/workspace/issue-start';
 import type { LimitCounts } from '@/lib/workspace/limit-words';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
@@ -58,6 +59,8 @@ export type StartPageIssue = {
   refusal: StartPageRefusal | null;
   /** With `LIMIT_REACHED`: `attempts_at_a_time` or `open_prs_at_a_time`. */
   limit: string | null;
+  /** With `LIMIT_REACHED` at `attempts_at_a_time`: who holds every place, of both agents; null when not read. */
+  places: Places | null;
   /** With `YOURS`. */
   attempt: StartPageAttempt | null;
 };

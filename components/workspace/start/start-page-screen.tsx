@@ -10,6 +10,7 @@ import { CopyButton } from '@/components/workspace/copy-button';
 import { LearnPill } from '@/components/workspace/learn-pill';
 import { HEADING } from '@/components/workspace/primitives';
 import { RefChips } from '@/components/workspace/ref-chips';
+import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
 import { cn } from '@/lib/utils';
 import type { ContributeIssueSize } from '@/lib/workspace/contribute.types';
@@ -175,6 +176,8 @@ export type StartPageStage = 'connect' | 'waiting' | 'fix' | 'timeout' | 'refuse
 
 export type StartPageScreenProps = {
   issueRef: { repo: string; issue: number };
+  /** Attempts at a time full: one more place, saved from the notice, which stays once the steps open. */
+  allow?: PlacesAllow;
   mode: StartMode;
   /** The issue's answer; null: nothing was read (a visitor), and the card draws from `card`. */
   issue: StartPageIssueView | null;
@@ -223,10 +226,13 @@ export function StartPageScreen({
   back,
   frame,
   now,
+  allow,
 }: StartPageScreenProps) {
   const id = useId();
   const words = WORDS[mode];
   const refusal = issue ? startRefusalOf(issue, back) : null;
+  // Every place taken, or a place just allowed here and now free: the notice that names the places.
+  const places = refusal?.kind === 'places' ? refusal.words : !refusal && allow?.saved != null ? allow.kept : null;
   const open = issue ? startStepsOpen(issue) : true;
   const agent = agentNameOf(connection?.client);
   const waits = !!issue && open && (!!connection || !!fix);
@@ -425,7 +431,19 @@ export function StartPageScreen({
 
       <IssueCard issueRef={issueRef} mode={mode} issue={issue} card={given} />
 
-      {refusal ? <StartRefusal copy={refusal} code={issue?.start.refusal ?? ''} /> : null}
+      {places ? (
+        // The places' notice in one place, before a save and after it: it changes in place.
+        <PlacesNotice
+          words={places}
+          allow={allow}
+          code={refusal ? (issue?.start.refusal ?? '') : undefined}
+          kept={!refusal}
+          onCheckAgain={onCheckAgain}
+          checking={checking}
+        />
+      ) : refusal ? (
+        <StartRefusal copy={refusal} code={issue?.start.refusal ?? ''} allow={allow} />
+      ) : null}
 
       {firstSection}
       {locked ? (

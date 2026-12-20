@@ -342,11 +342,6 @@
       "resumeHrefOf"
     ]
   },
-  "lib/workspace/grant-seal.ts": {
-    "exports": [
-      "openGrant"
-    ]
-  },
   "lib/workspace/limit-words.ts": {
     "exports": [
       "limitLineOf"

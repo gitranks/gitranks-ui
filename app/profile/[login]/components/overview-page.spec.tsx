@@ -8,7 +8,13 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 
-import { type ProfileUser, rankedProfile, profileUser as user } from '../__fixtures__/overview';
+import {
+  notReadProfile,
+  type ProfileUser,
+  rankedProfile,
+  strongProfile,
+  profileUser as user,
+} from '../__fixtures__/overview';
 import { OverviewPage } from './overview-page';
 
 // The left column needs a signed-in session and route params; the cards are all this spec reads.
@@ -117,5 +123,66 @@ describe('OverviewPage text', () => {
     expect(pageText({ user: { ...ranked, rankCountry: { s: 4, snapshots: { '2026-10-01': { s: 5 } } } } })).toContain(
       'Ranks in Germany now and at the start of each month.',
     );
+  });
+});
+
+describe('OverviewPage of a profile never read from GitHub', () => {
+  const REPOSITORIES_LINE = 'Repositories appear once this profile is read from GitHub.';
+  const text = (profile: ProfileUser) => pageText({ user: profile, isGlobalContext: true });
+
+  it('says once that repositories appear once it is read, with no repositories section', () => {
+    const markup = renderToStaticMarkup(
+      <OverviewPage shareCard={null} now={new Date('2026-11-24T00:00:00Z')} user={notReadProfile} isGlobalContext />,
+    );
+
+    expect(text(notReadProfile).split(REPOSITORIES_LINE).length - 1).toBe(1);
+    expect(markup).not.toContain('id="top-repositories"');
+  });
+
+  it.each([
+    ['null', notReadProfile],
+    ['missing', { ...notReadProfile, githubFetchedAt: undefined }],
+  ])('says on each card what appears once it is read, never that the profile has none (date %s)', (_, profile) => {
+    const page = text(profile);
+
+    expect(page).toContain('Languages appear once this profile is read from GitHub.');
+    expect(page).toContain(REPOSITORIES_LINE);
+    expect(page).toContain('Contributions appear once this profile is read from GitHub.');
+    expect(page).not.toContain('No public repositories.');
+    expect(page).not.toContain('This profile has no public contributions.');
+    expect(page).not.toContain('No languages to show yet.');
+    expect(page).not.toContain('no public repos with code');
+  });
+
+  it('lists the repositories the API still returns, without the line', () => {
+    const page = text({ ...strongProfile, githubFetchedAt: null });
+
+    expect(page).toContain('Top 5 repositories');
+    expect(page).toContain('All 142 repositories');
+    expect(page).not.toContain(REPOSITORIES_LINE);
+  });
+});
+
+describe('OverviewPage of a fetched profile', () => {
+  it('lists its repositories as before', () => {
+    const page = pageText({ user: strongProfile, isGlobalContext: true });
+
+    expect(page).toContain('Top 5 repositories');
+    expect(page).toContain('All 142 repositories');
+    expect(page).not.toContain('appear once this profile is read from GitHub');
+  });
+
+  it('leaves the repositories section out and says it has none when it has none', () => {
+    const empty = { ...notReadProfile, githubFetchedAt: '2026-10-26T06:00:00Z' };
+    const markup = renderToStaticMarkup(
+      <OverviewPage shareCard={null} now={new Date('2026-11-24T00:00:00Z')} user={empty} isGlobalContext />,
+    );
+    const page = pageText({ user: empty, isGlobalContext: true });
+
+    expect(markup).not.toContain('id="top-repositories"');
+    expect(page).toContain('No public repositories.');
+    expect(page).toContain('This profile has no public contributions.');
+    expect(page).toContain('No languages to show yet.');
+    expect(page).not.toContain('appear once this profile is read from GitHub');
   });
 });

@@ -35,6 +35,7 @@ export const startViewOf = (
     issue: startIssue,
     refusal: null,
     limit: null,
+    places: null,
     attempt: null,
     ...patch,
   },

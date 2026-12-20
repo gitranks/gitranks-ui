@@ -11,6 +11,7 @@ const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
+  skipIssueOut: vi.fn(),
 }));
 vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
 
@@ -364,6 +365,77 @@ describe('Skip in a list', () => {
     // The row is back as it was, never "Skipped" for a skip that was not made.
     expect(rowState()).toBe('masked');
     expect(text()).not.toContain('Skipped.');
+  });
+});
+
+describe("a Contribute row's menu", () => {
+  const openMenu = () =>
+    act(async () => {
+      container
+        .querySelector('[data-row-menu]')
+        ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    });
+  const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const item = (label: string) => items().find((each) => each.textContent?.startsWith(label)) ?? null;
+  const contributeRow = (onSkipped = vi.fn()) =>
+    render(
+      <MaskedList from="contribute" pageFrom="contribute" reads={LIVE}>
+        <MaskedListRow issue={maskedIssue()} menu onSkipped={onSkipped} />
+      </MaskedList>,
+    );
+
+  it("links the title to the issue's page, and holds See the full issue with the day's count, then Skip", async () => {
+    await contributeRow();
+    expect(container.querySelector('[data-issue-title]')?.getAttribute('href')).toBe(
+      '/my/issues/q7k2m9xa?from=contribute',
+    );
+    // No Skip and no button on the row: the "⋯" is its one control.
+    expect(button('Skip')).toBeNull();
+    expect(button('See the full issue')).toBeNull();
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual(['See the full issue1 of 17 left today', 'Skip']);
+    actions.lookAtIssue.mockResolvedValue(looked('OK', issuePage({ state: 'FULL' })));
+    await press(item('See the full issue'));
+    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+  });
+
+  it('skips with one of the two reasons at once, saying so in place', async () => {
+    const onSkipped = vi.fn();
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'NOT_AVAILABLE' }) });
+    await contributeRow(onSkipped);
+    await openMenu();
+    await press(item('Skip'));
+    expect(items().map((each) => each.textContent)).toContain('Not interesting to me');
+    await press(item('Not interesting to me'));
+    expect(actions.skipIssueOut).toHaveBeenCalledWith('q7k2m9xa', 'NOT_INTERESTING');
+    expect(container.querySelector('[data-skipped]')?.textContent).toBe('Skipped. It will not be shown to you again.');
+    expect(onSkipped).toHaveBeenCalledOnce();
+  });
+
+  it("lets go of the hold's mark once the held issue is skipped", async () => {
+    const KEY = 'gitranks:held-issue';
+    window.localStorage.setItem(KEY, JSON.stringify({ id: 'q7k2m9xa', until: '2099-10-28T12:14:00.000Z' }));
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'NOT_AVAILABLE' }) });
+    await contributeRow();
+    await openMenu();
+    await press(item('Skip'));
+    await press(item('Too hard for me'));
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('puts the row back with a short line when the skip did not go through', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: false, error: 'FAILED' });
+    await contributeRow();
+    await openMenu();
+    await press(item('Skip'));
+    await press(item('Just skip it'));
+    expect(container.querySelector('[data-skipped]')).toBeNull();
+    expect(rowState()).toBe('masked');
+    expect(container.querySelector('[data-row-notice]')?.textContent).toBe(
+      'The issue was not skipped. Try again in a minute.',
+    );
+    // The focus goes back to the row's "⋯", where the person was.
+    expect(document.activeElement).toBe(container.querySelector('[data-row-menu]'));
   });
 });
 

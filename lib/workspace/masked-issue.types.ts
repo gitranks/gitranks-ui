@@ -70,10 +70,15 @@ export type IssueLooksToday = {
 /** Another issue the viewer holds now. */
 export type IssueHeld = { id: string; until: string };
 
-/** The page of one issue for the viewer: masked (no look), full (held by them), or how their look ended or was refused. */
+/**
+ * The page of one issue for the viewer: masked (never seen in full), full (held by them), seen (shown in full before,
+ * not held now), or how their look ended or was refused. `EXPIRED`, `REPLACED` and `GIVEN_BACK` come only from an API
+ * that does not answer `SEEN` yet.
+ */
 export type IssuePageState =
   | 'MASKED'
   | 'FULL'
+  | 'SEEN'
   | 'STARTED'
   | 'GIVEN_BACK'
   | 'EXPIRED'
@@ -84,8 +89,8 @@ export type IssuePageState =
   | 'NOT_AVAILABLE';
 
 /**
- * Why an issue is not for the viewer. After giving it back: `TAKEN`, `FIXED`, `NOT_MY_PROJECT`, `TOO_HARD`, `UNCLEAR`,
- * `WRONG_MATCH`. Skipping before a look: `TOO_HARD`, `NOT_INTERESTING`.
+ * Why an issue is not for the viewer. An issue shown in full: `TAKEN`, `FIXED`, `NOT_MY_PROJECT`, `TOO_HARD`,
+ * `UNCLEAR`, `WRONG_MATCH`, `NOT_INTERESTING`. An issue never shown in full: `TOO_HARD`, `NOT_INTERESTING`.
  */
 export type IssueOutReason =
   | 'TAKEN'
@@ -99,15 +104,18 @@ export type IssueOutReason =
 export type IssuePage = {
   state: IssuePageState;
   masked: MaskedIssue | null;
-  /** Only while the viewer holds it (`FULL`). */
+  /**
+   * The issue in full: while the viewer holds it (`FULL`), once they were shown it (`SEEN`, `STARTED`), and with
+   * `TAKEN`, `LEFT_POOL` and `NOT_AVAILABLE` when it was shown to them before.
+   */
   full: FullIssue | null;
   /** With `FULL`: when the hold ends. */
   until: string | null;
   /** Another issue the viewer holds now: seeing this one gives it back. */
   holding: IssueHeld | null;
-  /** With `GIVEN_BACK`: the reasons saved so far. */
+  /** After a skip or a give-back: the reasons saved so far. */
   reasons: IssueOutReason[];
-  /** With `GIVEN_BACK`: the note saved. */
+  /** After a skip or a give-back: the note saved. */
   note: string | null;
   /** With `STARTED`: the address of the work on it. */
   startPath: string | null;

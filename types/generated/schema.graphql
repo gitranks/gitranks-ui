@@ -1177,6 +1177,7 @@ type ContributeIssue {
   kind: ContributeIssueKind
   labels: [String!]
   language: ContributeLanguage
+  maskId: String
   masked: MaskedIssue
   nameWithOwner: String
   number: Int
@@ -3886,6 +3887,7 @@ enum IssuePageState {
   MASKED
   NOT_AVAILABLE
   REPLACED
+  SEEN
   STARTED
   TAKEN
 }
@@ -4996,6 +4998,7 @@ type Mutation {
   setSkillsHidden(hidden: Boolean!): SkillsMine
   shareLearnWalkthroughAnswers(ref: LearnFixRef!, shared: Boolean!): LearnWalkthroughAnswers
   skipIssue(issueId: ID, maskId: ID): Boolean!
+  skipIssueOut(id: ID!, reason: IssueOutReason): IssuePage!
   skipMaskedIssue(id: ID!, reason: IssueOutReason, shown: [ID!], surface: IssueSurface!): MaskedIssue
   startBuildTest(kind: String!, language: String, project: String!): BuildTestRun
   startContributeIssue(issueId: ID, maskId: ID): ContributeIssueStart!

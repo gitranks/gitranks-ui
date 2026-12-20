@@ -9,14 +9,23 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { cn } from '@/lib/utils';
-import { GIVE_BACK_REASONS, OUT_NOTE_MAX } from '@/lib/workspace/masked-issue';
+import { GIVE_BACK_REASONS, notForMeLineOf, OUT_NOTE_MAX, SKIP_REASONS } from '@/lib/workspace/masked-issue';
 import type { IssueOutReason } from '@/lib/workspace/masked-issue.types';
 
 /**
- * "Not for me": one row under the form, the same in every state, with its two lines and "Give it back". One press
- * gives the issue back, with nothing to fill in first.
+ * "Not for me": one row under the form, with its two lines and "Skip this issue". One press skips the issue, with
+ * nothing to fill in first; held, it also ends the hold.
  */
-export function NotForMe({ onGiveBack, sending = false }: { onGiveBack?: () => void; sending?: boolean }) {
+export function NotForMe({
+  onSkip,
+  sending = false,
+  held,
+}: {
+  onSkip?: () => void;
+  sending?: boolean;
+  /** The person holds it now: others can take it at once once it is skipped. */
+  held: boolean;
+}) {
   return (
     <section
       className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border bg-card p-5"
@@ -27,22 +36,24 @@ export function NotForMe({ onGiveBack, sending = false }: { onGiveBack?: () => v
         <h2 id="not-for-me-title" className="m-0 text-lg font-semibold">
           Not for me
         </h2>
-        <p className="m-0 text-sm text-muted-foreground">
-          Give the issue back. It goes to the others at once, and you are not shown it again.
-        </p>
+        <p className="m-0 text-sm text-muted-foreground">{notForMeLineOf(held)}</p>
       </div>
       <Button
         type="button"
         variant="outline"
-        onClick={sending ? undefined : onGiveBack}
+        onClick={sending ? undefined : onSkip}
         aria-disabled={sending || undefined}
         className="aria-disabled:opacity-60 max-sm:min-h-11"
+        data-skip=""
       >
-        {sending ? 'Giving it back…' : 'Give it back'}
+        {sending ? 'Skipping…' : 'Skip this issue'}
       </Button>
     </section>
   );
 }
+
+/** "Not for me" once the issue is skipped on its page. */
+const SKIPPED_OUT_LINE = 'Skipped. It will not be shown to you again.';
 
 /** What a save answered: saved, or not (the page says so, and the press can be made again). */
 export type SaveResult = Promise<boolean>;
@@ -62,11 +73,16 @@ export type GivenBackProps = {
   initialDraft?: string;
   /** "Saved." under the reasons from the start (the catalogue's state). */
   initialSaved?: boolean;
+  /**
+   * Skipped on this page just now: the same reasons and note in the place of "Not for me", for an issue shown in full
+   * (`full`) or one never shown (`hidden`, its two reasons). Left out: the end of a give-back.
+   */
+  skipped?: 'full' | 'hidden';
 };
 
 /**
- * After "Give it back": the issue is given back by the one press; what was wrong with it comes after, and nothing
- * has to be filled in. Each reason is a button that stays pressed and is saved when pressed; the note is saved by its
+ * After "Give it back", or a skip on the page: the issue is out by the one press; what was wrong with it comes after,
+ * and nothing has to be filled in. Each reason is a button that stays pressed and is saved when pressed; the note is saved by its
  * own button. Then "Back to Issues", where the next issue has taken its place.
  */
 export function GivenBack({
@@ -77,6 +93,7 @@ export function GivenBack({
   onNote,
   initialDraft,
   initialSaved = false,
+  skipped,
 }: GivenBackProps) {
   const ids = useId();
   const [reasons, setReasons] = useState<IssueOutReason[]>(savedReasons);
@@ -116,15 +133,28 @@ export function GivenBack({
     });
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border bg-card p-5" data-given-back="">
-      <div className="flex flex-col gap-1">
-        <h1 tabIndex={-1} className="m-0 text-2xl font-bold tracking-tight outline-none">
-          You gave this issue back
-        </h1>
-        <p className="m-0 text-sm text-muted-foreground">
-          It is with the others again, and you will not be shown it again.
-        </p>
-      </div>
+    <section
+      className="flex flex-col gap-4 rounded-xl border bg-card p-5"
+      data-given-back={skipped ? undefined : ''}
+      data-skipped-out={skipped}
+    >
+      {skipped ? (
+        <div className="flex flex-col gap-1">
+          <h2 tabIndex={-1} className="m-0 text-lg font-semibold outline-none" data-focus-first="">
+            Not for me
+          </h2>
+          <p className="m-0 text-sm text-muted-foreground">{SKIPPED_OUT_LINE}</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <h1 tabIndex={-1} className="m-0 text-2xl font-bold tracking-tight outline-none">
+            You gave this issue back
+          </h1>
+          <p className="m-0 text-sm text-muted-foreground">
+            It is with the others again, and you will not be shown it again.
+          </p>
+        </div>
+      )}
       <div className="flex flex-col gap-2.5">
         <span id={`${ids}-reasons`} className="text-sm font-medium">
           What was wrong with it?{' '}
@@ -133,7 +163,7 @@ export function GivenBack({
           </span>
         </span>
         <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0" aria-labelledby={`${ids}-reasons`}>
-          {GIVE_BACK_REASONS.map(({ reason, text: words }) => {
+          {(skipped === 'hidden' ? SKIP_REASONS : GIVE_BACK_REASONS).map(({ reason, text: words }) => {
             const on = reasons.includes(reason);
             return (
               <button
@@ -187,7 +217,9 @@ export function GivenBack({
             <EnterKey />
           </Link>
         </Button>
-        <span className="text-sm text-muted-foreground">The next issue has taken its place.</span>
+        <span className="text-sm text-muted-foreground">
+          {skipped ? 'Your list has others.' : 'The next issue has taken its place.'}
+        </span>
       </div>
     </section>
   );

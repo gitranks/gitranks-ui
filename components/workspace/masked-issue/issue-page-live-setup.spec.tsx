@@ -59,6 +59,8 @@ let writeText: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The page shown again reads itself: a read that does not go through, unless a test answers it.
+  actions.readIssuePage.mockResolvedValue({ ok: false, error: 'FAILED' });
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(MASKED_NOW);
   writeText = vi.fn(async () => {});

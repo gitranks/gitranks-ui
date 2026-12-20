@@ -12,8 +12,6 @@ import { fullDayLabel } from './maintainers-format';
 import { TIER_NAMES } from '@/app/app.consts';
 import { pluralRaw } from '@/lib/text/words';
 
-/** A repo with no rules, on the issue card and the attempt page. */
-export const RULES_NONE = 'This repo sets no rules for AI contributions beyond its CONTRIBUTING.';
 /** The line under the caps and autopilot in Settings. */
 export const REPOS_ASK_LESS =
   'Repos can ask for less: their rules lower these caps and can turn autopilot off for their PRs.';

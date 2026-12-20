@@ -330,7 +330,7 @@ export const ContributeIssuesMaskedDocument = doc<
   { first?: number; after?: string; filter?: ContributeIssuesFilter }
 >(`query ContributeIssuesMasked($first: Int, $after: String, $filter: ContributeIssuesFilter) {
   contributeIssues(first: $first, after: $after, filter: $filter) {
-    items { ${ISSUE} tier forNewcomers ${ISSUE_RULES} ${MASKED_PART} }
+    items { ${ISSUE} tier forNewcomers maskId ${ISSUE_RULES} ${MASKED_PART} }
     next total computedAt
   }
 }`);

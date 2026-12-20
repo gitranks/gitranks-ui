@@ -129,13 +129,8 @@
     "exports": [
       "DropdownMenuCheckboxItem",
       "DropdownMenuGroup",
-      "DropdownMenuLabel",
       "DropdownMenuPortal",
-      "DropdownMenuSeparator",
-      "DropdownMenuShortcut",
-      "DropdownMenuSub",
-      "DropdownMenuSubContent",
-      "DropdownMenuSubTrigger"
+      "DropdownMenuShortcut"
     ]
   },
   "components/ui/navigation-menu.tsx": {

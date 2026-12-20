@@ -262,11 +262,10 @@ export type ContributeIssue = {
   tier?: number;
   /** Its repo's rules for AI contributions, in our words; null when not known, absent from an older API (read on its own). */
   repoRules?: ContributeIssueRepoRules | null;
-  /**
-   * The issue with its details hidden, shown in their place; null for an issue the person named (their own list or a
-   * project they worked on), absent from an API that does not send it yet (read on its own).
-   */
+  /** The issue with its details hidden, shown in their place; null for an issue the person named. */
   masked?: MaskedIssue | null;
+  /** The issue page's id (`/my/issues/<maskId>`), named or masked; null for an issue with no page. */
+  maskId?: string | null;
 };
 
 /** An issue of the feed as the API answers it: a masked one may leave the fields that name it null. */

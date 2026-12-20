@@ -44,11 +44,14 @@ export function useHostedStart(
     facts,
     initialRefusal = null,
     onRefused,
+    onOpened,
   }: {
     facts?: IssueStartFacts;
     initialRefusal?: IssueStartRefusalCopy | null;
     /** A Start refused: the page re-reads what it holds (the limit's state, the list) as the refusal asks. */
     onRefused?: (refusal: IssueStartRefusalCopy) => void;
+    /** The run started and its page opens: what the row lets go of (the hold's mark). */
+    onOpened?: () => void;
   } = {},
 ) {
   const router = useRouter();
@@ -58,6 +61,8 @@ export function useHostedStart(
   // The latest callback, without starting anew when the page draws a new one.
   const refused = useRef(onRefused);
   refused.current = onRefused;
+  const opened = useRef(onOpened);
+  opened.current = onOpened;
   const busy = useRef(false);
   const start = () => {
     if (busy.current || page?.sending) return;
@@ -68,6 +73,7 @@ export function useHostedStart(
         const result = await startIssue(issueId).catch(() => null);
         const outcome = await hostedStartOutcomeOf(result, ref, () => readStartPageAttempt(ref.repo, ref.issue), facts);
         if (outcome.kind === 'open') {
+          opened.current?.();
           router.push(outcome.href);
           return;
         }

@@ -9,7 +9,7 @@ import { sendFairUseAppeal } from '@/components/workspace/fair-use-appeal-live';
 import { type IssuePageNotice, IssuePageScreen } from '@/components/workspace/masked-issue/issue-page-screen';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { isLookExtended, markExtendedLook } from '@/lib/workspace/extended-look';
-import { clearHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
+import { clearHeldMark, readHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
 import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue-page-kept';
 import { readIssueKept } from '@/lib/workspace/issue-page-kept.actions';
 import { type IssuePageLearn, issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
@@ -126,8 +126,8 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const [page, setPage] = useState(props.page);
   const [pressing, setPressing] = useState(false);
   const [skipping, setSkipping] = useState(false);
-  // Skipped on this page: the reasons and the note show in place of "Not for me".
-  const [skipped, setSkipped] = useState(false);
+  // Skipped on this page, from the issue in full or masked: the reasons and the note show in place of "Not for me".
+  const [skipped, setSkipped] = useState<'full' | 'hidden' | null>(null);
   const [suspended, setSuspended] = useState(false);
   const [notice, setNotice] = useState<IssuePageNotice | null>(null);
   const [hostedSending, setHostedSending] = useState(false);
@@ -217,21 +217,71 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     setPressing(false);
   }, [id, from, onLooked]);
 
-  /**
-   * Before a start on an issue in full that the person does not hold now (seen before, or held until a time now past):
-   * the press, which holds it again at no cost; true once held. A refused press turns the page as any press does.
-   */
   const pageRef = useRef(page);
   pageRef.current = page;
+
+  /**
+   * The page read again and shown as the server answers it (once the agent started, on to the work's page); null when
+   * the read did not go through. A hold the answer still gives as running past its end is over: the 15 minutes' end.
+   */
+  const reread = useCallback(async (): Promise<IssuePage | null> => {
+    const result = await readIssuePage(id).catch(() => null);
+    if (!result?.ok || !result.data) return null;
+    const next = result.data;
+    if (next.state === 'STARTED' && next.startPath) {
+      clearHeldMark(id);
+      routerRef.current.replace(next.startPath as Route);
+      return next;
+    }
+    const ended = next.state === 'FULL' && !!next.until && Date.parse(next.until) <= Date.now();
+    const shown: IssuePage = ended ? { ...next, state: 'EXPIRED' } : next;
+    setPage(shown);
+    return shown;
+  }, [id]);
+
+  /** The hold's minutes ran out on the open page: it shows what the issue is now, or the 15 minutes' end. */
+  const holdOver = useCallback(async () => {
+    setWaiting(false);
+    if (!(await reread())) setPage((current) => ({ ...current, state: 'EXPIRED' }));
+  }, [reread]);
+
+  // Shown again by Back (a page kept for it, state and all): what it showed may be old, so it is read again. The first
+  // showing is the server's own.
+  const readBefore = useRef(false);
+  useEffect(() => {
+    if (!readBefore.current) {
+      readBefore.current = true;
+      return;
+    }
+    void reread();
+  }, [reread]);
+
+  /**
+   * Before a start: true once the person holds the issue. Held, with time left and no other issue held since in this
+   * browser: nothing to do. Held as the page last knew, but past its end or with another issue held since: the page is
+   * read again and goes on only as the server says (held, or seen before). Seen before: the press, which holds it
+   * again at no cost. A refused press turns the page as any press does.
+   */
   const ensureHeld = useCallback(async (): Promise<boolean> => {
     const current = pageRef.current;
-    const held = current.state === 'FULL' && (!current.until || Date.parse(current.until) > Date.now());
-    if (held || (current.state !== 'SEEN' && current.state !== 'FULL')) return true;
+    if (current.state === 'FULL') {
+      const timeLeft = !current.until || Date.parse(current.until) > Date.now();
+      const mark = readHeldMark(Date.now());
+      if (timeLeft && !(mark && mark.id !== id)) return true;
+      const next = await reread();
+      if (!next) {
+        setNotice({ text: ISSUE_PAGE_NOTICES.look });
+        return false;
+      }
+      if (next.state === 'FULL') return true;
+      // Anything but seen before (the 15 minutes' end, given back for another): the page shows it, nothing starts.
+      if (next.state !== 'SEEN') return false;
+    } else if (current.state !== 'SEEN') return true;
     setNotice(null);
     const result = await lookAtIssue(id, from).catch(() => null);
     await onLooked(result ?? { ok: false, error: 'FAILED' });
     return result?.ok === true && result.data.outcome === 'OK';
-  }, [id, from, onLooked]);
+  }, [id, from, onLooked, reread]);
 
   // Back from the sign-in: the press made before it, once, and the address without it (a reload makes no second one).
   // The sign-in's mark is used up either way; the press is made only while the details are still hidden.
@@ -253,26 +303,13 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       });
   }, [props.returning, props.page.state, id, from, view, onLooked]);
 
-  /** The page read again: once the agent started, on to the work's page. */
-  const ask = useCallback(async () => {
-    const result = await readIssuePage(id).catch(() => null);
-    if (!result?.ok || !result.data) return;
-    const next = result.data;
-    if (next.state === 'STARTED' && next.startPath) {
-      clearHeldMark(id);
-      routerRef.current.replace(next.startPath as Route);
-      return;
-    }
-    setPage(next);
-  }, [id]);
-
   // Waiting for the agent: the workspace's poll runs fast, and each change of the person's attempts asks again.
   // Kept for learners shows only from Contribute, where it cannot be taken (the way to it in Learn only to a person who
   // uses Learn). Nothing can start there: no wait while it is kept.
   const keptHere = from === 'contribute' ? kept : null;
   const waitingNow = waiting && keptHere === null && setup === null;
   useFastChanges(waitingNow);
-  useChanges(['ATTEMPTS'], () => void ask(), waitingNow);
+  useChanges(['ATTEMPTS'], () => void reread(), waitingNow);
 
   // An issue kept until a time: once it passes, it is no longer kept, and the press (or the wait) comes back.
   useEffect(() => {
@@ -360,18 +397,29 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       return;
     }
     setWaiting(true);
-    await ask();
-  }, [id, from, ask, ensureHeld]);
+    await reread();
+  }, [id, from, reread, ensureHeld]);
 
+  /**
+   * "Skip this issue". The page keeps what it showed: an answer without the issue in full (a give-back's, while the
+   * server keeps today's states) keeps the issue shown before, and the reasons are those of an issue seen in full.
+   */
   const skip = useCallback(async () => {
     setSkipping(true);
     setNotice(null);
+    const before = pageRef.current;
+    const kind = before.state !== 'MASKED' && before.full ? 'full' : 'hidden';
     const result = await skipIssueOut(id, null).catch(() => null);
     setSkipping(false);
     if (result?.ok) {
       setWaiting(false);
-      setPage(result.data);
-      setSkipped(true);
+      const answered = result.data;
+      setPage({
+        ...answered,
+        full: answered.full ?? (kind === 'full' ? before.full : null),
+        masked: answered.masked ?? before.masked,
+      });
+      setSkipped(kind);
     } else setNotice({ text: result?.error === 'ISSUE_TAKEN' ? SKIP_STARTING_LINE : ISSUE_PAGE_NOTICES.skip });
   }, [id]);
 
@@ -436,6 +484,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         hostedSending,
       }}
       onSkip={() => void skip()}
+      onHoldOver={() => void holdOver()}
       skipping={skipping}
       skipped={skipped}
       givenBack={{

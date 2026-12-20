@@ -127,8 +127,16 @@ export type IssuePageScreenProps = {
   /** "Skip this issue". */
   onSkip?: () => void;
   skipping?: boolean;
-  /** Skipped on this page just now: the reasons and the note in the place of "Not for me". */
-  skipped?: boolean;
+  /**
+   * Skipped on this page just now, from the issue in full (`full`: the page stays in full, whatever state the skip
+   * answered) or masked (`hidden`, its two reasons): the reasons and the note in the place of "Not for me".
+   */
+  skipped?: 'full' | 'hidden' | null;
+  /**
+   * The hold's minutes ran out while the page is open: the page asks the server what the issue is now and shows its
+   * answer. Left out (the catalogue): the page says the 15 minutes are over.
+   */
+  onHoldOver?: () => void;
   /** After a skip or a give-back: what the reasons and the note do. */
   givenBack?: Omit<GivenBackProps, 'backHref' | 'reasons' | 'note' | 'skipped'>;
   /** Access to real issues is closed: the closing's words and the request to look again, in place of the page. */
@@ -216,7 +224,8 @@ function Strip({ strip }: { strip: IssueStrip }) {
  * page, with only the strip at the top changing in place: the hold's end and its minutes, "Not held now", and so on.
  * Then two steps: 1 the issue in full with "Read the issue on GitHub", 2 "Start fixing it" (held or free); the main one
  * is the first until the issue is opened, then the second. Under them "Not for me" with "Skip this issue", which turns
- * to the reasons and the note in place. Once the hold's minutes run out, the strip says "Not held now" in place. The
+ * to the reasons and the note in place. Once the hold's minutes run out, the page shows what the server says the issue
+ * is now (the strip says "Not held now" for an issue seen before). The
  * other ends are one sentence and one way on. A closed access shows its words and the request to look again. From
  * Contribute, an issue kept for learners offers no press and no start: one line says so in their place (and in place of
  * the ends that would offer the press again), with "Open it in Learn" for a person who uses Learn.
@@ -228,11 +237,17 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
   const keptUntil = from === 'contribute' ? (props.kept?.until ?? null) : null;
   const now = useHoldClock(props.now, until, page.state === 'STARTED' && Boolean(props.started), keptUntil);
   const over = until !== null && minutesLeftOf(until, now) === 0;
-  // A hold that ran out while the page is open: the issue stays in full, not held.
-  const state: IssuePageState = over ? 'SEEN' : page.state;
+  // A hold that ran out while the page is open: the page shows what the server says the issue is now (no state is
+  // made up here); with no one to ask, the 15 minutes are over.
+  const state: IssuePageState = over && !props.onHoldOver ? 'EXPIRED' : page.state;
+  const skipped = props.skipped ?? null;
   const masked = page.masked;
-  const full = IN_FULL.has(state) ? page.full : null;
-  const skipped = props.skipped ?? false;
+  const full = IN_FULL.has(state) || skipped === 'full' ? page.full : null;
+  const holdOver = useRef(props.onHoldOver);
+  holdOver.current = props.onHoldOver;
+  useEffect(() => {
+    if (over) holdOver.current?.();
+  }, [over]);
 
   // The browser's zone is known only in the browser: the end's time is written after the page is there.
   const [mounted, setMounted] = useState(false);
@@ -251,7 +266,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
 
   // Free to start (held, or seen and not held): the start form. In full, Enter opens the issue until it is read; after
   // that it is the start form's own.
-  const startable = full !== null && (state === 'FULL' || state === 'SEEN');
+  const startable = full !== null && !skipped && (state === 'FULL' || state === 'SEEN');
   const unread = startable && !props.readAt;
   const enter =
     props.suspended || pressing || (startable && !unread)
@@ -293,7 +308,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
       <>
         <MaskedCard masked={masked} lesson={lesson} colors={colors} />
         {skipped ? (
-          outReasons('hidden')
+          outReasons(skipped)
         ) : keptWords ? (
           <KeptForLearners words={keptWords} learnHref={learnHref} />
         ) : (
@@ -331,7 +346,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
       </>
     );
   } else if (full) {
-    const strip: IssueStrip | null = state === 'NOT_AVAILABLE' && skipped ? 'skipped' : (STRIP_OF[state] ?? null);
+    const strip: IssueStrip | null = skipped ? 'skipped' : (STRIP_OF[state] ?? null);
     body = (
       <>
         {strip ? (
@@ -375,7 +390,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
           />
         )}
         {skipped ? (
-          outReasons('full')
+          outReasons(skipped)
         ) : state === 'FULL' || state === 'SEEN' || state === 'TAKEN' ? (
           <NotForMe onSkip={props.onSkip} sending={props.skipping} held={state === 'FULL'} />
         ) : null}

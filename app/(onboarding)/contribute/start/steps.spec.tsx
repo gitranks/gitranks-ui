@@ -51,7 +51,7 @@ const { default: KeyPage } = await import('./agent/key/page');
 const { default: IssuePage } = await import('./issue/page');
 const { views, agentTabViews } = await import('@/lib/contribute/__fixtures__/contribute-views');
 const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
-const { issuePage, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
+const { fullPage, issuePage, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 const text = (html: string) =>
   html
@@ -289,6 +289,19 @@ describe('Your first issue: the second step', () => {
     expect(text(opened)).not.toContain('Skip');
     expect(opened).toContain('data-flow-leave');
     expect(html.indexOf('Or pick another')).toBeLessThan(html.indexOf('data-issue='));
+  });
+
+  it('opened from an issue seen before and not held now: drawn in full, as when it is held', async () => {
+    for (const opened of [fullPage(), fullPage({ state: 'SEEN', until: null })]) {
+      at('page', open(true), undefined, { issue: 'q7k2m9xa' });
+      data.loadContribute.mockResolvedValue(agentTabViews.ownOnly);
+      place.loadOpenedIssue.mockResolvedValue(opened);
+      page();
+      const html = await render(IssuePage, { issue: 'q7k2m9xa' });
+      const shown = html.slice(html.indexOf('data-opened-issue'), html.indexOf('Or pick another'));
+      expect(shown).toContain('data-row-state="full"');
+      expect(text(shown)).toContain('Duplicate tags appear in the sidebar after a rename');
+    }
   });
 
   it('the issue the person opened is not in the list under it as well', async () => {

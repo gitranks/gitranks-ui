@@ -122,7 +122,7 @@ describe('before the press', () => {
   });
 
   it('turns the buttons to the two reasons and the note in place once skipped', async () => {
-    await screen(issuePage({ state: 'NOT_AVAILABLE' }), { skipped: true });
+    await screen(issuePage({ state: 'NOT_AVAILABLE' }), { skipped: 'hidden' });
     expect(h1()).toBe('Tags show twice in a sidebar after one of them is renamed');
     expect(container.querySelector('[data-skipped-out="hidden"]')).not.toBeNull();
     expect(button('See the full issue')).toBeNull();
@@ -184,21 +184,30 @@ describe('after the press', () => {
     expect(onSkip).toHaveBeenCalledOnce();
   });
 
-  it('counts the minutes down, and turns the strip to "Not held now" in place when the hold is over', async () => {
-    await screen(fullPage());
+  it('counts the minutes down, and asks once what the issue is when the hold is over, making no state up', async () => {
+    const onHoldOver = vi.fn();
+    await screen(fullPage(), { onHoldOver });
     await act(async () => {
       vi.advanceTimersByTime(5 * 60_000);
     });
     expect(container.querySelector('[data-held]')?.textContent).toContain('9 minutes left');
+    expect(onHoldOver).not.toHaveBeenCalled();
     await act(async () => {
       vi.advanceTimersByTime(9 * 60_000);
     });
-    expect(state()).toBe('SEEN');
-    expect(container.querySelector('[data-strip]')?.textContent).toBe(
-      'Not held nowSomeone else may take it before you start.',
-    );
-    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
-    expect(container.querySelector('[data-start-form]')).not.toBeNull();
+    expect(onHoldOver).toHaveBeenCalledOnce();
+    // Until the answer, the page is as the server last said.
+    expect(state()).toBe('FULL');
+    expect(container.querySelector('[data-strip]')).toBeNull();
+  });
+
+  it('says the 15 minutes are over when the hold ends with no one to ask (the catalogue)', async () => {
+    await screen(fullPage());
+    await act(async () => {
+      vi.advanceTimersByTime(14 * 60_000);
+    });
+    expect(state()).toBe('EXPIRED');
+    expect(h1()).toBe('The 15 minutes are over');
   });
 
   it('takes the focus to the new heading, says the end of the minutes once, and stops its clock', async () => {
@@ -218,8 +227,7 @@ describe('after the press', () => {
     });
     expect(container.querySelector('[data-page-said]')?.getAttribute('aria-live')).toBe('polite');
     expect(said()).toBe(HOLD_OVER_SAID);
-    // The strip changed in place: the focus stays where it was.
-    expect(document.activeElement?.textContent).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(document.activeElement?.textContent).toBe('The 15 minutes are over');
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -349,8 +357,22 @@ describe('shown in full, not held', () => {
     expect(container.querySelector('[data-read-line]')?.textContent).toBe('Opens in a new tab.');
   });
 
+  it('skipped from a taken page: the strip says it is skipped, never that it can be started here', async () => {
+    await screen(seen('TAKEN'), { skipped: 'full' });
+    expect(strip()).toBe('You skipped this issueIt will not be shown to you again.');
+    expect(container.querySelector('[data-skipped-out="full"]')).not.toBeNull();
+  });
+
+  it('skipped from in full, answered as given back: the page stays in full with the six reasons', async () => {
+    await screen(fullPage({ state: 'GIVEN_BACK', until: null }), { skipped: 'full' });
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(strip()).toBe('You skipped this issueIt will not be shown to you again.');
+    expect(container.querySelectorAll('[aria-pressed]')).toHaveLength(6);
+    expect(container.querySelector('[data-start-form]')).toBeNull();
+  });
+
   it('skipped here: the strip says so, and "Not for me" turns to the reasons and the note in place', async () => {
-    await screen(seen('NOT_AVAILABLE'), { skipped: true });
+    await screen(seen('NOT_AVAILABLE'), { skipped: 'full' });
     expect(strip()).toBe('You skipped this issueIt will not be shown to you again.');
     expect(container.querySelector('[data-skipped-out="full"]')).not.toBeNull();
     expect(container.querySelectorAll('[aria-pressed]')).toHaveLength(6);

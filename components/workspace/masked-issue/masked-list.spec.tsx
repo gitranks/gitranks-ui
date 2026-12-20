@@ -423,6 +423,8 @@ describe("a Contribute row's menu", () => {
     expect(container.querySelector('[data-row-notice]')?.textContent).toBe(
       'The issue was not skipped. Try again in a minute.',
     );
+    // The focus goes back to the row's "⋯", where the person was.
+    expect(document.activeElement).toBe(container.querySelector('[data-row-menu]'));
   });
 });
 

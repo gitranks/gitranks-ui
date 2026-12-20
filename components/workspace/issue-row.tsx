@@ -25,7 +25,7 @@ import { StartControl, useHostedStart } from '@/components/workspace/start-contr
 import { cn } from '@/lib/utils';
 import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
 import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
-import { useHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
+import { clearHeldMark, useHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
 import { skipIssue } from '@/lib/workspace/issue-actions';
 import {
   type ConnectedAgents,
@@ -188,7 +188,15 @@ function NamedIssueRow({
   const router = useRouter();
   const ref = { repo: issue.repo, issue: issue.number };
   const maskId = issue.maskId ?? null;
-  const hosted = useHostedStart(issue.issueId, ref, { facts, initialRefusal, onRefused });
+  // The run opened: the hold's mark goes with it, so the lists no longer say the issue is held.
+  const hosted = useHostedStart(issue.issueId, ref, {
+    facts,
+    initialRefusal,
+    onRefused,
+    onOpened: () => {
+      if (maskId) clearHeldMark(maskId);
+    },
+  });
   const mark = useHeldMark();
   const heldUntil = givenHeld ?? (maskId && mark?.id === maskId ? mark.until : null);
   const leave = useInFlowExit() ? { 'data-flow-leave': '' } : {};
@@ -211,6 +219,10 @@ function NamedIssueRow({
   useEffect(() => {
     if (skipped) done.current?.focus();
   }, [skipped]);
+  // A skip that did not go through brings the row back: the focus goes back to its "⋯", where the person was.
+  useEffect(() => {
+    if (skipError) row.current?.querySelector<HTMLElement>('[data-row-menu]')?.focus();
+  }, [skipError]);
   // A refusal (or a press's line) that comes while the focus is in the row, or was let go: it moves there.
   const shownRefusal = useRef<unknown>(initialRefusal);
   const told = refusal ?? pressLine;
@@ -276,6 +288,7 @@ function NamedIssueRow({
     else router.push(page);
   };
 
+  /** A skip. An issue with no page is skipped by its id, which takes no reason: its menu offers "Just skip it" alone. */
   const skip = (reason: IssueOutReason | null) => {
     setSkipped(true);
     setSkipError(null);
@@ -284,6 +297,7 @@ function NamedIssueRow({
       .then((result) => {
         const outcome = skipOutcomeOf(result, !!maskId);
         if (outcome.kind === 'skipped') {
+          if (maskId) clearHeldMark(maskId);
           live?.onSkipped?.();
           return;
         }
@@ -408,7 +422,13 @@ function NamedIssueRow({
       {contribute && menu ? (
         <div className="flex flex-none items-center gap-2 self-end sm:self-start">
           {heldUntil && !gone ? <HeldPill until={heldUntil} timeZone={timeZone} /> : null}
-          <IssueRowMenu label={where} entries={entries} reasons={FULL_SKIP_REASONS} onSkip={skip} disabled={gone} />
+          <IssueRowMenu
+            label={where}
+            entries={entries}
+            reasons={maskId ? FULL_SKIP_REASONS : []}
+            onSkip={skip}
+            disabled={gone}
+          />
         </div>
       ) : showControl ? (
         <div className="flex flex-none items-center gap-1 max-sm:[&>*:first-child]:flex-1">

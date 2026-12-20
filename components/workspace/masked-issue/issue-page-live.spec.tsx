@@ -348,6 +348,15 @@ describe('"Skip this issue"', () => {
     expect(button('See the full issue')).toBeNull();
   });
 
+  it('keeps the issue in full with the six reasons when the skip answers a give-back without it', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK', masked: null }) });
+    await live({ page: fullPage() });
+    await press('Skip this issue');
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(container.querySelector('[data-skipped-out="full"]')).not.toBeNull();
+    expect(container.querySelectorAll('[aria-pressed]')).toHaveLength(6);
+  });
+
   it('keeps the issue and says so when it was not skipped, or when its start is on its way', async () => {
     actions.skipIssueOut.mockResolvedValue({ ok: false, error: 'FAILED' });
     await live({ page: fullPage() });
@@ -389,6 +398,28 @@ describe('a start on an issue seen before, not held now', () => {
     expect(actions.lookAtIssue).toHaveBeenCalledOnce();
     expect(actions.extendIssueLook).toHaveBeenCalledWith('q7k2m9xa');
     expect(container.querySelector('[data-held]')?.textContent).toContain('30 minutes left');
+  });
+
+  it('asks the server when the hold the page shows is past its end, and starts nothing on its end', async () => {
+    actions.readIssuePage.mockResolvedValue({ ok: true, data: issuePage({ state: 'EXPIRED' }) });
+    vi.setSystemTime(new Date('2026-10-28T12:20:00.000Z'));
+    await live({ ...hostedPage, page: fullPage() });
+    await act(async () => {});
+    expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
+    expect(button('Start with the hosted agent')).toBeNull();
+    expect(actions.lookAtIssue).not.toHaveBeenCalled();
+    expect(actions.startHeldIssue).not.toHaveBeenCalled();
+    expect(state()).toBe('EXPIRED');
+  });
+
+  it('asks the server first when this browser holds another issue since (a page shown again by Back)', async () => {
+    actions.readIssuePage.mockResolvedValue({ ok: true, data: issuePage({ state: 'REPLACED' }) });
+    await live({ ...hostedPage, page: fullPage() });
+    window.localStorage.setItem('gitranks:held-issue', JSON.stringify({ id: 'r3n8p1vd', until: HELD_UNTIL }));
+    await press('Start with the hosted agent');
+    expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
+    expect(actions.startHeldIssue).not.toHaveBeenCalled();
+    expect(state()).toBe('REPLACED');
   });
 
   it('starts nothing when the press is refused, and says why', async () => {
@@ -729,7 +760,8 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       expect(button('See the full issue')).not.toBeNull();
     });
 
-    it('gives the start form and the wait back on a page held in full, and "Not held now" after the hold', async () => {
+    it("gives the start form and the wait back on a page held in full, and the server's answer after the hold", async () => {
+      actions.readIssuePage.mockResolvedValue({ ok: true, data: fullPage({ state: 'SEEN', until: null }) });
       // Kept until 12:05; the hold ends at 12:14.
       await live({ ...CONTRIBUTE, kept: { until: '2026-10-28T12:05:00.000Z' }, page: fullPage() });
       expect(keptLine()).toBe('This issue is kept for learners for now. It opens to Contribute at 12:05.');
@@ -738,9 +770,29 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       expect(container.querySelector('[data-kept]')).toBeNull();
       expect(waiting()).toBe(true);
       await act(async () => vi.advanceTimersByTime(10 * 60 * 1000));
+      await act(async () => {});
+      expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
       expect(state()).toBe('SEEN');
       expect(container.querySelector('[data-strip]')?.textContent).toContain('Not held now');
       expect(container.querySelector('[data-start-form]')).not.toBeNull();
+    });
+
+    it("shows the 15 minutes' end the server answers after the hold, or when the read does not go through", async () => {
+      actions.readIssuePage.mockResolvedValueOnce({ ok: true, data: issuePage({ state: 'EXPIRED' }) });
+      await live({ page: fullPage() });
+      await act(async () => vi.advanceTimersByTime(15 * 60 * 1000));
+      await act(async () => {});
+      expect(state()).toBe('EXPIRED');
+      expect(h1()).toBe('The 15 minutes are over');
+      act(() => root.unmount());
+      root = createRoot(container);
+      vi.setSystemTime(MASKED_NOW);
+      actions.readIssuePage.mockResolvedValueOnce({ ok: false, error: 'FAILED' });
+      await live({ page: fullPage() });
+      await act(async () => vi.advanceTimersByTime(15 * 60 * 1000));
+      await act(async () => {});
+      expect(state()).toBe('EXPIRED');
+      expect(actions.lookAtIssue).not.toHaveBeenCalled();
     });
   });
 });

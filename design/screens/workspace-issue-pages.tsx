@@ -111,7 +111,7 @@ export const WORKSPACE_ISSUE_PAGE_SCREENS: Screen[] = [
         title: 'Skipped here: the strip says so, and "Not for me" turns to the reasons and the note in place',
         path: PATH,
         height: 1180,
-        render: () => draw({ page: inFull('NOT_AVAILABLE'), skipped: true }),
+        render: () => draw({ page: inFull('NOT_AVAILABLE'), skipped: 'full' }),
       },
     ],
   },

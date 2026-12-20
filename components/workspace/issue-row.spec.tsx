@@ -216,14 +216,14 @@ describe("an issue row's hosted Start", () => {
     expect(startOf('I_1')).toBeNull();
   });
 
-  it('drops the Start and "Fix it and teach me" for a repo closed to us; Skip stays in the menu', async () => {
+  it('drops the Start and "Fix it and teach me" for a repo closed to us; the skip stays in the menu', async () => {
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'REPO_UNAVAILABLE' }) });
     await render(menuRow());
     await openMenu();
     await press(item('Start with the hosted agent'));
     expect(issues.startIssue).toHaveBeenCalledWith('I_1');
     await openMenu();
-    expect(items().map((each) => each.textContent)).toEqual(['Skip']);
+    expect(items().map((each) => each.textContent)).toEqual(['Just skip it']);
   });
 });
 
@@ -245,7 +245,7 @@ describe("a Contribute row's menu", () => {
   });
 
   it('holds the Starts, "Fix it and teach me" and Skip, and no Start button on the row', async () => {
-    await render(menuRow({ agents: { hosted: true, own: true } }));
+    await render(menuRow({ agents: { hosted: true, own: true } }, WITH_MASK));
     expect(container.querySelector('[data-issue="I_1"] [data-start-control]')).toBeNull();
     expect(container.querySelector('[data-row-menu]')?.textContent).toBe('More for quill-rs/quill #1204');
     await openMenu();
@@ -316,16 +316,21 @@ describe("a Contribute row's menu", () => {
     expect(onSkipped).toHaveBeenCalledOnce();
   });
 
-  it('skips by the issue while the list sends no mask id, and "Just skip it" sends no reason', async () => {
+  it('offers "Just skip it" alone for an issue with no page, skipped by its id with no reason', async () => {
     issues.skipIssue.mockResolvedValueOnce({ ok: true, data: true });
     await render(menuRow());
-    await openSkip();
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual([
+      'Start with the hosted agent',
+      'Fix it and teach me',
+      'Just skip it',
+    ]);
     await press(item('Just skip it'));
     expect(issues.skipIssue).toHaveBeenCalledWith('I_1');
     expect(container.querySelector('[data-skipped]')).not.toBeNull();
   });
 
-  it('puts the row back with a short line when the skip did not go through', async () => {
+  it('puts the row back with a short line when the skip did not go through, the focus on its "⋯"', async () => {
     masked.skipIssueOut.mockResolvedValueOnce({ ok: false, error: 'FAILED' });
     await render(menuRow({}, WITH_MASK));
     await openSkip();
@@ -334,12 +339,37 @@ describe("a Contribute row's menu", () => {
     expect(container.querySelector('[data-skip-error]')?.textContent).toBe(
       'The issue was not skipped. Try again in a minute.',
     );
+    expect(document.activeElement).toBe(container.querySelector('[data-row-menu]'));
+  });
+
+  it("lets go of the hold's mark once the held issue is skipped, or its run opens", async () => {
+    const KEY = 'gitranks:held-issue';
+    const hold = () =>
+      window.localStorage.setItem(KEY, JSON.stringify({ id: 'q7k2m9xa', until: '2099-10-28T12:14:00.000Z' }));
+    hold();
+    masked.skipIssueOut.mockResolvedValueOnce({ ok: true, data: {} });
+    await render(menuRow({}, WITH_MASK));
+    await openSkip();
+    await press(item('Too hard for me'));
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+
+    hold();
+    issues.startIssue.mockResolvedValueOnce({
+      ok: true,
+      data: answer({ started: true, attempt: { id: 'A_1', repo: 'quill-rs/quill', number: 1204, state: 'CLAIMING' } }),
+    });
+    await render(menuRow({}, { ...WITH_MASK, issueId: 'I_9' }));
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(masked.lookAtIssue).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith('/my/pull-requests/quill-rs/quill/1204');
+    expect(window.localStorage.getItem(KEY)).toBeNull();
   });
 });
 
 describe('an issue row, placed', () => {
   it('keeps the menu at the limit (no Start), and leaves it out with menu={false}', async () => {
-    await render(menuRow({ control: false }));
+    await render(menuRow({ control: false }, WITH_MASK));
     expect(container.querySelector('[data-row-menu]')).not.toBeNull();
     await openMenu();
     expect(items().map((each) => each.textContent)).toEqual(['Skip']);

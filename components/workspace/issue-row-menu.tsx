@@ -36,7 +36,7 @@ export type IssueRowMenuProps = {
   label: string;
   /** The entries above Skip, in their order. */
   entries: readonly RowMenuEntry[];
-  /** Skip's reasons, in their order; "Just skip it" comes after them. */
+  /** Skip's reasons, in their order; "Just skip it" comes after them. None: "Just skip it" alone, with no sub-menu. */
   reasons: readonly RowSkipReason[];
   /** A skip, with its reason or none: the row says it is skipped at once. */
   onSkip: (reason: IssueOutReason | null) => void;
@@ -84,23 +84,34 @@ export function IssueRowMenu({ label, entries, reasons, onSkip, disabled = false
           ),
         )}
         {entries.length ? <DropdownMenuSeparator /> : null}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className={ITEM} data-menu-entry="skip">
-            Skip
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="min-w-52">
-            <DropdownMenuLabel className="text-xs text-muted-foreground">{SKIP_HEADING}</DropdownMenuLabel>
-            {reasons.map(({ reason, text }) => (
-              <DropdownMenuItem key={reason} className={ITEM} onSelect={() => onSkip(reason)} data-skip-reason={reason}>
-                {text}
+        {reasons.length === 0 ? (
+          <DropdownMenuItem className={ITEM} onSelect={() => onSkip(null)} data-skip-reason="">
+            {JUST_SKIP}
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className={ITEM} data-menu-entry="skip">
+              Skip
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="min-w-52">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{SKIP_HEADING}</DropdownMenuLabel>
+              {reasons.map(({ reason, text }) => (
+                <DropdownMenuItem
+                  key={reason}
+                  className={ITEM}
+                  onSelect={() => onSkip(reason)}
+                  data-skip-reason={reason}
+                >
+                  {text}
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className={ITEM} onSelect={() => onSkip(null)} data-skip-reason="">
+                {JUST_SKIP}
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className={ITEM} onSelect={() => onSkip(null)} data-skip-reason="">
-              {JUST_SKIP}
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

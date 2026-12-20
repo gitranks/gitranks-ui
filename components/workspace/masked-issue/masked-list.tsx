@@ -202,9 +202,14 @@ export function MaskedListRow({
   const [skippedHere, setSkippedHere] = useState(initialSkipped);
   const [notice, setNotice] = useState<string | null>(null);
   const skippedLine = useRef<HTMLParagraphElement>(null);
+  const refocus = useRef(false);
   useEffect(() => {
     if (skippedHere) skippedLine.current?.focus();
-  }, [skippedHere]);
+    else if (refocus.current) {
+      refocus.current = false;
+      document.querySelector<HTMLElement>(`[data-masked-row="${issue.id}"] [data-row-menu]`)?.focus();
+    }
+  }, [skippedHere, issue.id]);
   // A skip that did not go through brings the row back as it was: a new round of the same row.
   const [round, setRound] = useState(0);
   if (!list) throw new Error('MaskedListRow is used inside a MaskedList');
@@ -291,6 +296,8 @@ export function MaskedListRow({
             onSkipped?.();
             return;
           }
+          // The row is back: the focus goes back to its "⋯", where the person was.
+          refocus.current = true;
           setSkippedHere(false);
           if (outcome.kind === 'failed') setNotice(outcome.message);
         });

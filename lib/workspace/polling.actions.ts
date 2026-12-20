@@ -11,6 +11,9 @@ import type { ContributeChangeArea, ContributeChanges, ContributeChangesRead } f
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 
 const VERSION = /^\d{1,15}\.\d{1,15}$/;
+/** How long each of the poll's reads may take here: under the browser's limit (`CHANGES_READ_LIMIT_MS`), so a slow API
+ * answers `FAILED` before the browser drops the read. */
+const READ_LIMIT_MS = 15_000;
 
 /** The areas whose change may change what needs the user: the count is read again with them. */
 const NEEDS_YOU_AREAS: readonly ContributeChangeArea[] = ['ATTEMPTS', 'SETTINGS'];
@@ -33,6 +36,7 @@ export async function readWorkspaceChanges(
     ({ contributeChanges: changes = null } = await graphqlDirect(ContributeChangesDocument, variables, {
       source: 'client',
       githubLogin,
+      signal: AbortSignal.timeout(READ_LIMIT_MS),
     }));
   } catch (error) {
     return { ok: false, ...contributeErrorOf(error) };
@@ -41,7 +45,7 @@ export async function readWorkspaceChanges(
   const withActivity =
     ask?.activity === true || changes.activity || changes.changed.some((area) => area === 'ACTIVITY' || area === 'SET');
   const withCount = ask?.needsYou === true || changes.changed.some((area) => NEEDS_YOU_AREAS.includes(area));
-  const options = { source: 'client' as const, githubLogin };
+  const options = { source: 'client' as const, githubLogin, signal: AbortSignal.timeout(READ_LIMIT_MS) };
   const [activity, needsYou] = await Promise.all([
     withActivity
       ? graphqlDirect(ContributeActivityDocument, undefined, options).then(
@@ -67,6 +71,7 @@ async function countOf(githubLogin: string): Promise<number | null | undefined> 
     const { contributeNeedsYou } = await graphqlDirect(ContributeNeedsYouCountDocument, undefined, {
       source: 'client',
       githubLogin,
+      signal: AbortSignal.timeout(READ_LIMIT_MS),
     });
     return contributeNeedsYou?.count ?? null;
   } catch {

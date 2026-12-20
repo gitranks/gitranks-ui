@@ -246,9 +246,11 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       const timeLeft = !current.until || Date.parse(current.until) > Date.now();
       const mark = readHeldMark(Date.now());
       if (timeLeft && !(mark && mark.id !== id)) return true;
-      const next = await reread();
+      // An answer dropped for a newer read (the hold-over's, started just after) is read once more.
+      let next = await reread();
+      if (next === undefined) next = await reread();
       if (!next) {
-        if (next === null) setNotice({ text: ISSUE_PAGE_NOTICES.look });
+        setNotice({ text: ISSUE_PAGE_NOTICES.look });
         return false;
       }
       if (next.state === 'FULL') return true;

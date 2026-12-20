@@ -424,6 +424,44 @@ describe('a start on an issue seen before, not held now', () => {
     expect(state()).toBe('REPLACED');
   });
 
+  describe('when the read before the start is dropped for a newer one', () => {
+    /** A read the test answers, and the start pressed while this browser holds another issue since. */
+    const deferred = () => {
+      let answer!: (value: unknown) => void;
+      const promise = new Promise((resolve) => (answer = resolve));
+      return { promise, answer };
+    };
+    const startWhileAnotherRead = async (retry: unknown) => {
+      const first = deferred();
+      const other = deferred();
+      actions.readIssuePage
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(other.promise)
+        .mockResolvedValueOnce(retry);
+      await live({ ...hostedPage, page: fullPage() });
+      window.localStorage.setItem('gitranks:held-issue', JSON.stringify({ id: 'r3n8p1vd', until: HELD_UNTIL }));
+      await press('Start with the hosted agent');
+      // A newer read starts while the first is on its way, so the first answer is dropped.
+      await act(async () => changes.useChanges.mock.lastCall?.[1]());
+      await act(async () => first.answer({ ok: true, data: fullPage() }));
+      await act(async () => other.answer({ ok: true, data: fullPage() }));
+    };
+
+    it('reads once more and goes on with that answer', async () => {
+      actions.startHeldIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
+      await startWhileAnotherRead({ ok: true, data: fullPage() });
+      expect(actions.readIssuePage).toHaveBeenCalledTimes(3);
+      expect(actions.startHeldIssue).toHaveBeenCalledWith('q7k2m9xa');
+    });
+
+    it('says the issue did not open when the second read fails too, and starts nothing', async () => {
+      await startWhileAnotherRead({ ok: false, error: 'FAILED' });
+      expect(actions.startHeldIssue).not.toHaveBeenCalled();
+      expect(notice()).toBe(ISSUE_PAGE_NOTICES.look);
+      expect(button('Start with the hosted agent')).not.toBeNull();
+    });
+  });
+
   it('starts nothing when the press is refused, and says why', async () => {
     actions.lookAtIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
     await live({ ...hostedPage, page: seen });

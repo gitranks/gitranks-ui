@@ -2,7 +2,7 @@
 
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
@@ -71,6 +71,13 @@ export type MaskedIssueRowProps = {
   /** The row asks why it is skipped from the start (the catalogue's state). */
   initialAsking?: boolean;
   /**
+   * Contribute's row: the title opens the issue's page, and these controls (the "⋯") stand in place of Skip and the
+   * button, in every state.
+   */
+  controls?: ReactNode;
+  /** A short line in place of the hints, said once: a skip that did not go through. */
+  notice?: string | null;
+  /**
    * What the row says when its state changes (taken, the day's limit, holding another): for the list's one status
    * line under it, so a list has one live region, not one a row.
    */
@@ -80,10 +87,10 @@ export type MaskedIssueRowProps = {
 const NOTE = 'min-h-4 text-xs text-foreground';
 
 /**
- * One masked issue in a list, the same row on Learn and Contribute: the line of facts, the rewritten title, the lesson
- * when there is one, up to two hints; on the right Skip and "See the full issue". Every state keeps the row's height:
- * a note takes the hints' place, the button keeps its own. Skip asks why in the row's place, with two reasons and
- * "Keep it".
+ * One masked issue in a list: the line of facts, the rewritten title, the lesson when there is one, up to two hints; on
+ * the right Skip and "See the full issue" (Learn's lists, the profile), or Contribute's "⋯" (`controls`) with the title
+ * a link to the issue's page. Every state keeps the row's height: a note takes the hints' place, the button keeps its
+ * own. Skip asks why in the row's place, with two reasons and "Keep it".
  */
 export function MaskedIssueRow({
   issue,
@@ -101,6 +108,8 @@ export function MaskedIssueRow({
   onSkip,
   onNext,
   initialAsking = false,
+  controls,
+  notice = null,
   onStatus,
 }: MaskedIssueRowProps) {
   const titleId = useId();
@@ -203,7 +212,7 @@ export function MaskedIssueRow({
 
   return (
     <article
-      className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5"
+      className={`flex flex-col gap-3 px-4 py-3.5 sm:flex-row ${controls ? 'sm:items-start' : 'sm:items-center'} sm:px-5`}
       data-masked-row={issue.id}
       data-row-state={state}
     >
@@ -215,11 +224,28 @@ export function MaskedIssueRow({
           </div>
         ) : null}
         <MaskedIssueFacts issue={issue} colors={colors} />
-        <span id={titleId} className="font-semibold text-pretty text-foreground">
-          {shown ? shown.title : issue.title}
-        </span>
+        {controls ? (
+          <Link
+            id={titleId}
+            href={page}
+            prefetch={false}
+            className="font-semibold text-pretty text-foreground hover:underline"
+            data-issue-title=""
+            {...leave}
+          >
+            {shown ? shown.title : issue.title}
+          </Link>
+        ) : (
+          <span id={titleId} className="font-semibold text-pretty text-foreground">
+            {shown ? shown.title : issue.title}
+          </span>
+        )}
         {lesson ? <LessonLine lesson={lesson} /> : null}
-        {note ? (
+        {notice ? (
+          <p role="alert" className="m-0 text-xs text-destructive" data-row-notice="">
+            {notice}
+          </p>
+        ) : note ? (
           <p className={cn(NOTE, 'm-0')} data-row-note="">
             {note}
           </p>
@@ -227,60 +253,64 @@ export function MaskedIssueRow({
           <IssueHints hints={issue.hints} />
         )}
       </div>
-      <div className="flex flex-none items-center gap-3 max-sm:[&>*:last-child]:flex-1">
-        {state === 'taken' ? (
-          <Button type="button" variant="outline" className={seeClass} onClick={onNext} aria-describedby={titleId}>
-            Show the next one
-          </Button>
-        ) : (
-          <>
-            {visitor || !skippable || state === 'full' ? null : (
-              <Button
-                ref={skipButton}
-                type="button"
-                variant="ghost"
-                className="h-9 px-3 text-muted-foreground max-sm:min-h-11"
-                aria-label={`Skip “${issue.title}”`}
-                onClick={() => {
-                  focusNext.current = 'question';
-                  setAsking(true);
-                }}
-              >
-                Skip
-              </Button>
-            )}
-            {onSee && state !== 'full' ? (
-              <Button
-                type="button"
-                variant="outline"
-                className={cn(seeClass, 'aria-disabled:opacity-50')}
-                aria-disabled={seeDisabled || undefined}
-                aria-describedby={titleId}
-                onClick={seeDisabled ? undefined : onSee}
-                {...leave}
-              >
-                {seeLabel}
-              </Button>
-            ) : seeDisabled ? (
-              <Button
-                type="button"
-                variant="outline"
-                className={cn(seeClass, 'opacity-50')}
-                aria-disabled="true"
-                aria-describedby={titleId}
-              >
-                {seeLabel}
-              </Button>
-            ) : (
-              <Button asChild variant="outline" className={seeClass}>
-                <Link href={page} prefetch={false} aria-describedby={titleId} {...leave}>
+      {controls ? (
+        <div className="flex flex-none items-center gap-2 self-end sm:self-start">{controls}</div>
+      ) : (
+        <div className="flex flex-none items-center gap-3 max-sm:[&>*:last-child]:flex-1">
+          {state === 'taken' ? (
+            <Button type="button" variant="outline" className={seeClass} onClick={onNext} aria-describedby={titleId}>
+              Show the next one
+            </Button>
+          ) : (
+            <>
+              {visitor || !skippable || state === 'full' ? null : (
+                <Button
+                  ref={skipButton}
+                  type="button"
+                  variant="ghost"
+                  className="h-9 px-3 text-muted-foreground max-sm:min-h-11"
+                  aria-label={`Skip “${issue.title}”`}
+                  onClick={() => {
+                    focusNext.current = 'question';
+                    setAsking(true);
+                  }}
+                >
+                  Skip
+                </Button>
+              )}
+              {onSee && state !== 'full' ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(seeClass, 'aria-disabled:opacity-50')}
+                  aria-disabled={seeDisabled || undefined}
+                  aria-describedby={titleId}
+                  onClick={seeDisabled ? undefined : onSee}
+                  {...leave}
+                >
                   {seeLabel}
-                </Link>
-              </Button>
-            )}
-          </>
-        )}
-      </div>
+                </Button>
+              ) : seeDisabled ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(seeClass, 'opacity-50')}
+                  aria-disabled="true"
+                  aria-describedby={titleId}
+                >
+                  {seeLabel}
+                </Button>
+              ) : (
+                <Button asChild variant="outline" className={seeClass}>
+                  <Link href={page} prefetch={false} aria-describedby={titleId} {...leave}>
+                    {seeLabel}
+                  </Link>
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </article>
   );
 }

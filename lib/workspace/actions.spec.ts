@@ -114,7 +114,10 @@ describe('the Contribute server actions', () => {
     await action(...(CALLS[name] as never[]));
 
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
-    expect(graphqlDirect.mock.calls[0][2]).toEqual({ source: 'client', githubLogin: loginOf(name) });
+    // A read may carry its time limit; nothing else.
+    const { signal, ...options } = graphqlDirect.mock.calls[0][2];
+    expect(options).toEqual({ source: 'client', githubLogin: loginOf(name) });
+    if (signal !== undefined) expect(signal).toBeInstanceOf(AbortSignal);
   });
 
   it('saves the languages alone, never a kind or a size, so ones saved earlier are kept', async () => {

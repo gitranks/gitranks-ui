@@ -5,7 +5,6 @@ import type { ContributeActionResult } from './errors';
 import { markIssueLook, takeIssueLookMark } from './issue-look-mark';
 import type { IssueStart } from './issue-start';
 import {
-  GIVE_BACK_REASONS,
   type IssueLookFrom,
   type IssuePageFrom,
   issuePageHrefOf,
@@ -16,11 +15,11 @@ import {
 } from './masked-issue';
 import {
   ExtendIssueLookDocument,
-  GiveBackIssueDocument,
   IssuePageDocument,
   LookAtIssueDocument,
   SaveIssueOutNoteDocument,
   SetIssueOutReasonDocument,
+  SkipIssueOutDocument,
   SkipMaskedIssueDocument,
   StartMaskedIssueDocument,
 } from './masked-issue.documents';
@@ -94,27 +93,43 @@ export async function signInToSeeIssue(form: FormData): Promise<void> {
   });
 }
 
-/** "Give it back": the issue leaves the person's list and goes to the others at once. */
-export async function giveBackIssue(id: string): Promise<ContributeActionResult<IssuePage>> {
+/** Every reason a skip or a give-back takes. */
+const OUT_REASONS: readonly IssueOutReason[] = [
+  'TAKEN',
+  'FIXED',
+  'NOT_MY_PROJECT',
+  'TOO_HARD',
+  'UNCLEAR',
+  'WRONG_MATCH',
+  'NOT_INTERESTING',
+];
+
+/**
+ * "Skip this issue", from a list's row or the issue's page, with a reason or none: the issue leaves the person's list
+ * for good, and a hold of theirs on it ends. An issue never shown to them takes only `TOO_HARD` or `NOT_INTERESTING`
+ * (the API refuses the rest). Answers the page.
+ */
+export async function skipIssueOut(
+  id: string,
+  reason: IssueOutReason | null,
+): Promise<ContributeActionResult<IssuePage>> {
   const maskId = maskIdOf(id);
-  if (!maskId) return invalid();
-  return run(GiveBackIssueDocument, { id: maskId }, (data) => data.giveBackIssue);
+  if (!maskId || (reason !== null && !OUT_REASONS.includes(reason))) return invalid();
+  return run(SkipIssueOutDocument, { id: maskId, reason }, (data) => data.skipIssueOut);
 }
 
-const GIVEN_REASONS: readonly IssueOutReason[] = GIVE_BACK_REASONS.map(({ reason }) => reason);
-
-/** One reason of a give-back, on or off, saved at once. */
+/** One reason of a skip or a give-back, on or off, saved at once. */
 export async function setIssueOutReason(
   id: string,
   reason: IssueOutReason,
   on: boolean,
 ): Promise<ContributeActionResult<IssuePage>> {
   const maskId = maskIdOf(id);
-  if (!maskId || !GIVEN_REASONS.includes(reason) || typeof on !== 'boolean') return invalid();
+  if (!maskId || !OUT_REASONS.includes(reason) || typeof on !== 'boolean') return invalid();
   return run(SetIssueOutReasonDocument, { id: maskId, reason, on }, (data) => data.setIssueOutReason);
 }
 
-/** The note of a give-back, up to 1,000 characters. */
+/** The note of a skip or a give-back, up to 1,000 characters. */
 export async function saveIssueOutNote(id: string, note: string): Promise<ContributeActionResult<IssuePage>> {
   const maskId = maskIdOf(id);
   if (!maskId || typeof note !== 'string' || note.length > OUT_NOTE_MAX) return invalid();

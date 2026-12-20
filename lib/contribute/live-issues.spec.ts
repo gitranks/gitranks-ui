@@ -429,11 +429,22 @@ describe('a live list of issues', () => {
 
 describe('a Skip answered', () => {
   it('turns the card taken, with no error, when the issue was taken meanwhile', () => {
-    expect(skipOutcomeOf({ ok: false, error: 'ISSUE_TAKEN' })).toEqual({ kind: 'taken' });
-    expect(skipOutcomeOf({ ok: true, data: true })).toEqual({ kind: 'skipped' });
-    expect(skipOutcomeOf({ ok: false, error: 'FAILED' })).toEqual({
+    expect(skipOutcomeOf({ ok: false, error: 'ISSUE_TAKEN' }, false)).toEqual({ kind: 'taken' });
+    expect(skipOutcomeOf({ ok: true, data: true }, false)).toEqual({ kind: 'skipped' });
+    expect(skipOutcomeOf({ ok: false, error: 'FAILED' }, false)).toEqual({
       kind: 'failed',
-      message: 'Something went wrong. Try again in a minute.',
+      message: 'The issue was not skipped. Try again in a minute.',
+    });
+    expect(skipOutcomeOf(null, true)).toEqual({
+      kind: 'failed',
+      message: 'The issue was not skipped. Try again in a minute.',
+    });
+  });
+
+  it("by the mask id, says the person's own start is on its way when the skip is refused as taken", () => {
+    expect(skipOutcomeOf({ ok: false, error: 'ISSUE_TAKEN' }, true)).toEqual({
+      kind: 'failed',
+      message: 'The issue was not skipped: your start of it is on its way.',
     });
   });
 });

@@ -65,6 +65,8 @@ export function ReadStep({
   readAt,
   timeZone,
   onRead,
+  quiet = false,
+  readLine,
 }: {
   masked: MaskedIssue | null;
   full: FullIssue;
@@ -74,19 +76,24 @@ export function ReadStep({
   readAt: string | null;
   timeZone?: string;
   onRead?: () => void;
+  /** Nothing to start here (someone else works on it, it left the pool, it is not on the list): a plain step. */
+  quiet?: boolean;
+  /** The line beside the link, in place of what reading it shows. */
+  readLine?: string;
 }) {
   const read = readAt !== null;
+  const plain = read || quiet;
   const stars = starsTextOf(full.stars);
   const extra = full.agreementToSign === false ? ['No agreement to sign'] : [];
   return (
     <section
-      className={cn(stepBoxOf(read ? 'done' : 'main'), 'gap-4')}
+      className={cn(stepBoxOf(read ? 'done' : quiet ? 'later' : 'main'), 'gap-4')}
       aria-labelledby="read-step-title"
       data-issue-card="full"
       data-read={read ? '' : undefined}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <StepMark n={1} state={read ? 'done' : 'main'} />
+        <StepMark n={1} state={read ? 'done' : quiet ? 'later' : 'main'} />
         <p id="read-step-title" className="m-0 text-lg font-semibold">
           Read the issue
         </p>
@@ -115,8 +122,14 @@ export function ReadStep({
         <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-4">
           <Button
             asChild
-            variant={read ? 'outline' : 'default'}
-            className={read ? 'max-sm:min-h-11 max-sm:w-full' : 'h-11 px-6 font-semibold max-sm:w-full'}
+            variant={plain ? 'outline' : 'default'}
+            className={
+              read
+                ? 'max-sm:min-h-11 max-sm:w-full'
+                : quiet
+                  ? 'h-10 px-4 max-sm:min-h-11'
+                  : 'h-11 px-6 font-semibold max-sm:w-full'
+            }
           >
             <a
               href={full.url}
@@ -127,14 +140,15 @@ export function ReadStep({
             >
               {read ? 'Open it again' : 'Read the issue on GitHub'}
               <ArrowUpRight aria-hidden="true" />
-              {read ? null : <EnterKey />}
+              {plain ? null : <EnterKey />}
               <span className="sr-only"> (opens GitHub in a new tab)</span>
             </a>
           </Button>
           <span className="text-sm text-muted-foreground sm:flex-[1_1_280px]" data-read-line="">
-            {read
-              ? 'Back from GitHub? Start the fix below.'
-              : 'Opens in a new tab: what is broken, and what the maintainers said. This page waits here.'}
+            {readLine ??
+              (read
+                ? 'Back from GitHub? Start the fix below.'
+                : 'Opens in a new tab: what is broken, and what the maintainers said. This page waits here.')}
           </span>
         </div>
       </div>

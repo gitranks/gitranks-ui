@@ -41,20 +41,44 @@ const type = (value: string) =>
   });
 
 describe('Not for me', () => {
-  it('is two lines and one button that gives the issue back', async () => {
-    const onGiveBack = vi.fn();
-    await render(<NotForMe onGiveBack={onGiveBack} />);
+  it('is two lines and one button that skips the issue, saying what that does held or not', async () => {
+    const onSkip = vi.fn();
+    await render(<NotForMe onSkip={onSkip} held />);
     expect(container.querySelector('h2')?.textContent).toBe('Not for me');
-    expect(container.textContent).toContain('Give the issue back. It goes to the others at once');
-    await press(button('Give it back'));
-    expect(onGiveBack).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain(
+      'Skip this issue. It leaves your list for good, and others can take it at once.',
+    );
+    await press(button('Skip this issue'));
+    expect(onSkip).toHaveBeenCalledOnce();
+    await render(<NotForMe onSkip={onSkip} held={false} />);
+    expect(container.textContent).toContain('Skip this issue. It leaves your list for good.');
+    expect(container.textContent).not.toContain('others can take it');
   });
 
-  it('waits in its place while it gives the issue back', async () => {
-    const onGiveBack = vi.fn();
-    await render(<NotForMe onGiveBack={onGiveBack} sending />);
-    await press(button('Giving it back…'));
-    expect(onGiveBack).not.toHaveBeenCalled();
+  it('waits in its place while it skips the issue', async () => {
+    const onSkip = vi.fn();
+    await render(<NotForMe onSkip={onSkip} held sending />);
+    await press(button('Skipping…'));
+    expect(onSkip).not.toHaveBeenCalled();
+  });
+});
+
+describe('after a skip on the page', () => {
+  it('keeps "Not for me" in place, with the reasons of an issue shown in full and the note', async () => {
+    await render(<GivenBack backHref="/contribute" skipped="full" />);
+    expect(container.querySelector('h1')).toBeNull();
+    expect(container.querySelector('h2')?.textContent).toBe('Not for me');
+    expect(container.textContent).toContain('Skipped. It will not be shown to you again.');
+    expect([...container.querySelectorAll('[aria-pressed]')]).toHaveLength(6);
+    expect(container.querySelector('textarea')).not.toBeNull();
+  });
+
+  it('offers the two reasons that need no look for an issue never shown in full', async () => {
+    await render(<GivenBack backHref="/contribute" skipped="hidden" />);
+    expect([...container.querySelectorAll('[aria-pressed]')].map((each) => each.textContent)).toEqual([
+      'Too hard for me',
+      'Not interesting to me',
+    ]);
   });
 });
 

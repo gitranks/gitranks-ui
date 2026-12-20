@@ -274,12 +274,44 @@ export function heldLineOf(until: string, now: Date, timeZone?: string): string 
 export const heldMinutesLineOf = (until: string, now: Date): string =>
   `Held for you · ${minutes(minutesLeftOf(until, now))} left`;
 
-/** The line under the button before the press, holding another issue or not. */
-export function beforePressLineOf(holding: { until: string } | null, now: Date): string {
-  if (!holding) return `Held for you for ${HOLD_MINUTES} minutes. You can give it back at any time.`;
-  const left = minutesLeftOf(holding.until, now);
-  return `You hold another issue for ${left} more ${left === 1 ? 'minute' : 'minutes'}. Seeing this one gives that one back.`;
+/**
+ * The line under the buttons before the press, holding another issue or not: "Uses 1 of your 17 full issues left
+ * today. It is held for you for 15 minutes, and stays in full on your list after that." Without the day's count, its
+ * second sentence alone.
+ */
+export function beforePressLineOf(holding: { until: string } | null, looks: IssueLooksToday | null): string {
+  const uses = looks && looks.left > 0 ? `Uses 1 of your ${count.format(looks.left)} full issues left today. ` : '';
+  return holding
+    ? `${uses}Your hold moves here from the issue you hold now; that one stays in full on your list.`
+    : `${uses}It is held for you for ${HOLD_MINUTES} minutes, and stays in full on your list after that.`;
 }
+
+/**
+ * The strip over an issue shown in full that the person does not hold: its line and the words after it. `seen`: free,
+ * not held; `taken`: someone else works on it; `gone`: it left the pool; `out`: not on the person's list (skipped, given
+ * back, or the project is not open to them); `skipped`: skipped on this page just now.
+ */
+export const ISSUE_STRIPS = {
+  seen: { title: 'Not held now', text: 'Someone else may take it before you start.' },
+  taken: { title: 'Someone else is working on this issue now', text: 'If they give it up, you can start it here.' },
+  gone: {
+    title: 'This issue is no longer open for a fix',
+    text: 'It was closed, fixed, or its project left GitRanks.',
+  },
+  out: {
+    title: 'This issue is not on your list',
+    text: 'You skipped it or gave it back, or the project is not open to you right now.',
+  },
+  skipped: { title: 'You skipped this issue', text: 'It will not be shown to you again.' },
+} as const;
+
+export type IssueStrip = keyof typeof ISSUE_STRIPS;
+
+/** "Not for me": what "Skip this issue" does, held or not. */
+export const notForMeLineOf = (held: boolean): string =>
+  held
+    ? 'Skip this issue. It leaves your list for good, and others can take it at once.'
+    : 'Skip this issue. It leaves your list for good.';
 
 /** The row's note while the person holds another issue. */
 export const HOLDING_NOTE = 'Seeing this one gives back the issue you hold now.';

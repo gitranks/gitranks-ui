@@ -207,6 +207,7 @@ function LiveRows({
         set.mode,
       )
     : null;
+  // Rows without the menu (the flow's first issue) keep their Start: the first named row's is the primary one.
   const first = snapshot.rows.find(({ issue }) => !issue.masked)?.issue.issueId;
   const anyMasked = snapshot.rows.some(({ issue }) => issue.masked);
   // The foot stays once the last masked row folded, so the line on why it left is still read.
@@ -226,7 +227,12 @@ function LiveRows({
             <LiveRowItem key={issueId} row={row}>
               {row.issue.masked ? (
                 // An issue with its details hidden: its masked row, which leaves the feed when it is gone.
-                <MaskedListRow issue={row.issue.masked} onLeave={() => feed.fold(issueId)} />
+                <MaskedListRow
+                  issue={row.issue.masked}
+                  menu={menu}
+                  onLeave={() => feed.fold(issueId)}
+                  onSkipped={() => feed.forget(issueId)}
+                />
               ) : (
                 <IssueRow
                   issue={issueRowOfContribute(row.issue)}

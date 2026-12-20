@@ -60,21 +60,21 @@ const between = (html: string, from: string, to?: string) =>
 describe('pickedLineOf', () => {
   it('says when the list was picked while it is known, and leaves the time out otherwise', () => {
     expect(pickedLineOf('2026-10-28T11:00:00.000Z', NOW)).toBe(
-      'Picked for your languages and topics, 1 hour ago. See one in full before you decide.',
+      'Picked for your languages and topics, 1 hour ago. Open an issue to read it and start.',
     );
-    expect(pickedLineOf(null, NOW)).toBe('For your languages and topics. See one in full before you decide.');
-    expect(pickedLineOf(undefined, NOW)).toBe('For your languages and topics. See one in full before you decide.');
-    expect(pickedLineOf('not a date', NOW)).toBe('For your languages and topics. See one in full before you decide.');
+    expect(pickedLineOf(null, NOW)).toBe('For your languages and topics. Open an issue to read it and start.');
+    expect(pickedLineOf(undefined, NOW)).toBe('For your languages and topics. Open an issue to read it and start.');
+    expect(pickedLineOf('not a date', NOW)).toBe('For your languages and topics. Open an issue to read it and start.');
   });
 
   it('says "just now" under a minute ago, and for a time ahead of the clock, never seconds or "in"', () => {
-    const just = 'Picked for your languages and topics, just now. See one in full before you decide.';
+    const just = 'Picked for your languages and topics, just now. Open an issue to read it and start.';
     expect(pickedLineOf('2026-10-28T12:00:00.000Z', NOW)).toBe(just);
     expect(pickedLineOf('2026-10-28T11:59:01.000Z', NOW)).toBe(just);
     expect(pickedLineOf('2026-10-28T12:00:03.000Z', NOW)).toBe(just);
     expect(pickedLineOf('2026-10-28T13:00:00.000Z', NOW)).toBe(just);
     expect(pickedLineOf('2026-10-28T11:59:00.000Z', NOW)).toBe(
-      'Picked for your languages and topics, 1 minute ago. See one in full before you decide.',
+      'Picked for your languages and topics, 1 minute ago. Open an issue to read it and start.',
     );
   });
 });
@@ -112,7 +112,7 @@ describe('Contribute home', () => {
   it('heads the issues with when they were picked and What you work on', () => {
     const { html, plain } = render();
     expect(plain).toContain(
-      'Issues for you Picked for your languages and topics, 1 hour ago. See one in full before you decide.',
+      'Issues for you Picked for your languages and topics, 1 hour ago. Open an issue to read it and start.',
     );
     expect(html).toContain('href="/my/settings/work"');
     expect(between(html, 'id="issues"', 'data-issue-list')).toContain('What you work on');

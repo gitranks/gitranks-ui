@@ -62,8 +62,8 @@ function pickedWhenOf(computedAt: string | null | undefined, now: Date): string 
 export function pickedLineOf(computedAt: string | null | undefined, now: Date): string {
   const when = pickedWhenOf(computedAt, now);
   return when
-    ? `Picked for your languages and topics, ${when}. See one in full before you decide.`
-    : 'For your languages and topics. See one in full before you decide.';
+    ? `Picked for your languages and topics, ${when}. Open an issue to read it and start.`
+    : 'For your languages and topics. Open an issue to read it and start.';
 }
 
 /** "12 of 30 full issues left today." with its tip: how the day's limit is worked out. None left: no line. */

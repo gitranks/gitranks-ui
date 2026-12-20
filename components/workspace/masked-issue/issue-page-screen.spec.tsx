@@ -90,7 +90,7 @@ describe('before the press', () => {
     expect(h1()).toBe('Tags show twice in a sidebar after one of them is renamed');
     expect(container.querySelector('a[href*="github.com"]')).toBeNull();
     expect(container.querySelector('[data-press-line]')?.textContent).toBe(
-      'Held for you for 15 minutes. You can give it back at any time.',
+      'Uses 1 of your 17 full issues left today. It is held for you for 15 minutes, and stays in full on your list after that.',
     );
     expect(container.querySelector('[data-why-hidden-link]')?.textContent).toBe('Why do we hide issue details?');
     expect(container.querySelector('[data-looks-line]')?.textContent).toBe(
@@ -101,11 +101,35 @@ describe('before the press', () => {
     expect(onSee).toHaveBeenCalledTimes(2);
   });
 
-  it('says the press gives back the issue held now', async () => {
+  it('says the hold moves here from the issue held now, which stays in full', async () => {
     await screen(issuePage({ holding: { id: 'x', until: '2026-10-28T12:09:00.000Z' } }));
     expect(container.querySelector('[data-press-line]')?.textContent).toBe(
-      'You hold another issue for 9 more minutes. Seeing this one gives that one back.',
+      'Uses 1 of your 17 full issues left today. Your hold moves here from the issue you hold now; that one stays in full on your list.',
     );
+  });
+
+  it('offers "Skip this issue" beside the press, outlined and of the same size, never to a visitor', async () => {
+    const onSkip = vi.fn();
+    await screen(issuePage(), { onSkip });
+    const skip = button('Skip this issue');
+    expect(skip?.getAttribute('data-variant')).toBe('outline');
+    expect(skip?.className).toContain('h-10');
+    expect(container.querySelector('[data-see-full]')?.className).toContain('h-10');
+    await press(skip);
+    expect(onSkip).toHaveBeenCalledOnce();
+    await screen(issuePage({ looks: null }), { visitor: true, onSkip });
+    expect(button('Skip this issue')).toBeNull();
+  });
+
+  it('turns the buttons to the two reasons and the note in place once skipped', async () => {
+    await screen(issuePage({ state: 'NOT_AVAILABLE' }), { skipped: true });
+    expect(h1()).toBe('Tags show twice in a sidebar after one of them is renamed');
+    expect(container.querySelector('[data-skipped-out="hidden"]')).not.toBeNull();
+    expect(button('See the full issue')).toBeNull();
+    expect([...container.querySelectorAll('[aria-pressed]')].map((each) => each.textContent)).toEqual([
+      'Too hard for me',
+      'Not interesting to me',
+    ]);
   });
 
   it('tells a visitor that seeing one needs a sign-in and costs no money', async () => {
@@ -130,8 +154,8 @@ describe('before the press', () => {
 
 describe('after the press', () => {
   it('holds the issue with its end and minutes, shows it in full, then the form and "Not for me", one under the other', async () => {
-    const onGiveBack = vi.fn();
-    await screen(fullPage(), { onGiveBack });
+    const onSkip = vi.fn();
+    await screen(fullPage(), { onSkip });
     expect(state()).toBe('FULL');
     expect(container.querySelector('[data-held]')?.textContent).toBe(
       'Held for you until 12:14 · 14 minutes leftNobody else sees this issue while you hold it.',
@@ -155,11 +179,12 @@ describe('after the press', () => {
       'form',
       'not for me',
     ]);
-    await press(button('Give it back'));
-    expect(onGiveBack).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain('others can take it at once');
+    await press(button('Skip this issue'));
+    expect(onSkip).toHaveBeenCalledOnce();
   });
 
-  it('counts the minutes down, and says in place when the 15 minutes are over', async () => {
+  it('counts the minutes down, and turns the strip to "Not held now" in place when the hold is over', async () => {
     await screen(fullPage());
     await act(async () => {
       vi.advanceTimersByTime(5 * 60_000);
@@ -168,8 +193,12 @@ describe('after the press', () => {
     await act(async () => {
       vi.advanceTimersByTime(9 * 60_000);
     });
-    expect(state()).toBe('EXPIRED');
-    expect(h1()).toBe('The 15 minutes are over');
+    expect(state()).toBe('SEEN');
+    expect(container.querySelector('[data-strip]')?.textContent).toBe(
+      'Not held nowSomeone else may take it before you start.',
+    );
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(container.querySelector('[data-start-form]')).not.toBeNull();
   });
 
   it('takes the focus to the new heading, says the end of the minutes once, and stops its clock', async () => {
@@ -189,7 +218,8 @@ describe('after the press', () => {
     });
     expect(container.querySelector('[data-page-said]')?.getAttribute('aria-live')).toBe('polite');
     expect(said()).toBe(HOLD_OVER_SAID);
-    expect(document.activeElement?.textContent).toBe('The 15 minutes are over');
+    // The strip changed in place: the focus stays where it was.
+    expect(document.activeElement?.textContent).toBe('Duplicate tags appear in the sidebar after a rename');
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -282,6 +312,55 @@ describe('the two steps of a held issue', () => {
     expect(container.querySelector('[data-setup-press]')?.getAttribute('data-variant')).toBe('default');
     await enter();
     expect(onPress).toHaveBeenCalledOnce();
+  });
+});
+
+describe('shown in full, not held', () => {
+  const seen = (state: 'SEEN' | 'TAKEN' | 'LEFT_POOL' | 'NOT_AVAILABLE') =>
+    fullPage({ state, until: null, looks: null });
+  const strip = () => container.querySelector('[data-strip]')?.textContent;
+  const parts = () =>
+    [...container.querySelectorAll('[data-issue-card="full"], [data-start-form], [data-not-for-me]')].map((each) =>
+      each.hasAttribute('data-start-form') ? 'form' : each.hasAttribute('data-not-for-me') ? 'not for me' : 'issue',
+    );
+
+  it('seen before: the same page, the strip says it is not held, and "Not for me" skips it', async () => {
+    await screen(seen('SEEN'));
+    expect(state()).toBe('SEEN');
+    expect(strip()).toBe('Not held nowSomeone else may take it before you start.');
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(parts()).toEqual(['issue', 'form', 'not for me']);
+    expect(container.textContent).toContain('Skip this issue. It leaves your list for good.');
+    expect(container.textContent).not.toContain('others can take it at once');
+  });
+
+  it('taken by someone else: still readable, no start', async () => {
+    await screen(seen('TAKEN'));
+    expect(strip()).toBe('Someone else is working on this issue nowIf they give it up, you can start it here.');
+    expect(parts()).toEqual(['issue', 'not for me']);
+    // Reading is no main step here: an outlined link, no Enter.
+    expect(container.querySelector('[data-read-issue]')?.getAttribute('data-variant')).toBe('outline');
+  });
+
+  it('no longer open: the page stays, with nothing to start or skip', async () => {
+    await screen(seen('LEFT_POOL'));
+    expect(strip()).toBe('This issue is no longer open for a fixIt was closed, fixed, or its project left GitRanks.');
+    expect(parts()).toEqual(['issue']);
+    expect(container.querySelector('[data-read-line]')?.textContent).toBe('Opens in a new tab.');
+  });
+
+  it('skipped here: the strip says so, and "Not for me" turns to the reasons and the note in place', async () => {
+    await screen(seen('NOT_AVAILABLE'), { skipped: true });
+    expect(strip()).toBe('You skipped this issueIt will not be shown to you again.');
+    expect(container.querySelector('[data-skipped-out="full"]')).not.toBeNull();
+    expect(container.querySelectorAll('[aria-pressed]')).toHaveLength(6);
+    expect(container.querySelector('[data-start-form]')).toBeNull();
+    // Read before the skip: not on the list, nothing to do.
+    await screen(seen('NOT_AVAILABLE'));
+    expect(strip()).toBe(
+      'This issue is not on your listYou skipped it or gave it back, or the project is not open to you right now.',
+    );
+    expect(parts()).toEqual(['issue']);
   });
 });
 

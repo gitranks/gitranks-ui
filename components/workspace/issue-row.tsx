@@ -1,11 +1,14 @@
 'use client';
 
+import { Clock } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
+import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import {
   GONE,
   type IssueLive,
@@ -13,23 +16,38 @@ import {
   isGone,
   useFocusOnGone,
 } from '@/components/workspace/issue-live-status';
-import { IssueRowMenu } from '@/components/workspace/issue-row-menu';
+import { IssueRowMenu, type RowMenuEntry } from '@/components/workspace/issue-row-menu';
 import { LimitNotice } from '@/components/workspace/limit-notice';
 import { MaskedIssueRow, type MaskedIssueRowProps } from '@/components/workspace/masked-issue/masked-issue-row';
 import { IssueRepoRules } from '@/components/workspace/pull-request/issue-repo-rules';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { StartControl, useHostedStart } from '@/components/workspace/start-control';
 import { cn } from '@/lib/utils';
-import type { ContributeSource } from '@/lib/workspace/click-tracking';
+import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
 import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
+import { useHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
+import { skipIssue } from '@/lib/workspace/issue-actions';
 import {
   type ConnectedAgents,
   type IssueRowIssue,
   type IssueRowSide,
   labelOf,
   sizeTextOf,
+  skipOutcomeOf,
   startControlOf,
 } from '@/lib/workspace/issue-row';
+import {
+  FULL_SKIP_REASONS,
+  ROW_START_LABELS,
+  type RowStartKind,
+  rowPressOutcomeOf,
+  rowStartsOf,
+  SKIPPED_ROW_LINE,
+} from '@/lib/workspace/issue-row-menu';
+import { clockOf, issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import { lookAtIssue, skipIssueOut } from '@/lib/workspace/masked-issue.actions';
+import type { IssueOutReason } from '@/lib/workspace/masked-issue.types';
+import { startPath } from '@/lib/workspace/paths';
 import type { IssueStartFacts, IssueStartRefusalCopy } from '@/lib/workspace/start-refusals';
 
 const link = 'font-semibold text-link hover:underline';
@@ -83,16 +101,32 @@ function RowRefusal({
   );
 }
 
+/** "Held until 12:14", beside the menu of the issue the person holds. */
+export function HeldPill({ until, timeZone }: { until: string; timeZone?: string }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium whitespace-nowrap text-brand-soft-foreground"
+      data-held-mark=""
+    >
+      <Clock aria-hidden="true" className="size-3.5 shrink-0" />
+      Held until {clockOf(until, timeZone)}
+    </span>
+  );
+}
+
 export type IssueRowProps = {
   issue: IssueRowIssue;
   side: IssueRowSide;
   /** The agents connected now (the gate's). */
   agents: ConnectedAgents;
-  /** The first row's Start is the view's primary button. */
+  /** A row without the menu: its Start is the view's primary button. */
   primary?: boolean;
-  /** No Start (the open pull request limit reached): the menu stays. */
+  /** No Start (the open pull request limit reached): the menu keeps Skip. */
   control?: boolean;
-  /** The "⋯" (Contribute rows): false leaves it out, with Fix it and teach me and Skip. */
+  /**
+   * The "⋯" (Contribute rows), the row's one control. False leaves it out, and the row keeps its own Start button (the
+   * flow's first issue, a Learn row).
+   */
   menu?: boolean;
   /** Where the issue stands now, and what the row tells its list; none: nothing is followed (a visitor's list). */
   live?: IssueLive;
@@ -111,6 +145,9 @@ export type IssueRowProps = {
   startSource?: ContributeSource;
   /** A masked issue's row (`issue.masked`): its state and what its buttons do. */
   maskedRow?: Omit<MaskedIssueRowProps, 'issue'>;
+  /** The hold's end in place of the browser's mark, and the zone it is written in (the catalogue's states). */
+  heldUntil?: string | null;
+  timeZone?: string;
 };
 
 /**
@@ -124,11 +161,13 @@ export function IssueRow({ maskedRow, ...props }: IssueRowProps) {
 }
 
 /**
- * One issue picked for the person, the same row on both front tabs: the repo and its Issue chip (GitHub), language and
- * size; the title as plain text (an issue has no page of ours before it is started); why it was picked; one label;
- * on Contribute rows the first-timers note and the repo's rules, closed. Then Start (`StartControl`) and, on
- * Contribute rows, the "⋯" menu. A hosted Start that is refused says why under the title; one that the issue is gone
- * for folds the row away as a taken row does.
+ * One issue picked for the person: the repo and its Issue chip (GitHub), language and size; the title; why it was
+ * picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
+ * title opens the issue's page (its Start page while the list sends no mask id), and its one control is the "⋯": the
+ * Starts, Fix it and teach me, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it.
+ * A Start on an issue not held presses "See the full issue" first, then starts. Without the menu (the flow's first
+ * issue, a Learn row) the row keeps its plain title and its Start button. A Start that is refused says why under the title; one that the
+ * issue is gone for folds the row away.
  */
 function NamedIssueRow({
   issue,
@@ -143,11 +182,22 @@ function NamedIssueRow({
   initialRefusal = null,
   onRefused,
   startSource,
+  heldUntil: givenHeld,
+  timeZone,
 }: Omit<IssueRowProps, 'maskedRow'>) {
+  const router = useRouter();
   const ref = { repo: issue.repo, issue: issue.number };
+  const maskId = issue.maskId ?? null;
   const hosted = useHostedStart(issue.issueId, ref, { facts, initialRefusal, onRefused });
+  const mark = useHeldMark();
+  const heldUntil = givenHeld ?? (maskId && mark?.id === maskId ? mark.until : null);
+  const leave = useInFlowExit() ? { 'data-flow-leave': '' } : {};
   const [skipped, setSkipped] = useState(false);
+  const [skipError, setSkipError] = useState<string | null>(null);
   const [takenHere, setTakenHere] = useState(false);
+  const [goneHere, setGoneHere] = useState(false);
+  const [pressing, setPressing] = useState(false);
+  const [pressLine, setPressLine] = useState<string | null>(null);
   const row = useRef<HTMLElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
   const said = useRef<HTMLDivElement>(null);
@@ -155,29 +205,30 @@ function NamedIssueRow({
   const refusal = hosted.refusal;
   const folded = refusal?.row === 'folds';
   const status = live?.status && live.status !== 'AVAILABLE' ? live.status : takenHere ? 'TAKEN' : 'AVAILABLE';
-  const gone = isGone(status) || folded;
+  const gone = isGone(status) || folded || goneHere;
   // A folded row's status line is its refusal, which says why.
-  useFocusOnGone(gone, row, folded ? said : line);
+  useFocusOnGone(gone, row, folded || goneHere ? said : line);
   useEffect(() => {
     if (skipped) done.current?.focus();
   }, [skipped]);
-  // A refusal that comes while the focus is in the row (or was let go): it moves to the refusal, which says it.
-  const shownRefusal = useRef(initialRefusal);
+  // A refusal (or a press's line) that comes while the focus is in the row, or was let go: it moves there.
+  const shownRefusal = useRef<unknown>(initialRefusal);
+  const told = refusal ?? pressLine;
   useEffect(() => {
-    if (!refusal || refusal === shownRefusal.current) return;
-    shownRefusal.current = refusal;
+    if (!told || told === shownRefusal.current) return;
+    shownRefusal.current = told;
     const focus = document.activeElement;
     if (!focus || focus === document.body || row.current?.contains(focus)) said.current?.focus();
-  }, [refusal]);
+  }, [told]);
   // A Start refused because the issue is gone: the list lets the row go, once, without calling it taken.
   const fold = useRef(live?.onFold);
   fold.current = live?.onFold;
   const foldedOnce = useRef(false);
   useEffect(() => {
-    if (!folded || foldedOnce.current) return;
+    if (!(folded || goneHere) || foldedOnce.current) return;
     foldedOnce.current = true;
     fold.current?.();
-  }, [folded]);
+  }, [folded, goneHere]);
 
   const where = `${issue.repo} #${issue.number}`;
   if (skipped) {
@@ -186,19 +237,92 @@ function NamedIssueRow({
         ref={done}
         role="status"
         tabIndex={-1}
-        className="px-4 py-3 text-sm text-muted-foreground outline-none sm:px-5"
+        className="m-0 px-4 py-3.5 text-sm text-muted-foreground outline-none sm:px-5"
+        data-skipped=""
       >
-        Skipped {where}. It will not be picked for you again.
+        {SKIPPED_ROW_LINE}
       </p>
     );
   }
+
+  const contribute = side === 'contribute';
+  const page = maskId ? issuePageHrefOf(maskId, 'contribute') : startPath(ref);
+
+  /** The press before a start, on an issue the person does not hold: true when it holds it now. */
+  const pressFirst = async (): Promise<boolean> => {
+    if (!maskId || heldUntil) return true;
+    setPressing(true);
+    setPressLine(null);
+    const outcome = rowPressOutcomeOf(await lookAtIssue(maskId, 'contribute').catch(() => null));
+    setPressing(false);
+    if (outcome.kind === 'held') {
+      if (outcome.until) writeHeldMark({ id: maskId, until: outcome.until });
+      return true;
+    }
+    if (outcome.kind === 'taken') {
+      setTakenHere(true);
+      live?.onTaken?.();
+      return false;
+    }
+    setPressLine(outcome.line);
+    if (outcome.kind === 'gone') setGoneHere(true);
+    return false;
+  };
+
+  const startWith = async (kind: RowStartKind) => {
+    if (pressing || hosted.sending || hosted.blocked) return;
+    if (!(await pressFirst())) return;
+    if (kind === 'hosted') hosted.start();
+    else router.push(page);
+  };
+
+  const skip = (reason: IssueOutReason | null) => {
+    setSkipped(true);
+    setSkipError(null);
+    void (maskId ? skipIssueOut(maskId, reason) : skipIssue(issue.issueId))
+      .catch(() => null)
+      .then((result) => {
+        const outcome = skipOutcomeOf(result, !!maskId);
+        if (outcome.kind === 'skipped') {
+          live?.onSkipped?.();
+          return;
+        }
+        setSkipped(false);
+        if (outcome.kind === 'taken') {
+          setTakenHere(true);
+          live?.onTaken?.();
+        } else setSkipError(outcome.message);
+      });
+  };
 
   const label = labelOf(issue.labels);
   const rest = issue.labels.filter((each) => each !== label);
   const why = issue.why?.trim();
   const size = sizeTextOf(issue.size);
   const showControl = control && !gone && refusal?.row !== 'no-control';
-  const contribute = side === 'contribute';
+  const busy = pressing || hosted.sending || hosted.blocked;
+  const sourceMark = startSource ? contributeSource(startSource) : {};
+  const entries: RowMenuEntry[] = showControl
+    ? [
+        ...rowStartsOf(agents).map((kind): RowMenuEntry => {
+          const attrs = { 'data-start-control': `menu-${kind}`, ...sourceMark };
+          // Nothing to press first: the page (or, with no mask id, the Start page) is a plain link.
+          if (kind === 'page' || (kind === 'own' && !maskId)) {
+            return { key: kind, label: ROW_START_LABELS[kind], href: page, attrs };
+          }
+          return {
+            key: kind,
+            label: ROW_START_LABELS[kind],
+            disabled: busy,
+            onSelect: () => void startWith(kind),
+            attrs,
+          };
+        }),
+        { key: 'teach', label: 'Fix it and teach me', href: startPath(ref, { lesson: true, from: 'contribute' }) },
+      ]
+    : [];
+  const title = issue.title?.trim() || `Issue #${issue.number}`;
+  const working = pressing ? 'Holding the issue…' : hosted.sending ? 'Starting…' : null;
 
   return (
     <article
@@ -218,9 +342,19 @@ function NamedIssueRow({
           {issue.language ? <span>{issue.language}</span> : null}
           {size ? <span data-size={issue.size}>{size}</span> : null}
         </div>
-        <span className={cn('font-semibold text-pretty text-foreground', gone && GONE)}>
-          {issue.title?.trim() || `Issue #${issue.number}`}
-        </span>
+        {contribute && menu ? (
+          <Link
+            href={page}
+            prefetch={false}
+            className={cn('font-semibold text-pretty text-foreground hover:underline', gone && GONE)}
+            data-issue-title=""
+            {...leave}
+          >
+            {title}
+          </Link>
+        ) : (
+          <span className={cn('font-semibold text-pretty text-foreground', gone && GONE)}>{title}</span>
+        )}
         {why || label ? (
           <div
             className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground', gone && GONE)}
@@ -250,40 +384,43 @@ function NamedIssueRow({
           </p>
         ) : null}
         {contribute ? <IssueRepoRules rules={issue.repoRules} className={cn(gone && GONE)} /> : null}
-        {refusal ? <RowRefusal ref={said} refusal={refusal} sending={hosted.sending} onRetry={hosted.start} /> : null}
-        {(live || takenHere) && !folded ? (
+        {working ? (
+          <p role="status" className="m-0 text-sm text-muted-foreground" data-row-working="">
+            {working}
+          </p>
+        ) : null}
+        {refusal ? (
+          <RowRefusal ref={said} refusal={refusal} sending={hosted.sending} onRetry={hosted.start} />
+        ) : pressLine ? (
+          <div ref={said} tabIndex={-1} className="text-sm text-foreground outline-none" data-press-line="">
+            {pressLine}
+          </div>
+        ) : null}
+        {skipError ? (
+          <p role="alert" className="m-0 text-sm text-destructive" data-skip-error="">
+            {skipError}
+          </p>
+        ) : null}
+        {(live || takenHere) && !folded && !goneHere ? (
           <IssueLiveStatus ref={line} status={status} attemptId={live?.attemptId ?? null} />
         ) : null}
       </div>
-      {showControl || (contribute && menu) ? (
+      {contribute && menu ? (
+        <div className="flex flex-none items-center gap-2 self-end sm:self-start">
+          {heldUntil && !gone ? <HeldPill until={heldUntil} timeZone={timeZone} /> : null}
+          <IssueRowMenu label={where} entries={entries} reasons={FULL_SKIP_REASONS} onSkip={skip} disabled={gone} />
+        </div>
+      ) : showControl ? (
         <div className="flex flex-none items-center gap-1 max-sm:[&>*:first-child]:flex-1">
-          {showControl ? (
-            <StartControl
-              control={startControlOf(side, ref, agents, startHref)}
-              primary={primary}
-              sending={hosted.sending}
-              disabled={hosted.blocked}
-              onHosted={hosted.start}
-              label={where}
-              source={startSource}
-            />
-          ) : null}
-          {contribute && menu ? (
-            <IssueRowMenu
-              issueId={issue.issueId}
-              issueRef={ref}
-              teach={showControl}
-              disabled={gone}
-              onSkipped={() => {
-                setSkipped(true);
-                live?.onSkipped?.();
-              }}
-              onTaken={() => {
-                setTakenHere(true);
-                live?.onTaken?.();
-              }}
-            />
-          ) : null}
+          <StartControl
+            control={startControlOf(side, ref, agents, startHref)}
+            primary={primary}
+            sending={hosted.sending}
+            disabled={hosted.blocked}
+            onHosted={hosted.start}
+            label={where}
+            source={startSource}
+          />
         </div>
       ) : null}
     </article>

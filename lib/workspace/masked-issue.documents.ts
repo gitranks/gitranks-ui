@@ -69,12 +69,15 @@ export const LookAtIssueDocument = doc<
 }`,
 );
 
-/** "Give it back". */
-export const GiveBackIssueDocument = doc<{ giveBackIssue: IssuePage }, Id>(
-  `mutation GiveBackIssue($id: ID!) { giveBackIssue(id: $id) { ${PAGE} } }`,
+/**
+ * "Skip this issue", with a reason or none: the issue leaves the person's list for good, from a list or its page, held
+ * or not. Answers the page.
+ */
+export const SkipIssueOutDocument = doc<{ skipIssueOut: IssuePage }, { id: string; reason: IssueOutReason | null }>(
+  `mutation SkipIssueOut($id: ID!, $reason: IssueOutReason) { skipIssueOut(id: $id, reason: $reason) { ${PAGE} } }`,
 );
 
-/** One reason of a give-back, on or off. */
+/** One reason of a skip or a give-back, on or off. */
 export const SetIssueOutReasonDocument = doc<
   { setIssueOutReason: IssuePage },
   { id: string; reason: IssueOutReason; on: boolean }
@@ -84,7 +87,7 @@ export const SetIssueOutReasonDocument = doc<
 }`,
 );
 
-/** The note of a give-back. */
+/** The note of a skip or a give-back. */
 export const SaveIssueOutNoteDocument = doc<{ saveIssueOutNote: IssuePage }, { id: string; note: string }>(
   `mutation SaveIssueOutNote($id: ID!, $note: String!) { saveIssueOutNote(id: $id, note: $note) { ${PAGE} } }`,
 );

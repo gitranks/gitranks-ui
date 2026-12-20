@@ -5,11 +5,11 @@ import { useContext } from 'react';
 import { RuleSource, RulesOpen } from './repo-rules';
 import { cn } from '@/lib/utils';
 import type { ContributeIssueRepoRules } from '@/lib/workspace/contribute.types';
-import { RULES_NONE, rulesSummaryOf } from '@/lib/workspace/repo-rules';
+import { rulesSummaryOf } from '@/lib/workspace/repo-rules';
 
 /**
  * The issue card's rules: closed, one line ("This repo's rules · autopilot off · 2 more"), opening to each rule with
- * its source. A repo with none says so; nothing while the API does not answer the rules.
+ * its source. Nothing for a repo that sets none, and nothing while the API does not answer the rules.
  */
 export function IssueRepoRules({
   rules,
@@ -19,14 +19,7 @@ export function IssueRepoRules({
   className?: string;
 }) {
   const open = useContext(RulesOpen);
-  if (!rules) return null;
-  if (!rules.lines.length) {
-    return (
-      <p data-repo-rules="none" className={cn('mt-1 text-sm text-muted-foreground', className)}>
-        {RULES_NONE}
-      </p>
-    );
-  }
+  if (!rules?.lines.length) return null;
   return (
     <details data-repo-rules="listed" open={open || undefined} className={cn('group mt-1', className)}>
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-x-1.5 rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-h-0 [&::-webkit-details-marker]:hidden">

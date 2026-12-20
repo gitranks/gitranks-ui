@@ -4354,6 +4354,7 @@ export const IssuePageState = {
   Masked: 'MASKED',
   NotAvailable: 'NOT_AVAILABLE',
   Replaced: 'REPLACED',
+  Seen: 'SEEN',
   Started: 'STARTED',
   Taken: 'TAKEN'
 } as const;
@@ -5583,6 +5584,7 @@ export type Mutation = {
   setSkillsHidden?: Maybe<SkillsMine>;
   shareLearnWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
   skipIssue: Scalars['Boolean']['output'];
+  skipIssueOut: IssuePage;
   skipMaskedIssue?: Maybe<MaskedIssue>;
   startBuildTest?: Maybe<BuildTestRun>;
   startContributeIssue: ContributeIssueStart;
@@ -6121,6 +6123,12 @@ export type MutationShareLearnWalkthroughAnswersArgs = {
 export type MutationSkipIssueArgs = {
   issueId?: InputMaybe<Scalars['ID']['input']>;
   maskId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type MutationSkipIssueOutArgs = {
+  id: Scalars['ID']['input'];
+  reason?: InputMaybe<IssueOutReason>;
 };
 
 

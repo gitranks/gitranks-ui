@@ -37,13 +37,14 @@ export async function loadContributeFlowPlace(
 }
 
 /**
- * The issue the flow was opened from (the way back), when it still reads for the viewer: masked, or held in full by
- * them. Null with no way back, for a visitor (the issue's page is not open to one), for an issue taken, given back or
+ * The issue the flow was opened from (the way back), when it still reads for the viewer: masked, or in full to them
+ * (held, or seen before and free to start). Null with no way back, for a visitor (the issue's page is not open to one), for an issue taken, given back or
  * started since, and when it cannot be read: the step is then drawn without it, never as an error.
  */
 export async function loadOpenedIssue(issue: string | null): Promise<IssuePage | null> {
   if (!issue) return null;
   const load = await loadIssuePage(issue).catch(() => null);
   if (load?.kind !== 'page' || !load.page.masked) return null;
-  return load.page.state === 'MASKED' || load.page.state === 'FULL' ? load.page : null;
+  const { state } = load.page;
+  return state === 'MASKED' || state === 'FULL' || state === 'SEEN' ? load.page : null;
 }

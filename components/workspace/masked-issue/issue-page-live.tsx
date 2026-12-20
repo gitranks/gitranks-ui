@@ -14,16 +14,17 @@ import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue-page
 import { readIssueKept } from '@/lib/workspace/issue-page-kept.actions';
 import { type IssuePageLearn, issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
 import { ISSUE_SETUP_LINES, type IssueSetup, issueSetupHrefOf } from '@/lib/workspace/issue-page-signs';
+import { SKIP_STARTING_LINE } from '@/lib/workspace/issue-row-menu';
 import { limitWordsOf } from '@/lib/workspace/limit-words';
 import { type IssuePageFrom, issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import {
   extendIssueLook,
-  giveBackIssue,
   lookAtIssue,
   lookOnReturn,
   readIssuePage,
   saveIssueOutNote,
   setIssueOutReason,
+  skipIssueOut,
   startHeldIssue,
 } from '@/lib/workspace/masked-issue.actions';
 import type { IssueStartReads } from '@/lib/workspace/masked-issue.data';
@@ -50,7 +51,7 @@ const OUTCOME_STATES: Partial<Record<IssueLookOutcome, IssuePageState>> = {
 /** The words of a press that did not go through: the page stays as it was. */
 export const ISSUE_PAGE_NOTICES = {
   look: 'The issue did not open. Try again in a minute.',
-  giveBack: 'The issue was not given back. Try again in a minute.',
+  skip: 'The issue was not skipped. Try again in a minute.',
   hosted: 'The hosted agent did not start. Try again in a minute.',
 } as const;
 
@@ -105,8 +106,10 @@ export type IssuePageLiveProps = {
 };
 
 /**
- * The page of one issue, live: "See the full issue" holds it and shows it in full in place, "Give it back" turns the
- * page to the reasons and the note, each saved as it is pressed. Copying the prompt, or "I added it" in the connect
+ * The page of one issue, live: "See the full issue" holds it and shows it in full in place, "Skip this issue" turns
+ * "Not for me" to the reasons and the note in place, each saved as it is pressed. A start on an issue seen before and
+ * not held now (copying the prompt, "I added it", the hosted agent) presses first: the strip turns to the hold in
+ * place, then the start goes on. Copying the prompt, or "I added it" in the connect
  * steps, holds the issue 30 minutes, once; the page then waits for the agent to start and moves on to the work's page,
  * as it does from the start when the page opens in full with the person's agent connected. A press that does not go
  * through leaves the page as it was and says so; a hosted start that is refused says why.
@@ -122,7 +125,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const router = useRouter();
   const [page, setPage] = useState(props.page);
   const [pressing, setPressing] = useState(false);
-  const [givingBack, setGivingBack] = useState(false);
+  const [skipping, setSkipping] = useState(false);
+  // Skipped on this page: the reasons and the note show in place of "Not for me".
+  const [skipped, setSkipped] = useState(false);
   const [suspended, setSuspended] = useState(false);
   const [notice, setNotice] = useState<IssuePageNotice | null>(null);
   const [hostedSending, setHostedSending] = useState(false);
@@ -212,6 +217,22 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     setPressing(false);
   }, [id, from, onLooked]);
 
+  /**
+   * Before a start on an issue in full that the person does not hold now (seen before, or held until a time now past):
+   * the press, which holds it again at no cost; true once held. A refused press turns the page as any press does.
+   */
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  const ensureHeld = useCallback(async (): Promise<boolean> => {
+    const current = pageRef.current;
+    const held = current.state === 'FULL' && (!current.until || Date.parse(current.until) > Date.now());
+    if (held || (current.state !== 'SEEN' && current.state !== 'FULL')) return true;
+    setNotice(null);
+    const result = await lookAtIssue(id, from).catch(() => null);
+    await onLooked(result ?? { ok: false, error: 'FAILED' });
+    return result?.ok === true && result.data.outcome === 'OK';
+  }, [id, from, onLooked]);
+
   // Back from the sign-in: the press made before it, once, and the address without it (a reload makes no second one).
   // The sign-in's mark is used up either way; the press is made only while the details are still hidden.
   const returned = useRef(false);
@@ -270,13 +291,17 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     return () => clearTimeout(timer);
   }, [keptHere]);
 
-  /** The issue held 30 minutes, once (not again once held longer); then the page waits for the agent. */
+  /**
+   * The issue held 30 minutes, once (not again once held longer); then the page waits for the agent. Not held now: the
+   * press first.
+   */
   const holdLonger = useCallback(async () => {
+    if (!(await ensureHeld())) return;
     setWaiting(true);
     if (extended) return;
     const result = await extendIssueLook(id).catch(() => null);
     if (result?.ok) setPage(result.data);
-  }, [id, extended]);
+  }, [id, extended, ensureHeld]);
 
   /**
    * "Start fixing it" without the sign: the look's one extension, so the issue is usually still held on the way back,
@@ -285,10 +310,14 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const pressSetup = useCallback(async () => {
     if (!setup) return;
     setSetupPressing(true);
+    if (!(await ensureHeld())) {
+      setSetupPressing(false);
+      return;
+    }
     const result = await extendIssueLook(id).catch(() => null);
     if (result?.ok && result.data.until) markExtendedLook({ id, until: result.data.until });
     routerRef.current.push(issueSetupHrefOf(setup, id, view));
-  }, [id, setup, view]);
+  }, [id, setup, view, ensureHeld]);
 
   /** The agent has called: the start form names it, and the page waits for it to start. */
   const onConnected = useCallback((client: McpClient) => {
@@ -299,6 +328,10 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const startHosted = useCallback(async () => {
     setHostedSending(true);
     setNotice(null);
+    if (!(await ensureHeld())) {
+      setHostedSending(false);
+      return;
+    }
     const result = await startHeldIssue(id).catch(() => null);
     setHostedSending(false);
     if (!result?.ok) {
@@ -328,17 +361,18 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     }
     setWaiting(true);
     await ask();
-  }, [id, from, ask]);
+  }, [id, from, ask, ensureHeld]);
 
-  const giveBack = useCallback(async () => {
-    setGivingBack(true);
+  const skip = useCallback(async () => {
+    setSkipping(true);
     setNotice(null);
-    const result = await giveBackIssue(id).catch(() => null);
-    setGivingBack(false);
+    const result = await skipIssueOut(id, null).catch(() => null);
+    setSkipping(false);
     if (result?.ok) {
       setWaiting(false);
       setPage(result.data);
-    } else setNotice({ text: ISSUE_PAGE_NOTICES.giveBack });
+      setSkipped(true);
+    } else setNotice({ text: result?.error === 'ISSUE_TAKEN' ? SKIP_STARTING_LINE : ISSUE_PAGE_NOTICES.skip });
   }, [id]);
 
   // The mark lasts as long as the hold: held longer (the onboarding, a copy), it is written again with the new end.
@@ -401,8 +435,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         onHostedStart: () => void startHosted(),
         hostedSending,
       }}
-      onGiveBack={() => void giveBack()}
-      givingBack={givingBack}
+      onSkip={() => void skip()}
+      skipping={skipping}
+      skipped={skipped}
       givenBack={{
         onReason: async (reason, on) => (await setIssueOutReason(id, reason, on).catch(() => null))?.ok === true,
         onNote: async (note) => (await saveIssueOutNote(id, note).catch(() => null))?.ok === true,

@@ -9,7 +9,7 @@ const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
   lookOnReturn: vi.fn(),
   readIssuePage: vi.fn(),
-  giveBackIssue: vi.fn(),
+  skipIssueOut: vi.fn(),
   setIssueOutReason: vi.fn(),
   saveIssueOutNote: vi.fn(),
   extendIssueLook: vi.fn(),
@@ -320,27 +320,83 @@ describe('while it is held', () => {
   });
 });
 
-describe('"Give it back"', () => {
-  it('turns the page to the reasons, each saved as it is pressed', async () => {
-    actions.giveBackIssue.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK' }) });
-    actions.setIssueOutReason.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK' }) });
+describe('"Skip this issue"', () => {
+  const out = (state: 'NOT_AVAILABLE', withFull = true) =>
+    withFull ? fullPage({ state, until: null, looks: null }) : issuePage({ state });
+
+  it('keeps the issue in full, says it is skipped in the strip, and turns "Not for me" to the reasons', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: out('NOT_AVAILABLE') });
+    actions.setIssueOutReason.mockResolvedValue({ ok: true, data: out('NOT_AVAILABLE') });
     await live({ page: fullPage() });
-    await press('Give it back');
-    expect(actions.giveBackIssue).toHaveBeenCalledWith('q7k2m9xa');
-    expect(state()).toBe('GIVEN_BACK');
-    // The end's way back is the page's own: the list the person came from, never Learn's earlier page.
+    await press('Skip this issue');
+    expect(actions.skipIssueOut).toHaveBeenCalledWith('q7k2m9xa', null);
+    expect(container.querySelector('[data-strip]')?.getAttribute('data-strip')).toBe('skipped');
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    // The way back is the page's own: the list the person came from, never Learn's earlier page.
     expect(button('Back to Issues')?.getAttribute('href')).toBe('/learn/issues');
     await press('It is already fixed');
     expect(actions.setIssueOutReason).toHaveBeenCalledWith('q7k2m9xa', 'FIXED', true);
     expect(button('It is already fixed')?.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('keeps the issue and says so when it was not given back', async () => {
-    actions.giveBackIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
+  it('skips from the masked page too, with the two reasons that need no look', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: out('NOT_AVAILABLE', false) });
+    await live();
+    await press('Skip this issue');
+    expect(container.querySelector('[data-skipped-out="hidden"]')).not.toBeNull();
+    expect(button('Not interesting to me')).not.toBeNull();
+    expect(button('See the full issue')).toBeNull();
+  });
+
+  it('keeps the issue and says so when it was not skipped, or when its start is on its way', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: false, error: 'FAILED' });
     await live({ page: fullPage() });
-    await press('Give it back');
+    await press('Skip this issue');
     expect(state()).toBe('FULL');
-    expect(notice()).toBe(ISSUE_PAGE_NOTICES.giveBack);
+    expect(notice()).toBe(ISSUE_PAGE_NOTICES.skip);
+    actions.skipIssueOut.mockResolvedValue({ ok: false, error: 'ISSUE_TAKEN' });
+    await press('Skip this issue');
+    expect(notice()).toBe('The issue was not skipped: your start of it is on its way.');
+  });
+});
+
+describe('a start on an issue seen before, not held now', () => {
+  const seen = fullPage({ state: 'SEEN', until: null });
+
+  it('presses first, turns the strip to the hold in place, then starts the hosted agent', async () => {
+    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: fullPage() } });
+    actions.startHeldIssue.mockResolvedValue({
+      ok: true,
+      data: { attempt: { id: 'A_1' }, started: true, refusal: null, value: null, holder: null, until: null },
+    });
+    actions.readIssuePage.mockResolvedValue({
+      ok: true,
+      data: issuePage({ state: 'STARTED', startPath: '/my/pull-requests/acme/notebook/1290' }),
+    });
+    await live({ ...hostedPage, page: seen });
+    expect(container.querySelector('[data-strip]')?.textContent).toContain('Not held now');
+    await press('Start with the hosted agent');
+    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(actions.startHeldIssue).toHaveBeenCalledWith('q7k2m9xa');
+    expect(router.replace).toHaveBeenCalledWith('/my/pull-requests/acme/notebook/1290');
+  });
+
+  it('presses first before holding it longer once the prompt is copied', async () => {
+    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: fullPage() } });
+    actions.extendIssueLook.mockResolvedValue({ ok: true, data: fullPage({ until: '2026-10-28T12:30:00.000Z' }) });
+    await live({ page: seen });
+    await press('Copy the prompt');
+    expect(actions.lookAtIssue).toHaveBeenCalledOnce();
+    expect(actions.extendIssueLook).toHaveBeenCalledWith('q7k2m9xa');
+    expect(container.querySelector('[data-held]')?.textContent).toContain('30 minutes left');
+  });
+
+  it('starts nothing when the press is refused, and says why', async () => {
+    actions.lookAtIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
+    await live({ ...hostedPage, page: seen });
+    await press('Start with the hosted agent');
+    expect(actions.startHeldIssue).not.toHaveBeenCalled();
+    expect(notice()).toBe(ISSUE_PAGE_NOTICES.look);
   });
 });
 
@@ -427,11 +483,11 @@ describe("the browser's mark of the held issue, for the lists", () => {
     expect(mark()).toEqual({ id: 'r3n8p1vd', until: HELD_UNTIL });
   });
 
-  it('is cleared when the issue is given back', async () => {
-    actions.giveBackIssue.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK' }) });
+  it('is cleared when the issue is skipped', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'NOT_AVAILABLE' }) });
     await live({ page: fullPage() });
     expect(mark()?.id).toBe('q7k2m9xa');
-    await press('Give it back');
+    await press('Skip this issue');
     expect(mark()).toBeNull();
   });
 
@@ -673,7 +729,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       expect(button('See the full issue')).not.toBeNull();
     });
 
-    it('gives the start form and the wait back on a page held in full, and the plain end after the hold', async () => {
+    it('gives the start form and the wait back on a page held in full, and "Not held now" after the hold', async () => {
       // Kept until 12:05; the hold ends at 12:14.
       await live({ ...CONTRIBUTE, kept: { until: '2026-10-28T12:05:00.000Z' }, page: fullPage() });
       expect(keptLine()).toBe('This issue is kept for learners for now. It opens to Contribute at 12:05.');
@@ -682,9 +738,9 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       expect(container.querySelector('[data-kept]')).toBeNull();
       expect(waiting()).toBe(true);
       await act(async () => vi.advanceTimersByTime(10 * 60 * 1000));
-      expect(state()).toBe('EXPIRED');
-      expect(h1()).toBe('The 15 minutes are over');
-      expect(button('See the full issue again')).not.toBeNull();
+      expect(state()).toBe('SEEN');
+      expect(container.querySelector('[data-strip]')?.textContent).toContain('Not held now');
+      expect(container.querySelector('[data-start-form]')).not.toBeNull();
     });
   });
 });

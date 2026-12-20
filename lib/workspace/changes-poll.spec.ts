@@ -19,6 +19,7 @@ import {
   CHANGES_IDLE_AFTER_MS,
   CHANGES_IDLE_POLL_MS,
   CHANGES_POLL_MS,
+  CHANGES_READ_LIMIT_MS,
   type ChangesCadence,
   type ChangesTick,
   changesDelayOf,
@@ -221,6 +222,31 @@ describe('the one poll', () => {
     // 3.5 minutes with no move by now: the pace after a read that worked is the idle one, no longer doubled.
     await vi.advanceTimersByTimeAsync(CHANGES_IDLE_POLL_MS);
     expect(tick).toHaveBeenCalledTimes(4);
+    polling.stop();
+  });
+
+  it('a late read is not backed off, and a focus while it hangs reads right after its limit', async () => {
+    const tick = vi
+      .fn<() => Promise<ChangesTick>>()
+      .mockImplementationOnce(() => new Promise((resolve) => setTimeout(() => resolve('late'), CHANGES_READ_LIMIT_MS)))
+      .mockResolvedValueOnce('late')
+      .mockResolvedValue('ok');
+    const page = pageOf();
+    const polling = startChangesPolling(tick, normal, page.env);
+
+    await vi.advanceTimersByTimeAsync(CHANGES_POLL_MS);
+    expect(tick).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS / 2);
+    page.focus();
+    expect(tick).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS / 2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(tick).toHaveBeenCalledTimes(2);
+    // The second read was late too: a late read is never doubled (the session says when a run of them fails).
+    await vi.advanceTimersByTimeAsync(CHANGES_POLL_MS - 1_000);
+    expect(tick).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(tick).toHaveBeenCalledTimes(3);
     polling.stop();
   });
 
@@ -481,6 +507,98 @@ describe('the poll session', () => {
     await session.tick();
     expect(deps.refresh).not.toHaveBeenCalled();
     expect(deps.emit).toHaveBeenCalledWith(['ISSUES']);
+  });
+
+  describe('a read left without an answer', () => {
+    const hung = (deps: ReturnType<typeof sessionOf>['deps']) => {
+      const settle: { finish: (read: Read) => void; fail: (error: Error) => void } = {
+        finish: () => undefined,
+        fail: () => undefined,
+      };
+      deps.read.mockImplementationOnce(
+        () =>
+          new Promise<Read>((resolve, reject) => {
+            settle.finish = resolve;
+            settle.fail = reject;
+          }),
+      );
+      return settle;
+    };
+    let warn: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      vi.useFakeTimers();
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+    afterEach(() => {
+      warn.mockRestore();
+      vi.useRealTimers();
+    });
+
+    it('is late at its limit, so the poll goes on; its late answer is dropped, and the warning counts the run', async () => {
+      const { session, deps } = sessionOf([], { path: '/my/pull-requests/acme/widgets/7' });
+      const first = hung(deps);
+
+      const tick = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      expect(await tick).toBe('late');
+      expect(warn).toHaveBeenLastCalledWith('Workspace poll: a read had no answer in 20 s (1 in a row)');
+      first.finish(answer('5.2', ['ATTEMPTS']));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(deps.refresh).not.toHaveBeenCalled();
+
+      hung(deps);
+      const second = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      // From the second in a row the poll backs off, so the reads it queues behind the unanswered one stay few.
+      expect(await second).toBe('failed');
+      expect(warn).toHaveBeenLastCalledWith('Workspace poll: a read had no answer in 20 s (2 in a row)');
+
+      // The next read starts from the version held, and the pull request's move reads the page again.
+      deps.read.mockResolvedValueOnce(answer('5.2', ['ATTEMPTS']));
+      expect(await session.tick()).toBe('ok');
+      expect(deps.read).toHaveBeenLastCalledWith('4.2', { activity: false, needsYou: false });
+      expect(deps.refresh).toHaveBeenCalledTimes(1);
+      // An answered read ends the run: the next late one counts from one again.
+      hung(deps);
+      const again = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      await again;
+      expect(warn).toHaveBeenLastCalledWith('Workspace poll: a read had no answer in 20 s (1 in a row)');
+    });
+
+    it('a late read that fails after its limit is handled and changes nothing', async () => {
+      const { session, deps } = sessionOf([]);
+      const read = hung(deps);
+
+      const tick = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      expect(await tick).toBe('late');
+      read.fail(new Error('gone'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(deps.refresh).not.toHaveBeenCalled();
+    });
+
+    it('an answer just before the limit is taken', async () => {
+      const { session, deps } = sessionOf([], { path: '/my/pull-requests/acme/widgets/7' });
+      const read = hung(deps);
+
+      const tick = session.tick();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS - 1);
+      read.finish(answer('5.2', ['ATTEMPTS']));
+      expect(await tick).toBe('ok');
+      expect(deps.refresh).toHaveBeenCalledTimes(1);
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('a stop while the read hangs ends it as stopped', async () => {
+      const { session, deps } = sessionOf([]);
+      hung(deps);
+
+      const tick = session.tick();
+      session.stop();
+      await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
+      expect(await tick).toBe('stop');
+    });
   });
 
   it('a page read during a read, as new: kept, and what it already shows is not read again', async () => {

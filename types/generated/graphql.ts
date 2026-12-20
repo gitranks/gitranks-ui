@@ -6761,6 +6761,7 @@ export type PullRequestPage = {
   onlyYou: Array<PullRequestOnlyYou>;
   openingStep?: Maybe<Scalars['Int']['output']>;
   outcome?: Maybe<PullRequestOutcome>;
+  progress?: Maybe<PullRequestProgress>;
   repo: Scalars['String']['output'];
   round?: Maybe<Scalars['Int']['output']>;
   rounds: Array<PullRequestRound>;
@@ -6775,6 +6776,47 @@ export type PullRequestPage = {
   working: Scalars['Boolean']['output'];
 };
 
+export type PullRequestProgress = {
+  __typename?: 'PullRequestProgress';
+  decidingLimitUsd?: Maybe<Scalars['Float']['output']>;
+  decidingStopsAt?: Maybe<Scalars['String']['output']>;
+  decidingUsd?: Maybe<Scalars['Float']['output']>;
+  doing?: Maybe<PullRequestProgressDoing>;
+  effort?: Maybe<Scalars['String']['output']>;
+  events: Array<PullRequestProgressEvent>;
+  holdsUntil?: Maybe<Scalars['String']['output']>;
+  lastCallAt?: Maybe<Scalars['String']['output']>;
+  limitUsd?: Maybe<Scalars['Float']['output']>;
+  model?: Maybe<Scalars['String']['output']>;
+  plan?: Maybe<Scalars['String']['output']>;
+  spentUsd?: Maybe<Scalars['Float']['output']>;
+  startedAt: Scalars['String']['output'];
+  step: PullRequestProgressStep;
+  steps: Array<PullRequestProgressStep>;
+  stopsAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type PullRequestProgressDoing = {
+  __typename?: 'PullRequestProgressDoing';
+  at: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+};
+
+export type PullRequestProgressEvent = {
+  __typename?: 'PullRequestProgressEvent';
+  at: Scalars['String']['output'];
+  kind: Scalars['String']['output'];
+};
+
+export const PullRequestProgressStep = {
+  CheckingChange: 'CHECKING_CHANGE',
+  CheckingIssue: 'CHECKING_ISSUE',
+  Deciding: 'DECIDING',
+  Queued: 'QUEUED',
+  Working: 'WORKING'
+} as const;
+
+export type PullRequestProgressStep = typeof PullRequestProgressStep[keyof typeof PullRequestProgressStep];
 export type PullRequestRef = {
   attempt?: InputMaybe<Scalars['ID']['input']>;
   issue: Scalars['Int']['input'];

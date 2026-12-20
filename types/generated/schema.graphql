@@ -5460,6 +5460,7 @@ type PullRequestPage {
   onlyYou: [PullRequestOnlyYou!]!
   openingStep: Int
   outcome: PullRequestOutcome
+  progress: PullRequestProgress
   repo: String!
   round: Int
   rounds: [PullRequestRound!]!
@@ -5472,6 +5473,43 @@ type PullRequestPage {
   walkthrough: PullRequestWalkthroughCard
   waysOn: PullRequestWaysOn
   working: Boolean!
+}
+
+type PullRequestProgress {
+  decidingLimitUsd: Float
+  decidingStopsAt: String
+  decidingUsd: Float
+  doing: PullRequestProgressDoing
+  effort: String
+  events: [PullRequestProgressEvent!]!
+  holdsUntil: String
+  lastCallAt: String
+  limitUsd: Float
+  model: String
+  plan: String
+  spentUsd: Float
+  startedAt: String!
+  step: PullRequestProgressStep!
+  steps: [PullRequestProgressStep!]!
+  stopsAt: String
+}
+
+type PullRequestProgressDoing {
+  at: String!
+  text: String!
+}
+
+type PullRequestProgressEvent {
+  at: String!
+  kind: String!
+}
+
+enum PullRequestProgressStep {
+  CHECKING_CHANGE
+  CHECKING_ISSUE
+  DECIDING
+  QUEUED
+  WORKING
 }
 
 input PullRequestRef {

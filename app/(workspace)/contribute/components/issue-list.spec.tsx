@@ -228,6 +228,23 @@ describe("Contribute's issue list", () => {
     expect(container.textContent).not.toContain('Resume');
   });
 
+  it("opens a named row's page by its title and skips it by the page's id, keeping the Start page for a row with none", async () => {
+    actions.skipIssueOut.mockResolvedValueOnce({ ok: true, data: {} });
+    const items = [issue({ issueId: 'I_1', maskId: 'w2n5c8qd' }), issue({ issueId: 'I_2', number: 7, maskId: null })];
+    await render(<ContributeIssueList page={{ items, next: null, total: 2, computedAt: null }} agents={AGENTS} />);
+    const titles = [...container.querySelectorAll('[data-issue-title]')].map((each) => each.getAttribute('href'));
+    expect(titles).toEqual(['/my/issues/w2n5c8qd?from=contribute', '/my/start/quill-rs/quill/7']);
+    await fromMenu('Skip', '[data-issue="I_1"]');
+    await act(async () =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        .find((each) => each.textContent === 'Too hard for me')
+        ?.click(),
+    );
+    expect(actions.skipIssueOut).toHaveBeenCalledWith('w2n5c8qd', 'TOO_HARD');
+    expect(issues.skipIssue).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-skipped]')?.textContent).toBe('Skipped. It will not be shown to you again.');
+  });
+
   it('can be placed without its menu, and shows no Start at the limit', async () => {
     const page = { items: picks(1, 2), next: null, total: 2, computedAt: null };
     await render(<ContributeIssueList page={page} agents={AGENTS} menu={false} />);

@@ -20,8 +20,9 @@ export type IssueRowSide = 'contribute' | 'learn';
 export type IssueRowIssue = {
   issueId: string;
   /**
-   * The issue's mask id, when the list sends one: the title opens its page (`/my/issues/<maskId>`), and Skip and the
-   * press before a start go by it. Null: the title opens the Start page, and Skip goes by the issue's id.
+   * The issue page's id, named or masked: the title opens its page (`/my/issues/<maskId>`), and Skip and the press
+   * before a start go by it. Null (an issue with no page): the title opens the Start page, and Skip goes by the issue's
+   * id.
    */
   maskId?: string | null;
   /** `owner/name`. */
@@ -44,7 +45,7 @@ export type IssueRowIssue = {
 /** A Contribute issue as a row shows it. */
 export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => ({
   issueId: issue.issueId,
-  maskId: issue.masked?.id ?? null,
+  maskId: issue.maskId ?? issue.masked?.id ?? null,
   repo: issue.nameWithOwner,
   number: issue.number,
   title: issue.title,

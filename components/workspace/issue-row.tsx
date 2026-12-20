@@ -163,7 +163,7 @@ export function IssueRow({ maskedRow, ...props }: IssueRowProps) {
 /**
  * One issue picked for the person: the repo and its Issue chip (GitHub), language and size; the title; why it was
  * picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
- * title opens the issue's page (its Start page while the list sends no mask id), and its one control is the "⋯": the
+ * title opens the issue's page (its Start page for an issue with no page), and its one control is the "⋯": the
  * Starts, Fix it and teach me, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it.
  * A Start on an issue not held presses "See the full issue" first, then starts. Without the menu (the flow's first
  * issue, a Learn row) the row keeps its plain title and its Start button. A Start that is refused says why under the title; one that the

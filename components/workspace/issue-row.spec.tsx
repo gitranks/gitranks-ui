@@ -16,6 +16,7 @@ const { IssueRow } = await import('./issue-row');
 const { IssueStartsProvider } = await import('./start-control');
 const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
 const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
+const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 import type { IssueRowProps } from './issue-row';
 import type { IssueStart } from '@/lib/workspace/issue-start';
@@ -66,7 +67,8 @@ const row = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
 const menuRow = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
   <IssueRow key={which.issueId} issue={which} side="contribute" agents={HOSTED} {...props} />
 );
-const WITH_MASK = { ...ROW_A, maskId: 'q7k2m9xa' };
+/** A row the list sends with its page's id: named, with an issue page all the same. */
+const WITH_MASK = issueRowOfContribute(issue({ maskId: 'q7k2m9xa' }));
 const openMenu = () =>
   act(async () => {
     container
@@ -226,6 +228,13 @@ describe("an issue row's hosted Start", () => {
 });
 
 describe("a Contribute row's menu", () => {
+  it("takes the page's id the list sends, a masked issue's own id before the API sends one, and none for no page", () => {
+    expect(WITH_MASK.maskId).toBe('q7k2m9xa');
+    expect(issueRowOfContribute(issue({ masked: { ...maskedIssue(), id: 'r3n8p1vd' } })).maskId).toBe('r3n8p1vd');
+    expect(issueRowOfContribute(issue({ maskId: null })).maskId).toBeNull();
+    expect(ROW_A.maskId).toBeNull();
+  });
+
   it("links the title to the issue's page, or to its Start page while the list sends no mask id", async () => {
     await render(menuRow({}, WITH_MASK));
     expect(container.querySelector('[data-issue-title]')?.getAttribute('href')).toBe(

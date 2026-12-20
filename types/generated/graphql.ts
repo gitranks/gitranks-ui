@@ -1327,6 +1327,7 @@ export type ContributeIssue = {
   kind?: Maybe<ContributeIssueKind>;
   labels?: Maybe<Array<Scalars['String']['output']>>;
   language?: Maybe<ContributeLanguage>;
+  maskId?: Maybe<Scalars['String']['output']>;
   masked?: Maybe<MaskedIssue>;
   nameWithOwner?: Maybe<Scalars['String']['output']>;
   number?: Maybe<Scalars['Int']['output']>;

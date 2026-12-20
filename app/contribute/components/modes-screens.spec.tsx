@@ -465,6 +465,10 @@ describe('the Issues page while the stack is worked out', () => {
     expect(feed).toMatch(/items \{[^}]*\btier\b/);
     expect(print(IssuesForProfileDocument)).not.toContain('tier');
   });
+
+  it("reads each issue's page id with the feed, for named rows as for masked ones", () => {
+    expect(print(ContributeIssuesMaskedDocument)).toMatch(/items \{[^}]*\bmaskId\b/);
+  });
 });
 
 describe('the feedback dialog', () => {

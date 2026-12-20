@@ -242,7 +242,7 @@ describe('the one poll', () => {
     await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS / 2);
     await vi.advanceTimersByTimeAsync(1);
     expect(tick).toHaveBeenCalledTimes(2);
-    // The second read was late too: the next still comes at the pace, not doubled.
+    // The second read was late too: a late read is never doubled (the session says when a run of them fails).
     await vi.advanceTimersByTimeAsync(CHANGES_POLL_MS - 1_000);
     expect(tick).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(2_000);
@@ -549,7 +549,8 @@ describe('the poll session', () => {
       hung(deps);
       const second = session.tick();
       await vi.advanceTimersByTimeAsync(CHANGES_READ_LIMIT_MS);
-      expect(await second).toBe('late');
+      // From the second in a row the poll backs off, so the reads it queues behind the unanswered one stay few.
+      expect(await second).toBe('failed');
       expect(warn).toHaveBeenLastCalledWith('Workspace poll: a read had no answer in 20 s (2 in a row)');
 
       // The next read starts from the version held, and the pull request's move reads the page again.

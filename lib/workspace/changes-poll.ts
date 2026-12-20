@@ -27,7 +27,10 @@ export const ACTIVITY_RUNS_READ_MS = 60_000;
 /** What the user did that counts as being around. */
 export const CHANGES_ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
 
-/** One read's outcome: read, failed (tried again, backing off), or stop for good (signed out, hidden). */
+/**
+ * One read's outcome: read, failed (tried again, backing off), late (no answer within `CHANGES_READ_LIMIT_MS`: tried
+ * again at the pace), or stop for good (signed out, hidden).
+ */
 export type ChangesTick = 'ok' | 'failed' | 'late' | 'stop';
 
 /** Fast while a long read runs or a page waits on one; normal otherwise. */
@@ -317,7 +320,8 @@ const FINAL_ERRORS = new Set(['SIGNED_OUT', 'NOT_FOUND']);
  * How long one read may take: past it the read is `'late'` and the poll goes on at its pace, its answer dropped. A
  * server action sent while the router moves to another page can be left without an answer, which would hold the poll
  * for good. Each late read is logged with how many came in a row: reads that keep running late mean the router still
- * holds the unanswered one, which only a move to another page clears.
+ * holds the unanswered one, which only a move to another page clears: from the second late read in a row the poll
+ * backs off, as on a failure, so the reads it queues behind that one stay few.
  */
 export const CHANGES_READ_LIMIT_MS = 20_000;
 /** A read past its limit. */
@@ -389,7 +393,7 @@ export function createChangesSession(
         console.warn(
           `Workspace poll: a read had no answer in ${CHANGES_READ_LIMIT_MS / 1000} s (${lateInRow} in a row)`,
         );
-        return 'late';
+        return lateInRow >= 2 ? 'failed' : 'late';
       }
       lateInRow = 0;
       if (!result.ok) return FINAL_ERRORS.has(result.error) ? 'stop' : 'failed';

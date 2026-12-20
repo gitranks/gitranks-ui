@@ -11,8 +11,10 @@ import type { ContributeChangeArea, ContributeChanges, ContributeChangesRead } f
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 
 const VERSION = /^\d{1,15}\.\d{1,15}$/;
-/** How long each of the poll's reads may take here: under the browser's limit (`CHANGES_READ_LIMIT_MS`), so a slow API
- * answers `FAILED` before the browser drops the read. */
+/**
+ * How long the poll's read may take here, its API reads together: under the browser's limit
+ * (`CHANGES_READ_LIMIT_MS`), so a slow API answers `FAILED` before the browser drops the read.
+ */
 const READ_LIMIT_MS = 15_000;
 
 /** The areas whose change may change what needs the user: the count is read again with them. */
@@ -28,6 +30,8 @@ export async function readWorkspaceChanges(
   since: string | null,
   ask: { activity: boolean; needsYou: boolean },
 ): Promise<ContributeActionResult<ContributeChangesRead | null>> {
+  // One deadline for the whole read, its three API reads included.
+  const signal = AbortSignal.timeout(READ_LIMIT_MS);
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
   const variables = { since: typeof since === 'string' && VERSION.test(since) ? since : null };
@@ -36,7 +40,7 @@ export async function readWorkspaceChanges(
     ({ contributeChanges: changes = null } = await graphqlDirect(ContributeChangesDocument, variables, {
       source: 'client',
       githubLogin,
-      signal: AbortSignal.timeout(READ_LIMIT_MS),
+      signal,
     }));
   } catch (error) {
     return { ok: false, ...contributeErrorOf(error) };
@@ -45,7 +49,7 @@ export async function readWorkspaceChanges(
   const withActivity =
     ask?.activity === true || changes.activity || changes.changed.some((area) => area === 'ACTIVITY' || area === 'SET');
   const withCount = ask?.needsYou === true || changes.changed.some((area) => NEEDS_YOU_AREAS.includes(area));
-  const options = { source: 'client' as const, githubLogin, signal: AbortSignal.timeout(READ_LIMIT_MS) };
+  const options = { source: 'client' as const, githubLogin, signal };
   const [activity, needsYou] = await Promise.all([
     withActivity
       ? graphqlDirect(ContributeActivityDocument, undefined, options).then(
@@ -53,7 +57,7 @@ export async function readWorkspaceChanges(
           () => undefined,
         )
       : undefined,
-    withCount ? countOf(githubLogin) : undefined,
+    withCount ? countOf(githubLogin, signal) : undefined,
   ]);
   return {
     ok: true,
@@ -66,12 +70,15 @@ export async function readWorkspaceChanges(
 }
 
 /** The count of what needs the user; null when the API hides it or does not answer it yet, undefined when it failed. */
-async function countOf(githubLogin: string): Promise<number | null | undefined> {
+async function countOf(
+  githubLogin: string,
+  signal = AbortSignal.timeout(READ_LIMIT_MS),
+): Promise<number | null | undefined> {
   try {
     const { contributeNeedsYou } = await graphqlDirect(ContributeNeedsYouCountDocument, undefined, {
       source: 'client',
       githubLogin,
-      signal: AbortSignal.timeout(READ_LIMIT_MS),
+      signal,
     });
     return contributeNeedsYou?.count ?? null;
   } catch {

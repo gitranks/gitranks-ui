@@ -13,11 +13,15 @@ import {
   useState,
 } from 'react';
 
+import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
+import { IssueRowMenu, type RowMenuEntry } from '@/components/workspace/issue-row-menu';
 import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/facts';
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
 import { MaskedListFoot } from '@/components/workspace/masked-issue/why-hidden';
 import { cn } from '@/lib/utils';
-import { type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
+import { clearHeldMark, type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
+import { skipOutcomeOf } from '@/lib/workspace/issue-row';
+import { HIDDEN_SKIP_REASONS, SKIPPED_ROW_LINE, seeNoteOf } from '@/lib/workspace/issue-row-menu';
 import {
   BAN_TEXT,
   type IssueLookFrom,
@@ -26,7 +30,7 @@ import {
   type MaskedListReads,
   NO_MASKED_READS,
 } from '@/lib/workspace/masked-issue';
-import { lookAtIssue, signInToSeeIssue, skipMaskedIssue } from '@/lib/workspace/masked-issue.actions';
+import { lookAtIssue, signInToSeeIssue, skipIssueOut, skipMaskedIssue } from '@/lib/workspace/masked-issue.actions';
 import type { FullIssue, IssueLooksToday, IssueOutReason, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /** What a list's status line says when a press or a skip did not go through, or the issue left. */
@@ -162,6 +166,15 @@ export type MaskedListRowProps = {
    * with no next issue, the row says it is skipped.
    */
   onReplace?: (next: MaskedIssue) => void;
+  /**
+   * Contribute's row: the title opens the issue's page and the "⋯" is its one control (See the full issue, and Skip
+   * with its reasons), a skip acting at once and saying so in the row's place.
+   */
+  menu?: boolean;
+  /** With `menu`: a skip went through. */
+  onSkipped?: () => void;
+  /** With `menu`: skipped from the start, its line in the row's place (the catalogue's state). */
+  initialSkipped?: boolean;
 };
 
 /**
@@ -170,11 +183,33 @@ export type MaskedListRowProps = {
  * the person holds another issue open, the row says that seeing it gives that one back; the held issue's own row opens
  * its page without a new press. Skip leaves the issue out for good.
  */
-export function MaskedListRow({ issue, lesson = null, full = null, onLeave, onReplace }: MaskedListRowProps) {
+export function MaskedListRow({
+  issue,
+  lesson = null,
+  full = null,
+  onLeave,
+  onReplace,
+  menu = false,
+  onSkipped,
+  initialSkipped = false,
+}: MaskedListRowProps) {
   const list = useContext(MaskedListContext);
   const router = useRouter();
+  const inFlow = useInFlowExit();
   const [state, setState] = useState<Exclude<MaskedRowState, 'limit' | 'full'>>('masked');
   const [gone, setGone] = useState(false);
+  // The menu's skip: said in the row's place at once, the row back with a line when it did not go through.
+  const [skippedHere, setSkippedHere] = useState(initialSkipped);
+  const [notice, setNotice] = useState<string | null>(null);
+  const skippedLine = useRef<HTMLParagraphElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (skippedHere) skippedLine.current?.focus();
+    else if (refocus.current) {
+      refocus.current = false;
+      document.querySelector<HTMLElement>(`[data-masked-row="${issue.id}"] [data-row-menu]`)?.focus();
+    }
+  }, [skippedHere, issue.id]);
   // A skip that did not go through brings the row back as it was: a new round of the same row.
   const [round, setRound] = useState(0);
   if (!list) throw new Error('MaskedListRow is used inside a MaskedList');
@@ -249,9 +284,62 @@ export function MaskedListRow({ issue, lesson = null, full = null, onLeave, onRe
     [shown, issue.id, from, say, onReplace],
   );
 
+  const skipOut = useCallback(
+    (reason: IssueOutReason | null) => {
+      setSkippedHere(true);
+      setNotice(null);
+      void skipIssueOut(issue.id, reason)
+        .catch(() => null)
+        .then((result) => {
+          const outcome = skipOutcomeOf(result, true);
+          if (outcome.kind === 'skipped') {
+            // The skip ends a hold on it: the lists no longer say it is held.
+            clearHeldMark(issue.id);
+            onSkipped?.();
+            return;
+          }
+          // The row is back: the focus goes back to its "⋯", where the person was.
+          refocus.current = true;
+          setSkippedHere(false);
+          if (outcome.kind === 'failed') setNotice(outcome.message);
+        });
+    },
+    [issue.id, onSkipped],
+  );
+
   if (gone) return null;
+  if (skippedHere) {
+    return (
+      <p
+        ref={skippedLine}
+        tabIndex={-1}
+        className="m-0 px-4 py-3.5 text-sm text-muted-foreground outline-none sm:px-5"
+        data-skipped=""
+      >
+        {SKIPPED_ROW_LINE}
+      </p>
+    );
+  }
   const rowState: MaskedRowState =
     state !== 'masked' ? state : list.limited ? 'limit' : held && !holdsThis ? 'holding' : 'masked';
+  const flowMark = inFlow ? { 'data-flow-leave': '' } : undefined;
+  const entries: RowMenuEntry[] =
+    rowState === 'taken'
+      ? [{ key: 'next', label: 'Show the next one', onSelect: leave }]
+      : [
+          {
+            key: 'see',
+            label: rowState === 'opening' ? 'Opening…' : 'See the full issue',
+            note: holdsThis || list.closed ? null : seeNoteOf(list.looks),
+            disabled: rowState === 'opening' || rowState === 'limit',
+            onSelect: () => void see(),
+            attrs: flowMark,
+          },
+        ];
+  const controls =
+    menu && !visitor ? (
+      <IssueRowMenu label={`“${issue.title}”`} entries={entries} reasons={HIDDEN_SKIP_REASONS} onSkip={skipOut} />
+    ) : undefined;
   return (
     <MaskedIssueRow
       // A skip that did not go through is a new round of the row: its own Skip question, its own focus.
@@ -268,6 +356,9 @@ export function MaskedListRow({ issue, lesson = null, full = null, onLeave, onRe
       onSkip={visitor ? undefined : skip}
       onNext={leave}
       onStatus={say}
+      controls={controls}
+      href={controls ? issuePageHrefOf(issue.id, pageFrom, false, pageView) : undefined}
+      notice={notice}
     />
   );
 }

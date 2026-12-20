@@ -9,10 +9,12 @@ import { CopyButton } from '@/components/workspace/copy-button';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { MoreWaiting, moreWaitingOf, useRowFocus } from '@/components/workspace/pr-parts/more-waiting';
+import { PullRequestProgressBlock } from '@/components/workspace/pr-parts/pr-progress';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { cn } from '@/lib/utils';
 import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
 import {
+  agentOf,
   type BoxAction,
   type BoxActionId,
   type BoxEnding,
@@ -23,6 +25,7 @@ import {
   type PullRequestLinks,
 } from '@/lib/workspace/pull-request-page';
 import type { PullRequestOutcome, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { progressTitleOf } from '@/lib/workspace/pull-request-progress';
 
 /** What the box's buttons do: the page sends each press to the API. */
 export type PullRequestBoxPresses = {
@@ -204,6 +207,9 @@ export function PullRequestBox({
   ...presses
 }: PullRequestBoxProps) {
   const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending });
+  // While the issue is fixed, the title names the step the run is at.
+  const stepTitle =
+    page.box === 'FIXING' && page.progress ? progressTitleOf(page.progress, agentOf(page, agent)) : null;
   const shown = shownOf(words.actions, { page, links, ...presses });
   const actions = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLElement>(null);
@@ -250,7 +256,7 @@ export function PullRequestBox({
       data-box={page.box}
     >
       <h2 className={cn('m-0 text-lg font-semibold text-pretty', words.quiet && 'text-muted-foreground')}>
-        {words.title}
+        {stepTitle ?? words.title}
       </h2>
       <p className="m-0 min-h-10 max-w-[72ch] text-sm text-muted-foreground">
         {words.text}
@@ -270,6 +276,9 @@ export function PullRequestBox({
         ) : null}
       </p>
       {page.box === 'OPENING' ? <OpeningBar step={page.openingStep} /> : null}
+      {page.progress ? (
+        <PullRequestProgressBlock progress={page.progress} now={now} round={page.box === 'ROUND_WORKING'} />
+      ) : null}
       <div ref={actions} className="flex min-h-11 flex-wrap items-center gap-3 pt-1.5" data-box-actions="">
         {row}
       </div>

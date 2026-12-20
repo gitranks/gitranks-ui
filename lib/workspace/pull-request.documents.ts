@@ -22,7 +22,9 @@ const PAGE = `attemptId made hosted agent repo issueNumber issueTitle issueUrl n
   change { summary files added removed } walkthrough { questions answered passedAt readers shared }
   rounds { ${ROUND} } since { ${ASK} }
   checks { pass agentCanFix needsYou notYours rows { name class reason url } }
-  rules lessonToAsk outcome waysOn { lessonQuestions lessonIssues course }`;
+  rules lessonToAsk outcome waysOn { lessonQuestions lessonIssues course }
+  progress { steps step startedAt spentUsd limitUsd decidingUsd decidingLimitUsd decidingStopsAt stopsAt model effort
+    doing { text at } plan lastCallAt holdsUntil events { kind at } }`;
 const ROW = `attemptId made repo issueNumber issueUrl number url title group box round mark stoppedAtLimit agent costUsd
   ${LESSON} pageRemoved since path`;
 

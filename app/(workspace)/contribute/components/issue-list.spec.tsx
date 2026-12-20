@@ -3,7 +3,12 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const actions = vi.hoisted(() => ({ lookAtIssue: vi.fn(), signInToSeeIssue: vi.fn(), skipMaskedIssue: vi.fn() }));
+const actions = vi.hoisted(() => ({
+  lookAtIssue: vi.fn(),
+  signInToSeeIssue: vi.fn(),
+  skipMaskedIssue: vi.fn(),
+  skipIssueOut: vi.fn(),
+}));
 vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
@@ -42,6 +47,18 @@ const render = (node: ReactNode) => act(async () => root.render(node));
 const picks = (from: number, count: number) =>
   Array.from({ length: count }, (_, at) => issue({ issueId: `I_${from + at}`, number: from + at, rank: from + at }));
 const AGENTS = { hosted: true, own: false };
+/** Opens the "⋯" of the row it names (the first row's when none), and presses one of its entries. */
+const fromMenu = async (entry: string, row?: string) => {
+  const menu = container.querySelector(row ? `${row} [data-row-menu]` : '[data-row-menu]');
+  await act(async () => {
+    menu?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+  });
+  const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((each) =>
+    each.textContent?.startsWith(entry),
+  );
+  if (!item) throw new Error(`No menu entry "${entry}"`);
+  await act(async () => item.click());
+};
 const button = (label: string) =>
   [...container.querySelectorAll('button')].find((each) => each.textContent?.trim() === label) ?? null;
 
@@ -73,7 +90,9 @@ describe("Contribute's list with masked issues", () => {
     expect(container.querySelectorAll('article[data-issue]')).toHaveLength(1);
     const row = container.querySelector('[data-masked-row="q7k2m9xa"]');
     expect(row?.textContent).toContain('Tags show twice');
-    expect(row?.textContent).toContain('See the full issue');
+    // The title opens the issue's page; the row's one control is the "⋯".
+    expect(row?.querySelector('[data-issue-title]')?.getAttribute('href')).toBe('/my/issues/q7k2m9xa?from=contribute');
+    expect(row?.querySelector('[data-row-menu]')).not.toBeNull();
     // Nothing of the masked issue's project reaches the row.
     expect(container.textContent).not.toContain('hidden-org/hidden-repo');
     expect(container.querySelector('[data-masked-foot]')).not.toBeNull();
@@ -102,7 +121,7 @@ describe("Contribute's list with masked issues", () => {
     actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'LEFT_POOL', page: null } });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await render(<ContributeIssueList page={PAGE} agents={AGENTS} masked={LIVE} />);
-    await act(async () => button('See the full issue')?.click());
+    await fromMenu('See the full issue', '[data-masked-row="q7k2m9xa"]');
     // It says why for a moment, then folds away as a taken row does.
     await act(async () => vi.advanceTimersByTimeAsync(3_000));
     vi.useRealTimers();
@@ -190,7 +209,7 @@ describe("Contribute's issue list", () => {
     await render(
       <ContributeIssueList page={{ items: picks(1, 2), next: null, total: 2, computedAt: null }} agents={AGENTS} />,
     );
-    await act(async () => container.querySelector<HTMLButtonElement>('[data-start-control="hosted"]')?.click());
+    await fromMenu('Start with the hosted agent');
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -202,11 +221,28 @@ describe("Contribute's issue list", () => {
     await render(
       <ContributeIssueList page={{ items: picks(1, 2), next: null, total: 2, computedAt: null }} agents={AGENTS} />,
     );
-    await act(async () => container.querySelector<HTMLButtonElement>('[data-start-control="hosted"]')?.click());
+    await fromMenu('Start with the hosted agent');
     expect(container.textContent).toContain('Your Claude key stopped working. Nothing can start on it.');
     const replace = [...container.querySelectorAll('a')].find((link) => link.textContent?.includes('Replace the key'));
     expect(replace?.getAttribute('href')).toBe('/my/agent/key?replace=1');
     expect(container.textContent).not.toContain('Resume');
+  });
+
+  it("opens a named row's page by its title and skips it by the page's id, keeping the Start page for a row with none", async () => {
+    actions.skipIssueOut.mockResolvedValueOnce({ ok: true, data: {} });
+    const items = [issue({ issueId: 'I_1', maskId: 'w2n5c8qd' }), issue({ issueId: 'I_2', number: 7, maskId: null })];
+    await render(<ContributeIssueList page={{ items, next: null, total: 2, computedAt: null }} agents={AGENTS} />);
+    const titles = [...container.querySelectorAll('[data-issue-title]')].map((each) => each.getAttribute('href'));
+    expect(titles).toEqual(['/my/issues/w2n5c8qd?from=contribute', '/my/start/quill-rs/quill/7']);
+    await fromMenu('Skip', '[data-issue="I_1"]');
+    await act(async () =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+        .find((each) => each.textContent === 'Too hard for me')
+        ?.click(),
+    );
+    expect(actions.skipIssueOut).toHaveBeenCalledWith('w2n5c8qd', 'TOO_HARD');
+    expect(issues.skipIssue).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-skipped]')?.textContent).toBe('Skipped. It will not be shown to you again.');
   });
 
   it('can be placed without its menu, and shows no Start at the limit', async () => {

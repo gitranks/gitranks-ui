@@ -9,11 +9,14 @@ const issues = vi.hoisted(() => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/issue-actions', () => issues);
 const pageActions = vi.hoisted(() => ({ readStartPageAttempt: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => pageActions);
+const masked = vi.hoisted(() => ({ lookAtIssue: vi.fn(), skipIssueOut: vi.fn() }));
+vi.mock('@/lib/workspace/masked-issue.actions', () => masked);
 
 const { IssueRow } = await import('./issue-row');
 const { IssueStartsProvider } = await import('./start-control');
 const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
 const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
+const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 import type { IssueRowProps } from './issue-row';
 import type { IssueStart } from '@/lib/workspace/issue-start';
@@ -28,6 +31,9 @@ beforeEach(() => {
   document.body.append(container);
   root = createRoot(container);
   issues.startIssue.mockReset();
+  issues.skipIssue.mockReset();
+  masked.lookAtIssue.mockReset();
+  masked.skipIssueOut.mockReset();
   pageActions.readStartPageAttempt.mockReset();
   push.mockReset();
 });
@@ -35,6 +41,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  window.localStorage.clear();
 });
 
 const answer = (patch: Partial<IssueStart>): IssueStart => ({
@@ -52,9 +59,28 @@ const ROW_B = issueRowOfContribute(issue({ issueId: 'I_2', number: 930, nameWith
 const HOSTED = { hosted: true, own: false };
 
 const render = (node: ReactNode) => act(async () => root.render(<IssueStartsProvider>{node}</IssueStartsProvider>));
+/** A row without the "⋯" (the flow's first issue): it keeps its own Start button. */
 const row = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
+  <IssueRow key={which.issueId} issue={which} side="contribute" agents={HOSTED} menu={false} {...props} />
+);
+/** A Contribute list's row, with the "⋯". */
+const menuRow = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
   <IssueRow key={which.issueId} issue={which} side="contribute" agents={HOSTED} {...props} />
 );
+/** A row the list sends with its page's id: named, with an issue page all the same. */
+const WITH_MASK = issueRowOfContribute(issue({ maskId: 'q7k2m9xa' }));
+const openMenu = () =>
+  act(async () => {
+    container
+      .querySelector('[data-row-menu]')
+      ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+  });
+const items = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+const item = (text: string) => items().find((each) => each.textContent === text) ?? null;
+const openSkip = async () => {
+  await openMenu();
+  await press(item('Skip'));
+};
 const startOf = (issueId: string) =>
   container.querySelector<HTMLButtonElement>(`[data-issue="${issueId}"] [data-start-control]`);
 const press = (button: HTMLElement | null) =>
@@ -190,41 +216,170 @@ describe("an issue row's hosted Start", () => {
     expect(startOf('I_1')).toBeNull();
   });
 
-  it('drops the Start and "Fix it and teach me" for a repo closed to us; the menu stays', async () => {
+  it('drops the Start and "Fix it and teach me" for a repo closed to us; the skip stays in the menu', async () => {
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'REPO_UNAVAILABLE' }) });
-    await render(row());
-    await press(startOf('I_1'));
-    expect(startOf('I_1')).toBeNull();
-    const menu = container.querySelector<HTMLElement>('[data-row-menu]');
-    expect(menu).not.toBeNull();
-    await act(async () => {
-      menu?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    await render(menuRow());
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(issues.startIssue).toHaveBeenCalledWith('I_1');
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual(['Just skip it']);
+  });
+});
+
+describe("a Contribute row's menu", () => {
+  it("takes the page's id the list sends, a masked issue's own id before the API sends one, and none for no page", () => {
+    expect(WITH_MASK.maskId).toBe('q7k2m9xa');
+    expect(issueRowOfContribute(issue({ masked: { ...maskedIssue(), id: 'r3n8p1vd' } })).maskId).toBe('r3n8p1vd');
+    expect(issueRowOfContribute(issue({ maskId: null })).maskId).toBeNull();
+    expect(ROW_A.maskId).toBeNull();
+  });
+
+  it("links the title to the issue's page, or to its Start page while the list sends no mask id", async () => {
+    await render(menuRow({}, WITH_MASK));
+    expect(container.querySelector('[data-issue-title]')?.getAttribute('href')).toBe(
+      '/my/issues/q7k2m9xa?from=contribute',
+    );
+    await render(menuRow());
+    expect(container.querySelector('[data-issue-title]')?.getAttribute('href')).toBe('/my/start/quill-rs/quill/1204');
+  });
+
+  it('holds the Starts, "Fix it and teach me" and Skip, and no Start button on the row', async () => {
+    await render(menuRow({ agents: { hosted: true, own: true } }, WITH_MASK));
+    expect(container.querySelector('[data-issue="I_1"] [data-start-control]')).toBeNull();
+    expect(container.querySelector('[data-row-menu]')?.textContent).toBe('More for quill-rs/quill #1204');
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual([
+      'Start with the hosted agent',
+      'Start with my own agent',
+      'Fix it and teach me',
+      'Skip',
+    ]);
+    expect(item('Fix it and teach me')?.getAttribute('href')).toBe(
+      '/my/start/quill-rs/quill/1204?lesson=1&from=contribute',
+    );
+  });
+
+  it('offers "Start", to the issue\'s page, when no agent is connected', async () => {
+    await render(menuRow({ agents: { hosted: false, own: false } }, WITH_MASK));
+    await openMenu();
+    expect(item('Start')?.getAttribute('href')).toBe('/my/issues/q7k2m9xa?from=contribute');
+  });
+
+  it('presses first on an issue not held, shows the hold beside the menu, then starts', async () => {
+    masked.lookAtIssue.mockResolvedValueOnce({
+      ok: true,
+      data: { outcome: 'OK', page: { until: '2099-10-28T12:14:00.000Z' } },
     });
-    const items = [...document.querySelectorAll('[role="menuitem"]')].map((each) => each.textContent);
-    expect(items).toEqual(['Skip this issue']);
+    issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'TRY_LATER' }) });
+    await render(menuRow({ timeZone: 'UTC' }, WITH_MASK));
+    expect(container.querySelector('[data-held-mark]')).toBeNull();
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(masked.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(issues.startIssue).toHaveBeenCalledWith('I_1');
+    expect(container.querySelector('[data-held-mark]')?.textContent).toBe('Held until 12:14');
+  });
+
+  it('presses nothing first on the issue the person holds', async () => {
+    issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'TRY_LATER' }) });
+    await render(menuRow({ heldUntil: '2026-10-28T12:14:00.000Z', timeZone: 'UTC' }, WITH_MASK));
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(masked.lookAtIssue).not.toHaveBeenCalled();
+    expect(issues.startIssue).toHaveBeenCalledOnce();
+  });
+
+  it('says a refused press under the title and starts nothing', async () => {
+    masked.lookAtIssue.mockResolvedValueOnce({ ok: true, data: { outcome: 'LIMIT', page: null } });
+    await render(menuRow({}, WITH_MASK));
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(issues.startIssue).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-press-line]')?.textContent).toBe(
+      'You have seen all the full issues you can see today. More at 00:00 UTC.',
+    );
+  });
+
+  it('skips with a reason by the mask id, saying so in place at once', async () => {
+    const onSkipped = vi.fn();
+    masked.skipIssueOut.mockResolvedValueOnce({ ok: true, data: {} });
+    const live = { status: 'AVAILABLE' as const, attemptId: null, onSkipped };
+    await render(menuRow({ live }, WITH_MASK));
+    await openSkip();
+    expect(document.body.textContent).toContain('Why skip it?');
+    await press(item('Too hard for me'));
+    expect(masked.skipIssueOut).toHaveBeenCalledWith('q7k2m9xa', 'TOO_HARD');
+    const line = container.querySelector('[data-skipped]');
+    expect(line?.textContent).toBe('Skipped. It will not be shown to you again.');
+    expect(document.activeElement).toBe(line);
+    expect(onSkipped).toHaveBeenCalledOnce();
+  });
+
+  it('offers "Just skip it" alone for an issue with no page, skipped by its id with no reason', async () => {
+    issues.skipIssue.mockResolvedValueOnce({ ok: true, data: true });
+    await render(menuRow());
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual([
+      'Start with the hosted agent',
+      'Fix it and teach me',
+      'Just skip it',
+    ]);
+    await press(item('Just skip it'));
+    expect(issues.skipIssue).toHaveBeenCalledWith('I_1');
+    expect(container.querySelector('[data-skipped]')).not.toBeNull();
+  });
+
+  it('puts the row back with a short line when the skip did not go through, the focus on its "⋯"', async () => {
+    masked.skipIssueOut.mockResolvedValueOnce({ ok: false, error: 'FAILED' });
+    await render(menuRow({}, WITH_MASK));
+    await openSkip();
+    await press(item('Just skip it'));
+    expect(container.querySelector('[data-skipped]')).toBeNull();
+    expect(container.querySelector('[data-skip-error]')?.textContent).toBe(
+      'The issue was not skipped. Try again in a minute.',
+    );
+    expect(document.activeElement).toBe(container.querySelector('[data-row-menu]'));
+  });
+
+  it("lets go of the hold's mark once the held issue is skipped, or its run opens", async () => {
+    const KEY = 'gitranks:held-issue';
+    const hold = () =>
+      window.localStorage.setItem(KEY, JSON.stringify({ id: 'q7k2m9xa', until: '2099-10-28T12:14:00.000Z' }));
+    hold();
+    masked.skipIssueOut.mockResolvedValueOnce({ ok: true, data: {} });
+    await render(menuRow({}, WITH_MASK));
+    await openSkip();
+    await press(item('Too hard for me'));
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+
+    hold();
+    issues.startIssue.mockResolvedValueOnce({
+      ok: true,
+      data: answer({ started: true, attempt: { id: 'A_1', repo: 'quill-rs/quill', number: 1204, state: 'CLAIMING' } }),
+    });
+    await render(menuRow({}, { ...WITH_MASK, issueId: 'I_9' }));
+    await openMenu();
+    await press(item('Start with the hosted agent'));
+    expect(masked.lookAtIssue).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith('/my/pull-requests/quill-rs/quill/1204');
+    expect(window.localStorage.getItem(KEY)).toBeNull();
   });
 });
 
 describe('an issue row, placed', () => {
   it('keeps the menu at the limit (no Start), and leaves it out with menu={false}', async () => {
-    await render(row({ control: false }));
-    expect(startOf('I_1')).toBeNull();
+    await render(menuRow({ control: false }, WITH_MASK));
     expect(container.querySelector('[data-row-menu]')).not.toBeNull();
-    await render(row({ menu: false }));
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual(['Skip']);
+    await render(row());
     expect(container.querySelector('[data-row-menu]')).toBeNull();
     expect(startOf('I_1')).not.toBeNull();
   });
 
-  it('offers "Fix it and teach me"', async () => {
-    await render(row());
-    await act(async () => {
-      container
-        .querySelector('[data-row-menu]')
-        ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-    });
-    const teach = [...document.querySelectorAll<HTMLAnchorElement>('[role="menuitem"]')].find(
-      (each) => each.textContent === 'Fix it and teach me',
-    );
-    expect(teach?.getAttribute('href')).toBe('/my/start/quill-rs/quill/1204?lesson=1&from=contribute');
+  it('shows the rules a repo sets, and nothing when it sets none', async () => {
+    await render(menuRow());
+    expect(container.querySelector('[data-repo-rules]')).toBeNull();
   });
 });

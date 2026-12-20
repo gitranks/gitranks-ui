@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
 import type { ContributeIssue, ContributeIssueRepoRules, ContributeIssueSize } from './contribute.types';
-import { type ContributeActionResult, contributeErrorMessage } from './errors';
+import type { ContributeActionResult } from './errors';
 import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from './format';
+import { SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
 import type { MaskedIssue } from './masked-issue.types';
 import { startPath } from './paths';
 
@@ -18,6 +19,12 @@ export type IssueRowSide = 'contribute' | 'learn';
 /** The issue as a row shows it, whichever list read it. */
 export type IssueRowIssue = {
   issueId: string;
+  /**
+   * The issue page's id, named or masked: the title opens its page (`/my/issues/<maskId>`), and Skip and the press
+   * before a start go by it. Null (an issue with no page): the title opens the Start page, and Skip goes by the issue's
+   * id.
+   */
+  maskId?: string | null;
   /** `owner/name`. */
   repo: string;
   number: number;
@@ -38,6 +45,7 @@ export type IssueRowIssue = {
 /** A Contribute issue as a row shows it. */
 export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => ({
   issueId: issue.issueId,
+  maskId: issue.maskId ?? issue.masked?.id ?? null,
   repo: issue.nameWithOwner,
   number: issue.number,
   title: issue.title,
@@ -86,13 +94,16 @@ export function startControlOf(
 }
 
 /**
- * What a Skip's answer does to its row: skipped; taken meanwhile (no error to show, the row turns taken and leaves);
- * or failed, with the message its dialog shows.
+ * What a Skip's answer does to its row: skipped; taken meanwhile (by the issue's id: no error to show, the row turns
+ * taken and leaves); or failed, with the line the row shows as it comes back. By the mask id (`byMask`), a refusal as
+ * taken is the person's own start on its way.
  */
 export function skipOutcomeOf(
-  result: ContributeActionResult<boolean>,
+  result: ContributeActionResult<unknown> | null,
+  byMask: boolean,
 ): { kind: 'skipped' } | { kind: 'taken' } | { kind: 'failed'; message: string } {
-  if (result.ok) return { kind: 'skipped' };
-  if (result.error === 'ISSUE_TAKEN') return { kind: 'taken' };
-  return { kind: 'failed', message: contributeErrorMessage(result.error, result.message) };
+  if (result?.ok) return { kind: 'skipped' };
+  if (result?.error === 'ISSUE_TAKEN')
+    return byMask ? { kind: 'failed', message: SKIP_STARTING_LINE } : { kind: 'taken' };
+  return { kind: 'failed', message: SKIP_FAILED_LINE };
 }

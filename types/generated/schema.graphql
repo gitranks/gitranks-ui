@@ -1177,6 +1177,7 @@ type ContributeIssue {
   kind: ContributeIssueKind
   labels: [String!]
   language: ContributeLanguage
+  maskId: String
   masked: MaskedIssue
   nameWithOwner: String
   number: Int
@@ -3886,6 +3887,7 @@ enum IssuePageState {
   MASKED
   NOT_AVAILABLE
   REPLACED
+  SEEN
   STARTED
   TAKEN
 }
@@ -4996,6 +4998,7 @@ type Mutation {
   setSkillsHidden(hidden: Boolean!): SkillsMine
   shareLearnWalkthroughAnswers(ref: LearnFixRef!, shared: Boolean!): LearnWalkthroughAnswers
   skipIssue(issueId: ID, maskId: ID): Boolean!
+  skipIssueOut(id: ID!, reason: IssueOutReason): IssuePage!
   skipMaskedIssue(id: ID!, reason: IssueOutReason, shown: [ID!], surface: IssueSurface!): MaskedIssue
   startBuildTest(kind: String!, language: String, project: String!): BuildTestRun
   startContributeIssue(issueId: ID, maskId: ID): ContributeIssueStart!
@@ -5460,6 +5463,7 @@ type PullRequestPage {
   onlyYou: [PullRequestOnlyYou!]!
   openingStep: Int
   outcome: PullRequestOutcome
+  progress: PullRequestProgress
   repo: String!
   round: Int
   rounds: [PullRequestRound!]!
@@ -5472,6 +5476,43 @@ type PullRequestPage {
   walkthrough: PullRequestWalkthroughCard
   waysOn: PullRequestWaysOn
   working: Boolean!
+}
+
+type PullRequestProgress {
+  decidingLimitUsd: Float
+  decidingStopsAt: String
+  decidingUsd: Float
+  doing: PullRequestProgressDoing
+  effort: String
+  events: [PullRequestProgressEvent!]!
+  holdsUntil: String
+  lastCallAt: String
+  limitUsd: Float
+  model: String
+  plan: String
+  spentUsd: Float
+  startedAt: String!
+  step: PullRequestProgressStep!
+  steps: [PullRequestProgressStep!]!
+  stopsAt: String
+}
+
+type PullRequestProgressDoing {
+  at: String!
+  text: String!
+}
+
+type PullRequestProgressEvent {
+  at: String!
+  kind: String!
+}
+
+enum PullRequestProgressStep {
+  CHECKING_CHANGE
+  CHECKING_ISSUE
+  DECIDING
+  QUEUED
+  WORKING
 }
 
 input PullRequestRef {

@@ -14,6 +14,7 @@ vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/masked-issue.actions', () => ({}));
 // The fold's opener runs in the browser alone: the block says which fold it opens.
 vi.mock('@/components/workspace/open-on-hash', () => ({
   OpenOnHash: ({ id }: { id: string }) => <i data-open-on-hash={id} />,
@@ -63,10 +64,8 @@ describe('the rules on an issue card', () => {
     expect(words).not.toContain('Agents must not');
   });
 
-  it('says a repo has none in one line, and nothing while the API does not answer', () => {
-    expect(text(renderToStaticMarkup(<IssueRepoRules rules={{ manualOnly: false, lines: [] }} />))).toContain(
-      'This repo sets no rules for AI contributions beyond its CONTRIBUTING.',
-    );
+  it('says nothing for a repo that sets no rules, nor while the API does not answer', () => {
+    expect(renderToStaticMarkup(<IssueRepoRules rules={{ manualOnly: false, lines: [] }} />)).toBe('');
     expect(renderToStaticMarkup(<IssueRepoRules rules={undefined} />)).toBe('');
   });
 

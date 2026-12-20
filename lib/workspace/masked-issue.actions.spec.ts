@@ -65,24 +65,35 @@ describe("the page of one issue's actions", () => {
     expect(lastCall().variables).toMatchObject({ surface: 'CONTRIBUTE' });
   });
 
-  it('take nothing but a mask id, a reason of a give-back and a note of up to 1,000 characters', async () => {
+  it('take nothing but a mask id, a reason of a skip or a give-back and a note of up to 1,000 characters', async () => {
     for (const id of ['', '../x', 'a b', 'x'.repeat(65), 42 as never]) {
       expect(await actions.lookAtIssue(id, 'learn')).toEqual({ ok: false, error: 'INVALID' });
-      expect(await actions.giveBackIssue(id)).toEqual({ ok: false, error: 'INVALID' });
+      expect(await actions.skipIssueOut(id, null)).toEqual({ ok: false, error: 'INVALID' });
     }
-    expect(await actions.setIssueOutReason('q7k2m9xa', 'NOT_INTERESTING', true)).toEqual({
+    expect(await actions.setIssueOutReason('q7k2m9xa', 'ANYTHING' as never, true)).toEqual({
       ok: false,
       error: 'INVALID',
     });
+    expect(await actions.skipIssueOut('q7k2m9xa', 'ANYTHING' as never)).toEqual({ ok: false, error: 'INVALID' });
     expect(await actions.saveIssueOutNote('q7k2m9xa', 'x'.repeat(1001))).toEqual({ ok: false, error: 'INVALID' });
     expect(graphqlDirect).not.toHaveBeenCalled();
     await actions.setIssueOutReason('q7k2m9xa', 'FIXED', true);
     expect(lastCall()).toMatchObject({ name: 'SetIssueOutReason', variables: { reason: 'FIXED', on: true } });
+    // A skip's reason may be "not interesting" too.
+    await actions.setIssueOutReason('q7k2m9xa', 'NOT_INTERESTING', true);
+    expect(lastCall()).toMatchObject({ name: 'SetIssueOutReason', variables: { reason: 'NOT_INTERESTING' } });
+  });
+
+  it('skip with a reason or none, by the mask id', async () => {
+    await actions.skipIssueOut('q7k2m9xa', 'TOO_HARD');
+    expect(lastCall()).toMatchObject({ name: 'SkipIssueOut', variables: { id: 'q7k2m9xa', reason: 'TOO_HARD' } });
+    await actions.skipIssueOut('q7k2m9xa', null);
+    expect(lastCall()).toMatchObject({ name: 'SkipIssueOut', variables: { id: 'q7k2m9xa', reason: null } });
   });
 
   it('say so to a viewer signed out, asking nothing', async () => {
     viewerLogin.mockResolvedValueOnce(null);
-    expect(await actions.giveBackIssue('q7k2m9xa')).toEqual({ ok: false, error: 'SIGNED_OUT' });
+    expect(await actions.skipIssueOut('q7k2m9xa', null)).toEqual({ ok: false, error: 'SIGNED_OUT' });
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 });

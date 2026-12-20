@@ -8,6 +8,7 @@ import {
   heldLineOf,
   hintsShownOf,
   hintTextOf,
+  ISSUE_STRIPS,
   issueKindOf,
   issueLanguageColorOf,
   issuePageBackOf,
@@ -21,6 +22,7 @@ import {
   looksShortLineOf,
   looksTipOf,
   minutesLeftOf,
+  notForMeLineOf,
   numbersLineOf,
   projectTierNameOf,
   SKIP_REASONS,
@@ -272,11 +274,24 @@ describe('the hold', () => {
     );
   });
 
-  it('says before the press what it does, holding another issue or not', () => {
-    expect(beforePressLineOf(null, MASKED_NOW)).toBe('Held for you for 15 minutes. You can give it back at any time.');
-    expect(beforePressLineOf({ until: '2026-10-28T12:09:00.000Z' }, MASKED_NOW)).toBe(
-      'You hold another issue for 9 more minutes. Seeing this one gives that one back.',
+  it('says before the press what it uses and what it does, holding another issue or not', () => {
+    expect(beforePressLineOf(null, looksToday())).toBe(
+      'Uses 1 of your 17 full issues left today. It is held for you for 15 minutes, and stays in full on your list after that.',
     );
+    expect(beforePressLineOf({ until: '2026-10-28T12:09:00.000Z' }, looksToday())).toBe(
+      'Uses 1 of your 17 full issues left today. Your hold moves here from the issue you hold now; that one stays in full on your list.',
+    );
+    // Without the day's count, or with none left: what the press does, alone.
+    expect(beforePressLineOf(null, null)).toBe(
+      'It is held for you for 15 minutes, and stays in full on your list after that.',
+    );
+    expect(beforePressLineOf(null, looksAtLimit)).not.toContain('Uses');
+  });
+
+  it('says what the strip over an issue in full means, and what a skip does, held or not', () => {
+    expect(ISSUE_STRIPS.seen).toEqual({ title: 'Not held now', text: 'Someone else may take it before you start.' });
+    expect(notForMeLineOf(true)).toBe('Skip this issue. It leaves your list for good, and others can take it at once.');
+    expect(notForMeLineOf(false)).toBe('Skip this issue. It leaves your list for good.');
   });
 });
 
@@ -330,7 +345,10 @@ describe('the words people read', () => {
     looksShortLineOf(looksToday()) ?? '',
     looksTipOf(looksToday()),
     limitEndOf(looksAtLimit).text,
-    beforePressLineOf({ until: HELD_UNTIL }, MASKED_NOW),
+    beforePressLineOf({ until: HELD_UNTIL }, looksToday()),
+    beforePressLineOf(null, looksToday()),
+    ...Object.values(ISSUE_STRIPS).flatMap((each) => [each.title, each.text]),
+    notForMeLineOf(true),
   ];
 
   it('never use the long dash, and never say "claim"', () => {

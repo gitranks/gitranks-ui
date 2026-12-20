@@ -61,6 +61,8 @@ let writeText: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // A read of the page that does not go through, unless a test answers it.
+  actions.readIssuePage.mockReset().mockResolvedValue({ ok: false, error: 'FAILED' });
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(MASKED_NOW);
   writeText = vi.fn(async () => {});
@@ -428,6 +430,64 @@ describe('a start on an issue seen before, not held now', () => {
     await press('Start with the hosted agent');
     expect(actions.startHeldIssue).not.toHaveBeenCalled();
     expect(notice()).toBe(ISSUE_PAGE_NOTICES.look);
+  });
+});
+
+describe('the page read again', () => {
+  const STARTED_PAGE = issuePage({ state: 'STARTED', startPath: '/my/pull-requests/acme/notebook/1290' });
+
+  it('shown again by Back from the run, shows the started end and stays: no bounce forward', async () => {
+    // Strict mode runs the page's effects a second time, as a page shown again by Back does.
+    actions.readIssuePage.mockResolvedValue({ ok: true, data: STARTED_PAGE });
+    await live({ page: fullPage() }, true);
+    await act(async () => {});
+    expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
+    expect(state()).toBe('STARTED');
+    expect(router.replace).not.toHaveBeenCalled();
+    // A started issue waits for no agent, so no wait reads it again and moves on.
+    expect(waiting()).toBe(false);
+  });
+
+  describe('while the hold runs out', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+      vi.setSystemTime(MASKED_NOW);
+    });
+
+    it('never moves on to a started run from the hold-over read', async () => {
+      actions.readIssuePage.mockResolvedValue({ ok: true, data: STARTED_PAGE });
+      await live({ page: fullPage() });
+      await act(async () => vi.advanceTimersByTime(15 * 60 * 1000));
+      await act(async () => {});
+      expect(state()).toBe('STARTED');
+      expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it('drops a hold-over read answered after a skip, and keeps the skipped issue in full', async () => {
+      let answer!: (value: unknown) => void;
+      actions.readIssuePage.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK', masked: null }) });
+      await live({ page: fullPage() });
+      await act(async () => vi.advanceTimersByTime(15 * 60 * 1000));
+      expect(actions.readIssuePage).toHaveBeenCalledOnce();
+      await press('Skip this issue');
+      await act(async () => answer({ ok: true, data: issuePage({ state: 'EXPIRED' }) }));
+      expect(container.querySelector('[data-strip]')?.getAttribute('data-strip')).toBe('skipped');
+      expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+      expect(container.querySelectorAll('[aria-pressed]')).toHaveLength(6);
+    });
+  });
+
+  it('keeps the skipped issue in full when a later read answers without it', async () => {
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK', masked: null }) });
+    actions.readIssuePage.mockResolvedValue({ ok: true, data: issuePage({ state: 'GIVEN_BACK', masked: null }) });
+    await live({ page: fullPage() });
+    await press('Skip this issue');
+    // A read after the skip (here, the one the workspace's changes ask for).
+    await act(async () => changes.useChanges.mock.lastCall?.[1]());
+    expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
+    expect(h1()).toBe('Duplicate tags appear in the sidebar after a rename');
+    expect(container.querySelector('[data-skipped-out="full"]')).not.toBeNull();
   });
 });
 

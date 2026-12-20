@@ -19,7 +19,7 @@ import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/fact
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
 import { MaskedListFoot } from '@/components/workspace/masked-issue/why-hidden';
 import { cn } from '@/lib/utils';
-import { type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
+import { clearHeldMark, type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
 import { skipOutcomeOf } from '@/lib/workspace/issue-row';
 import { HIDDEN_SKIP_REASONS, SKIPPED_ROW_LINE, seeNoteOf } from '@/lib/workspace/issue-row-menu';
 import {
@@ -293,6 +293,8 @@ export function MaskedListRow({
         .then((result) => {
           const outcome = skipOutcomeOf(result, true);
           if (outcome.kind === 'skipped') {
+            // The skip ends a hold on it: the lists no longer say it is held.
+            clearHeldMark(issue.id);
             onSkipped?.();
             return;
           }

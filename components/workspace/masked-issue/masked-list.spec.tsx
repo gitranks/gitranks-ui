@@ -412,6 +412,17 @@ describe("a Contribute row's menu", () => {
     expect(onSkipped).toHaveBeenCalledOnce();
   });
 
+  it("lets go of the hold's mark once the held issue is skipped", async () => {
+    const KEY = 'gitranks:held-issue';
+    window.localStorage.setItem(KEY, JSON.stringify({ id: 'q7k2m9xa', until: '2099-10-28T12:14:00.000Z' }));
+    actions.skipIssueOut.mockResolvedValue({ ok: true, data: issuePage({ state: 'NOT_AVAILABLE' }) });
+    await contributeRow();
+    await openMenu();
+    await press(item('Skip'));
+    await press(item('Too hard for me'));
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
   it('puts the row back with a short line when the skip did not go through', async () => {
     actions.skipIssueOut.mockResolvedValue({ ok: false, error: 'FAILED' });
     await contributeRow();

@@ -39,6 +39,13 @@ describe('OverviewPage', () => {
   it('prefers the provisional contributions rank, as the stars card does', () => {
     expect(contributionsRankLine({ s: 50, c: 200, cProvisional: 300 })).toBe('Top 15% of ranked profiles');
   });
+
+  it('never rounds a share down to 0%, at either end of the ranking', () => {
+    expect(contributionsRankLine({ c: 1 })).toBe('Top 0.1% of ranked profiles');
+    expect(contributionsRankLine({ c: 1999 })).toBe('Bottom 0.1% of ranked profiles');
+    expect(contributionsRankLine({ c: 2000 })).toBe('Bottom 0.1% of ranked profiles');
+    expect(contributionsRankLine({ c: 1500 })).toBe('Bottom 25% of ranked profiles');
+  });
 });
 
 // The page as text, the way a reader of the HTML gets it: a space between elements, none inside a sentence.

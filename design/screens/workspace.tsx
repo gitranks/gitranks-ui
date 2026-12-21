@@ -80,7 +80,16 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Connect your own agent',
     area: 'workspace',
     route: '/my/agent/connect',
-    sources: ['components/workspace/agent/agent-connect-view.tsx', 'components/workspace/agent/connect-view.tsx'],
+    sources: [
+      'components/workspace/agent/connect-view.tsx',
+      'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/agent-connect-view.tsx',
+      'components/workspace/agent/agent-picker.tsx',
+      'components/workspace/agent/connect-token-step.tsx',
+      'components/workspace/agent/connect-sign-in-step.tsx',
+      'components/workspace/agent/connect-hello-step.tsx',
+      'lib/workspace/agent-connect.ts',
+    ],
     states: [
       {
         id: 'token',

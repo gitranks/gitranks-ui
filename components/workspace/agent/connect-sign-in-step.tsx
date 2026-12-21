@@ -1,5 +1,3 @@
-'use client';
-
 import { CheckIcon, ChevronRight, Monitor, Terminal } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';

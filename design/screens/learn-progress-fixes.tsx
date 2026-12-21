@@ -5,13 +5,13 @@ import { MY_PROGRESS_SOURCES, ProgressFrame } from './learn-progress';
 import { SettingsScreen } from '@/app/(workspace)/my/settings/components/settings-view';
 import { Header } from '@/components/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
+import { DaysBoxView } from '@/components/learn/my-progress/days-box';
 import {
   type MyFixesRead,
   type MyWalkthroughsRead,
   ProgressBody,
   type ViewList,
 } from '@/components/learn/my-progress/my-progress-live';
-import { DaysBoxView } from '@/components/learn/my-progress/my-progress-parts';
 import { NewIssuesRow } from '@/components/learn/settings/learn-email-rows';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
 import { email, settingsViews } from '@/lib/contribute/__fixtures__/contribute-views';

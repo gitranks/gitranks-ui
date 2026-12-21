@@ -10,17 +10,10 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 
+import { HistoryFailed, HistoryList, HistoryPending } from './history';
+import { CoursesList } from './my-courses';
 import { type MyProgressHistory, ProgressBody } from './my-progress-live';
-import {
-  CoursesList,
-  HistoryFailed,
-  HistoryList,
-  HistoryPending,
-  ProgressEmpty,
-  ProgressFailed,
-  ProgressPending,
-  ProgressVisitor,
-} from './my-progress-parts';
+import { ProgressEmpty, ProgressFailed, ProgressPending, ProgressVisitor } from './progress-messages';
 import {
   historyFirst,
   myProgress,

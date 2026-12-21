@@ -3,8 +3,14 @@
  * alone stays in that domain's `paths.ts` or `tags.ts`. This folder imports no domain, so any of them may read these.
  */
 
-/** An organization's cache tag: its page, its reads and its badges' facts. */
-export const orgTag = (login: string) => `org:${login}`;
+/**
+ * An organization's cache tag: its page, its reads and its badges' facts. In lower case (GitHub's logins are not
+ * case-sensitive, and an address keeps the case the visitor typed).
+ */
+export const orgTag = (login: string) => `org:${login.toLowerCase()}`;
+
+/** Whether a tag is an organization's, as the API sends it to expire: a login of GitHub's characters, up to 39. */
+export const isOrgTag = (tag: string): boolean => /^org:[a-z0-9-]{1,39}$/.test(tag);
 
 /** The cache tag of the page that lists GitRanks' posts. */
 export const insightsTag = 'insights';

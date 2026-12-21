@@ -1,4 +1,4 @@
-import { bodyOf, callDailyUpdates, json, notSignedIn, tooLarge, viewerOf } from '../api-call';
+import { bodyOf, callDailyUpdates, callerOf, json, notSignedIn, tooLarge } from '../api-call';
 import { auth } from '@/auth';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { packageOfKey } from '@/lib/packages/registries';
@@ -46,7 +46,7 @@ async function pickOf(req: Request): Promise<PickRef | 'too-large' | null> {
 
 /** Picks a repository or a package to update every day. */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const viewer = viewerOf(req);
+  const viewer = callerOf(req);
   if (!viewer) {
     return notSignedIn();
   }
@@ -65,7 +65,7 @@ export const POST = auth(async function POST(req: AuthRequest) {
 
 /** Removes one of the visitor's picks. */
 export const DELETE = auth(async function DELETE(req: AuthRequest) {
-  const viewer = viewerOf(req);
+  const viewer = callerOf(req);
   if (!viewer) {
     return notSignedIn();
   }

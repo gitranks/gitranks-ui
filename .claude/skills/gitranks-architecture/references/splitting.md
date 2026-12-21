@@ -2,7 +2,7 @@
 
 ## The limit
 
-No source file over 500 lines. Specs, fixtures (`__fixtures__/`, `*.fixtures.*`), snapshots and `types/generated/` are not counted. `scripts/check-max-lines.mjs` enforces it; `node scripts/check-max-lines.mjs --list` prints today's files over it.
+No source file over 500 lines. Specs, fixtures (`__fixtures__/`, `*.fixtures.*`), snapshots and generated files (`types/generated/`, `*.generated.ts`) are not counted. `scripts/check-max-lines.mjs` enforces it; `node scripts/check-max-lines.mjs --list` prints today's files over it.
 
 Files over the limit today are listed in `scripts/max-lines-ratchet.json` with their line count as a ceiling. A listed file may shrink (lower its ceiling when it does), never grow past it. A change that has to add lines to a listed file splits the file first, in its own PR. A file that drops under the limit leaves the list in the same PR.
 

@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react';
 
 import { INTERVIEWS_BAR_WIDTH } from '../column';
-import { revealSideways } from '@/components/tabs/reveal-sideways';
-import { Tab } from '@/components/tabs/tabs';
-import { TabsBar } from '@/components/tabs/tabs-bar';
+import { revealSideways } from '@/components/nav-tabs/reveal-sideways';
+import { Tab } from '@/components/nav-tabs/tabs';
+import { TabsBar } from '@/components/nav-tabs/tabs-bar';
 import { INTERVIEWS_BAR_TABS, type InterviewsBarTab, type InterviewsBarView } from '@/lib/interviews/interviews-bar';
 
 /**

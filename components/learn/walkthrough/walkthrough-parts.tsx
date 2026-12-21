@@ -7,10 +7,11 @@ import type { PlayerCrumb } from '@/components/course-kit/player/player-strip';
 import { Button } from '@/components/ui/button';
 import { OpensGitHub, OpensNewTab } from '@/components/workspace/page-link';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
-import { hasLearnView, type LearnFixPage } from '@/lib/learn/fix-page';
+import { hasLearnView } from '@/lib/learn/fix-page';
+import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
-import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { questionsWordsOf } from '@/lib/learn/walkthrough-answers';
+import type { Walkthrough } from '@/lib/learn/walkthrough-read';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 import type { LessonBlock as Block } from '@/types/generated/graphql';
@@ -68,7 +69,7 @@ export const factsOf = (walkthrough: Walkthrough): WalkthroughFacts => ({
   repo: walkthrough.repo,
   issueNumber: walkthrough.issueNumber,
   number: walkthrough.number,
-  language: walkthrough.language,
+  language: walkthrough.language ?? null,
   fixer: walkthrough.fixer,
   title: walkthrough.title.trim() || `${walkthrough.repo} #${walkthrough.issueNumber}`,
 });
@@ -154,7 +155,7 @@ export function WalkthroughPartArticle({
 }
 
 /** How the fix stands, as far as its own page goes: made with Learn or not, and merged, open or closed. */
-export type FixPageStand = Pick<LearnFixPage, 'made' | 'state'>;
+export type FixPageStand = Pick<LearnFixPageFieldsFragment, 'made' | 'state'>;
 
 /**
  * The walkthrough's way to the fix's own page, worded for what is there: "Learn from it" (the change, and a signed-in

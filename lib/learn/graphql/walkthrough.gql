@@ -2,6 +2,33 @@
 # side of a fix, where a fix's address leads, and the two calls (a pass, the sharing switch). Each is its own operation,
 # apart from every page's other reads: an API that does not know one yet fails that read alone.
 
+# A part's one question: one answer, or several (`multi`), its options in the order given, each with its key: right or
+# not, and why.
+fragment LearnWalkthroughQuestionFields on LearnWalkthroughQuestion {
+  id
+  multi
+  prompt
+  options {
+    id
+    text
+    right
+    why
+  }
+}
+
+# One part of the change: its heading, its blocks (text, code, a diff, a diagram, a table; `walkthrough-blocks.ts` reads
+# them), its question.
+fragment LearnWalkthroughPartFields on LearnWalkthroughPart {
+  id
+  heading
+  blocks
+  question {
+    ...LearnWalkthroughQuestionFields
+  }
+}
+
+# A fix's public walkthrough: the pull request (`repo` is `owner/name`, `number` its own), who fixed it, the lesson it
+# used, its parts. `version`: the walkthrough's own, the one a pass names.
 fragment LearnWalkthroughFields on LearnWalkthrough {
   repo
   issueNumber
@@ -14,20 +41,7 @@ fragment LearnWalkthroughFields on LearnWalkthrough {
     ...IssueLessonFields
   }
   parts {
-    id
-    heading
-    blocks
-    question {
-      id
-      multi
-      prompt
-      options {
-        id
-        text
-        right
-        why
-      }
-    }
+    ...LearnWalkthroughPartFields
   }
 }
 
@@ -38,6 +52,14 @@ query LearnWalkthrough($ref: LearnFixRef!) {
   }
 }
 
+# How many tries a question of a person's answers took: all the page ever shows of a pick.
+fragment LearnWalkthroughAnswerFields on LearnWalkthroughAnswer {
+  question
+  tries
+}
+
+# A person's answers. `shared` false with no walkthrough and no answers: the fixer keeps theirs private (or the
+# walkthrough is held), as everyone but the fixer reads them.
 fragment LearnWalkthroughAnswersFields on LearnWalkthroughAnswers {
   login
   passedAt
@@ -47,8 +69,7 @@ fragment LearnWalkthroughAnswersFields on LearnWalkthroughAnswers {
     ...LearnWalkthroughFields
   }
   answers {
-    question
-    tries
+    ...LearnWalkthroughAnswerFields
   }
 }
 
@@ -66,30 +87,40 @@ query LearnMyWalkthroughAnswers($ref: LearnFixRef!) {
   }
 }
 
-# The person's side of a fix: whether they made it, its walkthrough held, their pass, the first similar issue.
-query LearnFixMine($ref: LearnFixRef!) {
-  learnFixMine(ref: $ref) {
-    fixer
-    walkthroughHeld
-    passedAt
-    similar {
+# The person's side of a fix: whether they made it, its walkthrough held while reports are looked at, when they passed
+# it, and the similar issues of their list, best match first.
+fragment LearnFixMineFields on LearnFixMine {
+  fixer
+  walkthroughHeld
+  passedAt
+  similar {
+    issue {
       issue {
-        issue {
-          id
-        }
+        id
       }
     }
   }
 }
 
+query LearnFixMine($ref: LearnFixRef!) {
+  learnFixMine(ref: $ref) {
+    ...LearnFixMineFields
+  }
+}
+
+# Where a fix's address leads: live, taken down, answers not shared, or nothing there.
+fragment LearnFixAddressFields on LearnFixAddress {
+  state
+  owner
+  repo
+  number
+  login
+}
+
 # Where a fix's address leads, by its pull request (with a login for an answers page).
 query LearnFixAddress($ref: LearnFixRef!, $login: String) {
   learnFixAddress(ref: $ref, login: $login) {
-    state
-    owner
-    repo
-    number
-    login
+    ...LearnFixAddressFields
   }
 }
 
@@ -97,22 +128,14 @@ query LearnFixAddress($ref: LearnFixRef!, $login: String) {
 # result page); without, the fix's page.
 query LearnFixAddressBySlug($slug: String!, $login: String) {
   learnFixAddress(slug: $slug, login: $login) {
-    state
-    owner
-    repo
-    number
-    login
+    ...LearnFixAddressFields
   }
 }
 
 # Where the fixer's answers are, by the attempt that made the fix.
 query LearnFixAddressByAttempt($attempt: ID!) {
   learnFixAddress(attempt: $attempt) {
-    state
-    owner
-    repo
-    number
-    login
+    ...LearnFixAddressFields
   }
 }
 

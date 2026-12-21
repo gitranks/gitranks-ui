@@ -10,7 +10,7 @@ import { learnAnswersMetadata, learnWalkthroughJsonLd, learnWalkthroughMetadata 
 import { answeredDateOf, rightWhyOf, triesSummaryOf, triesWordsOf } from './walkthrough-answers';
 import { walkthroughBlockOf } from './walkthrough-blocks';
 import { callVerdictOf, pickedIdsOf, playerQuestionOf } from './walkthrough-player';
-import { fixAddressOf, fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
+import { fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
 import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
 import { answerStartOf } from '@/lib/course-kit/learn-answer';
 
@@ -73,10 +73,10 @@ describe('a walkthrough as its pages read it', () => {
     expect(walkthroughBlockOf({ type: 'TABLE', columns: ['a'], rows: [['1']], ring: 5 })?.ring).toBeNull();
   });
 
-  it('is null for a read not of its shape: no parts, a question with no right option, no fixer', () => {
+  it('is null for one that cannot be asked: no parts, a question with no right option, no fixer', () => {
     expect(walkthroughOf(null)).toBeNull();
     expect(walkthroughOf({ ...wire, parts: [] })).toBeNull();
-    expect(walkthroughOf({ ...wire, fixer: null })).toBeNull();
+    expect(walkthroughOf({ ...wire, fixer: '' })).toBeNull();
     const noKey = {
       ...wire.parts[0],
       question: {
@@ -102,19 +102,29 @@ describe('a walkthrough as its pages read it', () => {
     expect(walkthroughAnswersOf(kept, { own: true })?.walkthrough?.fixer).toBe('octocat');
     // Shared, but nothing to show: read as kept private.
     expect(walkthroughAnswersOf({ ...shared, walkthrough: null })?.shared).toBe(false);
-    expect(walkthroughAnswersOf({ shared: true })).toBeNull();
+    // What the API answers everyone else while they are private: the login alone.
+    expect(walkthroughAnswersOf({ login: 'octocat', shared: false })).toEqual({
+      login: 'octocat',
+      passedAt: null,
+      shared: false,
+      readers: null,
+      walkthrough: null,
+      answers: null,
+    });
+    expect(walkthroughAnswersOf(null)).toBeNull();
   });
 
-  it("reads where an address leads, and the person's side", () => {
-    expect(fixAddressOf({ state: 'live', owner: 'acme', repo: 'widgets', number: 57, login: null })?.state).toBe(
-      'LIVE',
-    );
-    expect(fixAddressOf({ state: 'GONE' })).toBeNull();
+  it("reads the person's side", () => {
     expect(
       fixMineOf({ fixer: true, walkthroughHeld: true, passedAt: null, similar: [{ issue: { issue: { id: 'm1' } } }] }),
     ).toEqual({ fixer: true, held: true, passedAt: null, similar: 'm1' });
     // Only the fixer's own walkthrough reads as held for them.
-    expect(fixMineOf({ fixer: false, walkthroughHeld: true, similar: [] })?.held).toBe(false);
+    expect(fixMineOf({ fixer: false, walkthroughHeld: true, similar: [] })).toEqual({
+      fixer: false,
+      held: false,
+      passedAt: null,
+      similar: null,
+    });
     expect(fixMineOf(null)).toBeNull();
   });
 

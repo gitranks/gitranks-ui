@@ -1,4 +1,4 @@
-import type { IssuesList } from './issues.types';
+import type { LearnLessonIssuesEmailFieldsFragment, LearnQueueFieldsFragment } from './graphql/issues.generated';
 
 /*
  * "Email me issues for my lessons": one email a day at most with new issues for the lessons a person pressed it on and
@@ -16,16 +16,12 @@ export const LESSON_ISSUES_EMAIL_LINE =
 /** The switch as a save answers it: on or off, and the lessons asked for, newest first. */
 export type LearnLessonIssuesEmail = { lessonIssues: boolean; lessonIssuesAsked: string[] };
 
-/** The save's answer when it has that shape; null for anything else. */
-export function learnLessonIssuesEmailOf(value: unknown): LearnLessonIssuesEmail | null {
-  if (!value || typeof value !== 'object') return null;
-  const { lessonIssues, lessonIssuesAsked } = value as { lessonIssues?: unknown; lessonIssuesAsked?: unknown };
-  if (typeof lessonIssues !== 'boolean') return null;
-  const asked = Array.isArray(lessonIssuesAsked)
-    ? lessonIssuesAsked.filter((slug): slug is string => typeof slug === 'string')
-    : [];
-  return { lessonIssues, lessonIssuesAsked: asked };
-}
+/** The save's answer; null when it does not say whether the switch is on. */
+export const learnLessonIssuesEmailOf = ({
+  lessonIssues,
+  lessonIssuesAsked,
+}: LearnLessonIssuesEmailFieldsFragment): LearnLessonIssuesEmail | null =>
+  lessonIssues == null ? null : { lessonIssues, lessonIssuesAsked: lessonIssuesAsked ?? [] };
 
 /**
  * What the box of a lesson's view shows in the button's place, which never moves:
@@ -56,7 +52,7 @@ export function lessonIssuesEmailStateOf({
   sign,
 }: {
   signedIn: boolean;
-  list: Pick<IssuesList, 'emailTo' | 'lessonIssues' | 'lessonIssuesCovered'> | null;
+  list: Pick<LearnQueueFieldsFragment, 'emailTo' | 'lessonIssues' | 'lessonIssuesCovered'> | null;
   sign: boolean | null;
 }): LessonIssuesEmailState {
   if (!signedIn) return { kind: 'visitor' };
@@ -71,7 +67,7 @@ export function lessonIssuesEmailStateOf({
  * The person's list once a save answered: the switch as saved; this lesson covered once it is on with the lesson in
  * the list asked for, and as it was otherwise.
  */
-export function listAfterLessonSave<T extends Pick<IssuesList, 'lessonIssues' | 'lessonIssuesCovered'>>(
+export function listAfterLessonSave<T extends Pick<LearnQueueFieldsFragment, 'lessonIssues' | 'lessonIssuesCovered'>>(
   list: T,
   saved: LearnLessonIssuesEmail,
   lesson: string | null,

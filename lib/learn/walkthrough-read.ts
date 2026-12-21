@@ -1,135 +1,96 @@
-import type { LearnIssueLesson } from './issues.types';
 import type {
-  FixAddress,
-  FixAddressState,
-  FixMine,
-  Walkthrough,
-  WalkthroughAnswers,
-  WalkthroughOption,
-  WalkthroughPart,
-  WalkthroughQuestion,
-} from './walkthrough.types';
-import { countOf, walkthroughBlocksOf } from './walkthrough-blocks';
-import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
+  LearnFixMineFieldsFragment,
+  LearnWalkthroughAnswerFieldsFragment,
+  LearnWalkthroughAnswersFieldsFragment,
+  LearnWalkthroughFieldsFragment,
+  LearnWalkthroughPartFieldsFragment,
+  LearnWalkthroughQuestionFieldsFragment,
+} from './graphql/walkthrough.generated';
+import { issueLessonOf, shownCountOf } from './issues-read';
+import { walkthroughBlocksOf } from './walkthrough-blocks';
+import type { LessonBlock } from '@/types/generated/graphql';
 
-export function lessonOf(value: unknown): LearnIssueLesson | null {
-  const lesson = recordOrNull(value);
-  const slug = stringOrNull(lesson?.slug);
-  const title = stringOrNull(lesson?.title);
-  if (!lesson || !slug || !title) return null;
-  return { slug, title, course: stringOrNull(lesson.course) ?? '', courseName: stringOrNull(lesson.courseName) ?? '' };
-}
+/*
+ * A fix's walkthrough as its pages read it: the questions about one fix, one a part, each with its key on the public
+ * page. A part's blocks are data, read by `walkthrough-blocks.ts`; `walkthrough-player.ts` has the question as the
+ * player's answer part takes it, and `walkthrough-answers.ts` the words of the answers page. None needs a screen. A
+ * walkthrough that cannot be asked is null, so the page says it is not here. Words: "Fix walkthrough", never "story" or
+ * "lesson".
+ */
 
-function questionOf(value: unknown): WalkthroughQuestion | null {
-  const question = recordOrNull(value);
-  const id = stringOrNull(question?.id);
-  const prompt = stringOrNull(question?.prompt);
-  if (!question || !id || prompt === null || !Array.isArray(question.options) || question.options.length < 2) {
-    return null;
-  }
-  const options: WalkthroughOption[] = [];
-  for (const raw of question.options) {
-    const option = recordOrNull(raw);
-    const optionId = stringOrNull(option?.id);
-    const text = stringOrNull(option?.text);
-    if (!option || !optionId || text === null || typeof option.right !== 'boolean') return null;
-    options.push({ id: optionId, text, right: option.right, why: stringOrNull(option.why) ?? '' });
-  }
-  if (!options.some((option) => option.right)) return null;
-  return { id, multi: question.multi === true, prompt, options };
-}
+/** One part of the change, its blocks as the shared block renderer draws them. */
+export type WalkthroughPart = Omit<LearnWalkthroughPartFieldsFragment, 'blocks'> & { blocks: LessonBlock[] };
 
-/** A public walkthrough, or null when the read is not of its shape or has no part to ask. */
-export function walkthroughOf(value: unknown): Walkthrough | null {
-  const read = recordOrNull(value);
-  const repo = stringOrNull(read?.repo);
-  const fixer = stringOrNull(read?.fixer);
-  const issueNumber = countOf(read?.issueNumber);
-  const number = countOf(read?.number);
-  const version = countOf(read?.version);
-  if (!read || !repo || !fixer || !issueNumber || !number || version === null || !Array.isArray(read.parts)) {
-    return null;
-  }
-  const parts: WalkthroughPart[] = [];
-  for (const raw of read.parts) {
-    const part = recordOrNull(raw);
-    const id = stringOrNull(part?.id);
-    const question = questionOf(part?.question);
-    if (!part || !id || !question) return null;
-    parts.push({ id, heading: stringOrNull(part.heading) ?? '', blocks: walkthroughBlocksOf(part.blocks), question });
-  }
-  if (!parts.length) return null;
+/** A fix's public walkthrough. */
+export type Walkthrough = Omit<LearnWalkthroughFieldsFragment, 'parts'> & { parts: WalkthroughPart[] };
+
+/** A person's answers. `shared: false` with no walkthrough and no answers: kept private from who reads them. */
+export type WalkthroughAnswers = {
+  login: string;
+  passedAt: string | null;
+  shared: boolean;
+  readers: number | null;
+  walkthrough: Walkthrough | null;
+  answers: LearnWalkthroughAnswerFieldsFragment[] | null;
+};
+
+/** The signed-in person's side of a fix, as these pages read it. */
+export type FixMine = {
+  /** They made the fix. */
+  fixer: boolean;
+  /** Their own walkthrough is held while reports are looked at: true for the fixer alone. */
+  held: boolean;
+  /** When they passed this walkthrough; null while they have not. */
+  passedAt: string | null;
+  /** The mask id of the first similar issue of their list, best match first; null with none. */
+  similar: string | null;
+};
+
+/** A question can be asked: two options at least, one of them right. */
+const canBeAsked = ({ options }: LearnWalkthroughQuestionFieldsFragment) =>
+  options.length >= 2 && options.some((option) => option.right);
+
+/** A public walkthrough; null for none, one with no part, or one with a question that cannot be asked. */
+export function walkthroughOf(read: LearnWalkthroughFieldsFragment | null | undefined): Walkthrough | null {
+  if (!read?.repo || !read.fixer || !read.parts.length) return null;
+  if (!read.parts.every((part) => canBeAsked(part.question))) return null;
   return {
-    repo,
-    issueNumber,
-    number,
-    title: stringOrNull(read.title) ?? '',
-    language: stringOrNull(read.language),
-    fixer,
-    version,
-    lesson: lessonOf(read.lesson),
-    parts,
+    ...read,
+    lesson: issueLessonOf(read.lesson),
+    parts: read.parts.map((part) => ({ ...part, blocks: walkthroughBlocksOf(part.blocks) })),
   };
 }
 
 /**
- * A person's answers, or null when the read is not of their shape. Answers come with their walkthrough: shared ones
- * as everyone reads them, and the fixer's own (`own`) shared or not. Answers with nothing to show read as kept
- * private, so the page never draws an empty answers page.
+ * A person's answers; null for none. Answers come with their walkthrough: shared ones as everyone reads them, and the
+ * fixer's own (`own`) shared or not. Answers with nothing to show read as kept private, so the page never draws an
+ * empty answers page.
  */
 export function walkthroughAnswersOf(
-  value: unknown,
+  read: LearnWalkthroughAnswersFieldsFragment | null | undefined,
   { own = false }: { own?: boolean } = {},
 ): WalkthroughAnswers | null {
-  const read = recordOrNull(value);
-  const login = stringOrNull(read?.login);
-  if (!read || !login || typeof read.shared !== 'boolean') return null;
+  if (!read?.login) return null;
   const walkthrough = walkthroughOf(read.walkthrough);
-  const answers = Array.isArray(read.answers)
-    ? read.answers.flatMap((raw) => {
-        const answer = recordOrNull(raw);
-        const question = stringOrNull(answer?.question);
-        const tries = countOf(answer?.tries);
-        return question && tries ? [{ question, tries }] : [];
-      })
-    : null;
+  const answers = read.answers?.filter((answer) => answer.tries > 0);
   const shown = (read.shared || own) && walkthrough && answers ? { walkthrough, answers } : null;
   return {
-    login,
-    passedAt: stringOrNull(read.passedAt),
+    login: read.login,
+    passedAt: read.passedAt ?? null,
     shared: read.shared && (own || !!shown),
-    readers: countOf(read.readers) || null,
+    readers: shownCountOf(read.readers),
     walkthrough: shown?.walkthrough ?? null,
     answers: shown?.answers ?? null,
   };
 }
 
-const ADDRESS_STATES = new Set<FixAddressState>(['LIVE', 'REMOVED', 'PRIVATE', 'MISSING']);
-
-/** Where a fix's address leads, or null for a read of another shape. */
-export function fixAddressOf(value: unknown): FixAddress | null {
-  const read = recordOrNull(value);
-  const state = stringOrNull(read?.state)?.toUpperCase() as FixAddressState | undefined;
-  if (!read || !state || !ADDRESS_STATES.has(state)) return null;
-  return {
-    state,
-    owner: stringOrNull(read.owner),
-    repo: stringOrNull(read.repo),
-    number: countOf(read.number) || null,
-    login: stringOrNull(read.login),
-  };
-}
-
-/** The person's side of a fix, or null for none (signed out, Learn not open to them, a read of another shape). */
-export function fixMineOf(value: unknown): FixMine | null {
-  const read = recordOrNull(value);
-  if (!read || typeof read.fixer !== 'boolean') return null;
-  const first = Array.isArray(read.similar) ? recordOrNull(read.similar[0]) : null;
-  const similar = stringOrNull(recordOrNull(recordOrNull(first?.issue)?.issue)?.id);
+/** The person's side of a fix; null for none (signed out, or Learn not open to them). */
+export function fixMineOf(read: LearnFixMineFieldsFragment | null | undefined): FixMine | null {
+  if (!read) return null;
   return {
     fixer: read.fixer,
-    held: read.fixer && read.walkthroughHeld === true,
-    passedAt: stringOrNull(read.passedAt),
-    similar: similar || null,
+    held: read.fixer && read.walkthroughHeld,
+    passedAt: read.passedAt ?? null,
+    similar: read.similar[0]?.issue.issue.id ?? null,
   };
 }

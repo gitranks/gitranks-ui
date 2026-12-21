@@ -1,4 +1,4 @@
-import type { LearnIssueLesson } from './issues.types';
+import type { IssueLessonFieldsFragment } from '@/lib/workspace/graphql/pull-request.generated';
 
 /** One of the person's fixes merged on a day. */
 export type LearnDayFix = {
@@ -6,7 +6,7 @@ export type LearnDayFix = {
   issueNumber: number;
   number: number;
   title: string;
-  lesson: LearnIssueLesson | null;
+  lesson: IssueLessonFieldsFragment | null;
 };
 
 /** A walkthrough passed on a day: of another person's fix, or of their own (`mine`, maybe before it is sent). */
@@ -17,7 +17,7 @@ export type LearnDayWalkthrough = {
   number: number | null;
   title: string;
   fixer: string;
-  lesson: LearnIssueLesson | null;
+  lesson: IssueLessonFieldsFragment | null;
   mine: boolean;
 };
 

@@ -18,8 +18,8 @@ import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import { learnLessonRealWorldPath } from '@/lib/learn/paths';
 import { learnWalkthroughJsonLd, learnWalkthroughMetadata } from '@/lib/learn/seo/walkthrough';
 import { loadWalkthrough } from '@/lib/learn/walkthrough.data';
-import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { playerQuestionOf } from '@/lib/learn/walkthrough-player';
+import type { Walkthrough } from '@/lib/learn/walkthrough-read';
 
 /**
  * A fix's public walkthrough, open to everyone and indexed: the same for everyone, read with no session and

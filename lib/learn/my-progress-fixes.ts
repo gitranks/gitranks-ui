@@ -1,12 +1,12 @@
 import type { Route } from 'next';
 
 import { countWords } from './course';
-import type { LearnIssueLesson } from './issues.types';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn, learnFixPath, learnFixWalkthroughPath } from './learn-links';
 import { learnDayOfDate, shortDayWords } from './my-progress';
 import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
+import type { IssueLessonFieldsFragment } from '@/lib/workspace/graphql/pull-request.generated';
 import { pullRequestPath } from '@/lib/workspace/paths';
 
 /*
@@ -33,7 +33,7 @@ export type MyFixRow = {
   title: string;
   state: MyFixState;
   /** The lesson the fix confirmed; before the pull request was sent, the one its issue is linked to. */
-  lesson: LearnIssueLesson | null;
+  lesson: IssueLessonFieldsFragment | null;
   /** Whether this fix made its lesson Mastered. */
   mastered: boolean;
   /** Other people who passed its walkthrough; null for none. */
@@ -50,7 +50,7 @@ export type MyWalkthroughRow = {
   title: string;
   /** The fixer's login. */
   fixer: string;
-  lesson: LearnIssueLesson | null;
+  lesson: IssueLessonFieldsFragment | null;
   /** When the person first passed it. */
   passedAt: string;
 };
@@ -60,7 +60,7 @@ const numberOf = (value: unknown): number | null =>
 const isRepo = (value: string | null): value is string => !!value && /^[^/\s]+\/[^/\s]+$/.test(value);
 const isDate = (value: string | null): value is string => !!value && !Number.isNaN(new Date(value).getTime());
 
-function lessonOf(value: unknown): LearnIssueLesson | null {
+function lessonOf(value: unknown): IssueLessonFieldsFragment | null {
   const raw = recordOrNull(value);
   const slug = nonBlankText(raw?.slug);
   const title = nonBlankText(raw?.title);
@@ -223,7 +223,7 @@ export const readersWordsOf = (readers: number | null) =>
  * What a fix did to a lesson, and only when it used one: "Uses" while its pull request is open, with what merging it
  * does; "Used" once merged, "It is Mastered now" only for the fix that made it so; a closed one names it alone.
  */
-export type FixLessonWords = { before: string; lesson: LearnIssueLesson; after: string };
+export type FixLessonWords = { before: string; lesson: IssueLessonFieldsFragment; after: string };
 
 export function fixLessonWordsOf(fix: MyFixRow): FixLessonWords | null {
   if (!fix.lesson) return null;

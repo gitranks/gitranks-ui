@@ -20,8 +20,8 @@ import {
 } from '@/components/learn/issues/real-projects';
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
+import type { LearnFixesFieldsFragment, LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
-import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
 import { type IssuesNames, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';
 import { ISSUES_FAILED, ISSUES_UNAVAILABLE, issuesEndOf } from '@/lib/learn/issues-ends';
 import { rowLessonOf } from '@/lib/learn/issues-read';
@@ -208,7 +208,7 @@ function OpenRows({
   handlers,
   reads,
 }: {
-  rows: readonly IssuesRow[];
+  rows: readonly LearnQueueIssueFieldsFragment[];
   view: IssuesView;
   at: Exclude<IssuesAt, 'issues'>;
   visitor: boolean;
@@ -268,7 +268,7 @@ function FixesPaged({
   passed,
 }: {
   view: IssuesView;
-  fixes: LearnFixes;
+  fixes: LearnFixesFieldsFragment;
   passed: ReadonlySet<string> | null;
 }) {
   const [rows, setRows] = useState(fixes.rows);

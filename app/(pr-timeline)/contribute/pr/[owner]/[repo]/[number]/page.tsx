@@ -10,10 +10,11 @@ import { FixLearnBlock } from '@/components/learn/fix/fix-learn-block';
 import { FixViewRow } from '@/components/workspace/fix-page/fix-frame';
 import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
 import { prTimelineDescriptionOf, prTimelineJsonLdOf, prTimelineTitleOf } from '@/lib/contribute/pr-timeline-seo';
-import { fixLearnBlockOf, hasLearnView, isLearnCanonical, type LearnFixPage } from '@/lib/learn/fix-page';
+import { fixLearnBlockOf, hasLearnView, isLearnCanonical } from '@/lib/learn/fix-page';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
 import { loadFixCard } from '@/lib/learn/fix-share.data';
 import { fixPreviewOf } from '@/lib/learn/fix-share-card';
+import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { learnFixPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
@@ -49,7 +50,7 @@ const refOf = (timeline: PrTimelineFieldsFragment) => ({
  * A Learn fix's public part, or none: a pull request made with Contribute (or an API that does not know the read
  * yet). A failed read throws, so the page is never kept as a Contribute pull request for a passing outage.
  */
-async function learnFixOf(timeline: PrTimelineFieldsFragment): Promise<LearnFixPage | null> {
+async function learnFixOf(timeline: PrTimelineFieldsFragment): Promise<LearnFixPageFieldsFragment | null> {
   const fix = await loadFixPage(refOf(timeline));
   return fix?.made === 'LEARN' ? fix : null;
 }

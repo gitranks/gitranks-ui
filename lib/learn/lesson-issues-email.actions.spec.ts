@@ -7,7 +7,7 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { setLearnLessonIssuesEmailAction } = await import('./issues.actions');
 const { loadLearnLessonIssuesEmail } = await import('./settings.data');
-const { SetLearnLessonIssuesEmailDocument } = await import('./issues.documents');
+const { SetLearnLessonIssuesEmailDocument } = await import('./graphql/issues.generated');
 const { LearnLessonIssuesEmailSettingsDocument } = await import('./settings.documents');
 
 const LESSON = 'find-duplicates-with-a-set';
@@ -61,7 +61,7 @@ describe('the press of "Email me issues for my lessons"', () => {
   it('answers null data when Learn is not open, and why it failed otherwise', async () => {
     graphqlDirect.mockResolvedValueOnce({ setLearnLessonIssuesEmail: null });
     expect(await setLearnLessonIssuesEmailAction(true, LESSON)).toEqual({ ok: true, data: null });
-    graphqlDirect.mockResolvedValueOnce({ setLearnLessonIssuesEmail: { lessonIssues: 'yes' } });
+    graphqlDirect.mockResolvedValueOnce({ setLearnLessonIssuesEmail: { lessonIssues: null } });
     expect(await setLearnLessonIssuesEmailAction(true, LESSON)).toEqual({ ok: false, error: 'FAILED' });
     // A slug that is no live lesson.
     graphqlDirect.mockRejectedValueOnce(apiError('BAD_USER_INPUT'));

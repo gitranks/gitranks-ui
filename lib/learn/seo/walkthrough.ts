@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import type { Walkthrough } from '../walkthrough.types';
+import type { Walkthrough } from '../walkthrough-read';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixWalkthroughPath, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';

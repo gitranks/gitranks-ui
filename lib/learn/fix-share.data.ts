@@ -2,15 +2,14 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { LearnFixCardDocument } from './fix-share.documents';
-import type { LearnFixCard } from './fix-share-card';
+import { LearnFixCardDocument, type LearnFixCardFieldsFragment } from './graphql/fix-page.generated';
 import { learnFixTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
 
 /** A fix as its picture reads it: null when its page is not public; `failed` when the API could not be read. */
-export type FixCardRead = { fix: LearnFixCard | null; failed: boolean };
+export type FixCardRead = { fix: LearnFixCardFieldsFragment | null; failed: boolean };
 
 /**
  * One fix, read signed out, the same for everyone: kept two minutes fresh and five at most, under the fix's tag and

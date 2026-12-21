@@ -158,7 +158,7 @@ describe('learnEntityCardOf', () => {
   });
 
   it('answers null for no card', () => {
-    for (const value of [null, undefined, 'x', [], 3]) expect(learnEntityCardOf(value)).toBeNull();
+    for (const value of [null, undefined]) expect(learnEntityCardOf(value)).toBeNull();
   });
 
   it('leaves out a course or a number it cannot draw', () => {
@@ -167,11 +167,10 @@ describe('learnEntityCardOf', () => {
         course: { slug: 'x', name: '', lessons: 3 },
         repoCourses: [
           { slug: 'a', name: 'a/b', lessons: 0, repo: 'a/b' },
-          null,
-          { slug: 'c', name: 'c/d', lessons: 2.5, repo: 'c/d' },
+          { slug: 'c', name: 'c/d', lessons: 2, repo: 'c/d' },
         ],
         fixes: 0,
-        openIssues: -1,
+        openIssues: 0,
       }),
     ).toEqual({
       course: null,
@@ -179,7 +178,7 @@ describe('learnEntityCardOf', () => {
       fixes: null,
       openIssues: null,
     });
-    expect(learnEntityCardOf({ fixes: 7, openIssues: Number.NaN })).toEqual({
+    expect(learnEntityCardOf({ repoCourses: [], fixes: 7 })).toEqual({
       course: null,
       repoCourses: [],
       fixes: 7,

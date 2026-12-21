@@ -17,7 +17,7 @@ import {
   visitorRows,
 } from '@/lib/learn/__fixtures__/issues';
 import { passedFixes, tenOfMany } from '@/lib/learn/__fixtures__/real-projects';
-import type { LearnFixes } from '@/lib/learn/issues.types';
+import type { LearnFixesFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import type { IssuesAt, IssuesView } from '@/lib/learn/issues-view';
 import type { LessonIssuesEmailState } from '@/lib/learn/lesson-issues-email';
 import { OPEN_NONE } from '@/lib/learn/real-projects';
@@ -40,8 +40,8 @@ const Case = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 const member = { looks: looksToday({ limit: 10, left: 9 }), numbers: null } satisfies MaskedListReads;
-const fewFixes: LearnFixes = { ...learnFixes, total: learnFixes.rows.length, next: null };
-const fixed = (fixes: LearnFixes): FixesLayer => ({ kind: 'fixed', fixes });
+const fewFixes: LearnFixesFieldsFragment = { ...learnFixes, total: learnFixes.rows.length, next: null };
+const fixed = (fixes: LearnFixesFieldsFragment): FixesLayer => ({ kind: 'fixed', fixes });
 const noFix = fixed({ rows: [], total: 0, next: null });
 
 const draw = (

@@ -24,7 +24,9 @@ vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 const { GET } = (await import('./route')) as unknown as {
   GET: (req: NextRequest, context: Context) => Promise<Response>;
 };
-const { LearnFixMineDocument, LearnMyWalkthroughAnswersDocument } = await import('@/lib/learn/walkthrough.documents');
+const { LearnFixMineDocument, LearnMyWalkthroughAnswersDocument } = await import(
+  '@/lib/learn/graphql/walkthrough.generated'
+);
 
 const get = (number = '57', query = '') =>
   GET(new NextRequest(`https://gitranks.com/api/me/learn/fixes/acme/widgets/${number}${query}`), {

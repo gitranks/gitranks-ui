@@ -24,6 +24,7 @@ import {
   similarBecauseOf,
   walkthroughCardOf,
 } from './fix-page';
+import type { LearnFixMarksFieldsFragment } from './graphql/fix-page.generated';
 
 const LONG_DASH = '—';
 
@@ -34,10 +35,16 @@ describe('learnFixOf', () => {
     expect(learnFixOf({ ...learnFix, questions: 0, passes: 0 })).toMatchObject({ questions: null, passes: null });
   });
 
-  it('answers null for none, or a read of another shape', () => {
+  it('takes what the API leaves out as none, an empty title or agent too', () => {
+    const { repo, issueNumber, number, state, made, fixer, answersShared } = learnFix;
+    const none = { questions: null, passes: null, lesson: null, title: null, agent: null, mergedAt: null };
+    const bare = { repo, issueNumber, number, state, made, fixer, answersShared };
+    expect(learnFixOf(bare)).toEqual({ ...bare, ...none });
+    expect(learnFixOf({ ...bare, title: '', agent: '' })).toEqual({ ...bare, ...none });
+  });
+
+  it('answers null for none, or a fix nobody is named on', () => {
     expect(learnFixOf(null)).toBeNull();
-    expect(learnFixOf({ ...learnFix, made: 'OTHER' })).toBeNull();
-    expect(learnFixOf({ ...learnFix, state: 'DRAFT' })).toBeNull();
     expect(learnFixOf({ ...learnFix, fixer: '' })).toBeNull();
   });
 
@@ -60,7 +67,7 @@ describe('learnFixOf', () => {
 
 describe('fixMarksOf', () => {
   it('takes the marks and up to three similar issues, each with why it is there', () => {
-    const read = {
+    const read: LearnFixMarksFieldsFragment = {
       fixer: false,
       walkthroughHeld: true,
       answered: 2,
@@ -70,7 +77,6 @@ describe('fixMarksOf', () => {
       similar: [
         { issue: issueRows[0], because: 'SAME_LESSON' },
         { issue: issueRows[1], because: 'SOMETHING_NEW' },
-        { issue: { issue: null }, because: 'SAME_PROJECT' },
         { issue: issueRows[2], because: 'SAME_PROJECT' },
         { issue: issueRows[3], because: 'SAME_LANGUAGE' },
         { issue: issueRows[4], because: 'SAME_LANGUAGE' },
@@ -83,9 +89,18 @@ describe('fixMarksOf', () => {
     expect(fixMarksOf({ ...read, fixer: true })?.held).toBe(true);
   });
 
-  it('answers null signed out, or for a read of another shape', () => {
+  it('answers null signed out', () => {
     expect(fixMarksOf(null)).toBeNull();
-    expect(fixMarksOf({ similar: [] })).toBeNull();
+    // Nothing answered or passed yet: each none.
+    expect(fixMarksOf({ fixer: false, walkthroughHeld: false, similar: [] })).toEqual({
+      fixer: false,
+      held: false,
+      answered: null,
+      passedAt: null,
+      lesson: null,
+      lessonAt: null,
+      similar: [],
+    });
   });
 });
 

@@ -1,4 +1,5 @@
-import type { FixMarks, LearnFixPage } from '../fix-page';
+import type { FixMarks } from '../fix-page';
+import type { LearnFixPageFieldsFragment } from '../graphql/fix-page.generated';
 import { issueRows } from './issues';
 
 /**
@@ -9,7 +10,7 @@ import { issueRows } from './issues';
 export const FIX_PR = { nameWithOwner: 'driftwood-js/driftwood', number: 1419 };
 
 /** Merged, made with Learn: a walkthrough of four questions, a lesson, the fixer's answers shared. */
-export const learnFix: LearnFixPage = {
+export const learnFix: LearnFixPageFieldsFragment = {
   repo: 'driftwood-js/driftwood',
   issueNumber: 871,
   number: 1419,
@@ -31,19 +32,19 @@ export const learnFix: LearnFixPage = {
 };
 
 /** Most fixes: a walkthrough and no lesson. */
-export const learnFixNoLesson: LearnFixPage = { ...learnFix, lesson: null };
+export const learnFixNoLesson: LearnFixPageFieldsFragment = { ...learnFix, lesson: null };
 
 /** Open, the project has not merged it yet. */
-export const learnFixOpen: LearnFixPage = { ...learnFix, state: 'OPEN', mergedAt: null };
+export const learnFixOpen: LearnFixPageFieldsFragment = { ...learnFix, state: 'OPEN', mergedAt: null };
 
 /** Closed without a merge: no "Learn from it". */
-export const learnFixClosed: LearnFixPage = { ...learnFix, state: 'CLOSED', mergedAt: null };
+export const learnFixClosed: LearnFixPageFieldsFragment = { ...learnFix, state: 'CLOSED', mergedAt: null };
 
 /** A walkthrough held while reports are looked at: no walkthrough on the page, and nothing that says so. */
-export const learnFixHeld: LearnFixPage = { ...learnFix, questions: null, passes: null };
+export const learnFixHeld: LearnFixPageFieldsFragment = { ...learnFix, questions: null, passes: null };
 
 /** The same pull request made with Contribute. */
-export const contributeFix: LearnFixPage = {
+export const contributeFix: LearnFixPageFieldsFragment = {
   ...learnFix,
   made: 'CONTRIBUTE',
   questions: null,

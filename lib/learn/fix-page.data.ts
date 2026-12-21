@@ -2,9 +2,13 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { type FixMarks, fixKeyOf, fixMarksOf, type LearnFixPage, learnFixOf } from './fix-page';
-import { LearnFixMarksDocument, LearnFixPageDocument } from './fix-page.documents';
+import { type FixMarks, fixKeyOf, fixMarksOf, learnFixOf } from './fix-page';
 import { fixRefInputOf } from './fix-ref';
+import {
+  LearnFixMarksDocument,
+  LearnFixPageDocument,
+  type LearnFixPageFieldsFragment,
+} from './graphql/fix-page.generated';
 import { fixesCached } from './issues.data';
 import { LEARN_FIXES_TAG, learnFixTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -32,7 +36,7 @@ const NO_FIX: readonly string[] = ['NOT_AVAILABLE_YET', 'NOT_FOUND'];
  * timeline's (a hide expires it). Null for no such fix (or "not here yet"); anything else throws, and a cached
  * function keeps no thrown result. Decided inside: an error that leaves a kept read loses its message.
  */
-async function fixPageCached(owner: string, repo: string, number: number): Promise<LearnFixPage | null> {
+async function fixPageCached(owner: string, repo: string, number: number): Promise<LearnFixPageFieldsFragment | null> {
   'use cache';
   const pr = { nameWithOwner: `${owner}/${repo}`, number };
   cacheTag(learnFixTag(pr), LEARN_FIXES_TAG, prTimelineTagOf(pr));
@@ -51,7 +55,7 @@ async function fixPageCached(owner: string, repo: string, number: number): Promi
  * The public part of a fix's page; null when the fix has none (or the API does not know the read yet). A failed read
  * throws: the page answers its error and keeps nothing, never a 404, a redirect or a page of the wrong kind.
  */
-export async function loadFixPage(pr: PrRef): Promise<LearnFixPage | null> {
+export async function loadFixPage(pr: PrRef): Promise<LearnFixPageFieldsFragment | null> {
   const { owner, repo, number } = fixRefInputOf(pr);
   return fixPageCached(owner, repo, number);
 }

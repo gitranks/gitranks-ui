@@ -21,6 +21,7 @@ import type { LearnPicked } from '@/lib/course-kit/learn-question';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LessonRealFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import {
   deeperOf,
@@ -39,7 +40,7 @@ import {
 } from '@/lib/learn/lesson-page';
 import { learnFactPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
-import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay, type LessonReal } from '@/lib/learn/real-issues';
+import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import type { LearnDepth } from '@/types/generated/graphql';
@@ -200,7 +201,7 @@ export function LessonPlayer({
   now?: Date;
   timeZone?: string;
   /** The person's real issues for the lesson: their fix that uses it, and the first issue of their list for it. */
-  real?: LessonReal | null;
+  real?: LessonRealFieldsFragment | null;
   /**
    * "In the real world", drawn after previous and next and before the footer: the last part of the page, so when the
    * person's parts of it arrive, nothing they are reading moves.

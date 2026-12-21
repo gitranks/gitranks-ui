@@ -1,15 +1,8 @@
 [
-  "lib/learn/entity-card.documents.ts",
-  "lib/learn/fix-page.documents.ts",
-  "lib/learn/fix-share.documents.ts",
   "lib/learn/home.data.ts",
-  "lib/learn/issues.documents.ts",
   "lib/learn/learn-bar.data.ts",
   "lib/learn/learn-queue-top.data.ts",
   "lib/learn/my-progress.documents.ts",
-  "lib/learn/real-issues.documents.ts",
-  "lib/learn/real-projects.documents.ts",
   "lib/learn/settings.documents.ts",
-  "lib/learn/setup.documents.ts",
-  "lib/learn/walkthrough.documents.ts"
+  "lib/learn/setup.documents.ts"
 ]

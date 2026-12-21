@@ -3,10 +3,16 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { loadLearnCourse } from './course.data';
-import { IssuesListDocument, IssuesListPublicDocument, LearnFixesDocument } from './issues.documents';
-import type { IssuesList, IssuesListPublic, LearnFixes } from './issues.types';
+import {
+  IssuesListDocument,
+  IssuesListPublicDocument,
+  LearnFixesDocument,
+  type LearnFixesFieldsFragment,
+  type LearnQueueFieldsFragment,
+  type LearnQueuePublicFieldsFragment,
+} from './graphql/issues.generated';
 import type { IssuesNames } from './issues-chips';
-import { issuesListOf, issuesListPublicOf } from './issues-read';
+import { issuesListOf, issuesListPublicOf, learnFixesOf } from './issues-read';
 import { type IssuesView, issuesInputOf, issuesPublicInputOf } from './issues-view';
 import { loadLearnLessonPage } from './lesson-page.data';
 import { LEARN_FIXES_TAG } from './tags';
@@ -43,7 +49,7 @@ export async function publicIssuesCached(
   language: string | null,
   repo: string | null = null,
   org: string | null = null,
-): Promise<IssuesListPublic | null> {
+): Promise<LearnQueuePublicFieldsFragment | null> {
   'use cache';
   cacheLife('minutes');
   try {
@@ -60,7 +66,7 @@ export async function publicIssuesCached(
 }
 
 /** A visitor's five for the view; any failure that leaves the kept read is a real one. */
-export async function loadIssuesListPublic(view: IssuesView): Promise<IssuesRead<IssuesListPublic>> {
+export async function loadIssuesListPublic(view: IssuesView): Promise<IssuesRead<LearnQueuePublicFieldsFragment>> {
   const { lesson, course, language, repo, org } = issuesPublicInputOf(view);
   try {
     const list = await publicIssuesCached(lesson, course, language, repo, org);
@@ -74,7 +80,10 @@ export async function loadIssuesListPublic(view: IssuesView): Promise<IssuesRead
  * The person's five by the switches and the view, read as the Issues page reads it (`issuesPage`: they are looking at
  * Issues, which holds back "A new issue for you" for a while). Never kept.
  */
-export async function loadIssuesList(githubLogin: string, view: IssuesView): Promise<IssuesRead<IssuesList>> {
+export async function loadIssuesList(
+  githubLogin: string,
+  view: IssuesView,
+): Promise<IssuesRead<LearnQueueFieldsFragment>> {
   try {
     const answer = await graphqlDirect(
       IssuesListDocument,
@@ -99,34 +108,31 @@ export async function fixesCached(
   after: string | null,
   repo: string | null = null,
   org: string | null = null,
-): Promise<LearnFixes | null> {
+): Promise<LearnFixesFieldsFragment | null> {
   'use cache';
   cacheTag(LEARN_FIXES_TAG);
   cacheLife('minutes');
-  let learnFixes: LearnFixes | null | undefined;
   try {
-    ({ learnFixes } = await graphqlDirect(
+    const { learnFixes } = await graphqlDirect(
       LearnFixesDocument,
       { input: { lesson, course, language, repo, org, after } },
       { source: 'ssr' },
-    ));
+    );
+    return learnFixesOf(learnFixes);
   } catch (failure) {
     if (!isNotHereYet(failure)) throw failure;
     return null;
   }
-  if (!learnFixes || !Array.isArray(learnFixes.rows)) return null;
-  return {
-    rows: learnFixes.rows,
-    total: Math.max(learnFixes.total ?? 0, learnFixes.rows.length),
-    next: learnFixes.next ?? null,
-  };
 }
 
 /**
  * The merged fixes of a view, from `after` (a page's cursor) or from the newest; any failure that leaves the kept read
  * is a real one.
  */
-export async function loadLearnFixes(view: IssuesView, after: string | null = null): Promise<IssuesRead<LearnFixes>> {
+export async function loadLearnFixes(
+  view: IssuesView,
+  after: string | null = null,
+): Promise<IssuesRead<LearnFixesFieldsFragment>> {
   const { lesson, course, language, repo, org } = issuesPublicInputOf(view);
   try {
     const fixes = await fixesCached(lesson, course, language, after, repo, org);

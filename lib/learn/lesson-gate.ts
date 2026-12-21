@@ -1,12 +1,11 @@
 import type { Route } from 'next';
 
 import { learnAddressGateOf } from './address-gate';
+import { LearnFixAddressBySlugDocument } from './graphql/walkthrough.generated';
 import { learnFixAnswersPath, learnFixPath } from './learn-links';
 import type { LessonRoute } from './learn-path';
 import { learnLessonGonePath } from './paths';
 import { isContentSlug } from './route-parsers';
-import { LearnFixAddressBySlugDocument } from './walkthrough.documents';
-import { fixAddressOf } from './walkthrough-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -45,12 +44,11 @@ const MISSING: LessonGate = { kind: 'missing' };
  */
 async function walkthroughGateOf({ slug, login }: LessonRoute, signal: AbortSignal): Promise<LessonGate | null> {
   try {
-    const { learnFixAddress } = await graphqlDirect(
+    const { learnFixAddress: address } = await graphqlDirect(
       LearnFixAddressBySlugDocument,
       { slug, login: login ?? null },
       { source: 'ssr', signal },
     );
-    const address = fixAddressOf(learnFixAddress);
     if (!address) return null;
     if (!address.owner || !address.repo || !address.number) return MISSING;
     const pr = { nameWithOwner: `${address.owner}/${address.repo}`, number: address.number };

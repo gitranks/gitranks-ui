@@ -1,14 +1,25 @@
 import type { Route } from 'next';
 
 import { shortListOf } from './course';
-import type { IssuesRow, LearnFixes, LearnFixRow, LearnIssueLesson } from './issues.types';
+import type {
+  LearnFixesFieldsFragment,
+  LearnFixRowFieldsFragment,
+  LearnQueueIssueFieldsFragment,
+} from './graphql/issues.generated';
+import type {
+  HomeFixesQuery,
+  HomeIssuesQuery,
+  HomeMergedQuery,
+  LearnMergedFixFieldsFragment,
+  LearnMyFixFieldsFragment,
+  LessonRealFieldsFragment,
+} from './graphql/real-issues.generated';
 import { issuesCountTextOf } from './issues-chips';
 import { mergedOnOf } from './issues-ends';
-import { issuesRowOf } from './issues-read';
+import { issueLessonOf, issuesRowOf, shownCountOf } from './issues-read';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn, LEARN_ISSUES_PATH } from './learn-links';
 import { learnLessonRealWorldPath } from './paths';
-import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/blocked-walkthrough';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 import { pullRequestPath } from '@/lib/workspace/paths';
@@ -19,39 +30,13 @@ import type { PullRequestBox } from '@/types/generated/graphql';
 
 /*
  * Real issues where Learn's pages meet them: "In the real world" under a lesson, the third box and the "Real issues"
- * rows of Learn home, a course's third box and its "N real issues fixed", and the landing's merged fixes. Every answer
- * is read tolerantly: a part the API does not answer is left out, and the page draws what it drew before.
+ * rows of Learn home, a course's third box and its "N real issues fixed", and the landing's merged fixes. A part
+ * the API does not answer is left out, and the page draws what it drew before.
  */
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* What the API answers                                                                                               */
 /* ------------------------------------------------------------------------------------------------------------------ */
-
-/** A fix's pull request; null before it opens. */
-export type LearnFixState = 'OPEN' | 'MERGED' | 'CLOSED';
-
-/** One of the person's fixes made with Learn, as a lesson's personal side names it. */
-export type LearnMyFix = {
-  /** `owner/name`. */
-  repo: string;
-  issueNumber: number;
-  /** The pull request's number; null before it opens. */
-  number: number | null;
-  title: string;
-  state: LearnFixState | null;
-  lesson: LearnIssueLesson | null;
-  /** When it last moved: merged, closed, opened or started. */
-  at: string | null;
-};
-
-/**
- * The person's newest merged fix, for Learn home's third box: answered for 7 days after its merge (the API decides),
- * and none once a newer fix of theirs is under way. `mastered`: its lesson is Mastered now.
- */
-export type LearnMergedFix = LearnMyFix & { mastered: boolean };
-
-/** What a lesson's personal side adds: the person's fix that uses it, and the first issue of their list for it. */
-export type LessonReal = { fix: LearnMyFix | null; fixAnIssue: IssuesRow | null };
 
 /**
  * What the person's route answers for "In the real world": the lesson's personal side (`real`), the masked rows of
@@ -59,10 +44,10 @@ export type LessonReal = { fix: LearnMyFix | null; fixAnIssue: IssuesRow | null 
  * (`fixes`), handed only to a person Learn is open to. Each null when it is not answered.
  */
 export type LessonRealMine = {
-  real: LessonReal | null;
-  rows: IssuesRow[] | null;
+  real: LessonRealFieldsFragment | null;
+  rows: LearnQueueIssueFieldsFragment[] | null;
   reads: MaskedListReads | null;
-  fixes: LearnFixes | null;
+  fixes: LearnFixesFieldsFragment | null;
 };
 
 export const NO_LESSON_REAL: LessonRealMine = { real: null, rows: null, reads: null, fixes: null };
@@ -80,94 +65,46 @@ export type HomeFixState = 'needs-you' | 'working' | 'open' | 'merged';
  */
 export type HomeThirdBox =
   | { kind: 'fix'; row: PullRequestListRow; state: HomeFixState; openIssues: number | null }
-  | { kind: 'merged'; fix: LearnMergedFix }
+  | { kind: 'merged'; fix: LearnMergedFixFieldsFragment }
   | { kind: 'issues'; count: number }
   | { kind: 'none'; emailOn: boolean; emailTo: string | null };
 
 /** What Learn home adds: the third box, the person's fixes not ended, and the five issues of their list. */
-export type HomeReal = { box: HomeThirdBox | null; fixes: PullRequestListRow[]; issues: IssuesRow[] };
+export type HomeReal = {
+  box: HomeThirdBox | null;
+  fixes: PullRequestListRow[];
+  issues: LearnQueueIssueFieldsFragment[];
+};
 
 export const NO_HOME_REAL: HomeReal = { box: null, fixes: [], issues: [] };
 
 /* ------------------------------------------------------------------------------------------------------------------ */
-/* Answers checked                                                                                                    */
+/* The API's answers as the pages read them                                                                           */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const numberOf = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) ? value : null;
-/** A count worth showing: more than none. */
-const countOf = (value: unknown): number | null => {
-  const count = numberOf(value);
-  return count !== null && count > 0 ? Math.floor(count) : null;
-};
-
-function lessonOf(value: unknown): LearnIssueLesson | null {
-  const raw = recordOrNull(value);
-  const slug = nonBlankText(raw?.slug);
-  const title = nonBlankText(raw?.title);
-  if (!slug || !title) return null;
-  return { slug, title, course: nonBlankText(raw?.course) ?? '', courseName: nonBlankText(raw?.courseName) ?? '' };
-}
-
-const FIX_STATES: readonly LearnFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
-
-/** One of the person's fixes; null when it is not one. A closed one is no fix of theirs for a lesson. */
-export function myFixOf(value: unknown): LearnMyFix | null {
-  const raw = recordOrNull(value);
-  const repo = nonBlankText(raw?.repo);
-  const issueNumber = numberOf(raw?.issueNumber);
-  const title = nonBlankText(raw?.title);
-  if (!raw || !repo?.includes('/') || issueNumber === null || !title) return null;
-  const state = FIX_STATES.includes(raw.state as LearnFixState) ? (raw.state as LearnFixState) : null;
-  if (state === 'CLOSED') return null;
-  return {
-    repo,
-    issueNumber,
-    number: numberOf(raw.number),
-    title,
-    state,
-    lesson: lessonOf(raw.lesson),
-    at: nonBlankText(raw.at),
-  };
+/** One of the person's fixes; null for none, or one with nothing to name it by. A closed one is no fix of theirs. */
+export function myFixOf(fix: LearnMyFixFieldsFragment | null | undefined): LearnMyFixFieldsFragment | null {
+  if (!fix?.title || !fix.repo.includes('/') || fix.state === 'CLOSED') return null;
+  return { ...fix, number: fix.number ?? null, state: fix.state ?? null, lesson: issueLessonOf(fix.lesson) };
 }
 
 /** The person's fix merged in the last 7 days, as Learn home's third box has it; null for none, or one not merged. */
-export function mergedFixOf(value: unknown): LearnMergedFix | null {
-  const fix = myFixOf(value);
-  if (fix?.state !== 'MERGED') return null;
-  return { ...fix, mastered: recordOrNull(value)?.mastered === true };
+export function mergedFixOf(fix: LearnMergedFixFieldsFragment | null | undefined): LearnMergedFixFieldsFragment | null {
+  const read = myFixOf(fix);
+  return fix && read?.state === 'MERGED' ? { ...read, mastered: fix.mastered } : null;
 }
 
-/** A lesson's personal side as the API answers it; null when there is none (Learn not open to the person). */
-export function lessonRealOf(value: unknown): LessonReal | null {
-  const raw = recordOrNull(value);
-  if (!raw) return null;
-  return { fix: myFixOf(raw.fix), fixAnIssue: issuesRowOf(raw.fixAnIssue) };
-}
-
-/** Rows of the person's list; null when it is not a list (Learn not open to them). */
-export function realRowsOf(value: unknown): IssuesRow[] | null {
-  const raw = recordOrNull(value);
-  if (!raw || !Array.isArray(raw.rows)) return null;
-  return raw.rows.map(issuesRowOf).filter((row): row is IssuesRow => row !== null);
-}
-
-/** Merged fixes as the API answers them; null when they are not. */
-export function fixesOf(value: unknown): LearnFixes | null {
-  const raw = recordOrNull(value);
-  if (!raw || !Array.isArray(raw.rows)) return null;
-  const rows = raw.rows.filter((row): row is LearnFixRow => {
-    const fix = recordOrNull(row);
-    return !!fix && !!nonBlankText(fix.repo) && numberOf(fix.number) !== null && !!nonBlankText(fix.title);
-  });
-  return { rows, total: Math.max(numberOf(raw.total) ?? 0, rows.length), next: nonBlankText(raw.next) };
+/** A lesson's personal side; null when there is none (Learn not open to the person). */
+export function lessonRealOf(read: LessonRealFieldsFragment | null | undefined): LessonRealFieldsFragment | null {
+  if (!read) return null;
+  return { fix: myFixOf(read.fix), fixAnIssue: read.fixAnIssue ? issuesRowOf(read.fixAnIssue) : null };
 }
 
 /** The email for a new issue on the person's list, as Learn home's issues read answers it; null when it does not. */
-export function homeIssuesEmailOf(issuesRead: unknown): { emailOn: boolean; emailTo: string | null } | null {
-  const list = recordOrNull(recordOrNull(issuesRead)?.issues);
-  if (!list || typeof list.emailOn !== 'boolean') return null;
-  return { emailOn: list.emailOn, emailTo: nonBlankText(list.emailTo) };
+export function homeIssuesEmailOf(
+  home: HomeIssuesQuery['learnHome'],
+): { emailOn: boolean; emailTo: string | null } | null {
+  return home?.issues ? { emailOn: home.issues.emailOn, emailTo: home.issues.emailTo || null } : null;
 }
 
 /** Where a fix stands for the third box; null for one that ended without a merge. */
@@ -186,40 +123,41 @@ export function homeFixStateOf(row: Pick<PullRequestListRow, 'group' | 'mark'>):
  * fit them; else, when the issues' read answered, none open (a box that answers nothing is that quiet box, never a
  * zero). None answered: no box, and the home is as it was. A fix row that has ended is left out of the rows.
  */
-export function homeRealOf(issuesRead: unknown, fixesRead: unknown, mergedRead: unknown = null): HomeReal {
-  const issuesHome = recordOrNull(issuesRead);
-  const fixesHome = recordOrNull(fixesRead);
-  const issuesBox = recordOrNull(issuesHome?.thirdBox);
-  const openIssues = countOf(issuesBox?.openIssues);
-  const fixBox = recordOrNull(fixesHome?.thirdBox);
-  const allFixes = (Array.isArray(fixesHome?.fixes) ? fixesHome.fixes : [])
+export function homeRealOf(
+  issuesHome: HomeIssuesQuery['learnHome'],
+  fixesHome: HomeFixesQuery['learnHome'],
+  mergedHome: HomeMergedQuery['learnHome'] = null,
+): HomeReal {
+  const openIssues = shownCountOf(issuesHome?.thirdBox?.openIssues);
+  const fixBox = fixesHome?.thirdBox;
+  const allFixes = (fixesHome?.fixes ?? [])
     .map(pullRequestRowOf)
     .filter((row): row is PullRequestListRow => row !== null);
   const needsYou =
-    (fixBox?.needsYou === true ? pullRequestRowOf(fixBox.fix) : null) ??
+    (fixBox?.needsYou ? pullRequestRowOf(fixBox.fix) : null) ??
     allFixes.find((row) => row.group === 'NEEDS_YOU') ??
     null;
   // The merged fix only while no read says a fix needs the person: the merged read must say so itself (`needsYou`
   // false), so a fixes' read that failed, or a needs-you fix that could not be read, never lets it take the box.
-  const mergedBox = recordOrNull(recordOrNull(mergedRead)?.thirdBox);
-  const merged =
-    needsYou || fixBox?.needsYou === true || mergedBox?.needsYou !== false ? null : mergedFixOf(mergedBox.merged);
+  const mergedBox = mergedHome?.thirdBox;
+  const merged = needsYou || fixBox?.needsYou || mergedBox?.needsYou !== false ? null : mergedFixOf(mergedBox.merged);
   const followed =
     needsYou ??
     allFixes.find((row) => row.group === 'IN_PROGRESS') ??
     allFixes.find((row) => homeFixStateOf(row) === 'merged') ??
     null;
   const state = followed ? homeFixStateOf(followed) : null;
-  const list = recordOrNull(issuesHome?.issues);
-  const issues = realRowsOf(list) ?? [];
+  const email = homeIssuesEmailOf(issuesHome);
   let box: HomeThirdBox | null = null;
   if (merged) box = { kind: 'merged', fix: merged };
   else if (followed && state) box = { kind: 'fix', row: followed, state, openIssues };
   else if (openIssues) box = { kind: 'issues', count: openIssues };
-  else if (issuesBox && list) {
-    box = { kind: 'none', emailOn: list.emailOn === true, emailTo: nonBlankText(list.emailTo) };
-  }
-  return { box, fixes: allFixes.filter((row) => row.group !== 'ENDED'), issues };
+  else if (issuesHome?.thirdBox && email) box = { kind: 'none', ...email };
+  return {
+    box,
+    fixes: allFixes.filter((row) => row.group !== 'ENDED'),
+    issues: issuesHome?.issues?.rows.map(issuesRowOf) ?? [],
+  };
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -341,7 +279,7 @@ export function fixBoxWordsOf(row: PullRequestListRow, state: HomeFixState): Fix
  * The third box with the person's fix merged in the last 7 days, as the board draws it: the lesson it made Mastered,
  * only when it did (and names it); else that the project has the fix.
  */
-export function mergedBoxWordsOf(fix: Pick<LearnMergedFix, 'mastered' | 'lesson'>): {
+export function mergedBoxWordsOf(fix: Pick<LearnMergedFixFieldsFragment, 'mastered' | 'lesson'>): {
   eyebrow: string;
   title: string;
   text: string;
@@ -382,8 +320,7 @@ export const COURSE_FIXES_SHOWN_FROM = 5;
 
 /** "212 real issues fixed" on a course's page: from five, else null. */
 export function courseFixesCountOf(issuesFixed: number | null | undefined): number | null {
-  const count = numberOf(issuesFixed);
-  return count !== null && count >= COURSE_FIXES_SHOWN_FROM ? Math.floor(count) : null;
+  return issuesFixed != null && issuesFixed >= COURSE_FIXES_SHOWN_FROM ? issuesFixed : null;
 }
 
 /** The landing's section shows from three merged fixes, and how many there are from five. */
@@ -391,7 +328,9 @@ export const LANDING_FIXES_SHOWN_FROM = 3;
 export const LANDING_FIXES_COUNT_FROM = 5;
 
 /** The landing's merged fixes: the three newest, or none with fewer; how many from five. */
-export function landingFixesOf(fixes: LearnFixes | null): { rows: LearnFixRow[]; total: number | null } | null {
+export function landingFixesOf(
+  fixes: LearnFixesFieldsFragment | null,
+): { rows: LearnFixRowFieldsFragment[]; total: number | null } | null {
   if (!fixes || fixes.rows.length < LANDING_FIXES_SHOWN_FROM) return null;
   return {
     rows: fixes.rows.slice(0, LANDING_FIXES_SHOWN_FROM),
@@ -404,7 +343,7 @@ export const LESSON_FIXES_SHOWN = 3;
 export const LESSON_ISSUES_SHOWN = 3;
 
 /** Where a person's fix that uses a lesson stands, as "In the real world" says it. */
-export function myFixWordsOf(fix: LearnMyFix): { pill: string; merged: boolean; text: string } {
+export function myFixWordsOf(fix: LearnMyFixFieldsFragment): { pill: string; merged: boolean; text: string } {
   if (fix.state === 'MERGED') {
     const merged = mergedOnOf(fix.at);
     return {
@@ -417,7 +356,7 @@ export function myFixWordsOf(fix: LearnMyFix): { pill: string; merged: boolean; 
     return {
       pill: 'pull request open',
       merged: false,
-      text: `You are using this lesson in a real fix. ${fix.number !== null ? `Pull request #${fix.number}` : 'Its pull request'} is waiting for a maintainer.`,
+      text: `You are using this lesson in a real fix. ${fix.number != null ? `Pull request #${fix.number}` : 'Its pull request'} is waiting for a maintainer.`,
     };
   }
   return {
@@ -431,7 +370,8 @@ export function myFixWordsOf(fix: LearnMyFix): { pill: string; merged: boolean; 
 export const FIX_ON_ITS_WAY_TAIL = 'It becomes Mastered when your fix is merged.';
 
 /** Whether the person has a fix of theirs for the lesson that is not merged yet. */
-export const fixOnItsWay = (fix: LearnMyFix | null | undefined): boolean => !!fix && fix.state !== 'MERGED';
+export const fixOnItsWay = (fix: LearnMyFixFieldsFragment | null | undefined): boolean =>
+  !!fix && fix.state !== 'MERGED';
 
 export const REAL_WORLD_WORDS = {
   title: 'In the real world',

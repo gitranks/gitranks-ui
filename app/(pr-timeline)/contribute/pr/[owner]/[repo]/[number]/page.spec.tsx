@@ -4,16 +4,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contributeFix, learnFix, learnFixClosed, learnFixOpen } from '@/lib/learn/__fixtures__/fix-page';
 import { mergedFix } from '@/lib/learn/__fixtures__/fix-share';
-import type { LearnFixPage } from '@/lib/learn/fix-page';
-import { fixCardUrlOf, type LearnFixCard } from '@/lib/learn/fix-share-card';
+import { fixCardUrlOf } from '@/lib/learn/fix-share-card';
+import type { LearnFixCardFieldsFragment, LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { learnTimeline, mergedTimeline, stoppedTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
 
 const { timeline, fix, page, helped } = vi.hoisted(() => ({
   timeline: vi.fn(async (): Promise<unknown> => null),
   fix: vi.fn(
-    async (_pr: unknown): Promise<{ fix: LearnFixCard | null; failed: boolean }> => ({ fix: null, failed: false }),
+    async (_pr: unknown): Promise<{ fix: LearnFixCardFieldsFragment | null; failed: boolean }> => ({
+      fix: null,
+      failed: false,
+    }),
   ),
-  page: vi.fn(async (_pr: unknown): Promise<LearnFixPage | null> => null),
+  page: vi.fn(async (_pr: unknown): Promise<LearnFixPageFieldsFragment | null> => null),
   helped: vi.fn(async (_pr: unknown): Promise<unknown> => null),
 }));
 vi.mock('server-only', () => ({}));
@@ -37,7 +40,12 @@ const { default: PrTimelinePage, generateMetadata } = await import('./page');
 
 const params = Promise.resolve({ owner: 'driftwood-js', repo: 'driftwood', number: '1419' });
 /** The fix of the timeline's own pull request. */
-const timelineFix: LearnFixCard = { ...mergedFix, repo: 'driftwood-js/driftwood', number: 1419, issueNumber: 871 };
+const timelineFix: LearnFixCardFieldsFragment = {
+  ...mergedFix,
+  repo: 'driftwood-js/driftwood',
+  number: 1419,
+  issueNumber: 871,
+};
 
 const drawn = async () => renderToStaticMarkup((await PrTimelinePage({ params } as never)) as ReactElement);
 const words = (html: string) =>

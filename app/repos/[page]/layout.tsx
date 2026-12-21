@@ -4,9 +4,9 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '../components/repo-ranking-header';
 import { Header } from '@/components/header/header';
 import { Page } from '@/components/page/page';
+import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { parsePageParam } from '@/utils/parse-page-param';
 import { getRepoRankingPath } from '@/utils/repo-paths';

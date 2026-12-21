@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 
-import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '../../app/profile/[login]/components/profile-card';
 import { NextTierThreshold } from './next-tier-threshold';
 import { NotAvailableCardContent } from './not-available-card-content';
 import { NotRankedCardContent } from './not-ranked-card-content';
@@ -8,6 +7,7 @@ import type { RankCardProps } from './rank-card.types';
 import { RankCardItem } from './rank-card-item';
 import { RankedCardContent } from './ranked-card-content';
 import { TierValue } from './tier-value';
+import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
 import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 
 export const RankCard: FC<RankCardProps> = (props) => {

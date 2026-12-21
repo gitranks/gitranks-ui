@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 
-import { packageRankingFirstOrder } from '@/app/packages/package-rankings';
-import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { SOCIAL_CARD_SIZE, socialCardPath } from '@/badge/v3/links';
 import { monthLong } from '@/lib/packages/downloads-month';
 import { packageMarkdownPath } from '@/lib/packages/package-markdown';
+import { packageRankingFirstOrder } from '@/lib/packages/package-rankings';
 import {
   DEFAULT_REGISTRY,
   downloadsCountOf,
@@ -14,6 +13,7 @@ import {
   registryHasDownloads,
   spelledNameOf,
 } from '@/lib/packages/registries';
+import { formatCount } from '@/lib/packages/used-by-summary';
 import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';

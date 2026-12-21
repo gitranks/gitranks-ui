@@ -2,7 +2,7 @@ import { EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
 import { SkillsNumbersBox } from './skills-numbers-box';
-import { MoreLink, ProfileSection } from '@/app/profile/[login]/components/profile-card';
+import { MoreLink, ProfileSection } from '@/components/shared/profile-card';
 import { skillsPath } from '@/lib/skills/paths';
 import type { SkillsNumbers, SkillsState } from '@/lib/skills/skills.types';
 import { shownFigures } from '@/lib/skills/skills-figures';

@@ -1,11 +1,11 @@
 import type { FC, ReactNode } from 'react';
 
 import { repoTierGoal } from '../utils/repo-tier';
-import { Eyebrow, MoreLink, ProfileCard } from '@/app/profile/[login]/components/profile-card';
 import { RankChart } from '@/components/rank-chart/rank-chart';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { repoTierLabel } from '@/components/repo-tier-chip/repo-tier-chip';
 import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
+import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';

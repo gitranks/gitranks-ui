@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { type QuestionItem, QuestionsBlock } from './questions-block';
+import { QuestionsBlock } from './questions-block';
+import type { QuestionItem } from '@/lib/seo/question-item';
 
 const ITEMS: QuestionItem[] = [
   { question: 'Does it cost anything?', answer: 'It is free.' },

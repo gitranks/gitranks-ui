@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { packageRankingFirstOrder } from './package-rankings';
+import { packageRankingFirstOrder } from '@/lib/packages/package-rankings';
 import { DEFAULT_REGISTRY } from '@/lib/packages/registries';
 import { packageRankingPath } from '@/utils/package-paths';
 

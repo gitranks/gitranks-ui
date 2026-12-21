@@ -1,7 +1,7 @@
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { Eyebrow, ProfileCard, ProfileCardContent } from '../../components/profile-card';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
+import { Eyebrow, ProfileCard, ProfileCardContent } from '@/components/shared/profile-card';
 import { cn } from '@/lib/utils';
 
 type ProfileChartDataSlotProps = {

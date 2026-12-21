@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-import { PRIVACY_COPY as COPY } from '@/app/profile/[login]/privacy/components/privacy-copy';
 import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
 import { CONTACT_EMAIL } from '@/lib/legal';
+import { PRIVACY_COPY as COPY } from '@/lib/profile/privacy-copy';
 
 export const metadata: Metadata = { title: 'Data removed', robots: { index: false, follow: false } };
 

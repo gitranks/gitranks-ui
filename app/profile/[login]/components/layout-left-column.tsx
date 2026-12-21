@@ -6,9 +6,12 @@ import { FaGithub } from 'react-icons/fa';
 
 import { getSocialIcon } from '../utils/get-social-icon';
 import { FetchUserButtonForProfilePage } from './fetch-user-button';
-import { Eyebrow } from './profile-card';
-import { ProfileListItem } from './profile-list-item';
 import { ProfileLocation } from './profile-location';
+import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
+import { LinkPendingStatus } from '@/components/navigation-progress/navigation-progress';
+import { ShareProfile } from '@/components/profile-share/share-profile';
+import { Eyebrow } from '@/components/shared/profile-card';
+import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {
   ActionRow,
   ActionsContainer,
@@ -18,10 +21,7 @@ import {
   LeftColumnContainer,
   NameContainer,
   PageContainer,
-} from './profile-page-backbone';
-import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
-import { LinkPendingStatus } from '@/components/navigation-progress/navigation-progress';
-import { ShareProfile } from '@/components/profile-share/share-profile';
+} from '@/components/shared/profile-page-backbone';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';

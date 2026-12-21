@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
 import { RANK_NAME } from '@/badge/badge.consts';
+import type { SummaryPart } from '@/lib/text/summary-part';
 import { UserRankProp } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
@@ -17,9 +18,6 @@ export type Ranks = {
 
 /** How many profiles a ranking holds, as the tiers report it. */
 export type RankedCounts = { sUsers?: number | null; cUsers?: number | null; fUsers?: number | null } | null;
-
-/** Text, or a link whose `title` names the ranking it leads to. */
-export type SummaryPart = string | { text: string; href: Route; title?: string };
 
 export type ProfileSummaryInput = {
   login: string;

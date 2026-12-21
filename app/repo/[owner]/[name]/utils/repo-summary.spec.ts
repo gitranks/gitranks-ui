@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildRepoSummary, type RepoSummaryInput } from './repo-summary';
-import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
+import type { SummaryPart } from '@/lib/text/summary-part';
 
 const summaryToText = (parts: SummaryPart[]) =>
   parts.map((part) => (typeof part === 'string' ? part : part.text)).join('');

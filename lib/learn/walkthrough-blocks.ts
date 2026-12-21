@@ -1,6 +1,7 @@
 import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 import type { LessonBlock, LessonDiagramTone } from '@/lib/workspace/blocks/block.types';
 
+/** A whole number, zero or more; null for anything else. */
 export const countOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
 

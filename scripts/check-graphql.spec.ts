@@ -128,13 +128,13 @@ describe('check-graphql: the .gql files', () => {
     ]);
   });
 
-  it('fails what the schema refuses, the rules codegen skips included, and names the file and line', () => {
+  it('fails what the schema refuses, the rules codegen skips included, and names the file, the line and the operation', () => {
     const text = 'query A($unused: Int) {\n  a\n  nope\n  repo @nope {\n    id\n  }\n}\nfragment F on Repo { id }';
     expect(operationProblems({ 'lib/a/graphql/a.gql': text }, SCHEMA).sort()).toEqual([
-      'lib/a/graphql/a.gql:1: Variable "$unused" is never used in operation "A".',
-      'lib/a/graphql/a.gql:3: Cannot query field "nope" on type "Query".',
-      'lib/a/graphql/a.gql:4: Unknown directive "@nope".',
-      'lib/a/graphql/a.gql:8: Fragment "F" is never used.',
+      'lib/a/graphql/a.gql:1, A: Variable "$unused" is never used in operation "A".',
+      'lib/a/graphql/a.gql:3, A: Cannot query field "nope" on type "Query".',
+      'lib/a/graphql/a.gql:4, A: Unknown directive "@nope".',
+      'lib/a/graphql/a.gql:8, F: Fragment "F" is never used.',
     ]);
   });
 

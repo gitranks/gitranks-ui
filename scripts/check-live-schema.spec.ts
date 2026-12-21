@@ -1,0 +1,198 @@
+// @vitest-environment node
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { buildSchema, graphqlSync } from 'graphql';
+import jwt from 'jsonwebtoken';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ATTEMPTS, operationFiles, run } from './check-live-schema.mjs';
+
+const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const KEY = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
+const FILES: Record<string, string> = { '/s/key': `${KEY}\n`, '/s/kid': 'gitranks-ui-1\n', '/s/empty': '\n' };
+const DEPLOY = {
+  URI_GITRANKS: 'https://api.test',
+  JWT_SIGNING_KEY_FILE: '/s/key',
+  JWT_SIGNING_KID_FILE: '/s/kid',
+  CF_BUILD_BYPASS_TOKEN: 'bypass-value',
+};
+
+const root = mkdtempSync(join(tmpdir(), 'live-schema-'));
+mkdirSync(join(root, 'lib/a/graphql'), { recursive: true });
+mkdirSync(join(root, 'graphql'));
+writeFileSync(
+  join(root, 'lib/a/graphql/a.gql'),
+  'query RepoStars($id: ID!) {\n  repo(id: $id, old: 1) {\n    stars\n  }\n}\n',
+);
+writeFileSync(join(root, 'graphql/b.gql'), 'query RepoName {\n  repo(id: "1") {\n    name\n  }\n}\n');
+writeFileSync(join(root, 'graphql/b.ts'), 'nothing');
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+const API = 'type Query { repo(id: ID!, old: Int @deprecated): Repo } type Repo { name: String stars: Int }';
+/** An API of a schema, answering what it is asked. */
+const answering = (sdl: string) =>
+  vi.fn(async (_url: string, init: { body: string }) =>
+    Response.json(graphqlSync({ schema: buildSchema(sdl), source: JSON.parse(init.body).query })),
+  );
+
+const said: string[] = [];
+const waits: number[] = [];
+beforeEach(() => {
+  said.length = 0;
+  waits.length = 0;
+});
+const check = (fetch: unknown, env: Record<string, string | undefined> = DEPLOY, from = root) =>
+  run({
+    env,
+    root: from,
+    fetch: fetch as typeof globalThis.fetch,
+    wait: async (ms: number) => void waits.push(ms),
+    read: (path: string) => {
+      if (!(path in FILES)) throw new Error(`ENOENT ${path}`);
+      return FILES[path];
+    },
+    say: (line: string) => said.push(line),
+    fail: (line: string) => said.push(line),
+  });
+
+describe('check-live-schema', () => {
+  it('passes when every operation fits, a deprecated argument among them', async () => {
+    const api = answering(API);
+    expect(await check(api)).toBe(0);
+    expect(said).toEqual(['check-live-schema: 2 .gql files fit the running API']);
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks as the server signs its calls, for the schema alone', async () => {
+    const api = answering(API);
+    await check(api);
+    const [url, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = init.headers as Record<string, string>;
+    expect(url).toBe('https://api.test/graphql');
+    expect(init.redirect).toBe('error');
+    expect(Object.keys(JSON.parse(init.body as string)).sort()).toEqual(['operationName', 'query']);
+    expect(headers['x-gitranks-build']).toBe('bypass-value');
+    const token = jwt.verify(headers.Authorization.replace('Bearer ', ''), publicKey, {
+      algorithms: ['ES256'],
+      complete: true,
+    });
+    const claims = token.payload as jwt.JwtPayload;
+    expect(token.header.kid).toBe('gitranks-ui-1');
+    expect(claims).toMatchObject({ surface: 'schema', iss: 'gitranks-ui', aud: 'gitranks' });
+    expect((claims.exp ?? 0) - (claims.iat ?? 0)).toBeLessThanOrEqual(300);
+  });
+
+  it('stops the build at a field the API does not have, naming the file, the line, the operation and the field', async () => {
+    expect(await check(answering(API.replace(' stars: Int', '')))).toBe(1);
+    expect(said).toEqual([
+      'check-live-schema: lib/a/graphql/a.gql:3, RepoStars: Cannot query field "stars" on type "Repo".',
+      'check-live-schema: 1 problem: the running API does not serve what the site asks',
+    ]);
+  });
+
+  it('skips and says so in a build that names no key, and asks nothing', async () => {
+    const api = answering(API);
+    expect(await check(api, { URI_GITRANKS: 'https://api.test' })).toBe(0);
+    expect(said).toEqual([
+      'check-live-schema: skipped, not a deploy build: no operation was checked against the running API',
+    ]);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['one file named without the other', { JWT_SIGNING_KID_FILE: undefined }, 'JWT_SIGNING_KID_FILE is not set'],
+    [
+      'a file that is not there',
+      { JWT_SIGNING_KEY_FILE: '/s/none' },
+      'the file JWT_SIGNING_KEY_FILE names cannot be read',
+    ],
+    ['an empty file', { JWT_SIGNING_KID_FILE: '/s/empty' }, 'the file JWT_SIGNING_KID_FILE names is empty'],
+    [
+      'a value that is no key',
+      { JWT_SIGNING_KEY_FILE: '/s/kid' },
+      'the request could not be signed with the values given',
+    ],
+    ['no API address', { URI_GITRANKS: undefined }, 'URI_GITRANKS is not set'],
+  ])('stops a deploy build with %s, and asks nothing', async (_name, env, reason) => {
+    const api = answering(API);
+    expect(await check(api, { ...DEPLOY, ...env })).toBe(2);
+    expect(said).toEqual([
+      `check-live-schema: could not read the running API's schema: ${reason}. No operation was checked.`,
+    ]);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  const refused = { errors: [{ message: 'no', extensions: { code: 'BAD', validationErrorCode: 'NOT_ALLOWED' } }] };
+  it.each([
+    ['refuses', () => Response.json(refused, { status: 400 }), 'the API answered 400 with no schema (NOT_ALLOWED)'],
+    [
+      'answers a page',
+      () => new Response('<html>at https://api.test', { status: 403 }),
+      'the API answered 403, not JSON',
+    ],
+    [
+      'answers an odd code',
+      () => Response.json({ errors: [{ extensions: { code: 'at https://api.test' } }] }),
+      'the API answered 200 with no schema',
+    ],
+    [
+      'answers half a schema',
+      () => Response.json({ data: { __schema: { types: [] } } }),
+      'the API answered a schema that does not build',
+    ],
+  ])('says it could not read the schema when the API %s, once, and stops the build', async (_name, answer, reason) => {
+    const api = vi.fn(async () => answer());
+    expect(await check(api)).toBe(2);
+    expect(said).toEqual([
+      `check-live-schema: could not read the running API's schema: ${reason}. No operation was checked.`,
+    ]);
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again after a gateway answer or a dropped connection', async () => {
+    const api = answering(API)
+      .mockResolvedValueOnce(new Response('', { status: 502 }))
+      .mockRejectedValueOnce(new TypeError('fetch failed'));
+    expect(await check(api)).toBe(0);
+    expect(waits).toEqual([1000, 2000]);
+  });
+
+  it.each([
+    [
+      'the network fails',
+      Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND', message: 'getaddrinfo api.test' } }),
+      'the API did not answer (ENOTFOUND)',
+    ],
+    ['it hangs', new DOMException('late', 'TimeoutError'), 'the API did not answer in time'],
+  ])('gives up when %s each time, says so with no address, and stops the build', async (_name, error, reason) => {
+    const api = vi.fn(async () => Promise.reject(error));
+    expect(await check(api)).toBe(2);
+    expect(api).toHaveBeenCalledTimes(ATTEMPTS);
+    expect(said).toEqual([
+      `check-live-schema: could not read the running API's schema: ${reason}. No operation was checked.`,
+    ]);
+  });
+
+  it('never prints the key, a token or the address', async () => {
+    for (const api of [answering(API), answering('type Query { a: Int }'), vi.fn(async () => new Response('x'))]) {
+      await check(api);
+    }
+    expect(said.join('\n')).not.toMatch(new RegExp(`${KEY.slice(0, 12)}|eyJ|api\\.test|bypass-value`));
+  });
+
+  it('does not pass with nothing to check', async () => {
+    const empty = join(root, 'graphql/none');
+    mkdirSync(empty, { recursive: true });
+    expect(await check(answering(API), DEPLOY, empty)).toBe(1);
+    expect(said).toEqual(['check-live-schema: found no .gql file: nothing was checked']);
+  });
+
+  it("finds this repository's operations", () => {
+    const paths = Object.keys(operationFiles(process.cwd()));
+    expect(paths.length).toBeGreaterThan(30);
+    expect(paths.every((path) => /^(?:graphql|lib)\/.*\.gql$/.test(path))).toBe(true);
+  });
+});

@@ -6,7 +6,8 @@ import {
   RanksAreNotAvailableError,
   TiersAreNotAvailableError,
 } from './badge.errors';
-import type { BadgeFetchedData, BadgeV2Params } from './badge.types';
+import type { BadgeFetchedData } from './badge.types';
+import type { BadgeV2Params } from './badge.zod';
 import { BADGE_META_TO_LOAD_TIERS, BADGE_TYPES_TO_LOAD_TIERS } from './templates/inline/inline.consts';
 import { getLatestSnapshot } from './utils/get-latest-snapshot';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

@@ -3,17 +3,17 @@
 import { Loader2, Search } from 'lucide-react';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 
-import { fetchEntityFacts } from '../hooks/use-entity-facts';
 import { entityName } from '../utils/badge-options';
-import { anyPackageRefOf, entityLabel, searchLookups } from '../utils/builder-state';
 import { FORMAT_NAMES } from '../utils/builder-view';
 import { EntityAvatar, kindLabelOf } from './entity-chip';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts, PackageFacts } from '@/badge/v3/facts';
 import { formatCompact } from '@/badge/v3/format';
 import type { EntityKind } from '@/badge/v3/types';
+import { fetchEntityFacts } from '@/components/badge/use-entity-facts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { anyPackageRefOf, entityLabel, searchLookups } from '@/lib/badge/builder-state';
 import { monthShort } from '@/lib/packages/downloads-month';
 import {
   anyRegistryPackageText,

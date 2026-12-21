@@ -1,4 +1,3 @@
-import type { LandingPackages, LandingRegistry } from '../packages-section';
 import {
   dependentsRanking,
   dependentsStarsRanking,
@@ -7,6 +6,7 @@ import {
   packageRankingFacts,
   packageRankingFactsNoDownloads,
 } from '@/app/packages/__fixtures__/package-rankings';
+import type { LandingPackages, LandingRegistry } from '@/lib/home/landing-packages';
 
 /** npm's boards: the ranking fixtures' first five rows of each ranking, downloads by November 2026. */
 export const landingNpm: LandingRegistry = {

@@ -5,7 +5,7 @@ import { cacheLife } from 'next/cache';
 import { GalleryScreen } from './components/gallery-screen';
 import { galleryTiles } from './components/gallery-section';
 import { GALLERY_SECTIONS } from './gallery-badges';
-import { fetchShowcaseNames, loadShowcase } from './gallery-showcase';
+import { fetchShowcaseNames, loadShowcase } from '@/lib/badge/gallery-showcase';
 
 export default async function BadgeGallery() {
   const { names, ok: namesOk } = await fetchShowcaseNames();

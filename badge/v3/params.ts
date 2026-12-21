@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import type { BadgeDefinition, ExtraKey } from './catalogue';
+import type { BadgeDefinition, BadgeParams, ExtraKey } from './catalogue.types';
 import { CONTRIBUTOR_KEYS, DEFAULT_CONTRIBUTOR_VALUE } from './contributors';
-import type { By, ContributorKey, Scheme, Scope, Theme, WallOrder } from './types';
+import type { Scheme } from './types';
 
 /** Custom label text is cut to this many characters. */
 export const LABEL_MAX_LENGTH = 40;
@@ -39,27 +39,6 @@ export const BadgeQuerySchema = z
   });
 
 export type BadgeQuery = z.infer<typeof BadgeQuerySchema>;
-
-export type BadgeParams = {
-  /** The extra to show; `null` for none. */
-  extra: ExtraKey | null;
-  value: ContributorKey;
-  logo: boolean;
-  scheme: Scheme;
-  /** Picked colours, both or neither. */
-  colors: { left: string; right: string } | null;
-  /** Pins one drawing of an Auto badge. */
-  theme: Theme | null;
-  /** Custom label text, trimmed and cut. */
-  label: string | null;
-  by: By;
-  scope: Scope;
-  language: string | null;
-  size: 'social' | null;
-  order: WallOrder;
-  rows: number;
-  tiers: boolean;
-};
 
 export class BadgeParamsError extends Error {
   constructor(message: string) {

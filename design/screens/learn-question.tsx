@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { AnswerPart, type AnswerPartPlace } from '@/components/workspace/question/answer-part';
+import { AnswerPart } from '@/components/workspace/question/answer-part';
 import { QuestionPart } from '@/components/workspace/question/question-part';
 import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import {
@@ -14,6 +14,7 @@ import {
   pickLineQuestion,
   pickOneQuestion,
 } from '@/lib/workspace/__fixtures__/learn-question';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
 import { codeOf, type LearnQuestion, verdictOf } from '@/lib/workspace/learn-question';
 
@@ -98,10 +99,15 @@ export const LEARN_QUESTION_SCREEN: Screen = {
   route: '/learn/lessons/big-o',
   sources: [
     'components/workspace/question/answer-part.tsx',
+    'components/workspace/question/answer-body.tsx',
+    'components/workspace/question/option-mark.tsx',
+    'components/workspace/question/order-list.tsx',
+    'components/workspace/question/answer-status.tsx',
     'components/workspace/question/question-part.tsx',
     'components/workspace/question/kbd.tsx',
     'components/workspace/kbd.tsx',
     'components/workspace/question/use-learn-answer.ts',
+    'lib/workspace/answer-part.ts',
     'lib/workspace/learn-question.ts',
     'lib/workspace/learn-answer.ts',
   ],

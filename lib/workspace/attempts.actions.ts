@@ -2,6 +2,7 @@
 
 import { revalidateTag } from 'next/cache';
 
+import type { ContributePrNoteFieldsFragment } from './graphql/maintainer.generated';
 import { run } from '@/lib/workspace/action-run';
 import { PR_BODY_MAX, PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
 import {
@@ -9,15 +10,15 @@ import {
   ApproveAttemptWithTimelineDocument,
   DiscardAttemptDocument,
   FixContributePullRequestDocument,
-  HideContributePrNoteDocument,
   RetryAttemptDocument,
   VetoAutopilotDocument,
 } from '@/lib/workspace/contribute.documents';
-import type { ContributeAttempt, ContributePrNote } from '@/lib/workspace/contribute.types';
+import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
 import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
 import { SetPrTimelineDocument } from '@/lib/workspace/graphql/attempt.generated';
+import { HideContributePrNoteDocument } from '@/lib/workspace/graphql/maintainer.generated';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import {
   type ContributeConventionsFields,
@@ -165,7 +166,7 @@ export async function sendBackToAgent(
 export async function hidePrNote(
   feedbackId: string,
   hidden: boolean,
-): Promise<ContributeActionResult<ContributePrNote>> {
+): Promise<ContributeActionResult<ContributePrNoteFieldsFragment>> {
   const id = objectIdOf(feedbackId);
   if (!id) return { ok: false, error: 'INVALID' };
   return run(

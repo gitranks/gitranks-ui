@@ -36,10 +36,10 @@ import {
   prViewer,
 } from '@/lib/workspace/__fixtures__/maintainers';
 import type {
-  ContributeMaintainerFacts,
-  ContributeOptOutResult,
-  ContributePrViewer,
-} from '@/lib/workspace/contribute.types';
+  ContributeMaintainerFactsFieldsFragment,
+  ContributeOptOutResultFieldsFragment,
+  ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 
 const text = (html: string) =>
   html
@@ -62,7 +62,7 @@ const REPOS = [
 
 const panel = (view: MaintainerReposView) =>
   renderToStaticMarkup(<MaintainerReposPanel view={view} orgAccessUrl={ORG_URL} />);
-const page = (facts: ContributeMaintainerFacts | null = maintainerFacts(), badgeRepo?: string) =>
+const page = (facts: ContributeMaintainerFactsFieldsFragment | null = maintainerFacts(), badgeRepo?: string) =>
   renderToStaticMarkup(<MaintainersScreen facts={facts} repos={null} badgeRepo={badgeRepo} />);
 
 describe('the maintainers page', () => {
@@ -359,7 +359,7 @@ describe('the maintainers page', () => {
 });
 
 describe('the results of a change', () => {
-  const results: ContributeOptOutResult[] = [
+  const results: ContributeOptOutResultFieldsFragment[] = [
     {
       repoId: 'R_1',
       nameWithOwner: 'driftwood-js/driftwood',
@@ -386,7 +386,7 @@ describe('the report pages', () => {
   const FROM = { from: prCard().attemptId };
   const screen = (read: PrReportRead | null, flow: 'report' | 'helped' = 'report', target: object | null = FROM) =>
     renderToStaticMarkup(<PrFeedbackScreen target={target as never} flow={flow} read={read} orgAccessUrl={ORG_URL} />);
-  const found = (viewer: Partial<ContributePrViewer> = {}, flow: 'report' | 'helped' = 'report') =>
+  const found = (viewer: Partial<ContributePrViewerFieldsFragment> = {}, flow: 'report' | 'helped' = 'report') =>
     screen({ state: 'found', card: prCard(), viewer: prViewer(viewer) }, flow);
 
   it('asks for the sign-in first, coming back to the same PR and flow', () => {

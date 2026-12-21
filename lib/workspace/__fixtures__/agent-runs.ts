@@ -1,10 +1,13 @@
-import type { ContributeActivity, ContributeAgentRun } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeActivityFieldsFragment,
+  ContributeAgentRunFieldsFragment,
+} from '@/lib/workspace/graphql/activity.generated';
 
 /** The user's agent runs as the activity read answers them, one of each kind of row. */
 
 export const RUNS_READ_AT = '2026-10-31T12:00:00.000Z';
 
-export const runOf = (fields: Partial<ContributeAgentRun> = {}): ContributeAgentRun => ({
+export const runOf = (fields: Partial<ContributeAgentRunFieldsFragment> = {}): ContributeAgentRunFieldsFragment => ({
   attemptId: 'att_working',
   nameWithOwner: 'acme/widgets',
   number: 42,
@@ -78,7 +81,7 @@ export const READY = runOf({
   latestEvent: { state: 'REVIEW', detail: null, at: '2026-10-31T11:58:00.000Z' },
 });
 
-export const activityOf = (...runs: ContributeAgentRun[]): ContributeActivity => ({
+export const activityOf = (...runs: ContributeAgentRunFieldsFragment[]): ContributeActivityFieldsFragment => ({
   items: [],
   runs,
   readAt: RUNS_READ_AT,

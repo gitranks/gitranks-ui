@@ -2,10 +2,10 @@ import { CARD, Mark, SMALL } from './section';
 import { Card } from '@/components/ui/card';
 import { pluralRaw } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
-import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
+import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 
 /** Our limits, from the numbers Contribute enforces: never typed here. */
-export function LimitTiles({ facts }: { facts: ContributeMaintainerFacts }) {
+export function LimitTiles({ facts }: { facts: ContributeMaintainerFactsFieldsFragment }) {
   const tiles = [
     {
       count: facts.attemptsPerRepo,

@@ -1,11 +1,11 @@
 import type {
-  ContributeSet,
-  ContributeSetRepo,
-  ContributeStackResolve,
-  ContributeStackTarget,
-} from '@/lib/workspace/contribute.types';
+  ContributeSetFieldsFragment,
+  ContributeSetRepoFieldsFragment,
+  ContributeStackResolveFieldsFragment,
+  ContributeStackTargetFieldsFragment,
+} from '@/lib/workspace/graphql/set.generated';
 
-export const setRepo = (patch: Partial<ContributeSetRepo> = {}): ContributeSetRepo => ({
+export const setRepo = (patch: Partial<ContributeSetRepoFieldsFragment> = {}): ContributeSetRepoFieldsFragment => ({
   repositoryId: `R_${patch.nameWithOwner ?? 'octocat/hello'}`,
   nameWithOwner: 'octocat/hello',
   stars: 1300,
@@ -17,15 +17,23 @@ export const setRepo = (patch: Partial<ContributeSetRepo> = {}): ContributeSetRe
   ...patch,
 });
 
-export const target = (patch: Partial<ContributeStackTarget> = {}): ContributeStackTarget => ({
-  ...setRepo({ via: { kind: 'REPO', login: null } }),
+export const target = (
+  patch: Partial<ContributeStackTargetFieldsFragment> = {},
+): ContributeStackTargetFieldsFragment => ({
+  nameWithOwner: 'octocat/hello',
+  stars: 1300,
+  language: 'JS_TS',
+  via: { kind: 'REPO', login: null },
+  addedAt: '2026-10-20T09:00:00.000Z',
+  status: 'ACTIVE',
+  reasons: [],
   usage: 1,
   packages: [],
   ...patch,
   repositoryId: `T_${patch.nameWithOwner ?? 'octocat/lib'}`,
 });
 
-const LIMITS: ContributeSet['limits'] = {
+const LIMITS: ContributeSetFieldsFragment['limits'] = {
   sources: 50,
   repos: 50,
   targets: 50,
@@ -37,7 +45,7 @@ const LIMITS: ContributeSet['limits'] = {
 };
 
 /** Fifty libraries, most used first, then two in a language not supported yet. */
-const targets: ContributeStackTarget[] = [
+const targets: ContributeStackTargetFieldsFragment[] = [
   target({
     nameWithOwner: 'facebook/react',
     usage: 12,
@@ -59,7 +67,9 @@ const targets: ContributeStackTarget[] = [
   target({ nameWithOwner: 'google/guava', usage: 2, stars: 50000, language: null, status: 'UNSUPPORTED' }),
 ];
 
-export const resolve = (patch: Partial<ContributeStackResolve> = {}): ContributeStackResolve => ({
+export const resolve = (
+  patch: Partial<ContributeStackResolveFieldsFragment> = {},
+): ContributeStackResolveFieldsFragment => ({
   state: 'READY',
   startedAt: '2026-10-28T11:55:00.000Z',
   endedAt: '2026-10-28T11:56:00.000Z',
@@ -73,7 +83,7 @@ export const resolve = (patch: Partial<ContributeStackResolve> = {}): Contribute
   ...patch,
 });
 
-const sources: ContributeSetRepo[] = [
+const sources: ContributeSetRepoFieldsFragment[] = [
   setRepo({ nameWithOwner: 'octocat/resize-detector', stars: 1300 }),
   setRepo({ nameWithOwner: 'octocat/site', stars: 12, status: 'CHECKING' }),
   setRepo({
@@ -85,7 +95,7 @@ const sources: ContributeSetRepo[] = [
 ];
 
 /** Support my stack: three sources, fifty libraries, waiting on nothing. */
-export const stackSet = (patch: Partial<ContributeSet> = {}): ContributeSet => ({
+export const stackSet = (patch: Partial<ContributeSetFieldsFragment> = {}): ContributeSetFieldsFragment => ({
   mode: 'STACK',
   stack: { sources, count: sources.length, fallback: 'THEN_ALL', resolve: resolve() },
   repos: { repos: [], count: 0, fallback: 'THEN_ALL' },
@@ -100,7 +110,7 @@ export const stackSet = (patch: Partial<ContributeSet> = {}): ContributeSet => (
 });
 
 /** Fifty repos: two from vercel just now, a failed and many from nodejs, a greyed one added on its own. */
-const fullRepos: ContributeSetRepo[] = [
+const fullRepos: ContributeSetRepoFieldsFragment[] = [
   setRepo({
     nameWithOwner: 'vercel/next.js',
     stars: 131000,
@@ -141,7 +151,7 @@ const fullRepos: ContributeSetRepo[] = [
 ];
 
 /** Support these repos: the list full at 50, only these. */
-export const fullReposSet = (patch: Partial<ContributeSet> = {}): ContributeSet =>
+export const fullReposSet = (patch: Partial<ContributeSetFieldsFragment> = {}): ContributeSetFieldsFragment =>
   stackSet({
     mode: 'REPOS',
     repos: { repos: fullRepos, count: 50, fallback: 'SET_ONLY' },
@@ -149,7 +159,7 @@ export const fullReposSet = (patch: Partial<ContributeSet> = {}): ContributeSet 
   });
 
 /** Support these repos: twelve repos, three still read for the first time, only these. */
-export const smallReposSet = (patch: Partial<ContributeSet> = {}): ContributeSet => {
+export const smallReposSet = (patch: Partial<ContributeSetFieldsFragment> = {}): ContributeSetFieldsFragment => {
   const repos = Array.from({ length: 12 }, (_, index) =>
     setRepo({
       nameWithOwner: `acme/repo-${index}`,

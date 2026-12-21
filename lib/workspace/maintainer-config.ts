@@ -1,4 +1,7 @@
-import type { ContributeConfigKey, ContributeMaintainerFacts } from './contribute.types';
+import type {
+  ContributeConfigKeyFieldsFragment,
+  ContributeMaintainerFactsFieldsFragment,
+} from './graphql/maintainer.generated';
 
 /** The file maintainers set their rules in. */
 export const CONFIG_FILE = '.github/gitranks.yml';
@@ -36,7 +39,7 @@ const KIND_VALUES: Record<string, string> = {
   contact: 'maintainers@example.org',
 };
 
-function exampleOf(key: ContributeConfigKey): ConfigExampleLine {
+function exampleOf(key: ContributeConfigKeyFieldsFragment): ConfigExampleLine {
   const known = EXAMPLES[key.key];
   if (key.kind === 'int') {
     const wanted = Number(known?.value ?? key.min ?? 1);
@@ -47,8 +50,9 @@ function exampleOf(key: ContributeConfigKey): ConfigExampleLine {
 }
 
 /** The keys Contribute enforces now: the only ones the page shows, never how many there are. */
-export const liveKeysOf = (facts: Pick<ContributeMaintainerFacts, 'configKeys'> | null): ContributeConfigKey[] =>
-  facts?.configKeys.filter(({ live }) => live) ?? [];
+export const liveKeysOf = (
+  facts: Pick<ContributeMaintainerFactsFieldsFragment, 'configKeys'> | null,
+): ContributeConfigKeyFieldsFragment[] => facts?.configKeys.filter(({ live }) => live) ?? [];
 
 /**
  * The keys that say which product may come in, not how: `contribute` has its own line under "Rather we stay away?",
@@ -60,7 +64,7 @@ const SWITCH_KEYS = new Set(['contribute', 'learn']);
  * The example file the page shows: the live rules alone, with a value of the right kind. With no live rule it shows
  * `contribute`, the key every repo can set.
  */
-export function configExampleOf(keys: ContributeConfigKey[]): ConfigExampleLine[] {
+export function configExampleOf(keys: ContributeConfigKeyFieldsFragment[]): ConfigExampleLine[] {
   const rules = keys.filter(({ key }) => !SWITCH_KEYS.has(key));
   if (rules.length) return rules.map(exampleOf);
   const contribute = keys.filter(({ key }) => key === 'contribute');
@@ -68,7 +72,7 @@ export function configExampleOf(keys: ContributeConfigKey[]): ConfigExampleLine[
 }
 
 /** What the live keys let a maintainer do, in a line; null when only `contribute` is live. */
-export function configAbilitiesOf(keys: ContributeConfigKey[]): string | null {
+export function configAbilitiesOf(keys: ContributeConfigKeyFieldsFragment[]): string | null {
   const live = new Set(keys.map(({ key }) => key));
   const has = (...names: string[]) => names.some((name) => live.has(name));
   const phrases = [
@@ -84,4 +88,4 @@ export function configAbilitiesOf(keys: ContributeConfigKey[]): string | null {
 }
 
 /** Whether a live key can also be set on the page, after signing in. */
-export const anyPageKey = (keys: ContributeConfigKey[]) => keys.some(({ page }) => page);
+export const anyPageKey = (keys: ContributeConfigKeyFieldsFragment[]) => keys.some(({ page }) => page);

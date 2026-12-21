@@ -1,8 +1,8 @@
 import { AGENT_PROMPT_ANCHOR, askAgentTitleOf } from '@/lib/contribute/agent-prompt';
 import { dayMonthOf } from '@/lib/contribute/landing-proof';
 import { pluralToLocale } from '@/lib/text/words';
-import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
 import { usd } from '@/lib/workspace/format';
+import type { ContributeAgentRunFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { type KeyNotice, keyNoticeWordsOf } from '@/lib/workspace/notice-words';
 import { KEY_REPLACE_PATH, pullRequestByAttemptPath, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
@@ -46,7 +46,7 @@ export type HomeAgentRead = {
   /** The runs, live; null when the activity could not be read. */
   runs:
     | readonly Pick<
-        ContributeAgentRun,
+        ContributeAgentRunFieldsFragment,
         | 'attemptId'
         | 'phase'
         | 'kind'

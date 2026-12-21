@@ -20,7 +20,10 @@ import {
   prViewer,
 } from '@/lib/workspace/__fixtures__/maintainers';
 import { maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
-import type { ContributeMaintainerFacts, ContributePrCard } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import type { PrFeedbackFlow } from '@/lib/workspace/pr-feedback';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 
@@ -39,7 +42,11 @@ const maintainersPage = (
     shown = false,
     from = null,
     facts = maintainerFacts(),
-  }: { shown?: boolean; from?: ContributePrCard | null; facts?: ContributeMaintainerFacts } = {},
+  }: {
+    shown?: boolean;
+    from?: ContributePrCardFieldsFragment | null;
+    facts?: ContributeMaintainerFactsFieldsFragment;
+  } = {},
 ) => (
   <>
     <Header section="contribute" />

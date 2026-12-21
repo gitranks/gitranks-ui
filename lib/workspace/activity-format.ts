@@ -1,4 +1,7 @@
-import type { ContributeActivity, ContributeActivityItem } from './contribute.types';
+import type {
+  ContributeActivityFieldsFragment,
+  ContributeActivityItemFieldsFragment,
+} from './graphql/activity.generated';
 import type { ContributeActivityRepoStage, ContributeActivityTab } from '@/types/generated/graphql';
 
 /**
@@ -14,7 +17,7 @@ export function activityTabsOf(pathname: string): ContributeActivityTab[] {
 
 /** The items any of `tabs` shows, each once, in the activity's order. */
 export const itemsOn = (
-  activity: ContributeActivity | null,
+  activity: ContributeActivityFieldsFragment | null,
   tabs: ContributeActivityTab | readonly ContributeActivityTab[] | null,
 ) => {
   const on: readonly ContributeActivityTab[] = tabs === null ? [] : typeof tabs === 'string' ? [tabs] : tabs;
@@ -22,16 +25,16 @@ export const itemsOn = (
 };
 
 /** Items that only wait (nothing moves until a slot frees or the key works again): read again rarely. */
-const WAITING_KINDS: ContributeActivityItem['kind'][] = ['FIRST_READS_WAITING', 'READS_PAUSED'];
+const WAITING_KINDS: ContributeActivityItemFieldsFragment['kind'][] = ['FIRST_READS_WAITING', 'READS_PAUSED'];
 
 /** Whether an item is work under way (its line moves), not a wait. */
-export const isRunning = (item: ContributeActivityItem) => !WAITING_KINDS.includes(item.kind);
+export const isRunning = (item: ContributeActivityItemFieldsFragment) => !WAITING_KINDS.includes(item.kind);
 
 /**
  * What the page shows changes with this: an item ending or starting, a repo moving on. The page is read again when it
  * moves, so the lists and issues follow.
  */
-export const activitySignatureOf = (activity: ContributeActivity | null) =>
+export const activitySignatureOf = (activity: ContributeActivityFieldsFragment | null) =>
   (activity?.items ?? [])
     .map(({ kind, done, repos }) => `${kind}:${done ?? ''}:${repos.map(({ stage }) => stage[0]).join('')}`)
     .join('|');
@@ -40,7 +43,7 @@ export const activitySignatureOf = (activity: ContributeActivity | null) =>
  * An item's line: the API's, except while contributing is paused, which only a refused key does now (the API's line
  * still says "when you resume", and there is no Resume).
  */
-export function labelOf(item: ContributeActivityItem): string {
+export function labelOf(item: ContributeActivityItemFieldsFragment): string {
   if (item.kind !== 'READS_PAUSED') return item.label;
   const count = item.repos.length;
   const what = count === 1 ? '1 repo' : count ? `${count} repos` : 'new repos';
@@ -48,7 +51,7 @@ export function labelOf(item: ContributeActivityItem): string {
 }
 
 /** The bar's one line: the first item's, and how many more there are. */
-export function summaryOf(items: ContributeActivityItem[]): string {
+export function summaryOf(items: ContributeActivityItemFieldsFragment[]): string {
   if (!items.length) return '';
   const more = items.length - 1;
   return more ? `${labelOf(items[0])} · ${more} more` : labelOf(items[0]);
@@ -66,7 +69,7 @@ export const STAGE_TEXT: Record<ContributeActivityRepoStage, string> = {
 };
 
 /** "about 5 min", "about 1 h", or "any moment" once the estimate has passed. */
-export function etaOf(expectedAt: string | null, now: Date): string | null {
+export function etaOf(expectedAt: string | null | undefined, now: Date): string | null {
   if (!expectedAt) return null;
   const minutes = Math.round((new Date(expectedAt).getTime() - now.getTime()) / 60_000);
   if (minutes <= 1) return 'any moment now';
@@ -76,11 +79,11 @@ export function etaOf(expectedAt: string | null, now: Date): string | null {
 }
 
 /** Done of total as a share, for the thin progress line; null when it cannot be counted. */
-export const shareOf = ({ done, total }: Pick<ContributeActivityItem, 'done' | 'total'>) =>
-  done !== null && total ? Math.min(1, Math.max(0, done / total)) : null;
+export const shareOf = ({ done, total }: Pick<ContributeActivityItemFieldsFragment, 'done' | 'total'>) =>
+  typeof done === 'number' && total ? Math.min(1, Math.max(0, done / total)) : null;
 
 /** What a waiting item says it waits for. */
-export const WAIT_TEXT: Partial<Record<ContributeActivityItem['kind'], string>> = {
+export const WAIT_TEXT: Partial<Record<ContributeActivityItemFieldsFragment['kind'], string>> = {
   FIRST_READS_WAITING: "New repos are read in turn, and these are in the queue. We can't promise a time for them.",
   READS_PAUSED: 'Contributing is paused until your Claude key works again: replace it on the Agent tab.',
 };

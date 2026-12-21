@@ -5,10 +5,8 @@ import { cache } from 'react';
 import { ownAgentOf } from './agent.data';
 import { settled } from './attempt-merge';
 import {
-  ContributeActivityDocument,
   ContributeAutopilotDocument,
   ContributeAutopilotNoticeDocument,
-  ContributeChangesDocument,
   ContributeGrantDocument,
   ContributeLimitsDocument,
   ContributeMcpConnectionsDocument,
@@ -19,7 +17,6 @@ import {
   ContributeSignsDocument,
 } from './contribute.documents';
 import type {
-  ContributeActivity,
   ContributeAutopilot,
   ContributeLimits,
   ContributeScheduleCounts,
@@ -28,7 +25,12 @@ import type {
 } from './contribute.types';
 import { loadFairUseNotices } from './fair-use.data';
 import { isGrantAvailable } from './grant-availability';
-import { ContributeNeedsYouCountDocument } from './graphql/activity.generated';
+import {
+  ContributeActivityDocument,
+  type ContributeActivityFieldsFragment,
+  ContributeChangesDocument,
+  ContributeNeedsYouCountDocument,
+} from './graphql/activity.generated';
 import { ContributeScheduleCountsDocument } from './graphql/overview.generated';
 import { contributeMcpSignIn } from './mcp-sign-in';
 import { ContributeUnavailableError } from './unavailable';
@@ -157,7 +159,7 @@ function signsOf(
  * What the API is working on for the signed-in user: new repos read, the stack worked out, and their agent runs.
  * Null when the API hides it or does not answer: no activity is shown then. Read once per request.
  */
-export const loadContributeActivity = cache(async (): Promise<ContributeActivity | null> => {
+export const loadContributeActivity = cache(async (): Promise<ContributeActivityFieldsFragment | null> => {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return null;
 
@@ -166,7 +168,7 @@ export const loadContributeActivity = cache(async (): Promise<ContributeActivity
       source: 'ssr',
       githubLogin,
     });
-    return contributeActivity;
+    return contributeActivity ?? null;
   } catch {
     return null;
   }

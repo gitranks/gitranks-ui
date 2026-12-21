@@ -7,11 +7,17 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { cn } from '@/lib/utils';
-import type { ContributePrCard } from '@/lib/workspace/contribute.types';
+import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { maintainersSectionPath, prUrlOf } from '@/lib/workspace/pr-feedback';
 
 /** After "This PR helped": it is on the author's page, and how to get more PRs like it. */
-export function HelpedSent({ card, timelinePath = null }: { card: ContributePrCard; timelinePath?: string | null }) {
+export function HelpedSent({
+  card,
+  timelinePath = null,
+}: {
+  card: ContributePrCardFieldsFragment;
+  timelinePath?: string | null;
+}) {
   const contributor = card.contributorLogin ?? 'Its author';
   const heading = useFocusOnMount<HTMLHeadingElement>();
   return (

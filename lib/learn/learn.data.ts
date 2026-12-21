@@ -8,8 +8,8 @@ import type { LearnSetupRead } from './setup';
 import { loadLearnSetup as loadSetupOf } from './setup.data';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeUnavailableError } from '@/lib/workspace/contribute.data';
 import { contributeErrorOf } from '@/lib/workspace/errors';
+import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
 /**
  * The viewer's own setup of Learn (`/learn/setup`), for the page of one issue to tell whether they use Learn: null

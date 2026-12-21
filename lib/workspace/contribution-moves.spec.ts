@@ -15,10 +15,10 @@ import {
   noReplyDraft,
   ownAgentAttempt,
   pullRequest,
-} from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { replyWaiting } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
-import { prNotes } from '@/lib/contribute/__fixtures__/maintainers';
+} from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { replyWaiting } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import { prNotes } from '@/lib/workspace/__fixtures__/maintainers';
 import {
   nextForAgreement,
   nextForCheckYours,
@@ -30,7 +30,7 @@ import {
   nextForSilent,
   nextForYou,
   signal,
-} from '@/lib/contribute/__fixtures__/needs-you';
+} from '@/lib/workspace/__fixtures__/needs-you';
 
 const model = (first: ContributeAttemptDetail | undefined, patch: Partial<MovesInput> = {}) =>
   contributionMovesOf({ view: views.active, first, now: NOW, ...patch });

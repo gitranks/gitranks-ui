@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { issue } from './__fixtures__/contribute-overview';
 import { createLiveFeed, FILL_READS_MAX, LIVE_EXIT_AFTER_MS, LIVE_LEAVE_MS, type LiveFeedOptions } from './live-issues';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import type { ContributeIssue, ContributeIssuePage, ContributeIssueStatus } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { skipOutcomeOf } from '@/lib/workspace/issue-row';

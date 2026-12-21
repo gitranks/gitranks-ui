@@ -14,7 +14,7 @@ import {
   runsHref,
   runsQueryOf,
 } from './runs';
-import { runOf as run } from '@/lib/contribute/__fixtures__/runs';
+import { runOf as run } from '@/lib/workspace/__fixtures__/runs';
 
 const NOW = new Date('2026-10-31T23:20:00.000Z');
 

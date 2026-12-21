@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { ContributeUnavailableError, loadOwnAgent } from './contribute.data';
+import { loadOwnAgent } from './agent.data';
 import type { ContributeActionResult } from './errors';
 import { contributeErrorOf } from './errors';
 import type { MaskedListReads } from './masked-issue';
@@ -15,6 +15,7 @@ import { contributeMcpSignIn } from './mcp-sign-in';
 import { learnStartConnectionOf } from './start/start-page';
 import { limitsOf, startPageOnboarded } from './start/start-page.data';
 import type { LearnStartConnection, StartMode, StartPageAgent, StartPageIssue } from './start/start-page.types';
+import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 

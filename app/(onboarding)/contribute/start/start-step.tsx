@@ -6,9 +6,9 @@ import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { startWaysOf, startWaysReadOf } from '@/lib/contribute/start-ways';
-import { loadContribute } from '@/lib/workspace/contribute.data';
 import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
 import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/getting-in.data';
+import { loadContribute } from '@/lib/workspace/overview.data';
 
 type Query = Promise<Record<string, string | string[] | undefined>>;
 

@@ -25,7 +25,9 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => data);
+vi.mock('@/lib/workspace/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/workspace/pull-request.data', async (original) => ({
   ...(await original<typeof import('@/lib/workspace/pull-request.data')>()),
@@ -42,8 +44,8 @@ vi.mock('@/components/workspace/workspace-sign-in', () => ({ WorkspaceSignIn: ()
 const { PullRequestPageScreen } = await import('./page-screen');
 const { PullRequestPageView } = await import('./page-view');
 const { WorkspaceSignIn } = await import('@/components/workspace/workspace-sign-in');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { detail } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 const { prPage } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 type ViewProps = {

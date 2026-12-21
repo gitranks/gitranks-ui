@@ -32,7 +32,7 @@ import {
   takesVersion,
 } from './changes-poll';
 import type { ContributeActivity, ContributeActivityItem } from './contribute.types';
-import { QUEUED, READY, WORKING } from '@/lib/contribute/__fixtures__/agent-runs';
+import { QUEUED, READY, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 
 const AT = '2026-10-31T21:00:00.000Z';
 const item = (kind: ContributeActivityItem['kind'], done = 0): ContributeActivityItem => ({

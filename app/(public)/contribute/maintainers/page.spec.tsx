@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { maintainerFacts, prCard } from '@/lib/contribute/__fixtures__/maintainers';
+import { maintainerFacts, prCard } from '@/lib/workspace/__fixtures__/maintainers';
 
 const { loadPrStrip, publicTimelinePathOf } = vi.hoisted(() => ({
   loadPrStrip: vi.fn(),

@@ -37,13 +37,6 @@ import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import { audienceOf } from '@/lib/workspace/audience';
-import {
-  loadContribute,
-  loadContributeEmailSettings,
-  loadContributeSet,
-  loadContributeSetupState,
-  loadScheduleCounts,
-} from '@/lib/workspace/contribute.data';
 import type {
   ContributeEmailSettings,
   ContributeNeedsYouEmail,
@@ -54,8 +47,10 @@ import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/contribute-st
 import { emailHintOf } from '@/lib/workspace/email-settings';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
 import { autopilotOnOf } from '@/lib/workspace/hosted-level';
+import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadContributeEmailSettings, loadContributeSet } from '@/lib/workspace/settings.data';
 import { FROM_BUILD, LAST_BAR_COOKIE, lastBarOf, type ProductBar, settingsBarOf } from '@/lib/workspace/settings-bar';
 import {
   agentSummaryOf,
@@ -65,6 +60,7 @@ import {
   openPrsSummaryOf,
   prSizeSummaryOf,
 } from '@/lib/workspace/settings-summary';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** Reads the user for a Settings page: a 404 to someone Contribute is not open to, Contribute's home before signing up. */
 export async function loadSettingsView(): Promise<ContributeView> {

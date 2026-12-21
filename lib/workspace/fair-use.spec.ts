@@ -18,7 +18,7 @@ import {
   outsideFixNotice,
   rulesBanner,
   warningNotice,
-} from '@/lib/contribute/__fixtures__/fair-use';
+} from '@/lib/workspace/__fixtures__/fair-use';
 
 describe('a message in pieces', () => {
   it('links the pull requests it names and keeps every word', () => {

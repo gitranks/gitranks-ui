@@ -9,11 +9,10 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
-vi.mock('@/lib/workspace/contribute.data', () => ({}));
 
 const { LiveRunsLabel, RightNowLanes, WorkingNowSection } = await import('@/components/workspace/agent/agent-runs');
 const { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } = await import(
-  '@/lib/contribute/__fixtures__/agent-runs'
+  '@/lib/workspace/__fixtures__/agent-runs'
 );
 
 const text = (html: string) =>

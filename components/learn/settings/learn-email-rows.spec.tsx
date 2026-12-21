@@ -27,7 +27,7 @@ const { LearnEmailFailedRow, LessonIssuesRow, LessonsToRepeatRow, NewIssuesRow, 
   './learn-email-rows'
 );
 const { learnEmail, learnIssuesEmail, learnLessonIssuesEmail } = await import('@/lib/learn/__fixtures__/settings');
-const { email } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { email } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

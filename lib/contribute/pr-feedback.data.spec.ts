@@ -10,7 +10,7 @@ vi.mock('@/lib/auth/light-sign-in', () => ({ currentMaintainerToken }));
 vi.mock('next/cache', () => ({ cacheLife: () => {} }));
 
 const { loadMaintainerFacts, loadPrReport, loadPrStrip } = await import('./pr-feedback.data');
-const { maintainerFacts, prCard, prViewer } = await import('./__fixtures__/maintainers');
+const { maintainerFacts, prCard, prViewer } = await import('@/lib/workspace/__fixtures__/maintainers');
 
 const TOKEN = 'gho_maintainerPageToken123';
 const FROM = '6650a1b2c3d4e5f6a7b8c9d0';

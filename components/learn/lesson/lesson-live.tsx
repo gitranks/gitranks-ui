@@ -6,9 +6,10 @@ import { type ReactNode, use, useEffect, useRef, useState } from 'react';
 
 import { type LessonCalls, LessonPlayer, type LessonViewer } from './lesson-player';
 import { LessonRealWorldStreamed, type SharedFixes } from './lesson-real-world';
-import { LessonSettingContext } from '@/components/workspace/player/lesson-setting';
+import { LessonSettingContext } from '@/components/course-kit/player/lesson-setting';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import {
   ANSWER_KEPT_NOTE,
   dropKeptAnswer,
@@ -16,6 +17,7 @@ import {
   readKeptAnswer,
   writeKeptAnswer,
 } from '@/lib/learn/kept-answer';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { learnSignFrom } from '@/lib/learn/learn-sign';
 import {
   isLastOfGroup,
@@ -30,12 +32,10 @@ import {
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
 import type { LearnCourseLessonMine } from '@/lib/learn/lesson-page.documents';
 import { learnCourseMinePath, learnLessonRealMinePath, learnLessonSidePath } from '@/lib/learn/mine-paths';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /** A JSON answer of one of the person's routes; null on any failure. */

@@ -2,11 +2,11 @@
 
 import { useId } from 'react';
 
-import { CodeBox } from '@/components/workspace/blocks/code-lines';
+import { CodeBox } from '@/components/course-kit/blocks/code-lines';
+import { type HighlightedCode, highlightedOf } from '@/lib/course-kit/code-tokens';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { cn } from '@/lib/utils';
-import { type HighlightedCode, highlightedOf } from '@/lib/workspace/code-tokens';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 

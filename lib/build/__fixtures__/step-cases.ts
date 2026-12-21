@@ -1,7 +1,7 @@
 import type { BuildFileStatus, BuildLanguage, BuildStepLanguage, BuildStepPage, BuildStepRef } from '../types';
 import { mcpServerSdkPart, mcpServerStep } from './project';
 import { listTheToolsQuestion, listTheToolsStep } from './step';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * More steps of the first project, for every case a step's page draws: a big one with five changed files, a small one

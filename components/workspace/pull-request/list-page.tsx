@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { PullRequestListPageView } from './list-view';
 import { Unavailable } from './page-read';
-import { LEARN_HOME_PATH } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { audienceOf } from '@/lib/workspace/audience';
 import { withBlockedWalkthroughs } from '@/lib/workspace/blocked-walkthrough';
 import { isContributePageOpen } from '@/lib/workspace/contribute-state';

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
 import type { LearnFixRow } from '@/lib/learn/issues.types';
 import { mergedOnOf } from '@/lib/learn/issues-ends';
-import { learnFixPath } from '@/lib/learn/paths';
+import { learnFixPath } from '@/lib/learn/learn-links';
 import {
   fixesCountLineOf,
   fixKeyOf,

@@ -1,4 +1,5 @@
 import type { ContributeLedgerState } from '@/types/generated/graphql';
+
 /** The Contribute ledger as the API's `contributeLedger` answers it (ledger design 2026-11-03 §4). */
 
 export type ContributeLedgerLatest = { repo: string; at: string };

@@ -1,5 +1,5 @@
 import type { LearnIssueLesson } from './issues.types';
-import type { LessonBlock } from '@/lib/workspace/blocks/block.types';
+import type { LessonBlock } from '@/lib/course-kit/blocks/block.types';
 
 /*
  * A fix's walkthrough as its pages read it: the questions about one fix, one a part, each with its key on the public

@@ -12,6 +12,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/course-kit/learn-question';
 import { COURSE_KIND_LABELS, courseLessonsFactOf, learnersOf } from '@/lib/learn/course';
 import type { CountPart, LearnCourse, LearnCourseMine } from '@/lib/learn/course.types';
 import {
@@ -22,7 +23,6 @@ import {
 import { courseProgressLineOf } from '@/lib/learn/course-squares';
 import { checkPath, LEARN_COURSES_PATH, learnKnownPath } from '@/lib/learn/paths';
 import { courseFixesCountOf, courseFixesPathOf } from '@/lib/learn/real-issues';
-import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 
 /** A number in the pages' mono face. */
 export function Figure({ count }: { count: number }) {

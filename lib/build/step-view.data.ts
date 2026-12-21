@@ -8,7 +8,7 @@ import { loadBuildStep } from './step.data';
 import { highlightQuestionCodes, highlightStepCodes } from './step-code';
 import type { BuildStepCodes } from './step-diff';
 import type { BuildProjectPage, BuildStepPage } from './types';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 
 /** Everything a step's page draws for everyone: the step, its project, and its code highlighted. */
 export type BuildStepViewData = {

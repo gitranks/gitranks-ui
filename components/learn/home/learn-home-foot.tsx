@@ -3,8 +3,8 @@
 import Link from 'next/link';
 
 import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { LEARN_ISSUES_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /** The foot: how Learn works, the page for maintainers, and Issues, where your agent fixes a real one. */

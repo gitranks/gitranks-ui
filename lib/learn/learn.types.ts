@@ -1,6 +1,6 @@
 /** GitRanks Learn, as the API answers it: a lesson on a fix the user's own agent made, and the user's run through it. */
 
-import type { LessonBlock } from '@/lib/workspace/blocks/block.types';
+import type { LessonBlock } from '@/lib/course-kit/blocks/block.types';
 import type { ContributeAttemptEvent } from '@/lib/workspace/contribute.types';
 import type { ContributeAttemptState } from '@/types/generated/graphql';
 
@@ -15,7 +15,7 @@ export type {
   LessonDiagramTone,
   LessonDiffLine,
   LessonDiffLineKind,
-} from '@/lib/workspace/blocks/block.types';
+} from '@/lib/course-kit/blocks/block.types';
 
 export type LessonVisibility = 'PRIVATE' | 'PUBLIC' | 'REMOVED' | 'HIDDEN' | 'HELD';
 export type LessonStepState = 'OPEN' | 'KNEW' | 'FIRST_TRY' | 'TRY_N' | 'REPORTED';

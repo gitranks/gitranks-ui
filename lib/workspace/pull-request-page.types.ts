@@ -10,6 +10,7 @@ import type {
   PullRequestRoundState,
   PullRequestStage,
 } from '@/types/generated/graphql';
+
 /**
  * A pull request's page, Approve and the list of pull requests, as the GitRanks GraphQL API answers them: one page for
  * Learn and Contribute. The parts in `components/workspace/pr-parts/` draw them from this data alone.

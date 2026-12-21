@@ -1,10 +1,10 @@
 import type { LessonRun, LessonStep } from '../learn.types';
 import type { FixMine, Walkthrough, WalkthroughAnswers, WalkthroughPart } from '../walkthrough.types';
 import { playerQuestionOf } from '../walkthrough-player';
-import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
-import type { LessonBlock } from '@/lib/workspace/blocks/block.types';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import { type LearnQuestion, verdictOf } from '@/lib/workspace/learn-question';
+import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
+import type { LessonBlock } from '@/lib/course-kit/blocks/block.types';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import { type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
 
 /*
  * A fix's walkthrough, as the design catalogue draws it: octocat's fix of acme/widgets #42 (pull request #57), four

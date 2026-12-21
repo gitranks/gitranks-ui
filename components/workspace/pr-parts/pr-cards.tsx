@@ -4,12 +4,8 @@ import { RichText } from '@/components/workspace/blocks/rich-text';
 import { CopyButton } from '@/components/workspace/copy-button';
 import { PageLink } from '@/components/workspace/page-link';
 import { cn } from '@/lib/utils';
-import {
-  type CardWords,
-  changeCardOf,
-  type PullRequestLinks,
-  walkthroughCardOf,
-} from '@/lib/workspace/pull-request-page';
+import { type CardWords, changeCardOf, walkthroughCardOf } from '@/lib/workspace/pull-request-cards';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 
 /**

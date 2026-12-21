@@ -19,7 +19,6 @@
   "components/package-follow/follow-dialog.tsx": 531,
   "components/workspace/agent/agent-connect.tsx": 1203,
   "components/workspace/pr-parts/rounds-list.tsx": 615,
-  "components/workspace/pull-request/page-view.tsx": 580,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
@@ -29,6 +28,5 @@
   "lib/workspace/contribute.documents.ts": 761,
   "lib/workspace/contribute.types.ts": 1786,
   "lib/workspace/pr-moves.ts": 668,
-  "lib/workspace/pull-request-page.ts": 838,
-  "proxy.ts": 575
+  "lib/workspace/pull-request-page.ts": 838
 }

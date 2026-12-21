@@ -2,7 +2,7 @@ import type { Route } from 'next';
 import { describe, expect, it } from 'vitest';
 
 import { pageBaseOf, waitingThreadsOf } from './sessions';
-import { attempts, followUpAttempts } from '@/lib/contribute/__fixtures__/contribute-attempts';
+import { attempts, followUpAttempts } from '@/lib/workspace/__fixtures__/contribute-attempts';
 
 /** The page's address the tiles link under (an earlier attempt's page passes its own). */
 const PAGE = '/my/pull-requests/acme/widgets/42' as Route;

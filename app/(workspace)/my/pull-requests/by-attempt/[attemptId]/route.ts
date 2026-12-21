@@ -3,9 +3,9 @@ import { NextResponse } from 'next/server';
 import { sessionClearsOf } from '@/lib/auth/session-hint';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
+import { loadAttemptRef, loadIssueAttempt } from '@/lib/workspace/attempt.data';
 import { byAttemptTargetOf } from '@/lib/workspace/by-attempt';
 import { BY_ATTEMPT_HEADERS, byAttemptPageOf } from '@/lib/workspace/by-attempt-answer';
-import { loadAttemptRef, loadIssueAttempt } from '@/lib/workspace/contribute.data';
 import { ATTEMPT_ID } from '@/lib/workspace/path-matchers';
 
 /** A 307 on the site's own address: behind the proxy a route handler's request URL is the server's bind address. */

@@ -16,11 +16,10 @@ vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadAttempt: vi.fn(),
-  loadIssues: vi.fn(),
-}));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/learn/actions', () => ({}));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));
@@ -38,8 +37,8 @@ const { moreLimitsSummaryOf } = await import('@/lib/workspace/settings-draft');
 const { budgetSummaryOf } = await import('@/lib/workspace/settings-summary');
 const { daySumLabel, percentLabel, runReasonOf } = await import('@/lib/workspace/runs');
 const { usd } = await import('@/lib/workspace/format');
-const { contributor, settings, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { agentTabViews } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { contributor, settings, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { agentTabViews } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 import type { ContributeRun, ContributeRunsTotals } from '@/lib/workspace/runs';
 

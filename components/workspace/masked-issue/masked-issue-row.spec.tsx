@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MaskedIssueRow } from './masked-issue-row';
 import { IssueRow } from '@/components/workspace/issue-row';
 import { IssueStartsProvider } from '@/components/workspace/start-control';
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { fullIssue, looksAtLimit, maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 import { issueRowOfContribute } from '@/lib/workspace/issue-row';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';

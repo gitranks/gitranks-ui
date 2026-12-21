@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Header } from '@/components/header/header';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf } from '@/lib/contribute/__fixtures__/agent-runs';
+import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 
 /** Every tab, as a person with the Contribute sign sees them. */

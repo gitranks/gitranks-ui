@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { Header } from '@/components/header/header';
 import { OriginHeaderPick } from '@/components/workspace/origin-header-pick';
 import { audienceOf } from '@/lib/workspace/audience';
-import { loadContribute } from '@/lib/workspace/contribute.data';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { LAST_BAR_COOKIE, lastBarOf } from '@/lib/workspace/settings-bar';
 
 /**

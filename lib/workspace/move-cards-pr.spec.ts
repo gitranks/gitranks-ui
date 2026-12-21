@@ -4,8 +4,8 @@ import type { ContributeAttemptDetail, ContributePrSignal, ContributePrSignalKin
 import { ACTION_IDS, type ActionId } from './hard-stop';
 import { prCardsOf } from './move-cards-pr';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
-import { feedbackThread, followUps } from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { mcpToken, NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import { feedbackThread, followUps } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   nextForAgreement,
   nextForCheckYours,
@@ -19,7 +19,7 @@ import {
   proofAsk,
   proofSession,
   signal,
-} from '@/lib/contribute/__fixtures__/needs-you';
+} from '@/lib/workspace/__fixtures__/needs-you';
 
 /**
  * Every card an open pull request can hold, in full: kinds, slot, tone, words, actions and data, for each reason and

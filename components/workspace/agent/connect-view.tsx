@@ -4,8 +4,8 @@ import { AgentConnect } from './agent-connect';
 import { KeyConnect } from './key-connect';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
 import type { AgentConnectProof } from '@/lib/workspace/agent-connect';
+import { loadAttempt } from '@/lib/workspace/attempt.data';
 import { manualDraftFromSettings, type StoredLimits } from '@/lib/workspace/connect-limits';
-import { loadAttempt, loadContribute, loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import {
   claudeKeyOf,
@@ -15,8 +15,10 @@ import {
   withoutAccessNotices,
 } from '@/lib/workspace/contribute-state';
 import { LANGUAGES } from '@/lib/workspace/format';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { proofParamOf, proofPromptOf } from '@/lib/workspace/proof';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** The own agent's connect page: the agent, a token and its setup, then the agent's first call. */
 export async function OwnAgentConnectView({

@@ -14,7 +14,6 @@ import {
 } from '@/components/learn/my-progress/my-progress-live';
 import { NewIssuesRow } from '@/components/learn/settings/learn-email-rows';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
-import { email, settingsViews } from '@/lib/contribute/__fixtures__/contribute-views';
 import {
   historyWithFixes,
   myFixes,
@@ -28,6 +27,7 @@ import { setupSaved } from '@/lib/learn/__fixtures__/setup';
 import type { LearnBarState } from '@/lib/learn/learn-bar';
 import { calendarOf, daysLineOf, type MyProgressView } from '@/lib/learn/my-progress';
 import type { NoFixEnd } from '@/lib/learn/my-progress-fixes';
+import { email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /*
  * My progress's views of real fixes (page 18): "Your fixes" and "Walkthroughs" with their lists, their empty ends, a

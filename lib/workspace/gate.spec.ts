@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 const { closedPageTargetOf, hasContributeSign, hasEitherSign, pollsOf, signTargetOf, tabsOf, workspaceGateOf } =
   await import('./gate');
-const { contributor, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { contributor, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { isLearnPath } = await import('@/lib/learn/learn-path');
 
 import type { WorkspaceGate, WorkspaceSigns } from './gate';

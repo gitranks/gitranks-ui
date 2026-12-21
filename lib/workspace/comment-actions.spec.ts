@@ -13,7 +13,7 @@ import {
   SETTING_ERROR,
 } from './comment-actions';
 import type { ActionId } from './hard-stop';
-import { feedbackThread, flowDraft, noReplyDraft } from '@/lib/contribute/__fixtures__/contribute-attempts';
+import { feedbackThread, flowDraft, noReplyDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
 
 const init = (patch: Partial<CommentActionsInit> = {}): CommentActionsInit => ({
   session: { runId: 'A_F1' },

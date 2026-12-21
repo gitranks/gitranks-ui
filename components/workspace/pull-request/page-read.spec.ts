@@ -17,14 +17,16 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => data);
+vi.mock('@/lib/workspace/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learnData);
 
 const { lessonPageOf } = await import('./page-read');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { detail } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 
 /** A person with neither sign. */
 const NO_SIGN = {

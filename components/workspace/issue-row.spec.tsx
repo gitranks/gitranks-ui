@@ -14,7 +14,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => masked);
 
 const { IssueRow } = await import('./issue-row');
 const { IssueStartsProvider } = await import('./start-control');
-const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
+const { issue } = await import('@/lib/workspace/__fixtures__/contribute-overview');
 const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 

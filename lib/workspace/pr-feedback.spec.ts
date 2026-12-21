@@ -12,7 +12,7 @@ import {
   reportErrorsOf,
   reportPathOf,
 } from './pr-feedback';
-import { maintainerFacts, prCard } from '@/lib/contribute/__fixtures__/maintainers';
+import { maintainerFacts, prCard } from '@/lib/workspace/__fixtures__/maintainers';
 
 const PR = { nameWithOwner: 'driftwood-js/driftwood', number: 912 };
 

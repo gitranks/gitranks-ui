@@ -19,7 +19,10 @@ const data = vi.hoisted(() => ({
   loadProviderInterests: vi.fn(async () => []),
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/attempt.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => data);
+vi.mock('@/lib/workspace/settings.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => gate);
@@ -39,7 +42,7 @@ vi.mock('@/components/workspace/agent/connect-view', () => ({
 
 const { default: ContributeHomePage } = await import('@/app/(workspace)/contribute/page');
 const { default: AgentConnectPage } = await import('@/app/(workspace)/my/agent/connect/page');
-const { agentTabViews, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { agentTabViews, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 /** The async part inside the page's Suspense boundary (and its `main`, where it has one), rendered. */
 async function renderInner(page: ReactElement): Promise<string> {

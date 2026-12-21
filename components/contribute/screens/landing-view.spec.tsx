@@ -29,7 +29,12 @@ const data = vi.hoisted(() => ({
   loadContributeSetupState: vi.fn(async (): Promise<string> => 'none'),
   viewerLogin: vi.fn(async (): Promise<string | null> => null),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/agent.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/fair-use.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/settings.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ contributeOpen: vi.fn(async () => true) }));
 vi.mock('@/lib/workspace/preview-gate', () => gate);
@@ -45,7 +50,7 @@ const { metadata: aboutMetadata } = await import('@/app/(public)/contribute/abou
 const { default: ContributeHomePage, metadata: homeMetadata } = await import('@/app/(workspace)/contribute/page');
 const { AuthorizeNextStep } = await import('./authorize-next-step');
 const { loadAgentPage } = await import('@/lib/contribute/agent-page');
-const { contributor, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { contributor, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { proofMerged, proofOpenOnly } = await import('@/lib/contribute/__fixtures__/wave-4-parts');
 const { default: staticSitemap } = await import('@/app/sitemaps/static/sitemap');
 

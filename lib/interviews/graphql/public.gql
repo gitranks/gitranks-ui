@@ -1,20 +1,20 @@
 # Interviews' public reads: the same for everyone, asked with no viewer, and kept for hours. A union of the wire (an
 # item: lessons or a project) is one object with a `type` and the fields of every type, null where a type has none.
 
-# A company as every page names it.
+# A company as every page names it. `logo`: whether it has logo files the site may draw.
 fragment InterviewCompanyRefFields on InterviewCompanyRef {
   slug
   name
   logo
 }
 
-# A position.
+# A position, as the fixed list names it.
 fragment InterviewPositionFields on InterviewNamed {
   slug
   name
 }
 
-# A plan as a card or a row shows it.
+# A plan as a card or a row shows it. `levels`: the level ids. `levelNames`: the company's own names for them.
 fragment InterviewPlanCardFields on InterviewPlanCard {
   company {
     ...InterviewCompanyRefFields
@@ -31,31 +31,42 @@ fragment InterviewPlanCardFields on InterviewPlanCard {
   projects
 }
 
-# Interviews home: every listed company with its plans, the positions that have a plan, the top five.
-query InterviewsHome {
-  interviewsHome {
-    companies {
-      company {
-        ...InterviewCompanyRefFields
-      }
-      otherNames
-      positions {
-        ...InterviewPositionFields
-      }
-      plans {
-        ...InterviewPlanCardFields
-      }
-    }
-    positions {
-      ...InterviewPositionFields
-    }
-    top {
-      ...InterviewCompanyRefFields
-    }
+# A company as Interviews home lists it, with its plans, so the search can list a position's plans across companies.
+fragment InterviewCompanyCardFields on InterviewCompanyCard {
+  company {
+    ...InterviewCompanyRefFields
+  }
+  otherNames
+  positions {
+    ...InterviewPositionFields
+  }
+  plans {
+    ...InterviewPlanCardFields
   }
 }
 
-# A fact.
+# Interviews home: `companies` with the most plans first, `positions` that have a plan, the `top` five.
+fragment InterviewsHomeFields on InterviewsHome {
+  companies {
+    ...InterviewCompanyCardFields
+  }
+  positions {
+    ...InterviewPositionFields
+  }
+  top {
+    ...InterviewCompanyRefFields
+  }
+}
+
+# Interviews home: every listed company with its plans, the positions that have a plan, the top five.
+query InterviewsHome {
+  interviewsHome {
+    ...InterviewsHomeFields
+  }
+}
+
+# A fact: its key (what "This is wrong" names), its heading, its value and note, who states it (`basis`: the company's
+# own pages, candidates' reports, or both) and its sources' ids.
 fragment InterviewFactFields on InterviewFact {
   key
   name
@@ -65,7 +76,8 @@ fragment InterviewFactFields on InterviewFact {
   sources
 }
 
-# One source of the facts.
+# One source of the facts. `published`: a month or a day as the research wrote it (`2025-05`, `2026-03-14`). `says`: one
+# line, for the company's own pages only. `how`: opened, or known only from what a search result said of it.
 fragment InterviewSourceFields on InterviewSource {
   id
   url
@@ -78,123 +90,170 @@ fragment InterviewSourceFields on InterviewSource {
   how
 }
 
+# A company's page. `leftOut`: the positions with no plan. `courses`: how many Learn courses its plans use. `timeline`:
+# how long it takes, from the levels' timelines.
+fragment InterviewCompanyPageFields on InterviewCompanyPage {
+  company {
+    ...InterviewCompanyRefFields
+  }
+  line
+  checkedAt
+  positions {
+    position {
+      ...InterviewPositionFields
+    }
+    plans {
+      ...InterviewPlanCardFields
+    }
+  }
+  leftOut
+  process {
+    ...InterviewFactFields
+  }
+  values {
+    ...InterviewFactFields
+  }
+  official {
+    ...InterviewSourceFields
+  }
+  sources {
+    ...InterviewSourceFields
+  }
+  course {
+    slug
+    name
+    lessons
+  }
+  githubOrg
+  courses
+  timeline {
+    ...InterviewFactFields
+  }
+  disagreements {
+    count
+    example
+  }
+}
+
 # A company's page; null when the company is not listed.
 query InterviewCompany($company: String!) {
   interviewCompany(company: $company) {
-    company {
-      ...InterviewCompanyRefFields
-    }
-    line
-    checkedAt
-    positions {
-      position {
-        ...InterviewPositionFields
+    ...InterviewCompanyPageFields
+  }
+}
+
+# A plan's page. `after`: what follows the rounds, in order (a round no one prepares for is a fact here, and is not in
+# `rounds` or `roundCount`). `timeline`: drawn on its own, not repeated in `after`. `others`: the company's other plans.
+fragment InterviewPlanPageFields on InterviewPlanPage {
+  company {
+    ...InterviewCompanyRefFields
+  }
+  slug
+  name
+  position {
+    ...InterviewPositionFields
+  }
+  levels
+  levelNames
+  roundCount
+  lessons
+  projects
+  line
+  checkedAt
+  rounds {
+    number
+    kind
+    title
+    # How many: `2-3`, or `Up to 1` for a count from zero (never with a zero); null when the sources do not say.
+    count
+    # How long, in minutes: `45`, `45-60`; null when the sources do not say.
+    minutes
+    ai
+    checks
+    format
+    notes
+    basis
+    sources
+    # It rests on fewer sources than a fact needs, and the page says so. `thinReason`: why, when the dates of its
+    # sources made it so: its reports are over two years old, or only one site has its recent ones.
+    thin
+    thinReason
+    key
+    # `key`: `<course>/<group>`, or `project/<slug>`. Lessons: a Learn group, its live lessons and the first one's slug. A
+    # project: a Build project and its steps.
+    items {
+      type
+      key
+      course {
+        slug
+        name
       }
-      plans {
-        ...InterviewPlanCardFields
+      group {
+        slug
+        name
       }
-    }
-    leftOut
-    process {
-      ...InterviewFactFields
-    }
-    values {
-      ...InterviewFactFields
-    }
-    official {
-      ...InterviewSourceFields
-    }
-    sources {
-      ...InterviewSourceFields
-    }
-    course {
-      slug
-      name
       lessons
+      first
+      project {
+        slug
+        name
+      }
+      steps
     }
-    githubOrg
-    courses
-    timeline {
-      ...InterviewFactFields
-    }
-    disagreements {
-      count
-      example
-    }
+  }
+  # `thin`: always false for a fact of how the company hires.
+  after {
+    key
+    name
+    value
+    note
+    basis
+    sources
+    thin
+    thinReason
+  }
+  timeline {
+    ...InterviewFactFields
+  }
+  sources {
+    ...InterviewSourceFields
+  }
+  others {
+    ...InterviewPlanCardFields
   }
 }
 
 # A plan's page; null when the plan is not listed.
 query InterviewPlan($company: String!, $plan: String!) {
   interviewPlan(company: $company, plan: $plan) {
+    ...InterviewPlanPageFields
+  }
+}
+
+# The `top` five, each company with the courses its plans use (`rounds`: the rounds' names; `lessons`: the live lessons
+# it uses), and the course cards of the Interviews `section`.
+fragment InterviewsForCoursesFields on InterviewsForCourses {
+  top {
+    ...InterviewCompanyRefFields
+  }
+  companies {
     company {
       ...InterviewCompanyRefFields
     }
+    otherNames
+    courses {
+      slug
+      rounds
+      everyRound
+      lessons
+    }
+  }
+  section {
     slug
     name
-    position {
-      ...InterviewPositionFields
-    }
-    levels
-    levelNames
-    roundCount
     lessons
-    projects
-    line
-    checkedAt
-    rounds {
-      number
-      kind
-      title
-      count
-      minutes
-      ai
-      checks
-      format
-      notes
-      basis
-      sources
-      thin
-      thinReason
-      key
-      items {
-        type
-        key
-        course {
-          slug
-          name
-        }
-        group {
-          slug
-          name
-        }
-        lessons
-        first
-        project {
-          slug
-          name
-        }
-        steps
-      }
-    }
-    after {
-      key
-      name
-      value
-      note
-      basis
-      sources
-      thin
-      thinReason
-    }
-    timeline {
-      ...InterviewFactFields
-    }
-    sources {
-      ...InterviewSourceFields
-    }
-    others {
-      ...InterviewPlanCardFields
+    company {
+      ...InterviewCompanyRefFields
     }
   }
 }
@@ -202,28 +261,31 @@ query InterviewPlan($company: String!, $plan: String!) {
 # What Learn's Courses page shows of Interviews.
 query InterviewsForCourses {
   interviewsForCourses {
-    top {
+    ...InterviewsForCoursesFields
+  }
+}
+
+# The companies whose plans use the course; for each group its topic and the companies that report it; and for a
+# company's own course, the company, its last check and its plans.
+fragment InterviewsForCourseFields on InterviewsForCourse {
+  companies {
+    ...InterviewCompanyRefFields
+  }
+  groups {
+    group
+    topic
+    companies {
       ...InterviewCompanyRefFields
     }
-    companies {
-      company {
-        ...InterviewCompanyRefFields
-      }
-      otherNames
-      courses {
-        slug
-        rounds
-        everyRound
-        lessons
-      }
+    basis
+  }
+  own {
+    company {
+      ...InterviewCompanyRefFields
     }
-    section {
-      slug
-      name
-      lessons
-      company {
-        ...InterviewCompanyRefFields
-      }
+    checkedAt
+    plans {
+      ...InterviewPlanCardFields
     }
   }
 }
@@ -231,25 +293,6 @@ query InterviewsForCourses {
 # What one Learn course's pages show of Interviews.
 query InterviewsForCourse($course: String!) {
   interviewsForCourse(course: $course) {
-    companies {
-      ...InterviewCompanyRefFields
-    }
-    groups {
-      group
-      topic
-      companies {
-        ...InterviewCompanyRefFields
-      }
-      basis
-    }
-    own {
-      company {
-        ...InterviewCompanyRefFields
-      }
-      checkedAt
-      plans {
-        ...InterviewPlanCardFields
-      }
-    }
+    ...InterviewsForCourseFields
   }
 }

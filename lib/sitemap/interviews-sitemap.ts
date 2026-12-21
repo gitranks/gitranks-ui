@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import {
   INTERVIEWS_ABOUT_PATH,
@@ -7,7 +8,6 @@ import {
   interviewCompanyPath,
   interviewPlanPath,
 } from '@/lib/interviews/paths';
-import type { InterviewsHome } from '@/lib/interviews/types';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 
 /**
@@ -16,7 +16,7 @@ import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
  * person ever (My interviews and the connecting screen are never indexed). With no company read, the two pages alone.
  */
 export function interviewsSitemapEntries(
-  home: Pick<InterviewsHome, 'companies'> | null,
+  home: Pick<InterviewsHomeFieldsFragment, 'companies'> | null,
   openToEveryone = INTERVIEWS_OPEN_TO_EVERYONE,
 ): MetadataRoute.Sitemap {
   if (!openToEveryone) return [];

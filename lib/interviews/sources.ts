@@ -1,4 +1,5 @@
-import type { InterviewBasis, InterviewSource, InterviewSourceKind } from './types';
+import type { InterviewSourceFieldsFragment } from './graphql/public.generated';
+import type { InterviewBasis, InterviewSourceKind } from '@/types/generated/graphql';
 
 /*
  * The words around a fact's sources, as every page writes them: who states the fact, what each source is and when it
@@ -67,7 +68,7 @@ export function dayWordsOf(date: string | null | undefined): string | null {
 export const SEARCH_SUMMARY_WORDS = 'read through search results';
 
 /** The line under a source's title: its site, what it is, when it was published, and how it was read when that matters. */
-export function sourceLineOf(source: InterviewSource, company: string): string[] {
+export function sourceLineOf(source: InterviewSourceFieldsFragment, company: string): string[] {
   const published = publishedWordsOf(source.published);
   return [
     source.site,
@@ -78,10 +79,10 @@ export function sourceLineOf(source: InterviewSource, company: string): string[]
 }
 
 /** A source's title, or its site when the research kept no title. */
-export const sourceTitleOf = (source: InterviewSource): string => source.title?.trim() || source.site;
+export const sourceTitleOf = (source: InterviewSourceFieldsFragment): string => source.title?.trim() || source.site;
 
 /** The newest day the sources were read on, as the pages write it; null with no source. */
-export function readOnOf(sources: readonly InterviewSource[]): string | null {
+export function readOnOf(sources: readonly InterviewSourceFieldsFragment[]): string | null {
   const newest = sources.reduce<string | null>(
     (latest, source) => (source.readAt && (!latest || source.readAt > latest) ? source.readAt : latest),
     null,
@@ -93,7 +94,10 @@ export function readOnOf(sources: readonly InterviewSource[]): string | null {
 export const sourcesWordsOf = (count: number): string => `${count} ${count === 1 ? 'source' : 'sources'}`;
 
 /** The sources a fact or a section names, in the order it names them; an id with no source is skipped. */
-export function sourcesOf(ids: readonly string[], sources: readonly InterviewSource[]): InterviewSource[] {
+export function sourcesOf(
+  ids: readonly string[],
+  sources: readonly InterviewSourceFieldsFragment[],
+): InterviewSourceFieldsFragment[] {
   const byId = new Map(sources.map((source) => [source.id, source]));
   const seen = new Set<string>();
   return ids.flatMap((id) => {
@@ -107,8 +111,8 @@ export function sourcesOf(ids: readonly string[], sources: readonly InterviewSou
 /** The sources of several facts, each once, in the order the facts name them. */
 export const sourcesOfFacts = (
   facts: readonly { sources: readonly string[] }[],
-  sources: readonly InterviewSource[],
-): InterviewSource[] =>
+  sources: readonly InterviewSourceFieldsFragment[],
+): InterviewSourceFieldsFragment[] =>
   sourcesOf(
     facts.flatMap((fact) => fact.sources),
     sources,
@@ -119,7 +123,7 @@ export const sourcesOfFacts = (
  * ("yes", "both", "banned, with one pilot round") and a note that says it in full: the note alone is shown. With no
  * note, the value is written as a sentence ("12 months."). Null for any other fact, which is written as it was.
  */
-export function processFactWordsOf(fact: { key: string; value: string | null; note: string | null }): string | null {
+export function processFactWordsOf(fact: { key: string; value?: string | null; note?: string | null }): string | null {
   if (!fact.key.startsWith('process/')) return null;
   const note = fact.note?.trim();
   if (note) return note;

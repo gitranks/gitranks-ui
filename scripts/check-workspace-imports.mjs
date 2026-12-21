@@ -49,8 +49,8 @@
 // |   (build-player), app/api/me/build/,    |   its pull-request/ folder), lib/workspace/                             |
 // |   the start flow app/(onboarding)/build)|                                                                         |
 // | components/build/doors-gate (the doors  | itself, components/build/doors/, lib/workspace/; it fetches that code   |
-// |   into Build on Learn's pages and an    |   with import() only for a signed-in person, so no other section's      |
-// |   issue's page)                         |   page may import components/build/doors/                               |
+// |   into Build on Learn's pages and an    |   with import() only for a signed-in person, so nothing but Build may    |
+// |   issue's page)                         |   import components/build/doors/, site-wide modules included            |
 // | lib/interviews/ (Interviews)            | itself, lib/workspace/                                                  |
 // | components/interviews/                  | itself, lib/interviews/, components/workspace/ (not its pull-request/   |
 // |                                         |   folder), lib/workspace/                                               |
@@ -205,10 +205,10 @@ const TYPES_ONLY = {
 };
 
 const MAY_NOT_IMPORT = {
-  'app/contribute': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn'],
-  'app/learn': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/shared': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/skills': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
+  'app/contribute': ['lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn'],
+  'app/learn': ['lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/shared': ['lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/skills': ['lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
 };
 
 /** The single modules a folder may import from a folder it may not. */
@@ -217,6 +217,14 @@ const MODULES = {
   'components/workspace/pull-request': ['lib/learn/learn-links'],
   // Learn's part of the pull request's page, which its routes hand to it.
   'app/shared': ['components/learn/pull-request-gate'],
+};
+
+/**
+ * The folders only these may import, whatever the importer, a site-wide module or the front page too: the code of
+ * Build's doors, which `doors-gate` fetches. A static import of it would give it to every visitor of the page.
+ */
+const ONLY_FOR = {
+  'components/build/doors': ['components/build', 'components/build/doors', 'components/build/doors-gate', 'app/build'],
 };
 
 /** The site-wide folders whose own imports are checked: any folder may import them. */
@@ -249,6 +257,7 @@ export function crosses(from, to, isServerAction = () => false, typeOnly = false
   const a = zoneOf(from);
   const b = zoneOf(to);
   if (SKILLS_ZONES.has(a) && (isLearnAction(to) || isServerAction(to))) return true;
+  if (ONLY_FOR[b]) return !ONLY_FOR[b].includes(a);
   // Site-wide modules: every folder may import them.
   if (!a || !b || SITE_WIDE.has(b)) return false;
   if (typeOnly && TYPES_ONLY[a]?.includes(b)) return false;
@@ -285,9 +294,9 @@ export function crossingsOf(file, source, isServerAction = () => false) {
   return [...found];
 }
 
-/** Whether a file is checked: TypeScript under the folders the rule names, not a spec or a fixture. */
+/** Whether a file is checked: TypeScript, not a spec or a fixture. */
 export const isChecked = (path) =>
-  /\.tsx?$/.test(path) && !/\.spec\.tsx?$/.test(path) && !path.includes('/__fixtures__/') && zoneOf(path) !== null;
+  /\.tsx?$/.test(path) && !/\.spec\.tsx?$/.test(path) && !path.includes('/__fixtures__/');
 
 /** The problems: each crossing not allowed, and each allowed one that no longer crosses. */
 export function problemsOf(crossings, allowed = ALLOWED) {

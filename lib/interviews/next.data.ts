@@ -1,8 +1,7 @@
 import 'server-only';
 
-import { InterviewNextDocument } from './mine.documents';
+import { InterviewNextDocument, type InterviewNextFieldsFragment } from './graphql/mine.generated';
 import { isInterviewCompanySlug, isInterviewPartKey, isInterviewPlanSlug } from './paths';
-import type { InterviewNext } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /**
@@ -16,7 +15,7 @@ export async function loadInterviewNext(
   company: string,
   plan: string,
   after: string,
-): Promise<InterviewNext | null> {
+): Promise<InterviewNextFieldsFragment | null> {
   if (!isInterviewCompanySlug(company) || !isInterviewPlanSlug(plan) || !isInterviewPartKey(after)) return null;
   try {
     const { interviewNext } = await graphqlDirect(

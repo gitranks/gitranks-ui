@@ -252,7 +252,14 @@ describe('the workspace import rule', () => {
       'app/(workspace)/my/issues/[id]/page.tsx',
       'app/(workspace)/contribute/page.tsx',
       'app/profile/[login]/skills/page.tsx',
+      'components/learn/front/learn-front.tsx',
+      'components/contribute/screens/issues-mode.tsx',
+      // Pages and parts no product owns.
+      'app/page.tsx',
+      'components/header/components/main-menu.tsx',
+      'lib/routing/site-nav.ts',
     ]) {
+      expect(isChecked(page)).toBe(true);
       expect(crosses(page, 'components/build/doors/issue-build-line')).toBe(true);
     }
     expect(crosses('app/(build)/build/page.tsx', 'components/build/doors/door-marks')).toBe(false);
@@ -454,7 +461,7 @@ const e = await import('@/lib/learn/learn-path');`;
     expect(isChecked('lib/workspace/paths.ts')).toBe(true);
     expect(isChecked('lib/workspace/paths.spec.ts')).toBe(false);
     expect(isChecked('lib/workspace/__fixtures__/needs-you.ts')).toBe(false);
-    expect(isChecked('components/ui/button.tsx')).toBe(false);
+    expect(isChecked('components/ui/button.tsx')).toBe(true);
   });
 
   it('fails on a new crossing and on an allowed one that is gone', () => {

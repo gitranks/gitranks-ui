@@ -1,3 +1,4 @@
+import type { InterviewsHomeFieldsFragment } from './graphql/public.generated';
 import {
   INTERVIEWS_ABOUT_PATH,
   INTERVIEWS_HOME_MARKDOWN_PATH,
@@ -5,7 +6,6 @@ import {
   interviewCompanyMarkdownPath,
   interviewPlanMarkdownPath,
 } from './paths';
-import type { InterviewsHome } from './types';
 import { linkSafeLine } from '@/lib/text/words';
 
 /**
@@ -13,7 +13,7 @@ import { linkSafeLine } from '@/lib/text/words';
  * company that has a plan with its plans, each linked to its copy.
  */
 export function interviewsLlmsLinesOf(
-  home: Pick<InterviewsHome, 'companies'>,
+  home: Pick<InterviewsHomeFieldsFragment, 'companies'>,
   url: (path: string) => string,
 ): string[] {
   const companies = home.companies.filter((card) => card.company?.slug && card.plans.length > 0);

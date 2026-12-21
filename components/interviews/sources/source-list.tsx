@@ -3,14 +3,14 @@
 import { ExternalLink } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
+import type { InterviewSourceFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { sourceLineOf, sourceTitleOf } from '@/lib/interviews/sources';
-import type { InterviewSource } from '@/lib/interviews/types';
 
 /** How many sources a list shows before "N more sources". */
 export const SOURCES_SHOWN = 4;
 
 /** One source: its title, which opens it in a new tab, and under it its site, what it is and when. */
-function SourceRow({ source, company }: Readonly<{ source: InterviewSource; company: string }>) {
+function SourceRow({ source, company }: Readonly<{ source: InterviewSourceFieldsFragment; company: string }>) {
   const line = sourceLineOf(source, company);
   return (
     <li className="flex flex-col gap-0.5" data-source={source.id}>
@@ -43,7 +43,7 @@ export function SourceList({
   sources,
   company,
   shown = SOURCES_SHOWN,
-}: Readonly<{ sources: readonly InterviewSource[]; company: string; shown?: number }>) {
+}: Readonly<{ sources: readonly InterviewSourceFieldsFragment[]; company: string; shown?: number }>) {
   const [all, setAll] = useState(false);
   if (!sources.length) return null;
   const rows = all ? sources : sources.slice(0, shown);

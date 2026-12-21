@@ -1,10 +1,13 @@
-import type { InterviewsForCourse, InterviewsForCourses } from '../types';
+import type {
+  InterviewsForCourseFieldsFragment,
+  InterviewsForCoursesFieldsFragment,
+} from '../graphql/public.generated';
 import { CHECKED_AT, northwind, northwindPlanCards, tallgrass } from './companies';
 
 /* What Learn's pages show of the two made-up companies: Courses, a topic course and Northwind's own course. */
 
 /** Learn's Courses: the top five, each company with the courses its plans use, and the Interviews section's cards. */
-export const forCourses: InterviewsForCourses = {
+export const forCourses: InterviewsForCoursesFieldsFragment = {
   top: [northwind, tallgrass],
   companies: [
     {
@@ -33,7 +36,7 @@ export const forCourses: InterviewsForCourses = {
 };
 
 /** A topic course: Northwind's plans use it, and candidates report two of its groups' topics there. */
-export const forAlgorithms: InterviewsForCourse = {
+export const forAlgorithms: InterviewsForCourseFieldsFragment = {
   companies: [northwind],
   groups: [
     { group: 'graphs', topic: 'graphs', companies: [northwind], basis: 'both' },
@@ -43,11 +46,11 @@ export const forAlgorithms: InterviewsForCourse = {
 };
 
 /** Northwind's own course: the company, the day its facts were checked, and its plans. */
-export const forNorthwindCourse: InterviewsForCourse = {
+export const forNorthwindCourse: InterviewsForCourseFieldsFragment = {
   companies: [northwind],
   groups: [],
   own: { company: northwind, checkedAt: CHECKED_AT, plans: northwindPlanCards },
 };
 
 /** A course no plan uses. */
-export const forNoPlan: InterviewsForCourse = { companies: [], groups: [], own: null };
+export const forNoPlan: InterviewsForCourseFieldsFragment = { companies: [], groups: [], own: null };

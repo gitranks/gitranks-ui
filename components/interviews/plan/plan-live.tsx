@@ -8,12 +8,17 @@ import { PlanView } from './plan-view';
 import { INTERVIEWS_READ_WAIT_MS } from '@/components/interviews/interviews-read';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { interviewPlanPath, PLAN_START_QUERY } from '@/lib/interviews/paths';
 import { planBoxOf } from '@/lib/interviews/plan';
-import type { InterviewPlanMine, InterviewPlanPage, InterviewStopReason } from '@/lib/interviews/types';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
+import type { InterviewStopReason } from '@/lib/interviews/stop-reasons';
 
 /** Where the person's side stands: not known yet, a visitor's page, or a session with its read (none when it failed). */
-type Side = { kind: 'pending' } | { kind: 'visitor' } | { kind: 'session'; mine: InterviewPlanMine | null };
+type Side =
+  | { kind: 'pending' }
+  | { kind: 'visitor' }
+  | { kind: 'session'; mine: InterviewPlanMineFieldsFragment | null };
 
 /** The plan's address with the query that starts it once the person is back from signing in. */
 export const planStartAddressOf = (company: string, plan: string) =>

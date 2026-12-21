@@ -1,12 +1,18 @@
 import 'server-only';
 
 import { CompanyShareCard, InterviewsShareCard, PlanShareCard } from './interviews-cards';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from '@/lib/interviews/graphql/public.generated';
 import {
   INTERVIEW_CARD_LOGO_SIZE,
   INTERVIEWS_HOME_CARD_PATH,
   interviewCompanyCardPath,
   interviewPlanCardPath,
 } from '@/lib/interviews/paths';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import { type InterviewShareState, interviewCardHeadersOf, interviewNotServedResponse } from '@/lib/interviews/share';
 import {
   cardTopOf,
@@ -14,12 +20,6 @@ import {
   interviewsCardVersionOf,
   planCardVersionOf,
 } from '@/lib/interviews/share-card';
-import type {
-  InterviewCompanyPage,
-  InterviewCompanyRef,
-  InterviewPlanPage,
-  InterviewsHome,
-} from '@/lib/interviews/types';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 
 /*
@@ -52,7 +52,7 @@ class LogoUnread extends Error {}
 
 /** The logos a picture draws, every one the read promises: a failed file read stops the picture (`LogoUnread`). */
 async function logosFor(
-  companies: readonly InterviewCompanyRef[],
+  companies: readonly InterviewCompanyRefFieldsFragment[],
   size: Parameters<LogosOf>[1],
   logosOf: LogosOf,
 ): Promise<ReadonlyMap<string, string | null>> {
@@ -85,11 +85,11 @@ async function versionedCard(
 /** Interviews' picture, from the home read as everyone reads it, with the top five's logos (the 128 px file). */
 export async function interviewsCardResponse(
   search: string,
-  home: () => Promise<InterviewsHome>,
+  home: () => Promise<InterviewsHomeFieldsFragment>,
   logosOf: LogosOf,
   draw: Draw = drawSocialCard,
 ): Promise<Response> {
-  let read: InterviewsHome;
+  let read: InterviewsHomeFieldsFragment;
   try {
     read = await home();
   } catch {
@@ -104,11 +104,11 @@ export async function interviewsCardResponse(
 /** A company's picture, by its page's state, with its logo (the 256 px file). */
 export async function companyCardResponse(
   search: string,
-  state: () => Promise<InterviewShareState<InterviewCompanyPage>>,
+  state: () => Promise<InterviewShareState<InterviewCompanyPageFieldsFragment>>,
   logosOf: LogosOf,
   draw: Draw = drawSocialCard,
 ): Promise<Response> {
-  let found: InterviewShareState<InterviewCompanyPage>;
+  let found: InterviewShareState<InterviewCompanyPageFieldsFragment>;
   try {
     found = await state();
   } catch {

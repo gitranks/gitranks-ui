@@ -6,9 +6,10 @@ import { useEffect, useState } from 'react';
 import { NextView } from './next-view';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { InterviewNextFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { type NextScreen, nextScreenOf } from '@/lib/interviews/next';
 import { interviewNextMinePath, interviewPlanPath, isInterviewPartKey } from '@/lib/interviews/paths';
-import type { InterviewNext, InterviewPlanPage } from '@/lib/interviews/types';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 
 /** The part the address names (`?after=<course>/<group>`); null without one, or not of a part's shape. */
 export function afterOfAddress(search: string): string | null {
@@ -17,13 +18,17 @@ export function afterOfAddress(search: string): string | null {
 }
 
 /** The person's connecting screen, from their route; null when there is none, on any failure, or past the wait. */
-export async function readInterviewNext(company: string, plan: string, after: string): Promise<InterviewNext | null> {
+export async function readInterviewNext(
+  company: string,
+  plan: string,
+  after: string,
+): Promise<InterviewNextFieldsFragment | null> {
   const answer = await readInterviewsKeyWithin(interviewNextMinePath(company, plan, after), 'next');
-  return answer && typeof answer === 'object' ? (answer as InterviewNext) : null;
+  return answer && typeof answer === 'object' ? (answer as InterviewNextFieldsFragment) : null;
 }
 
 /** Whether the read is a screen to draw: the person's plan in progress, or just finished. */
-const isDrawn = (next: InterviewNext | null): next is InterviewNext =>
+const isDrawn = (next: InterviewNextFieldsFragment | null): next is InterviewNextFieldsFragment =>
   next?.mine.state === 'in_progress' || next?.mine.state === 'finished';
 
 /**

@@ -8,7 +8,7 @@ import {
   companyLetterOf,
   companyLogoSrcOf,
 } from '@/lib/interviews/company-logo';
-import type { InterviewCompanyRef } from '@/lib/interviews/types';
+import type { InterviewCompanyRefFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { cn } from '@/lib/utils';
 
 /**
@@ -21,7 +21,7 @@ export function CompanyLogo({
   company,
   size,
   className,
-}: Readonly<{ company: InterviewCompanyRef; size: CompanyLogoSize; className?: string }>) {
+}: Readonly<{ company: InterviewCompanyRefFieldsFragment; size: CompanyLogoSize; className?: string }>) {
   const { radius, letter } = COMPANY_LOGO_LOOK[size];
   const square: CSSProperties = { width: size, height: size, borderRadius: radius };
   const src = companyLogoSrcOf(company, size);

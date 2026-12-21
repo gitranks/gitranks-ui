@@ -1,7 +1,8 @@
+import type { InterviewCompanyPageFieldsFragment, InterviewsHomeFieldsFragment } from './graphql/public.generated';
 import { interviewCompanyMarkdownOf, interviewPlanMarkdownOf, interviewsHomeMarkdownOf } from './markdown';
 import { INTERVIEWS_HOME_PATH, interviewCompanyPath, interviewPlanPath } from './paths';
+import type { InterviewPlanPage } from './plan-page';
 import { type InterviewShareState, interviewMarkdownHeadersOf, interviewNotServedResponse } from './share';
-import type { InterviewCompanyPage, InterviewPlanPage, InterviewsHome } from './types';
 
 /*
  * The answers of Interviews' Markdown copies. A company's and a plan's follow the page's state (`share.ts`): a moved
@@ -17,16 +18,18 @@ const markdownResponse = (text: string, page: string) =>
 const unavailable = () => interviewNotServedResponse({ kind: 'unavailable' }, '.md');
 
 /** Interviews home's copy (`/interviews.md`): its words with every company, or without them when they cannot be read. */
-export async function interviewsHomeMarkdownResponse(home: () => Promise<InterviewsHome>): Promise<Response> {
+export async function interviewsHomeMarkdownResponse(
+  home: () => Promise<InterviewsHomeFieldsFragment>,
+): Promise<Response> {
   const read = await home().catch(() => ({ companies: [] }));
   return markdownResponse(interviewsHomeMarkdownOf(read), INTERVIEWS_HOME_PATH);
 }
 
 /** A company's copy, by its page's state. */
 export async function interviewCompanyMarkdownResponse(
-  state: () => Promise<InterviewShareState<InterviewCompanyPage>>,
+  state: () => Promise<InterviewShareState<InterviewCompanyPageFieldsFragment>>,
 ): Promise<Response> {
-  let found: InterviewShareState<InterviewCompanyPage>;
+  let found: InterviewShareState<InterviewCompanyPageFieldsFragment>;
   try {
     found = await state();
   } catch {

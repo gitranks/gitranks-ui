@@ -6,8 +6,9 @@ import { readInterviewsKeyWithin } from '../interviews-read';
 import { CompanyView } from './company-view';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { myPlansAtOf } from '@/lib/interviews/company';
+import type { InterviewPlanRowFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
+import type { InterviewCompanyPageFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { INTERVIEWS_MY_HOME_MINE_PATH } from '@/lib/interviews/paths';
-import type { InterviewCompanyPage, InterviewPlanRow } from '@/lib/interviews/types';
 
 /**
  * A company's page as it lives in the browser. The page is the same for everyone; once it is up, a person with a
@@ -16,8 +17,8 @@ import type { InterviewCompanyPage, InterviewPlanRow } from '@/lib/interviews/ty
  * drawn at once and never waits for the person's read; the box and the marks come when it does. A read that fails
  * draws the page as for a visitor.
  */
-export function CompanyLive({ page }: Readonly<{ page: InterviewCompanyPage }>) {
-  const [mine, setMine] = useState<InterviewPlanRow[]>([]);
+export function CompanyLive({ page }: Readonly<{ page: InterviewCompanyPageFieldsFragment }>) {
+  const [mine, setMine] = useState<InterviewPlanRowFieldsFragment[]>([]);
   const company = page.company.slug;
 
   useEffect(() => {

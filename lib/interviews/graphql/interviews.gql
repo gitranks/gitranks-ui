@@ -10,10 +10,15 @@ query InterviewsOpenToEveryone {
   interviewsOpenToEveryone
 }
 
+# `mine`: the person has a plan in progress or finished.
+fragment InterviewsBarFields on InterviewsBar {
+  mine
+}
+
 # Interviews' bar for the signed-in person; null when Interviews is not open to them.
 query InterviewsBar {
   interviewsBar {
-    mine
+    ...InterviewsBarFields
   }
 }
 
@@ -22,10 +27,15 @@ query InterviewLogo($company: String!, $size: Int!) {
   interviewLogo(company: $company, size: $size)
 }
 
+# Where a company's or a plan's address stands. `to`: the new address of a moved plan.
+fragment InterviewAddressFields on InterviewAddress {
+  state
+  to
+}
+
 # Where a company's address (no plan) or a plan's stands. The same for everyone.
 query InterviewAddress($company: String!, $plan: String) {
   interviewAddress(company: $company, plan: $plan) {
-    state
-    to
+    ...InterviewAddressFields
   }
 }

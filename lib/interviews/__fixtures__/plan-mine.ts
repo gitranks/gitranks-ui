@@ -1,4 +1,4 @@
-import type { InterviewItemMine, InterviewPlanMine } from '../types';
+import type { InterviewItemMineFieldsFragment, InterviewPlanMineFieldsFragment } from '../graphql/mine.generated';
 import { seniorInProgress, seniorNotStarted } from './mine';
 import { northwindSeniorPlan } from './plans';
 
@@ -8,7 +8,7 @@ import { northwindSeniorPlan } from './plans';
  */
 
 /** An item with its first `done` lessons learned, its slugs as the shared fixtures make them. */
-const itemOf = (key: string, done: number): InterviewItemMine => {
+const itemOf = (key: string, done: number): InterviewItemMineFieldsFragment => {
   const item = northwindSeniorPlan.rounds.flatMap((round) => round.items).find((one) => one.key === key);
   if (item?.type !== 'lessons') throw new Error(`no lessons item ${key}`);
   const slugs = [
@@ -25,7 +25,7 @@ const itemOf = (key: string, done: number): InterviewItemMine => {
 };
 
 /** The person's rounds with how many lessons of each item they learned. */
-const roundsWith = (learned: Record<string, number>): InterviewPlanMine['rounds'] =>
+const roundsWith = (learned: Record<string, number>): InterviewPlanMineFieldsFragment['rounds'] =>
   northwindSeniorPlan.rounds.map((round) => {
     const items = round.items.map((item) => itemOf(item.key, learned[item.key] ?? 0));
     const state = items.every((item) => item.done === item.of)
@@ -37,7 +37,7 @@ const roundsWith = (learned: Record<string, number>): InterviewPlanMine['rounds'
   });
 
 /** Started today: round 1 is next, and 21 lessons were learned before (round 2's whole group among them). */
-export const seniorStartedToday: InterviewPlanMine = {
+export const seniorStartedToday: InterviewPlanMineFieldsFragment = {
   ...seniorNotStarted,
   state: 'in_progress',
   startedAt: '2026-11-27T09:00:00.000Z',
@@ -50,7 +50,7 @@ export const seniorStartedToday: InterviewPlanMine = {
 };
 
 /** Ahead of "You are here": rounds 1 and 2 done, Graphs started in round 3, round 4 started and round 5 done. */
-export const seniorJumped: InterviewPlanMine = {
+export const seniorJumped: InterviewPlanMineFieldsFragment = {
   ...seniorInProgress,
   rounds: roundsWith({
     'interview-skills/telling-your-story': 6,

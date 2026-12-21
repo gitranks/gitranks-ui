@@ -1,4 +1,4 @@
-import type { InterviewPlanRow, InterviewsMine } from '../types';
+import type { InterviewPlanRowFieldsFragment, InterviewsMineFieldsFragment } from '../graphql/mine.generated';
 import { northwindMidSeniorSreCard, northwindStaffSoftwareEngineerCard } from './companies';
 import { midFinishedRow, seniorRow, tallgrassRow } from './mine';
 
@@ -8,13 +8,13 @@ import { midFinishedRow, seniorRow, tallgrassRow } from './mine';
  */
 
 /** One plan in progress: no "Finished" part. */
-export const mineOne: InterviewsMine = { inProgress: [seniorRow], finished: [] };
+export const mineOne: InterviewsMineFieldsFragment = { inProgress: [seniorRow], finished: [] };
 
 /** No plan in progress and none finished (a stopped plan is not in the answer). */
-export const mineNone: InterviewsMine = { inProgress: [], finished: [] };
+export const mineNone: InterviewsMineFieldsFragment = { inProgress: [], finished: [] };
 
 /** A plan with a long name, on round 4 of 6, worked on last. */
-export const longNameRow: InterviewPlanRow = {
+export const longNameRow: InterviewPlanRowFieldsFragment = {
   plan: {
     ...northwindMidSeniorSreCard,
     name: 'Site reliability engineer, mid level and senior, all teams and all offices',
@@ -44,7 +44,7 @@ export const longNameRow: InterviewPlanRow = {
 };
 
 /** A plan whose round 2 was just finished: the row says so, and the mark of round 3 is the current one. */
-export const justDoneRow: InterviewPlanRow = {
+export const justDoneRow: InterviewPlanRowFieldsFragment = {
   plan: northwindStaffSoftwareEngineerCard,
   state: 'in_progress',
   finishedAt: null,
@@ -66,7 +66,7 @@ export const justDoneRow: InterviewPlanRow = {
 };
 
 /** A second finished plan, finished before the mid level one. */
-export const tallgrassFinishedRow: InterviewPlanRow = {
+export const tallgrassFinishedRow: InterviewPlanRowFieldsFragment = {
   ...tallgrassRow,
   state: 'finished',
   finishedAt: '2025-12-02T09:00:00.000Z',
@@ -77,7 +77,7 @@ export const tallgrassFinishedRow: InterviewPlanRow = {
 };
 
 /** Many plans, as the API might answer them in any order: three in progress, two finished. */
-export const mineMany: InterviewsMine = {
+export const mineMany: InterviewsMineFieldsFragment = {
   inProgress: [justDoneRow, seniorRow, longNameRow],
   finished: [tallgrassFinishedRow, midFinishedRow],
 };

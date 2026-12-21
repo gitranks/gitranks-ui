@@ -22,7 +22,7 @@ type Route = (req: NextRequest, ctx?: unknown) => Promise<Response>;
 const { GET: open } = (await import('./open/route')) as unknown as { GET: Route };
 const { GET: bar } = (await import('./bar/route')) as unknown as { GET: Route };
 const { POST: report } = (await import('./report/route')) as unknown as { POST: Route };
-const { InterviewsOpenDocument } = await import('@/lib/interviews/interviews.documents');
+const { InterviewsOpenDocument } = await import('@/lib/interviews/graphql/interviews.generated');
 
 const URL_BASE = 'https://gitranks.com';
 const signedIn = () => {

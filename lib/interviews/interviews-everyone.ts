@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { InterviewsOpenToEveryoneDocument } from './interviews.documents';
+import { InterviewsOpenToEveryoneDocument } from './graphql/interviews.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** How long an answer is kept: opening Interviews to everyone reaches every server within a minute. */

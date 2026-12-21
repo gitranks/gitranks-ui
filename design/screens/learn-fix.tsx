@@ -22,7 +22,8 @@ import {
   marksFixer,
   marksHalfWay,
 } from '@/lib/learn/__fixtures__/fix-page';
-import { type FixMarks, fixLearnBlockOf, hasLearnView, type LearnFixPage } from '@/lib/learn/fix-page';
+import { type FixMarks, fixLearnBlockOf, hasLearnView } from '@/lib/learn/fix-page';
+import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { fromLearn, learnFixPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
@@ -68,7 +69,7 @@ const LearnView = ({
   timeline = learnTimeline,
   marks = null,
 }: {
-  fix?: LearnFixPage;
+  fix?: LearnFixPageFieldsFragment;
   timeline?: PrTimelineFieldsFragment;
   marks?: FixMarks | null;
 }) => (
@@ -109,7 +110,7 @@ const MadeView = ({
   fix = learnFix,
   timeline = learnTimeline,
 }: {
-  fix?: LearnFixPage;
+  fix?: LearnFixPageFieldsFragment;
   timeline?: PrTimelineFieldsFragment;
 }) => {
   const block = fixLearnBlockOf(FIX_PR, fix);

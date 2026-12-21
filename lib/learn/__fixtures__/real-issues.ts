@@ -1,5 +1,6 @@
-import type { LearnFixes } from '../issues.types';
-import type { HomeFixState, HomeReal, LearnMergedFix, LearnMyFix, LessonRealMine } from '../real-issues';
+import type { LearnFixesFieldsFragment } from '../graphql/issues.generated';
+import type { LearnMergedFixFieldsFragment, LearnMyFixFieldsFragment } from '../graphql/real-issues.generated';
+import type { HomeFixState, HomeReal, LessonRealMine } from '../real-issues';
 import { issueRows, learnFixes } from './issues';
 import { prLesson, prRow, prRowsLearn } from '@/lib/workspace/__fixtures__/pull-request';
 import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
@@ -7,7 +8,7 @@ import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types
 /** Real issues where Learn's pages meet them, as the API answers them, for the specs and the catalogue. */
 
 /** The landing's newest merged fixes: three, of twelve. */
-export const landingFixes: LearnFixes = {
+export const landingFixes: LearnFixesFieldsFragment = {
   ...learnFixes,
   rows: [
     ...learnFixes.rows,
@@ -26,7 +27,7 @@ export const landingFixes: LearnFixes = {
 };
 
 /** The person's fix that uses the lesson: its pull request open. */
-export const myFixOpen: LearnMyFix = {
+export const myFixOpen: LearnMyFixFieldsFragment = {
   repo: 'harbor-kit/relay',
   issueNumber: 431,
   number: 440,
@@ -37,10 +38,10 @@ export const myFixOpen: LearnMyFix = {
 };
 
 /** The same fix before its pull request opens. */
-export const myFixStarted: LearnMyFix = { ...myFixOpen, number: null, state: null };
+export const myFixStarted: LearnMyFixFieldsFragment = { ...myFixOpen, number: null, state: null };
 
 /** The same fix, merged. */
-export const myFixMerged: LearnMyFix = { ...myFixOpen, state: 'MERGED' };
+export const myFixMerged: LearnMyFixFieldsFragment = { ...myFixOpen, state: 'MERGED' };
 
 /** A lesson's real side for a person with issues of their list for it and no fix of their own. */
 export const lessonRealIssues: LessonRealMine = {
@@ -110,7 +111,7 @@ export const homeRealNone: HomeReal = {
 };
 
 /** The person's fix merged in the last 7 days, its lesson now Mastered, as the merged fix's read answers it. */
-export const homeMergedFix: LearnMergedFix = {
+export const homeMergedFix: LearnMergedFixFieldsFragment = {
   repo: 'harbor-kit/relay',
   issueNumber: 431,
   number: 440,

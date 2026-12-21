@@ -32,7 +32,7 @@ import {
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
 import { learnCourseMinePath, learnLessonRealMinePath, learnLessonSidePath } from '@/lib/learn/mine-paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
-import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
+import type { LessonRealMine } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
@@ -118,13 +118,8 @@ export async function replayKeptAnswer(
  * out, Learn not open to them, an API that does not know it yet, a failure).
  */
 export async function readLessonRealMine(slug: string): Promise<LessonRealMine | null> {
-  const answer = await readJson<Record<string, unknown>>(learnLessonRealMinePath(slug));
-  if (!answer) return null;
-  const real = lessonRealOf(answer.real);
-  const rows = realRowsOf({ rows: answer.rows });
-  if (!real && !rows) return null;
-  const reads = answer.reads && typeof answer.reads === 'object' ? (answer.reads as LessonRealMine['reads']) : null;
-  return { real, rows, reads, fixes: fixesOf(answer.fixes) };
+  const answer = await readJson<LessonRealMine>(learnLessonRealMinePath(slug));
+  return answer?.real || answer?.rows ? answer : null;
 }
 
 /**

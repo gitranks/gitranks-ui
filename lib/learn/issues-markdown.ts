@@ -1,4 +1,8 @@
-import type { IssuesRow, LearnFixes, LearnFixRow } from './issues.types';
+import type {
+  LearnFixesFieldsFragment,
+  LearnFixRowFieldsFragment,
+  LearnQueueIssueFieldsFragment,
+} from './graphql/issues.generated';
 import { type IssuesNames, issuesChipsOf } from './issues-chips';
 import { ISSUES_DESCRIPTION, ISSUES_FAILED, ISSUES_TITLE, ISSUES_UNAVAILABLE, mergedOnOf } from './issues-ends';
 import { rowLessonOf } from './issues-read';
@@ -44,7 +48,7 @@ export function markdownViewOf(query: URLSearchParams): { view: IssuesView; at: 
  * One masked issue as a line: its rewritten title, its facts, its lesson (left out on a lesson's own view, which is
  * the lesson's), and the page where it is seen in full.
  */
-function rowLineOf(row: IssuesRow, lessonLine: boolean): string {
+function rowLineOf(row: LearnQueueIssueFieldsFragment, lessonLine: boolean): string {
   const kind = issueKindOf(row.issue.kind);
   const facts = [
     row.issue.language,
@@ -61,7 +65,7 @@ function rowLineOf(row: IssuesRow, lessonLine: boolean): string {
 }
 
 /** A merged fix as a line: its title, its project and numbers, its language when known, who fixed it and when, links. */
-function fixLineOf(fix: LearnFixRow): string {
+function fixLineOf(fix: LearnFixRowFieldsFragment): string {
   const facts = [fix.repo, `issue #${fix.issueNumber}`, `pull request #${fix.number}`, fixLanguageWordsOf(fix)].filter(
     Boolean,
   );
@@ -80,14 +84,19 @@ const FIVE_NAMED =
   'Five open issues at a time, in the same order for everyone. Each is shown with a rewritten title; seeing one in full needs a GitHub sign-in.';
 
 /** The open issues' lines: the five, or why there are none. */
-function openLinesOf(view: IssuesView, rows: readonly IssuesRow[] | null, none: string, lessonLine: boolean): string[] {
+function openLinesOf(
+  view: IssuesView,
+  rows: readonly LearnQueueIssueFieldsFragment[] | null,
+  none: string,
+  lessonLine: boolean,
+): string[] {
   if (rows === null) return [ISSUES_UNAVAILABLE.text];
   if (!rows.length) return [none];
   return [view.repo || view.org ? FIVE_NAMED : FIVE_MASKED, '', ...rows.map((row) => rowLineOf(row, lessonLine))];
 }
 
 /** The merged fixes' lines: the first ten, with the count when there are more; or why there are none. */
-function fixesLinesOf(fixes: LearnFixes | null, none: { title: string; text: string }): string[] {
+function fixesLinesOf(fixes: LearnFixesFieldsFragment | null, none: { title: string; text: string }): string[] {
   if (fixes === null) return ['The merged fixes are not available right now.'];
   if (!fixes.rows.length) return [`${none.title}. ${none.text}`];
   const count = fixesCountLineOf(fixes.rows.length, fixes.total);
@@ -100,8 +109,12 @@ function fixesLinesOf(fixes: LearnFixes | null, none: { title: string; text: str
  */
 export function learnIssuesMarkdownOf(
   view: IssuesView,
-  rows: readonly IssuesRow[] | null,
-  { at = 'issues', names = {}, fixes }: { at?: IssuesAt; names?: IssuesNames; fixes?: LearnFixes | null } = {},
+  rows: readonly LearnQueueIssueFieldsFragment[] | null,
+  {
+    at = 'issues',
+    names = {},
+    fixes,
+  }: { at?: IssuesAt; names?: IssuesNames; fixes?: LearnFixesFieldsFragment | null } = {},
 ): string {
   const page = `The page: ${absoluteUrl(issuesCanonicalOf(view, at))}`;
   const name = at === 'lesson' ? names.lesson : at === 'course' ? names.course : null;
@@ -134,11 +147,11 @@ export function learnIssuesMarkdownOf(
 
 /** What a copy reads: the five (null when the API answers none), a failure, the names, and a view's own fixes. */
 export type IssuesMarkdownRead = {
-  rows: readonly IssuesRow[] | null;
+  rows: readonly LearnQueueIssueFieldsFragment[] | null;
   failed?: boolean;
   names: IssuesNames;
   /** A lesson's or a course's own view: its merged fixes, null when the API answers none. */
-  fixes?: LearnFixes | null;
+  fixes?: LearnFixesFieldsFragment | null;
 };
 
 /**

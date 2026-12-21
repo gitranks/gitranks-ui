@@ -2,7 +2,8 @@ import 'server-only';
 
 import { FixShareCard } from './fix-cards';
 import type { FixCardRead } from '@/lib/learn/fix-share.data';
-import { fixCardUrlOf, hasFixCard, type LearnFixCard } from '@/lib/learn/fix-share-card';
+import { fixCardUrlOf, hasFixCard } from '@/lib/learn/fix-share-card';
+import type { LearnFixCardFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
@@ -28,7 +29,7 @@ const unavailable = () =>
   text('This picture cannot be drawn right now. Try again in a minute.', 503, { 'Retry-After': '60' });
 
 /** A fix's picture drawn as a PNG. */
-export const drawFixCard = (fix: LearnFixCard) => drawSocialCard(<FixShareCard fix={fix} />);
+export const drawFixCard = (fix: LearnFixCardFieldsFragment) => drawSocialCard(<FixShareCard fix={fix} />);
 
 /**
  * `/contribute/pr/<owner>/<repo>/<number>/card.png`: a merged or open fix's picture, drawn under exactly the address
@@ -41,7 +42,7 @@ export async function fixCardResponse(
   path: string,
   search: string,
   read: (pr: PrRef) => Promise<FixCardRead>,
-  draw: (fix: LearnFixCard) => Promise<Uint8Array<ArrayBuffer>> = drawFixCard,
+  draw: (fix: LearnFixCardFieldsFragment) => Promise<Uint8Array<ArrayBuffer>> = drawFixCard,
 ): Promise<Response> {
   if (!pr) return text('Not found', 404);
   let found: FixCardRead;

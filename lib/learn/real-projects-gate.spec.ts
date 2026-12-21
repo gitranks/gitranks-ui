@@ -4,7 +4,7 @@ const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { realProjectsGateOf, realProjectsMadeOf, realProjectsNotMadePathOf } = await import('./real-projects-gate');
-const { RealProjectsFixesTotalDocument, RealProjectsOpenDocument } = await import('./real-projects.documents');
+const { RealProjectsFixesTotalDocument, RealProjectsOpenDocument } = await import('./graphql/real-issues.generated');
 
 const lesson = { of: 'lesson', slug: 'sets-in-one-pass', markdown: false } as const;
 const course = { of: 'course', slug: 'algorithms', markdown: false } as const;

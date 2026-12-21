@@ -1,16 +1,6 @@
 import 'server-only';
 
-import { fixesCached } from './issues.data';
-import type { LearnFixes } from './issues.types';
-import {
-  type HomeReal,
-  homeIssuesEmailOf,
-  homeRealOf,
-  type LessonRealMine,
-  lessonRealOf,
-  NO_LESSON_REAL,
-  realRowsOf,
-} from './real-issues';
+import type { LearnFixesFieldsFragment } from './graphql/issues.generated';
 import {
   CourseOpenIssuesDocument,
   HomeFixesDocument,
@@ -18,7 +8,17 @@ import {
   HomeMergedDocument,
   LessonRealDocument,
   RealIssuesListDocument,
-} from './real-issues.documents';
+} from './graphql/real-issues.generated';
+import { fixesCached } from './issues.data';
+import { issuesRowOf, shownCountOf } from './issues-read';
+import {
+  type HomeReal,
+  homeIssuesEmailOf,
+  homeRealOf,
+  type LessonRealMine,
+  lessonRealOf,
+  NO_LESSON_REAL,
+} from './real-issues';
 import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { withBlockedWalkthrough } from '@/lib/workspace/blocked-walkthrough';
@@ -36,7 +36,7 @@ import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types
 /** Merged fixes made with Learn, newest first, for a lesson, a course or all; null when there are none to read. */
 export async function loadMergedFixes(
   scope: { lesson?: string | null; course?: string | null } = {},
-): Promise<LearnFixes | null> {
+): Promise<LearnFixesFieldsFragment | null> {
   const lesson = scope.lesson ?? null;
   const course = scope.course ?? null;
   if ((lesson && !isContentSlug(lesson)) || (course && !isContentSlug(course))) return null;
@@ -62,7 +62,7 @@ export async function loadLessonRealMine(slug: string, githubLogin: string): Pro
     quietly(graphqlDirect(RealIssuesListDocument, { lesson: slug, course: null }, as)),
   ]);
   const real = lessonRealOf(mine?.learnLessonMine);
-  const rows = realRowsOf(list?.learnQueue);
+  const rows = list?.learnQueue?.rows.map(issuesRowOf) ?? null;
   if (!real && !rows) return NO_LESSON_REAL;
   const [reads, fixes] = await Promise.all([
     rows?.length ? loadMaskedListReads().catch(() => null) : null,
@@ -111,8 +111,7 @@ export async function loadCourseOpenIssues(slug: string, githubLogin: string): P
   if (!isContentSlug(slug)) return null;
   try {
     const { learnCourseMine } = await graphqlDirect(CourseOpenIssuesDocument, { slug }, { source: 'ssr', githubLogin });
-    const count = learnCourseMine?.openIssues;
-    return typeof count === 'number' && Number.isFinite(count) && count > 0 ? Math.floor(count) : null;
+    return shownCountOf(learnCourseMine?.openIssues);
   } catch {
     return null;
   }

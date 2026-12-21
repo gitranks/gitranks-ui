@@ -3,16 +3,16 @@
 import type { Route } from 'next';
 import { revalidateTag } from 'next/cache';
 
-import { viewerLogin } from '@/lib/auth/viewer';
-import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { fixRefInputOf } from '@/lib/learn/fix-ref';
-import { learnFixTag } from '@/lib/learn/tags';
 import {
   LearnFixMineDocument,
   PassLearnWalkthroughDocument,
   ShareLearnWalkthroughAnswersDocument,
-} from '@/lib/learn/walkthrough.documents';
-import type { WalkthroughAnswers } from '@/lib/learn/walkthrough.types';
+} from './graphql/walkthrough.generated';
+import type { WalkthroughAnswers } from './walkthrough-read';
+import { viewerLogin } from '@/lib/auth/viewer';
+import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { fixRefInputOf } from '@/lib/learn/fix-ref';
+import { learnFixTag } from '@/lib/learn/tags';
 import { fixMineOf, walkthroughAnswersOf } from '@/lib/learn/walkthrough-read';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';

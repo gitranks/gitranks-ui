@@ -13,7 +13,7 @@ import { RankCardItem, RankCardPosition, RankCardTotalValue } from '@/components
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { ProfileCard, ProfileCardContent, ProfileCardHeader, ProfileCardsGrid } from '@/components/shared/profile-card';
 import { MIN_VALUE, ORG_NOT_RANKED_MESSAGE, RANK_DESCRIPTIONS } from '@/lib/app-consts';
-import type { LearnEntityCard as LearnEntityCardData } from '@/lib/learn/entity-card';
+import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
 import type { PageOrgQuery } from '@/types/generated/graphql';
 import { UserRankProp } from '@/types/ranking.types';
 
@@ -24,7 +24,7 @@ type OrgScreenProps = {
   /** The organization's badge data, for its Badges card. */
   badgeFacts: OrgFacts | null;
   /** What Learn has about the organization's projects; `null` when it has nothing, or the card could not be read. */
-  learnCard: LearnEntityCardData | null;
+  learnCard: LearnEntityCardFieldsFragment | null;
   /** The time the page is drawn at, which decides the badges it offers. */
   now: Date;
 };

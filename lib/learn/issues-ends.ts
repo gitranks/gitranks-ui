@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
-import type { IssuesEmailCover, IssuesList } from './issues.types';
+import type { LearnQueueFieldsFragment } from './graphql/issues.generated';
 import { hasScope, type IssuesAt, type IssuesView, issuesHrefOf } from './issues-view';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
+import type { LearnQueueCover } from '@/types/generated/graphql';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Empty ends                                                                                                         */
@@ -31,7 +32,11 @@ const issuesWord = (count: number) =>
   count === 1 ? 'One open issue is' : `${count.toLocaleString('en-US')} open issues are`;
 
 /** The end of a signed-in person's list that has no row; null while it has rows. */
-export function issuesEndOf(view: IssuesView, list: IssuesList, at: IssuesAt = 'issues'): IssuesEnd | null {
+export function issuesEndOf(
+  view: IssuesView,
+  list: LearnQueueFieldsFragment,
+  at: IssuesAt = 'issues',
+): IssuesEnd | null {
   if (list.rows.length) return null;
   const scoped = hasScope(view);
   const scope = scopeWordsOf(view);
@@ -98,7 +103,7 @@ export const FIXES_EMPTY = {
 export const EMAIL_ME_LABEL = 'Email me when one appears';
 
 /** The list the email covers: the one the switches show when it is pressed. */
-export const emailCoverOf = (view: Pick<IssuesView, 'learned'>): IssuesEmailCover =>
+export const emailCoverOf = (view: Pick<IssuesView, 'learned'>): LearnQueueCover =>
   view.learned ? 'LEARNED' : 'FOR_YOU';
 
 /**
@@ -107,7 +112,7 @@ export const emailCoverOf = (view: Pick<IssuesView, 'learned'>): IssuesEmailCove
  */
 export type IssuesEmailState = { kind: 'off' } | { kind: 'on'; to: string } | { kind: 'no-address' };
 
-export function issuesEmailStateOf(list: Pick<IssuesList, 'emailOn' | 'emailTo'>): IssuesEmailState {
+export function issuesEmailStateOf(list: Pick<LearnQueueFieldsFragment, 'emailOn' | 'emailTo'>): IssuesEmailState {
   if (!list.emailOn) return { kind: 'off' };
   return list.emailTo ? { kind: 'on', to: list.emailTo } : { kind: 'no-address' };
 }
@@ -137,7 +142,7 @@ export const ISSUES_UNAVAILABLE = {
 export const ISSUES_FAILED = 'The issues didn’t load. Try again in a minute.';
 
 /** "merged 18 Nov": the day a fix was merged, in UTC; null without a date. */
-export function mergedOnOf(mergedAt: string | null): string | null {
+export function mergedOnOf(mergedAt: string | null | undefined): string | null {
   if (!mergedAt) return null;
   const at = new Date(mergedAt);
   if (Number.isNaN(at.getTime())) return null;

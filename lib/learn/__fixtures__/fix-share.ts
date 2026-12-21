@@ -1,9 +1,9 @@
-import type { LearnFixCard } from '../fix-share-card';
+import type { LearnFixCardFieldsFragment } from '../graphql/fix-page.generated';
 
 /** Fixes as their public pages read them, for the pictures' specs and the design catalogue's cases. */
 
 /** A merged fix made with Learn, which used a lesson. */
-export const mergedFix: LearnFixCard = {
+export const mergedFix: LearnFixCardFieldsFragment = {
   repo: 'harbor-kit/relay',
   issueNumber: 431,
   number: 436,
@@ -17,7 +17,7 @@ export const mergedFix: LearnFixCard = {
 };
 
 /** A pull request still open, waiting for the project's review. */
-export const openFix: LearnFixCard = {
+export const openFix: LearnFixCardFieldsFragment = {
   repo: 'gin-gonic/gin',
   issueNumber: 3921,
   number: 3925,
@@ -36,7 +36,7 @@ export const openFix: LearnFixCard = {
 };
 
 /** A fix with no lesson, as most are: the line ends after the date. */
-export const noLessonFix: LearnFixCard = {
+export const noLessonFix: LearnFixCardFieldsFragment = {
   repo: 'pallets/click',
   issueNumber: 2710,
   number: 2714,
@@ -50,7 +50,7 @@ export const noLessonFix: LearnFixCard = {
 };
 
 /** A long title and a long login: the title gets smaller and keeps to three lines. */
-export const longFix: LearnFixCard = {
+export const longFix: LearnFixCardFieldsFragment = {
   ...mergedFix,
   repo: 'a-very-long-organisation-name/an-equally-long-repository-name',
   fixer: 'a-very-long-github-login-of-39-chars-xy',

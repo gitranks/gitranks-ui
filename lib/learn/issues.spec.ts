@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { issueRows, listNone, listOutsideForYou, personalList, views } from './__fixtures__/issues';
+import { issueRows, learnFixes, listNone, listOutsideForYou, personalList, views } from './__fixtures__/issues';
 import { issuesBackOf, issuesChipsOf, issuesCountTextOf, issuesSwitchesOf, switchCountLabelOf } from './issues-chips';
 import { emailCoverOf, emailOnLineOf, issuesEmailStateOf, issuesEndOf, mergedOnOf, visitorEndOf } from './issues-ends';
-import { bareRowOf, issuesListOf, issuesListPublicOf, issuesRowOf, rowLessonOf, rowsAfterSkip } from './issues-read';
+import {
+  bareRowOf,
+  issuesListOf,
+  issuesListPublicOf,
+  issuesRowOf,
+  learnFixesOf,
+  rowLessonOf,
+  rowsAfterSkip,
+} from './issues-read';
 import {
   ISSUES_VIEW,
   issuesCanonicalOf,
@@ -428,21 +436,17 @@ describe('"Email me when one appears"', () => {
   });
 });
 
-describe("the API's answers checked", () => {
-  it('reads a row, leaving out one without its masked issue', () => {
+describe("the API's answers as the pages read them", () => {
+  it('reads a row, its lesson line only with a lesson and a reason the page knows', () => {
     expect(issuesRowOf(issueRows[0])).toEqual(issueRows[0]);
-    expect(issuesRowOf({ ...issueRows[0], issue: null })).toBeNull();
-    expect(issuesRowOf(null)).toBeNull();
     // A lesson line without a lesson is no line.
-    expect(issuesRowOf({ ...issueRows[0], lesson: null })?.why).toBe('NO_LESSON');
-    expect(issuesRowOf({ ...issueRows[0], why: 'SOMETHING_NEW' })?.why).toBe('NO_LESSON');
+    expect(issuesRowOf({ ...issueRows[0], lesson: null }).why).toBe('NO_LESSON');
+    expect(issuesRowOf({ ...issueRows[0], why: 'SOMETHING_NEW' as 'NO_LESSON' }).why).toBe('NO_LESSON');
   });
 
   it("reads the person's list, a zero count as none", () => {
     expect(issuesListOf(personalList())).toEqual(personalList());
-    expect(
-      issuesListOf({ rows: [null, issueRows[0]], forYouCount: 0, emptyEnd: 'ELSE', emailOn: 'yes', emailTo: '' }),
-    ).toEqual({
+    expect(issuesListOf({ rows: [issueRows[0]], forYouCount: 0, emailOn: false, emailTo: '' })).toEqual({
       rows: [issueRows[0]],
       forYouCount: null,
       learnedCount: null,
@@ -453,22 +457,27 @@ describe("the API's answers checked", () => {
       lessonIssues: null,
       lessonIssuesCovered: null,
     });
-    // The lessons' email: its switch and whether it covers the lesson, as booleans or not known.
+    // The lessons' email: its switch and whether it covers the lesson.
     expect(issuesListOf({ ...personalList(), lessonIssues: true, lessonIssuesCovered: false })).toMatchObject({
       lessonIssues: true,
       lessonIssuesCovered: false,
     });
-    expect(issuesListOf({ ...personalList(), lessonIssues: 'yes', lessonIssuesCovered: undefined })).toMatchObject({
-      lessonIssues: null,
-      lessonIssuesCovered: null,
-    });
     expect(issuesListOf(null)).toBeNull();
-    expect(issuesListOf({ rows: null })).toBeNull();
   });
 
   it("reads a visitor's list", () => {
     expect(issuesListPublicOf({ rows: issueRows })).toEqual({ rows: issueRows });
-    expect(issuesListPublicOf({})).toBeNull();
+    expect(issuesListPublicOf(null)).toBeNull();
+  });
+
+  it('reads a page of merged fixes, its total never under its rows', () => {
+    expect(learnFixesOf(learnFixes)).toEqual(learnFixes);
+    expect(learnFixesOf({ rows: learnFixes.rows, total: 0 })).toEqual({
+      rows: learnFixes.rows,
+      total: learnFixes.rows.length,
+      next: null,
+    });
+    expect(learnFixesOf(null)).toBeNull();
   });
 
   it('says the day a fix was merged, in UTC', () => {

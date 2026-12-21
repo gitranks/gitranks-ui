@@ -8,8 +8,8 @@ import { type ReactNode, type RefObject, useEffect, useRef, useState, useTransit
 import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { LearnQueueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
-import type { IssuesList } from '@/lib/learn/issues.types';
 import { emailOnLineOf } from '@/lib/learn/issues-ends';
 import type { IssuesView } from '@/lib/learn/issues-view';
 import {
@@ -138,7 +138,7 @@ export function LessonIssuesEmail({
  * says why under the box and changes nothing.
  */
 export function useLessonIssuesEmail(
-  setListOf: (forKey: string, change: (list: IssuesList) => IssuesList) => void,
+  setListOf: (forKey: string, change: (list: LearnQueueFieldsFragment) => LearnQueueFieldsFragment) => void,
   keyRef: RefObject<string>,
   viewRef: RefObject<IssuesView>,
 ): Required<LessonIssuesEmailHandlers> {

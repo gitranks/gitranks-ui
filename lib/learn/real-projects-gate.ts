@@ -1,9 +1,9 @@
 import type { Route } from 'next';
 
 import { LEARN_ADDRESS_TIMEOUT_MS } from './address-gate';
+import { RealProjectsFixesTotalDocument, RealProjectsOpenDocument } from './graphql/real-issues.generated';
 import { learnLessonPath } from './learn-links';
 import { courseMarkdownPath, coursePath, learnLessonMarkdownPath } from './paths';
-import { RealProjectsFixesTotalDocument, RealProjectsOpenDocument } from './real-projects.documents';
 import type { RealProjectsRoute } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -27,13 +27,10 @@ export type RealProjectsReads = { fixes: number | null; open: number | null };
 /** The rule, pure: not made only when both reads answered, with no fix and no open issue. */
 export const realProjectsMadeOf = ({ fixes, open }: RealProjectsReads): boolean => !(fixes === 0 && open === 0);
 
-const countOf = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
-
 async function readFixes(input: { lesson: string | null; course: string | null }, signal: AbortSignal) {
   try {
     const { learnFixes } = await graphqlDirect(RealProjectsFixesTotalDocument, { input }, { source: 'ssr', signal });
-    return countOf(learnFixes?.total);
+    return learnFixes?.total ?? null;
   } catch {
     return null;
   }
@@ -42,7 +39,7 @@ async function readFixes(input: { lesson: string | null; course: string | null }
 async function readOpen(input: { lesson: string | null; course: string | null }, signal: AbortSignal) {
   try {
     const { learnQueuePublic } = await graphqlDirect(RealProjectsOpenDocument, { input }, { source: 'ssr', signal });
-    return Array.isArray(learnQueuePublic?.rows) ? learnQueuePublic.rows.length : null;
+    return learnQueuePublic?.rows.length ?? null;
   } catch {
     return null;
   }

@@ -1,14 +1,15 @@
 import type { Route } from 'next';
 
-import type { IssuesRow, LearnIssueLesson } from './issues.types';
-import { issuesRowOf } from './issues-read';
+import type { LearnFixMarksFieldsFragment, LearnFixPageFieldsFragment } from './graphql/fix-page.generated';
+import type { LearnQueueIssueFieldsFragment } from './graphql/issues.generated';
+import { issueLessonOf, issuesRowOf, shownCountOf } from './issues-read';
 import { learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLessonPath } from './learn-links';
 import { coursePath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
-import { positiveIntOrNull, recordOrNull } from '@/lib/parse/unknown';
 import { pluralToLocaleOrS } from '@/lib/text/words';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { dayMonthOf } from '@/lib/workspace/pr-timeline-made';
+import type { LearnLessonMark } from '@/types/generated/graphql';
 
 /*
  * The public page of a fix, "Learn from it": what the public read adds beside the timeline, the person's
@@ -16,66 +17,17 @@ import { dayMonthOf } from '@/lib/workspace/pr-timeline-made';
  * board read the same functions.
  */
 
-export type LearnFixState = 'OPEN' | 'MERGED' | 'CLOSED';
-export type LearnFixMade = 'LEARN' | 'CONTRIBUTE';
-
-/** What "Learn from it" needs beside the timeline, the same for everyone. */
-export type LearnFixPage = {
-  /** `owner/name`. */
-  repo: string;
-  issueNumber: number;
-  /** The pull request's number. */
-  number: number;
-  state: LearnFixState;
-  made: LearnFixMade;
-  fixer: string;
-  /** The walkthrough's questions; null without one (none written, or held while reports are looked at). */
-  questions: number | null;
-  /** How many people passed the walkthrough; null for none. */
-  passes: number | null;
-  lesson: LearnIssueLesson | null;
-  answersShared: boolean;
-  title: string | null;
-  /** The agent as a page names it ("Claude Code"); null when it never said. */
-  agent: string | null;
-  mergedAt: string | null;
-};
-
-const textOf = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
-
-function lessonOf(value: unknown): LearnIssueLesson | null {
-  const lesson = recordOrNull(value);
-  const slug = textOf(lesson?.slug);
-  const title = textOf(lesson?.title);
-  if (!lesson || !slug || !title) return null;
-  return { slug, title, course: textOf(lesson.course) ?? '', courseName: textOf(lesson.courseName) ?? '' };
-}
-
-const STATES: readonly LearnFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
-
-/** The public read as the page takes it; null for none, or one not of its shape. */
-export function learnFixOf(value: unknown): LearnFixPage | null {
-  const read = recordOrNull(value);
-  if (!read) return null;
-  const repo = textOf(read.repo);
-  const number = positiveIntOrNull(read.number);
-  const fixer = textOf(read.fixer);
-  const state = STATES.find((each) => each === read.state);
-  if (!repo || !number || !fixer || !state || (read.made !== 'LEARN' && read.made !== 'CONTRIBUTE')) return null;
+/** The public read as the page takes it, a zero never shown; null for none. */
+export function learnFixOf(fix: LearnFixPageFieldsFragment | null | undefined): LearnFixPageFieldsFragment | null {
+  if (!fix?.repo || !fix.fixer) return null;
   return {
-    repo,
-    issueNumber: positiveIntOrNull(read.issueNumber) ?? 0,
-    number,
-    state,
-    made: read.made,
-    fixer,
-    questions: positiveIntOrNull(read.questions),
-    passes: positiveIntOrNull(read.passes),
-    lesson: lessonOf(read.lesson),
-    answersShared: read.answersShared === true,
-    title: textOf(read.title),
-    agent: textOf(read.agent),
-    mergedAt: textOf(read.mergedAt),
+    ...fix,
+    questions: shownCountOf(fix.questions),
+    passes: shownCountOf(fix.passes),
+    lesson: issueLessonOf(fix.lesson),
+    title: fix.title || null,
+    agent: fix.agent || null,
+    mergedAt: fix.mergedAt ?? null,
   };
 }
 
@@ -83,25 +35,24 @@ export function learnFixOf(value: unknown): LearnFixPage | null {
 export const fixKeyOf = ({ nameWithOwner, number }: PrRef) => `${nameWithOwner.toLowerCase()}#${number}`;
 
 /** Whether a pull request has a "Learn from it" view: made with Learn and not closed without a merge. */
-export const hasLearnView = (fix: Pick<LearnFixPage, 'made' | 'state'> | null): boolean =>
+export const hasLearnView = (fix: Pick<LearnFixPageFieldsFragment, 'made' | 'state'> | null): boolean =>
   !!fix && fix.made === 'LEARN' && fix.state !== 'CLOSED';
 
 /**
  * Whether "Learn from it" is the canonical of both views: a merged Learn fix, the ones the sitemap lists there. An
  * open one keeps "How it was made" as its own canonical, where the sitemap lists it, until it merges.
  */
-export const isLearnCanonical = (fix: Pick<LearnFixPage, 'made' | 'state'> | null): boolean =>
+export const isLearnCanonical = (fix: Pick<LearnFixPageFieldsFragment, 'made' | 'state'> | null): boolean =>
   !!fix && fix.made === 'LEARN' && fix.state === 'MERGED';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The person's marks                                                                                                 */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-export type FixLessonMark = 'LEARNED' | 'MASTERED' | 'MARKED_AS_KNOWN';
 export type FixSimilarBecause = 'SAME_LESSON' | 'SAME_PROJECT' | 'SAME_LANGUAGE';
 
 /** An issue of the person's own list like the fix, masked, and why it is there. */
-export type FixSimilar = { row: IssuesRow; because: FixSimilarBecause };
+export type FixSimilar = { row: LearnQueueIssueFieldsFragment; because: FixSimilarBecause };
 
 /** The signed-in person's marks on a fix: their walkthrough, their lesson, and up to three similar issues. */
 export type FixMarks = {
@@ -111,38 +62,32 @@ export type FixMarks = {
   /** Questions answered so far; null for none. */
   answered: number | null;
   passedAt: string | null;
-  lesson: FixLessonMark | null;
+  lesson: LearnLessonMark | null;
   lessonAt: string | null;
   similar: FixSimilar[];
 };
 
-const MARKS: readonly FixLessonMark[] = ['LEARNED', 'MASTERED', 'MARKED_AS_KNOWN'];
 const BECAUSE: readonly FixSimilarBecause[] = ['SAME_LESSON', 'SAME_PROJECT', 'SAME_LANGUAGE'];
 
 /** The most similar issues a fix's page shows. */
 export const FIX_SIMILAR_SHOWN = 3;
 
-/** The person's read as the page takes it; null for none (signed out, Learn not open to them) or one not of its shape. */
-export function fixMarksOf(value: unknown): FixMarks | null {
-  const read = recordOrNull(value);
-  if (!read || typeof read.fixer !== 'boolean') return null;
-  const similar = (Array.isArray(read.similar) ? read.similar : [])
-    .map((each): FixSimilar | null => {
-      const item = recordOrNull(each);
-      const row = issuesRowOf(item?.issue);
-      const because = BECAUSE.find((one) => one === item?.because);
-      return row && because ? { row, because } : null;
-    })
-    .filter((each): each is FixSimilar => each !== null)
-    .slice(0, FIX_SIMILAR_SHOWN);
+/** The person's read as the page takes it; null for none (signed out, Learn not open to them). */
+export function fixMarksOf(read: LearnFixMarksFieldsFragment | null | undefined): FixMarks | null {
+  if (!read) return null;
   return {
     fixer: read.fixer,
-    held: read.fixer && read.walkthroughHeld === true,
-    answered: positiveIntOrNull(read.answered),
-    passedAt: textOf(read.passedAt),
-    lesson: MARKS.find((mark) => mark === read.lesson) ?? null,
-    lessonAt: textOf(read.lessonAt),
-    similar,
+    held: read.fixer && read.walkthroughHeld,
+    answered: shownCountOf(read.answered),
+    passedAt: read.passedAt ?? null,
+    lesson: read.lesson ?? null,
+    lessonAt: read.lessonAt ?? null,
+    similar: read.similar
+      .flatMap(({ issue, because }): FixSimilar[] => {
+        const known = BECAUSE.find((one) => one === because);
+        return known ? [{ row: issuesRowOf(issue), because: known }] : [];
+      })
+      .slice(0, FIX_SIMILAR_SHOWN),
   };
 }
 
@@ -169,7 +114,11 @@ export type FixCardWords = {
 };
 
 /** The walkthrough's card; null when the page shows no walkthrough. */
-export function walkthroughCardOf(pr: PrRef, fix: LearnFixPage, marks: FixMarks | null): FixCardWords | null {
+export function walkthroughCardOf(
+  pr: PrRef,
+  fix: LearnFixPageFieldsFragment,
+  marks: FixMarks | null,
+): FixCardWords | null {
   if (!fix.questions) return null;
   const own = marks?.fixer === true;
   const passed = own || !!marks?.passedAt;
@@ -200,7 +149,7 @@ export function walkthroughCardOf(pr: PrRef, fix: LearnFixPage, marks: FixMarks 
 }
 
 /** The lesson's card; null for a fix with no lesson. */
-export function lessonCardOf(fix: LearnFixPage, marks: FixMarks | null): FixCardWords | null {
+export function lessonCardOf(fix: LearnFixPageFieldsFragment, marks: FixMarks | null): FixCardWords | null {
   const { lesson } = fix;
   if (!lesson) return null;
   const mark: FixCardMark | null =
@@ -255,7 +204,7 @@ export type FixLearnBlockWords = {
   lesson: { title: string; href: Route } | null;
 };
 
-export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPage | null): FixLearnBlockWords | null {
+export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPageFieldsFragment | null): FixLearnBlockWords | null {
   if (fix?.made !== 'LEARN' || (!fix.questions && !fix.lesson)) return null;
   const questions = fix.questions;
   return {
@@ -280,7 +229,11 @@ export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPage | null): FixLearnBl
  * A Learn fix's part of the pull request's Markdown copy, which covers both views: its walkthrough, its lesson, and
  * the "Learn from it" page while it has one. Plain lines, absolute links; none for a pull request made without Learn.
  */
-export function fixMarkdownOf(pr: PrRef, fix: LearnFixPage | null, absolute: (path: string) => string): string[] {
+export function fixMarkdownOf(
+  pr: PrRef,
+  fix: LearnFixPageFieldsFragment | null,
+  absolute: (path: string) => string,
+): string[] {
   if (fix?.made !== 'LEARN') return [];
   const lines = ['## Learn from it', ''];
   if (hasLearnView(fix))

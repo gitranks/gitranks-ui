@@ -9,13 +9,13 @@ import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
 import { RefChips } from '@/components/workspace/ref-chips';
-import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import type { LearnFixesFieldsFragment, LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
+import type { LearnMyFixFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { rowsAfterSkip } from '@/lib/learn/issues-read';
 import {
   allFixesWordsOf,
   LESSON_FIXES_SHOWN,
   LESSON_ISSUES_SHOWN,
-  type LearnMyFix,
   type LessonRealMine,
   lessonFixesPathOf,
   lessonIssuesPathOf,
@@ -47,7 +47,7 @@ function Part({ title, kind, children }: { title: string; kind: string; children
 }
 
 /** The merged fixes, three at most, each as Issues draws it, and the link to all of them while more are there. */
-function FixesPart({ slug, fixes }: { slug: string; fixes: LearnFixes }) {
+function FixesPart({ slug, fixes }: { slug: string; fixes: LearnFixesFieldsFragment }) {
   const shown = fixes.rows.slice(0, LESSON_FIXES_SHOWN);
   const all = allFixesWordsOf(fixes.total, shown.length);
   return (
@@ -69,7 +69,7 @@ function FixesPart({ slug, fixes }: { slug: string; fixes: LearnFixes }) {
 }
 
 /** The person's own fix that uses the lesson: where it stands, and its page. */
-function YourFix({ fix }: { fix: LearnMyFix }) {
+function YourFix({ fix }: { fix: LearnMyFixFieldsFragment }) {
   const words = myFixWordsOf(fix);
   return (
     <div
@@ -78,7 +78,7 @@ function YourFix({ fix }: { fix: LearnMyFix }) {
     >
       <div className="flex items-start justify-between gap-3">
         <span className="flex min-w-0 flex-col gap-1">
-          <RefChips repo={fix.repo} issue={fix.issueNumber} pr={fix.number !== null ? { number: fix.number } : null} />
+          <RefChips repo={fix.repo} issue={fix.issueNumber} pr={fix.number != null ? { number: fix.number } : null} />
           <span className="font-semibold text-pretty">{fix.title}</span>
         </span>
         <span
@@ -113,7 +113,7 @@ function IssuesPart({
   onEmpty,
 }: {
   slug: string;
-  rows: readonly IssuesRow[];
+  rows: readonly LearnQueueIssueFieldsFragment[];
   reads: LessonRealMine['reads'];
   onEmpty: () => void;
 }) {
@@ -156,7 +156,7 @@ function IssuesPart({
 export type LessonRealWorldProps = {
   slug: string;
   /** The lesson's merged fixes as everyone reads them; null when they cannot be read. */
-  fixes: LearnFixes | null;
+  fixes: LearnFixesFieldsFragment | null;
   /** What the signed-in person's route answered; null for a visitor, and while it is on its way. */
   mine: LessonRealMine | null;
 };
@@ -203,9 +203,12 @@ export function LessonRealWorld({ slug, fixes: shared, mine }: LessonRealWorldPr
 }
 
 /** The lesson's merged fixes as everyone reads them: drawn, on their way from the server, or none. */
-export type SharedFixes = LearnFixes | Promise<LearnFixes | null> | null;
+export type SharedFixes = LearnFixesFieldsFragment | Promise<LearnFixesFieldsFragment | null> | null;
 
-function Shared({ fixes, ...props }: Omit<LessonRealWorldProps, 'fixes'> & { fixes: Promise<LearnFixes | null> }) {
+function Shared({
+  fixes,
+  ...props
+}: Omit<LessonRealWorldProps, 'fixes'> & { fixes: Promise<LearnFixesFieldsFragment | null> }) {
   return <LessonRealWorld fixes={use(fixes)} {...props} />;
 }
 

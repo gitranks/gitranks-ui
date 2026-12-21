@@ -11,7 +11,7 @@ import { LandingBand } from '@/components/workspace/getting-in/landing-band';
 import { H2, MUTED_SECTION, WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
 import type { LearnCourseCard } from '@/lib/learn/course';
-import type { LearnFixes } from '@/lib/learn/issues.types';
+import type { LearnFixesFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import {
   LANDING_GAINS,
   LANDING_MAINTAINERS_TEXT,
@@ -67,7 +67,7 @@ const START_LINES: Record<LandingViewer, string | null> = {
  * are from five. Left out with fewer than three. A fix's title is plain text until its own page is there. Plain, not
  * muted: the section after it is muted.
  */
-function MergedFixes({ fixes }: { fixes: LearnFixes | null }) {
+function MergedFixes({ fixes }: { fixes: LearnFixesFieldsFragment | null }) {
   const shown = landingFixesOf(fixes);
   if (!shown) return null;
   return (
@@ -116,7 +116,7 @@ export type LearnLandingViewProps = {
   /** The lessons the top offers; none leaves the card out. */
   lessons: readonly TryLesson[];
   /** The newest merged fixes made with Learn; none (or fewer than three) leaves their section out. */
-  fixes?: LearnFixes | null;
+  fixes?: LearnFixesFieldsFragment | null;
   /** A state of the lesson at the top, for the catalogue. */
   tryDrawn?: TryDrawn;
   hints?: boolean;

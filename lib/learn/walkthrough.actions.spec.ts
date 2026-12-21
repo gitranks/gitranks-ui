@@ -11,7 +11,9 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { finishWalkthroughAction, shareAnswersAction } = await import('./walkthrough.actions');
-const { PassLearnWalkthroughDocument, ShareLearnWalkthroughAnswersDocument } = await import('./walkthrough.documents');
+const { PassLearnWalkthroughDocument, ShareLearnWalkthroughAnswersDocument } = await import(
+  './graphql/walkthrough.generated'
+);
 
 const PR = { nameWithOwner: 'acme/widgets', number: 57 };
 const ref = { owner: 'acme', repo: 'widgets', number: 57 };

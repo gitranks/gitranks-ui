@@ -71,8 +71,8 @@ describe("lessonIssuesEmailStateOf: what the box shows in the button's place", (
 });
 
 describe('the answers of the switch', () => {
-  it("reads a save's answer, the lessons asked for kept as slugs", () => {
-    expect(learnLessonIssuesEmailOf({ lessonIssues: true, lessonIssuesAsked: [LESSON, 3, null] })).toEqual({
+  it("reads a save's answer, and none when it does not say", () => {
+    expect(learnLessonIssuesEmailOf({ lessonIssues: true, lessonIssuesAsked: [LESSON] })).toEqual({
       lessonIssues: true,
       lessonIssuesAsked: [LESSON],
     });
@@ -80,8 +80,8 @@ describe('the answers of the switch', () => {
       lessonIssues: false,
       lessonIssuesAsked: [],
     });
-    expect(learnLessonIssuesEmailOf({ lessonIssues: 'yes' })).toBeNull();
-    expect(learnLessonIssuesEmailOf(null)).toBeNull();
+    expect(learnLessonIssuesEmailOf({ lessonIssues: null, lessonIssuesAsked: [LESSON] })).toBeNull();
+    expect(learnLessonIssuesEmailOf({})).toBeNull();
   });
 
   it("reads Settings' switch, and none when the API leaves it null", () => {

@@ -6,8 +6,8 @@ import { type LessonCalls, type LessonDrawn, LessonPlayer, type LessonViewer } f
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import type { LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LessonRealFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { type LearnLesson, lessonPlaceOf, lessonPlayerKeyOf } from '@/lib/learn/lesson-page';
-import type { LessonReal } from '@/lib/learn/real-issues';
 
 export type { HighlightedExample } from './lesson-article';
 export type { LessonFooterLinks } from './lesson-more';
@@ -41,7 +41,7 @@ export type LessonViewProps = {
   signedIn?: boolean;
   note?: ReactNode;
   /** The person's real issues for the lesson, and "In the real world" drawn: for the catalogue. */
-  real?: LessonReal | null;
+  real?: LessonRealFieldsFragment | null;
   realWorld?: ReactNode;
   /** The setting the lesson was opened in (an interview plan), and whether the lesson is held: for the catalogue. */
   setting?: LessonSetting | null;

@@ -7,17 +7,18 @@ const { drawFixCard, fixCardResponse } = await import('./fix-card-response');
 const { FixShareCard } = await import('./fix-cards');
 
 import { longFix, mergedFix, noLessonFix, openFix } from '@/lib/learn/__fixtures__/fix-share';
-import { fixCardUrlOf, type LearnFixCard } from '@/lib/learn/fix-share-card';
+import { fixCardUrlOf } from '@/lib/learn/fix-share-card';
+import type { LearnFixCardFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 const PR = { nameWithOwner: 'harbor-kit/relay', number: 436 };
 const PATH = '/contribute/pr/harbor-kit/relay/436/card.png';
 
 const reading =
-  (fix: LearnFixCard | null, extra: { failed?: boolean } = {}) =>
+  (fix: LearnFixCardFieldsFragment | null, extra: { failed?: boolean } = {}) =>
   async () => ({ fix, failed: false, ...extra });
 const png = async () => new Uint8Array([1, 2, 3]);
-const versionOf = (fix: LearnFixCard) => {
+const versionOf = (fix: LearnFixCardFieldsFragment) => {
   const url = fixCardUrlOf(fix);
   return url.slice(url.indexOf('?'));
 };

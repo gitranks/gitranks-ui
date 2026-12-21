@@ -1,21 +1,27 @@
+# A project course as the card names it.
+fragment LearnEntityCourseFields on LearnEntityCourse {
+  slug
+  name
+  lessons
+  repo
+  org
+}
+
+# What Learn has about a project. Each number is null where there is none to show.
+fragment LearnEntityCardFields on LearnEntityCard {
+  course {
+    ...LearnEntityCourseFields
+  }
+  repoCourses {
+    ...LearnEntityCourseFields
+  }
+  fixes
+  openIssues
+}
+
 # The Learn card of a repository or an organisation, as everyone reads it. Read through `learnEntityCardOf`.
 query LearnEntityCard($repo: String, $org: String) {
   learnEntityCard(repo: $repo, org: $org) {
-    course {
-      slug
-      name
-      lessons
-      repo
-      org
-    }
-    repoCourses {
-      slug
-      name
-      lessons
-      repo
-      org
-    }
-    fixes
-    openIssues
+    ...LearnEntityCardFields
   }
 }

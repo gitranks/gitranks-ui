@@ -10,8 +10,8 @@ import {
   fixCardStatusOf,
   fixCardTitleOf,
   fixCardTitleSize,
-  type LearnFixCard,
 } from '@/lib/learn/fix-share-card';
+import type { LearnFixCardFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { CARD_COLORS, Frame } from '@/lib/social-card/card-parts';
 
 /*
@@ -40,7 +40,7 @@ function Words({ parts }: Readonly<{ parts: { text: string; strong?: boolean }[]
  * A fix's picture: its state, the project and the issue, the title, "Fixed by @octocat with Claude Code", then "Merged
  * on 20 Nov 2026", with the lesson it used, or "Waiting for the project's review".
  */
-export function FixShareCard({ fix }: Readonly<{ fix: LearnFixCard }>): ReactElement {
+export function FixShareCard({ fix }: Readonly<{ fix: LearnFixCardFieldsFragment }>): ReactElement {
   const project = fixCardProjectOf(fix);
   const title = fixCardTitleOf(fix);
   const agent = fixCardAgentOf(fix);

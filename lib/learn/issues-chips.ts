@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { IssuesList } from './issues.types';
+import type { LearnQueueFieldsFragment } from './graphql/issues.generated';
 import { type IssuesAt, type IssuesShow, type IssuesView, isOwnView, issuesHrefOf } from './issues-view';
 import { LEARN_ISSUES_PATH, learnLessonPath } from './learn-links';
 import { coursePath, LEARN_SETUP_PATH } from './paths';
@@ -119,7 +119,7 @@ export const LEARNED_LABEL = 'Lessons I learned';
 /** The two switches of a signed-in person's list; one that is off carries the count the API gives for it pressed. */
 export function issuesSwitchesOf(
   view: IssuesView,
-  list: Pick<IssuesList, 'forYouCount' | 'learnedCount'> | null,
+  list: Pick<LearnQueueFieldsFragment, 'forYouCount' | 'learnedCount'> | null,
   at: IssuesAt = 'issues',
 ): IssuesSwitch[] {
   return [

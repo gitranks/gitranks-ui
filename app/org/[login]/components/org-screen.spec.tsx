@@ -6,9 +6,14 @@ import { OrgScreen } from './org-screen';
 import { orgBig } from '@/badge/v3/fixtures';
 import { MIN_VALUE } from '@/lib/app-consts';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
-import type { LearnEntityCard } from '@/lib/learn/entity-card';
+import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
 
-const render = (s: number | null, learnCard: LearnEntityCard | null = null, login = 'nebula', badges = false) =>
+const render = (
+  s: number | null,
+  learnCard: LearnEntityCardFieldsFragment | null = null,
+  login = 'nebula',
+  badges = false,
+) =>
   renderToStaticMarkup(
     <OrgScreen
       now={new Date('2026-11-24T00:00:00Z')}

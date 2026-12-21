@@ -2,43 +2,65 @@
 # the proxy's one question about the page's address, and the parts its picture draws. Each is its own operation, apart
 # from the reads already in use, so an API that does not know one yet fails that read alone.
 
-# What "Learn from it" needs beside the timeline, the same for everyone; null for a pull request with no public page.
+# What "Learn from it" needs beside the timeline. `repo` is `owner/name`, `number` the pull request's. `questions`: the
+# walkthrough's; null without one (none written, or held while reports are looked at). `passes`: how many people passed
+# it; null for none. `agent`: as a page names it ("Claude Code"); null when it never said.
+fragment LearnFixPageFields on LearnFix {
+  repo
+  issueNumber
+  number
+  state
+  made
+  fixer
+  questions
+  passes
+  lesson {
+    ...IssueLessonFields
+  }
+  answersShared
+  title
+  agent
+  mergedAt
+}
+
+# The same for everyone; null for a pull request with no public page.
 query LearnFixPage($ref: LearnFixRef!) {
   learnFix(ref: $ref) {
-    repo
-    issueNumber
-    number
-    state
-    made
-    fixer
-    questions
-    passes
-    lesson {
-      ...IssueLessonFields
-    }
-    answersShared
-    title
-    agent
-    mergedAt
+    ...LearnFixPageFields
   }
 }
 
-# The person's marks on a fix and up to three similar issues of their list, masked; null when signed out.
+# The person's marks on a fix: the questions they answered so far (null for none), their pass, how they know its lesson
+# and since when, and similar issues of their list, masked, each with why it is there (`SAME_LESSON`, `SAME_PROJECT`,
+# `SAME_LANGUAGE`, or one the page does not know yet).
+fragment LearnFixMarksFields on LearnFixMine {
+  fixer
+  walkthroughHeld
+  answered
+  passedAt
+  lesson
+  lessonAt
+  similar {
+    issue {
+      ...LearnQueueIssueFields
+    }
+    because
+  }
+}
+
+# Null when signed out, or when Learn is not open to the person.
 query LearnFixMarks($ref: LearnFixRef!) {
   learnFixMine(ref: $ref) {
-    fixer
-    walkthroughHeld
-    answered
-    passedAt
-    lesson
-    lessonAt
-    similar {
-      issue {
-        ...LearnQueueIssueFields
-      }
-      because
-    }
+    ...LearnFixMarksFields
   }
+}
+
+# How a fix was made and stands, for the proxy.
+fragment LearnFixGateFields on LearnFix {
+  repo
+  number
+  made
+  state
 }
 
 # Where a fix page's address leads, asked by the proxy: the address's state and spelling, how the pull request was
@@ -46,17 +68,10 @@ query LearnFixMarks($ref: LearnFixRef!) {
 # fixer who hides it hides both views).
 query LearnFixViewGate($ref: LearnFixRef!, $owner: String!, $repo: String!, $number: Int!) {
   learnFixAddress(ref: $ref) {
-    state
-    owner
-    repo
-    number
-    login
+    ...LearnFixAddressFields
   }
   learnFix(ref: $ref) {
-    repo
-    number
-    made
-    state
+    ...LearnFixGateFields
   }
   contributePrTimeline(owner: $owner, repo: $repo, number: $number) {
     timeline {
@@ -65,23 +80,26 @@ query LearnFixViewGate($ref: LearnFixRef!, $owner: String!, $repo: String!, $num
   }
 }
 
-# A fix as its public pages read it, the parts its picture draws; null for a pull request with no public page.
+# A fix as its public pages read it, the parts its picture draws. `title`: the pull request's; null when it is not known.
+# `agent`: as a page names it ("Claude Code"); null when it never said. `mergedAt`: null while it has not merged.
+fragment LearnFixCardFields on LearnFix {
+  repo
+  issueNumber
+  number
+  state
+  made
+  fixer
+  lesson {
+    ...IssueLessonFields
+  }
+  title
+  agent
+  mergedAt
+}
+
+# Null for a pull request with no public page.
 query LearnFixCard($ref: LearnFixRef!) {
   learnFix(ref: $ref) {
-    repo
-    issueNumber
-    number
-    state
-    made
-    fixer
-    lesson {
-      slug
-      title
-      course
-      courseName
-    }
-    title
-    agent
-    mergedAt
+    ...LearnFixCardFields
   }
 }

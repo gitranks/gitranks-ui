@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadFixMarks, NO_FIX_MARKS } from '@/lib/learn/fix-page.data';
 import { fixRefOf } from '@/lib/learn/walkthrough';
 
@@ -14,8 +13,8 @@ import { fixRefOf } from '@/lib/learn/walkthrough';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { owner, repo, number } = (await params) as { owner: string; repo: string; number: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const pr = fixRefOf(owner, repo, number);
   const answer = viewer && pr ? await loadFixMarks(pr, viewer).catch(() => NO_FIX_MARKS) : NO_FIX_MARKS;
-  return NextResponse.json(answer, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson(answer);
 });

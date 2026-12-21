@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { fixRefOf, sameLogin } from '@/lib/learn/walkthrough';
 import { loadFixMine } from '@/lib/learn/walkthrough.data';
 
@@ -16,9 +15,9 @@ const NONE = { mine: null, answers: null };
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { owner, repo, number } = (await params) as { owner: string; repo: string; number: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const pr = fixRefOf(owner, repo, number);
   const answers = sameLogin(req.nextUrl.searchParams.get('answers'), viewer);
   const answer = viewer && pr ? await loadFixMine(pr, viewer, { answers }).catch(() => NONE) : NONE;
-  return NextResponse.json(answer, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson(answer);
 });

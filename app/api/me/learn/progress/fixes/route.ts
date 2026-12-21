@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnMyFixes } from '@/lib/learn/my-progress.data';
 
 /**
@@ -11,9 +10,8 @@ import { loadLearnMyFixes } from '@/lib/learn/my-progress.data';
  * new sign-in (without asking the API). Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
-  if (!viewer) return NextResponse.json({ fixes: null, end: null, signedOut: true }, { headers });
+  const viewer = viewerOf(req);
+  if (!viewer) return noStoreJson({ fixes: null, end: null, signedOut: true });
   const { fixes, end } = await loadLearnMyFixes(viewer);
-  return NextResponse.json({ fixes, end, signedOut: false }, { headers });
+  return noStoreJson({ fixes, end, signedOut: false });
 });

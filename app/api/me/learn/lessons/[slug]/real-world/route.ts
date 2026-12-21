@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { NO_LESSON_REAL } from '@/lib/learn/real-issues';
 import { loadLessonRealMine } from '@/lib/learn/real-issues.data';
 
@@ -14,7 +13,7 @@ import { loadLessonRealMine } from '@/lib/learn/real-issues.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { slug } = (await params) as { slug: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const answer = viewer ? await loadLessonRealMine(slug, viewer).catch(() => NO_LESSON_REAL) : NO_LESSON_REAL;
-  return NextResponse.json(answer, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson(answer);
 });

@@ -18,11 +18,6 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: 
 vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContributeVersion: vi.fn(async () => '1.1'),
-  loadContributeActivity: vi.fn(async () => null),
-  loadNeedsYouCount: vi.fn(async () => 0),
-}));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 const gate = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => gate);

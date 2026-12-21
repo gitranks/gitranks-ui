@@ -28,7 +28,7 @@ export async function publicPrTimeline(pr: PrRef): Promise<PrTimeline | null> {
   cacheTag(prTimelineTagOf(pr));
   const [owner, repo] = pr.nameWithOwner.split('/');
   if (owner === NO_PR.owner) {
-    cacheLife({ stale: 60, revalidate: 60, expire: 60 });
+    cacheLife('oneMinute');
     return null;
   }
   // A failed read throws: a cached function keeps no thrown result, so a passing outage is never kept as a 404.
@@ -36,11 +36,8 @@ export async function publicPrTimeline(pr: PrRef): Promise<PrTimeline | null> {
   const timeline = answer?.contributePrTimeline?.timeline ?? null;
   // Also by the PR's own id: the contributor's Hide expires it whatever address the page was opened at.
   if (timeline) cacheTag(prTimelineAttemptTagOf(timeline.attemptId));
-  cacheLife(
-    !timeline || timeline.partial
-      ? { stale: 60, revalidate: 60, expire: 60 }
-      : { stale: 60, revalidate: 120, expire: 300 },
-  );
+  if (!timeline || timeline.partial) cacheLife('oneMinute');
+  else cacheLife('twoMinutes');
   return timeline;
 }
 
@@ -55,7 +52,7 @@ const LOGIN = new RegExp(`^${GITHUB_LOGIN}$`);
 export async function publicPrTimelineHelped(pr: PrRef): Promise<PrTimelineHelped | null> {
   'use cache';
   cacheTag(prTimelineTagOf(pr));
-  cacheLife({ stale: 60, revalidate: 60, expire: 120 });
+  cacheLife('oneMinuteThenStale');
   const [owner, repo] = pr.nameWithOwner.split('/');
   if (owner === NO_PR.owner) return null;
   try {

@@ -27,7 +27,7 @@ describe('the public Skills reads', () => {
     await expect(data.loadSkillsPage('OctoCat')).resolves.toEqual({ value: contributorPage, failed: false });
     expect(graphqlDirect).toHaveBeenCalledWith(documents.SkillsPageDocument, { login: 'OctoCat' }, { source: 'ssr' });
     expect(cacheTag).toHaveBeenCalledWith('skills:octocat');
-    expect(cacheLife).toHaveBeenCalledWith({ stale: 300, revalidate: 900, expire: 86_400 });
+    expect(cacheLife).toHaveBeenCalledWith('quarterHour');
   });
 
   it('say there is no public page as a null value, kept only for minutes', async () => {
@@ -200,7 +200,7 @@ describe("Build's fields", () => {
       { login: 'octocat' },
       { source: 'ssr' },
     );
-    expect(cacheLife).toHaveBeenCalledExactlyOnceWith({ stale: 300, revalidate: 900, expire: 86_400 });
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith('quarterHour');
 
     graphqlDirect
       .mockRejectedValueOnce(unknown('usesBuild', 'SkillsMine'))

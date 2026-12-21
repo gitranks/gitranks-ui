@@ -21,12 +21,6 @@ export const skillsMarkdownPath = (login: string) => `${skillsPath(login)}.md`;
 export const isSkillsMarkdownPath = (pathname: string): boolean => /^\/profile\/[^/]+\/skills\.md$/.test(pathname);
 
 /**
- * A Skills page's cache tag, on its page, its picture and its Markdown copy: `skills:<login>`, in lower case (GitHub's
- * logins are not case-sensitive, and an address keeps the case the visitor typed).
- */
-export const skillsTag = (login: string) => `skills:${login.toLowerCase()}`;
-
-/**
  * The cache tag of the sitemap's list of Skills pages. Hiding or showing a page expires it from this site alone, so
  * the site's expire route does not take it (it is not a `skills:<login>` tag).
  */

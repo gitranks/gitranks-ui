@@ -4,11 +4,11 @@ import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from
 import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
+import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
-import { LEARN_COURSES_TAG } from '@/lib/learn/tags';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/contribute.documents';
 import {
@@ -23,9 +23,8 @@ import {
 // Every read here is shared by all visitors and cached on the server, so a landing view never waits
 // on the API. The page's own lifetime is the shortest of these (the insights).
 
-// The stock 'hours' profile, spelled out: next.config.ts gives 'hours' a zero lifetime in dev, which
-// would turn these reads into uncached holes in the prerendered page.
-export const HOURLY = { stale: 300, revalidate: 3_600, expire: 86_400 };
+// 'hourly', not the stock 'hours': next.config.ts gives 'hours' a zero lifetime in dev, which would turn
+// these reads into uncached holes in the prerendered page.
 
 /** The organization whose code facts the landing shows. */
 export const FEATURED_ORG = 'vercel';
@@ -36,7 +35,7 @@ export const TOP_ORGS_ROWS = 5;
 /** The newest posts, for the ticker and the insights block. New posts are rare, so 15 minutes is plenty. */
 export const fetchLandingInsights = async () => {
   'use cache';
-  cacheLife({ stale: 300, revalidate: 900, expire: 86_400 });
+  cacheLife('quarterHour');
 
   try {
     const { insights } = await fetchInsightsServer({ skip: 0, limit: 5 });
@@ -57,7 +56,7 @@ export const fetchLandingInsights = async () => {
 export const fetchHomeLearnCourses = async (): Promise<CourseInLine[]> => {
   'use cache';
   cacheTag(LEARN_COURSES_TAG);
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   try {
     const { learnCourses } = await graphqlDirect(LearnCoursesDocument, {}, { source: 'ssr' });
@@ -74,7 +73,7 @@ export const fetchHomeLearnCourses = async (): Promise<CourseInLine[]> => {
 /** The top of each global ranking. Positions move once a day at most. */
 export const fetchLeaderboards = async () => {
   'use cache';
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   const read = async (order: RankOrder) => {
     // Only the rows shown are asked for: a page of rankings joins each row's profile.
@@ -95,7 +94,7 @@ export const fetchLeaderboards = async () => {
 /** Tier cut-offs for the global rankings; they change weekly. */
 export const fetchGlobalTiers = async () => {
   'use cache';
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   const { rankTiersByName } = (await graphqlDirect(BadgeTiersDocument, { tiersName: 'global' })) ?? {};
 
@@ -104,7 +103,7 @@ export const fetchGlobalTiers = async () => {
 
 export const fetchTopOrgs = async () => {
   'use cache';
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   const { orgRankings } = (await graphqlDirect(OrgRankingsDocument, { offset: 0 })) ?? {};
 
@@ -131,7 +130,7 @@ export const fetchFeaturedOrg = async () => {
  */
 export const fetchTopRepos = async () => {
   'use cache';
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   try {
     const { repoRankings } = (await graphqlDirect(RepoRankingsDocument, { offset: 0 })) ?? {};
@@ -150,7 +149,7 @@ export const fetchTopRepos = async () => {
  */
 export const fetchContributeForVisitors = async (): Promise<boolean> => {
   'use cache';
-  cacheLife({ stale: 300, revalidate: 900, expire: 86_400 });
+  cacheLife('quarterHour');
 
   try {
     const { contributeOpen } = await graphqlDirect(ContributeOpenDocument, undefined, { source: 'ssr' });
@@ -170,7 +169,7 @@ export const fetchContributeForVisitors = async (): Promise<boolean> => {
  */
 export const fetchLandingPackages = async (): Promise<LandingPackages | null> => {
   'use cache';
-  cacheLife(HOURLY);
+  cacheLife('hourly');
 
   let failed = false;
   const registries = await Promise.all(

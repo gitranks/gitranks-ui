@@ -27,6 +27,21 @@ const AI_HTML_BOTS = [
 ];
 const htmlLimitedBots = new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${AI_HTML_BOTS.join('|')}`, 'i');
 
+// Every lifetime of cached data that is not one of Next's own (`minutes`, `hours`, `days` and so on), in seconds, named
+// by how long an answer stays fresh: a new one gets a name here, not an object at its `cacheLife` call. `next typegen`
+// writes the names' types; `lib/cache/lifetimes.spec.ts` holds the numbers.
+const CACHE_LIVES = {
+  // The stock `hours`, but the same in dev, where `hours` is redefined below.
+  hourly: { stale: 300, revalidate: 3_600, expire: 86_400 },
+  quarterHour: { stale: 300, revalidate: 900, expire: 86_400 },
+  tenMinutes: { stale: 60, revalidate: 600, expire: 86_400 },
+  fiveMinutes: { stale: 300, revalidate: 300, expire: 3_600 },
+  twoMinutes: { stale: 60, revalidate: 120, expire: 300 },
+  // Kept a second minute, stale, while a fresh answer is read.
+  oneMinuteThenStale: { stale: 60, revalidate: 60, expire: 120 },
+  oneMinute: { stale: 60, revalidate: 60, expire: 60 },
+} satisfies NextConfig['cacheLife'];
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   // Next's file-system page cache, but the pages of one developer, organization, repository or post stay in memory:
@@ -43,8 +58,11 @@ const nextConfig: NextConfig = {
     // The build's own check for uncached data outside Suspense is not affected.
     instantInsights: { validationLevel: 'manual-warning' },
   },
-  // redefine the stock 'hours' profile in dev so its TTL = 0
-  cacheLife: isDev ? { hours: { stale: 0, revalidate: 1, expire: 1 } } : undefined,
+  cacheLife: {
+    ...CACHE_LIVES,
+    // redefine the stock 'hours' profile in dev so its TTL = 0
+    ...(isDev ? { hours: { stale: 0, revalidate: 1, expire: 1 } } : {}),
+  },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'avatars.githubusercontent.com' }],
     imageSizes: [16, 20, 24, 32, 40],

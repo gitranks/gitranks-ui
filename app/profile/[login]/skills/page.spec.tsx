@@ -42,7 +42,7 @@ describe("a person's Skills page", () => {
   it('draws the page with its structured data, kept fifteen minutes under the person and the page tags', async () => {
     const html = renderToStaticMarkup(await ProfileSkills(props('OctoCat')));
     expect(cacheTag).toHaveBeenCalledWith('profile:octocat', 'skills:octocat');
-    expect(cacheLife).toHaveBeenCalledExactlyOnceWith({ stale: 300, revalidate: 900, expire: 86_400 });
+    expect(cacheLife).toHaveBeenCalledExactlyOnceWith('quarterHour');
     expect(html).toContain('<h2>Skills</h2>');
     expect(html).toContain('data-screen="OctoCat"');
     expect(html).toContain('application/ld+json');

@@ -26,10 +26,10 @@ export async function loadFixCard(pr: PrRef): Promise<FixCardRead> {
       { ref: { owner, repo, number: pr.number } },
       { source: 'ssr' },
     );
-    cacheLife({ stale: 60, revalidate: 120, expire: 300 });
+    cacheLife('twoMinutes');
     return { fix: learnFix ?? null, failed: false };
   } catch {
-    cacheLife({ stale: 60, revalidate: 60, expire: 60 });
+    cacheLife('oneMinute');
     return { fix: null, failed: true };
   }
 }

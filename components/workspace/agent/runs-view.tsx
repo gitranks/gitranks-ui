@@ -13,11 +13,11 @@ import { HEADING } from '@/components/workspace/primitives';
 import { SettingsPageHead } from '@/components/workspace/settings-rows';
 import { cn } from '@/lib/utils';
 import { audienceOf } from '@/lib/workspace/audience';
-import { loadContribute, loadContributeActivity, loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import type { ContributeActivity, ContributeView } from '@/lib/workspace/contribute.types';
 import { contributeNoticesOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { plural } from '@/lib/workspace/format';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
+import { loadContribute, loadContributeActivity } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
@@ -36,6 +36,7 @@ import {
 } from '@/lib/workspace/runs';
 import { loadRuns } from '@/lib/workspace/runs.data';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 export async function RunsView({
   searchParams,

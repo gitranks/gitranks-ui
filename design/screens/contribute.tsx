@@ -24,28 +24,7 @@ import { Header } from '@/components/header/header';
 import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf, runOf } from '@/lib/contribute/__fixtures__/agent-runs';
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { mcpToken, NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
-import {
-  answeredNotice,
-  blockNotice,
-  fairUse,
-  fairUseBlocked,
-  fairUseNotice,
-  rulesBanner,
-  warningNotice,
-} from '@/lib/contribute/__fixtures__/fair-use';
 import { emptyLedger, ledger, publicLedger } from '@/lib/contribute/__fixtures__/ledger';
-import {
-  allLiveFacts,
-  maintainerFacts,
-  maintainerRepo,
-  prCard,
-  prReportSent,
-  prViewer,
-} from '@/lib/contribute/__fixtures__/maintainers';
-import { maintainerConfig, maintainerRules } from '@/lib/contribute/__fixtures__/repo-rules';
 import {
   agentRead,
   homeRead,
@@ -59,6 +38,26 @@ import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
 import { landingProofOf } from '@/lib/contribute/landing-proof';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
+import { activityOf, runOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import {
+  answeredNotice,
+  blockNotice,
+  fairUse,
+  fairUseBlocked,
+  fairUseNotice,
+  rulesBanner,
+  warningNotice,
+} from '@/lib/workspace/__fixtures__/fair-use';
+import {
+  allLiveFacts,
+  maintainerFacts,
+  maintainerRepo,
+  prCard,
+  prReportSent,
+  prViewer,
+} from '@/lib/workspace/__fixtures__/maintainers';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
 import {
   autopilotTimeline,
@@ -67,6 +66,7 @@ import {
   ownAgentTimeline,
   stoppedTimeline,
 } from '@/lib/workspace/__fixtures__/pr-timeline';
+import { maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
 import type {
   ContributeActivity,
   ContributeFairUseNotice,

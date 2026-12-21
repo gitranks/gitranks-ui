@@ -4,18 +4,15 @@ import { cache } from 'react';
 
 import { HEADING } from '@/components/workspace/primitives';
 import { viewerLogin } from '@/lib/auth/viewer';
-import {
-  loadAttempt,
-  loadContribute,
-  loadContributeSetupState,
-  loadIssueAttempt,
-} from '@/lib/workspace/contribute.data';
+import { loadAttempt, loadIssueAttempt } from '@/lib/workspace/attempt.data';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { type IssueRef, pullRequestPath, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** The page's address, as the router reads it: the issue, and on an earlier attempt's page its id. */
 export type PageParams = { owner: string; repo: string; issue: string; attemptId?: string };

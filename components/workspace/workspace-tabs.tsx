@@ -4,14 +4,14 @@ import type { ReactNode } from 'react';
 import { LearnDoor } from '@/components/workspace/learn-door';
 import { type LearnBarChoice, WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
 import { audienceOf } from '@/lib/workspace/audience';
+import { pollsOf, tabsOf } from '@/lib/workspace/gate';
+import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import {
   loadContribute,
   loadContributeActivity,
   loadContributeVersion,
   loadNeedsYouCount,
-} from '@/lib/workspace/contribute.data';
-import { pollsOf, tabsOf } from '@/lib/workspace/gate';
-import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
+} from '@/lib/workspace/overview.data';
 import { LAST_BAR_COOKIE, lastBarOf } from '@/lib/workspace/settings-bar';
 
 /**

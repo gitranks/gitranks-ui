@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContributeReplyDraft } from './contribute.types';
 import { replyTroubleOf } from './reply-trouble';
-import { replyDraft } from '@/lib/contribute/__fixtures__/contribute-attempts';
+import { replyDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
 
 const failed = (id: string, reason: string | null, patch: Partial<ContributeReplyDraft> = {}) =>
   replyDraft({

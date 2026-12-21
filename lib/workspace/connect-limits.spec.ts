@@ -10,7 +10,7 @@ import {
   renewalLabelOf,
 } from './connect-limits';
 import type { ContributeSettings } from './contribute.types';
-import { settings } from '@/lib/contribute/__fixtures__/contribute-views';
+import { settings } from '@/lib/workspace/__fixtures__/contribute-views';
 
 describe('manualLimitsOf', () => {
   it('starts from $50 a month and $5 an attempt, spread across the month, with no week or day cap', () => {

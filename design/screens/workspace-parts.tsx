@@ -5,7 +5,7 @@ import type { Screen } from '../registry';
 import { IssueRow, type IssueRowProps } from '@/components/workspace/issue-row';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { IssueStartsProvider } from '@/components/workspace/start-control';
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
 import { issueRowOfContribute } from '@/lib/workspace/issue-row';
 import { FULL_SKIP_REASONS, HIDDEN_SKIP_REASONS, ROW_START_LABELS, seeNoteOf } from '@/lib/workspace/issue-row-menu';

@@ -9,9 +9,9 @@ import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { HEADING } from '@/components/workspace/primitives';
-import { loadContribute } from '@/lib/workspace/contribute.data';
 import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
 import { loadContributeFlowPlace } from '@/lib/workspace/getting-in.data';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 

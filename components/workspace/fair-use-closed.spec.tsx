@@ -18,7 +18,7 @@ const { FairUseAppealLive, sendFairUseAppeal } = await import('./fair-use-appeal
 const { FairUseAnswerScreen } = await import('@/app/(workspace)/contribute/components/fair-use-answer');
 const { accessNoticesOf } = await import('@/lib/workspace/contribute-state');
 const { accessClosed, accessClosedNotice, claimRatioWarning, fairUse, outsideFixNotice } = await import(
-  '@/lib/contribute/__fixtures__/fair-use'
+  '@/lib/workspace/__fixtures__/fair-use'
 );
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

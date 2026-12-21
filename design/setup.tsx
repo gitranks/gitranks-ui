@@ -126,7 +126,12 @@ vi.mock('@/lib/profile-share/share-card.data', async () => {
   };
 });
 vi.mock('@/lib/auth/viewer', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/contribute.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/setup.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/fair-use.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/agent.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/settings.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/overview.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/attempt.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/runs.data', async () => (await import('./inert')).inert());
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({

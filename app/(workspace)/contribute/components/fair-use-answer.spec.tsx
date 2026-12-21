@@ -8,7 +8,7 @@ vi.mock('@/lib/workspace/fair-use.actions', () => actions);
 
 const { FairUseAnswerScreen } = await import('./fair-use-answer');
 const { answeredNotice, blockNotice, fairUseNotice, warningNotice } = await import(
-  '@/lib/contribute/__fixtures__/fair-use'
+  '@/lib/workspace/__fixtures__/fair-use'
 );
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

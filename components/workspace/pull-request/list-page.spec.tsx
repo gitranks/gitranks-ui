@@ -15,13 +15,14 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => data);
 vi.mock('@/lib/workspace/pull-request.data', () => prData);
 vi.mock('./list-view', () => ({ PullRequestListPageView: () => null }));
 
 const { PullRequestListPage } = await import('./list-page');
 const { PullRequestListPageView } = await import('./list-view');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { prList, prRow } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 type Props = { list: ReturnType<typeof prList>; side: string; issuesHref: string };

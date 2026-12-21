@@ -12,7 +12,7 @@ import {
   isPaused,
   withoutAccessNotices,
 } from './contribute-state';
-import { contributor, limits, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import { contributor, limits, views } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const kinds = (view: Parameters<typeof contributeNoticesOf>[0]) => contributeNoticesOf(view).map(({ kind }) => kind);
 

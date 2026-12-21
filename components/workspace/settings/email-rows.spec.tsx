@@ -21,7 +21,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));
@@ -32,7 +34,7 @@ vi.mock('@/lib/learn/learn.data', () => ({}));
 
 const { EmailRows } = await import('./email-rows');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
-const { email: fixture, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { email: fixture, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { EMAIL_AUTOPILOT_NOTE, EMAIL_NO_ADDRESS, EMAIL_READ_FAILED, NEEDS_YOU_COVERS } = await import(
   '@/lib/workspace/email-settings'
 );

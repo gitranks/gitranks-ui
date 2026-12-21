@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AgentConnectViewProps } from './agent-connect-view';
-import { mcpToken } from '@/lib/contribute/__fixtures__/contribute-views';
+import { mcpToken } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /** What the state hands the view, and what each of the view's controls does to it. The view itself is not drawn. */
 const page = vi.hoisted(() => ({

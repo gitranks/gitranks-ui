@@ -15,7 +15,7 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 
 const { HostedAgentControl } = await import('./hosted-agent-control');
 const { ComingSoon } = await import('./coming-soon');
-const { agentTabViews, contributor, NOW, settings } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { agentTabViews, contributor, NOW, settings } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 

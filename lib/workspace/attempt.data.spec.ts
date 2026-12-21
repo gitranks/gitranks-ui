@@ -6,19 +6,9 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
-const {
-  ContributeUnavailableError,
-  loadAttempt,
-  loadAttempts,
-  loadContribute,
-  loadContributeEmailSettings,
-  loadContributeSet,
-  loadIssueAttempt,
-  loadProviderInterests,
-  loadRepliesWaiting,
-  ownAgentOf,
-} = await import('./contribute.data');
-const { loadIssues } = await import('@/lib/contribute/contribute.data');
+const { ContributeUnavailableError } = await import('./unavailable');
+const { loadAttempt, loadAttempts, loadIssueAttempt, loadRepliesWaiting } = await import('./attempt.data');
+const { loadContribute } = await import('./overview.data');
 const { readySince } = await import('./move-cards');
 const {
   ContributeAttemptDocument,
@@ -30,144 +20,18 @@ const {
   ContributeAttemptRetryDocument,
   ContributeAutopilotDocument,
   ContributeAutopilotNoticeDocument,
-  ContributeLimitsDocument,
   ContributeRepliesWaitingDocument,
   ContributeRepliesWaitingPlanDocument,
   ContributeAttemptOneCommentFirstDocument,
   ContributeAttemptRepliesPlanDocument,
-  ContributeGrantDocument,
   ContributeAttemptCheckNotesDocument,
   ContributeAttemptCheckStopDocument,
   ContributeAttemptDecisionsDocument,
   ContributeAttemptDcoDocument,
   ContributeAttemptDisclosureDocument,
   ContributeAttemptRepoRulesDocument,
-  ContributeIssuesMaskedDocument,
-  ContributeOnboardingDocument,
   ContributeOverviewDocument,
-  ContributeProviderInterestsDocument,
-  ContributeEmailSettingsDocument,
-  ContributeSignsDocument,
 } = await import('./contribute.documents');
-
-/** Answers the overview with `overview`, the grant and the pause with nothing. */
-const answer = (overview: () => Promise<unknown>) =>
-  graphqlDirect.mockImplementation((document) =>
-    document === ContributeOverviewDocument
-      ? overview()
-      : Promise.reject(new Error('[{"message":"Cannot query field"}]')),
-  );
-
-describe('loadContribute', () => {
-  beforeEach(() => {
-    graphqlDirect.mockReset();
-    auth.mockReset();
-    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
-  });
-
-  it('is null, a 404, for a visitor without a session and for one Contribute is hidden from', async () => {
-    auth.mockResolvedValueOnce(null);
-    expect(await loadContribute()).toBeNull();
-
-    answer(async () => ({ contribute: null }));
-    expect(await loadContribute()).toBeNull();
-    answer(async () => ({ contribute: { previewAllowed: false, contributor: null } }));
-    expect(await loadContribute()).toBeNull();
-  });
-
-  it('throws on an outage, so the page says to try again rather than not found', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    answer(() => Promise.reject(new Error('GraphQL error! 502: Bad Gateway')));
-
-    await expect(loadContribute()).rejects.toBeInstanceOf(ContributeUnavailableError);
-    // Logged with what went wrong, so the page's "did not load" can be traced.
-    expect(warn).toHaveBeenCalledWith('Contribute overview read failed: GraphQL error! 502: Bad Gateway');
-    warn.mockRestore();
-  });
-
-  it('leaves the fields the API does not answer yet undefined', async () => {
-    answer(async () => ({ contribute: { previewAllowed: true, contributor: null } }));
-
-    expect(await loadContribute()).toMatchObject({ contributor: null, grant: undefined });
-    expect(graphqlDirect.mock.calls.some(([document]) => document === ContributeGrantDocument)).toBe(true);
-  });
-
-  it('adds the onboarding stamp when the API answers it', async () => {
-    const contributor = { status: 'ACTIVE', login: 'octocat', autopilot: null };
-    graphqlDirect.mockImplementation(async (document) => {
-      if (document === ContributeOverviewDocument) return { contribute: { previewAllowed: true, contributor } };
-      if (document === ContributeOnboardingDocument) {
-        return { contribute: { contributor: { onboardedAt: '2026-10-30T09:00:00.000Z', onboardedVia: 'MCP' } } };
-      }
-      throw new Error('[{"message":"Cannot query field"}]');
-    });
-
-    expect(await loadContribute()).toMatchObject({
-      contributor: { login: 'octocat', onboardedAt: '2026-10-30T09:00:00.000Z', onboardedVia: 'MCP' },
-    });
-  });
-
-  it('leaves the onboarding fields out while the API does not answer them', async () => {
-    answer(async () => ({ contribute: { previewAllowed: true, contributor: { status: 'ACTIVE', autopilot: null } } }));
-
-    const view = await loadContribute();
-    expect(view?.contributor).not.toHaveProperty('onboardedAt');
-    expect(view?.contributor).not.toHaveProperty('onboardedVia');
-  });
-
-  it('adds the two signs from their own read, and leaves them out (not known) when that read fails', async () => {
-    const contributor = { status: 'ACTIVE', login: 'octocat', autopilot: null };
-    graphqlDirect.mockImplementation(async (document) => {
-      if (document === ContributeOverviewDocument) return { contribute: { previewAllowed: true, contributor } };
-      if (document === ContributeOnboardingDocument) {
-        return { contribute: { contributor: { onboardedAt: '2026-10-30T09:00:00.000Z', onboardedVia: 'MCP' } } };
-      }
-      if (document === ContributeSignsDocument) {
-        return {
-          contribute: { contributor: { contributeOnboardedAt: '2026-11-25T09:00:00.000Z', learnOnboardedAt: null } },
-        };
-      }
-      throw new Error('[{"message":"Cannot query field"}]');
-    });
-    expect((await loadContribute())?.contributor).toMatchObject({
-      onboardedAt: '2026-10-30T09:00:00.000Z',
-      contributeOnboardedAt: '2026-11-25T09:00:00.000Z',
-      learnOnboardedAt: null,
-    });
-
-    graphqlDirect.mockImplementation(async (document) => {
-      if (document === ContributeOverviewDocument) return { contribute: { previewAllowed: true, contributor } };
-      if (document === ContributeOnboardingDocument) {
-        return { contribute: { contributor: { onboardedAt: '2026-10-30T09:00:00.000Z', onboardedVia: 'MCP' } } };
-      }
-      throw new Error('GraphQL error! 502: Bad Gateway');
-    });
-    const view = await loadContribute();
-    expect(view?.contributor).toMatchObject({ onboardedAt: '2026-10-30T09:00:00.000Z' });
-    expect(view?.contributor).not.toHaveProperty('contributeOnboardedAt');
-    expect(view?.contributor).not.toHaveProperty('learnOnboardedAt');
-  });
-
-  it('adds the limits when the API answers them, and leaves them out when it does not', async () => {
-    const contributor = { status: 'ACTIVE', login: 'octocat', autopilot: null };
-    const limits = {
-      level: 'STANDARD',
-      reason: null,
-      attemptsAtATime: 3,
-      openPrsAtATime: 10,
-      claimsPerDay: 10,
-    };
-    graphqlDirect.mockImplementation(async (document) => {
-      if (document === ContributeOverviewDocument) return { contribute: { previewAllowed: true, contributor } };
-      if (document === ContributeLimitsDocument) return { contribute: { contributor: { limits } } };
-      throw new Error('[{"message":"Cannot query field"}]');
-    });
-    expect((await loadContribute())?.contributor?.limits).toEqual(limits);
-
-    answer(async () => ({ contribute: { previewAllowed: true, contributor } }));
-    expect((await loadContribute())?.contributor).not.toHaveProperty('limits');
-  });
-});
 
 const graphqlError = (code: string, message = 'refused') =>
   new Error(JSON.stringify([{ message, extensions: { code } }]));
@@ -452,38 +316,6 @@ describe("loadAttempt: the run's replies plan, read on its own", () => {
       expect(read).toMatchObject({ probeFirst: false, threadRepliesBlocked: PLAN.threadRepliesBlocked });
       expect(read?.replyDrafts?.[0] && 'commentReason' in read.replyDrafts[0]).toBe(false);
     }
-  });
-});
-
-describe("loadIssues: the repos' rules with the feed", () => {
-  beforeEach(() => {
-    graphqlDirect.mockReset();
-    auth.mockReset();
-    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
-  });
-
-  const PAGE = { items: [], next: null, total: 0, computedAt: null };
-
-  it('reads the feed with each masked form, a row without a node id keyed by its mask id', async () => {
-    const items = [
-      { issueId: 'I_1', masked: null },
-      { issueId: null, masked: { id: 'q7k2m9xa', title: 'Tags show twice' } },
-    ];
-    graphqlDirect.mockResolvedValue({ contributeIssues: { ...PAGE, items } });
-    expect((await loadIssues({}))?.items.map(({ issueId }) => issueId)).toEqual(['I_1', 'mask:q7k2m9xa']);
-    expect(graphqlDirect.mock.calls.map(([document]) => document)).toEqual([ContributeIssuesMaskedDocument]);
-  });
-
-  it('is undefined on an outage, or an API that does not know a field it asks, asked once', async () => {
-    graphqlDirect.mockRejectedValue(new Error('GraphQL error! 502: Bad Gateway'));
-    expect(await loadIssues({})).toBeUndefined();
-    expect(graphqlDirect).toHaveBeenCalledTimes(1);
-    graphqlDirect.mockReset();
-    graphqlDirect.mockRejectedValue(
-      new Error('[{"message":"Cannot query field \\"masked\\" on type \\"ContributeIssue\\"."}]'),
-    );
-    expect(await loadIssues({})).toBeUndefined();
-    expect(graphqlDirect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -841,37 +673,6 @@ describe('the follow-up fields, read on their own', () => {
   });
 });
 
-describe('loadProviderInterests', () => {
-  beforeEach(() => {
-    graphqlDirect.mockReset();
-    auth.mockReset();
-    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
-  });
-
-  it("reads the user's list in an operation of its own, as the user", async () => {
-    graphqlDirect.mockResolvedValue({ contribute: { providerInterests: ['COPILOT', 'XAI'] } });
-
-    expect(await loadProviderInterests()).toEqual(['COPILOT', 'XAI']);
-    expect(graphqlDirect).toHaveBeenCalledWith(ContributeProviderInterestsDocument, undefined, {
-      source: 'ssr',
-      githubLogin: 'octocat',
-    });
-  });
-
-  it('is empty when the API does not answer it, answers nothing, or there is no session', async () => {
-    graphqlDirect.mockRejectedValueOnce(new Error('[{"message":"Cannot query field \\"providerInterests\\""}]'));
-    expect(await loadProviderInterests()).toEqual([]);
-    graphqlDirect.mockResolvedValueOnce({ contribute: null });
-    expect(await loadProviderInterests()).toEqual([]);
-    graphqlDirect.mockResolvedValueOnce({ contribute: { providerInterests: null } });
-    expect(await loadProviderInterests()).toEqual([]);
-
-    auth.mockResolvedValueOnce(null);
-    expect(await loadProviderInterests()).toEqual([]);
-    expect(graphqlDirect).toHaveBeenCalledTimes(3);
-  });
-});
-
 describe('the loaders, each operation settled on its own', () => {
   const notYet = () => Promise.reject(new Error('[{"message":"Cannot query field"}]'));
 
@@ -894,87 +695,6 @@ describe('the loaders, each operation settled on its own', () => {
     expect(await loadRepliesWaiting()).toEqual([{ ...waiting, heldBack: held, waitsForProbe: false }]);
     answering(() => notYet());
     expect(await loadRepliesWaiting()).toEqual([waiting]);
-  });
-});
-
-describe('what the user works on', () => {
-  beforeEach(() => {
-    graphqlDirect.mockReset();
-    auth.mockReset();
-  });
-
-  it('is not even asked when signed out', async () => {
-    auth.mockResolvedValue(null);
-    expect(await loadContributeSet()).toBeNull();
-    expect(graphqlDirect).not.toHaveBeenCalled();
-  });
-
-  it('is read as the signed-in user, whoever they are; null when hidden, undefined when not answered', async () => {
-    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
-    graphqlDirect.mockResolvedValueOnce({ contributeSet: { mode: 'STACK' } });
-    expect(await loadContributeSet()).toEqual({ mode: 'STACK' });
-    expect(graphqlDirect.mock.calls[0][2]).toEqual({ source: 'ssr', githubLogin: 'octocat' });
-
-    graphqlDirect.mockResolvedValueOnce({ contributeSet: null });
-    expect(await loadContributeSet()).toBeNull();
-    graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502'));
-    expect(await loadContributeSet()).toBeUndefined();
-  });
-});
-
-describe('the Email rows', () => {
-  beforeEach(() => {
-    graphqlDirect.mockReset();
-    auth.mockReset();
-  });
-
-  it('are not even asked for when signed out', async () => {
-    auth.mockResolvedValue(null);
-    expect(await loadContributeEmailSettings()).toBeNull();
-    expect(graphqlDirect).not.toHaveBeenCalled();
-  });
-
-  it('are read as the signed-in user: null when hidden, undefined when the read failed', async () => {
-    auth.mockResolvedValue({ user: { githubLogin: 'octocat' }, expires: '2099-01-01' });
-    const settings = { to: 'o•••@example.com', needsYou: 'ONCE_A_DAY', ended: true, timeZone: 'Europe/Warsaw' };
-    graphqlDirect.mockResolvedValueOnce({ contributeEmailSettings: settings });
-    expect(await loadContributeEmailSettings()).toEqual(settings);
-    expect(graphqlDirect.mock.calls[0][0]).toBe(ContributeEmailSettingsDocument);
-    expect(graphqlDirect.mock.calls[0][2]).toEqual({ source: 'ssr', githubLogin: 'octocat' });
-
-    graphqlDirect.mockResolvedValueOnce({ contributeEmailSettings: null });
-    expect(await loadContributeEmailSettings()).toBeNull();
-    graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502'));
-    expect(await loadContributeEmailSettings()).toBeUndefined();
-  });
-});
-
-describe('ownAgentOf', () => {
-  const token = (id: string) => ({ id, name: id, last4: 'abcd', createdAt: '', lastUsedAt: null });
-
-  it("takes each connection's kind and where its agent goes back from their own read, and says whether agents sign in", () => {
-    const agent = ownAgentOf(
-      {
-        contributor: { paths: { hosted: false, mcp: true } },
-        mcpTokens: [token('T_1'), { ...token('T_2'), last4: null }],
-      },
-      [{ id: 'T_2', kind: 'OAUTH', clientWhere: { kind: 'LOOPBACK', label: 'this computer' } }],
-      true,
-    );
-    expect(agent?.tokens).toEqual([
-      token('T_1'),
-      { ...token('T_2'), last4: null, kind: 'OAUTH', clientWhere: { kind: 'LOOPBACK', label: 'this computer' } },
-    ]);
-    expect(agent?.signIn).toBe(true);
-  });
-
-  it('keeps the list as tokens when the kinds are not answered, and is undefined without a list', () => {
-    expect(ownAgentOf({ contributor: null, mcpTokens: [token('T_1')] }, undefined)).toEqual({
-      paths: { hosted: false, mcp: true },
-      tokens: [token('T_1')],
-      signIn: false,
-    });
-    expect(ownAgentOf(null)).toBeUndefined();
   });
 });
 

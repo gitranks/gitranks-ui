@@ -25,8 +25,8 @@ import {
   ownAgentAttempt,
   pullRequest,
   stopped,
-} from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
+} from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const first = (patch: Parameters<typeof detail>[0]) => firstStatusOf(detail(patch), { now: NOW });
 const error = (reason: string, note = 'GitHub said no. Try later.'): ContributeSubmitError => ({

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { autopilotChoiceOf, type LevelPicking, levelPickStep, nextIssueLineOf } from './hosted-level';
-import { contributor, limits, NOW, settings } from '@/lib/contribute/__fixtures__/contribute-views';
+import { contributor, limits, NOW, settings } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const at = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000).toISOString();
 const facts = (nextAttemptAt: string | null, prBound = 0) => ({

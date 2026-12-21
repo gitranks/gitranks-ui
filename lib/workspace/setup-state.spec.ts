@@ -5,7 +5,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
-const { loadContributeSetup, loadContributeSetupState } = await import('./contribute.data');
+const { loadContributeSetup, loadContributeSetupState } = await import('./setup.data');
 const { ContributeSetupDocument, ContributeSetupStateDocument } = await import('./contribute.documents');
 const { setupStateOf } = await import('./setup-state');
 

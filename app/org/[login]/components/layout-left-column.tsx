@@ -1,9 +1,7 @@
-import { ExternalLink, Hourglass, Link2, Mail, MapPin, Timer } from 'lucide-react';
+import { BadgeCheck, ExternalLink, Hourglass, Link2, Mail, MapPin, Timer, UsersRound } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
-import { MdOutlineVerified } from 'react-icons/md';
-import { PiUsersThree } from 'react-icons/pi';
 
 import { ProfileListItem } from '@/app/profile/[login]/components/profile-list-item';
 import {
@@ -59,7 +57,7 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ org, children }) =
           )}
           <NameContainer>
             <h1 className="font-semibold text-2xl flex items-center gap-1" translate="no">
-              {org.name || org.login} {org.isVerified && <MdOutlineVerified className="size-5 fill-positive" />}
+              {org.name || org.login} {org.isVerified && <BadgeCheck className="size-5 text-positive" />}
             </h1>
             <h2 className="text-muted-foreground" translate="no">
               @{org.login}
@@ -86,7 +84,7 @@ export const LayoutLeftColumn: FC<LayoutLeftColumnProps> = ({ org, children }) =
             {/* An unknown date (null from the API) leaves its line out. */}
             <ProfileListItem value={age && `Profile age: ${age}`} Icon={Hourglass} />
             <ProfileListItem value={updated && `Updated ${updated}`} Icon={Timer} />
-            <ProfileListItem value={`Members: ${org.usersCount?.toLocaleString('en-US')}`} Icon={PiUsersThree} />
+            <ProfileListItem value={`Members: ${org.usersCount?.toLocaleString('en-US')}`} Icon={UsersRound} />
           </div>
           {showContact && (
             <div className="flex flex-col gap-1.5">

@@ -163,6 +163,30 @@ describe('the connect page, once the agent has called', () => {
     expect(container.textContent).toContain('gr_shownonce');
   });
 
+  it('leaves focus where the user put it while a token is still being replaced', async () => {
+    const button = (name: string | RegExp) =>
+      [...container.querySelectorAll('button')].find((each) => each.textContent?.match(name)) as HTMLButtonElement;
+    actions.createMcpToken.mockResolvedValueOnce({
+      ok: true,
+      data: { token: 'gr_shownonce', mcpToken: { id: 'T_1' } },
+    });
+    await act(async () => root.render(<AgentConnect onboarded tokens={[]} openedAt={OPENED} />));
+    await act(async () => button('Create a GitRanks token').click());
+    let refuse = (_: unknown) => {};
+    actions.revokeMcpToken.mockReturnValueOnce(new Promise((resolve) => (refuse = resolve)));
+    await act(async () => button(/Make a new one/).click());
+    await act(async () => button("I've added it").click());
+    expect(document.activeElement?.textContent).toBe('3 · Say hello from your agent');
+
+    const cursor = button('Cursor');
+    cursor.focus();
+    await act(async () => cursor.click());
+    expect(document.activeElement).toBe(cursor);
+    await act(async () => refuse({ ok: false, error: 'INVALID' }));
+    expect(container.querySelector('[data-agent-error]')).not.toBeNull();
+    expect(document.activeElement).toBe(cursor);
+  });
+
   it('keeps where it stands inside another page, which holds the steps', async () => {
     const page = (mode: 'visible' | 'hidden') => (
       <Activity mode={mode}>

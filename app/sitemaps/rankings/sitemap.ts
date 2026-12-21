@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { SITEMAP_PAGE_DEPTH, SITEMAP_RANKING_TYPES, SITEMAP_REPO_LANGUAGE_LIMIT } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry, sitemapPagePriority } from '@/lib/sitemap/sitemap-url';
 import { getRepoLanguageRankingPath, getRepoRankingPath } from '@/utils/repo-paths';

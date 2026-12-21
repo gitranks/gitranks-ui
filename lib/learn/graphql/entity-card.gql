@@ -1,0 +1,21 @@
+# The Learn card of a repository or an organisation, as everyone reads it. Read through `learnEntityCardOf`.
+query LearnEntityCard($repo: String, $org: String) {
+  learnEntityCard(repo: $repo, org: $org) {
+    course {
+      slug
+      name
+      lessons
+      repo
+      org
+    }
+    repoCourses {
+      slug
+      name
+      lessons
+      repo
+      org
+    }
+    fixes
+    openIssues
+  }
+}

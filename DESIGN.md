@@ -54,7 +54,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 - **Developer tiers:** `tier-1` Rookie (bottom 50%), `tier-2` Skilled (25%), `tier-3` Pro (13%), `tier-4` Expert (6%),
   `tier-5` Master (3%), `tier-6` Elite (2%), `tier-7` Legend (top 1%). Text or icon colour, or a 10–15% fill with the
   `tier-N-strong` text. The tier name is always written next to the colour. Repositories have their own ladder
-  (Stardust … Supernova, `app/app.consts.ts`).
+  (Stardust … Supernova, `lib/app-consts.ts`).
 - **Charts:** `series-1…8` in that fixed order, then `series-other`, `series-unknown`; `chart-1…5` alias the first
   five. Language colours are GitHub's data, not tokens.
 - **Focus:** a visible `ring` on every interactive element.
@@ -89,8 +89,9 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 
 ## Icons and images
 
-- **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons/si** only for third-party brand
-  marks. Metric glyphs (star, follower, pull request) are in `components/icons`, in `currentColor`.
+- **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons** only for third-party brand
+  marks (or a stand-in for one), and for the percentage rings of `utils/get-percentage-icon.ts`, which lucide has none
+  of. Metric glyphs (star, follower, pull request) are in `components/icons`, in `currentColor`.
 - The logo is the podium star (`components/logo`, `public/logo-*.svg`).
 - Badges are SVG images for other people's READMEs, rendered under `badge/`: they keep their own schemes and fonts,
   outside these tokens.
@@ -100,6 +101,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 
 - `components/ui/*` stay stock shadcn: restyle through tokens and call-site classes; pull new variants with
   `npx shadcn add`.
+  Ours beside them: `side-panel` and the checkbox's `TriStateCheckbox`, so that Radix stays in this folder.
 - GitRanks components (`TierChip`, `RankDelta`, `RankCard`, `RankingTable`, `Meter`, the shared `Pill` in
   `components/pill` with its `small` size for the mark beside a menu item, …) compose those primitives. Reuse before
   adding: search `components/` and the area's `components/` folder first.

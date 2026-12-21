@@ -106,7 +106,7 @@ vi.mock('@/lib/learn/learn.data', async () => (await import('./inert')).inert())
 vi.mock('@/lib/learn/issues.actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/masked-issue.actions', async () => (await import('./inert')).inert());
 // Named: the sign-in form checks the export exists, which `inert()`'s proxy does not answer.
-vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
+vi.mock('@/lib/contribute/maintainers.actions', () => ({
   signInAsMaintainer: async () => {},
   optOutMaintainerRepos: async () => {},
   optInMaintainerRepos: async () => {},

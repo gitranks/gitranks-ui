@@ -21,9 +21,9 @@ import {
 } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { dependentRows, fivePackages, onePackage, threePackages } from '@/components/dependents/dependents.fixtures';
 import type { FollowSlotProps } from '@/components/package-follow/follow-slot';
-import type { RepoPackage, RepoPackages } from '@/graphql/repo-packages';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { spelledNameOf } from '@/lib/packages/registries';
+import type { RepoPackageFieldsFragment, RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({
@@ -56,14 +56,17 @@ const summaryText = (parts: readonly (string | { text: string })[]) =>
  * One of a repository's packages on PyPI, which folds names, written by it otherwise than its address, with no month
  * of downloads read yet.
  */
-const zope: RepoPackage = {
+const zope: RepoPackageFieldsFragment = {
   registry: 'PYPI',
   name: 'zope-interface',
   displayName: 'zope.interface',
   dependents: 40,
   downloadsMonth: null,
 };
-const withZope = (packages: RepoPackages): RepoPackages => ({ ...packages, items: [zope, ...packages.items.slice(1)] });
+const withZope = (packages: RepoPackagesFieldsFragment): RepoPackagesFieldsFragment => ({
+  ...packages,
+  items: [zope, ...packages.items.slice(1)],
+});
 
 describe("a package's name as the registry writes it", () => {
   it('is the display name when the API answers one, else the name', () => {

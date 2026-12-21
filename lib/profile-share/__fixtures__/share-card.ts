@@ -1,5 +1,5 @@
-import { TIER_FRACTIONS } from '@/app/app.consts';
 import type { TierTable, UserRanks, UserTierLists } from '@/badge/v3/facts';
+import { TIER_FRACTIONS } from '@/lib/app-consts';
 import type { ShareCardFacts, ShareCardLanguage } from '@/lib/profile-share/share-card';
 
 /*

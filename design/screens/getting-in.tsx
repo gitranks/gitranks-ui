@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { BACK_TO_CHOICE, FIRST_ISSUE, OWN_AGENT_HEAD } from '@/app/(onboarding)/contribute/start/copy';
 import { FirstIssueList } from '@/app/(onboarding)/contribute/start/first-issue-list';
-import { StillRanking } from '@/app/contribute/components/still-ranking';
 import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
+import { StillRanking } from '@/components/contribute/screens/still-ranking';
 import { FirstIssueStep, type MarkState } from '@/components/contribute/start/first-issue-step';
 import { OwnAgentStep } from '@/components/contribute/start/own-agent-step';
 import { WhoDoesTheWork } from '@/components/contribute/start/who-does-the-work';
@@ -257,6 +257,7 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'app/(onboarding)/contribute/start/agent/own/page.tsx',
       'components/contribute/start/own-agent-step.tsx',
       'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/use-agent-connect.ts',
       'components/workspace/agent/agent-connect-view.tsx',
       'components/workspace/agent/agent-picker.tsx',
       'components/workspace/agent/connect-token-step.tsx',

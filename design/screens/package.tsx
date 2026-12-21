@@ -13,13 +13,13 @@ import { PackageScreen } from '@/app/package/[registry]/[...name]/components/pac
 import type { PackageFacts } from '@/badge/v3/facts';
 import { packageBig } from '@/badge/v3/fixtures';
 import { packageDealOf } from '@/components/refresh-dialogs/refresh-messages';
-import type { PackagePage } from '@/graphql/package-page';
 import { outcomeView } from '@/lib/follow/follow-copy';
 import type { RegistryId } from '@/lib/packages/registries';
+import type { PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 /** A read package's badge data, from its page's: what its Badges card shows tells the page's own story. */
-const badgeFactsOf = (pkg: PackagePage): PackageFacts => ({
+const badgeFactsOf = (pkg: PackagePageFieldsFragment): PackageFacts => ({
   kind: 'package',
   registry: 'npm',
   name: pkg.name,
@@ -47,9 +47,11 @@ const badgeFactsOf = (pkg: PackagePage): PackageFacts => ({
 withBadgeFacts(packageBig);
 withBadgeFacts(badgeFactsOf(quietPackage));
 
-const page = (pkg: PackagePage | 'unavailable', name = rankedPackage.name, registry: RegistryId = 'npm') => (
-  <PackageScreen registry={registry} name={pkg === 'unavailable' ? name : pkg.name} pkg={pkg} now={new Date()} />
-);
+const page = (
+  pkg: PackagePageFieldsFragment | 'unavailable',
+  name = rankedPackage.name,
+  registry: RegistryId = 'npm',
+) => <PackageScreen registry={registry} name={pkg === 'unavailable' ? name : pkg.name} pkg={pkg} now={new Date()} />;
 
 const RANKED_PATH = packagePath(rankedPackage.name);
 

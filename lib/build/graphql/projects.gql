@@ -1,0 +1,142 @@
+# The list of projects and a project's page, the same for everyone; and the signed-in person's builds of them, with the
+# start flow's state, read again while the page waits for the agent and for the build.
+
+# A project as a card shows it.
+fragment BuildProjectCardFields on BuildProjectCard {
+  slug
+  name
+  thing
+  line
+  level
+  subject
+  tags
+  languages
+  minutes
+  baseSteps
+  parts
+  needs
+}
+
+# Every live project, in our order: the same for everyone.
+query BuildProjects {
+  buildProjects {
+    ...BuildProjectCardFields
+  }
+}
+
+# A step as a link names it.
+fragment BuildStepRefFields on BuildStepRef {
+  slug
+  title
+  number
+}
+
+# One build of the person's.
+fragment BuildMineFields on BuildMine {
+  build
+  project {
+    slug
+    name
+    thing
+  }
+  language
+  state {
+    kind
+    step {
+      ...BuildStepRefFields
+    }
+    of
+    builtAt
+    score
+    gold {
+      kind
+      date
+      at
+    }
+  }
+  lastStepAt
+  stepsDone
+  partStep {
+    part
+    step {
+      ...BuildStepRefFields
+    }
+    of
+  }
+  partsBuilt
+  partsOf
+  answeredEveryStep
+}
+
+# The signed-in person's builds of every project they touched; null signed out.
+query BuildProjectsMine {
+  buildProjectsMine {
+    ...BuildMineFields
+  }
+}
+
+# A live project, whole: the same for everyone. Null when it is not live.
+query BuildProject($slug: String!) {
+  buildProject(slug: $slug) {
+    slug
+    name
+    thing
+    line
+    level
+    subject
+    tags
+    languages
+    minutes
+    baseSteps
+    parts
+    needs
+    about
+    playground
+    needsFull {
+      language
+      name
+      version
+      command
+      why
+    }
+    base {
+      ...BuildStepRefFields
+    }
+    partsFull {
+      slug
+      name
+      line
+      steps {
+        ...BuildStepRefFields
+      }
+    }
+    courses {
+      slug
+      name
+    }
+    next {
+      ...BuildProjectCardFields
+    }
+  }
+}
+
+# The signed-in person's builds of one project; null signed out.
+query BuildProjectMine($slug: String!) {
+  buildProjectMine(slug: $slug) {
+    builds {
+      ...BuildMineFields
+    }
+    agentConnected
+    say
+  }
+}
+
+# Whether an agent connected, and the person's build of the project once started; null signed out.
+query BuildStart($project: String) {
+  buildStart(project: $project) {
+    agentConnected
+    build {
+      ...BuildMineFields
+    }
+  }
+}

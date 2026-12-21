@@ -1,7 +1,11 @@
 import 'server-only';
 
 import { UNAVAILABLE } from './follow-pages';
-import { UnsungHeroLinkDocument, UnsungHeroOptOutDocument, UnsungHeroOptOutUndoDocument } from './hero-links.documents';
+import {
+  UnsungHeroLinkDocument,
+  UnsungHeroOptOutDocument,
+  UnsungHeroOptOutUndoDocument,
+} from './graphql/hero-links.generated';
 import { type HeroLinkState, heroStateAfter, heroStateOf } from './hero-pages';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type DocumentNode from '@/types/typed-document-node';

@@ -1,6 +1,12 @@
 import type { FC } from 'react';
 
+import { BadgesSection } from './badges-section';
+import { Container } from './container';
 import type { ExampleRank } from './example-cards';
+import { FaqSection } from './faq-section';
+import { Hero } from './hero';
+import { InsightTicker } from './insight-ticker';
+import { InsightsSection } from './insights-section';
 import type {
   fetchFeaturedOrg,
   fetchGlobalTiers,
@@ -9,26 +15,18 @@ import type {
   fetchTopOrgs,
   fetchTopRepos,
 } from './landing-data';
-import {
-  BadgesSection,
-  Container,
-  FaqSection,
-  Hero,
-  InsightsSection,
-  InsightTicker,
-  LeaderboardSection,
-  OrganizationsSection,
-  PlacesSection,
-  SupportStrip,
-  TiersSection,
-  UpdatesSection,
-} from './landing-sections';
 import { formatCompact, tierAt } from './landing-ui';
+import { LeaderboardSection } from './leaderboard-section';
 import type { Leaderboard } from './leaderboard-tabs';
+import { OrganizationsSection } from './organizations-section';
 import { type LandingPackages, PackagesSection } from './packages-section';
+import { PlacesSection } from './places-section';
 import { ProductsBlockLive } from './products-block-live';
 import type { ReadmeShowcase } from './readme-showcase';
 import { ReposSection } from './repos-section';
+import { SupportStrip } from './support-strip';
+import { TiersSection } from './tiers-section';
+import { UpdatesSection } from './updates-section';
 import { Header } from '@/components/header/header';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';

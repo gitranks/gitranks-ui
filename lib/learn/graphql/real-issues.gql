@@ -1,0 +1,130 @@
+# Real issues and real projects on Learn's pages. Each is its own operation, apart from the page's own read: an API that
+# does not know a field yet fails that read alone, and the page draws what it drew before. The last two tell whether a
+# lesson's or a course's view in real projects is made: both are the same for everyone and read live.
+
+fragment LearnMyFixFields on LearnMyFix {
+  repo
+  issueNumber
+  number
+  title
+  state
+  lesson {
+    ...IssueLessonFields
+  }
+  at
+}
+
+# A lesson's personal side, its real issues: the person's fix that uses it, and the first issue of their list for it.
+query LessonReal($slug: String!) {
+  learnLessonMine(slug: $slug) {
+    fix {
+      ...LearnMyFixFields
+    }
+    fixAnIssue {
+      ...LearnQueueIssueFields
+    }
+  }
+}
+
+# The person's list for one lesson or one course, "For you" on, as Issues shows it; null when Learn is not open to them.
+query RealIssuesList($lesson: String, $course: String) {
+  learnQueue(
+    input: {forYou: true, learned: false, lesson: $lesson, course: $course}
+  ) {
+    rows {
+      ...LearnQueueIssueFields
+    }
+  }
+}
+
+# Learn home's open issues: the count that fits the person, and the five of their list.
+query HomeIssues {
+  learnHome {
+    thirdBox {
+      openIssues
+    }
+    issues {
+      rows {
+        ...LearnQueueIssueFields
+      }
+      emailOn
+      emailTo
+    }
+  }
+}
+
+fragment LearnHomeFixFields on PullRequestListRow {
+  attemptId
+  made
+  repo
+  issueNumber
+  issueUrl
+  number
+  url
+  title
+  group
+  box
+  round
+  mark
+  agent
+  costUsd
+  lesson {
+    ...IssueLessonFields
+  }
+  pageRemoved
+  since
+}
+
+# Learn home's fixes: the one that needs the person, and their fixes not ended.
+query HomeFixes {
+  learnHome {
+    thirdBox {
+      needsYou
+      fix {
+        ...LearnHomeFixFields
+      }
+    }
+    fixes {
+      ...LearnHomeFixFields
+    }
+  }
+}
+
+# Learn home's merged fix: the person's newest, for 7 days after its merge, with whether a fix needs them (which wins
+# the box). Its own operation: an API that does not know `merged` yet fails this read alone, and the box is as it was.
+query HomeMerged {
+  learnHome {
+    thirdBox {
+      needsYou
+      merged {
+        ...LearnMyFixFields
+        mastered
+      }
+    }
+  }
+}
+
+# A course's open issues of the person's list, for lessons of the course.
+query CourseOpenIssues($slug: String!) {
+  learnCourseMine(slug: $slug) {
+    openIssues
+  }
+}
+
+# How many listed merged fixes used the lesson or the course.
+query RealProjectsFixesTotal($input: LearnFixesInput!) {
+  learnFixes(input: $input) {
+    total
+  }
+}
+
+# The open issues every visitor sees for the lesson or the course, by id.
+query RealProjectsOpen($input: LearnQueuePublicInput!) {
+  learnQueuePublic(input: $input) {
+    rows {
+      issue {
+        id
+      }
+    }
+  }
+}

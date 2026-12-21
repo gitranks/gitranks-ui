@@ -1,14 +1,13 @@
 import type { Route } from 'next';
 
+import type { HomeProductsQuery } from '@/lib/home/graphql/home-products.generated';
 import { toRepeatWords } from '@/lib/learn/course-boxes';
 import { type CourseInLine, landingCoursesLineOf } from '@/lib/learn/courses-line';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { LEARN_HOME_PATH } from '@/lib/learn/paths';
 import { nothingDueOf } from '@/lib/learn/review';
 import { positiveIntOrNull } from '@/lib/parse/unknown';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
-import type { PullRequestBox } from '@/lib/workspace/pull-request-page.types';
 
 /*
  * The home page's block for Contribute and Learn: two cards of one size, each with the product's name, a title, one
@@ -16,35 +15,12 @@ import type { PullRequestBox } from '@/lib/workspace/pull-request-page.types';
  * for them today to someone who does. Pure: the time comes in, so the words are the same wherever they are drawn.
  */
 
-export type HomeContributeState = 'NEEDS_YOU' | 'OPEN' | 'NEW_ISSUES';
-export type HomeLearnState = 'REVIEW_DUE' | 'NEXT_LESSON' | 'NEXT_REVIEW';
-
-/** Contribute's card for its user, as the API answers it: the first pull request that needs them by its box. */
-export type HomeContributeCard = {
-  state: HomeContributeState;
-  count: number | null;
-  repo: string | null;
-  box: PullRequestBox | null;
-  round: number | null;
-};
-
-/** Learn's card for its user, as the API answers it. `at` is the next review's time. */
-export type HomeLearnCard = {
-  state: HomeLearnState;
-  count: number | null;
-  lesson: LearnLessonLink | null;
-  course: string | null;
-  group: string | null;
-  at: string | null;
-};
-
 /** The signed-in person's two cards; `uses…` says which cards are theirs, so a card with nothing on it is told apart. */
-export type HomeProducts = {
-  usesContribute: boolean;
-  usesLearn: boolean;
-  contribute: HomeContributeCard | null;
-  learn: HomeLearnCard | null;
-};
+export type HomeProducts = NonNullable<HomeProductsQuery['homeProducts']>;
+/** Contribute's card for its user: the first pull request that needs them by its box. */
+export type HomeContributeCard = NonNullable<HomeProducts['contribute']>;
+/** Learn's card for its user. `at` is the next review's time. */
+export type HomeLearnCard = NonNullable<HomeProducts['learn']>;
 
 export type HomeProduct = 'CONTRIBUTE' | 'LEARN';
 
@@ -121,7 +97,7 @@ const usedPromoOf = (product: HomeProduct, promos = HOME_PROMOS): HomeCardWords 
  * and how many more: "Round 2: something to answer, in kelp-db/kelp, and 1 more."
  */
 export function needsYouLineOf(card: Pick<HomeContributeCard, 'box' | 'repo' | 'round'>, count: number): string {
-  const first = card.box ? needsYouRowWordsOf({ box: card.box, round: card.round }) : null;
+  const first = card.box ? needsYouRowWordsOf({ box: card.box, round: card.round ?? null }) : null;
   const more = count > 1 ? `, and ${NUMBER.format(count - 1)} more` : '';
   if (!first) return `Open the list to see what ${count === 1 ? 'it needs' : 'each one needs'}.`;
   return `${first.line}${card.repo ? `, in ${card.repo}` : ''}${more}.`;

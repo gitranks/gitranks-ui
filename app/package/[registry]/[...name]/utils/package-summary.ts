@@ -1,7 +1,6 @@
 import { yearOfDownloads } from './package-downloads';
 import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
 import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
-import type { PackageDependent, PackagePage } from '@/graphql/package-page';
 import { monthLong } from '@/lib/packages/downloads-month';
 import {
   downloadsCountOf,
@@ -11,6 +10,7 @@ import {
   spelledNameOf,
 } from '@/lib/packages/registries';
 import { pluralToLocale } from '@/lib/text/words';
+import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { getRepoPath } from '@/utils/repo-paths';
 
 const COMPACT_LONG = new Intl.NumberFormat('en-US', {
@@ -25,7 +25,7 @@ export const formatCountLong = (value: number) => (value < 10_000 ? formatCount(
 const repoLink = (nameWithOwner: string): SummaryPart => ({ text: nameWithOwner, href: getRepoPath(nameWithOwner) });
 
 type SummaryPackage = Pick<
-  PackagePage,
+  PackagePageFieldsFragment,
   | 'name'
   | 'displayName'
   | 'downloads'
@@ -56,7 +56,10 @@ function downloadsSentence(registry: RegistryId, pkg: SummaryPackage): string {
   return `${name} is ${article} ${label} package downloaded ${formatCount(counted.last)} times in ${month}${yearText}.`;
 }
 
-function dependentsParts(pkg: SummaryPackage, top: Pick<PackageDependent, 'nameWithOwner' | 'stars'> | undefined) {
+function dependentsParts(
+  pkg: SummaryPackage,
+  top: Pick<PackageDependentFieldsFragment, 'nameWithOwner' | 'stars'> | undefined,
+) {
   const { dependentsCount: count, dependentsStars: stars } = pkg;
   if (count === 0) {
     return [' No repository with 100+ stars depends on it directly yet.'];
@@ -95,7 +98,7 @@ function versionSentence({ latestVersion, firstPublishedAt }: SummaryPackage): s
 export function buildPackageSummary(
   registry: RegistryId,
   pkg: SummaryPackage,
-  top?: Pick<PackageDependent, 'nameWithOwner' | 'stars'>,
+  top?: Pick<PackageDependentFieldsFragment, 'nameWithOwner' | 'stars'>,
 ): SummaryPart[] {
   return [downloadsSentence(registry, pkg), ...dependentsParts(pkg, top), ...sourceParts(pkg), ...versionSentence(pkg)];
 }

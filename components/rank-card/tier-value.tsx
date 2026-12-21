@@ -1,11 +1,11 @@
 import type { FC } from 'react';
 
-import { TIER_NAMES } from '@/app/app.consts';
 import { AdaptiveModal } from '@/components/adaptive-modal/adaptive-modal';
 import { TagProvisional } from '@/components/tag-provisional/tag-provisional';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TiersExplanation } from '@/components/tiers-explanation/tiers-explanation';
+import { TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 import type { Tier } from '@/types/generated/graphql';
 import type { UserRankProp } from '@/types/ranking.types';

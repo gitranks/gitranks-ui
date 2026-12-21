@@ -7,8 +7,8 @@ import { notFound } from 'next/navigation';
 import { PackageRankingScreen } from '../../../components/package-ranking-view';
 import { isPackageRankingOrderOf, PACKAGE_RANKINGS, packageRankingRegistryOf } from '../../../package-rankings';
 import { buildPackageRankingMetadata } from '../../../seo';
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { parsePageParam } from '@/utils/parse-page-param';
 

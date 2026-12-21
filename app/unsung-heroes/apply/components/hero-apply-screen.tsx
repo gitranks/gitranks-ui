@@ -6,7 +6,6 @@ import { ApplyCard, ApplyContact } from './apply-parts';
 import { ApplySignIn } from './apply-sign-in';
 import { Header } from '@/components/header/header';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { ApplyRegistry, HeroApplyView } from '@/lib/unsung-hero/apply.types';
 import {
   APPLY_HEADING,
   APPLY_LEAD,
@@ -17,9 +16,10 @@ import {
   PROFILE_SETTING_UP_TEXT,
 } from '@/lib/unsung-hero/apply-copy';
 import { applyRulesOf, registryNamesOf } from '@/lib/unsung-hero/apply-prompt';
+import type { ApplyRegistryFragment, ApplyViewFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 
 /** "What we look for": the rules, the registries we feature, one hero a week. */
-function Rules({ registries }: Readonly<{ registries: readonly ApplyRegistry[] }>) {
+function Rules({ registries }: Readonly<{ registries: readonly ApplyRegistryFragment[] }>) {
   const names = registryNamesOf(registries);
   return (
     <section aria-labelledby="rules" className="flex flex-col gap-3">
@@ -53,7 +53,7 @@ function Column({
   signedIn,
   emailed,
   start,
-}: Readonly<{ view: HeroApplyView | null; signedIn: boolean; emailed: boolean; start?: ApplyFormStart }>) {
+}: Readonly<{ view: ApplyViewFragment | null; signedIn: boolean; emailed: boolean; start?: ApplyFormStart }>) {
   if (!signedIn) return <ApplySignIn />;
   if (!view) {
     return (
@@ -87,7 +87,7 @@ export function HeroApplyScreen({
   emailed = false,
   start,
 }: Readonly<{
-  view: HeroApplyView | null;
+  view: ApplyViewFragment | null;
   signedIn: boolean;
   /** The session's email is one GitHub verified: the only kind we write to when we schedule an application. */
   emailed?: boolean;

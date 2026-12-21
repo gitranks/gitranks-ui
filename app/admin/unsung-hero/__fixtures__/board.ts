@@ -1,18 +1,17 @@
 import type {
-  HeroApplicationRow,
-  HeroApplications,
-  HeroBoard,
-  HeroCandidate,
-  HeroLiveCheck,
-  HeroMail,
-  HeroSlot,
-} from '../admin.types';
+  HeroApplicationRowFragment,
+  HeroBoardFragment,
+  HeroCandidateFragment,
+  HeroLiveCheckFragment,
+  HeroMailFragment,
+  HeroSlotFragment,
+} from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 // A board as the API answers it on Wednesday, October 28, 2026 at 12:00 UTC: week 44 is live, week 45 closes tonight.
 
 export const BOARD_NOW = new Date('2026-10-28T12:00:00.000Z');
 
-const mailOf = (overrides: Partial<HeroMail> = {}): HeroMail => ({
+const mailOf = (overrides: Partial<HeroMailFragment> = {}): HeroMailFragment => ({
   queuedAt: '2026-10-21T23:10:00.000Z',
   sentAt: '2026-10-21T23:11:00.000Z',
   held: false,
@@ -30,7 +29,7 @@ const weekOf = (week: number) => {
   };
 };
 
-export function slotOf(overrides: Partial<HeroSlot> = {}): HeroSlot {
+export function slotOf(overrides: Partial<HeroSlotFragment> = {}): HeroSlotFragment {
   return {
     id: '6721a0f0c0ffee0000000001',
     ...weekOf(44),
@@ -63,7 +62,7 @@ export function slotOf(overrides: Partial<HeroSlot> = {}): HeroSlot {
   };
 }
 
-export function liveCheckOf(overrides: Partial<HeroLiveCheck> = {}): HeroLiveCheck {
+export function liveCheckOf(overrides: Partial<HeroLiveCheckFragment> = {}): HeroLiveCheckFragment {
   return {
     at: '2026-10-28T11:55:00.000Z',
     outcome: 'FOUND',
@@ -94,13 +93,15 @@ export function liveCheckOf(overrides: Partial<HeroLiveCheck> = {}): HeroLiveChe
   };
 }
 
-export function candidateOf(overrides: Partial<HeroCandidate> = {}): HeroCandidate {
+export function candidateOf(overrides: Partial<HeroCandidateFragment> = {}): HeroCandidateFragment {
   return {
     position: 1,
     repo: { githubId: '92718271', nameWithOwner: 'hubot/size-watch', createdAt: null },
     package: { registry: 'NPM', name: 'size-watch' },
     downloads: 19_000_000,
     downloadsPer: 'WEEK',
+    rank: 212,
+    rankBy: 'DOWNLOADS',
     dependents: null,
     stars: 1_745,
     pushedAt: '2023-01-10T10:00:00.000Z',
@@ -169,7 +170,7 @@ export const HELD = slotOf({
 /** The live hero: the maintainer was told, so the slot is locked. */
 export const LIVE = slotOf();
 
-export const PAST: HeroSlot[] = [
+export const PAST: HeroSlotFragment[] = [
   slotOf({
     id: '6721a0f0c0ffee0000000010',
     ...weekOf(43),
@@ -217,7 +218,7 @@ export const PAST: HeroSlot[] = [
 ];
 
 /** The shortlist's row of a repository that has a slot: listed until the next rebuild leaves it out. */
-export const candidateWithSlotOf = (slot: HeroSlot, position: number): HeroCandidate =>
+export const candidateWithSlotOf = (slot: HeroSlotFragment, position: number): HeroCandidateFragment =>
   candidateOf({
     position,
     repo: { githubId: slot.repo.githubId, nameWithOwner: slot.repo.nameWithOwner, createdAt: null },
@@ -236,7 +237,7 @@ export const candidateWithSlotOf = (slot: HeroSlot, position: number): HeroCandi
   });
 
 /** The shortlist after scheduling: the live hero, a coming week's, and one whose slot was cancelled (open again). */
-export const SHORTLIST_WITH_SLOTS: HeroCandidate[] = [
+export const SHORTLIST_WITH_SLOTS: HeroCandidateFragment[] = [
   candidateOf(),
   candidateWithSlotOf(LIVE, 2),
   CHECKED,
@@ -245,7 +246,7 @@ export const SHORTLIST_WITH_SLOTS: HeroCandidate[] = [
 ];
 
 /** An application sent by its repository's owner, in review, meeting the rules. */
-export function applicationOf(overrides: Partial<HeroApplicationRow> = {}): HeroApplicationRow {
+export function applicationOf(overrides: Partial<HeroApplicationRowFragment> = {}): HeroApplicationRowFragment {
   return {
     id: '6731b0f0c0ffee0000000001',
     status: 'IN_REVIEW',
@@ -270,7 +271,7 @@ export function applicationOf(overrides: Partial<HeroApplicationRow> = {}): Hero
 }
 
 /** The applications in each tab: an owner's, a nomination of an organization's package, one that misses two rules, one we could not find; one scheduled, one not picked. */
-export const APPLICATIONS: HeroApplications = {
+export const APPLICATIONS: HeroBoardFragment['applications'] = {
   inReview: [
     applicationOf({
       id: '6731b0f0c0ffee0000000004',
@@ -357,7 +358,7 @@ export const APPLICATIONS: HeroApplications = {
   ],
 };
 
-export function boardOf(overrides: Partial<HeroBoard> = {}): HeroBoard {
+export function boardOf(overrides: Partial<HeroBoardFragment> = {}): HeroBoardFragment {
   return {
     live: [LIVE],
     upcoming: [NO_RECEIPT, NOT_TOLD, HELD],
@@ -374,7 +375,7 @@ export function boardOf(overrides: Partial<HeroBoard> = {}): HeroBoard {
 }
 
 /** The board with applications in every tab. */
-export const boardWithApplications = (): HeroBoard =>
+export const boardWithApplications = (): HeroBoardFragment =>
   boardOf({
     applications: APPLICATIONS,
     applicationCounts: {

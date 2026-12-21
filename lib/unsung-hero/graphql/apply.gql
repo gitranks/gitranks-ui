@@ -1,0 +1,103 @@
+# The apply page. Enum values come in upper case; dates as ISO strings.
+
+# A registry we feature packages of, as the API names it (`NPM`) and as it is written (`npm`).
+fragment ApplyRegistry on HeroApplyRegistry {
+  id
+  label
+}
+
+# A package as the apply page shows it. `displayName`: the registry's own spelling. `repository`: `owner/name`, when known.
+# Downloads come in their period; a registry with no download counts has only `dependents`.
+fragment ApplyPackage on HeroApplyPackage {
+  registry
+  name
+  displayName
+  repository
+  downloads
+  downloadsPer
+  dependents
+}
+
+# The viewer's latest application, whatever its status. `package` is null for a nomination we could not find; `week` comes
+# once it is scheduled.
+fragment HeroApplication on HeroApplicationView {
+  status
+  package {
+    ...ApplyPackage
+  }
+  typed
+  note
+  sentAt
+  week {
+    startsAt
+    endsAt
+  }
+}
+
+# The page's one read: the registries for everyone; signed in, also who the viewer is (null while their profile is still
+# being set up), their latest application and the packages of repositories they own.
+fragment ApplyView on HeroApplyView {
+  registries {
+    ...ApplyRegistry
+  }
+  viewer {
+    login
+  }
+  application {
+    ...HeroApplication
+  }
+  packages {
+    ...ApplyPackage
+  }
+}
+
+# A send's or a cancel's answer: done, with the application as it now is, or why not.
+fragment ApplyAnswer on HeroApplyAnswer {
+  ok
+  refusal
+  application {
+    ...HeroApplication
+  }
+}
+
+# What a typed name or registry link turned out to be: one package, several to pick from, or none.
+fragment ApplyResolved on HeroApplyResolved {
+  status
+  packages {
+    ...ApplyPackage
+  }
+}
+
+query HeroApply {
+  heroApply {
+    ...ApplyView
+  }
+}
+
+# The registries alone: what a visitor's page shows.
+query HeroApplyRegistries {
+  heroApply {
+    registries {
+      ...ApplyRegistry
+    }
+  }
+}
+
+# A typed name or registry link, looked up; null for a visitor.
+query HeroApplyResolve($input: String!) {
+  heroApplyResolve(input: $input) {
+    ...ApplyResolved
+  }
+}
+
+mutation HeroApplySend($input: HeroApplySendInput!) {
+  heroApplySend(input: $input) {
+    ...ApplyAnswer
+  }
+}
+
+mutation HeroApplyCancel {
+  heroApplyCancel {
+    ...ApplyAnswer
+  }
+}

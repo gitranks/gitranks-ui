@@ -10,8 +10,6 @@ import { buildPackageSummary } from '@/app/package/[registry]/[...name]/utils/pa
 import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { firstPage, onePackage } from '@/components/dependents/dependents.fixtures';
-import type { PackagePage } from '@/graphql/package-page';
-import type { RepoPackage } from '@/graphql/repo-packages';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import {
@@ -28,6 +26,7 @@ import {
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 // Every row of the table listed, as once RubyGems goes live too (the site does not list it yet).
@@ -270,7 +269,7 @@ describe('a pasted page address or requirement, in the badge builder', () => {
 });
 
 describe('Go and Maven Central publish no download counts', () => {
-  const goModule: PackagePage = {
+  const goModule: PackagePageFieldsFragment = {
     ...rankedPackage,
     registry: 'GO',
     name: 'github.com/gin-gonic/gin',
@@ -309,7 +308,7 @@ describe('Go and Maven Central publish no download counts', () => {
   });
 
   it("credit deps.dev for Maven Central's facts", () => {
-    const artifact: PackagePage = { ...goModule, registry: 'MAVEN', name: 'org.slf4j:slf4j-api' };
+    const artifact: PackagePageFieldsFragment = { ...goModule, registry: 'MAVEN', name: 'org.slf4j:slf4j-api' };
     const html = renderToStaticMarkup(
       <PackageScreen now={new Date('2026-11-24T00:00:00Z')} registry="maven" name={artifact.name} pkg={artifact} />,
     );
@@ -320,7 +319,7 @@ describe('Go and Maven Central publish no download counts', () => {
   });
 
   it("say nothing of downloads on a repository's Used by tab when its packages are on them alone", () => {
-    const module: RepoPackage = {
+    const module: RepoPackageFieldsFragment = {
       registry: 'GO',
       name: 'github.com/gin-gonic/gin',
       dependents: 214,

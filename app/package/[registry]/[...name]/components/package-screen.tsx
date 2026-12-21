@@ -27,10 +27,10 @@ import { JsonLd } from '@/components/json-ld/json-ld';
 import { FollowSlot } from '@/components/package-follow/follow-slot';
 import { Pill } from '@/components/pill/pill';
 import { RepoLink } from '@/components/repo-link/repo-link';
-import type { PackagePage } from '@/graphql/package-page';
 import { dependentsReadText, downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsUnitOf, REGISTRIES, type RegistryId, registryOf, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
+import type { PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 
 type PackageScreenProps = {
@@ -39,7 +39,7 @@ type PackageScreenProps = {
   /** The package's name as the URL names it: shown while its data cannot be read. */
   name: string;
   /** Its data; "unavailable" while package data cannot be read. */
-  pkg: PackagePage | 'unavailable';
+  pkg: PackagePageFieldsFragment | 'unavailable';
   /** The page's JSON-LD. */
   jsonLd?: object[];
   /** The time the page is drawn at, which decides the badges it offers. */
@@ -110,7 +110,10 @@ const Head: FC<{ registry: RegistryId; name: string; description?: string | null
 );
 
 /** "octo-dev, mona", the first five, then "and N more". */
-function maintainersText({ maintainers, maintainersCount }: Pick<PackagePage, 'maintainers' | 'maintainersCount'>) {
+function maintainersText({
+  maintainers,
+  maintainersCount,
+}: Pick<PackagePageFieldsFragment, 'maintainers' | 'maintainersCount'>) {
   const shown = maintainers.slice(0, MAINTAINERS_SHOWN);
   const more = Math.max(maintainersCount, maintainers.length) - shown.length;
   return shown.length ? `${shown.join(', ')}${more > 0 ? ` and ${formatCount(more)} more` : ''}` : undefined;
@@ -129,7 +132,7 @@ const Fact: FC<{ Icon: typeof Tag; children?: ReactNode }> = ({ Icon, children }
  * The package's facts: its repository, latest version, first release, maintainers and license. One a line under the
  * buttons; on a phone a wrapped line above them (the column puts the buttons last there).
  */
-const Facts: FC<{ registry: RegistryId; pkg: PackagePage }> = ({ registry, pkg }) => {
+const Facts: FC<{ registry: RegistryId; pkg: PackagePageFieldsFragment }> = ({ registry, pkg }) => {
   const credit = registryOf(registry).factsCredit;
   const firstPublished = shortDate(pkg.firstPublishedAt);
   const releases = pkg.releaseCount
@@ -202,7 +205,11 @@ const EmptyState: FC<{ title?: string; text: string }> = ({ title, text }) => (
 );
 
 /** Who uses it, before anybody with 100+ stars does: when it was read and is read next, and Follow to hear when one starts. */
-const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
+const UsedByNone: FC<{ registry: RegistryId; pkg: PackagePageFieldsFragment; now: Date }> = ({
+  registry,
+  pkg,
+  now,
+}) => {
   const spelled = spelledNameOf(pkg);
   return (
     <ProfileCard className="flex-row flex-wrap items-center justify-between gap-4">
@@ -234,7 +241,7 @@ const COUNTED =
  * Who uses it: how many and their stars in the title, "Hide archived" beside it, the list with "Show more" and how it is
  * counted; with none yet, when the next read is and Follow.
  */
-const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
+const UsedBy: FC<{ registry: RegistryId; pkg: PackagePageFieldsFragment; now: Date }> = ({ registry, pkg, now }) => {
   const { manifest } = registryOf(registry);
   const { name, dependentsCount: count, dependentsStars: stars, dependents } = pkg;
   const read = dependentsReadText(pkg.dependentsReadAt, pkg.nextDependentsReadAt, now);
@@ -296,7 +303,7 @@ const UsedBy: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ reg
 /** Its downloads by calendar month over the last year, with their total, and when the next month arrives. */
 const Downloads: FC<{
   registry: RegistryId;
-  downloads: NonNullable<PackagePage['downloads']>;
+  downloads: NonNullable<PackagePageFieldsFragment['downloads']>;
   now: Date;
 }> = ({ registry, downloads, now }) => {
   const { points, total, totalLabel, range } = downloadsHistoryOf(downloads);
@@ -333,7 +340,7 @@ const Downloads: FC<{
  * "Downloads from npm in November 2026 · Next update January 3, 2027 · Dependents read November 16, 2026 · Next read
  * starts December 17".
  */
-function dataLineOf(registry: RegistryId, pkg: PackagePage, now: Date): string {
+function dataLineOf(registry: RegistryId, pkg: PackagePageFieldsFragment, now: Date): string {
   // A registry with no download counts has no month of downloads.
   const month = downloadsUnitOf(registry) ? monthLong(pkg.downloads?.month?.month) : null;
   const next = month ? downloadsNextUpdateText(pkg.downloads?.nextAt, now) : null;
@@ -350,7 +357,7 @@ function dataLineOf(registry: RegistryId, pkg: PackagePage, now: Date): string {
 }
 
 /** The package in plain sentences, last: what a reader without the cards learns, and when its data was read. */
-const About: FC<{ registry: RegistryId; pkg: PackagePage; now: Date }> = ({ registry, pkg, now }) => {
+const About: FC<{ registry: RegistryId; pkg: PackagePageFieldsFragment; now: Date }> = ({ registry, pkg, now }) => {
   const dataLine = dataLineOf(registry, pkg, now);
   return (
     <section aria-labelledby="about" className="flex flex-col gap-2 border-t pt-6">

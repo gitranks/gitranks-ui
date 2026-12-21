@@ -1,10 +1,14 @@
 import { registryOfRepoPackage, sharedRegistryOf } from './repo-package-registry';
 import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
 import type { QuestionItem } from '@/components/questions-block/questions-block';
-import type { RepoPackage, RepoPackages, RepoUsedByItem } from '@/graphql/repo-packages';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsUnitOf, REGISTRIES, registryManifestList, spelledNameOf } from '@/lib/packages/registries';
 import { pluralToLocale } from '@/lib/text/words';
+import type {
+  RepoPackageFieldsFragment,
+  RepoPackagesFieldsFragment,
+  RepoUsedByItemFieldsFragment,
+} from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -34,13 +38,13 @@ function listParts(parts: SummaryPart[][]): SummaryPart[] {
 export const listText = (items: readonly string[]) =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
-const packageLink = (pkg: Pick<RepoPackage, 'name' | 'displayName' | 'registry'>): SummaryPart => ({
+const packageLink = (pkg: Pick<RepoPackageFieldsFragment, 'name' | 'displayName' | 'registry'>): SummaryPart => ({
   text: spelledNameOf(pkg),
   href: packagePath(pkg.name, registryOfRepoPackage(pkg)),
 });
 
 /** "npm packages" when every package is on one registry, "packages" across several; "npm package" for one. */
-function packagesWord(packages: Pick<RepoPackages, 'items'>, one = false): string {
+function packagesWord(packages: Pick<RepoPackagesFieldsFragment, 'items'>, one = false): string {
   const registry = sharedRegistryOf(packages.items);
   const word = one ? 'package' : 'packages';
   return registry ? `${REGISTRIES[registry].label} ${word}` : word;
@@ -51,7 +55,7 @@ function packagesWord(packages: Pick<RepoPackages, 'items'>, one = false): strin
  * November 2026". `null` on a registry with no download counts, and before its first month is read.
  */
 export function repoPackageDownloadsOf(
-  pkg: Pick<RepoPackage, 'registry' | 'downloadsMonth'>,
+  pkg: Pick<RepoPackageFieldsFragment, 'registry' | 'downloadsMonth'>,
 ): { count: number; month: string; per: string } | null {
   const month = downloadsUnitOf(registryOfRepoPackage(pkg)) ? pkg.downloadsMonth : null;
   const text = monthLong(month?.month);
@@ -66,7 +70,9 @@ export type DownloadsFigure = { count: number; month: string; per: string };
  * month is left out of the total): "in November 2026", "… on npm" when the counted packages are on one registry. `null`
  * before any month is read, and when none of its packages' registries counts downloads.
  */
-export function downloadsFigureOf(packages: Pick<RepoPackages, 'items' | 'downloadsMonth'>): DownloadsFigure | null {
+export function downloadsFigureOf(
+  packages: Pick<RepoPackagesFieldsFragment, 'items' | 'downloadsMonth'>,
+): DownloadsFigure | null {
   const total = packages.downloadsMonth;
   const text = monthLong(total?.month);
   if (!total || !text) return null;
@@ -83,14 +89,14 @@ export function downloadsFigureOf(packages: Pick<RepoPackages, 'items' | 'downlo
 const repoLink = (nameWithOwner: string): SummaryPart => ({ text: nameWithOwner, href: getRepoPath(nameWithOwner) });
 
 /** The read date and the downloads' next update, last: "Dependents read on …. Next update January 3, 2027." */
-function readDates(packages: RepoPackages, now: Date): string[] {
+function readDates(packages: RepoPackagesFieldsFragment, now: Date): string[] {
   const dependents = formatDay(packages.dependentsReadAt);
   const next = downloadsFigureOf(packages) ? downloadsNextUpdateText(packages.downloadsNextAt, now) : null;
   return [dependents ? ` Dependents read on ${dependents}.` : '', next ? ` ${next}.` : ''].filter(Boolean);
 }
 
 /** How many packages it lists, and its packages at once when they are three or fewer. */
-function publishes(nameWithOwner: string, packages: RepoPackages): SummaryPart[] {
+function publishes(nameWithOwner: string, packages: RepoPackagesFieldsFragment): SummaryPart[] {
   const { total, items } = packages;
   if (total === 1) {
     return [`${nameWithOwner} publishes one ${packagesWord(packages, true)}, `, packageLink(items[0]), '.'];
@@ -109,7 +115,7 @@ function publishes(nameWithOwner: string, packages: RepoPackages): SummaryPart[]
  * " It was downloaded 412,880 times in November 2026 on npm.", " Together they were downloaded … times in November
  * 2026.": the newest month counted.
  */
-function downloadsSentence(packages: RepoPackages): string {
+function downloadsSentence(packages: RepoPackagesFieldsFragment): string {
   const figure = downloadsFigureOf(packages);
   if (!figure) return '';
   const subject = packages.total === 1 ? 'It was' : `Together ${packages.total <= 3 ? 'the packages' : 'they'} were`;
@@ -123,8 +129,8 @@ function downloadsSentence(packages: RepoPackages): string {
  */
 export function buildUsedBySummary(
   nameWithOwner: string,
-  packages: RepoPackages,
-  top: readonly Pick<RepoUsedByItem, 'nameWithOwner' | 'stars'>[],
+  packages: RepoPackagesFieldsFragment,
+  top: readonly Pick<RepoUsedByItemFieldsFragment, 'nameWithOwner' | 'stars'>[],
   now: Date,
 ): SummaryPart[] {
   const parts: SummaryPart[] = publishes(nameWithOwner, packages);
@@ -189,7 +195,7 @@ export function buildUsedBySummary(
  * 2026." `downloads` is the month's figure and `downloadsPer` what follows it; without a month the line ends after the
  * packages, and `downloads` is `null`.
  */
-export function usedByCardLine(packages: RepoPackages): {
+export function usedByCardLine(packages: RepoPackagesFieldsFragment): {
   dependents: string;
   what: string;
   downloads: string | null;
@@ -209,13 +215,13 @@ export function usedByCardLine(packages: RepoPackages): {
 }
 
 /** The empty state's title: "No repository with 100+ stars uses @nebula/ui directly yet". */
-export const noDependentsTitle = (packages: RepoPackages) =>
+export const noDependentsTitle = (packages: RepoPackagesFieldsFragment) =>
   packages.total === 1
     ? `No repository with 100+ stars uses ${spelledNameOf(packages.items[0])} directly yet`
     : 'No repository with 100+ stars uses its packages directly yet';
 
 /** The empty state's note: how often repositories are read, and the downloads. */
-export function noDependentsNote(packages: RepoPackages): string {
+export function noDependentsNote(packages: RepoPackagesFieldsFragment): string {
   return ['We read every repository with 100+ stars once a month.', downloadsSentence(packages)].join('');
 }
 
@@ -223,7 +229,7 @@ export function noDependentsNote(packages: RepoPackages): string {
  * "How is this counted?", on the Used by tab and wherever its numbers are explained: the files of the registries the
  * repository's packages are on (every listed registry's, for none).
  */
-export function usedByCountedOf(packages: Pick<RepoPackages, 'items'>): string {
+export function usedByCountedOf(packages: Pick<RepoPackagesFieldsFragment, 'items'>): string {
   const registries = [...new Set(packages.items.map(registryOfRepoPackage))];
   return `From each repository's own ${registryManifestList(registries.length ? registries : undefined)} files, workspaces included. Lockfiles, forks and example, docs or test folders don't count. We read every repository with 100+ stars once a month.`;
 }
@@ -234,8 +240,8 @@ export function usedByCountedOf(packages: Pick<RepoPackages, 'items'>): string {
  */
 export function buildUsedByQuestions(
   nameWithOwner: string,
-  packages: RepoPackages,
-  top: readonly Pick<RepoUsedByItem, 'nameWithOwner'>[],
+  packages: RepoPackagesFieldsFragment,
+  top: readonly Pick<RepoUsedByItemFieldsFragment, 'nameWithOwner'>[],
 ): QuestionItem[] {
   if (packages.dependents === 0) return [];
 

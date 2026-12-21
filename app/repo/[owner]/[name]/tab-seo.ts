@@ -7,13 +7,13 @@ import { downloadsFigureOf, formatCount } from './utils/used-by-summary';
 import { badgeImagePath } from '@/badge/v3/links';
 import type { PulseFactsData } from '@/components/pulse/pulse.utils';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import type { RepoPackages, RepoUsedByItem } from '@/graphql/repo-packages';
 import { spelledNameOf } from '@/lib/packages/registries';
 import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
+import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/graphql';
 import { getRepoPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = Parameters<typeof repoImagesOf>[0];
@@ -46,7 +46,7 @@ function tabBreadcrumbs(nameWithOwner: string, tab: { name: string; path: string
 }
 
 /** The packages in a description: up to three names, then how many more. */
-function packageNames(packages: RepoPackages): string {
+function packageNames(packages: RepoPackagesFieldsFragment): string {
   const names = packages.items.slice(0, 3).map(spelledNameOf);
   const more = packages.total - names.length;
   if (more > 0) return `${names.join(', ')} and ${formatCount(more)} more`;
@@ -54,7 +54,7 @@ function packageNames(packages: RepoPackages): string {
 }
 
 /** "2,284,000 downloads in November 2026 on npm."; nothing before a month is read, nor without download counts. */
-function downloadsLine(packages: RepoPackages): string | undefined {
+function downloadsLine(packages: RepoPackagesFieldsFragment): string | undefined {
   const figure = downloadsFigureOf(packages);
   return figure ? `${formatCount(figure.count)} downloads ${figure.per}.` : undefined;
 }
@@ -65,8 +65,8 @@ function downloadsLine(packages: RepoPackages): string | undefined {
  */
 export function buildUsedBySEO(
   repo: Repo,
-  packages: RepoPackages | Unavailable,
-  rows: readonly Pick<RepoUsedByItem, 'nameWithOwner' | 'stars'>[],
+  packages: RepoPackagesFieldsFragment | Unavailable,
+  rows: readonly Pick<RepoUsedByItemFieldsFragment, 'nameWithOwner' | 'stars'>[],
 ): { metadata: Metadata; jsonLd: object[] } {
   const path = repoTabPath(repo.nameWithOwner, 'used-by');
   // Its own social card until a package's card is drawn: the repository's.

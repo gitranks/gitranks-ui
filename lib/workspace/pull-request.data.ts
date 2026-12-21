@@ -108,9 +108,7 @@ export async function loadPullRequestListWithMerged(): Promise<PullRequestListWi
   try {
     const { pullRequestList } = await graphqlDirect(PullRequestListMergedDocument, undefined, options);
     const list = pullRequestListOf(pullRequestList);
-    return list
-      ? { ...list, merged: pullRequestsMergedOf((pullRequestList as { merged?: unknown }).merged) }
-      : undefined;
+    return list ? { ...list, merged: pullRequestsMergedOf(pullRequestList?.merged) } : undefined;
   } catch {
     return undefined;
   }
@@ -126,9 +124,7 @@ export async function loadTimelineSwitch(attemptId: string): Promise<{ shown: bo
   if (!options) return null;
   try {
     const { contributeAttempt } = await graphqlDirect(AttemptTimelineHideableDocument, { id: attemptId }, options);
-    const timeline = (
-      contributeAttempt as { timeline?: { eligible?: unknown; shown?: unknown; hideable?: unknown } | null } | null
-    )?.timeline;
+    const timeline = contributeAttempt?.timeline;
     if (timeline?.eligible !== true || timeline.hideable !== true) return null;
     return { shown: timeline.shown === true };
   } catch {
@@ -146,8 +142,7 @@ export async function loadFlaggedFiles(attemptId: string): Promise<FlaggedFiles 
   if (!options) return null;
   try {
     const { contributeAttempt } = await graphqlDirect(AttemptFlaggedFilesDocument, { id: attemptId }, options);
-    const read = contributeAttempt as { attemptId?: unknown } | null;
-    return read?.attemptId === attemptId ? flaggedFilesOf(read) : null;
+    return contributeAttempt?.attemptId === attemptId ? flaggedFilesOf(contributeAttempt) : null;
   } catch {
     return null;
   }
@@ -160,7 +155,7 @@ export async function loadFlaggedFiles(attemptId: string): Promise<FlaggedFiles 
  * as their own reads say).
  */
 export async function loadBlockedWalkthroughs(): Promise<BlockedWalkthroughs | null> {
-  const read = async (document: typeof NeedsYouKindsDocument) => {
+  const read = async (document: typeof NeedsYouKindsDocument | typeof BlockedWalkthroughReasonsDocument) => {
     const options = await as(PART_READ_MS);
     if (!options) return undefined;
     return graphqlDirect(document, undefined, options).then(

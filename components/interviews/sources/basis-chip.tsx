@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 
 import { basisWordsOf, statedByCompany } from '@/lib/interviews/sources';
-import type { InterviewBasis } from '@/lib/interviews/types';
+import type { InterviewBasis } from '@/types/generated/graphql';
 
 /**
  * Who states a fact, as a small chip beside it: "Northwind states" and "Northwind and candidates" filled, with a tick;

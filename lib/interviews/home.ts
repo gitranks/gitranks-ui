@@ -1,14 +1,10 @@
 import type { Route } from 'next';
 
+import type { InterviewPlanRowFieldsFragment, InterviewsMyHomeFieldsFragment } from './graphql/mine.generated';
+import type { InterviewCompanyCardFieldsFragment, InterviewPlanCardFieldsFragment } from './graphql/public.generated';
 import { lowerFirst } from './home-search';
 import { interviewPlanPath, isProjectKey, rowNextPathOf } from './paths';
-import type {
-  InterviewCompanyCard,
-  InterviewPlanCard,
-  InterviewPlanRow,
-  InterviewRoundState,
-  InterviewsMyHome,
-} from './types';
+import type { InterviewRoundState } from '@/types/generated/graphql';
 
 /*
  * Interviews home: one address, two pages. The landing, for a visitor and for a person with no plan in progress; and
@@ -19,13 +15,18 @@ import type {
 /** What the home is: the landing, or the person's home with the plan to go on with first. */
 export type InterviewsHomeView =
   | { kind: 'landing' }
-  | { kind: 'mine'; first: InterviewPlanRow; others: InterviewPlanRow[]; companies: ReadonlySet<string> };
+  | {
+      kind: 'mine';
+      first: InterviewPlanRowFieldsFragment;
+      others: InterviewPlanRowFieldsFragment[];
+      companies: ReadonlySet<string>;
+    };
 
 /** The landing, as the server draws it and as a visitor keeps it. */
 export const LANDING_HOME_VIEW: InterviewsHomeView = { kind: 'landing' };
 
-const isRow = (row: unknown): row is InterviewPlanRow => {
-  const value = row as InterviewPlanRow | null;
+const isRow = (row: unknown): row is InterviewPlanRowFieldsFragment => {
+  const value = row as InterviewPlanRowFieldsFragment | null;
   return !!value?.plan?.company?.slug && !!value.plan.slug && Array.isArray(value.rounds);
 };
 
@@ -34,7 +35,7 @@ const isRow = (row: unknown): row is InterviewPlanRow => {
  * first), the landing otherwise, for no read, a failed one or one of another shape. `companies`: the companies their
  * plans in progress prepare for, which carry "Your plan".
  */
-export function interviewsHomeViewOf(mine: InterviewsMyHome | null | undefined): InterviewsHomeView {
+export function interviewsHomeViewOf(mine: InterviewsMyHomeFieldsFragment | null | undefined): InterviewsHomeView {
   const plans = Array.isArray(mine?.plans) ? mine.plans.filter(isRow).filter((row) => row.state === 'in_progress') : [];
   if (!plans.length) return LANDING_HOME_VIEW;
   const [first, ...others] = plans;
@@ -50,12 +51,12 @@ export function andListOf(names: readonly string[]): string {
 }
 
 /** A company card's positions in one line: "Software engineer, site reliability engineer, engineering manager". */
-export function positionsLineOf(card: InterviewCompanyCard): string {
+export function positionsLineOf(card: InterviewCompanyCardFieldsFragment): string {
   return card.positions.map((position, index) => (index ? lowerFirst(position.name) : position.name)).join(', ');
 }
 
 /** How many plans a company card has: "7 plans", "1 plan"; empty for none, so no zero is drawn. */
-export function plansCountOf(card: InterviewCompanyCard): string {
+export function plansCountOf(card: InterviewCompanyCardFieldsFragment): string {
   return card.plans.length ? count(card.plans.length, 'plan', 'plans') : '';
 }
 
@@ -63,7 +64,7 @@ export function plansCountOf(card: InterviewCompanyCard): string {
  * A plan's name as a row names it, after its company: the plan's one name, "all levels" when the position has one
  * plan for every level, and, with `levelNames`, the company's own names for its levels ("N2 and N3").
  */
-export function planRowNameOf(plan: InterviewPlanCard, { levelNames = false } = {}): string {
+export function planRowNameOf(plan: InterviewPlanCardFieldsFragment, { levelNames = false } = {}): string {
   const parts = [plan.name];
   if (plan.slug === plan.position.slug) parts.push('all levels');
   if (levelNames && plan.levelNames.length) parts.push(andListOf(plan.levelNames));
@@ -71,7 +72,7 @@ export function planRowNameOf(plan: InterviewPlanCard, { levelNames = false } = 
 }
 
 /** A plan's size: "5 rounds · 57 lessons · 1 project", each part left out at zero. */
-export function planSizeOf(plan: InterviewPlanCard): string {
+export function planSizeOf(plan: InterviewPlanCardFieldsFragment): string {
   return [
     plan.roundCount ? count(plan.roundCount, 'round', 'rounds') : '',
     plan.lessons ? count(plan.lessons, 'lesson', 'lessons') : '',
@@ -82,7 +83,7 @@ export function planSizeOf(plan: InterviewPlanCard): string {
 }
 
 /** "round 3 of 5"; empty when the read names no round. */
-export function roundOfLine(row: InterviewPlanRow): string {
+export function roundOfLine(row: InterviewPlanRowFieldsFragment): string {
   return row.here && row.plan.roundCount ? `round ${row.here} of ${row.plan.roundCount}` : '';
 }
 
@@ -102,7 +103,7 @@ export type PlanBox = {
 };
 
 /** The box of the plan to go on with. */
-export function planBoxOf(row: InterviewPlanRow): PlanBox {
+export function planBoxOf(row: InterviewPlanRowFieldsFragment): PlanBox {
   const { company, slug } = row.plan;
   const plan = interviewPlanPath(company.slug, slug);
   const next = row.next

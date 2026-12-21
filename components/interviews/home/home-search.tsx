@@ -16,6 +16,7 @@ import {
 import { CompanyCards, PlanRows, TEXT_LINK } from './home-parts';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { buttonVariants } from '@/components/ui/button';
+import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { companiesLineOf, planRowNameOf, planSizeOf } from '@/lib/interviews/home';
 import {
   chooseHomeTag,
@@ -36,7 +37,6 @@ import {
   suggestionLineOf,
 } from '@/lib/interviews/home-search';
 import { interviewCompanyPath, interviewPlanPath } from '@/lib/interviews/paths';
-import type { InterviewsHome } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /** The two kinds of tag, each in its own colour: a company blue, a position rose, with hues of their own in dark. */
@@ -102,7 +102,7 @@ function SuggestionRow({ suggestion }: Readonly<{ suggestion: HomeSuggestion }>)
 }
 
 export type HomeSearchProps = {
-  home: InterviewsHome;
+  home: InterviewsHomeFieldsFragment;
   /** Where the search stands: the landing's top, or the person's home, inside the companies' section. */
   place: 'landing' | 'mine';
   /** The landing's top, above the field. */

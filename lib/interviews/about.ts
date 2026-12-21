@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
+import type { InterviewsBarFieldsFragment } from './graphql/interviews.generated';
 import { INTERVIEWS_HOME_PATH, INTERVIEWS_MINE_PATH } from './paths';
-import type { InterviewsBar } from './types';
 
 /*
  * How it works, as the approved design writes it: one page for everyone. What a plan is in two sentences and three
@@ -92,7 +92,7 @@ export const ABOUT_QUESTIONS: readonly { question: string; answer: string }[] = 
 ];
 
 /** The one button at the end: to the companies, or back to the person's plans for someone who has plans. */
-export function aboutButtonOf(bar: InterviewsBar | null | undefined): { label: string; href: Route } {
+export function aboutButtonOf(bar: InterviewsBarFieldsFragment | null | undefined): { label: string; href: Route } {
   return bar?.mine === true
     ? { label: 'Back to your plans', href: INTERVIEWS_MINE_PATH }
     : { label: 'See the companies', href: INTERVIEWS_HOME_PATH };

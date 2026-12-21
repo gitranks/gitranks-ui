@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { InterviewAddressDocument } from './interviews.documents';
+import { InterviewAddressDocument, type InterviewAddressFieldsFragment } from './graphql/interviews.generated';
 import {
   interviewCompanyTag,
   interviewPlanTag,
@@ -10,14 +10,13 @@ import {
   isInterviewPlanSlug,
   isInterviewsPath,
 } from './paths';
-import type { InterviewAddress } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** An address no plan has: the not-found page. */
-const MISSING: InterviewAddress = { state: 'missing', to: null };
+const MISSING: InterviewAddressFieldsFragment = { state: 'missing', to: null };
 
 /** A new address the page may send a person to: a path of Interviews' own, never another site. */
-const isMovedTo = (to: string | null): to is string =>
+const isMovedTo = (to: string | null | undefined): to is string =>
   !!to && to.startsWith('/') && !to.startsWith('//') && isInterviewsPath(to);
 
 /**
@@ -25,14 +24,14 @@ const isMovedTo = (to: string | null): to is string =>
  * down or removed), or missing. Kept under the plan's and its company's tags: for hours once known, for minutes when
  * missing or on a failed read. A slug that is not one asks nothing. Never throws.
  */
-export async function loadInterviewPlanAddress(company: string, plan: string): Promise<InterviewAddress> {
+export async function loadInterviewPlanAddress(company: string, plan: string): Promise<InterviewAddressFieldsFragment> {
   'use cache';
   cacheTag(interviewPlanTag(company, plan), interviewCompanyTag(company));
   if (!isInterviewCompanySlug(company) || !isInterviewPlanSlug(plan)) {
     cacheLife('hours');
     return MISSING;
   }
-  let address: InterviewAddress | null = null;
+  let address: InterviewAddressFieldsFragment | null = null;
   try {
     ({ interviewAddress: address } = await graphqlDirect(
       InterviewAddressDocument,

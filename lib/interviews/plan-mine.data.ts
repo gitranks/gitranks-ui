@@ -1,9 +1,14 @@
 import 'server-only';
 
+import {
+  InterviewPlanMineDocument,
+  type InterviewPlanMineFieldsFragment,
+  StartInterviewPlanDocument,
+  StopInterviewPlanDocument,
+} from './graphql/mine.generated';
 import { type InterviewsActionResult, interviewsErrorOf, invalidInterviewsAction } from './interviews-action';
-import { InterviewPlanMineDocument, StartInterviewPlanDocument, StopInterviewPlanDocument } from './mine.documents';
 import { isInterviewCompanySlug, isInterviewPlanSlug } from './paths';
-import { INTERVIEW_STOP_REASONS, type InterviewPlanMine, type InterviewStopReason } from './types';
+import { INTERVIEW_STOP_REASONS, type InterviewStopReason } from './stop-reasons';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -25,7 +30,7 @@ export async function loadInterviewPlanMine(
   githubLogin: string,
   company: string,
   plan: string,
-): Promise<InterviewPlanMine | null> {
+): Promise<InterviewPlanMineFieldsFragment | null> {
   if (!isPlanAddress(company, plan)) return null;
   try {
     const { interviewPlanMine } = await graphqlDirect(
@@ -40,7 +45,9 @@ export async function loadInterviewPlanMine(
 }
 
 /** The plan as the API answers a start or a stop; a missing answer is a plan it does not know. */
-const planResultOf = (mine: InterviewPlanMine | null | undefined): InterviewsActionResult<InterviewPlanMine> =>
+const planResultOf = (
+  mine: InterviewPlanMineFieldsFragment | null | undefined,
+): InterviewsActionResult<InterviewPlanMineFieldsFragment> =>
   mine ? { ok: true, data: mine } : { ok: false, error: 'NOT_FOUND' };
 
 /**
@@ -50,7 +57,7 @@ const planResultOf = (mine: InterviewPlanMine | null | undefined): InterviewsAct
 export async function startInterviewPlan(
   githubLogin: string,
   body: Record<string, unknown>,
-): Promise<InterviewsActionResult<InterviewPlanMine>> {
+): Promise<InterviewsActionResult<InterviewPlanMineFieldsFragment>> {
   const { company, plan } = body;
   if (!isPlanAddress(company, plan)) return invalidInterviewsAction();
   try {
@@ -76,7 +83,7 @@ const isStopReason = (reason: unknown): reason is InterviewStopReason =>
 export async function stopInterviewPlan(
   githubLogin: string,
   body: Record<string, unknown>,
-): Promise<InterviewsActionResult<InterviewPlanMine>> {
+): Promise<InterviewsActionResult<InterviewPlanMineFieldsFragment>> {
   const { company, plan, reason = null } = body;
   if (!isPlanAddress(company, plan) || (reason !== null && !isStopReason(reason))) return invalidInterviewsAction();
   try {

@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 
 import { movedPathOf } from './address';
+import type { InterviewAddressFieldsFragment } from './graphql/interviews.generated';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from './interviews-parts';
-import type { InterviewAddress } from './types';
 
 /*
  * What a company's or a plan's share picture and Markdown copy answer, by the page's state. They follow the page: a
@@ -23,7 +23,10 @@ export type InterviewShareState<T> =
  * The state from the page as everyone reads it (null when it is not live) and, only then, its address (null when the
  * address could not be read). A move to an address that is no page of Interviews is missing.
  */
-export function interviewShareStateOf<T>(page: T | null, address: InterviewAddress | null): InterviewShareState<T> {
+export function interviewShareStateOf<T>(
+  page: T | null,
+  address: InterviewAddressFieldsFragment | null,
+): InterviewShareState<T> {
   if (page) return { kind: 'live', page };
   if (!address) return { kind: 'unavailable' };
   if (address.state === 'gone') return { kind: 'gone' };

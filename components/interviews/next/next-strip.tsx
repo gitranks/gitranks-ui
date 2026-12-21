@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 
 import type { NextStrip as NextStripState } from '@/lib/interviews/next';
 import { INTERVIEWS_HOME_PATH, interviewPlanPath } from '@/lib/interviews/paths';
-import type { InterviewPlanPage } from '@/lib/interviews/types';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import { cn } from '@/lib/utils';
 
 /** A part's square: learned, or not yet. */

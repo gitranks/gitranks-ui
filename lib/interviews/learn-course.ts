@@ -1,3 +1,5 @@
+import type { InterviewPlanRowFieldsFragment, InterviewsMyHomeFieldsFragment } from './graphql/mine.generated';
+import type { InterviewCompanyRefFieldsFragment, InterviewsForCourseFieldsFragment } from './graphql/public.generated';
 import { planRowNameOf } from './home';
 import {
   INTERVIEWS_HOME_PATH,
@@ -8,13 +10,7 @@ import {
   rowNextPathOf,
 } from './paths';
 import { dayWordsOf } from './sources';
-import type {
-  InterviewBasis,
-  InterviewCompanyRef,
-  InterviewPlanRow,
-  InterviewsForCourse,
-  InterviewsMyHome,
-} from './types';
+import type { InterviewBasis } from '@/types/generated/graphql';
 
 /*
  * What Interviews says on Learn's pages, worked out here so the parts on those pages only draw it: the companies a
@@ -78,7 +74,7 @@ export const askedAtHrefOf = (companies: readonly { slug: string }[]) =>
  * Learn's view of one course's answer: what the course page and its lessons draw, with the hrefs and the day words a
  * company's own course needs. Null when it says nothing (no company, no group asked, not a company's course).
  */
-export function courseInterviewsOf(answer: InterviewsForCourse | null | undefined) {
+export function courseInterviewsOf(answer: InterviewsForCourseFieldsFragment | null | undefined) {
   if (!answer || typeof answer !== 'object') return null;
   const companies = Array.isArray(answer.companies) ? answer.companies : [];
   const groups = (Array.isArray(answer.groups) ? answer.groups : []).filter(
@@ -100,7 +96,10 @@ export function courseInterviewsOf(answer: InterviewsForCourse | null | undefine
 /**
  * What a lesson's page needs of one course's answer: its group's entry alone, so the page carries nothing else.
  */
-export function forCourseGroupOf(answer: InterviewsForCourse | null, group: string): InterviewsForCourse | null {
+export function forCourseGroupOf(
+  answer: InterviewsForCourseFieldsFragment | null,
+  group: string,
+): InterviewsForCourseFieldsFragment | null {
   if (!answer || !Array.isArray(answer.groups)) return null;
   const groups = answer.groups.filter((entry) => entry?.group === group);
   return groups.length ? { companies: [], groups, own: null } : null;
@@ -108,7 +107,7 @@ export function forCourseGroupOf(answer: InterviewsForCourse | null, group: stri
 
 /** The row of the plan to go on with, on Learn home and My progress. */
 export type LearnPlanRow = {
-  company: InterviewCompanyRef;
+  company: InterviewCompanyRefFieldsFragment;
   /** "Northwind · Senior software engineer". */
   title: string;
   /** "Round 3 of 5" or "Round 2 of 5 is done"; empty when the read names no round. */
@@ -125,15 +124,15 @@ export type LearnPlanRow = {
   moreHref: string;
 };
 
-const roundsOf = (row: InterviewPlanRow) => row.plan.roundCount || row.rounds.length;
+const roundsOf = (row: InterviewPlanRowFieldsFragment) => row.plan.roundCount || row.rounds.length;
 
 /**
  * The row for the person's plans in progress: the plan worked on last that has a next thing. None with no plan, and
  * when every round of every plan is done.
  */
-export function learnPlanRowOf(home: InterviewsMyHome | null | undefined): LearnPlanRow | null {
+export function learnPlanRowOf(home: InterviewsMyHomeFieldsFragment | null | undefined): LearnPlanRow | null {
   const plans = (Array.isArray(home?.plans) ? home.plans : []).filter(
-    (row): row is InterviewPlanRow =>
+    (row): row is InterviewPlanRowFieldsFragment =>
       !!row?.plan?.company?.slug && !!row.plan.slug && Array.isArray(row.rounds) && row.state === 'in_progress',
   );
   const row = plans.find((plan) => plan.next);

@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
+import type { InterviewAddressFieldsFragment } from './graphql/interviews.generated';
 import { interviewCompanyPath, interviewPlanPath, isInterviewCompanySlug, isInterviewPlanSlug } from './paths';
-import type { InterviewAddress } from './types';
 
 /*
  * Where an address that is not a live page leads: a moved one to its new address, anything else to the not-found page.
@@ -12,7 +12,7 @@ import type { InterviewAddress } from './types';
  * `<company>`); null for every other state, and for a `to` that is not one of Interviews' pages, so an answer never
  * sends a person off the site.
  */
-export function movedPathOf(address: InterviewAddress | null | undefined): Route | null {
+export function movedPathOf(address: InterviewAddressFieldsFragment | null | undefined): Route | null {
   if (address?.state !== 'moved' || typeof address.to !== 'string') return null;
   const parts = address.to.replace(/^\/interviews\//, '').split('/');
   const [company, plan] = parts;

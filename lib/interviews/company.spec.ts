@@ -29,7 +29,7 @@ import {
   roundOfWordsOf,
   valuesLineOf,
 } from './company';
-import type { InterviewCompanyPage } from './types';
+import type { InterviewCompanyPageFieldsFragment } from './graphql/public.generated';
 
 describe("a plan's row on a company's page", () => {
   it('says the level in plain words: one level, several, and a position with one plan for every level', () => {
@@ -169,7 +169,7 @@ describe("a company's facts", () => {
 
 describe("the doors of a company's page", () => {
   it("says the company's own course and its size, with what it looks for only when the page lists it", () => {
-    const course = northwindPage.course as NonNullable<InterviewCompanyPage['course']>;
+    const course = northwindPage.course as NonNullable<InterviewCompanyPageFieldsFragment['course']>;
     expect(courseLineOf(course, 'Northwind', true)).toBe(
       'A course of 12 lessons on how Northwind hires and what it looks for',
     );

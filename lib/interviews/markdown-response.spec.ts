@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { interviewsHome, northwindPage } from './__fixtures__/companies';
 import { northwindSeniorPlan } from './__fixtures__/plans';
+import type { InterviewCompanyPageFieldsFragment } from './graphql/public.generated';
 import {
   interviewCompanyMarkdownResponse,
   interviewPlanMarkdownResponse,
   interviewsHomeMarkdownResponse,
 } from './markdown-response';
+import type { InterviewPlanPage } from './plan-page';
 import type { InterviewShareState } from './share';
-import type { InterviewCompanyPage, InterviewPlanPage } from './types';
 
 // Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
 const interviewsParts = vi.hoisted(() => ({ everyone: false }));
@@ -18,7 +19,7 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
   },
 }));
 
-const company = (state: InterviewShareState<InterviewCompanyPage>) => async () => state;
+const company = (state: InterviewShareState<InterviewCompanyPageFieldsFragment>) => async () => state;
 const plan = (state: InterviewShareState<InterviewPlanPage>) => async () => state;
 
 describe("Interviews' Markdown copies, as answered", () => {

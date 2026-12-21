@@ -49,8 +49,8 @@
 // |   (build-player), app/api/me/build/,    |   its pull-request/ folder), lib/workspace/                             |
 // |   the start flow app/(onboarding)/build)|                                                                         |
 // | components/build/doors-gate (the doors  | itself, components/build/doors/, lib/workspace/; it fetches that code   |
-// |   into Build on Learn's pages and an    |   with import() only for a signed-in person, so no other section's      |
-// |   issue's page)                         |   page may import components/build/doors/                               |
+// |   into Build on Learn's pages and an    |   with import() only for a signed-in person, so only Build's routes      |
+// |   issue's page)                         |   may import components/build/doors/ besides it                         |
 // | lib/interviews/ (Interviews)            | itself, lib/workspace/                                                  |
 // | components/interviews/                  | itself, lib/interviews/, components/workspace/ (not its pull-request/   |
 // |                                         |   folder), lib/workspace/                                               |
@@ -109,7 +109,7 @@ export function zoneOf(path) {
   if (INTERVIEWS_ROUTES.some((dir) => path.startsWith(dir))) return 'app/interviews';
   if (path.startsWith('lib/build/')) return 'lib/build';
   if (path.startsWith('components/build/doors-gate')) return 'components/build/doors-gate';
-  if (path.startsWith('components/build/doors/')) return 'components/build/doors';
+  if (/^components\/build\/doors(?:\/|$)/.test(path)) return 'components/build/doors';
   if (path.startsWith('components/build/')) return 'components/build';
   if (BUILD_ROUTES.some((dir) => path.startsWith(dir))) return 'app/build';
   if (path.startsWith('lib/skills/')) return 'lib/skills';
@@ -159,13 +159,13 @@ const MAY_IMPORT = {
   'lib/contribute': ['lib/contribute', 'lib/workspace'],
   'lib/learn': ['lib/learn', 'lib/workspace'],
   'lib/build': ['lib/build', 'lib/workspace'],
-  'components/build': ['components/build', 'components/build/doors', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The doors into Build on Learn's pages and an issue's page: the one part of Build their routes draw there. It fetches
   // the rest of Build's code with `import()` only for a signed-in person.
-  'components/build/doors-gate': ['components/build/doors-gate', 'components/build/doors', 'lib/workspace'],
+  'components/build/doors-gate': ['components/build/doors-gate', 'lib/workspace'],
   // What the gate fetches: a route that drew one itself would give its code to every visitor.
-  'components/build/doors': ['components/build/doors', 'components/build', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
-  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'components/build/doors': ['components/build', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/interviews': ['lib/interviews', 'lib/workspace'],
   'components/interviews': ['components/interviews', 'lib/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The parts of Interviews on Learn's pages: the one folder of Learn's parts that may import Interviews. Of the rest of
@@ -205,10 +205,10 @@ const TYPES_ONLY = {
 };
 
 const MAY_NOT_IMPORT = {
-  'app/contribute': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn'],
-  'app/learn': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/shared': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/skills': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
+  'app/contribute': ['lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn'],
+  'app/learn': ['lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/shared': ['lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/skills': ['lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
 };
 
 /** The single modules a folder may import from a folder it may not. */
@@ -217,6 +217,15 @@ const MODULES = {
   'components/workspace/pull-request': ['lib/learn/learn-links'],
   // Learn's part of the pull request's page, which its routes hand to it.
   'app/shared': ['components/learn/pull-request-gate'],
+};
+
+/**
+ * The folders only these may import, whatever the importer, a site-wide module or the front page too: the code of
+ * Build's doors, which `doors-gate` fetches. A static import of it would give it to every visitor of the page, and so
+ * would one in Build's other components, which the header and the front page draw.
+ */
+const ONLY_FOR = {
+  'components/build/doors': ['components/build/doors', 'components/build/doors-gate', 'app/build'],
 };
 
 /** The site-wide folders whose own imports are checked: any folder may import them. */
@@ -249,6 +258,7 @@ export function crosses(from, to, isServerAction = () => false, typeOnly = false
   const a = zoneOf(from);
   const b = zoneOf(to);
   if (SKILLS_ZONES.has(a) && (isLearnAction(to) || isServerAction(to))) return true;
+  if (ONLY_FOR[b]) return !ONLY_FOR[b].includes(a);
   // Site-wide modules: every folder may import them.
   if (!a || !b || SITE_WIDE.has(b)) return false;
   if (typeOnly && TYPES_ONLY[a]?.includes(b)) return false;
@@ -285,9 +295,9 @@ export function crossingsOf(file, source, isServerAction = () => false) {
   return [...found];
 }
 
-/** Whether a file is checked: TypeScript under the folders the rule names, not a spec or a fixture. */
+/** Whether a file is checked: TypeScript, not a spec or a fixture. */
 export const isChecked = (path) =>
-  /\.tsx?$/.test(path) && !/\.spec\.tsx?$/.test(path) && !path.includes('/__fixtures__/') && zoneOf(path) !== null;
+  /\.tsx?$/.test(path) && !/\.spec\.tsx?$/.test(path) && !path.includes('/__fixtures__/');
 
 /** The problems: each crossing not allowed, and each allowed one that no longer crosses. */
 export function problemsOf(crossings, allowed = ALLOWED) {

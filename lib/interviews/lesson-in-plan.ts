@@ -1,3 +1,5 @@
+import type { InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
+import type { InterviewCompanyRefFieldsFragment } from './graphql/public.generated';
 import {
   INTERVIEWS_HOME_PATH,
   interviewLessonPath,
@@ -9,7 +11,7 @@ import {
   isInterviewSlug,
 } from './paths';
 import { itemsMineOf } from './plan';
-import type { InterviewCompanyRef, InterviewPlanMine, InterviewPlanPage } from './types';
+import type { InterviewPlanPage } from './plan-page';
 import type { LessonSetting, LessonSettingLine } from '@/lib/course-kit/lesson-setting';
 
 /*
@@ -45,7 +47,7 @@ export const isLessonPlace = (place: Partial<Record<keyof LessonPlace, unknown>>
  * course not started), or new in a course not started, which a right answer in the plan holds.
  */
 export type LessonInPlan = {
-  company: InterviewCompanyRef;
+  company: InterviewCompanyRefFieldsFragment;
   plan: { slug: string; name: string };
   round: { number: number; title: string };
   part: { key: string; name: string; course: string };
@@ -59,7 +61,7 @@ export type LessonInPlan = {
  */
 export function lessonInPlanOf(
   page: InterviewPlanPage,
-  mine: InterviewPlanMine | null,
+  mine: InterviewPlanMineFieldsFragment | null,
   lesson: Pick<LessonPlace, 'course' | 'group'>,
   held: boolean,
 ): LessonInPlan | null {

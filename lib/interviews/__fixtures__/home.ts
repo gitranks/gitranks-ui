@@ -1,4 +1,8 @@
-import type { InterviewCompanyCard, InterviewPlanCard, InterviewsHome } from '../types';
+import type {
+  InterviewCompanyCardFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from '../graphql/public.generated';
 import { engineeringManager, interviewsHome, northwindCard, softwareEngineer, tallgrassCard } from './companies';
 
 /*
@@ -31,9 +35,9 @@ const slugOf = (name: string) =>
     .replace(/[^a-z0-9]+/g, '-');
 
 /** A made-up company with one software engineer plan, and an engineering manager plan for every third. */
-const madeUp = (name: string, index: number): InterviewCompanyCard => {
+const madeUp = (name: string, index: number): InterviewCompanyCardFieldsFragment => {
   const company = { slug: slugOf(name), name, logo: index % 2 === 0 };
-  const plan = (position = softwareEngineer): InterviewPlanCard => ({
+  const plan = (position = softwareEngineer): InterviewPlanCardFieldsFragment => ({
     company,
     slug: position.slug,
     name: position.name,
@@ -49,7 +53,7 @@ const madeUp = (name: string, index: number): InterviewCompanyCard => {
 };
 
 /** Sixteen companies: more than the twelve the page lists first. */
-export const interviewsHomeMany: InterviewsHome = {
+export const interviewsHomeMany: InterviewsHomeFieldsFragment = {
   companies: [northwindCard, tallgrassCard, ...MADE_UP.map(madeUp)],
   positions: interviewsHome.positions,
   top: [
@@ -60,7 +64,7 @@ export const interviewsHomeMany: InterviewsHome = {
 };
 
 /** Interviews home with one company. */
-export const interviewsHomeOne: InterviewsHome = {
+export const interviewsHomeOne: InterviewsHomeFieldsFragment = {
   companies: [tallgrassCard],
   positions: tallgrassCard.positions,
   top: [tallgrassCard.company],

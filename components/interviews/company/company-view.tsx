@@ -23,6 +23,13 @@ import {
   roundOfWordsOf,
   valuesLineOf,
 } from '@/lib/interviews/company';
+import type { InterviewPlanRowFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewFactFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewSourceFieldsFragment,
+} from '@/lib/interviews/graphql/public.generated';
 import {
   INTERVIEWS_ABOUT_PATH,
   INTERVIEWS_HOME_PATH,
@@ -33,13 +40,6 @@ import {
   interviewPlanPath,
 } from '@/lib/interviews/paths';
 import { dayWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceTitleOf } from '@/lib/interviews/sources';
-import type {
-  InterviewCompanyPage,
-  InterviewFact,
-  InterviewPlanCard,
-  InterviewPlanRow,
-  InterviewSource,
-} from '@/lib/interviews/types';
 
 /** Parts of one line, with a dot between them that screen readers skip. */
 function Dotted({ parts }: Readonly<{ parts: readonly ReactNode[] }>) {
@@ -88,7 +88,7 @@ function DoorRow({
 }
 
 /** The title with the logo, the line, how many plans and positions, the day of the last check, and the notice. */
-function CompanyHead({ page }: Readonly<{ page: InterviewCompanyPage }>) {
+function CompanyHead({ page }: Readonly<{ page: InterviewCompanyPageFieldsFragment }>) {
   const counts = companyCountsOf(page);
   return (
     <div className="flex flex-col gap-2">
@@ -115,7 +115,10 @@ function CompanyHead({ page }: Readonly<{ page: InterviewCompanyPage }>) {
 }
 
 /** One plan's row: its level in plain words, the company's own name for it, the person's mark, its size. */
-function PlanRow({ plan, mine }: Readonly<{ plan: InterviewPlanCard; mine: InterviewPlanRow | undefined }>) {
+function PlanRow({
+  plan,
+  mine,
+}: Readonly<{ plan: InterviewPlanCardFieldsFragment; mine: InterviewPlanRowFieldsFragment | undefined }>) {
   const names = planLevelNamesOf(plan);
   const roundOf = mine ? roundOfWordsOf(mine) : null;
   const size = planSizeOf(plan);
@@ -154,7 +157,10 @@ function PlanRow({ plan, mine }: Readonly<{ plan: InterviewPlanCard; mine: Inter
 }
 
 /** The plans by position and then by level, with the quiet line on what has no plan of its own. */
-function PlansSection({ page, mine }: Readonly<{ page: InterviewCompanyPage; mine: readonly InterviewPlanRow[] }>) {
+function PlansSection({
+  page,
+  mine,
+}: Readonly<{ page: InterviewCompanyPageFieldsFragment; mine: readonly InterviewPlanRowFieldsFragment[] }>) {
   const id = useId();
   const yours = new Map(mine.map((row) => [row.plan.slug, row]));
   const positions = page.positions.filter((one) => one.plans.length > 0);
@@ -183,7 +189,7 @@ function PlansSection({ page, mine }: Readonly<{ page: InterviewCompanyPage; min
 }
 
 /** A section's facts, one row each: the heading, who states it, and what it says. */
-function FactList({ facts, company }: Readonly<{ facts: readonly InterviewFact[]; company: string }>) {
+function FactList({ facts, company }: Readonly<{ facts: readonly InterviewFactFieldsFragment[]; company: string }>) {
   return (
     <ul className="m-0 flex list-none flex-col rounded-lg border bg-card p-0 [&>li+li]:border-t">
       {facts.map((fact) => {
@@ -203,7 +209,7 @@ function FactList({ facts, company }: Readonly<{ facts: readonly InterviewFact[]
 }
 
 /** The door to the company's own course in Learn. */
-function CourseDoor({ page }: Readonly<{ page: InterviewCompanyPage }>) {
+function CourseDoor({ page }: Readonly<{ page: InterviewCompanyPageFieldsFragment }>) {
   if (!page.course) return null;
   return (
     <DoorRow
@@ -225,7 +231,7 @@ function PageSources({
   page,
   fact,
   after,
-}: Readonly<{ page: InterviewCompanyPage; fact: SourcesSection; after: string | null }>) {
+}: Readonly<{ page: InterviewCompanyPageFieldsFragment; fact: SourcesSection; after: string | null }>) {
   const { company } = page;
   return (
     <SourcesInPlace
@@ -254,11 +260,11 @@ function FactsSection({
   sources,
   children,
 }: Readonly<{
-  page: InterviewCompanyPage;
+  page: InterviewCompanyPageFieldsFragment;
   fact: 'process' | 'values';
   title: string;
   line: string | null;
-  facts: readonly InterviewFact[];
+  facts: readonly InterviewFactFieldsFragment[];
   sources: ReactNode;
   children?: ReactNode;
 }>) {
@@ -279,14 +285,17 @@ function FactsSection({
 }
 
 /** The line under one of the company's own pages: its site, and when it was published ("no date" when unknown). */
-const officialLineOf = (source: InterviewSource): string[] => [
+const officialLineOf = (source: InterviewSourceFieldsFragment): string[] => [
   source.site,
   publishedWordsOf(source.published) ?? 'no date',
   ...(source.how === 'search_summary' ? [SEARCH_SUMMARY_WORDS] : []),
 ];
 
 /** What the company itself publishes about its interviews, each page with its date and its one line. */
-function OfficialSection({ page, sources }: Readonly<{ page: InterviewCompanyPage; sources: ReactNode }>) {
+function OfficialSection({
+  page,
+  sources,
+}: Readonly<{ page: InterviewCompanyPageFieldsFragment; sources: ReactNode }>) {
   const id = useId();
   const { company, official } = page;
   if (!official.length) return null;
@@ -322,7 +331,7 @@ function OfficialSection({ page, sources }: Readonly<{ page: InterviewCompanyPag
 }
 
 /** "<Company> on GitRanks": Learn's courses its plans use, and its open-source projects. Not drawn with neither. */
-function OnGitRanksSection({ page }: Readonly<{ page: InterviewCompanyPage }>) {
+function OnGitRanksSection({ page }: Readonly<{ page: InterviewCompanyPageFieldsFragment }>) {
   const id = useId();
   const { name } = page.company;
   const courses = coursesLineOf(page.courses);
@@ -355,9 +364,9 @@ function OnGitRanksSection({ page }: Readonly<{ page: InterviewCompanyPage }>) {
 }
 
 export type CompanyViewProps = {
-  page: InterviewCompanyPage;
+  page: InterviewCompanyPageFieldsFragment;
   /** The person's plans in progress at this company, the one worked on last first; none for a visitor. */
-  mine: readonly InterviewPlanRow[];
+  mine: readonly InterviewPlanRowFieldsFragment[];
 };
 
 /**

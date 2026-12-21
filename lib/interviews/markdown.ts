@@ -11,6 +11,13 @@ import {
   valuesLineOf,
 } from './company';
 import { emptyRoundNoteOf, emptyRoundTextOf } from './empty-round';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewFactFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewSourceFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from './graphql/public.generated';
 import { planSizeOf as homePlanSizeOf, planRowNameOf } from './home';
 import { INTERVIEWS_HOME_DESCRIPTION, INTERVIEWS_HOME_TITLE } from './home-seo';
 import {
@@ -27,17 +34,8 @@ import {
   interviewProjectPath,
 } from './paths';
 import { aiWordsOf, itemNamesOf, planFactsOf, planNoticeOf, roundSizeWordsOf, thinWordsOf } from './plan';
+import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
 import { basisWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceKindWordsOf, sourceTitleOf } from './sources';
-import type {
-  InterviewCompanyPage,
-  InterviewFact,
-  InterviewItem,
-  InterviewPlanCard,
-  InterviewPlanPage,
-  InterviewRound,
-  InterviewSource,
-  InterviewsHome,
-} from './types';
 import { absoluteUrl } from '@/lib/seo/site';
 import { lineSentence, oneLineOrEmpty } from '@/lib/text/words';
 
@@ -54,7 +52,8 @@ const linkText = (text: string) => oneLineOrEmpty(text).replace(/[[\]\\]/g, '');
 const linkTo = (text: string, path: string) => `[${linkText(text)}](${absoluteUrl(path)})`;
 
 /** Each source's number in the page's list of sources, from 1. */
-const numbersOf = (sources: readonly InterviewSource[]) => new Map(sources.map((source, at) => [source.id, at + 1]));
+const numbersOf = (sources: readonly InterviewSourceFieldsFragment[]) =>
+  new Map(sources.map((source, at) => [source.id, at + 1]));
 
 /** "Sources: 1 and 4." for the sources a fact names, by their number in the list at the end; empty with none. */
 function sourcesWordsOf(ids: readonly string[], numbers: ReadonlyMap<string, number>): string {
@@ -66,7 +65,11 @@ function sourcesWordsOf(ids: readonly string[], numbers: ReadonlyMap<string, num
 }
 
 /** A fact as a list item: its heading, its words, who states it and its sources. */
-function factLineOf(fact: InterviewFact, company: string, numbers: ReadonlyMap<string, number>): string | null {
+function factLineOf(
+  fact: Omit<InterviewFactFieldsFragment, '__typename'>,
+  company: string,
+  numbers: ReadonlyMap<string, number>,
+): string | null {
   const name = oneLineOrEmpty(fact.name);
   if (!name) return null;
   const words = lineSentence(factWordsOf(fact));
@@ -75,7 +78,7 @@ function factLineOf(fact: InterviewFact, company: string, numbers: ReadonlyMap<s
 }
 
 /** The numbered list of sources: each with its site, what it is, when it was published, and how it was read. */
-function sourcesListOf(sources: readonly InterviewSource[], company: string): string {
+function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], company: string): string {
   return sources
     .map((source, at) => {
       const published = publishedWordsOf(source.published);
@@ -94,7 +97,7 @@ function sourcesListOf(sources: readonly InterviewSource[], company: string): st
  * A plan as a list item: its name linked to its copy, "All levels" for a position's one plan or else the company's
  * names for its levels, and its size.
  */
-function planItemOf(plan: InterviewPlanCard): string {
+function planItemOf(plan: InterviewPlanCardFieldsFragment): string {
   const levels = plan.slug === plan.position.slug ? 'All levels' : planLevelNamesOf(plan);
   const size = [levels, ...planSizeOf(plan)].filter(Boolean).join(' · ');
   const link = linkTo(plan.name, interviewPlanMarkdownPath(plan.company.slug, plan.slug));
@@ -109,7 +112,7 @@ const joined = (sections: readonly (string | null | undefined)[]) =>
  * Interviews home's copy: what a plan is, where the facts come from, then each company linked to its copy with its
  * plans, in the home's order. With no company read (a failed read), the words alone.
  */
-export function interviewsHomeMarkdownOf(home: Pick<InterviewsHome, 'companies'>): string {
+export function interviewsHomeMarkdownOf(home: Pick<InterviewsHomeFieldsFragment, 'companies'>): string {
   const sections = [
     `# ${INTERVIEWS_HOME_TITLE.replace(/ · GitRanks$/, '')}`,
     [
@@ -146,7 +149,7 @@ export function interviewsHomeMarkdownOf(home: Pick<InterviewsHome, 'companies'>
  * A company's copy, in the page's order: what it is with the notice, its plans by position, how it hires, what it
  * looks for (with its own course), its own pages, the company on GitRanks, and the sources.
  */
-export function interviewCompanyMarkdownOf(page: InterviewCompanyPage): string {
+export function interviewCompanyMarkdownOf(page: InterviewCompanyPageFieldsFragment): string {
   const { company } = page;
   const name = company.name;
   const numbers = numbersOf(page.sources);

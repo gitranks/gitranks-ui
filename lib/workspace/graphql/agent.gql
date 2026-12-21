@@ -1,0 +1,152 @@
+# The viewer's own agent: its tokens, its sign-in, and its attempts.
+# An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
+
+fragment ContributeMcpTokenFields on ContributeMcpToken {
+  id
+  name
+  last4
+  createdAt
+  lastUsedAt
+  learnListed
+}
+
+query ContributeOwnAgent {
+  contribute {
+    contributor {
+      paths {
+        hosted
+        mcp
+      }
+    }
+    mcpTokens {
+      ...ContributeMcpTokenFields
+    }
+  }
+}
+
+mutation CreateMcpToken($name: String!) {
+  createMcpToken(name: $name) {
+    token
+    mcpToken {
+      ...ContributeMcpTokenFields
+    }
+  }
+}
+
+mutation RevokeMcpToken($id: ID!) {
+  revokeMcpToken(id: $id)
+}
+
+# What tells an agent that signed in from a personal token: read on its own, so an API without it leaves the list.
+query ContributeMcpConnections {
+  contribute {
+    mcpTokens {
+      id
+      kind
+      clientWhere {
+        kind
+        label
+      }
+    }
+  }
+}
+
+# The connect page's watch: the onboarded stamp, and the last use of the watched connection (`tokenId`, or with `since`
+# and no `tokenId` the latest sign-in used after it). Null when Contribute is hidden.
+query ContributeAgentConnected($tokenId: ID, $since: DateTime) {
+  contributeAgentConnected(tokenId: $tokenId, since: $since) {
+    onboardedAt
+    tokenUsedAt
+  }
+}
+
+# Agents sign in with GitHub: the setup leads with the sign-in. Public, like `contributeOpen`.
+query ContributeMcpSignIn {
+  contributeMcpSignIn
+}
+
+# The consent page's read of one agent sign-in; null when Contribute is hidden from the user.
+query ContributeOAuthRequest($requestId: String!) {
+  contributeOAuthRequest(requestId: $requestId) {
+    status
+    clientName
+    clientWhere {
+      kind
+      label
+    }
+    previewAllowed
+    reusesConnection
+    replaces {
+      name
+    }
+    waiting {
+      count
+    }
+  }
+  contributeSetup
+  contributeOpen
+}
+
+# Allow: the agent is connected, and the answer is where the browser goes back to it.
+mutation ApproveContributeOAuth($requestId: String!) {
+  approveContributeOAuth(requestId: $requestId) {
+    redirectTo
+  }
+}
+
+# A directory reviewer's Allow: the review sign-in's username and password, no session; the answer is as Allow's.
+mutation ApproveContributeOAuthAsReviewer($requestId: String!, $username: String!, $password: String!) {
+  approveContributeOAuthAsReviewer(
+    requestId: $requestId
+    username: $username
+    password: $password
+  ) {
+    redirectTo
+  }
+}
+
+mutation SendBackToAgent($attemptId: ID!, $note: String!) {
+  sendBackToAgent(attemptId: $attemptId, note: $note) {
+    attemptId
+    state
+  }
+}
+
+query ContributeAttemptsOwnAgent($state: ContributeAttemptState, $first: Int) {
+  contributeAttempts(state: $state, first: $first) {
+    attemptId
+    runner
+    agent {
+      name
+      model
+    }
+    changesRequested {
+      note
+      at
+    }
+    leaseUntil
+    sendBacksLeft
+    openedBy
+  }
+}
+
+query ContributeAttemptOwnAgent($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    runner
+    agent {
+      name
+      model
+    }
+    changesRequested {
+      note
+      at
+    }
+    leaseUntil
+    sendBacksLeft
+    openedBy
+    result {
+      prTitle
+    }
+  }
+}

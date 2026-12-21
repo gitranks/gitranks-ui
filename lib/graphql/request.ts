@@ -1,5 +1,7 @@
 import 'server-only';
 
+import type { GraphQLFormattedError } from 'graphql';
+
 import { type RequestSource, signedFetch } from '../signed-fetch';
 import { ORIGINAL_USER_AGENT_HEADER } from '@/lib/app-consts';
 
@@ -58,11 +60,29 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
+/** GraphQL errors as one thrown error: callers read the array back from its message. */
+export const errorOf = (errors: unknown) => new Error(JSON.stringify(errors));
+
+/** `requestPartial`, with any error in the answer thrown and its data dropped. */
 export async function request(
   query: string,
   variables?: Record<string, unknown>,
   options?: RequestOptions,
 ): Promise<{ data: unknown; status: number }> {
+  const { data, errors, status } = await requestPartial(query, variables, options);
+  if (errors.length) throw errorOf(errors);
+  return { data, status };
+}
+
+/**
+ * A 200's data together with its errors (none: an empty list). An answer with errors and no data at all holds nothing
+ * to keep, so it is thrown, as is a query the API refuses and a failed request.
+ */
+export async function requestPartial(
+  query: string,
+  variables?: Record<string, unknown>,
+  options?: RequestOptions,
+): Promise<{ data: unknown; errors: readonly GraphQLFormattedError[]; status: number }> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
@@ -91,19 +111,14 @@ export async function request(
     // A query the API refuses (a field it does not know, a variable it cannot read) comes back as a 4xx with the
     // GraphQL errors in the body: those are thrown as for a 200, so callers can tell them apart.
     const errors = response.status >= 400 && response.status < 500 ? await graphqlErrorsOf(response) : null;
-    if (errors) {
-      throw new Error(JSON.stringify(errors));
-    }
+    if (errors) throw errorOf(errors);
     throw new Error(`GraphQL error! ${response.status}: ${response.statusText}`);
   }
 
-  const res = await response.json();
-
-  if (res.errors) {
-    throw new Error(JSON.stringify(res.errors));
-  }
-
-  return { data: res.data, status: response.status };
+  const { data, errors } = await response.json();
+  const partial = data && Array.isArray(errors) && errors.length > 0;
+  if (errors && !partial) throw errorOf(errors);
+  return { data, errors: errors ?? [], status: response.status };
 }
 
 /** The `errors` of a GraphQL answer's JSON body; null when the body is not one. */

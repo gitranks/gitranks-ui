@@ -1,0 +1,48 @@
+# The archive. It asks for no address: the answer holds none.
+
+# A hero of the archive, live or past. Star numbers are GitHub's own count.
+fragment ArchivedHero on UnsungHero {
+  startsAt
+  endsAt
+  live
+  repo {
+    nameWithOwner
+    description
+    createdAt
+  }
+  package {
+    registry
+    name
+  }
+  maintainer {
+    login
+    name
+  }
+  line
+  text
+  facts {
+    ...HeroUsageFacts
+    contributors
+  }
+  starsAtStart
+  starsNow
+  starsGained
+}
+
+# This week's hero, the past ones newest first, and the totals.
+query UnsungHeroes {
+  unsungHeroes {
+    live {
+      ...ArchivedHero
+    }
+    past {
+      ...ArchivedHero
+    }
+    totals {
+      heroes
+      starsGained
+      weeklyDownloads
+      since
+    }
+  }
+}

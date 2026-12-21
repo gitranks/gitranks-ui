@@ -10,13 +10,13 @@ import {
 import type { ApplyFormStart } from '@/app/unsung-heroes/apply/components/apply-form';
 import { HeroApplyScreen } from '@/app/unsung-heroes/apply/components/hero-apply-screen';
 import { Button } from '@/components/ui/button';
-import type { HeroApplyView } from '@/lib/unsung-hero/apply.types';
 import { cancelCopyOf, packageKey } from '@/lib/unsung-hero/apply-copy';
+import type { ApplyViewFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 import { UNSUNG_HERO_APPLY_PATH } from '@/lib/unsung-hero/unsung-hero';
 
 const NOTE = 'Most date pickers use it for clamping. I have maintained it alone since 2017.';
 
-type Drawn = { view: HeroApplyView | null; signedIn?: boolean; start?: ApplyFormStart; cancel?: boolean };
+type Drawn = { view: ApplyViewFragment | null; signedIn?: boolean; start?: ApplyFormStart; cancel?: boolean };
 
 /** The cancel confirm drawn open over its page: a portal renders nothing on the server, so the board draws its box. */
 function OpenCancelDialog({ name }: Readonly<{ name: string }>) {

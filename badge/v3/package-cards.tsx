@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 
 import { CardFrame, Line, Num, sparkPaths, Words } from './card-frame';
-import type { Drawing } from './cards';
 import { packageGrowthOf, packagePerStarOf } from './catalogue';
+import type { Drawing } from './drawing';
 import type { PackageFacts } from './facts';
 import { formatCompact, formatCount, formatFull, perStarText } from './format';
 import { Mark } from './glyphs';

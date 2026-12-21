@@ -17,7 +17,7 @@ export type HeroUsage = {
  * The facts as the API answers them (`HeroUsageFacts`, for whoever reads them in full): `downloadsPer` in capitals, and
  * a hero picked before months only `weeklyDownloads`.
  */
-export type ApiHeroUsageFacts = Partial<HeroUsageFactsFragment>;
+export type ApiHeroUsageFacts = Partial<Omit<HeroUsageFactsFragment, '__typename'>>;
 
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 

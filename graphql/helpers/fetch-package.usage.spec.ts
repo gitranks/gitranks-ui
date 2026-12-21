@@ -61,6 +61,7 @@ describe("a package's page reads", () => {
     expect(RUNTIME_IMPORT.test("import type { PackagePageFieldsFragment } from '@/types/generated/graphql';")).toBe(
       false,
     );
+    expect(RUNTIME_IMPORT.test("import type { PackageRead } from '@/graphql/helpers/fetch-package';")).toBe(false);
     expect(
       RUNTIME_IMPORT.test("import { fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';"),
     ).toBe(false);

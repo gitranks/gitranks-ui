@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
-import { repoTabPath } from '../../../utils/repo-tabs';
-import { usedByCardLine } from '../../../utils/used-by-summary';
-import { MoreLink, ProfileCard, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
-import { OVERVIEW_DEPENDENTS } from '@/components/dependents/dependents.consts';
 import { DependentsTable } from '@/components/dependents/dependents-table';
+import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
+import { OVERVIEW_DEPENDENTS } from '@/lib/packages/dependents.consts';
+import { usedByCardLine } from '@/lib/packages/used-by-summary';
+import { repoTabPath } from '@/lib/repo/repo-tabs';
 import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/graphql';
 
 type UsedByCardProps = {

@@ -1,10 +1,8 @@
 import type { FC, ReactNode } from 'react';
 
 import { isRepoRanked } from '../seo';
-import { OVERVIEW_SEGMENT, repoTabPath } from '../utils/repo-tabs';
 import { RepoLayout } from './repo-layout';
 import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
-import { MoreLink } from '@/app/profile/[login]/components/profile-card';
 import type { RepoFacts } from '@/badge/v3/facts';
 import { promotedBadges } from '@/badge/v3/promotion';
 import { badgeTiles } from '@/badge/v3/tiles';
@@ -13,7 +11,9 @@ import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
 import { Tab } from '@/components/nav-tabs/tabs';
 import { TabsBar } from '@/components/nav-tabs/tabs-bar';
+import { MoreLink } from '@/components/shared/profile-card';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
+import { OVERVIEW_SEGMENT, repoTabPath } from '@/lib/repo/repo-tabs';
 import { HeroVisit } from '@/lib/unsung-hero/hero-visit';
 import type { PageRepoQuery, RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 import { getRepoLanguageRankingPath } from '@/utils/repo-paths';

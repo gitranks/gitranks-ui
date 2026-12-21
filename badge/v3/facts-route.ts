@@ -1,7 +1,8 @@
+import type { BadgeEntityRef, BadgeLoaders } from './badge-request.types';
+import { PACKAGE_FACTS_BASE, parseEntityRef, parsePackageRef } from './badge-response';
 import { USER_WALL_OFFERED } from './catalogue';
 import { type EntityFacts, PACKAGE_NOT_READ, type PackageNotRead } from './facts';
 import { readsSoon } from './pending';
-import { type BadgeEntityRef, type BadgeLoaders, PACKAGE_FACTS_BASE, parseEntityRef, parsePackageRef } from './route';
 import type { EntityKind } from './types';
 
 /**

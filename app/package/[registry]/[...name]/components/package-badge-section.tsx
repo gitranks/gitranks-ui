@@ -1,6 +1,6 @@
 import { type FC, Suspense } from 'react';
 
-import { loadBadgePackageCard } from '@/badge/v3/load';
+import { loadBadgePackageCard } from '@/badge/v3/load-package';
 import { BadgesCard } from '@/components/badges-card/badges-card';
 import type { RegistryId } from '@/lib/packages/registries';
 

@@ -2,13 +2,13 @@ import type { FC } from 'react';
 
 import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { markdownSnippet } from '@/app/badge/builder/[[...login]]/utils/snippets';
-import { MoreLink, ProfileCard, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
 import { findBadge } from '@/badge/v3/catalogue';
 import type { EntityFacts, PackageFacts } from '@/badge/v3/facts';
 import { badgeImagePath } from '@/badge/v3/links';
 import { type PromotedBadge, promotedBadges } from '@/badge/v3/promotion';
 import { badgeTiles, entityLabelOf, entityNameOf, entityPathOf } from '@/badge/v3/tiles';
 import { BadgeTiles } from '@/components/badge-tiles/badge-tiles';
+import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import { REGISTRIES, REGISTRY_IDS } from '@/lib/packages/registries';
 import { absoluteUrl } from '@/lib/seo/site';
 import { packagePath } from '@/utils/package-paths';

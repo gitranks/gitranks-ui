@@ -1,10 +1,10 @@
 import { Medal, Star } from 'lucide-react';
 import type { FC } from 'react';
 
-import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
 import { Link } from '@/components/link/link';
 import { repoTierLabel } from '@/components/repo-tier-chip/repo-tier-chip';
 import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
+import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
 import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { cn } from '@/lib/utils';

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { months, rankedPackage } from '../__fixtures__/package';
 import {
   changeText,
   downloadsHistoryOf,
@@ -10,6 +9,7 @@ import {
   yearOfDownloads,
   yearOverYearChange,
 } from './package-downloads';
+import { months, rankedPackage } from '@/app/package/[registry]/[...name]/__fixtures__/package';
 
 const downloads = rankedPackage.downloads!;
 

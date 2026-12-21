@@ -1,15 +1,15 @@
 import type { FC, ReactNode } from 'react';
 
-import { rankInfo } from '../../utils/profile-summary';
-import { Eyebrow, MoreLink, ProfileCard } from '../profile-card';
 import { GlobalRankTooltip, PersonaTooltip } from '../tooltips';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import { RankChart } from '@/components/rank-chart/rank-chart';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';
+import { rankInfo } from '@/lib/profile/profile-summary';
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery, RankTier } from '@/types/generated/graphql';
 import { UserRankProp } from '@/types/ranking.types';

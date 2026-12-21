@@ -1,14 +1,14 @@
 import type { FC } from 'react';
 
-import { ProfileLoginFromUrl } from '@/app/profile/[login]/components/profile-login-from-url';
+import RandomMonsterAvatar from '@/components/monster-avatar/monster-avatar';
+import { ProfileLoginFromUrl } from '@/components/shared/profile-login-from-url';
 import {
   AvatarAndNameContainer,
   AvatarContainer,
   LeftColumnContainer,
   NameContainer,
   PageContainer,
-} from '@/app/profile/[login]/components/profile-page-backbone';
-import RandomMonsterAvatar from '@/components/monster-avatar/monster-avatar';
+} from '@/components/shared/profile-page-backbone';
 
 export const NotFound: FC = () => {
   return (

@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 
 import { repoImagesOf } from './seo';
 import { topContributorOf } from './utils/contributors-summary';
-import { repoTabPath } from './utils/repo-tabs';
-import { downloadsFigureOf, formatCount } from './utils/used-by-summary';
 import { badgeImagePath } from '@/badge/v3/links';
 import type { PulseFactsData } from '@/components/pulse/pulse.utils';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { spelledNameOf } from '@/lib/packages/registries';
+import { downloadsFigureOf, formatCount } from '@/lib/packages/used-by-summary';
+import { repoTabPath } from '@/lib/repo/repo-tabs';
 import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';

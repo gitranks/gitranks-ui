@@ -3,9 +3,9 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import type { FC } from 'react';
 
-import { registryOfRepoPackage } from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
-import { repoPackageDownloadsOf } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+import { registryOfRepoPackage } from '@/lib/packages/repo-package-registry';
+import { repoPackageDownloadsOf } from '@/lib/packages/used-by-summary';
 import type { RepoPackageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 

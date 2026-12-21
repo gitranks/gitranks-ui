@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { parseUsedByQuery } from './used-by-query';
-import { repoPackageKeyOf } from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
-import { DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchRepoPackages, fetchRepoUsedBy, UNAVAILABLE } from '@/graphql/helpers/fetch-repo-packages';
 import { PRIVATE_NO_STORE } from '@/lib/api/respond';
+import { DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import { packageKeyOf } from '@/lib/packages/registries';
+import { repoPackageKeyOf } from '@/lib/packages/repo-package-registry';
 import { parseRepoParams } from '@/utils/repo-paths';
 
 /** As the repository's other reads: the browser five minutes, a shared cache an hour. */

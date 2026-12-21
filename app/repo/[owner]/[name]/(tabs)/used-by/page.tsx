@@ -7,13 +7,13 @@ import { notFound } from 'next/navigation';
 import { buildUsedBySEO } from '../../tab-seo';
 import { repoForTab, repoForTabMetadata } from '../repo-tab-data';
 import { UsedByScreen } from './components/used-by-screen';
-import { DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import {
   fetchRepoPackages,
   fetchRepoUsedBy,
   UNAVAILABLE,
   type Unavailable,
 } from '@/graphql/helpers/fetch-repo-packages';
+import { DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import type { RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 
 /**

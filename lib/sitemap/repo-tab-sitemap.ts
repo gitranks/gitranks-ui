@@ -1,7 +1,7 @@
 import { startOfMonth } from 'date-fns';
 import type { MetadataRoute } from 'next';
 
-import { repoTabPath } from '@/app/repo/[owner]/[name]/utils/repo-tabs';
+import { repoTabPath } from '@/lib/repo/repo-tabs';
 import { fetchRepoTabsForSitemap } from '@/lib/sitemap/package-sitemap-data';
 import { SITEMAP_REPO_TAB_PARTS_MAX } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';

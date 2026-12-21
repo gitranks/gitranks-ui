@@ -1,7 +1,7 @@
 import { Package, Star } from 'lucide-react';
 import type { FC } from 'react';
 
-import { LanguageCardStat } from '@/app/languages/[country]/[orderBy]/[page]/components/language-card-stat';
+import { LanguageCardStat } from './language-card-stat';
 import { Link } from '@/components/link/link';
 import { RepoLink } from '@/components/repo-link/repo-link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchShowcaseNames, loadShowcase } from './gallery-showcase';
 import { fetchLeaderboards, fetchTopOrgs, fetchTopRepos } from '@/app/components/landing/landing-data';
 import { orgBig, repoBig, userBig } from '@/badge/v3/fixtures';
-import { loadBadgeOrg, loadBadgeRepo, loadBadgeUser } from '@/badge/v3/load';
+import { loadBadgeOrg } from '@/badge/v3/load-org';
+import { loadBadgeRepo } from '@/badge/v3/load-repo';
+import { loadBadgeUser } from '@/badge/v3/load-user';
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn() }));
 vi.mock('@/app/components/landing/landing-data', () => ({
@@ -12,7 +14,9 @@ vi.mock('@/app/components/landing/landing-data', () => ({
   fetchTopRepos: vi.fn(),
   fetchTopOrgs: vi.fn(),
 }));
-vi.mock('@/badge/v3/load', () => ({ loadBadgeUser: vi.fn(), loadBadgeRepo: vi.fn(), loadBadgeOrg: vi.fn() }));
+vi.mock('@/badge/v3/load-user', () => ({ loadBadgeUser: vi.fn() }));
+vi.mock('@/badge/v3/load-repo', () => ({ loadBadgeRepo: vi.fn() }));
+vi.mock('@/badge/v3/load-org', () => ({ loadBadgeOrg: vi.fn() }));
 
 type Leaderboards = Awaited<ReturnType<typeof fetchLeaderboards>>;
 type TopRepos = Awaited<ReturnType<typeof fetchTopRepos>>;

@@ -4,8 +4,12 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { PackageRankingFrame } from '../../../components/package-ranking-view';
-import { isPackageRankingOrderOf, packageRankingOrdersOf, packageRankingRegistryOf } from '../../../package-rankings';
 import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';
+import {
+  isPackageRankingOrderOf,
+  packageRankingOrdersOf,
+  packageRankingRegistryOf,
+} from '@/lib/packages/package-rankings';
 import { REGISTRY_IDS } from '@/lib/packages/registries';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then

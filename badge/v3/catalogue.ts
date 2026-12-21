@@ -12,12 +12,8 @@ import type { BadgeParams } from './params';
 import { repoRace, userClimbRace, userStarsRace } from './race';
 import type { BadgeFormat, By, ContributorKey, EntityKind, Scheme } from './types';
 import { UNSUNG_HERO_BADGE } from './unsung-hero-badge';
-import {
-  downloadsPerStar,
-  yearOfDownloads,
-  yearOverYearChange,
-} from '@/app/package/[registry]/[...name]/utils/package-downloads';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
+import { downloadsPerStar, yearOfDownloads, yearOverYearChange } from '@/lib/packages/package-downloads';
 import { registryHasDownloads } from '@/lib/packages/registries';
 import { UserRankProp } from '@/types/ranking.types';
 

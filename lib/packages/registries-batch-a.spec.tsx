@@ -5,13 +5,13 @@ import { packageSearchesOf, parsePackageSearch } from '@/app/badge/builder/[[...
 import { rankedPackage } from '@/app/package/[registry]/[...name]/__fixtures__/package';
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import { buildPackageSEO } from '@/app/package/[registry]/[...name]/seo';
-import { parsePackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
 import { buildPackageSummary } from '@/app/package/[registry]/[...name]/utils/package-summary';
-import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { firstPage, onePackage } from '@/components/dependents/dependents.fixtures';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
+import { parsePackageParams } from '@/lib/packages/package-params';
 import { packageCacheTag } from '@/lib/packages/package-paths';
+import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import {
   canonicalNameOf,
   isNameSegmentCount,

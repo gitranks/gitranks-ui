@@ -1,15 +1,9 @@
 import type { NextRequest } from 'next/server';
 
+import { noStoreJson } from '@/lib/api/respond';
 import { readFollowState } from '@/lib/follow/follow-api';
 import { packagesOf } from '@/lib/follow/follow-request';
-import {
-  followAnswer,
-  followBodyOf,
-  followCallerOf,
-  followFailure,
-  followJson,
-  followRefusalOf,
-} from '@/lib/follow/follow-route';
+import { followAnswer, followBodyOf, followCallerOf, followFailure, followRefusalOf } from '@/lib/follow/follow-route';
 
 /**
  * The signed-in viewer's follows of a slot's packages, asked once per page load: `{ follows }`. A visitor who is not
@@ -24,6 +18,6 @@ export async function POST(req: NextRequest) {
   if (!packages) return followFailure('invalid');
 
   const caller = await followCallerOf(req);
-  if (!caller.githubLogin) return followJson({ follows: [] });
+  if (!caller.githubLogin) return noStoreJson({ follows: [] });
   return followAnswer(await readFollowState(caller, packages), (follows) => ({ follows }));
 }

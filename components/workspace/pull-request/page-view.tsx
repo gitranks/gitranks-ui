@@ -1,19 +1,17 @@
 'use client';
 
 import type { Route } from 'next';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState, useTransition } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { NoteForm } from './note-form';
+import { TimelineLine } from './public-page-line';
 import { PullRequestFootLinks } from '@/components/workspace/pr-parts/foot-links';
 import { PullRequestIssueCard } from '@/components/workspace/pr-parts/issue-card';
 import { PullRequestBox, PullRequestOutcomeLine } from '@/components/workspace/pr-parts/pr-box';
 import { FixLinkLine, PullRequestCards } from '@/components/workspace/pr-parts/pr-cards';
-import { RoundsList, SinceOpened } from '@/components/workspace/pr-parts/rounds-list';
+import { SinceOpened } from '@/components/workspace/pr-parts/round-asks';
+import { RoundsList } from '@/components/workspace/pr-parts/rounds-list';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
 import { useGrantGithub } from '@/components/workspace/use-grant-github';
 import { PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
@@ -31,7 +29,6 @@ import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import { requestKeyOf } from '@/lib/workspace/one-comment';
 import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 import {
   markCommentAsksAction,
   markRoundNotNeededAction,
@@ -40,7 +37,8 @@ import {
   setReplyAction,
 } from '@/lib/workspace/pull-request.actions';
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
-import { type BoxEnding, PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
+import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
+import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
 import type { PullRequestBox as Box, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/replies.actions';
 import { useFastChanges } from '@/lib/workspace/use-changes';
@@ -418,163 +416,7 @@ export function PullRequestPageView({
   );
 }
 
-/**
- * The fix's public page, for a pull request whose approval carried the choice: whether it shows, a link while it does,
- * and the switch to hide it or show it again.
- */
-function TimelineLine({
-  pr,
-  shown,
-  pending,
-  onSwitch,
-}: {
-  pr: { nameWithOwner: string; number: number };
-  shown: boolean;
-  pending: boolean;
-  onSwitch: () => void;
-}) {
-  return (
-    <p
-      className="-mt-2 m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
-      data-public-page={shown ? 'shown' : 'hidden'}
-    >
-      <span>{shown ? 'Its public page shows how it was made.' : 'Its public page is hidden.'}</span>
-      {shown ? (
-        <Link
-          href={prTimelinePath(pr)}
-          prefetch={false}
-          className="inline-flex items-center font-medium text-link hover:underline max-sm:min-h-11"
-        >
-          See it
-        </Link>
-      ) : null}
-      <button
-        type="button"
-        className="hover:underline disabled:opacity-50 max-sm:min-h-11"
-        disabled={pending}
-        data-switch-public-page={shown ? 'hide' : 'show'}
-        onClick={onSwitch}
-      >
-        {shown ? 'Hide its public page' : 'Show its public page again'}
-      </button>
-    </p>
-  );
-}
-
 /** Opens the pull request on GitHub in a new tab. */
 function openOnGitHub(url: string | null) {
   if (url?.startsWith('https://github.com/')) window.open(url, '_blank', 'noopener,noreferrer');
-}
-
-/**
- * A short form in a dialog over the page: a note to the agent, or the pull request's new title. Opened over the page, so
- * nothing under the box moves; its call's error shows in it. Closing it gives the focus back to the box.
- */
-function NoteForm({
-  title,
-  lead,
-  label,
-  submit,
-  max,
-  line = false,
-  optional = false,
-  pending,
-  error,
-  onSubmit,
-  onCancel,
-}: {
-  title: string;
-  lead: string;
-  label: string;
-  submit: string;
-  max: number;
-  /** One line (a title) rather than a note. */
-  line?: boolean;
-  /** The form goes without any words too (a note the agent may do without). */
-  optional?: boolean;
-  pending: boolean;
-  /** The last call's error, said in the form. */
-  error?: string | null;
-  onSubmit: (text: string) => void;
-  onCancel: () => void;
-}) {
-  const [text, setText] = useState('');
-  const field = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !pending) onCancel();
-      }}
-    >
-      <DialogContent
-        className="sm:max-w-lg"
-        // No close button while a call runs, and a click outside never drops what was typed.
-        showCloseButton={!pending}
-        onInteractOutside={(event) => {
-          if (pending || text.trim()) event.preventDefault();
-        }}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          field.current?.focus();
-        }}
-        // The page gives the focus back to the box itself.
-        onCloseAutoFocus={(event) => event.preventDefault()}
-      >
-        <form
-          className="flex flex-col gap-2.5"
-          data-note-form=""
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (optional || text.trim()) onSubmit(text.trim());
-          }}
-        >
-          <DialogTitle className="m-0 text-base font-semibold">{title}</DialogTitle>
-          <DialogDescription className="m-0 text-sm text-muted-foreground">{lead}</DialogDescription>
-          {line ? (
-            <Input
-              ref={field}
-              value={text}
-              maxLength={max}
-              aria-label={label}
-              onChange={(event) => setText(event.target.value)}
-            />
-          ) : (
-            <Textarea
-              ref={field}
-              value={text}
-              maxLength={max}
-              rows={4}
-              aria-label={label}
-              className="field-sizing-fixed rounded-lg text-sm"
-              onChange={(event) => setText(event.target.value)}
-            />
-          )}
-          {error ? (
-            <p role="alert" className="m-0 text-sm text-destructive" data-pr-error="">
-              {error}
-            </p>
-          ) : null}
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="submit"
-              className="h-10 px-5 font-semibold max-sm:min-h-11"
-              disabled={pending || (!optional && !text.trim())}
-            >
-              {submit}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-10 px-4 max-sm:min-h-11"
-              disabled={pending}
-              onClick={onCancel}
-            >
-              Keep it as it is
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
 }

@@ -1,0 +1,70 @@
+query ContributeActivity {
+  contributeActivity {
+    items {
+      kind
+      tabs
+      label
+      done
+      total
+      startedAt
+      expectedAt
+      repos {
+        repositoryId
+        nameWithOwner
+        stage
+      }
+    }
+    runs {
+      attemptId
+      nameWithOwner
+      number
+      title
+      kind
+      runner
+      state
+      phase
+      mode
+      label
+      active
+      queuedAt
+      startedAt
+      settledAt
+      elapsedSeconds
+      spendUsd
+      budgetUsd
+      latestEvent {
+        state
+        detail
+        at
+      }
+      queuePosition
+      lastCallAt
+      autosubmitAt
+      endReason
+      prUrl
+    }
+    readAt
+  }
+}
+
+# What moved for the user since `since`: one cheap read; null when the API hides it.
+query ContributeChanges($since: String) {
+  contributeChanges(since: $since) {
+    version
+    activity
+    changed
+  }
+}
+
+# How many things wait on the user (the Pull requests tab's count) and whether every list behind it was read; null when
+# the API hides it or does not answer it yet.
+query ContributeNeedsYouCount {
+  contributeNeedsYou(countOnly: true) {
+    count
+    complete
+  }
+}
+
+mutation SendContributeFeedback($topic: ContributeFeedbackTopic!, $text: String!, $context: ContributeFeedbackContextInput) {
+  sendContributeFeedback(topic: $topic, text: $text, context: $context)
+}

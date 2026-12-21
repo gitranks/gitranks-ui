@@ -1,0 +1,26 @@
+# The newest pull requests with a public page that a person reviewed, newest merge first; with none merged, the newest
+# open one (`open: true`). The same for everyone, so it is asked with no viewer.
+query ContributeNewestMerged {
+  contributeNewestMerged(open: true) {
+    nameWithOwner
+    number
+    url
+    title
+    openedAt
+    mergedAt
+    contributorLogin
+    agent
+    issue {
+      number
+      url
+      title
+      kind
+      language
+    }
+    change {
+      files
+      added
+      removed
+    }
+  }
+}

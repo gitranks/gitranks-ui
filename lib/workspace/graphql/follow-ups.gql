@@ -1,0 +1,359 @@
+# Follow-up rounds and the replies to review comments.
+# An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
+
+query ContributeAttemptsFollowUps($state: ContributeAttemptState, $first: Int) {
+  contributeAttempts(state: $state, first: $first) {
+    attemptId
+    needsYou {
+      since
+      signals {
+        kind
+        at
+        detail
+      }
+    }
+    followUps {
+      used
+      autopilotRuns
+      autopilotMax
+      manualRuns
+      recommended
+      currentAttemptId
+    }
+    followUpOf {
+      attemptId
+      prId
+      number
+      url
+      trigger
+      reason
+    }
+    autosubmitAt
+    autopilot
+  }
+}
+
+fragment ContributeReplyDraftFields on ContributeReplyDraft {
+  draftId
+  prId
+  attemptId
+  comment {
+    commentId
+    author
+    path
+    line
+    excerpt
+  }
+  text
+  prefix
+  state
+  posted
+  postedAt
+  url
+  commentUrl
+  body
+  lastError {
+    reason
+    note
+    at
+  }
+  canPostAsComment
+  asComment
+  dismissedReason
+  dismissedAt
+  createdAt
+  updatedAt
+}
+
+query ContributeAttemptFollowUps($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    needsYou {
+      since
+      signals {
+        kind
+        at
+        detail
+      }
+    }
+    followUps {
+      used
+      autopilotRuns
+      autopilotMax
+      manualRuns
+      recommended
+      currentAttemptId
+    }
+    followUpOf {
+      attemptId
+      prId
+      number
+      url
+      trigger
+      reason
+    }
+    autosubmitAt
+    autopilot
+    replyDrafts {
+      ...ContributeReplyDraftFields
+    }
+  }
+}
+
+fragment ContributeReplyBatchFields on ContributeReplyBatch {
+  batchId
+  part
+  parts
+  draftIds
+  state
+  url
+  postedAt
+  lastError {
+    reason
+    note
+    at
+  }
+  retry
+}
+
+fragment ContributeReplyPlanFields on ContributeReplyDraft {
+  postAs
+  batchId
+  waitsForProbe
+  canGoInOneComment
+  heldBack {
+    reason
+    note
+    at
+  }
+  batchRetry
+}
+
+query ContributeAttemptRepliesPlan($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    threadRepliesBlocked {
+      org
+      since
+      lastRefusedAt
+    }
+    probeFirst
+    oneComment {
+      draftIds
+      bodies
+    }
+    copyBodies
+    replyBatches {
+      ...ContributeReplyBatchFields
+    }
+    replyDrafts {
+      draftId
+      ...ContributeReplyPlanFields
+    }
+  }
+}
+
+# Whether a run's replies go straight to one comment (the organization refused GitRanks' thread replies lately), and
+# why each reply went as a comment: read on their own, so an API without them leaves the plan above.
+query ContributeAttemptOneCommentFirst($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    oneCommentFirst
+    replyDrafts {
+      draftId
+      commentReason
+    }
+  }
+}
+
+# Posts a run's thread replies that did not reach their threads as one comment on the pull request (`draftIds`), or
+# tries one failed comment again (`batchId`). `requestId` is the click's key: the same key never posts twice.
+mutation ApproveRepliesAsOneComment($attemptId: ID!, $requestId: String!, $draftIds: [ID!], $batchId: ID) {
+  approveRepliesAsOneComment(
+    attemptId: $attemptId
+    requestId: $requestId
+    draftIds: $draftIds
+    batchId: $batchId
+  ) {
+    batches {
+      ...ContributeReplyBatchFields
+    }
+    drafts {
+      ...ContributeReplyDraftFields
+      ...ContributeReplyPlanFields
+    }
+  }
+}
+
+fragment ContributeFollowUpRoundFields on ContributeFollowUpRound {
+  round
+  attemptId
+  by
+  trigger
+  reason
+  costUsd
+  state
+  endReason
+  pushedSha
+  fixed
+  skipped
+  needsYou
+  replied
+  resolved
+  at
+}
+
+query ContributeAttemptFollowUpFlow($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    checkStatus {
+      status
+      note
+    }
+    reviewFeedback {
+      threads {
+        threadId
+        commentId
+        author
+        bot
+        path
+        line
+        excerpt
+        url
+        createdAt
+        ignored
+      }
+      readAt
+    }
+    round {
+      ...ContributeFollowUpRoundFields
+    }
+    followUps {
+      history {
+        ...ContributeFollowUpRoundFields
+      }
+    }
+    result {
+      tests {
+        command
+        notRun
+      }
+    }
+    replyDrafts {
+      draftId
+      outcome
+      reason
+      bot
+      prefix
+      send
+      resolve
+      resolveState
+    }
+  }
+}
+
+query ContributeAttemptsMoves($state: ContributeAttemptState, $first: Int) {
+  contributeAttempts(state: $state, first: $first) {
+    attemptId
+    round {
+      ...ContributeFollowUpRoundFields
+      drafted
+    }
+    checkStatus {
+      status
+      note
+    }
+    followUpStep
+  }
+}
+
+query ContributeAttemptMoves($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    needsYou {
+      since
+      signals {
+        kind
+        at
+        detail
+        attemptId
+        round
+        outcome
+      }
+    }
+    followUps {
+      lastEndedAt
+    }
+  }
+}
+
+mutation IgnoreReviewThreads($prId: ID!, $commentIds: [ID!]!, $ignore: Boolean!) {
+  ignoreReviewThreads(prId: $prId, commentIds: $commentIds, ignore: $ignore)
+}
+
+mutation ApproveReply($draftId: ID!, $asComment: Boolean) {
+  approveReply(draftId: $draftId, asComment: $asComment) {
+    ...ContributeReplyDraftFields
+  }
+}
+
+mutation DismissReply($draftId: ID!, $reason: ContributeReplyUserDismissReason!) {
+  dismissReply(draftId: $draftId, reason: $reason) {
+    ...ContributeReplyDraftFields
+  }
+}
+
+# The reply drafts the user can approve now, oldest first.
+query ContributeRepliesWaiting {
+  contributeRepliesWaiting {
+    draftId
+    prId
+    attemptId
+    comment {
+      commentId
+      author
+      path
+      line
+      excerpt
+    }
+    text
+    prefix
+    state
+    posted
+    postedAt
+    url
+    commentUrl
+    body
+    lastError {
+      reason
+      note
+      at
+    }
+    canPostAsComment
+    asComment
+    dismissedReason
+    dismissedAt
+    createdAt
+    updatedAt
+    nameWithOwner
+    prNumber
+    inReview
+  }
+}
+
+# Each waiting reply's plan fields, merged into the waiting replies by id.
+query ContributeRepliesWaitingPlan {
+  contributeRepliesWaiting {
+    draftId
+    postAs
+    batchId
+    waitsForProbe
+    canGoInOneComment
+    heldBack {
+      reason
+      note
+      at
+    }
+    batchRetry
+  }
+}

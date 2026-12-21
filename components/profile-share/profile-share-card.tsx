@@ -4,20 +4,22 @@ import { Mark } from '@/badge/v3/glyphs';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { MARK_LIGHT, MARK_NIGHT, type MarkColors } from '@/badge/v3/schemes';
 import {
-  SHARE_CARD_INNER_WIDTH,
-  SHARE_CARD_WORDS_WIDTH,
   type ShareCard,
   type ShareCardCount,
   type ShareCardFact,
   type ShareCardNumbers,
   type ShareCardTheme,
-  shareCardAddressSize,
   shareCardFactText,
+} from '@/lib/profile-share/share-card';
+import {
+  SHARE_CARD_INNER_WIDTH,
+  SHARE_CARD_WORDS_WIDTH,
+  shareCardAddressSize,
   shareCardFiguresOf,
   shareCardIdentityOf,
   shareCardSecondOf,
   shareCardWordsSize,
-} from '@/lib/profile-share/share-card';
+} from '@/lib/profile-share/share-card-layout';
 import { CARD_COLORS } from '@/lib/social-card/card-parts';
 
 /*

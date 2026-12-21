@@ -4,7 +4,7 @@ import { END_REASONS, ranOutCapOf } from './attempt-format';
 import { contributionMovesOf } from './contribution-moves';
 import { nextStatusOf, noRunWhyOf, roundLeadOf, runStatusOf } from './run-status';
 import { firstStatusOf, NOT_BACK_LINE, stopReasonOf } from './session-status';
-import { bounceOf, settledStepsOf } from './submit-bounce';
+import { bounceOf } from './submit-bounce';
 import {
   attempts,
   decisionAttempts,
@@ -352,19 +352,6 @@ describe('a submit that came back for approval', () => {
     expect(bounceOf(error('error'), 'FORK').title).toBe("Your fork wasn't created");
     expect(bounceOf(error('error'), 'QUEUED').title).toBe("The submit didn't go through");
     expect(bounceOf(error('transient', 'First sentence. Second one.'), 'PUSH').why).toBe('First sentence.');
-  });
-
-  it('settles the steps on one line', () => {
-    expect(
-      settledStepsOf({
-        step: 'PUSH',
-        lastError: error('transient'),
-        steps: [
-          { step: 'FORK', doneAt: '2026-10-28T11:00:00.000Z' },
-          { step: 'SYNC', doneAt: '2026-10-28T11:01:00.000Z' },
-        ],
-      }),
-    ).toBe('Fork ✓ · Sync ✓ · Push ✕ · Oct 28, 11:30 UTC');
   });
 
   it('gives a run whose branch moved no "again": discard, then the next run', () => {

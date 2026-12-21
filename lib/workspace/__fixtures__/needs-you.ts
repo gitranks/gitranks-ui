@@ -415,10 +415,6 @@ export const nextForCheckYours = first({
   }),
   needsYou: prsYours.checkYours.needsYou,
   followUps: prsYours.checkYours.followUps,
-  checkNotes: [
-    { name: 'Fast checks', kind: 'NOT_PR', why: 'It fails on the base branch too.', by: null, round: 2 },
-    { name: 'docs-links', kind: 'SOMEONE_ELSE', why: null, by: 'sam-w', round: null },
-  ],
 });
 
 // ─── Proof from the user's own agent ─────────────────────────────────────────────────────────────────────────────────

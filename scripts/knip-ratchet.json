@@ -412,11 +412,6 @@
       "TileModel"
     ]
   },
-  "lib/workspace/submit-bounce.ts": {
-    "exports": [
-      "settledStepsOf"
-    ]
-  },
   "utils/calculate-tiers/calculate-tiers.ts": {
     "exports": [
       "getTierName"

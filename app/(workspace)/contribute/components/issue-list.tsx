@@ -20,7 +20,7 @@ import type { OpenedIssueKey } from '@/lib/contribute/start-flow';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import type { ContributeSource } from '@/lib/workspace/click-tracking';
-import type { ContributeIssue, ContributeIssuePage, ContributeIssuesFilter } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { issueRowOfContribute } from '@/lib/workspace/issue-row';
 import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
@@ -28,7 +28,7 @@ import type { LimitCounts } from '@/lib/workspace/limit-words';
 import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { IssueStartFacts } from '@/lib/workspace/start-refusals';
-import type { ContributeLanguage } from '@/types/generated/graphql';
+import type { ContributeIssuesFilter, ContributeLanguage } from '@/types/generated/graphql';
 
 const link = 'font-semibold text-link hover:underline';
 /** The issues fetched once, for any list of issues: what a person works on is changed in Settings. */

@@ -7,8 +7,8 @@ import { readInterviewsKey } from '../interviews-read';
 import { INTERVIEWS_MAIN_BUTTON } from '../main-button';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { aboutButtonOf } from '@/lib/interviews/about';
+import type { InterviewsBarFieldsFragment } from '@/lib/interviews/graphql/interviews.generated';
 import { INTERVIEWS_BAR_MINE_PATH } from '@/lib/interviews/paths';
-import type { InterviewsBar } from '@/lib/interviews/types';
 
 /**
  * The one button of How it works: "See the companies", turned in place into "Back to your plans" once the person's
@@ -16,13 +16,13 @@ import type { InterviewsBar } from '@/lib/interviews/types';
  * and a read that fails leaves the button as it was.
  */
 export function AboutButtonLive() {
-  const [bar, setBar] = useState<InterviewsBar | null>(null);
+  const [bar, setBar] = useState<InterviewsBarFieldsFragment | null>(null);
 
   useEffect(() => {
     if (!hasSessionHint(document.cookie)) return;
     let live = true;
     void readInterviewsKey(INTERVIEWS_BAR_MINE_PATH, 'bar').then((read) => {
-      if (live && read && typeof read === 'object') setBar(read as InterviewsBar);
+      if (live && read && typeof read === 'object') setBar(read as InterviewsBarFieldsFragment);
     });
     return () => {
       live = false;

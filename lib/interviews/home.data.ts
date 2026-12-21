@@ -2,9 +2,8 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { InterviewsHomeDocument, type InterviewsHomeFieldsFragment } from './graphql/public.generated';
 import { INTERVIEWS_HOME_TAG } from './paths';
-import { InterviewsHomeDocument } from './public.documents';
-import type { InterviewsHome } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -15,13 +14,13 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  */
 
 /** Interviews home with no company: what a failed read gives. */
-export const EMPTY_INTERVIEWS_HOME: InterviewsHome = { companies: [], positions: [], top: [] };
+export const EMPTY_INTERVIEWS_HOME: InterviewsHomeFieldsFragment = { companies: [], positions: [], top: [] };
 
 /** Interviews home. Hours when it lists a company; minutes for none or a failed read. */
-export async function loadInterviewsHome(): Promise<InterviewsHome> {
+export async function loadInterviewsHome(): Promise<InterviewsHomeFieldsFragment> {
   'use cache';
   cacheTag(INTERVIEWS_HOME_TAG);
-  let home: InterviewsHome | null = null;
+  let home: InterviewsHomeFieldsFragment | null = null;
   try {
     ({ interviewsHome: home } = await graphqlDirect(InterviewsHomeDocument, {}, { source: 'ssr' }));
   } catch {

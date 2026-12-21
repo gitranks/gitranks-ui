@@ -3,19 +3,7 @@ import 'server-only';
 import type { Route } from 'next';
 
 import { learnStartConnectionOf, restartHintOf, startPullRequestPathOf, startYoursOf } from './start-page';
-import {
-  StartPageAttemptDocument,
-  StartPageCurrentDocument,
-  StartPageIssueDocument,
-  StartPageLimitsDocument,
-} from './start-page.documents';
-import type {
-  StartMode,
-  StartPageAttempt,
-  StartPageIssueView,
-  StartPageLimits,
-  StartPageView,
-} from './start-page.types';
+import type { StartMode, StartPageIssueView, StartPageLimits, StartPageView } from './start-page.types';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { RequestSource } from '@/lib/signed-fetch';
@@ -23,6 +11,13 @@ import { effectiveSettingOf } from '@/lib/workspace/access-limits';
 import { loadOwnAgent } from '@/lib/workspace/agent.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import { ContributeOnboardingDocument } from '@/lib/workspace/graphql/setup.generated';
+import {
+  StartPageAttemptDocument,
+  type StartPageAttemptFieldsFragment,
+  StartPageCurrentDocument,
+  StartPageIssueDocument,
+  StartPageLimitsDocument,
+} from '@/lib/workspace/graphql/start-page.generated';
 import { contributeMcpSignIn } from '@/lib/workspace/mcp-sign-in';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
@@ -76,11 +71,12 @@ export async function startPageViewOf(
     start = answered.data;
   } else {
     try {
-      ({ startPageIssue: start } = await graphqlDirect(
+      const { startPageIssue } = await graphqlDirect(
         StartPageIssueDocument,
         { repo, number, mode: mode === 'lesson' ? 'LEARN' : 'FIX' },
         reader,
-      ));
+      );
+      start = { ...startPageIssue, repo: startPageIssue.repo ?? repo, number: startPageIssue.number ?? number };
     } catch (failure) {
       return { ok: false, ...contributeErrorOf(failure) };
     }
@@ -101,7 +97,7 @@ export async function startPageAttemptOf(
   reader: Reader,
   repo: string,
   number: number,
-): Promise<ContributeActionResult<StartPageAttempt | null>> {
+): Promise<ContributeActionResult<StartPageAttemptFieldsFragment | null>> {
   try {
     const { startPageAttempt } = await graphqlDirect(StartPageAttemptDocument, { repo, number }, reader);
     return { ok: true, data: startPageAttempt ?? null };

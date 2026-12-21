@@ -1,5 +1,6 @@
-import type { ContributeIssue, ContributeIssuePage, ContributeIssueStatus } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeIssuePage, LiveStatus } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
+import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { isMaskKey } from '@/lib/workspace/masked-answer';
 
 /** A page of the feed, as the Issues list reads it. */
@@ -16,9 +17,6 @@ export const LIVE_LEAVE_MS = 300;
  * fill reads on while there is a cursor, up to this many pages.
  */
 export const FILL_READS_MAX = 5;
-
-/** Where a shown issue stands: free, the user's own agent is on it, or another contributor took it. */
-export type LiveStatus = 'AVAILABLE' | 'CLAIMED_BY_YOU' | 'TAKEN';
 
 export type LiveRow = {
   issue: ContributeIssue;
@@ -46,10 +44,10 @@ type PollOutcome = 'stop' | undefined;
 export type LiveFeedOptions = {
   items: ContributeIssue[];
   total: number;
-  next: string | null;
+  next?: string | null;
   /** How many rows are shown; below it, while the feed has more, the list is filled from the next issues. */
   limit: number;
-  readStatus: (issueIds: string[]) => Promise<ContributeActionResult<ContributeIssueStatus[] | null>>;
+  readStatus: (issueIds: string[]) => Promise<ContributeActionResult<ContributeIssueStatusFieldsFragment[] | null>>;
   /** The next `first` issues after the cursor; left out, the list is never filled. */
   readMore?: (after: string, first: number) => Promise<ContributeActionResult<ContributeIssuePage | null>>;
   /** Read when a row's time is up: true, it leaves at once, without fading. */
@@ -66,7 +64,7 @@ export type LiveFeed = {
   /** "Show 10 more": `count` more rows shown, read from the next issues when the list holds fewer. */
   grow: (count: number) => Promise<void>;
   /** The statuses read, applied: a taken or claimed row says so, then leaves. */
-  apply: (statuses: ContributeIssueStatus[]) => void;
+  apply: (statuses: ContributeIssueStatusFieldsFragment[]) => void;
   /**
    * A row the user's own action found taken (a Skip refused): it leaves as if it was read so, and is read at once in
    * case it was the user's own agent that took it.
@@ -85,7 +83,7 @@ export type LiveFeed = {
    * A newer read of the page (a refresh, other filters, another cursor): its rows replace the list, keeping what is
    * known of the ones still in it; a row it drops while it says it was taken stays until it has left.
    */
-  reset: (page: { items: ContributeIssue[]; total: number; next: string | null }) => void;
+  reset: (page: { items: ContributeIssue[]; total: number; next?: string | null }) => void;
   /** Starts it again after `stop`: the rows on their way out are sent out again. */
   start: () => void;
   /** Stops it: no timers, and an answer still on its way is dropped. */
@@ -104,7 +102,7 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
   let limit = options.limit;
   let rows: LiveRow[] = options.items.map((issue) => ({ issue, status: 'AVAILABLE', attemptId: null, leaving: false }));
   let total = options.total;
-  let next = options.next;
+  let next = options.next ?? null;
   let snapshot: LiveSnapshot = { rows: rows.slice(0, limit), total, next, more: rows.length > limit || next !== null };
   const settled = new Set<string>();
   const timers = new Set<ReturnType<typeof setTimeout>>();
@@ -159,7 +157,7 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
         const held = new Set(rows.map(({ issue }) => issue.issueId));
         const more = result.data.items.filter(({ issueId }) => !held.has(issueId) && !settled.has(issueId));
         rows = [...rows, ...more.map(fresh)];
-        next = result.data.next;
+        next = result.data.next ?? null;
         emit();
         // A cursor that did not move brings the same page again.
         if (next === after) break;
@@ -199,12 +197,21 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
     });
   };
 
-  const apply = (statuses: ContributeIssueStatus[]) => {
+  const apply = (statuses: ContributeIssueStatusFieldsFragment[]) => {
     if (!active) return;
     let changed = false;
     for (const { issueId, status, attemptId } of statuses ?? []) {
       const row = rows.find((each) => each.issue.issueId === issueId);
-      if (!row || row.leaving || settled.has(issueId) || status === 'AVAILABLE' || status === row.status) continue;
+      if (
+        !row ||
+        !issueId ||
+        status === 'LOOKING' ||
+        row.leaving ||
+        settled.has(issueId) ||
+        status === 'AVAILABLE' ||
+        status === row.status
+      )
+        continue;
       // A claim of the user's own wins over "taken": a refused Skip may have been their own agent.
       if (row.status === 'CLAIMED_BY_YOU') continue;
       const first = row.status === 'AVAILABLE';
@@ -285,7 +292,7 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
       // cursor: a read of the first page again does not shrink it back and read them all again.
       const lastAt = page.items.length ? was.get(page.items[page.items.length - 1].issueId)?.at : undefined;
       const kept =
-        page.next !== null && lastAt !== undefined
+        page.next && lastAt !== undefined
           ? rows
               .slice(lastAt + 1)
               .filter(
@@ -294,7 +301,7 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
           : [];
       rows = [...merged, ...kept];
       total = page.total;
-      next = kept.length ? next : page.next;
+      next = kept.length ? next : (page.next ?? null);
       emit();
       void fill();
     },

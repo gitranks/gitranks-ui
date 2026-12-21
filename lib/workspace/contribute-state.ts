@@ -1,4 +1,5 @@
-import type { ContributeFairUseNotice, ContributeView } from './contribute.types';
+import type { ContributeView } from './contribute.types';
+import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
 import type {
   ContributeCredentialFieldsFragment,
   ContributeSettingsFieldsFragment,
@@ -16,7 +17,7 @@ export type ContributeNotice =
    * Nothing new starts for this account: it can't see or claim issues. `fairUse` when a fair-use rule blocked it, with
    * the block's message (null when it could not be read).
    */
-  | { kind: 'suspended'; fairUse?: { block: ContributeFairUseNotice | null } };
+  | { kind: 'suspended'; fairUse?: { block: ContributeFairUseNoticeFieldsFragment | null } };
 
 /** Contribute is paused for this account by its access level: nothing new starts, no issue is shown. */
 export const isSuspended = (view: ContributeView | null | undefined): boolean =>

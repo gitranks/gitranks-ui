@@ -6,9 +6,10 @@ import { useId, useState } from 'react';
 import { BasisChip } from '@/components/interviews/sources/basis-chip';
 import { SourceList } from '@/components/interviews/sources/source-list';
 import { WrongForm, WrongLink } from '@/components/interviews/sources/wrong-form';
+import type { InterviewSourceFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { aiWordsOf, minutesWordsOf, roundCountWordsOf, thinWordsOf } from '@/lib/interviews/plan';
+import type { InterviewRound } from '@/lib/interviews/plan-page';
 import { readOnOf, sourcesOf, sourcesWordsOf } from '@/lib/interviews/sources';
-import type { InterviewRound, InterviewSource } from '@/lib/interviews/types';
 
 /** How many of a round's sources show before "N more sources". */
 const ROUND_SOURCES_SHOWN = 3;
@@ -25,7 +26,7 @@ export function RoundDetails({
   plan,
 }: {
   round: InterviewRound;
-  sources: readonly InterviewSource[];
+  sources: readonly InterviewSourceFieldsFragment[];
   company: { slug: string; name: string };
   plan: string;
 }) {

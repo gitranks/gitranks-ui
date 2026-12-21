@@ -14,7 +14,7 @@ import {
   MASKED_NOW,
   openAppeal,
 } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { IssuePage } from '@/lib/workspace/masked-issue.types';
+import type { IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.ResizeObserver ??= class {
@@ -53,7 +53,7 @@ afterEach(() => {
 
 const BACK = { href: '/learn/issues' as const, label: 'Issues' };
 const render = (node: ReactNode) => act(async () => root.render(node));
-const screen = (page: IssuePage, props: Partial<IssuePageScreenProps> = {}) =>
+const screen = (page: IssuePageFieldsFragment, props: Partial<IssuePageScreenProps> = {}) =>
   render(
     <IssuePageScreen
       page={page}
@@ -502,7 +502,7 @@ describe('from Contribute, an issue kept for learners', () => {
   /** Kept until 14:30, two and a half hours after the fixtures' clock. */
   const FOR_NOW = { until: '2026-10-28T14:30:00.000Z' };
   const keptLine = () => container.querySelector('[data-kept-line]')?.textContent;
-  const kept = (page: IssuePage, props: Partial<IssuePageScreenProps> = {}) =>
+  const kept = (page: IssuePageFieldsFragment, props: Partial<IssuePageScreenProps> = {}) =>
     screen(page, { from: 'contribute', back: CONTRIBUTE_BACK, ...props });
 
   it('says so in one line in place of the press: no "See the full issue", Enter presses nothing', async () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { interviewsHome, northwindPage, tallgrassPage } from './__fixtures__/companies';
 import { northwindSeniorPlan, tallgrassSrePlan } from './__fixtures__/plans';
+import type { InterviewCompanyRefFieldsFragment } from './graphql/public.generated';
 import {
   cardAddressSizeOf,
   cardNoticeOf,
@@ -22,9 +23,12 @@ import {
   planCardUrlOf,
   planCardVersionOf,
 } from './share-card';
-import type { InterviewCompanyRef } from './types';
 
-const company = (slug: string, logo = true): InterviewCompanyRef => ({ slug, name: slug.toUpperCase(), logo });
+const company = (slug: string, logo = true): InterviewCompanyRefFieldsFragment => ({
+  slug,
+  name: slug.toUpperCase(),
+  logo,
+});
 
 describe("Interviews' pictures: what they say", () => {
   it("names a company's picture and counts its plans and positions, never a zero", () => {
@@ -45,14 +49,14 @@ describe("Interviews' pictures: what they say", () => {
 
   it('writes a round named by its kind with "the", and a company\'s own name for a round as it is', () => {
     const [call, assessment, , , values] = northwindSeniorPlan.rounds;
-    const googleyness = { ...values, kind: 'behavioral', title: 'Googleyness and leadership' };
+    const googleyness = { ...values, kind: 'behavioral' as const, title: 'Googleyness and leadership' };
     expect(planCardLineOf({ rounds: [call, googleyness] })).toBe(
       '2 rounds, from the recruiter call to Googleyness and leadership',
     );
     expect(planCardLineOf({ rounds: [{ ...call, title: 'HR screen' }, assessment] })).toBe(
       '2 rounds, from HR screen to the online assessment',
     );
-    const takeHome = { ...assessment, kind: 'take_home', title: 'Take-home' };
+    const takeHome = { ...assessment, kind: 'take_home' as const, title: 'Take-home' };
     expect(planCardLineOf({ rounds: [takeHome] })).toBe('1 round: the take-home');
   });
 

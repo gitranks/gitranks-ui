@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { FairUseAppealLive } from '@/components/workspace/fair-use-appeal-live';
 import { FairUseMessage } from '@/components/workspace/fair-use-message';
 import { cn } from '@/lib/utils';
-import type { ContributeFairUseNotice } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import {
   CONTRIBUTE_RULES_PATH,
@@ -20,12 +19,13 @@ import {
 } from '@/lib/workspace/fair-use';
 import { answerFairUseNotice } from '@/lib/workspace/fair-use.actions';
 import { dayLabel } from '@/lib/workspace/format';
+import type { ContributeFairUseNoticeFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const LINK = 'font-semibold text-link hover:underline';
 const CARD = 'flex flex-col rounded-xl border bg-card text-card-foreground shadow-sm p-5 sm:p-6';
 
-type Answer = NonNullable<ContributeFairUseNotice['answer']>;
+type Answer = NonNullable<ContributeFairUseNoticeFieldsFragment['answer']>;
 
 /** Why an answer was not sent, in the page's words; the API's own for an answer it refused. */
 function errorOf(result: Extract<ContributeActionResult<unknown>, { ok: false }>): string {
@@ -44,11 +44,11 @@ export function FairUseAnswerScreen({
   notice,
   byEmail = false,
 }: {
-  notice: ContributeFairUseNotice;
+  notice: ContributeFairUseNoticeFieldsFragment;
   /** The user has an address the message went to as well. */
   byEmail?: boolean;
 }) {
-  const [answer, setAnswer] = useState<Answer | null>(notice.answer);
+  const [answer, setAnswer] = useState<Answer | null>(notice.answer ?? null);
   const [editing, setEditing] = useState(!notice.answer);
   const sent = dayLabel(notice.createdAt);
 
@@ -113,7 +113,7 @@ function AnswerForm({
   answer,
   onSent,
 }: {
-  notice: ContributeFairUseNotice;
+  notice: ContributeFairUseNoticeFieldsFragment;
   answer: Answer | null;
   onSent: (answer: Answer) => void;
 }) {
@@ -204,7 +204,7 @@ function SentAnswer({
   answer,
   onChange,
 }: {
-  notice: ContributeFairUseNotice;
+  notice: ContributeFairUseNoticeFieldsFragment;
   answer: Answer;
   onChange: () => void;
 }) {

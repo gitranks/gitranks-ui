@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import type { InterviewsBarFieldsFragment } from './graphql/interviews.generated';
 import {
   INTERVIEWS_ABOUT_PATH,
   INTERVIEWS_HOME_PATH,
@@ -8,7 +9,6 @@ import {
   RESERVED_COMPANY_SLUGS,
   RESERVED_PLAN_SLUGS,
 } from './paths';
-import type { InterviewsBar } from './types';
 
 /*
  * Interviews' bar, as the approved designs draw it: Companies and How it works for everyone; My interviews between
@@ -34,7 +34,7 @@ export const VISITOR_INTERVIEWS_BAR: InterviewsBarView = { tabs: ['companies', '
 export const MINE_INTERVIEWS_BAR: InterviewsBarView = { tabs: ['companies', 'mine', 'about'] };
 
 /** The bar for the API's answer; a visitor's for none (signed out, Interviews closed to them, or a failed read). */
-export function interviewsBarViewOf(read: InterviewsBar | null | undefined): InterviewsBarView {
+export function interviewsBarViewOf(read: InterviewsBarFieldsFragment | null | undefined): InterviewsBarView {
   return read?.mine === true ? MINE_INTERVIEWS_BAR : VISITOR_INTERVIEWS_BAR;
 }
 

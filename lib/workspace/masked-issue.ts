@@ -1,6 +1,10 @@
 import type { Route } from 'next';
 
-import type { IssueHint, IssueLooksToday, IssueNumbers } from './masked-issue.types';
+import type {
+  IssueHintFieldsFragment,
+  IssueLooksTodayFieldsFragment,
+  IssueNumbersFieldsFragment,
+} from './graphql/issue-page.generated';
 import { ISSUE_VIEW_PARAM, learnIssuesPathOf, learnIssuesViewOf } from './path-matchers';
 import { PICK_ISSUE_PATHS } from './paths';
 import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
@@ -46,8 +50,8 @@ export const issueSurfaceOf = (from: IssueLookFrom): IssueSurface =>
 /** What a list of masked issues shows beside its rows: the viewer's full issues today, and the numbers for the window. */
 export type MaskedListReads = {
   /** The viewer's full issues today; null signed out, or when it cannot be read. */
-  looks: IssueLooksToday | null;
-  numbers: Pick<IssueNumbers, 'read' | 'kept'> | null;
+  looks: IssueLooksTodayFieldsFragment | null;
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
 };
 
 /** A list's reads when none were made: no looks line, no numbers. */
@@ -156,7 +160,7 @@ export const projectTierNameOf = (tier: number | null | undefined): string | nul
   tier && tier >= 1 && tier <= REPO_TIER_NAMES.length ? REPO_TIER_NAMES[tier - 1] : null;
 
 /** One hint in words: always a good sign. */
-export function hintTextOf(hint: IssueHint): string {
+export function hintTextOf(hint: IssueHintFieldsFragment): string {
   switch (hint.kind) {
     case 'AGREED':
       return 'A maintainer agreed it should be fixed';
@@ -169,7 +173,8 @@ export function hintTextOf(hint: IssueHint): string {
 }
 
 /** The hints a row shows: the first two the API sends, in its order. */
-export const hintsShownOf = (hints: readonly IssueHint[]): IssueHint[] => hints.slice(0, HINTS_SHOWN);
+export const hintsShownOf = (hints: readonly IssueHintFieldsFragment[]): IssueHintFieldsFragment[] =>
+  hints.slice(0, HINTS_SHOWN);
 
 /** "18.4k stars", "1 star"; null when not known. */
 export function starsTextOf(stars: number | null | undefined): string | null {
@@ -187,7 +192,7 @@ const count = new Intl.NumberFormat('en-US');
  * "You can see 20 full issues a day. 17 left today."; after a fair-use warning, "After a fair-use warning you can see 5
  * full issues a day. 3 left today." Never a zero: with none left, the row's note at the limit.
  */
-export function looksLineOf(looks: IssueLooksToday): string {
+export function looksLineOf(looks: IssueLooksTodayFieldsFragment): string {
   if (looks.left <= 0) return limitNoteOf(looks);
   const day = `${count.format(looks.limit)} full ${looks.limit === 1 ? 'issue' : 'issues'} a day. ${count.format(looks.left)} left today.`;
   return looks.warned ? `After a fair-use warning you can see ${day}` : `You can see ${day}`;
@@ -204,7 +209,7 @@ export const VISITOR_LOOKS_LINE = 'Seeing an issue in full needs a GitHub sign-i
  * The short line above Contribute's list: "12 of 30 full issues left today."; null with none left, where each row's note
  * and the foot's line say so, so no zero is shown.
  */
-export function looksShortLineOf(looks: IssueLooksToday): string | null {
+export function looksShortLineOf(looks: IssueLooksTodayFieldsFragment): string | null {
   if (looks.left <= 0) return null;
   return `${count.format(looks.left)} of ${count.format(looks.limit)} full ${looks.limit === 1 ? 'issue' : 'issues'} left today.`;
 }
@@ -214,7 +219,7 @@ export function looksShortLineOf(looks: IssueLooksToday): string | null {
  * "You can see 20 full issues a day: your GitRanks tier (Skilled) gives 20, and every pull request merged through
  * GitRanks adds 5, up to 100."; after a fair-use warning, "After a fair-use warning you can see 5 full issues a day."
  */
-export function looksTipOf(looks: IssueLooksToday): string {
+export function looksTipOf(looks: IssueLooksTodayFieldsFragment): string {
   const day = `${count.format(looks.limit)} full ${looks.limit === 1 ? 'issue' : 'issues'} a day`;
   if (looks.warned) return `After a fair-use warning you can see ${day}.`;
   const tier = looks.tier ? TIER_NAMES[looks.tier - 1] : null;
@@ -230,11 +235,11 @@ export function looksTipOf(looks: IssueLooksToday): string {
 }
 
 /** The row's note at the day's limit. */
-export const limitNoteOf = (looks: Pick<IssueLooksToday, 'limit'>): string =>
+export const limitNoteOf = (looks: Pick<IssueLooksTodayFieldsFragment, 'limit'>): string =>
   `You have seen ${looks.limit} full ${looks.limit === 1 ? 'issue' : 'issues'} today. More at 00:00 UTC.`;
 
 /** The page's end at the day's limit: its heading and its sentence. */
-export function limitEndOf(looks: IssueLooksToday): { title: string; text: string } {
+export function limitEndOf(looks: IssueLooksTodayFieldsFragment): { title: string; text: string } {
   const title = `You have seen ${looks.limit} full ${looks.limit === 1 ? 'issue' : 'issues'} today`;
   const after = 'You can see more after 00:00 UTC.';
   if (looks.warned) return { title, text: `A fair-use warning holds you at ${looks.limit} a day. ${after}` };
@@ -279,7 +284,10 @@ export const heldMinutesLineOf = (until: string, now: Date): string =>
  * today. It is held for you for 15 minutes, and stays in full on your list after that." Without the day's count, its
  * second sentence alone.
  */
-export function beforePressLineOf(holding: { until: string } | null, looks: IssueLooksToday | null): string {
+export function beforePressLineOf(
+  holding: { until: string } | null,
+  looks: IssueLooksTodayFieldsFragment | null,
+): string {
   const uses = looks && looks.left > 0 ? `Uses 1 of your ${count.format(looks.left)} full issues left today. ` : '';
   return holding
     ? `${uses}Your hold moves here from the issue you hold now; that one stays in full on your list.`
@@ -339,7 +347,7 @@ export const SKIP_REASONS: { reason: IssueOutReason; text: string }[] = [
  * about 1 in 1,000." The share reads "about 1 in 1,000" while it is between 0.05% and 0.2%, else the percent itself.
  * Without numbers (not read yet) it says how issues are chosen without them.
  */
-export function numbersLineOf(numbers: Pick<IssueNumbers, 'read' | 'kept'> | null): string {
+export function numbersLineOf(numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null): string {
   const how = 'Our own rules look first, then two AI models, Jev and Claude.';
   const shareText = keptShareOf(numbers);
   if (!numbers || shareText === null) return `We read open issues and keep very few of them. ${how}`;
@@ -350,7 +358,7 @@ export function numbersLineOf(numbers: Pick<IssueNumbers, 'read' | 'kept'> | nul
  * The share of issues read that were kept, in words: "about 1 in 1,000" while it is between 0.05% and 0.2%, else the
  * percent itself ("0.3%"). Null before anything was read. Every place that words the share uses it, so none disagree.
  */
-export function keptShareOf(numbers: Pick<IssueNumbers, 'read' | 'kept'> | null): string | null {
+export function keptShareOf(numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null): string | null {
   if (!numbers || numbers.read <= 0) return null;
   const share = numbers.kept / numbers.read;
   return share >= 0.0005 && share <= 0.002

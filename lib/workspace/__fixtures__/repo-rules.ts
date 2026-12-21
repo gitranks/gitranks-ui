@@ -1,19 +1,19 @@
+import type { ContributeRepoRules } from '@/lib/workspace/contribute.types';
 import type {
-  ContributeIssueRepoRules,
-  ContributeRepoRules,
-  ContributeRuleSource,
-} from '@/lib/workspace/contribute.types';
+  ContributeIssueRepoRulesFieldsFragment,
+  ContributeRuleSourceFieldsFragment,
+} from '@/lib/workspace/graphql/issues.generated';
 import type {
   ContributeMaintainerConfigFieldsFragment,
   ContributeMaintainerRulesFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
 
 const REPO = 'driftwood-js/driftwood';
-const file = (path: string): ContributeRuleSource => ({
+const file = (path: string): ContributeRuleSourceFieldsFragment => ({
   label: path,
   url: `https://github.com/${REPO}/blob/HEAD/${path}`,
 });
-const PAGE: ContributeRuleSource = {
+const PAGE: ContributeRuleSourceFieldsFragment = {
   label: 'GitRanks maintainers page',
   url: 'https://gitranks.com/contribute/maintainers',
 };
@@ -67,7 +67,7 @@ export const maintainerRules = (
 /** The same rules on the attempt: the quotes, never who set a value, and the limits the attempt runs under. */
 export const attemptRules = (patch: Partial<ContributeRepoRules> = {}): ContributeRepoRules => ({
   manualOnly: true,
-  lines: maintainerRules().lines.map(({ setBy: _, ...line }) => line),
+  lines: maintainerRules().lines.map(({ setBy: _, __typename: _type, ...line }) => line),
   caps: {
     lines: 300,
     files: 10,
@@ -85,7 +85,9 @@ export const attemptNoRules = (): ContributeRepoRules => ({
 });
 
 /** The same rules on an issue card: no quotes. */
-export const issueRules = (patch: Partial<ContributeIssueRepoRules> = {}): ContributeIssueRepoRules => ({
+export const issueRules = (
+  patch: Partial<ContributeIssueRepoRulesFieldsFragment> = {},
+): ContributeIssueRepoRulesFieldsFragment => ({
   manualOnly: true,
   lines: maintainerRules().lines.map(({ kind, text, source }) => ({ kind, text, source })),
   ...patch,

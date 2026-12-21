@@ -1,10 +1,10 @@
 import type {
-  InterviewCompanyCard,
-  InterviewCompanyRef,
-  InterviewPlanCard,
-  InterviewPosition,
-  InterviewsHome,
-} from './types';
+  InterviewCompanyCardFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewPositionFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from './graphql/public.generated';
 import { escapeRegExp } from '@/lib/text/words';
 
 /*
@@ -17,11 +17,14 @@ import { escapeRegExp } from '@/lib/text/words';
 
 /** A tag the search offers: a company or a position. */
 export type HomeTag =
-  | { kind: 'company'; company: InterviewCompanyRef }
-  | { kind: 'position'; position: InterviewPosition };
+  | { kind: 'company'; company: InterviewCompanyRefFieldsFragment }
+  | { kind: 'position'; position: InterviewPositionFieldsFragment };
 
 /** The tags in the field: at most one of each kind. */
-export type HomeChosen = { position: InterviewPosition | null; company: InterviewCompanyRef | null };
+export type HomeChosen = {
+  position: InterviewPositionFieldsFragment | null;
+  company: InterviewCompanyRefFieldsFragment | null;
+};
 
 /** Nothing chosen: the list is the companies. */
 export const NOTHING_CHOSEN: HomeChosen = { position: null, company: null };
@@ -95,11 +98,11 @@ const markedOf = (text: string, query: string): MarkedName => {
 };
 
 /** Whether a company is found by the typed letters: its name, or one of its other names. */
-export const companyMatches = (card: InterviewCompanyCard, query: string): boolean =>
+export const companyMatches = (card: InterviewCompanyCardFieldsFragment, query: string): boolean =>
   [card.company.name, ...card.otherNames].some((name) => wordStartOf(name, query) !== null);
 
 /** The plans of a company the chosen tags keep. */
-const plansKept = (card: InterviewCompanyCard, chosen: HomeChosen): InterviewPlanCard[] =>
+const plansKept = (card: InterviewCompanyCardFieldsFragment, chosen: HomeChosen): InterviewPlanCardFieldsFragment[] =>
   chosen.company && chosen.company.slug !== card.company.slug
     ? []
     : card.plans.filter((plan) => !chosen.position || plan.position.slug === chosen.position.slug);
@@ -116,7 +119,7 @@ const keyOf = (tag: HomeTag) =>
 export const homeTagKeyOf = keyOf;
 
 /** Everything the typed letters find with the tags already chosen, before the list under the field is cut. */
-function homeFoundOf(home: InterviewsHome, q: string, chosen: HomeChosen) {
+function homeFoundOf(home: InterviewsHomeFieldsFragment, q: string, chosen: HomeChosen) {
   const companies = home.companies.flatMap((card): HomeSuggestion[] => {
     if (chosen.company?.slug === card.company.slug || !companyMatches(card, q)) return [];
     const plans = plansKept(card, { ...chosen, company: null }).length;
@@ -149,7 +152,11 @@ export const HOME_POSITIONS_KEPT = 2;
  * positions, eight at the most, with room kept for two positions. A tag with no plan under the chosen ones is not
  * offered, and a tag already chosen is not offered again. Nothing typed offers nothing.
  */
-export function homeSuggestionsOf(home: InterviewsHome, query: string, chosen: HomeChosen): HomeSuggestion[] {
+export function homeSuggestionsOf(
+  home: InterviewsHomeFieldsFragment,
+  query: string,
+  chosen: HomeChosen,
+): HomeSuggestion[] {
   const q = homeQueryOf(query);
   if (!q) return [];
   const { companies, positions } = homeFoundOf(home, q, chosen);
@@ -165,7 +172,7 @@ export function homeSuggestionsOf(home: InterviewsHome, query: string, chosen: H
  * found for the chips when the letters would find something without them, and that the company has no plan yet when
  * they find nothing at all.
  */
-export function homeNothingOf(home: InterviewsHome, query: string, chosen: HomeChosen): string {
+export function homeNothingOf(home: InterviewsHomeFieldsFragment, query: string, chosen: HomeChosen): string {
   const q = homeQueryOf(query);
   const found = homeFoundOf(home, q, NOTHING_CHOSEN);
   if ((chosen.position || chosen.company) && found.companies.length + found.positions.length) {
@@ -177,7 +184,7 @@ export function homeNothingOf(home: InterviewsHome, query: string, chosen: HomeC
 }
 
 /** The plans the chosen tags keep, across companies in the read's order, each company's in its own order. */
-export function homePlansOf(home: InterviewsHome, chosen: HomeChosen): InterviewPlanCard[] {
+export function homePlansOf(home: InterviewsHomeFieldsFragment, chosen: HomeChosen): InterviewPlanCardFieldsFragment[] {
   return home.companies.flatMap((card) => plansKept(card, chosen));
 }
 
@@ -189,7 +196,7 @@ export function homePlansOf(home: InterviewsHome, chosen: HomeChosen): Interview
 export function chooseHomeTag(
   chosen: HomeChosen,
   tag: HomeTag,
-): { open: InterviewCompanyRef | null; chosen: HomeChosen } {
+): { open: InterviewCompanyRefFieldsFragment | null; chosen: HomeChosen } {
   if (tag.kind === 'position') return { open: null, chosen: { ...chosen, position: tag.position } };
   return chosen.position ? { open: null, chosen: { ...chosen, company: tag.company } } : { open: tag.company, chosen };
 }
@@ -200,11 +207,11 @@ export const dropHomeTag = (chosen: HomeChosen, kind: HomeTag['kind']): HomeChos
 
 /** What the list under the field is: the companies, or the plans the chips keep. */
 export type HomeList =
-  | { kind: 'companies'; companies: InterviewCompanyCard[]; hidden: number }
-  | { kind: 'plans'; title: string; plans: InterviewPlanCard[] };
+  | { kind: 'companies'; companies: InterviewCompanyCardFieldsFragment[]; hidden: number }
+  | { kind: 'plans'; title: string; plans: InterviewPlanCardFieldsFragment[] };
 
 /** "a site reliability engineer", "an engineering manager": a position in running text. */
-export function positionInTextOf(position: InterviewPosition): string {
+export function positionInTextOf(position: InterviewPositionFieldsFragment): string {
   const words = lowerFirst(position.name);
   return `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;
 }
@@ -220,7 +227,7 @@ export function lowerFirst(name: string): string {
  * The list the field turns into. Nothing chosen: the companies, the first twelve unless `all`, with how many are
  * hidden. A chip chosen: the plans it keeps, under a title that names the chips.
  */
-export function homeListOf(home: InterviewsHome, chosen: HomeChosen, all = false): HomeList {
+export function homeListOf(home: InterviewsHomeFieldsFragment, chosen: HomeChosen, all = false): HomeList {
   if (!chosen.position && !chosen.company) {
     const companies = all ? home.companies : home.companies.slice(0, HOME_COMPANIES_SHOWN);
     return { kind: 'companies', companies, hidden: home.companies.length - companies.length };
@@ -237,7 +244,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
  * positions the letters find (all of them, past the eight the list shows), or "No company or position". With chips: how many plans they keep, and at how many
  * companies when no company is chosen. Empty with nothing typed and nothing chosen.
  */
-export function homeFieldLineOf(home: InterviewsHome, query: string, chosen: HomeChosen): string {
+export function homeFieldLineOf(home: InterviewsHomeFieldsFragment, query: string, chosen: HomeChosen): string {
   const q = homeQueryOf(query);
   if (q) {
     const found = homeFoundOf(home, q, chosen);
@@ -263,7 +270,7 @@ export function suggestionLineOf(suggestion: HomeSuggestion): string {
 }
 
 /** The position an address keeps (`?position=<slug>`), when the home has it; none otherwise. */
-export function homeChosenOfAddress(home: InterviewsHome, search: string): HomeChosen {
+export function homeChosenOfAddress(home: InterviewsHomeFieldsFragment, search: string): HomeChosen {
   const slug = new URLSearchParams(search).get(HOME_POSITION_QUERY);
   const position = slug ? (home.positions.find((one) => one.slug === slug) ?? null) : null;
   return { position, company: null };

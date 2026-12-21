@@ -2,13 +2,13 @@ import { HomeFacts, HomeIntro, HomeQuestionsSection, HomeSteps } from './home-la
 import { MineFoot, OtherPlans, PlanBox } from './home-mine';
 import { HomeSearch } from './home-search';
 import { INTERVIEWS_COLUMN } from '@/components/interviews/column';
+import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import type { InterviewsHomeView as View } from '@/lib/interviews/home';
-import type { InterviewsHome } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 export type InterviewsHomeViewProps = {
   /** The companies, in the read's order, each with its plans. */
-  home: InterviewsHome;
+  home: InterviewsHomeFieldsFragment;
   view: View;
   /**
    * The person's side is being read: in a browser that holds a session the page stays hidden in its place until it

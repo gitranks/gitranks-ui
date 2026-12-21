@@ -1,8 +1,12 @@
 import type { Route } from 'next';
 
+import type {
+  InterviewItemMineFieldsFragment,
+  InterviewNextFieldsFragment,
+  InterviewPlanMineFieldsFragment,
+} from './graphql/mine.generated';
 import {
   interviewCompanyPath,
-  interviewLessonPath,
   interviewPlanPath,
   interviewProjectPath,
   interviewRoundPath,
@@ -14,20 +18,14 @@ import {
   countWordsOf,
   itemsMineOf,
   lessonItemsMineOf,
+  planLessonHrefOf,
   roundLessonsOf,
   roundMineOf,
   roundSizeWordsOf,
   shortDayOf,
 } from './plan';
+import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
 import { hereOf, type RoundLineMark, roundLineOf } from './round-line';
-import type {
-  InterviewItem,
-  InterviewItemMine,
-  InterviewNext,
-  InterviewPlanMine,
-  InterviewPlanPage,
-  InterviewRound,
-} from './types';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /*
@@ -116,15 +114,16 @@ export const NEXT_FINISHED_NOTE =
 export const roundOfPart = (plan: Pick<InterviewPlanPage, 'rounds'>, key: string): InterviewRound | null =>
   plan.rounds.find((round) => round.items.some((item) => item.key === key)) ?? null;
 
-/** A lesson of a part, opened inside the plan. */
-const lessonHref = (plan: InterviewPlanPage, lesson: string) =>
-  interviewLessonPath(lesson, plan.company.slug, plan.slug);
-
 /** "Round 3 of 5", "Round 2", as the line's caption and the head say a round. */
 const roundOfWords = (number: number, count: number) => (count > 0 ? `Round ${number} of ${count}` : `Round ${number}`);
 
 /** The head: what was done, how much, and where the person is now. */
-function headOf(plan: InterviewPlanPage, next: InterviewNext, round: InterviewRound | null, after: string): NextHead {
+function headOf(
+  plan: InterviewPlanPage,
+  next: InterviewNextFieldsFragment,
+  round: InterviewRound | null,
+  after: string,
+): NextHead {
   const { done, mine } = next;
   // After a project the head says it is built: a project holds no lessons.
   const project = done.kind === 'part' && isProjectKey(after);
@@ -165,7 +164,7 @@ function headOf(plan: InterviewPlanPage, next: InterviewNext, round: InterviewRo
 }
 
 /** The next thing: the next part's lessons, the next round when a round was just done, or the end of the plan. */
-function nextThingOf(plan: InterviewPlanPage, next: InterviewNext): NextThing | null {
+function nextThingOf(plan: InterviewPlanPage, next: InterviewNextFieldsFragment): NextThing | null {
   const { done, mine } = next;
   if (done.kind === 'plan' || mine.state === 'finished') {
     return {
@@ -225,14 +224,14 @@ function nextThingOf(plan: InterviewPlanPage, next: InterviewNext): NextThing | 
 }
 
 /** How far the person is in a part: "8 learned" once done, "3 of 8 learned" started, "8 lessons" to come. */
-function partWordsOf(lessons: number, own: InterviewItemMine | undefined): string | null {
+function partWordsOf(lessons: number, own: InterviewItemMineFieldsFragment | undefined): string | null {
   if (own && own.of > 0 && own.done >= own.of) return `${own.of} learned`;
   if (own && own.done > 0) return `${own.done} of ${own.of} learned`;
   return countWordsOf(lessons, 'lesson', 'lessons');
 }
 
 /** The lessons of a round the person learned, and of all; a project holds no lessons. */
-function roundCountsOf(mine: InterviewPlanMine, number: number): { done: number; of: number } {
+function roundCountsOf(mine: InterviewPlanMineFieldsFragment, number: number): { done: number; of: number } {
   const items = lessonItemsMineOf(roundMineOf(mine, number)?.items ?? []);
   return {
     done: items.reduce((sum, item) => sum + item.done, 0),
@@ -241,7 +240,7 @@ function roundCountsOf(mine: InterviewPlanMine, number: number): { done: number;
 }
 
 /** A round's panel: what was done in a finished round, the parts of any other, each of which can be started. */
-function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: InterviewRound): RoundPanel {
+function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMineFieldsFragment, round: InterviewRound): RoundPanel {
   const owns = itemsMineOf(mine);
   const state = roundMineOf(mine, round.number)?.state;
   const counts = roundCountsOf(mine, round.number);
@@ -271,7 +270,7 @@ function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: Interv
         name: item.group.name,
         words: partWordsOf(item.lessons, own),
         done,
-        href: lessonHref(plan, (!done && own?.next) || item.first),
+        href: planLessonHrefOf(plan, (!done && own?.next) || item.first),
       },
     ];
   });
@@ -291,7 +290,11 @@ function projectsWordsOf(round: Pick<InterviewRound, 'items'>): string | null {
 }
 
 /** A round on the phone's list: "6 learned" once done, "you are here", "8 of 16 learned" started, "8 lessons" to come. */
-function phoneRoundOf(plan: InterviewPlanPage, mine: InterviewPlanMine, round: InterviewRound): PhoneRound {
+function phoneRoundOf(
+  plan: InterviewPlanPage,
+  mine: InterviewPlanMineFieldsFragment,
+  round: InterviewRound,
+): PhoneRound {
   const here = hereOf(mine) === round.number;
   const state = roundMineOf(mine, round.number)?.state;
   const counts = roundCountsOf(mine, round.number);
@@ -320,7 +323,7 @@ function stripWordsOf(parts: readonly boolean[]): NextStrip['words'] {
 }
 
 /** The phone strip's words for the part just done: "11 of 11 learned", "11 lessons" with none learned (never a zero). */
-function stripPartWordsOf(item: InterviewItem, own: InterviewItemMine | undefined): NextStrip['words'] {
+function stripPartWordsOf(item: InterviewItem, own: InterviewItemMineFieldsFragment | undefined): NextStrip['words'] {
   // A project is built or not, with its size in steps.
   if (item.type === 'project') {
     const built = !!own && own.of > 0 && own.done >= own.of;
@@ -336,7 +339,7 @@ function stripPartWordsOf(item: InterviewItem, own: InterviewItemMine | undefine
 function stripPartOf(
   round: InterviewRound | undefined,
   after: string,
-  owns: ReadonlyMap<string, InterviewItemMine>,
+  owns: ReadonlyMap<string, InterviewItemMineFieldsFragment>,
 ): NextStrip['part'] {
   const item = round?.items.find((one) => one.key === after);
   if (!item) return null;
@@ -348,7 +351,7 @@ function stripPartOf(
  * The connecting screen for the person, after the part `after` (its key): `next` is their read. The round of that
  * part names the strip; with no round holding it, the round the person is in, else the first.
  */
-export function nextScreenOf(plan: InterviewPlanPage, next: InterviewNext, after: string): NextScreen {
+export function nextScreenOf(plan: InterviewPlanPage, next: InterviewNextFieldsFragment, after: string): NextScreen {
   const { mine } = next;
   const here = hereOf(mine);
   const round =

@@ -1,6 +1,9 @@
 import { coursesInterviewsOf } from '@/components/learn/interviews-gate/courses-interviews';
 import { forCourses } from '@/lib/interviews/__fixtures__/learn';
-import type { InterviewCompanyRef, InterviewsForCourses } from '@/lib/interviews/types';
+import type {
+  InterviewCompanyRefFieldsFragment,
+  InterviewsForCoursesFieldsFragment,
+} from '@/lib/interviews/graphql/public.generated';
 import type { LearnCourseCard } from '@/lib/learn/course.types';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 
@@ -47,7 +50,7 @@ export const coursesInterviews = coursesInterviewsOf(forCourses, sectionCards) a
 export const twoCompaniesNoSection: CoursesInterviews = { ...coursesInterviews, section: [] };
 
 /** A made-up company of the hundred: "Company 7", `company-7`. */
-const companyAt = (n: number): InterviewCompanyRef => ({
+const companyAt = (n: number): InterviewCompanyRefFieldsFragment => ({
   slug: `company-${n}`,
   name: `Company ${n}`,
   logo: n % 2 === 0,
@@ -63,7 +66,7 @@ const companyCourseAt = (n: number): LearnCourseCard => ({
 
 /** A hundred companies, each with its own course; the top five are 3, 1, 4, 5 and 9, and the API lists 1 to 100. */
 const hundred = Array.from({ length: 100 }, (_, index) => index + 1);
-export const hundredForCourses: InterviewsForCourses = {
+export const hundredForCourses: InterviewsForCoursesFieldsFragment = {
   top: [3, 1, 4, 5, 9].map(companyAt),
   companies: hundred.map((n) => ({
     company: companyAt(n),

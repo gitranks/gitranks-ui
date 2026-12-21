@@ -1,13 +1,13 @@
 import type {
-  InterviewCompanyCard,
-  InterviewCompanyPage,
-  InterviewCompanyRef,
-  InterviewFact,
-  InterviewPlanCard,
-  InterviewPosition,
-  InterviewSource,
-  InterviewsHome,
-} from '../types';
+  InterviewCompanyCardFieldsFragment,
+  InterviewCompanyPageFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+  InterviewFactFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewPositionFieldsFragment,
+  InterviewSourceFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from '../graphql/public.generated';
 
 /*
  * Two made-up companies, so no spec or page reads as a fact about a real one. Northwind is the full case: three
@@ -21,21 +21,30 @@ export const INTERVIEWS_FIXTURE_NOW = '2026-11-27T12:00:00.000Z';
 /** The day both companies' facts were last checked. */
 export const CHECKED_AT = '2026-11-26';
 
-export const northwind: InterviewCompanyRef = { slug: 'northwind', name: 'Northwind', logo: true };
-export const tallgrass: InterviewCompanyRef = { slug: 'tallgrass', name: 'Tallgrass', logo: false };
+export const northwind: InterviewCompanyRefFieldsFragment = { slug: 'northwind', name: 'Northwind', logo: true };
+export const tallgrass: InterviewCompanyRefFieldsFragment = { slug: 'tallgrass', name: 'Tallgrass', logo: false };
 
-export const softwareEngineer: InterviewPosition = { slug: 'software-engineer', name: 'Software engineer' };
-export const siteReliabilityEngineer: InterviewPosition = {
+export const softwareEngineer: InterviewPositionFieldsFragment = {
+  slug: 'software-engineer',
+  name: 'Software engineer',
+};
+export const siteReliabilityEngineer: InterviewPositionFieldsFragment = {
   slug: 'site-reliability-engineer',
   name: 'Site reliability engineer',
 };
-export const engineeringManager: InterviewPosition = { slug: 'engineering-manager', name: 'Engineering manager' };
+export const engineeringManager: InterviewPositionFieldsFragment = {
+  slug: 'engineering-manager',
+  name: 'Engineering manager',
+};
 
-const source = (fields: Omit<InterviewSource, 'readAt' | 'says' | 'how' | 'title'> & Partial<InterviewSource>) =>
-  ({ readAt: CHECKED_AT, says: null, how: 'fetched', title: null, ...fields }) satisfies InterviewSource;
+const source = (
+  fields: Omit<InterviewSourceFieldsFragment, 'readAt' | 'says' | 'how' | 'title'> &
+    Partial<InterviewSourceFieldsFragment>,
+) =>
+  ({ readAt: CHECKED_AT, says: null, how: 'fetched', title: null, ...fields }) satisfies InterviewSourceFieldsFragment;
 
 /** Northwind's sources: its own pages, a handbook, two candidates' reports from two sites, a guide, news, a listing. */
-export const northwindSources: InterviewSource[] = [
+export const northwindSources: InterviewSourceFieldsFragment[] = [
   source({
     id: 'o1',
     url: 'https://careers.northwind.example/interviews',
@@ -107,7 +116,7 @@ export const northwindSources: InterviewSource[] = [
 ];
 
 /** Tallgrass's sources: one page of its own, one candidate's report and a guide read through search results. */
-export const tallgrassSources: InterviewSource[] = [
+export const tallgrassSources: InterviewSourceFieldsFragment[] = [
   source({
     id: 't1',
     url: 'https://careers.tallgrass.example/working-here',
@@ -137,7 +146,7 @@ export const tallgrassSources: InterviewSource[] = [
 ];
 
 /** What is true for every interview at Northwind, in the order its page lists it. */
-export const northwindProcess: InterviewFact[] = [
+export const northwindProcess: InterviewFactFieldsFragment[] = [
   {
     key: 'process/ai-in-interviews',
     name: 'Help from AI',
@@ -173,7 +182,7 @@ export const northwindProcess: InterviewFact[] = [
 ];
 
 /** What Northwind looks for: its values, joined across positions. */
-export const northwindValues: InterviewFact[] = [
+export const northwindValues: InterviewFactFieldsFragment[] = [
   {
     key: 'values/ownership',
     name: 'Ownership',
@@ -193,7 +202,7 @@ export const northwindValues: InterviewFact[] = [
 ];
 
 /** How long Northwind's process takes, from its levels' timelines. */
-export const northwindTimeline: InterviewFact = {
+export const northwindTimeline: InterviewFactFieldsFragment = {
   key: 'timeline',
   name: 'How long it takes',
   value: '4 to 8 weeks',
@@ -202,7 +211,7 @@ export const northwindTimeline: InterviewFact = {
   sources: ['r1', 'r2'],
 };
 
-const card = (fields: InterviewPlanCard) => fields;
+const card = (fields: InterviewPlanCardFieldsFragment) => fields;
 
 export const northwindEntrySoftwareEngineerCard = card({
   company: northwind,
@@ -289,7 +298,7 @@ export const northwindEngineeringManagerCard = card({
 });
 
 /** Every plan of Northwind, by position and then by level. */
-export const northwindPlanCards: InterviewPlanCard[] = [
+export const northwindPlanCards: InterviewPlanCardFieldsFragment[] = [
   northwindEntrySoftwareEngineerCard,
   northwindMidSoftwareEngineerCard,
   northwindSeniorSoftwareEngineerCard,
@@ -313,7 +322,7 @@ export const tallgrassSreCard = card({
 });
 
 /** Northwind's page: the full case. */
-export const northwindPage: InterviewCompanyPage = {
+export const northwindPage: InterviewCompanyPageFieldsFragment = {
   company: northwind,
   line: 'How Northwind interviews engineers, and a plan to prepare for each position.',
   checkedAt: CHECKED_AT,
@@ -343,7 +352,7 @@ export const northwindPage: InterviewCompanyPage = {
 };
 
 /** Tallgrass's page: the small case. */
-export const tallgrassPage: InterviewCompanyPage = {
+export const tallgrassPage: InterviewCompanyPageFieldsFragment = {
   company: tallgrass,
   line: 'How Tallgrass interviews engineers, and a plan to prepare for each position.',
   checkedAt: CHECKED_AT,
@@ -369,14 +378,14 @@ export const tallgrassPage: InterviewCompanyPage = {
   disagreements: null,
 };
 
-export const northwindCard: InterviewCompanyCard = {
+export const northwindCard: InterviewCompanyCardFieldsFragment = {
   company: northwind,
   otherNames: ['Northwind Labs'],
   positions: [softwareEngineer, siteReliabilityEngineer, engineeringManager],
   plans: northwindPlanCards,
 };
 
-export const tallgrassCard: InterviewCompanyCard = {
+export const tallgrassCard: InterviewCompanyCardFieldsFragment = {
   company: tallgrass,
   otherNames: [],
   positions: [siteReliabilityEngineer],
@@ -384,7 +393,7 @@ export const tallgrassCard: InterviewCompanyCard = {
 };
 
 /** Interviews home: both companies, the most plans first. */
-export const interviewsHome: InterviewsHome = {
+export const interviewsHome: InterviewsHomeFieldsFragment = {
   companies: [northwindCard, tallgrassCard],
   positions: [softwareEngineer, siteReliabilityEngineer, engineeringManager],
   top: [northwind, tallgrass],

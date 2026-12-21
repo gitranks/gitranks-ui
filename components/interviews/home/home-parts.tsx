@@ -3,10 +3,14 @@ import type { Route } from 'next';
 import Link from 'next/link';
 
 import { CompanyLogo } from '@/components/interviews/company-logo';
+import type {
+  InterviewCompanyCardFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+} from '@/lib/interviews/graphql/public.generated';
 import { plansCountOf, positionsLineOf, ROUND_MARK_LOOK } from '@/lib/interviews/home';
 import { interviewCompanyPath } from '@/lib/interviews/paths';
-import type { InterviewCompanyCard, InterviewCompanyRef, InterviewRoundState } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
+import type { InterviewRoundState } from '@/types/generated/graphql';
 
 /*
  * The parts Interviews home draws in more than one place: the companies as cards, plans as rows, and a plan's rounds
@@ -22,7 +26,7 @@ export const TEXT_LINK = 'font-medium text-link hover:underline';
 export function CompanyCards({
   companies,
   mine,
-}: Readonly<{ companies: readonly InterviewCompanyCard[]; mine?: ReadonlySet<string> }>) {
+}: Readonly<{ companies: readonly InterviewCompanyCardFieldsFragment[]; mine?: ReadonlySet<string> }>) {
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2" data-interviews-companies="">
       {companies.map((card) => (
@@ -57,7 +61,13 @@ export function CompanyCards({
 }
 
 /** One plan as a row: the company, the plan's name, a short line on the right; the whole row is the link. */
-export type PlanRowLine = { key: string; company: InterviewCompanyRef; name: string; right: string; href: Route };
+export type PlanRowLine = {
+  key: string;
+  company: InterviewCompanyRefFieldsFragment;
+  name: string;
+  right: string;
+  href: Route;
+};
 
 /** Plans as rows in one box. */
 export function PlanRows({ rows, label }: Readonly<{ rows: readonly PlanRowLine[]; label?: string }>) {

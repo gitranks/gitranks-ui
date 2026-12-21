@@ -14,6 +14,7 @@ import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/pla
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
 import { cn } from '@/lib/utils';
 import { SIZES } from '@/lib/workspace/format';
+import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { settingsPathOf, startPath } from '@/lib/workspace/paths';
 import { startPromptOf } from '@/lib/workspace/start/prompt';
 import {
@@ -25,12 +26,7 @@ import {
   startPullRequestPathOf,
   startStepsOpen,
 } from '@/lib/workspace/start/start-page';
-import type {
-  LearnStartConnection,
-  StartMode,
-  StartPageAttempt,
-  StartPageIssueView,
-} from '@/lib/workspace/start/start-page.types';
+import type { LearnStartConnection, StartMode, StartPageIssueView } from '@/lib/workspace/start/start-page.types';
 import { startRefusalOf } from '@/lib/workspace/start-refusals';
 import type { ContributeIssueSize } from '@/types/generated/graphql';
 
@@ -141,7 +137,7 @@ function FixMessage({
   href,
   back,
 }: {
-  attempt: StartPageAttempt;
+  attempt: StartPageAttemptFieldsFragment;
   /** Its pull request's page. */
   href: Route;
   back: { href: Route; label: string };
@@ -187,7 +183,7 @@ export type StartPageScreenProps = {
   /** Step 1's connect steps, while no agent has called. */
   connect: ReactNode;
   /** Lesson mode: the viewer's Fix attempt on the issue, worded in step 3. */
-  fix: StartPageAttempt | null;
+  fix: StartPageAttemptFieldsFragment | null;
   /** Lesson mode: the restart sentence under the prompt. */
   restartHint?: boolean;
   /** 30 minutes of the page shown and nothing from the agent. */

@@ -1,5 +1,5 @@
+import type { InterviewsHomeFieldsFragment } from './graphql/public.generated';
 import { INTERVIEWS_HOME_MARKDOWN_PATH, interviewCompanyMarkdownPath, interviewPlanMarkdownPath } from './paths';
-import type { InterviewsHome } from './types';
 import { absoluteUrl } from '@/lib/seo/site';
 
 /** One entry of the site's AI Catalog (SEP-2127): what it is, its media type, and where it is. */
@@ -13,7 +13,7 @@ const MARKDOWN = 'text/markdown';
  * of its plans, in the home's order, each by its copy. Listed only once Interviews is open to everyone (the route
  * decides); nothing of a person.
  */
-export function interviewsAiCatalogEntriesOf(home: Pick<InterviewsHome, 'companies'>): AiCatalogEntry[] {
+export function interviewsAiCatalogEntriesOf(home: Pick<InterviewsHomeFieldsFragment, 'companies'>): AiCatalogEntry[] {
   const companies = home.companies.filter((card) => card.company?.slug && card.plans.length > 0);
   return [
     { identifier: 'urn:air:gitranks.com:interviews', type: MARKDOWN, url: absoluteUrl(INTERVIEWS_HOME_MARKDOWN_PATH) },

@@ -6,12 +6,7 @@ import { keyedPageOf, nodeIdsOf } from '@/lib/contribute/masked-feed';
 import { ADD_INPUT_MAX, FEEDBACK_MAX } from '@/lib/contribute/set-format';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { accountEmailFor, run } from '@/lib/workspace/action-run';
-import { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument } from '@/lib/workspace/contribute.documents';
-import type {
-  ContributeIssuePage,
-  ContributeIssueStatus,
-  ContributeIssuesFilter,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import {
   type ContributeActionResult,
   type ContributeSetActionResult,
@@ -19,6 +14,11 @@ import {
 } from '@/lib/workspace/errors';
 import { KINDS, LANGUAGES, SIZES } from '@/lib/workspace/format';
 import { SendContributeFeedbackDocument } from '@/lib/workspace/graphql/activity.generated';
+import {
+  ContributeIssueStatusDocument,
+  type ContributeIssueStatusFieldsFragment,
+  ContributeIssuesMaskedDocument,
+} from '@/lib/workspace/graphql/issues.generated';
 import {
   type ContributePreferencesFieldsFragment,
   SetPreferencesDocument,
@@ -37,6 +37,7 @@ import {
 import type {
   ContributeFeedbackContextInput,
   ContributeFeedbackTopic,
+  ContributeIssuesFilter,
   ContributePreferencesInput,
   ContributeSetFallback,
   ContributeSetList,
@@ -63,14 +64,14 @@ export async function savePreferences(
  */
 export async function readIssueStatuses(
   issueIds: string[],
-): Promise<ContributeActionResult<ContributeIssueStatus[] | null>> {
+): Promise<ContributeActionResult<ContributeIssueStatusFieldsFragment[] | null>> {
   // A masked row keyed by its mask id has no node id to ask about.
   const ids = nodeIdsOf((Array.isArray(issueIds) ? issueIds : []).filter((id) => typeof id === 'string' && id)).slice(
     0,
     ISSUE_STATUS_IDS_MAX,
   );
   if (!ids.length) return { ok: true, data: [] };
-  return run(ContributeIssueStatusDocument, { issueIds: ids }, (data) => data.contributeIssueStatus);
+  return run(ContributeIssueStatusDocument, { issueIds: ids }, (data) => data.contributeIssueStatus ?? null);
 }
 
 export type IssuesPageInput = { filter?: ContributeIssuesFilter; after: string; first: number };

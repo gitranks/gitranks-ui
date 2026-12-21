@@ -9,10 +9,6 @@ import type {
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeGoNoGo,
-  ContributeIssue,
-  ContributeIssuePageAnswer,
-  ContributeIssueStatus,
-  ContributeIssuesFilter,
   ContributeNeedsYou,
   ContributeOwnAgentFields,
   ContributeProof,
@@ -30,7 +26,6 @@ import type {
 import * as agentGql from './graphql/agent.generated';
 import * as attemptGql from './graphql/attempt.generated';
 import * as followUpsGql from './graphql/follow-ups.generated';
-import * as issuesGql from './graphql/issues.generated';
 import * as proofGql from './graphql/proof.generated';
 import type { ContributeConventionsFields, ContributePrFixKind } from './pr-conventions';
 import type { ContributeAttemptMode, ContributeAttemptState, ContributePrSignalKind } from '@/types/generated/graphql';
@@ -72,11 +67,6 @@ export const ContributeAttemptHoldDocument = doc<
   { id: string }
 >(attemptGql.ContributeAttemptHoldDocument);
 
-export const ContributeIssuesMaskedDocument = doc<
-  { contributeIssues: ContributeIssuePageAnswer | null },
-  { first?: number; after?: string; filter?: ContributeIssuesFilter }
->(issuesGql.ContributeIssuesMaskedDocument);
-
 export const ContributeAttemptRepoRulesDocument = doc<
   { contributeAttempt: { attemptId: string; repoRules: ContributeRepoRules | null } | null },
   { id: string }
@@ -98,11 +88,6 @@ export type CheckNotesRead = Pick<ContributeAttemptDetail, 'attemptId' | 'checkN
 export const ContributeAttemptCheckNotesDocument = doc<{ contributeAttempt: CheckNotesRead | null }, { id: string }>(
   attemptGql.ContributeAttemptCheckNotesDocument,
 );
-
-export const ContributeIssueStatusDocument = doc<
-  { contributeIssueStatus: ContributeIssueStatus[] | null },
-  { issueIds: string[] }
->(issuesGql.ContributeIssueStatusDocument);
 
 export const ContributeAttemptsDocument = doc<
   { contributeAttempts: ContributeAttempt[] | null },
@@ -302,10 +287,6 @@ export const RetryAttemptDocument = doc<{ retryAttempt: ContributeAttempt }, { i
 
 export const DiscardAttemptDocument = doc<{ discardAttempt: ContributeAttempt }, { id: string }>(
   attemptGql.DiscardAttemptDocument,
-);
-
-export const IssuesForProfileDocument = doc<{ issuesForProfile: ContributeIssue[] | null }, { login: string }>(
-  issuesGql.IssuesForProfileDocument,
 );
 
 export const ContributeRepliesWaitingDocument = doc<{ contributeRepliesWaiting: ContributeReplyWaiting[] | null }>(

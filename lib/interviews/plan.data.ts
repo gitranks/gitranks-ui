@@ -2,9 +2,9 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { InterviewPlanDocument } from './graphql/public.generated';
 import { interviewCompanyTag, interviewPlanTag, isInterviewCompanySlug, isInterviewPlanSlug } from './paths';
-import { InterviewPlanDocument } from './public.documents';
-import type { InterviewPlanPage } from './types';
+import { type InterviewPlanPage, interviewPlanPageOf } from './plan-page';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /**
@@ -21,11 +21,12 @@ export async function loadInterviewPlan(company: string, plan: string): Promise<
   }
   let page: InterviewPlanPage | null = null;
   try {
-    ({ interviewPlan: page } = await graphqlDirect(InterviewPlanDocument, { company, plan }, { source: 'ssr' }));
+    const { interviewPlan } = await graphqlDirect(InterviewPlanDocument, { company, plan }, { source: 'ssr' });
+    page = interviewPlan ? interviewPlanPageOf(interviewPlan) : null;
   } catch {
     page = null;
   }
   if (page) cacheLife('hours');
   else cacheLife('minutes');
-  return page ?? null;
+  return page;
 }

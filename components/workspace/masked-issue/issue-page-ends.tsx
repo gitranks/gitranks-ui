@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { WhyHiddenDialog } from '@/components/workspace/masked-issue/why-hidden';
+import type { IssueNumbersFieldsFragment, IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import { type IssueStarted, startedLineOf } from '@/lib/workspace/issue-page-learn';
 import { limitEndOf } from '@/lib/workspace/masked-issue';
-import type { IssueNumbers, IssuePage } from '@/lib/workspace/masked-issue.types';
 import type { IssuePageState } from '@/types/generated/graphql';
 
 /**
@@ -16,9 +16,9 @@ import type { IssuePageState } from '@/types/generated/graphql';
 
 /** What an end reads of the page. */
 export type EndProps = {
-  page: IssuePage;
+  page: IssuePageFieldsFragment;
   back: { href: Route; label: string };
-  numbers: Pick<IssueNumbers, 'read' | 'kept'> | null;
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   now: Date;
   pressing?: boolean;
   onSee?: () => void;

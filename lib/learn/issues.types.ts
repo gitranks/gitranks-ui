@@ -1,4 +1,4 @@
-import type { FullIssue, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 /*
  * Issues: one list of real open issues, each masked with the lesson it uses or teaches. The switches ("For
@@ -18,8 +18,8 @@ export type LearnIssueLesson = { slug: string; title: string; course: string; co
 
 /** A row of Learn's list: the masked issue with its lesson and why; `full` only on a row whose project the viewer named. */
 export type IssuesRow = {
-  issue: MaskedIssue;
-  full: FullIssue | null;
+  issue: MaskedIssueFieldsFragment;
+  full: FullIssueFieldsFragment | null;
   lesson: LearnIssueLesson | null;
   why: LearnIssueWhy;
   learnOnly: boolean;

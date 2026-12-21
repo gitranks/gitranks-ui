@@ -1,9 +1,9 @@
+import type { ContributeIssue, ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import type {
-  ContributeIssue,
-  ContributeIssueAnswer,
-  ContributeIssuePage,
-  ContributeIssuePageAnswer,
-} from '@/lib/workspace/contribute.types';
+  ContributeFeedIssueFieldsFragment,
+  ContributeIssueFieldsFragment,
+  ContributeIssuesMaskedQuery,
+} from '@/lib/workspace/graphql/issues.generated';
 import { isMaskKey, maskKeyOf } from '@/lib/workspace/masked-answer';
 
 /**
@@ -11,8 +11,8 @@ import { isMaskKey, maskKeyOf } from '@/lib/workspace/masked-answer';
  * a node id, and keeps nothing that names its issue, whatever the API sent: no node ids, project, number, link, title,
  * labels, reason or repo rules.
  */
-export function keyedIssueOf(issue: ContributeIssueAnswer): ContributeIssue {
-  if (!issue.masked?.id) return issue as ContributeIssue;
+export function keyedIssueOf(issue: ContributeFeedIssueFieldsFragment): ContributeIssue {
+  if (!issue.masked?.id) return namedIssueOf(issue);
   return {
     ...issue,
     issueId: maskKeyOf(issue.masked.id),
@@ -27,8 +27,20 @@ export function keyedIssueOf(issue: ContributeIssueAnswer): ContributeIssue {
   };
 }
 
+/** A named issue: the API answers every field that names it, so none is empty; a masked one goes through `keyedIssueOf`. */
+export const namedIssueOf = <T extends ContributeIssueFieldsFragment>(issue: T) => ({
+  ...issue,
+  issueId: issue.issueId ?? '',
+  repositoryId: issue.repositoryId ?? '',
+  nameWithOwner: issue.nameWithOwner ?? '',
+  number: issue.number ?? 0,
+  url: issue.url ?? '',
+  labels: issue.labels ?? [],
+  why: issue.why ?? '',
+});
+
 /** A page of the feed with every row keyed, and its masked rows stripped. */
-export function keyedPageOf(page: ContributeIssuePageAnswer | null | undefined): ContributeIssuePage | null {
+export function keyedPageOf(page: ContributeIssuesMaskedQuery['contributeIssues']): ContributeIssuePage | null {
   return page ? { ...page, items: page.items.map(keyedIssueOf) } : null;
 }
 

@@ -1,7 +1,7 @@
 import 'server-only';
 
+import { ReportInterviewFactDocument } from './graphql/mine.generated';
 import { type InterviewsActionResult, interviewsErrorOf, invalidInterviewsAction } from './interviews-action';
-import { ReportInterviewFactDocument } from './mine.documents';
 import { isInterviewCompanySlug, isInterviewPlanSlug } from './paths';
 import { reportNoteOf } from './report';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

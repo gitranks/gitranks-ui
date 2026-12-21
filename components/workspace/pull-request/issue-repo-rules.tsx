@@ -4,7 +4,7 @@ import { useContext } from 'react';
 
 import { RuleSource, RulesOpen } from './repo-rules';
 import { cn } from '@/lib/utils';
-import type { ContributeIssueRepoRules } from '@/lib/workspace/contribute.types';
+import type { ContributeIssueRepoRulesFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { rulesSummaryOf } from '@/lib/workspace/repo-rules';
 
 /**
@@ -15,7 +15,7 @@ export function IssueRepoRules({
   rules,
   className,
 }: {
-  rules: ContributeIssueRepoRules | null | undefined;
+  rules: ContributeIssueRepoRulesFieldsFragment | null | undefined;
   className?: string;
 }) {
   const open = useContext(RulesOpen);

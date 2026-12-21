@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { countWordsOf, type RoundMark, roundMarksOf, roundOfWordsOf } from '@/lib/interviews/company';
+import type { InterviewPlanRowFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { interviewPlanPath, isProjectKey, rowNextPathOf } from '@/lib/interviews/paths';
-import type { InterviewPlanRow } from '@/lib/interviews/types';
 
 /** How each round's mark is drawn: passed, the one the person is in, still to come. */
 const MARK_STYLE: Record<RoundMark, { background: string; boxShadow: string }> = {
@@ -13,7 +13,7 @@ const MARK_STYLE: Record<RoundMark, { background: string; boxShadow: string }> =
 };
 
 /** The plan's rounds as a row of marks, the one the person is in outlined. They only mirror the words beside them. */
-function RoundMarks({ row }: Readonly<{ row: InterviewPlanRow }>) {
+function RoundMarks({ row }: Readonly<{ row: InterviewPlanRowFieldsFragment }>) {
   const marks = roundMarksOf(row);
   if (!marks.length) return null;
   return (
@@ -29,7 +29,7 @@ function RoundMarks({ row }: Readonly<{ row: InterviewPlanRow }>) {
  * The box on top of a company's page for a person with a plan in progress there: the plan worked on last, where they
  * stand, the next thing and one button to go on with it, and that their plans are private.
  */
-export function CompanyBox({ row }: Readonly<{ row: InterviewPlanRow }>) {
+export function CompanyBox({ row }: Readonly<{ row: InterviewPlanRowFieldsFragment }>) {
   const { plan, next } = row;
   const company = plan.company.slug;
   const planHref = interviewPlanPath(company, plan.slug);

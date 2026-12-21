@@ -5,6 +5,13 @@ import type {
   ContributeMcpTokenFieldsFragment,
   ContributePathsFieldsFragment,
 } from './graphql/agent.generated';
+import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
+import type {
+  ContributeFeedIssueFieldsFragment,
+  ContributeIssueFieldsFragment,
+  ContributeIssueRepoRulesFieldsFragment,
+  ContributeIssuesMaskedQuery,
+} from './graphql/issues.generated';
 import type {
   ContributeAutopilotNoticeQuery,
   ContributeAutopilotQuery,
@@ -17,8 +24,6 @@ import type {
   ContributeSidesFieldsFragment,
   ContributeSignsQuery,
 } from './graphql/setup.generated';
-import type { MaskedAnswer } from './masked-answer';
-import type { MaskedIssue } from './masked-issue.types';
 import type {
   ContributeConventionsFields,
   ContributePrConventionIssue,
@@ -36,11 +41,7 @@ import type {
   ContributeCheckStatus,
   ContributeChecksState,
   ContributeCheckVerdictWhose,
-  ContributeFairUseNoticeKind,
-  ContributeFairUseRule,
-  ContributeIssueKind,
-  ContributeIssueSize,
-  ContributeLanguage,
+  ContributeIssueStatusValue,
   ContributeModel,
   ContributeOpenedBy,
   ContributeProofOutcome,
@@ -53,7 +54,6 @@ import type {
   ContributeReplyDismissReason,
   ContributeReplyPostAs,
   ContributeReplyState,
-  ContributeRepoRuleKind,
   ContributeResolveState,
   ContributeRetryKind,
   ContributeReviewDecision,
@@ -115,100 +115,31 @@ export type Contributor = Omit<ContributorFieldsFragment, 'autopilot'> & {
   limits?: ContributeLimitsFieldsFragment;
 } & Partial<Omit<ContributorRead<ContributeOnboardingQuery> & ContributorRead<ContributeSignsQuery>, '__typename'>>;
 
-export type ContributeIssuesFilter = {
-  languages?: ContributeLanguage[];
-  kinds?: ContributeIssueKind[];
-  maxSize?: ContributeIssueSize;
-};
-
-export type ContributeIssue = {
-  issueId: string;
-  repositoryId: string;
-  nameWithOwner: string;
-  number: number;
-  url: string;
-  title: string | null;
-  labels: string[];
-  /** A label keeps it for first-time contributors (first-timers-only, newcomers). The feed asks it: needs the API that sends it. */
-  forNewcomers?: boolean;
-  language: ContributeLanguage | null;
-  kind: ContributeIssueKind | null;
-  size: ContributeIssueSize | null;
-  score: number;
-  rank: number;
-  why: string;
-  /**
-   * 0: from the user's own list (and every issue in the "All issues" mode), 1: an other issue shown after it, when the
-   * list has nothing (more) ready. Read by the feed alone; issues read elsewhere leave it out.
-   */
-  tier?: number;
-  /** Its repo's rules for AI contributions, in our words; null when not known, absent from an older API (read on its own). */
-  repoRules?: ContributeIssueRepoRules | null;
-  /** The issue with its details hidden, shown in their place; null for an issue the person named. */
-  masked?: MaskedIssue | null;
-  /** The issue page's id (`/my/issues/<maskId>`), named or masked; null for an issue with no page. */
-  maskId?: string | null;
-};
-
-/** An issue of the feed as the API answers it: a masked one may leave the fields that name it null. */
-export type ContributeIssueAnswer = MaskedAnswer<
-  ContributeIssue,
-  'issueId' | 'repositoryId' | 'nameWithOwner' | 'number' | 'url' | 'title' | 'labels' | 'why'
->;
-
-/** A page of the feed as the API answers it, before its masked rows are stripped (`keyedPageOf`). */
-export type ContributeIssuePageAnswer = Omit<ContributeIssuePage, 'items'> & { items: ContributeIssueAnswer[] };
-
-export type ContributeIssuePage = {
-  items: ContributeIssue[];
-  /** The next page's cursor; null on the last page. */
-  next: string | null;
-  total: number;
-  computedAt: string | null;
-};
-
-/** A pull request a fair-use notice names: `owner/name#number` and its page on GitHub. */
-export type ContributeFairUsePr = { name: string; url: string };
+/** The fields that name an issue: the API leaves them null on a masked one. */
+type NamingField = 'issueId' | 'repositoryId' | 'nameWithOwner' | 'number' | 'url' | 'labels' | 'why';
 
 /**
- * A message from GitRanks about how the user uses Contribute, as the API words it: `text` is the whole message, filled
- * (its pull requests by name; "tell us here" and "answer here" mean its answer page).
+ * An issue as the lists hold it (`keyedIssueOf`): its naming fields filled, empty on a masked row. The fields the feed
+ * alone asks are left out elsewhere.
  */
-export type ContributeFairUseNotice = {
-  id: string;
-  kind: ContributeFairUseNoticeKind;
-  rule: ContributeFairUseRule;
-  /** 1 a note (or an email), 2 the list cut (or 5 full issues a day), 3 the block (or access closed). */
-  phase: number;
-  text: string;
-  vars: { prs?: ContributeFairUsePr[] | null; n?: number | null; k?: number | null };
-  /** The answers to pick from; none for steps 2 and 3. */
-  choices: { id: string; label: string }[];
-  createdAt: string;
-  dismissedAt: string | null;
-  /** The user's answer; a second one replaces the first. */
-  answer: { choice: string | null; text: string; at: string } | null;
-};
+export type ContributeIssue = Omit<ContributeIssueFieldsFragment, NamingField> & {
+  [Field in NamingField]: NonNullable<ContributeIssueFieldsFragment[Field]>;
+} & Partial<Omit<ContributeFeedIssueFieldsFragment, keyof ContributeIssueFieldsFragment>>;
 
-/** What the top of Contribute shows about fair use. */
-export type ContributeFairUseNotices = {
-  /** The Terms banner, until the user closes it: its words, the link's words and where it goes. */
-  rulesBanner: { text: string; linkText: string; path: string } | null;
-  /** The open notices (neither closed nor answered), newest first. */
-  notices: ContributeFairUseNotice[];
-  /** The block's notice while the account is blocked by a rule, closed or not. */
-  block: ContributeFairUseNotice | null;
-};
+/**
+ * Where a shown issue stands: free, the user's own agent is on it, or another contributor took it. One the user's own
+ * look holds (`LOOKING`) is still theirs to start: free, to them.
+ */
+export type LiveStatus = Exclude<ContributeIssueStatusValue, 'LOOKING'>;
 
-/** Where a shown issue stands now: still free, taken by the user's own agent, or by another contributor. */
-export type ContributeIssueStatusValue = 'AVAILABLE' | 'CLAIMED_BY_YOU' | 'TAKEN';
+/** A page of the feed as the lists hold it. */
+export type ContributeIssuePage = Omit<
+  NonNullable<ContributeIssuesMaskedQuery['contributeIssues']>,
+  'items' | '__typename'
+> & { items: ContributeIssue[] };
 
-export type ContributeIssueStatus = {
-  issueId: string;
-  status: ContributeIssueStatusValue;
-  /** The user's attempt on it, with `CLAIMED_BY_YOU`; null otherwise. */
-  attemptId: string | null;
-};
+/** A pull request a fair-use notice names: `owner/name#number` and its page on GitHub. */
+export type ContributeFairUsePr = NonNullable<ContributeFairUseNoticeFieldsFragment['vars']['prs']>[number];
 
 /**
  * What the Contribute pages render from. `grant` comes from a field the API may not answer yet: `undefined` is "not
@@ -227,7 +158,7 @@ export type ContributeView = {
    * The block's message while a fair-use rule blocks the account (the limits' reason `FAIR_USE`): null when it could not
    * be read, left out otherwise.
    */
-  fairUseBlock?: ContributeFairUseNotice | null;
+  fairUseBlock?: ContributeFairUseNoticeFieldsFragment | null;
 };
 
 /** A connection of the user's own agent; `kind` and `clientWhere` are left out while the API does not answer them. */
@@ -915,22 +846,8 @@ export type ContributeProofBrief = {
 
 // ─── A repository's rules for AI contributions (the attempt, the issue cards, "Your repos") ─────────────────────────
 
-/** Where a rule comes from: the repository's file on GitHub, or the GitRanks maintainers page. */
-export type ContributeRuleSource = { label: string; url: string };
-
 /** One of a repository's rules, in our words, as an issue card shows it: never its quote or who set it. */
-export type ContributeIssueRepoRule = {
-  kind: ContributeRepoRuleKind;
-  text: string;
-  source?: ContributeRuleSource | null;
-};
-
-export type ContributeIssueRepoRules = {
-  /** Empty when the repository sets none. */
-  lines: ContributeIssueRepoRule[];
-  /** A person reviews and submits every pull request there: autopilot never does. */
-  manualOnly: boolean;
-};
+export type ContributeIssueRepoRule = ContributeIssueRepoRulesFieldsFragment['lines'][number];
 
 /** One of a repository's rules, with its own words for it (null when it wrote none). */
 export type ContributeRepoRule = ContributeIssueRepoRule & { quote?: string | null };

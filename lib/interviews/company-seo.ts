@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 
+import type { InterviewCompanyPageFieldsFragment } from './graphql/public.generated';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from './interviews-parts';
 import { interviewCompanyMarkdownPath, interviewCompanyPath } from './paths';
 import { companyCardTitleOf, companyCardUrlOf } from './share-card';
 import { withInterviewsPreview } from './share-seo';
-import type { InterviewCompanyPage } from './types';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
 /** Never indexed. */
@@ -15,7 +15,9 @@ const NOINDEX: Metadata['robots'] = { index: false, follow: false };
  * with the notice, its own address, its share picture and its Markdown copy. Not indexed while Interviews is not open
  * to everyone.
  */
-export function interviewCompanyMetadata(page: Pick<InterviewCompanyPage, 'company' | 'line' | 'positions'>): Metadata {
+export function interviewCompanyMetadata(
+  page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'line' | 'positions'>,
+): Metadata {
   const { name, slug } = page.company;
   const metadata = withInterviewsPreview(
     pageMetadata({

@@ -5,8 +5,9 @@ import { ISSUES_PAGE_SIZE } from './live-issues';
 import { keyedPageOf } from './masked-feed';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeIssuesMaskedDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributeIssuePage, ContributeIssuesFilter } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
+import { ContributeIssuesMaskedDocument } from '@/lib/workspace/graphql/issues.generated';
+import type { ContributeIssuesFilter } from '@/types/generated/graphql';
 
 /**
  * The first page of issues for the signed-in user, each with its masked form and its repo's rules; `undefined` when the

@@ -13,7 +13,6 @@
   "components/learn/home/learn-home-view.tsx": 525,
   "components/learn/settings/learn-email-rows.tsx": 520,
   "components/package-follow/follow-dialog.tsx": 531,
-  "components/workspace/pr-parts/rounds-list.tsx": 615,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
@@ -21,6 +20,5 @@
   "lib/profile-share/share-card.ts": 510,
   "lib/workspace/contribute.data.ts": 906,
   "lib/workspace/contribute.documents.ts": 761,
-  "lib/workspace/contribute.types.ts": 1786,
-  "lib/workspace/pull-request-page.ts": 838
+  "lib/workspace/contribute.types.ts": 1786
 }

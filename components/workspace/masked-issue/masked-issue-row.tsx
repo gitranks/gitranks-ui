@@ -12,7 +12,7 @@ import {
   MaskedIssueFacts,
   type MaskedIssueLesson,
 } from '@/components/workspace/masked-issue/facts';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import type {
   FullIssueFieldsFragment,
@@ -26,7 +26,7 @@ import {
   SKIP_REASONS,
   starsTextOf,
   TAKEN_NOTE,
-} from '@/lib/workspace/masked-issue';
+} from '@/lib/workspace/issue/masked-issue';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**

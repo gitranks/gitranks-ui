@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
-import type { FlaggedFiles } from '../flagged-files';
-import { LIST_PLACE } from '../pull-request-list';
+import type { FlaggedFiles } from '@/lib/workspace/pull-request/flagged-files';
+import { LIST_PLACE } from '@/lib/workspace/pull-request/pull-request-list';
 import type {
   LearnIssueLesson,
   PullRequestApproval,
@@ -12,7 +12,7 @@ import type {
   PullRequestPage,
   PullRequestRound,
   PullRequestRoundAsk,
-} from '../pull-request-page.types';
+} from '@/lib/workspace/pull-request/pull-request-page.types';
 import type { PullRequestBox } from '@/types/generated/graphql';
 
 /** The catalogue's clock: 28 Oct 2026, 12:00 UTC. */

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/learn/issues' }));
 const masked = vi.hoisted(() => ({ lookAtIssue: vi.fn(), signInToSeeIssue: vi.fn(), skipMaskedIssue: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => masked);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => masked);
 const { readMoreLearnFixes, signIn } = vi.hoisted(() => ({ readMoreLearnFixes: vi.fn(), signIn: vi.fn() }));
 vi.mock('@/lib/learn/issues.actions', () => ({ readMoreLearnFixes, setLearnIssuesEmailAction: vi.fn() }));
 vi.mock('next-auth/react', () => ({ signIn }));

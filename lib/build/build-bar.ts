@@ -10,7 +10,7 @@ import {
   isBuildPath,
   RESERVED_PROJECT_SLUGS,
 } from './paths';
-import { buildOpensPage } from '@/lib/workspace/settings-bar';
+import { buildOpensPage } from '@/lib/workspace/settings/settings-bar';
 
 /*
  * Build's bar, as the approved designs draw it: Home and Projects for everyone; My builds and Settings for a person

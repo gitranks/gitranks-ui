@@ -3,16 +3,16 @@
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Panel } from '@/components/workspace/primitives';
+import { Panel } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
-import { hidePrNote } from '@/lib/workspace/attempts.actions';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel } from '@/lib/workspace/format';
 import type {
   ContributePrNoteFieldsFragment,
   ContributePrNotesFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import { likeLabelOf, ROLE_WORDS } from '@/lib/workspace/pr-feedback';
+import { hidePrNote } from '@/lib/workspace/pull-request/attempts.actions';
+import { likeLabelOf, ROLE_WORDS } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** One note: their word (from maintainers and collaborators alone), then who, their role, when and what they liked. */
 function Note({

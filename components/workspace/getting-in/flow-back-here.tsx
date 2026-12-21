@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { type ReactNode, Suspense } from 'react';
 
 import { FlowBack } from './flow-frame';
-import { flowWayBackOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { flowWayBackOf, withFlowWayBack } from '@/lib/workspace/getting-in/flow-way-back';
 
 function FlowBackWithWayBack({ href, children }: { href: Route; children: ReactNode }) {
   const issue = flowWayBackOf(useSearchParams());

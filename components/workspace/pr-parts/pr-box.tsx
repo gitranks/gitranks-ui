@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { type ReactNode, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { CopyButton } from '@/components/workspace/copy-button';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { MoreWaiting, moreWaitingOf, useRowFocus } from '@/components/workspace/pr-parts/more-waiting';
 import { PullRequestProgressBlock } from '@/components/workspace/pr-parts/pr-progress';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import { cn } from '@/lib/utils';
-import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
+import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
 import {
   agentOf,
   type BoxAction,
@@ -20,12 +20,12 @@ import {
   boxOf,
   OUTCOME_WORDS,
   openingStepOf,
-} from '@/lib/workspace/pull-request-box';
-import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
-import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
-import { progressTitleOf } from '@/lib/workspace/pull-request-progress';
-import { boxRoundOf } from '@/lib/workspace/pull-request-rounds';
+} from '@/lib/workspace/pull-request/pull-request-box';
+import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { progressTitleOf } from '@/lib/workspace/pull-request/pull-request-progress';
+import { boxRoundOf } from '@/lib/workspace/pull-request/pull-request-rounds';
 import type { PullRequestOutcome } from '@/types/generated/graphql';
 
 /** What the box's buttons do: the page sends each press to the API. */

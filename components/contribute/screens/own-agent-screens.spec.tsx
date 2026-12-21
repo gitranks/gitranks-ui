@@ -9,13 +9,13 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
-vi.mock('@/lib/workspace/attempt.data', () => ({
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({
   loadAttempt: vi.fn(),
   loadAttempts: vi.fn(),
   loadRepliesWaiting: vi.fn(),
@@ -25,7 +25,7 @@ const { OwnAgentBlock, OWN_AGENT_SAFETY } = await import('@/components/workspace
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
 const { OwnAgentConnectScreen, ConnectScreen } = await import('@/components/workspace/agent/connect-view');
 const { NOW, views, contributor } = await import('@/lib/workspace/__fixtures__/contribute-views');
-const { contributeNoticesOf } = await import('@/lib/workspace/contribute-state');
+const { contributeNoticesOf } = await import('@/lib/workspace/setup/contribute-state');
 const { MCP_SETUPS, exportLineOf } = await import('@/lib/workspace/mcp/token');
 const { MCP_URL } = await import('@/lib/workspace/mcp/clients');
 

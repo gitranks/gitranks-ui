@@ -5,7 +5,7 @@ import type { FixCardRead } from '@/lib/learn/fix-share.data';
 import { fixCardUrlOf, hasFixCard } from '@/lib/learn/fix-share-card';
 import type { LearnFixCardFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { drawSocialCard } from '@/lib/social-card/social-card';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**
  * How a drawn picture is kept: as the fix's page and its Markdown copy are (a minute in a browser, two in a shared

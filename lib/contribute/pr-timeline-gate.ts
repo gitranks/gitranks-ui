@@ -2,8 +2,8 @@ import type { Route } from 'next';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { PrTimelineByAttemptDocument, PrTimelineDocument } from '@/lib/workspace/graphql/pr-timeline.generated';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelineFallbackPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelineFallbackPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * A pull request timeline's gate, asked by the proxy before anything renders: the page streams, so its own notFound()

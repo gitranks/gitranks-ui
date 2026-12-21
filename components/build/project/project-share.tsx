@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CopyButton } from '@/components/workspace/copy-button';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import {
   buildShareUrlOf,
   GITHUB_NEW_REPOSITORY,

@@ -1,10 +1,10 @@
 import { ProofMoveCard } from './proof-card';
 import { SessionActionsProvider } from './session-actions';
 import type { ContributeAttemptDetail, ContributeReplyWaiting, ContributeView } from '@/lib/workspace/contribute.types';
-import { contributionMovesOf } from '@/lib/workspace/contribution-moves';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
 import type { ContributePrNotesFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
-import { orgAccessOf } from '@/lib/workspace/org-access';
-import { PROOF_ANCHOR } from '@/lib/workspace/pull-request-page';
+import { PROOF_ANCHOR } from '@/lib/workspace/pull-request/pull-request-page';
+import { contributionMovesOf } from '@/lib/workspace/session/contribution-moves';
 
 /**
  * A bot asks for proof that the fix works: today's proof card, under the box, with every step it has (connect the

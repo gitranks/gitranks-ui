@@ -17,7 +17,7 @@ import {
   prRound,
   prRoundReady,
 } from '@/lib/workspace/__fixtures__/pull-request';
-import type { PullRequestRound } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestRound } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 

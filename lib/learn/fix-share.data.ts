@@ -5,8 +5,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { LearnFixCardDocument, type LearnFixCardFieldsFragment } from './graphql/fix-page.generated';
 import { learnFixTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
+import { prTimelineTagOf } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** A fix as its picture reads it: null when its page is not public; `failed` when the API could not be read. */
 export type FixCardRead = { fix: LearnFixCardFieldsFragment | null; failed: boolean };

@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useLiveActivity } from '@/components/workspace/agent/agent-runs';
-import { Action, type ActionMarkers, Eyebrow, HomeBox, Text, Title } from '@/components/workspace/home-box';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
+import { Action, type ActionMarkers, Eyebrow, HomeBox, Text, Title } from '@/components/workspace/ui/home-box';
 import { type HomeBoxes, type HomeBoxesRead, type HomeBoxWords, homeBoxesOf } from '@/lib/contribute/home-boxes';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';

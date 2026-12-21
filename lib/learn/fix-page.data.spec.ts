@@ -12,7 +12,7 @@ const m = vi.hoisted(() => ({
 vi.mock('next/cache', () => ({ cacheTag: m.cacheTag, cacheLife: m.cacheLife }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect: m.graphqlDirect }));
 vi.mock('./issues.data', () => ({ fixesCached: m.fixesCached }));
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
 
 const { FIX_SITEMAP_PAGES, loadFixMarks, loadFixPage, loadMergedFixKeys, NO_FIX_MARKS } = await import(
   './fix-page.data'

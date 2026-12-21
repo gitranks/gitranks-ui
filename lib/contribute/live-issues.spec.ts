@@ -5,7 +5,7 @@ import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import type { ContributeIssue, ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
-import { skipOutcomeOf } from '@/lib/workspace/issue-row';
+import { skipOutcomeOf } from '@/lib/workspace/issue/issue-row';
 
 type StatusRead = ContributeActionResult<ContributeIssueStatusFieldsFragment[] | null>;
 

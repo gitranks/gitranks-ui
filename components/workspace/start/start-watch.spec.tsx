@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn(), 
 const actions = vi.hoisted(() => ({ readStartPageIssue: vi.fn(), readStartPageAttempt: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => actions);
 const settings = vi.hoisted(() => ({ saveContributeSettings: vi.fn() }));
-vi.mock('@/lib/workspace/key-settings.actions', () => settings);
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => settings);
 const tracker = vi.hoisted(() => ({ reportLearnEvent: vi.fn(), reportContributeConnect: vi.fn() }));
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
 // Step 1's connect steps, as a button that says the agent has called.
@@ -36,7 +36,7 @@ vi.mock('@/components/workspace/agent/agent-connect', () => ({
 
 const { StartPageBody } = await import('./start-page-body');
 const { clearChangesWake, emitContributeChanges, fastChangesHeld, setChangesWake } = await import(
-  '@/lib/workspace/changes-bus'
+  '@/lib/workspace/shell/changes-bus'
 );
 const { START_FALLBACK_ASK_MS, START_WAIT_FOR_MS } = await import('@/lib/workspace/start/start-watch');
 const { fixAttemptOf, lessonAttempt, START_REF, startPageViewOf, startViewOf, startViews } = await import(

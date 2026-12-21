@@ -11,7 +11,7 @@ import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
 import { MaskedIssueRow } from '@/components/workspace/masked-issue/masked-issue-row';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { loadIssues } from '@/lib/contribute/contribute.data';
 import {
   type FirstIssueState,
@@ -23,16 +23,16 @@ import { loadFlowProfileLanguages } from '@/lib/contribute/start-flow.data';
 import { startWaysOf, startWaysReadOf } from '@/lib/contribute/start-ways';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
-import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
-import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
 import { hasContributeSign } from '@/lib/workspace/gate';
-import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/getting-in.data';
-import { limitReachedOf } from '@/lib/workspace/limit-words';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
+import { flowWayBackOf } from '@/lib/workspace/getting-in/flow-way-back';
+import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/getting-in/getting-in.data';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { claudeKeyOf, isSuspended } from '@/lib/workspace/setup/contribute-state';
+import { limitReachedOf } from '@/lib/workspace/start/limit-words';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 
 export const metadata: Metadata = { title: 'Your first issue' };

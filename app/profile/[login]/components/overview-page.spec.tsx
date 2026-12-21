@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),

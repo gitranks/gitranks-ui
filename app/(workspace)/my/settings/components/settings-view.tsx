@@ -14,12 +14,12 @@ import {
 } from '@/components/learn/settings/learn-email-rows';
 import { LearnPreferencesGroup } from '@/components/learn/settings/learn-preferences-group';
 import { SkillsPrivacyGroup } from '@/components/skills/skills-privacy-group';
-import { PageTitle } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { DeleteDataSection } from '@/components/workspace/settings/delete-data-section';
 import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
-import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';
+import { PageTitle } from '@/components/workspace/ui/primitives';
 import { viewerLogin } from '@/lib/auth/viewer';
 import type { BuildSettingsFieldsFragment } from '@/lib/build/graphql/settings.generated';
 import { loadBuildSettings } from '@/lib/build/settings.data';
@@ -34,20 +34,24 @@ import {
 } from '@/lib/learn/settings.data';
 import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
-import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
+import { autopilotOnOf } from '@/lib/workspace/agent/hosted-level';
 import { audienceOf } from '@/lib/workspace/audience';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
-import { emailHintOf } from '@/lib/workspace/email-settings';
-import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import { grantRefusalOf } from '@/lib/workspace/grant/grant-refusal';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
-import { autopilotOnOf } from '@/lib/workspace/hosted-level';
 import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { loadContributeEmailSettings, loadContributeSet } from '@/lib/workspace/settings.data';
-import { FROM_BUILD, LAST_BAR_COOKIE, lastBarOf, type ProductBar, settingsBarOf } from '@/lib/workspace/settings-bar';
+import { openPrsOverrideOf } from '@/lib/workspace/settings/access-limits';
+import { emailHintOf } from '@/lib/workspace/settings/email-settings';
+import { loadContributeEmailSettings, loadContributeSet } from '@/lib/workspace/settings/settings.data';
+import {
+  FROM_BUILD,
+  LAST_BAR_COOKIE,
+  lastBarOf,
+  type ProductBar,
+  settingsBarOf,
+} from '@/lib/workspace/settings/settings-bar';
 import {
   agentSummaryOf,
   attemptsSummaryOf,
@@ -55,8 +59,10 @@ import {
   grantSummaryOf,
   openPrsSummaryOf,
   prSizeSummaryOf,
-} from '@/lib/workspace/settings-summary';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+} from '@/lib/workspace/settings/settings-summary';
+import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
 /** Reads the user for a Settings page: a 404 to someone Contribute is not open to, Contribute's home before signing up. */

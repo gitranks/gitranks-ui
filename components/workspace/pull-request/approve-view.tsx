@@ -9,12 +9,12 @@ import {
   type ApproveScreenProps,
   type ApproveSend,
 } from '@/components/workspace/pr-parts/approve-screen';
-import { useGrantGithub } from '@/components/workspace/use-grant-github';
-import { sendBackToAgent } from '@/lib/workspace/attempts.actions';
+import { useGrantGithub } from '@/components/workspace/setup/use-grant-github';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
-import { RESUME_PARAM, savePendingApproval, tabStoreOf, takePendingApproval } from '@/lib/workspace/grant-resume';
-import { requestKeyOf } from '@/lib/workspace/one-comment';
-import { sendPullRequestAction, setAttemptFileLeftOutAction } from '@/lib/workspace/pull-request.actions';
+import { RESUME_PARAM, savePendingApproval, tabStoreOf, takePendingApproval } from '@/lib/workspace/grant/grant-resume';
+import { sendBackToAgent } from '@/lib/workspace/pull-request/attempts.actions';
+import { sendPullRequestAction, setAttemptFileLeftOutAction } from '@/lib/workspace/pull-request/pull-request.actions';
+import { requestKeyOf } from '@/lib/workspace/session/one-comment';
 import type { PullRequestRef } from '@/types/generated/graphql';
 
 /**

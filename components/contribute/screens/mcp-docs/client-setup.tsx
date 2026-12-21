@@ -1,5 +1,5 @@
-import { CodeBlock } from '@/components/workspace/code-block';
-import { InstallButton } from '@/components/workspace/install-button';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { InstallButton } from '@/components/workspace/ui/install-button';
 import {
   MCP_DOC_PLUGINS,
   MCP_DOC_SIGN_INS,
@@ -8,8 +8,8 @@ import {
   type McpDocSignIn,
   OR_INSTALL_THE_PLUGIN,
 } from '@/lib/contribute/mcp-docs';
+import { mcpInstallLinkOf } from '@/lib/workspace/mcp/mcp-install-links';
 import { USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
-import { mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 
 /**
  * One way to add GitRanks to a client: what to do, its lines, Windows' where they differ, then the line under them.

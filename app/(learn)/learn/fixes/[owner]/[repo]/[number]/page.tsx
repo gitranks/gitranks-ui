@@ -18,9 +18,9 @@ import { LEARN_ABOUT_PATH } from '@/lib/learn/learn-path';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { fixTitleOf, learnFixJsonLd, learnFixMetadata } from '@/lib/learn/seo/fix';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import { NO_PR, publicPrTimeline } from '@/lib/workspace/pr-timeline.data';
-import { fixBylineOf, fixChangeOf, fixStatePillOf } from '@/lib/workspace/pr-timeline-made';
-import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { NO_PR, publicPrTimeline } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import { fixBylineOf, fixChangeOf, fixStatePillOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 /**
  * The public page of a fix, "Learn from it": one cached page for everyone, read with no session. The proxy

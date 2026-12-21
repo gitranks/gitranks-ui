@@ -35,7 +35,7 @@ import {
   REPORT_REASONS,
   reportErrorsOf,
   textOrNull,
-} from '@/lib/workspace/pr-feedback';
+} from '@/lib/workspace/pull-request/pr-feedback';
 import type { ContributeHelpedLike, ContributePrAction, ContributeReportReason } from '@/types/generated/graphql';
 
 /** The API changes at most this many repositories a call; a larger choice goes in turns. */

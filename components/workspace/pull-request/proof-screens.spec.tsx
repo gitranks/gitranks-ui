@@ -9,13 +9,13 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/attempts.actions', () => ({}));
-vi.mock('@/lib/workspace/replies.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
-vi.mock('@/lib/workspace/proof.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempts.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/replies.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/proof.actions', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
-vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({ loadAttempt: vi.fn() }));
 const { ProofPreview } = await import('./proof-preview');
 const { ProofSection } = await import('./proof-section');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');

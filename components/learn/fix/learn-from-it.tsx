@@ -21,9 +21,9 @@ import {
 import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { learnFixMarksPath } from '@/lib/learn/mine-paths';
 import { cn } from '@/lib/utils';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import { NO_MASKED_READS } from '@/lib/workspace/masked-issue';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
+import { NO_MASKED_READS } from '@/lib/workspace/issue/masked-issue';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * "Learn from it" under the issue card: the walkthrough's card and the lesson's, side by side, then the

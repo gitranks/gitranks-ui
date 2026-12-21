@@ -1,16 +1,9 @@
+import { dayHeadingOf, factsOf, fullDateOf, milestoneWordsOf, stateWordOf, timeOf } from './pr-timeline-words';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { madeRowsOf } from '@/lib/workspace/pr-timeline-made';
-import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
-import {
-  dayHeadingOf,
-  factsOf,
-  fullDateOf,
-  milestoneWordsOf,
-  stateWordOf,
-  timeOf,
-} from '@/lib/workspace/pr-timeline-words';
+import { madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 const prOf = (timeline: PrTimelineFieldsFragment) => ({
   nameWithOwner: timeline.nameWithOwner,

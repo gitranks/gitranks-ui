@@ -12,8 +12,8 @@ import { LEARN_MAINTAINERS_PATH } from './learn-path';
 import { learnFixRemovedPath } from './paths';
 import type { LearnFixRoute } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * A fix's walkthrough and a person's answers stream: the response starts with a 200 before the page reads them, so

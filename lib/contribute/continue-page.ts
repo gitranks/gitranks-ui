@@ -1,6 +1,6 @@
 import { AGENT_FIRST_PROMPT, MCP_CLIENT_FULL_NAMES } from '@/lib/workspace/mcp/clients';
+import { type McpInstallLink, mcpAgentInstallLinkOf } from '@/lib/workspace/mcp/mcp-install-links';
 import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
-import { type McpInstallLink, mcpAgentInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import { startPromptOf } from '@/lib/workspace/start/prompt';
 
 /** The page's head: what Contribute needs, and why a client with no terminal cannot fix an issue. */

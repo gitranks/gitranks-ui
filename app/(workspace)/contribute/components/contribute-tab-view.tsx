@@ -2,16 +2,16 @@ import { type ContributeTabData, ContributeTabScreen } from './contribute-tab';
 import { loadContributeTab, loadIssues } from '@/lib/contribute/contribute.data';
 import { homeBoxesReadOf } from '@/lib/contribute/home-read';
 import { skillsPath } from '@/lib/skills/paths';
-import { loadAttempts } from '@/lib/workspace/attempt.data';
-import { withBlockedWalkthroughs } from '@/lib/workspace/blocked-walkthrough';
-import { isSuspended } from '@/lib/workspace/contribute-state';
-import { loadFairUseNotices } from '@/lib/workspace/fair-use.data';
-import { hasAnyAttempt } from '@/lib/workspace/getting-in';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
+import { loadFairUseNotices } from '@/lib/workspace/fair-use/fair-use.data';
+import { hasAnyAttempt } from '@/lib/workspace/getting-in/getting-in';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
 import { loadContributeActivity, loadScheduleCounts } from '@/lib/workspace/overview.data';
-import { loadBlockedWalkthroughs, loadPullRequestListWithMerged } from '@/lib/workspace/pull-request.data';
-import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request-page.types';
-import { loadContributeSet } from '@/lib/workspace/settings.data';
+import { loadAttempts } from '@/lib/workspace/pull-request/attempt.data';
+import { withBlockedWalkthroughs } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { loadBlockedWalkthroughs, loadPullRequestListWithMerged } from '@/lib/workspace/pull-request/pull-request.data';
+import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { loadContributeSet } from '@/lib/workspace/settings/settings.data';
+import { isSuspended } from '@/lib/workspace/setup/contribute-state';
 
 /** The list of pull requests, with the walkthroughs that wait for another pass marked when one needs the person. */
 async function loadHomeList(): Promise<PullRequestListWithMerged | undefined> {

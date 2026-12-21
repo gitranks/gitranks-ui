@@ -44,7 +44,7 @@ import {
   openIssuesWordsOf,
 } from './real-issues';
 import { prRow } from '@/lib/workspace/__fixtures__/pull-request';
-import { pullRequestRowOf } from '@/lib/workspace/pull-request-read';
+import { pullRequestRowOf } from '@/lib/workspace/pull-request/pull-request-read';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 

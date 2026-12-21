@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom';
 
 import type { AgentConnectViewProps } from './agent-connect-view';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
-import { useOnboardedPush } from '@/components/workspace/use-onboarded-push';
+import { useOnboardedPush } from '@/components/workspace/getting-in/use-onboarded-push';
 import {
   AGENT_HINT_MS,
   AGENT_POLL_MS,
@@ -14,17 +14,17 @@ import {
   type AgentConnectVariant,
   replaceToken,
   unusedTokenOf,
-} from '@/lib/workspace/agent-connect';
-import { agentConnectReducer, agentConnectStart } from '@/lib/workspace/agent-connect-state';
+} from '@/lib/workspace/agent/agent-connect';
+import { agentConnectReducer, agentConnectStart } from '@/lib/workspace/agent/agent-connect-state';
 import type { ContributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
-import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/getting-in/flow-way-back';
 import { type McpClient, mcpOsOf, type NavigatorLike } from '@/lib/workspace/mcp/clients';
+import { createMcpToken, readAgentConnected, revokeMcpToken } from '@/lib/workspace/mcp/mcp-oauth.actions';
+import { personalTokensOf } from '@/lib/workspace/mcp/oauth-consent';
 import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 import { MCP_TOKENS_MAX, mcpTokenNameOf } from '@/lib/workspace/mcp/token';
-import { createMcpToken, readAgentConnected, revokeMcpToken } from '@/lib/workspace/mcp-oauth.actions';
-import { personalTokensOf } from '@/lib/workspace/oauth-consent';
 import { GETTING_IN_PATHS, pullRequestByAttemptPath } from '@/lib/workspace/paths';
 
 export type AgentConnectProps = {

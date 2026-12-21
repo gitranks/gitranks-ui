@@ -3,7 +3,7 @@
 import { Layers } from 'lucide-react';
 import { useId, useRef, useState, useTransition } from 'react';
 
-import { SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsRow } from '@/components/workspace/settings/settings-rows';
 import type { BuildActionResult } from '@/lib/build/build-action';
 import type { BuildSettingsFieldsFragment } from '@/lib/build/graphql/settings.generated';
 import { BUILD_SETTINGS_SAVE_MINE_PATH } from '@/lib/build/paths';
@@ -13,7 +13,7 @@ import {
   buildSettingsErrorOf,
   buildSettingsOf,
 } from '@/lib/build/settings';
-import { EMAIL_NO_ADDRESS } from '@/lib/workspace/email-settings';
+import { EMAIL_NO_ADDRESS } from '@/lib/workspace/settings/email-settings';
 
 /** Saves the reminders through Build's route: the settings as saved, or why not. */
 async function saveReminders(reminders: boolean): Promise<BuildActionResult<BuildSettingsFieldsFragment>> {

@@ -2,7 +2,7 @@ import { connection, type NextRequest } from 'next/server';
 
 import { fixCardResponse } from '@/components/learn/share/fix-card-response';
 import { loadFixCard } from '@/lib/learn/fix-share.data';
-import { parsePrLink } from '@/lib/workspace/pr-feedback';
+import { parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**
  * The picture a posted link to a fix shows, beside its "How it was made" page. The proxy asks the API about the page

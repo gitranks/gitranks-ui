@@ -2,9 +2,9 @@ import { ChevronDown } from 'lucide-react';
 
 import { PILL, PILL_DONE, PILL_OPEN } from './round-pill';
 import { cn } from '@/lib/utils';
-import type { PullRequestRound } from '@/lib/workspace/pull-request-page.types';
-import { closedLineOf } from '@/lib/workspace/pull-request-round-lines';
-import { askedSummaryOf, isOpenRound } from '@/lib/workspace/pull-request-rounds';
+import type { PullRequestRound } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { closedLineOf } from '@/lib/workspace/pull-request/pull-request-round-lines';
+import { askedSummaryOf, isOpenRound } from '@/lib/workspace/pull-request/pull-request-rounds';
 
 /** A round drawn as one row: sent, marked as not needed, or an open one the person closed. */
 export function ClosedRound({

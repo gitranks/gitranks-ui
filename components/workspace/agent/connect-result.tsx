@@ -1,6 +1,6 @@
 import { Check, TriangleAlert } from 'lucide-react';
 
-import { Eyebrow } from '@/components/workspace/primitives';
+import { Eyebrow } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import { dayLabel, maskedKey, shortId } from '@/lib/workspace/format';
 import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';

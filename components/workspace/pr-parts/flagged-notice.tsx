@@ -13,7 +13,7 @@ import {
   flaggedWhyOf,
   noticeHeadOf,
   sizeOf,
-} from '@/lib/workspace/flagged-files';
+} from '@/lib/workspace/pull-request/flagged-files';
 
 /** Opens a file's place in the diff before the link leads there: a long file starts folded. */
 const openFile = (id: string) => {

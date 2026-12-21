@@ -15,11 +15,11 @@ const actions = vi.hoisted(() => ({
   extendIssueLook: vi.fn(),
   startHeldIssue: vi.fn(),
 }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => actions);
 const keptActions = vi.hoisted(() => ({ readIssueKept: vi.fn(async (): Promise<unknown> => null) }));
-vi.mock('@/lib/workspace/issue-page-kept.actions', () => keptActions);
+vi.mock('@/lib/workspace/issue/issue-page-kept.actions', () => keptActions);
 const fairUse = vi.hoisted(() => ({ appealFairUse: vi.fn() }));
-vi.mock('@/lib/workspace/fair-use.actions', () => fairUse);
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => fairUse);
 vi.mock('@/components/workspace/agent/agent-connect', () => ({
   AgentConnect: ({ onAdded }: { onAdded?: () => void }) => (
     <div data-agent-connect="">
@@ -30,10 +30,10 @@ vi.mock('@/components/workspace/agent/agent-connect', () => ({
   ),
 }));
 const changes = vi.hoisted(() => ({ useFastChanges: vi.fn(), useChanges: vi.fn() }));
-vi.mock('@/lib/workspace/use-changes', () => changes);
+vi.mock('@/lib/workspace/shell/use-changes', () => changes);
 
 const { ISSUE_PAGE_NOTICES, IssuePageLive } = await import('./issue-page-live');
-const { issueStartRefusalOf } = await import('@/lib/workspace/start-refusals');
+const { issueStartRefusalOf } = await import('@/lib/workspace/start/start-refusals');
 const { fullPage, HELD_UNTIL, issueNumbers, issuePage, MASKED_NOW } = await import(
   '@/lib/workspace/__fixtures__/masked-issue'
 );
@@ -647,7 +647,7 @@ describe("the browser's mark of the held issue, for the lists", () => {
   });
 
   it('ends by itself at its time: a list reads no mark past it', async () => {
-    const { readHeldMark, writeHeldMark } = await import('@/lib/workspace/held-mark');
+    const { readHeldMark, writeHeldMark } = await import('@/lib/workspace/issue/held-mark');
     writeHeldMark({ id: 'q7k2m9xa', until: HELD_UNTIL });
     expect(readHeldMark(Date.parse(HELD_UNTIL) - 1_000)?.id).toBe('q7k2m9xa');
     expect(readHeldMark(Date.parse(HELD_UNTIL))).toBeNull();

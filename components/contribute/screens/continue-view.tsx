@@ -3,9 +3,9 @@ import { Suspense } from 'react';
 
 import { ContinuePrompt, ContinuePromptFromQuery } from './continue-prompt';
 import { MorePages, PublicPageHead } from './public-pages';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { InstallButton } from '@/components/workspace/install-button';
-import { HEADING } from '@/components/workspace/primitives';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { InstallButton } from '@/components/workspace/ui/install-button';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { CONTINUE_AGENTS, CONTINUE_HEAD, type ContinueAgent } from '@/lib/contribute/continue-page';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';
 

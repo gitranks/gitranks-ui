@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { AgentView } from '@/components/workspace/agent/agent-view';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 export const metadata: Metadata = { title: 'Agent' };
 

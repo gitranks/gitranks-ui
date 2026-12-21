@@ -15,7 +15,7 @@ vi.mock('@/lib/contribute/maintainers.actions', () => ({
   optOutMaintainerRepos: vi.fn(),
   optInMaintainerRepos: vi.fn(),
 }));
-vi.mock('@/components/workspace/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
+vi.mock('@/components/workspace/ui/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
 vi.mock('@/components/contribute/screens/launched-more-pages', () => ({ LaunchedMorePages: () => null }));
 vi.mock('@/components/contribute/screens/contribute-badge-preview', () => ({ ContributeBadgePreview: () => null }));
 vi.mock('@/lib/contribute/maintainers.data', () => ({ loadMaintainerRepos: vi.fn() }));
@@ -23,7 +23,7 @@ vi.mock('@/lib/contribute/pr-feedback.data', () => ({
   loadMaintainerFacts: vi.fn(async () => maintainerFacts()),
   loadPrStrip,
 }));
-vi.mock('@/lib/workspace/pr-timeline.data', () => ({ publicTimelinePathOf }));
+vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({ publicTimelinePathOf }));
 
 const { default: MaintainersPage } = await import('./page');
 

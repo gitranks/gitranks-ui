@@ -12,8 +12,8 @@ import { activityOf, runOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import { contributor, key, mcpToken, NOW, settings, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { prList, prRow } from '@/lib/workspace/__fixtures__/pull-request';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { connectedKeyOf } from '@/lib/workspace/contribute-state';
-import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { connectedKeyOf } from '@/lib/workspace/setup/contribute-state';
 
 const TOTALS = { merged: 7, reposHelped: 6 };
 

@@ -20,12 +20,12 @@ import { issueLessonOf, issuesRowOf, shownCountOf } from './issues-read';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn, LEARN_ISSUES_PATH } from './learn-links';
 import { learnLessonRealWorldPath } from './paths';
-import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/blocked-walkthrough';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
-import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
-import { pullRequestRowOf } from '@/lib/workspace/pull-request-read';
+import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { needsYouRowWordsOf } from '@/lib/workspace/pull-request/pull-request-list';
+import type { PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { pullRequestRowOf } from '@/lib/workspace/pull-request/pull-request-read';
 import type { PullRequestBox } from '@/types/generated/graphql';
 
 /*

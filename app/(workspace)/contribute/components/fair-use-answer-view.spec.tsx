@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const data = vi.hoisted(() => ({ loadFairUseNotice: vi.fn(), loadContributeEmailSettings: vi.fn() }));
 const gate = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
-vi.mock('@/lib/workspace/fair-use.data', () => data);
-vi.mock('@/lib/workspace/settings.data', () => data);
+vi.mock('@/lib/workspace/fair-use/fair-use.data', () => data);
+vi.mock('@/lib/workspace/settings/settings.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
-vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 
 const { FairUseAnswerView } = await import('./fair-use-answer-view');
 const { FairUseAnswerScreen } = await import('./fair-use-answer');
-const { WorkspaceSignIn } = await import('@/components/workspace/workspace-sign-in');
+const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { fairUseNotice } = await import('@/lib/workspace/__fixtures__/fair-use');
 
 beforeEach(() => {

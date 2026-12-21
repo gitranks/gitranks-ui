@@ -5,9 +5,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ClosedRound } from './closed-round';
 import { OpenRound, type RoundsPage } from './open-round';
 import type { RoundPresses } from './round-actions';
-import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestRound } from '@/lib/workspace/pull-request-page.types';
-import { isOpenRound, ROUND_STATE_WORDS, reopensRounds, sentRoundMarkOf } from '@/lib/workspace/pull-request-rounds';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestRound } from '@/lib/workspace/pull-request/pull-request-page.types';
+import {
+  isOpenRound,
+  ROUND_STATE_WORDS,
+  reopensRounds,
+  sentRoundMarkOf,
+} from '@/lib/workspace/pull-request/pull-request-rounds';
 import type { PullRequestRoundNotNeeded } from '@/types/generated/graphql';
 
 export type RoundsListProps = RoundPresses & {

@@ -7,7 +7,7 @@ import { MaintainerRepoExtras } from './maintainer-repo-extras';
 import { Pill } from '@/components/pill/pill';
 import { StarCount } from '@/components/star-count/star-count';
 import { Button } from '@/components/ui/button';
-import { PanelTitle } from '@/components/workspace/primitives';
+import { PanelTitle } from '@/components/workspace/ui/primitives';
 import { optInMaintainerRepos, optOutMaintainerRepos, signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
 import { type MaintainerErrorCode, maintainerErrorMessage } from '@/lib/workspace/errors';
 import type {
@@ -21,7 +21,7 @@ import {
   optOutResultText,
   roleWordOf,
   withOptOutResults,
-} from '@/lib/workspace/maintainers-format';
+} from '@/lib/workspace/maintainers/maintainers-format';
 
 type Outcome = { change: OptOutChange; results: ContributeOptOutResultFieldsFragment[] };
 

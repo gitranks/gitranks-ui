@@ -7,19 +7,19 @@ import { MaintainersFoot, PrStrip } from '@/components/contribute/screens/mainta
 import { BadgeMarkdown } from '@/components/contribute/screens/maintainers/work-with-us';
 import { MaintainerReposLoading, MaintainerReposPanel } from '@/components/contribute/screens/maintainers/your-repos';
 import { MaintainersScreen } from '@/components/contribute/screens/maintainers-view';
-import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
+import { ScrollToHash } from '@/components/workspace/ui/scroll-to-hash';
 import { loadMaintainerRepos } from '@/lib/contribute/maintainers.data';
 import { loadMaintainerFacts, loadPrStrip } from '@/lib/contribute/pr-feedback.data';
 import { githubIdentityClientId } from '@/lib/env';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
 import type {
   ContributeMaintainerFactsFieldsFragment,
   ContributePrCardFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import { BADGE_EXAMPLE_REPO } from '@/lib/workspace/maintainer-config';
-import { orgAccessOf } from '@/lib/workspace/org-access';
+import { BADGE_EXAMPLE_REPO } from '@/lib/workspace/maintainers/maintainer-config';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
-import { attemptIdOf } from '@/lib/workspace/pr-feedback';
-import { publicTimelinePathOf } from '@/lib/workspace/pr-timeline.data';
+import { publicTimelinePathOf } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import { attemptIdOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 export const metadata: Metadata = {
   title: 'For maintainers',

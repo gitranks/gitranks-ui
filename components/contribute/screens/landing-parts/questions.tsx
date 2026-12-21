@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { H2, WIDTH } from '@/components/workspace/getting-in/landing-parts';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { LANDING_QUESTIONS } from '@/lib/contribute/faq';
 import { cn } from '@/lib/utils';
 import { FAQ_PATH } from '@/lib/workspace/paths';

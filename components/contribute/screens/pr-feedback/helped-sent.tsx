@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { cn } from '@/lib/utils';
 import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
-import { maintainersSectionPath, prUrlOf } from '@/lib/workspace/pr-feedback';
+import { maintainersSectionPath, prUrlOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** After "This PR helped": it is on the author's page, and how to get more PRs like it. */
 export function HelpedSent({

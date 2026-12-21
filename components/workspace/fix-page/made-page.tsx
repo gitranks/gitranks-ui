@@ -7,8 +7,8 @@ import type {
   PrTimelineFieldsFragment,
   PrTimelineHelpedFieldsFragment,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { fixBylineOf, fixStatePillOf, madeRowsOf } from '@/lib/workspace/pr-timeline-made';
-import { prTimelineFallbackPath, prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline-path';
+import { fixBylineOf, fixStatePillOf, madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { prTimelineFallbackPath, prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 export type MadePageProps = {
   timeline: PrTimelineFieldsFragment;

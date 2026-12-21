@@ -8,7 +8,7 @@ import { ReportSent } from '@/components/contribute/screens/pr-feedback/report-s
 import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
 import { MorePages } from '@/components/contribute/screens/public-pages';
 import { Header } from '@/components/header/header';
-import { HeaderLine } from '@/components/workspace/header-line';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
 import {
@@ -24,8 +24,8 @@ import type {
   ContributeMaintainerFactsFieldsFragment,
   ContributePrCardFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import type { PrFeedbackFlow } from '@/lib/workspace/pr-feedback';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrFeedbackFlow } from '@/lib/workspace/pull-request/pr-feedback';
 
 const ORG_ACCESS_URL = 'https://github.com/settings/applications';
 
@@ -237,7 +237,7 @@ export const CONTRIBUTE_REPORT_SCREEN: Screen = {
     'app/(public)/contribute/maintainers/report/page.tsx',
     'components/contribute/screens/pr-feedback-view.tsx',
     'components/contribute/screens/pr-feedback/',
-    'lib/workspace/pr-feedback.ts',
+    'lib/workspace/pull-request/pr-feedback.ts',
   ],
   states: [
     {

@@ -108,7 +108,7 @@ export const CONTRIBUTE_HOME_SCREEN: Screen = {
     'components/contribute/agent-prompt-card.tsx',
     'app/(workspace)/contribute/components/home-boxes.tsx',
     'app/(workspace)/contribute/components/issue-list.tsx',
-    'components/workspace/home-box.tsx',
+    'components/workspace/ui/home-box.tsx',
     'components/workspace/masked-issue/masked-list.tsx',
     'lib/contribute/home-boxes.ts',
     'lib/contribute/home-read.ts',
@@ -215,8 +215,8 @@ export const CONTRIBUTE_ANSWER_SCREEN: Screen = {
   sources: [
     'app/(workspace)/contribute/answer/[noticeId]/page.tsx',
     'app/(workspace)/contribute/components/fair-use-answer.tsx',
-    'components/workspace/fair-use-message.tsx',
-    'lib/workspace/fair-use.ts',
+    'components/workspace/fair-use/fair-use-message.tsx',
+    'lib/workspace/fair-use/fair-use.ts',
   ],
   states: [
     {

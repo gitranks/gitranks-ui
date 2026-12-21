@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import type { FlowSide } from '@/lib/workspace/getting-in';
+import type { FlowSide } from '@/lib/workspace/getting-in/getting-in';
 
 /** Each flow's steps, in order, by their fixed names. */
 export const FLOW_STEPS: Record<FlowSide, readonly [string, string]> = {

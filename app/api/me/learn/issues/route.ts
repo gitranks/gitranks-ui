@@ -4,8 +4,8 @@ import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadIssuesList } from '@/lib/learn/issues.data';
 import { issuesViewOf } from '@/lib/learn/issues-view';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 /**
  * The signed-in person's five on Issues, read in the browser after the visitor's five are up, by the view in the

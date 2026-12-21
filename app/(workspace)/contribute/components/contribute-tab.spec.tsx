@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ContributeTabData } from './contribute-tab';
 
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
@@ -15,9 +15,9 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
-vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => ({}));
 
 const { ContributeTabScreen, pickedLineOf } = await import('./contribute-tab');
 const { issuePage } = await import('@/lib/workspace/__fixtures__/contribute-overview');

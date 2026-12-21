@@ -2,7 +2,7 @@ import { cache } from 'react';
 
 import { type WorkspaceGate, workspaceGateOf } from './gate';
 import { loadContribute } from './overview.data';
-import { loadContributeSetup } from './setup.data';
+import { loadContributeSetup } from './setup/setup.data';
 import { viewerLogin } from '@/lib/auth/viewer';
 
 /**

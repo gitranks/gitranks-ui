@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
 import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect-view';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { StartPageScreen, type StartPageScreenProps } from '@/components/workspace/start/start-page-screen';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
 import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   fixAttemptOf,
@@ -87,7 +87,7 @@ export const START_SCREENS: Screen[] = [
       'components/workspace/agent/connect-sign-in-step.tsx',
       'components/workspace/agent/connect-hello-step.tsx',
       'lib/workspace/start/start-page.ts',
-      'lib/workspace/start-refusals.ts',
+      'lib/workspace/start/start-refusals.ts',
     ],
     states: [
       {

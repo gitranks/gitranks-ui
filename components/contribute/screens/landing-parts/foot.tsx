@@ -4,7 +4,7 @@ import { LandingStartButton } from './start-button';
 import { HashSafeLink } from '@/components/contribute/screens/public-pages';
 import { WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { cn } from '@/lib/utils';
-import type { LandingStart } from '@/lib/workspace/getting-in';
+import type { LandingStart } from '@/lib/workspace/getting-in/getting-in';
 import {
   AGENTS_DOC_PATH,
   CONTRIBUTE_TERMS_PATH,

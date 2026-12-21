@@ -7,7 +7,7 @@ import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
 import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
 import { Header } from '@/components/header/header';
 import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
-import { HeaderLine } from '@/components/workspace/header-line';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { emptyLedger, ledger, publicLedger } from '@/lib/contribute/__fixtures__/ledger';
 import {
   autopilotTimeline,
@@ -50,7 +50,7 @@ export const CONTRIBUTE_PR_TIMELINE_SCREEN: Screen = {
     'app/(pr-timeline)/contribute/pr/[owner]/[repo]/[number]/page.tsx',
     'components/workspace/fix-page/made-page.tsx',
     'components/workspace/fix-page/how-it-was-made.tsx',
-    'lib/workspace/pr-timeline-made.ts',
+    'lib/workspace/pr-timeline/pr-timeline-made.ts',
   ],
   states: [
     {

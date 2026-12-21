@@ -16,7 +16,7 @@ const { connection, redirect, viewerLogin, loadLearnSign, loadLearnSetup, loadCo
 vi.mock('next/server', async (original) => ({ ...(await original<object>()), connection }));
 vi.mock('next/navigation', () => ({ redirect }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => ({ loadContributeSetupState }));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({ loadContributeSetupState }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 vi.mock('@/lib/learn/learn-sign.data', () => ({ loadLearnSign }));
 vi.mock('@/lib/learn/setup.data', () => ({ loadLearnSetup }));

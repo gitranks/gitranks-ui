@@ -10,8 +10,10 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect: m.graphqlDirect }));
 vi.mock('./issues.data', () => ({ fixesCached: m.fixesCached }));
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
-vi.mock('@/lib/workspace/pull-request.data', () => ({ loadBlockedWalkthroughs: m.loadBlockedWalkthroughs }));
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
+vi.mock('@/lib/workspace/pull-request/pull-request.data', () => ({
+  loadBlockedWalkthroughs: m.loadBlockedWalkthroughs,
+}));
 
 const { loadCourseOpenIssues, loadHomeIssuesEmail, loadHomeReal, loadLessonRealMine, loadMergedFixes } = await import(
   './real-issues.data'
@@ -20,7 +22,7 @@ const { NO_HOME_REAL, NO_LESSON_REAL } = await import('./real-issues');
 const { issueRows, learnFixes } = await import('./__fixtures__/issues');
 const { homeFixNeedsYou, homeMergedFix, myFixOpen } = await import('./__fixtures__/real-issues');
 const { prRow } = await import('@/lib/workspace/__fixtures__/pull-request');
-const { needsYouRowWordsOf } = await import('@/lib/workspace/pull-request-list');
+const { needsYouRowWordsOf } = await import('@/lib/workspace/pull-request/pull-request-list');
 
 /** The API's answer to a field it does not know yet, as it throws it. */
 const unknownField = (field: string, type: string) =>

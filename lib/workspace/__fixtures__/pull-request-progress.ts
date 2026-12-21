@@ -1,5 +1,5 @@
 import { prContribute, prReview, prStages } from './pull-request';
-import type { PullRequestPage, PullRequestProgress } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage, PullRequestProgress } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** Minutes before the fixtures' clock (28 Oct 2026, 12:00 UTC). */
 const ago = (minutes: number, seconds = 0) =>

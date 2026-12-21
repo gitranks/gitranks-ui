@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/learn',
 }));
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn(), readMoreLearnFixes: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),

@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import { SKIP, visit } from 'unist-util-visit';
 
 import type { ContributeProofFileFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
-import { proofImageSrcOf, proofImageSrcsOf } from '@/lib/workspace/proof';
+import { proofImageSrcOf, proofImageSrcsOf } from '@/lib/workspace/pull-request/proof';
 
 /**
  * The proof's section as the pull request will show it, from the agent's Markdown (untrusted): rendered, never set as

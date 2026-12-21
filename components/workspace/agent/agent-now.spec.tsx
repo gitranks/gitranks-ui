@@ -6,16 +6,16 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/my/agent',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn() }));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => ({}));
-vi.mock('@/lib/workspace/settings.data', () => ({}));
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings/settings.data', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn(), loadScheduleCounts: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/learn/actions', () => ({}));
@@ -30,7 +30,7 @@ const { LevelScreen } = await import('@/app/(workspace)/my/agent/components/agen
 const { agentTabViews, mcpToken, NOW } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { previewPageOf } = await import('@/lib/workspace/__fixtures__/runs');
 const { activityOf, READY, runOf, WORKING } = await import('@/lib/workspace/__fixtures__/agent-runs');
-const { levelSummaryOf } = await import('@/lib/workspace/settings-summary');
+const { levelSummaryOf } = await import('@/lib/workspace/settings/settings-summary');
 
 import type { ComponentProps } from 'react';
 

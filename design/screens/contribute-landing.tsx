@@ -47,7 +47,7 @@ export const CONTRIBUTE_LANDING_SCREEN: Screen = {
     'components/workspace/getting-in/landing-band.tsx',
     'components/workspace/getting-in/resume-link.tsx',
     'components/workspace/agent/coming-soon.tsx',
-    'components/workspace/sign-in-dialog.tsx',
+    'components/workspace/agent/sign-in-dialog.tsx',
     'lib/contribute/landing-copy.ts',
     'lib/contribute/landing-proof.ts',
     'lib/contribute/faq.ts',

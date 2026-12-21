@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const browser = vi.hoisted(() => ({ zone: 'Europe/Berlin' as string | null }));
-vi.mock('@/lib/workspace/email-settings', async (original) => ({
-  ...(await original<typeof import('@/lib/workspace/email-settings')>()),
+vi.mock('@/lib/workspace/settings/email-settings', async (original) => ({
+  ...(await original<typeof import('@/lib/workspace/settings/email-settings')>()),
   browserTimeZone: () => browser.zone,
 }));
 const { setContributeEmailSettings } = vi.hoisted(() => ({ setContributeEmailSettings: vi.fn() }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({ setContributeEmailSettings }));
 
 const { forgetZoneTried, zoneSent } = await import('./zone-live');
 

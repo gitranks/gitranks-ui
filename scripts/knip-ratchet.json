@@ -151,7 +151,7 @@
       "LiveRunPhaseView"
     ]
   },
-  "components/workspace/timeline-rail.tsx": {
+  "components/workspace/fix-page/timeline-rail.tsx": {
     "exports": [
       "RAIL_ROW"
     ]
@@ -179,6 +179,12 @@
   "lib/build/zone-live.ts": {
     "exports": [
       "forgetZoneTried"
+    ]
+  },
+  "lib/contribute/pr-timeline-words.ts": {
+    "exports": [
+      "dayKeyOf",
+      "openedLineOf"
     ]
   },
   "lib/course-kit/use-key-hints.ts": {
@@ -279,54 +285,24 @@
       "resetUnsungHero"
     ]
   },
-  "lib/workspace/attempt-format.ts": {
-    "exports": [
-      "attemptTitleOf",
-      "repoOf"
-    ]
-  },
-  "lib/workspace/contribution-moves.ts": {
-    "exports": [
-      "runFlowOf",
-      "runRoundOf"
-    ],
-    "types": [
-      "Pane",
-      "RunFinding"
-    ]
-  },
-  "lib/workspace/follow-up-flow.ts": {
-    "exports": [
-      "OUTCOMES"
-    ]
-  },
-  "lib/workspace/follow-up-format.ts": {
-    "exports": [
-      "autopilotLineOf",
-      "followUpCanHelp"
-    ],
-    "types": [
-      "ReplyRefusal"
-    ]
-  },
-  "lib/workspace/grant-resume.ts": {
+  "lib/workspace/grant/grant-resume.ts": {
     "exports": [
       "resumeHrefOf"
     ]
   },
-  "lib/workspace/limit-words.ts": {
+  "lib/workspace/grant/org-access.ts": {
     "exports": [
-      "limitLineOf"
-    ]
-  },
-  "lib/workspace/mcp-sign-in.ts": {
-    "exports": [
-      "resetContributeMcpSignIn"
+      "ORG_RESTRICTED"
     ]
   },
   "lib/workspace/mcp/clients.ts": {
     "exports": [
       "isMcpClient"
+    ]
+  },
+  "lib/workspace/mcp/mcp-sign-in.ts": {
+    "exports": [
+      "resetContributeMcpSignIn"
     ]
   },
   "lib/workspace/mcp/sign-in.ts": {
@@ -339,42 +315,9 @@
       "MCP_SETUPS"
     ]
   },
-  "lib/workspace/one-comment.ts": {
-    "exports": [
-      "batchOfferOf"
-    ],
-    "types": [
-      "OneCommentCard"
-    ]
-  },
-  "lib/workspace/org-access.ts": {
-    "exports": [
-      "ORG_RESTRICTED"
-    ]
-  },
   "lib/workspace/path-matchers.ts": {
     "exports": [
       "isWorkspacePath"
-    ]
-  },
-  "lib/workspace/pr-conventions.ts": {
-    "exports": [
-      "changelogLinesOf",
-      "entryLineOf",
-      "fillPlaceholders",
-      "hasDraftMark",
-      "titleProblemOf"
-    ]
-  },
-  "lib/workspace/pr-feedback.ts": {
-    "duplicates": [
-      "objectIdOf|attemptIdOf"
-    ]
-  },
-  "lib/workspace/pr-timeline-words.ts": {
-    "exports": [
-      "dayKeyOf",
-      "openedLineOf"
     ]
   },
   "lib/workspace/preview-gate.ts": {
@@ -383,33 +326,90 @@
       "resetContributeOpen"
     ]
   },
-  "lib/workspace/proof.actions.ts": {
+  "lib/workspace/pull-request/pr-conventions.ts": {
+    "exports": [
+      "changelogLinesOf",
+      "entryLineOf",
+      "fillPlaceholders",
+      "hasDraftMark",
+      "titleProblemOf"
+    ]
+  },
+  "lib/workspace/pull-request/pr-feedback.ts": {
+    "duplicates": [
+      "objectIdOf|attemptIdOf"
+    ]
+  },
+  "lib/workspace/pull-request/proof.actions.ts": {
     "exports": [
       "takeBackContributeProof"
     ]
   },
-  "lib/workspace/pull-request-list.ts": {
+  "lib/workspace/pull-request/pull-request-list.ts": {
     "exports": [
       "LIST_PLACE"
     ]
   },
-  "lib/workspace/replies.actions.ts": {
+  "lib/workspace/pull-request/replies.actions.ts": {
     "exports": [
       "dismissReply"
     ]
   },
-  "lib/workspace/session-head-logic.ts": {
+  "lib/workspace/session/attempt-format.ts": {
+    "exports": [
+      "attemptTitleOf",
+      "repoOf"
+    ]
+  },
+  "lib/workspace/session/contribution-moves.ts": {
+    "exports": [
+      "runFlowOf",
+      "runRoundOf"
+    ],
+    "types": [
+      "Pane",
+      "RunFinding"
+    ]
+  },
+  "lib/workspace/session/follow-up-flow.ts": {
+    "exports": [
+      "OUTCOMES"
+    ]
+  },
+  "lib/workspace/session/follow-up-format.ts": {
+    "exports": [
+      "autopilotLineOf",
+      "followUpCanHelp"
+    ],
+    "types": [
+      "ReplyRefusal"
+    ]
+  },
+  "lib/workspace/session/one-comment.ts": {
+    "exports": [
+      "batchOfferOf"
+    ],
+    "types": [
+      "OneCommentCard"
+    ]
+  },
+  "lib/workspace/session/session-head-logic.ts": {
     "exports": [
       "pickOf"
     ]
   },
-  "lib/workspace/sessions.ts": {
+  "lib/workspace/session/sessions.ts": {
     "exports": [
       "NEXT_RUN_TILE"
     ],
     "types": [
       "SessionNames",
       "TileModel"
+    ]
+  },
+  "lib/workspace/start/limit-words.ts": {
+    "exports": [
+      "limitLineOf"
     ]
   },
   "utils/calculate-tiers/calculate-tiers.ts": {

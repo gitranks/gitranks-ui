@@ -7,8 +7,8 @@ import { type PlayerCrumb, PlayerStrip } from '@/components/course-kit/player/pl
 import { FixerWaiting } from '@/components/learn/walkthrough/fixer-waiting';
 import { FixerWalkthroughPlayer } from '@/components/learn/walkthrough/fixer-walkthrough';
 import { WalkthroughHead, WalkthroughPartArticle } from '@/components/learn/walkthrough/walkthrough-parts';
-import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { type PageParams, Unavailable } from '@/components/workspace/pull-request/page-read';
+import { ContributeSessionSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { LEARN_APPROVE_PAGE_BUILT } from '@/lib/learn/built-pages';
 import type { LearnAttemptLessonFieldsFragment } from '@/lib/learn/graphql/lesson-run.generated';
 import { LEARN_PULL_REQUESTS_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';

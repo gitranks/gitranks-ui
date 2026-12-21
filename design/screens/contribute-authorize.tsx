@@ -45,7 +45,7 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
       'components/contribute/screens/authorize-view.tsx',
       'components/contribute/screens/authorize-actions.tsx',
       'components/contribute/screens/authorize-next-step.tsx',
-      'lib/workspace/oauth-consent.ts',
+      'lib/workspace/mcp/oauth-consent.ts',
     ],
     states: [
       {

@@ -6,7 +6,7 @@ import { githubSignedIn } from './http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './light-sign-in';
 import { currentSessionToken } from './session-token';
 import { verifiedEmailOf } from '@/lib/follow/verified-email';
-import { grantSignInAllowed } from '@/lib/workspace/grant-adapter';
+import { grantSignInAllowed } from '@/lib/workspace/grant/grant-adapter';
 
 /** The GitHub tokens a token sign-in's session held, left out: the sign-in store keeps them, the session none. */
 const withoutGithubTokens = (token: JWT): JWT => ({

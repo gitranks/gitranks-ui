@@ -17,7 +17,12 @@ import type {
   ContributePrCardFieldsFragment,
   ContributePrFeedbackResultFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import { appliedActionText, maintainersSectionPath, prUrlOf, undoneActionText } from '@/lib/workspace/pr-feedback';
+import {
+  appliedActionText,
+  maintainersSectionPath,
+  prUrlOf,
+  undoneActionText,
+} from '@/lib/workspace/pull-request/pr-feedback';
 import type { ContributePrAction } from '@/types/generated/graphql';
 
 const live = (actions: ContributePrActionStateFieldsFragment[]) => actions.filter(({ undoneAt }) => !undoneAt);

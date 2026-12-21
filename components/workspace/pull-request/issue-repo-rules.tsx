@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import { RuleSource, RulesOpen } from './repo-rules';
 import { cn } from '@/lib/utils';
 import type { ContributeIssueRepoRulesFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
-import { rulesSummaryOf } from '@/lib/workspace/repo-rules';
+import { rulesSummaryOf } from '@/lib/workspace/maintainers/repo-rules';
 
 /**
  * The issue card's rules: closed, one line ("This repo's rules · autopilot off · 2 more"), opening to each rule with

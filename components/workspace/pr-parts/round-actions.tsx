@@ -3,10 +3,10 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { CopyButton } from '@/components/workspace/copy-button';
 import { type ReplyPresses, SMALL, SMALL_MAIN } from '@/components/workspace/pr-parts/round-replies';
-import type { PullRequestRound } from '@/lib/workspace/pull-request-page.types';
-import { NOT_NEEDED_REASONS, sendRoundLabelOf } from '@/lib/workspace/pull-request-rounds';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
+import type { PullRequestRound } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { NOT_NEEDED_REASONS, sendRoundLabelOf } from '@/lib/workspace/pull-request/pull-request-rounds';
 import type { PullRequestRoundNotNeeded } from '@/types/generated/graphql';
 
 /** What the rounds' buttons do: the page sends each press to the API and draws the page it answers. */

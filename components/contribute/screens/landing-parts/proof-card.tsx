@@ -8,7 +8,7 @@ import {
   proofIssueMarksOf,
 } from '@/lib/contribute/landing-proof';
 import { cn } from '@/lib/utils';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 const CARD = 'flex flex-col gap-2.5 rounded-xl border bg-card px-5 py-4 shadow-xs';
 const CHIP =

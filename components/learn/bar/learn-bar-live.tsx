@@ -14,7 +14,7 @@ import {
   learnBarStateOf,
 } from '@/lib/learn/learn-bar';
 import { startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
-import { rememberBar } from '@/lib/workspace/settings-bar';
+import { rememberBar } from '@/lib/workspace/settings/settings-bar';
 
 /** Where the browser reads Learn's bar for the signed-in person. */
 export const LEARN_BAR_PATH = '/api/me/learn/bar';

@@ -5,16 +5,16 @@ import { PullRequestListPageView } from './list-view';
 import { Unavailable } from './page-read';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { audienceOf } from '@/lib/workspace/audience';
-import { withBlockedWalkthroughs } from '@/lib/workspace/blocked-walkthrough';
-import { isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { loadBlockedWalkthroughs, loadPullRequestList } from '@/lib/workspace/pull-request.data';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { LAST_BAR_COOKIE, lastBarOf, settingsBarOf } from '@/lib/workspace/settings-bar';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import { withBlockedWalkthroughs } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { loadBlockedWalkthroughs, loadPullRequestList } from '@/lib/workspace/pull-request/pull-request.data';
+import { LAST_BAR_COOKIE, lastBarOf, settingsBarOf } from '@/lib/workspace/settings/settings-bar';
+import { isContributePageOpen } from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 type Search = Record<string, string | string[] | undefined>;
 

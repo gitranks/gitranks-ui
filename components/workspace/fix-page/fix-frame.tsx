@@ -3,9 +3,9 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
-import type { FixByline, FixChange, FixStatePill } from '@/lib/workspace/pr-timeline-made';
+import type { FixByline, FixChange, FixStatePill } from '@/lib/workspace/pr-timeline/pr-timeline-made';
 
 /*
  * The frame both views of a fix share: the row with the way back and the two views, which stays at the

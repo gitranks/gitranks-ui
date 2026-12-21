@@ -9,15 +9,21 @@ import { ModelFields } from './model-fields';
 import { PullRequestFields } from './pull-request-fields';
 import type { DraftForm } from './settings-fields';
 import { Button } from '@/components/ui/button';
-import { Panel } from '@/components/workspace/primitives';
+import { Panel } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type {
   ContributeLimitsFieldsFragment,
   ContributeSettingsFieldsFragment,
 } from '@/lib/workspace/graphql/overview.generated';
-import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
-import { type Draft, draftOf, PAGES, pagePatchOf, type SettingsFormPage } from '@/lib/workspace/settings-draft';
+import { saveContributeSettings } from '@/lib/workspace/settings/key-settings.actions';
+import {
+  type Draft,
+  draftOf,
+  PAGES,
+  pagePatchOf,
+  type SettingsFormPage,
+} from '@/lib/workspace/settings/settings-draft';
 
 /**
  * One settings page's form: budget and pacing, or the model and effort (the Agent tab's), or the pull request limits

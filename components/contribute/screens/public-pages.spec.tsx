@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown: vi.fn() }));
-vi.mock('@/components/workspace/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
+vi.mock('@/components/workspace/ui/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 
 const { FaqScreen } = await import('./faq');
@@ -22,7 +22,7 @@ const {
   MCP_DOC_TROUBLES,
   MCP_PLUGIN_DOCS_SHOWN,
 } = await import('@/lib/contribute/mcp-docs');
-const { MCP_INSTALL_LINKS } = await import('@/lib/workspace/mcp-install-links');
+const { MCP_INSTALL_LINKS } = await import('@/lib/workspace/mcp/mcp-install-links');
 const { AGENT_FIRST_PROMPT, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
 const { mcpSetupLinesOf } = await import('@/lib/workspace/mcp/token');
 const { mcpSignInSetupOf } = await import('@/lib/workspace/mcp/sign-in');

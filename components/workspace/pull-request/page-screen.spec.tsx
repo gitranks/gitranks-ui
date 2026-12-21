@@ -26,11 +26,11 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => data);
-vi.mock('@/lib/workspace/attempt.data', () => data);
+vi.mock('@/lib/workspace/setup/setup.data', () => data);
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
-vi.mock('@/lib/workspace/pull-request.data', async (original) => ({
-  ...(await original<typeof import('@/lib/workspace/pull-request.data')>()),
+vi.mock('@/lib/workspace/pull-request/pull-request.data', async (original) => ({
+  ...(await original<typeof import('@/lib/workspace/pull-request/pull-request.data')>()),
   ...prData,
 }));
 vi.mock('./page-view', () => ({ PullRequestPageView: () => null }));
@@ -38,11 +38,11 @@ vi.mock('./proof-section', () => ({ ProofSection: () => null }));
 vi.mock('./pr-notes', () => ({ PrNotesPanel: () => null }));
 /** Learn's part of the page, as a route hands it. */
 const takeDown = vi.fn();
-vi.mock('@/components/workspace/workspace-sign-in', () => ({ WorkspaceSignIn: () => null }));
+vi.mock('@/components/workspace/shell/workspace-sign-in', () => ({ WorkspaceSignIn: () => null }));
 
 const { PullRequestPageScreen } = await import('./page-screen');
 const { PullRequestPageView } = await import('./page-view');
-const { WorkspaceSignIn } = await import('@/components/workspace/workspace-sign-in');
+const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 const { prPage } = await import('@/lib/workspace/__fixtures__/pull-request');

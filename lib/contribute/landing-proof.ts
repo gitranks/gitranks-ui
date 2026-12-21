@@ -1,6 +1,6 @@
 import type { LandingProofPrFieldsFragment } from './graphql/landing-proof.generated';
 import { LANGUAGES } from '@/lib/workspace/format';
-import { ISSUE_KINDS, issueKindOf } from '@/lib/workspace/masked-issue';
+import { ISSUE_KINDS, issueKindOf } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * The landing's proof: the newest pull requests sent through GitRanks that have a public page, each with its issue.

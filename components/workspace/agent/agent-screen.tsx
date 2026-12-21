@@ -1,15 +1,22 @@
 import { AgentFirst } from './agent-first';
 import { AgentNow } from './agent-now';
 import type { LaneNote } from './agent-runs';
+import { ContributeNotices } from './contribute-notices';
 import { HostedAgentBlock } from './hosted-agent-block';
 import { OwnAgentBlock } from './own-agent-block';
 import { RunsPreview } from './runs-preview';
-import { ContributeNotices } from '@/components/workspace/contribute-notices';
-import { PageTitle } from '@/components/workspace/primitives';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
-import { isSettled } from '@/lib/workspace/agent-runs';
+import { PageTitle } from '@/components/workspace/ui/primitives';
+import { isSettled } from '@/lib/workspace/agent/agent-runs';
+import { HOSTED_LEVELS } from '@/lib/workspace/agent/hosted-level';
+import type { ContributeRunsPage } from '@/lib/workspace/agent/runs';
 import { audienceOf } from '@/lib/workspace/audience';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
+import { relativeLabel, usd } from '@/lib/workspace/format';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
+import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
+import { modelSummaryOf } from '@/lib/workspace/settings/settings-summary';
 import {
   type ContributeNotice,
   claudeKeyOf,
@@ -19,14 +26,7 @@ import {
   hasNoAgent,
   isSuspended,
   settingsOf,
-} from '@/lib/workspace/contribute-state';
-import { relativeLabel, usd } from '@/lib/workspace/format';
-import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
-import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
-import { HOSTED_LEVELS } from '@/lib/workspace/hosted-level';
-import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
-import type { ContributeRunsPage } from '@/lib/workspace/runs';
-import { modelSummaryOf } from '@/lib/workspace/settings-summary';
+} from '@/lib/workspace/setup/contribute-state';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 

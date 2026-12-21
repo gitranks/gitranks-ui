@@ -3,9 +3,9 @@ import { fixMarkdownOf, isLearnCanonical } from '@/lib/learn/fix-page';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
 import { learnFixPath } from '@/lib/learn/learn-links';
 import { absoluteUrl } from '@/lib/seo/site';
-import { parsePrLink } from '@/lib/workspace/pr-feedback';
-import { publicPrTimeline } from '@/lib/workspace/pr-timeline.data';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { publicPrTimeline } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import { parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**
  * A pull request timeline as Markdown, for agents: only at this address (the page's own answers HTML to everyone). The

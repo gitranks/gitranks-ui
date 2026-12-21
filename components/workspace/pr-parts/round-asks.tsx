@@ -5,9 +5,15 @@ import { type ReactNode, useId } from 'react';
 import { PILL } from './round-pill';
 import { Fold } from '@/components/workspace/pr-parts/round-replies';
 import { cn } from '@/lib/utils';
-import { githubUrlOf } from '@/lib/workspace/attempt-format';
-import type { PullRequestRoundAsk } from '@/lib/workspace/pull-request-page.types';
-import { botCommentsOf, linkedOf, OFF_GITHUB, placeOf, whoOf } from '@/lib/workspace/pull-request-round-lines';
+import type { PullRequestRoundAsk } from '@/lib/workspace/pull-request/pull-request-page.types';
+import {
+  botCommentsOf,
+  linkedOf,
+  OFF_GITHUB,
+  placeOf,
+  whoOf,
+} from '@/lib/workspace/pull-request/pull-request-round-lines';
+import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 
 function GitHubLink({ url, what }: { url: string; what: string }) {
   const safe = githubUrlOf(url);

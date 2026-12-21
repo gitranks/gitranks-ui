@@ -8,13 +8,13 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const actions = {
-  ...(await import('./key-settings.actions')),
-  ...(await import('./attempts.actions')),
-  ...(await import('./replies.actions')),
-  ...(await import('./mcp-oauth.actions')),
-  ...(await import('./proof.actions')),
-  ...(await import('./polling.actions')),
-  ...(await import('./issue-actions')),
+  ...(await import('./settings/key-settings.actions')),
+  ...(await import('./pull-request/attempts.actions')),
+  ...(await import('./pull-request/replies.actions')),
+  ...(await import('./mcp/mcp-oauth.actions')),
+  ...(await import('./pull-request/proof.actions')),
+  ...(await import('./shell/polling.actions')),
+  ...(await import('./issue/issue-actions')),
   ...(await import('@/lib/contribute/actions')),
 };
 const { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument } = await import('./graphql/issues.generated');

@@ -8,10 +8,10 @@ const contribute = vi.hoisted(() => ({
   loadOwnAgent: vi.fn(async (): Promise<unknown> => undefined),
   ContributeUnavailableError: class ContributeUnavailableError extends Error {},
 }));
-vi.mock('@/lib/workspace/agent.data', () => contribute);
+vi.mock('@/lib/workspace/agent/agent.data', () => contribute);
 vi.mock('@/lib/workspace/unavailable', () => contribute);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: contribute.viewerLogin }));
-vi.mock('@/lib/workspace/mcp-sign-in', () => ({ contributeMcpSignIn: vi.fn(async () => true) }));
+vi.mock('@/lib/workspace/mcp/mcp-sign-in', () => ({ contributeMcpSignIn: vi.fn(async () => true) }));
 
 const { loadStartPageView, startPageAttemptOf, startPageOnboarded, startPageViewOf } = await import(
   './start-page.data'

@@ -4,7 +4,7 @@ import type { BuildMine, BuildStart } from './build-mine';
 import { durationWordsOf } from './duration';
 import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
-import type { AgentConnectVariant } from '@/lib/workspace/agent-connect';
+import type { AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
 
 /*
  * The start flow, `/build/start`: what "Connect your agent" opens. Two steps, both always on the page: connect your

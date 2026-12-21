@@ -1,6 +1,6 @@
 import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
-import type { FlowConnected } from '@/lib/workspace/getting-in';
+import type { FlowConnected } from '@/lib/workspace/getting-in/getting-in';
 import type { IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 

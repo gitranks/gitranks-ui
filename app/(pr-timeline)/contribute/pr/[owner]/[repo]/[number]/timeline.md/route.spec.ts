@@ -7,7 +7,7 @@ const { read, fix } = vi.hoisted(() => ({
   read: vi.fn(async (_pr: unknown): Promise<unknown> => null),
   fix: vi.fn(async (_pr: unknown): Promise<unknown> => null),
 }));
-vi.mock('@/lib/workspace/pr-timeline.data', () => ({ publicPrTimeline: read }));
+vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({ publicPrTimeline: read }));
 vi.mock('@/lib/learn/fix-page.data', () => ({ loadFixPage: fix }));
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://gitranks.com';

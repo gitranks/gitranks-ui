@@ -8,23 +8,28 @@ import { PreferencesSection } from '@/components/contribute/preferences-section'
 import { SetListScreen } from '@/components/contribute/set-list-screen';
 import { SettingsWorkGroup } from '@/components/contribute/settings-work-group';
 import { GithubAccessSection } from '@/components/workspace/agent/access-section';
-import { ContributeNotices } from '@/components/workspace/contribute-notices';
-import { Panel, PanelTitle } from '@/components/workspace/primitives';
-import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
+import { ContributeNotices } from '@/components/workspace/agent/contribute-notices';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
-import { SettingsGroup, SettingsList, SettingsPageHead, SettingsRow } from '@/components/workspace/settings-rows';
+import {
+  SettingsGroup,
+  SettingsList,
+  SettingsPageHead,
+  SettingsRow,
+} from '@/components/workspace/settings/settings-rows';
+import { Panel, PanelTitle } from '@/components/workspace/ui/primitives';
+import { ScrollToHash } from '@/components/workspace/ui/scroll-to-hash';
 import { MODES, modeTitleOf } from '@/lib/contribute/set-format';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { accessNoticesOf } from '@/lib/workspace/contribute-state';
-import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant/grant-refusal';
 import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { loadContributeSet } from '@/lib/workspace/settings.data';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import { loadContributeSet } from '@/lib/workspace/settings/settings.data';
+import { accessNoticesOf } from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Settings' own pages: Save goes back to it. */

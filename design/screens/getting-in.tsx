@@ -16,8 +16,12 @@ import { OnboardingHow } from '@/components/learn/setup/setup-onboarding';
 import { ConnectScreen } from '@/components/workspace/agent/connect-view';
 import { FlowBack, FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { MaskedIssueRow } from '@/components/workspace/masked-issue/masked-issue-row';
-import { HEADING } from '@/components/workspace/primitives';
-import { ContributeNoProfile, ContributeSettingUp, ContributeSetupFailed } from '@/components/workspace/setting-up';
+import {
+  ContributeNoProfile,
+  ContributeSettingUp,
+  ContributeSetupFailed,
+} from '@/components/workspace/setup/setting-up';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { startRead } from '@/lib/contribute/__fixtures__/wave-4-parts';
 import { type FirstIssueState, firstIssueLineOf } from '@/lib/contribute/start-flow';
 import { type StartWaysRead, startWaysOf } from '@/lib/contribute/start-ways';
@@ -25,8 +29,8 @@ import { issuePage } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 import type { ContributeIssuePage, ContributeSetupState } from '@/lib/workspace/contribute.types';
-import type { FlowConnected } from '@/lib/workspace/getting-in';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import type { FlowConnected } from '@/lib/workspace/getting-in/getting-in';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 
@@ -152,12 +156,12 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'components/workspace/getting-in/flow-steps.tsx',
       'components/workspace/getting-in/flow-place.tsx',
       'lib/contribute/start-ways.ts',
-      'lib/workspace/getting-in.ts',
-      'lib/workspace/flow-way-back.ts',
-      'lib/workspace/sign-in-to-flow.ts',
-      'components/workspace/setting-up.tsx',
-      'components/workspace/setup-retry.tsx',
-      'components/workspace/no-profile-panel.tsx',
+      'lib/workspace/getting-in/getting-in.ts',
+      'lib/workspace/getting-in/flow-way-back.ts',
+      'lib/contribute/sign-in-to-flow.ts',
+      'components/workspace/setup/setting-up.tsx',
+      'components/workspace/setup/setup-retry.tsx',
+      'components/workspace/getting-in/no-profile-panel.tsx',
     ],
     states: [
       {
@@ -295,7 +299,7 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'app/(onboarding)/contribute/start/agent/key/page.tsx',
       'components/workspace/agent/connect-view.tsx',
       'components/workspace/agent/key-connect.tsx',
-      'components/workspace/matching.tsx',
+      'components/workspace/agent/matching.tsx',
     ],
     states: [
       {
@@ -333,7 +337,7 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'components/contribute/languages-dialog.tsx',
       'components/workspace/getting-in/flow-bookmark.tsx',
       'lib/contribute/start-flow.ts',
-      'lib/workspace/onboarding.actions.ts',
+      'lib/contribute/onboarding.actions.ts',
     ],
     states: [
       {
@@ -413,9 +417,9 @@ export const LEARN_SETUP_NO_PROFILE_SCREEN: Screen = {
   sources: [
     'app/(learn)/learn/setup/page.tsx',
     'components/learn/setup/setup-no-profile.tsx',
-    'components/workspace/setting-up.tsx',
-    'components/workspace/setup-retry.tsx',
-    'lib/workspace/setup.actions.ts',
+    'components/workspace/setup/setting-up.tsx',
+    'components/workspace/setup/setup-retry.tsx',
+    'lib/workspace/setup/setup.actions.ts',
   ],
   states: [
     {

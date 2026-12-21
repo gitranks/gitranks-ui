@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
 import { ShareButton } from '@/components/share/share-button';
 import { Button } from '@/components/ui/button';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { countWords } from '@/lib/learn/course';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import {

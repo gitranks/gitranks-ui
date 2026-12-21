@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { cn } from '@/lib/utils';
-import { GIVE_BACK_REASONS, notForMeLineOf, OUT_NOTE_MAX, SKIP_REASONS } from '@/lib/workspace/masked-issue';
+import { GIVE_BACK_REASONS, notForMeLineOf, OUT_NOTE_MAX, SKIP_REASONS } from '@/lib/workspace/issue/masked-issue';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**

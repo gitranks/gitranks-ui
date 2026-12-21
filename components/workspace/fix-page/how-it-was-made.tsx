@@ -3,14 +3,14 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { FixChangeCard } from './fix-frame';
+import { Rail } from './timeline-rail';
 import { Button } from '@/components/ui/button';
-import { Rail } from '@/components/workspace/timeline-rail';
 import type {
   PrTimelineFieldsFragment,
   PrTimelineHelpedFieldsFragment,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { reportPathOf } from '@/lib/workspace/pr-feedback';
-import { fixChangeOf, helpedMoreOf, type MadeRow } from '@/lib/workspace/pr-timeline-made';
+import { fixChangeOf, helpedMoreOf, type MadeRow } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { reportPathOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * "How it was made": a pull request's public page as a short list of what happened, then the

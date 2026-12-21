@@ -1,9 +1,9 @@
+import type { LimitCounts } from './limit-words';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import type {
   StartPageCurrentFieldsFragment,
   StartPageIssueFieldsFragment,
 } from '@/lib/workspace/graphql/start-page.generated';
-import type { LimitCounts } from '@/lib/workspace/limit-words';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
 
 /** The Start page for one issue, as the API answers it: `startPageIssue` and `startPageAttempt`. */

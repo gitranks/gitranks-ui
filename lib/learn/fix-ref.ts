@@ -1,4 +1,4 @@
-import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';
+import { type PrRef, parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** A pull request from its address's three segments; null for anything that cannot name one. */
 export function fixRefOf(owner: string, repo: string, number: string): PrRef | null {

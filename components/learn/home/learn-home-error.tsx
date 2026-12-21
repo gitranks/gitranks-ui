@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { LearnHomeFoot } from './learn-home-foot';
 import { Button } from '@/components/ui/button';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 

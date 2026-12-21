@@ -3,10 +3,10 @@ import { NextResponse } from 'next/server';
 import { sessionClearsOf } from '@/lib/auth/session-hint';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
-import { loadAttemptRef, loadIssueAttempt } from '@/lib/workspace/attempt.data';
-import { byAttemptTargetOf } from '@/lib/workspace/by-attempt';
-import { BY_ATTEMPT_HEADERS, byAttemptPageOf } from '@/lib/workspace/by-attempt-answer';
 import { ATTEMPT_ID } from '@/lib/workspace/path-matchers';
+import { loadAttemptRef, loadIssueAttempt } from '@/lib/workspace/pull-request/attempt.data';
+import { byAttemptTargetOf } from '@/lib/workspace/session/by-attempt';
+import { BY_ATTEMPT_HEADERS, byAttemptPageOf } from '@/lib/workspace/session/by-attempt-answer';
 
 /** A 307 on the site's own address: behind the proxy a route handler's request URL is the server's bind address. */
 function redirectTo(target: string, url: URL, cookies: string[] = []) {

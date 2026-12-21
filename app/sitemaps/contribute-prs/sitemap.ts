@@ -5,7 +5,7 @@ import { cacheLife } from 'next/cache';
 
 import { loadMergedFixKeys } from '@/lib/learn/fix-page.data';
 import { prTimelineSitemapEntries } from '@/lib/sitemap/pr-timeline-sitemap';
-import { readPublicPrTimelines } from '@/lib/workspace/pr-timeline.data';
+import { readPublicPrTimelines } from '@/lib/workspace/pr-timeline/pr-timeline.data';
 
 /**
  * The public pull request pages (their newest 5,000), each at its canonical address: empty while none is shown, or on

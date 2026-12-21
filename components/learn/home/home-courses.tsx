@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { CourseColumns } from '@/components/learn/home/course-columns';
 import { MyCourseCard } from '@/components/learn/my-progress/my-courses';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { type LearnHomeRead, otherSectionsOf, totalsLineOf } from '@/lib/learn/home';
 import { LEARN_COURSES_PATH, LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';

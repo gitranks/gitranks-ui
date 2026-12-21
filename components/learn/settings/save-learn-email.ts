@@ -1,8 +1,8 @@
 import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
 import { saveLearnEmailSettingsAction } from '@/lib/learn/settings.actions';
-import { forgetSentTimeZone, rememberSentTimeZone } from '@/lib/workspace/email-settings';
-import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
+import { forgetSentTimeZone, rememberSentTimeZone } from '@/lib/workspace/settings/email-settings';
+import { setContributeEmailSettings } from '@/lib/workspace/settings/key-settings.actions';
 import type { LearnEmailSettingsInput } from '@/types/generated/graphql';
 
 type Saved = { ok: true; data: LearnEmailSettingsFieldsFragment } | { ok: false; error: string };

@@ -5,8 +5,8 @@ import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { onlyYouUrlOf, onlyYouWordsOf } from '@/lib/workspace/pull-request-only-you';
-import type { PullRequestOnlyYou, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { onlyYouUrlOf, onlyYouWordsOf } from '@/lib/workspace/pull-request/pull-request-only-you';
+import type { PullRequestOnlyYou, PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /**
  * The things only the person can do that the box does not show: while the box is about one (`ONLY_YOU`), the others;

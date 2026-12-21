@@ -1,24 +1,24 @@
 import type { Route } from 'next';
 
 import { AgentConnect } from './agent-connect';
+import { ContributeNotices } from './contribute-notices';
 import { KeyConnect } from './key-connect';
-import { ContributeNotices } from '@/components/workspace/contribute-notices';
-import type { AgentConnectProof } from '@/lib/workspace/agent-connect';
-import { loadAttempt } from '@/lib/workspace/attempt.data';
-import { manualDraftFromSettings, type StoredLimits } from '@/lib/workspace/connect-limits';
+import type { AgentConnectProof } from '@/lib/workspace/agent/agent-connect';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
+import { LANGUAGES } from '@/lib/workspace/format';
+import { loadContribute } from '@/lib/workspace/overview.data';
+import { loadAttempt } from '@/lib/workspace/pull-request/attempt.data';
+import { proofParamOf, proofPromptOf } from '@/lib/workspace/pull-request/proof';
+import { manualDraftFromSettings, type StoredLimits } from '@/lib/workspace/settings/connect-limits';
 import {
   claudeKeyOf,
   contributeNoticesOf,
   hasContributeSignIn,
   isOnboarded,
   withoutAccessNotices,
-} from '@/lib/workspace/contribute-state';
-import { LANGUAGES } from '@/lib/workspace/format';
-import { loadContribute } from '@/lib/workspace/overview.data';
-import { proofParamOf, proofPromptOf } from '@/lib/workspace/proof';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+} from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 /** The own agent's connect page: the agent, a token and its setup, then the agent's first call. */
 export async function OwnAgentConnectView({

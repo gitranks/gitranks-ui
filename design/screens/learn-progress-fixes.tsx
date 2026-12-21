@@ -13,7 +13,7 @@ import {
   type ViewList,
 } from '@/components/learn/my-progress/my-progress-live';
 import { NewIssuesRow } from '@/components/learn/settings/learn-email-rows';
-import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
+import { SettingsGroup, SettingsList } from '@/components/workspace/settings/settings-rows';
 import {
   historyWithFixes,
   myFixes,

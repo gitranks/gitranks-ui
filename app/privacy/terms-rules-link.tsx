@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { A } from '@/components/legal/legal-page';
-import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
+import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
 import { contributeShown } from '@/lib/workspace/preview-gate';
 
 const TERMS_PATH = '/terms';

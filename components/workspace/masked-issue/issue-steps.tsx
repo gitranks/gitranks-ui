@@ -8,10 +8,10 @@ import {
   MaskedIssueFacts,
   type MaskedIssueLesson,
 } from '@/components/workspace/masked-issue/facts';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import { clockOf, starsTextOf } from '@/lib/workspace/masked-issue';
+import { clockOf, starsTextOf } from '@/lib/workspace/issue/masked-issue';
 
 /**
  * Where a step of the issue page stands: the page's main step now (`main`), one that comes after it (`later`), or done

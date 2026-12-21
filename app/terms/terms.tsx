@@ -1,8 +1,8 @@
 import { A, B, LegalPage, type LegalSection, List, P } from '@/components/legal/legal-page';
-import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
+import { ScrollToHash } from '@/components/workspace/ui/scroll-to-hash';
 import { LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { CONTACT_EMAIL, legalDate, OPERATOR_ADDRESS, OPERATOR_NAME } from '@/lib/legal';
-import { CONTRIBUTE_RULES_ID } from '@/lib/workspace/fair-use';
+import { CONTRIBUTE_RULES_ID } from '@/lib/workspace/fair-use/fair-use';
 import { contributeShown } from '@/lib/workspace/preview-gate';
 
 /**

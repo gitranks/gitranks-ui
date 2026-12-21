@@ -3,8 +3,8 @@ import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { clipText } from '@/lib/seo/clip-text';
 import { absoluteUrl } from '@/lib/seo/site';
 import { hashOf } from '@/lib/social-card/version-hash';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelineCardPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelineCardPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * The picture a posted link to a fix shows, one for each pull request with a public page: its state, the project and

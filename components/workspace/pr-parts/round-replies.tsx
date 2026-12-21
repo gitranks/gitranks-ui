@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import type { PullRequestReply, PullRequestRound } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestReply, PullRequestRound } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** A round's small buttons: the filled one, and the others. */
 export const SMALL_MAIN = 'h-9 px-4 font-semibold max-sm:min-h-11';

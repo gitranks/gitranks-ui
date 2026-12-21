@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { FairUseAppealForm, type FairUseAppealFormProps } from '@/components/workspace/fair-use-appeal';
+import { FairUseAppealForm, type FairUseAppealFormProps } from '@/components/workspace/fair-use/fair-use-appeal';
 import {
   EnterKey,
   IssueHints,
@@ -37,8 +37,13 @@ import type {
   IssuePageFieldsFragment,
   MaskedIssueFieldsFragment,
 } from '@/lib/workspace/graphql/issue-page.generated';
-import { type IssueKeptForLearners, keptLineOf, keptNowOf, keptOpensLineOf } from '@/lib/workspace/issue-page-kept';
-import type { IssueStarted } from '@/lib/workspace/issue-page-learn';
+import {
+  type IssueKeptForLearners,
+  keptLineOf,
+  keptNowOf,
+  keptOpensLineOf,
+} from '@/lib/workspace/issue/issue-page-kept';
+import type { IssueStarted } from '@/lib/workspace/issue/issue-page-learn';
 import {
   beforePressLineOf,
   heldLineOf,
@@ -46,8 +51,8 @@ import {
   ISSUE_STRIPS,
   type IssueStrip,
   minutesLeftOf,
-} from '@/lib/workspace/masked-issue';
-import type { StartRefusalAction } from '@/lib/workspace/start-refusals';
+} from '@/lib/workspace/issue/masked-issue';
+import type { StartRefusalAction } from '@/lib/workspace/start/start-refusals';
 import type { IssuePageState } from '@/types/generated/graphql';
 
 /** How often the hold's minutes are counted again. */

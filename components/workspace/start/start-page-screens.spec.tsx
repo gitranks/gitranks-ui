@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 
 const { StartPageScreen, RESTART_HINT } = await import('./start-page-screen');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
@@ -16,7 +16,7 @@ const { fixAttemptOf, START_REF, startConnection, startViewOf, startViews } = aw
   '@/lib/workspace/start/__fixtures__/start-page'
 );
 const { startBackOf } = await import('@/lib/workspace/start/start-page');
-const { placesWordsOf } = await import('@/lib/workspace/places-words');
+const { placesWordsOf } = await import('@/lib/workspace/start/places-words');
 
 import type { StartMode } from '@/lib/workspace/start/start-page.types';
 

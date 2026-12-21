@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import { type BuildStartProject, BuildStartScreen } from './build-start-screen';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
-import { TimeZoneNote } from '@/components/workspace/time-zone-note';
+import { TimeZoneNote } from '@/components/workspace/shell/time-zone-note';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { BuildStart } from '@/lib/build/build-mine';
 import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildStartMinePath } from '@/lib/build/paths';
 import { BUILD_AGENT_VARIANT, buildStartStageOf, mergeBuildStart } from '@/lib/build/start';
-import { AGENT_POLL_MS } from '@/lib/workspace/agent-connect';
+import { AGENT_POLL_MS } from '@/lib/workspace/agent/agent-connect';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 
 export type BuildStartLiveProps = {

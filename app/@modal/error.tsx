@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { reportPageError } from '@/components/workspace/try-again';
+import { reportPageError } from '@/components/workspace/shell/try-again';
 
 /**
  * The insight modal could not read its post. A boundary here keeps the root one (header and "try again") from being

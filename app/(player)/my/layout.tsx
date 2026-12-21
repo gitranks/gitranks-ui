@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { type ReactNode, Suspense } from 'react';
 
 import { Header } from '@/components/header/header';
-import { MyGate } from '@/components/workspace/my-gate';
-import { OriginHeader } from '@/components/workspace/origin-header';
+import { MyGate } from '@/components/workspace/shell/my-gate';
+import { OriginHeader } from '@/components/workspace/shell/origin-header';
 
 /** The user's own pages: never indexed. */
 export const metadata: Metadata = { robots: { index: false, follow: false } };

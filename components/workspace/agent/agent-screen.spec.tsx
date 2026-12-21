@@ -6,8 +6,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/my/agent',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 const reads = vi.hoisted(() => ({
   loadContribute: vi.fn(),
   loadContributeActivity: vi.fn(async () => null),
@@ -18,9 +18,9 @@ const reads = vi.hoisted(() => ({
   loadScheduleCounts: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/workspace/overview.data', () => reads);
-vi.mock('@/lib/workspace/setup.data', () => reads);
-vi.mock('@/lib/workspace/settings.data', () => reads);
-vi.mock('@/lib/workspace/runs.data', () => ({ loadRuns: reads.loadRuns }));
+vi.mock('@/lib/workspace/setup/setup.data', () => reads);
+vi.mock('@/lib/workspace/settings/settings.data', () => reads);
+vi.mock('@/lib/workspace/agent/runs.data', () => ({ loadRuns: reads.loadRuns }));
 
 const { AgentScreen } = await import('./agent-screen');
 const { AgentView } = await import('./agent-view');

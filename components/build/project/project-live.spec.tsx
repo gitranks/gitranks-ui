@@ -32,7 +32,7 @@ vi.mock('@/lib/build/zone-live', () => ({
   readBuildZone: async () => zoneRead.value,
   zoneSent: () => zoneSave.held ?? Promise.resolve(),
 }));
-vi.mock('@/components/workspace/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
+vi.mock('@/components/workspace/shell/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
 
 const { ProjectLive, readProjectMine } = await import('./project-live');
 const {

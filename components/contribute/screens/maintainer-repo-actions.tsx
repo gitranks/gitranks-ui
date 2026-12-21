@@ -5,8 +5,8 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { undoPrAction } from '@/lib/contribute/maintainers.actions';
 import { type PrFeedbackErrorCode, prFeedbackErrorMessage } from '@/lib/workspace/errors';
-import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers-format';
-import { prUrlOf } from '@/lib/workspace/pr-feedback';
+import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers/maintainers-format';
+import { prUrlOf } from '@/lib/workspace/pull-request/pr-feedback';
 import type { ContributePrAction } from '@/types/generated/graphql';
 
 type Row = { key: string; feedbackId: string; kind: ContributePrAction; label: string; since: string; by: string };

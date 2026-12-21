@@ -2,8 +2,8 @@ import { Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
-import { type StripStep, stripOf } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { type StripStep, stripOf } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 const NUMBER = 'inline-grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px] font-semibold';
 

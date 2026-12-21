@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { FormSettingsView } from '@/app/(workspace)/my/agent/components/agent-pages';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 export const metadata: Metadata = { title: 'Model and effort' };
 

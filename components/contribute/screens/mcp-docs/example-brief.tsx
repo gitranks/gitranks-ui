@@ -1,5 +1,5 @@
 import { LINK } from './site-text';
-import { CodeBlock } from '@/components/workspace/code-block';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
 import {
   EXAMPLE_BRIEF,
   EXAMPLE_BRIEF_CLAIMED_ON,

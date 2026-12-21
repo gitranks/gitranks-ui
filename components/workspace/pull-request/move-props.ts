@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import type { ContributeAttemptDetail, ContributeView } from '@/lib/workspace/contribute.types';
-import type { ContributionMoves } from '@/lib/workspace/contribution-moves';
-import type { Move } from '@/lib/workspace/contribution-moves.types';
-import type { ActionId } from '@/lib/workspace/hard-stop';
-import type { OrgAccess } from '@/lib/workspace/org-access';
+import type { OrgAccess } from '@/lib/workspace/grant/org-access';
+import type { ActionId } from '@/lib/workspace/pull-request/hard-stop';
+import type { ContributionMoves } from '@/lib/workspace/session/contribution-moves';
+import type { Move } from '@/lib/workspace/session/contribution-moves.types';
 
 /** What every move card reads: its move, the contribution's model, the sessions it is about, and what rides under it. */
 export type CardProps = {

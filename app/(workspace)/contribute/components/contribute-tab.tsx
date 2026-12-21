@@ -5,22 +5,27 @@ import { ContributeHomeBoxes } from './home-boxes';
 import { ContributeIssueList } from './issue-list';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
-import { FairUseBanners } from '@/components/workspace/fair-use-banners';
-import { HEADING } from '@/components/workspace/primitives';
+import { FairUseBanners } from '@/components/workspace/fair-use/fair-use-banners';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';
 import type { ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
-import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
-import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use';
+import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use/fair-use';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import type { ContributeFairUseNoticesFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import type { IssueLooksTodayFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
-import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
-import { limitReachedOf } from '@/lib/workspace/limit-words';
-import { looksShortLineOf, looksTipOf, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import type { ConnectedAgents } from '@/lib/workspace/issue/issue-row-menu';
+import {
+  looksShortLineOf,
+  looksTipOf,
+  type MaskedListReads,
+  NO_MASKED_READS,
+} from '@/lib/workspace/issue/masked-issue';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { claudeKeyOf, isSuspended } from '@/lib/workspace/setup/contribute-state';
+import { limitReachedOf } from '@/lib/workspace/start/limit-words';
 
 const LINK = 'font-semibold text-link hover:underline';
 const QUIET_LINK = 'underline underline-offset-2 hover:text-foreground';

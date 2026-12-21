@@ -1,7 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { JUST_SKIP, type RowSkipReason, SKIP_HEADING } from '@/lib/workspace/issue-row-menu';
+import { JUST_SKIP, type RowSkipReason, SKIP_HEADING } from '@/lib/workspace/issue/issue-row-menu';
 
 /** The classes of the menu's own parts (`components/ui/dropdown-menu.tsx`), as they are drawn open. */
 const BOX = 'bg-popover text-popover-foreground z-50 rounded-md border p-1';

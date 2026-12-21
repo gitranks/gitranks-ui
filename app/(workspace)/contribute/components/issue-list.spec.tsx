@@ -9,14 +9,14 @@ const actions = vi.hoisted(() => ({
   skipMaskedIssue: vi.fn(),
   skipIssueOut: vi.fn(),
 }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => actions);
 
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }) }));
 const contribute = vi.hoisted(() => ({ readIssuesPage: vi.fn(), readIssueStatuses: vi.fn() }));
 vi.mock('@/lib/contribute/actions', () => contribute);
 const issues = vi.hoisted(() => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
-vi.mock('@/lib/workspace/issue-actions', () => issues);
+vi.mock('@/lib/workspace/issue/issue-actions', () => issues);
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
 
 const { ContributeIssueList } = await import('./issue-list');

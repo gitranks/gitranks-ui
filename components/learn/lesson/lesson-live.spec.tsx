@@ -11,7 +11,7 @@ const { hint, push, signIn, answerLearnLessonAction, sendLearnFeedbackAction } =
   sendLearnFeedbackAction: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh: vi.fn(), replace: vi.fn() }) }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),

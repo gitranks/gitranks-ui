@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 import { Header } from '@/components/header/header';
-import { HeaderLine } from '@/components/workspace/header-line';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 

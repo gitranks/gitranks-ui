@@ -7,22 +7,22 @@ import { gate, type PageParams, pageOf, pagePathOf, type Query, Unavailable, wit
 import { type PullRequestOps, PullRequestPageView } from './page-view';
 import { PrNotesPanel } from './pr-notes';
 import { ProofSection } from './proof-section';
-import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
+import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
-import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/attempt.data';
-import { ownAgentChangesOf } from '@/lib/workspace/attempt-format';
-import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
 import type { ContributeAttemptDetail, ContributeReplyWaiting } from '@/lib/workspace/contribute.types';
 import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
+import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/pull-request/attempt.data';
+import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
 import {
   loadBlockedWalkthroughs,
   loadPullRequestPage,
   loadTimelineSwitch,
   pullRequestRefOf,
-} from '@/lib/workspace/pull-request.data';
-import { endingOf } from '@/lib/workspace/pull-request-ending';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+} from '@/lib/workspace/pull-request/pull-request.data';
+import { endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { ownAgentChangesOf } from '@/lib/workspace/session/attempt-format';
 
 /** The run a round's send-back goes to: the one under way, else the newest. */
 const runIdOf = (first: ContributeAttemptDetail) =>

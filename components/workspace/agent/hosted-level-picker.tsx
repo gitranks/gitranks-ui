@@ -4,20 +4,18 @@ import { Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
-import { Pill } from '@/components/pill/pill';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   AUTOPILOT_NO_EMAIL,
   AUTOPILOT_NO_EMAIL_ON,
   AutopilotConfirm,
   AutopilotHowLink,
   autopilotErrorMessage,
-} from '@/components/workspace/autopilot';
-import { HEADING } from '@/components/workspace/primitives';
+} from './autopilot';
+import { Pill } from '@/components/pill/pill';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useSettledPick } from '@/components/workspace/settings/radio-pills';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
-import type { ContributeAutopilot } from '@/lib/workspace/contribute.types';
-import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
 import {
   AUTOPILOT_LOCK_AT,
   autopilotChoiceOf,
@@ -25,8 +23,10 @@ import {
   type LevelPickEvent,
   type LevelPicking,
   levelPickStep,
-} from '@/lib/workspace/hosted-level';
-import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
+} from '@/lib/workspace/agent/hosted-level';
+import type { ContributeAutopilot } from '@/lib/workspace/contribute.types';
+import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
+import { saveContributeSettings } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /**

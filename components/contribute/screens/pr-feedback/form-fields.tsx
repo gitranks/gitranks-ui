@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
 import { cn } from '@/lib/utils';
 import { isRetryablePrFeedbackError, type PrFeedbackErrorCode, prFeedbackErrorMessage } from '@/lib/workspace/errors';
-import { PR_FEEDBACK_REPLY_TO_MAX } from '@/lib/workspace/pr-feedback';
+import { PR_FEEDBACK_REPLY_TO_MAX } from '@/lib/workspace/pull-request/pr-feedback';
 
 export function CheckRow({
   id,

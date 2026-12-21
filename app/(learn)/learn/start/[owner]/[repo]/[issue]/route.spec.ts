@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { loadStartPageWithMask } = vi.hoisted(() => ({ loadStartPageWithMask: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadStartPageWithMask }));
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadStartPageWithMask }));
 vi.mock('@/lib/seo/site', () => ({ SITE_URL: 'https://gitranks.com' }));
 
 const { GET } = await import('./route');

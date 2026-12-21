@@ -11,10 +11,15 @@ import { plainButton } from './connect-styles';
 import { CreateToken, TokenAdded, TokenNameField } from './connect-token-step';
 import { TokenReady } from './token-ready';
 import { Button } from '@/components/ui/button';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { HEADING } from '@/components/workspace/primitives';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
-import type { AgentConnectProof, AgentConnectVariant, AgentFocus, AgentStage } from '@/lib/workspace/agent-connect';
+import type {
+  AgentConnectProof,
+  AgentConnectVariant,
+  AgentFocus,
+  AgentStage,
+} from '@/lib/workspace/agent/agent-connect';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import {
   AGENT_FIRST_PROMPT,
@@ -23,9 +28,9 @@ import {
   type McpClient,
   type McpOs,
 } from '@/lib/workspace/mcp/clients';
+import { mcpAgentInstallLinkOf } from '@/lib/workspace/mcp/mcp-install-links';
 import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 import { mcpTokenNameOf } from '@/lib/workspace/mcp/token';
-import { mcpAgentInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const card = 'flex flex-col gap-3.5 rounded-2xl bg-card p-4.5 sm:p-5.5';

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
 import { IssuePageScreen, type IssuePageScreenProps } from '@/components/workspace/masked-issue/issue-page-screen';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { fullPage, issueNumbers, issuePage, looksToday, MASKED_NOW } from '@/lib/workspace/__fixtures__/masked-issue';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 
@@ -60,7 +60,7 @@ export const WORKSPACE_ISSUE_PAGE_SCREENS: Screen[] = [
       'components/workspace/masked-issue/issue-page-ends.tsx',
       'components/workspace/masked-issue/issue-steps.tsx',
       'components/workspace/masked-issue/give-back.tsx',
-      'lib/workspace/masked-issue.ts',
+      'lib/workspace/issue/masked-issue.ts',
     ],
     states: [
       {

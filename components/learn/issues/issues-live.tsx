@@ -19,7 +19,7 @@ import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { readPassedFixes } from '@/lib/learn/real-projects';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 
 /**
  * The person's read of Issues, as their route answers it; on a view of one lesson, `sign` is the Learn sign (null when

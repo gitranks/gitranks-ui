@@ -17,7 +17,7 @@ const { MaskedIssueRow } = await import('@/components/workspace/masked-issue/mas
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 const { FlowBookmark, FlowExit, forgetFlowBookmark, readFlowBookmark } = await import('./flow-bookmark');
 const { ResumeLink } = await import('./resume-link');
-const { BOOKMARK_KEY } = await import('@/lib/workspace/getting-in-bookmark');
+const { BOOKMARK_KEY } = await import('@/lib/workspace/getting-in/getting-in-bookmark');
 const { GETTING_IN_PATHS } = await import('@/lib/workspace/paths');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

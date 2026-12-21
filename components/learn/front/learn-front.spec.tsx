@@ -35,8 +35,8 @@ vi.mock('@/lib/workspace/gate.data', () => ({ loadWorkspaceGate: m.loadWorkspace
 vi.mock('@/lib/learn/course.data', () => ({ loadLearnCourses: m.loadLearnCourses }));
 vi.mock('@/lib/learn/landing.data', () => ({ loadTryLessons: m.loadTryLessons }));
 vi.mock('@/lib/learn/real-issues.data', () => ({ loadHomeReal: m.loadHomeReal, loadMergedFixes: m.loadMergedFixes }));
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadMaskedListReads: m.loadMaskedListReads }));
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),

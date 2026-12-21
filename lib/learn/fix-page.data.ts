@@ -13,10 +13,10 @@ import { fixesCached } from './issues.data';
 import { LEARN_FIXES_TAG, learnFixTag } from './tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
+import { prTimelineTagOf } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * The public page of a fix in two layers. The public read is the same for everyone: read with no session, kept for

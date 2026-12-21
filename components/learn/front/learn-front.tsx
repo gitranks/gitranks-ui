@@ -23,7 +23,7 @@ import { learnLandingJsonLd } from '@/lib/learn/seo/landing';
 import { loadLearnSetup as loadLearnSetupOf } from '@/lib/learn/setup.data';
 import { skillsPath } from '@/lib/skills/paths';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
 
 /*
  * `/learn` and `/learn/about`, read per request. A visitor reads the landing; a signed-in person Learn home with the

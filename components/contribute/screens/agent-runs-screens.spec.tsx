@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/contribute/issues',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
+vi.mock('@/lib/workspace/shell/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 
 const { LiveRunsLabel, RightNowLanes, WorkingNowSection } = await import('@/components/workspace/agent/agent-runs');

@@ -5,7 +5,7 @@ import { PullRequestBox } from '@/components/workspace/pr-parts/pr-box';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
 import { PR_NOW, prLinks } from '@/lib/workspace/__fixtures__/pull-request';
 import { prProgressPages } from '@/lib/workspace/__fixtures__/pull-request-progress';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /**
  * The box of a pull request's page while an agent works, with the run under way told: its steps, what it does now,
@@ -59,7 +59,7 @@ export const WORKSPACE_PR_PROGRESS_SCREENS: Screen[] = [
     sources: [
       'components/workspace/pr-parts/pr-progress.tsx',
       'components/workspace/pr-parts/pr-box.tsx',
-      'lib/workspace/pull-request-progress.ts',
+      'lib/workspace/pull-request/pull-request-progress.ts',
     ],
     states: [
       {

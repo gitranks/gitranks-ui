@@ -20,7 +20,7 @@ const { timeline, fix, page, helped } = vi.hoisted(() => ({
   helped: vi.fn(async (_pr: unknown): Promise<unknown> => null),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/pr-timeline.data', () => ({
+vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({
   NO_PR: { owner: '_', repo: '_', number: '1' },
   publicPrTimeline: timeline,
   publicPrTimelineHelped: helped,

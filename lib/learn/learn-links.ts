@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { CONTACT_EMAIL } from '@/lib/legal';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** Learn home for a learner; the landing for everyone else. */
 export const LEARN_HOME_PATH = '/learn' as Route;

@@ -5,7 +5,7 @@ import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS_WITH_VS_CODE, type McpClient } from '@/lib/workspace/mcp/clients';
-import { isSignedInAgent } from '@/lib/workspace/oauth-consent';
+import { isSignedInAgent } from '@/lib/workspace/mcp/oauth-consent';
 import { PICK_ISSUE_PATHS, pullRequestPath } from '@/lib/workspace/paths';
 import type { ContributeAttemptState } from '@/types/generated/graphql';
 

@@ -19,8 +19,8 @@ import {
   type McpDocPlugin,
   TOKEN_PLACEHOLDER,
 } from './mcp-docs';
-import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
-import { MCP_INSTALL_LINKS, type McpInstallClient } from '@/lib/workspace/mcp-install-links';
+import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
+import { MCP_INSTALL_LINKS, type McpInstallClient } from '@/lib/workspace/mcp/mcp-install-links';
 import { CONTINUE_PATH, START_AGENT_PATH } from '@/lib/workspace/paths';
 
 const SITE = 'https://gitranks.com';

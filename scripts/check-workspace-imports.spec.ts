@@ -84,7 +84,7 @@ describe('the workspace import rule', () => {
       'components/course-kit/player/player-strip',
       'components/course-kit/player/use-player',
       'components/course-kit/blocks/visual-block',
-      'components/workspace/timeline-rail',
+      'components/workspace/fix-page/timeline-rail',
       'lib/course-kit/player',
       'components/header/header',
       'components/ui/button',
@@ -101,7 +101,7 @@ describe('the workspace import rule', () => {
     for (const shared of [
       'components/course-kit/player/player-strip',
       'components/course-kit/blocks/visual-block',
-      'components/workspace/timeline-rail',
+      'components/workspace/fix-page/timeline-rail',
     ]) {
       expect(crosses('components/learn/review/review-parts.tsx', shared)).toBe(false);
       expect(crosses('components/contribute/screens/pr-timeline-view.tsx', shared)).toBe(false);
@@ -113,7 +113,7 @@ describe('the workspace import rule', () => {
       'components/course-kit/blocks/visual-block.tsx',
       'components/course-kit/blocks/lesson-block.tsx',
       'components/course-kit/blocks/rich-text.tsx',
-      'components/workspace/timeline-rail.tsx',
+      'components/workspace/fix-page/timeline-rail.tsx',
       'lib/course-kit/player.ts',
       'lib/course-kit/blocks/learn-visual.ts',
     ]) {
@@ -139,7 +139,7 @@ describe('the workspace import rule', () => {
       'components/interviews/company-logo.tsx',
       'components/learn/lesson-flow.tsx',
       'components/skills/skill-row.tsx',
-      'components/workspace/primitives.tsx',
+      'components/workspace/ui/primitives.tsx',
       'components/workspace/pull-request/review-view.tsx',
       'app/(interviews)/layout.tsx',
       'app/(build)/layout.tsx',
@@ -162,7 +162,7 @@ describe('the workspace import rule', () => {
       'lib/interviews/paths',
       'lib/contribute/overview',
       'lib/skills/skills',
-      'components/workspace/primitives',
+      'components/workspace/ui/primitives',
     ]) {
       expect(crosses('lib/course-kit/player.ts', product)).toBe(true);
       expect(crosses('components/course-kit/player/use-player.ts', product)).toBe(true);
@@ -174,7 +174,7 @@ describe('the workspace import rule', () => {
     expect(crosses(parts, 'lib/learn/learn-links')).toBe(false);
     expect(crosses(parts, 'lib/learn/paths')).toBe(true);
     expect(crosses(parts, 'lib/learn/actions')).toBe(true);
-    expect(crosses('components/workspace/home-box.tsx', 'lib/learn/learn-links')).toBe(true);
+    expect(crosses('components/workspace/ui/home-box.tsx', 'lib/learn/learn-links')).toBe(true);
     const route = 'app/(workspace)/my/pull-requests/[owner]/[repo]/[issue]/(latest)/page.tsx';
     expect(crosses(route, 'components/learn/pull-request-gate')).toBe(false);
     expect(crosses(route, 'components/learn/walkthrough/walkthrough-take-down')).toBe(true);
@@ -186,7 +186,7 @@ describe('the workspace import rule', () => {
     expect(crosses('lib/workspace/needs-you.ts', 'lib/utils')).toBe(false);
     expect(crosses('lib/workspace/needs-you.ts', 'lib/learn/learn-path')).toBe(true);
     expect(crosses('lib/workspace/needs-you.ts', 'lib/contribute/set-format')).toBe(true);
-    expect(crosses('lib/workspace/needs-you.ts', 'components/workspace/primitives')).toBe(true);
+    expect(crosses('lib/workspace/needs-you.ts', 'components/workspace/ui/primitives')).toBe(true);
   });
 
   it('lets every folder use the light sign-in, which imports neither side', () => {
@@ -202,15 +202,15 @@ describe('the workspace import rule', () => {
     expect(crosses('lib/contribute/overview.ts', 'lib/workspace/format')).toBe(false);
     expect(crosses('lib/contribute/overview.ts', 'lib/learn/learn-path')).toBe(true);
     expect(crosses('lib/learn/learn-home.ts', 'lib/contribute/overview')).toBe(true);
-    expect(crosses('components/contribute/mode-cards.tsx', 'components/workspace/primitives')).toBe(false);
+    expect(crosses('components/contribute/mode-cards.tsx', 'components/workspace/ui/primitives')).toBe(false);
     expect(crosses('components/contribute/mode-cards.tsx', 'lib/contribute/set-format')).toBe(false);
     expect(crosses('components/contribute/mode-cards.tsx', 'components/learn/lesson-flow')).toBe(true);
     expect(crosses('components/learn/lesson-flow.tsx', 'lib/learn/actions')).toBe(false);
     expect(crosses('components/learn/lesson-flow.tsx', 'components/contribute/mode-cards')).toBe(true);
     expect(crosses('components/contribute/screens/landing.tsx', 'lib/learn/learn-path')).toBe(true);
-    expect(crosses('components/contribute/screens/landing.tsx', 'components/workspace/primitives')).toBe(false);
+    expect(crosses('components/contribute/screens/landing.tsx', 'components/workspace/ui/primitives')).toBe(false);
     expect(crosses('components/learn/front/learn-home.tsx', 'components/contribute/screens/landing')).toBe(true);
-    expect(crosses('components/learn/front/learn-home.tsx', 'components/workspace/primitives')).toBe(false);
+    expect(crosses('components/learn/front/learn-home.tsx', 'components/workspace/ui/primitives')).toBe(false);
     // A product's parts do not draw its pages' screens.
     expect(crosses('components/contribute/mode-cards.tsx', 'components/contribute/screens/landing')).toBe(true);
     expect(crosses('components/learn/lesson-flow.tsx', 'components/learn/front/learn-front')).toBe(true);
@@ -230,7 +230,7 @@ describe('the workspace import rule', () => {
     expect(crosses('app/(interviews)/layout.tsx', 'components/interviews/bar/interviews-bar')).toBe(false);
     expect(crosses('app/(interviews)/layout.tsx', 'components/header/header')).toBe(false);
     expect(crosses('components/interviews/sources/wrong-form.tsx', 'components/ui/button')).toBe(false);
-    expect(crosses('components/interviews/x.tsx', 'components/workspace/show-more')).toBe(false);
+    expect(crosses('components/interviews/x.tsx', 'components/workspace/ui/show-more')).toBe(false);
     expect(crosses('lib/interviews/interviews-gate.ts', 'lib/workspace/paths')).toBe(false);
     // Nothing of Learn's, Contribute's or Build's, and nothing of Interviews' in theirs.
     for (const other of ['lib/learn/course', 'components/learn/course/course-header', 'lib/build/paths']) {
@@ -381,7 +381,7 @@ const e = await import('@/lib/learn/learn-path');`;
     }
     const parts = 'components/skills/course-card.tsx';
     expect(crosses(parts, 'components/learn/course/squares')).toBe(false);
-    expect(crosses(parts, 'components/workspace/primitives')).toBe(false);
+    expect(crosses(parts, 'components/workspace/ui/primitives')).toBe(false);
     expect(crosses(parts, 'components/skills/numbers-box')).toBe(false);
     expect(crosses(parts, 'components/contribute/mode-cards')).toBe(true);
     expect(crosses(parts, 'components/learn/front/learn-home')).toBe(true);
@@ -422,14 +422,18 @@ const e = await import('@/lib/learn/learn-path');`;
 
   it('keeps every server action module off Skills, whatever its name or folder, as its file says', () => {
     const isServerAction = serverActionsUnder('.');
-    expect(isServerAction('lib/workspace/issue-actions')).toBe(true);
-    expect(isServerAction('lib/workspace/fair-use.actions')).toBe(true);
-    expect(isServerAction('lib/workspace/key-settings.actions')).toBe(true);
+    expect(isServerAction('lib/workspace/issue/issue-actions')).toBe(true);
+    expect(isServerAction('lib/workspace/fair-use/fair-use.actions')).toBe(true);
+    expect(isServerAction('lib/workspace/settings/key-settings.actions')).toBe(true);
     expect(isServerAction('app/following/actions')).toBe(true);
     expect(isServerAction('lib/workspace/format')).toBe(false);
     expect(isServerAction('lib/workspace/no-such-module')).toBe(false);
     for (const file of ['lib/skills/x.ts', 'components/skills/x.tsx', 'app/profile/[login]/skills/page.tsx']) {
-      for (const action of ['lib/workspace/issue-actions', 'lib/workspace/fair-use.actions', 'app/following/actions']) {
+      for (const action of [
+        'lib/workspace/issue/issue-actions',
+        'lib/workspace/fair-use/fair-use.actions',
+        'app/following/actions',
+      ]) {
         expect(crosses(file, action, isServerAction)).toBe(true);
       }
       expect(crosses(file, 'lib/workspace/format', isServerAction)).toBe(false);
@@ -437,10 +441,10 @@ const e = await import('@/lib/learn/learn-path');`;
       expect(crosses(file, 'lib/learn/settings.actions')).toBe(true);
     }
     expect(
-      crossingsOf('lib/skills/x.ts', `import { hide } from '@/lib/workspace/issue-actions';`, isServerAction),
-    ).toEqual(['lib/skills/x.ts -> lib/workspace/issue-actions']);
+      crossingsOf('lib/skills/x.ts', `import { hide } from '@/lib/workspace/issue/issue-actions';`, isServerAction),
+    ).toEqual(['lib/skills/x.ts -> lib/workspace/issue/issue-actions']);
     // Other folders keep their own rule.
-    expect(crosses('components/workspace/x.tsx', 'lib/workspace/issue-actions', isServerAction)).toBe(false);
+    expect(crosses('components/workspace/x.tsx', 'lib/workspace/issue/issue-actions', isServerAction)).toBe(false);
     expect(crosses('app/following/page.tsx', 'app/following/actions', isServerAction)).toBe(false);
   });
 

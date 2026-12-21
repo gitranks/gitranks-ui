@@ -8,14 +8,14 @@ import { flushSync } from 'react-dom';
 
 import { Pill } from '@/components/pill/pill';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
-import { HEADING } from '@/components/workspace/primitives';
+import { ConfirmDialog } from '@/components/workspace/ui/confirm-dialog';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import type { ContributeMcpToken, ContributeOwnAgent } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel, relativeLabel } from '@/lib/workspace/format';
-import { revokeMcpToken } from '@/lib/workspace/mcp-oauth.actions';
-import { isSignedInAgent } from '@/lib/workspace/oauth-consent';
+import { revokeMcpToken } from '@/lib/workspace/mcp/mcp-oauth.actions';
+import { isSignedInAgent } from '@/lib/workspace/mcp/oauth-consent';
 import { MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** Said under the connections: the agent works on strangers' text. */

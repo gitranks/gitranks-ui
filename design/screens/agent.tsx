@@ -14,8 +14,8 @@ import {
   AutopilotConfirmLines,
   AutopilotHowItWorks,
   AutopilotRecord,
-} from '@/components/workspace/autopilot';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+} from '@/components/workspace/agent/autopilot';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 import {
   agentTabViews,
@@ -328,7 +328,7 @@ const AGENT_LEVEL_SCREEN: Screen = {
     'app/(workspace)/my/agent/components/agent-pages.tsx',
     'components/workspace/agent/hosted-agent-control.tsx',
     'components/workspace/agent/hosted-level-picker.tsx',
-    'components/workspace/autopilot.tsx',
+    'components/workspace/agent/autopilot.tsx',
   ],
   states: [
     {

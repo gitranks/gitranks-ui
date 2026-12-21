@@ -5,24 +5,23 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
-import { sendFairUseAppeal } from '@/components/workspace/fair-use-appeal-live';
+import { sendFairUseAppeal } from '@/components/workspace/fair-use/fair-use-appeal-live';
 import { type IssuePageNotice, IssuePageScreen } from '@/components/workspace/masked-issue/issue-page-screen';
 import { useIssuePage } from '@/components/workspace/masked-issue/use-issue-page';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
-import { isLookExtended, markExtendedLook } from '@/lib/workspace/extended-look';
 import type {
   IssueLookedFieldsFragment,
   IssueNumbersFieldsFragment,
   IssuePageFieldsFragment,
 } from '@/lib/workspace/graphql/issue-page.generated';
-import { clearHeldMark, readHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
-import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue-page-kept';
-import { readIssueKept } from '@/lib/workspace/issue-page-kept.actions';
-import { type IssuePageLearn, issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
-import { ISSUE_SETUP_LINES, type IssueSetup, issueSetupHrefOf } from '@/lib/workspace/issue-page-signs';
-import { SKIP_STARTING_LINE } from '@/lib/workspace/issue-row-menu';
-import { limitWordsOf } from '@/lib/workspace/limit-words';
-import { type IssuePageFrom, issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import { isLookExtended, markExtendedLook } from '@/lib/workspace/issue/extended-look';
+import { clearHeldMark, readHeldMark, writeHeldMark } from '@/lib/workspace/issue/held-mark';
+import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue/issue-page-kept';
+import { readIssueKept } from '@/lib/workspace/issue/issue-page-kept.actions';
+import { type IssuePageLearn, issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
+import { ISSUE_SETUP_LINES, type IssueSetup, issueSetupHrefOf } from '@/lib/workspace/issue/issue-page-signs';
+import { SKIP_STARTING_LINE } from '@/lib/workspace/issue/issue-row-menu';
+import { type IssuePageFrom, issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 import {
   extendIssueLook,
   lookAtIssue,
@@ -31,12 +30,13 @@ import {
   setIssueOutReason,
   skipIssueOut,
   startHeldIssue,
-} from '@/lib/workspace/masked-issue.actions';
-import type { IssueStartReads } from '@/lib/workspace/masked-issue.data';
+} from '@/lib/workspace/issue/masked-issue.actions';
+import type { IssueStartReads } from '@/lib/workspace/issue/masked-issue.data';
+import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/issue/read-mark';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
-import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
-import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
-import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
+import { useChanges, useFastChanges } from '@/lib/workspace/shell/use-changes';
+import { limitWordsOf } from '@/lib/workspace/start/limit-words';
+import { issueStartRefusalOf } from '@/lib/workspace/start/start-refusals';
 import type { IssueLookOutcome, IssuePageState } from '@/types/generated/graphql';
 
 /** The page a refused press turns to, when the API answers the outcome without a page. */

@@ -4,24 +4,14 @@ import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { WorkingNowSection } from './agent-runs';
+import { ContributeNotices } from './contribute-notices';
 import { RunsFilters } from './runs-filters';
 import { RunsList } from './runs-list';
 import { RunsTiles } from './runs-tiles';
-import { ContributeNotices } from '@/components/workspace/contribute-notices';
-import { Pagination } from '@/components/workspace/pagination';
-import { HEADING } from '@/components/workspace/primitives';
-import { SettingsPageHead } from '@/components/workspace/settings-rows';
+import { SettingsPageHead } from '@/components/workspace/settings/settings-rows';
+import { Pagination } from '@/components/workspace/ui/pagination';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
-import { audienceOf } from '@/lib/workspace/audience';
-import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { contributeNoticesOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
-import { plural } from '@/lib/workspace/format';
-import { closedPageTargetOf } from '@/lib/workspace/gate';
-import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
-import type { ContributeRunsTotalsFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
-import { loadContribute, loadContributeActivity } from '@/lib/workspace/overview.data';
-import { searchParamsOf } from '@/lib/workspace/path-matchers';
-import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRunsPage,
   isFiltered,
@@ -34,10 +24,20 @@ import {
   runsHref,
   runsPageOf,
   runsQueryOf,
-} from '@/lib/workspace/runs';
-import { loadRuns } from '@/lib/workspace/runs.data';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+} from '@/lib/workspace/agent/runs';
+import { loadRuns } from '@/lib/workspace/agent/runs.data';
+import { audienceOf } from '@/lib/workspace/audience';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
+import { plural } from '@/lib/workspace/format';
+import { closedPageTargetOf } from '@/lib/workspace/gate';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeRunsTotalsFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
+import { loadContribute, loadContributeActivity } from '@/lib/workspace/overview.data';
+import { searchParamsOf } from '@/lib/workspace/path-matchers';
+import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { contributeNoticesOf, isContributePageOpen } from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 export async function RunsView({
   searchParams,

@@ -16,7 +16,7 @@ import {
   issueLanguageColorOf,
   projectTierNameOf,
   SIZE_WORDS,
-} from '@/lib/workspace/masked-issue';
+} from '@/lib/workspace/issue/masked-issue';
 
 const KIND_ICONS: Record<IssueKind, LucideIcon> = {
   bug: Bug,

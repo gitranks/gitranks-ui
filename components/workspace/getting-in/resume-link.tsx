@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { type ComponentProps, useEffect, useState } from 'react';
 
 import { readFlowBookmark } from './flow-bookmark';
-import type { FlowSide } from '@/lib/workspace/getting-in';
-import { resumeHrefOf } from '@/lib/workspace/getting-in-bookmark';
+import type { FlowSide } from '@/lib/workspace/getting-in/getting-in';
+import { resumeHrefOf } from '@/lib/workspace/getting-in/getting-in-bookmark';
 
 /**
  * A landing's one button: a plain link to the server's step (`href`, the same for every visitor), swapped after the

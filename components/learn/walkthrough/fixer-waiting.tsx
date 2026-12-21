@@ -7,8 +7,8 @@ import { useTransition } from 'react';
 
 import { WALKTHROUGH_MAIN } from './walkthrough-parts';
 import { Button } from '@/components/ui/button';
-import { HEADING } from '@/components/workspace/primitives';
-import { Box } from '@/components/workspace/status-box';
+import { HEADING } from '@/components/workspace/ui/primitives';
+import { Box } from '@/components/workspace/ui/status-box';
 
 /**
  * While the fixer's agent writes the walkthrough, or rewrites it after a send-back or a report: what is happening, a

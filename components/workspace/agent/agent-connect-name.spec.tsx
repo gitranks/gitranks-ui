@@ -9,11 +9,11 @@ const actions = vi.hoisted(() => ({
   revokeMcpToken: vi.fn(),
   readAgentConnected: vi.fn(async () => ({ ok: true, data: false })),
 }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => actions);
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => actions);
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => ({
   reportContributeConnect: vi.fn(),
 }));
-vi.mock('@/components/workspace/use-onboarded-push', () => ({ useOnboardedPush: () => vi.fn() }));
+vi.mock('@/components/workspace/getting-in/use-onboarded-push', () => ({ useOnboardedPush: () => vi.fn() }));
 
 const { AgentConnect } = await import('./agent-connect');
 

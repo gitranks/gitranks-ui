@@ -6,13 +6,13 @@ import { plainButton } from './connect-styles';
 import { SetupNote, SetupSteps } from './setup-steps';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/install-button';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/ui/install-button';
 import { cn } from '@/lib/utils';
-import type { AgentConnectVariant } from '@/lib/workspace/agent-connect';
+import type { AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
+import { type McpInstallLink, mcpInstallLinkOf } from '@/lib/workspace/mcp/mcp-install-links';
 import { type McpSignInSetup, SET_IT_UP_BY_HAND, USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
 import { MCP_TOKENS_MAX } from '@/lib/workspace/mcp/token';
-import { type McpInstallLink, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import { settingsPathOf } from '@/lib/workspace/paths';
 
 const foldSummary =

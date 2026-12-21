@@ -20,9 +20,9 @@ const data = vi.hoisted(() => ({
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/attempt.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => data);
-vi.mock('@/lib/workspace/settings.data', () => data);
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => data);
+vi.mock('@/lib/workspace/setup/setup.data', () => data);
+vi.mock('@/lib/workspace/settings/settings.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => gate);

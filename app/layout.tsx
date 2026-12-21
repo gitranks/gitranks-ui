@@ -16,12 +16,12 @@ import { SessionProvider } from '@/components/session-provider/session-provider'
 import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { WebAnalytics } from '@/components/web-analytics/web-analytics';
-import { WorkspaceBarGuess } from '@/components/workspace/workspace-bar-guess';
+import { WorkspaceBarGuess } from '@/components/workspace/shell/workspace-bar-guess';
 import { SESSION_HINT_SCRIPT } from '@/lib/auth/session-hint';
 import { publicSiteUri } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
-import { BAR_GUESS_SCRIPT } from '@/lib/workspace/workspace-bar-guess';
+import { BAR_GUESS_SCRIPT } from '@/lib/workspace/shell/workspace-bar-guess';
 
 import './globals.css';
 
@@ -68,7 +68,7 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
             signed-in person's look from the start (`lib/auth/session-hint.ts`). */}
         <script dangerouslySetInnerHTML={{ __html: SESSION_HINT_SCRIPT }} />
         {/* Beside it: marks the root when the page will most likely draw the workspace's tabs, so their place is kept
-            from the first paint (`lib/workspace/workspace-bar-guess.ts`). It reads the browser's cookies alone. */}
+            from the first paint (`lib/workspace/shell/workspace-bar-guess.ts`). It reads the browser's cookies alone. */}
         <script dangerouslySetInnerHTML={{ __html: BAR_GUESS_SCRIPT }} />
         {/* In the head, not the body: tools that copy the page's text (directory listings, readers) then leave it out. */}
         <JsonLd payloads={buildSiteJsonLd()} />

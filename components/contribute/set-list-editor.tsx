@@ -11,7 +11,7 @@ import { Pill } from '@/components/pill/pill';
 import { StarCount } from '@/components/star-count/star-count';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Meter, SubTitle } from '@/components/workspace/primitives';
+import { Meter, SubTitle } from '@/components/workspace/ui/primitives';
 import { addToContributeSet, ignoreContributeRepo, removeFromContributeSet } from '@/lib/contribute/actions';
 import {
   ADD_INPUT_MAX,

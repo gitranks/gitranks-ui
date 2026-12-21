@@ -18,7 +18,7 @@ import {
   type PrTarget,
   prRefText,
   reportPathOf,
-} from '@/lib/workspace/pr-feedback';
+} from '@/lib/workspace/pull-request/pr-feedback';
 
 const EYEBROW = 'text-xs font-semibold tracking-[0.08em] text-primary uppercase';
 const TITLE = 'text-2xl font-semibold tracking-tight text-balance md:text-[32px] md:leading-tight';

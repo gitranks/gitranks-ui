@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { INSTALL_BUTTON_CLASS } from '@/components/workspace/install-button';
+import { INSTALL_BUTTON_CLASS } from '@/components/workspace/ui/install-button';
 import { cn } from '@/lib/utils';
-import type { AgentConnectProof, AgentConnectVariant } from '@/lib/workspace/agent-connect';
+import type { AgentConnectProof, AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { ANTIGRAVITY_RELOAD, type McpClient, type McpOs } from '@/lib/workspace/mcp/clients';
 import type { McpSignInSetup } from '@/lib/workspace/mcp/sign-in';

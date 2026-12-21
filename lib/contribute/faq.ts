@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import { SETUP_FIRST_LINE } from './mcp-docs';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
+import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
 import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
 import { GETTING_IN_PATHS, MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

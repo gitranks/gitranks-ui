@@ -7,12 +7,12 @@ import { FlowBackHere } from '@/components/workspace/getting-in/flow-back-here';
 import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
-import { flowWayBackOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
-import { loadContributeFlowPlace } from '@/lib/workspace/getting-in.data';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
+import { flowWayBackOf, withFlowWayBack } from '@/lib/workspace/getting-in/flow-way-back';
+import { loadContributeFlowPlace } from '@/lib/workspace/getting-in/getting-in.data';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
-import { loadProfileLanguages } from '@/lib/workspace/settings.data';
+import { loadProfileLanguages } from '@/lib/workspace/settings/settings.data';
 
 export const metadata: Metadata = { title: KEY_TITLE };
 

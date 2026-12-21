@@ -4,11 +4,11 @@ import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
 import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { IssuePageScreen, type IssuePageScreenProps } from '@/components/workspace/masked-issue/issue-page-screen';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { fullPage, issueNumbers, issuePage, MASKED_NOW } from '@/lib/workspace/__fixtures__/masked-issue';
-import { issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
-import { ISSUE_SETUP_LINES } from '@/lib/workspace/issue-page-signs';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import { issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
+import { ISSUE_SETUP_LINES } from '@/lib/workspace/issue/issue-page-signs';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp/clients';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 
@@ -103,12 +103,12 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
       'components/workspace/agent/connect-token-step.tsx',
       'components/workspace/agent/connect-sign-in-step.tsx',
       'components/workspace/agent/connect-hello-step.tsx',
-      'lib/workspace/issue-page-learn.ts',
-      'lib/workspace/issue-page-learn.data.ts',
-      'lib/workspace/issue-page-kept.ts',
-      'lib/workspace/issue-page-kept.data.ts',
-      'lib/workspace/issue-page-signs.ts',
-      'lib/workspace/extended-look.ts',
+      'lib/workspace/issue/issue-page-learn.ts',
+      'lib/workspace/issue/issue-page-learn.data.ts',
+      'lib/workspace/issue/issue-page-kept.ts',
+      'lib/workspace/issue/issue-page-kept.data.ts',
+      'lib/workspace/issue/issue-page-signs.ts',
+      'lib/workspace/issue/extended-look.ts',
     ],
     states: [
       {

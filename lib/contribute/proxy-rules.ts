@@ -1,9 +1,9 @@
 import { prefersMarkdown } from './accept-markdown';
+import { CONTRIBUTE_LANDING_MARKDOWN_ROUTE } from './api-paths';
 import { contributeLedgerOpen } from './ledger-gate';
 import { prTimelineGateOf } from './pr-timeline-gate';
 import { ALL, markdownCopy, type PageHeaders, READ, rule, type Section } from '@/lib/proxy/rules';
 import { hasSession } from '@/lib/proxy/session';
-import { CONTRIBUTE_LANDING_MARKDOWN_ROUTE } from '@/lib/workspace/api-paths';
 import {
   isAuthorizePath,
   isContributeFlowPath,
@@ -20,7 +20,7 @@ import {
   prTimelineMarkdownPath,
   prTimelineRouteOf,
   prTimelineRoutePathOf,
-} from '@/lib/workspace/pr-timeline-path';
+} from '@/lib/workspace/pr-timeline/pr-timeline-path';
 import { contributeOpen, requestContributeAccess } from '@/lib/workspace/preview-gate';
 import { accessStateOf } from '@/lib/workspace/proxy-rules';
 

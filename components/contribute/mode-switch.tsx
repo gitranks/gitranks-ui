@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { SetListEditor } from './set-list-editor';
 import { FallbackChoice, useSetWrite } from './set-section';
 import { Button } from '@/components/ui/button';
-import { Panel } from '@/components/workspace/primitives';
+import { Panel } from '@/components/workspace/ui/primitives';
 import { setContributeMode } from '@/lib/contribute/actions';
 import { FALLBACKS, listOf, modeTitleOf } from '@/lib/contribute/set-format';
 import { keptListOf, waitingLibrariesOf } from '@/lib/contribute/work-summary';

@@ -1,14 +1,14 @@
 import { redirect } from 'next/navigation';
 
 import { AgentScreen } from './agent-screen';
-import { isContributePageOpen } from '@/lib/workspace/contribute-state';
+import { RUNS_PREVIEW_SIZE } from '@/lib/workspace/agent/runs';
+import { loadRuns } from '@/lib/workspace/agent/runs.data';
 import { loadContribute, loadContributeActivity, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { RUNS_PREVIEW_SIZE } from '@/lib/workspace/runs';
-import { loadRuns } from '@/lib/workspace/runs.data';
-import { contributeHidden } from '@/lib/workspace/setting-up';
-import { loadProviderInterests } from '@/lib/workspace/settings.data';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import { loadProviderInterests } from '@/lib/workspace/settings/settings.data';
+import { isContributePageOpen } from '@/lib/workspace/setup/contribute-state';
+import { contributeHidden } from '@/lib/workspace/setup/setting-up';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 /**
  * The Agent tab's reads: the user, the latest runs (all time), the runs at work, the providers

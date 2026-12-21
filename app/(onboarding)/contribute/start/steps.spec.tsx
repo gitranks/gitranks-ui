@@ -2,7 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
@@ -21,12 +21,12 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({ readFeedComputedAt: vi.fn() }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({ readFeedComputedAt: vi.fn() }));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 const mark = vi.hoisted(() => ({ markContributeOnboarded: vi.fn() }));
-vi.mock('@/lib/workspace/onboarding.actions', () => mark);
+vi.mock('@/lib/contribute/onboarding.actions', () => mark);
 vi.mock('@/lib/contribute/actions', () => ({ savePreferences: vi.fn(), readIssuesPage: vi.fn() }));
-vi.mock('@/lib/workspace/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
 const data = vi.hoisted(() => ({
   loadContribute: vi.fn(),
@@ -34,14 +34,14 @@ const data = vi.hoisted(() => ({
   loadProfileLanguages: vi.fn(async () => ['Rust']),
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
-vi.mock('@/lib/workspace/setup.data', () => ({}));
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/settings.data', () => data);
+vi.mock('@/lib/workspace/settings/settings.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const place = vi.hoisted(() => ({ loadContributeFlowPlace: vi.fn(), loadOpenedIssue: vi.fn() }));
-vi.mock('@/lib/workspace/getting-in.data', () => place);
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads: vi.fn(async () => undefined) }));
+vi.mock('@/lib/workspace/getting-in/getting-in.data', () => place);
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadMaskedListReads: vi.fn(async () => undefined) }));
 const issues = vi.hoisted(() => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => issues);
 const profile = vi.hoisted(() => ({ loadFlowProfileLanguages: vi.fn(async () => ['GO']) }));

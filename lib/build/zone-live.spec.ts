@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const browser = vi.hoisted(() => ({ zone: 'Asia/Tokyo' as string | null }));
-vi.mock('@/lib/workspace/email-settings', async (original) => ({
-  ...(await original<typeof import('@/lib/workspace/email-settings')>()),
+vi.mock('@/lib/workspace/settings/email-settings', async (original) => ({
+  ...(await original<typeof import('@/lib/workspace/settings/email-settings')>()),
   browserTimeZone: () => browser.zone,
 }));
 
 // The save of the zone is a server action: not reached by these reads.
-vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings: vi.fn() }));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({ setContributeEmailSettings: vi.fn() }));
 
 const { readBuildZone } = await import('./zone-live');
 

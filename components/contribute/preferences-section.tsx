@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { LanguagesDialog } from './languages-dialog';
 import type { PreferencesDraft } from './preferences-fields';
 import { Button } from '@/components/ui/button';
-import { SettingsRow } from '@/components/workspace/settings-rows';
-import { useHashOpen } from '@/components/workspace/use-hash-open';
+import { SettingsRow } from '@/components/workspace/settings/settings-rows';
+import { useHashOpen } from '@/components/workspace/ui/use-hash-open';
 import { preferencesSummaryOf } from '@/lib/contribute/work-summary';
 import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 

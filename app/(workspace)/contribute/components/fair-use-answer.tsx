@@ -6,8 +6,8 @@ import { type FormEvent, useId, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
-import { FairUseAppealLive } from '@/components/workspace/fair-use-appeal-live';
-import { FairUseMessage } from '@/components/workspace/fair-use-message';
+import { FairUseAppealLive } from '@/components/workspace/fair-use/fair-use-appeal-live';
+import { FairUseMessage } from '@/components/workspace/fair-use/fair-use-message';
 import { cn } from '@/lib/utils';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import {
@@ -16,8 +16,8 @@ import {
   FAIR_USE_ANSWER_MAX,
   fairUseTextLabelOf,
   isAccessClosed,
-} from '@/lib/workspace/fair-use';
-import { answerFairUseNotice } from '@/lib/workspace/fair-use.actions';
+} from '@/lib/workspace/fair-use/fair-use';
+import { answerFairUseNotice } from '@/lib/workspace/fair-use/fair-use.actions';
 import { dayLabel } from '@/lib/workspace/format';
 import type { ContributeFairUseNoticeFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';

@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { WhyHiddenDialog } from '@/components/workspace/masked-issue/why-hidden';
 import type { IssueNumbersFieldsFragment, IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import { type IssueStarted, startedLineOf } from '@/lib/workspace/issue-page-learn';
-import { limitEndOf } from '@/lib/workspace/masked-issue';
+import { type IssueStarted, startedLineOf } from '@/lib/workspace/issue/issue-page-learn';
+import { limitEndOf } from '@/lib/workspace/issue/masked-issue';
 import type { IssuePageState } from '@/types/generated/graphql';
 
 /**

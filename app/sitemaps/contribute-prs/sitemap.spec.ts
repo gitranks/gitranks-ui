@@ -7,7 +7,7 @@ const { readPublicPrTimelines, loadMergedFixKeys, cacheLife } = vi.hoisted(() =>
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ cacheLife }));
-vi.mock('@/lib/workspace/pr-timeline.data', () => ({ readPublicPrTimelines }));
+vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({ readPublicPrTimelines }));
 vi.mock('@/lib/learn/fix-page.data', () => ({ loadMergedFixKeys }));
 
 const { default: sitemap } = await import('./sitemap');

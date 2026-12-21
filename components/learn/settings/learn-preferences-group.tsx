@@ -1,7 +1,7 @@
 import { GraduationCap } from 'lucide-react';
 
 import { SetupRowFollow } from './setup-row-follow';
-import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';
 import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { LEARN_PREFERENCES_ID } from '@/lib/learn/learn-links';
 import { LANGUAGES_AND_LEVEL_TITLE, LEARN_PREFERENCES_TITLE, SETUP_ROW_PATH, setupRowOf } from '@/lib/learn/settings';

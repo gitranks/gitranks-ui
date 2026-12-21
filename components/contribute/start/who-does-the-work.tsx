@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
 import { Button } from '@/components/ui/button';
+import { signInToFlow } from '@/lib/contribute/sign-in-to-flow';
 import {
   HOW_CONTRIBUTE_WORKS,
   MORE_ABOUT_CONTRIBUTE,
@@ -18,7 +19,6 @@ import {
 } from '@/lib/contribute/start-ways';
 import { cn } from '@/lib/utils';
 import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
-import { signInToFlow } from '@/lib/workspace/sign-in-to-flow';
 
 /** "How Contribute works": three numbered lines, the same in every case, so nothing under them moves. */
 export function HowContributeWorks({ fromIssueLine }: { fromIssueLine: string | null }) {

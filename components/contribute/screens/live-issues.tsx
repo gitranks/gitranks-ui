@@ -10,13 +10,13 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type { IssueLive } from '@/components/workspace/issue-live-status';
+import type { IssueLive } from '@/components/workspace/masked-issue/issue-live-status';
 import { readIssueStatuses, readIssuesPage } from '@/lib/contribute/actions';
 import { createLiveFeed, type LiveFeed, type LiveRow } from '@/lib/contribute/live-issues';
 import { type OpenedIssueKey, withoutOpenedKey } from '@/lib/contribute/start-flow';
 import { cn } from '@/lib/utils';
-import { onContributeChanges } from '@/lib/workspace/changes-bus';
 import type { ContributeIssue } from '@/lib/workspace/contribute.types';
+import { onContributeChanges } from '@/lib/workspace/shell/changes-bus';
 import type { ContributeIssuesFilter } from '@/types/generated/graphql';
 
 type LivePage = { items: ContributeIssue[]; total: number; next?: string | null };

@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
 import { loadPrReport } from '@/lib/contribute/pr-feedback.data';
 import { githubIdentityClientId } from '@/lib/env';
-import { orgAccessOf } from '@/lib/workspace/org-access';
-import { prTargetOf } from '@/lib/workspace/pr-feedback';
-import { publicTimelinePathOf } from '@/lib/workspace/pr-timeline.data';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
+import { publicTimelinePathOf } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import { prTargetOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 export const metadata: Metadata = {
   title: 'Tell us how a PR went',

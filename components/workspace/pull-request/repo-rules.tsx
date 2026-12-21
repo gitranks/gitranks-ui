@@ -5,9 +5,9 @@ import { createContext } from 'react';
 
 import { cn } from '@/lib/utils';
 import type { ContributeRuleSourceFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
+import { REPOS_ASK_LESS } from '@/lib/workspace/maintainers/repo-rules';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
-import { httpsOnly } from '@/lib/workspace/pr-conventions';
-import { REPOS_ASK_LESS } from '@/lib/workspace/repo-rules';
+import { httpsOnly } from '@/lib/workspace/pull-request/pr-conventions';
 
 const ASK_LINK = 'What repos can ask for';
 

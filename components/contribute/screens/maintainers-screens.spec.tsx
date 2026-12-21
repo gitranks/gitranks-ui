@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
-vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({ loadAttempt: vi.fn() }));
 
 const { MaintainersScreen } = await import('./maintainers-view');
 const { MaintainersFoot, PrStrip } = await import('./maintainers/foot');

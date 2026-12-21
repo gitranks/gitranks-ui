@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { ordinalDay, PACES } from '@/lib/workspace/format';
 import { WORKSPACE_ANCHORS } from '@/lib/workspace/paths';
-import { moreLimitsSummaryOf } from '@/lib/workspace/settings-draft';
+import { moreLimitsSummaryOf } from '@/lib/workspace/settings/settings-draft';
 import type { ContributePace } from '@/types/generated/graphql';
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);

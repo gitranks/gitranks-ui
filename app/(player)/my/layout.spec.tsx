@@ -2,16 +2,16 @@ import { isValidElement, type ReactElement, type ReactNode, Suspense } from 'rea
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/components/workspace/origin-header', () => ({ OriginHeader: () => null }));
-vi.mock('@/components/workspace/my-gate', () => ({ MyGate: () => null }));
+vi.mock('@/components/workspace/shell/origin-header', () => ({ OriginHeader: () => null }));
+vi.mock('@/components/workspace/shell/my-gate', () => ({ MyGate: () => null }));
 
 const { default: PlayerMyLayout, metadata } = await import('./layout');
 const { default: PlayerLearnLayout } = await import('../learn/layout');
 const { Header } = await import('@/components/header/header');
-const { OriginHeader } = await import('@/components/workspace/origin-header');
-const { MyGate } = await import('@/components/workspace/my-gate');
+const { OriginHeader } = await import('@/components/workspace/shell/origin-header');
+const { MyGate } = await import('@/components/workspace/shell/my-gate');
 const { default: playerMyError } = await import('./error');
-const { SharedPageError } = await import('@/components/workspace/try-again');
+const { SharedPageError } = await import('@/components/workspace/shell/try-again');
 
 type Parts = ReactElement<{ children: ReactNode[] }>;
 const partsOf = (layout: ReactElement) => (layout as Parts).props.children;

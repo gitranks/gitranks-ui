@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { SITE_URL } from '@/lib/seo/site';
-import { loadStartPageWithMask } from '@/lib/workspace/masked-issue.data';
+import { loadStartPageWithMask } from '@/lib/workspace/issue/masked-issue.data';
 import { PICK_ISSUE_PATHS, startPath } from '@/lib/workspace/paths';
 import { learnStartIssueOf } from '@/lib/workspace/start/start-page';
 

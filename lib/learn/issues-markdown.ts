@@ -18,7 +18,7 @@ import { learnFixPath } from './learn-links';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
 import { fixesCountLineOf, fixLanguageWordsOf, realProjectsTitleOf, realProjectsWordsOf } from './real-projects';
 import { absoluteUrl } from '@/lib/seo/site';
-import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, SIZE_WORDS } from '@/lib/workspace/masked-issue';
+import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, SIZE_WORDS } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * The Markdown copy of Issues and of a lesson's and a course's view of it, for agents: the five open issues every

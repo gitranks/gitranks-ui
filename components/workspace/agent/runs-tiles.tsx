@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
+import { percentLabel } from '@/lib/workspace/agent/runs';
 import { isSpent, plural, usd } from '@/lib/workspace/format';
 import type { ContributeRunsTotalsFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
-import { percentLabel } from '@/lib/workspace/runs';
 
 /** A tile: `value` null when there is nothing to count or divide, and the line says so in words instead. */
 type TileCopy = { name: string; label: string; value: string | null; text: string; className?: string };

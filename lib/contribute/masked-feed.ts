@@ -4,7 +4,7 @@ import type {
   ContributeIssueFieldsFragment,
   ContributeIssuesMaskedQuery,
 } from '@/lib/workspace/graphql/issues.generated';
-import { isMaskKey, maskKeyOf } from '@/lib/workspace/masked-answer';
+import { isMaskKey, maskKeyOf } from '@/lib/workspace/issue/masked-answer';
 
 /**
  * The issue as the feed holds it. A masked one is keyed by its mask id, set apart so the status poll never sends it as

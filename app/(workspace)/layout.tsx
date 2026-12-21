@@ -4,11 +4,11 @@ import { LearnDoorCount } from './learn-door-count';
 import { BuildBarLive } from '@/components/build/bar/build-bar-live';
 import { Header } from '@/components/header/header';
 import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
-import { WorkspaceBarFallback } from '@/components/workspace/workspace-bar-fallback';
-import { WorkspaceClientSlots } from '@/components/workspace/workspace-client-slots';
-import { WorkspaceTabs } from '@/components/workspace/workspace-tabs';
+import { WorkspaceBarFallback } from '@/components/workspace/shell/workspace-bar-fallback';
+import { WorkspaceClientSlots } from '@/components/workspace/shell/workspace-client-slots';
+import { WorkspaceTabs } from '@/components/workspace/shell/workspace-tabs';
 import { FROM_LEARN } from '@/lib/learn/learn-links';
-import { FROM_BUILD } from '@/lib/workspace/settings-bar';
+import { FROM_BUILD } from '@/lib/workspace/settings/settings-bar';
 
 /**
  * The signed-in workspace, Contribute's and Learn's: the site header (its menu marks itself by the path), then the

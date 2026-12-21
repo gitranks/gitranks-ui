@@ -4,10 +4,10 @@ import { WhoDoesTheWork } from '@/components/contribute/start/who-does-the-work'
 import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { startWaysOf, startWaysReadOf } from '@/lib/contribute/start-ways';
-import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
-import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/getting-in.data';
+import { flowWayBackOf } from '@/lib/workspace/getting-in/flow-way-back';
+import { loadContributeFlowPlace, loadOpenedIssue } from '@/lib/workspace/getting-in/getting-in.data';
 import { loadContribute } from '@/lib/workspace/overview.data';
 
 type Query = Promise<Record<string, string | string[] | undefined>>;

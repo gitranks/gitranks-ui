@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
-import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
+import { ConfirmDialog } from '@/components/workspace/ui/confirm-dialog';
 import { removeLesson } from '@/lib/learn/actions';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 

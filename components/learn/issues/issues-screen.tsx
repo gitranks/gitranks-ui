@@ -44,7 +44,7 @@ import {
   unchippedOf,
 } from '@/lib/learn/issues-view';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
-import { LEARN_MASKED_LINE, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import { LEARN_MASKED_LINE, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/issue/masked-issue';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 export type IssuesScreenProps = {

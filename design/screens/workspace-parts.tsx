@@ -2,14 +2,19 @@ import type { ReactNode } from 'react';
 
 import { OpenRowMenu } from '../open-row-menu';
 import type { Screen } from '../registry';
-import { IssueRow, type IssueRowProps } from '@/components/workspace/issue-row';
+import { IssueRow, type IssueRowProps } from '@/components/workspace/masked-issue/issue-row';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
-import { IssueStartsProvider } from '@/components/workspace/start-control';
+import { IssueStartsProvider } from '@/components/workspace/start/start-control';
 import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
-import { issueRowOfContribute } from '@/lib/workspace/issue-row';
-import { FULL_SKIP_REASONS, HIDDEN_SKIP_REASONS, ROW_START_LABELS, seeNoteOf } from '@/lib/workspace/issue-row-menu';
-import { ISSUE_START_FAILED, issueStartRefusalOf } from '@/lib/workspace/start-refusals';
+import { issueRowOfContribute } from '@/lib/workspace/issue/issue-row';
+import {
+  FULL_SKIP_REASONS,
+  HIDDEN_SKIP_REASONS,
+  ROW_START_LABELS,
+  seeNoteOf,
+} from '@/lib/workspace/issue/issue-row-menu';
+import { ISSUE_START_FAILED, issueStartRefusalOf } from '@/lib/workspace/start/start-refusals';
 
 /** The parts the two front tabs share, before a page places them: in a plain container. */
 const MAIN = 'mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pt-7 pb-16';
@@ -98,15 +103,15 @@ export const WORKSPACE_PART_SCREENS: Screen[] = [
     area: 'workspace',
     route: '/contribute',
     sources: [
-      'components/workspace/issue-row.tsx',
-      'components/workspace/issue-row-menu.tsx',
+      'components/workspace/masked-issue/issue-row.tsx',
+      'components/workspace/masked-issue/issue-row-menu.tsx',
       'components/workspace/masked-issue/masked-list.tsx',
       'components/workspace/masked-issue/masked-issue-row.tsx',
-      'components/workspace/start-control.tsx',
-      'lib/workspace/issue-row.ts',
-      'lib/workspace/issue-row-menu.ts',
-      'lib/workspace/start-refusals.ts',
-      'lib/workspace/start-action.ts',
+      'components/workspace/start/start-control.tsx',
+      'lib/workspace/issue/issue-row.ts',
+      'lib/workspace/issue/issue-row-menu.ts',
+      'lib/workspace/start/start-refusals.ts',
+      'lib/workspace/start/start-action.ts',
     ],
     states: [
       {

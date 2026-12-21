@@ -4,8 +4,8 @@ import type { SkillsFixesFieldsFragment, SkillsFixFieldsFragment } from './graph
 import { dayWordsOf, type LinePart } from './skills-figures';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { learnFixPath } from '@/lib/learn/learn-links';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
-import type { LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { LearnIssueLesson } from '@/lib/workspace/pull-request/pull-request-page.types';
 import type { LearnFixMade } from '@/types/generated/graphql';
 
 /*

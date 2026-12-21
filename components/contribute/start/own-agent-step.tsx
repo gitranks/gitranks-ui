@@ -3,9 +3,9 @@
 import type { Route } from 'next';
 
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
-import { useOnboardedPush } from '@/components/workspace/use-onboarded-push';
+import { useOnboardedPush } from '@/components/workspace/getting-in/use-onboarded-push';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
-import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
+import { flowWayBackHereOf, withFlowWayBack } from '@/lib/workspace/getting-in/flow-way-back';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 
 /**

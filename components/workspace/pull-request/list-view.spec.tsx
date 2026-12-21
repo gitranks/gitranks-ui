@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { moreEndedAction } = vi.hoisted(() => ({ moreEndedAction: vi.fn() }));
-vi.mock('@/lib/workspace/pull-request.actions', () => ({ moreEndedAction }));
+vi.mock('@/lib/workspace/pull-request/pull-request.actions', () => ({ moreEndedAction }));
 
 const { PullRequestListPageView } = await import('./list-view');
 const { prList, prRow } = await import('@/lib/workspace/__fixtures__/pull-request');

@@ -7,8 +7,8 @@ import { type ReactNode, Suspense, use, useLayoutEffect, useRef, useState } from
 import { FixCard } from '@/components/learn/issues/issues-parts';
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import type { LearnFixesFieldsFragment, LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import type { LearnMyFixFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { rowsAfterSkip } from '@/lib/learn/issues-read';
@@ -24,7 +24,7 @@ import {
   REAL_WORLD_WORDS,
 } from '@/lib/learn/real-issues';
 import { cn } from '@/lib/utils';
-import { NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import { NO_MASKED_READS } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * "In the real world", the last part of a lesson's page: the merged fixes that used the lesson, then, for a

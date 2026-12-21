@@ -77,7 +77,7 @@ export const AGGREGATORS = ['routing', 'seo', 'sitemap'];
 /** Sign-in reads a domain in these files: the workspace's paths and grants, the follow and unsung-hero cookies. */
 const AUTH_EXCEPTIONS = [
   ['^lib/auth/light-sign-in\\.ts$', '^lib/workspace/paths\\.ts$'],
-  ['^lib/auth/auth-callbacks\\.ts$', '^lib/(?:workspace/grant-adapter|follow/verified-email)\\.ts$'],
+  ['^lib/auth/auth-callbacks\\.ts$', '^lib/(?:workspace/grant/grant-adapter|follow/verified-email)\\.ts$'],
   ['^lib/auth/sign-out\\.ts$', '^lib/unsung-hero/hero-application-cookie\\.ts$'],
 ];
 

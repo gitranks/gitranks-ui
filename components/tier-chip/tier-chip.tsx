@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
-import { TIER_NAMES } from '@/app/app.consts';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
+import { TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 import type { Tier } from '@/types/generated/graphql';
 

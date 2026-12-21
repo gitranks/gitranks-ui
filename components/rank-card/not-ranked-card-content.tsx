@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import type { RankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardTotalProfilesRanked, RankCardTotalValue } from './rank-card-item';
-import { RANK_DESCRIPTIONS } from '@/app/app.consts';
+import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 
 // always 3 rows
 export const NotRankedCardContent: FC<RankCardProps> = ({

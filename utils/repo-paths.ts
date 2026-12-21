@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { isRepoSlug, RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 
 const decode = (value: string) => {

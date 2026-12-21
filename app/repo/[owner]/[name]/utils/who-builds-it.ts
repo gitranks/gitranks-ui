@@ -1,4 +1,4 @@
-import { TIER_NAMES } from '@/app/app.consts';
+import { TIER_NAMES } from '@/lib/app-consts';
 
 /** Siblings show (with the toggle) from this many repositories sharing contributors. */
 export const MIN_SIBLINGS = 3;

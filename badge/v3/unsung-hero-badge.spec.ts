@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BadgeLoaders } from './badge-request.types';
+import { BADGE_CACHE_HEADERS, getBadgeResponse, parseEntityRef } from './badge-response';
 import { availabilityOf, availableBadges, badgesOf, findBadge } from './catalogue';
 import type { RepoFacts } from './facts';
 import { getEntityFactsResponse } from './facts-route';
 import { NOW, repoMid } from './fixtures';
-import { loadBadgeRepo, toRepoUnsungHero } from './load';
+import { loadBadgeRepo, toRepoUnsungHero } from './load-repo';
 import { resolveParams } from './params';
-import { BADGE_CACHE_HEADERS, type BadgeLoaders, getBadgeResponse, parseEntityRef } from './route';
 import { notYetShield, shieldContent } from './shields';
 import { UNSUNG_HERO_BADGE, unsungHeroMonth } from './unsung-hero-badge';
 

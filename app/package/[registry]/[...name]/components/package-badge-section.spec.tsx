@@ -6,7 +6,7 @@ import { PackageBadges } from './package-badge-section';
 import { packageBig } from '@/badge/v3/fixtures';
 
 const { loadBadgePackageCard } = vi.hoisted(() => ({ loadBadgePackageCard: vi.fn() }));
-vi.mock('@/badge/v3/load', () => ({ loadBadgePackageCard }));
+vi.mock('@/badge/v3/load-package', () => ({ loadBadgePackageCard }));
 
 const render = async (name: string) =>
   renderToStaticMarkup(

@@ -1,20 +1,18 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BADGE_CACHE_HEADERS } from '@/badge/v3/badge-response';
 import { packageBig, packageNew, packagePypi } from '@/badge/v3/fixtures';
-import { BADGE_CACHE_HEADERS } from '@/badge/v3/route';
 
 const { loadBadgePackage, after } = vi.hoisted(() => ({
   loadBadgePackage: vi.fn(),
   after: vi.fn(),
 }));
 
-vi.mock('@/badge/v3/load', () => ({
-  loadBadgeUser: vi.fn(),
-  loadBadgeOrg: vi.fn(),
-  loadBadgeRepo: vi.fn(),
-  loadBadgePackage,
-}));
+vi.mock('@/badge/v3/load-user', () => ({ loadBadgeUser: vi.fn() }));
+vi.mock('@/badge/v3/load-org', () => ({ loadBadgeOrg: vi.fn() }));
+vi.mock('@/badge/v3/load-repo', () => ({ loadBadgeRepo: vi.fn() }));
+vi.mock('@/badge/v3/load-package', () => ({ loadBadgePackage }));
 vi.mock('@/badge/v3/avatars', () => ({
   fetchAvatar: async () => null,
   fetchAvatars: async (urls: unknown[]) => urls.map(() => null),

@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { type ShareCard, type ShareCardChoice, type ShareCardFacts, shareCardOf } from './share-card';
-import { toRanks, toTierLists } from '@/badge/v3/load';
+import { toRanks, toTierLists } from '@/badge/v3/load-user';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { ProfileShareCardDocument, type ProfileShareCardQuery } from '@/types/generated/graphql';
 import { profileCacheTag } from '@/utils/profile-refresh';

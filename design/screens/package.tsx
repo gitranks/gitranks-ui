@@ -76,6 +76,7 @@ export const PACKAGE_SCREENS: Screen[] = [
       'components/dependents/dependents-table.tsx',
       'components/package-follow/follow-slot.tsx',
       'components/package-follow/follow-dialog.tsx',
+      'components/package-follow/use-follow-dialog.ts',
       'components/package-follow/follow-dialog-body.tsx',
       'components/package-follow/follow-channel-row.tsx',
       'components/package-follow/channel-icons.tsx',

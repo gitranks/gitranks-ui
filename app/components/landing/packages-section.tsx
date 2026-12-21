@@ -11,8 +11,8 @@ import {
   type PackageRankingDates,
   type PackageRankingOrder,
 } from '@/app/packages/package-rankings';
+import { TABLET_SCROLL } from '@/components/nav-tabs/tabs-bar';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { TABLET_SCROLL } from '@/components/tabs/tabs-bar';
 import { buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';

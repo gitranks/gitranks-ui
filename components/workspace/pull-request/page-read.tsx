@@ -3,12 +3,12 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { HEADING } from '@/components/workspace/primitives';
+import { viewerLogin } from '@/lib/auth/viewer';
 import {
   loadAttempt,
   loadContribute,
   loadContributeSetupState,
   loadIssueAttempt,
-  viewerLogin,
 } from '@/lib/workspace/contribute.data';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { isContributePageOpen } from '@/lib/workspace/contribute-state';

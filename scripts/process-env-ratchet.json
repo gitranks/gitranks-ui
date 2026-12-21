@@ -8,6 +8,9 @@
     "AUTH_GITHUB_CONTRIBUTE_ID",
     "AUTH_GITHUB_CONTRIBUTE_SECRET"
   ],
+  "lib/auth/session-token.ts": [
+    "AUTH_SECRET"
+  ],
   "lib/signed-fetch.ts": [
     "CF_BUILD_BYPASS_TOKEN",
     "INTERNAL_JWT_SECRET",
@@ -18,9 +21,6 @@
   ],
   "lib/workspace/org-access.ts": [
     "AUTH_GITHUB_CONTRIBUTE_ID"
-  ],
-  "lib/workspace/session-token.ts": [
-    "AUTH_SECRET"
   ],
   "utils/reject-wrong-origin.ts": [
     "NEXT_PUBLIC_URI"

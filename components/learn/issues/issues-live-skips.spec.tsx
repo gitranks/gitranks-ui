@@ -13,7 +13,7 @@ import type { IssuesScreenProps } from './issues-screen';
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn() }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 const drawn = vi.hoisted(() => ({ props: null as IssuesScreenProps | null }));
 vi.mock('@/components/learn/issues/issues-screen', () => ({
   IssuesScreen: (props: IssuesScreenProps) => {

@@ -7,8 +7,9 @@ import {
   authorizeStateFor,
   authorizeWithSetup,
 } from '@/app/contribute/components/authorize-view';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { loadContributeSetupState, viewerLogin } from '@/lib/workspace/contribute.data';
+import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import { ContributeOAuthRequestDocument } from '@/lib/workspace/contribute.documents';
 import { REVIEW_SIGN_IN_SHOWN, requestIdOf } from '@/lib/workspace/oauth-consent';
 

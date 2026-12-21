@@ -8,7 +8,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { OnboardingHow, OnboardingLanguages } from './setup-onboarding';
 import { SetupFailed, type SetupNotice, SetupView, SetupVisitor } from './setup-parts';
 import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-keys';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { keptAnswerFor, readKeptAnswer } from '@/lib/learn/kept-answer';
 import type { LearnActionResult } from '@/lib/learn/learn-action';
 import { LEARN_SETUP_MINE_PATH } from '@/lib/learn/mine-paths';
@@ -30,7 +31,6 @@ import {
 } from '@/lib/learn/setup';
 import { saveLearnSetupAction, startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
 import { readPicked } from '@/lib/learn/use-example-language';
-import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';
 

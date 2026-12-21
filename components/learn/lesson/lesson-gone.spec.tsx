@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 const { startLearnSetupGuessAction } = vi.hoisted(() => ({
   startLearnSetupGuessAction: vi.fn(async () => ({ ok: true as const, data: 'WORKING' as const })),
 }));

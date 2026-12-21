@@ -19,7 +19,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
 }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 vi.mock('@/lib/learn/lesson-page.actions', () => ({ answerLearnLessonAction, sendLearnFeedbackAction: vi.fn() }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => true }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => true }));
 vi.mock('@/lib/learn/setup.actions', () => ({
   startLearnSetupGuessAction: vi.fn(async () => ({ ok: true as const, data: 'WORKING' as const })),
 }));

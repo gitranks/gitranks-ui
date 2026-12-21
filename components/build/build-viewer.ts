@@ -3,8 +3,8 @@
 import { useSyncExternalStore } from 'react';
 
 import { forgetBuildBarRead, readBuildBarWithin } from './build-bar-read';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { readPersonalKey, readPersonalKeyWithin } from '@/lib/personal/read-key';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /*
  * What the site knows of the viewer and Build around its own pages: whether they started a build, for Grow's "New" in

@@ -1,5 +1,5 @@
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadInterviewsBar } from '@/lib/interviews/interviews-bar.data';
 import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 

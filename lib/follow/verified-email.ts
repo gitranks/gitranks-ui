@@ -1,4 +1,4 @@
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
 
 /** GitHub's list of the signed-in account's email addresses, each with whether GitHub has verified it. */
 export const GITHUB_EMAILS_URL = 'https://api.github.com/user/emails';

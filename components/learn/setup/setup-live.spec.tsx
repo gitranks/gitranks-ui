@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('next-auth/react', () => ({ signIn }));
 vi.mock('@/lib/learn/setup.actions', () => ({ saveLearnSetupAction, startLearnSetupGuessAction }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { SetupLive, SETUP_POLLS } = await import('./setup-live');
 type SetupMode = import('./setup-live').SetupMode;

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { graphqlDirect, viewerLogin } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), viewerLogin: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('./contribute.data', () => ({ viewerLogin }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { loadRuns } = await import('./runs.data');
 

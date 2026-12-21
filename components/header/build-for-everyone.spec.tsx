@@ -14,7 +14,7 @@ vi.mock('next-auth/react', () => ({ useSession: () => session.current }));
 const nav = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.pathname }));
 const hint = vi.hoisted(() => ({ present: false }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { MainMenu } = await import('./components/main-menu');
 const { ProductsBlockLive } = await import('@/app/components/landing/products-block-live');

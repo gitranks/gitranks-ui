@@ -18,7 +18,8 @@ import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-key
 import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
 import { usePlayer } from '@/components/workspace/player/use-player';
 import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { learnReviewMinePath } from '@/lib/learn/mine-paths';
 import { learnReviewPath } from '@/lib/learn/paths';
@@ -26,7 +27,6 @@ import type { LearnReviewAnswered, ReviewDone, ReviewItemShown, ReviewSide } fro
 import { answerLearnReviewAction } from '@/lib/learn/review.actions';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
-import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { runWordsOf } from '@/lib/workspace/player';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';

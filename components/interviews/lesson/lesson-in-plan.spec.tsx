@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LessonSettingState } from '@/components/workspace/player/lesson-setting';
 
 const { hint } = vi.hoisted(() => ({ hint: { present: true } }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { LessonInPlanProvider, planOfAddress } = await import('./lesson-in-plan');
 const { LessonSettingContext } = await import('@/components/workspace/player/lesson-setting');

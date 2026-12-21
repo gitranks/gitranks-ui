@@ -27,7 +27,7 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { InterviewsBar } = await import('./interviews-bar');
 const { askInterviewsBarAgain, InterviewsBarLive } = await import('./interviews-bar-live');

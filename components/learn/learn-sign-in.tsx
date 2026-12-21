@@ -3,7 +3,7 @@
 import { signIn } from 'next-auth/react';
 import { type ReactNode, useState } from 'react';
 
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { LEARN_PATH } from '@/lib/learn/learn-path';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 

@@ -21,6 +21,7 @@ import { DeleteDataSection } from '@/components/workspace/settings/delete-data-s
 import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { loadBuildSettings } from '@/lib/build/settings.data';
 import type { BuildSettings } from '@/lib/build/types';
 import { modeTitleOf } from '@/lib/contribute/set-format';
@@ -42,7 +43,6 @@ import {
   loadContributeSet,
   loadContributeSetupState,
   loadScheduleCounts,
-  viewerLogin,
 } from '@/lib/workspace/contribute.data';
 import type {
   ContributeEmailSettings,

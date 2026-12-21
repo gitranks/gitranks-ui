@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ viewerLogin }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 const data = vi.hoisted(() => ({ startPageViewOf: vi.fn(), startPageAttemptOf: vi.fn() }));
 vi.mock('./start-page.data', () => data);
 

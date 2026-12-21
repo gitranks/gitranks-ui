@@ -3,6 +3,7 @@ import NextAuth from 'next-auth';
 
 import authConfig from './auth.config';
 import { isV2BuilderRequest, mapV2BuilderQuery } from './badge/v3/v2-mapping';
+import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/auth/session-hint';
 import { buildProjectMarkdownRouteOf } from './lib/build/paths';
 import { prefersMarkdown } from './lib/contribute/accept-markdown';
 import { contributeLedgerOpen } from './lib/contribute/ledger-gate';
@@ -36,7 +37,6 @@ import { packageMarkdownRewriteOf } from './lib/packages/package-paths';
 import { isProfileCardPath, sharedProfileRewriteOf } from './lib/profile-share/paths';
 import { isImpossibleEntityPath } from './lib/routing/entity-routes';
 import { isInvalidRankingPath } from './lib/routing/ranking-routes';
-import { SESSION_COOKIE, SESSION_HINT_CLEAR, SESSION_HINT_COOKIE, SESSION_HINT_SET } from './lib/session-hint';
 import { isSkillsCardPath, isSkillsMarkdownPath } from './lib/skills/paths';
 import { CONTRIBUTE_LANDING_MARKDOWN_ROUTE } from './lib/workspace/api-paths';
 import {

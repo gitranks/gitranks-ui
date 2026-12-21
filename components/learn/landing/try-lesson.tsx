@@ -12,7 +12,7 @@ import { PHONE_LINK } from '@/components/workspace/phone-link';
 import { AnswerPart } from '@/components/workspace/question/answer-part';
 import { QuestionPart } from '@/components/workspace/question/question-part';
 import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { type LandingViewer, type TryLesson, tryLanguagesLineOf } from '@/lib/learn/landing';
 import { isRightAnswer, type LearnLessonMine, storedAnswerOf } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction } from '@/lib/learn/lesson-page.actions';

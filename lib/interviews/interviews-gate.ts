@@ -2,8 +2,8 @@ import 'server-only';
 
 import { InterviewsOpenDocument } from './interviews.documents';
 import { interviewsOpenToEveryone } from './interviews-everyone';
+import { sessionTokenOf } from '@/lib/auth/session-token';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { sessionTokenOf } from '@/lib/workspace/session-token';
 
 /** The longest the proxy waits for whether Interviews is open to the signed-in person; no answer by then is closed. */
 export const INTERVIEWS_OPEN_TIMEOUT_MS = 1_500;

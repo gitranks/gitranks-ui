@@ -1,9 +1,9 @@
 import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
 import { profileCacheTag } from '@/utils/profile-refresh';

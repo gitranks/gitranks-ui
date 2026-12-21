@@ -19,7 +19,7 @@ describe('loadHomeProducts', () => {
     const [document, variables, options] = graphqlDirect.mock.calls[0];
     expect(print(document)).toContain('homeProducts');
     expect(print(document)).toContain('lesson {');
-    expect(variables).toEqual({});
+    expect(variables).toBeUndefined();
     expect(options).toEqual({ source: 'client', githubLogin: 'octocat' });
   });
 

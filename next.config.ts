@@ -27,8 +27,9 @@ const AI_HTML_BOTS = [
 ];
 const htmlLimitedBots = new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${AI_HTML_BOTS.join('|')}`, 'i');
 
-// Every lifetime of cached data that is not one of Next's own (`minutes`, `hours`, `days`, `max`), in seconds, named by
-// how long an answer stays fresh. `cacheLife('<name>')` takes these names alone; `next typegen` writes their types.
+// Every lifetime of cached data that is not one of Next's own (`minutes`, `hours`, `days` and so on), in seconds, named
+// by how long an answer stays fresh: a new one gets a name here, not an object at its `cacheLife` call. `next typegen`
+// writes the names' types; `lib/cache/lifetimes.spec.ts` holds the numbers.
 const CACHE_LIVES = {
   // The stock `hours`, but the same in dev, where `hours` is redefined below.
   hourly: { stale: 300, revalidate: 3_600, expire: 86_400 },

@@ -1,6 +1,6 @@
 /*
- * The cache tags more than one domain sets. A tag of one domain alone stays in that domain's `paths.ts` or `tags.ts`.
- * This folder imports no domain, so any of them may read these.
+ * The cache tags more than one domain sets, and those of pages that belong to no domain's folder. A tag of one domain
+ * alone stays in that domain's `paths.ts` or `tags.ts`. This folder imports no domain, so any of them may read these.
  */
 
 /** An organization's cache tag: its page, its reads and its badges' facts. */

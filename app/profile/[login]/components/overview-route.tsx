@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { OverviewPage } from './overview-page';
 import { readBadgeFacts } from '@/badge/v3/card-facts';
-import { loadBadgeUserCard } from '@/badge/v3/load';
+import { loadBadgeUserCard } from '@/badge/v3/load-user';
 import { fetchProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';

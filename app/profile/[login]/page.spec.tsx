@@ -11,7 +11,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-profile-page-overview', () => ({ fetchProfilePageOverview: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-profile-overview-extras', () => ({ fetchProfileOverviewExtras: vi.fn() }));
-vi.mock('@/badge/v3/load', () => ({ loadBadgeUserCard: vi.fn() }));
+vi.mock('@/badge/v3/load-user', () => ({ loadBadgeUserCard: vi.fn() }));
 vi.mock('@/badge/v3/card-facts', () => ({ readBadgeFacts: vi.fn() }));
 vi.mock('@/lib/profile-share/share-card.data', () => ({ loadShareCard: vi.fn() }));
 vi.mock('./components/overview-page', () => ({ OverviewPage: () => null }));

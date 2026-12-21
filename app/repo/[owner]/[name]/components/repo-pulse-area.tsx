@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
 import { RepoPulseSections } from './repo-pulse-sections';
-import { REPO_PULSE_MIN_STARS } from '@/app/app.consts';
 import type { PulseFactsData } from '@/components/pulse/pulse.utils';
+import { REPO_PULSE_MIN_STARS } from '@/lib/app-consts';
 
 type RepoPulseAreaProps = {
   repo: { owner: string; name: string; stars: number; createdAt?: string | null };

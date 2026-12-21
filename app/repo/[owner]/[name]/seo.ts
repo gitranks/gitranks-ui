@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { REPO_INDEX_MIN_STARS, REPO_MIN_RANK_STARS } from '@/app/app.consts';
 import { formatFull } from '@/badge/v3/format';
 import { hasRankCard, socialCardPath } from '@/badge/v3/links';
+import { REPO_INDEX_MIN_STARS, REPO_MIN_RANK_STARS } from '@/lib/app-consts';
 import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';

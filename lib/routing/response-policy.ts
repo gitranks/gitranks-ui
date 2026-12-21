@@ -17,7 +17,7 @@ const RANK_CARD_PATH = '/api/me/rank-card';
  * old page again. So for visitors without a session they carry the header they had while they rendered per request.
  */
 const ENTITY_PAGE = /^\/(?:profile|org|repo|insights|package)\/[^/]/;
-export const ENTITY_PAGE_CACHE_CONTROL = 'private, no-cache, no-store, max-age=0, must-revalidate';
+const ENTITY_PAGE_CACHE_CONTROL = 'private, no-cache, no-store, max-age=0, must-revalidate';
 
 /**
  * A signed-in response carries the rotated session cookie: never let a shared cache keep it, whatever that cache decides

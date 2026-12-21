@@ -1,7 +1,8 @@
 'use client';
 
-import { AnswerPart, type AnswerPartPlace } from '@/components/workspace/question/answer-part';
+import { AnswerPart } from '@/components/workspace/question/answer-part';
 import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
 import type { LearnQuestion } from '@/lib/workspace/learn-question';

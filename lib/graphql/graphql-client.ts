@@ -1,6 +1,6 @@
 import { print } from 'graphql';
 
-import { ORIGINAL_USER_AGENT_HEADER } from '@/app/app.consts';
+import { ORIGINAL_USER_AGENT_HEADER } from '@/lib/app-consts';
 import { publicSiteUri } from '@/lib/env.public';
 import type DocumentNode from '@/types/typed-document-node';
 

@@ -18,7 +18,6 @@
 // |                                         |   components/workspace/                                                 |
 // | components/learn/                       | itself (not its front/), lib/learn/, lib/workspace/,                    |
 // |                                         |   components/workspace/,                                                |
-// |                                         |   components/build/doors-gate,                                          |
 // |                                         |   components/interviews/learn-gate                                      |
 // | lib/auth/ (site-wide: any folder may    | itself, lib/workspace/                                                  |
 // |   import it)                            |                                                                         |
@@ -159,7 +158,7 @@ const MAY_IMPORT = {
   'lib/learn': ['lib/learn', 'lib/workspace'],
   'lib/build': ['lib/build', 'lib/workspace'],
   'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
-  // The doors into Build on Learn's pages and an issue's page: the one part of Build those pages may import. It fetches
+  // The doors into Build on Learn's pages and an issue's page: the one part of Build their routes draw there. It fetches
   // the rest of Build's code with `import()` only for a signed-in person.
   'components/build/doors-gate': ['components/build/doors-gate', 'components/build', 'lib/workspace'],
   'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
@@ -187,7 +186,6 @@ const MAY_IMPORT = {
   ],
   'components/learn': [
     'components/learn',
-    'components/build/doors-gate',
     'components/interviews/learn-gate',
     'components/course-kit',
     'components/workspace',

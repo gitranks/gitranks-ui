@@ -244,10 +244,11 @@ describe('the workspace import rule', () => {
     expect(crosses('components/build/project-card.tsx', 'components/interviews/company-logo')).toBe(true);
   });
 
-  it("lets Learn and an issue's page import Build's doors through the gate alone, which holds no Build words", () => {
+  it("lets the routes of Learn's pages and an issue's page draw Build's doors, through the gate alone, which holds no Build words", () => {
     expect(zoneOf('components/build/doors-gate.tsx')).toBe('components/build/doors-gate');
     expect(zoneOf('components/build/doors/course-build-line.tsx')).toBe('components/build');
-    expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors-gate')).toBe(false);
+    expect(crosses('app/(learn)/learn/components/course-with-build.tsx', 'components/build/doors-gate')).toBe(false);
+    expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors-gate')).toBe(true);
     expect(crosses('app/(workspace)/my/issues/[id]/page.tsx', 'components/build/doors-gate')).toBe(false);
     expect(crosses('components/workspace/masked-issue/issue-page-screen.tsx', 'components/build/doors-gate')).toBe(
       true,

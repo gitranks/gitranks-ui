@@ -1,5 +1,9 @@
 import type { StartPageAttempt, StartPageCurrent, StartPageIssue } from './start-page.types';
-import type { ContributeLimits, ContributeScheduleCounts, ContributeSettings } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeLimitsFieldsFragment,
+  ContributeScheduleCountsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+} from '@/lib/workspace/graphql/overview.generated';
 import * as startPageGql from '@/lib/workspace/graphql/start-page.generated';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -23,9 +27,9 @@ export const StartPageCurrentDocument = doc<{ myLearnAttempts: { current: StartP
 export const StartPageLimitsDocument = doc<{
   contribute: {
     contributor: {
-      settings: Pick<ContributeSettings, 'attemptsAtATime' | 'openPrsAtATime'> | null;
-      limits: ContributeLimits | null;
-      scheduleCounts: Pick<ContributeScheduleCounts, 'prBound'> | null;
+      settings: Pick<ContributeSettingsFieldsFragment, 'attemptsAtATime' | 'openPrsAtATime'> | null;
+      limits: ContributeLimitsFieldsFragment | null;
+      scheduleCounts: Pick<ContributeScheduleCountsFieldsFragment, 'prBound'> | null;
     } | null;
   } | null;
 }>(startPageGql.StartPageLimitsDocument);

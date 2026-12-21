@@ -12,7 +12,7 @@ const { AuthorizeNextStep } = await import('./authorize-next-step');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
 
-import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';
+import type { ContributeOAuthRequestFieldsFragment } from '@/lib/workspace/graphql/agent.generated';
 
 const text = (html: string) =>
   html
@@ -24,7 +24,7 @@ const text = (html: string) =>
 
 const ID = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcde';
 const CANCEL = `https://mcp.gitranks.com/authorize-cancel?request=${ID}`;
-const REQUEST: ContributeOAuthRequest = {
+const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },
@@ -34,7 +34,7 @@ const REQUEST: ContributeOAuthRequest = {
   waiting: { count: 7 },
 };
 
-const pending = (request: Partial<ContributeOAuthRequest> = {}) => {
+const pending = (request: Partial<ContributeOAuthRequestFieldsFragment> = {}) => {
   const html = renderToStaticMarkup(
     <AuthorizeScreen
       state={{ kind: 'pending', requestId: ID, login: 'octocat', request: { ...REQUEST, ...request } }}
@@ -213,7 +213,11 @@ describe('the consent page of an agent sign-in', () => {
 });
 
 describe("the consent page's state, from the API's one read", () => {
-  const read = (request: ContributeOAuthRequest | null, contributeSetup = false, contributeOpen = true) => ({
+  const read = (
+    request: ContributeOAuthRequestFieldsFragment | null,
+    contributeSetup = false,
+    contributeOpen = true,
+  ) => ({
     contributeOAuthRequest: request,
     contributeSetup,
     contributeOpen,

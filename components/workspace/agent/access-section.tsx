@@ -8,10 +8,11 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
 import { Panel } from '@/components/workspace/primitives';
 import { useGrantGithub } from '@/components/workspace/use-grant-github';
-import type { ContributeCredential, ContributeGrant } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel, maskedKey, relativeLabel, shortId } from '@/lib/workspace/format';
 import type { GrantRefusal } from '@/lib/workspace/grant-refusal';
+import type { ContributeCredentialFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
+import type { ContributeGrantFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
 import { removeClaudeKey, revokeGithubGrant } from '@/lib/workspace/key-settings.actions';
 import { GITHUB_APPS_URL } from '@/lib/workspace/org-access';
 import { GITHUB_ACCESS_PATH, KEY_REPLACE_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -32,7 +33,7 @@ function Row({ title, detail, children }: { title: string; detail: ReactNode; ch
 }
 
 /** The Claude key's line: what we keep of it, and its removal (which tells the user to delete it in the Console). */
-function KeyRow({ credential, now }: { credential: ContributeCredential | undefined; now?: Date }) {
+function KeyRow({ credential, now }: { credential: ContributeCredentialFieldsFragment | undefined; now?: Date }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -122,7 +123,7 @@ function KeyRow({ credential, now }: { credential: ContributeCredential | undefi
 }
 
 /** The GitHub grant's line: connect when missing, revoke when there. */
-function GrantRow({ grant, available }: { grant: ContributeGrant | undefined; available: boolean }) {
+function GrantRow({ grant, available }: { grant: ContributeGrantFieldsFragment | undefined; available: boolean }) {
   const router = useRouter();
   const { grant: allow, pending: granting } = useGrantGithub(GITHUB_ACCESS_PATH);
   const [message, setMessage] = useState<string | null>(null);
@@ -216,7 +217,13 @@ const REFUSALS: Record<GrantRefusal, string> = {
 };
 
 /** The Claude key the hosted agent runs on: what we keep of it, and its removal; connect one when there is none. */
-export function KeyPanel({ credential, now }: { credential: ContributeCredential | undefined; now?: Date }) {
+export function KeyPanel({
+  credential,
+  now,
+}: {
+  credential: ContributeCredentialFieldsFragment | undefined;
+  now?: Date;
+}) {
   return (
     <Panel id="access" className="gap-1">
       <KeyRow credential={credential} now={now} />
@@ -233,7 +240,7 @@ export function GithubAccessSection({
   grantAvailable,
   grantRefusal,
 }: {
-  grant: ContributeGrant | undefined;
+  grant: ContributeGrantFieldsFragment | undefined;
   grantAvailable: boolean;
   /** GitHub sent back another account than the one signed in, or a grant that cannot be stored here. */
   grantRefusal?: GrantRefusal;

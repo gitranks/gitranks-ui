@@ -1,18 +1,18 @@
+import type { ContributeMcpToken, ContributeView, Contributor } from '@/lib/workspace/contribute.types';
 import type {
-  ContributeCredential,
-  ContributeEmailSettings,
-  ContributeGrant,
-  ContributeLimits,
-  ContributeMcpToken,
-  ContributeSettings,
-  ContributeSpend,
-  ContributeView,
-  Contributor,
-} from '@/lib/workspace/contribute.types';
+  ContributeCredentialFieldsFragment,
+  ContributeLimitsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+  ContributeSpendFieldsFragment,
+} from '@/lib/workspace/graphql/overview.generated';
+import type {
+  ContributeEmailSettingsFieldsFragment,
+  ContributeGrantFieldsFragment,
+} from '@/lib/workspace/graphql/settings.generated';
 
 export const NOW = new Date('2026-10-28T12:00:00.000Z');
 
-export const settings: ContributeSettings = {
+export const settings: ContributeSettingsFieldsFragment = {
   cycleCapUsd: 200,
   weekCapUsd: null,
   dayCapUsd: 15,
@@ -32,7 +32,7 @@ export const settings: ContributeSettings = {
   hostedLevel: 'MANUAL',
 };
 
-export const key = (patch: Partial<ContributeCredential> = {}): ContributeCredential => ({
+export const key = (patch: Partial<ContributeCredentialFieldsFragment> = {}): ContributeCredentialFieldsFragment => ({
   provider: 'ANTHROPIC',
   last4: 'k3Qa',
   orgId: 'org_01',
@@ -101,10 +101,10 @@ export const limits = {
     openPrsOverride: 16,
     claimsPerDay: 10,
   },
-} satisfies Record<string, ContributeLimits>;
+} satisfies Record<string, ContributeLimitsFieldsFragment>;
 
 /** The spend of a key just connected: nothing spent, the first attempt free to start. */
-export const firstSpend: ContributeSpend = {
+export const firstSpend: ContributeSpendFieldsFragment = {
   todayUsd: 0,
   weekUsd: 0,
   cycleUsd: 0,
@@ -121,13 +121,14 @@ export const mcpToken = (patch: Partial<ContributeMcpToken> = {}): ContributeMcp
   last4: 'Qx9z',
   createdAt: '2026-10-28T11:00:00.000Z',
   lastUsedAt: null,
+  learnListed: true,
   ...patch,
 });
 
 /** The onboarding fields of a contributor not onboarded yet. */
 const notOnboarded = { onboardedAt: null, onboardedVia: null } as const;
 
-const connected: ContributeGrant = { connected: true, login: 'octocat' };
+const connected: ContributeGrantFieldsFragment = { connected: true, login: 'octocat' };
 
 /** One view for each state a Contribute page renders. */
 /** The Email rows of Settings: the defaults, a summary a day, all off, and no address. */
@@ -136,7 +137,7 @@ export const email = {
   daily: { to: 'o•••@example.com', needsYou: 'ONCE_A_DAY', ended: true, timeZone: 'Europe/Warsaw' },
   off: { to: 'o•••@example.com', needsYou: 'OFF', ended: false, timeZone: null },
   noAddress: { to: null, needsYou: 'AFTER_30_MINUTES', ended: true, timeZone: null },
-} satisfies Record<string, ContributeEmailSettings>;
+} satisfies Record<string, ContributeEmailSettingsFieldsFragment>;
 
 export const views = {
   newcomer: { contributor: null, grant: { connected: false, login: null }, grantAvailable: true },

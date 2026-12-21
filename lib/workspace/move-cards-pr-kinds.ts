@@ -1,5 +1,5 @@
 import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
-import type { Move, MoveKind, NoRun, RuleItem } from './contribution-moves';
+import type { Move, MoveKind, NoRun, RuleItem } from './contribution-moves.types';
 import type { ActionId } from './hard-stop';
 import { addressTitleOf, PILLS, PROOF_TITLES, ruleItemTitleOf } from './move-card-words';
 import { contributionOf, type NextStep, nextStepOf, type UserMove } from './next-step';

@@ -1,4 +1,4 @@
-import type { ContributeFeedbackContext, ContributeIssue } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
 import type {
   ContributeSetAddResultFieldsFragment,
@@ -7,6 +7,7 @@ import type {
   ContributeStackTargetFieldsFragment,
 } from '@/lib/workspace/graphql/set.generated';
 import type {
+  ContributeFeedbackContextInput,
   ContributeFeedbackTopic,
   ContributeSetFallback,
   ContributeSetList,
@@ -351,7 +352,7 @@ export const FEEDBACK_TOPICS: { topic: ContributeFeedbackTopic; label: string }[
 ];
 
 /** The "Sent along" line of the feedback dialog. */
-export function feedbackContextLine(context: ContributeFeedbackContext, rules: SetRules = 'work'): string {
+export function feedbackContextLine(context: ContributeFeedbackContextInput, rules: SetRules = 'work'): string {
   return [
     context.mode ? `Mode: ${modeTitleOf(context.mode)}` : '',
     context.repo ? `Repo: ${context.repo}` : '',

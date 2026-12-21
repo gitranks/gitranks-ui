@@ -11,9 +11,9 @@ import { HEADING, Meter } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
 import { cn } from '@/lib/utils';
-import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
-import type { ContributeNotice } from '@/lib/workspace/contribute-state';
-import { claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/contribute-state';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
+import { type ContributeNotice, claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/contribute-state';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { budgetSummaryOf, keySummaryOf, levelSummaryOf, modelSummaryOf } from '@/lib/workspace/settings-summary';
@@ -97,7 +97,7 @@ export function HostedAgentBlock({
   /** The providers the user asked to hear about. */
   noted: readonly ContributeComingSoonProvider[];
   /** The pull requests open or on their way, for when the agent starts its next issue by itself. */
-  counts?: ContributeScheduleCounts;
+  counts?: ContributeScheduleCountsFieldsFragment;
   now: Date;
 }) {
   const key = claudeKeyOf(view);

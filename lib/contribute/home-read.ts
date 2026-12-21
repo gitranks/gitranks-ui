@@ -55,7 +55,7 @@ export function homeAgentReadOf(
   let paceHold: HomeAgentRead['paceHold'] = null;
   // Only the hosted agent spends against the caps and keeps the pace: both need a key that works.
   if (key && settings && spend) {
-    if (spend.nextAttemptAt === null) {
+    if (!spend.nextAttemptAt) {
       // No fix can start: the first cap set in GitRanks that has less left than one fix may spend.
       const held = PERIODS.find(({ cap, spent }) => {
         const set = settings[cap];

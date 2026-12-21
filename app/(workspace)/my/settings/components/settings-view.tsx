@@ -37,11 +37,12 @@ import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import { audienceOf } from '@/lib/workspace/audience';
-import type { ContributeEmailSettings, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { emailHintOf } from '@/lib/workspace/email-settings';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
 import { autopilotOnOf } from '@/lib/workspace/hosted-level';
 import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -320,7 +321,7 @@ export function SettingsScreen({
   /** What the user works on did not load. */
   setFailed?: boolean;
   /** The Email rows; null when the API hides them. */
-  email?: ContributeEmailSettings | null;
+  email?: ContributeEmailSettingsFieldsFragment | null;
   /** The Email rows did not load: the group says so. */
   emailFailed?: boolean;
   /** The choice an email's "instead" link offers (`?email=`): the group asks before switching. */

@@ -2,8 +2,8 @@ import { Check, TriangleAlert } from 'lucide-react';
 
 import { Eyebrow } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
-import type { ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { dayLabel, maskedKey, shortId } from '@/lib/workspace/format';
+import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeConnectResult } from '@/types/generated/graphql';
 
 /** The results that stored the key; every other one stored nothing. */
@@ -20,7 +20,7 @@ const waitText = (seconds: number | null) => {
 };
 
 /** What a key check's result means for the user: a title, what happened, and whether it is good news. */
-export function connectResultCopy({ result, retryAfterSec, credential }: ContributeConnectKeyResult): {
+export function connectResultCopy({ result, retryAfterSec, credential }: ContributeConnectKeyResultFieldsFragment): {
   title: string;
   text: string;
   ok: boolean;
@@ -63,7 +63,7 @@ export function connectResultCopy({ result, retryAfterSec, credential }: Contrib
       return {
         ok: false,
         title: 'Anthropic is rate limiting this key',
-        text: `Nothing was saved. Try again ${waitText(retryAfterSec)}.`,
+        text: `Nothing was saved. Try again ${waitText(retryAfterSec ?? null)}.`,
       };
     case 'UNAVAILABLE':
       return {
@@ -81,7 +81,7 @@ export function connectResultCopy({ result, retryAfterSec, credential }: Contrib
 }
 
 /** The key check's outcome, under the form. */
-export function ConnectResult({ outcome }: { outcome: ContributeConnectKeyResult }) {
+export function ConnectResult({ outcome }: { outcome: ContributeConnectKeyResultFieldsFragment }) {
   const copy = connectResultCopy(outcome);
   const { credential } = outcome;
   const Icon = copy.ok ? Check : TriangleAlert;

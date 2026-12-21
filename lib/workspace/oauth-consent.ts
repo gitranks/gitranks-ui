@@ -1,6 +1,10 @@
 import type { Route } from 'next';
 
-import type { ContributeMcpToken, ContributeOAuthClientWhere, ContributeOAuthWaiting } from './contribute.types';
+import type { ContributeMcpToken } from './contribute.types';
+import type {
+  ContributeOAuthClientWhereFieldsFragment,
+  ContributeOAuthRequestFieldsFragment,
+} from './graphql/agent.generated';
 import { AUTHORIZE_PATH } from './paths';
 
 /**
@@ -98,7 +102,7 @@ export function isSafeRedirect(redirectTo: unknown): redirectTo is string {
 }
 
 /** Where the page says the browser goes back to, and the warning for a web address we do not know. */
-export function clientWhereTextOf(where: ContributeOAuthClientWhere | null | undefined): {
+export function clientWhereTextOf(where: ContributeOAuthClientWhereFieldsFragment | null | undefined): {
   text: string;
   warning: string | null;
 } {
@@ -120,7 +124,9 @@ export function clientWhereTextOf(where: ContributeOAuthClientWhere | null | und
  * "7 issues are waiting for you."; null when none is. It names no project: issue details stay hidden until the person
  * asks to see an issue.
  */
-export function waitingLineOf(waiting: Pick<ContributeOAuthWaiting, 'count'> | null | undefined): string | null {
+export function waitingLineOf(
+  waiting: Pick<ContributeOAuthRequestFieldsFragment['waiting'], 'count'> | null | undefined,
+): string | null {
   const count = waiting?.count ?? 0;
   if (count < 1) return null;
   return count === 1 ? '1 issue is waiting for you.' : `${count.toLocaleString('en-US')} issues are waiting for you.`;

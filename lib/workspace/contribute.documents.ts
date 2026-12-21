@@ -3,32 +3,18 @@ import type {
   ContributeAttemptDetail,
   ContributeAttemptFollowUpFields,
   ContributeAttemptSubmit,
-  ContributeAutopilot,
   ContributeCheckLimitView,
   ContributeCheckStatusView,
   ContributeClaimStep,
-  ContributeConnectKeyResult,
-  ContributeConnectLimits,
-  ContributeEmailSettings,
-  ContributeEmailSettingsInput,
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeGoNoGo,
-  ContributeGrant,
   ContributeIssue,
   ContributeIssuePageAnswer,
   ContributeIssueStatus,
   ContributeIssuesFilter,
-  ContributeLimits,
-  ContributeMcpToken,
-  ContributeMcpTokenCreated,
   ContributeNeedsYou,
-  ContributeOAuthClientWhere,
-  ContributeOAuthRequest,
   ContributeOwnAgentFields,
-  ContributePaths,
-  ContributePreferences,
-  ContributePreferencesInput,
   ContributeProof,
   ContributeRepliesOneComment,
   ContributeRepliesPlanFields,
@@ -40,26 +26,14 @@ import type {
   ContributeRepoRules,
   ContributeRetry,
   ContributeReviewFeedback,
-  ContributeSettings,
-  ContributeSettingsInput,
-  ContributeSides,
-  Contributor,
 } from './contribute.types';
 import * as agentGql from './graphql/agent.generated';
 import * as attemptGql from './graphql/attempt.generated';
 import * as followUpsGql from './graphql/follow-ups.generated';
 import * as issuesGql from './graphql/issues.generated';
-import * as overviewGql from './graphql/overview.generated';
 import * as proofGql from './graphql/proof.generated';
-import * as settingsGql from './graphql/settings.generated';
-import * as setupGql from './graphql/setup.generated';
 import type { ContributeConventionsFields, ContributePrFixKind } from './pr-conventions';
-import type {
-  ContributeAttemptMode,
-  ContributeAttemptState,
-  ContributeOnboardedVia,
-  ContributePrSignalKind,
-} from '@/types/generated/graphql';
+import type { ContributeAttemptMode, ContributeAttemptState, ContributePrSignalKind } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**
@@ -76,25 +50,6 @@ export type ReplyPlanRow = Partial<ContributeReplyPlanFields> & { draftId: strin
 
 type OwnAgentRow = Partial<ContributeOwnAgentFields> & { attemptId: string };
 
-export const ContributeOwnAgentDocument = doc<{
-  contribute: { contributor: { paths: ContributePaths } | null; mcpTokens: ContributeMcpToken[] } | null;
-}>(agentGql.ContributeOwnAgentDocument);
-
-export const CreateMcpTokenDocument = doc<{ createMcpToken: ContributeMcpTokenCreated }, { name: string }>(
-  agentGql.CreateMcpTokenDocument,
-);
-
-export const ContributeMcpConnectionsDocument = doc<{
-  contribute: {
-    mcpTokens: { id: string; kind: 'PERSONAL' | 'OAUTH'; clientWhere: ContributeOAuthClientWhere | null }[] | null;
-  } | null;
-}>(agentGql.ContributeMcpConnectionsDocument);
-
-export const ContributeOAuthRequestDocument = doc<
-  { contributeOAuthRequest: ContributeOAuthRequest | null; contributeSetup: boolean; contributeOpen: boolean },
-  { requestId: string }
->(agentGql.ContributeOAuthRequestDocument);
-
 export const ContributeAttemptsOwnAgentDocument = doc<
   { contributeAttempts: OwnAgentRow[] | null },
   { state?: ContributeAttemptState; first?: number }
@@ -104,20 +59,6 @@ export const ContributeAttemptOwnAgentDocument = doc<
   { contributeAttempt: (OwnAgentRow & { result: { prTitle: string | null } | null }) | null },
   { id: string }
 >(agentGql.ContributeAttemptOwnAgentDocument);
-
-export const ContributeOverviewDocument = doc<{
-  contribute: { previewAllowed: boolean; contributor: Contributor | null } | null;
-}>(overviewGql.ContributeOverviewDocument);
-
-export const ContributeAutopilotDocument = doc<{
-  contribute: {
-    contributor: { autopilot: Pick<ContributeAutopilot, 'mergedToUnlock' | 'lockedAt' | 'available'> } | null;
-  } | null;
-}>(overviewGql.ContributeAutopilotDocument);
-
-export const ContributeAutopilotNoticeDocument = doc<{
-  contribute: { contributor: { autopilot: Pick<ContributeAutopilot, 'noticeTo'> } | null } | null;
-}>(overviewGql.ContributeAutopilotNoticeDocument);
 
 export const ContributeAttemptReviewReasonDocument = doc<
   { contributeAttempt: Pick<ContributeAttemptDetail, 'attemptId' | 'reviewReason' | 'reviewAt'> | null },
@@ -130,24 +71,6 @@ export const ContributeAttemptHoldDocument = doc<
   },
   { id: string }
 >(attemptGql.ContributeAttemptHoldDocument);
-
-export const ContributeOnboardingDocument = doc<{
-  contribute: {
-    contributor: { onboardedAt: string | null; onboardedVia: ContributeOnboardedVia | null } | null;
-  } | null;
-}>(setupGql.ContributeOnboardingDocument);
-
-export const ContributeSignsDocument = doc<{
-  contribute: { contributor: { contributeOnboardedAt: string | null; learnOnboardedAt: string | null } | null } | null;
-}>(setupGql.ContributeSignsDocument);
-
-export const ContributeGrantDocument = doc<{ contribute: { grant: ContributeGrant } | null }>(
-  settingsGql.ContributeGrantDocument,
-);
-
-export const ContributeLimitsDocument = doc<{
-  contribute: { contributor: { limits: ContributeLimits } | null } | null;
-}>(overviewGql.ContributeLimitsDocument);
 
 export const ContributeIssuesMaskedDocument = doc<
   { contributeIssues: ContributeIssuePageAnswer | null },
@@ -180,42 +103,6 @@ export const ContributeIssueStatusDocument = doc<
   { contributeIssueStatus: ContributeIssueStatus[] | null },
   { issueIds: string[] }
 >(issuesGql.ContributeIssueStatusDocument);
-
-export const ConnectClaudeKeyDocument = doc<
-  { connectClaudeKey: ContributeConnectKeyResult },
-  { key: string; plan: string; renewalDay: number; confirmedLimit: boolean; cycleCapUsd?: number }
->(overviewGql.ConnectClaudeKeyDocument);
-
-export const ConnectClaudeKeyWithLimitsDocument = doc<
-  { connectClaudeKey: ContributeConnectKeyResult },
-  {
-    key: string;
-    plan: string;
-    renewalDay: number;
-    confirmedLimit: boolean;
-    cycleCapUsd?: number;
-    limits: ContributeConnectLimits;
-  }
->(overviewGql.ConnectClaudeKeyWithLimitsDocument);
-
-export const SetContributeSettingsDocument = doc<
-  { setContributeSettings: ContributeSettings },
-  { settings: ContributeSettingsInput }
->(overviewGql.SetContributeSettingsDocument);
-
-export const SetPreferencesDocument = doc<
-  { setPreferences: ContributePreferences },
-  { preferences: ContributePreferencesInput }
->(overviewGql.SetPreferencesDocument);
-
-export const ContributeEmailSettingsDocument = doc<{ contributeEmailSettings: ContributeEmailSettings | null }>(
-  settingsGql.ContributeEmailSettingsDocument,
-);
-
-export const SetContributeEmailSettingsDocument = doc<
-  { setContributeEmailSettings: ContributeEmailSettings },
-  ContributeEmailSettingsInput
->(settingsGql.SetContributeEmailSettingsDocument);
 
 export const ContributeAttemptsDocument = doc<
   { contributeAttempts: ContributeAttempt[] | null },
@@ -456,10 +343,6 @@ export const ContributeAttemptByIssueDocument = doc<
   },
   { owner: string; repo: string; number: number }
 >(attemptGql.ContributeAttemptByIssueDocument);
-
-export const ContributeSidesDocument = doc<{ contribute: { sides: ContributeSides | null } | null }>(
-  setupGql.ContributeSidesDocument,
-);
 
 export const ContributeAttemptProofDocument = doc<
   { contributeAttempt: { attemptId: string; proof: ContributeProof | null } | null },

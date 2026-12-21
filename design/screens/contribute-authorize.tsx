@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { AuthorizeScreen, type AuthorizeState } from '@/components/contribute/screens/authorize-view';
 import { Header } from '@/components/header/header';
-import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';
+import type { ContributeOAuthRequestFieldsFragment } from '@/lib/workspace/graphql/agent.generated';
 
 /**
  * The page where a person allows their agent (`/contribute/authorize`): "How it works" above what the agent will be
@@ -14,7 +14,7 @@ import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';
 const ID = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcde';
 const PATH = `/contribute/authorize?request=${ID}`;
 
-const REQUEST: ContributeOAuthRequest = {
+const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },

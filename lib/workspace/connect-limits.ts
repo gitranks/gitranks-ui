@@ -1,6 +1,14 @@
-import type { ContributeConnectLimits, ContributePreferences, ContributeSettings } from './contribute.types';
 import { LANGUAGES, MODELS, ordinalDay, parseAmount, planOf, usd } from './format';
-import type { ContributeClaudePlan, ContributeModel, ContributePace } from '@/types/generated/graphql';
+import type {
+  ContributePreferencesFieldsFragment,
+  ContributeSettingsFieldsFragment,
+} from './graphql/overview.generated';
+import type {
+  ContributeClaudePlan,
+  ContributeConnectLimitsInput,
+  ContributeModel,
+  ContributePace,
+} from '@/types/generated/graphql';
 
 /**
  * What a first key starts from, as the API sets it: the connect sends only what the user changed, so these describe
@@ -162,8 +170,8 @@ const PACE_TEXT: Record<ContributePace, string> = {
  * The stored settings as "I'll set them myself" starts from them, for a key connected before: the amounts and the pace
  * as they are.
  */
-export function manualDraftFromSettings(settings: ContributeSettings): Partial<ManualLimitsDraft> {
-  const amount = (value: number | null) => (value === null ? '' : String(value));
+export function manualDraftFromSettings(settings: ContributeSettingsFieldsFragment): Partial<ManualLimitsDraft> {
+  const amount = (value: number | null | undefined) => (typeof value === 'number' ? String(value) : '');
   return {
     month: amount(settings.cycleCapUsd),
     week: amount(settings.weekCapUsd),
@@ -177,7 +185,10 @@ export function manualDraftFromSettings(settings: ContributeSettings): Partial<M
  * The `limits` a connect sends from the hand-set ones: on a key connected before, only the fields that differ from the
  * stored settings (the API keeps the rest); on a first one, all of them.
  */
-export function connectLimitsOf(set: ManualLimitsSet, stored: ContributeSettings | null): ContributeConnectLimits {
+export function connectLimitsOf(
+  set: ManualLimitsSet,
+  stored: ContributeSettingsFieldsFragment | null,
+): ContributeConnectLimitsInput {
   const changed = <K extends keyof ManualLimitsSet>(field: K) => !stored || stored[field] !== set[field];
   return {
     ...(changed('weekCapUsd') ? { weekCapUsd: set.weekCapUsd } : {}),
@@ -208,8 +219,8 @@ export type LimitRow = { label: string; value: string };
 /** A key connected before: its plan and the settings the API keeps on a replace, with the user's picks. */
 export type StoredLimits = {
   plan: ContributeClaudePlan;
-  settings: ContributeSettings;
-  preferences?: ContributePreferences | null;
+  settings: ContributeSettingsFieldsFragment;
+  preferences?: ContributePreferencesFieldsFragment | null;
 };
 
 const PICKED_PACE: Record<ContributePace, string> = {

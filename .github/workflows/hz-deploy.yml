@@ -38,6 +38,8 @@ jobs:
 
       - name: Build and push the image
         uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           file: ./Dockerfile
           push: true
@@ -46,8 +48,8 @@ jobs:
             ${{ env.IMAGE }}:latest
           build-args: |
             NEXT_PUBLIC_URI=${{ vars.NEXT_PUBLIC_URI }}
-            URI_GITRANKS=${{ secrets.URI_GITRANKS_BUILD }}
           secrets: |
+            uri_gitranks=${{ secrets.URI_GITRANKS_BUILD }}
             internal_jwt_secret=${{ secrets.INTERNAL_JWT_SECRET }}
             cf_build_bypass_token=${{ secrets.CF_BUILD_BYPASS_TOKEN }}
             jwt_signing_key=${{ secrets.JWT_SIGNING_KEY_GITRANKS_UI_1 }}

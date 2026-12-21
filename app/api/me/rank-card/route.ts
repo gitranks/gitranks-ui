@@ -1,13 +1,13 @@
 import { cacheLife } from 'next/cache';
 import { NextResponse } from 'next/server';
 
-import { fetchGlobalTiers } from '@/app/components/landing/landing-data';
-import { tierAt } from '@/app/components/landing/landing-ui';
 import { auth } from '@/auth';
 import { noStoreJson, signedOut } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { fetchGlobalTiers } from '@/lib/home/landing-data';
 import type { RankCardData, RankCardEntry } from '@/lib/rankings/rank-card.types';
+import { tierAt } from '@/lib/rankings/tier-at';
 import { GlobalRankByLoginDocument } from '@/types/generated/graphql';
 
 // The browser may reuse the answer for 5 minutes; it is the viewer's own data, so never a shared cache. The browser

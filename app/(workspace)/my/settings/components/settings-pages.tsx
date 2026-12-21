@@ -14,9 +14,10 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsGroup, SettingsList, SettingsPageHead, SettingsRow } from '@/components/workspace/settings-rows';
 import { MODES, modeTitleOf } from '@/lib/contribute/set-format';
-import type { ContributePreferences, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { accessNoticesOf } from '@/lib/workspace/contribute-state';
 import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
@@ -50,7 +51,7 @@ export function WorkSettingsScreen({
   set?: ContributeSetFieldsFragment | null;
   /** What the user works on did not load. */
   setFailed?: boolean;
-  preferences?: ContributePreferences | null;
+  preferences?: ContributePreferencesFieldsFragment | null;
 }) {
   const mode = set?.mode;
   return (

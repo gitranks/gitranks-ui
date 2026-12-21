@@ -123,6 +123,7 @@ describe('step 1: connected means the agent has called', () => {
     last4: 'Qx9z',
     createdAt: '2026-10-28T10:00:00.000Z',
     lastUsedAt: null,
+    learnListed: true,
     ...patch,
   });
 

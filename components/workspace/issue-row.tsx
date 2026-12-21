@@ -28,7 +28,6 @@ import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
 import { clearHeldMark, useHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
 import { skipIssue } from '@/lib/workspace/issue-actions';
 import {
-  type ConnectedAgents,
   type IssueRowIssue,
   type IssueRowSide,
   labelOf,
@@ -37,6 +36,7 @@ import {
   startControlOf,
 } from '@/lib/workspace/issue-row';
 import {
+  type ConnectedAgents,
   FULL_SKIP_REASONS,
   ROW_START_LABELS,
   type RowStartKind,

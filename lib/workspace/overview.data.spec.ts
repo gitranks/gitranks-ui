@@ -9,11 +9,12 @@ const { ContributeUnavailableError } = await import('./unavailable');
 const { loadContribute } = await import('./overview.data');
 const {
   ContributeLimitsDocument,
-  ContributeGrantDocument,
-  ContributeOnboardingDocument,
+  ContributeAutopilotDocument,
+  ContributeAutopilotNoticeDocument,
   ContributeOverviewDocument,
-  ContributeSignsDocument,
-} = await import('./contribute.documents');
+} = await import('./graphql/overview.generated');
+const { ContributeGrantDocument } = await import('./graphql/settings.generated');
+const { ContributeOnboardingDocument, ContributeSignsDocument } = await import('./graphql/setup.generated');
 
 /** Answers the overview with `overview`, the grant and the pause with nothing. */
 const answer = (overview: () => Promise<unknown>) =>
@@ -129,7 +130,58 @@ describe('loadContribute', () => {
     });
     expect((await loadContribute())?.contributor?.limits).toEqual(limits);
 
+    // The day's count may be null: a suspended account stays one.
+    Object.assign(limits, { level: 'SUSPENDED', claimsPerDay: null });
+    expect((await loadContribute())?.contributor?.limits).toMatchObject({ level: 'SUSPENDED', claimsPerDay: null });
+
     answer(async () => ({ contribute: { previewAllowed: true, contributor } }));
     expect((await loadContribute())?.contributor).not.toHaveProperty('limits');
+  });
+
+  it("merges the autopilot record's newer fields into the overview's", async () => {
+    const overview = {
+      contribute: {
+        previewAllowed: true,
+        contributor: { autopilot: { unlocked: false, mergedCount: 1, closedUnmergedStreak: 0 } },
+      },
+    };
+    graphqlDirect.mockImplementation((document) =>
+      document === ContributeOverviewDocument
+        ? Promise.resolve(overview)
+        : document === ContributeAutopilotDocument
+          ? Promise.resolve({
+              contribute: { contributor: { autopilot: { mergedToUnlock: 2, lockedAt: null, available: false } } },
+            })
+          : Promise.reject(new Error('[{"message":"Cannot query field"}]')),
+    );
+    expect((await loadContribute())?.contributor?.autopilot).toEqual({
+      unlocked: false,
+      mergedCount: 1,
+      closedUnmergedStreak: 0,
+      mergedToUnlock: 2,
+      lockedAt: null,
+      available: false,
+    });
+
+    graphqlDirect.mockImplementation((document) =>
+      document === ContributeOverviewDocument
+        ? Promise.resolve(overview)
+        : Promise.reject(new Error('[{"message":"Cannot query field"}]')),
+    );
+    const autopilot = (await loadContribute())?.contributor?.autopilot;
+    expect(autopilot).toEqual({ unlocked: false, mergedCount: 1, closedUnmergedStreak: 0 });
+    expect(autopilot && 'available' in autopilot).toBe(false);
+
+    // Where its emails go, read on its own: a known "none" is kept as null.
+    for (const noticeTo of ['m•••@gmail.com', null]) {
+      graphqlDirect.mockImplementation((document) =>
+        document === ContributeOverviewDocument
+          ? Promise.resolve(overview)
+          : document === ContributeAutopilotNoticeDocument
+            ? Promise.resolve({ contribute: { contributor: { autopilot: { noticeTo } } } })
+            : Promise.reject(new Error('[{"message":"Cannot query field"}]')),
+      );
+      expect((await loadContribute())?.contributor?.autopilot).toMatchObject({ noticeTo });
+    }
   });
 });

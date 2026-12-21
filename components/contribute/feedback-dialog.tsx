@@ -10,12 +10,15 @@ import { Eyebrow } from '@/components/workspace/primitives';
 import { RadioPills } from '@/components/workspace/settings/radio-pills';
 import { sendContributeFeedback } from '@/lib/contribute/actions';
 import { FEEDBACK_TOPICS, feedbackContextLine, feedbackProblemOf, type SetRules } from '@/lib/contribute/set-format';
-import type { ContributeFeedbackContext } from '@/lib/workspace/contribute.types';
 import { contributeSetErrorMessage } from '@/lib/workspace/errors';
-import type { ContributeFeedbackTopic } from '@/types/generated/graphql';
+import type { ContributeFeedbackContextInput, ContributeFeedbackTopic } from '@/types/generated/graphql';
 
 /** Where the dialog was opened: the topic it starts on and what is sent along. */
-export type FeedbackOpen = { topic: ContributeFeedbackTopic; context: ContributeFeedbackContext; rules?: SetRules };
+export type FeedbackOpen = {
+  topic: ContributeFeedbackTopic;
+  context: ContributeFeedbackContextInput;
+  rules?: SetRules;
+};
 
 /** "Suggest a change": a message about the rules, the modes or anything else, sent with where it was written. */
 export function FeedbackDialog({

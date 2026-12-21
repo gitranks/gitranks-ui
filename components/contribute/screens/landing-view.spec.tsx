@@ -29,6 +29,9 @@ const data = vi.hoisted(() => ({
   loadContributeSetupState: vi.fn(async (): Promise<string> => 'none'),
   viewerLogin: vi.fn(async (): Promise<string | null> => null),
 }));
+vi.mock('@/lib/workspace/agent.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/fair-use.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/settings.data', () => data);
 vi.mock('@/lib/workspace/setup.data', () => data);

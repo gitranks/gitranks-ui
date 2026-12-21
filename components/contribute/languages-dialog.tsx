@@ -14,9 +14,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { savePreferences } from '@/lib/contribute/actions';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { plural } from '@/lib/workspace/format';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The dialog's words: one dialog, in Settings and on the flow's first issue. */
@@ -33,7 +33,7 @@ function PreferencesForm({
   draft,
   onChange,
 }: {
-  preferences: ContributePreferences | null;
+  preferences: ContributePreferencesFieldsFragment | null;
   modes: boolean;
   draft: PreferencesDraft;
   onChange: (draft: PreferencesDraft) => void;
@@ -69,7 +69,7 @@ export function LanguagesDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   start: readonly ContributeLanguage[];
-  preferences: ContributePreferences | null;
+  preferences: ContributePreferencesFieldsFragment | null;
   /** What the user works on loaded: these are filters on top of the mode. */
   modes?: boolean;
   /** The button that opens it, when it has one of its own. */

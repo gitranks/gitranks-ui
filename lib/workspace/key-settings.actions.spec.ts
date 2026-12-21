@@ -10,9 +10,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const actions = {
   ...(await import('./key-settings.actions')),
 };
-const { ConnectClaudeKeyDocument, ConnectClaudeKeyWithLimitsDocument } = await import(
-  '@/lib/workspace/contribute.documents'
-);
+const { ConnectClaudeKeyDocument, ConnectClaudeKeyWithLimitsDocument } = await import('./graphql/overview.generated');
 const { ContributeFeedComputedAtDocument } = await import('./graphql/issues.generated');
 
 describe('connectClaudeKey', () => {

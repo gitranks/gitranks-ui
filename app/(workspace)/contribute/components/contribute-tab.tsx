@@ -8,18 +8,14 @@ import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
 import { FairUseBanners } from '@/components/workspace/fair-use-banners';
 import { HEADING } from '@/components/workspace/primitives';
 import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';
-import type {
-  ContributeFairUseNotices,
-  ContributeIssuePage,
-  ContributeScheduleCounts,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeFairUseNotices, ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
 import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
-import type { ConnectedAgents } from '@/lib/workspace/issue-row';
+import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
 import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { looksShortLineOf, looksTipOf, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { IssueLooksToday } from '@/lib/workspace/masked-issue.types';
@@ -39,7 +35,7 @@ export type ContributeTabData = {
   /** The first page of issues; `undefined` when the API did not answer it. */
   page: ContributeIssuePage | null | undefined;
   set?: ContributeSetFieldsFragment | null;
-  counts?: Pick<ContributeScheduleCounts, 'prBound'>;
+  counts?: Pick<ContributeScheduleCountsFieldsFragment, 'prBound'>;
   /** What the top shows about fair use; null or left out when the API answers nothing. */
   fairUse?: ContributeFairUseNotices | null;
   /** For masked rows: the day's full issues, the numbers of a night. */

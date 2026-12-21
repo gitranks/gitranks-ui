@@ -1,15 +1,15 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /**
  * What Settings saves: the languages alone. Kinds of issue and a largest size are no choice; one saved earlier stays
  * as it is, since a save that leaves a field out keeps it.
  */
-export type PreferencesDraft = Pick<ContributePreferences, 'languages'>;
+export type PreferencesDraft = Pick<ContributePreferencesFieldsFragment, 'languages'>;
 
 const toggle = <T,>(list: T[], value: T) =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];

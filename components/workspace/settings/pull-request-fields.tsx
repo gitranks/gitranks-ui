@@ -4,7 +4,7 @@ import { HEADING } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { AttemptsAtATimeField } from '@/components/workspace/settings/attempts-field';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
-import type { ContributeLimits } from '@/lib/workspace/contribute.types';
+import type { ContributeLimitsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { DCO_CHOICES } from '@/lib/workspace/settings-draft';
 import type { ContributeDcoMode } from '@/types/generated/graphql';
 
@@ -16,7 +16,13 @@ const DEFAULT_MAX_FILES = 15;
  * Settings' pull requests: their size, how many at a time, and the sign-off. `limits` shows an open PR limit set for
  * the account in place of that setting.
  */
-export function PullRequestFields({ form, limits }: { form: DraftForm; limits?: ContributeLimits | null }) {
+export function PullRequestFields({
+  form,
+  limits,
+}: {
+  form: DraftForm;
+  limits?: ContributeLimitsFieldsFragment | null;
+}) {
   const { draft, set, field } = form;
   const prsOverride = openPrsOverrideOf(limits);
   const lines = Number(draft.maxChangedLines);

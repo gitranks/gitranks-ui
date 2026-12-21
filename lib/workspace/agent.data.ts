@@ -2,8 +2,13 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ContributeMcpConnectionsDocument, ContributeOwnAgentDocument } from './contribute.documents';
-import type { ContributeMcpToken, ContributeOwnAgent, ContributePaths } from './contribute.types';
+import type { ContributeOwnAgent } from './contribute.types';
+import {
+  type ContributeMcpConnectionFieldsFragment,
+  ContributeMcpConnectionsDocument,
+  ContributeOwnAgentDocument,
+  type ContributeOwnAgentQuery,
+} from './graphql/agent.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -12,8 +17,8 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * and where its agent goes back come from their own read (`connections`): a connection it does not name is a token.
  */
 export function ownAgentOf(
-  contribute: { contributor: { paths: ContributePaths } | null; mcpTokens: ContributeMcpToken[] } | null | undefined,
-  connections?: Pick<ContributeMcpToken, 'id' | 'kind' | 'clientWhere'>[] | null,
+  contribute: ContributeOwnAgentQuery['contribute'],
+  connections?: ContributeMcpConnectionFieldsFragment[] | null,
   signIn = false,
 ): ContributeOwnAgent | undefined {
   if (!contribute || !Array.isArray(contribute.mcpTokens)) return undefined;

@@ -17,7 +17,11 @@ import { SettingUpAutoRefresh } from '@/components/workspace/setting-up-refresh'
 import { LearnSetupRefresh } from '@/components/workspace/setup-refresh';
 import { SetupRetry } from '@/components/workspace/setup-retry';
 import { HOW_CONTRIBUTE_WORKS } from '@/lib/contribute/start-ways';
-import type { ContributeOAuthRequest, ContributeSetupState } from '@/lib/workspace/contribute.types';
+import type { ContributeSetupState } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeOAuthRequestFieldsFragment,
+  ContributeOAuthRequestQuery,
+} from '@/lib/workspace/graphql/agent.generated';
 import {
   AGENT_CAN,
   AGENT_CANNOT,
@@ -36,7 +40,7 @@ export type AuthorizeState =
   /** Signed out, on the directory reviewers' sign-in (`&review=1`): username and password, no session. */
   | { kind: 'review-sign-in'; requestId: string }
   /** Signed in, and the request waits for Allow, which also finishes Contribute's setup (the API stamps it). */
-  | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequest }
+  | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequestFieldsFragment }
   /** The preview, and this account is not on it: Cancel alone. */
   | { kind: 'not-open'; requestId: string }
   /** A new account, read for the first time now: Refresh and Cancel, and the page reads itself again. */
@@ -49,18 +53,14 @@ export type AuthorizeState =
   /** A company-managed GitHub account: why it can't be used, Sign out and Cancel. */
   | { kind: 'managed'; requestId: string }
   /** Allowed already: what to ask the agent. */
-  | { kind: 'approved'; requestId: string; clientName: string | null }
+  | { kind: 'approved'; requestId: string; clientName?: string | null }
   /** Unknown, expired or used, or a link without a request. */
   | { kind: 'expired' }
   /** The request could not be read now. */
   | { kind: 'unavailable'; requestId: string };
 
 /** What the API answered for the consent page: the request, and whether the account is being set up or launched. */
-export type AuthorizeRead = {
-  contributeOAuthRequest: ContributeOAuthRequest | null;
-  contributeSetup: boolean;
-  contributeOpen: boolean;
-};
+export type AuthorizeRead = ContributeOAuthRequestQuery;
 
 /** The signed-in viewer's state for one request, from the API's one read. */
 export function authorizeStateFor(read: AuthorizeRead, requestId: string, login: string): AuthorizeState {
@@ -148,7 +148,7 @@ function PendingCard({
 }: {
   requestId: string;
   login: string;
-  request: ContributeOAuthRequest;
+  request: ContributeOAuthRequestFieldsFragment;
 }) {
   const named = request.clientName?.trim() || null;
   const where = clientWhereTextOf(request.clientWhere);

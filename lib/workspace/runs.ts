@@ -9,8 +9,9 @@ import {
   noGoReasonOf,
   type Tone,
 } from './attempt-format';
-import type { ContributeAgent, ContributeAttemptCheckName } from './contribute.types';
+import type { ContributeAttemptCheckName } from './contribute.types';
 import { EFFORTS, isSpent, MODELS } from './format';
+import type { ContributeAgentFieldsFragment } from './graphql/agent.generated';
 import { WORKSPACE_PATHS } from './paths';
 import type {
   ContributeAttemptEndReason,
@@ -37,7 +38,7 @@ export type ContributeRun = {
   runner: ContributeAttemptRunner;
   model: ContributeModel | null;
   effort: ContributeEffort | null;
-  agent: ContributeAgent | null;
+  agent: ContributeAgentFieldsFragment | null;
   queuedBy: string;
   state: ContributeAttemptState;
   outcome: ContributeRunOutcome;

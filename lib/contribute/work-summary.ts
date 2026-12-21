@@ -1,6 +1,6 @@
 import { liveTargetsOf, modeSummaryOf, readingLibrariesOf, stackPendingOf } from './set-format';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { LANGUAGES, plural } from '@/lib/workspace/format';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ContributeSetListMode } from '@/types/generated/graphql';
 
@@ -63,7 +63,7 @@ export function keptListOf(set: ContributeSetFieldsFragment): string | null {
 }
 
 /** "TypeScript, Go +2", or "Every language" when none is picked (none filters nothing). */
-export function preferencesSummaryOf(preferences: ContributePreferences | null): string {
+export function preferencesSummaryOf(preferences: ContributePreferencesFieldsFragment | null): string {
   const languages = preferences?.languages ?? [];
   const named = languages.slice(0, LANGUAGES_SHOWN).map((language) => LANGUAGES[language]);
   const more = languages.length - named.length;

@@ -1,6 +1,7 @@
 import { HostedLevelPicker } from './hosted-level-picker';
-import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { isPaused, settingsOf } from '@/lib/workspace/contribute-state';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 
 /**
@@ -15,7 +16,7 @@ export function HostedAgentControl({
 }: {
   view: ContributeView;
   /** The pull requests open or on their way, against the limit; `undefined` when not answered. */
-  counts?: ContributeScheduleCounts;
+  counts?: ContributeScheduleCountsFieldsFragment;
   now: Date;
 }) {
   const { contributor } = view;

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { SettingsRow } from '@/components/workspace/settings-rows';
 import { useHashOpen } from '@/components/workspace/use-hash-open';
 import { preferencesSummaryOf } from '@/lib/contribute/work-summary';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 
 /**
  * The languages' row on the Settings work page: the languages in short, and Edit, which opens them in the languages
@@ -20,7 +20,7 @@ export function PreferencesSection({
   preferences,
   modes = false,
 }: {
-  preferences: ContributePreferences | null;
+  preferences: ContributePreferencesFieldsFragment | null;
   /** What the user works on loaded: these are filters on top of the mode. */
   modes?: boolean;
 }) {

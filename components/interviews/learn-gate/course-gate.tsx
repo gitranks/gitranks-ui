@@ -18,7 +18,7 @@ import {
 import { interviewCompanyPath, interviewsForCourseMinePath } from '@/lib/interviews/paths';
 import type { InterviewsForCourse } from '@/lib/interviews/types';
 import type { CourseInterviews, CourseInterviewsGroup } from '@/lib/learn/course-interviews';
-import type { CoursesCompany } from '@/lib/learn/courses-interviews';
+import type { CoursesCompany } from '@/lib/learn/courses-interviews.types';
 
 /*
  * Interviews on a course's page and on its lessons, as Learn's pages import it: the line of the companies whose plans

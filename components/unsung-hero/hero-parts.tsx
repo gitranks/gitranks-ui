@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { StarOnGitHub } from './star-on-github';
-import { GithubAvatar } from '@/app/components/landing/landing-ui';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { Button } from '@/components/ui/button';
 import {
   type ArchiveHero,

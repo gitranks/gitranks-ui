@@ -19,8 +19,8 @@ import {
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
 import { useHashOpen } from '@/components/workspace/use-hash-open';
 import { listSummaryOf } from '@/lib/contribute/work-summary';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { SETTINGS_PATHS } from '@/lib/workspace/paths';
 
@@ -36,7 +36,7 @@ export function SettingsWorkGroup({
   list,
 }: {
   set: ContributeSetFieldsFragment;
-  preferences: ContributePreferences | null;
+  preferences: ContributePreferencesFieldsFragment | null;
   title?: string;
   /** The current mode's list, in place of its row. */
   list?: ReactNode;

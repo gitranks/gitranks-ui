@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { loadContributeEmailSettings, loadContributeSet, loadProviderInterests } = await import('./settings.data');
-const { ContributeEmailSettingsDocument } = await import('./contribute.documents');
+const { ContributeEmailSettingsDocument } = await import('./graphql/settings.generated');
 const { ContributeProviderInterestsDocument } = await import('./graphql/settings.generated');
 
 describe('loadProviderInterests', () => {

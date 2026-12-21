@@ -116,7 +116,7 @@ export function learnStartConnectionOf(tokens: ContributeMcpToken[] | undefined)
   if (!live.length) return null;
   const at = (token: ContributeMcpToken) => (token.lastUsedAt ? Date.parse(token.lastUsedAt) || 0 : -1);
   const last = live.reduce((best, token) => (at(token) > at(best) ? token : best));
-  return { client: mcpClientOfName(last.name), lastCallAt: last.lastUsedAt };
+  return { client: mcpClientOfName(last.name), lastCallAt: last.lastUsedAt ?? null };
 }
 
 /** How far back a connection's use counts for the restart sentence. */
@@ -127,7 +127,7 @@ export const RESTART_HINT_DAYS = 30;
  * Learn (`learnListed: false`). A connection the API says nothing about (an API without the field) never counts.
  */
 export function restartHintOf(
-  tokens: readonly { lastUsedAt: string | null; learnListed?: boolean | null }[] | null | undefined,
+  tokens: readonly { lastUsedAt?: string | null; learnListed?: boolean | null }[] | null | undefined,
   now: Date,
 ): boolean {
   const since = now.getTime() - RESTART_HINT_DAYS * 86_400_000;

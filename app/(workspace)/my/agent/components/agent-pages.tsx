@@ -13,10 +13,11 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsPageHead } from '@/components/workspace/settings-rows';
-import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, contributeNoticesOf, isOwnAgentOnly, settingsOf } from '@/lib/workspace/contribute-state';
 import { signsOf, signTargetOf } from '@/lib/workspace/gate';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { KEY_SAVED_PARAM, SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -112,7 +113,7 @@ export function LevelScreen({
 }: {
   view: ContributeView;
   /** The pull requests open or on their way, against the limit; `undefined` when not answered. */
-  counts?: ContributeScheduleCounts;
+  counts?: ContributeScheduleCountsFieldsFragment;
   now: Date;
 }) {
   return (

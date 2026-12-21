@@ -4,25 +4,7 @@ import { cache } from 'react';
 
 import { ownAgentOf } from './agent.data';
 import { settled } from './attempt-merge';
-import {
-  ContributeAutopilotDocument,
-  ContributeAutopilotNoticeDocument,
-  ContributeGrantDocument,
-  ContributeLimitsDocument,
-  ContributeMcpConnectionsDocument,
-  ContributeOnboardingDocument,
-  ContributeOverviewDocument,
-  ContributeOwnAgentDocument,
-  ContributeSidesDocument,
-  ContributeSignsDocument,
-} from './contribute.documents';
-import type {
-  ContributeAutopilot,
-  ContributeLimits,
-  ContributeScheduleCounts,
-  ContributeSides,
-  ContributeView,
-} from './contribute.types';
+import type { ContributeAutopilot, ContributeView } from './contribute.types';
 import { loadFairUseNotices } from './fair-use.data';
 import { isGrantAvailable } from './grant-availability';
 import {
@@ -31,7 +13,22 @@ import {
   ContributeChangesDocument,
   ContributeNeedsYouCountDocument,
 } from './graphql/activity.generated';
-import { ContributeScheduleCountsDocument } from './graphql/overview.generated';
+import { ContributeMcpConnectionsDocument, ContributeOwnAgentDocument } from './graphql/agent.generated';
+import {
+  ContributeAutopilotDocument,
+  ContributeAutopilotNoticeDocument,
+  ContributeLimitsDocument,
+  ContributeOverviewDocument,
+  ContributeScheduleCountsDocument,
+  type ContributeScheduleCountsFieldsFragment,
+} from './graphql/overview.generated';
+import { ContributeGrantDocument } from './graphql/settings.generated';
+import {
+  ContributeOnboardingDocument,
+  ContributeSidesDocument,
+  type ContributeSidesFieldsFragment,
+  ContributeSignsDocument,
+} from './graphql/setup.generated';
 import { contributeMcpSignIn } from './mcp-sign-in';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
@@ -87,7 +84,7 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
   if (!contribute?.previewAllowed) return null;
 
   const onboardingFields = settled(onboarding)?.contribute;
-  const limitsField = limitsOf(settled(limits)?.contribute?.contributor?.limits);
+  const limitsField = settled(limits)?.contribute?.contributor?.limits;
   const { contributor } = contribute;
   // The block's message stands in for the access level's own words: read only for an account a rule blocked.
   const fairUseBlock = limitsField?.reason === 'FAIR_USE' ? ((await loadFairUseNotices())?.block ?? null) : undefined;
@@ -108,7 +105,7 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
           ...signsOf(settled(signs)?.contribute?.contributor),
           ...(limitsField ? { limits: limitsField } : {}),
         }
-      : withAutopilot,
+      : null,
     grant: settled(grant)?.contribute?.grant ?? undefined,
     ...sidesOf(settled(sides)?.contribute?.sides),
     grantAvailable: await isGrantAvailable(),
@@ -122,20 +119,13 @@ export const loadContribute = cache(async (): Promise<ContributeView | null> => 
 });
 
 /** The sides as the API answered them; left out when it does not answer them (yet). */
-function sidesOf(sides: ContributeSides | null | undefined): { sides?: ContributeSides } {
+function sidesOf(sides: ContributeSidesFieldsFragment | null | undefined): { sides?: ContributeSidesFieldsFragment } {
   return typeof sides?.contribute === 'boolean' && typeof sides.learn === 'boolean' ? { sides } : {};
-}
-
-/** The limits as the API answered them; `undefined` when it does not answer them (yet) or answers them partly. */
-function limitsOf(limits: ContributeLimits | null | undefined): ContributeLimits | undefined {
-  if (!limits || typeof limits.level !== 'string') return undefined;
-  const counts = [limits.attemptsAtATime, limits.openPrsAtATime, limits.claimsPerDay];
-  return counts.every((count) => typeof count === 'number') ? limits : undefined;
 }
 
 /** The onboarding fields the API answered; those it did not are left out, so they read as "not available yet". */
 function onboardedOf(
-  fields: { onboardedAt: string | null; onboardedVia: ContributeOnboardedVia | null } | null | undefined,
+  fields: { onboardedAt?: string | null; onboardedVia?: ContributeOnboardedVia | null } | null | undefined,
 ): { onboardedAt?: string | null; onboardedVia?: ContributeOnboardedVia | null } {
   if (!fields) return {};
   return {
@@ -175,7 +165,7 @@ export const loadContributeActivity = cache(async (): Promise<ContributeActivity
 });
 
 /** The scheduler's counts: the pull requests open or on their way (`prBound`); `undefined` when not answered. */
-export const loadScheduleCounts = cache(async (): Promise<ContributeScheduleCounts | undefined> => {
+export const loadScheduleCounts = cache(async (): Promise<ContributeScheduleCountsFieldsFragment | undefined> => {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return undefined;
   try {

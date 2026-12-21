@@ -9,7 +9,7 @@ import { PageTitle } from '@/components/workspace/primitives';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { isSettled } from '@/lib/workspace/agent-runs';
 import { audienceOf } from '@/lib/workspace/audience';
-import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import {
   type ContributeNotice,
   claudeKeyOf,
@@ -22,6 +22,7 @@ import {
 } from '@/lib/workspace/contribute-state';
 import { relativeLabel, usd } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { HOSTED_LEVELS } from '@/lib/workspace/hosted-level';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import type { ContributeRunsPage } from '@/lib/workspace/runs';
@@ -42,7 +43,7 @@ export type AgentData = {
   /** The providers the user asked to hear about. */
   noted?: readonly ContributeComingSoonProvider[];
   /** The pull requests open or on their way, for when the hosted agent starts its next issue; undefined unread. */
-  counts?: ContributeScheduleCounts;
+  counts?: ContributeScheduleCountsFieldsFragment;
   now: Date;
 };
 

@@ -26,8 +26,8 @@ import {
   renewalLabelOf,
   type StoredLimits,
 } from '@/lib/workspace/connect-limits';
-import type { ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { connectClaudeKey } from '@/lib/workspace/key-settings.actions';
 import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeClaudePlan } from '@/types/generated/graphql';
@@ -98,7 +98,7 @@ export function KeyConnect({
   );
   const [manual, setManual] = useState(() => manualDraftOf(defaultManual));
   const [day, setDay] = useState(renewalDay ?? guessDay);
-  const [outcome, setOutcome] = useState<ContributeConnectKeyResult | undefined>();
+  const [outcome, setOutcome] = useState<ContributeConnectKeyResultFieldsFragment | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [matching, setMatching] = useState(false);
   const [pending, startTransition] = useTransition();

@@ -1,6 +1,3 @@
-import type z from 'zod';
-
-import type { BadgeV2ZodSchema } from './badge.zod';
 import type { Tier } from '@/types/generated/graphql';
 import type { RankingType } from '@/types/ranking.types';
 import type { ThemeType } from '@/types/theme.types';
@@ -26,13 +23,6 @@ export type BadgeServiceProps = {
   theme: ThemeType;
   login: string;
   rankingType: RankingType;
-};
-
-export type BadgeV2Params = z.infer<typeof BadgeV2ZodSchema>;
-
-export type BadgeV2ServiceProps = {
-  login: string;
-  params: BadgeV2Params;
 };
 
 export type BadgeFetchedData = {

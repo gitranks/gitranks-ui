@@ -3,11 +3,10 @@ import satori from 'satori';
 
 import { joinAuto, shareImages } from './auto-svg';
 import { frameNameOf, notYetDrawing, prepareDrawing } from './cards';
-import type { BadgeDefinition } from './catalogue';
+import type { BadgeDefinition, BadgeParams } from './catalogue.types';
 import type { Drawing } from './drawing';
 import type { EntityFacts } from './facts';
 import { SOCIAL_CARD_SIZE } from './links';
-import type { BadgeParams } from './params';
 import {
   AUTO_CARD,
   AUTO_SHIELD,

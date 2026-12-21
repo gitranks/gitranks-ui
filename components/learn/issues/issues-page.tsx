@@ -1,7 +1,7 @@
 import 'server-only';
 
+import type { IssuesLayer } from './issues-screen.types';
 import { IssuesLive } from '@/components/learn/issues/issues-live';
-import type { IssuesLayer } from '@/components/learn/issues/issues-screen';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';
 import { loadIssuesListPublic, loadLearnFixes } from '@/lib/learn/issues.data';
 import type { IssuesNames } from '@/lib/learn/issues-chips';

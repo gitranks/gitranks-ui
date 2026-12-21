@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { TIER_ICON_GAP, TIER_ICON_SIZE } from './inline.consts';
 import { getContainerStyles, getLabelStyles, getMetaStyles, getValueStyles } from './inline.styles';
 import type { BadgeInlineProps } from './inline.types';
-import { tierIconShapes } from '@/components/tier-icon/tier-icon';
+import { tierIconShapes } from '@/badge/tier-icon-shapes';
 
 export const BadgeInline: FC<BadgeInlineProps> = ({
   label,

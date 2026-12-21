@@ -3,9 +3,9 @@
 import { ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 
 import { entityName } from '../utils/badge-options';
-import { entityPageUrl } from '../utils/snippets';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { Button } from '@/components/ui/button';
+import { entityPageUrl } from '@/lib/badge/snippets';
 
 type Copy = { title: string; text: string; open: string };
 

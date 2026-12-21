@@ -2,7 +2,7 @@
 
 import type { MouseEvent } from 'react';
 
-import { type BuilderStep, STEP_NAMES, STEPS } from '../utils/builder-state';
+import { type BuilderStep, STEP_NAMES, STEPS } from '@/lib/badge/builder-state';
 import { cn } from '@/lib/utils';
 
 type StepsBarProps = {

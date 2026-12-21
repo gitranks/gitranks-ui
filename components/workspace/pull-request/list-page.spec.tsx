@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/auth/viewer', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/setup.data', () => data);
 vi.mock('@/lib/workspace/pull-request.data', () => prData);

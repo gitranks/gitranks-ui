@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import type { HomeCardWords } from './products-block-words';
+import type { HomeCardWords } from '@/lib/home/products-block-words';
 
 /**
  * One of a card's parts: the words shown, with the promotion's words under them in the same grid cell, hidden from

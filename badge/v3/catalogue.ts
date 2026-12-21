@@ -1,3 +1,4 @@
+import type { BadgeDefinition, BadgeOption, BadgeParams, ExtraKey } from './catalogue.types';
 import { CONTRIBUTOR_KEYS, DEFAULT_CONTRIBUTOR_EXTRA, ORG_CONTRIBUTOR_KEYS } from './contributors';
 import {
   type EntityFacts,
@@ -8,52 +9,13 @@ import {
   type UserListFacts,
   wallOf,
 } from './facts';
-import type { BadgeParams } from './params';
 import { repoRace, userClimbRace, userStarsRace } from './race';
-import type { BadgeFormat, By, ContributorKey, EntityKind, Scheme } from './types';
+import type { By, ContributorKey, EntityKind } from './types';
 import { UNSUNG_HERO_BADGE } from './unsung-hero-badge';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import { downloadsPerStar, yearOfDownloads, yearOverYearChange } from '@/lib/packages/package-downloads';
 import { registryHasDownloads } from '@/lib/packages/registries';
 import { UserRankProp } from '@/types/ranking.types';
-
-/** Extras a shield can show after its value (spec §3.1); contributor keys for the contributors shield. */
-export type ExtraKey =
-  | 'top'
-  | 'month'
-  | 'goal'
-  | 'of'
-  | 'togo'
-  | 'race'
-  | 'count'
-  | 'shared'
-  | 'repos'
-  | 'rank'
-  | 'stars'
-  | 'level'
-  | ContributorKey;
-
-/** Query parameters a badge reads besides the scheme, the logo and the label. */
-export type BadgeOption = 'by' | 'scope' | 'language' | 'value' | 'order' | 'rows' | 'tiers' | 'size';
-
-export type BadgeDefinition = {
-  id: string;
-  entity: EntityKind;
-  format: BadgeFormat;
-  /** Names the badge where it has no value to show ("not yet") and in alt text. */
-  title: string;
-  /** Allowed extras; "none" is always allowed. */
-  extras: readonly ExtraKey[];
-  /** The extra shown by default; left out silently when the entity has nothing to show for it. */
-  defaultExtra: ExtraKey | null;
-  /** The contributor keys the value can be (contributors shields). */
-  values?: readonly ContributorKey[];
-  options: readonly BadgeOption[];
-  /** A fixed drawing size for cards and charts; walls grow with their rows. */
-  size?: { width: number; height: number };
-  /** The scheme a URL without `scheme` draws; Auto when left out. */
-  defaultScheme?: Scheme;
-};
 
 const shield = (
   entity: EntityKind,

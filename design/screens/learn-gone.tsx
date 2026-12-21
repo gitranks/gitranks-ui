@@ -3,7 +3,7 @@ import { Header } from '@/components/header/header';
 import { LessonGoneLearnerBox, LessonGoneView } from '@/components/learn/lesson/lesson-gone';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { goneLearnerMine, pausedAddress, removedAddress } from '@/lib/learn/__fixtures__/lesson-gone';
-import type { LearnAddress } from '@/lib/learn/address-gate';
+import type { LearnAddress } from '@/lib/learn/address.types';
 import { lessonGoneLearnerLineOf, lessonGoneStateOf, lessonGoneTextOf } from '@/lib/learn/lesson-gone';
 
 /** A paused or removed lesson's page as its route draws it: the site's header and its line, then the page. */

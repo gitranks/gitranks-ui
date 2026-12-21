@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import { ProductCard } from './products-block';
+import { BUILD_CARD_PROMO, type BuildCardSide, type BuildCardWords, buildCardOf } from '@/lib/build/home-card';
 import {
   contributeCardOf,
   type HomeCardWords,
@@ -8,8 +9,7 @@ import {
   homePromosOf,
   learnCardOf,
   showsContributeOf,
-} from './products-block-words';
-import { BUILD_CARD_PROMO, type BuildCardSide, type BuildCardWords, buildCardOf } from '@/lib/build/home-card';
+} from '@/lib/home/products-block-words';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 
 /* The home page's block: Learn's, Build's and Contribute's cards. */

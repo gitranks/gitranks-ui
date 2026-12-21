@@ -2,7 +2,7 @@
 
 import { type FC, useId } from 'react';
 
-import { repoTierLargeShapes, repoTierSmallShapes } from './repo-tier-shapes';
+import { repoTierLargeShapes, repoTierSmallShapes } from '@/badge/repo-tier-shapes';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 

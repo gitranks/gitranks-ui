@@ -1,4 +1,5 @@
-import { type BadgeDefinition, findBadge } from '@/badge/v3/catalogue';
+import { findBadge } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import { DEFAULT_CONTRIBUTOR_VALUE } from '@/badge/v3/contributors';
 import { BadgeParamsError, cutLabel, resolveParams } from '@/badge/v3/params';
 import type { EntityKind } from '@/badge/v3/types';

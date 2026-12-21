@@ -2,7 +2,8 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { isAddressSlug, type LearnAddress, type LearnAddressKind } from './address-gate';
+import type { LearnAddress, LearnAddressKind } from './address.types';
+import { isAddressSlug } from './address-gate';
 import type { LearnCourseMine } from './course.types';
 import type {
   HighlightedExample,

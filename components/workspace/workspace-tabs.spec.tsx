@@ -30,6 +30,7 @@ vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useRepo
 vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/lib/auth/viewer', () => ({}));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
 

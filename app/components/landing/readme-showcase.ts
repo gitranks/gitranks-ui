@@ -1,8 +1,8 @@
 import { cacheLife } from 'next/cache';
 
 import { type ReadmeContent, readmeContent } from './readme-badges';
-import { fetchShowcaseNames, loadShowcase } from '@/app/badge/gallery/gallery-showcase';
 import type { GithubEntityKind } from '@/badge/v3/types';
+import { fetchShowcaseNames, loadShowcase } from '@/lib/badge/gallery-showcase';
 
 export type ReadmeShowcase = Record<GithubEntityKind, ReadmeContent | null>;
 

@@ -1,4 +1,4 @@
-import type { LearnAddress } from './address-gate';
+import type { LearnAddress } from './address.types';
 import type { LearnCourseMine } from './course.types';
 import * as lessonPageGql from './graphql/lesson-page.generated';
 import type {

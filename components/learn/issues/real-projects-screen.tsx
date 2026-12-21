@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 
+import type { IssuesHandlers, IssuesLayer } from './issues-screen.types';
 import {
   IssuesBox,
   IssuesEndBox,
@@ -10,7 +11,6 @@ import {
   IssuesFoot,
   IssuesManagedBox,
 } from '@/components/learn/issues/issues-parts';
-import type { IssuesHandlers, IssuesLayer } from '@/components/learn/issues/issues-screen';
 import { LessonIssuesEmail } from '@/components/learn/issues/lesson-issues-email';
 import {
   RealFixes,

@@ -69,6 +69,15 @@ describe('/api/daily-updates', () => {
     expect(signedFetch).not.toHaveBeenCalled();
   });
 
+  it('answers 401 and calls nothing for a session that carries an error', async () => {
+    signIn();
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+    for (const response of [await get(), await start({ login: 'octo-dev' })]) {
+      expect(response.status).toBe(401);
+    }
+    expect(signedFetch).not.toHaveBeenCalled();
+  });
+
   it('GET passes the state through, signed for the visitor, never stored', async () => {
     signIn();
     upstream(200, ME);

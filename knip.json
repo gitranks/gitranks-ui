@@ -19,6 +19,7 @@
     "!**/*.spec.*"
   ],
   "ignoreDependencies": [
+    "@graphql-codegen/near-operation-file-preset",
     "@graphql-codegen/schema-ast",
     "@graphql-codegen/typed-document-node",
     "@graphql-codegen/typescript",
@@ -34,6 +35,10 @@
       "nsTypes",
       "enumMembers",
       "duplicates"
+    ],
+    "lib/**/graphql/*.generated.ts": [
+      "exports",
+      "types"
     ]
   }
 }

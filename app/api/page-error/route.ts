@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { logTextOf } from '@/lib/graphql/read-fault';
 
 /** The longest path, digest, error name and message a log line keeps, and the largest report read at all. */
@@ -31,7 +31,7 @@ async function reportOf(req: Request): Promise<Record<string, unknown> | null> {
  * that is too large or not JSON, nothing is logged. Always 204: the page never waits on it.
  */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const githubLogin = req.auth?.user.githubLogin;
+  const githubLogin = viewerOf(req);
   if (!githubLogin || !req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return new NextResponse(null, { status: 204 });
   }

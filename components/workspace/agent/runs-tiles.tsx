@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { isSpent, plural, usd } from '@/lib/workspace/format';
-import { type ContributeRunsTotals, percentLabel } from '@/lib/workspace/runs';
+import type { ContributeRunsTotalsFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
+import { percentLabel } from '@/lib/workspace/runs';
 
 /** A tile: `value` null when there is nothing to count or divide, and the line says so in words instead. */
 type TileCopy = { name: string; label: string; value: string | null; text: string; className?: string };
@@ -51,7 +52,7 @@ export function RunsTiles({
   learner = false,
   atWork = 0,
 }: {
-  totals: ContributeRunsTotals;
+  totals: ContributeRunsTotalsFieldsFragment;
   variant: 'history' | 'preview';
   learner?: boolean;
   /** Runs an agent works on now, for the learner's preview. */

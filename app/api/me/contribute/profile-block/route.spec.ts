@@ -19,7 +19,7 @@ vi.mock('@/auth', () => ({
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
-const { OwnProfilePicksMaskedDocument } = await import('@/lib/contribute/profile-picks.data');
+const { OwnProfilePicksMaskedDocument } = await import('@/lib/contribute/graphql/profile-picks.generated');
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 const get = (login?: string) =>

@@ -1,7 +1,8 @@
-import type { ContributeRun, ContributeRunsPage } from '@/lib/workspace/runs';
+import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
+import type { ContributeRunsPage } from '@/lib/workspace/runs';
 
 /** Runs as the API answers them: the owner's of 2026-10-30/31, cut to the shapes the page draws. */
-export const runOf = (fields: Partial<ContributeRun> = {}): ContributeRun => ({
+export const runOf = (fields: Partial<ContributeRunFieldsFragment> = {}): ContributeRunFieldsFragment => ({
   attemptId: '6ae66cf092fedc1b8ded1999',
   nameWithOwner: 'renovatebot/renovate',
   number: 36837,
@@ -49,7 +50,7 @@ export const NO_GO = runOf({
   finishedAt: '2026-10-31T22:35:32.852Z',
 });
 
-const retry = (attemptId: string, minute: string): ContributeRun =>
+const retry = (attemptId: string, minute: string): ContributeRunFieldsFragment =>
   runOf({
     attemptId,
     nameWithOwner: 'recharts/recharts',

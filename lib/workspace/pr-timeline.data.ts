@@ -5,10 +5,12 @@ import { cacheLife, cacheTag } from 'next/cache';
 import {
   PrTimelineByAttemptDocument,
   PrTimelineDocument,
+  type PrTimelineFieldsFragment,
   PrTimelineHelpedDocument,
+  type PrTimelineHelpedFieldsFragment,
+  type PublicPrTimelineFieldsFragment,
   PublicPrTimelinesDocument,
-} from './pr-timeline.documents';
-import type { PrTimeline, PrTimelineHelped, PublicPrTimeline } from './pr-timeline.types';
+} from './graphql/pr-timeline.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { GITHUB_LOGIN } from '@/lib/workspace/path-matchers';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
@@ -23,7 +25,7 @@ export const NO_PR = { owner: '_', repo: '_', number: '1' } as const;
  * shown page (the proxy has already answered those; this is the race between its question and the render); a failed
  * read throws.
  */
-export async function publicPrTimeline(pr: PrRef): Promise<PrTimeline | null> {
+export async function publicPrTimeline(pr: PrRef): Promise<PrTimelineFieldsFragment | null> {
   'use cache';
   cacheTag(prTimelineTagOf(pr));
   const [owner, repo] = pr.nameWithOwner.split('/');
@@ -49,7 +51,7 @@ const LOGIN = new RegExp(`^${GITHUB_LOGIN}$`);
  * minute fresh. Null when none is named, when the API does not know these fields yet, and on any failure, so the
  * page shows the count alone: nothing that fails here leaves the cache as an error.
  */
-export async function publicPrTimelineHelped(pr: PrRef): Promise<PrTimelineHelped | null> {
+export async function publicPrTimelineHelped(pr: PrRef): Promise<PrTimelineHelpedFieldsFragment | null> {
   'use cache';
   cacheTag(prTimelineTagOf(pr));
   cacheLife('oneMinuteThenStale');
@@ -72,7 +74,7 @@ export async function publicPrTimelineHelped(pr: PrRef): Promise<PrTimelineHelpe
  * The shown pages for the sitemap, newest first. Kept an hour once it lists any; an empty list or a
  * failed read (null) is kept minutes.
  */
-export async function readPublicPrTimelines(): Promise<PublicPrTimeline[] | null> {
+export async function readPublicPrTimelines(): Promise<PublicPrTimelineFieldsFragment[] | null> {
   'use cache';
   const answer = await graphqlDirect(PublicPrTimelinesDocument, undefined, { source: 'ssr' }).catch(() => null);
   // An empty list (nothing shown yet) is asked again within minutes: opening reaches the sitemap soon.

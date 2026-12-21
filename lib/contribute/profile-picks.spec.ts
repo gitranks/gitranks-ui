@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { ownIssueOf, ownMatchOf, type ProfilePick, profilePickOf } from './profile-picks';
+import type { ProfilePickFieldsFragment } from './graphql/profile-picks.generated';
+import { ownIssueOf, ownMatchOf, profilePickOf } from './profile-picks';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 
-const pick = (over: Partial<ProfilePick> = {}): ProfilePick => ({
+const pick = (over: Partial<ProfilePickFieldsFragment> = {}): ProfilePickFieldsFragment => ({
   repo: 'o/r',
   number: 7,
   url: 'https://github.com/o/r/issues/7',

@@ -5,8 +5,11 @@ import type { ReactNode } from 'react';
 import { FixChangeCard } from './fix-frame';
 import { Button } from '@/components/ui/button';
 import { Rail } from '@/components/workspace/timeline-rail';
+import type {
+  PrTimelineFieldsFragment,
+  PrTimelineHelpedFieldsFragment,
+} from '@/lib/workspace/graphql/pr-timeline.generated';
 import { reportPathOf } from '@/lib/workspace/pr-feedback';
-import type { PrTimeline, PrTimelineHelped } from '@/lib/workspace/pr-timeline.types';
 import { fixChangeOf, helpedMoreOf, type MadeRow } from '@/lib/workspace/pr-timeline-made';
 
 /*
@@ -54,7 +57,7 @@ function HelpedCount({ count }: { count: number }) {
  * Who said it helped: the letter of each named login, its first character, a small round mark that opens the
  * person's profile, and "+N more" for the rest. When more said so than are named, the count leads, so no note is lost.
  */
-function HelpedPeople({ helped, count }: { helped: PrTimelineHelped | null; count: number }) {
+function HelpedPeople({ helped, count }: { helped: PrTimelineHelpedFieldsFragment | null; count: number }) {
   if (helped?.helpedBy.length) {
     const all = Math.max(count, helped.helpedNamed);
     const more = helpedMoreOf({ names: helped.helpedBy, named: all });
@@ -100,8 +103,8 @@ function ForMaintainers({
   helped,
   links,
 }: {
-  timeline: PrTimeline;
-  helped: PrTimelineHelped | null;
+  timeline: PrTimelineFieldsFragment;
+  helped: PrTimelineHelpedFieldsFragment | null;
   links: MaintainerLinks;
 }) {
   const from = { from: timeline.attemptId };
@@ -154,10 +157,10 @@ export function HowItWasMade({
   helped,
   links,
 }: {
-  timeline: PrTimeline;
+  timeline: PrTimelineFieldsFragment;
   rows: readonly MadeRow[];
   learn?: ReactNode;
-  helped: PrTimelineHelped | null;
+  helped: PrTimelineHelpedFieldsFragment | null;
   links: MaintainerLinks;
 }) {
   const who = timeline.contributorLogin ?? 'the contributor';

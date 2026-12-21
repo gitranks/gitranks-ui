@@ -3,71 +3,104 @@ query ContributeLedgerOpen {
   contributeLedgerOpen
 }
 
-fragment LedgerLatest on ContributeLedgerLatest {
+fragment ContributeLedgerLatestFields on ContributeLedgerLatest {
   repo
   at
 }
 
+fragment ContributeLedgerTotalsFields on ContributeLedgerTotals {
+  opened
+  merged
+  closed
+  open
+  # 0 to 1; null while none ended.
+  mergeRate
+  repos
+  people
+  oldestOpenAt
+  latestMerged {
+    ...ContributeLedgerLatestFields
+  }
+  latestClosed {
+    ...ContributeLedgerLatestFields
+  }
+}
+
+fragment ContributeLedgerWeekFields on ContributeLedgerWeek {
+  weekStart
+  merged
+  closed
+  open
+}
+
+fragment ContributeLedgerRepoFields on ContributeLedgerRepo {
+  repo
+  opened
+  merged
+  closed
+  open
+  takesNewPrs
+  latestOpenedAt
+}
+
+fragment ContributeLedgerPrFields on ContributeLedgerPr {
+  repo
+  number
+  url
+  title
+  state
+  openedAt
+  endedAt
+}
+
+fragment ContributeLedgerSaidNoFields on ContributeLedgerSaidNoCounts {
+  total
+  optedOut
+  # A maintainer asked us to stay away when closing a pull request.
+  hostileClose
+  # A maintainer said the repo takes no AI-made pull requests when closing one.
+  closedNoAi
+  aiPolicy
+  outsidePrsClosed
+  # The pause after closed pull requests is retired: old rows only.
+  paused
+  inPool
+}
+
+# Only while the ledger is not public: the bar that opens it.
+fragment ContributeLedgerPreviewFields on ContributeLedgerPreview {
+  prs
+  merged
+  peopleBesides
+  goalPrs
+  goalMerged
+  goalPeopleBesides
+}
+
+fragment ContributeLedgerFields on ContributeLedger {
+  totals {
+    ...ContributeLedgerTotalsFields
+  }
+  weeks {
+    ...ContributeLedgerWeekFields
+  }
+  repos {
+    ...ContributeLedgerRepoFields
+  }
+  recent {
+    ...ContributeLedgerPrFields
+  }
+  saidNo {
+    ...ContributeLedgerSaidNoFields
+  }
+  readAt
+  preview {
+    ...ContributeLedgerPreviewFields
+  }
+}
+
 query ContributeLedger {
   contributeLedger {
-    totals {
-      opened
-      merged
-      closed
-      open
-      mergeRate
-      repos
-      people
-      oldestOpenAt
-      latestMerged {
-        ...LedgerLatest
-      }
-      latestClosed {
-        ...LedgerLatest
-      }
-    }
-    weeks {
-      weekStart
-      merged
-      closed
-      open
-    }
-    repos {
-      repo
-      opened
-      merged
-      closed
-      open
-      takesNewPrs
-      latestOpenedAt
-    }
-    recent {
-      repo
-      number
-      url
-      title
-      state
-      openedAt
-      endedAt
-    }
-    saidNo {
-      total
-      optedOut
-      hostileClose
-      closedNoAi
-      aiPolicy
-      outsidePrsClosed
-      paused
-      inPool
-    }
-    readAt
-    preview {
-      prs
-      merged
-      peopleBesides
-      goalPrs
-      goalMerged
-      goalPeopleBesides
-    }
+    ...ContributeLedgerFields
   }
 }

@@ -1,5 +1,6 @@
-import { type AgentPage, type AgentPageIssue, agentPageStatsLineOf } from './agent-page.types';
+import { type AgentPage, agentPageStatsLineOf } from './agent-page.types';
 import { fullIssuesADayOf } from './faq';
+import type { AgentPageIssueFieldsFragment } from './graphql/agent-page.generated';
 import {
   agentSetupLineOf,
   CLAUDE_APP_DOC,
@@ -47,7 +48,7 @@ const quoted = (text: string) => {
 function examplesOf(page: AgentPage | null): string[] {
   const items: unknown = page?.sample?.items;
   if (!Array.isArray(items)) return [];
-  return (items as (AgentPageIssue | null)[]).flatMap((issue) => {
+  return (items as (AgentPageIssueFieldsFragment | null)[]).flatMap((issue) => {
     const masked = issue?.masked;
     const title = typeof masked?.title === 'string' ? masked.title.trim() : '';
     if (!masked?.id || !title) return [];

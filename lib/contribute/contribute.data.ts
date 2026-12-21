@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { type ContributeHomeTotals, ContributeTabTotalsDocument } from './contribute-tab.documents';
+import { ContributeTabTotalsDocument } from './graphql/contribute-tab.generated';
+import type { ContributeHomeTotals } from './home-read';
 import { ISSUES_PAGE_SIZE } from './live-issues';
 import { keyedPageOf } from './masked-feed';
 import { viewerLogin } from '@/lib/auth/viewer';

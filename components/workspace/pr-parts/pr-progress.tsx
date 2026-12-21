@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
+import type { PullRequestProgress } from '@/lib/workspace/pull-request-page.types';
 import {
   elapsedLabel,
-  type PullRequestProgress,
   progressAgoOf,
   progressCostOf,
   progressEventsOf,

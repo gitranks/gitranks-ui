@@ -1,7 +1,11 @@
-import type { ContributeLedger, ContributeLedgerPr, ContributeLedgerRepo } from '../ledger.types';
+import type {
+  ContributeLedgerFieldsFragment,
+  ContributeLedgerPrFieldsFragment,
+  ContributeLedgerRepoFieldsFragment,
+} from '@/lib/contribute/graphql/ledger.generated';
 
 /** Synthetic ledger rows for the catalogue and the specs: made-up repositories, never real ones. */
-export const ledgerPr = (over: Partial<ContributeLedgerPr> = {}): ContributeLedgerPr => ({
+export const ledgerPr = (over: Partial<ContributeLedgerPrFieldsFragment> = {}): ContributeLedgerPrFieldsFragment => ({
   repo: 'driftwood-js/driftwood',
   number: 912,
   url: 'https://github.com/driftwood-js/driftwood/pull/912',
@@ -12,7 +16,9 @@ export const ledgerPr = (over: Partial<ContributeLedgerPr> = {}): ContributeLedg
   ...over,
 });
 
-export const ledgerRepo = (over: Partial<ContributeLedgerRepo> = {}): ContributeLedgerRepo => ({
+export const ledgerRepo = (
+  over: Partial<ContributeLedgerRepoFieldsFragment> = {},
+): ContributeLedgerRepoFieldsFragment => ({
   repo: 'driftwood-js/driftwood',
   opened: 1,
   merged: 0,
@@ -23,7 +29,7 @@ export const ledgerRepo = (over: Partial<ContributeLedgerRepo> = {}): Contribute
   ...over,
 });
 
-const RECENT: ContributeLedgerPr[] = [
+const RECENT: ContributeLedgerPrFieldsFragment[] = [
   ledgerPr(),
   ledgerPr({
     repo: 'fern-lang/fern',
@@ -53,7 +59,7 @@ const RECENT: ContributeLedgerPr[] = [
 ];
 
 /** The ledger as a previewer sees it: the bar on top. */
-export const ledger: ContributeLedger = {
+export const ledger: ContributeLedgerFieldsFragment = {
   totals: {
     opened: 4,
     merged: 1,
@@ -99,10 +105,10 @@ export const ledger: ContributeLedger = {
 };
 
 /** The same, public: no bar. */
-export const publicLedger: ContributeLedger = { ...ledger, preview: null };
+export const publicLedger: ContributeLedgerFieldsFragment = { ...ledger, preview: null };
 
 /** Before the first PR. */
-export const emptyLedger: ContributeLedger = {
+export const emptyLedger: ContributeLedgerFieldsFragment = {
   ...ledger,
   totals: {
     opened: 0,

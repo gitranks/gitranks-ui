@@ -3,13 +3,13 @@ import { publicPage } from './contribute-frames';
 import { Landing } from '@/components/contribute/screens/landing';
 import { LandingHead } from '@/components/contribute/screens/landing-parts/head';
 import { proofMerged, proofOpenOnly } from '@/lib/contribute/__fixtures__/wave-4-parts';
-import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
+import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agent-page.generated';
 import { landingProofOf } from '@/lib/contribute/landing-proof';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 
 /** The landing's button for a visitor: the flow's first step. */
 const VISITOR = { href: GETTING_IN_PATHS.contributeStart, signedIn: false };
-const LANDING_STATS: AgentPageStats = {
+const LANDING_STATS: AgentPageStatsFieldsFragment = {
   readyIssues: 2792,
   repos: 1291,
   languages: [],

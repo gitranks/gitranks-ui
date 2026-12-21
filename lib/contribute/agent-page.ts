@@ -6,12 +6,6 @@ import type { AgentPage } from './agent-page.types';
 import { ContributeAgentPageDocument } from './graphql/agent-page.generated';
 import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import type DocumentNode from '@/types/typed-document-node';
-
-const AgentPageDocument = ContributeAgentPageDocument as unknown as DocumentNode<
-  { contributeAgentPage: AgentPage | null },
-  Record<string, never>
->;
 
 /**
  * The page for AI agents' data, or null when the API hides Contribute from this visitor (the preview's list) or the
@@ -22,12 +16,12 @@ export const loadAgentPage = cache(async (): Promise<AgentPage | null> => {
   try {
     const githubLogin = await viewerLogin();
     const accountEmail = githubLogin ? await viewerEmail() : undefined;
-    const { contributeAgentPage } = await graphqlDirect(AgentPageDocument, undefined, {
+    const { contributeAgentPage } = await graphqlDirect(ContributeAgentPageDocument, undefined, {
       source: 'ssr',
       ...(githubLogin ? { githubLogin } : {}),
       ...(accountEmail ? { accountEmail } : {}),
     });
-    return contributeAgentPage;
+    return contributeAgentPage ?? null;
   } catch {
     return null;
   }

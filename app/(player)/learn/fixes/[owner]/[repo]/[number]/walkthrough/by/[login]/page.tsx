@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { AnswersLive } from '@/components/learn/walkthrough/answers-view';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 import { githubLoginOf } from '@/lib/learn/learn-path';
 import { learnAnswersMetadata } from '@/lib/learn/seo/walkthrough';
-import { fixRefOf } from '@/lib/learn/walkthrough';
 import { loadWalkthroughAnswers } from '@/lib/learn/walkthrough.data';
 
 /**

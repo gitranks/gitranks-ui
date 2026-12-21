@@ -1,11 +1,6 @@
 import type { LessonRun, LessonStep } from '../learn.types';
-import {
-  type FixMine,
-  playerQuestionOf,
-  type Walkthrough,
-  type WalkthroughAnswers,
-  type WalkthroughPart,
-} from '../walkthrough';
+import type { FixMine, Walkthrough, WalkthroughAnswers, WalkthroughPart } from '../walkthrough.types';
+import { playerQuestionOf } from '../walkthrough-player';
 import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
 import type { LessonBlock } from '@/lib/workspace/blocks/block.types';
 import type { LearnAnswerState } from '@/lib/workspace/learn-answer';

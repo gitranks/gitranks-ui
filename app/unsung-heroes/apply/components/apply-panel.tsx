@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { ApplicationCard } from './application-card';
 import { ApplyForm, type ApplyFormStart } from './apply-form';
-import { type HeroApplication, type HeroApplyView, isOpenApplication } from '@/lib/unsung-hero/apply.types';
+import { isOpenApplication } from '@/lib/unsung-hero/apply-copy';
+import type { ApplyViewFragment, HeroApplicationFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 import { forgetHeroApplication, rememberHeroApplication } from '@/lib/unsung-hero/hero-application-cookie';
 
 /**
@@ -17,8 +18,8 @@ export function ApplyPanel({
   view,
   emailed = false,
   start,
-}: Readonly<{ login: string; view: HeroApplyView; emailed?: boolean; start?: ApplyFormStart }>) {
-  const [application, setApplication] = useState<HeroApplication | null>(view.application);
+}: Readonly<{ login: string; view: ApplyViewFragment; emailed?: boolean; start?: ApplyFormStart }>) {
+  const [application, setApplication] = useState<HeroApplicationFragment | null>(view.application ?? null);
   const [applyingAgain, setApplyingAgain] = useState(false);
   const open = isOpenApplication(application);
 

@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 
-import type { DownloadsMonths, HeroCandidate, HeroLiveCheck } from '../admin.types';
 import {
   compact,
+  type DownloadsMonths,
   downloadsCell,
   downloadsHeader,
   downloadsMonthAt,
@@ -31,14 +31,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import type { HeroCandidateFragment, HeroLiveCheckFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { heroUsagePhrase } from '@/lib/unsung-hero/hero-usage';
 import { cn } from '@/lib/utils';
 
-const yesNo = (value: boolean | null, yes: string, no: string, unknown = 'Not known') =>
-  value === null ? unknown : value ? yes : no;
+/** What the dialog schedules: a shortlist row, or an application, which has no place in a ranking. */
+export type ScheduleSubject = Omit<HeroCandidateFragment, 'rank' | 'rankBy'>;
+
+const yesNo = (value: boolean | null | undefined, yes: string, no: string, unknown = 'Not known') =>
+  typeof value === 'boolean' ? (value ? yes : no) : unknown;
 
 /** What the live check read, line by line. */
-export function CheckFacts({ check, month }: Readonly<{ check: HeroLiveCheck; month?: string | null }>) {
+export function CheckFacts({ check, month }: Readonly<{ check: HeroLiveCheckFragment; month?: string | null }>) {
   if (check.outcome !== 'FOUND') {
     return (
       <p className="text-sm">{refusalText(check.outcome === 'MISSING' ? 'REPOSITORY_GONE' : 'GITHUB_UNAVAILABLE')}</p>
@@ -88,7 +92,12 @@ export function HeadsUpPreview({
   check,
   startsAt,
   reason,
-}: Readonly<{ candidate: HeroCandidate; check: HeroLiveCheck | null; startsAt: string | null; reason: string }>) {
+}: Readonly<{
+  candidate: ScheduleSubject;
+  check: HeroLiveCheckFragment | null | undefined;
+  startsAt: string | null;
+  reason: string;
+}>) {
   const name = repoNameOf(check?.nameWithOwner ?? candidate.repo.nameWithOwner);
   const used = check ? usageOfRow(check) : usageOfRow(candidate);
   // As the email writes them: downloads compact, a count of repositories in full, one star or many.
@@ -154,7 +163,7 @@ export function ScheduleDialog({
   onClose,
   downloadsMonths = {},
 }: Readonly<{
-  candidate: HeroCandidate;
+  candidate: ScheduleSubject;
   /** Scheduling from an application: the live check is kept on it, and Schedule marks it Scheduled. */
   applicationId?: string | null;
   /** This page's last live check of the candidate, if any: it alone greets the maintainer by name. */

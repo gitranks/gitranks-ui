@@ -19,7 +19,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import type { ApplyRegistry, HeroApplication } from '@/lib/unsung-hero/apply.types';
 import {
   applicationNameOf,
   cancelCopyOf,
@@ -29,6 +28,7 @@ import {
   statusCopyOf,
   statusPillOf,
 } from '@/lib/unsung-hero/apply-copy';
+import type { ApplyRegistryFragment, HeroApplicationFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 import { UNSUNG_HEROES_PATH } from '@/lib/unsung-hero/unsung-hero';
 import { cn } from '@/lib/utils';
 
@@ -99,8 +99,8 @@ export function ApplicationCard({
   onCancelled,
   onApplyAgain,
 }: Readonly<{
-  application: HeroApplication;
-  registries: readonly ApplyRegistry[];
+  application: HeroApplicationFragment;
+  registries: readonly ApplyRegistryFragment[];
   /** We email the viewer when we schedule it: their session's email is one GitHub verified. */
   emailed?: boolean;
   onCancelled?: () => void;

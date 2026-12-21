@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
-import { AgentConnect, type AgentConnectProof } from './agent-connect';
+import { AgentConnect } from './agent-connect';
 import { KeyConnect } from './key-connect';
 import { ContributeNotices } from '@/components/workspace/contribute-notices';
+import type { AgentConnectProof } from '@/lib/workspace/agent-connect';
 import { manualDraftFromSettings, type StoredLimits } from '@/lib/workspace/connect-limits';
 import { loadAttempt, loadContribute, loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';

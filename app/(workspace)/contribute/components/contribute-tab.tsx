@@ -9,16 +9,16 @@ import { FairUseBanners } from '@/components/workspace/fair-use-banners';
 import { HEADING } from '@/components/workspace/primitives';
 import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';
 import type {
-  ContributeActivity,
   ContributeFairUseNotices,
   ContributeIssuePage,
   ContributeScheduleCounts,
-  ContributeSet,
   ContributeView,
 } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
 import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use';
 import { relativeLabel } from '@/lib/workspace/format';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
 import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { looksShortLineOf, looksTipOf, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
@@ -35,10 +35,10 @@ export type ContributeTabData = {
   /** The three boxes' reads, put together (`homeBoxesReadOf`). */
   home: HomeBoxesRead;
   /** The agents' runs as the page read them; the boxes follow them live. Null when they could not be read. */
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   /** The first page of issues; `undefined` when the API did not answer it. */
   page: ContributeIssuePage | null | undefined;
-  set?: ContributeSet | null;
+  set?: ContributeSetFieldsFragment | null;
   counts?: Pick<ContributeScheduleCounts, 'prBound'>;
   /** What the top shows about fair use; null or left out when the API answers nothing. */
   fairUse?: ContributeFairUseNotices | null;

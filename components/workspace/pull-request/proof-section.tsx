@@ -1,12 +1,8 @@
 import { ProofMoveCard } from './proof-card';
 import { SessionActionsProvider } from './session-actions';
-import type {
-  ContributeAttemptDetail,
-  ContributePrNotes,
-  ContributeReplyWaiting,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeAttemptDetail, ContributeReplyWaiting, ContributeView } from '@/lib/workspace/contribute.types';
 import { contributionMovesOf } from '@/lib/workspace/contribution-moves';
+import type { ContributePrNotesFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { orgAccessOf } from '@/lib/workspace/org-access';
 import { PROOF_ANCHOR } from '@/lib/workspace/pull-request-page';
 
@@ -26,7 +22,7 @@ export function ProofSection({
   first: ContributeAttemptDetail;
   current?: ContributeAttemptDetail;
   replies?: ContributeReplyWaiting[];
-  prNotes?: ContributePrNotes;
+  prNotes?: ContributePrNotesFieldsFragment;
   now: Date;
 }) {
   const model = contributionMovesOf({ view, first, current, shown: first, replies, prNotes, now });

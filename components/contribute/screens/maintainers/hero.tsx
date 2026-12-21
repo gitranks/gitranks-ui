@@ -1,7 +1,7 @@
 import { CARD, Mark, MUTED } from './section';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
+import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 
 /** The page's sections, in order, as "On this page" lists them; the ids are the sections' in `MaintainersScreen`. */
 export const MAINTAINER_SECTIONS = [
@@ -12,7 +12,7 @@ export const MAINTAINER_SECTIONS = [
 ] as const;
 
 /** Hero A: the AI PRs maintainers are used to, beside a GitRanks PR, then the page's sections. */
-export function Hero({ facts }: { facts: ContributeMaintainerFacts | null }) {
+export function Hero({ facts }: { facts: ContributeMaintainerFactsFieldsFragment | null }) {
   const bad = [
     'Whatever model is cheapest',
     'Nobody read the change before you did',

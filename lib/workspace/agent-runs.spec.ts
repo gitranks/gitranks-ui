@@ -64,6 +64,7 @@ describe('the agent runs', () => {
     expect(spendLabelOf(runOf({ spendUsd: 0.4049 }))).toBe('$0.40 of $2');
     expect(spendLabelOf(runOf({ runner: 'MCP', spendUsd: null, budgetUsd: null }))).toBeNull();
     expect(spendLabelOf(QUEUED)).toBeNull();
+    expect(spendLabelOf(runOf({ spendUsd: undefined }))).toBeNull();
   });
 
   it('words the latest event as the timeline does, a fixed code as words', () => {

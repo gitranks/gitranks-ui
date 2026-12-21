@@ -184,6 +184,9 @@ const SOURCES = [
   'app/(build-player)/build/[project]/test/page.tsx',
   'app/(build-player)/build/[project]/test/gold/page.tsx',
   'components/build/test/build-test-live.tsx',
+  'components/build/test/test-run.tsx',
+  'components/build/test/test-result-view.tsx',
+  'components/build/test/test-still.tsx',
   'components/build/test/test-parts.tsx',
   'lib/build/test.ts',
 ];

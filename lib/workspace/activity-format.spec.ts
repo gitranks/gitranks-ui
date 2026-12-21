@@ -10,9 +10,9 @@ import {
   summaryOf,
   WAIT_TEXT,
 } from './activity-format';
-import type { ContributeActivityItem } from './contribute.types';
+import type { ContributeActivityItemFieldsFragment } from './graphql/activity.generated';
 
-const item = (over: Partial<ContributeActivityItem> = {}): ContributeActivityItem => ({
+const item = (over: Partial<ContributeActivityItemFieldsFragment> = {}): ContributeActivityItemFieldsFragment => ({
   kind: 'FIRST_READS',
   tabs: ['ISSUES', 'SETTINGS'],
   label: 'Reading issues from 2 of 3 repos',
@@ -80,5 +80,6 @@ describe('the activity, as the bar reads it', () => {
     expect(shareOf({ done: 1, total: 4 })).toBe(0.25);
     expect(shareOf({ done: null, total: null })).toBeNull();
     expect(shareOf({ done: 0, total: 0 })).toBeNull();
+    expect(shareOf({ total: 4 })).toBeNull();
   });
 });

@@ -16,7 +16,7 @@ vi.mock('@/lib/learn/built-pages', async (original) => ({
     return approve.built;
   },
 }));
-vi.mock('@/components/learn/walkthrough/lesson-page', () => ({ lessonPageOf }));
+vi.mock('./walkthrough-read', () => ({ lessonPageOf }));
 vi.mock('@/components/workspace/pull-request/page-read', () => ({ Unavailable: () => null }));
 vi.mock('@/components/learn/walkthrough/fixer-walkthrough', () => ({ FixerWalkthroughPlayer: () => null }));
 vi.mock('@/components/learn/walkthrough/fixer-waiting', () => ({ FixerWaiting: () => null }));

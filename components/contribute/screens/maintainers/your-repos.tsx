@@ -8,8 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import { cn } from '@/lib/utils';
-import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
 import { type MaintainerErrorCode, maintainerErrorMessage } from '@/lib/workspace/errors';
+import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
 
 /** The light GitHub sign-in, back to `returnTo` (this page, or the report page with its query). */
@@ -94,7 +94,7 @@ export function MaintainerReposPanel({
   /** Where the sign-in comes back to: the page with its footer link's `?from=`. */
   returnTo?: string;
   /** The keys a repo can set: each repo's settings show the live ones the page sets. */
-  facts?: Pick<ContributeMaintainerFacts, 'configKeys'> | null;
+  facts?: Pick<ContributeMaintainerFactsFieldsFragment, 'configKeys'> | null;
 }) {
   if (view.state === 'listed') {
     return (

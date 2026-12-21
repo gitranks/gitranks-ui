@@ -43,17 +43,12 @@ import {
   ContributeAttemptsMovesDocument,
   ContributeAttemptsOwnAgentDocument,
   ContributeAttemptTimelineDocument,
-  ContributePrNotesDocument,
   ContributeRepliesWaitingDocument,
   ContributeRepliesWaitingPlanDocument,
 } from './contribute.documents';
-import type {
-  ContributeAttempt,
-  ContributeAttemptDetail,
-  ContributePrNotes,
-  ContributeReplyWaiting,
-} from './contribute.types';
+import type { ContributeAttempt, ContributeAttemptDetail, ContributeReplyWaiting } from './contribute.types';
 import { contributeErrorOf } from './errors';
+import { ContributePrNotesDocument, type ContributePrNotesFieldsFragment } from './graphql/maintainer.generated';
 import { withRepliesPlanOf, withReplyPlansOf } from './one-comment';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
@@ -378,7 +373,7 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
  * The maintainers' say on the user's PR (any attempt of it): a stop, and the "this PR helped" notes; `undefined` when
  * the API does not answer it, which leaves the rest of the page. Read once per request and attempt.
  */
-export const loadPrNotes = cache(async (attemptId: string): Promise<ContributePrNotes | undefined> => {
+export const loadPrNotes = cache(async (attemptId: string): Promise<ContributePrNotesFieldsFragment | undefined> => {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return undefined;
   try {

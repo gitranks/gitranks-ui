@@ -2,14 +2,17 @@ import 'server-only';
 
 import { currentMaintainerToken } from '@/lib/auth/light-sign-in';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { MaintainerReposDocument, MaintainerReposWithRulesDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributeMaintainerRepos } from '@/lib/workspace/contribute.types';
 import { type MaintainerErrorCode, maintainerErrorOf } from '@/lib/workspace/errors';
+import {
+  MaintainerReposDocument,
+  MaintainerReposWithRulesDocument,
+} from '@/lib/workspace/graphql/maintainer.generated';
+import type { MaintainerRepo } from '@/lib/workspace/maintainers-format';
 
 /** What the maintainers page shows below its explanation. */
 export type MaintainerReposView =
   | { state: 'signed-out' }
-  | { state: 'listed'; data: ContributeMaintainerRepos }
+  | { state: 'listed'; data: { login: string; truncated: boolean; repos: MaintainerRepo[] } }
   | { state: 'failed'; error: MaintainerErrorCode };
 
 /**

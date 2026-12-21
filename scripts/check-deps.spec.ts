@@ -102,6 +102,9 @@ describe('check-deps', () => {
     expect(crossesRoute('app/[slug]/page.tsx', 'app/[slug]/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/[...all]/page.tsx', 'app/[...all]/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/@modal/(.)a/page.tsx', 'app/@modal/(.)a/components/p.tsx')).toBe(false);
+    expect(crossesRoute('app/feed/(..)a/page.tsx', part)).toBe(false);
+    expect(crossesRoute('app/feed/b/(...)a/page.tsx', part)).toBe(false);
+    expect(crossesRoute('app/feed/(.)a/page.tsx', part)).toBe(true);
     // The parts of a group, or of `app/` itself, are for what stands under it.
     expect(crossesRoute('app/(g)/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(true);
@@ -140,8 +143,15 @@ describe('check-deps', () => {
       'components/c.tsx': [],
       'lib/learn/__fixtures__/f.ts': [from('@/components/c')],
       'design/s.tsx': [from('@/lib/learn/__fixtures__/f')],
+      'utils/u.ts': [from('@/lib/learn/__fixtures__/f'), from('@/lib/t')],
+      'lib/t.d.ts': [],
     });
-    expect(findings).toEqual(['outside: lib/a.ts -> scripts/tool.ts', 'unresolved: lib/a.ts -> @/lib/gone']);
+    expect(findings).toEqual([
+      'layer: utils/u.ts -> lib/learn/__fixtures__/f.ts',
+      'layer: utils/u.ts -> lib/t.d.ts',
+      'outside: lib/a.ts -> scripts/tool.ts',
+      'unresolved: lib/a.ts -> @/lib/gone',
+    ]);
   });
 
   it('names a folder under lib that is on neither list', () => {
@@ -175,8 +185,15 @@ describe('check-deps', () => {
       'lib/learn/paths.ts': [],
       'lib/repo/a.ts': [],
       'components/build/door.tsx': [],
+      'components/profile-link/a.tsx': [],
+      'components/shared/kbd.tsx': [],
       'lib/course-kit/player.ts': [from('@/lib/learn/paths')],
-      'components/course-kit/player.tsx': [from('@/lib/course-kit/player'), from('@/lib/repo/a')],
+      'components/course-kit/player.tsx': [
+        from('@/lib/course-kit/player'),
+        from('@/lib/repo/a'),
+        from('@/components/profile-link/a'),
+        from('@/components/shared/kbd'),
+      ],
       'components/workspace/a.tsx': [
         from('@/components/course-kit/player'),
         from('@/components/build/door'),
@@ -186,6 +203,7 @@ describe('check-deps', () => {
       ],
     });
     expect(findings).toEqual([
+      'course-kit: components/course-kit/player.tsx -> components/profile-link/a.tsx',
       'course-kit: components/course-kit/player.tsx -> lib/repo/a.ts',
       'infrastructure: lib/course-kit/player.ts -> lib/learn/paths.ts',
       'workspace: components/workspace/a.tsx -> components/build/door.tsx',

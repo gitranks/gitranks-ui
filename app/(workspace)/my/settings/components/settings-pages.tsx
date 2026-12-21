@@ -14,20 +14,17 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsGroup, SettingsList, SettingsPageHead, SettingsRow } from '@/components/workspace/settings-rows';
 import { MODES, modeTitleOf } from '@/lib/contribute/set-format';
-import type {
-  ContributePreferences,
-  ContributeSet,
-  ContributeSetListMode,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributePreferences, ContributeView } from '@/lib/workspace/contribute.types';
 import { accessNoticesOf } from '@/lib/workspace/contribute-state';
 import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
 import { loadContributeSet } from '@/lib/workspace/settings.data';
 import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Settings' own pages: Save goes back to it. */
 const BACK_TO_SETTINGS = { href: SETTINGS_PATHS.summary, label: 'Settings' };
@@ -50,7 +47,7 @@ export function WorkSettingsScreen({
   preferences = null,
 }: {
   now?: Date;
-  set?: ContributeSet | null;
+  set?: ContributeSetFieldsFragment | null;
   /** What the user works on did not load. */
   setFailed?: boolean;
   preferences?: ContributePreferences | null;
@@ -100,7 +97,7 @@ export function SwitchSettingsScreen({
   target,
   now,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   target: ContributeSetListMode;
   now?: Date;
 }) {

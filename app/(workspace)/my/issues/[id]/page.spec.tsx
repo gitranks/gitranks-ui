@@ -34,6 +34,10 @@ vi.mock('@/lib/workspace/issue-page-kept.data', () => keptRead);
 const learn = vi.hoisted(() => ({ loadLearnSetupOfMine: vi.fn(), loadUsesLearnSide: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learn);
 
+vi.mock('@/components/build/doors-gate', () => ({
+  IssueBuildDoor: ({ lesson }: { lesson: { slug: string } }) => <p data-build-door={lesson.slug} />,
+}));
+
 const { default: MaskedIssuePage } = await import('./page');
 const { fullPage, issueNumbers, issuePage, looksAtLimit, MASKED_NOW } = await import(
   '@/lib/workspace/__fixtures__/masked-issue'
@@ -131,6 +135,17 @@ describe('the page of one issue at /my/issues/[id]', () => {
     expect(html).toContain('Claude is connected');
     expect(html).toContain('Held for you');
     expect(html).toContain('Not for me');
+  });
+
+  it("draws Build's door for the lesson of an issue opened from Learn, and none without one or from Contribute", async () => {
+    const lesson = { slug: 'a-queue', title: 'A queue: first in, first out' };
+    const parts = { lesson, why: 'TEACHES_NEW', learnOnly: false, started: null };
+    data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
+    learnParts.loadIssuePageLearn.mockResolvedValue(parts);
+    expect(await issuePageAt({ from: 'learn' })).toContain('data-build-door="a-queue"');
+    expect(await issuePageAt({ from: 'contribute' })).not.toContain('data-build-door');
+    learnParts.loadIssuePageLearn.mockResolvedValue({ ...parts, why: 'NO_LESSON' });
+    expect(await issuePageAt({ from: 'learn' })).not.toContain('data-build-door');
   });
 
   it("leads back to the list the person came from: Learn's Issues page with its filters, or Contribute's", async () => {

@@ -5,20 +5,6 @@ import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { currentMaintainerToken, markMaintainerSignIn } from '@/lib/auth/light-sign-in';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import {
-  ContributePrHelpedDocument,
-  OptInReposDocument,
-  OptOutReposDocument,
-  ReportContributePrDocument,
-  SetContributeMaintainerConfigDocument,
-  UndoContributePrActionDocument,
-} from '@/lib/workspace/contribute.documents';
-import type {
-  ContributeMaintainerRepoConfig,
-  ContributeOptOutResult,
-  ContributePrFeedbackResult,
-  ContributePrUndoResult,
-} from '@/lib/workspace/contribute.types';
-import {
   type MaintainerConfigError,
   type MaintainerErrorCode,
   maintainerConfigErrorOf,
@@ -26,6 +12,18 @@ import {
   type PrFeedbackErrorCode,
   prFeedbackErrorOf,
 } from '@/lib/workspace/errors';
+import {
+  type ContributeOptOutResultFieldsFragment,
+  type ContributePrFeedbackResultFieldsFragment,
+  ContributePrHelpedDocument,
+  OptInReposDocument,
+  OptOutReposDocument,
+  ReportContributePrDocument,
+  SetContributeMaintainerConfigDocument,
+  type SetContributeMaintainerConfigMutation,
+  UndoContributePrActionDocument,
+  type UndoContributePrActionMutation,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import {
   attemptIdOf,
   HELPED_LIKES,
@@ -51,8 +49,8 @@ const NODE_ID = /^[A-Za-z0-9_=+/-]{1,100}$/;
  * token never comes back: it is read from the session here and sent to the API alone.
  */
 export type MaintainerActionResult =
-  | { ok: true; data: ContributeOptOutResult[] }
-  | { ok: false; error: MaintainerErrorCode; data: ContributeOptOutResult[] };
+  | { ok: true; data: ContributeOptOutResultFieldsFragment[] }
+  | { ok: false; error: MaintainerErrorCode; data: ContributeOptOutResultFieldsFragment[] };
 
 /** Unique, well-formed node ids, as many as the page lists. */
 const repoIdsOf = (repoIds: unknown): string[] =>
@@ -63,14 +61,14 @@ const repoIdsOf = (repoIds: unknown): string[] =>
 type Variables = { token: string; repoIds: string[] };
 
 async function change(
-  ask: (variables: Variables) => Promise<ContributeOptOutResult[]>,
+  ask: (variables: Variables) => Promise<ContributeOptOutResultFieldsFragment[]>,
   repoIds: unknown,
 ): Promise<MaintainerActionResult> {
   const token = await currentMaintainerToken();
   if (!token) return { ok: false, error: 'SIGNED_OUT', data: [] };
 
   const ids = repoIdsOf(repoIds);
-  const data: ContributeOptOutResult[] = [];
+  const data: ContributeOptOutResultFieldsFragment[] = [];
   for (let start = 0; start < ids.length; start += IDS_PER_CALL) {
     try {
       data.push(...(await ask({ token, repoIds: ids.slice(start, start + IDS_PER_CALL) })));
@@ -99,7 +97,7 @@ export async function optInMaintainerRepos(repoIds: string[]): Promise<Maintaine
 
 /** A key's value saved on "Your repos": the repo's keys and rules after it, or why not. The token never comes back. */
 export type MaintainerConfigResult =
-  | { ok: true; data: ContributeMaintainerRepoConfig }
+  | { ok: true; data: SetContributeMaintainerConfigMutation['setContributeMaintainerConfig'] }
   | ({ ok: false } & MaintainerConfigError);
 
 const CONFIG_KEY = /^[a-z][a-z0-9_]{0,39}$/;
@@ -180,7 +178,9 @@ export type PrReportInput = {
 };
 
 /** Reports one of our PRs, with the visitor's GitHub account; the API checks their role again before any action. */
-export async function sendPrReport(input: PrReportInput): Promise<PrFeedbackActionResult<ContributePrFeedbackResult>> {
+export async function sendPrReport(
+  input: PrReportInput,
+): Promise<PrFeedbackActionResult<ContributePrFeedbackResultFieldsFragment>> {
   const from = attemptIdOf(input?.from);
   const fields = {
     reasons: pick(input?.reasons, REASONS),
@@ -210,7 +210,9 @@ export type PrHelpedInput = {
 };
 
 /** Says one of our PRs helped, with the visitor's GitHub account. */
-export async function sendPrHelped(input: PrHelpedInput): Promise<PrFeedbackActionResult<ContributePrFeedbackResult>> {
+export async function sendPrHelped(
+  input: PrHelpedInput,
+): Promise<PrFeedbackActionResult<ContributePrFeedbackResultFieldsFragment>> {
   const from = attemptIdOf(input?.from);
   const fields = {
     word: text(input?.word, PR_FEEDBACK_DETAILS_MAX),
@@ -235,7 +237,7 @@ export async function undoPrAction(input: {
   feedbackId: string;
   repoId: string;
   kind: ContributePrAction;
-}): Promise<PrFeedbackActionResult<ContributePrUndoResult>> {
+}): Promise<PrFeedbackActionResult<UndoContributePrActionMutation['undoContributePrAction']>> {
   const feedbackId = objectIdOf(input?.feedbackId);
   const repoId = typeof input?.repoId === 'string' && REPO_ID.test(input.repoId) ? input.repoId : null;
   const [kind] = pick([input?.kind], ACTIONS);

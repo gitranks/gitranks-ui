@@ -13,9 +13,10 @@ import { setContributeMode } from '@/lib/contribute/actions';
 import { FALLBACKS, listOf, modeTitleOf } from '@/lib/contribute/set-format';
 import { keptListOf, waitingLibrariesOf } from '@/lib/contribute/work-summary';
 import { cn } from '@/lib/utils';
-import type { ContributeSet, ContributeSetListMode } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { SETTINGS_PATHS } from '@/lib/workspace/paths';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** The switch's steps, by the list it builds. */
 export const switchStepsOf = (target: ContributeSetListMode) => [
@@ -34,14 +35,14 @@ export function ModeSwitch({
   target,
   now,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   target: ContributeSetListMode;
   now?: Date;
 }) {
   const router = useRouter();
   const { set: current, write, writing, setFeedback, feedbackDialog } = useSetWrite(loaded);
   // Once switched, the set from before it, shown until the summary opens: the new one reads as a switch to itself.
-  const [switched, setSwitched] = useState<ContributeSet | null>(null);
+  const [switched, setSwitched] = useState<ContributeSetFieldsFragment | null>(null);
   const set = switched ?? current;
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +171,7 @@ export function SwitchReview({
   error,
   onEdit,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   target: ContributeSetListMode;
   error?: string | null;
   onEdit: () => void;

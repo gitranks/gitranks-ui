@@ -8,8 +8,9 @@
 // - Infrastructure: a folder under `lib/` that is not a domain imports no domain, except the three that list every
 //   domain's pages (`AGGREGATORS`) and the sign-in files in `AUTH_EXCEPTIONS`. A new folder joins `DOMAINS` or
 //   `INFRASTRUCTURE`.
-// - The course kernel (`lib/course-kit`, `components/course-kit`) imports no domain, and the workspace no product
-//   (`PRODUCTS`) but Learn's addresses, `lib/learn/learn-links.ts`: both are what the products build on.
+// - The course kernel (`lib/course-kit`, `components/course-kit`) imports no domain, and of `components/` only the
+//   primitives and the shared parts. The workspace imports no product (`PRODUCTS`) but Learn's addresses,
+//   `lib/learn/learn-links.ts`. The products build on both.
 // - No cycles, of any length.
 // - Every import of a file of the repo resolves: one that does not could hide any of the above.
 //
@@ -115,7 +116,7 @@ export const RULES = {
       name: 'course-kit',
       severity: 'error',
       from: { path: '^components/course-kit/' },
-      to: { path: `^(?:lib|components)/(?:${DOMAINS.join('|')})/` },
+      to: { path: `${domain}|^components/`, pathNot: '^components/(?:course-kit|shared|ui)/' },
     },
     {
       name: 'workspace',
@@ -143,9 +144,17 @@ export const unnamedFoldersOf = (files) => [
 
 /** The first folder of a route's address, from its folders under `app/`; null when they name none. */
 function routeOf(folders) {
-  const first = folders.find((folder) => !folder.startsWith('@') && !/^\([^.)][^)]*\)$/.test(folder));
-  // An intercepting route, `(.)a` or `(..)(..)a`, is a part of the route it stands in for.
-  return first?.replace(/^(?:\(\.{1,3}\))+/, '') ?? null;
+  const address = [];
+  for (const folder of folders) {
+    // A slot and a group are not part of the address.
+    if (folder.startsWith('@') || /^\([^.)][^)]*\)$/.test(folder)) continue;
+    // An intercepting folder stands in for a page beside it, `(.)a`, a level up, `(..)a`, or at the top, `(...)a`.
+    const [marks] = /^(?:\(\.{1,3}\))*/.exec(folder);
+    if (marks.includes('(...)')) address.length = 0;
+    else address.length = Math.max(0, address.length - marks.split('(..)').length + 1);
+    address.push(folder.slice(marks.length));
+  }
+  return address[0] ?? null;
 }
 
 /** Whether `from` imports a route's own part, `to`, from outside that route. */
@@ -210,8 +219,9 @@ export async function cruiseFiles(files, root) {
       parser: 'tsc',
       tsPreCompilationDeps: true,
       tsConfig: { fileName: join(root, 'tsconfig.json') },
-      doNotFollow: { path: 'node_modules' },
-      exclude: { path: `node_modules|^\\.next/|${OUTSIDE}` },
+      // An import of a fixture counts; what the fixture imports does not.
+      doNotFollow: { path: OUTSIDE },
+      exclude: { path: 'node_modules|^\\.next/' },
     },
     { extensions: ['.ts', '.tsx', '.d.ts', '.mts', '.cts', '.mjs', '.cjs', '.js', '.jsx', '.json', '.css'] },
     { tsConfig: extractTSConfig(join(root, 'tsconfig.json')) },

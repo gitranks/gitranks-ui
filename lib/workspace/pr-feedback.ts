@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { ContributePrCard } from './contribute.types';
+import type { ContributePrCardFieldsFragment } from './graphql/maintainer.generated';
 import { fullDayLabel } from './maintainers-format';
 import { MAINTAINERS_PATH, MAINTAINERS_REPORT_PATH } from './paths';
 import type {
@@ -109,7 +109,9 @@ export const ROLE_WORDS: Record<ContributePrRole, string> = {
 };
 
 /** The actions a maintainer's report may take at once, as the form offers them. */
-export function actionChoicesOf(card: ContributePrCard): { value: ContributePrAction; title: string; text: string }[] {
+export function actionChoicesOf(
+  card: ContributePrCardFieldsFragment,
+): { value: ContributePrAction; title: string; text: string }[] {
   const contributor = card.contributorLogin ?? 'this contributor';
   return [
     {
@@ -133,7 +135,7 @@ export function actionChoicesOf(card: ContributePrCard): { value: ContributePrAc
 /** What an applied action did, as the sent page says it. */
 export function appliedActionText(
   kind: ContributePrAction,
-  card: Pick<ContributePrCard, 'number' | 'nameWithOwner' | 'contributorLogin'>,
+  card: Pick<ContributePrCardFieldsFragment, 'number' | 'nameWithOwner' | 'contributorLogin'>,
 ): string {
   switch (kind) {
     case 'STOP_PR':
@@ -148,7 +150,7 @@ export function appliedActionText(
 /** What an Undo brought back, said in its place. */
 export function undoneActionText(
   kind: ContributePrAction,
-  card: Pick<ContributePrCard, 'number' | 'nameWithOwner' | 'contributorLogin'>,
+  card: Pick<ContributePrCardFieldsFragment, 'number' | 'nameWithOwner' | 'contributorLogin'>,
 ): string {
   switch (kind) {
     case 'STOP_PR':
@@ -165,7 +167,7 @@ export const agentOf = (agentPhrase: string) =>
   agentPhrase.replace(/^GitRanks Contribute (?:powered by|and)\s+/i, '').trim() || agentPhrase;
 
 /** The PR card's line: `owner/repo#123 · opened Oct 27 by mira-dev · reviewed and submitted by mira-dev · agent: …`. */
-export function prCardFacts(card: ContributePrCard): string[] {
+export function prCardFacts(card: ContributePrCardFieldsFragment): string[] {
   const login = card.contributorLogin;
   const opened = fullDayLabel(card.openedAt).replace(/, \d{4}$/, '');
   return [

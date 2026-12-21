@@ -1,16 +1,20 @@
 import type {
   ContributeAttempt,
   ContributeAttemptDetail,
-  ContributeAttemptPullRequest,
   ContributeContributions,
-  ContributeFeedbackThread,
-  ContributeFollowUpOf,
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeNeedsYou,
   ContributeReplyDraft,
 } from '@/lib/workspace/contribute.types';
-import type { ContributeRepoConventions } from '@/lib/workspace/pr-conventions';
+import type {
+  ContributeAttemptPullRequestFieldsFragment,
+  ContributeRepoConventionsFieldsFragment,
+} from '@/lib/workspace/graphql/attempt.generated';
+import type {
+  ContributeFeedbackThreadFieldsFragment,
+  ContributeFollowUpOfFieldsFragment,
+} from '@/lib/workspace/graphql/follow-ups.generated';
 
 /** A two-commit format-patch: a changed file, a new one, and the mail headers and signature around them. */
 export const PATCH = `From 3f1c2a9d0b7e Mon Sep 17 00:00:00 2001
@@ -67,7 +71,9 @@ index 4444444..5555555 100644
 2.47.0
 `;
 
-export const pullRequest = (patch: Partial<ContributeAttemptPullRequest> = {}): ContributeAttemptPullRequest => ({
+export const pullRequest = (
+  patch: Partial<ContributeAttemptPullRequestFieldsFragment> = {},
+): ContributeAttemptPullRequestFieldsFragment => ({
   prId: 'PR_1',
   number: 1419,
   url: 'https://github.com/driftwood-js/driftwood/pull/1419',
@@ -248,7 +254,9 @@ export const ownAgentAttempt = detail({
  * Everything a repo may ask of a pull request: a checked title rule, a template asking AI-written PRs to say so, a
  * required changelog line, a CLA, generated files.
  */
-export const repoConventions = (patch: Partial<ContributeRepoConventions> = {}): ContributeRepoConventions => ({
+export const repoConventions = (
+  patch: Partial<ContributeRepoConventionsFieldsFragment> = {},
+): ContributeRepoConventionsFieldsFragment => ({
   title: {
     hard: true,
     source: '`.github/semantic.yml`',
@@ -362,7 +370,7 @@ export const followUpRun = (patch: Partial<ContributeFollowUpRound> = {}): Contr
   ...patch,
 });
 
-export const followUpOf: ContributeFollowUpOf = {
+export const followUpOf: ContributeFollowUpOfFieldsFragment = {
   attemptId: 'A_1',
   prId: 'PR_1',
   number: 1419,
@@ -408,13 +416,17 @@ export const replyDraft = (patch: Partial<ContributeReplyDraft> = {}): Contribut
   postedAt: null,
   url: null,
   lastError: null,
+  canPostAsComment: false,
+  asComment: false,
   createdAt: '2026-10-28T11:40:00.000Z',
   updatedAt: '2026-10-28T11:40:00.000Z',
   ...patch,
 });
 
 /** A review thread waiting on pull request #1419: a bot's, by default. */
-export const feedbackThread = (patch: Partial<ContributeFeedbackThread> = {}): ContributeFeedbackThread => ({
+export const feedbackThread = (
+  patch: Partial<ContributeFeedbackThreadFieldsFragment> = {},
+): ContributeFeedbackThreadFieldsFragment => ({
   threadId: 'T_1',
   commentId: 'C_1',
   author: 'coderabbitai',

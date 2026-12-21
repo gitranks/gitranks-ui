@@ -38,7 +38,7 @@ export function ProofSection({
           prNumber: first.pullRequest?.number ?? null,
           attemptId: first.attemptId,
           runState: null,
-          approvedAt: first.approvedAt,
+          approvedAt: first.approvedAt ?? null,
           flow: false,
           checkStatus: first.checkStatus?.status ?? null,
           hasCommits: !!first.patch?.trim(),

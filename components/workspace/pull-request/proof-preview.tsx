@@ -6,7 +6,7 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import { SKIP, visit } from 'unist-util-visit';
 
-import type { ContributeProofFile } from '@/lib/workspace/contribute.types';
+import type { ContributeProofFileFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
 import { proofImageSrcOf, proofImageSrcsOf } from '@/lib/workspace/proof';
 
 /**
@@ -134,7 +134,7 @@ export function ProofPreview({
   proofId: string;
   heading: string;
   markdown: string;
-  files: ContributeProofFile[];
+  files: ContributeProofFileFieldsFragment[];
 }) {
   const slots = new Set(files.map(({ slot }) => slot));
   return (

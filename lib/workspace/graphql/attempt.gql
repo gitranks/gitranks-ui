@@ -5,7 +5,14 @@
 query ContributeAttemptReviewReason($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # In the review: why autopilot left it there; null for any other review. No email to tell the user first (`no_email`),
+    # the email not sent in time (`notice_late`), autopilot turned off or locked meanwhile (`autopilot_off`), a change the
+    # user's own agent made, which autopilot does not submit (`own_agent`), the user's Stop (`vetoed`), a run the user
+    # forced past a no-go, theirs to approve (`override`), or a hold: a beginner issue (`beginner_issue`), one it could not
+    # read to check (`issue_unread`), a repo that asks for a person's review (`repo_manual_only`), a change with files to
+    # look at: a lockfile, CI configuration or a binary file (`flagged_files`).
     reviewReason
+    # When the attempt last became ready for review: its wait runs from it.
     reviewAt
   }
 }
@@ -14,7 +21,9 @@ query ContributeAttemptReviewReason($id: ID!) {
 query ContributeAttemptHold($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A hold's source beside the reason: the beginner label as the repo names it, a rule's file.
     reviewReasonSource
+    # The issue's first-timers-only or newcomers label, as the repo names it; null: none.
     newcomersLabel
   }
 }
@@ -27,8 +36,7 @@ fragment ContributeRepoRulesFields on ContributeRepoRules {
     text
     quote
     source {
-      label
-      url
+      ...ContributeRuleSourceFields
     }
   }
   caps {
@@ -45,6 +53,8 @@ fragment ContributeRepoRulesFields on ContributeRepoRules {
 query ContributeAttemptRepoRules($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # Its repo's rules for AI contributions, with the repo's own words, and the size limits the attempt runs under
+    # there. Null when not known.
     repoRules {
       ...ContributeRepoRulesFields
     }
@@ -55,6 +65,8 @@ query ContributeAttemptRepoRules($id: ID!) {
 query ContributeAttemptBodyUpdate($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A follow-up run's new description for its pull request, as it will be set (footer included) before its replies
+    # are posted: null when the run changes none or its push is over.
     prBodyUpdate
   }
 }
@@ -63,7 +75,8 @@ query ContributeAttemptBodyUpdate($id: ID!) {
 query ContributeAttemptClaimSteps($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
-    # One step of the claim's check: what it is doing, in words, and whether it is running, done or failed.
+    # The steps while it starts, oldest first: what each is doing, in words, and whether it is `running`, `done` or
+    # `failed`.
     claimSteps {
       key
       words
@@ -78,9 +91,9 @@ query ContributeAttemptClaimSteps($id: ID!) {
 query ContributeAttemptCheckNotes($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
-    # A failing check no signal names, and why. `why` and `round`: a run's verdict, its reason in one sentence and the
-    # run's number; `by`: the login of who pushed the commit it started failing on. Each null otherwise. `name` and
-    # `why` are untrusted plain text.
+    # A first attempt's open pull request: its failing checks that no signal names, each with why it calls nobody; null
+    # otherwise. `why` and `round`: a run's verdict, its reason in one sentence and the run's number; `by`: the login of
+    # who pushed the commit it started failing on. Each null otherwise. `name` and `why` are untrusted plain text.
     checkNotes {
       name
       # Why a failing check of the open pull request's head calls nobody: a run's verdict on it (not from this pull
@@ -90,7 +103,8 @@ query ContributeAttemptCheckNotes($id: ID!) {
       by
       round
     }
-    # A run's verdict on one failing check of the pull request, with its reason in one sentence. Untrusted plain text.
+    # A follow-up run: its verdicts on the pull request's failing checks, each with its reason in one sentence; null
+    # when it gave none. Untrusted plain text.
     checkVerdicts {
       name
       # Whose a failing check is, as a follow-up run judged it.
@@ -121,8 +135,7 @@ fragment ContributeSubmitErrorFields on ContributeSubmitError {
 }
 
 # A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests. The steps'
-# clock (`steps`, `stepStartedAt`, `forkPending`, `retryAt`) is read in an operation of its own: absent while the API
-# does not answer it.
+# clock (`ContributeSubmitClockFields`) is read in an operation of its own.
 fragment ContributeAttemptSubmitFields on ContributeAttemptSubmit {
   step
   waitUntil
@@ -254,7 +267,6 @@ fragment ContributeSubmitClockFields on ContributeAttemptSubmit {
   forkPending
   retryAt
   # The fork's branch the sync brings up to date: where the user syncs by hand.
-  # The fork's branch the sync brings up to date (read with the clock): where the user syncs by hand.
   syncBranch
 }
 
@@ -268,43 +280,60 @@ query ContributeAttemptSubmitClock($id: ID!) {
   }
 }
 
-# The fields of the follow-up flow (2026-10-31), asked on their own: an API without them leaves the rest.
+fragment ContributePrIssueFields on ContributePrConventionIssue {
+  kind
+  check
+  message
+  # TITLE: the title the fix sets; CHANGELOG: the line it writes; CLA: where to sign; null: no one-click fix.
+  suggestion
+  # Why the user sees it: what the repo asks, and why neither the agent nor GitRanks does it.
+  why
+  # What to do, in order.
+  steps
+  # What to fill on GitHub, section by section (a template the repo leaves to the user): the text to paste under
+  # `label` (a template's heading; `value` null: nothing drafted, `note` says what to write), or a checklist line to
+  # tick or leave (`tick`). `note`: what to check first, or why.
+  fields {
+    label
+    value
+    note
+    tick
+  }
+  # The repo's file that asks it.
+  source {
+    ...ContributeRuleSourceFields
+  }
+}
+
+# A fix sent to the open PR: `SIGN_OFF` rewrites our commits with the user's DCO sign-off (a force-push).
+fragment ContributePrFixFields on ContributePrFix {
+  kind
+  state
+  note
+  at
+}
+
 fragment ContributeAttemptPrFixesFields on ContributeAttemptDetail {
   prIssues {
-    kind
-    check
-    message
-    suggestion
-    why
-    steps
-    fields {
-      label
-      value
-      note
-      tick
-    }
-    source {
-      label
-      url
-    }
+    ...ContributePrIssueFields
   }
   prTitle
+  # The PR's description as a fix last set it (without the footer); null while none did.
   prBody
   prFix {
-    kind
-    state
-    note
-    at
+    ...ContributePrFixFields
   }
 }
 
 fragment ContributeRepoConventionsFields on ContributeRepoConventions {
   title {
+    # A bot or a workflow checks it: a title that fails it fails a check on the PR, and Submit is refused.
     hard
     source
     types
     scopes
     requireScope
+    # The repo's own title pattern, shown and never run (group 1 the type, 2 the scope); null: `type(scope): summary`.
     pattern
   }
   titleExamples
@@ -318,6 +347,8 @@ fragment ContributeRepoConventionsFields on ContributeRepoConventions {
     required
     source
   }
+  # An agreement to sign: a CLA, or a DCO signed like one. `signComment`: the comment that signs it, word for word,
+  # posted on the PR by its author; `signUrl` then links the document to read.
   cla {
     check
     signUrl
@@ -327,6 +358,7 @@ fragment ContributeRepoConventionsFields on ContributeRepoConventions {
   dco
   generated
   notes
+  # The repo's rules for AI agents: a prefix every title carries (`[AI]`), its template left for the human, 🤖.
   titlePrefix
   templateByHuman
   agentMarker
@@ -364,6 +396,8 @@ mutation FixContributePullRequest($attemptId: ID!, $kind: ContributePrFixKind!, 
 query ContributeAttemptDco($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # The repo requires a DCO sign-off on every commit: the review asks for it (or the standing consent gives it).
+    # False: nothing is asked and nothing is signed off.
     dcoRequired
   }
 }
@@ -372,7 +406,10 @@ query ContributeAttemptDco($id: ID!) {
 query ContributeAttemptDisclosure($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # What the PR's body gets after the approved text, as Markdown, as the API writes it: the repo's disclosure
+    # sentence (once approved) and the footer line.
     prFooter
+    # The commits carry the gitranks bot's co-author: false on a repo that bans AI trailers; null before the approval.
     prCoAuthored
   }
 }
@@ -382,7 +419,10 @@ query ContributeAttemptDisclosure($id: ID!) {
 query ContributeAttemptTimeline($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # Before a first attempt's approval, while pull request timelines are public and this PR can have one: the footer
+    # its "Show how this PR was made" box gives. Null otherwise.
     prFooterTimeline
+    # A first attempt's public timeline: whether its PR can have one for the viewer, and its switch (null: never set).
     timeline {
       eligible
       shown
@@ -419,13 +459,14 @@ fragment ContributeRetryFields on ContributeRetry {
 query ContributeAttemptRetry($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # What `retryAttempt` would do with this stop: null when it can't be tried again.
     retry {
       ...ContributeRetryFields
     }
-    # A hosted session's latest go/no-go: its verdict, its whole reason, and the check's cap it was written at.
+    # A hosted session's latest go/no-go; null when it gave none (an older run).
     goNoGo {
       # A no-go's release (`taken`, `closed`, `already_fixed`, …): `taken` warns by the retry. Null for a go, an older
-      # run, or when the agent gave none; `undefined` while the API does not answer it.
+      # run, or when the agent gave none.
       release
     }
   }
@@ -442,6 +483,8 @@ query ContributeAttemptDecisions($id: ID!) {
       decidedAtLimit
       at
     }
+    # The run's brief: what it checked, found and changed, or why nothing (a no-go's reason). Null when the run gave
+    # none.
     brief
   }
 }
@@ -550,6 +593,7 @@ query ContributeAttemptLearn($id: ID!) {
     attemptId
     mode
     learnActiveAt
+    # A Learn attempt: whether the user passed its lesson, so it can be approved.
     learnGatePassed
   }
 }
@@ -558,7 +602,10 @@ query ContributeAttemptLearn($id: ID!) {
 query ContributeAttemptsLearn($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
+    # `LEARN`: the user takes a lesson on the fix before approving it.
     mode
+    # A Learn attempt: when the user last passed a step of its lesson; its review waits from the later of this and
+    # `reviewAt`.
     learnActiveAt
   }
 }

@@ -1,4 +1,4 @@
-import type { ContributeRepoRules } from '@/lib/workspace/contribute.types';
+import type { ContributeRepoRulesFieldsFragment } from '@/lib/workspace/graphql/attempt.generated';
 import type {
   ContributeIssueRepoRulesFieldsFragment,
   ContributeRuleSourceFieldsFragment,
@@ -65,7 +65,9 @@ export const maintainerRules = (
 });
 
 /** The same rules on the attempt: the quotes, never who set a value, and the limits the attempt runs under. */
-export const attemptRules = (patch: Partial<ContributeRepoRules> = {}): ContributeRepoRules => ({
+export const attemptRules = (
+  patch: Partial<ContributeRepoRulesFieldsFragment> = {},
+): ContributeRepoRulesFieldsFragment => ({
   manualOnly: true,
   lines: maintainerRules().lines.map(({ setBy: _, __typename: _type, ...line }) => line),
   caps: {
@@ -78,7 +80,7 @@ export const attemptRules = (patch: Partial<ContributeRepoRules> = {}): Contribu
 });
 
 /** A repo with no rules, on the attempt: the user's own limits. */
-export const attemptNoRules = (): ContributeRepoRules => ({
+export const attemptNoRules = (): ContributeRepoRulesFieldsFragment => ({
   manualOnly: false,
   lines: [],
   caps: { lines: 400, files: 15, linesSource: null, filesSource: null },

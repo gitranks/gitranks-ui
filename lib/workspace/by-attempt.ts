@@ -2,12 +2,12 @@ import type { Route } from 'next';
 
 import type { ContributeAttempt } from './contribute.types';
 import { RESUME_PARAM } from './grant-resume';
+import type { ContributeAttemptByIssueQuery } from './graphql/attempt.generated';
 import { pullRequestApprovePath, pullRequestPath, pullRequestWalkthroughPath } from './paths';
-import type { ContributeAttemptMode } from '@/types/generated/graphql';
 
 /** What the address by attempt needs to know of the attempt it names: its issue, its kind and side, its first. */
 export type ByAttemptRead = Pick<ContributeAttempt, 'attemptId' | 'kind' | 'mode' | 'nameWithOwner' | 'number'> & {
-  followUpOf: { attemptId: string } | null;
+  followUpOf?: { attemptId: string } | null;
   /** Its pull request, once there is one. */
   pullRequest?: { prId: string } | null;
 };
@@ -16,13 +16,7 @@ export type ByAttemptRead = Pick<ContributeAttempt, 'attemptId' | 'kind' | 'mode
  * The viewer's newest first attempt on an issue (follow-ups left out), as the API answers it: its id and side, the
  * repo's current name (a rename, or another letter case, differs from the address) and the older first attempts.
  */
-export type IssueAttemptRef = {
-  attemptId: string;
-  mode: ContributeAttemptMode;
-  repo: string;
-  number: number;
-  earlier: string[] | null;
-};
+export type IssueAttemptRef = NonNullable<ContributeAttemptByIssueQuery['contributeAttemptRef']>;
 
 /** The query's text, without `view` (the address by attempt's own word), as it was asked. */
 function queryOf(search: URLSearchParams): string {

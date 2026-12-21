@@ -5,28 +5,26 @@ import { revalidateTag } from 'next/cache';
 import type { ContributePrNoteFieldsFragment } from './graphql/maintainer.generated';
 import { run } from '@/lib/workspace/action-run';
 import { PR_BODY_MAX, PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
+import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
+import type { ContributeActionResult } from '@/lib/workspace/errors';
+import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
+import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
 import {
   ApproveAttemptDocument,
   ApproveAttemptWithTimelineDocument,
   DiscardAttemptDocument,
   FixContributePullRequestDocument,
+  type FixContributePullRequestMutation,
   RetryAttemptDocument,
+  SetPrTimelineDocument,
   VetoAutopilotDocument,
-} from '@/lib/workspace/contribute.documents';
-import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
-import type { ContributeActionResult } from '@/lib/workspace/errors';
-import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
-import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
-import { SetPrTimelineDocument } from '@/lib/workspace/graphql/attempt.generated';
+} from '@/lib/workspace/graphql/attempt.generated';
 import { HideContributePrNoteDocument } from '@/lib/workspace/graphql/maintainer.generated';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
-import {
-  type ContributeConventionsFields,
-  type ContributePrFixKind,
-  PR_FIX_KINDS,
-} from '@/lib/workspace/pr-conventions';
+import { PR_FIX_KINDS } from '@/lib/workspace/pr-conventions';
 import { objectIdOf, parsePrLink } from '@/lib/workspace/pr-feedback';
 import { prTimelineAttemptTagOf, prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
+import type { ContributePrFixKind } from '@/types/generated/graphql';
 
 export type ApproveAttemptInput = {
   id: string;
@@ -123,7 +121,7 @@ export async function fixPullRequest(input: {
   kind: ContributePrFixKind;
   title?: string;
   body?: string;
-}): Promise<ContributeActionResult<Required<ContributeConventionsFields>>> {
+}): Promise<ContributeActionResult<FixContributePullRequestMutation['fixContributePullRequest']>> {
   const kind = PR_FIX_KINDS.includes(input.kind) ? input.kind : null;
   if (!kind) return { ok: false, error: 'INVALID', message: 'That fix is not one we make.' };
   const title = kind === 'TITLE' ? String(input.title ?? '').trim() : undefined;

@@ -1,7 +1,7 @@
 /** GitRanks Learn, as the API answers it: a lesson on a fix the user's own agent made, and the user's run through it. */
 
 import type { LessonBlock } from '@/lib/course-kit/blocks/block.types';
-import type { ContributeAttemptEvent } from '@/lib/workspace/contribute.types';
+import type { ContributeAttemptEventFieldsFragment } from '@/lib/workspace/graphql/attempt.generated';
 import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 export type {
@@ -161,7 +161,7 @@ export type MyLearnAttempt = {
   issueUrl: string | null;
   /** Null until the agent's first brief stores it. */
   title: string | null;
-  latestEvent: ContributeAttemptEvent | null;
+  latestEvent: ContributeAttemptEventFieldsFragment | null;
   prUrl: string | null;
   prOpenedAt: string | null;
   prState: LearnPrState | null;

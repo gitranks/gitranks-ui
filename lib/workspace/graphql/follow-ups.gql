@@ -47,20 +47,25 @@ fragment ContributeFollowUpOfFields on ContributeFollowUpOf {
 query ContributeAttemptsFollowUps($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
-    # The pull request needs the user: what happened on it since they last acted on it, newest last.
+    # A first attempt's open pull request needs the user: what happened on it since they last acted on it, newest last;
+    # null when it does not.
     needsYou {
       since
       signals {
         ...ContributePrSignalFields
       }
     }
+    # A first attempt with a pull request: its rounds.
     followUps {
       ...ContributeFollowUpsFields
     }
+    # A follow-up: the pull request it works on.
     followUpOf {
       ...ContributeFollowUpOfFields
     }
+    # While waiting for autopilot: when it submits unless the user stops it.
     autosubmitAt
+    # Submitted (or to be) by autopilot, not approved by the user.
     autopilot
   }
 }
@@ -87,10 +92,10 @@ fragment ContributeReplyDraftFields on ContributeReplyDraft {
   postedAt
   # The posted comment on GitHub.
   url
-  # What it answers on GitHub: the review comment, or the pull request's conversation. Absent from an older API.
+  # What it answers on GitHub: the review comment, or the pull request's conversation.
   commentUrl
   # What an approval would post now (the repo's mark, the prefix with its commit), or once sent what was sent; null
-  # while that cannot be known (its commits are not on the pull request yet). Absent from an older API.
+  # while that cannot be known (its commits are not on the pull request yet).
   body
   # Why the last post failed.
   lastError {
@@ -102,7 +107,6 @@ fragment ContributeReplyDraftFields on ContributeReplyDraft {
   asComment
   # Why a reply was dismissed: by the user (posted by hand, not needed), its thread was resolved on GitHub, or the run
   # found its thread asks nothing (`NO_REPLY`: listed on the run, never to approve).
-  # Why it was dismissed, and when.
   dismissedReason
   dismissedAt
   createdAt
@@ -126,6 +130,7 @@ query ContributeAttemptFollowUps($id: ID!) {
     }
     autosubmitAt
     autopilot
+    # The pull request's reply drafts (a follow-up: the ones it wrote).
     replyDrafts {
       ...ContributeReplyDraftFields
     }
@@ -146,7 +151,6 @@ fragment ContributeReplyBatchFields on ContributeReplyBatch {
     ...ContributeSubmitErrorFields
   }
   # What a failed one comment's Try again does: send the same comment again, or build one of the replies still failed.
-  # What Try again does; null: none.
   retry
 }
 
@@ -171,19 +175,24 @@ fragment ContributeReplyPlanFields on ContributeReplyDraft {
 query ContributeAttemptRepliesPlan($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
-    # The repository's organization refuses GitRanks' review-thread replies, since its first refusal.
+    # The repo's organization refuses GitRanks' review-thread replies, since its first refusal; null when it does not,
+    # or a personal account.
     threadRepliesBlocked {
       org
       since
       lastRefusedAt
     }
+    # A run's approval tries one reply in its thread first.
     probeFirst
-    # What "Post them as one comment" would post now: the replies, and the comment's text in parts.
+    # A run: what "Post them as one comment" would post now, the replies and the comment's text in parts; null when no
+    # reply can go.
     oneComment {
       draftIds
       bodies
     }
+    # A run: every thread reply not posted, as the one comment's text in parts, for Copy all.
     copyBodies
+    # A run: its one comments, oldest first.
     replyBatches {
       ...ContributeReplyBatchFields
     }
@@ -199,11 +208,13 @@ query ContributeAttemptRepliesPlan($id: ID!) {
 query ContributeAttemptOneCommentFirst($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A run's approval posts its thread replies as one comment at once, with no thread send: the organization refused
+    # GitRanks' thread replies lately.
     oneCommentFirst
     replyDrafts {
       draftId
       # Why it went (or goes) as a comment in place of its thread: `org_restricted`, the organization does not let
-      # GitRanks reply in review threads. An info, not a failure; null otherwise. Read on its own.
+      # GitRanks reply in review threads. An info, not a failure; null otherwise.
       commentReason
     }
   }
@@ -279,7 +290,6 @@ fragment ContributeReviewFeedbackFields on ContributeReviewFeedback {
   readAt
 }
 
-# What a follow-up did about the review thread a reply answers.
 fragment ContributeReplyDraftFlowFields on ContributeReplyDraft {
   # What a follow-up did about a review thread. `NO_REPLY`: its last word asks nothing of the user, so no reply was
   # drafted; its reason says why.
@@ -311,7 +321,7 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
       ...ContributeFollowUpRoundFields
     }
     followUps {
-      # Each run so far, oldest first; `undefined` while the API does not answer it.
+      # Each run so far, oldest first.
       history {
         ...ContributeFollowUpRoundFields
       }
@@ -319,7 +329,7 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
     result {
       tests {
         command
-        # It could not run at all (dependencies, a toolchain); `undefined` while the API does not answer it.
+        # It could not run at all (dependencies, a toolchain).
         notRun
       }
     }
@@ -333,9 +343,11 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
 query ContributeAttemptsMoves($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
+    # A follow-up in a list: its round (what it fixed and drafted), our checks in a word, and the step it is on
+    # (`reading`, `fixing`, `checks`).
     round {
       ...ContributeFollowUpRoundFields
-      # The replies it drafted, posted or not; asked in the lists' own read, `undefined` while not answered.
+      # The replies it drafted, posted or not; asked in the lists' own read.
       drafted
     }
     checkStatus {
@@ -348,8 +360,6 @@ query ContributeAttemptsMoves($state: ContributeAttemptState, $first: Int) {
 # The run of a signal. A run that ended (`RUN_ENDED`): the run, its number and how it ended. `CHECK_YOURS`: the run that
 # judged the checks, and its number.
 fragment ContributePrSignalRunFields on ContributePrSignal {
-  # A run that ended (`RUN_ENDED`): the run, its number and how it ended. `CHECK_YOURS`: the run that judged the
-  # checks, and its number. `undefined` while the API does not answer.
   attemptId
   round
   # How a run that pushed nothing ended: the agent's no-go (or the user's own agent giving it back with what is theirs
@@ -369,7 +379,7 @@ query ContributeAttemptMoves($id: ID!) {
     }
     followUps {
       # When the last run ended: until the pull request is read again after it (`pullRequest.syncedAt`), what waits on
-      # it is from before the run. `undefined` while the API does not answer it.
+      # it is from before the run.
       lastEndedAt
     }
   }

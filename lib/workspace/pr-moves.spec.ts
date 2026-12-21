@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContributeAttemptDetail, ContributeContribution, ContributePrSignal } from './contribute.types';
 import { contributionOf } from './next-step';
-import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { candidatesOf } from './pr-moves';
 import type { PrContext } from './pr-moves.types';
 import { followUp, followUpRun, followUps } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import { replyWaiting } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
 import { nextForProof, openPr, signal } from '@/lib/workspace/__fixtures__/needs-you';
+import type {
+  ContributePrFixFieldsFragment,
+  ContributePrIssueFieldsFragment,
+} from '@/lib/workspace/graphql/attempt.generated';
 import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
@@ -28,7 +31,7 @@ const rowsOf = (
 const byHand = { openedBy: 'HAND' as const };
 const noLink = { pullRequest: { ...openPr().pullRequest, url: 'javascript:alert(1)' } };
 const saidNo = signal('REPO_OUT', { detail: 'closed_no_ai' });
-const issue = (patch: Partial<ContributePrConventionIssue>): ContributePrConventionIssue => ({
+const issue = (patch: Partial<ContributePrIssueFieldsFragment>): ContributePrIssueFieldsFragment => ({
   kind: 'TITLE',
   check: null,
   message: 'Use the repo’s form',
@@ -36,7 +39,10 @@ const issue = (patch: Partial<ContributePrConventionIssue>): ContributePrConvent
   ...patch,
 });
 const source = { label: 'CONTRIBUTING.md', url: 'https://github.com/kelp-db/kelp/blob/main/CONTRIBUTING.md' };
-const fix = (kind: ContributePrFix['kind'], patch: Partial<ContributePrFix> = {}): ContributePrFix => ({
+const fix = (
+  kind: ContributePrFixFieldsFragment['kind'],
+  patch: Partial<ContributePrFixFieldsFragment> = {},
+): ContributePrFixFieldsFragment => ({
   kind,
   state: 'FAILED',
   note: 'The branch moved',
@@ -200,7 +206,7 @@ describe('the rows of an open pull request', () => {
 
   it('puts a fix that failed in the place of what it fixed, while that still waits', () => {
     const issues = [issue({}), issue({ kind: 'TEMPLATE', check: 'pr-template' }), issue({ kind: 'CHANGELOG' })];
-    const failed = (prFix: ContributePrFix) => rowsOf('DCO', null, { prIssues: issues, prFix });
+    const failed = (prFix: ContributePrFixFieldsFragment) => rowsOf('DCO', null, { prIssues: issues, prFix });
     expect({
       ...Object.fromEntries(
         (['SIGN_OFF', 'TITLE', 'BODY', 'CHANGELOG', 'LINK'] as const).map((kind) => [

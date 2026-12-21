@@ -95,6 +95,7 @@ fragment ContributeProofFields on ContributeProof {
 query ContributeAttemptProof($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A review bot's ask for proof, and the user's own agent's proof for it.
     proof {
       ...ContributeProofFields
     }

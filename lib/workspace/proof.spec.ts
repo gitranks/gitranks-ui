@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ContributeContribution, ContributeProof } from './contribute.types';
+import type { ContributeContribution } from './contribute.types';
 import { contributionOf, nextStepOf } from './next-step';
 import { candidatesOf } from './pr-moves';
 import {
@@ -23,8 +23,13 @@ import {
   proofSession,
   prsNeedingYou,
 } from '@/lib/workspace/__fixtures__/needs-you';
+import type { ContributeProofFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
 
-const proof = (patch: Partial<ContributeProof> = {}): ContributeProof => ({ ask: proofAsk(), session: null, ...patch });
+const proof = (patch: Partial<ContributeProofFieldsFragment> = {}): ContributeProofFieldsFragment => ({
+  ask: proofAsk(),
+  session: null,
+  ...patch,
+});
 
 describe('proofStageOf', () => {
   it('asks to connect the agent first, or for the prompt once one has called; nothing without an ask', () => {

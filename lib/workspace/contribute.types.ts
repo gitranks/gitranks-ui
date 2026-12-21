@@ -1,15 +1,53 @@
 import type { ContributeActivityFieldsFragment, ContributeChangesFieldsFragment } from './graphql/activity.generated';
 import type {
   ContributeAgentFieldsFragment,
+  ContributeAttemptsOwnAgentQuery,
   ContributeMcpConnectionFieldsFragment,
   ContributeMcpTokenFieldsFragment,
   ContributePathsFieldsFragment,
 } from './graphql/agent.generated';
+import type {
+  ContributeAttemptBodyUpdateQuery,
+  ContributeAttemptCheckNotesQuery,
+  ContributeAttemptCheckStopQuery,
+  ContributeAttemptClaimStepsQuery,
+  ContributeAttemptDcoQuery,
+  ContributeAttemptDecisionsQuery,
+  ContributeAttemptDisclosureQuery,
+  ContributeAttemptFieldsFragment,
+  ContributeAttemptHoldQuery,
+  ContributeAttemptLearnQuery,
+  ContributeAttemptPullRequestFieldsFragment,
+  ContributeAttemptQuery,
+  ContributeAttemptRepoRulesQuery,
+  ContributeAttemptRetryQuery,
+  ContributeAttemptReviewReasonQuery,
+  ContributeAttemptSubmitFieldsFragment,
+  ContributeAttemptTimelineQuery,
+  ContributePrFixFieldsFragment,
+  ContributePrIssueFieldsFragment,
+  ContributeRepoConventionsFieldsFragment,
+  ContributeSubmitClockFieldsFragment,
+} from './graphql/attempt.generated';
 import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
+import type {
+  ContributeAttemptFollowUpFlowQuery,
+  ContributeAttemptOneCommentFirstQuery,
+  ContributeAttemptRepliesPlanQuery,
+  ContributeAttemptsFollowUpsQuery,
+  ContributeAttemptsMovesQuery,
+  ContributeFollowUpRoundFieldsFragment,
+  ContributeFollowUpsFieldsFragment,
+  ContributePrSignalFieldsFragment,
+  ContributePrSignalRunFieldsFragment,
+  ContributeRepliesWaitingQuery,
+  ContributeReplyDraftFieldsFragment,
+  ContributeReplyDraftFlowFieldsFragment,
+  ContributeReplyPlanFieldsFragment,
+} from './graphql/follow-ups.generated';
 import type {
   ContributeFeedIssueFieldsFragment,
   ContributeIssueFieldsFragment,
-  ContributeIssueRepoRulesFieldsFragment,
   ContributeIssuesMaskedQuery,
 } from './graphql/issues.generated';
 import type {
@@ -18,48 +56,23 @@ import type {
   ContributeLimitsFieldsFragment,
   ContributorFieldsFragment,
 } from './graphql/overview.generated';
+import type {
+  ContributeAttemptProofQuery,
+  ContributeProofAskFieldsFragment,
+  ContributeProofSessionFieldsFragment,
+} from './graphql/proof.generated';
 import type { ContributeGrantFieldsFragment } from './graphql/settings.generated';
 import type {
   ContributeOnboardingQuery,
   ContributeSidesFieldsFragment,
   ContributeSignsQuery,
 } from './graphql/setup.generated';
+import type { ContributeConventionsFields } from './pr-conventions';
 import type {
-  ContributeConventionsFields,
-  ContributePrConventionIssue,
-  ContributePrFix,
-  ContributeRepoConventions,
-} from './pr-conventions';
-import type {
-  ContributeAttemptEndReason,
-  ContributeAttemptKind,
-  ContributeAttemptMode,
   ContributeAttemptRunner,
-  ContributeAttemptState,
-  ContributeAttemptVerdict,
-  ContributeCheckNoteKind,
-  ContributeCheckStatus,
-  ContributeChecksState,
-  ContributeCheckVerdictWhose,
   ContributeIssueStatusValue,
-  ContributeModel,
   ContributeOpenedBy,
   ContributeProofOutcome,
-  ContributeProofPostStep,
-  ContributeProofState,
-  ContributePrSignalKind,
-  ContributePrState,
-  ContributeReplyBatchRetry,
-  ContributeReplyBatchState,
-  ContributeReplyDismissReason,
-  ContributeReplyPostAs,
-  ContributeReplyState,
-  ContributeResolveState,
-  ContributeRetryKind,
-  ContributeReviewDecision,
-  ContributeRiskLevel,
-  ContributeSubmitStep,
-  ContributeThreadOutcome,
 } from '@/types/generated/graphql';
 
 /** GitRanks Contribute as the GitRanks GraphQL API answers it. */
@@ -84,26 +97,6 @@ type AutopilotRead<Q extends { contribute?: { contributor?: { autopilot: unknown
 /** The user's autopilot record. The fields read on their own are left out while the API does not answer them. */
 export type ContributeAutopilot = ContributorFieldsFragment['autopilot'] &
   Partial<AutopilotRead<ContributeAutopilotQuery> & AutopilotRead<ContributeAutopilotNoticeQuery>>;
-
-/**
- * Why autopilot left a change for the user's review: no email to tell them first (`no_email`), the email not sent in
- * time (`notice_late`), autopilot turned off or locked meanwhile (`autopilot_off`), a change the user's own agent made,
- * which autopilot does not submit (`own_agent`), the user's Stop (`vetoed`), a run the user forced past a no-go, theirs
- * to approve (`override`), or a hold: a beginner issue (`beginner_issue`), one it could not read to check
- * (`issue_unread`), a repo that asks for a person's review (`repo_manual_only`), a change with files to look at: a
- * lockfile, CI configuration or a binary file (`flagged_files`).
- */
-export type ContributeAutopilotReviewReason =
-  | 'no_email'
-  | 'notice_late'
-  | 'autopilot_off'
-  | 'own_agent'
-  | 'vetoed'
-  | 'override'
-  | 'beginner_issue'
-  | 'issue_unread'
-  | 'repo_manual_only'
-  | 'flagged_files';
 
 /**
  * The user as the pages read them: the overview, and what is read on its own. A field of those reads is `undefined`
@@ -172,555 +165,120 @@ export type ContributeOwnAgent = {
   signIn?: boolean;
 };
 
-/** What an attempt made by the user's own agent adds; read on its own, so an API without it leaves the rest. */
-export type ContributeOwnAgentFields = {
-  runner: ContributeAttemptRunner;
-  agent?: ContributeAgentFieldsFragment | null;
-  changesRequested: { note: string; at: string } | null;
-  leaseUntil: string | null;
-  sendBacksLeft: number;
-  openedBy: ContributeOpenedBy | null;
-};
+/** What one read of an attempt answers. Each beside the review is its own, so an API without it leaves the rest. */
+type AttemptRead<Q extends { contributeAttempt?: unknown }> = Omit<NonNullable<Q['contributeAttempt']>, '__typename'>;
 
-export type ContributeAttemptCheckName =
-  | 'PATCH_PARSED'
-  | 'NOT_EMPTY'
-  | 'MAX_CHANGED_LINES'
-  | 'MAX_FILES'
-  | 'WORKFLOW_PATHS'
-  | 'CI_CONFIG'
-  | 'LOCKFILES'
-  | 'LICENSE_FILES'
-  | 'BINARY_FILES'
-  | 'SECRETS'
-  | 'TESTS_PASSED'
-  | 'TEST_TOUCHED';
+/** One attempt in a read of several. */
+type AttemptRow<Q extends { contributeAttempts?: unknown[] | null }> = Omit<
+  NonNullable<Q['contributeAttempts']>[number],
+  '__typename'
+>;
 
-/** What last went wrong in a submission: a fixed code, and the API's note for the user. */
-export type ContributeSubmitError = { reason: string; note: string; at: string };
-
-/** When a write step (fork, sync, push, pull request) started and finished; `doneAt` null while it runs or failed. */
-export type ContributeSubmitStepTime = { step: ContributeSubmitStep; startedAt: string; doneAt: string | null };
-
-/**
- * A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests. The steps'
- * clock (`steps`, `stepStartedAt`, `forkPending`, `retryAt`) is read in an operation of its own: absent while the API
- * does not answer it.
- */
-export type ContributeAttemptSubmit = {
-  step: ContributeSubmitStep;
-  waitUntil: string | null;
-  fork: string | null;
-  branch: string | null;
-  lastError: ContributeSubmitError | null;
-  steps?: ContributeSubmitStepTime[] | null;
-  stepStartedAt?: string | null;
-  forkPending?: boolean | null;
-  retryAt?: string | null;
-  /** The fork's branch the sync brings up to date (read with the clock): where the user syncs by hand. */
-  syncBranch?: string | null;
-};
-
-export type ContributeAttemptPullRequest = {
-  prId: string;
-  number: number;
-  url: string;
-  state: ContributePrState;
-  openedAt: string;
-  mergedAt: string | null;
-  closedAt: string | null;
-  reviewDecision: ContributeReviewDecision | null;
-  checks: ContributeChecksState | null;
-  syncedAt: string | null;
-};
-
-/**
- * How a run that pushed nothing ended: the agent's no-go (or the user's own agent giving it back with what is theirs to
- * do), a stop (a failure, a limit, a check that blocked it), or its approved commits failing to push.
- */
-export type ContributeRunOutcome = 'NO_GO' | 'STOPPED' | 'PUSH_FAILED';
-
-export type ContributePrSignal = {
-  kind: ContributePrSignalKind;
-  at: string;
-  /**
-   * For a failing check: the failing checks' names; for a CLA or a DCO: its check's; for a bot's block: the bot and
-   * its verdict; for a run that ended: what it left for the user, or why it stopped; for `SILENT`: the ISO day GitRanks
-   * closes the pull request; for `REPO_OUT`: why the repo left (`closed_no_ai`, `hostile_close`, `pr_misses`); for
-   * `CHECK_YOURS`: each check with what to do about it (`<check>: <what to do>`, joined with `; `). Untrusted plain
-   * text.
-   */
-  detail: string | null;
-  /**
-   * A run that ended (`RUN_ENDED`): the run, its number and how it ended. `CHECK_YOURS`: the run that judged the
-   * checks, and its number. `undefined` while the API does not answer.
-   */
-  attemptId?: string | null;
-  round?: number | null;
-  outcome?: ContributeRunOutcome | null;
-};
+/** A signal, with its run where that read answered. */
+export type ContributePrSignal = ContributePrSignalFieldsFragment &
+  Partial<Omit<ContributePrSignalRunFieldsFragment, '__typename'>>;
 
 /** The pull request needs the user: what happened on it since they last acted on it, newest last. */
 export type ContributeNeedsYou = { since: string; signals: ContributePrSignal[] };
 
-/**
- * A pull request's follow-up runs: no cap on the user's own. Autopilot starts at most `autopilotMax` of them, and none
- * once the user started one. `recommended`: open, none under way, and something a run can act on waits.
- */
-export type ContributeFollowUps = {
-  used: number;
-  autopilotRuns: number;
-  autopilotMax: number;
-  manualRuns: number;
-  recommended: boolean;
-  /** The follow-up under way. */
-  currentAttemptId: string | null;
-  /** Each run so far, oldest first; `undefined` while the API does not answer it. */
+/** One follow-up run; the replies it `drafted` are asked in the lists' own read. */
+export type ContributeFollowUpRound = ContributeFollowUpRoundFieldsFragment & { drafted?: number | null };
+
+/** A pull request's follow-up runs, with the fields the flow's reads add. */
+export type ContributeFollowUps = ContributeFollowUpsFieldsFragment & {
+  /** Each run so far, oldest first. */
   history?: ContributeFollowUpRound[] | null;
-  /**
-   * When the last run ended: until the pull request is read again after it (`pullRequest.syncedAt`), what waits on it
-   * is from before the run. `undefined` while the API does not answer it.
-   */
+  /** When the last run ended. */
   lastEndedAt?: string | null;
 };
 
-/** Who started a follow-up run: the user, or autopilot on a maintainer's cue. */
-export type ContributeFollowUpBy = 'user' | 'autopilot';
-/** How it started: by autopilot, by the user while something waited (`recommended`), or by the user alone (`own`). */
-export type ContributeFollowUpTrigger = 'autopilot' | 'recommended' | 'own';
-
-/** One follow-up run as the pull request lines it up: "Run 1 pushed 46de700 · 5 fixed · 2 replied". */
-export type ContributeFollowUpRound = {
-  round: number;
-  attemptId: string;
-  by: ContributeFollowUpBy;
-  trigger: ContributeFollowUpTrigger | null;
-  /** The user's note to its agent. */
-  reason: string | null;
-  costUsd: number;
-  state: ContributeAttemptState;
-  endReason: ContributeAttemptEndReason | null;
-  /** The pull request's head after the round's push. */
-  pushedSha: string | null;
-  fixed: number;
-  skipped: number;
-  needsYou: number;
-  replied: number;
-  resolved: number;
-  /** The replies it drafted, posted or not; asked in the lists' own read, `undefined` while not answered. */
-  drafted?: number | null;
-  at: string;
-};
-
-export type ContributeCheckStatusView = { status: ContributeCheckStatus; note: string };
-
-/** A review thread waiting for an answer on the pull request. Its author and text are untrusted. */
-export type ContributeFeedbackThread = {
-  threadId: string;
-  /** Its first comment's node id: what a follow-up is told to address. */
-  commentId: string;
-  author: string | null;
-  bot: boolean;
-  path: string | null;
-  line: number | null;
-  /** The comment as one plain line. */
-  excerpt: string;
-  url: string | null;
-  createdAt: string | null;
-  /** Ignored in an earlier round. */
-  ignored: boolean;
-};
-export type ContributeReviewFeedback = { threads: ContributeFeedbackThread[]; readAt: string | null };
-
-/** The fields of the follow-up flow (2026-10-31), asked on their own: an API without them leaves the rest. */
-export type ContributeFollowUpFlowFields = {
-  checkStatus: ContributeCheckStatusView | null;
-  /** A first attempt's open pull request: the threads waiting for an answer, between rounds. */
-  reviewFeedback: ContributeReviewFeedback | null;
-  /** A follow-up: its round. */
-  round: ContributeFollowUpRound | null;
-};
-
-/** A reply draft's follow-up flow fields; `undefined` while the API does not answer them. */
-export type ContributeReplyDraftFlow = {
-  outcome: ContributeThreadOutcome | null;
-  /** The agent's reason: a skip's, or the question for the user. Untrusted. */
-  reason: string | null;
-  bot: boolean;
-  /** Posted before the text: "Fixed in <sha>: ", "Not changed: " (with "<commit>" before the push). */
-  prefix: string | null;
-  /** Approved to post with the push. */
-  send: boolean;
-  /** Its thread is resolved after the reply posts. */
-  resolve: boolean;
-  resolveState: ContributeResolveState;
-};
-
-/** The pull request a follow-up works on, and the first attempt that opened it. */
-export type ContributeFollowUpOf = {
-  attemptId: string;
-  prId: string;
-  number: number;
-  url: string;
-  trigger: ContributeFollowUpTrigger | null;
-  /** The user's note to its agent. */
-  reason: string | null;
-};
-
-/** The fields of an attempt that came with follow-ups; asked on their own, so an API without them leaves the rest. */
-export type ContributeAttemptFollowUpFields = {
-  /** A first attempt's open pull request needs the user; null when it does not. */
-  needsYou: ContributeNeedsYou | null;
-  /** A first attempt with a pull request: its rounds. */
-  followUps: ContributeFollowUps | null;
-  /** A follow-up: the pull request it works on. */
-  followUpOf: ContributeFollowUpOf | null;
-  /** While waiting for autopilot: when it submits unless the user stops it. */
-  autosubmitAt: string | null;
-  /** Submitted (or to be) by autopilot, not approved by the user. */
-  autopilot: boolean;
-};
-
-/** One attempt: an agent session on one issue, and what came of it. */
-export type ContributeAttempt = Partial<ContributeAttemptFollowUpFields> & {
-  /** In the review: why autopilot left it there; null for any other review. Read on its own (`undefined`: not known). */
-  reviewReason?: ContributeAutopilotReviewReason | null;
-  /** A hold's source beside the reason: the beginner label as the repo names it, a rule's file. Read on its own. */
-  reviewReasonSource?: string | null;
-} & Partial<ContributeOwnAgentFields> & {
-    attemptId: string;
-    issueId: string;
-    repositoryId: string;
-    nameWithOwner: string | null;
-    number: number;
-    title: string | null;
-    url: string | null;
-    kind: ContributeAttemptKind;
-    state: ContributeAttemptState;
-    model: ContributeModel | null;
-    budgetUsd: number;
-    costUsd: number;
-    endReason: ContributeAttemptEndReason | null;
-    endDetail: string | null;
-    /**
-     * A no-go at the check's budget or time limit (`decided`: written when the agent was told to wrap up; else no
-     * verdict by the limit). `undefined` while not read (`checkLimitOf` then reads the detail).
-     */
-    checkLimit?: ContributeCheckLimitView | null;
-    checksPassed: boolean | null;
-    approvedAt: string | null;
-    submit: ContributeAttemptSubmit | null;
-    pullRequest: ContributeAttemptPullRequest | null;
-    createdAt: string;
-    updatedAt: string;
-    /**
-     * When the attempt last became ready for review: its wait runs from it. Asked on its own; `undefined` while
-     * the API does not answer it.
-     */
-    reviewAt?: string | null;
-    /**
-     * A follow-up in a list: its round (what it fixed and drafted), our checks in a word, and the step it is on
-     * (`reading`, `fixing`, `checks`). Asked on their own; `undefined` while the API does not answer them.
-     */
+/** One attempt: an agent session on one issue, and what came of it. A field of a read of its own is optional. */
+export type ContributeAttempt = Omit<ContributeAttemptFieldsFragment, '__typename'> &
+  Partial<
+    Omit<AttemptRow<ContributeAttemptsFollowUpsQuery>, 'needsYou' | 'followUps'> &
+      Omit<AttemptRow<ContributeAttemptsMovesQuery>, 'round'> &
+      AttemptRow<ContributeAttemptsOwnAgentQuery> &
+      AttemptRead<ContributeAttemptReviewReasonQuery> &
+      Omit<AttemptRead<ContributeAttemptHoldQuery>, 'newcomersLabel'> &
+      AttemptRead<ContributeAttemptCheckStopQuery> &
+      AttemptRead<ContributeAttemptLearnQuery>
+  > & {
+    needsYou?: ContributeNeedsYou | null;
+    followUps?: ContributeFollowUps | null;
     round?: ContributeFollowUpRound | null;
-    checkStatus?: ContributeCheckStatusView | null;
-    followUpStep?: string | null;
-    /** `LEARN`: the user takes a lesson on the fix before approving it. Read on its own; `undefined`: not known. */
-    mode?: ContributeAttemptMode;
-    /**
-     * A Learn attempt: when the user last passed a step of its lesson; its review waits from the later of this and
-     * `reviewAt`. Read on its own.
-     */
-    learnActiveAt?: string | null;
-    /** A Learn attempt: whether the user passed its lesson, so it can be approved. Read on its own. */
-    learnGatePassed?: boolean | null;
   };
 
-type ContributeAttemptTest = {
-  command: string;
-  passed: boolean;
-  output: string | null;
-  /** It could not run at all (dependencies, a toolchain); `undefined` while the API does not answer it. */
-  notRun?: boolean | null;
-};
+type AttemptReview = AttemptRead<ContributeAttemptQuery>;
+type AttemptResult = NonNullable<AttemptReview['result']>;
 
-export type ContributeAttemptResult = {
-  verdict: ContributeAttemptVerdict | null;
-  summary: string;
-  tests: ContributeAttemptTest[];
-  filesChanged: string[];
-  risk: ContributeRiskLevel | null;
-  riskNotes: string | null;
-  prBody: string | null;
-  /** The title the user's own agent proposed; `undefined` while the API does not answer it. */
+/** What the run made of it, with what the flow and the conventions add. */
+type ContributeAttemptResult = Omit<AttemptResult, 'tests'> & {
+  tests: (AttemptResult['tests'][number] & {
+    /** It could not run at all (dependencies, a toolchain). */
+    notRun?: boolean | null;
+  })[];
+  /** The title the user's own agent proposed. */
   prTitle?: string | null;
 };
 
-export type ContributeRepoReadiness = {
-  install: string | null;
-  build: string | null;
-  test: string | null;
-  toolchain: string | null;
-  notes: string | null;
-};
-
-export type ContributeAttemptCheck = { name: ContributeAttemptCheckName; passed: boolean; detail: string | null };
-
-export type ContributeAttemptCost = { totalUsd: number; goNoGoUsd: number; workUsd: number; runtimeUsd: number };
-
-export type ContributeAttemptApproval = { title: string; body: string; dco: boolean; at: string };
-
-/** The go/no-go check's limit a no-go was decided at (`decided`), or reached with no verdict. */
-export type ContributeCheckLimitView = { limit: 'budget' | 'time'; decided: boolean };
-
-/** A hosted session's latest go/no-go: its verdict, its whole reason, and the check's cap it was written at. */
-export type ContributeGoNoGo = {
-  verdict: 'go' | 'no_go';
-  reason: string;
-  /** budget or time when the agent wrote it on being told to wrap up at the check's cap; null otherwise. */
-  decidedAtLimit: 'budget' | 'time' | null;
-  at: string;
-  /**
-   * A no-go's release (`taken`, `closed`, `already_fixed`, …): `taken` warns by the retry. Null for a go, an older
-   * run, or when the agent gave none; `undefined` while the API does not answer it.
-   */
-  release?: string | null;
-};
-
-export type ContributeRetry = {
-  kind: ContributeRetryKind;
-  /** An override of a taken no-go: who may be working on it, at most 3 logins; [] when not known. */
-  takenBy: string[];
-};
-
-export type ContributeAttemptEvent = { state: ContributeAttemptState; detail: string | null; at: string };
+/** A hosted session's latest go/no-go, with a no-go's release. */
+export type ContributeGoNoGo = NonNullable<AttemptRead<ContributeAttemptDecisionsQuery>['goNoGo']> &
+  Partial<Omit<NonNullable<AttemptRead<ContributeAttemptRetryQuery>['goNoGo']>, '__typename'>>;
 
 /** One attempt for the review screen. `patch` is `git format-patch` text: untrusted, rendered as text only. */
-export type ContributeAttemptDetail = ContributeAttempt & {
-  /** The issue's first-timers-only or newcomers label, as the repo names it; null or absent: none (read on its own). */
-  newcomersLabel?: string | null;
-  patch: string | null;
-  result: ContributeAttemptResult | null;
-  readiness: ContributeRepoReadiness | null;
-  /**
-   * The repo requires a DCO sign-off on every commit: the review asks for it (or the standing consent gives it).
-   * False: nothing is asked and nothing is signed off. `undefined` while the API does not answer it.
-   */
-  dcoRequired?: boolean;
-  /**
-   * What the PR's body gets after the approved text, as Markdown, as the API writes it: the repo's disclosure sentence
-   * (once approved) and the footer line. `undefined` while the API does not answer it.
-   */
-  prFooter?: string;
-  /** The commits carry the gitranks bot's co-author: false on a repo that bans AI trailers; null before the approval. */
-  prCoAuthored?: boolean | null;
-  /**
-   * Before a first attempt's approval, while pull request timelines are public and this PR can have one: the footer its
-   * "Show how this PR was made" box gives. Null otherwise; `undefined` while the API does not answer it.
-   */
-  prFooterTimeline?: string | null;
-  /** A first attempt's public timeline: whether its PR can have one for the viewer, and its switch (null: never set). */
-  timeline?: { eligible: boolean; shown: boolean | null } | null;
-  /**
-   * A follow-up run's new description for its pull request, as it will be set (footer included) before its replies are
-   * posted: null when the run changes none or its push is over; `undefined` while the API does not answer it.
-   */
-  prBodyUpdate?: string | null;
-  /** What `retryAttempt` would do with this stop: null when it can't be tried again, `undefined` while not answered. */
-  retry?: ContributeRetry | null;
-  /** The session's latest go/no-go: null when it gave none (an older run); `undefined` while the API does not answer it. */
-  goNoGo?: ContributeGoNoGo | null;
-  /**
-   * The run's brief: what it checked, found and changed, or why nothing (a no-go's reason). Null when the run gave
-   * none; `undefined` while the API does not answer it.
-   */
-  brief?: string | null;
-  checks: ContributeAttemptCheck[];
-  cost: ContributeAttemptCost;
-  approval: ContributeAttemptApproval | null;
-  events: ContributeAttemptEvent[];
-  /** The pull request's reply drafts (a follow-up: the ones it wrote); `undefined` while the API does not answer them. */
-  replyDrafts?: ContributeReplyDraft[];
-  /** A review bot's ask for proof, and the user's own agent's proof for it; `undefined` while not answered. */
-  proof?: ContributeProof | null;
-  /**
-   * Its repo's rules for AI contributions, with the repo's own words, and the size limits the attempt runs under there.
-   * Null when not known; `undefined` while the API does not answer it (read on its own).
-   */
-  repoRules?: ContributeRepoRules | null;
-  /** The claim's check, step by step while it starts (oldest first); `undefined` while the API does not answer it. */
-  claimSteps?: ContributeClaimStep[];
-  /**
-   * A first attempt's open pull request: its failing checks that no signal names, each with why it calls nobody. Null
-   * otherwise; `undefined` while the API does not answer it (read on its own).
-   */
-  checkNotes?: ContributeCheckNote[] | null;
-  /**
-   * A follow-up run: its verdicts on the pull request's failing checks. Null when it gave none; `undefined` while the
-   * API does not answer it (read on its own).
-   */
-  checkVerdicts?: ContributeCheckVerdict[] | null;
-} & Partial<ContributeFollowUpFlowFields> &
-  Partial<ContributeRepliesPlanFields> &
+export type ContributeAttemptDetail = ContributeAttempt &
+  Omit<AttemptReview, 'submit' | 'result'> & {
+    /** A submission, with its steps' clock. */
+    submit?: (ContributeAttemptSubmitFieldsFragment & Partial<ContributeSubmitClockFieldsFragment>) | null;
+    result?: ContributeAttemptResult | null;
+    goNoGo?: ContributeGoNoGo | null;
+    replyDrafts?: ContributeReplyDraft[];
+  } & Partial<
+    AttemptRead<ContributeAttemptHoldQuery> &
+      AttemptRead<ContributeAttemptDcoQuery> &
+      AttemptRead<ContributeAttemptDisclosureQuery> &
+      AttemptRead<ContributeAttemptTimelineQuery> &
+      AttemptRead<ContributeAttemptBodyUpdateQuery> &
+      AttemptRead<ContributeAttemptProofQuery> &
+      AttemptRead<ContributeAttemptRepoRulesQuery> &
+      AttemptRead<ContributeAttemptClaimStepsQuery> &
+      AttemptRead<ContributeAttemptCheckNotesQuery> &
+      Omit<AttemptRead<ContributeAttemptRetryQuery>, 'goNoGo'> &
+      Omit<AttemptRead<ContributeAttemptDecisionsQuery>, 'goNoGo'> &
+      Pick<AttemptRead<ContributeAttemptFollowUpFlowQuery>, 'reviewFeedback'> &
+      Omit<AttemptRead<ContributeAttemptRepliesPlanQuery>, 'replyDrafts'> &
+      Omit<AttemptRead<ContributeAttemptOneCommentFirstQuery>, 'replyDrafts'>
+  > &
   ContributeConventionsFields;
 
-/**
- * A failing check no signal names, and why. `why` and `round`: a run's verdict, its reason in one sentence and the
- * run's number; `by`: the login of who pushed the commit it started failing on. Each null otherwise. `name` and `why`
- * are untrusted plain text.
- */
-type ContributeCheckNote = {
-  name: string;
-  kind: ContributeCheckNoteKind;
-  why: string | null;
-  by: string | null;
-  round: number | null;
-};
-
-/** A run's verdict on one failing check of the pull request, with its reason in one sentence. Untrusted plain text. */
-type ContributeCheckVerdict = { name: string; whose: ContributeCheckVerdictWhose; why: string };
-
-/** One step of the claim's check: what it is doing, in words, and whether it is running, done or failed. */
-export type ContributeClaimStep = { key: string; words: string; at: string; state: 'running' | 'done' | 'failed' };
-
-/** The review comment a reply answers: the first comment of its thread. */
-export type ContributeReplyTarget = {
-  commentId: string;
-  author: string | null;
-  path: string | null;
-  line: number | null;
-  /** The comment's first 300 characters. */
-  excerpt: string;
-};
-
-/** The reasons the user gives when dismissing a reply: never the two the API alone gives. */
-export type ContributeReplyUserDismissReason = Exclude<ContributeReplyDismissReason, 'THREAD_RESOLVED' | 'NO_REPLY'>;
+/** What the flow's reads and the plan's add to a reply. */
+type ReplyExtras = Partial<
+  Omit<ContributeReplyDraftFlowFieldsFragment & ContributeReplyPlanFieldsFragment, '__typename'> &
+    Pick<AttemptRead<ContributeAttemptOneCommentFirstQuery>['replyDrafts'][number], 'commentReason'>
+>;
 
 /** A reply a follow-up drafted; posted on GitHub only once the user approves it. Its text is untrusted. */
-export type ContributeReplyDraft = {
-  draftId: string;
-  prId: string;
-  /** The follow-up that drafted it. */
-  attemptId: string;
-  /** Null: a top-level comment on the pull request. */
-  comment: ContributeReplyTarget | null;
-  text: string;
-  state: ContributeReplyState;
-  posted: boolean;
-  postedAt: string | null;
-  /** The posted comment on GitHub. */
-  url: string | null;
-  /** What it answers on GitHub: the review comment, or the pull request's conversation. Absent from an older API. */
-  commentUrl?: string | null;
-  /**
-   * What an approval would post now (the repo's mark, the prefix with its commit), or once sent what was sent; null
-   * while that cannot be known (its commits are not on the pull request yet). Absent from an older API.
-   */
-  body?: string | null;
-  /** Why the last post failed. */
-  lastError: ContributeSubmitError | null;
-  /** GitHub refused it in its review thread: it may be posted as a comment on the pull request instead. */
-  canPostAsComment?: boolean;
-  /** Posted (or posting) as a comment on the pull request in place of its review thread. */
-  asComment?: boolean;
-  /** Why it was dismissed, and when. */
-  dismissedReason?: ContributeReplyDismissReason | null;
-  dismissedAt?: string | null;
-  createdAt: string;
-  updatedAt: string;
-} & Partial<ContributeReplyDraftFlow> &
-  Partial<ContributeReplyPlanFields>;
-
-/** Why the run's plan gave a reply approved with the push back to the user. `note` is the API's words. */
-export type ContributeReplyHeldBack = { reason: string; note: string; at: string };
-
-/**
- * A reply's plan fields (2026-11-14): how it goes, the one comment it is in, whether it waits for the run's first reply,
- * whether it may go in a new one comment, and why it was held back. `undefined` while the API does not answer them.
- */
-export type ContributeReplyPlanFields = {
-  postAs: ContributeReplyPostAs;
-  /** The one comment it went (or goes) in; null otherwise. */
-  batchId: string | null;
-  /** Approved with the push, held until the run's first reply answers in its thread. */
-  waitsForProbe: boolean;
-  /** It may go into a new one comment now. */
-  canGoInOneComment: boolean;
-  heldBack: ContributeReplyHeldBack | null;
-  /** A failed one comment's member: what that comment's Try again does; null otherwise. */
-  batchRetry: ContributeReplyBatchRetry | null;
-  /**
-   * Why it went (or goes) as a comment in place of its thread: `org_restricted`, the organization does not let GitRanks
-   * reply in review threads. An info, not a failure; null otherwise. Read on its own.
-   */
-  commentReason: ContributeReplyCommentReason | null;
-};
-
-/** Why a reply went as a comment in place of its thread (a string the API may add to). */
-export type ContributeReplyCommentReason = 'org_restricted' | (string & {});
-
-/** A run's replies posted as one comment on the pull request (one part of it, when split). */
-export type ContributeReplyBatch = {
-  batchId: string;
-  part: number;
-  parts: number;
-  draftIds: string[];
-  state: ContributeReplyBatchState;
-  /** The posted comment on GitHub. */
-  url: string | null;
-  postedAt: string | null;
-  lastError: ContributeSubmitError | null;
-  /** What Try again does; null: none. */
-  retry: ContributeReplyBatchRetry | null;
-};
-
-/** The repository's organization refuses GitRanks' review-thread replies, since its first refusal. */
-type ContributeThreadRepliesBlocked = { org: string; since: string; lastRefusedAt: string };
-
-/** What "Post them as one comment" would post now: the replies, and the comment's text in parts. */
-export type ContributeOneCommentPreview = { draftIds: string[]; bodies: string[] };
-
-/** A run's replies plan on its detail; each `undefined` while the API does not answer it (read on its own). */
-export type ContributeRepliesPlanFields = {
-  /** The repo's organization refuses thread replies; null when it does not, or a personal account. */
-  threadRepliesBlocked: ContributeThreadRepliesBlocked | null;
-  /** A run's approval tries one reply in its thread first. */
-  probeFirst: boolean;
-  /**
-   * A run's approval posts its thread replies as one comment at once, with no thread send: the organization refused
-   * GitRanks' thread replies lately. Read on its own.
-   */
-  oneCommentFirst: boolean;
-  /** A run: what "Post them as one comment" would post now; null when no reply can go. */
-  oneComment: ContributeOneCommentPreview | null;
-  /** A run: every thread reply not posted, as the one comment's text in parts, for Copy all. */
-  copyBodies: string[];
-  /** A run: its one comments, oldest first. */
-  replyBatches: ContributeReplyBatch[];
-};
-
-/** What posting replies as one comment answers: the comments made (or found), and the run's drafts after. */
-export type ContributeRepliesOneComment = { batches: ContributeReplyBatch[]; drafts: ContributeReplyDraft[] };
+export type ContributeReplyDraft = Omit<ContributeReplyDraftFieldsFragment, '__typename'> & ReplyExtras;
 
 /**
  * A reply draft the user can approve now, with its pull request. `inReview`: its follow-up is itself waiting for the
  * user (in review, or about to be submitted by autopilot), so the draft is part of that review.
  */
-export type ContributeReplyWaiting = ContributeReplyDraft & {
-  nameWithOwner: string | null;
-  prNumber: number;
-  inReview: boolean;
-};
+export type ContributeReplyWaiting = Omit<
+  NonNullable<ContributeRepliesWaitingQuery['contributeRepliesWaiting']>[number],
+  '__typename'
+> &
+  ReplyExtras;
 
 /** One of the user's pull requests opened through Contribute. */
 export type ContributeContribution = {
   attemptId: string;
   issueId: string;
   repositoryId: string;
-  nameWithOwner: string | null;
+  nameWithOwner?: string | null;
   issueNumber: number;
-  title: string | null;
-  pullRequest: ContributeAttemptPullRequest;
+  title?: string | null;
+  pullRequest: ContributeAttemptPullRequestFieldsFragment;
   costUsd: number;
   /** The open pull request needs the user; `undefined` while the API does not answer it. */
   needsYou?: ContributeNeedsYou | null;
@@ -734,9 +292,9 @@ export type ContributeContribution = {
    * The open pull request's last fix, what it fails of the repo's rules, and the agreement to sign; `undefined` while
    * the API does not answer them.
    */
-  prFix?: ContributePrFix | null;
-  prIssues?: ContributePrConventionIssue[];
-  conventions?: { cla: ContributeRepoConventions['cla'] } | null;
+  prFix?: ContributePrFixFieldsFragment | null;
+  prIssues?: ContributePrIssueFieldsFragment[];
+  conventions?: Pick<ContributeRepoConventionsFieldsFragment, 'cla'> | null;
   /** A review bot's ask for proof and the proof under way, as the lists read them; `undefined` while not answered. */
   proof?: ContributeProofBrief | null;
 };
@@ -756,115 +314,12 @@ export type ContributeChangesRead = {
   needsYou?: number | null;
 };
 
-// ─── Proof from the user's own agent ─────────────────────────────────────────────────────────────────────────────────
-
-export type ContributeProofEndedReason = 'DISCARDED' | 'ASK_CLEARED' | 'PR_CLOSED' | 'SUPERSEDED' | 'FIX_BROKEN';
-
-/**
- * What a review bot asks for: its open checklist item (`title`, `detail`), when this ask was first seen, the head it
- * read, and the command that has it read the pull request again (null when it names none). Its text is untrusted.
- */
-export type ContributeProofAsk = {
-  bot: string;
-  title: string;
-  detail: string;
-  at: string;
-  headSha?: string | null;
-  reReview?: string | null;
-};
-
-/** A screenshot the agent sent, checked and stripped of its metadata. */
-export type ContributeProofFile = {
-  slot: number;
-  name: string;
-  caption: string;
-  bytes: number;
-  width: number | null;
-  height: number | null;
-};
-
-/** What the agent sent back. Every text in it is untrusted. */
-export type ContributeProofResult = {
-  outcome: ContributeProofOutcome;
-  summary: string;
-  /** `PROVED`: the section added to the pull request's description, its images as `proof:<slot>`. */
-  section: { heading: string; markdown: string } | null;
-  /** `CANNOT_PROVE`: the reply drafted for the pull request. */
-  reply: string | null;
-  /** `FIX_BROKEN`: what failed. */
-  note: string | null;
-  /** What the agent says it removed: "2 IP addresses". */
-  redactions: string[];
-  /** The pull request's head the proof ran on. */
-  headSha: string | null;
-  files: ContributeProofFile[];
-};
-
-/** The newest proof for the ask, as the user follows it. */
-export type ContributeProofSession = {
-  id: string;
-  state: ContributeProofState;
-  agent?: ContributeAgentFieldsFragment | null;
-  leaseUntil: string | null;
-  round: number;
-  startedAt: string | null;
-  /** When it last changed state: back for review, posted. */
-  stateAt: string | null;
-  /** Why the last screenshots were refused: the agent is told too. */
-  checkError: string | null;
-  result: ContributeProofResult | null;
-  post: {
-    step: ContributeProofPostStep | null;
-    commitSha: string | null;
-    bodyAt: string | null;
-    commentUrl: string | null;
-    error: string | null;
-  } | null;
-  sendBack: { note: string } | null;
-  endedReason: ContributeProofEndedReason | null;
-};
-
-/**
- * A review bot's ask for proof (null when none), the newest proof (null before any), and the pull request's head as
- * the last read saw it (null when unknown): a proof captured on another head says so.
- */
-export type ContributeProof = {
-  ask: ContributeProofAsk | null;
-  session: ContributeProofSession | null;
-  prHeadSha?: string | null;
-};
-
 /** The ask and the proof's state alone, as a list reads them. */
 export type ContributeProofBrief = {
-  ask: Pick<ContributeProofAsk, 'bot' | 'title' | 'at'> | null;
-  session:
-    | (Pick<ContributeProofSession, 'id' | 'state' | 'stateAt' | 'endedReason'> & {
-        result: { outcome: ContributeProofOutcome } | null;
+  ask?: Pick<ContributeProofAskFieldsFragment, 'bot' | 'title' | 'at'> | null;
+  session?:
+    | (Pick<ContributeProofSessionFieldsFragment, 'id' | 'state' | 'stateAt' | 'endedReason'> & {
+        result?: { outcome: ContributeProofOutcome } | null;
       })
     | null;
-};
-
-// ─── A repository's rules for AI contributions (the attempt, the issue cards, "Your repos") ─────────────────────────
-
-/** One of a repository's rules, in our words, as an issue card shows it: never its quote or who set it. */
-export type ContributeIssueRepoRule = ContributeIssueRepoRulesFieldsFragment['lines'][number];
-
-/** One of a repository's rules, with its own words for it (null when it wrote none). */
-export type ContributeRepoRule = ContributeIssueRepoRule & { quote?: string | null };
-
-/** The size limits an attempt runs under in a repository: the smaller of the user's and the repo's. */
-type ContributeRepoRuleCaps = {
-  lines: number;
-  files: number;
-  /** Null when the line limit is the user's own; else where the repo's comes from, in words. */
-  linesSource: string | null;
-  /** Null when the file limit is the user's own; else where the repo's comes from, in words. */
-  filesSource: string | null;
-};
-
-export type ContributeRepoRules = {
-  lines: ContributeRepoRule[];
-  /** Null when not known. */
-  caps: ContributeRepoRuleCaps | null;
-  manualOnly: boolean;
 };

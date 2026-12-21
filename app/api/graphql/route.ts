@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ORIGINAL_USER_AGENT_HEADER } from '@/app/app.consts';
 import { auth } from '@/auth';
+import { ORIGINAL_USER_AGENT_HEADER } from '@/lib/app-consts';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { viewerOf } from '@/lib/auth/route-viewer';
 import { request } from '@/lib/graphql/request';

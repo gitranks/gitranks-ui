@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 
 import { LandingSection } from './landing-ui';
-import { TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
+import { TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
 
 // Literal class names so Tailwind generates them.
 const TIER_BAR_CLASSES = ['bg-tier-1', 'bg-tier-2', 'bg-tier-3', 'bg-tier-4', 'bg-tier-5', 'bg-tier-6', 'bg-tier-7'];

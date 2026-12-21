@@ -9,10 +9,6 @@ import { GLOBAL_RULES } from './lib/routing/proxy-rules';
 import { SECTIONS } from './lib/routing/proxy-sections';
 import { responsePolicyOf } from './lib/routing/response-policy';
 
-export { INTERVIEWS_NOINDEX } from './lib/interviews/proxy-rules';
-export { repoOverviewRewriteOf, v2BuilderRedirect } from './lib/routing/proxy-rules';
-export { ENTITY_PAGE_CACHE_CONTROL } from './lib/routing/response-policy';
-
 const { auth } = NextAuth(authConfig);
 
 // Auth.js as middleware; the callback adds nothing, so a signed-in visitor's session is refreshed as before.

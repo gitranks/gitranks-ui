@@ -1,0 +1,2162 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the rows of an open pull request > asks for the agreement by a comment, or on its page 1`] = `
+{
+  "comment": [
+    {
+      "action": {
+        "aria": "Copy the comment and open PR #1419 on GitHub (opens in a new tab)",
+        "copy": "I sign the DCO",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Copy and open the PR ↗",
+      },
+      "at": 1793181600000,
+      "kind": "agreement",
+      "move": "Only you can sign the repo's DCO; its bot records it from this comment on PR #1419, word for word: "I sign the DCO"",
+      "pill": "Agreement to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I posted it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "commentNoLink": [
+    {
+      "action": {
+        "aria": "See the comment on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See the comment",
+      },
+      "at": 1793181600000,
+      "kind": "agreement",
+      "move": "Only you can sign the repo's DCO; its bot records it from this comment on PR #1419, word for word: "I sign the DCO"",
+      "pill": "Agreement to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I posted it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "nowhere": [
+    {
+      "action": {
+        "aria": "Sign the CLA on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Sign the CLA",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA, and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "page": [
+    {
+      "action": {
+        "aria": "Sign the CLA for PR #1419 (opens in a new tab)",
+        "external": "https://cla.example/kelp",
+        "label": "Sign the CLA ↗",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA (its check: license/cla), and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "pageNoLink": [
+    {
+      "action": {
+        "aria": "Sign the CLA for PR #1419 (opens in a new tab)",
+        "external": "https://cla.example/kelp",
+        "label": "Sign the CLA ↗",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA (its check: license/cla), and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "pullRequest": [
+    {
+      "action": {
+        "aria": "Sign the CLA for PR #1419 (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Sign the CLA ↗",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA (its check: cla-bot), and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "unsafe": [
+    {
+      "action": {
+        "aria": "Sign the CLA on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Sign the CLA",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA (its check: license/cla), and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > asks for the sign-off, by hand on a pull request opened by hand 1`] = `
+[
+  [
+    {
+      "action": {
+        "aria": "Sign off and push on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Sign off and push",
+      },
+      "at": 1793181600000,
+      "kind": "dco",
+      "move": "The repo needs your Signed-off-by on every commit, and only you can certify it. One click adds it; the code stays the same.",
+      "pill": "Sign-off missing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  [
+    {
+      "action": {
+        "aria": "See how to sign off on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See how to sign off",
+      },
+      "at": 1793181600000,
+      "kind": "dco",
+      "move": "The repo needs your Signed-off-by on every commit, and only you can certify it. See how to add it; the code stays the same.",
+      "pill": "Sign-off missing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+]
+`;
+
+exports[`the rows of an open pull request > counts the replies to approve, and says who they answer 1`] = `
+{
+  "authors": "A run drafted 2 replies to the maintainers. Read and post them.",
+  "nobody": "A run drafted 1 reply to the maintainers. Read and post them.",
+  "one": [
+    {
+      "action": {
+        "aria": "Approve the replies on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_F1",
+        "label": "Approve the reply",
+      },
+      "at": 1793187600000,
+      "kind": "replies",
+      "move": "A run drafted 1 reply to @mo. Read and post them.",
+      "pill": "Replies to approve",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "sameAuthor": [
+    {
+      "action": {
+        "aria": "Approve the replies on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_F1",
+        "label": "Approve replies",
+      },
+      "at": 1793187600000,
+      "kind": "replies",
+      "move": "Run 2 drafted 2 replies to @mo. Read and post them.",
+      "pill": "Replies to approve",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > gives GitRanks’ own words when the repo left or no one answers 1`] = `
+{
+  "closed_no_ai": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer said it takes no AI-made PRs. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+  "hostile_close": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer asked us to stay away. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+  "new_reason": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+  "pr_misses": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo has left our PRs unanswered; it is out of the shared pool for 90 days. Close it on GitHub if you no longer want it, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+  "silent": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "silent",
+      "move": "No one has looked at this PR for 30 days. We'll close it on Nov 12 to keep your profile tidy. Click Keep it open to keep it, or close it yourself on GitHub.",
+      "pill": "No answer in 30 days",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "SILENT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+  "silentNoDay": [
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "silent",
+      "move": "No one has looked at this PR for 30 days. We'll close it soon to keep your profile tidy. Click Keep it open to keep it, or close it yourself on GitHub.",
+      "pill": "No answer in 30 days",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "SILENT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > keeps Needs you’s order whatever order the signals came in, and marks handled what each row covers 1`] = `
+[
+  {
+    "kind": "changes",
+    "secondary": null,
+  },
+  {
+    "kind": "comment",
+    "secondary": null,
+  },
+  {
+    "kind": "check",
+    "secondary": null,
+  },
+  {
+    "kind": "replies",
+    "secondary": null,
+  },
+  {
+    "kind": "reply-failed",
+    "secondary": null,
+  },
+  {
+    "kind": "conversation",
+    "secondary": {
+      "handled": {
+        "all": false,
+        "kinds": [
+          "CONVERSATION",
+        ],
+        "prId": "PR_8",
+        "prNumber": 1419,
+      },
+      "label": "I've replied",
+    },
+  },
+  {
+    "kind": "check-yours",
+    "secondary": {
+      "handled": {
+        "all": false,
+        "kinds": [
+          "CHECK_YOURS",
+        ],
+        "prId": "PR_8",
+        "prNumber": 1419,
+      },
+      "label": "I've done it",
+    },
+  },
+  {
+    "kind": "cla",
+    "secondary": {
+      "handled": {
+        "all": false,
+        "kinds": [
+          "CLA",
+        ],
+        "prId": "PR_8",
+        "prNumber": 1419,
+      },
+      "label": "I signed it",
+    },
+  },
+  {
+    "kind": "title",
+    "secondary": null,
+  },
+  {
+    "kind": "description",
+    "secondary": null,
+  },
+  {
+    "kind": "changelog",
+    "secondary": null,
+  },
+  {
+    "kind": "bot",
+    "secondary": null,
+  },
+  {
+    "kind": "run-found",
+    "secondary": null,
+  },
+  {
+    "kind": "other",
+    "secondary": null,
+  },
+  {
+    "kind": "dco",
+    "secondary": null,
+  },
+  {
+    "kind": "repo-out",
+    "secondary": {
+      "handled": {
+        "all": false,
+        "kinds": [
+          "REPO_OUT",
+        ],
+        "prId": "PR_8",
+        "prNumber": 1419,
+      },
+      "label": "Keep it open",
+    },
+  },
+  {
+    "kind": "silent",
+    "secondary": {
+      "handled": {
+        "all": false,
+        "kinds": [
+          "SILENT",
+        ],
+        "prId": "PR_8",
+        "prNumber": 1419,
+      },
+      "label": "Keep it open",
+    },
+  },
+]
+`;
+
+exports[`the rows of an open pull request > leaves a comment in the conversation and the checks only the user can clear to them 1`] = `
+{
+  "checks": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "check-yours",
+      "move": "deploy-preview: ask a maintainer to approve it.",
+      "pill": "Check only you can clear",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CHECK_YOURS",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "conversation": [
+    {
+      "action": {
+        "aria": "See the comment on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See the comment",
+      },
+      "at": 1793181600000,
+      "kind": "conversation",
+      "move": "Someone commented in the pull request's conversation. Read it, and reply on GitHub if it asks for one.",
+      "pill": "Conversation comment",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CONVERSATION",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've replied",
+      },
+      "tone": "amber",
+    },
+  ],
+  "noLink": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "check-yours",
+      "move": "A failing check is yours to clear: no run can. See it on GitHub.",
+      "pill": "Check only you can clear",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CHECK_YOURS",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "noWords": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "check-yours",
+      "move": "A failing check is yours to clear: no run can. See it on GitHub.",
+      "pill": "Check only you can clear",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CHECK_YOURS",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > names the failing checks 1`] = `
+[
+  [
+    {
+      "action": {
+        "aria": "Fix with run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix with run 2",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "lint fails on your pull request. Start run 2 to fix it.",
+      "pill": "Check failing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  [
+    {
+      "action": {
+        "aria": "Fix with run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix with run 2",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "lint, test fail on your pull request. Start run 2 to fix it.",
+      "pill": "Check failing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  [
+    {
+      "action": {
+        "aria": "Fix with run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix with run 2",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… fails on your pull request. Start run 2 to fix it.",
+      "pill": "Check failing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+]
+`;
+
+exports[`the rows of an open pull request > offers a run for CHANGES_REQUESTED, and GitHub where no run may start 1`] = `
+{
+  "byHand": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "changes",
+      "move": "A reviewer asked for changes. Make them on GitHub: no run adds to a pull request you opened yourself.",
+      "pill": "Changes requested",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CHANGES_REQUESTED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "noLink": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "changes",
+      "move": "A reviewer asked for changes. Make them on GitHub: no run adds to a pull request you opened yourself.",
+      "pill": "Changes requested",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CHANGES_REQUESTED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+  ],
+  "run": [
+    {
+      "action": {
+        "aria": "Start run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Start run 2",
+      },
+      "at": 1793181600000,
+      "kind": "changes",
+      "move": "A reviewer asked for changes. Start run 2 on them.",
+      "pill": "Changes requested",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "saidNo": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "changes",
+      "move": "A reviewer asked for changes. Make them on GitHub: no run adds to a pull request in a repo that said no.",
+      "pill": "Changes requested",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CHANGES_REQUESTED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've done it",
+      },
+      "tone": "amber",
+    },
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer said it takes no AI-made PRs. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > offers a run for CHECK_FAILED, and GitHub where no run may start 1`] = `
+{
+  "byHand": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "A check fails on your pull request. Fix it on your branch.",
+      "pill": "Check failing",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CHECK_FAILED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've fixed it",
+      },
+      "tone": "red",
+    },
+  ],
+  "noLink": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "A check fails on your pull request. Fix it on your branch.",
+      "pill": "Check failing",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CHECK_FAILED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've fixed it",
+      },
+      "tone": "red",
+    },
+  ],
+  "run": [
+    {
+      "action": {
+        "aria": "Fix with run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix with run 2",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "A check fails on your pull request. Start run 2 to fix it.",
+      "pill": "Check failing",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "saidNo": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "check",
+      "move": "A check fails on your pull request. Fix it on your branch.",
+      "pill": "Check failing",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "CHECK_FAILED",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've fixed it",
+      },
+      "tone": "red",
+    },
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer said it takes no AI-made PRs. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > offers a run for COMMENT, and GitHub where no run may start 1`] = `
+{
+  "byHand": [
+    {
+      "action": {
+        "aria": "Reply on GitHub #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Reply on GitHub ↗",
+      },
+      "at": 1793181600000,
+      "kind": "comment",
+      "move": "Someone commented on it. Reply on GitHub.",
+      "pill": "New comment",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "COMMENT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've replied",
+      },
+      "tone": "amber",
+    },
+  ],
+  "noLink": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "comment",
+      "move": "Someone commented on it. Reply on GitHub.",
+      "pill": "New comment",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "COMMENT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've replied",
+      },
+      "tone": "amber",
+    },
+  ],
+  "run": [
+    {
+      "action": {
+        "aria": "Answer with run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Answer with run 2",
+      },
+      "at": 1793181600000,
+      "kind": "comment",
+      "move": "Someone commented on it. Let run 2 answer, or reply on GitHub.",
+      "pill": "New comment",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "saidNo": [
+    {
+      "action": {
+        "aria": "Reply on GitHub #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Reply on GitHub ↗",
+      },
+      "at": 1793181600000,
+      "kind": "comment",
+      "move": "Someone commented on it. Reply on GitHub.",
+      "pill": "New comment",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "COMMENT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I've replied",
+      },
+      "tone": "amber",
+    },
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer said it takes no AI-made PRs. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > offers a run for SOMETHING_NEW, and GitHub where no run may start 1`] = `
+{
+  "byHand": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "other",
+      "move": "Something changed on it. See what on GitHub.",
+      "pill": "Something changed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "noLink": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "other",
+      "move": "Something changed on it. See what on GitHub.",
+      "pill": "Something changed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "run": [
+    {
+      "action": {
+        "aria": "Start run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Start run 2",
+      },
+      "at": 1793181600000,
+      "kind": "other",
+      "move": "Something changed on it. Start run 2 to look at it, or see what on GitHub.",
+      "pill": "Something changed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "saidNo": [
+    {
+      "action": {
+        "aria": "Open the pull request #1419 on GitHub (opens in a new tab)",
+        "external": "https://github.com/kelp-db/kelp/pull/1419",
+        "label": "Open the pull request ↗",
+      },
+      "at": 1793181600000,
+      "kind": "other",
+      "move": "Something changed on it. See what on GitHub.",
+      "pill": "Something changed",
+      "secondary": null,
+      "tone": "amber",
+    },
+    {
+      "action": {
+        "aria": "See your options on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See your options",
+      },
+      "at": 1793181600000,
+      "kind": "repo-out",
+      "move": "This repo is out of Contribute: a maintainer said it takes no AI-made PRs. You may want to close this PR. Close it on GitHub, or click Keep it open.",
+      "pill": "Repo out of Contribute",
+      "secondary": {
+        "handled": {
+          "all": false,
+          "kinds": [
+            "REPO_OUT",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "Keep it open",
+      },
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > puts a fix that failed in the place of what it fixed, while that still waits 1`] = `
+{
+  "BODY": [
+    "title",
+    {
+      "action": {
+        "aria": "See what happened on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what happened",
+      },
+      "at": 1793185200000,
+      "kind": "fix-failed",
+      "move": "Updating the description did not go through: The branch moved. Try again, or make the change on GitHub.",
+      "pill": "A fix failed",
+      "secondary": null,
+      "tone": "red",
+    },
+    "changelog",
+    "dco",
+  ],
+  "CHANGELOG": [
+    "title",
+    "description",
+    {
+      "action": {
+        "aria": "See what happened on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what happened",
+      },
+      "at": 1793185200000,
+      "kind": "fix-failed",
+      "move": "Fixing the changelog line did not go through: The branch moved. Try again, or make the change on GitHub.",
+      "pill": "A fix failed",
+      "secondary": null,
+      "tone": "red",
+    },
+    "dco",
+  ],
+  "LINK": [
+    "title",
+    "description",
+    {
+      "action": {
+        "aria": "See what happened on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what happened",
+      },
+      "at": 1793185200000,
+      "kind": "fix-failed",
+      "move": "Linking the changelog line to the pull request did not go through: The branch moved. Try again, or make the change on GitHub.",
+      "pill": "A fix failed",
+      "secondary": null,
+      "tone": "red",
+    },
+    "dco",
+  ],
+  "SIGN_OFF": [
+    "title",
+    "description",
+    "changelog",
+    {
+      "action": {
+        "aria": "See what happened on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what happened",
+      },
+      "at": 1793185200000,
+      "kind": "fix-failed",
+      "move": "Signing off the commits did not go through: The branch moved. Try again, or sign off by hand: git rebase --signoff HEAD~N (N: the commits on the pull request), then git push --force-with-lease.",
+      "pill": "A fix failed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "TITLE": [
+    {
+      "action": {
+        "aria": "See what happened on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what happened",
+      },
+      "at": 1793185200000,
+      "kind": "fix-failed",
+      "move": "Retitling the pull request did not go through: The branch moved. Try again, or make the change on GitHub.",
+      "pill": "A fix failed",
+      "secondary": null,
+      "tone": "red",
+    },
+    "description",
+    "changelog",
+    "dco",
+  ],
+  "gone": [],
+  "noNote": "Retitling the pull request did not go through. Try again, or make the change on GitHub.",
+  "sending": [
+    "title",
+    "description",
+    "changelog",
+    "dco",
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > quotes a bot that blocks the merge 1`] = `
+[
+  [
+    {
+      "action": {
+        "aria": "See what it asks on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793181600000,
+      "kind": "bot",
+      "move": "A review bot holds the merge until you do what it asks: "Blocked before merge" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  [
+    {
+      "action": {
+        "aria": "See what it asks on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793181600000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Needs changes: rename the flag" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+]
+`;
+
+exports[`the rows of an open pull request > tells a run that ended: NO_GO 1`] = `
+{
+  "noRuns": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "The last run changed nothing: what is left is yours to do.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "restated": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 3 changed nothing: The push failed (patch_conflict).",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "said": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 3 changed nothing: It ran out of time.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "silent": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 1 changed nothing: what is left is yours to do.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > tells a run that ended: PUSH_FAILED 1`] = `
+{
+  "noRuns": [
+    {
+      "action": {
+        "aria": "Try run 1 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 1",
+      },
+      "at": 1793181600000,
+      "kind": "push-failed",
+      "move": "The last run's commits could not be pushed. Start run 1 to make the change again on the pull request as it is now.",
+      "pill": "Push failed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "restated": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "push-failed",
+      "move": "Run 3's commits could not be pushed. Start run 2 to make the change again on the pull request as it is now.",
+      "pill": "Run 3 not pushed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "said": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "push-failed",
+      "move": "Run 3's commits could not be pushed: It ran out of time. Start run 2 to make the change again on the pull request as it is now.",
+      "pill": "Run 3 not pushed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "silent": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "push-failed",
+      "move": "Run 1's commits could not be pushed. Start run 2 to make the change again on the pull request as it is now.",
+      "pill": "Run 1 not pushed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > tells a run that ended: STOPPED 1`] = `
+{
+  "noRuns": [
+    {
+      "action": {
+        "aria": "Try run 1 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 1",
+      },
+      "at": 1793181600000,
+      "kind": "run-stopped",
+      "move": "The last run stopped. Start run 1, or handle it yourself.",
+      "pill": "Run stopped",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "restated": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "run-stopped",
+      "move": "Run 3 stopped: The push failed (patch_conflict). Start run 2, or handle it yourself.",
+      "pill": "Run 3 stopped",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "said": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "run-stopped",
+      "move": "Run 3 stopped: It ran out of time. Start run 2, or handle it yourself.",
+      "pill": "Run 3 stopped",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "silent": [
+    {
+      "action": {
+        "aria": "Try run 2 on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Try run 2",
+      },
+      "at": 1793181600000,
+      "kind": "run-stopped",
+      "move": "Run 1 stopped. Start run 2, or handle it yourself.",
+      "pill": "Run 1 stopped",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > tells a run that ended: null 1`] = `
+{
+  "noRuns": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "The last run changed nothing: what is left is yours to do.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "restated": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 3 changed nothing: The push failed (patch_conflict).",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "said": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 3 changed nothing: It ran out of time.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "silent": [
+    {
+      "action": {
+        "aria": "See what to do on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "See what to do",
+      },
+      "at": 1793181600000,
+      "kind": "run-found",
+      "move": "Run 1 changed nothing: what is left is yours to do.",
+      "pill": "Only you can do this",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > tells each rule the pull request breaks 1`] = `
+{
+  "changelog": [
+    {
+      "action": {
+        "aria": "Fix the changelog on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the changelog",
+      },
+      "at": 1793187000000,
+      "kind": "changelog",
+      "move": "The repo wants a changelog line for each pull request, and this one is missing or off. Fix it in one click.",
+      "pill": "Changelog rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "changelogSource": [
+    {
+      "action": {
+        "aria": "Fix the changelog on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the changelog",
+      },
+      "at": 1793187000000,
+      "kind": "changelog",
+      "move": "The repo wants a changelog line for each pull request (in its CONTRIBUTING.md), and this one is missing or off. Fix it in one click.",
+      "pill": "Changelog rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "claIssueAlone": [],
+  "templateCheck": [
+    {
+      "action": {
+        "aria": "Fix the description on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the description",
+      },
+      "at": 1793187000000,
+      "kind": "description",
+      "move": "The repo's "pr-template" check fails on the description. Edit it on the rules card, with the check's own words beside it.",
+      "pill": "Description rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "templateYours": [
+    {
+      "action": {
+        "aria": "Fill in the description on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fill in the description",
+      },
+      "at": 1793187000000,
+      "kind": "description",
+      "move": "The repo's rules (in its CONTRIBUTING.md) say the person who tested the change fills in the description, so the agent left it empty. Open it for what to write and tick, section by section.",
+      "pill": "Description rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "titleBoth": [
+    {
+      "action": {
+        "aria": "Fix the title on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the title",
+      },
+      "at": 1793181600000,
+      "kind": "title",
+      "move": "The repo sets a rule for pull request titles (in its CONTRIBUTING.md), and this one breaks it. Fix it in one click.",
+      "pill": "Title rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "titleIssue": [
+    {
+      "action": {
+        "aria": "Fix the title on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the title",
+      },
+      "at": 1793187000000,
+      "kind": "title",
+      "move": "The repo sets a rule for pull request titles, and this one breaks it. Fix it in one click.",
+      "pill": "Title rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "titleSignal": [
+    {
+      "action": {
+        "aria": "Fix the title on PR #1419",
+        "href": "/my/pull-requests/by-attempt/A_8?session=next",
+        "label": "Fix the title",
+      },
+      "at": 1793181600000,
+      "kind": "title",
+      "move": "The repo sets a rule for pull request titles, and this one breaks it. Retitle the pull request on GitHub.",
+      "pill": "Title rule",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > tells replies that did not post 1`] = `
+[
+  {
+    "action": {
+      "aria": "Retry the reply on PR #1419",
+      "href": "/my/pull-requests/by-attempt/A_F1?move=reply-failed",
+      "label": "Retry the reply",
+    },
+    "at": 1793187600000,
+    "kind": "reply-failed",
+    "move": "Refused.",
+    "pill": "Reply not posted",
+    "secondary": null,
+    "tone": "red",
+  },
+]
+`;
+
+exports[`the rows of an open pull request > words the proof: cannot 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793160000000,
+      "kind": "proof-review",
+      "move": "Your agent couldn't capture the proof. Read why, and the reply it drafted.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793187600000,
+      "kind": "proof-review",
+      "move": "Your agent couldn't capture the proof. Read why, and the reply it drafted.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793188740000,
+      "kind": "proof-review",
+      "move": "Your agent couldn't capture the proof. Read why, and the reply it drafted.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: connected 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": 1793160000000,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": Infinity,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": 1793188740000,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: failed 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "See what failed on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what failed",
+      },
+      "at": 1793160000000,
+      "kind": "proof-failed",
+      "move": "Posting the proof failed; its page says why. Try again, or discard it.",
+      "pill": "Posting failed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "See what failed on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what failed",
+      },
+      "at": 1793188200000,
+      "kind": "proof-failed",
+      "move": "Posting the proof failed; its page says why. Try again, or discard it.",
+      "pill": "Posting failed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "See what failed on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what failed",
+      },
+      "at": 1793188740000,
+      "kind": "proof-failed",
+      "move": "Posting the proof failed; its page says why. Try again, or discard it.",
+      "pill": "Posting failed",
+      "secondary": null,
+      "tone": "red",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: fixBroken 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793160000000,
+      "kind": "proof-review",
+      "move": "Your agent found the fix doesn't work. Read what it saw.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793187600000,
+      "kind": "proof-review",
+      "move": "Your agent found the fix doesn't work. Read what it saw.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "Read it on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Read it",
+      },
+      "at": 1793188740000,
+      "kind": "proof-review",
+      "move": "Your agent found the fix doesn't work. Read what it saw.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: notConnected 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": 1793160000000,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": Infinity,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "Get the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Get the proof",
+      },
+      "at": 1793188740000,
+      "kind": "proof",
+      "move": "clawsweeper asks for real behavior proof. Your own agent can capture it on your machine.",
+      "pill": "Proof needed",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: posted 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "See the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See the proof",
+      },
+      "at": 1793160000000,
+      "kind": "proof-posted",
+      "move": "Proof posted. clawsweeper reads it again; this leaves once it lets the merge through.",
+      "pill": "Bot reads it",
+      "secondary": null,
+      "tone": "violet",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [],
+  "later": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793188740000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Rename the flag" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: review 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "Check the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Check the proof",
+      },
+      "at": 1793160000000,
+      "kind": "proof-review",
+      "move": "Your agent captured the proof clawsweeper asks for. Check it, then post it.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "Check the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Check the proof",
+      },
+      "at": 1793187960000,
+      "kind": "proof-review",
+      "move": "Your agent captured the proof clawsweeper asks for. Check it, then post it.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "Check the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "Check the proof",
+      },
+      "at": 1793188740000,
+      "kind": "proof-review",
+      "move": "Your agent captured the proof clawsweeper asks for. Check it, then post it.",
+      "pill": "Check the proof",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the rows of an open pull request > words the proof: working 1`] = `
+{
+  "blocked": [
+    {
+      "action": {
+        "aria": "See the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See the proof",
+      },
+      "at": 1793160000000,
+      "kind": "proof-working",
+      "move": "Your own agent is capturing the proof on your machine.",
+      "pill": "Your agent",
+      "secondary": null,
+      "tone": "violet",
+    },
+  ],
+  "byHand": [
+    {
+      "action": {
+        "aria": "See what it asks on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See what it asks",
+      },
+      "at": 1793160000000,
+      "kind": "bot",
+      "move": "clawsweeper holds the merge until you do what it asks: "Blocked before merge — 1 item remains: Add real behavior proof" Read what it asks.",
+      "pill": "Bot blocks merge",
+      "secondary": null,
+      "tone": "amber",
+    },
+  ],
+  "handled": [
+    {
+      "action": {
+        "aria": "See the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See the proof",
+      },
+      "at": 1793188440000,
+      "kind": "proof-working",
+      "move": "Your own agent is capturing the proof on your machine.",
+      "pill": "Your agent",
+      "secondary": null,
+      "tone": "violet",
+    },
+  ],
+  "later": [
+    {
+      "action": {
+        "aria": "See the proof on PR #190186",
+        "href": "/my/pull-requests/by-attempt/A_OC?session=next",
+        "label": "See the proof",
+      },
+      "at": 1793188740000,
+      "kind": "proof-working",
+      "move": "Your own agent is capturing the proof on your machine.",
+      "pill": "Your agent",
+      "secondary": null,
+      "tone": "violet",
+    },
+  ],
+}
+`;

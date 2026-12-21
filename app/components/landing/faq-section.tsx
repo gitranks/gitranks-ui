@@ -3,8 +3,8 @@ import Link from 'next/link';
 
 import { LandingSection } from './landing-ui';
 import { percent } from './tiers-section';
-import { RANK_DESCRIPTIONS, TIER_FRACTIONS } from '@/app/app.consts';
 import { QuestionsBlock } from '@/components/questions-block/questions-block';
+import { RANK_DESCRIPTIONS, TIER_FRACTIONS } from '@/lib/app-consts';
 
 const FAQ: { q: string; a: string; link?: { href: string; label: string; nofollow?: boolean } }[] = [
   {

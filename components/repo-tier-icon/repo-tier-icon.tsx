@@ -3,7 +3,7 @@
 import { type FC, useId } from 'react';
 
 import { repoTierLargeShapes, repoTierSmallShapes } from './repo-tier-shapes';
-import { REPO_TIER_NAMES } from '@/app/app.consts';
+import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 
 type RepoTierIconProps = {

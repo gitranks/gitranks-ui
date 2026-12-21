@@ -1,8 +1,8 @@
 import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa';
 
 import { LandingSection } from './landing-ui';
-import { TELEGRAM_BOT_URL, WHATSAPP_BOT_URL } from '@/app/app.consts';
 import { Button } from '@/components/ui/button';
+import { TELEGRAM_BOT_URL, WHATSAPP_BOT_URL } from '@/lib/app-consts';
 
 export const UpdatesSection = () => (
   <LandingSection

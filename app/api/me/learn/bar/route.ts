@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnBar } from '@/lib/learn/learn-bar.data';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 
@@ -11,8 +10,8 @@ import { loadLearnSign } from '@/lib/learn/learn-sign.data';
  * read apart so it fails alone: null then. Never kept: a review changes the count.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const [read, onboarded] = viewer ? await Promise.all([loadLearnBar(viewer), loadLearnSign(viewer)]) : [null, null];
   const bar = read ? { ...read, onboarded } : null;
-  return NextResponse.json({ bar }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ bar });
 });

@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import type { SkillsMineAnswer } from '@/lib/skills/skills.types';
 import { SKILLS_SEEN_COOKIE, tabNewOf } from '@/lib/skills/skills-seen';
@@ -12,16 +11,12 @@ import { SKILLS_SEEN_COOKIE, tabNewOf } from '@/lib/skills/skills-seen';
  * API is not asked); `{ mine: null }` when it cannot be read. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
-  if (!viewer) return NextResponse.json({ mine: null, signedOut: true } satisfies SkillsMineAnswer, { headers });
+  const viewer = viewerOf(req);
+  if (!viewer) return noStoreJson({ mine: null, signedOut: true } satisfies SkillsMineAnswer);
   const mine = await loadSkillsMine(viewer);
   const seen = req.cookies.get(SKILLS_SEEN_COOKIE)?.value;
-  return NextResponse.json(
-    {
-      mine: mine ? { ...mine, tabNew: tabNewOf(mine.tabNew, seen) } : null,
-      signedOut: false,
-    } satisfies SkillsMineAnswer,
-    { headers },
-  );
+  return noStoreJson({
+    mine: mine ? { ...mine, tabNew: tabNewOf(mine.tabNew, seen) } : null,
+    signedOut: false,
+  } satisfies SkillsMineAnswer);
 });

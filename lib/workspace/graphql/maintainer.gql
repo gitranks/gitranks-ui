@@ -1,0 +1,259 @@
+# The maintainers page, and the notes on a pull request. The GitHub token is always a variable, never part of the text.
+
+query MaintainerRepos($token: String!) {
+  maintainerRepos(token: $token) {
+    login
+    truncated
+    repos {
+      repoId
+      nameWithOwner
+      permission
+      stars
+      isArchived
+      optedOut
+      optedOutAt
+      blockedContributors {
+        login
+        since
+        by
+        feedbackId
+      }
+      stoppedPrs {
+        number
+        since
+        by
+        feedbackId
+      }
+    }
+  }
+}
+
+fragment ContributeMaintainerConfigFields on ContributeMaintainerConfigValue {
+  key
+  value
+  source
+  setBy
+  ignoredRaw
+  fileReadAt
+}
+
+fragment ContributeMaintainerRulesFields on ContributeMaintainerRepoRules {
+  manualOnly
+  lines {
+    kind
+    text
+    quote
+    setBy
+    source {
+      label
+      url
+    }
+  }
+}
+
+# "Your repos" with each repo's keys and rules: an API without them answers `MaintainerRepos` instead.
+query MaintainerReposWithRules($token: String!) {
+  maintainerRepos(token: $token) {
+    login
+    truncated
+    repos {
+      repoId
+      nameWithOwner
+      permission
+      stars
+      isArchived
+      optedOut
+      optedOutAt
+      blockedContributors {
+        login
+        since
+        by
+        feedbackId
+      }
+      stoppedPrs {
+        number
+        since
+        by
+        feedbackId
+      }
+      config {
+        ...ContributeMaintainerConfigFields
+      }
+      rules {
+        ...ContributeMaintainerRulesFields
+      }
+    }
+  }
+}
+
+# Sets one key on the page for a repo the token maintains (`value` null clears it): its keys and rules after.
+mutation SetContributeMaintainerConfig($token: String!, $repoId: ID!, $key: String!, $value: String) {
+  setContributeMaintainerConfig(
+    token: $token
+    repoId: $repoId
+    key: $key
+    value: $value
+  ) {
+    repoId
+    config {
+      ...ContributeMaintainerConfigFields
+    }
+    rules {
+      ...ContributeMaintainerRulesFields
+    }
+  }
+}
+
+fragment ContributeOptOutResultFields on ContributeOptOutResult {
+  repoId
+  nameWithOwner
+  optedOut
+  optedOutAt
+  reason
+}
+
+mutation OptOutRepos($token: String!, $repoIds: [ID!]!) {
+  optOutRepos(token: $token, repoIds: $repoIds) {
+    ...ContributeOptOutResultFields
+  }
+}
+
+mutation OptInRepos($token: String!, $repoIds: [ID!]!) {
+  optInRepos(token: $token, repoIds: $repoIds) {
+    ...ContributeOptOutResultFields
+  }
+}
+
+query ContributeMaintainerFacts {
+  contributeMaintainerFacts {
+    prsPerMonth
+    monthDays
+    missesMax
+    silentDays
+    outDays
+    attemptsPerRepo
+    badgeBoost
+    configKeys {
+      key
+      kind
+      values
+      meaning
+      live
+      page
+      min
+      max
+    }
+  }
+}
+
+query ContributePrCard($from: ID, $pr: String, $token: String) {
+  contributePrCard(from: $from, pr: $pr, token: $token) {
+    card {
+      attemptId
+      repositoryId
+      nameWithOwner
+      number
+      title
+      openedAt
+      contributorLogin
+      reviewed
+      agentPhrase
+      isAuthor
+      learn {
+        slug
+      }
+    }
+    viewer {
+      login
+      role
+      roleConfirmed
+      restrictedOrg
+      replyTo
+    }
+  }
+}
+
+fragment ContributePrFeedbackResultFields on ContributePrFeedbackResult {
+  feedbackId
+  kind
+  number
+  label
+  added
+  role
+  actions {
+    kind
+    appliedAt
+    undoneAt
+  }
+}
+
+mutation ReportContributePr($token: String!, $from: ID!, $reasons: [ContributeReportReason!]!, $details: String, $replyTo: String, $actions: [ContributePrAction!]) {
+  reportContributePr(
+    token: $token
+    from: $from
+    reasons: $reasons
+    details: $details
+    replyTo: $replyTo
+    actions: $actions
+  ) {
+    ...ContributePrFeedbackResultFields
+  }
+}
+
+mutation ContributePrHelped($token: String!, $from: ID!, $likes: [ContributeHelpedLike!], $word: String, $mayQuote: Boolean, $replyTo: String) {
+  contributePrHelped(
+    token: $token
+    from: $from
+    likes: $likes
+    word: $word
+    mayQuote: $mayQuote
+    replyTo: $replyTo
+  ) {
+    ...ContributePrFeedbackResultFields
+  }
+}
+
+mutation UndoContributePrAction($token: String!, $feedbackId: ID!, $repoId: ID!, $kind: ContributePrAction!) {
+  undoContributePrAction(
+    token: $token
+    feedbackId: $feedbackId
+    repoId: $repoId
+    kind: $kind
+  ) {
+    feedbackId
+    actions {
+      kind
+      appliedAt
+      undoneAt
+    }
+  }
+}
+
+fragment ContributePrNoteFields on ContributePrNote {
+  feedbackId
+  login
+  role
+  likes
+  word
+  at
+  hidden
+}
+
+# The contributor's own view of the notes on their PR: read on its own, so an API without it leaves the page.
+query ContributePrNotes($attemptId: ID!) {
+  contributePrNotes(attemptId: $attemptId) {
+    stopped {
+      login
+      at
+    }
+    notes {
+      ...ContributePrNoteFields
+    }
+  }
+}
+
+mutation HideContributePrNote($feedbackId: ID!, $hidden: Boolean!) {
+  hideContributePrNote(feedbackId: $feedbackId, hidden: $hidden) {
+    ...ContributePrNoteFields
+  }
+}

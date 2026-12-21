@@ -23,21 +23,23 @@ import { hasSessionHint } from '@/lib/auth/session-hint';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
 import { learnFixMinePath } from '@/lib/learn/mine-paths';
 import { learnFixWalkthroughPath } from '@/lib/learn/paths';
+import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
+import type {
+  FixMine,
+  Walkthrough,
+  WalkthroughAnswer,
+  WalkthroughAnswers,
+  WalkthroughQuestion,
+} from '@/lib/learn/walkthrough.types';
 import {
   answeredDateOf,
-  type FixMine,
   questionsWordsOf,
   rightWhyOf,
   sameLogin,
   triesOf,
   triesSummaryOf,
   triesWordsOf,
-  type Walkthrough,
-  type WalkthroughAnswer,
-  type WalkthroughAnswers,
-  type WalkthroughQuestion,
-} from '@/lib/learn/walkthrough';
-import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
+} from '@/lib/learn/walkthrough-answers';
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pr-feedback';

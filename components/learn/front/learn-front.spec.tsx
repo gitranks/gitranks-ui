@@ -45,7 +45,8 @@ vi.mock('@/components/learn/bar/learn-bar-live', () => ({ LearnBarLive: () => nu
 vi.mock('@/lib/learn/lesson-page.actions', () => ({ answerLearnLessonAction: vi.fn() }));
 
 const { LearnAboutView, LearnFrontView } = await import('./learn-front');
-const { LearnHomeError, LearnHomeView } = await import('@/components/learn/home/learn-home-view');
+const { LearnHomeError } = await import('@/components/learn/home/learn-home-error');
+const { LearnHomeView } = await import('@/components/learn/home/learn-home-view');
 const { homeDay, homeNewLearner } = await import('@/lib/learn/__fixtures__/learn-home-page');
 const { courseCards } = await import('@/lib/learn/__fixtures__/course');
 const { homeRealFix, landingFixes } = await import('@/lib/learn/__fixtures__/real-issues');

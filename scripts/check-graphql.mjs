@@ -9,11 +9,9 @@
 //    GraphQL (codegen skips some: an unused variable, an unknown directive). No fragment crosses between the two folders
 //    (each has its own output) or between product folders that may not import each other, and no two files declare an
 //    operation or a fragment of the same name.
-// 3. No document is written by hand in code. The files that still build one are listed in
-//    `scripts/graphql-documents-ratchet.json`; the list only shrinks: a file that builds none any more fails until it
-//    is removed. `scripts/check-graphql-documents.spec.ts` (in `pnpm test`) validates what the listed files build.
+// 3. No document is written by hand in code.
 //
-// Run: `node scripts/check-graphql.mjs` (in `pnpm lint`); `--list` prints today's files that build documents as JSON.
+// Run: `node scripts/check-graphql.mjs` (in `pnpm lint`).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
@@ -33,8 +31,8 @@ const PARSES_INCOMING = 'utils/reject-not-allowed-graphql-operations.ts';
 /** Whether a tracked path is a source file rule 3 reads. */
 export const isChecked = (path) => SOURCE.test(path) && !EXEMPT.test(path) && path !== PARSES_INCOMING;
 
-/** An operation with a name, written in a text: its name is the first group. */
-const OPERATION = /\b(?:query|mutation|subscription)\s+([A-Za-z_]\w*)\s*(?:\(\s*\$\w+\s*:|@\w+|\{)/g;
+/** An operation with a name, written in a text. */
+const OPERATION = /\b(?:query|mutation|subscription)\s+[A-Za-z_]\w*\s*(?:\(\s*\$\w+\s*:|@\w+|\{)/;
 
 const BUILDS = [
   // `parse` taken from graphql, or graphql whole, by an import, a re-export, a dynamic import or a require.
@@ -61,24 +59,9 @@ export function buildsDocuments(text) {
   return BUILDS.some((pattern) => code.search(pattern) >= 0);
 }
 
-/** The names of the operations a source text writes, whether it builds them when it loads or only when called. */
-export const operationsWritten = (text) => [...withoutComments(text).matchAll(OPERATION)].map((match) => match[1]);
-
-/** The problems of rule 3: a file that builds documents and is not listed, a listed one that builds none or is gone. */
-export function documentProblems(builders, ratchet) {
-  const problems = [];
-  for (const file of builders) {
-    if (!ratchet.includes(file)) {
-      problems.push(`${file}: builds a GraphQL document by hand: write it in lib/<domain>/graphql/<name>.gql`);
-    }
-  }
-  for (const file of ratchet) {
-    if (!builders.includes(file)) {
-      problems.push(`${file}: listed but builds no document now, remove it from graphql-documents-ratchet.json`);
-    }
-  }
-  return problems;
-}
+/** The problems of rule 3, from the files that build documents. */
+export const documentProblems = (builders) =>
+  builders.map((file) => `${file}: builds a GraphQL document by hand: write it in lib/<domain>/graphql/<name>.gql`);
 
 /** The committed schema, from the repository root. */
 const SNAPSHOT = 'types/generated/schema.graphql';
@@ -203,14 +186,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     Object.fromEntries(files.map((file) => [file, readFileSync(file, 'utf8').replaceAll('\r\n', '\n')]));
 
   const builders = tracked.filter((file) => isChecked(file) && buildsDocuments(readFileSync(file, 'utf8'))).sort();
-  if (process.argv.includes('--list')) {
-    console.log(JSON.stringify(builders, null, 2));
-    process.exit(0);
-  }
-  const ratchet = JSON.parse(readFileSync('scripts/graphql-documents-ratchet.json', 'utf8'));
   const operations = tracked.filter((file) => /\.(?:gql|graphql)$/.test(file) && !file.startsWith('types/generated/'));
   const invalid = operationProblems(read(operations), buildSchema(readFileSync(SNAPSHOT, 'utf8')));
-  const problems = [...documentProblems(builders, ratchet), ...invalid];
+  const problems = [...documentProblems(builders), ...invalid];
 
   // The committed snapshot, whatever schema the shell points codegen at.
   delete process.env.CODEGEN_SCHEMA;
@@ -236,6 +214,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   for (const problem of problems) console.error(`check-graphql: ${problem}`);
-  console.log(`check-graphql: ${count} generated files, ${ratchet.length} files listed still building documents by hand`);
+  console.log(`check-graphql: ${count} generated files, ${operations.length} operation files`);
   process.exit(problems.length ? 1 : 0);
 }

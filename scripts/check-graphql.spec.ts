@@ -6,7 +6,6 @@ import {
   documentProblems,
   isChecked,
   operationProblems,
-  operationsWritten,
   outputOf,
   staleProblems,
   unusedProblems,
@@ -69,16 +68,10 @@ describe('check-graphql: documents written by hand', () => {
     expect(buildsDocuments(text)).toBe(false);
   });
 
-  it('names every operation written, built when the file loads or not', () => {
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: the text of a source file
-    const text = "doc('query A { a }'); const later = () => doc(`${F}\n mutation B($a: Int) { b(a: $a) }`);";
-    expect(operationsWritten(text)).toEqual(['A', 'B']);
-  });
-
-  it('fails a new file and a listed one that builds none now or is gone', () => {
-    expect(documentProblems(['same.ts', 'new.ts'], ['done.ts', 'same.ts'])).toEqual([
+  it('fails a file that builds one', () => {
+    expect(documentProblems([])).toEqual([]);
+    expect(documentProblems(['new.ts'])).toEqual([
       'new.ts: builds a GraphQL document by hand: write it in lib/<domain>/graphql/<name>.gql',
-      'done.ts: listed but builds no document now, remove it from graphql-documents-ratchet.json',
     ]);
   });
 });

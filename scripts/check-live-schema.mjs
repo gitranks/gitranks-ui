@@ -9,8 +9,6 @@
 // In a deploy build both outcomes that are not a pass stop the build, and the log says which it was:
 // - an operation does not fit the schema: exit 1, with the file, line, operation and field;
 // - the schema could not be read, so nothing was checked: exit 2, with why.
-//
-// Documents still written by hand in code (`graphql-documents-ratchet.json`) are not read here.
 import { createPrivateKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

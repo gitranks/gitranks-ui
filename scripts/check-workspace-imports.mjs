@@ -6,8 +6,10 @@
 // | lib/workspace/                          | itself                                                                  |
 // | lib/contribute/, lib/learn/             | itself, lib/workspace/                                                  |
 // | components/workspace/                   | itself, lib/workspace/; its pull-request/ folder also lib/learn/        |
-// | components/contribute/                  | itself, lib/contribute/, lib/workspace/, components/workspace/          |
-// | components/learn/                       | itself, lib/learn/, lib/workspace/, components/workspace/,              |
+// | components/contribute/                  | itself (not its screens/), lib/contribute/, lib/workspace/,             |
+// |                                         |   components/workspace/                                                 |
+// | components/learn/                       | itself (not its front/), lib/learn/, lib/workspace/,                    |
+// |                                         |   components/workspace/,                                                |
 // |                                         |   components/build/doors-gate (also for components/workspace/),         |
 // |                                         |   components/interviews/learn-gate                                      |
 // | lib/auth/ (site-wide: any folder may    | itself, lib/workspace/                                                  |
@@ -28,7 +30,8 @@
 // | lib/skills/ (Skills, shared by every    | itself, Learn's read-only parts (lib/learn/), Build's (lib/build/),     |
 // |   product)                              |   lib/workspace/; never a server action                                 |
 // | components/skills/                      | itself, lib/skills/, Learn's read-only parts (lib/learn/ and            |
-// |                                         |   components/learn/), Build's (lib/build/), components/workspace/,      |
+// |                                         |   components/learn/, not its front/), Build's (lib/build/),             |
+// |                                         |   components/workspace/,                                                |
 // |                                         |   lib/workspace/; never a server action                                 |
 // | The Skills page (app/profile/[login]/   | anything but Contribute's own (lib/contribute/, components/contribute/, |
 // |   skills/)                              |   its pages), Learn's pages and any server action                       |

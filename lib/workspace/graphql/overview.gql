@@ -16,6 +16,7 @@ fragment ContributeSettingsFields on ContributeSettings {
   dayCapUsd
   attemptCapUsd
   attemptsAtATime
+  # How the issues the hosted agent starts by itself are spread; whether it starts any is its level.
   pace
   sweepDays
   renewalDay
@@ -27,6 +28,8 @@ fragment ContributeSettingsFields on ContributeSettings {
   maxFiles
   openPrsAtATime
   dco
+  # How much the hosted agent does by itself: you start each issue (`MANUAL`), it also starts the next one by itself
+  # (`NEXT`), and it also submits the pull requests of its own changes (`AUTOPILOT`).
   hostedLevel
 }
 
@@ -101,6 +104,8 @@ query ContributeLimits {
   contribute {
     contributor {
       limits {
+        # The account's access level: the settings as chosen (`STANDARD`), smaller limits for now (`REDUCED`), or
+        # nothing new starts (`SUSPENDED`).
         level
         reason
         attemptsAtATime

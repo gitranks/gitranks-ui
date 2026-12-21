@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { ContributeFirstFetchDocument } from './contribute.documents';
+import { ContributeFirstFetchDocument } from './graphql/setup.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /**

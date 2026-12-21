@@ -27,7 +27,8 @@ import {
 } from '@/lib/workspace/flagged-files';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import { type ApproveCardState, approveCardOf, titleHasPrefix, withPrefix } from '@/lib/workspace/pull-request-approve';
-import type { LearnFixMade, PullRequestApproval } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestApproval } from '@/lib/workspace/pull-request-page.types';
+import type { LearnFixMade } from '@/types/generated/graphql';
 
 /** What the person sends: the title and the description they wrote, and the sign-off tick. */
 export type ApproveSend = { title: string; description: string; signOff: boolean };

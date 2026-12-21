@@ -23,10 +23,11 @@ import {
   SkipMaskedIssueDocument,
   StartMaskedIssueDocument,
 } from './masked-issue.documents';
-import type { IssueLooked, IssueOutReason, IssuePage, MaskedIssue } from './masked-issue.types';
+import type { IssueLooked, IssuePage, MaskedIssue } from './masked-issue.types';
 import { learnSetupHrefOf } from './path-matchers';
 import { signIn } from '@/auth';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 /** What the page of one issue does, as the session's user, never one named in the arguments. */
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { phaseTextOf } from './agent-runs';
-import type { ContributeAgentRunPhase } from './contribute.types';
 import { isLearnRun, RUN_STEPS, runKindOf, stepNameOf, stepsLabelOf, stepsOf } from './run-steps';
 import { FOLLOW_UP, runOf, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
+import type { ContributeAgentRunPhase } from '@/types/generated/graphql';
 
 const ALL: ContributeAgentRunPhase[] = [
   'QUEUED',

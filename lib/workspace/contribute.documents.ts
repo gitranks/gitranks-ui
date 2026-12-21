@@ -3,27 +3,20 @@ import type {
   ContributeAttempt,
   ContributeAttemptDetail,
   ContributeAttemptFollowUpFields,
-  ContributeAttemptMode,
-  ContributeAttemptState,
   ContributeAttemptSubmit,
   ContributeAutopilot,
   ContributeChanges,
   ContributeCheckLimitView,
   ContributeCheckStatusView,
   ContributeClaimStep,
-  ContributeComingSoonProvider,
   ContributeConnectKeyResult,
   ContributeConnectLimits,
-  ContributeDeleteDataResult,
   ContributeEmailSettings,
   ContributeEmailSettingsInput,
-  ContributeFeedbackContext,
-  ContributeFeedbackTopic,
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeGoNoGo,
   ContributeGrant,
-  ContributeHelpedLike,
   ContributeIssue,
   ContributeIssuePageAnswer,
   ContributeIssueStatus,
@@ -35,14 +28,11 @@ import type {
   ContributeMcpToken,
   ContributeMcpTokenCreated,
   ContributeNeedsYou,
-  ContributeNeedsYouCount,
   ContributeOAuthClientWhere,
   ContributeOAuthRequest,
-  ContributeOnboardedVia,
   ContributeOptOutResult,
   ContributeOwnAgentFields,
   ContributePaths,
-  ContributePrAction,
   ContributePrCardView,
   ContributePreferences,
   ContributePreferencesInput,
@@ -50,8 +40,6 @@ import type {
   ContributePrNote,
   ContributePrNotes,
   ContributeProof,
-  ContributeProofSession,
-  ContributePrSignalKind,
   ContributePrUndoResult,
   ContributeRepliesOneComment,
   ContributeRepliesPlanFields,
@@ -61,16 +49,11 @@ import type {
   ContributeReplyUserDismissReason,
   ContributeReplyWaiting,
   ContributeRepoRules,
-  ContributeReportReason,
   ContributeRetry,
   ContributeReviewFeedback,
-  ContributeScheduleCounts,
   ContributeSet,
   ContributeSetAddResult,
-  ContributeSetFallback,
-  ContributeSetList,
   ContributeSetListMode,
-  ContributeSetMode,
   ContributeSettings,
   ContributeSettingsInput,
   ContributeSides,
@@ -88,6 +71,18 @@ import * as setGql from './graphql/set.generated';
 import * as settingsGql from './graphql/settings.generated';
 import * as setupGql from './graphql/setup.generated';
 import type { ContributeConventionsFields, ContributePrFixKind } from './pr-conventions';
+import type {
+  ContributeAttemptMode,
+  ContributeAttemptState,
+  ContributeHelpedLike,
+  ContributeOnboardedVia,
+  ContributePrAction,
+  ContributePrSignalKind,
+  ContributeReportReason,
+  ContributeSetFallback,
+  ContributeSetList,
+  ContributeSetMode,
+} from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**
@@ -112,40 +107,16 @@ export const CreateMcpTokenDocument = doc<{ createMcpToken: ContributeMcpTokenCr
   agentGql.CreateMcpTokenDocument,
 );
 
-export const RevokeMcpTokenDocument = doc<{ revokeMcpToken: boolean }, { id: string }>(agentGql.RevokeMcpTokenDocument);
-
 export const ContributeMcpConnectionsDocument = doc<{
   contribute: {
     mcpTokens: { id: string; kind: 'PERSONAL' | 'OAUTH'; clientWhere: ContributeOAuthClientWhere | null }[] | null;
   } | null;
 }>(agentGql.ContributeMcpConnectionsDocument);
 
-export const ContributeAgentConnectedDocument = doc<
-  { contributeAgentConnected: { onboardedAt: string | null; tokenUsedAt: string | null } | null },
-  { tokenId?: string | null; since?: string | null }
->(agentGql.ContributeAgentConnectedDocument);
-
-export const ContributeMcpSignInDocument = doc<{ contributeMcpSignIn: boolean }>(agentGql.ContributeMcpSignInDocument);
-
 export const ContributeOAuthRequestDocument = doc<
   { contributeOAuthRequest: ContributeOAuthRequest | null; contributeSetup: boolean; contributeOpen: boolean },
   { requestId: string }
 >(agentGql.ContributeOAuthRequestDocument);
-
-export const ApproveContributeOAuthDocument = doc<
-  { approveContributeOAuth: { redirectTo: string } },
-  { requestId: string }
->(agentGql.ApproveContributeOAuthDocument);
-
-export const ApproveContributeOAuthAsReviewerDocument = doc<
-  { approveContributeOAuthAsReviewer: { redirectTo: string } },
-  { requestId: string; username: string; password: string }
->(agentGql.ApproveContributeOAuthAsReviewerDocument);
-
-export const SendBackToAgentDocument = doc<
-  { sendBackToAgent: Pick<ContributeAttempt, 'attemptId' | 'state'> },
-  { attemptId: string; note: string }
->(agentGql.SendBackToAgentDocument);
 
 export const ContributeAttemptsOwnAgentDocument = doc<
   { contributeAttempts: OwnAgentRow[] | null },
@@ -156,28 +127,6 @@ export const ContributeAttemptOwnAgentDocument = doc<
   { contributeAttempt: (OwnAgentRow & { result: { prTitle: string | null } | null }) | null },
   { id: string }
 >(agentGql.ContributeAttemptOwnAgentDocument);
-
-export const ContributeOpenDocument = doc<{ contributeOpen: boolean }>(setupGql.ContributeOpenDocument);
-
-export const ContributeSetupDocument = doc<{ contributeSetup: boolean }>(setupGql.ContributeSetupDocument);
-
-export const ContributeSetupStateDocument = doc<{ contributeSetupState: string }>(
-  setupGql.ContributeSetupStateDocument,
-);
-
-export const RetryContributeSetupDocument = doc<{ retryContributeSetup: string }>(
-  setupGql.RetryContributeSetupDocument,
-);
-
-export const ContributeFirstFetchDocument = doc<{ contributeFirstFetch: boolean }>(
-  setupGql.ContributeFirstFetchDocument,
-);
-
-export const ContributePreviewDocument = doc<{
-  contribute: { previewAllowed: boolean } | null;
-  contributeSetup: boolean;
-  contributeSetupState?: string | null;
-}>(setupGql.ContributePreviewDocument);
 
 export const ContributeOverviewDocument = doc<{
   contribute: { previewAllowed: boolean; contributor: Contributor | null } | null;
@@ -214,10 +163,6 @@ export const ContributeOnboardingDocument = doc<{
 export const ContributeSignsDocument = doc<{
   contribute: { contributor: { contributeOnboardedAt: string | null; learnOnboardedAt: string | null } | null } | null;
 }>(setupGql.ContributeSignsDocument);
-
-export const MarkContributeOnboardedDocument = doc<{ markContributeOnboarded: boolean }>(
-  setupGql.MarkContributeOnboardedDocument,
-);
 
 export const ContributeGrantDocument = doc<{ contribute: { grant: ContributeGrant } | null }>(
   settingsGql.ContributeGrantDocument,
@@ -276,17 +221,6 @@ export const ConnectClaudeKeyWithLimitsDocument = doc<
   }
 >(overviewGql.ConnectClaudeKeyWithLimitsDocument);
 
-export const ContributeFeedComputedAtDocument = doc<{ contributeFeedComputedAt: { computedAt: string | null } | null }>(
-  issuesGql.ContributeFeedComputedAtDocument,
-);
-
-export const ContributeProfileLanguagesDocument = doc<
-  { user: { sLangs: { name: string }[] | null } | null },
-  { login: string; limit: number }
->(settingsGql.ContributeProfileLanguagesDocument);
-
-export const RemoveLlmKeyDocument = doc<{ removeLlmKey: boolean }>(overviewGql.RemoveLlmKeyDocument);
-
 export const SetContributeSettingsDocument = doc<
   { setContributeSettings: ContributeSettings },
   { settings: ContributeSettingsInput }
@@ -297,24 +231,6 @@ export const SetPreferencesDocument = doc<
   { preferences: ContributePreferencesInput }
 >(overviewGql.SetPreferencesDocument);
 
-export const NoteProviderInterestDocument = doc<{ noteProviderInterest: boolean }, { provider: string }>(
-  settingsGql.NoteProviderInterestDocument,
-);
-
-export const WithdrawProviderInterestDocument = doc<{ withdrawProviderInterest: boolean }, { provider: string }>(
-  settingsGql.WithdrawProviderInterestDocument,
-);
-
-export const ContributeProviderInterestsDocument = doc<{
-  contribute: { providerInterests: ContributeComingSoonProvider[] | null } | null;
-}>(settingsGql.ContributeProviderInterestsDocument);
-
-export const DeleteContributeDataDocument = doc<{ deleteContributeData: ContributeDeleteDataResult }>(
-  settingsGql.DeleteContributeDataDocument,
-);
-
-export const RevokeGithubGrantDocument = doc<{ revokeGithubGrant: boolean }>(settingsGql.RevokeGithubGrantDocument);
-
 export const ContributeEmailSettingsDocument = doc<{ contributeEmailSettings: ContributeEmailSettings | null }>(
   settingsGql.ContributeEmailSettingsDocument,
 );
@@ -323,8 +239,6 @@ export const SetContributeEmailSettingsDocument = doc<
   { setContributeEmailSettings: ContributeEmailSettings },
   ContributeEmailSettingsInput
 >(settingsGql.SetContributeEmailSettingsDocument);
-
-export const SkipIssueDocument = doc<{ skipIssue: boolean }, { issueId: string }>(issuesGql.SkipIssueDocument);
 
 export const ContributeAttemptsDocument = doc<
   { contributeAttempts: ContributeAttempt[] | null },
@@ -461,11 +375,6 @@ export const ApproveFollowUpDocument = doc<
   { id: string; title: string; replies: { draftId: string; text: string; send: boolean }[] }
 >(attemptGql.ApproveFollowUpDocument);
 
-export const SetResolveHumansDocument = doc<
-  { setContributeSettings: { resolveHumanThreads: boolean } },
-  { on: boolean }
->(overviewGql.SetResolveHumansDocument);
-
 export const StartFollowUpDocument = doc<
   { startFollowUp: ContributeAttempt },
   { prId: string; reason?: string | null }
@@ -498,11 +407,6 @@ export const ContributeAttemptsMovesDocument = doc<
 export const ContributeAttemptMovesDocument = doc<{ contributeAttempt: NeedsYouMovesRow | null }, { id: string }>(
   followUpsGql.ContributeAttemptMovesDocument,
 );
-
-export const IgnoreReviewThreadsDocument = doc<
-  { ignoreReviewThreads: string[] },
-  { prId: string; commentIds: string[]; ignore: boolean }
->(followUpsGql.IgnoreReviewThreadsDocument);
 
 export const VetoAutopilotDocument = doc<{ vetoAutopilot: ContributeAttempt }, { attemptId: string }>(
   attemptGql.VetoAutopilotDocument,
@@ -616,10 +520,6 @@ export const ContributeRepliesWaitingPlanDocument = doc<{ contributeRepliesWaiti
   followUpsGql.ContributeRepliesWaitingPlanDocument,
 );
 
-export const ContributeScheduleCountsDocument = doc<{
-  contribute: { contributor: { scheduleCounts: ContributeScheduleCounts | null } | null } | null;
-}>(overviewGql.ContributeScheduleCountsDocument);
-
 export const ContributeSetDocument = doc<{ contributeSet: ContributeSet | null }>(setGql.ContributeSetDocument);
 
 export const ContributeActivityDocument = doc<{ contributeActivity: ContributeActivity | null }>(
@@ -628,10 +528,6 @@ export const ContributeActivityDocument = doc<{ contributeActivity: ContributeAc
 
 export const ContributeChangesDocument = doc<{ contributeChanges: ContributeChanges | null }, { since: string | null }>(
   activityGql.ContributeChangesDocument,
-);
-
-export const ContributeNeedsYouCountDocument = doc<{ contributeNeedsYou: ContributeNeedsYouCount | null }>(
-  activityGql.ContributeNeedsYouCountDocument,
 );
 
 export const ContributeAttemptRefDocument = doc<
@@ -697,44 +593,10 @@ export const ResolveContributeStackDocument = doc<{ resolveContributeStack: Cont
   setGql.ResolveContributeStackDocument,
 );
 
-export const SendContributeFeedbackDocument = doc<
-  { sendContributeFeedback: boolean },
-  { topic: ContributeFeedbackTopic; text: string; context?: ContributeFeedbackContext }
->(activityGql.SendContributeFeedbackDocument);
-
-type ProofMoved = Pick<ContributeProofSession, 'id' | 'state'>;
-
 export const ContributeAttemptProofDocument = doc<
   { contributeAttempt: { attemptId: string; proof: ContributeProof | null } | null },
   { id: string }
 >(proofGql.ContributeAttemptProofDocument);
-
-export const ApproveContributeProofDocument = doc<
-  { approveContributeProof: ProofMoved },
-  { id: string; checked: boolean }
->(proofGql.ApproveContributeProofDocument);
-
-export const SendBackContributeProofDocument = doc<
-  { sendBackContributeProof: ProofMoved },
-  { id: string; note: string }
->(proofGql.SendBackContributeProofDocument);
-
-export const DiscardContributeProofDocument = doc<{ discardContributeProof: ProofMoved }, { id: string }>(
-  proofGql.DiscardContributeProofDocument,
-);
-
-export const TakeBackContributeProofDocument = doc<{ takeBackContributeProof: ProofMoved }, { id: string }>(
-  proofGql.TakeBackContributeProofDocument,
-);
-
-export const PostContributeProofReplyDocument = doc<
-  { postContributeProofReply: ProofMoved },
-  { id: string; text: string }
->(proofGql.PostContributeProofReplyDocument);
-
-export const RetryContributeProofDocument = doc<{ retryContributeProof: ProofMoved }, { id: string }>(
-  proofGql.RetryContributeProofDocument,
-);
 
 export const ContributeAttemptLearnDocument = doc<
   {
@@ -754,8 +616,3 @@ export const ContributeAttemptsLearnDocument = doc<
   { contributeAttempts: LearnRow[] | null },
   { state?: string; first?: number }
 >(attemptGql.ContributeAttemptsLearnDocument);
-
-export const SetPrTimelineDocument = doc<
-  { setContributePrTimeline: { attemptId: string; shown: boolean } },
-  { attemptId: string; shown: boolean }
->(attemptGql.SetPrTimelineDocument);

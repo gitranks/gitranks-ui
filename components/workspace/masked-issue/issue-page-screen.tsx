@@ -43,8 +43,9 @@ import {
   type IssueStrip,
   minutesLeftOf,
 } from '@/lib/workspace/masked-issue';
-import type { IssueNumbers, IssuePage, IssuePageState, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { IssueNumbers, IssuePage, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { StartRefusalAction } from '@/lib/workspace/start-refusals';
+import type { IssuePageState } from '@/types/generated/graphql';
 
 /** How often the hold's minutes are counted again. */
 const TICK_MS = 10_000;

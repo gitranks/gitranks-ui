@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { retryContributeSetup } = await import('./setup.actions');
-const { RetryContributeSetupDocument } = await import('./contribute.documents');
+const { RetryContributeSetupDocument } = await import('./graphql/setup.generated');
 
 describe('retryContributeSetup', () => {
   beforeEach(() => {

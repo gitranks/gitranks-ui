@@ -6,7 +6,7 @@ import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH } from '@/lib/build/paths';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import type { LearnFixMade } from '@/lib/workspace/pull-request-page.types';
+import type { LearnFixMade } from '@/types/generated/graphql';
 
 /*
  * What the owner of a Skills page sees of it, by its state: the strip at the top, the page for someone with nothing on

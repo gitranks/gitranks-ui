@@ -1,18 +1,20 @@
 import type {
   ContributeFeedbackContext,
-  ContributeFeedbackTopic,
   ContributeIssue,
   ContributeSet,
   ContributeSetAddResult,
-  ContributeSetFallback,
-  ContributeSetList,
   ContributeSetListMode,
-  ContributeSetMode,
-  ContributeSetReason,
   ContributeSetRepo,
-  ContributeSetRepoStatus,
 } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type {
+  ContributeFeedbackTopic,
+  ContributeSetFallback,
+  ContributeSetList,
+  ContributeSetMode,
+  ContributeSetReason,
+  ContributeSetRepoStatus,
+} from '@/types/generated/graphql';
 
 /** The longest add input: a GitHub link to a repo. */
 export const ADD_INPUT_MAX = 200;

@@ -12,11 +12,13 @@ fragment ContributeSetRepoFields on ContributeSetRepo {
   }
   addedAt
   status
+  # Why a repo did not pass the rules, in the order the page lists them.
   reasons
   issues {
     open
     waiting
     skipped {
+      # Why an open issue did not pass our checks.
       kind
       count
     }
@@ -24,6 +26,7 @@ fragment ContributeSetRepoFields on ContributeSetRepo {
 }
 
 fragment ContributeSetFields on ContributeSet {
+  # Where the user's issues come from: every project we pick, the libraries their repos use, or their own list.
   mode
   version
   stack {
@@ -31,6 +34,7 @@ fragment ContributeSetFields on ContributeSet {
       ...ContributeSetRepoFields
     }
     count
+    # When a list has nothing ready: wait for new issues, or work on all issues meanwhile.
     fallback
     resolve {
       state
@@ -111,6 +115,7 @@ mutation SetContributeFallback($mode: ContributeSetListMode!, $fallback: Contrib
   }
 }
 
+# `list` is one the user edits: the stack's sources, or the repos.
 mutation AddToContributeSet($list: ContributeSetList!, $input: String!) {
   addToContributeSet(list: $list, input: $input) {
     added {

@@ -31,7 +31,7 @@ const {
   fetchLeaderboards,
   fetchTopRepos,
 } = await import('./landing-data');
-const { ContributeOpenDocument } = await import('@/lib/workspace/contribute.documents');
+const { ContributeOpenDocument } = await import('@/lib/workspace/graphql/setup.generated');
 const { LearnCoursesDocument } = await import('@/lib/learn/course.documents');
 
 describe('fetchTopRepos', () => {

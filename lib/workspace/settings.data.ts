@@ -2,15 +2,12 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import {
-  ContributeEmailSettingsDocument,
-  ContributeProfileLanguagesDocument,
-  ContributeProviderInterestsDocument,
-  ContributeSetDocument,
-} from './contribute.documents';
-import type { ContributeComingSoonProvider, ContributeEmailSettings, ContributeSet } from './contribute.types';
+import { ContributeEmailSettingsDocument, ContributeSetDocument } from './contribute.documents';
+import type { ContributeEmailSettings, ContributeSet } from './contribute.types';
+import { ContributeProfileLanguagesDocument, ContributeProviderInterestsDocument } from './graphql/settings.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 /** The languages the matching moment shows. */
 export const PROFILE_LANGUAGES_MAX = 4;

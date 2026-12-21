@@ -1,10 +1,11 @@
 import type { Route } from 'next';
 
 import { detailText, EVENT_LABELS } from './attempt-format';
-import type { ContributeActivity, ContributeAgentRun, ContributeAgentRunPhase } from './contribute.types';
+import type { ContributeActivity, ContributeAgentRun } from './contribute.types';
 import { relativeLabel, usd } from './format';
 import { pullRequestByAttemptPath } from './paths';
 import { isWorkingPhase, stepNameOf } from './run-steps';
+import type { ContributeAgentRunPhase } from '@/types/generated/graphql';
 
 /**
  * The user's agent runs as the activity read lists them (`runs`): the Agent tab's count, Right now's lanes, the runs

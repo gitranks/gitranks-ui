@@ -1,12 +1,8 @@
 import type { Route } from 'next';
 
 import type { Tone } from './attempt-format';
-import type {
-  ContributeAttempt,
-  ContributeContribution,
-  ContributePrSignalKind,
-  ContributeReplyWaiting,
-} from './contribute.types';
+import type { ContributeAttempt, ContributeContribution, ContributeReplyWaiting } from './contribute.types';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /** What a row is about, one per reason Needs you lists. */
 export type NeedsYouKind =

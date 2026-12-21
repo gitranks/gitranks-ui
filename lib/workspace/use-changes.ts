@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { holdFastChanges, onContributeChanges } from './changes-bus';
-import type { ContributeChangeArea } from './contribute.types';
+import type { ContributeChangeArea } from '@/types/generated/graphql';
 
 /**
  * A page that waits on something soon holds the workspace's one poll fast, and reads at once, while `enabled`. With no

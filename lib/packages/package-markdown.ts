@@ -1,6 +1,5 @@
 import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/app/packages/package-rankings';
 import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
-import type { PackageDownloads, PackagePage, PackageRanks } from '@/graphql/package-page';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { monthBefore, monthLong } from '@/lib/packages/downloads-month';
 import {
@@ -15,6 +14,11 @@ import {
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine, pluralToLocale } from '@/lib/text/words';
+import type {
+  PackageDownloadsFieldsFragment,
+  PackagePageFieldsFragment,
+  PackageRanksFieldsFragment,
+} from '@/types/generated/graphql';
 import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -24,7 +28,7 @@ export const packageMarkdownPath = (name: string, registry: RegistryId = DEFAULT
 
 /** "#12 by downloads in the last whole month: <its ranking page>", for each rank the package has, in the rankings' order; a rank past
  * the pages a ranking lists has no link. */
-function rankLines(registry: RegistryId, ranks: PackageRanks | null | undefined): string[] {
+function rankLines(registry: RegistryId, ranks: PackageRanksFieldsFragment | null | undefined): string[] {
   const of = {
     downloads: registryHasDownloads(registry) ? ranks?.downloads : null,
     'dependents-stars': ranks?.dependentsStars,
@@ -42,7 +46,7 @@ function rankLines(registry: RegistryId, ranks: PackageRanks | null | undefined)
  * Its downloads in the newest calendar month counted, and in the month before when it has one; `null` before its first
  * month is read.
  */
-function downloadsLine(registry: RegistryId, downloads: PackageDownloads): string | null {
+function downloadsLine(registry: RegistryId, downloads: PackageDownloadsFieldsFragment): string | null {
   const month = downloads.month;
   const text = monthLong(month?.month);
   if (!month || !text) return null;
@@ -55,7 +59,7 @@ function downloadsLine(registry: RegistryId, downloads: PackageDownloads): strin
  * A read package's facts in markdown, for AI agents: what it is, who uses it (the first page of its dependents,
  * most-starred first), its downloads and its ranks, each with the page that shows it.
  */
-export function packageMarkdownOf(pkg: PackagePage, registry: RegistryId): string {
+export function packageMarkdownOf(pkg: PackagePageFieldsFragment, registry: RegistryId): string {
   const { label, manifest, pageUrl } = REGISTRIES[registry];
   const page = absoluteUrl(packagePath(pkg.name, registry));
   const source = pkg.repo?.nameWithOwner ?? pkg.repositoryName;

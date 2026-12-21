@@ -15,8 +15,12 @@ import { DependentsTable } from '@/components/dependents/dependents-table';
 import { HideArchivedToggle } from '@/components/dependents/hide-archived-toggle';
 import { ShowMore } from '@/components/dependents/show-more';
 import { FollowSlot, type FollowSlotProps } from '@/components/package-follow/follow-slot';
-import type { RepoPackage, RepoUsedBy, RepoUsedByItem } from '@/graphql/repo-packages';
 import { DEFAULT_REGISTRY, type PackageRef, REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+import type {
+  RepoPackageFieldsFragment,
+  RepoUsedByFieldsFragment,
+  RepoUsedByItemFieldsFragment,
+} from '@/types/generated/graphql';
 
 /** Where the browser reads more rows of a repository's dependents. */
 export const usedByRoutePath = (nameWithOwner: string) => {
@@ -40,7 +44,7 @@ export function usedByRouteQuery(offset: number, pkg: PackageRef | null, hideArc
   return search ? `?${search}` : '';
 }
 
-type ListedPackage = Pick<RepoPackage, 'name' | 'displayName' | 'registry'>;
+type ListedPackage = Pick<RepoPackageFieldsFragment, 'name' | 'displayName' | 'registry'>;
 
 /**
  * What one press of Follow covers: the package the list is cut to (by its `<registry>/<name>`), else the tab's own
@@ -79,7 +83,7 @@ export const filterOptionsOf = (packages: readonly ListedPackage[]): PackageFilt
  * The rows with the packages each one uses as the registry writes them. The rows name packages by name alone, so a
  * name two of the repository's packages share is left as it is, and so is a package past the ones the tab lists.
  */
-export function withSpelledUses<Row extends Pick<RepoUsedByItem, 'uses'>>(
+export function withSpelledUses<Row extends Pick<RepoUsedByItemFieldsFragment, 'uses'>>(
   rows: readonly Row[],
   packages: readonly ListedPackage[],
 ): Row[] {
@@ -96,12 +100,12 @@ type UsedByListProps = {
   /** How many packages it publishes. */
   total: number;
   /** The first page, unfiltered, as the page drew it. */
-  initial: RepoUsedBy;
+  initial: RepoUsedByFieldsFragment;
   /** The Questions block, between the list and Follow. */
   children?: ReactNode;
 };
 
-type Shown = RepoUsedBy & {
+type Shown = RepoUsedByFieldsFragment & {
   pkg: string | null;
   hideArchived: boolean;
   /** Where the next read starts: one page size past the last read, whatever it held. */
@@ -117,7 +121,7 @@ type Shown = RepoUsedBy & {
  */
 export function shownAfter(
   before: Shown | null,
-  page: RepoUsedBy,
+  page: RepoUsedByFieldsFragment,
   offset: number,
   pkg: string | null,
   hideArchived: boolean,
@@ -157,7 +161,7 @@ export const UsedByList: FC<UsedByListProps> = ({ nameWithOwner, packages, total
     const ref = cut ? repoPackageRefOf(cut) : null;
     try {
       const response = await fetch(`${usedByRoutePath(nameWithOwner)}${usedByRouteQuery(offset, ref, hideArchived)}`);
-      const body = response.ok ? ((await response.json()) as { page?: RepoUsedBy | null }) : null;
+      const body = response.ok ? ((await response.json()) as { page?: RepoUsedByFieldsFragment | null }) : null;
       if (id !== latest.current) return;
       if (!body?.page) {
         setError('Could not load the repositories. Try again in a few minutes.');

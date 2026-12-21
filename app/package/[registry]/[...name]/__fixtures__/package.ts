@@ -1,16 +1,20 @@
-import type { PackageDependent, PackageDownloadsPoint, PackagePage } from '@/graphql/package-page';
-import { DailyUpdateReason } from '@/types/generated/graphql';
+import {
+  DailyUpdateReason,
+  type PackageDependentFieldsFragment,
+  type PackageDownloadsPointFieldsFragment,
+  type PackagePageFieldsFragment,
+} from '@/types/generated/graphql';
 
 /**
  * 24 whole months, Dec 2024 – Nov 2026, as npm's days add up into them: 4.2 million in the first, 140,000 more each
  * month, then October's 7.48 million and November's 7.71 million (up 3%, and up 34% on November 2025).
  */
-export const months: PackageDownloadsPoint[] = Array.from({ length: 24 }, (_, i) => ({
+export const months: PackageDownloadsPointFieldsFragment[] = Array.from({ length: 24 }, (_, i) => ({
   start: new Date(Date.UTC(2024, 11 + i, 1)).toISOString(),
   downloads: [7_480_000, 7_712_400][i - 22] ?? 4_200_000 + i * 140_000,
 }));
 
-export const dependentRows: PackageDependent[] = [
+export const dependentRows: PackageDependentFieldsFragment[] = [
   {
     nameWithOwner: 'kiali/kiali',
     ownerAvatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4',
@@ -32,7 +36,7 @@ export const dependentRows: PackageDependent[] = [
 ];
 
 /** A package read and ranked, published from a repository this site has a page for. */
-export const rankedPackage: PackagePage = {
+export const rankedPackage: PackagePageFieldsFragment = {
   registry: 'NPM',
   name: 'react-resize-detector',
   state: 'READ',
@@ -69,7 +73,7 @@ export const rankedPackage: PackagePage = {
 };
 
 /** Read, but no ranking ranks it and no repository with 100+ stars uses it; its repository has no page here. */
-export const quietPackage: PackagePage = {
+export const quietPackage: PackagePageFieldsFragment = {
   ...rankedPackage,
   name: '@nebula/ui',
   description: null,
@@ -85,7 +89,7 @@ export const quietPackage: PackagePage = {
 };
 
 /** A valid name nobody has read yet: every other field empty. */
-export const notReadPackage: PackagePage = {
+export const notReadPackage: PackagePageFieldsFragment = {
   registry: 'NPM',
   name: 'left-pad-next',
   state: 'NOT_READ',
@@ -101,7 +105,7 @@ export const notReadPackage: PackagePage = {
 };
 
 /** PyPI's whole months from the first one read, April 2026, to November 2026: 8 of them, 4.5 million in the last. */
-export const pypiMonths: PackageDownloadsPoint[] = Array.from({ length: 8 }, (_, i) => ({
+export const pypiMonths: PackageDownloadsPointFieldsFragment[] = Array.from({ length: 8 }, (_, i) => ({
   start: new Date(Date.UTC(2026, 3 + i, 1)).toISOString(),
   downloads: 3_800_000 + i * 100_000,
 }));
@@ -111,7 +115,7 @@ export const pypiMonths: PackageDownloadsPoint[] = Array.from({ length: 8 }, (_,
  * the API answers for any spelling PyPI takes as the same. Its downloads: November 2026 and the month before, and its
  * months since the first one read.
  */
-export const spelledPackage: PackagePage = {
+export const spelledPackage: PackagePageFieldsFragment = {
   ...rankedPackage,
   registry: 'PYPI',
   name: 'zope-interface',

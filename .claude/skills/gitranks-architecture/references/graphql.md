@@ -7,7 +7,7 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 | `.gql` files | Generated into |
 | --- | --- |
 | `lib/<domain>/graphql/<name>.gql`: every new operation | `lib/<domain>/graphql/<name>.generated.ts`, beside it |
-| `graphql/**/*.gql`: rankings, profile, repository and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
+| `graphql/**/*.gql`: rankings, profile, repository, package and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
 
 - For an operation `UnsungHeroCurrent` the generated file exports `UnsungHeroCurrentDocument`, `UnsungHeroCurrentQuery` and `UnsungHeroCurrentQueryVariables`; for a fragment `HeroUsageFacts`, `HeroUsageFactsFragment`. Codegen writes names in PascalCase: `LearnPRHero` exports `LearnPrHeroDocument`.
 - Generated files are committed and never edited. Biome, the line limit and the unused-export check skip them; knip still fails on a generated file nothing imports, and check-graphql on a `*Document` no code imports.

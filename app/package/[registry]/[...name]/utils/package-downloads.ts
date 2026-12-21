@@ -1,5 +1,5 @@
-import type { PackageDownloads, PackageDownloadsPoint } from '@/graphql/package-page';
 import { monthBefore, monthLong, monthName, monthOfDay, monthShort } from '@/lib/packages/downloads-month';
+import type { PackageDownloadsFieldsFragment, PackageDownloadsPointFieldsFragment } from '@/types/generated/graphql';
 
 /** "October 2026": the month a history point or a day is in. */
 export const formatMonth = (value: string) => monthLong(monthOfDay(value)) ?? '';
@@ -12,13 +12,16 @@ export function percentChange(current: number, previous: number | null | undefin
   return Math.round(((current - previous) / previous) * 100);
 }
 
-const sumOf = (points: readonly PackageDownloadsPoint[]) => points.reduce((sum, { downloads }) => sum + downloads, 0);
+const sumOf = (points: readonly PackageDownloadsPointFieldsFragment[]) =>
+  points.reduce((sum, { downloads }) => sum + downloads, 0);
 
 /**
  * The history's whole months, oldest first, up to the month the counts name (`downloads.month`): a point after it is
  * never shown under that month's label.
  */
-function monthsOf(downloads: Pick<PackageDownloads, 'month' | 'months'>): PackageDownloadsPoint[] {
+function monthsOf(
+  downloads: Pick<PackageDownloadsFieldsFragment, 'month' | 'months'>,
+): PackageDownloadsPointFieldsFragment[] {
   const months = downloads.months ?? [];
   const last = downloads.month?.month;
   return last ? months.filter((point) => (monthOfDay(point.start) ?? '') <= last) : months;
@@ -28,7 +31,7 @@ function monthsOf(downloads: Pick<PackageDownloads, 'month' | 'months'>): Packag
  * Year over year, as the page and the badges say it, in whole percent: the last 12 whole months against the 12 before.
  * `null` until the history reaches back that far.
  */
-export function yearOverYearChange(downloads: Pick<PackageDownloads, 'month' | 'months'>): number | null {
+export function yearOverYearChange(downloads: Pick<PackageDownloadsFieldsFragment, 'month' | 'months'>): number | null {
   const months = monthsOf(downloads);
   return months.length >= 24 ? percentChange(sumOf(months.slice(-12)), sumOf(months.slice(-24, -12))) : null;
 }
@@ -38,7 +41,7 @@ export function yearOverYearChange(downloads: Pick<PackageDownloads, 'month' | '
  * it; `null` without a repository with stars.
  */
 export function downloadsPerStar(
-  downloads: Pick<PackageDownloads, 'perStar'> | null | undefined,
+  downloads: Pick<PackageDownloadsFieldsFragment, 'perStar'> | null | undefined,
   repo: { stars: number } | null | undefined,
 ): number | null {
   const perStar = downloads?.perStar;
@@ -60,7 +63,7 @@ export type DownloadsPeriod = {
   label: string;
   changes: DownloadsChange[];
   /** The line under it, oldest first. */
-  series: PackageDownloadsPoint[];
+  series: PackageDownloadsPointFieldsFragment[];
 };
 
 /**
@@ -68,7 +71,9 @@ export type DownloadsPeriod = {
  * month a year before ("vs November 2025", from the months series). `null` before the first month is read; a change
  * whose base is missing is left out.
  */
-export function monthPeriodOf(downloads: Pick<PackageDownloads, 'month' | 'months'>): DownloadsPeriod | null {
+export function monthPeriodOf(
+  downloads: Pick<PackageDownloadsFieldsFragment, 'month' | 'months'>,
+): DownloadsPeriod | null {
   const month = downloads.month;
   const label = monthLong(month?.month);
   if (!month || !label) {
@@ -95,7 +100,7 @@ export function monthPeriodOf(downloads: Pick<PackageDownloads, 'month' | 'month
 /** What the Downloads history shows: its points, their total, and what the total covers. */
 export type DownloadsHistory = {
   /** The last 12 months, oldest first. */
-  points: PackageDownloadsPoint[];
+  points: PackageDownloadsPointFieldsFragment[];
   total: number;
   /** "in the 12 months to November 2026", "since October 2026", "in October 2026". */
   totalLabel: string;
@@ -107,7 +112,9 @@ export type DownloadsHistory = {
  * A package's downloads by calendar month over the last year: the last 12 months, or the months read so far when the
  * history is shorter (it starts at the first month read).
  */
-export function downloadsHistoryOf(downloads: Pick<PackageDownloads, 'month' | 'months'>): DownloadsHistory {
+export function downloadsHistoryOf(
+  downloads: Pick<PackageDownloadsFieldsFragment, 'month' | 'months'>,
+): DownloadsHistory {
   const points = monthsOf(downloads).slice(-12);
   const first = points[0];
   const last = points.at(-1);
@@ -130,7 +137,7 @@ export function downloadsHistoryOf(downloads: Pick<PackageDownloads, 'month' | '
 }
 
 /** A package's downloads over the last 12 whole months; `null` until the history holds 12 of them. */
-export function yearOfDownloads(downloads: Pick<PackageDownloads, 'month' | 'months'>): number | null {
+export function yearOfDownloads(downloads: Pick<PackageDownloadsFieldsFragment, 'month' | 'months'>): number | null {
   const months = monthsOf(downloads);
   return months.length >= 12 ? sumOf(months.slice(-12)) : null;
 }

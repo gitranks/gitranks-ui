@@ -2,10 +2,10 @@
 
 import { Check } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
-import { ClipLoader } from 'react-spinners';
 
 import { useBadgeCheck } from '../hooks/use-badge-check';
 import { BADGE_CHECK_COPY, badgeCheckViewOf } from '../utils/badge-check';
+import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { Button } from '@/components/ui/button';
 import type { BadgeCheckKind } from '@/types/daily-updates.types';
 
@@ -60,14 +60,7 @@ export function DailyUpdatesCard({ kind, name, repository }: Readonly<DailyUpdat
         {view.action && (
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" variant="outline" size="sm" disabled={checking} onClick={check}>
-              {checking ? (
-                <>
-                  {BADGE_CHECK_COPY.checking}
-                  <ClipLoader loading size={16} color="currentColor" />
-                </>
-              ) : (
-                view.action
-              )}
+              {checking ? <BusyLabel label={BADGE_CHECK_COPY.checking} /> : view.action}
             </Button>
           </div>
         )}

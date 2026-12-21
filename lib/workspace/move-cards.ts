@@ -8,7 +8,7 @@ import type {
   ContributeView,
 } from './contribute.types';
 import { isSuspended } from './contribute-state';
-import type { Move, MoveKind, MoveTone, RunVariant, SessionRef } from './contribution-moves';
+import type { Move, MoveKind, MoveTone, RunVariant, SessionRef } from './contribution-moves.types';
 import { hasOutcomes, shortSha } from './follow-up-flow';
 import { timeLeftLabel } from './format';
 import type { ActionId } from './hard-stop';
@@ -16,7 +16,8 @@ import { inOneComment, isHeldBack, isNoReply, isToApprove } from './one-comment'
 import { commitsOf } from './patch';
 import { shortLeftOf } from './pr-move-words';
 import { BLOCK_REASONS, type RunTrouble, reasonKeyOf, replyTroubleOf } from './reply-trouble';
-import { bounceOf, runNameOf } from './session-status';
+import { runNameOf } from './session-status';
+import { bounceOf } from './submit-bounce';
 import { timeOrInfinity } from '@/lib/text/time';
 import { pluralRawOrS } from '@/lib/text/words';
 

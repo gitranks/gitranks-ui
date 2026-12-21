@@ -1,4 +1,4 @@
-import type { LearnAddress } from './address-gate';
+import type { LearnAddress } from './address.types';
 import type { LearnLessonMine } from './lesson-page';
 
 /*

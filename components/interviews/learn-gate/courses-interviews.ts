@@ -1,6 +1,6 @@
 import type { InterviewsForCourses } from '@/lib/interviews/types';
 import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
-import type { CoursesInterviews } from '@/lib/learn/courses-interviews';
+import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 
 /*
  * Interviews on the list of all courses: the public answer for Learn's Courses page turned into what Learn's list

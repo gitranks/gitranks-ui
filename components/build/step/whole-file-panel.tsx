@@ -1,9 +1,10 @@
 'use client';
 
-import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { ExternalLink, X } from 'lucide-react';
 
 import { CodeLines, CodeRow } from './step-file';
+import { Dialog, DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { SidePanel } from '@/components/ui/side-panel';
 import { buildFileUrlOf } from '@/lib/build/step-page';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { linesOf } from '@/lib/workspace/learn-question';
@@ -28,12 +29,10 @@ export function WholeFileBody({ file, stepNumber, commit }: { file: WholeFile; s
     <>
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
         <span className="flex min-w-0 flex-col">
-          <DialogPrimitive.Title className="m-0 truncate font-mono text-sm font-semibold">
-            {file.path}
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="m-0 text-xs text-muted-foreground">
+          <DialogTitle className="m-0 truncate font-mono text-sm font-semibold">{file.path}</DialogTitle>
+          <DialogDescription className="m-0 text-xs text-muted-foreground">
             The whole file after step {stepNumber}. The lines this step changed are marked.
-          </DialogPrimitive.Description>
+          </DialogDescription>
         </span>
         <span className="flex shrink-0 items-center gap-3">
           <a
@@ -44,12 +43,12 @@ export function WholeFileBody({ file, stepNumber, commit }: { file: WholeFile; s
           >
             Open on GitHub <ExternalLink className="size-3" aria-hidden="true" />
           </a>
-          <DialogPrimitive.Close
+          <DialogClose
             className="inline-flex size-8 items-center justify-center rounded-md outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
             aria-label="Close"
           >
             <X className="size-4" aria-hidden="true" />
-          </DialogPrimitive.Close>
+          </DialogClose>
         </span>
       </div>
       <CodeLines className="flex-1 overflow-y-auto py-2.5">
@@ -72,9 +71,6 @@ export function WholeFileBody({ file, stepNumber, commit }: { file: WholeFile; s
   );
 }
 
-const PANEL =
-  'fixed inset-y-0 right-0 z-50 flex w-full max-w-[640px] flex-col border-l bg-background shadow-lg outline-none motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right-8 motion-safe:data-[state=open]:fade-in-0';
-
 /** The panel beside the page, open while a file is named; Escape, the backdrop and Close close it. */
 export function WholeFilePanel({
   file,
@@ -88,14 +84,13 @@ export function WholeFilePanel({
   onClose: () => void;
 }) {
   return (
-    <DialogPrimitive.Root open={file !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/35" />
-        <DialogPrimitive.Content className={PANEL} data-build-whole-file-panel="">
-          {file ? <WholeFileBody file={file} stepNumber={stepNumber} commit={commit} /> : null}
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    <SidePanel
+      open={file !== null}
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      data-build-whole-file-panel=""
+    >
+      {file ? <WholeFileBody file={file} stepNumber={stepNumber} commit={commit} /> : null}
+    </SidePanel>
   );
 }
 
@@ -105,12 +100,12 @@ export function WholeFilePanel({
  */
 export function WholeFileDrawn({ file, stepNumber, commit }: { file: WholeFile; stepNumber: number; commit: string }) {
   return (
-    <DialogPrimitive.Root open>
+    <Dialog open>
       <div aria-hidden="true" className="absolute inset-0 bg-foreground/35">
         <aside className="absolute inset-y-0 right-0 flex w-full max-w-[640px] flex-col border-l bg-background shadow-lg">
           <WholeFileBody file={file} stepNumber={stepNumber} commit={commit} />
         </aside>
       </div>
-    </DialogPrimitive.Root>
+    </Dialog>
   );
 }

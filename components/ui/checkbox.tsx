@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, MinusIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
@@ -29,4 +29,31 @@ function Checkbox({
   )
 }
 
-export { Checkbox }
+/** A larger box that is on, off, or partly on: a group with some of its members ticked. */
+function TriStateCheckbox({
+  id,
+  box,
+  label,
+  onChange,
+}: {
+  id?: string
+  box: "on" | "off" | "mixed"
+  label?: string
+  onChange: () => void
+}) {
+  return (
+    <CheckboxPrimitive.Root
+      id={id}
+      checked={box === "mixed" ? "indeterminate" : box === "on"}
+      onCheckedChange={onChange}
+      aria-label={label}
+      className="peer grid size-5 shrink-0 place-content-center rounded-[4px] border border-input outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
+    >
+      <CheckboxPrimitive.Indicator className="grid place-content-center">
+        {box === "mixed" ? <MinusIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  )
+}
+
+export { Checkbox, TriStateCheckbox }

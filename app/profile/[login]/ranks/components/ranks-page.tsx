@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import type { FC } from 'react';
 
 import { LayoutLeftColumn } from '../../components/layout-left-column';
-import { ProfileCardsGrid } from '../../components/profile-card';
 import { ProfileRankingSwitcher } from '../../components/profile-ranking-switcher';
 import NotFound from '../../not-found';
 import { buildProfileTabSEO } from '../../seo';
@@ -10,6 +9,7 @@ import { ProfileRankCharts } from './profile-rank-charts';
 import { RankBreakdownTooltip } from './rank-breakdown-tooltip';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { RankCard } from '@/components/rank-card/rank-card';
+import { ProfileCardsGrid } from '@/components/shared/profile-card';
 import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 import type { ShareCard } from '@/lib/profile-share/share-card';
 import type { PageProfileRanksQuery, RankTier } from '@/types/generated/graphql';

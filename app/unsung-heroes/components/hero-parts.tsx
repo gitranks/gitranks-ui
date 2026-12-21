@@ -3,10 +3,16 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { type ArchiveHero, formatCompactCount, formatFullCount, formatMonthYear, heroAnchorOf } from '../archive';
 import { StarOnGitHub } from './star-on-github';
 import { GithubAvatar } from '@/app/components/landing/landing-ui';
 import { Button } from '@/components/ui/button';
+import {
+  type ArchiveHero,
+  formatCompactCount,
+  formatFullCount,
+  formatMonthYear,
+  heroAnchorOf,
+} from '@/lib/unsung-hero/archive';
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import { heroWeekLabel } from '@/lib/unsung-hero/unsung-hero';
 import { cn } from '@/lib/utils';

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 
+import type { QuestionItem } from '@/components/questions-block/questions-block';
+import { buildPackageRankingItemList } from '@/components/ranking-table/ranking-item-list';
+import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import { monthLong } from '@/lib/packages/downloads-month';
 import {
   DEPENDENT_MIN_STARS,
   downloadsMonthText,
@@ -8,11 +12,7 @@ import {
   type PackageRankingOrder,
   packageRankingBasis,
   packageRankingOf,
-} from './package-rankings';
-import type { QuestionItem } from '@/components/questions-block/questions-block';
-import { buildPackageRankingItemList } from '@/components/ranking-table/ranking-item-list';
-import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
-import { monthLong } from '@/lib/packages/downloads-month';
+} from '@/lib/packages/package-rankings';
 import { REGISTRIES, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
 import { clipText } from '@/lib/seo/clip-text';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';

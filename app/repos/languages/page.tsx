@@ -3,11 +3,11 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 
-import { ALL_REPOS_LINK, RepoRankingHeader } from '../components/repo-ranking-header';
 import { RepoLanguageCard } from './components/repo-language-card';
 import { PageGrid } from '@/components/grid/grid';
 import { Header } from '@/components/header/header';
 import { Page } from '@/components/page/page';
+import { ALL_REPOS_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 

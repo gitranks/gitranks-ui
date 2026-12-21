@@ -23,7 +23,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({
 }));
 // A visitor, signed out: the public screen as the route serves it.
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'unauthenticated' }) }));
-vi.mock('@/app/profile/[login]/components/skills-hidden.actions', () => ({ setSkillsHiddenAction: () => {} }));
+vi.mock('@/lib/profile/skills-hidden.actions', () => ({ setSkillsHiddenAction: () => {} }));
 
 const { SkillsScreen } = await import('@/app/profile/[login]/components/skills-screen');
 const { SkillsBlock } = await import('./skills-block');

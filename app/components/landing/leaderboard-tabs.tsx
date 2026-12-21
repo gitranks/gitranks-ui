@@ -6,11 +6,11 @@ import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 
 import { formatFull, GithubAvatar } from './landing-ui';
-import type { RankingKey } from './rank-card.types';
 import { Flag } from '@/components/flag/flag';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { type StarsNotCountedTotal, StarTotalCount } from '@/components/star-count/star-count';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { RankingKey } from '@/lib/rankings/rank-card.types';
 import { cn } from '@/lib/utils';
 
 export type LeaderboardRow = {

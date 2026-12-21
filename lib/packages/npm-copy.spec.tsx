@@ -8,7 +8,6 @@ import { downloadsRanking, packageRankingFacts } from '@/app/packages/__fixtures
 import { PackageRankingFrame, PackageRankingScreen } from '@/app/packages/components/package-ranking-view';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { buildUsedBySEO } from '@/app/repo/[owner]/[name]/tab-seo';
-import { buildUsedBySummary, noDependentsNote, usedByCardLine } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import {
   dependentRows,
   firstPage,
@@ -17,6 +16,7 @@ import {
   onePackage,
   threePackages,
 } from '@/components/dependents/dependents.fixtures';
+import { buildUsedBySummary, noDependentsNote, usedByCardLine } from '@/lib/packages/used-by-summary';
 
 // Every npm string the package pages, the rankings and the Used by tab draw, pinned as they were before the registry
 // table: a change here is a change a visitor sees.

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 
+import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
+import { pageMetadata } from '@/lib/seo/page-metadata';
+import { absoluteUrl } from '@/lib/seo/site';
 import {
   ARCHIVE_TITLE,
   type Archive,
@@ -7,10 +10,7 @@ import {
   archiveDescriptionOf,
   formatCompactCount,
   formatFullCount,
-} from './archive';
-import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
-import { pageMetadata } from '@/lib/seo/page-metadata';
-import { absoluteUrl } from '@/lib/seo/site';
+} from '@/lib/unsung-hero/archive';
 import { heroUsagePhrase } from '@/lib/unsung-hero/hero-usage';
 import { UNSUNG_HEROES_PATH } from '@/lib/unsung-hero/unsung-hero';
 

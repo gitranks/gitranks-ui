@@ -5,9 +5,9 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../../components/repo-language-ranking';
-import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '../../../components/repo-ranking-header';
 import { Header } from '@/components/header/header';
 import { Page } from '@/components/page/page';
+import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { parsePageParam } from '@/utils/parse-page-param';
 import { resolveRepoLanguageName } from '@/utils/resolve-route-names';

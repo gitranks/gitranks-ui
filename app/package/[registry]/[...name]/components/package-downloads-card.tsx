@@ -1,11 +1,11 @@
 import type { FC } from 'react';
 
-import { changeText, type DownloadsPeriod, downloadsPerStar, monthPeriodOf } from '../utils/package-downloads';
 import { Sparkline } from './sparkline';
-import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
-import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
+import { ProfileCard } from '@/components/shared/profile-card';
 import { downloadsNextUpdateText } from '@/lib/packages/downloads-month';
+import { changeText, type DownloadsPeriod, downloadsPerStar, monthPeriodOf } from '@/lib/packages/package-downloads';
 import { REGISTRIES, type RegistryId, registryOf } from '@/lib/packages/registries';
+import { formatCount } from '@/lib/packages/used-by-summary';
 import { cn } from '@/lib/utils';
 import type { PackageDownloadsFieldsFragment } from '@/types/generated/graphql';
 

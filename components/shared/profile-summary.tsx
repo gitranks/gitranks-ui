@@ -1,7 +1,7 @@
 import { type FC, Fragment } from 'react';
 
-import type { SummaryPart } from '../utils/profile-summary';
 import { Link } from '@/components/link/link';
+import type { SummaryPart } from '@/lib/profile/profile-summary';
 
 /**
  * The profile in plain sentences, rendered on the server so that readers without JavaScript get it too.

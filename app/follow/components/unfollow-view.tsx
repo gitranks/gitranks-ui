@@ -1,4 +1,4 @@
-import { LinkCard, LinkHead, LinkTroubleCard, PackageName } from './link-page';
+import { LinkCard, LinkHead, LinkTroubleCard, PackageName } from '@/components/shared/link-page';
 import { Button } from '@/components/ui/button';
 import { packageLabelOf, type UnfollowState } from '@/lib/link-token/follow-pages';
 

@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { FaTelegramPlane, FaWhatsapp } from 'react-icons/fa';
 
-import { ProfileCard, ProfileCardHeader } from './profile-card';
+import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import { Button } from '@/components/ui/button';
 import { TELEGRAM_BOT_URL, WHATSAPP_BOT_URL } from '@/lib/app-consts';
 

@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { MoreLink } from '@/app/profile/[login]/components/profile-card';
+import { MoreLink } from '@/components/shared/profile-card';
 
 type RepoRankingHeaderProps = {
   title: string;

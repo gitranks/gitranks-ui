@@ -1,6 +1,10 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 
+import { Figure, HeroThisWeek, PastHeroRow } from './hero-parts';
+import { Header } from '@/components/header/header';
+import { JsonLd } from '@/components/json-ld/json-ld';
+import { Button } from '@/components/ui/button';
 import {
   ARCHIVE_LEAD,
   ARCHIVE_PICK_NOTE,
@@ -10,11 +14,7 @@ import {
   formatCompactCount,
   formatFullCount,
   monthlyOfWeekly,
-} from '../archive';
-import { Figure, HeroThisWeek, PastHeroRow } from './hero-parts';
-import { Header } from '@/components/header/header';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Button } from '@/components/ui/button';
+} from '@/lib/unsung-hero/archive';
 import { UNSUNG_HERO_APPLY_PATH } from '@/lib/unsung-hero/unsung-hero';
 
 /** What the archive says while it cannot be read. */

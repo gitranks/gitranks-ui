@@ -5,7 +5,6 @@ import { type FC, useMemo } from 'react';
 
 import { orgPulseLoaders } from './org-pulse-loaders';
 import { OrgPulseSharedGraph, type OrgPulseSharedOrgRow } from './org-pulse-shared-graph';
-import { ProfileCardContent, ProfileCardsGrid } from '@/app/profile/[login]/components/profile-card';
 import { avatarSrc, formatShare, plural } from '@/components/pulse/pulse.utils';
 import {
   PulseCodeSection,
@@ -15,6 +14,7 @@ import {
 } from '@/components/pulse/pulse-sections';
 import { PulseSeriesProvider } from '@/components/pulse/pulse-series-provider';
 import { useHydrated } from '@/components/pulse/use-hydrated';
+import { ProfileCardContent, ProfileCardsGrid } from '@/components/shared/profile-card';
 import type { PageOrgQuery } from '@/types/generated/graphql';
 
 export type OrgPulseFactsData = NonNullable<NonNullable<PageOrgQuery['organization']>['pulse']>;

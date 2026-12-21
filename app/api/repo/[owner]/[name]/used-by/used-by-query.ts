@@ -1,4 +1,4 @@
-import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
+import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import {
   canonicalNameOf,
   DEFAULT_REGISTRY,

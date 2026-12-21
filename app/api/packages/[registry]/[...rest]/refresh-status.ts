@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { PackageRefreshStatus } from '@/app/package/[registry]/[...name]/utils/package-refresh.types';
+import type { PackageRefreshStatus } from '@/lib/packages/package-refresh.types';
 import type { RegistryId } from '@/lib/packages/registries';
 import { signedFetch } from '@/lib/signed-fetch';
 

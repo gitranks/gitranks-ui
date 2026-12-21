@@ -12,7 +12,7 @@ import {
   WHO_BUILDS_IT_MIN_STARS,
 } from '../utils/who-builds-it';
 import { TIER_BG, TierAvatar } from './tier-avatar';
-import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
+import { ProfileCard } from '@/components/shared/profile-card';
 import { tierLabel } from '@/components/tier-chip/tier-chip';
 import { cn } from '@/lib/utils';
 import type { PageRepoQuery } from '@/types/generated/graphql';

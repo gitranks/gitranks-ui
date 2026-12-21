@@ -16,7 +16,7 @@ import {
 } from '../utils/stars-best';
 import { tierCountText } from '../utils/who-builds-it';
 import { TIER_BG, TierAvatar } from './tier-avatar';
-import { Eyebrow, ProfileCard } from '@/app/profile/[login]/components/profile-card';
+import { Eyebrow, ProfileCard } from '@/components/shared/profile-card';
 import { tierLabel, tierStrongTextClass, tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';

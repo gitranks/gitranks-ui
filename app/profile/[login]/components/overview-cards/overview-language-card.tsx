@@ -1,9 +1,9 @@
 import { InfoIcon } from 'lucide-react';
 import type { FC } from 'react';
 
-import { MoreLink, ProfileCard, ProfileCardHeader } from '../profile-card';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import BarChartLanguages from '@/components/chart-languages/bar-chart-languages';
+import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 
 type ProfileLanguageCardProps = {

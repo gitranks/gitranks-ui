@@ -20,7 +20,7 @@ vi.mock('@/lib/workspace/issue-actions', () => issues);
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
 
 const { ContributeIssueList } = await import('./issue-list');
-const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
+const { issue } = await import('@/lib/workspace/__fixtures__/contribute-overview');
 const { looksToday, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

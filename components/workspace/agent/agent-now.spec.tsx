@@ -13,7 +13,10 @@ vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadScheduleCounts: vi.fn() }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn(), loadScheduleCounts: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/learn/actions', () => ({}));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));
@@ -24,9 +27,9 @@ vi.mock('@/lib/learn/learn.data', () => ({}));
 
 const { AgentScreen } = await import('./agent-screen');
 const { LevelScreen } = await import('@/app/(workspace)/my/agent/components/agent-pages');
-const { agentTabViews, mcpToken, NOW } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { previewPageOf } = await import('@/lib/contribute/__fixtures__/runs');
-const { activityOf, READY, runOf, WORKING } = await import('@/lib/contribute/__fixtures__/agent-runs');
+const { agentTabViews, mcpToken, NOW } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { previewPageOf } = await import('@/lib/workspace/__fixtures__/runs');
+const { activityOf, READY, runOf, WORKING } = await import('@/lib/workspace/__fixtures__/agent-runs');
 const { levelSummaryOf } = await import('@/lib/workspace/settings-summary');
 
 import type { ComponentProps } from 'react';

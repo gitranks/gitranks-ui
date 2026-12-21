@@ -3,9 +3,9 @@ import { type ReactNode, Suspense } from 'react';
 
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
-import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /**
  * The gate of the pages under `/my`, the workspace's and the player's. The proxy lets a visitor without a session

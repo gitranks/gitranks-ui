@@ -2,19 +2,16 @@ import { type ContributeTabData, ContributeTabScreen } from './contribute-tab';
 import { loadContributeTab, loadIssues } from '@/lib/contribute/contribute.data';
 import { homeBoxesReadOf } from '@/lib/contribute/home-read';
 import { skillsPath } from '@/lib/skills/paths';
+import { loadAttempts } from '@/lib/workspace/attempt.data';
 import { withBlockedWalkthroughs } from '@/lib/workspace/blocked-walkthrough';
-import {
-  loadAttempts,
-  loadContributeActivity,
-  loadContributeSet,
-  loadFairUseNotices,
-  loadScheduleCounts,
-} from '@/lib/workspace/contribute.data';
 import { isSuspended } from '@/lib/workspace/contribute-state';
+import { loadFairUseNotices } from '@/lib/workspace/fair-use.data';
 import { hasAnyAttempt } from '@/lib/workspace/getting-in';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
+import { loadContributeActivity, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { loadBlockedWalkthroughs, loadPullRequestListWithMerged } from '@/lib/workspace/pull-request.data';
 import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request-page.types';
+import { loadContributeSet } from '@/lib/workspace/settings.data';
 
 /** The list of pull requests, with the walkthroughs that wait for another pass marked when one needs the person. */
 async function loadHomeList(): Promise<PullRequestListWithMerged | undefined> {

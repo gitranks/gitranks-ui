@@ -14,16 +14,17 @@ const reads = vi.hoisted(() => ({
   loadContributeActivity: vi.fn(async () => null),
   loadRuns: vi.fn(),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => ({
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => ({
   loadContribute: reads.loadContribute,
   loadContributeActivity: reads.loadContributeActivity,
 }));
 vi.mock('@/lib/workspace/runs.data', () => ({ loadRuns: reads.loadRuns }));
 
 const { RunsScreen, RunsView } = await import('./runs-view');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { activityOf, WORKING } = await import('@/lib/contribute/__fixtures__/agent-runs');
-const { learnerPageOf, pageOf } = await import('@/lib/contribute/__fixtures__/runs');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { activityOf, WORKING } = await import('@/lib/workspace/__fixtures__/agent-runs');
+const { learnerPageOf, pageOf } = await import('@/lib/workspace/__fixtures__/runs');
 const { RUNS_PAGE_MAX, runsHref, runsPageOf, runsQueryOf } = await import('@/lib/workspace/runs');
 
 const NOW = new Date('2026-10-31T23:20:00.000Z');

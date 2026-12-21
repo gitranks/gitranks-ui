@@ -22,8 +22,8 @@ export const isPackagesUnavailable = (error: unknown) =>
   error instanceof Error && error.message.includes(`"code":"${PACKAGES_UNAVAILABLE_CODE}"`);
 
 /**
- * `next build` renders one repository's tabs ahead of time; it asks the API nothing about packages, and that render is
- * kept for minutes like any other render without package data.
+ * `next build` renders one repository's tabs, only so that the route has no fallback shell. It asks the API nothing about
+ * packages: that render is never served (`lib/cache/page-cache-handler.cjs`).
  */
 const isBuild = () => process.env.NEXT_PHASE === 'phase-production-build';
 

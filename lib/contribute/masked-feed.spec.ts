@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { issue } from './__fixtures__/contribute-overview';
 import { keyedIssueOf, keyedPageOf, nodeIdsOf } from './masked-feed';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 import type { ContributeIssueAnswer } from '@/lib/workspace/contribute.types';
 

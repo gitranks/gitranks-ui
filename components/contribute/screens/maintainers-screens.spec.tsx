@@ -14,10 +14,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/my/pull-requests/driftwood-js/driftwood/871',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadAttempt: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
 
 const { MaintainersScreen } = await import('./maintainers-view');
 const { MaintainersFoot, PrStrip } = await import('./maintainers/foot');
@@ -27,6 +25,8 @@ const { PrFeedbackScreen } = await import('./pr-feedback-view');
 const { HelpedSent } = await import('./pr-feedback/helped-sent');
 const { ReportSent } = await import('./pr-feedback/report-sent');
 
+import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
+import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
 import {
   allLiveFacts,
   maintainerFacts,
@@ -34,9 +34,7 @@ import {
   prCard,
   prReportSent,
   prViewer,
-} from '@/lib/contribute/__fixtures__/maintainers';
-import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
-import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
+} from '@/lib/workspace/__fixtures__/maintainers';
 import type {
   ContributeMaintainerFacts,
   ContributeOptOutResult,

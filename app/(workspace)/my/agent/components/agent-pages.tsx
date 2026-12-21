@@ -13,19 +13,16 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsPageHead } from '@/components/workspace/settings-rows';
-import {
-  loadContribute,
-  loadContributeSetupState,
-  loadProfileLanguages,
-  loadScheduleCounts,
-} from '@/lib/workspace/contribute.data';
 import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, contributeNoticesOf, isOwnAgentOnly, settingsOf } from '@/lib/workspace/contribute-state';
 import { signsOf, signTargetOf } from '@/lib/workspace/gate';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { KEY_SAVED_PARAM, SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadProfileLanguages } from '@/lib/workspace/settings.data';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** The Agent tab's own pages: Save goes back to it. */
 const BACK_TO_AGENT = { href: WORKSPACE_PATHS.agent, label: 'the Agent tab' };

@@ -17,9 +17,9 @@ import { Pagination } from '@/components/workspace/pagination';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { ShowMore } from '@/components/workspace/show-more';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf } from '@/lib/contribute/__fixtures__/agent-runs';
-import { mcpToken, NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
-import { pageOf } from '@/lib/contribute/__fixtures__/runs';
+import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import { pageOf } from '@/lib/workspace/__fixtures__/runs';
 import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 import { runsQueryOf } from '@/lib/workspace/runs';
 

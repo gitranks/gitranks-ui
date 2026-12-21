@@ -20,6 +20,7 @@ import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import type { LearnPicked } from '@/lib/course-kit/learn-question';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import {
   deeperOf,
   depthLineOf,
@@ -37,7 +38,7 @@ import {
   storedAnswerOf,
   storedLanguageOf,
 } from '@/lib/learn/lesson-page';
-import { LEARN_HOME_PATH, learnFactPath } from '@/lib/learn/paths';
+import { learnFactPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay, type LessonReal } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';

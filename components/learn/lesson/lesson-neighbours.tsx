@@ -6,8 +6,8 @@ import Link from 'next/link';
 import { use } from 'react';
 
 import { LessonSettingContext } from '@/components/course-kit/player/lesson-setting';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { isFirstOfGroup, isLastOfGroup, type LearnLesson, type LessonPlace } from '@/lib/learn/lesson-page';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 const CARD = 'flex flex-col gap-1 rounded-xl border bg-card p-4 hover:bg-accent';

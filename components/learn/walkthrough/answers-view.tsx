@@ -22,8 +22,8 @@ import { Button } from '@/components/ui/button';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
+import { learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import { learnFixMinePath } from '@/lib/learn/mine-paths';
-import { learnFixWalkthroughPath } from '@/lib/learn/paths';
 import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
 import type {
   FixMine,

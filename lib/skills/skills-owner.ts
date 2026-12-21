@@ -3,7 +3,8 @@ import type { Route } from 'next';
 import type { SkillsMine, SkillsNumbers, SkillsState } from './skills.types';
 import { countOf } from './skills-figures';
 import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH } from '@/lib/build/paths';
-import { LEARN_HOME_PATH, LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
+import { LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { LearnFixMade } from '@/lib/workspace/pull-request-page.types';
 

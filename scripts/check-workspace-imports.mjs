@@ -1,8 +1,13 @@
 // Contribute and Learn share one workspace. What both sides use lives in `lib/workspace/` and `components/workspace/`;
-// what one side alone uses lives in its own folders. This check keeps the two sides from importing each other:
+// what one side alone uses lives in its own folders. The player and question code Learn, Build, Interviews and Skills
+// share is `lib/course-kit/` and `components/course-kit/`: site-wide, it imports no product. This check keeps the sides
+// from importing each other:
 //
 // | Folder                                  | May import (besides the site-wide modules, which every folder may)      |
 // | --------------------------------------- | ----------------------------------------------------------------------- |
+// | lib/course-kit/ (site-wide: any folder  | itself                                                                  |
+// |   may import it)                        |                                                                         |
+// | components/course-kit/ (site-wide too)  | itself, lib/course-kit/                                                 |
 // | lib/workspace/                          | itself                                                                  |
 // | lib/contribute/, lib/learn/             | itself, lib/workspace/                                                  |
 // | components/workspace/                   | itself, lib/workspace/; its pull-request/ folder also lib/learn/        |
@@ -107,6 +112,8 @@ export function zoneOf(path) {
   if (path.startsWith('lib/skills/')) return 'lib/skills';
   if (path.startsWith('components/skills/')) return 'components/skills';
   if (path.startsWith('app/profile/[login]/skills/')) return 'app/skills';
+  if (path.startsWith('lib/course-kit/')) return 'lib/course-kit';
+  if (path.startsWith('components/course-kit/')) return 'components/course-kit';
   if (path.startsWith('lib/workspace/')) return 'lib/workspace';
   if (path.startsWith('lib/auth/')) return 'lib/auth';
   if (path.startsWith('lib/contribute/')) return 'lib/contribute';
@@ -130,6 +137,8 @@ export function zoneOf(path) {
 }
 
 const MAY_IMPORT = {
+  'lib/course-kit': ['lib/course-kit'],
+  'components/course-kit': ['components/course-kit', 'lib/course-kit'],
   'lib/workspace': ['lib/workspace'],
   'lib/skills': ['lib/skills', 'lib/learn', 'lib/build', 'lib/workspace'],
   'components/skills': [
@@ -199,6 +208,9 @@ const MAY_NOT_IMPORT = {
   'app/skills': ['lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
 };
 
+/** The site-wide folders whose own imports are checked: any folder may import them. */
+const SITE_WIDE = new Set(['lib/auth', 'lib/course-kit', 'components/course-kit']);
+
 /** The folders of Skills, which read Learn but never change a learner's data. */
 const SKILLS_ZONES = new Set(['lib/skills', 'components/skills', 'app/skills']);
 
@@ -226,8 +238,8 @@ export function crosses(from, to, isServerAction = () => false, typeOnly = false
   const a = zoneOf(from);
   const b = zoneOf(to);
   if (SKILLS_ZONES.has(a) && (isLearnAction(to) || isServerAction(to))) return true;
-  // Site-wide modules: every folder may import them. `lib/auth/` is one, with its own imports checked.
-  if (!a || !b || b === 'lib/auth') return false;
+  // Site-wide modules: every folder may import them.
+  if (!a || !b || SITE_WIDE.has(b)) return false;
   if (typeOnly && TYPES_ONLY[a]?.includes(b)) return false;
   if (MAY_IMPORT[a]) return !MAY_IMPORT[a].includes(b);
   return (MAY_NOT_IMPORT[a] ?? []).includes(b);

@@ -25,8 +25,9 @@ import {
   outcomePillOf,
   startWordsOf,
 } from '@/lib/learn/check';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import { coursePath, LEARN_HOME_PATH } from '@/lib/learn/paths';
+import { coursePath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /*

@@ -16,11 +16,12 @@ import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { type LandingViewer, type TryLesson, tryLanguagesLineOf } from '@/lib/learn/landing';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { isRightAnswer, type LearnLessonMine, storedAnswerOf } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction } from '@/lib/learn/lesson-page.actions';
 import { learnLessonMinePath } from '@/lib/learn/mine-paths';
 import { shortDayWords } from '@/lib/learn/my-progress';
-import { coursePath, LEARN_HOME_PATH, LEARN_SETUP_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { coursePath, LEARN_SETUP_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 

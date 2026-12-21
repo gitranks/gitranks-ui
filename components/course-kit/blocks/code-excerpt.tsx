@@ -1,4 +1,4 @@
-import { LINE_CLASSES } from '@/components/workspace/diff-viewer';
+import { LINE_CLASSES } from '@/components/shared/diff-lines';
 import { cn } from '@/lib/utils';
 
 /** Lines only in one side of a before-and-after: the before side's take the diff's removed tint, the after's its added. */

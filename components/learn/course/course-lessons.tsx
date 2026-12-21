@@ -32,8 +32,8 @@ import {
   SQUARE_WORDS,
   squareLabelOf,
 } from '@/lib/learn/course-squares';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnCourseGroup, LearnGroupLesson } from '@/lib/learn/lesson-page';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /*

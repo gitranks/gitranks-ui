@@ -1,3 +1,4 @@
+import { learnLessonPath } from './learn-links';
 import {
   bodyPartsOf,
   checkedDateOf,
@@ -7,7 +8,7 @@ import {
   type LearnLessonLink,
   visualsOf,
 } from './lesson-page';
-import { learnLessonMarkdownPath, learnLessonPath } from './paths';
+import { learnLessonMarkdownPath } from './paths';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from './project-course';
 import { courseHrefOf } from './project-paths';
 import {

@@ -81,11 +81,11 @@ describe('the workspace import rule', () => {
       expect(crosses('app/(workspace)/my/settings/page.tsx', own)).toBe(true);
     }
     for (const shared of [
-      'components/workspace/player/player-strip',
-      'components/workspace/player/use-player',
-      'components/workspace/blocks/visual-block',
+      'components/course-kit/player/player-strip',
+      'components/course-kit/player/use-player',
+      'components/course-kit/blocks/visual-block',
       'components/workspace/timeline-rail',
-      'lib/workspace/player',
+      'lib/course-kit/player',
       'components/header/header',
       'components/ui/button',
     ]) {
@@ -99,8 +99,8 @@ describe('the workspace import rule', () => {
 
   it("lets both products use the player's frame, the block renderer and the timeline's rail from the shared folder", () => {
     for (const shared of [
-      'components/workspace/player/player-strip',
-      'components/workspace/blocks/visual-block',
+      'components/course-kit/player/player-strip',
+      'components/course-kit/blocks/visual-block',
       'components/workspace/timeline-rail',
     ]) {
       expect(crosses('components/learn/review/review-parts.tsx', shared)).toBe(false);
@@ -108,16 +108,38 @@ describe('the workspace import rule', () => {
       expect(crosses('app/(learn)/learn/fixes/page.tsx', shared)).toBe(false);
     }
     for (const file of [
-      'components/workspace/player/player-strip.tsx',
-      'components/workspace/player/use-player.ts',
-      'components/workspace/blocks/visual-block.tsx',
-      'components/workspace/blocks/lesson-block.tsx',
-      'components/workspace/blocks/rich-text.tsx',
+      'components/course-kit/player/player-strip.tsx',
+      'components/course-kit/player/use-player.ts',
+      'components/course-kit/blocks/visual-block.tsx',
+      'components/course-kit/blocks/lesson-block.tsx',
+      'components/course-kit/blocks/rich-text.tsx',
       'components/workspace/timeline-rail.tsx',
-      'lib/workspace/player.ts',
-      'lib/workspace/blocks/learn-visual.ts',
+      'lib/course-kit/player.ts',
+      'lib/course-kit/blocks/learn-visual.ts',
     ]) {
       expect(crossingsOf(file, readFileSync(file, 'utf8'))).toEqual([]);
+    }
+  });
+
+  it('lets every product import the course kernel, which imports none of them', () => {
+    for (const file of [
+      'lib/learn/check.ts',
+      'lib/build/test.ts',
+      'lib/interviews/plan.ts',
+      'lib/workspace/paths.ts',
+    ]) {
+      expect(crosses(file, 'lib/course-kit/learn-question')).toBe(false);
+    }
+    expect(crosses('components/build/test/test-parts.tsx', 'components/course-kit/question/answer-part')).toBe(false);
+    expect(crosses('components/course-kit/question/answer-part.tsx', 'lib/course-kit/learn-question')).toBe(false);
+    for (const product of [
+      'lib/workspace/paths',
+      'lib/learn/paths',
+      'lib/build/paths',
+      'components/workspace/primitives',
+    ]) {
+      expect(crosses('lib/course-kit/player.ts', product)).toBe(true);
+      expect(crosses('components/course-kit/player/use-player.ts', product)).toBe(true);
     }
   });
 

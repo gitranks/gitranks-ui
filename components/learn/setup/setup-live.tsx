@@ -13,9 +13,9 @@ import { hasSessionHint } from '@/lib/auth/session-hint';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { keptAnswerFor, readKeptAnswer } from '@/lib/learn/kept-answer';
 import type { LearnActionResult } from '@/lib/learn/learn-action';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_SETUP_MINE_PATH } from '@/lib/learn/mine-paths';
 import { lessonSlugOfBack, onboardingLineOf, onboardingSaveOf, onboardingTicksOf } from '@/lib/learn/onboarding';
-import { LEARN_HOME_PATH } from '@/lib/learn/paths';
 import {
   type LearnSetupRead,
   missingOf,

@@ -15,7 +15,8 @@ import {
 import { fixesLineOf, fixLessonOf, fixLinksOf, fixStateWordsOf, MADE_WORDS, namesProduct } from './skills-fixes';
 import { BUILD_HOME_PATH } from '@/lib/build/paths';
 import { MARK_WORDS } from '@/lib/build/project-card';
-import { coursePath, LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
+import { coursePath } from '@/lib/learn/paths';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';

@@ -3,7 +3,7 @@
 import { Action, Box } from './learn-home-box';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
 import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
-import { LEARN_ISSUES_PATH } from '@/lib/learn/paths';
+import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import {
   fixBoxIssuesLineOf,
   fixBoxWordsOf,

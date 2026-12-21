@@ -29,8 +29,9 @@ import {
 } from '@/lib/learn/courses-interviews';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
-import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /** Everything the list of all courses draws from: plain data, the same for everyone but the learner's side. */

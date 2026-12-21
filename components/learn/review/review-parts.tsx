@@ -10,8 +10,9 @@ import type { LearnAnswer } from '@/components/course-kit/question/use-learn-ans
 import { reviewPlace } from '@/components/learn/player/places';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import { coursePath, LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { coursePath } from '@/lib/learn/paths';
 import {
   type LearnReviewAnswered,
   nothingDueOf,

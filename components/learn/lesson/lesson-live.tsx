@@ -17,6 +17,7 @@ import {
   readKeptAnswer,
   writeKeptAnswer,
 } from '@/lib/learn/kept-answer';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { learnSignFrom } from '@/lib/learn/learn-sign';
 import {
   isLastOfGroup,
@@ -31,7 +32,6 @@ import {
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
 import type { LearnCourseLessonMine } from '@/lib/learn/lesson-page.documents';
 import { learnCourseMinePath, learnLessonRealMinePath, learnLessonSidePath } from '@/lib/learn/mine-paths';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';

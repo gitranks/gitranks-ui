@@ -6,6 +6,7 @@ import { ShareButton } from '@/components/share/share-button';
 import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { countWords } from '@/lib/learn/course';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import {
   FIXED_ISSUES_PATH,
   fixesLineOf,
@@ -29,7 +30,6 @@ import {
   readersWordsOf,
   walkthroughsLineOf,
 } from '@/lib/learn/my-progress-fixes';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /*

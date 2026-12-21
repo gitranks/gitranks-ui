@@ -2,13 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { octocatAnswers, walkthrough, walkthroughParts } from './__fixtures__/walkthrough';
 import { fixRefOf } from './fix-ref';
+import { learnFixAnswersPath, learnFixWalkthroughPath } from './learn-links';
 import { learnFixMinePath } from './mine-paths';
-import {
-  learnFixAnswersByAttemptPath,
-  learnFixAnswersPath,
-  learnFixRemovedPath,
-  learnFixWalkthroughPath,
-} from './paths';
+import { learnFixAnswersByAttemptPath, learnFixRemovedPath } from './paths';
 import { isLearnFixRemovedPath, learnFixByAttemptOf, learnFixRouteOf } from './route-parsers';
 import { learnAnswersMetadata, learnWalkthroughJsonLd, learnWalkthroughMetadata } from './seo/walkthrough';
 import { answeredDateOf, rightWhyOf, triesSummaryOf, triesWordsOf } from './walkthrough-answers';

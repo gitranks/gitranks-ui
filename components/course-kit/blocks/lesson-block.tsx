@@ -6,7 +6,7 @@ import { CompareBlock } from './compare-block';
 import { Diagram } from './diagram';
 import { RichText } from './rich-text';
 import { SequenceDiagram } from './sequence-diagram';
-import { Counts, LINE_CLASSES } from '@/components/workspace/diff-viewer';
+import { Counts, LINE_CLASSES } from '@/components/shared/diff-lines';
 import type { LessonBlock as Block, LessonDiffLineKind } from '@/lib/course-kit/blocks/block.types';
 import type { PatchLineKind } from '@/lib/text/patch';
 import { cn } from '@/lib/utils';

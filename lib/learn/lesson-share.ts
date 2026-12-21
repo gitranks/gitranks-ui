@@ -1,4 +1,5 @@
-import { type LearnAddress, learnAddressGateFrom } from './address-gate';
+import type { LearnAddress } from './address.types';
+import { learnAddressGateFrom } from './address-gate';
 import type { LearnLesson } from './lesson-page';
 import { isContentSlug } from './route-parsers';
 

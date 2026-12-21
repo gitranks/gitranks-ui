@@ -13,7 +13,6 @@ import {
 } from './my-progress.documents';
 import {
   dayFixesOf,
-  type LearnDayFixes,
   type MyFixRow,
   type MyWalkthroughRow,
   myFixesOf,
@@ -21,6 +20,7 @@ import {
   type NoFixEnd,
   withDayFixes,
 } from './my-progress-fixes';
+import type { LearnDayFixes } from './my-progress-fixes.types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { readFaultOf } from '@/lib/graphql/read-fault';
 import { ContributeEmailSettingsDocument } from '@/lib/workspace/contribute.documents';

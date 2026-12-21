@@ -1,25 +1,25 @@
 import type { ContributeActionResult } from './errors';
-import type { ConnectedAgents } from './issue-row';
 import { BAN_TEXT } from './masked-issue';
 import type { IssueLooked, IssueLooksToday, IssueOutReason } from './masked-issue.types';
 
-/**
- * The "⋯" on a Contribute row, the one control a row has: what it offers for an issue shown in full (Start, Fix it and
- * teach me, Skip) and for a hidden one (See the full issue, Skip), the reasons Skip opens, and what a press made before
- * a start answers.
- */
+/** The agents connected now, as the workspace's gate reads them. */
+export type ConnectedAgents = { hosted: boolean; own: boolean };
 
 /** A reason in Skip's submenu; `null` is "Just skip it", a skip with none. */
 export type RowSkipReason = { reason: IssueOutReason; text: string };
 
 /** The submenu's heading. */
 export const SKIP_HEADING = 'Why skip it?';
+
 /** The submenu's last entry: a skip with no reason. */
 export const JUST_SKIP = 'Just skip it';
+
 /** A skipped row, in its place. */
 export const SKIPPED_ROW_LINE = 'Skipped. It will not be shown to you again.';
+
 /** A skip that did not go through: the row comes back with this line. */
 export const SKIP_FAILED_LINE = 'The issue was not skipped. Try again in a minute.';
+
 /** A skip refused while a start of the person's own is on its way. */
 export const SKIP_STARTING_LINE = 'The issue was not skipped: your start of it is on its way.';
 

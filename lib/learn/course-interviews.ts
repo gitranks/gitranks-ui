@@ -1,7 +1,7 @@
 import { lessonsWords } from './course';
 import type { LearnCourse } from './course.types';
 import type { CourseBoxes } from './course-boxes';
-import type { CoursesCompany } from './courses-interviews';
+import type { CoursesCompany } from './courses-interviews.types';
 
 /*
  * What a course's page and its lessons show of Interviews, as Learn reads it: the companies whose interview plans use

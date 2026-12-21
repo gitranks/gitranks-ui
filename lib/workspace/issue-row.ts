@@ -1,9 +1,11 @@
 import type { Route } from 'next';
 
-import type { ContributeIssue, ContributeIssueRepoRules, ContributeIssueSize } from './contribute.types';
+import type { ContributeIssue, ContributeIssueRepoRules } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from './format';
+import type { ConnectedAgents } from './issue-row-menu';
 import { SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
+import type { ContributeIssueSize } from './issue-size.types';
 import type { MaskedIssue } from './masked-issue.types';
 import { startPath } from './paths';
 
@@ -62,9 +64,6 @@ export const sizeTextOf = (size: ContributeIssueSize | null) => (size ? `Size ${
 
 /** The one GitHub label shown: a beginner-friendly one where there is one, else the first. */
 export const labelOf = (labels: readonly string[]) => labels.find((label) => GOOD_FIRST_LABEL.test(label)) ?? labels[0];
-
-/** The agents connected now, as the workspace's gate reads them. */
-export type ConnectedAgents = { hosted: boolean; own: boolean };
 
 /**
  * What a row's Start is:

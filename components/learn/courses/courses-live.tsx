@@ -6,7 +6,7 @@ import { CoursesView } from './courses-view';
 import { useCoursesInterviews } from '@/components/interviews/learn-gate/courses-gate';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
-import type { CoursesInterviews } from '@/lib/learn/courses-interviews';
+import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
 import { LEARN_COURSES_MINE_PATH, learnCourseDepthsPath } from '@/lib/learn/mine-paths';
 

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { IssuesEmail } from '@/components/learn/issues/issues-parts';
-import { type IssuesLayer, IssuesScreen } from '@/components/learn/issues/issues-screen';
+import { IssuesScreen } from '@/components/learn/issues/issues-screen';
+import type { IssuesLayer } from '@/components/learn/issues/issues-screen.types';
 import {
   issuesNames,
   learnFixes,

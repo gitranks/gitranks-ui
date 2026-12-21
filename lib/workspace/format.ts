@@ -5,11 +5,11 @@ import type {
   ContributeComingSoonProvider,
   ContributeEffort,
   ContributeIssueKind,
-  ContributeIssueSize,
   ContributeLanguage,
   ContributeModel,
   ContributePace,
 } from './contribute.types';
+import type { ContributeIssueSize } from './issue-size.types';
 
 export const LANGUAGES: Record<ContributeLanguage, string> = {
   JS_TS: 'JavaScript / TypeScript',

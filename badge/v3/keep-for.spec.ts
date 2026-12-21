@@ -6,7 +6,7 @@ const cacheLife = vi.fn();
 vi.mock('next/cache', () => ({ cacheLife, cacheTag: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect: vi.fn() }));
 
-const { keepFor } = await import('./load');
+const { keepFor } = await import('./load-parts');
 const { orgBig, repoBig, repoMid, userMid } = await import('./fixtures');
 
 beforeEach(() => cacheLife.mockReset());

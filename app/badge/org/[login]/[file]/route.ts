@@ -1,6 +1,8 @@
 import type { NextRequest } from 'next/server';
 
-import { loadBadgeOrg, loadBadgeRepo, loadBadgeUser } from '@/badge/v3/load';
+import { loadBadgeOrg } from '@/badge/v3/load-org';
+import { loadBadgeRepo } from '@/badge/v3/load-repo';
+import { loadBadgeUser } from '@/badge/v3/load-user';
 import { getBadgeResponse, parseEntityRef } from '@/badge/v3/route';
 
 export async function GET(req: NextRequest, { params }: RouteContext<'/badge/org/[login]/[file]'>) {

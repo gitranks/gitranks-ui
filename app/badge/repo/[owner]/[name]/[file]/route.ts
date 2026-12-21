@@ -1,7 +1,9 @@
 import { after, type NextRequest } from 'next/server';
 
 import { badgeSeenReporterFor } from '@/badge/badge-seen-reporter';
-import { loadBadgeOrg, loadBadgeRepo, loadBadgeUser } from '@/badge/v3/load';
+import { loadBadgeOrg } from '@/badge/v3/load-org';
+import { loadBadgeRepo } from '@/badge/v3/load-repo';
+import { loadBadgeUser } from '@/badge/v3/load-user';
 import { getBadgeResponse, parseEntityRef } from '@/badge/v3/route';
 
 /** After the response, never in its way; the reporter is server-only and swallows its own errors. */

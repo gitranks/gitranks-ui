@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { nebulaOrg } from './__fixtures__/org';
 import OrgPage from './page';
-import { loadBadgeOrgCard } from '@/badge/v3/load';
+import { loadBadgeOrgCard } from '@/badge/v3/load-org';
 import { fetchOrg } from '@/graphql/helpers/fetch-org';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
 import { loadLearnEntityCard } from '@/lib/learn/entity-card.data';
@@ -11,7 +11,7 @@ import { loadLearnEntityCard } from '@/lib/learn/entity-card.data';
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock('next/navigation', () => ({ notFound: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-org', () => ({ fetchOrg: vi.fn() }));
-vi.mock('@/badge/v3/load', () => ({ loadBadgeOrgCard: vi.fn() }));
+vi.mock('@/badge/v3/load-org', () => ({ loadBadgeOrgCard: vi.fn() }));
 vi.mock('@/lib/learn/entity-card.data', () => ({ loadLearnEntityCard: vi.fn() }));
 
 const ORG = nebulaOrg;

@@ -9,12 +9,10 @@ const { loadBadgePackage, after } = vi.hoisted(() => ({
   after: vi.fn(),
 }));
 
-vi.mock('@/badge/v3/load', () => ({
-  loadBadgeUser: vi.fn(),
-  loadBadgeOrg: vi.fn(),
-  loadBadgeRepo: vi.fn(),
-  loadBadgePackage,
-}));
+vi.mock('@/badge/v3/load-user', () => ({ loadBadgeUser: vi.fn() }));
+vi.mock('@/badge/v3/load-org', () => ({ loadBadgeOrg: vi.fn() }));
+vi.mock('@/badge/v3/load-repo', () => ({ loadBadgeRepo: vi.fn() }));
+vi.mock('@/badge/v3/load-package', () => ({ loadBadgePackage }));
 vi.mock('@/badge/v3/avatars', () => ({
   fetchAvatar: async () => null,
   fetchAvatars: async (urls: unknown[]) => urls.map(() => null),

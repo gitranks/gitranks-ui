@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { toOrgFacts, toRankGoal, toRepoFacts, toUserFacts } from './load';
+import { toOrgFacts } from './load-org';
+import { toRankGoal } from './load-parts';
+import { toRepoFacts } from './load-repo';
+import { toUserFacts } from './load-user';
 import {
   type BadgeOrgQuery,
   type BadgeRepoQuery,

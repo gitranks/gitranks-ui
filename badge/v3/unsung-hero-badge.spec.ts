@@ -4,7 +4,7 @@ import { availabilityOf, availableBadges, badgesOf, findBadge } from './catalogu
 import type { RepoFacts } from './facts';
 import { getEntityFactsResponse } from './facts-route';
 import { NOW, repoMid } from './fixtures';
-import { loadBadgeRepo, toRepoUnsungHero } from './load';
+import { loadBadgeRepo, toRepoUnsungHero } from './load-repo';
 import { resolveParams } from './params';
 import { BADGE_CACHE_HEADERS, type BadgeLoaders, getBadgeResponse, parseEntityRef } from './route';
 import { notYetShield, shieldContent } from './shields';

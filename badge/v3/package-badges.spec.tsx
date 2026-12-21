@@ -7,7 +7,7 @@ import { getEntityFactsResponse } from './facts-route';
 import { NOW, packageBig, packageNew, packagePypi, packageUnread } from './fixtures';
 import { formatCount } from './format';
 import { badgeImagePath, socialCardPath } from './links';
-import { toPackageFacts } from './load';
+import { toPackageFacts } from './load-package';
 import { resolveParams } from './params';
 import { promotedBadges } from './promotion';
 import { renderBadge } from './render';

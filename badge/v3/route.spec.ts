@@ -11,7 +11,9 @@ const loaders = {
   repo: vi.fn<BadgeLoaders['repo']>(),
 };
 
-vi.mock('./load', () => ({ loadBadgeUser: loaders.user, loadBadgeOrg: loaders.org, loadBadgeRepo: loaders.repo }));
+vi.mock('./load-user', () => ({ loadBadgeUser: loaders.user }));
+vi.mock('./load-org', () => ({ loadBadgeOrg: loaders.org }));
+vi.mock('./load-repo', () => ({ loadBadgeRepo: loaders.repo }));
 
 const { after, reportContributeBadgeSeen, reportBadgeSeen } = vi.hoisted(() => ({
   after: vi.fn<(task: () => Promise<void>) => void>(),

@@ -14,7 +14,7 @@ const ALLOWED = new Set([
   'app/package/[registry]/[...name]/page.tsx',
   'app/api/packages/[registry]/[...rest]/route.ts',
   'graphql/helpers/fetch-package.ts',
-  'types/generated/graphql.ts',
+  'types/generated/operations.ts',
 ]);
 
 const MODULE = String.raw`['"\`][^'"\`]*fetch-package(?:\.tsx?)?['"\`]`;
@@ -22,7 +22,8 @@ const DOCUMENTS = String.raw`\b(?:PackagePageDocument|PackageDependentsDocument)
 
 /**
  * A runtime use of the reads (an import or a re-export from them, or a dynamic `import()`), or of their documents by
- * name: those are in the module of every generated type. A type-only import or re-export of the reads reads nothing.
+ * name: those are in one module with every other of `graphql/`. A type-only import or re-export of the reads reads
+ * nothing.
  */
 const RUNTIME_IMPORT = new RegExp(
   [

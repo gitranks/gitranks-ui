@@ -30,7 +30,7 @@ function withoutDescriptions(document: DocumentNode): DocumentNode {
 
 const source = readFileSync(process.env.CODEGEN_SCHEMA || SNAPSHOT, 'utf8');
 
-/** What both operation outputs share: how a scalar, an enum and a typed document are written. */
+/** What the TypeScript outputs share: how a scalar, an enum and a typed document are written. */
 const OPERATIONS = {
   documentNodeImport: '@/types/typed-document-node',
   enumsAsConst: true,

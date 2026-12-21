@@ -50,6 +50,8 @@ jobs:
           secrets: |
             internal_jwt_secret=${{ secrets.INTERNAL_JWT_SECRET }}
             cf_build_bypass_token=${{ secrets.CF_BUILD_BYPASS_TOKEN }}
+            jwt_signing_key=${{ secrets.JWT_SIGNING_KEY_GITRANKS_UI_1 }}
+            jwt_signing_kid=${{ secrets.JWT_SIGNING_KID_GITRANKS_UI_1 }}
 
       - name: Join the tailnet
         uses: tailscale/github-action@v4

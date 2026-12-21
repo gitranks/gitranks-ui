@@ -1,13 +1,7 @@
+import type { PullRequestRound, PullRequestRoundAsk } from './pull-request-page.types';
+import { AGENT_NOTE_ASK, NOTE_ASK, notNeededLineOf, RUN_STOPPED_ASK, sendsOf } from './pull-request-rounds';
+import { onDayOf } from './pull-request-words';
 import { upperFirst } from '@/lib/text/words';
-import type { PullRequestRound, PullRequestRoundAsk } from '@/lib/workspace/pull-request-page.types';
-import {
-  AGENT_NOTE_ASK,
-  NOTE_ASK,
-  notNeededLineOf,
-  RUN_STOPPED_ASK,
-  sendsOf,
-} from '@/lib/workspace/pull-request-rounds';
-import { onDayOf } from '@/lib/workspace/pull-request-words';
 
 /** The lines the list of rounds says: a closed round's, and who asked what, and where. */
 

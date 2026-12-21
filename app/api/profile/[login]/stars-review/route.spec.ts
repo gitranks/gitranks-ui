@@ -62,6 +62,7 @@ describe('stars review route', () => {
     const response = await call(handler, 'OctoCat', method);
 
     expect(response.status).toBe(401);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     expect(signedFetch).not.toHaveBeenCalled();
   });
 

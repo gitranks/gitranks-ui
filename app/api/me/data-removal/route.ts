@@ -2,6 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { signedOut } from '@/lib/api/respond';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -15,7 +16,7 @@ const USER_ID = /^[a-f\d]{24}$/i;
 export const GET = auth(async function GET(req: AuthRequest) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   const response = await signedFetch('/user-removal/status', {}, 'client', githubLogin);
@@ -34,7 +35,7 @@ export const GET = auth(async function GET(req: AuthRequest) {
 export const POST = auth(async function POST(req: AuthRequest) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   // JSON only: a cross-site form can't send it, so this irreversible step can't be posted from another page.

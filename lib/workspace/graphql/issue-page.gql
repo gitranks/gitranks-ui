@@ -1,0 +1,170 @@
+# A masked issue's fields, as every read that lists open issues asks them.
+fragment MaskedIssueFields on MaskedIssue {
+  id
+  title
+  language
+  size
+  kind
+  projectTier
+  project
+  hints {
+    kind
+    count
+  }
+}
+
+fragment IssueLooksTodayFields on IssueLooksToday {
+  limit
+  left
+  tier
+  base
+  merged
+  warned
+}
+
+fragment IssuePageFields on IssuePage {
+  state
+  masked {
+    ...MaskedIssueFields
+  }
+  full {
+    id
+    repo
+    number
+    url
+    title
+    labels
+    stars
+    agreementToSign
+  }
+  until
+  holding {
+    id
+    until
+  }
+  reasons
+  note
+  startPath
+  looks {
+    ...IssueLooksTodayFields
+  }
+}
+
+# The page of one issue for the viewer, by its mask id; null for an id no issue has.
+query IssuePage($id: ID!) {
+  issuePage(id: $id) {
+    ...IssuePageFields
+  }
+}
+
+# The full issues the viewer may see today, and what the limit is made of; null signed out.
+query IssueLooksToday {
+  issueLooksToday {
+    ...IssueLooksTodayFields
+  }
+}
+
+# Skip on a masked row, with why: the issue leaves the person's list for good. Answers the issue that takes its place on
+# that list, none of those still shown (`shown`), or null when the list has no more.
+mutation SkipMaskedIssue($id: ID!, $surface: IssueSurface!, $reason: IssueOutReason, $shown: [ID!]) {
+  skipMaskedIssue(id: $id, surface: $surface, reason: $reason, shown: $shown) {
+    ...MaskedIssueFields
+  }
+}
+
+# The numbers of a night, the same for everyone.
+query IssueNumbers {
+  issueNumbers {
+    read
+    kept
+    at
+  }
+}
+
+# "See the full issue": holds it for the viewer and answers the page, or why not.
+mutation LookAtIssue($id: ID!, $surface: IssueSurface!, $channel: IssueLookChannel) {
+  lookAtIssue(id: $id, surface: $surface, channel: $channel) {
+    outcome
+    page {
+      ...IssuePageFields
+    }
+  }
+}
+
+# "Skip this issue", with a reason or none: the issue leaves the person's list for good, from a list or its page, held
+# or not. Answers the page.
+mutation SkipIssueOut($id: ID!, $reason: IssueOutReason) {
+  skipIssueOut(id: $id, reason: $reason) {
+    ...IssuePageFields
+  }
+}
+
+# One reason of a skip or a give-back, on or off.
+mutation SetIssueOutReason($id: ID!, $reason: IssueOutReason!, $on: Boolean!) {
+  setIssueOutReason(id: $id, reason: $reason, on: $on) {
+    ...IssuePageFields
+  }
+}
+
+# The note of a skip or a give-back.
+mutation SaveIssueOutNote($id: ID!, $note: String!) {
+  saveIssueOutNote(id: $id, note: $note) {
+    ...IssuePageFields
+  }
+}
+
+# Holds the issue 30 minutes from now, once: the prompt copied, or an agent connected.
+mutation ExtendIssueLook($id: ID!) {
+  extendIssueLook(id: $id) {
+    ...IssuePageFields
+  }
+}
+
+# Starts the held issue on the hosted agent, by its mask id.
+mutation StartMaskedIssue($maskId: ID!) {
+  startContributeIssue(maskId: $maskId) {
+    attempt {
+      id
+      repo
+      number
+      state
+    }
+    started
+    refusal
+    value
+    holder {
+      id
+      repo
+      number
+    }
+    until
+  }
+}
+
+# Whether the issue is kept for learners from the viewer now, in an operation of its own beside the page's read: an
+# API that does not answer the field fails this read alone. Personal, read per request.
+query IssuePageKept($id: ID!) {
+  issuePage(id: $id) {
+    keptForLearners {
+      until
+    }
+  }
+}
+
+# Learn's parts of the page of one issue, in an operation of their own beside the page's read: the lesson and why,
+# whether it is kept for learners, and how the work started. Personal, read per request.
+query IssuePageLearn($id: ID!) {
+  issuePage(id: $id) {
+    lesson {
+      slug
+      title
+    }
+    why
+    learnOnly
+    started {
+      agent
+      at
+      walkthrough
+    }
+  }
+}

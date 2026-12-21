@@ -34,6 +34,8 @@ const textOf = (path: string) => readFileSync(`${ROOT}/${path}`, 'utf8');
 
 const listed: string[] = JSON.parse(textOf('scripts/graphql-documents-ratchet.json'));
 
+const IMPORTS_PARSE = /import\s*\{[^}]*\bparse\b[^}]*\}\s*from\s*['"]graphql['"]/;
+
 const operationsOf = (document: DocumentNode) =>
   document.definitions.flatMap((node) =>
     node.kind === Kind.OPERATION_DEFINITION ? [node.name?.value ?? '(unnamed)'] : [],
@@ -61,7 +63,9 @@ describe('the documents still built by hand', () => {
       // `build.documents.ts` and the like hold only what the documents beside them share.
       if (!written.length) expect(buildsDocuments(textOf(path)), path).toBe(true);
     }
-    expect(documents.length).toBeGreaterThanOrEqual(listed.length);
+    // A listed file may only give a `.gql` document its hand-written type: it writes no operation and builds none.
+    const builders = listed.filter((path) => IMPORTS_PARSE.test(textOf(path)));
+    expect(documents.length).toBeGreaterThanOrEqual(builders.length);
   });
 
   it('are valid against the committed schema', () => {

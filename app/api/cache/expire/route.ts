@@ -1,4 +1,3 @@
-import jwt from 'jsonwebtoken';
 import { revalidateTag } from 'next/cache';
 import { type NextRequest, NextResponse } from 'next/server';
 
@@ -11,9 +10,6 @@ import { packageCacheTag } from '@/lib/packages/package-paths';
 import { ALL_REGISTRY_IDS, isRegistryRow, type RegistryId, registryOf } from '@/lib/packages/registries';
 import { isSkillsTag } from '@/lib/skills/paths';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
-
-/** The one caller allowed to expire cached data: the API, as a token signed with the shared secret names it. */
-const ALLOWED_SOURCE = 'gitranks';
 
 /** A repository's or a profile's cache tag, as `getRepoCacheTag` and `profileCacheTag` write them. */
 const TAG = /^(repo|profile):[a-z0-9._/-]{1,140}$/;
@@ -51,56 +47,14 @@ const isTag = (tag: unknown) =>
 
 const MAX_TAGS = 100;
 
-/** How old a token signed with the shared secret may be, whatever end date it names; a token with no end date is refused. */
-const TOKEN_MAX_AGE = '10m';
-
 const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
 const refuse = (status: number, message: string) => NextResponse.json({ message }, { status, headers: NO_STORE });
 
-const bearerOf = (request: NextRequest) => /^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
-
-/** The claims of a token signed with the secret this site shares with the API; `null` otherwise. */
-function sharedSecretClaims(token: string): Record<string, unknown> | null {
-  const secret = process.env.INTERNAL_JWT_SECRET;
-  if (!secret) {
-    return null;
-  }
-
-  try {
-    const claims = jwt.verify(token, secret, { algorithms: ['HS256'], maxAge: TOKEN_MAX_AGE });
-    return typeof claims === 'object' && typeof claims.exp === 'number' ? (claims as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
-type Proof = "the API's key" | 'the shared secret';
-let lastProof: Proof | undefined;
-
-/**
- * Logs what served calls are signed with: a process's first call, and each change after it. So a process's latest line
- * says what its calls use now; no line in a while says only that nothing changed.
- */
-function noteProof(proof: Proof) {
-  if (proof === lastProof) return;
-  lastProof = proof;
-  console.info(`[cache] expiry calls are signed with ${proof}`);
-}
-
-/** Why a call is refused, or null when it is the API's: signed with the API's key, or for now the shared secret. */
-function refusalOf(request: NextRequest): NextResponse | null {
-  const token = bearerOf(request);
-  if (!token) return refuse(401, 'Unauthorized');
-  if (isApiToken(token)) {
-    noteProof("the API's key");
-    return null;
-  }
-  const claims = sharedSecretClaims(token);
-  if (!claims) return refuse(401, 'Unauthorized');
-  if (claims.source !== ALLOWED_SOURCE) return refuse(403, 'Forbidden');
-  noteProof('the shared secret');
-  return null;
+/** Whether the call carries a token signed with the API's own key, meant for this site. */
+function isApiCall(request: NextRequest): boolean {
+  const token = /^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  return token !== undefined && isApiToken(token);
 }
 
 /**
@@ -127,12 +81,10 @@ const isTagList = (value: unknown): value is string[] =>
  * a Build page (`build:projects`, `build:project:<slug>`, `build:step:<project>:<step>`), an Interviews page
  * (`interviews:home`, `interviews:company:<slug>`, `interviews:plan:<company>:<plan>`, `interviews:courses`,
  * `interviews:course:<slug>`), a Skills page (`skills:<login>`), `unsung-hero` or `insights`. Only the API's call is
- * served: one signed with its own key (`isApiToken`), or for now with the shared secret and naming the API as its
- * source. A visitor's own refresh goes through `/api/revalidate` instead.
+ * served: one signed with its own key (`isApiToken`). A visitor's own refresh goes through `/api/revalidate` instead.
  */
 export async function POST(request: NextRequest) {
-  const refusal = refusalOf(request);
-  if (refusal) return refusal;
+  if (!isApiCall(request)) return refuse(401, 'Unauthorized');
 
   const body = await request.json().catch(() => null);
   const tags: unknown = body?.tags;

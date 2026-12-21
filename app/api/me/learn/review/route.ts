@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnReviewSide } from '@/lib/learn/review.data';
 
 /**
@@ -11,8 +10,8 @@ import { loadLearnReviewSide } from '@/lib/learn/review.data';
  * API), so the page asks to sign in rather than to try again. Never kept: every answer changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const course = req.nextUrl.searchParams.get('course');
   const review = viewer ? await loadLearnReviewSide(viewer, course) : null;
-  return NextResponse.json({ review, signedOut: !viewer }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ review, signedOut: !viewer });
 });

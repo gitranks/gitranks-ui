@@ -19,7 +19,7 @@ import type {
 import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
 import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use';
 import { relativeLabel } from '@/lib/workspace/format';
-import type { ConnectedAgents } from '@/lib/workspace/issue-row';
+import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
 import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { looksShortLineOf, looksTipOf, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { IssueLooksToday } from '@/lib/workspace/masked-issue.types';

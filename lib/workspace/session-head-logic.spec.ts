@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Move } from './contribution-moves';
+import type { Move } from './contribution-moves.types';
 import type { ActionId } from './hard-stop';
 import { CONNECTION_FAILED, CONNECTION_FAILED_OF, mayStartOf, pickOf, runLong } from './session-head-logic';
 import { followUpAttempts } from '@/lib/contribute/__fixtures__/contribute-attempts';

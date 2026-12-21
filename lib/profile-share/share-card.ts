@@ -1,4 +1,5 @@
 import { profileCardPath, profileSharePath } from './paths';
+import type { ShareCardList, ShareCardTheme, ShareCardVariant } from './share-card.types';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import type { TierTable, UserListFacts } from '@/badge/v3/facts';
 import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
@@ -21,9 +22,6 @@ import { getPercentileRank } from '@/utils/get-percentile-rank';
  * person's own counts. While the profile's stars are held back, nothing that rests on stars leads.
  */
 
-/** The three lists: stars on own repositories, contribution stars, followers. */
-export type ShareCardList = 's' | 'c' | 'f';
-
 const LISTS: readonly ShareCardList[] = ['s', 'c', 'f'];
 
 /** A language the profile is ranked in by stars, worldwide and in its country, with the sizes of both lists. */
@@ -44,15 +42,6 @@ export type ShareCardFacts = UserListFacts & {
   /** The profile's top languages by stars, its biggest first. */
   languages: ShareCardLanguage[];
 };
-
-/** Which fact a picture leads with: the ids a link may name to choose one. */
-export type ShareCardVariant =
-  | `global-${ShareCardList}`
-  | `country-${ShareCardList}`
-  | `lang:${string}`
-  | `country-lang:${string}`
-  | 'tier'
-  | 'numbers';
 
 /** A rank or a tier: the large text, the words under it and the size of its list. */
 export type ShareCardFact = {
@@ -90,9 +79,6 @@ export type ShareCard = {
   /** The profile's address, as the picture prints it. */
   address: string;
 };
-
-/** The picture's colours: light, or dark when a link asks for it. */
-export type ShareCardTheme = 'light' | 'dark';
 
 /** A fact the picture may lead with, as the Share dialog lists it: its id in a link, and its words. */
 export type ShareCardOption = { variant: ShareCardVariant; label: string };

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import { useState, useTransition } from 'react';
 
+import type { IssuesHandlers, IssuesLayer } from './issues-screen.types';
 import {
   FixRow,
   IssuesBack,
@@ -14,13 +15,12 @@ import {
   IssuesFoot,
   IssuesManagedBox,
 } from '@/components/learn/issues/issues-parts';
-import type { LessonIssuesEmailHandlers } from '@/components/learn/issues/lesson-issues-email';
 import { type FixesLayer, RealProjectsScreen } from '@/components/learn/issues/real-projects-screen';
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
-import type { IssuesList, IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
 import { type IssuesNames, issuesBackOf, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';
 import {
   FIXES_EMPTY,
@@ -45,44 +45,7 @@ import {
 } from '@/lib/learn/issues-view';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { LEARN_MASKED_LINE, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-
-/**
- * What the list shows:
- * - `visitor`: the five for the view, the same for everyone; `pending` while a signed-in person's own are read;
- * - `personal`: the signed-in person's five, with the switches, the counts, the empty end and the emails;
- * - `fixed`: the view's merged fixes ("Fixed" set), ten at a time, the same for everyone;
- * - `unavailable`: the API answers no list, or does not know it yet;
- * - `managed`: no list, for a company-managed GitHub account: why it can't be used, and Sign out;
- * - `failed`: the person's list did not load.
- */
-export type IssuesLayer =
-  | { kind: 'visitor'; rows: IssuesRow[]; pending?: boolean }
-  | {
-      kind: 'personal';
-      list: IssuesList;
-      reads?: MaskedListReads;
-      pending?: boolean;
-      /** The Learn sign, read on a view of one lesson: true, false, or null when not known. */
-      sign?: boolean | null;
-    }
-  | { kind: 'fixed'; fixes: LearnFixes }
-  | { kind: 'unavailable' }
-  | { kind: 'managed' }
-  | { kind: 'failed' };
-
-/** The presses a signed-in person's list answers; each optional, so a board draws the list without them. */
-export type IssuesHandlers = {
-  /** A skip answered: the next issue the API chose, for the list to read again around. */
-  onSkipped?: (id: string, next: MaskedIssue) => void;
-  /** A row left the list (taken by someone else, or no longer open). */
-  onLeave?: (id: string) => void;
-  onRetry?: () => void;
-  email?: { pending?: boolean; error?: string | null; onTurnOn?: () => void; onTurnOff?: () => void };
-  /** "Email me issues for my lessons", in the empty box of a lesson's view. */
-  lessonEmail?: LessonIssuesEmailHandlers;
-};
 
 export type IssuesScreenProps = {
   view: IssuesView;

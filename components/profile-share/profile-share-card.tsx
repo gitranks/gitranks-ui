@@ -8,9 +8,9 @@ import {
   type ShareCardCount,
   type ShareCardFact,
   type ShareCardNumbers,
-  type ShareCardTheme,
   shareCardFactText,
 } from '@/lib/profile-share/share-card';
+import type { ShareCardTheme } from '@/lib/profile-share/share-card.types';
 import {
   SHARE_CARD_INNER_WIDTH,
   SHARE_CARD_WORDS_WIDTH,

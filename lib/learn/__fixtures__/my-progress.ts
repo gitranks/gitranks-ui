@@ -1,7 +1,8 @@
 import type { LearnCourseCard, LearnCourseMineCard } from '../course.types';
 import { addLearnDays, type LearnDay, type LearnHistory, type LearnMyProgress } from '../my-progress';
-import { type LearnDayFixes, type MyFixRow, type MyWalkthroughRow, withDayFixes } from '../my-progress-fixes';
+import { type MyFixRow, type MyWalkthroughRow, withDayFixes } from '../my-progress-fixes';
 import { courseCards } from './course';
+import type { LearnDayFixes } from '@/lib/learn/my-progress-fixes.types';
 
 /** The day the boards are drawn on: Sunday 22 Nov 2026. */
 export const PROGRESS_TODAY = '2026-11-22';

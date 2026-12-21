@@ -1,7 +1,7 @@
 import { InsightContainer } from './insight-container';
 import { InsightHeader } from './insight-header';
 import InsightText from './insight-text';
-import type { InsightQuery, InsightsQuery } from '@/types/generated/graphql';
+import type { InsightQuery, InsightsQuery } from '@/types/generated/operations';
 
 type ListedInsightReply = InsightsQuery['insights'][number]['replies'][number];
 type DetailInsightReply = NonNullable<InsightQuery['insight']>['replies'][number];

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { learnLessonPath } from '@/lib/learn/learn-links';
-import type { SkillsFix } from '@/lib/skills/skills.types';
+import type { SkillsFixFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { fixLessonOf, fixLinksOf, fixStateWordsOf, MADE_WORDS } from '@/lib/skills/skills-fixes';
 import { cn } from '@/lib/utils';
 
@@ -17,7 +17,7 @@ export function SkillsFixRow({
   namesProduct = false,
   now,
 }: {
-  fix: SkillsFix;
+  fix: SkillsFixFieldsFragment;
   /** Both products made fixes: the row says which made this one. */
   namesProduct?: boolean;
   /** The time the page is drawn at: a merge date in another year shows its year. */

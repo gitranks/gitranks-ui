@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import BarChartLanguages from '@/components/chart-languages/bar-chart-languages';
 import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 
 type ProfileLanguageCardProps = {
   login: string;

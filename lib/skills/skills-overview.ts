@@ -1,5 +1,7 @@
-import type { SkillsBriefAnswer, SkillsMine, SkillsNumbers, SkillsState } from './skills.types';
+import type { SkillsNumbersFieldsFragment, SkillsOverviewQuery } from './graphql/skills.generated';
+import type { SkillsBriefAnswer, SkillsMine } from './skills.types';
 import type { LearnQueueTopRow } from '@/lib/learn/learn-queue-top';
+import type { SkillsState } from '@/types/generated/graphql';
 
 /*
  * The Skills block on a profile's overview, the owner's box above it, and what the owner's view adds to both. Pure:
@@ -10,13 +12,10 @@ import type { LearnQueueTopRow } from '@/lib/learn/learn-queue-top';
 export type SkillsSides = Pick<SkillsMine, 'usesContribute' | 'usesLearn'>;
 
 /** The owner's view as their profile's overview reads it: where the page stands and its numbers alone. */
-export type SkillsOverviewMine = SkillsSides & {
-  state: SkillsState;
-  page: { login: string; numbers: SkillsNumbers } | null;
-};
+export type SkillsOverviewMine = NonNullable<SkillsOverviewQuery['skillsMine']>;
 
 /** The owner's own block, for a page only they see: its numbers and its state. */
-export type SkillsOwnBlock = { numbers: SkillsNumbers; state: 'HIDDEN' };
+export type SkillsOwnBlock = { numbers: SkillsNumbersFieldsFragment; state: 'HIDDEN' };
 
 /**
  * What the owner's own profile overview reads of Skills (`GET /api/me/skills/profile?login=`): which products they
@@ -45,7 +44,7 @@ export function ownerBoxCaseOf(sides: SkillsSides | null): OwnerBoxCase {
 }
 
 /** The block as drawn: its numbers, and the owner's state for a page only they see. */
-export type OverviewBlock = { numbers: SkillsNumbers; ownState: SkillsState | null };
+export type OverviewBlock = { numbers: SkillsNumbersFieldsFragment; ownState: SkillsState | null };
 
 /**
  * The owner's own block: only for a page they alone see (`HIDDEN`) that has numbers.

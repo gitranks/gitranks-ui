@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { InsightPostCard } from '@/components/insight/insight-post-card';
 import { Button } from '@/components/ui/button';
 import { fetchInsightsClient } from '@/graphql/helpers/fetch-insights-client';
-import type { InsightsQuery } from '@/types/generated/graphql';
+import type { InsightsQuery } from '@/types/generated/operations';
 
 type InsightsLoadMoreProps = {
   /** Ids of the posts the server already rendered above, in order. */

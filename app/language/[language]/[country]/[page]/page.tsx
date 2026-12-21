@@ -15,7 +15,8 @@ import { fetchCountryLanguageFacts, fetchLanguageFacts } from '@/graphql/helpers
 import { fetchLanguageRankings } from '@/graphql/helpers/fetch-language-rankings';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { pageSuffix } from '@/lib/seo/page-metadata';
-import { type GlobalRankingsQuery, LanguageSummaryOrder } from '@/types/generated/graphql';
+import { LanguageSummaryOrder } from '@/types/generated/graphql';
+import type { GlobalRankingsQuery } from '@/types/generated/operations';
 import { RankingTypeClient } from '@/types/ranking.types';
 import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
 import { parsePageParam } from '@/utils/parse-page-param';

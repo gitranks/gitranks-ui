@@ -2,7 +2,8 @@ import type { FC } from 'react';
 
 import { LoadMoreRepositories } from './load-more-repositories';
 import { RepositoryCard } from './repository-card';
-import type { PageProfileRepositoriesQuery, Repository } from '@/types/generated/graphql';
+import type { Repository } from '@/types/generated/graphql';
+import type { PageProfileRepositoriesQuery } from '@/types/generated/operations';
 
 type UserRepositoriesListProps = {
   repositories?: NonNullable<PageProfileRepositoriesQuery['user']>['repositories'] | null;

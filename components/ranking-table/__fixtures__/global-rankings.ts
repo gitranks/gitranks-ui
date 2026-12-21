@@ -1,4 +1,4 @@
-import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/graphql';
+import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/operations';
 
 type Row = GlobalRankingsQuery['globalRankings'][number];
 export type RankingKey = 's' | 'c' | 'f';

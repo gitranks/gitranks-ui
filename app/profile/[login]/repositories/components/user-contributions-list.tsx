@@ -7,11 +7,8 @@ import { ContributionRepositoryCard } from './contribution-repository-card';
 import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/components/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
-import {
-  type Contribution,
-  type PageProfileRepositoriesQuery,
-  ProfileContributionsDocument,
-} from '@/types/generated/graphql';
+import type { Contribution } from '@/types/generated/graphql';
+import { type PageProfileRepositoriesQuery, ProfileContributionsDocument } from '@/types/generated/operations';
 
 type UserContributionsListProps = {
   contributions?: NonNullable<PageProfileRepositoriesQuery['user']>['contributions'] | null;

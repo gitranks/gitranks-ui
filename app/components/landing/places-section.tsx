@@ -3,7 +3,7 @@ import type { FC } from 'react';
 
 import { LandingSection } from './landing-ui';
 import { Flag } from '@/components/flag/flag';
-import type { CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/graphql';
+import type { CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/operations';
 import { formatCompact } from '@/utils/format-compact';
 import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
 

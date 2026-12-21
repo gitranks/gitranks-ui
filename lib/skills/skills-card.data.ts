@@ -1,10 +1,10 @@
 import 'server-only';
 
+import type { SkillsBriefFieldsFragment } from './graphql/skills.generated';
 import { loadSkillsBrief } from './skills.data';
-import type { SkillsBrief } from './skills.types';
 
 /** What a Skills picture is drawn from: the public numbers (null without a public page). */
-export type SkillsCardRead = { brief: SkillsBrief | null; failed: boolean };
+export type SkillsCardRead = { brief: SkillsBriefFieldsFragment | null; failed: boolean };
 
 /** A Skills picture's read: the brief, kept under the person's tag (`skills:<login>`). A cached read that catches inside, so this never throws. */
 export async function loadSkillsCard(login: string): Promise<SkillsCardRead> {

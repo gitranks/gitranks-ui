@@ -11,14 +11,14 @@ import { LearnCoursesDocument } from '@/lib/learn/graphql/course.generated';
 import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/graphql/setup.generated';
+import { RankOrder } from '@/types/generated/graphql';
 import {
   BadgeTiersDocument,
   GlobalRankingsDocument,
   OrgRankingsDocument,
   PageOrgDocument,
-  RankOrder,
   RepoRankingsDocument,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 // Every read here is shared by all visitors and cached on the server, so a landing view never waits
 // on the API. The page's own lifetime is the shortest of these (the insights).

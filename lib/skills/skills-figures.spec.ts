@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bothNumbers, contributorNumbers, firstFixNumbers, learnerNumbers, SKILLS_NOW } from './__fixtures__/skills';
-import type { SkillsFigure } from './skills.types';
+import type { SkillsFigureFieldsFragment } from './graphql/skills.generated';
 import {
   dayWordsOf,
   figureWordsOf,
@@ -12,7 +12,11 @@ import {
   sinceLineOf,
 } from './skills-figures';
 
-const figure = (key: SkillsFigure['key'], value: number | null, extra: Partial<SkillsFigure> = {}): SkillsFigure => ({
+const figure = (
+  key: SkillsFigureFieldsFragment['key'],
+  value: number | null,
+  extra: Partial<SkillsFigureFieldsFragment> = {},
+): SkillsFigureFieldsFragment => ({
   key,
   value,
   second: null,

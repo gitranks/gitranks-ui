@@ -2,7 +2,7 @@ import { prerender } from 'react-dom/static';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LayoutLeftColumn } from './layout-left-column';
-import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 
 vi.mock('./fetch-user-button', () => ({ FetchUserButtonForProfilePage: () => null }));
 vi.mock('@/components/profile-share/share-profile', () => ({ ShareProfile: () => null }));

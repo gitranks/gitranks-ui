@@ -5,7 +5,11 @@ import { CourseMark } from '@/components/learn/course/course-marks';
 import { LEVEL_WORDS } from '@/lib/learn/course';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import { coursePath } from '@/lib/learn/paths';
-import type { SkillsCourse, SkillsGroup, SkillsLesson } from '@/lib/skills/skills.types';
+import type {
+  SkillsCourseFieldsFragment,
+  SkillsGroupFieldsFragment,
+  SkillsLessonFieldsFragment,
+} from '@/lib/skills/graphql/skills.generated';
 import {
   COURSE_KIND_WORDS,
   courseCountsOf,
@@ -26,7 +30,7 @@ export function FixStar({ className = 'absolute -top-1 -right-1 size-3' }: { cla
 }
 
 /** One square: a link to its lesson, with the small card that pointing at it or reaching it with the keyboard shows. */
-function Square({ group, lesson }: { group: string; lesson: SkillsLesson }) {
+function Square({ group, lesson }: { group: string; lesson: SkillsLessonFieldsFragment }) {
   const square = squareOf(lesson);
   return (
     <Link
@@ -64,7 +68,7 @@ function Square({ group, lesson }: { group: string; lesson: SkillsLesson }) {
 }
 
 /** A group the person started: its name, "7 of 12", and one square for each lesson, in order. The squares wrap. */
-function Group({ group }: { group: SkillsGroup }) {
+function Group({ group }: { group: SkillsGroupFieldsFragment }) {
   return (
     <li className="flex min-w-0 flex-col gap-2" data-group={group.slug}>
       <span className="flex items-baseline justify-between gap-3 text-sm">
@@ -87,7 +91,7 @@ function Group({ group }: { group: SkillsGroup }) {
  * counts, the groups started with their squares (read-only: the course page's squares, darker for deeper, a star on a
  * lesson a merged fix used), and the groups not started in one line.
  */
-export function SkillsCourseCard({ course, now }: { course: SkillsCourse; now: Date }) {
+export function SkillsCourseCard({ course, now }: { course: SkillsCourseFieldsFragment; now: Date }) {
   const finished = finishedWordsOf(course, now);
   const notStarted = notStartedLineOf(course.notStarted);
   return (

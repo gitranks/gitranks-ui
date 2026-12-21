@@ -1,5 +1,5 @@
 import type { ProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
-import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 
 export type ProfileUser = NonNullable<PageProfileOverviewQuery['user']>;
 type Repository = NonNullable<ProfileUser['repositories']>[number];

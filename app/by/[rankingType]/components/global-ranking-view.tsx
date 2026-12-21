@@ -13,7 +13,7 @@ import type { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts'
 import type { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { pageSuffix } from '@/lib/seo/page-metadata';
-import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/graphql';
+import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/operations';
 import type { RankingTypeClient } from '@/types/ranking.types';
 import { getRankingConfigByType } from '@/utils/get-ranking-config-by-type';
 import { getRankingTitle } from '@/utils/get-ranking-title';

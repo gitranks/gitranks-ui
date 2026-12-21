@@ -7,14 +7,14 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 | `.gql` files | Generated into |
 | --- | --- |
 | `lib/<domain>/graphql/<name>.gql`: every new operation | `lib/<domain>/graphql/<name>.generated.ts`, beside it |
-| `graphql/**/*.gql`: rankings, profile, repository, package and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
+| `graphql/**/*.gql`: rankings, profile, repository, package and badge operations | `types/generated/operations.ts` |
 
 - For an operation `UnsungHeroCurrent` the generated file exports `UnsungHeroCurrentDocument`, `UnsungHeroCurrentQuery` and `UnsungHeroCurrentQueryVariables`; for a fragment `HeroUsageFacts`, `HeroUsageFactsFragment`. Codegen writes names in PascalCase: `LearnPRHero` exports `LearnPrHeroDocument`.
 - Generated files are committed and never edited. Biome, the line limit and the unused-export check skip them; knip still fails on a generated file nothing imports, and check-graphql on a `*Document` no code imports.
 - A fragment has one home: the domain that owns its type. Another domain spreads it by name, with no import; its type is exported only from its home. The product folders' boundary holds for a spread as for an import: Learn spreads a fragment of `lib/workspace`, never one of `lib/contribute`. Fragments do not cross between `lib/` and the top-level `graphql/`: declare the fields again in a fragment of the domain.
 - Every fragment is spread by an operation. It lives in a file whose types code imports, or beside an operation that spreads it: a file holding only a fragment nobody imports is an unused file to knip.
 - Operation and fragment names are unique across the repository.
-- Enums come from `@/types/generated/graphql` (`PackageRegistry`, `UnsungHeroDownloadsPer`): a const object and a string union, so `'NPM'` is assignable.
+- Every schema type and enum is in `@/types/generated/graphql` (`PackageRegistry`, `UnsungHeroDownloadsPer`): an enum is a const object and a string union, so `'NPM'` is assignable. The file holds no document, so a module the browser loads may import an enum's values from it. Importing a value from `operations.ts` or a `*.generated.ts` brings documents into the page: there, types only, unless the module sends the operation.
 - `DateTime` is `string`. A `JSON` field is `unknown`: it gets one parser, `lib/<domain>/<name>.parse.ts`, built on `lib/parse/unknown.ts`. The parser's return type is the one hand-written type for API data allowed.
 - Types a `lib` function computes for a component (view models such as `UnsungHero`) are not API types and stay hand-written.
 
@@ -48,7 +48,7 @@ The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-he
 5. Point the callers at the generated file: `import { XDocument, type XQuery } from './graphql/<name>.generated'`. Name a nested type from the operation, `NonNullable<XQuery['field']>`, or give it a fragment and use the fragment's type.
 6. Delete the hand-written API types and run `pnpm types`. Follow the errors:
    - A field the schema allows to be null is typed `field?: T | null`. Handle the null; never cast it away and never keep the hand type to hide it.
-   - A hand type that says `string` where the schema has an enum: use the enum, in the other hand types that feed the same function too. Import it as a type in a module the browser loads: `types/generated/graphql` holds documents too, and its value import brings them into the page's files.
+   - A hand type that says `string` where the schema has an enum: use the enum, in the other hand types that feed the same function too.
    - A hand type more than one unconverted file uses becomes an alias of a generated type (`export type ApiHeroUsageFacts = Partial<HeroUsageFactsFragment>`) until they convert.
    - A union by `kind` written by hand where the schema has one flat type with nullable fields (`BuildState`, `BuildGold`) is not an API type: keep it as a view model, and write the `lib` function that builds it from the generated type, with a case for a `kind` whose fields came back null (`lib/build/build-mine.ts`, `lib/interviews/plan-page.ts`).
    - `Record<string, never>` variables: call `graphqlDirect(XDocument)` with none.

@@ -9,7 +9,7 @@ import { ProfileCard, ProfileSection } from '@/components/shared/profile-card';
 import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import { packageApiPath } from '@/lib/packages/package-params';
 import type { RegistryId } from '@/lib/packages/registries';
-import type { PackageDependentsFieldsFragment } from '@/types/generated/graphql';
+import type { PackageDependentsFieldsFragment } from '@/types/generated/operations';
 
 /** The query of one read: its offset, archived rows left out. */
 export function dependentsRouteQuery(offset: number, hideArchived: boolean): string {

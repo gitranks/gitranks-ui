@@ -1,4 +1,5 @@
-import { type PageProfileOverviewQuery, StarsReviewStatus } from '@/types/generated/graphql';
+import { StarsReviewStatus } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 
 export type StarsReview = NonNullable<NonNullable<PageProfileOverviewQuery['user']>['starsReview']>;
 

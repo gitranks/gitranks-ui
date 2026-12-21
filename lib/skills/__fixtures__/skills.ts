@@ -1,14 +1,13 @@
 import type {
-  SkillsBuilt,
-  SkillsCourse,
-  SkillsFigure,
-  SkillsFix,
-  SkillsGroup,
-  SkillsLesson,
-  SkillsMine,
-  SkillsNumbers,
-  SkillsPage,
-} from '../skills.types';
+  SkillsBuiltFieldsFragment,
+  SkillsCourseFieldsFragment,
+  SkillsFigureFieldsFragment,
+  SkillsFixFieldsFragment,
+  SkillsGroupFieldsFragment,
+  SkillsLessonFieldsFragment,
+  SkillsNumbersFieldsFragment,
+} from '../graphql/skills.generated';
+import type { SkillsMine, SkillsPage } from '../skills.types';
 import type { LearnDepth } from '@/types/generated/graphql';
 
 /** Skills pages as the API answers them, for the specs and the design catalogue: the boards' people and numbers. */
@@ -18,7 +17,11 @@ export const SKILLS_LOGIN = 'octocat';
 /** The time every Skills fixture is drawn at. */
 export const SKILLS_NOW = new Date('2026-11-24T09:00:00.000Z');
 
-const figure = (key: SkillsFigure['key'], value: number | null, extra: Partial<SkillsFigure> = {}): SkillsFigure => ({
+const figure = (
+  key: SkillsFigureFieldsFragment['key'],
+  value: number | null,
+  extra: Partial<SkillsFigureFieldsFragment> = {},
+): SkillsFigureFieldsFragment => ({
   key,
   value,
   second: null,
@@ -31,7 +34,7 @@ const figure = (key: SkillsFigure['key'], value: number | null, extra: Partial<S
 /* Numbers                                                                                                             */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-export const contributorNumbers: SkillsNumbers = {
+export const contributorNumbers: SkillsNumbersFieldsFragment = {
   kind: 'CONTRIBUTOR',
   figures: [
     figure('FIXES_MERGED', 5, { second: 5 }),
@@ -48,7 +51,7 @@ export const contributorNumbers: SkillsNumbers = {
 };
 
 /** After the first merged fix: nobody said it helped yet, so the agent takes the third place. */
-export const firstFixNumbers: SkillsNumbers = {
+export const firstFixNumbers: SkillsNumbersFieldsFragment = {
   kind: 'CONTRIBUTOR',
   figures: [
     figure('FIXES_MERGED', 1, { second: 1 }),
@@ -68,7 +71,7 @@ export const firstFixNumbers: SkillsNumbers = {
 };
 
 /** Pull requests sent, none merged yet. */
-export const openOnlyNumbers: SkillsNumbers = {
+export const openOnlyNumbers: SkillsNumbersFieldsFragment = {
   kind: 'CONTRIBUTOR',
   figures: [
     figure('PULL_REQUESTS_OPEN', 2, { second: 2 }),
@@ -87,7 +90,7 @@ export const openOnlyNumbers: SkillsNumbers = {
   made: ['CONTRIBUTE'],
 };
 
-export const learnerNumbers: SkillsNumbers = {
+export const learnerNumbers: SkillsNumbersFieldsFragment = {
   kind: 'LEARNER',
   figures: [
     figure('LESSONS_LEARNED', 103, { second: 3 }),
@@ -104,7 +107,7 @@ export const learnerNumbers: SkillsNumbers = {
 };
 
 /** A learner's first day: one lesson, one course, one day. */
-export const firstLessonNumbers: SkillsNumbers = {
+export const firstLessonNumbers: SkillsNumbersFieldsFragment = {
   kind: 'LEARNER',
   figures: [figure('LESSONS_LEARNED', 1, { second: 1 }), figure('DAYS_ACTIVE', 1)],
   blockFigures: [figure('LESSONS_LEARNED', 1, { second: 1 }), figure('DAYS_ACTIVE', 1)],
@@ -115,7 +118,7 @@ export const firstLessonNumbers: SkillsNumbers = {
   made: [],
 };
 
-export const bothNumbers: SkillsNumbers = {
+export const bothNumbers: SkillsNumbersFieldsFragment = {
   kind: 'BOTH',
   figures: [
     figure('FIXES_MERGED', 3, { second: 3 }),
@@ -139,7 +142,12 @@ export const bothNumbers: SkillsNumbers = {
 /* Fixes                                                                                                               */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const fix = (repo: string, issueNumber: number, number: number, extra: Partial<SkillsFix> & Pick<SkillsFix, 'title'>) =>
+const fix = (
+  repo: string,
+  issueNumber: number,
+  number: number,
+  extra: Partial<SkillsFixFieldsFragment> & Pick<SkillsFixFieldsFragment, 'title'>,
+) =>
   ({
     repo,
     issueNumber,
@@ -153,7 +161,7 @@ const fix = (repo: string, issueNumber: number, number: number, extra: Partial<S
     lesson: null,
     page: true,
     ...extra,
-  }) satisfies SkillsFix;
+  }) satisfies SkillsFixFieldsFragment;
 
 const lesson = (slug: string, title: string, courseName = 'Algorithms and data structures') => ({
   slug,
@@ -162,7 +170,7 @@ const lesson = (slug: string, title: string, courseName = 'Algorithms and data s
   courseName,
 });
 
-export const contributorFixes: SkillsFix[] = [
+export const contributorFixes: SkillsFixFieldsFragment[] = [
   fix('harbor-kit/relay', 431, 58, { title: 'The retry list grows without limit when a webhook keeps failing' }),
   fix('spf13/cobra', 2231, 2240, { title: 'A flag set twice kept the first value', mergedAt: '2026-11-09T12:00:00Z' }),
   fix('lumen-data/importer', 97, 102, {
@@ -187,7 +195,7 @@ export const contributorFixes: SkillsFix[] = [
   }),
 ];
 
-export const learnerFixes: SkillsFix[] = [
+export const learnerFixes: SkillsFixFieldsFragment[] = [
   fix('harbor-kit/relay', 431, 58, {
     title: 'The retry list grows without limit when a webhook keeps failing',
     made: 'LEARN',
@@ -209,7 +217,7 @@ export const learnerFixes: SkillsFix[] = [
   }),
 ];
 
-export const bothFixes: SkillsFix[] = [
+export const bothFixes: SkillsFixFieldsFragment[] = [
   learnerFixes[0],
   learnerFixes[1],
   fix('lumen-data/importer', 97, 102, {
@@ -221,7 +229,7 @@ export const bothFixes: SkillsFix[] = [
 ];
 
 /** A fix whose public page its sender hid: its GitHub links alone. */
-export const hiddenPageFix: SkillsFix = fix('quill-db/quill', 874, 880, {
+export const hiddenPageFix: SkillsFixFieldsFragment = fix('quill-db/quill', 874, 880, {
   title: 'Reading an empty page returned an error instead of no rows',
   page: false,
 });
@@ -239,8 +247,8 @@ const DEPTHS: Record<string, [LearnDepth, boolean]> = {
 };
 
 /** A group from its lessons' depths, one character each: `.` none, `L`, `P`, `M`, and `*` mastered by a merged fix. */
-function group(slug: string, name: string, depths: string): SkillsGroup {
-  const lessons: SkillsLesson[] = [...depths].map((code, index) => ({
+function group(slug: string, name: string, depths: string): SkillsGroupFieldsFragment {
+  const lessons: SkillsLessonFieldsFragment[] = [...depths].map((code, index) => ({
     slug: `${slug}-${index + 1}`,
     title: `${name}, lesson ${index + 1}`,
     level: index < 3 ? 'EASY' : index < 7 ? 'MEDIUM' : 'HARD',
@@ -250,7 +258,7 @@ function group(slug: string, name: string, depths: string): SkillsGroup {
   return { slug, name, learned: lessons.filter((one) => one.depth !== 'NONE').length, lessons };
 }
 
-const card = (slug: string, name: string, kind: SkillsCourse['course']['kind'], lessons: number) => ({
+const card = (slug: string, name: string, kind: SkillsCourseFieldsFragment['course']['kind'], lessons: number) => ({
   slug,
   name,
   kind,
@@ -260,7 +268,7 @@ const card = (slug: string, name: string, kind: SkillsCourse['course']['kind'], 
   numbers: { learners: null, goodShare: null },
 });
 
-export const algorithmsCourse: SkillsCourse = {
+export const algorithmsCourse: SkillsCourseFieldsFragment = {
   course: card('algorithms', 'Algorithms and data structures', 'TOPIC', 86),
   learned: 23,
   practised: 6,
@@ -275,7 +283,7 @@ export const algorithmsCourse: SkillsCourse = {
   notStarted: ['Linked lists', 'Trees', 'Graphs', 'Sorting and searching', 'Recursion and dynamic programming'],
 };
 
-export const goCourse: SkillsCourse = {
+export const goCourse: SkillsCourseFieldsFragment = {
   course: card('go', 'Go', 'LANGUAGE', 104),
   learned: 18,
   practised: 5,
@@ -290,7 +298,7 @@ export const goCourse: SkillsCourse = {
   notStarted: ['Errors', 'Structs and interfaces', 'Goroutines', 'Channels', 'Testing', 'Modules and tooling', 'HTTP'],
 };
 
-export const databasesCourse: SkillsCourse = {
+export const databasesCourse: SkillsCourseFieldsFragment = {
   course: card('databases', 'Databases and SQL', 'TOPIC', 62),
   learned: 62,
   practised: 20,
@@ -309,7 +317,7 @@ export const databasesCourse: SkillsCourse = {
 };
 
 /** A learner's first day: one lesson of one group. */
-export const firstLessonCourse: SkillsCourse = {
+export const firstLessonCourse: SkillsCourseFieldsFragment = {
   course: card('algorithms', 'Algorithms and data structures', 'TOPIC', 86),
   learned: 1,
   practised: 0,
@@ -329,7 +337,7 @@ export const firstLessonCourse: SkillsCourse = {
 };
 
 /** A course about a repository. */
-export const repoCourse: SkillsCourse = {
+export const repoCourse: SkillsCourseFieldsFragment = {
   course: card('nebula-ui', 'nebula/ui', 'REPOSITORY', 38),
   learned: 4,
   practised: 0,
@@ -343,7 +351,11 @@ export const repoCourse: SkillsCourse = {
 /* Pages and the owner's views                                                                                         */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const page = (numbers: SkillsNumbers, rows: SkillsFix[], courses: SkillsCourse[]): SkillsPage => ({
+const page = (
+  numbers: SkillsNumbersFieldsFragment,
+  rows: SkillsFixFieldsFragment[],
+  courses: SkillsCourseFieldsFragment[],
+): SkillsPage => ({
   login: SKILLS_LOGIN,
   numbers,
   fixes: { rows, total: rows.length, next: null },
@@ -388,7 +400,7 @@ export const skillsMine = {
 /* Built projects (GitRanks Build): the design's rows and the numbers of each kind of person                           */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const built = (project: string, extra: Partial<SkillsBuilt> = {}): SkillsBuilt => ({
+const built = (project: string, extra: Partial<SkillsBuiltFieldsFragment> = {}): SkillsBuiltFieldsFragment => ({
   project,
   thing: 'a key-value database',
   line: 'Set, get and delete, kept on disk through a restart.',
@@ -425,16 +437,16 @@ export const builtWebServer = built('web-server', {
 });
 
 /** Gold alone: the step questions skipped, the test passed again a week later. */
-export const builtWebServerGold: SkillsBuilt = { ...builtWebServer, gold: true, answeredAll: false };
+export const builtWebServerGold: SkillsBuiltFieldsFragment = { ...builtWebServer, gold: true, answeredAll: false };
 
 /** Built in both languages: one row. No mark. */
 export const builtKeyValue = built('key-value-database', { languages: ['typescript', 'python'] });
 
 /** The design's rows, the one built last first. */
-export const builtRows: SkillsBuilt[] = [builtMcpServer, builtWebServer, builtKeyValue];
+export const builtRows: SkillsBuiltFieldsFragment[] = [builtMcpServer, builtWebServer, builtKeyValue];
 
 /** Someone who only builds. */
-export const builderNumbers: SkillsNumbers = {
+export const builderNumbers: SkillsNumbersFieldsFragment = {
   kind: 'BUILDER',
   figures: [
     figure('PROJECTS_BUILT', 3, { second: 1 }),
@@ -454,7 +466,7 @@ export const builderNumbers: SkillsNumbers = {
 };
 
 /** Builds and learns: "projects built" takes the place of "practised". */
-export const buildsAndLearnsNumbers: SkillsNumbers = {
+export const buildsAndLearnsNumbers: SkillsNumbersFieldsFragment = {
   ...learnerNumbers,
   figures: [
     figure('PROJECTS_BUILT', 2, { second: 1 }),
@@ -470,7 +482,7 @@ export const buildsAndLearnsNumbers: SkillsNumbers = {
 };
 
 /** Builds and fixes: fixes first, since they are real work. */
-export const buildsAndFixesNumbers: SkillsNumbers = {
+export const buildsAndFixesNumbers: SkillsNumbersFieldsFragment = {
   ...contributorNumbers,
   figures: [
     figure('FIXES_MERGED', 3, { second: 3 }),
@@ -486,7 +498,7 @@ export const buildsAndFixesNumbers: SkillsNumbers = {
 };
 
 /** All three: fixes merged, projects built, lessons learned, days active. */
-export const allThreeNumbers: SkillsNumbers = {
+export const allThreeNumbers: SkillsNumbersFieldsFragment = {
   ...bothNumbers,
   figures: [
     figure('FIXES_MERGED', 3, { second: 3 }),

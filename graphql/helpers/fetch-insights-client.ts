@@ -1,5 +1,5 @@
 import { graphqlClient } from '@/lib/graphql/graphql-client';
-import { InsightDocument, InsightsDocument } from '@/types/generated/graphql';
+import { InsightDocument, InsightsDocument } from '@/types/generated/operations';
 
 type FetchInsightsOptions = {
   skip?: number;

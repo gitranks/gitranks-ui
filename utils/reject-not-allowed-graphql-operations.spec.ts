@@ -5,7 +5,7 @@ import { type DocumentNode, print } from 'graphql';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { rejectNotAllowedGraphqlOperations } from './reject-not-allowed-graphql-operations';
-import * as generated from '@/types/generated/graphql';
+import * as generated from '@/types/generated/operations';
 
 const ROOT = join(__dirname, '..');
 const SKIPPED = new Set(['node_modules', 'types', 'public']);

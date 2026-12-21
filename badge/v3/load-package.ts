@@ -4,7 +4,7 @@ import { BADGE_DEPENDENTS, PACKAGE_NOT_READ, type PackageFacts, type PackageNotR
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId, registryOfApi } from '@/lib/packages/registries';
-import { BadgePackageDocument, type BadgePackageQuery } from '@/types/generated/graphql';
+import { BadgePackageDocument, type BadgePackageQuery } from '@/types/generated/operations';
 
 /**
  * A package's badge facts; `null` for a name the registry does not have, and for one GitRanks has not read yet (it has

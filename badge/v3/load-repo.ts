@@ -12,7 +12,7 @@ import {
   type BadgeRepoQuery,
   BadgeRepoUnsungHeroDocument,
   type BadgeRepoUnsungHeroQuery,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 
 type RepoData = BadgeRepoQuery;

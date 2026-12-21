@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { RepoPulseArea } from './repo-pulse-area';
 import type { RepoPulseFactsRead } from '@/graphql/helpers/fetch-repo-pulse';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 
 type RepoContributorsSectionsProps = {
   repo: Pick<NonNullable<PageRepoQuery['repo']>, 'owner' | 'name' | 'stars' | 'createdAt'>;

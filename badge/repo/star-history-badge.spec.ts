@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { StarHistoryRepoQuery } from '@/types/generated/graphql';
+import type { StarHistoryRepoQuery } from '@/types/generated/operations';
 
 const fetchBadgeRepo = vi.fn<(owner: string, name: string) => Promise<StarHistoryRepoQuery['repo']>>();
 vi.mock('./star-history-badge.loader', () => ({ fetchBadgeRepo }));

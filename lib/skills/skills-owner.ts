@@ -1,12 +1,13 @@
 import type { Route } from 'next';
 
-import type { SkillsMine, SkillsNumbers, SkillsState } from './skills.types';
+import type { SkillsNumbersFieldsFragment } from './graphql/skills.generated';
+import type { SkillsMine } from './skills.types';
 import { countOf } from './skills-figures';
 import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH } from '@/lib/build/paths';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import type { LearnFixMade } from '@/types/generated/graphql';
+import type { LearnFixMade, SkillsState } from '@/types/generated/graphql';
 
 /*
  * What the owner of a Skills page sees of it, by its state: the strip at the top, the page for someone with nothing on
@@ -155,7 +156,7 @@ export function blockOwnerLineOf(state: SkillsState): { text: string; link: stri
 }
 
 /** How many built projects the numbers count: their "projects built" figure, 0 without one. */
-export function builtCountOf(numbers: Partial<Pick<SkillsNumbers, 'figures'>>): number {
+export function builtCountOf(numbers: Partial<Pick<SkillsNumbersFieldsFragment, 'figures'>>): number {
   const figure = numbers.figures?.find((each) => each.key === 'PROJECTS_BUILT');
   const value = figure?.value ?? 0;
   return Number.isInteger(value) && value > 0 ? value : 0;
@@ -168,7 +169,8 @@ export function builtCountOf(numbers: Partial<Pick<SkillsNumbers, 'figures'>>): 
  * numbers carry them.
  */
 export function blockLinkOf(
-  numbers: Pick<SkillsNumbers, 'fixes' | 'courses'> & Partial<Pick<SkillsNumbers, 'figures'>>,
+  numbers: Pick<SkillsNumbersFieldsFragment, 'fixes' | 'courses'> &
+    Partial<Pick<SkillsNumbersFieldsFragment, 'figures'>>,
 ): string | null {
   const { fixes, courses } = numbers;
   const builds = builtCountOf(numbers);

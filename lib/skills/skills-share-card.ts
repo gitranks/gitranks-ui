@@ -1,7 +1,8 @@
+import type { SkillsBriefFieldsFragment } from './graphql/skills.generated';
 import { skillsCardPath, skillsPath } from './paths';
-import type { SkillsBrief, SkillsFigureKey, SkillsKind } from './skills.types';
 import { figureWordsOf, shownFigures } from './skills-figures';
 import { hashOf } from '@/lib/social-card/version-hash';
+import type { SkillsFigureKey, SkillsKind } from '@/types/generated/graphql';
 
 /*
  * The picture a posted link to a Skills page shows: one sentence about the person by kind, the block's figures (three
@@ -33,7 +34,7 @@ export const skillsCardAddressOf = (login: string) => `gitranks.com${skillsPath(
 const MOST_FIGURES = 3;
 
 /** The picture of a public page; null when it has no figure to draw, so the picture is not served. */
-export function skillsCardOf(brief: Pick<SkillsBrief, 'login' | 'numbers'>): SkillsCard | null {
+export function skillsCardOf(brief: Pick<SkillsBriefFieldsFragment, 'login' | 'numbers'>): SkillsCard | null {
   const { numbers } = brief;
   const figures = shownFigures(numbers.blockFigures)
     .slice(0, MOST_FIGURES)

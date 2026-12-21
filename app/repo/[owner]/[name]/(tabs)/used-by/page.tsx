@@ -14,7 +14,7 @@ import {
   type Unavailable,
 } from '@/graphql/helpers/fetch-repo-packages';
 import { DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
-import type { RepoPackagesFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment } from '@/types/generated/operations';
 
 /**
  * The first page of the tab's dependents, unfiltered: the one the page draws; `null` without a dependent. A publisher

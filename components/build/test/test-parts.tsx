@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { CodeBox } from '@/components/workspace/blocks/code-lines';
 import { LiveStatus } from '@/components/workspace/player/live-status';
 import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart, type AnswerPartPlace } from '@/components/workspace/question/answer-part';
+import { AnswerPart } from '@/components/workspace/question/answer-part';
 import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from '@/lib/build/paths';
 import {
@@ -24,6 +24,7 @@ import {
 } from '@/lib/build/test';
 import type { BuildTest, BuildTestKind } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import type { LearnQuestion } from '@/lib/workspace/learn-question';
 import { type PlayerResult, runWordsOf } from '@/lib/workspace/player';

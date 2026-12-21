@@ -1,6 +1,5 @@
+import { Package, Star } from 'lucide-react';
 import type { FC } from 'react';
-import { FiStar } from 'react-icons/fi';
-import { PiPackage } from 'react-icons/pi';
 
 import { LanguageCardStat } from '@/app/languages/[country]/[orderBy]/[page]/components/language-card-stat';
 import { Link } from '@/components/link/link';
@@ -28,7 +27,7 @@ export const RepoLanguageCard: FC<RepoLanguageCardProps> = ({ data }) => {
         <LanguageCardStat
           value={
             <>
-              <PiPackage />
+              <Package className="size-4" />
               {formatNumberShort(repos)}
             </>
           }
@@ -37,7 +36,7 @@ export const RepoLanguageCard: FC<RepoLanguageCardProps> = ({ data }) => {
         <LanguageCardStat
           value={
             <>
-              <FiStar />
+              <Star className="size-4" />
               {formatNumberShort(stars)}
             </>
           }

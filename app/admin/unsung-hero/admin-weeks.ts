@@ -1,5 +1,5 @@
-import type { HeroBoard } from './admin.types';
 import { weekShort } from './admin-copy';
+import type { HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -24,7 +24,7 @@ export type WeekOption = { week: string; startsAt: string; label: string; taken:
  * week picked with the heads-up is still there with none. A week already holding a slot is marked taken.
  */
 export function weekOptionsOf(
-  board: Pick<HeroBoard, 'firstOpenWeek' | 'nextWeek' | 'upcoming' | 'live'>,
+  board: Pick<HeroBoardFragment, 'firstOpenWeek' | 'nextWeek' | 'upcoming' | 'live'>,
   { headsUp = true }: { headsUp?: boolean } = {},
 ): WeekOption[] {
   const held = new Set([...board.live, ...board.upcoming].map((slot) => slot.week));

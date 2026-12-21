@@ -1,6 +1,7 @@
 import { type LinkTrouble, UNKNOWN } from './follow-pages';
-import type { ApiHeroLink, ApiHeroLinkAnswer } from './hero-links.documents';
+import type { UnsungHeroLinkFieldsFragment, UnsungHeroOptOutMutation } from './graphql/hero-links.generated';
 import { type HeroUsage, heroUsageOf } from '@/lib/unsung-hero/hero-usage';
+import type { UnsungHeroLinkResult, UnsungHeroLinkState } from '@/types/generated/graphql';
 
 /** Where the week a link names stands: before it, during it, after it, opted out of, or called off. */
 export type HeroLinkWeek = 'upcoming' | 'live' | 'done' | 'opted-out' | 'cancelled';
@@ -36,7 +37,7 @@ export type HeroLinkNote = 'already' | 'restored' | 'undone' | 'week-taken' | 'u
 /** `/hero-link/preview` and `/hero-link/opt-out`: the link's week, or why it cannot be shown. */
 export type HeroLinkState = LinkTrouble | { kind: 'link'; link: HeroLink; note?: HeroLinkNote };
 
-const WEEKS: Record<ApiHeroLink['state'], HeroLinkWeek> = {
+const WEEKS: Record<UnsungHeroLinkState, HeroLinkWeek> = {
   UPCOMING: 'upcoming',
   LIVE: 'live',
   DONE: 'done',
@@ -45,7 +46,7 @@ const WEEKS: Record<ApiHeroLink['state'], HeroLinkWeek> = {
 };
 
 /** The week as the pages show it, field by field, so nothing else of the answer reaches a page. */
-export function heroLinkOf(api: ApiHeroLink): HeroLink | null {
+export function heroLinkOf(api: UnsungHeroLinkFieldsFragment): HeroLink | null {
   const week = WEEKS[api.state];
   if (!week) return null;
   return {
@@ -74,12 +75,12 @@ export function heroLinkOf(api: ApiHeroLink): HeroLink | null {
 }
 
 /** A page on load: the link's week, or a link that reaches nothing. */
-export function heroStateOf(api: ApiHeroLink | null): HeroLinkState {
+export function heroStateOf(api: UnsungHeroLinkFieldsFragment | null | undefined): HeroLinkState {
   const link = api ? heroLinkOf(api) : null;
   return link ? { kind: 'link', link } : UNKNOWN;
 }
 
-const NOTES: Partial<Record<ApiHeroLinkAnswer['result'], HeroLinkNote>> = {
+const NOTES: Partial<Record<UnsungHeroLinkResult, HeroLinkNote>> = {
   ALREADY_OPTED_OUT: 'already',
   RESTORED: 'restored',
   UNDONE: 'undone',
@@ -88,7 +89,7 @@ const NOTES: Partial<Record<ApiHeroLinkAnswer['result'], HeroLinkNote>> = {
 };
 
 /** The opt-out page after a press, from its answer: the week as it now is, and what the press did. */
-export function heroStateAfter(answer: ApiHeroLinkAnswer): HeroLinkState {
+export function heroStateAfter(answer: UnsungHeroOptOutMutation['unsungHeroOptOut']): HeroLinkState {
   if (answer.result === 'UNKNOWN') return UNKNOWN;
   const state = heroStateOf(answer.link);
   if (state.kind !== 'link') return state;

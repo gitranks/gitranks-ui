@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { languageColorOf, languageColorsOf } from './language-colors';
-import { DEFAULT_LANGUAGE_COLOR } from '@/app/app.consts';
+import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
 
 describe('language colours', () => {
   it("colours an issue's language from the profile's own, else the site's grey", () => {

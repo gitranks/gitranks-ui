@@ -1,14 +1,14 @@
 import type {
-  ApplyPackage,
-  ApplyRegistry,
-  ApplyResolved,
-  HeroApplication,
-  HeroApplyView,
-} from '@/lib/unsung-hero/apply.types';
+  ApplyPackageFragment,
+  ApplyRegistryFragment,
+  ApplyResolvedFragment,
+  ApplyViewFragment,
+  HeroApplicationFragment,
+} from '@/lib/unsung-hero/graphql/apply.generated';
 
 // The apply page as the API answers it on Wednesday, October 28, 2026. Every account and package is made up.
 
-export const REGISTRIES: ApplyRegistry[] = [
+export const REGISTRIES: ApplyRegistryFragment[] = [
   { id: 'NPM', label: 'npm' },
   { id: 'PYPI', label: 'PyPI' },
   { id: 'CRATES', label: 'crates.io' },
@@ -18,7 +18,7 @@ export const REGISTRIES: ApplyRegistry[] = [
   { id: 'GO', label: 'Go' },
 ];
 
-export const packageOf = (overrides: Partial<ApplyPackage> = {}): ApplyPackage => ({
+export const packageOf = (overrides: Partial<ApplyPackageFragment> = {}): ApplyPackageFragment => ({
   registry: 'NPM',
   name: 'tiny-clamp',
   displayName: null,
@@ -30,7 +30,7 @@ export const packageOf = (overrides: Partial<ApplyPackage> = {}): ApplyPackage =
 });
 
 /** The packages of the viewer's own repositories, most used first. */
-export const MY_PACKAGES: ApplyPackage[] = [
+export const MY_PACKAGES: ApplyPackageFragment[] = [
   packageOf(),
   packageOf({
     registry: 'PYPI',
@@ -59,9 +59,9 @@ export const FAST_DIFF = packageOf({
   dependents: 214,
 });
 
-export const FOUND: ApplyResolved = { status: 'FOUND', packages: [FAST_DIFF] };
+export const FOUND: ApplyResolvedFragment = { status: 'FOUND', packages: [FAST_DIFF] };
 
-export const AMBIGUOUS: ApplyResolved = {
+export const AMBIGUOUS: ApplyResolvedFragment = {
   status: 'AMBIGUOUS',
   packages: [
     packageOf({ name: 'pathlike', repository: 'mona/pathlike', downloads: 1_200_000, dependents: 140 }),
@@ -76,9 +76,9 @@ export const AMBIGUOUS: ApplyResolved = {
   ],
 };
 
-export const NOT_FOUND: ApplyResolved = { status: 'NOT_FOUND', packages: [] };
+export const NOT_FOUND: ApplyResolvedFragment = { status: 'NOT_FOUND', packages: [] };
 
-export const applicationOf = (overrides: Partial<HeroApplication> = {}): HeroApplication => ({
+export const applicationOf = (overrides: Partial<HeroApplicationFragment> = {}): HeroApplicationFragment => ({
   status: 'IN_REVIEW',
   package: packageOf(),
   typed: null,
@@ -91,7 +91,7 @@ export const applicationOf = (overrides: Partial<HeroApplication> = {}): HeroApp
 /** Week 46: Monday, November 9 to Sunday, November 15. */
 export const WEEK_46 = { startsAt: '2026-11-09T00:00:00.000Z', endsAt: '2026-11-16T00:00:00.000Z' };
 
-export const viewOf = (overrides: Partial<HeroApplyView> = {}): HeroApplyView => ({
+export const viewOf = (overrides: Partial<ApplyViewFragment> = {}): ApplyViewFragment => ({
   registries: REGISTRIES,
   viewer: { login: 'octocat' },
   application: null,
@@ -100,4 +100,9 @@ export const viewOf = (overrides: Partial<HeroApplyView> = {}): HeroApplyView =>
 });
 
 /** What a visitor's page reads: the registries alone. */
-export const VISITOR_VIEW: HeroApplyView = { registries: REGISTRIES, viewer: null, application: null, packages: [] };
+export const VISITOR_VIEW: ApplyViewFragment = {
+  registries: REGISTRIES,
+  viewer: null,
+  application: null,
+  packages: [],
+};

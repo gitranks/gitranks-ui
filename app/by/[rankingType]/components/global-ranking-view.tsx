@@ -1,6 +1,5 @@
 import type { FC, ReactNode } from 'react';
 
-import { ITEMS_PER_PAGE, MAX_PAGES } from '@/app/app.consts';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Page } from '@/components/page/page';
@@ -12,6 +11,7 @@ import { buildUserRankingItemList } from '@/components/ranking-table/ranking-ite
 import { RankingTable } from '@/components/ranking-table/ranking-table';
 import type { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import type { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
+import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/graphql';
 import type { RankingTypeClient } from '@/types/ranking.types';

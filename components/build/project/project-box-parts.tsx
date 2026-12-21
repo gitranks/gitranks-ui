@@ -4,6 +4,9 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { startedWords } from '@/lib/build/home';
+import { dayOf, languageNameOf } from '@/lib/build/project';
+import type { BuildMine } from '@/lib/build/types';
 
 /** The box's frame: the title with a few words on its right, then what the state draws. */
 export function Box({
@@ -104,3 +107,7 @@ export function Chip({ kind, children }: { kind: 'answered' | 'parts' | 'repeate
     </span>
   );
 }
+
+/** "TypeScript · last step 26 Nov": the build's language and when it last moved; "started 26 Nov" with no step passed. */
+export const movedAsideOf = (build: BuildMine, zone?: string) =>
+  `${languageNameOf(build.language)} · ${build.stepsDone.length ? `last step ${dayOf(build.lastStepAt, zone)}` : startedWords(build.lastStepAt, zone)}`;

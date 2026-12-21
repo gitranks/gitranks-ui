@@ -1,8 +1,7 @@
 import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
-import { movedAsideOf } from './project-box-in-progress';
-import { Actions, Box, Main, Quiet, TextLink, Words } from './project-box-parts';
+import { Actions, Box, Main, movedAsideOf, Quiet, TextLink, Words } from './project-box-parts';
 import { languageNameOf, nextPartOf, partHrefOf, partsBuiltOf } from '@/lib/build/project';
 import {
   FAILED_TEST_ACTION,

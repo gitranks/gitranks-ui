@@ -160,6 +160,7 @@ export const BUILD_MINE_SCREENS: Screen[] = [
       'components/build/mine/mine-live.tsx',
       'components/build/mine/mine-head.tsx',
       'components/build/mine/mine-body.tsx',
+      'components/build/mine/mine-row-parts.tsx',
       'components/build/mine/mine-test-row.tsx',
       'components/build/mine/mine-progress-row.tsx',
       'components/build/mine/mine-say-line.tsx',

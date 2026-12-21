@@ -49,6 +49,7 @@ const SOURCES = [
   'components/build/project/project-live.tsx',
   'components/build/project/project-view.tsx',
   'components/build/project/project-box.tsx',
+  'components/build/project/project-box-parts.tsx',
   'components/build/project/project-box-start.tsx',
   'components/build/project/project-box-in-progress.tsx',
   'components/build/project/project-box-test.tsx',

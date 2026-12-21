@@ -7,7 +7,6 @@ import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStor
 import { Button } from '@/components/ui/button';
 import { SegmentedRadios, useSettledPick } from '@/components/workspace/settings/radio-pills';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
-import type { ContributeEmailSettings } from '@/lib/workspace/contribute.types';
 import {
   addressLineOf,
   browserTimeZone,
@@ -25,6 +24,7 @@ import {
   withoutEmailHint,
 } from '@/lib/workspace/email-settings';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
 import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
 import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
@@ -57,7 +57,7 @@ export function EmailRows({
   tail = null,
   zoneRow = false,
 }: {
-  settings: ContributeEmailSettings | null | undefined;
+  settings: ContributeEmailSettingsFieldsFragment | null | undefined;
   /** Autopilot's notices still come: said while it is on. */
   autopilotOn?: boolean;
   /** The choice an email's link offers. */
@@ -119,7 +119,7 @@ function Rows({
   tail,
   zoneRow,
 }: {
-  settings: ContributeEmailSettings;
+  settings: ContributeEmailSettingsFieldsFragment;
   autopilotOn: boolean;
   hint: ContributeNeedsYouEmail | null;
   lead: ReactNode;

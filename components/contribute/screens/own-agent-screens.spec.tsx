@@ -39,7 +39,14 @@ const text = (html: string) =>
     .replaceAll('&amp;', '&')
     .replace(/\s+/g, ' ');
 
-const TOKEN = { id: 'T_1', name: 'laptop', last4: 'Qx9z', createdAt: '2026-10-27T10:00:00.000Z', lastUsedAt: null };
+const TOKEN = {
+  id: 'T_1',
+  name: 'laptop',
+  last4: 'Qx9z',
+  createdAt: '2026-10-27T10:00:00.000Z',
+  lastUsedAt: null,
+  learnListed: true,
+};
 const withTokens: ContributeOwnAgent = { paths: { hosted: false, mcp: true }, tokens: [TOKEN] };
 
 /** A contributor with their own agent alone: a token, no Claude key, no plan. */
@@ -58,6 +65,7 @@ describe('the Agent tab, your own agent', () => {
     clientWhere: { kind: 'LOOPBACK' as const, label: 'this computer' },
     createdAt: '2026-11-12T09:00:00.000Z',
     lastUsedAt: new Date(NOW.getTime() - 2 * 60 * 60 * 1000).toISOString(),
+    learnListed: true,
   };
   const block = (ownAgent: ContributeOwnAgent | undefined) =>
     renderToStaticMarkup(<OwnAgentBlock ownAgent={ownAgent} now={NOW} />);

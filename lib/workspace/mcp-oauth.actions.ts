@@ -1,22 +1,24 @@
 'use server';
 
+import type { ContributeMcpTokenCreatedFieldsFragment } from './graphql/agent.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { run } from '@/lib/workspace/action-run';
 import { agentConnectedOf } from '@/lib/workspace/agent-connect';
-import { CreateMcpTokenDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributeMcpTokenCreated } from '@/lib/workspace/contribute.types';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import {
   ApproveContributeOAuthDocument,
   ContributeAgentConnectedDocument,
+  CreateMcpTokenDocument,
   RevokeMcpTokenDocument,
 } from '@/lib/workspace/graphql/agent.generated';
 import { MCP_TOKEN_NAME_MAX } from '@/lib/workspace/mcp/token';
 import { isSafeRedirect, requestIdOf } from '@/lib/workspace/oauth-consent';
 
 /** A token for the user's own agent: the token itself comes back this once. */
-export async function createMcpToken(name: string): Promise<ContributeActionResult<ContributeMcpTokenCreated>> {
+export async function createMcpToken(
+  name: string,
+): Promise<ContributeActionResult<ContributeMcpTokenCreatedFieldsFragment>> {
   const trimmed = String(name ?? '').trim();
   if (!trimmed) return { ok: false, error: 'INVALID', message: 'Give the token a name, like "laptop".' };
   if (trimmed.length > MCP_TOKEN_NAME_MAX) {

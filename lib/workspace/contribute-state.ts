@@ -1,9 +1,8 @@
+import type { ContributeFairUseNotice, ContributeView } from './contribute.types';
 import type {
-  ContributeCredential,
-  ContributeFairUseNotice,
-  ContributeSettings,
-  ContributeView,
-} from './contribute.types';
+  ContributeCredentialFieldsFragment,
+  ContributeSettingsFieldsFragment,
+} from './graphql/overview.generated';
 import type { KeyNotice } from './notice-words';
 
 /**
@@ -64,18 +63,20 @@ export const hasNoAgent = (view: ContributeView | null | undefined): boolean =>
  * The user's spending limits, pacing and agent settings; null with their own agent alone and no plan, where they have
  * nothing to limit: they come with a key.
  */
-export const settingsOf = (view: ContributeView): ContributeSettings | null =>
+export const settingsOf = (view: ContributeView): ContributeSettingsFieldsFragment | null =>
   isOwnAgentOnly(view) && !view.contributor?.plan ? null : (view.contributor?.settings ?? null);
 
 /** The Claude key, the only live provider's. */
-export const claudeKeyOf = (view: ContributeView | null | undefined): ContributeCredential | undefined =>
+export const claudeKeyOf = (view: ContributeView | null | undefined): ContributeCredentialFieldsFragment | undefined =>
   view?.contributor?.credentials.find((credential) => credential.provider === 'ANTHROPIC');
 
 /**
  * The Claude key when it counts as connected: saved and not refused (`INVALID`). Every reader of "connected" uses it;
  * `claudeKeyOf` still answers a refused key, whose notice says it stopped working.
  */
-export const connectedKeyOf = (view: ContributeView | null | undefined): ContributeCredential | undefined => {
+export const connectedKeyOf = (
+  view: ContributeView | null | undefined,
+): ContributeCredentialFieldsFragment | undefined => {
   const key = claudeKeyOf(view);
   return key && key.state !== 'INVALID' ? key : undefined;
 };
@@ -92,8 +93,8 @@ export function contributeNoticesOf(view: ContributeView): ContributeNotice[] {
   if (!key) {
     if (!view.ownAgent?.paths.mcp) notices.push({ kind: 'no-key' });
   } else if (key.state === 'INVALID') notices.push({ kind: 'key-invalid' });
-  else if (key.state === 'EXHAUSTED') notices.push({ kind: 'exhausted', until: key.blockedUntil });
-  else if (key.state === 'LIMIT_REACHED') notices.push({ kind: 'limit-reached', until: key.blockedUntil });
+  else if (key.state === 'EXHAUSTED') notices.push({ kind: 'exhausted', until: key.blockedUntil ?? null });
+  else if (key.state === 'LIMIT_REACHED') notices.push({ kind: 'limit-reached', until: key.blockedUntil ?? null });
   return notices;
 }
 

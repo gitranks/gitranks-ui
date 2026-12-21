@@ -25,7 +25,7 @@ const { GET } = (await import('./route')) as unknown as {
 };
 const { LearnLessonMineDocument } = await import('@/lib/learn/lesson-page.documents');
 const { LearnSetupMainLanguageDocument } = await import('@/lib/learn/review.documents');
-const { ContributeSignsDocument } = await import('@/lib/workspace/contribute.documents');
+const { ContributeSignsDocument } = await import('@/lib/workspace/graphql/setup.generated');
 
 /** The API's answers, by document: the lesson's side, the setup's main language, and the two signs. */
 const answers = (mine: unknown, setup: unknown, signs: unknown = null) =>

@@ -2,10 +2,13 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ContributeEmailSettingsDocument } from './contribute.documents';
-import type { ContributeEmailSettings } from './contribute.types';
 import { ContributeSetDocument, type ContributeSetFieldsFragment } from './graphql/set.generated';
-import { ContributeProfileLanguagesDocument, ContributeProviderInterestsDocument } from './graphql/settings.generated';
+import {
+  ContributeEmailSettingsDocument,
+  type ContributeEmailSettingsFieldsFragment,
+  ContributeProfileLanguagesDocument,
+  ContributeProviderInterestsDocument,
+} from './graphql/settings.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
@@ -70,17 +73,19 @@ export const loadContributeSet = cache(async (): Promise<ContributeSetFieldsFrag
  * The Email rows of Settings for the signed-in user. Null when signed out or when the API hides it (Settings leaves the
  * group out then); undefined when the read failed, so the group says so and offers to try again. Read once per request.
  */
-export const loadContributeEmailSettings = cache(async (): Promise<ContributeEmailSettings | null | undefined> => {
-  const githubLogin = await viewerLogin();
-  if (!githubLogin) return null;
+export const loadContributeEmailSettings = cache(
+  async (): Promise<ContributeEmailSettingsFieldsFragment | null | undefined> => {
+    const githubLogin = await viewerLogin();
+    if (!githubLogin) return null;
 
-  try {
-    const { contributeEmailSettings } = await graphqlDirect(ContributeEmailSettingsDocument, undefined, {
-      source: 'ssr',
-      githubLogin,
-    });
-    return contributeEmailSettings ?? null;
-  } catch {
-    return undefined;
-  }
-});
+    try {
+      const { contributeEmailSettings } = await graphqlDirect(ContributeEmailSettingsDocument, undefined, {
+        source: 'ssr',
+        githubLogin,
+      });
+      return contributeEmailSettings ?? null;
+    } catch {
+      return undefined;
+    }
+  },
+);

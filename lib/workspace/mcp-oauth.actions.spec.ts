@@ -11,7 +11,7 @@ const actions = {
   ...(await import('./attempts.actions')),
   ...(await import('./mcp-oauth.actions')),
 };
-const { CreateMcpTokenDocument } = await import('@/lib/workspace/contribute.documents');
+const { CreateMcpTokenDocument } = await import('@/lib/workspace/graphql/agent.generated');
 const {
   ApproveContributeOAuthDocument,
   ContributeAgentConnectedDocument,

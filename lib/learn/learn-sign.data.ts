@@ -2,7 +2,7 @@ import 'server-only';
 
 import { learnSignOfAnswer } from './learn-sign';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeSignsDocument } from '@/lib/workspace/contribute.documents';
+import { ContributeSignsDocument } from '@/lib/workspace/graphql/setup.generated';
 
 /**
  * The Learn sign of a signed-in person, read on its own for Learn's routes and pages: true once they saved Learn's

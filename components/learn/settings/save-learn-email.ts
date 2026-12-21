@@ -25,5 +25,5 @@ export async function sendDeviceZone(zone: string): Promise<{ kept: string | nul
     return null;
   }
   rememberSentTimeZone(zone);
-  return { kept: sent.data.timeZone };
+  return { kept: sent.data.timeZone ?? null };
 }

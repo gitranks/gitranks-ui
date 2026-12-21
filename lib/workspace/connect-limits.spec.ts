@@ -9,7 +9,7 @@ import {
   manualSummaryOf,
   renewalLabelOf,
 } from './connect-limits';
-import type { ContributeSettings } from './contribute.types';
+import type { ContributeSettingsFieldsFragment } from './graphql/overview.generated';
 import { settings } from '@/lib/workspace/__fixtures__/contribute-views';
 
 describe('manualLimitsOf', () => {
@@ -102,7 +102,7 @@ describe('appliedLimitsOf', () => {
 });
 
 describe('a key connected before', () => {
-  const stored: ContributeSettings = {
+  const stored: ContributeSettingsFieldsFragment = {
     ...settings,
     cycleCapUsd: 150,
     weekCapUsd: 40,

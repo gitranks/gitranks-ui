@@ -8,7 +8,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { loadContribute } = await import('./overview.data');
 const { loadFairUseNotice, loadFairUseNotices } = await import('./fair-use.data');
-const { ContributeLimitsDocument, ContributeOverviewDocument } = await import('./contribute.documents');
+const { ContributeLimitsDocument, ContributeOverviewDocument } = await import('./graphql/overview.generated');
 const {
   AnswerContributeNoticeDocument,
   AppealFairUseDocument,

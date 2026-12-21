@@ -16,7 +16,8 @@ import type { LearnBarState } from '@/lib/learn/learn-bar';
 import { type LearnEmailSettings, zoneChoicesOf } from '@/lib/learn/settings';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import { contributor, email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
-import type { ContributeEmailSettings, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
 
 /*
  * Settings (page 23): one page for both products, as each bar opens it, and its other cases, each drawn from the
@@ -29,7 +30,7 @@ const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 const LEARNER_BAR: LearnBarState = { kind: 'learner', due: 4, pullRequests: true, pullRequestsNeedYou: 1 };
 
 /** The board's email: sent to Lisbon's morning. */
-const LISBON: ContributeEmailSettings = { ...email.on, timeZone: 'Europe/Lisbon' };
+const LISBON: ContributeEmailSettingsFieldsFragment = { ...email.on, timeZone: 'Europe/Lisbon' };
 
 /** The page as Contribute's bar opens it: the header, then the workspace's tabs. */
 const contributeFrame = (children: ReactNode) => (
@@ -69,7 +70,7 @@ function Case({ title, children }: { title: string; children: ReactNode }) {
 /** The Email group with Learn's rows: "Lessons to repeat" first from Learn, the time zone last. */
 const emailGroup = (
   settings: LearnEmailSettings,
-  contribute: ContributeEmailSettings = LISBON,
+  contribute: ContributeEmailSettingsFieldsFragment = LISBON,
   savedZone?: string | null,
 ) => (
   <EmailRows

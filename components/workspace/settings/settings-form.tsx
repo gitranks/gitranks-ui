@@ -11,8 +11,11 @@ import type { DraftForm } from './settings-fields';
 import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
-import type { ContributeLimits, ContributeSettings } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
+import type {
+  ContributeLimitsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+} from '@/lib/workspace/graphql/overview.generated';
 import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 import { type Draft, draftOf, PAGES, pagePatchOf, type SettingsFormPage } from '@/lib/workspace/settings-draft';
 
@@ -27,9 +30,9 @@ export function SettingsForm({
   limits,
   back,
 }: {
-  settings: ContributeSettings;
+  settings: ContributeSettingsFieldsFragment;
   page: SettingsFormPage;
-  limits?: ContributeLimits | null;
+  limits?: ContributeLimitsFieldsFragment | null;
   /** Where Save goes once it went through, and its name in the line beside Save. */
   back: { href: Route; label: string };
 }) {

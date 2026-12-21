@@ -1,4 +1,4 @@
-import type { ContributeEmailSettingsInput } from '@/lib/workspace/contribute.types';
+import type { SetContributeEmailSettingsMutationVariables } from './graphql/settings.generated';
 import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
 /**
@@ -130,7 +130,9 @@ export function forgetSentTimeZone(): void {
 }
 
 /** A save as the API takes it: only the fields given, and only well-formed ones. */
-export function emailSettingsInputOf(input: ContributeEmailSettingsInput): ContributeEmailSettingsInput {
+export function emailSettingsInputOf(
+  input: SetContributeEmailSettingsMutationVariables,
+): SetContributeEmailSettingsMutationVariables {
   const needsYou = input?.needsYou;
   const timeZone = timeZoneOf(input?.timeZone);
   return {

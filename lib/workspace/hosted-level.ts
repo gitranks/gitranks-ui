@@ -1,18 +1,21 @@
-import type {
-  ContributeAutopilot,
-  ContributeLimits,
-  ContributeScheduleCounts,
-  ContributeSettings,
-  ContributeSpend,
-} from './contribute.types';
+import type { ContributeAutopilot } from './contribute.types';
 import { AUTOPILOT_UNLOCK_AT, dayLabel, timeLeftLabel } from './format';
+import type {
+  ContributeLimitsFieldsFragment,
+  ContributeScheduleCountsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+  ContributeSpendFieldsFragment,
+} from './graphql/overview.generated';
 import { limitReachedOf } from './limit-words';
 import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /** Autopilot is on: the hosted agent's level chosen, and unlocked by the user's record. */
 export const autopilotOnOf = (
   contributor:
-    | { settings?: Pick<ContributeSettings, 'hostedLevel'> | null; autopilot?: ContributeAutopilot | null }
+    | {
+        settings?: Pick<ContributeSettingsFieldsFragment, 'hostedLevel'> | null;
+        autopilot?: ContributeAutopilot | null;
+      }
     | null
     | undefined,
 ): boolean => contributor?.settings?.hostedLevel === 'AUTOPILOT' && !!contributor.autopilot?.unlocked;
@@ -51,10 +54,10 @@ export function nextIssueLineOf(
   }: {
     /** Paused: by a refused key, whose row says so. */
     paused?: boolean;
-    spend: Pick<ContributeSpend, 'nextAttemptAt'> | null | undefined;
-    counts: Pick<ContributeScheduleCounts, 'prBound'> | null | undefined;
-    settings: Pick<ContributeSettings, 'attemptsAtATime' | 'openPrsAtATime'> | null | undefined;
-    limits: ContributeLimits | null | undefined;
+    spend: Pick<ContributeSpendFieldsFragment, 'nextAttemptAt'> | null | undefined;
+    counts: Pick<ContributeScheduleCountsFieldsFragment, 'prBound'> | null | undefined;
+    settings: Pick<ContributeSettingsFieldsFragment, 'attemptsAtATime' | 'openPrsAtATime'> | null | undefined;
+    limits: ContributeLimitsFieldsFragment | null | undefined;
   },
   now: Date,
 ): string | null {

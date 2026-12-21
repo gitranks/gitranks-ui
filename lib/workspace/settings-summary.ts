@@ -1,19 +1,18 @@
 import { effectiveSettingOf } from './access-limits';
-import type {
-  ContributeAutopilot,
-  ContributeCredential,
-  ContributeGrant,
-  ContributeLimits,
-  ContributeSettings,
-  ContributeSpend,
-  ContributeView,
-} from './contribute.types';
+import type { ContributeAutopilot, ContributeView } from './contribute.types';
 import { dayLabel, EFFORTS, isSpent, MODELS, maskedKey, ordinalDay, plural, usd } from './format';
+import type {
+  ContributeCredentialFieldsFragment,
+  ContributeLimitsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+  ContributeSpendFieldsFragment,
+} from './graphql/overview.generated';
+import type { ContributeGrantFieldsFragment } from './graphql/settings.generated';
 import { HOSTED_LEVELS } from './hosted-level';
 import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /** What we say of the Claude key's state, after its last 4. */
-export const KEY_STATES: Record<ContributeCredential['state'], string> = {
+export const KEY_STATES: Record<ContributeCredentialFieldsFragment['state'], string> = {
   VALID: 'works',
   INVALID: 'refused by Anthropic',
   EXHAUSTED: 'credits used up',
@@ -25,7 +24,10 @@ export const KEY_STATES: Record<ContributeCredential['state'], string> = {
  * this cycle" before the cycle's first spend; with no spend read, "$200 a cycle · renews on the 14th"). A run, as the
  * budget page's field is called.
  */
-export const budgetSummaryOf = (settings: ContributeSettings, spend?: ContributeSpend | null) =>
+export const budgetSummaryOf = (
+  settings: ContributeSettingsFieldsFragment,
+  spend?: ContributeSpendFieldsFragment | null,
+) =>
   [
     spend
       ? isSpent(spend.cycleUsd)
@@ -58,7 +60,7 @@ export function levelSummaryOf(
 }
 
 /** The Model and effort row: "Claude Sonnet 5.5, medium effort". */
-export const modelSummaryOf = (settings: ContributeSettings) =>
+export const modelSummaryOf = (settings: ContributeSettingsFieldsFragment) =>
   `${MODELS[settings.mainModel]}, ${EFFORTS[settings.effort].toLowerCase()} effort`;
 
 /**
@@ -66,8 +68,8 @@ export const modelSummaryOf = (settings: ContributeSettings) =>
  * included) and, when known and not none, how many count against it now.
  */
 export function openPrsSummaryOf(
-  settings: ContributeSettings,
-  limits: ContributeLimits | null | undefined,
+  settings: ContributeSettingsFieldsFragment,
+  limits: ContributeLimitsFieldsFragment | null | undefined,
   open?: number,
 ): string {
   const limit = effectiveSettingOf(settings, limits, 'openPrsAtATime');
@@ -76,27 +78,30 @@ export function openPrsSummaryOf(
 }
 
 /** Settings' Attempts at a time row: "Up to 2 issues in work at once", "1 issue in work at once". */
-export function attemptsSummaryOf(settings: ContributeSettings, limits?: ContributeLimits | null): string {
+export function attemptsSummaryOf(
+  settings: ContributeSettingsFieldsFragment,
+  limits?: ContributeLimitsFieldsFragment | null,
+): string {
   const limit = effectiveSettingOf(settings, limits, 'attemptsAtATime');
   return limit === 1 ? '1 issue in work at once' : `Up to ${limit} issues in work at once`;
 }
 
 /** Settings' Pull request size row: "Up to 400 changed lines, 15 files · a larger change stops before review". */
-export const prSizeSummaryOf = (settings: ContributeSettings) =>
+export const prSizeSummaryOf = (settings: ContributeSettingsFieldsFragment) =>
   `Up to ${settings.maxChangedLines.toLocaleString('en-US')} changed lines, ${plural(settings.maxFiles, 'file')} · a larger change stops before review`;
 
 /** Settings' DCO sign-off row. */
-export const dcoSummaryOf = (settings: Pick<ContributeSettings, 'dco'>) =>
+export const dcoSummaryOf = (settings: Pick<ContributeSettingsFieldsFragment, 'dco'>) =>
   settings.dco === 'STANDING'
     ? 'Sign off automatically when a repo requires it'
     : 'Ask me each time a repo requires it';
 
 /** "…a1b2 · works", or "Not connected". */
-export const keySummaryOf = (credential: ContributeCredential | undefined) =>
+export const keySummaryOf = (credential: ContributeCredentialFieldsFragment | undefined) =>
   credential ? `${maskedKey(credential.last4)} · ${KEY_STATES[credential.state]}` : 'Not connected';
 
 /** Whether pull requests can be opened for the user, and as whom. */
-export function grantSummaryOf(grant: ContributeGrant | undefined, available: boolean): string {
+export function grantSummaryOf(grant: ContributeGrantFieldsFragment | undefined, available: boolean): string {
   if (grant?.connected) return `public_repo${grant.login ? `, as @${grant.login}` : ''}`;
   if (!available) return 'Not available yet. It is coming soon.';
   if (grant === undefined) return 'Status not available yet. Grant it, or revoke it on GitHub, any time.';

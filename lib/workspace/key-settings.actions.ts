@@ -1,32 +1,34 @@
 'use server';
 
 import { run } from '@/lib/workspace/action-run';
-import {
-  ConnectClaudeKeyDocument,
-  ConnectClaudeKeyWithLimitsDocument,
-  SetContributeEmailSettingsDocument,
-  SetContributeSettingsDocument,
-} from '@/lib/workspace/contribute.documents';
-import type {
-  ContributeConnectKeyResult,
-  ContributeConnectLimits,
-  ContributeDeleteDataResult,
-  ContributeEmailSettings,
-  ContributeEmailSettingsInput,
-  ContributeSettings,
-  ContributeSettingsInput,
-} from '@/lib/workspace/contribute.types';
 import { emailSettingsInputOf } from '@/lib/workspace/email-settings';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { ContributeFeedComputedAtDocument } from '@/lib/workspace/graphql/issues.generated';
-import { RemoveLlmKeyDocument, SetResolveHumansDocument } from '@/lib/workspace/graphql/overview.generated';
 import {
+  ConnectClaudeKeyDocument,
+  ConnectClaudeKeyWithLimitsDocument,
+  type ContributeConnectKeyResultFieldsFragment,
+  type ContributeSettingsFieldsFragment,
+  RemoveLlmKeyDocument,
+  SetContributeSettingsDocument,
+  SetResolveHumansDocument,
+} from '@/lib/workspace/graphql/overview.generated';
+import {
+  type ContributeEmailSettingsFieldsFragment,
   DeleteContributeDataDocument,
+  type DeleteContributeDataMutation,
   NoteProviderInterestDocument,
   RevokeGithubGrantDocument,
+  SetContributeEmailSettingsDocument,
+  type SetContributeEmailSettingsMutationVariables,
   WithdrawProviderInterestDocument,
 } from '@/lib/workspace/graphql/settings.generated';
-import type { ContributeClaudePlan, ContributeComingSoonProvider } from '@/types/generated/graphql';
+import type {
+  ContributeClaudePlan,
+  ContributeComingSoonProvider,
+  ContributeConnectLimitsInput,
+  ContributeSettingsInput,
+} from '@/types/generated/graphql';
 
 export type ConnectKeyInput = {
   key: string;
@@ -35,13 +37,13 @@ export type ConnectKeyInput = {
   confirmedLimit: boolean;
   cycleCapUsd?: number;
   /** The limits the user set themselves; left out, the plan's defaults apply. */
-  limits?: ContributeConnectLimits;
+  limits?: ContributeConnectLimitsInput;
 };
 
 const amountOf = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
 
 /** The limits as the API takes them: a week or day cap is a number or null (none); anything else is left out. */
-function connectLimitsOf(limits: ContributeConnectLimits): ContributeConnectLimits {
+function connectLimitsOf(limits: ContributeConnectLimitsInput): ContributeConnectLimitsInput {
   const cap = (value: unknown) => (value === null ? null : amountOf(value));
   const week = cap(limits.weekCapUsd);
   const day = cap(limits.dayCapUsd);
@@ -56,7 +58,7 @@ function connectLimitsOf(limits: ContributeConnectLimits): ContributeConnectLimi
 
 export async function connectClaudeKey(
   input: ConnectKeyInput,
-): Promise<ContributeActionResult<ContributeConnectKeyResult>> {
+): Promise<ContributeActionResult<ContributeConnectKeyResultFieldsFragment>> {
   const cycleCapUsd = amountOf(input.cycleCapUsd);
   const variables = {
     key: String(input.key ?? '').trim(),
@@ -65,7 +67,7 @@ export async function connectClaudeKey(
     confirmedLimit: input.confirmedLimit === true,
     ...(cycleCapUsd !== undefined ? { cycleCapUsd } : {}),
   };
-  const pick = (data: { connectClaudeKey: ContributeConnectKeyResult }) => data.connectClaudeKey;
+  const pick = (data: { connectClaudeKey: ContributeConnectKeyResultFieldsFragment }) => data.connectClaudeKey;
   // Only a connect with the user's own limits asks for them, so one from a plan works on an API without them.
   if (input.limits && typeof input.limits === 'object') {
     return run(ConnectClaudeKeyWithLimitsDocument, { ...variables, limits: connectLimitsOf(input.limits) }, pick);
@@ -84,7 +86,7 @@ export async function removeClaudeKey(): Promise<ContributeActionResult<boolean>
 
 export async function saveContributeSettings(
   settings: ContributeSettingsInput,
-): Promise<ContributeActionResult<ContributeSettings>> {
+): Promise<ContributeActionResult<ContributeSettingsFieldsFragment>> {
   return run(SetContributeSettingsDocument, { settings }, (data) => data.setContributeSettings);
 }
 
@@ -100,7 +102,9 @@ export async function withdrawProviderInterest(
   return run(WithdrawProviderInterestDocument, { provider }, (data) => data.withdrawProviderInterest);
 }
 
-export async function deleteContributeData(): Promise<ContributeActionResult<ContributeDeleteDataResult>> {
+export async function deleteContributeData(): Promise<
+  ContributeActionResult<DeleteContributeDataMutation['deleteContributeData']>
+> {
   return run(DeleteContributeDataDocument, undefined, (data) => data.deleteContributeData);
 }
 
@@ -113,8 +117,8 @@ export async function revokeGithubGrant(): Promise<ContributeActionResult<boolea
  * only well-formed ones, are sent; a call with none is refused here.
  */
 export async function setContributeEmailSettings(
-  input: ContributeEmailSettingsInput,
-): Promise<ContributeActionResult<ContributeEmailSettings>> {
+  input: SetContributeEmailSettingsMutationVariables,
+): Promise<ContributeActionResult<ContributeEmailSettingsFieldsFragment>> {
   const variables = emailSettingsInputOf(input);
   if (!Object.keys(variables).length) return { ok: false, error: 'INVALID' };
   return run(SetContributeEmailSettingsDocument, variables, (data) => data.setContributeEmailSettings);

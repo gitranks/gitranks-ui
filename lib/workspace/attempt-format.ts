@@ -1,11 +1,7 @@
 import type { Route } from 'next';
 
-import type {
-  ContributeAgent,
-  ContributeAttempt,
-  ContributeAttemptCheckName,
-  ContributeCheckLimitView,
-} from './contribute.types';
+import type { ContributeAttempt, ContributeAttemptCheckName, ContributeCheckLimitView } from './contribute.types';
+import type { ContributeAgentFieldsFragment } from './graphql/agent.generated';
 import { movedAnchorOf, SETTINGS_PATHS } from './paths';
 import type {
   ContributeAgentName,
@@ -307,7 +303,7 @@ export const AGENT_NAMES: Record<ContributeAgentName, string> = {
 };
 
 /** "Claude Code (claude-opus-5-5)": the agent, and the model as it reported it. */
-export const agentLabelOf = (agent: ContributeAgent | null | undefined): string | null =>
+export const agentLabelOf = (agent: ContributeAgentFieldsFragment | null | undefined): string | null =>
   agent ? `${AGENT_NAMES[agent.name] ?? agent.name}${agent.model ? ` (${agent.model})` : ''}` : null;
 
 /** Each of our checks, as it reads when it passed. */

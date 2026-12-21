@@ -9,13 +9,12 @@ const { ContributeUnavailableError } = await import('./unavailable');
 const { loadContribute } = await import('./overview.data');
 const {
   ContributeLimitsDocument,
-  ContributeGrantDocument,
-  ContributeOnboardingDocument,
   ContributeAutopilotDocument,
   ContributeAutopilotNoticeDocument,
   ContributeOverviewDocument,
-  ContributeSignsDocument,
-} = await import('./contribute.documents');
+} = await import('./graphql/overview.generated');
+const { ContributeGrantDocument } = await import('./graphql/settings.generated');
+const { ContributeOnboardingDocument, ContributeSignsDocument } = await import('./graphql/setup.generated');
 
 /** Answers the overview with `overview`, the grant and the pause with nothing. */
 const answer = (overview: () => Promise<unknown>) =>
@@ -130,6 +129,10 @@ describe('loadContribute', () => {
       throw new Error('[{"message":"Cannot query field"}]');
     });
     expect((await loadContribute())?.contributor?.limits).toEqual(limits);
+
+    // The day's count may be null: a suspended account stays one.
+    Object.assign(limits, { level: 'SUSPENDED', claimsPerDay: null });
+    expect((await loadContribute())?.contributor?.limits).toMatchObject({ level: 'SUSPENDED', claimsPerDay: null });
 
     answer(async () => ({ contribute: { previewAllowed: true, contributor } }));
     expect((await loadContribute())?.contributor).not.toHaveProperty('limits');

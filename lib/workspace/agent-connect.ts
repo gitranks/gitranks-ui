@@ -1,5 +1,6 @@
-import type { ContributeMcpToken, ContributeMcpTokenCreated } from './contribute.types';
+import type { ContributeMcpToken } from './contribute.types';
 import type { ContributeActionResult } from './errors';
+import type { ContributeMcpTokenCreatedFieldsFragment } from './graphql/agent.generated';
 import type { McpClient } from './mcp/clients';
 
 /** The own-agent path: the token, the setup, then the agent's first call. */
@@ -60,7 +61,7 @@ export function agentConnectedOf({
 
 /** The answer of a token replaced: the new token, or where it stopped. */
 export type TokenReplaced =
-  | { ok: true; created: ContributeMcpTokenCreated }
+  | { ok: true; created: ContributeMcpTokenCreatedFieldsFragment }
   /** The old token is still live: nothing changed. */
   | { ok: false; stage: 'revoke'; error: ContributeActionResult<never> & { ok: false } }
   /** The old token is revoked and no new one was made: the user creates one again. */
@@ -75,7 +76,7 @@ export async function replaceToken(
   name: string,
   actions: {
     revoke: (id: string) => Promise<ContributeActionResult<boolean>>;
-    create: (name: string) => Promise<ContributeActionResult<ContributeMcpTokenCreated>>;
+    create: (name: string) => Promise<ContributeActionResult<ContributeMcpTokenCreatedFieldsFragment>>;
   },
 ): Promise<TokenReplaced> {
   const revoked = await actions.revoke(shownId);

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeEmailSettingsDocument } from '@/lib/workspace/contribute.documents';
+import { ContributeEmailSettingsDocument } from '@/lib/workspace/graphql/settings.generated';
 
 /**
  * The time zone the person saved, the one the API counts their days in: `{ timeZone: null }` when they saved none.

@@ -21,8 +21,8 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { RequestSource } from '@/lib/signed-fetch';
 import { effectiveSettingOf } from '@/lib/workspace/access-limits';
 import { loadOwnAgent } from '@/lib/workspace/agent.data';
-import { ContributeOnboardingDocument } from '@/lib/workspace/contribute.documents';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
+import { ContributeOnboardingDocument } from '@/lib/workspace/graphql/setup.generated';
 import { contributeMcpSignIn } from '@/lib/workspace/mcp-sign-in';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 

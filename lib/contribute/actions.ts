@@ -6,18 +6,11 @@ import { keyedPageOf, nodeIdsOf } from '@/lib/contribute/masked-feed';
 import { ADD_INPUT_MAX, FEEDBACK_MAX } from '@/lib/contribute/set-format';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { accountEmailFor, run } from '@/lib/workspace/action-run';
-import {
-  ContributeIssueStatusDocument,
-  ContributeIssuesMaskedDocument,
-  SetPreferencesDocument,
-} from '@/lib/workspace/contribute.documents';
+import { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument } from '@/lib/workspace/contribute.documents';
 import type {
-  ContributeFeedbackContext,
   ContributeIssuePage,
   ContributeIssueStatus,
   ContributeIssuesFilter,
-  ContributePreferences,
-  ContributePreferencesInput,
 } from '@/lib/workspace/contribute.types';
 import {
   type ContributeActionResult,
@@ -26,6 +19,10 @@ import {
 } from '@/lib/workspace/errors';
 import { KINDS, LANGUAGES, SIZES } from '@/lib/workspace/format';
 import { SendContributeFeedbackDocument } from '@/lib/workspace/graphql/activity.generated';
+import {
+  type ContributePreferencesFieldsFragment,
+  SetPreferencesDocument,
+} from '@/lib/workspace/graphql/overview.generated';
 import {
   AddToContributeSetDocument,
   type ContributeSetAddResultFieldsFragment,
@@ -38,7 +35,9 @@ import {
   UnignoreContributeRepoDocument,
 } from '@/lib/workspace/graphql/set.generated';
 import type {
+  ContributeFeedbackContextInput,
   ContributeFeedbackTopic,
+  ContributePreferencesInput,
   ContributeSetFallback,
   ContributeSetList,
   ContributeSetListMode,
@@ -53,7 +52,7 @@ import type DocumentNode from '@/types/typed-document-node';
  */
 export async function savePreferences(
   preferences: Pick<ContributePreferencesInput, 'languages'>,
-): Promise<ContributeActionResult<ContributePreferences>> {
+): Promise<ContributeActionResult<ContributePreferencesFieldsFragment>> {
   const languages = Array.isArray(preferences?.languages) ? preferences.languages : undefined;
   return run(SetPreferencesDocument, { preferences: languages ? { languages } : {} }, (data) => data.setPreferences);
 }
@@ -220,11 +219,13 @@ export async function resolveContributeStack(): Promise<ContributeSetActionResul
 }
 
 /** The context sent with a feedback message, its known fields alone. */
-function feedbackContextOf(context: ContributeFeedbackContext | undefined): ContributeFeedbackContext | undefined {
+function feedbackContextOf(
+  context: ContributeFeedbackContextInput | undefined,
+): ContributeFeedbackContextInput | undefined {
   if (!context || typeof context !== 'object') return undefined;
   const repo = typeof context.repo === 'string' ? context.repo.trim().slice(0, ADD_INPUT_MAX) : '';
   const reasons = Array.isArray(context.reasons) ? context.reasons.filter((reason) => oneOf(REASONS, reason)) : [];
-  const sent: ContributeFeedbackContext = {
+  const sent: ContributeFeedbackContextInput = {
     ...(oneOf(MODES, context.mode) ? { mode: context.mode } : {}),
     ...(repo ? { repo } : {}),
     ...(reasons.length ? { reasons } : {}),
@@ -236,7 +237,7 @@ function feedbackContextOf(context: ContributeFeedbackContext | undefined): Cont
 export async function sendContributeFeedback(
   topic: ContributeFeedbackTopic,
   text: string,
-  context?: ContributeFeedbackContext,
+  context?: ContributeFeedbackContextInput,
 ): Promise<ContributeSetActionResult<boolean>> {
   const trimmed = String(text ?? '').trim();
   if (!oneOf(TOPICS, topic)) return invalid('Pick what your message is about.');

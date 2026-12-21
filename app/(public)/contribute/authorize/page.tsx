@@ -9,7 +9,7 @@ import {
 } from '@/components/contribute/screens/authorize-view';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeOAuthRequestDocument } from '@/lib/workspace/contribute.documents';
+import { ContributeOAuthRequestDocument } from '@/lib/workspace/graphql/agent.generated';
 import { REVIEW_SIGN_IN_SHOWN, requestIdOf } from '@/lib/workspace/oauth-consent';
 import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 

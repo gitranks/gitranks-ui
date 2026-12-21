@@ -1,6 +1,12 @@
-import type { ContributeSettings, ContributeSettingsInput } from '@/lib/workspace/contribute.types';
+import type { ContributeSettingsFieldsFragment } from './graphql/overview.generated';
 import { MODELS, ordinalDay, parseAmount } from '@/lib/workspace/format';
-import type { ContributeDcoMode, ContributeEffort, ContributeModel, ContributePace } from '@/types/generated/graphql';
+import type {
+  ContributeDcoMode,
+  ContributeEffort,
+  ContributeModel,
+  ContributePace,
+  ContributeSettingsInput,
+} from '@/types/generated/graphql';
 
 /** A settings page as its form holds it: the draft, the patch each page saves, and the words of its folds. Pure. */
 
@@ -39,9 +45,9 @@ export type Draft = Record<
   dco: ContributeDcoMode;
 };
 
-const money = (value: number | null) => (value === null ? '' : `$${value}`);
+const money = (value: number | null | undefined) => (typeof value === 'number' ? `$${value}` : '');
 
-export const draftOf = (settings: ContributeSettings): Draft => ({
+export const draftOf = (settings: ContributeSettingsFieldsFragment): Draft => ({
   cycleCapUsd: money(settings.cycleCapUsd),
   weekCapUsd: money(settings.weekCapUsd),
   dayCapUsd: money(settings.dayCapUsd),
@@ -55,7 +61,7 @@ export const draftOf = (settings: ContributeSettings): Draft => ({
   renewalDay: settings.renewalDay,
   mainModel: settings.mainModel,
   helperModel: settings.helperModel,
-  testModel: settings.testModel,
+  testModel: settings.testModel ?? null,
   effort: settings.effort,
   dco: settings.dco,
 });

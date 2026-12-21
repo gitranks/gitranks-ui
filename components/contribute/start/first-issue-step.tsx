@@ -28,7 +28,7 @@ import {
   startingLanguagesOf,
 } from '@/lib/contribute/start-flow';
 import type { StartWays } from '@/lib/contribute/start-ways';
-import type { ContributePreferences } from '@/lib/workspace/contribute.types';
+import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { readFeedComputedAt } from '@/lib/workspace/key-settings.actions';
 import { markContributeOnboarded } from '@/lib/workspace/onboarding.actions';
 import type { ContributeLanguage } from '@/types/generated/graphql';
@@ -69,7 +69,7 @@ export type FirstIssueLanguages = {
   saved: ContributeLanguage[] | null;
   /** The profile's, read beside the page; none when unread. */
   profile: ContributeLanguage[];
-  preferences: ContributePreferences | null;
+  preferences: ContributePreferencesFieldsFragment | null;
 };
 
 /**

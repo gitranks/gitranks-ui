@@ -8,7 +8,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const { ownAgentOf } = await import('./agent.data');
 
 describe('ownAgentOf', () => {
-  const token = (id: string) => ({ id, name: id, last4: 'abcd', createdAt: '', lastUsedAt: null });
+  const token = (id: string) => ({ id, name: id, last4: 'abcd', createdAt: '', lastUsedAt: null, learnListed: true });
 
   it("takes each connection's kind and where its agent goes back from their own read, and says whether agents sign in", () => {
     const agent = ownAgentOf(

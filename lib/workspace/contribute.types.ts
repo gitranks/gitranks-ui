@@ -1,4 +1,22 @@
 import type { ContributeActivityFieldsFragment, ContributeChangesFieldsFragment } from './graphql/activity.generated';
+import type {
+  ContributeAgentFieldsFragment,
+  ContributeMcpConnectionFieldsFragment,
+  ContributeMcpTokenFieldsFragment,
+  ContributePathsFieldsFragment,
+} from './graphql/agent.generated';
+import type {
+  ContributeAutopilotNoticeQuery,
+  ContributeAutopilotQuery,
+  ContributeLimitsFieldsFragment,
+  ContributorFieldsFragment,
+} from './graphql/overview.generated';
+import type { ContributeGrantFieldsFragment } from './graphql/settings.generated';
+import type {
+  ContributeOnboardingQuery,
+  ContributeSidesFieldsFragment,
+  ContributeSignsQuery,
+} from './graphql/setup.generated';
 import type { MaskedAnswer } from './masked-answer';
 import type { MaskedIssue } from './masked-issue.types';
 import type {
@@ -8,8 +26,6 @@ import type {
   ContributeRepoConventions,
 } from './pr-conventions';
 import type {
-  ContributeAccessLevel,
-  ContributeAgentName,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptMode,
@@ -20,24 +36,13 @@ import type {
   ContributeCheckStatus,
   ContributeChecksState,
   ContributeCheckVerdictWhose,
-  ContributeClaudePlan,
-  ContributeConnectResult,
-  ContributeDcoMode,
-  ContributeEffort,
   ContributeFairUseNoticeKind,
   ContributeFairUseRule,
-  ContributeHostedLevel,
   ContributeIssueKind,
   ContributeIssueSize,
-  ContributeKeyState,
   ContributeLanguage,
-  ContributeLiveProvider,
   ContributeModel,
-  ContributeNeedsYouEmail,
-  ContributeOnboardedVia,
-  ContributeOnboardingStep,
   ContributeOpenedBy,
-  ContributePace,
   ContributeProofOutcome,
   ContributeProofPostStep,
   ContributeProofState,
@@ -53,11 +58,8 @@ import type {
   ContributeRetryKind,
   ContributeReviewDecision,
   ContributeRiskLevel,
-  ContributeSetMode,
-  ContributeSetReason,
   ContributeSubmitStep,
   ContributeThreadOutcome,
-  ContributorStatus,
 } from '@/types/generated/graphql';
 
 /** GitRanks Contribute as the GitRanks GraphQL API answers it. */
@@ -70,79 +72,18 @@ import type {
  */
 export type ContributeSetupState = 'none' | 'setting-up' | 'failed' | 'removed' | 'managed';
 
-export type ContributeCredential = {
-  provider: ContributeLiveProvider;
-  last4: string;
-  orgId: string | null;
-  workspaceId: string | null;
-  state: ContributeKeyState;
-  blockedUntil: string | null;
-  ready: boolean;
-  checkedAt: string;
-  lastError: string | null;
-};
+/** The user's record in one of the reads that ask a part of it. */
+type ContributorRead<Q extends { contribute?: { contributor?: unknown } | null }> = NonNullable<
+  NonNullable<Q['contribute']>['contributor']
+>;
+type AutopilotRead<Q extends { contribute?: { contributor?: { autopilot: unknown } | null } | null }> = Omit<
+  NonNullable<NonNullable<Q['contribute']>['contributor']>['autopilot'],
+  '__typename'
+>;
 
-export type ContributeSettings = {
-  cycleCapUsd: number;
-  weekCapUsd: number | null;
-  dayCapUsd: number | null;
-  attemptCapUsd: number;
-  attemptsAtATime: number;
-  pace: ContributePace;
-  sweepDays: number;
-  renewalDay: number;
-  mainModel: ContributeModel;
-  helperModel: ContributeModel;
-  testModel: ContributeModel | null;
-  effort: ContributeEffort;
-  maxChangedLines: number;
-  maxFiles: number;
-  openPrsAtATime: number;
-  dco: ContributeDcoMode;
-  hostedLevel: ContributeHostedLevel;
-};
-
-export type ContributeSettingsInput = Partial<ContributeSettings>;
-
-export type ContributePreferences = {
-  languages: ContributeLanguage[];
-  topicIds: string[];
-  kinds: ContributeIssueKind[];
-  maxSize: ContributeIssueSize | null;
-};
-
-export type ContributePreferencesInput = Partial<ContributePreferences>;
-
-export type ContributeSpend = {
-  todayUsd: number;
-  weekUsd: number;
-  cycleUsd: number;
-  cycleStart: string;
-  cycleEnd: string;
-  allowanceUsd: number;
-  nextAttemptAt: string | null;
-};
-
-/**
- * The user's autopilot record. `mergedToUnlock`, `lockedAt` and `available` come from fields the API may not answer
- * yet: `undefined` is "not available yet".
- */
-export type ContributeAutopilot = {
-  unlocked: boolean;
-  mergedCount: number;
-  closedUnmergedStreak: number;
-  /** Merged pull requests still needed to unlock it; 0 when unlocked. */
-  mergedToUnlock?: number;
-  /** When two pull requests closed without merging in a row last locked it. */
-  lockedAt?: string | null;
-  /** Autopilot is open. False: it is coming, and turning the setting on is refused. */
-  available?: boolean;
-  /**
-   * Where the email before each autopilot submission goes, masked (`m•••@gmail.com`); null when no address is known,
-   * and then turning the setting on is refused.
-   */
-  noticeTo?: string | null;
-};
+/** The user's autopilot record. The fields read on their own are left out while the API does not answer them. */
+export type ContributeAutopilot = ContributorFieldsFragment['autopilot'] &
+  Partial<AutopilotRead<ContributeAutopilotQuery> & AutopilotRead<ContributeAutopilotNoticeQuery>>;
 
 /**
  * Why autopilot left a change for the user's review: no email to tell them first (`no_email`), the email not sent in
@@ -164,78 +105,15 @@ export type ContributeAutopilotReviewReason =
   | 'repo_manual_only'
   | 'flagged_files';
 
-export type Contributor = {
-  status: ContributorStatus;
-  login: string;
-  plan: ContributeClaudePlan | null;
-  step: ContributeOnboardingStep;
-  credentials: ContributeCredential[];
-  settings: ContributeSettings | null;
-  preferences: ContributePreferences | null;
-  spend: ContributeSpend | null;
-  autopilot: ContributeAutopilot;
-  /**
-   * When a way of contributing first worked: a key was stored, or the user's own agent made its first call. Null until
-   * then; `undefined` while the API does not answer it.
-   */
-  onboardedAt?: string | null;
-  /** Which way that was; null until onboarded, `undefined` while the API does not answer it. */
-  onboardedVia?: ContributeOnboardedVia | null;
-  /**
-   * The Contribute sign: when the person reached the second step of Contribute's onboarding with an agent connected.
-   * Null before; `undefined` while it is not known (its read failed).
-   */
-  contributeOnboardedAt?: string | null;
-  /** The Learn sign: when the person saved Learn's onboarding. Null before; `undefined` while it is not known. */
-  learnOnboardedAt?: string | null;
-  /** The access level and the limits it sets now; `undefined` while the API does not answer it. */
-  limits?: ContributeLimits;
-};
-
-/** Why the account is suspended: a fair-use rule blocked it. */
-export type ContributeAccessReason = 'FAIR_USE';
-
-/** The limits that hold for the account now: the settings' maxima and the day's counts. */
-export type ContributeLimits = {
-  level: ContributeAccessLevel;
-  /** `FAIR_USE` for a `SUSPENDED` account a fair-use rule blocked; null otherwise. */
-  reason: ContributeAccessReason | null;
-  /** The most attempts at a time that hold now: the settings field's maximum. */
-  attemptsAtATime: number;
-  /** The most open pull requests at a time the level allows: the settings field's maximum, not the limit that holds. */
-  openPrsAtATime: number;
-  /**
-   * The open pull requests at a time that hold now: the setting under the level's maximum, or the limit set for the
-   * account. Null when the API does not work it out: `effectiveSettingOf` then holds the setting. The limits read
-   * selects it, so an API without the field answers no limits at all.
-   */
-  openPrsEffective?: number | null;
-  /** The open pull request limit set for the account, which holds over the setting; null with none. */
-  openPrsOverride?: number | null;
-  /** New claims a day, every runner together. */
-  claimsPerDay: number;
-};
-
-export type ContributeGrant = { connected: boolean; login: string | null };
-
 /**
- * The limits a key connect sets beside the monthly cap ("I'll set them myself"): a field left out keeps its value,
- * `null` is no week or day cap. The attempt cap may not be above any cap that is set.
+ * The user as the pages read them: the overview, and what is read on its own. A field of those reads is `undefined`
+ * while the API does not answer it, or its read failed.
  */
-export type ContributeConnectLimits = {
-  weekCapUsd?: number | null;
-  dayCapUsd?: number | null;
-  attemptCapUsd?: number;
-  pace?: ContributePace;
-};
-
-export type ContributeConnectKeyResult = {
-  result: ContributeConnectResult;
-  retryAfterSec: number | null;
-  credential: ContributeCredential | null;
-};
-
-export type ContributeDeleteDataResult = { deleted: boolean; grantRevoked: boolean };
+export type Contributor = Omit<ContributorFieldsFragment, 'autopilot'> & {
+  autopilot: ContributeAutopilot;
+  /** The access level and the limits it sets now. */
+  limits?: ContributeLimitsFieldsFragment;
+} & Partial<Omit<ContributorRead<ContributeOnboardingQuery> & ContributorRead<ContributeSignsQuery>, '__typename'>>;
 
 export type ContributeIssuesFilter = {
   languages?: ContributeLanguage[];
@@ -339,8 +217,8 @@ export type ContributeIssueStatus = {
 export type ContributeView = {
   contributor: Contributor | null;
   /** Which sides the user uses; `undefined` while the API does not answer it. */
-  sides?: ContributeSides | null;
-  grant: ContributeGrant | undefined;
+  sides?: ContributeSidesFieldsFragment | null;
+  grant: ContributeGrantFieldsFragment | undefined;
   /** Pull request access can be granted here (the sign-in store says the GitHub app is configured). */
   grantAvailable: boolean;
   /** The user's own agent: their paths and live tokens; `undefined` while the API does not answer them. */
@@ -352,58 +230,21 @@ export type ContributeView = {
   fairUseBlock?: ContributeFairUseNotice | null;
 };
 
-/** Which ways of contributing the user has set up: a Claude key, a token for their own agent. */
-export type ContributePaths = { hosted: boolean; mcp: boolean };
-
-/** Where a signed-in agent sends the browser back, and how the pages name it. */
-export type ContributeOAuthClientWhere = { kind: 'LOOPBACK' | 'KNOWN' | 'SCHEME' | 'WEB'; label: string };
-
-/**
- * A connection of the user's own agent: a personal token (never the token itself, only its last 4 characters), or an
- * agent that signed in with GitHub (`OAUTH`). `kind` is left out by an API that does not answer it yet: a token.
- */
-export type ContributeMcpToken = {
-  id: string;
-  kind?: 'PERSONAL' | 'OAUTH';
-  name: string;
-  /** A personal token's last 4 characters; null for an agent that signed in. */
-  last4: string | null;
-  clientWhere?: ContributeOAuthClientWhere | null;
-  createdAt: string;
-  lastUsedAt: string | null;
-  /** Whether its tool list was last seen holding GitRanks Learn: false for one that keeps a list from before. */
-  learnListed?: boolean;
-};
+/** A connection of the user's own agent; `kind` and `clientWhere` are left out while the API does not answer them. */
+export type ContributeMcpToken = ContributeMcpTokenFieldsFragment &
+  Partial<Omit<ContributeMcpConnectionFieldsFragment, 'id'>>;
 
 export type ContributeOwnAgent = {
-  paths: ContributePaths;
+  paths: ContributePathsFieldsFragment;
   tokens: ContributeMcpToken[];
   /** Agents sign in with GitHub: the setup leads with the sign-in, a token is the fallback. */
   signIn?: boolean;
 };
 
-/** One sign-in of an agent to the MCP server, as the consent page shows it. */
-export type ContributeOAuthWaiting = { count: number };
-export type ContributeOAuthRequest = {
-  status: 'PENDING' | 'EXPIRED' | 'APPROVED';
-  clientName: string | null;
-  clientWhere: ContributeOAuthClientWhere | null;
-  previewAllowed: boolean;
-  reusesConnection: boolean;
-  replaces: { name: string } | null;
-  waiting: ContributeOAuthWaiting;
-};
-
-/** A token just created: the token itself is shown this once. */
-export type ContributeMcpTokenCreated = { token: string; mcpToken: ContributeMcpToken };
-
-/** The agent as it reported itself; the model is shown as reported. */
-export type ContributeAgent = { name: ContributeAgentName; model: string | null };
-
 /** What an attempt made by the user's own agent adds; read on its own, so an API without it leaves the rest. */
 export type ContributeOwnAgentFields = {
   runner: ContributeAttemptRunner;
-  agent: ContributeAgent | null;
+  agent?: ContributeAgentFieldsFragment | null;
   changesRequested: { note: string; at: string } | null;
   leaseUntil: string | null;
   sendBacksLeft: number;
@@ -940,9 +781,6 @@ export type ContributeReplyWaiting = ContributeReplyDraft & {
   inReview: boolean;
 };
 
-/** What the scheduler counts before it starts an attempt: pull requests open or on their way, and issues queued. */
-export type ContributeScheduleCounts = { prBound: number; queued: number };
-
 /** One of the user's pull requests opened through Contribute. */
 export type ContributeContribution = {
   attemptId: string;
@@ -959,7 +797,7 @@ export type ContributeContribution = {
   followUps?: ContributeFollowUps;
   /** Who made it: a session on the user's key, or their own agent; `undefined` while the API does not answer it. */
   runner?: ContributeAttemptRunner;
-  agent?: ContributeAgent | null;
+  agent?: ContributeAgentFieldsFragment | null;
   openedBy?: ContributeOpenedBy | null;
   /**
    * The open pull request's last fix, what it fails of the repo's rules, and the agreement to sign; `undefined` while
@@ -977,9 +815,6 @@ export type ContributeContributions = {
   totals: { open: number; merged: number; closed: number; costUsd: number };
 };
 
-/** Which sides the user uses; neither: connected and nothing else yet (both are assumed then). */
-export type ContributeSides = { contribute: boolean; learn: boolean };
-
 /**
  * A poll's answer: what moved, the work in progress when it was read too, and the count of what needs the user when it
  * was read too (each left out when it was not; null when the API did not answer it).
@@ -988,31 +823,6 @@ export type ContributeChangesRead = {
   changes: ContributeChangesFieldsFragment;
   activity?: ContributeActivityFieldsFragment | null;
   needsYou?: number | null;
-};
-
-/** The Email rows of Settings, Contribute's and Learn's alike. */
-export type ContributeEmailSettings = {
-  /** The address the emails go to, masked ("o•••@example.com"); null when none is known, so none is sent. */
-  to: string | null;
-  needsYou: ContributeNeedsYouEmail;
-  /** One email each time a pull request of theirs is merged or closed. */
-  ended: boolean;
-  /** The time zone (IANA) a browser of theirs last sent; null while none has. */
-  timeZone: string | null;
-};
-
-/** A save of the Email rows: a field left out keeps its value; the browser's time zone goes with it when known. */
-export type ContributeEmailSettingsInput = {
-  needsYou?: ContributeNeedsYouEmail;
-  ended?: boolean;
-  timeZone?: string;
-};
-
-/** Where the feedback dialog was opened, sent with the message. */
-export type ContributeFeedbackContext = {
-  mode?: ContributeSetMode;
-  repo?: string;
-  reasons?: ContributeSetReason[];
 };
 
 // ─── Proof from the user's own agent ─────────────────────────────────────────────────────────────────────────────────
@@ -1063,7 +873,7 @@ export type ContributeProofResult = {
 export type ContributeProofSession = {
   id: string;
   state: ContributeProofState;
-  agent: ContributeAgent | null;
+  agent?: ContributeAgentFieldsFragment | null;
   leaseUntil: string | null;
   round: number;
   startedAt: string | null;

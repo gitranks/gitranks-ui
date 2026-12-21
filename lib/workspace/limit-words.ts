@@ -1,5 +1,9 @@
 import { effectiveSettingOf } from './access-limits';
-import type { ContributeLimits, ContributeScheduleCounts, ContributeSettings } from './contribute.types';
+import type {
+  ContributeLimitsFieldsFragment,
+  ContributeScheduleCountsFieldsFragment,
+  ContributeSettingsFieldsFragment,
+} from './graphql/overview.generated';
 
 /**
  * The one sentence for the limit on open pull requests (decision 7), wherever a page says it: the Pull requests tab,
@@ -41,9 +45,9 @@ export function limitLineOf({ count, limit, open }: LimitCounts): string {
  * cap, or a limit set for the account). Null while either is not known, or below the limit.
  */
 export function limitReachedOf(
-  counts: Pick<ContributeScheduleCounts, 'prBound'> | null | undefined,
-  settings: Pick<ContributeSettings, 'attemptsAtATime' | 'openPrsAtATime'> | null | undefined,
-  limits: ContributeLimits | null | undefined,
+  counts: Pick<ContributeScheduleCountsFieldsFragment, 'prBound'> | null | undefined,
+  settings: Pick<ContributeSettingsFieldsFragment, 'attemptsAtATime' | 'openPrsAtATime'> | null | undefined,
+  limits: ContributeLimitsFieldsFragment | null | undefined,
 ): LimitCounts | null {
   const limit = settings
     ? effectiveSettingOf(settings, limits, 'openPrsAtATime')

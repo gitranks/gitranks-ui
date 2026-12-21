@@ -36,6 +36,8 @@ query ContributePreview {
 query ContributeOnboarding {
   contribute {
     contributor {
+      # When a way of contributing first worked: a key was stored, or the user's own agent made its first call. Null
+      # until then.
       onboardedAt
       # The way that onboarded the user: a Claude key we run the agent on, or the first call of their own agent.
       onboardedVia
@@ -47,7 +49,10 @@ query ContributeOnboarding {
 query ContributeSigns {
   contribute {
     contributor {
+      # The Contribute sign: when the person reached the second step of Contribute's onboarding with an agent connected.
+      # Null before.
       contributeOnboardedAt
+      # The Learn sign: when the person saved Learn's onboarding. Null before.
       learnOnboardedAt
     }
   }

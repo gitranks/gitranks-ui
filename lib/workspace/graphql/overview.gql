@@ -119,7 +119,7 @@ fragment ContributeLimitsFields on ContributeLimits {
   # The account's access level: the settings as chosen (`STANDARD`), smaller limits for now (`REDUCED`), or
   # nothing new starts (`SUSPENDED`).
   level
-  # Why the level is not `STANDARD`: `FAIR_USE` when a fair-use rule blocked the account.
+  # `FAIR_USE` for a `SUSPENDED` account a fair-use rule blocked; null otherwise.
   reason
   # The most attempts at a time that hold now: the settings field's maximum.
   attemptsAtATime
@@ -131,7 +131,7 @@ fragment ContributeLimitsFields on ContributeLimits {
   openPrsEffective
   # The open pull request limit set for the account, which holds over the setting; null with none.
   openPrsOverride
-  # New claims a day, every runner together.
+  # New claims a day, every runner together; null when the API could not answer it.
   claimsPerDay
 }
 
@@ -168,6 +168,8 @@ mutation ConnectClaudeKey($key: String!, $plan: ContributeClaudePlan!, $renewalD
 
 # The connect with the limits the user set themselves: an operation of its own, so an API that does not take them yet
 # leaves the connect from a plan working.
+# The limits a key connect sets beside the monthly cap ("I'll set them myself"): a field left out keeps its value,
+# null is no week or day cap.
 mutation ConnectClaudeKeyWithLimits($key: String!, $plan: ContributeClaudePlan!, $renewalDay: Int!, $confirmedLimit: Boolean!, $cycleCapUsd: Float, $limits: ContributeConnectLimitsInput!) {
   connectClaudeKey(
     key: $key

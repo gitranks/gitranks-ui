@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PackageRankingFrame } from '@/app/packages/components/package-ranking-view';
+import { PackageRankingFrame } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
 import { filterOptionsOf, followOf } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
 import { availabilityOf, findBadge } from '@/badge/v3/catalogue';

@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { downloadsRanking, packageRankingFacts } from '@/app/(rankings)/packages/__fixtures__/package-rankings';
+import { PackageRankingFrame, PackageRankingScreen } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { notReadPackage, quietPackage, rankedPackage } from '@/app/package/[registry]/[...name]/__fixtures__/package';
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import { buildPackageSummary } from '@/app/package/[registry]/[...name]/utils/package-summary';
-import { downloadsRanking, packageRankingFacts } from '@/app/packages/__fixtures__/package-rankings';
-import { PackageRankingFrame, PackageRankingScreen } from '@/app/packages/components/package-ranking-view';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { buildUsedBySEO } from '@/app/repo/[owner]/[name]/tab-seo';
 import {

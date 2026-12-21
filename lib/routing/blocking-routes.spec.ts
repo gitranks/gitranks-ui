@@ -51,7 +51,7 @@ const ROUTES = [
   },
   {
     segment: 'repos/language/[language]/[page]',
-    module: () => import('@/app/repos/language/[language]/[page]/layout'),
+    module: () => import('@/app/(rankings)/repos/language/[language]/[page]/layout'),
     params: ['language', 'page'],
   },
   // A repository's tabs: their layout lists the params (the Overview is reached at the repository's own address, by
@@ -63,7 +63,7 @@ const ROUTES = [
   })),
   {
     segment: 'repos/no-language/[page]',
-    module: () => import('@/app/repos/no-language/[page]/layout'),
+    module: () => import('@/app/(rankings)/repos/no-language/[page]/layout'),
     params: ['page'],
   },
   {
@@ -75,7 +75,7 @@ const ROUTES = [
   { segment: 'build/[project]', module: () => import('@/app/(build)/build/[project]/page'), params: ['project'] },
   {
     segment: 'packages/[registry]/[by]/[page]',
-    module: () => import('@/app/packages/[registry]/[by]/[page]/layout'),
+    module: () => import('@/app/(rankings)/packages/[registry]/[by]/[page]/layout'),
     params: ['registry', 'by', 'page'],
   },
 ];
@@ -129,7 +129,7 @@ describe('routes whose missing pages answer 404', () => {
   });
 
   it('lists a language with ranked repositories, not the no-language list', async () => {
-    const { generateStaticParams } = await import('@/app/repos/language/[language]/[page]/layout');
+    const { generateStaticParams } = await import('@/app/(rankings)/repos/language/[language]/[page]/layout');
     await expect(generateStaticParams()).resolves.toEqual([{ language: 'Rust', page: '1' }]);
   });
 });

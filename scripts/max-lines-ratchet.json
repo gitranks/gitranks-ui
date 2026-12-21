@@ -9,7 +9,6 @@
   "app/repo/[owner]/[name]/components/pull-button.tsx": 568,
   "badge/v3/cards.tsx": 850,
   "badge/v3/load.ts": 524,
-  "components/build/mine/mine-parts.tsx": 539,
   "components/build/project/project-box.tsx": 527,
   "components/build/test/build-test-live.tsx": 534,
   "components/learn/check/check-live.tsx": 610,

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { BuildBar } from '@/components/build/bar/build-bar';
-import { MINE_MAIN_CLASS, MineBody, MineHead } from '@/components/build/mine/mine-parts';
+import { MineBody } from '@/components/build/mine/mine-body';
+import { MINE_MAIN_CLASS, MineHead } from '@/components/build/mine/mine-head';
 import { Header } from '@/components/header/header';
 import {
   MINE_NOW,
@@ -157,7 +158,12 @@ export const BUILD_MINE_SCREENS: Screen[] = [
     sources: [
       'app/(build)/build/mine/page.tsx',
       'components/build/mine/mine-live.tsx',
-      'components/build/mine/mine-parts.tsx',
+      'components/build/mine/mine-head.tsx',
+      'components/build/mine/mine-body.tsx',
+      'components/build/mine/mine-test-row.tsx',
+      'components/build/mine/mine-progress-row.tsx',
+      'components/build/mine/mine-say-line.tsx',
+      'components/build/mine/mine-built-row.tsx',
       'lib/build/mine.ts',
       'lib/build/__fixtures__/mine.ts',
     ],

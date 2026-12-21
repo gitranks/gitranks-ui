@@ -1,0 +1,86 @@
+# Following packages, and the signed-in settings page. An API that does not know these fields fails these operations alone.
+
+query FollowChannels($package: FollowPackageInput) {
+  packageFollowChannels(package: $package) {
+    channels {
+      channel
+      open
+      limit
+      linked
+      addressHint
+      rankUpdates
+    }
+    dependents
+    notable
+  }
+}
+
+query FollowState($packages: [FollowPackageInput!]!) {
+  packageFollow(packages: $packages) {
+    ...PackageFollowFields
+  }
+}
+
+mutation FollowPackages($packages: [FollowPackageInput!]!, $events: FollowEventSwitchesInput!, $channels: [FollowChannelName!]!, $visitorAddress: String) {
+  followPackages(
+    packages: $packages
+    events: $events
+    channels: $channels
+    visitorAddress: $visitorAddress
+  ) {
+    refusal
+    notHeld {
+      registry
+      name
+    }
+    results {
+      channel
+      package {
+        registry
+        name
+      }
+      result
+      url
+      limit
+    }
+  }
+}
+
+mutation FollowChange($followId: ID, $events: FollowEventSwitchesInput, $remove: Boolean, $undo: Boolean) {
+  followChange(followId: $followId, events: $events, remove: $remove, undo: $undo) {
+    follow {
+      ...PackageFollowFields
+    }
+  }
+}
+
+# The signed-in viewer's settings page: every address of their account with its package follows, in the shape the
+# settings page shows (enum values as the API spells them). Null for a visitor.
+query Following {
+  following {
+    ...FollowSubscriberFields
+  }
+}
+
+# A change on the signed-in settings page: a follow's switches, Unfollow, Undo, or sending to a paused address again.
+mutation FollowingChange($followId: ID, $events: FollowEventSwitchesInput, $remove: Boolean, $undo: Boolean, $resumeSubscriberId: ID) {
+  followChange(
+    followId: $followId
+    events: $events
+    remove: $remove
+    undo: $undo
+    resumeSubscriberId: $resumeSubscriberId
+  ) {
+    follow {
+      ...PackageFollowFields
+    }
+    subscriber {
+      ...FollowSubscriberFields
+    }
+  }
+}
+
+# Unfollows every package of the signed-in viewer's account, on every channel: answers how many.
+mutation FollowStopAll {
+  followStopAll
+}

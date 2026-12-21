@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 
 import { pressAdmin } from '../actions';
-import type { DownloadsMonths } from '../admin.types';
+import type { DownloadsMonths } from '../admin-copy';
 import type { AdminState } from '../admin-state';
 import { weekOptionsOf } from '../admin-weeks';
 import { AdminBoard } from './admin-board';

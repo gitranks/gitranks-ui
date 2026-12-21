@@ -2,30 +2,30 @@ import 'server-only';
 
 import { print } from 'graphql';
 
-import {
-  type ApiFollow,
-  FollowChangeDocument,
-  FollowChannelsDocument,
-  FollowingChangeDocument,
-  type FollowingChangeVariables,
-  FollowingDocument,
-  FollowPackagesDocument,
-  FollowStateDocument,
-  FollowStopAllDocument,
-} from './follow.documents';
 import type {
   FollowChangeBody,
-  FollowChannel,
   FollowChannels,
   FollowFailure,
   FollowPackage,
   FollowRow,
   FollowStartAnswer,
   FollowStartBody,
-  FollowStartResult,
-  FollowStatus,
 } from './follow.types';
-import type { FollowChangeByTokenAnswer, FollowSubscriber } from '@/lib/link-token/follow-links.types';
+import {
+  FollowChangeDocument,
+  FollowChannelsDocument,
+  FollowingChangeDocument,
+  type FollowingChangeMutationVariables,
+  FollowingDocument,
+  FollowPackagesDocument,
+  FollowStateDocument,
+  FollowStopAllDocument,
+} from './graphql/follow.generated';
+import type { FollowChangeAnswer } from '@/lib/link-token/follow-pages';
+import type {
+  FollowSubscriberFieldsFragment,
+  PackageFollowFieldsFragment,
+} from '@/lib/link-token/graphql/follow-links.generated';
 import { REGISTRIES } from '@/lib/packages/registries';
 import { signedFetch } from '@/lib/signed-fetch';
 import type DocumentNode from '@/types/typed-document-node';
@@ -96,15 +96,16 @@ async function ask<TData, TVariables extends Record<string, unknown>>(
   return { ok: true, data: body.data as TData };
 }
 
-const lower = <T extends string>(value: string) => value.toLowerCase() as T;
+const lower = <T extends string>(value: T) => value.toLowerCase() as Lowercase<T>;
+const upper = <T extends string>(value: T) => value.toUpperCase() as Uppercase<T>;
 
 const packageInputOf = ({ registry, name }: FollowPackage) => ({ registry: REGISTRIES[registry].api, name });
 
-const rowOf = (follow: ApiFollow): FollowRow => ({
+const rowOf = (follow: PackageFollowFieldsFragment): FollowRow => ({
   id: follow.id,
-  channel: lower<FollowChannel>(follow.channel),
+  channel: lower(follow.channel),
   package: { registry: follow.package.registry, name: follow.package.name },
-  status: lower<FollowStatus>(follow.status),
+  status: lower(follow.status),
   events: {
     notable: follow.events.notable,
     digest: follow.events.digest,
@@ -127,9 +128,16 @@ export async function readFollowChannels(
   return {
     ok: true,
     data: {
-      channels: read.channels.map((option) => ({ ...option, channel: lower<FollowChannel>(option.channel) })),
-      dependents: read.dependents,
-      notable: read.notable,
+      channels: read.channels.map((option) => ({
+        channel: lower(option.channel),
+        open: option.open,
+        limit: option.limit,
+        linked: option.linked ?? null,
+        addressHint: option.addressHint ?? null,
+        rankUpdates: option.rankUpdates ?? null,
+      })),
+      dependents: read.dependents ?? null,
+      notable: read.notable ?? null,
     },
   };
 }
@@ -158,7 +166,7 @@ export async function startFollow(
     {
       packages: body.packages.map(packageInputOf),
       events: body.events,
-      channels: body.channels.map((channel) => channel.toUpperCase()),
+      channels: body.channels.map(upper),
       visitorAddress: caller.visitorAddress ?? null,
     },
     caller,
@@ -169,14 +177,14 @@ export async function startFollow(
   return {
     ok: true,
     data: {
-      refusal: started.refusal ? lower<'unavailable' | 'not_held'>(started.refusal) : null,
+      refusal: started.refusal ? lower(started.refusal) : null,
       notHeld: started.notHeld.map(({ registry, name }) => ({ registry, name })),
       results: started.results.map((outcome) => ({
-        channel: lower<FollowChannel>(outcome.channel),
+        channel: lower(outcome.channel),
         package: { registry: outcome.package.registry, name: outcome.package.name },
-        result: lower<FollowStartResult>(outcome.result),
-        url: outcome.url,
-        limit: outcome.limit,
+        result: lower(outcome.result),
+        url: outcome.url ?? null,
+        limit: outcome.limit ?? null,
       })),
     },
   };
@@ -201,7 +209,7 @@ export async function changeFollow(
 // The signed-in settings page: the account's addresses and their follows, as the page shows them.
 
 /** Every address of the signed-in viewer's account with its package follows. */
-export async function readFollowing(caller: FollowCaller): Promise<FollowAnswer<FollowSubscriber[]>> {
+export async function readFollowing(caller: FollowCaller): Promise<FollowAnswer<FollowSubscriberFieldsFragment[]>> {
   const answer = await ask(FollowingDocument, {}, caller);
   if (!answer.ok) return answer;
   return answer.data.following ? { ok: true, data: answer.data.following } : NO_ANSWER;
@@ -210,8 +218,8 @@ export async function readFollowing(caller: FollowCaller): Promise<FollowAnswer<
 /** A change on the signed-in settings page: the follow, or for a resume the address, as it now is. */
 export async function changeFollowing(
   caller: FollowCaller,
-  change: FollowingChangeVariables,
-): Promise<FollowAnswer<FollowChangeByTokenAnswer>> {
+  change: FollowingChangeMutationVariables,
+): Promise<FollowAnswer<FollowChangeAnswer>> {
   const answer = await ask(FollowingChangeDocument, change, caller);
   if (!answer.ok) return answer;
   const changed = answer.data.followChange;
@@ -223,5 +231,5 @@ export async function stopAllFollowing(caller: FollowCaller): Promise<FollowAnsw
   const answer = await ask(FollowStopAllDocument, {}, caller);
   if (!answer.ok) return answer;
   const removed = answer.data.followStopAll;
-  return removed === null ? NO_ANSWER : { ok: true, data: removed };
+  return removed == null ? NO_ANSWER : { ok: true, data: removed };
 }

@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { toOrgCardFacts, toRepoCardFacts, toUserCardFacts } from './card-facts';
 import {
+  BADGE_DEPENDENTS,
   type ContributorsWall,
   type ContributorsWalls,
   type EntityFacts,
@@ -20,7 +21,6 @@ import {
 } from './facts';
 import { readsSoon } from './pending';
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
-import { BADGE_DEPENDENTS, BadgePackageDocument, type BadgePackageQuery } from '@/graphql/badge-package';
 import { orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { packageCacheTag } from '@/lib/packages/package-paths';
@@ -30,6 +30,8 @@ import {
   BadgeOrgCardDocument,
   BadgeOrgDocument,
   type BadgeOrgQuery,
+  BadgePackageDocument,
+  type BadgePackageQuery,
   type BadgeRankGoalFragment,
   BadgeRepoCardDocument,
   BadgeRepoDocument,
@@ -443,10 +445,7 @@ export function toPackageFacts({ package: pkg }: BadgePackageQuery): PackageFact
             : null,
           nextAt: downloads.nextAt ? String(downloads.nextAt) : null,
           perStar: downloads.perStar ?? null,
-          months: (downloads.months ?? []).map(({ start, downloads: count }) => ({
-            start: String(start),
-            downloads: count,
-          })),
+          months: (downloads.months ?? []).map(({ start, downloads: count }) => ({ start, downloads: count })),
         }
       : null,
   };

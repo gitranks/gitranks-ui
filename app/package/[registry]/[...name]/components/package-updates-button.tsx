@@ -35,7 +35,7 @@ import {
   STAR_REPO_URL,
 } from '@/components/refresh-dialogs/refresh-messages';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { RegistryId } from '@/lib/packages/registries';
 import type { PickRefreshStatus } from '@/types/daily-updates.types';
 import {

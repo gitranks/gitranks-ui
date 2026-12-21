@@ -11,11 +11,11 @@ import {
   HeroApplySendDocument,
 } from './apply.documents';
 import type { ApplyAnswer, ApplyResolved, ApplySendInput, HeroApplyView } from './apply.types';
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
+import { currentSessionToken } from '@/lib/auth/session-token';
 import { isVerifiedAccountEmail } from '@/lib/follow/verified-email';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { signedFetch } from '@/lib/signed-fetch';
-import { currentSessionToken } from '@/lib/workspace/session-token';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**

@@ -1,7 +1,8 @@
 import { cache } from 'react';
 
-import { loadContribute, loadContributeSetup, viewerLogin } from './contribute.data';
+import { loadContribute, loadContributeSetup } from './contribute.data';
 import { type WorkspaceGate, workspaceGateOf } from './gate';
+import { viewerLogin } from '@/lib/auth/viewer';
 
 /**
  * The gate for this request's viewer (`workspaceGateOf`), read once per request: the tabs and the pages share it. A

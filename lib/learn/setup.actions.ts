@@ -3,8 +3,8 @@
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnSetupRead, type LearnSetupState, setupInputOf, setupReadOf } from './setup';
 import { SaveLearnSetupDocument, StartLearnSetupGuessDocument } from './setup.documents';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /*
  * Set up Learn's writes, each as the session's user and never one named in the arguments. Null data when Learn is not

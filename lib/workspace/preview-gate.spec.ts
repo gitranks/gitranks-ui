@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, sessionTokenOf } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), sessionTokenOf: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('./session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 
 const {
   contributeOpen,

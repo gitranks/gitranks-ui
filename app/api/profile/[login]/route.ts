@@ -1,12 +1,10 @@
 import { revalidateTag } from 'next/cache';
-import { type NextRequest, NextResponse } from 'next/server';
-import type { Session } from 'next-auth';
+import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
-
-export type AuthRequest = NextRequest & { auth: Session | null };
 
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
   if (!req.auth) {

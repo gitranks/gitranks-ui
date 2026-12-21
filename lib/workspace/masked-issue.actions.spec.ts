@@ -20,7 +20,7 @@ vi.mock('next/headers', () => ({ cookies: async () => jar }));
 vi.mock('@/auth', () => ({ auth: vi.fn(), signIn }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ viewerLogin, viewerEmail: vi.fn(async () => undefined) }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin, viewerEmail: vi.fn(async () => undefined) }));
 
 const actions = await import('./masked-issue.actions');
 const { issueLookMarkCookie } = await import('./issue-look-mark');

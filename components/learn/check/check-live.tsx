@@ -22,7 +22,8 @@ import { Button } from '@/components/ui/button';
 import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
 import { usePlayer } from '@/components/workspace/player/use-player';
 import { type LearnAnswer, useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   type CheckQuestionShown,
   type CheckSide,
@@ -51,7 +52,6 @@ import { learnCheckMinePath, learnCourseMinePath } from '@/lib/learn/mine-paths'
 import { checkPath, coursePath, LEARN_COURSES_PATH, learnKnownPath, learnLessonPath } from '@/lib/learn/paths';
 import { MainLanguageContext, useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
-import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { runWordsOf } from '@/lib/workspace/player';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';

@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 
 import { ProjectsView } from './projects-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { BUILD_PROJECTS_MINE_PATH } from '@/lib/build/paths';
 import type { BuildMine, BuildProjectCard } from '@/lib/build/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The person's builds of every project they touched; null signed out, or on any failure. */
 export async function readProjectsSide(): Promise<BuildMine[] | null> {

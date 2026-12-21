@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({
     throw new Error(`NEXT_REDIRECT ${to}`);
   },
 }));
+vi.mock('@/lib/auth/viewer', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => data);
 vi.mock('@/lib/workspace/pull-request.data', () => prData);
 vi.mock('./list-view', () => ({ PullRequestListPageView: () => null }));

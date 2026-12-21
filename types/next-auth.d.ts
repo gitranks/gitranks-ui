@@ -1,6 +1,6 @@
 import { DefaultSession } from 'next-auth';
 
-import type { AuthMode } from '@/lib/auth-providers';
+import type { AuthMode } from './auth-mode.types';
 
 declare module 'next-auth' {
   interface User {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadLearnQueueTop } from '@/lib/learn/learn-queue-top.data';
 import { NO_SKILLS_PROFILE, ownBlockOf, ownerBoxCaseOf, type SkillsProfileAnswer } from '@/lib/skills/skills-overview';
 import { loadSkillsOverview } from '@/lib/skills/skills-overview.data';

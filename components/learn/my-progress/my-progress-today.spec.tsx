@@ -10,7 +10,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 // A person with a session.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => true }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => true }));
 
 const { MyProgressLive } = await import('./my-progress-live');
 const { myProgress, myProgressEmpty } = await import('@/lib/learn/__fixtures__/my-progress');

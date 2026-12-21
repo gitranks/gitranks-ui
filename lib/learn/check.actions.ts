@@ -10,8 +10,8 @@ import {
 import { AnswerLearnCheckDocument, SaveLearnKnownDocument, StopLearnCheckDocument } from './check.documents';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { isContentSlug } from './route-parsers';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /*
  * The check's writes, each as the session's user and never one named in the arguments. Null data when Learn is not

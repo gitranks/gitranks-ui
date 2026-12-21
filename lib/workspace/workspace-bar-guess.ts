@@ -9,7 +9,7 @@ import {
   lastBarInCookies,
 } from './settings-bar';
 import { activeTabOf } from './workspace-tabs';
-import { hasSessionHint, SESSION_HINT_COOKIE } from '@/lib/session-hint';
+import { hasSessionHint, SESSION_HINT_COOKIE } from '@/lib/auth/session-hint';
 
 /*
  * The workspace's bar keeps its place from the first paint. The bar is read per request, after the page's shell, which

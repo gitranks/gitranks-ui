@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { HomeView } from './home-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { type BuildHomeSide, HOME_READ_WAIT_MS, hasBuildOf, homeViewOf } from '@/lib/build/home';
 import {
   BUILD_HOME_MINE_PATH,
@@ -12,7 +13,6 @@ import {
 } from '@/lib/build/paths';
 import type { BuildHome, BuildMine, BuildProjectCard, BuildStart, BuildTest } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** One key of a JSON answer of one of the person's routes; null on any failure. */
 export async function readKey<T>(path: string, key: string): Promise<T | null> {

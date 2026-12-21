@@ -1,7 +1,7 @@
 'use server';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import {
   ContributeActivityDocument,
   ContributeChangesDocument,

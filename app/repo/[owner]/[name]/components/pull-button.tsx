@@ -41,7 +41,7 @@ import { dealPageOf, keepDealSignIn, takeDealSignIn } from '@/components/refresh
 import { RefreshDialog, type RefreshDialogAction } from '@/components/refresh-dialogs/refresh-dialog';
 import { fillTime, REFRESH_LABELS, STAR_REPO_URL } from '@/components/refresh-dialogs/refresh-messages';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import type { PickRef } from '@/types/daily-updates.types';
 import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/types/repo-pull.types';
 import {

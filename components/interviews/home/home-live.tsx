@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 
 import { readInterviewsKeyWithin } from '../interviews-read';
 import { InterviewsHomeView } from './home-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { interviewsHomeViewOf, LANDING_HOME_VIEW, type InterviewsHomeView as View } from '@/lib/interviews/home';
 import { INTERVIEWS_MY_HOME_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewsHome, InterviewsMyHome } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /**
  * Interviews home as it lives in the browser. The page is the same for everyone and comes drawn as the landing; once

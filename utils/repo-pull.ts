@@ -1,4 +1,4 @@
-import type { AuthMode } from '@/lib/auth-providers';
+import type { AuthMode } from '@/types/auth-mode.types';
 import type { RepoPullState } from '@/types/repo-pull.types';
 
 /** How long after a fetch finished a status read may expire the cached page; it covers a slow fetch. */

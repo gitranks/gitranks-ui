@@ -1,5 +1,5 @@
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 import { isLessonPlace, planQueryOf } from '@/lib/interviews/lesson-in-plan';
 import { loadLessonInPlan } from '@/lib/interviews/lesson-in-plan.data';

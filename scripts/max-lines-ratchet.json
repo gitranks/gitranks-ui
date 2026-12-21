@@ -25,7 +25,7 @@
   "design/screens/learn-player.tsx": 606,
   "lib/learn/walkthrough.ts": 521,
   "lib/profile-share/share-card.ts": 510,
-  "lib/workspace/contribute.data.ts": 931,
+  "lib/workspace/contribute.data.ts": 906,
   "lib/workspace/contribute.documents.ts": 1208,
   "lib/workspace/contribute.types.ts": 1786,
   "lib/workspace/pr-moves.ts": 668,

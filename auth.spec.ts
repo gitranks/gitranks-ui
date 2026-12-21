@@ -25,7 +25,7 @@ vi.mock('@/lib/auth/http-adapter', () => ({
   githubSignedIn: store.githubSignedIn,
 }));
 vi.mock('@/lib/workspace/first-fetch', () => ({ askFirstFetch: vi.fn(async () => undefined) }));
-vi.mock('@/lib/workspace/session-token', () => ({ currentSessionToken: vi.fn(async () => null) }));
+vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken: vi.fn(async () => null) }));
 
 await import('./auth');
 const config = seen.config as unknown as NextAuthConfig & { adapter: Adapter };

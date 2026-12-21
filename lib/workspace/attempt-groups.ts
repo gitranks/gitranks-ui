@@ -17,16 +17,12 @@ type GroupField = Exclude<keyof (AttemptReplies & AttemptRuns & AttemptTerms), '
 const TOGETHER: readonly (readonly GroupField[])[] = [
   ['needsYou', 'followUps', 'followUpOf', 'autosubmitAt', 'autopilot'],
   ['checkStatus', 'reviewFeedback', 'round'],
-  ['checkNotes', 'checkVerdicts'],
   ['retry', 'goNoGo'],
   ['goNoGo', 'brief'],
-  ['runner', 'agent', 'changesRequested', 'leaseUntil', 'sendBacksLeft', 'openedBy'],
+  ['runner', 'agent', 'leaseUntil', 'sendBacksLeft', 'openedBy'],
   ['reviewReason', 'reviewAt'],
   ['reviewReasonSource', 'newcomersLabel'],
-  ['prFooter', 'prCoAuthored'],
-  ['conventions', 'prIssues', 'prTitle', 'prBody', 'prFix'],
-  ['prFooterTimeline', 'timeline'],
-  ['mode', 'learnActiveAt', 'learnGatePassed'],
+  ['conventions', 'prIssues', 'prTitle', 'prFix'],
 ];
 
 type GroupRead<T> = { data: { contributeAttempt?: T | null } | null; errors: readonly GraphQLFormattedError[] };
@@ -57,29 +53,8 @@ export function groupOf<T extends { attemptId: string }>(read: GroupRead<T> | un
   return { attempt: attempt as Partial<Omit<T, 'attemptId'>>, unread };
 }
 
-/**
- * The review with the groups' fields. The submission's clock goes only on the step the review names: the two reads may
- * see two steps. The tests that could not run and the agent's title go on the review's result.
- */
-export function withGroupsOf(
+/** The review with the groups' fields. */
+export const withGroupsOf = (
   review: ContributeAttemptDetail,
-  replies: Group<AttemptReplies>['attempt'],
-  runs: Group<AttemptRuns>['attempt'],
-  terms: Group<AttemptTerms>['attempt'],
-): ContributeAttemptDetail {
-  const { result: ran, ...run } = runs ?? {};
-  const { result: proposed, submit: timed, ...term } = terms ?? {};
-  const attempt: ContributeAttemptDetail = { ...review, ...replies, ...run, ...term };
-  if (review.submit && timed?.step === review.submit.step) attempt.submit = { ...review.submit, ...timed };
-  if (review.result && (ran || proposed)) {
-    const notRun = new Map(ran?.tests.map((test) => [test.command, test.notRun]));
-    attempt.result = {
-      ...review.result,
-      ...(ran && {
-        tests: review.result.tests.map((test) => ({ ...test, notRun: notRun.get(test.command) ?? null })),
-      }),
-      ...(proposed && { prTitle: proposed.prTitle }),
-    };
-  }
-  return attempt;
-}
+  ...groups: (Group<AttemptReplies>['attempt'] | Group<AttemptRuns>['attempt'] | Group<AttemptTerms>['attempt'])[]
+): ContributeAttemptDetail => Object.assign({}, review, ...groups);

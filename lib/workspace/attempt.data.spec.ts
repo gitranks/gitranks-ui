@@ -1,4 +1,3 @@
-import { print } from 'graphql';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, graphqlDirectPartial, auth } = vi.hoisted(() => ({
@@ -37,7 +36,6 @@ describe('loadAttempt', () => {
     needsYou: needsYou(),
     followUps: followUps({ history: [], lastEndedAt: '2026-10-28T11:00:00.000Z' }),
     replyDrafts: [],
-    dcoRequired: true,
   });
 
   beforeEach(() => {
@@ -57,7 +55,6 @@ describe('loadAttempt', () => {
       needsYou: FIRST.needsYou,
       followUps: FIRST.followUps,
       runner: 'MCP',
-      dcoRequired: true,
     });
     const calls = [...graphqlDirect.mock.calls, ...graphqlDirectPartial.mock.calls];
     expect(calls.map(([document]) => document)).toEqual([
@@ -149,12 +146,6 @@ describe('loadAttempt', () => {
       ['Attempt field not read: ContributeAttemptRuns.needsYou'],
       ['Attempt field not read: ContributeAttemptTerms.proof'],
     ]);
-  });
-
-  it("asks for the check notes and a run's verdicts with their reasons", () => {
-    const source = print(ContributeAttemptRunsDocument).replace(/\s+/g, ' ');
-    expect(source).toContain('checkNotes { name kind why by round }');
-    expect(source).toContain('checkVerdicts { name whose why }');
   });
 });
 

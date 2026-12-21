@@ -1,11 +1,9 @@
-import { timeLabel } from './attempt-format';
 import type { ContributeSubmitErrorFieldsFragment } from './graphql/attempt.generated';
 import { clipped } from './pr-move-words';
 
 /**
  * A first attempt's submit that came back for approval, by the reason it came back: its tone, title, one sentence of
- * why, whether "Try again" can work yet, and the way past it (the fork, the organization, the repo's rules). And the
- * submit's steps as they settled, on one line. Pure: the review card and its specs read the same.
+ * why, whether "Try again" can work yet, and the way past it (the fork, the organization, the repo's rules). Pure.
  */
 
 /** The control beside "Try again" on a submit that came back: where the way past it is. */
@@ -94,25 +92,4 @@ export function bounceOf(error: ContributeSubmitErrorFieldsFragment, step: strin
       }
       return { ...base, tone: 'red', title: STEP_TITLES[String(step ?? '')] ?? "The submit didn't go through" };
   }
-}
-
-/** "Fork ✓ · Sync ✓ · Push ✕ · Nov 13, 09:19 UTC": a submit's steps as they settled, in one mono line. */
-export function settledStepsOf(submit: {
-  step: string;
-  steps?: { step: string; doneAt: string | null }[] | null;
-  lastError: ContributeSubmitErrorFieldsFragment | null;
-}): string {
-  const order = ['FORK', 'SYNC', 'PUSH', 'PULL_REQUEST'];
-  const words: Record<string, string> = { FORK: 'Fork', SYNC: 'Sync', PUSH: 'Push', PULL_REQUEST: 'Open PR' };
-  const at = order.indexOf(submit.step);
-  const marks = order.flatMap((step, index) => {
-    const timed = submit.steps?.find((each) => each.step === step);
-    const done = timed ? !!timed.doneAt : at > index;
-    const failed = index === at && !!submit.lastError;
-    // Steps not reached are left out: the line says how far it got.
-    return failed || done ? [`${words[step]} ${failed ? '✕' : '✓'}`] : [];
-  });
-  // Nothing reached: no line (the note says when).
-  if (!marks.length) return '';
-  return [...marks, submit.lastError ? timeLabel(submit.lastError.at) : null].filter(Boolean).join(' · ');
 }

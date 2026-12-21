@@ -1,27 +1,6 @@
 # An attempt, read in parts, and what the viewer does with it.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
-fragment ContributeRepoRulesFields on ContributeRepoRules {
-  manualOnly
-  lines {
-    # What a repository's rule is about.
-    kind
-    text
-    quote
-    source {
-      ...ContributeRuleSourceFields
-    }
-  }
-  caps {
-    lines
-    files
-    # Null when the line limit is the user's own; else where the repo's comes from, in words.
-    linesSource
-    # Null when the file limit is the user's own; else where the repo's comes from, in words.
-    filesSource
-  }
-}
-
 fragment ContributeAttemptPullRequestFields on ContributeAttemptPullRequest {
   prId
   number
@@ -42,8 +21,7 @@ fragment ContributeSubmitErrorFields on ContributeSubmitError {
   at
 }
 
-# A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests. The steps'
-# clock (`ContributeSubmitClockFields`) is read with the attempt's terms.
+# A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests.
 fragment ContributeAttemptSubmitFields on ContributeAttemptSubmit {
   step
   waitUntil
@@ -123,39 +101,11 @@ query ContributeAttempt($id: ID!) {
     result {
       verdict
       summary
-      tests {
-        command
-        passed
-        output
-      }
-      filesChanged
       risk
       riskNotes
-      prBody
-    }
-    readiness {
-      install
-      build
-      test
-      toolchain
-      notes
-    }
-    checks {
-      name
-      passed
-      detail
-    }
-    cost {
-      totalUsd
-      goNoGoUsd
-      workUsd
-      runtimeUsd
     }
     approval {
       title
-      body
-      dco
-      at
     }
     events {
       ...ContributeAttemptEventFields
@@ -167,7 +117,7 @@ query ContributeAttempt($id: ID!) {
 # fails alone goes with the fields `attempt-groups.ts` names beside it. One more field here costs every page that opens an
 # attempt: none goes in without a look at what these reads cost.
 
-# The replies a run drafted, and how they go to GitHub.
+# The replies a run drafted, and whether they may go in their threads.
 query ContributeAttemptReplies($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
@@ -186,23 +136,6 @@ query ContributeAttemptReplies($id: ID!) {
       org
       since
       lastRefusedAt
-    }
-    # A run's approval tries one reply in its thread first.
-    probeFirst
-    # A run's approval posts its thread replies as one comment at once, with no thread send: the organization refused
-    # GitRanks' thread replies lately.
-    oneCommentFirst
-    # A run: what "Post them as one comment" would post now, the replies and the comment's text in parts; null when no
-    # reply can go.
-    oneComment {
-      draftIds
-      bodies
-    }
-    # A run: every thread reply not posted, as the one comment's text in parts, for Copy all.
-    copyBodies
-    # A run: its one comments, oldest first.
-    replyBatches {
-      ...ContributeReplyBatchFields
     }
   }
 }
@@ -250,36 +183,9 @@ query ContributeAttemptRuns($id: ID!) {
     round {
       ...ContributeFollowUpRoundFields
     }
-    result {
-      tests {
-        command
-        # It could not run at all (dependencies, a toolchain).
-        notRun
-      }
-    }
     # A follow-up run's new description for its pull request, as it will be set (footer included) before its replies
     # are posted: null when the run changes none or its push is over.
     prBodyUpdate
-    # A first attempt's open pull request: its failing checks that no signal names, each with why it calls nobody; null
-    # otherwise. `why` and `round`: a run's verdict, its reason in one sentence and the run's number; `by`: the login of
-    # who pushed the commit it started failing on. Each null otherwise. `name` and `why` are untrusted plain text.
-    checkNotes {
-      name
-      # Why a failing check of the open pull request's head calls nobody: a run's verdict on it (not from this pull
-      # request, the user's to clear, needs the base branch), a commit someone else pushed, or checks still running.
-      kind
-      why
-      by
-      round
-    }
-    # A follow-up run: its verdicts on the pull request's failing checks, each with its reason in one sentence; null
-    # when it gave none. Untrusted plain text.
-    checkVerdicts {
-      name
-      # Whose a failing check is, as a follow-up run judged it.
-      whose
-      why
-    }
     checkLimit {
       ...ContributeCheckLimitFields
     }
@@ -305,7 +211,7 @@ query ContributeAttemptRuns($id: ID!) {
   }
 }
 
-# What the review and the submission go by: who made the change, the repo's rules, the footer, the proof, the lesson.
+# What the review and the submission go by: who made the change, the repo's rules, the proof.
 query ContributeAttemptTerms($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
@@ -313,21 +219,9 @@ query ContributeAttemptTerms($id: ID!) {
     agent {
       ...ContributeAgentFields
     }
-    changesRequested {
-      note
-      at
-    }
     leaseUntil
     sendBacksLeft
     openedBy
-    result {
-      # The title the agent proposed.
-      prTitle
-    }
-    submit {
-      ...ContributeAttemptSubmitFields
-      ...ContributeSubmitClockFields
-    }
     # In the review: why autopilot left it there; null for any other review. No email to tell the user first (`no_email`),
     # the email not sent in time (`notice_late`), autopilot turned off or locked meanwhile (`autopilot_off`), a change the
     # user's own agent made, which autopilot does not submit (`own_agent`), the user's Stop (`vetoed`), a run the user
@@ -341,14 +235,6 @@ query ContributeAttemptTerms($id: ID!) {
     reviewReasonSource
     # The issue's first-timers-only or newcomers label, as the repo names it; null: none.
     newcomersLabel
-    # The repo requires a DCO sign-off on every commit: the review asks for it (or the standing consent gives it).
-    # False: nothing is asked and nothing is signed off.
-    dcoRequired
-    # What the PR's body gets after the approved text, as Markdown, as the API writes it: the repo's disclosure
-    # sentence (once approved) and the footer line.
-    prFooter
-    # The commits carry the gitranks bot's co-author: false on a repo that bans AI trailers; null before the approval.
-    prCoAuthored
     conventions {
       ...ContributeRepoConventionsFields
     }
@@ -357,48 +243,9 @@ query ContributeAttemptTerms($id: ID!) {
     proof {
       ...ContributeProofFields
     }
-    # Its repo's rules for AI contributions, with the repo's own words, and the size limits the attempt runs under
-    # there. Null when not known.
-    repoRules {
-      ...ContributeRepoRulesFields
-    }
-    # The steps while it starts, oldest first: what each is doing, in words, and whether it is `running`, `done` or
-    # `failed`.
-    claimSteps {
-      key
-      words
-      at
-      state
-    }
-    # Before a first attempt's approval, while pull request timelines are public and this PR can have one: the footer
-    # its "Show how this PR was made" box gives. Null otherwise.
-    prFooterTimeline
-    # A first attempt's public timeline: whether its PR can have one for the viewer, and its switch (null: never set).
-    timeline {
-      eligible
-      shown
-    }
     # `LEARN`: the user takes a lesson on the fix before approving it.
     mode
-    learnActiveAt
-    # A Learn attempt: whether the user passed its lesson, so it can be approved.
-    learnGatePassed
   }
-}
-
-# The clock of a submission's steps.
-fragment ContributeSubmitClockFields on ContributeAttemptSubmit {
-  # When a write step (fork, sync, push, pull request) started and finished; `doneAt` null while it runs or failed.
-  steps {
-    step
-    startedAt
-    doneAt
-  }
-  stepStartedAt
-  forkPending
-  retryAt
-  # The fork's branch the sync brings up to date: where the user syncs by hand.
-  syncBranch
 }
 
 fragment ContributePrIssueFields on ContributePrConventionIssue {
@@ -439,8 +286,6 @@ fragment ContributeAttemptPrFixesFields on ContributeAttemptDetail {
     ...ContributePrIssueFields
   }
   prTitle
-  # The PR's description as a fix last set it (without the footer); null while none did.
-  prBody
   prFix {
     ...ContributePrFixFields
   }

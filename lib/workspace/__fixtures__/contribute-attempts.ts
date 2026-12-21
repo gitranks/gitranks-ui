@@ -116,24 +116,9 @@ export const detail = (patch: Partial<ContributeAttemptDetail> = {}): Contribute
   result: {
     verdict: 'DONE',
     summary: 'Layout lookups used the raw route path as the cache key. It now normalizes the path first.',
-    tests: [
-      { command: 'pnpm vitest run test/layout-cache.spec.ts', passed: true, output: 'Tests 14 passed (14)' },
-      { command: 'pnpm lint', passed: false, output: '1 warning <b>here</b>' },
-    ],
-    filesChanged: ['src/router/layout-cache.ts', 'src/router/normalize-path.ts', 'test/layout-cache.spec.ts'],
     risk: 'LOW',
     riskNotes: 'normalizePath keeps the case of the path as it is.',
-    prBody:
-      'Fixes #871\n\n## What changed\nNormalize the route path.\n\n🤖 Made with Claude via [gitranks.com](https://gitranks.com) · reviewed by @someone',
   },
-  readiness: { install: 'pnpm install', build: null, test: 'pnpm test', toolchain: 'Node 22', notes: null },
-  checks: [
-    { name: 'PATCH_PARSED', passed: true, detail: null },
-    { name: 'MAX_CHANGED_LINES', passed: true, detail: null },
-    { name: 'SECRETS', passed: true, detail: null },
-    { name: 'TEST_TOUCHED', passed: true, detail: null },
-  ],
-  cost: { totalUsd: 2.36, goNoGoUsd: 0.31, workUsd: 1.9, runtimeUsd: 0.15 },
   approval: null,
   events: [
     { state: 'QUEUED', detail: 'recommendation', at: '2026-10-28T09:10:00.000Z' },
@@ -148,7 +133,7 @@ const submitting = (step: NonNullable<ContributeAttempt['submit']>['step']) =>
   detail({
     state: 'SUBMITTING',
     approvedAt: '2026-10-28T11:20:00.000Z',
-    approval: { title: 'Normalize route paths', body: 'Fixes #871', dco: false, at: '2026-10-28T11:20:00.000Z' },
+    approval: { title: 'Normalize route paths' },
     submit: {
       step,
       waitUntil: null,
@@ -160,9 +145,9 @@ const submitting = (step: NonNullable<ContributeAttempt['submit']>['step']) =>
 
 /** One attempt for each state the review screen renders. */
 export const attempts = {
-  queued: detail({ state: 'QUEUED', patch: null, result: null, checks: [], checksPassed: null, costUsd: 0 }),
-  running: detail({ state: 'RUNNING', patch: null, result: null, checks: [], checksPassed: null, costUsd: 0.4 }),
-  checks: detail({ state: 'CHECKS', checks: [], checksPassed: null }),
+  queued: detail({ state: 'QUEUED', patch: null, result: null, checksPassed: null, costUsd: 0 }),
+  running: detail({ state: 'RUNNING', patch: null, result: null, checksPassed: null, costUsd: 0.4 }),
+  checks: detail({ state: 'CHECKS', checksPassed: null }),
   review: detail(),
   /** Back in review after a submission that could not go on. */
   bounced: detail({
@@ -177,12 +162,7 @@ export const attempts = {
         at: '2026-10-28T11:30:00.000Z',
       },
     },
-    approval: {
-      title: 'Normalize route paths',
-      body: 'Fixes #871\n\nEdited.',
-      dco: true,
-      at: '2026-10-28T11:20:00.000Z',
-    },
+    approval: { title: 'Normalize route paths' },
   }),
   submittingQueued: submitting('QUEUED'),
   submittingFork: submitting('FORK'),
@@ -227,22 +207,19 @@ export const attempts = {
     url: null,
     patch: null,
     result: null,
-    readiness: null,
-    checks: [],
     events: [],
     checksPassed: null,
   }),
 } satisfies Record<string, ContributeAttemptDetail>;
 
 export const stopped = (endReason: NonNullable<ContributeAttempt['endReason']>, endDetail: string | null = null) =>
-  detail({ state: 'STOPPED', endReason, endDetail, patch: null, result: null, checks: [], checksPassed: null });
+  detail({ state: 'STOPPED', endReason, endDetail, patch: null, result: null, checksPassed: null });
 
 /** A change made by the user's own agent, in review: the agent as it reported itself, nothing spent on a key. */
 export const ownAgentAttempt = detail({
   runner: 'MCP',
   agent: { name: 'CODEX', model: 'gpt-5.5-codex' },
   sendBacksLeft: 2,
-  changesRequested: null,
   leaseUntil: null,
   openedBy: null,
   costUsd: 0,
@@ -442,11 +419,6 @@ export const followUp = (patch: Partial<ContributeAttemptDetail> = {}): Contribu
     state: 'REVIEW',
     followUpOf,
     patch: FOLLOW_UP_PATCH,
-    checks: [
-      { name: 'PATCH_PARSED', passed: true, detail: null },
-      { name: 'SECRETS', passed: true, detail: null },
-    ],
-    cost: { totalUsd: 1.12, goNoGoUsd: 0, workUsd: 1.02, runtimeUsd: 0.1 },
     costUsd: 1.12,
     replyDrafts: [
       replyDraft(),
@@ -577,7 +549,6 @@ export const decisionAttempts = {
     checkLimit: null,
     retry: { kind: 'OVERRIDE', takenBy: ['mira-k'] },
     costUsd: 0.42,
-    cost: { totalUsd: 0.42, goNoGoUsd: 0.42, workUsd: 0, runtimeUsd: 0 },
     goNoGo: {
       verdict: 'no_go',
       reason: NO_GO_REASON,
@@ -595,7 +566,6 @@ export const decisionAttempts = {
     checkLimit: { limit: 'budget', decided: false },
     retry: { kind: 'BOOST', takenBy: [] },
     costUsd: 0.61,
-    cost: { totalUsd: 0.61, goNoGoUsd: 0.61, workUsd: 0, runtimeUsd: 0 },
     goNoGo: null,
     brief: null,
   }),

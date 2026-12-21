@@ -1,4 +1,3 @@
-import type { ContributeRepoRulesFieldsFragment } from '@/lib/workspace/graphql/attempt.generated';
 import type {
   ContributeIssueRepoRulesFieldsFragment,
   ContributeRuleSourceFieldsFragment,
@@ -62,28 +61,6 @@ export const maintainerRules = (
     { kind: 'CAPS', text: 'At most 10 files per pull request.', source: PAGE, quote: null, setBy: 'mira-k' },
   ],
   ...patch,
-});
-
-/** The same rules on the attempt: the quotes, never who set a value, and the limits the attempt runs under. */
-export const attemptRules = (
-  patch: Partial<ContributeRepoRulesFieldsFragment> = {},
-): ContributeRepoRulesFieldsFragment => ({
-  manualOnly: true,
-  lines: maintainerRules().lines.map(({ setBy: _, __typename: _type, ...line }) => line),
-  caps: {
-    lines: 300,
-    files: 10,
-    linesSource: '.github/gitranks.yml',
-    filesSource: "a maintainer's setting on gitranks.com",
-  },
-  ...patch,
-});
-
-/** A repo with no rules, on the attempt: the user's own limits. */
-export const attemptNoRules = (): ContributeRepoRulesFieldsFragment => ({
-  manualOnly: false,
-  lines: [],
-  caps: { lines: 400, files: 15, linesSource: null, filesSource: null },
 });
 
 /** The same rules on an issue card: no quotes. */

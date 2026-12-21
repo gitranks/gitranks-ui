@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { answerOf } from './__fixtures__/attempt-api';
-import { attempts, detail, followUps, needsYou } from './__fixtures__/contribute-attempts';
-import { groupOf, withGroupsOf } from './attempt-groups';
-import type { ContributeAttemptDetail } from './contribute.types';
+import { detail, followUps, needsYou } from './__fixtures__/contribute-attempts';
+import { groupOf } from './attempt-groups';
 import {
   ContributeAttemptRepliesDocument,
   ContributeAttemptRunsDocument,
@@ -20,12 +19,6 @@ const read = (document: (typeof DOCUMENTS)[number], failing: string[] = [], atte
   );
 const fieldsOf = (document: (typeof DOCUMENTS)[number]) => Object.keys(read(document).attempt ?? {});
 
-/** The attempt as the page gets it from the three reads. */
-const merged = (attempt: ContributeAttemptDetail) => {
-  const [replies, runs, terms] = DOCUMENTS.map((document) => read(document, [], attempt).attempt);
-  return withGroupsOf(attempt, replies, runs, terms);
-};
-
 describe('a group that answered in part', () => {
   it('leaves each field out that failed, never as a null, and is lost whole with one that may not be null', () => {
     const lost: string[] = [];
@@ -41,11 +34,7 @@ describe('a group that answered in part', () => {
         expect(Object.keys(attempt).length, field).toBeGreaterThan(0);
       }
     }
-    expect(lost).toEqual([
-      ...['replyDrafts', 'probeFirst', 'oneCommentFirst', 'copyBodies', 'replyBatches'],
-      'autopilot',
-      ...['runner', 'sendBacksLeft', 'dcoRequired', 'prFooter', 'prIssues', 'claimSteps', 'mode'],
-    ]);
+    expect(lost).toEqual(['replyDrafts', 'autopilot', 'runner', 'sendBacksLeft', 'prIssues', 'mode']);
   });
 
   it('keeps a null the API answered', () => {
@@ -66,26 +55,23 @@ describe('a group that answered in part', () => {
     const sorted = (record: Record<string, string[]>) =>
       Object.fromEntries(Object.entries(record).map(([field, fields]) => [field, [...fields].sort()]));
     const { autopilot: _group, ...ask } = each('needsYou', 'followUps', 'followUpOf', 'autosubmitAt', 'autopilot');
-    const maker = each('runner', 'agent', 'changesRequested', 'leaseUntil', 'sendBacksLeft', 'openedBy');
-    const { runner: _runner, sendBacksLeft: _left, ...made } = maker;
-    const { prIssues: _issues, ...rules } = each('conventions', 'prIssues', 'prTitle', 'prBody', 'prFix');
-    const { prFooter: _footer, ...footer } = each('prFooter', 'prCoAuthored');
-    const { mode: _mode, ...lesson } = each('mode', 'learnActiveAt', 'learnGatePassed');
+    const {
+      runner: _runner,
+      sendBacksLeft: _left,
+      ...made
+    } = each(...['runner', 'agent', 'leaseUntil', 'sendBacksLeft', 'openedBy']);
+    const { prIssues: _issues, ...rules } = each('conventions', 'prIssues', 'prTitle', 'prFix');
     expect(sorted(together)).toEqual(
       sorted({
         ...ask,
         ...each('checkStatus', 'reviewFeedback', 'round'),
-        ...each('checkNotes', 'checkVerdicts'),
         retry: ['retry', 'goNoGo'],
         goNoGo: ['retry', 'goNoGo', 'brief'],
         brief: ['goNoGo', 'brief'],
         ...made,
         ...each('reviewReason', 'reviewAt'),
         ...each('reviewReasonSource', 'newcomersLabel'),
-        ...footer,
         ...rules,
-        ...each('prFooterTimeline', 'timeline'),
-        ...lesson,
       }),
     );
   });
@@ -107,38 +93,5 @@ describe('a group that answered in part', () => {
     for (const path of [undefined, [], ['contributeAttempt'], ['other', 'brief']]) {
       expect(groupOf({ ...answered, errors: [{ message: 'x', path }] }, 'A_1').attempt).toBeUndefined();
     }
-  });
-});
-
-describe('the review with its groups', () => {
-  it('puts the clock only on the step the review names', () => {
-    const review = attempts.submittingPush;
-    const clock = { stepStartedAt: '2026-10-28T11:21:00.000Z', forkPending: false, retryAt: null, syncBranch: 'main' };
-    const timed = (step: 'PUSH' | 'SYNC') =>
-      withGroupsOf(review, undefined, undefined, {
-        submit: { ...attempts.submittingPush.submit, ...clock, steps: [], step } as never,
-      }).submit;
-    expect(timed('PUSH')).toMatchObject({ step: 'PUSH', ...clock });
-    expect(timed('SYNC')).toBe(review.submit);
-  });
-
-  it("puts the tests that could not run and the agent's title on the review's result, and never makes one", () => {
-    const result = { ...attempts.review.result, prTitle: 'fix: the title' } as ContributeAttemptDetail['result'];
-    const tests = result?.tests.map((test, index) => ({ ...test, notRun: index === 1 }));
-    const read = merged(detail({ result: { ...result, tests } as never }));
-    expect(read.result?.prTitle).toBe('fix: the title');
-    expect(read.result?.tests.map(({ notRun }) => notRun)).toEqual([false, true]);
-
-    const ran = { tests: [{ command: 'pnpm lint', notRun: true }] };
-    const proposed = { prTitle: 'fix: the title' };
-    expect(withGroupsOf(attempts.queued, undefined, { result: ran }, { result: proposed }).result).toBeNull();
-    // Each half alone leaves the other as the review has it.
-    expect(withGroupsOf(attempts.review, undefined, undefined, { result: proposed }).result).toEqual({
-      ...attempts.review.result,
-      ...proposed,
-    });
-    const half = withGroupsOf(attempts.review, undefined, { result: ran }, undefined).result;
-    expect(half?.tests.map(({ notRun }) => notRun)).toEqual([null, true]);
-    expect(half).not.toHaveProperty('prTitle');
   });
 });

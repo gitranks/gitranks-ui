@@ -12,12 +12,10 @@ import type {
   ContributeAttemptQuery,
   ContributeAttemptRepliesQuery,
   ContributeAttemptRunsQuery,
-  ContributeAttemptSubmitFieldsFragment,
   ContributeAttemptTermsQuery,
   ContributePrFixFieldsFragment,
   ContributePrIssueFieldsFragment,
   ContributeRepoConventionsFieldsFragment,
-  ContributeSubmitClockFieldsFragment,
 } from './graphql/attempt.generated';
 import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
 import type {
@@ -187,10 +185,7 @@ export type ContributeAttempt = Omit<ContributeAttemptFieldsFragment, '__typenam
       Omit<AttemptRow<ContributeAttemptsMovesQuery>, 'round'> &
       AttemptRow<ContributeAttemptsOwnAgentQuery> &
       Pick<AttemptRuns, 'checkLimit'> &
-      Pick<
-        AttemptTerms,
-        'reviewReason' | 'reviewAt' | 'reviewReasonSource' | 'mode' | 'learnActiveAt' | 'learnGatePassed'
-      >
+      Pick<AttemptTerms, 'reviewReason' | 'reviewAt' | 'reviewReasonSource' | 'mode'>
   > & {
     needsYou?: ContributeNeedsYou | null;
     followUps?: ContributeFollowUps | null;
@@ -198,17 +193,6 @@ export type ContributeAttempt = Omit<ContributeAttemptFieldsFragment, '__typenam
   };
 
 type AttemptReview = AttemptRead<ContributeAttemptQuery>;
-type AttemptResult = NonNullable<AttemptReview['result']>;
-
-/** What the run made of it, with what the flow and the conventions add. */
-type ContributeAttemptResult = Omit<AttemptResult, 'tests'> & {
-  tests: (AttemptResult['tests'][number] & {
-    /** It could not run at all (dependencies, a toolchain). */
-    notRun?: boolean | null;
-  })[];
-  /** The title the user's own agent proposed. */
-  prTitle?: string | null;
-};
 
 /** A hosted session's latest go/no-go, with a no-go's release. */
 export type ContributeGoNoGo = Omit<NonNullable<AttemptRuns['goNoGo']>, 'release'> &
@@ -216,16 +200,13 @@ export type ContributeGoNoGo = Omit<NonNullable<AttemptRuns['goNoGo']>, 'release
 
 /** One attempt for the review screen. `patch` is `git format-patch` text: untrusted, rendered as text only. */
 export type ContributeAttemptDetail = ContributeAttempt &
-  Omit<AttemptReview, 'submit' | 'result'> & {
-    /** A submission, with its steps' clock. */
-    submit?: (ContributeAttemptSubmitFieldsFragment & Partial<ContributeSubmitClockFieldsFragment>) | null;
-    result?: ContributeAttemptResult | null;
+  AttemptReview & {
     goNoGo?: ContributeGoNoGo | null;
     replyDrafts?: ContributeReplyDraft[];
   } & Partial<
     Omit<AttemptReplies, 'replyDrafts'> &
-      Omit<AttemptRuns, 'result' | 'goNoGo' | 'needsYou' | 'followUps' | 'round'> &
-      Omit<AttemptTerms, 'result' | 'submit' | keyof ContributeConventionsFields>
+      Omit<AttemptRuns, 'goNoGo' | 'needsYou' | 'followUps' | 'round'> &
+      Omit<AttemptTerms, keyof ContributeConventionsFields>
   > &
   ContributeConventionsFields;
 

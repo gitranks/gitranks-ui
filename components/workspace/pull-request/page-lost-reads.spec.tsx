@@ -165,7 +165,6 @@ describe("the pull request's page while a read of its attempt is lost", () => {
     'goNoGo',
     'proof',
     'openedBy',
-    'learnGatePassed',
   ])('offers nothing new when %s alone fails', async (field) => {
     for (const first of Object.values(FIRSTS)) {
       for (const page of [prOnlyYouPage('bot_blocked'), prPage({ box: 'STOPPED' }), prStages.walkthrough]) {

@@ -1,14 +1,19 @@
 import { LinkCard, LinkHead, LinkTroubleCard, PackageName } from '@/app/follow/components/link-page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import type { FollowEvents, FollowSubscriber, PackageFollow } from '@/lib/link-token/follow-links.types';
 import {
   FOLLOW_EVENT_LINES,
+  type FollowEvents,
   packageLabelOf,
   type SettingsNotice,
   type SettingsState,
 } from '@/lib/link-token/follow-pages';
+import type {
+  FollowSubscriberFieldsFragment,
+  PackageFollowFieldsFragment,
+} from '@/lib/link-token/graphql/follow-links.generated';
 import { cn } from '@/lib/utils';
+import type { FollowChannelName } from '@/types/generated/graphql';
 
 /** What the page's presses call; left out where nothing can be pressed (the catalogue, a spec). */
 export type FollowingHandlers = {
@@ -27,18 +32,18 @@ type FollowingViewProps = FollowingHandlers & {
   session?: boolean;
 };
 
-const CHANNEL_NAMES: Record<FollowSubscriber['channel'], string> = {
+const CHANNEL_NAMES: Record<FollowChannelName, string> = {
   EMAIL: 'Email',
   TELEGRAM: 'Telegram',
   WHATSAPP: 'WhatsApp',
 };
 
 /** Where an address is, in a card's lead line. */
-const placeOf = ({ channel, addressHint }: FollowSubscriber) =>
+const placeOf = ({ channel, addressHint }: FollowSubscriberFieldsFragment) =>
   channel === 'EMAIL' ? `At ${addressHint}` : `In the ${CHANNEL_NAMES[channel]} chat ${addressHint}`;
 
 /** What an address is called on its card and in a notice: an email address, or a chat. */
-const nounOf = (channel?: FollowSubscriber['channel']) => (channel && channel !== 'EMAIL' ? 'chat' : 'address');
+const nounOf = (channel?: FollowChannelName) => (channel && channel !== 'EMAIL' ? 'chat' : 'address');
 
 const NOTICE_TEXT = (notice: SettingsNotice): string => {
   switch (notice.kind) {
@@ -60,7 +65,7 @@ const NOTICE_TEXT = (notice: SettingsNotice): string => {
 };
 
 /** Why an address is paused, and what brings it back, by channel. */
-const PAUSED_TEXT: Record<FollowSubscriber['channel'], string> = {
+const PAUSED_TEXT: Record<FollowChannelName, string> = {
   EMAIL: 'We stopped sending to this address: it refused our email twice.',
   TELEGRAM: 'Paused: this chat blocked our bot. Unblock it or write to it and updates start again.',
   WHATSAPP: "Paused: WhatsApp couldn't reach this number.",
@@ -133,7 +138,7 @@ function SubscriberCard({
   pending,
   session,
   ...handlers
-}: Readonly<FollowingHandlers & { subscriber: FollowSubscriber; pending: boolean; session: boolean }>) {
+}: Readonly<FollowingHandlers & { subscriber: FollowSubscriberFieldsFragment; pending: boolean; session: boolean }>) {
   return (
     <LinkCard>
       <LinkHead eyebrow={session ? CHANNEL_NAMES[subscriber.channel] : 'Email settings'} title="Packages you follow" />
@@ -173,7 +178,7 @@ function FollowRow({
   pending,
   onEvents,
   onChange,
-}: Readonly<FollowingHandlers & { follow: PackageFollow; pending: boolean }>) {
+}: Readonly<FollowingHandlers & { follow: PackageFollowFieldsFragment; pending: boolean }>) {
   const removed = follow.status === 'REMOVED';
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0" data-follow={follow.id}>

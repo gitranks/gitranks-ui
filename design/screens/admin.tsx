@@ -1,13 +1,13 @@
 import type { Screen, ScreenState } from '../registry';
 import { boardOf, boardWithApplications, SHORTLIST_WITH_SLOTS } from '@/app/admin/unsung-hero/__fixtures__/board';
-import type { HeroBoard } from '@/app/admin/unsung-hero/admin.types';
 import { AdminBoard, type AdminTab } from '@/app/admin/unsung-hero/components/admin-board';
 import { Header } from '@/components/header/header';
+import type { HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const PATH = '/admin/unsung-hero';
 
 /** The page as `page.tsx` draws it for the admin: the header, then the board as the API answered it. */
-const page = (board: HeroBoard, tab?: AdminTab) => (
+const page = (board: HeroBoardFragment, tab?: AdminTab) => (
   <>
     <Header />
     <AdminBoard state={{ board, notice: null, check: null }} tab={tab} />
@@ -15,7 +15,7 @@ const page = (board: HeroBoard, tab?: AdminTab) => (
 );
 
 /** One state on desktop. */
-const one = (id: string, title: string, board: HeroBoard, height: number): ScreenState => ({
+const one = (id: string, title: string, board: HeroBoardFragment, height: number): ScreenState => ({
   id,
   title,
   path: PATH,
@@ -24,7 +24,13 @@ const one = (id: string, title: string, board: HeroBoard, height: number): Scree
 });
 
 /** One state on desktop and on a phone. */
-const both = (id: string, title: string, board: HeroBoard, height: number, phoneHeight: number): ScreenState[] => [
+const both = (
+  id: string,
+  title: string,
+  board: HeroBoardFragment,
+  height: number,
+  phoneHeight: number,
+): ScreenState[] => [
   one(id, title, board, height),
   {
     id: `${id}-phone`,

@@ -184,7 +184,7 @@ describe('the archive read', () => {
 
 describe('no maintainer address, anywhere', () => {
   it('is never asked for, and never reaches the page when an answer holds one', async () => {
-    const { UnsungHeroesDocument } = await import('./archive.documents');
+    const { UnsungHeroesDocument } = await import('@/lib/unsung-hero/graphql/archive.generated');
     expect(JSON.stringify(UnsungHeroesDocument)).not.toMatch(/email|token/i);
 
     const leaky = {

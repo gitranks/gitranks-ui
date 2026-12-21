@@ -1,16 +1,19 @@
+import type { HeroApplySendInput } from '@/types/generated/graphql';
 import 'server-only';
 
 import { print } from 'graphql';
 import { cacheLife } from 'next/cache';
 
 import {
+  type ApplyAnswerFragment,
+  type ApplyResolvedFragment,
+  type ApplyViewFragment,
   HeroApplyCancelDocument,
   HeroApplyDocument,
   HeroApplyRegistriesDocument,
   HeroApplyResolveDocument,
   HeroApplySendDocument,
-} from './apply.documents';
-import type { ApplyAnswer, ApplyResolved, ApplySendInput, HeroApplyView } from './apply.types';
+} from './graphql/apply.generated';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { currentSessionToken } from '@/lib/auth/session-token';
 import { isVerifiedAccountEmail } from '@/lib/follow/verified-email';
@@ -75,7 +78,7 @@ async function ask<TData, TVariables extends Record<string, unknown>>(
  * The page as a visitor sees it: the registries alone, one read shared by every visitor. Kept an hour: the registries
  * we feature change with a release, not with a visit. A failed read throws.
  */
-async function visitorView(): Promise<HeroApplyView> {
+async function visitorView(): Promise<ApplyViewFragment> {
   'use cache';
   cacheLife('hourly');
   const { heroApply } = await graphqlDirect(HeroApplyRegistriesDocument);
@@ -86,33 +89,37 @@ async function visitorView(): Promise<HeroApplyView> {
  * The page's read: signed out, the registries (kept on the server); signed in, the viewer's own answer, never kept.
  * Null when the API cannot be read.
  */
-export async function readHeroApply(caller: ApplyCaller): Promise<HeroApplyView | null> {
+export async function readHeroApply(caller: ApplyCaller): Promise<ApplyViewFragment | null> {
   if (!caller.githubLogin) return visitorView().catch(() => null);
-  const data = await ask(HeroApplyDocument, {} as Record<string, never>, caller, 'ssr');
+  const data = await ask(HeroApplyDocument, {}, caller, 'ssr');
   return data?.heroApply ?? null;
 }
 
-const UNAVAILABLE_RESOLVED: ApplyResolved = { status: 'UNAVAILABLE', packages: [] };
+const UNAVAILABLE_RESOLVED: ApplyResolvedFragment = { status: 'UNAVAILABLE', packages: [] };
 
 /** A typed name or registry link, looked up as the viewer. */
-export async function resolveHeroApply(caller: ApplyCaller, input: string): Promise<ApplyResolved> {
+export async function resolveHeroApply(caller: ApplyCaller, input: string): Promise<ApplyResolvedFragment> {
   if (!caller.githubLogin) return UNAVAILABLE_RESOLVED;
   const data = await ask(HeroApplyResolveDocument, { input }, caller, 'client');
   return data?.heroApplyResolve ?? UNAVAILABLE_RESOLVED;
 }
 
-const refused = (refusal: ApplyAnswer['refusal']): ApplyAnswer => ({ ok: false, refusal, application: null });
+const refused = (refusal: ApplyAnswerFragment['refusal']): ApplyAnswerFragment => ({
+  ok: false,
+  refusal,
+  application: null,
+});
 
 /** Sends the viewer's application. */
-export async function sendHeroApply(caller: ApplyCaller, input: ApplySendInput): Promise<ApplyAnswer> {
+export async function sendHeroApply(caller: ApplyCaller, input: HeroApplySendInput): Promise<ApplyAnswerFragment> {
   if (!caller.githubLogin) return refused('SIGN_IN');
   const data = await ask(HeroApplySendDocument, { input }, caller, 'client');
   return data?.heroApplySend ?? refused('UNAVAILABLE');
 }
 
 /** Removes the viewer's application while it is in review. */
-export async function cancelHeroApply(caller: ApplyCaller): Promise<ApplyAnswer> {
+export async function cancelHeroApply(caller: ApplyCaller): Promise<ApplyAnswerFragment> {
   if (!caller.githubLogin) return refused('SIGN_IN');
-  const data = await ask(HeroApplyCancelDocument, {} as Record<string, never>, caller, 'client');
+  const data = await ask(HeroApplyCancelDocument, {}, caller, 'client');
   return data?.heroApplyCancel ?? refused('UNAVAILABLE');
 }

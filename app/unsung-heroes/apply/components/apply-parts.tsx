@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 
 import { Pill } from '@/components/pill/pill';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import type { ApplyPackage, ApplyRegistry } from '@/lib/unsung-hero/apply.types';
 import { packageNameOf, usageShort } from '@/lib/unsung-hero/apply-copy';
 import { registryLabelOf } from '@/lib/unsung-hero/apply-prompt';
+import type { ApplyPackageFragment, ApplyRegistryFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 import { cn } from '@/lib/utils';
 
 /** One block of the apply page's right column. */
@@ -36,7 +36,10 @@ export function ApplyContact() {
 }
 
 /** A package's registry, as a small pill. */
-export function RegistryPill({ registries, id }: Readonly<{ registries: readonly ApplyRegistry[]; id: string }>) {
+export function RegistryPill({
+  registries,
+  id,
+}: Readonly<{ registries: readonly ApplyRegistryFragment[]; id: string }>) {
   return <Pill size="small">{registryLabelOf(registries, id)}</Pill>;
 }
 
@@ -45,7 +48,7 @@ export function PackageLine({
   pkg,
   registries,
   found = false,
-}: Readonly<{ pkg: ApplyPackage; registries: readonly ApplyRegistry[]; found?: boolean }>) {
+}: Readonly<{ pkg: ApplyPackageFragment; registries: readonly ApplyRegistryFragment[]; found?: boolean }>) {
   const usage = usageShort(pkg);
   const meta = [pkg.repository, usage].filter(Boolean).join(' · ');
   return (

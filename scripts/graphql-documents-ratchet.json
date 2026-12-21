@@ -1,7 +1,4 @@
 [
-  "app/admin/unsung-hero/admin.documents.ts",
-  "app/components/landing/products-block.data.ts",
-  "app/unsung-heroes/archive.documents.ts",
   "badge/v3/load.ts",
   "graphql/badge-package.ts",
   "graphql/package-page.ts",
@@ -47,7 +44,6 @@
   "lib/learn/walkthrough.documents.ts",
   "lib/skills/skills-overview.data.ts",
   "lib/skills/skills.documents.ts",
-  "lib/unsung-hero/apply.documents.ts",
   "lib/workspace/contribute.documents.ts",
   "lib/workspace/fair-use.documents.ts",
   "lib/workspace/issue-page-kept.data.ts",

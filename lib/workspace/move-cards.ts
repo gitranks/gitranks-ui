@@ -1,6 +1,7 @@
 import { isOwnAgent, timeLabel } from './attempt-format';
 import { sendsByDefault } from './comment-actions';
 import type {
+  ContributeAttempt,
   ContributeAttemptDetail,
   ContributeReplyDraft,
   ContributeReplyWaiting,
@@ -13,7 +14,7 @@ import { timeLeftLabel } from './format';
 import type { ActionId } from './hard-stop';
 import { inOneComment, isHeldBack, isNoReply, isToApprove } from './one-comment';
 import { commitsOf } from './patch';
-import { GROUPS, isGrantBounce, shortLeftOf } from './pr-moves';
+import { shortLeftOf } from './pr-move-words';
 import { BLOCK_REASONS, type RunTrouble, reasonKeyOf, replyTroubleOf } from './reply-trouble';
 import { bounceOf, runNameOf } from './session-status';
 import { timeOrInfinity } from '@/lib/text/time';
@@ -24,6 +25,17 @@ import { pluralRawOrS } from '@/lib/text/words';
  * a retry; a run's review, countdown and push that came back; and each run's replies left out or refused. Each with
  * its card's words. Pure: `contributionMovesOf` puts them in order.
  */
+
+/** A submission bounced for want of GitHub access: the first submit, before the grant, or after it was revoked. */
+const GRANT_REASONS = new Set(['grant_missing', 'grant_revoked']);
+
+/** The order of the groups: the key, GitHub access, autopilot, the reviews, the replies, the pull requests. */
+const GROUPS = { key: 0, grant: 2, autopilot: 3, review: 4, replies: 5, pr: 6 } as const;
+
+const isGrantBounce = (view: ContributeView, attempt: ContributeAttempt) =>
+  view.grant?.connected !== true &&
+  attempt.state === 'REVIEW' &&
+  GRANT_REASONS.has(attempt.submit?.lastError?.reason?.toLowerCase() ?? '');
 
 /** The run's number: its round, the history's, else (the run under way, not listed yet) one past the runs listed. */
 export function runRoundOf(first: ContributeAttemptDetail | undefined, run: ContributeAttemptDetail): number | null {

@@ -1,0 +1,71 @@
+fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
+  id
+  kind
+  rule
+  phase
+  text
+  vars {
+    prs {
+      name
+      url
+    }
+    n
+    k
+  }
+  choices {
+    id
+    label
+  }
+  createdAt
+  dismissedAt
+  answer {
+    choice
+    text
+    at
+  }
+}
+
+# What the top of Contribute shows about fair use: the Terms banner, the open messages, the block.
+query ContributeFairUseNotices {
+  contributeFairUseNotices {
+    rulesBanner {
+      text
+      linkText
+      path
+    }
+    notices {
+      ...ContributeFairUseNoticeFields
+    }
+    block {
+      ...ContributeFairUseNoticeFields
+    }
+  }
+}
+
+# One of the user's messages, closed or answered too, for its answer page.
+query ContributeFairUseNotice($id: ID!) {
+  contributeFairUseNotice(id: $id) {
+    ...ContributeFairUseNoticeFields
+  }
+}
+
+# Closes one message, or the Terms banner (`rules`, which records that the user read the new rule).
+mutation DismissContributeNotice($noticeId: ID, $rules: Boolean) {
+  dismissContributeNotice(noticeId: $noticeId, rules: $rules)
+}
+
+# The user's answer to a message: a choice it offers, text, or both; a second answer replaces the first.
+mutation AnswerContributeNotice($noticeId: ID!, $choice: String, $text: String!) {
+  answerContributeNotice(noticeId: $noticeId, choice: $choice, text: $text) {
+    ...ContributeFairUseNoticeFields
+  }
+}
+
+# A request to look again at a closed access, with one text: when it was sent and when we answered it. One open at a
+# time: while one is open, the API answers it as it is.
+mutation AppealFairUse($text: String!) {
+  appealFairUse(text: $text) {
+    at
+    answeredAt
+  }
+}

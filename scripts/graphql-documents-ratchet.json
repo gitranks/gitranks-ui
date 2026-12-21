@@ -1,8 +1,5 @@
 [
   "badge/v3/load.ts",
-  "graphql/badge-package.ts",
-  "graphql/package-page.ts",
-  "graphql/repo-packages.ts",
   "lib/build/build.documents.ts",
   "lib/build/doors.documents.ts",
   "lib/build/home.documents.ts",

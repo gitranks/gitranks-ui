@@ -14,15 +14,14 @@ import { Link } from '@/components/link/link';
 import { Tab } from '@/components/nav-tabs/tabs';
 import { TabsBar } from '@/components/nav-tabs/tabs-bar';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import type { RepoPackages } from '@/graphql/repo-packages';
 import { HeroVisit } from '@/lib/unsung-hero/hero-visit';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery, RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 import { getRepoLanguageRankingPath } from '@/utils/repo-paths';
 
 type RepoFrameProps = {
   repo: NonNullable<PageRepoQuery['repo']>;
   /** Its packages: `null` when it publishes none (no Used by tab), "unavailable" when they could not be read. */
-  packages: RepoPackages | null | Unavailable;
+  packages: RepoPackagesFieldsFragment | null | Unavailable;
   /** Active contributors of the last 12 months, from its analytics; `null` without analytics. */
   contributors: number | null;
   /** The repository's badge data, for the Badge row. */

@@ -1,0 +1,27 @@
+# What a package's badges read; null for a name the registry does not have.
+query BadgePackage($registry: PackageRegistry!, $name: String!, $limit: Int!) {
+  package(registry: $registry, name: $name) {
+    registry
+    name
+    state
+    repo {
+      nameWithOwner
+      stars
+    }
+    repositoryName
+    downloads {
+      ...PackageDownloadsFields
+    }
+    dependentsCount
+    dependentsStars
+    dependents(offset: 0, limit: $limit) {
+      total
+      items {
+        nameWithOwner
+        ownerAvatarUrl
+        stars
+        archived
+      }
+    }
+  }
+}

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { packageRankingFirstOrder } from '@/app/packages/package-rankings';
 import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { SOCIAL_CARD_SIZE, socialCardPath } from '@/badge/v3/links';
-import type { PackageDependent, PackagePage } from '@/graphql/package-page';
 import { monthLong } from '@/lib/packages/downloads-month';
 import { packageMarkdownPath } from '@/lib/packages/package-markdown';
 import {
@@ -20,6 +19,7 @@ import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
+import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 
@@ -40,7 +40,7 @@ export const packageTitle = (name: string, registry: RegistryId = DEFAULT_REGIST
   `${name} - ${REGISTRIES[registry].label} package ${registryHasDownloads(registry) ? 'dependents, downloads and ranks' : 'dependents and ranks'}`;
 
 /** "#12 by downloads, #40 by dependents' stars": the ranks it has, in the rankings' order. */
-function ranksText(registry: RegistryId, ranks: PackagePage['ranks']): string | undefined {
+function ranksText(registry: RegistryId, ranks: PackagePageFieldsFragment['ranks']): string | undefined {
   const parts = [
     ranks?.downloads && registryHasDownloads(registry) && `#${formatCount(ranks.downloads.rank)} by downloads`,
     ranks?.dependentsStars && `#${formatCount(ranks.dependentsStars.rank)} by dependents' stars`,
@@ -49,7 +49,7 @@ function ranksText(registry: RegistryId, ranks: PackagePage['ranks']): string | 
   return parts.length ? `${REGISTRIES[registry].label} rank ${parts.join(', ')}.` : undefined;
 }
 
-function buildDescription(registry: RegistryId, pkg: PackagePage): string {
+function buildDescription(registry: RegistryId, pkg: PackagePageFieldsFragment): string {
   const { dependentsCount: count, dependentsStars: stars } = pkg;
   const unit = downloadsUnitOf(registry);
   const downloads = downloadsCountOf(unit, pkg.downloads);
@@ -88,7 +88,7 @@ function buildBreadcrumbs(registry: RegistryId, name: string, url: string) {
 }
 
 /** The package as a schema.org `SoftwareApplication`. */
-function buildApplication(registry: RegistryId, pkg: PackagePage, url: string) {
+function buildApplication(registry: RegistryId, pkg: PackagePageFieldsFragment, url: string) {
   const source = pkg.repo?.nameWithOwner ?? pkg.repositoryName;
   // Its downloads in the newest month counted.
   const downloads = downloadsCountOf(downloadsUnitOf(registry), pkg.downloads);
@@ -113,7 +113,7 @@ function buildApplication(registry: RegistryId, pkg: PackagePage, url: string) {
 }
 
 /** The link preview: the package's card drawn at 1200×630, which every read package has. */
-function previewImages(registry: RegistryId, pkg: PackagePage): PreviewImage[] {
+function previewImages(registry: RegistryId, pkg: PackagePageFieldsFragment): PreviewImage[] {
   return [
     {
       url: absoluteUrl(socialCardPath({ kind: 'package', registry, name: pkg.name })),
@@ -141,9 +141,9 @@ function quietSEO(registry: RegistryId, name: string, description: string): SEO 
  * uses, one not read yet, and the page while package data cannot be read are kept out of search engines.
  */
 export function buildPackageSEO(
-  pkg: PackagePage | 'unavailable',
+  pkg: PackagePageFieldsFragment | 'unavailable',
   name: string,
-  rows: readonly Pick<PackageDependent, 'nameWithOwner'>[] = [],
+  rows: readonly Pick<PackageDependentFieldsFragment, 'nameWithOwner'>[] = [],
   registry: RegistryId = DEFAULT_REGISTRY,
 ): SEO {
   const { label } = REGISTRIES[registry];

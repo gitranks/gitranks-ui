@@ -1,0 +1,121 @@
+# A package's downloads by calendar month: `month` is the newest whole month counted (`2026-11`), with its count and the
+# month before's; `nextAt` is when the next month's counts arrive. `perStar`: the month's downloads per star of the
+# publishing repository. `months`: whole calendar months, oldest first, 25 at most. Null fields until the first month is read.
+fragment PackageDownloadsFields on PackageDownloads {
+  month {
+    month
+    count
+    prev
+  }
+  nextAt
+  perStar
+  months {
+    ...PackageDownloadsPointFields
+  }
+}
+
+# One point of a download history: the month's first day (UTC).
+fragment PackageDownloadsPointFields on PackageDownloadsPoint {
+  start
+  downloads
+}
+
+# A rank of the last walk, and the one before.
+fragment PackageRankFields on PackageRank {
+  rank
+  previousRank
+}
+
+# The package's three ranks; each null where that ranking does not rank it.
+fragment PackageRanksFields on PackageRanks {
+  downloads {
+    ...PackageRankFields
+  }
+  dependentsStars {
+    ...PackageRankFields
+  }
+  dependents {
+    ...PackageRankFields
+  }
+}
+
+# A repository with 100+ stars that depends on the package directly: the shallowest manifest that names the package, its
+# version range as written there (null when blank), and how many of its manifests name it.
+fragment PackageDependentFields on PackageDependent {
+  nameWithOwner
+  ownerAvatarUrl
+  stars
+  archived
+  manifestPath
+  versionRange
+  manifests
+}
+
+# One page of a package's dependents, most-starred first. `total`: every row the page's filter keeps, across pages.
+fragment PackageDependentsFields on PackageDependents {
+  total
+  archived
+  items {
+    ...PackageDependentFields
+  }
+}
+
+# Everything a package's page draws. `displayName` is null where it is `name`; `repo` is the publishing repository when this
+# site has its page, `repositoryName` its name when the site has none; `maintainers` holds 20 at most. `state` is `NOT_READ`
+# for a valid name nobody has read yet: every other field is empty then.
+fragment PackagePageFields on Package {
+  registry
+  name
+  displayName
+  state
+  description
+  repo {
+    nameWithOwner
+    stars
+  }
+  repositoryName
+  latestVersion
+  releaseCount
+  firstPublishedAt
+  maintainers
+  maintainersCount
+  license
+  deprecated
+  downloadsReadAt
+  dependentsReadAt
+  nextDependentsReadAt
+  refreshedAt
+  downloads {
+    ...PackageDownloadsFields
+  }
+  dependentsCount
+  dependentsStars
+  ranks {
+    ...PackageRanksFields
+  }
+  dependents(offset: 0, limit: $limit) {
+    ...PackageDependentsFields
+  }
+  dailyUpdates {
+    reasons
+    nextUpdateAt
+    lastUpdatedAt
+  }
+  refreshRunning
+}
+
+# Null for a name the registry does not have.
+query PackagePage($registry: PackageRegistry!, $name: String!, $limit: Int!) {
+  package(registry: $registry, name: $name) {
+    ...PackagePageFields
+  }
+}
+
+# One page of a package's dependents; null for a name the registry does not have or one not read yet.
+query PackageDependents($registry: PackageRegistry!, $name: String!, $offset: Int!, $limit: Int!, $hideArchived: Boolean!) {
+  package(registry: $registry, name: $name) {
+    dependents(offset: $offset, limit: $limit, hideArchived: $hideArchived) {
+      ...PackageDependentsFields
+    }
+  }
+}

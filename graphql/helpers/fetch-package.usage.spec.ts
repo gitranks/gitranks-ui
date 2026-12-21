@@ -14,16 +14,22 @@ const ALLOWED = new Set([
   'app/package/[registry]/[...name]/page.tsx',
   'app/api/packages/[registry]/[...rest]/route.ts',
   'graphql/helpers/fetch-package.ts',
+  'types/generated/graphql.ts',
 ]);
 
-const MODULE = String.raw`['"\`][^'"\`]*(?:fetch-package|graphql\/package-page)(?:\.tsx?)?['"\`]`;
+const MODULE = String.raw`['"\`][^'"\`]*fetch-package(?:\.tsx?)?['"\`]`;
+const DOCUMENTS = String.raw`\b(?:PackagePageDocument|PackageDependentsDocument)\b`;
 
 /**
- * A runtime use of the reads or of their documents: an import or a re-export from them, or a dynamic `import()`. A
- * type-only import or re-export reads nothing.
+ * A runtime use of the reads (an import or a re-export from them, or a dynamic `import()`), or of their documents by
+ * name: those are in the module of every generated type. A type-only import or re-export of the reads reads nothing.
  */
 const RUNTIME_IMPORT = new RegExp(
-  [String.raw`(?:import|export)\s+(?!type\s)[^;]*?from\s+${MODULE}`, String.raw`import\s*\(\s*${MODULE}`].join('|'),
+  [
+    String.raw`(?:import|export)\s+(?!type\s)[^;]*?from\s+${MODULE}`,
+    String.raw`import\s*\(\s*${MODULE}`,
+    DOCUMENTS,
+  ].join('|'),
 );
 
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
@@ -51,8 +57,10 @@ describe("a package's page reads", () => {
 
   it('spot a runtime import and let a type-only one be', () => {
     expect(RUNTIME_IMPORT.test("import { fetchPackage } from '@/graphql/helpers/fetch-package';")).toBe(true);
-    expect(RUNTIME_IMPORT.test("import { PackagePageDocument } from '@/graphql/package-page';")).toBe(true);
-    expect(RUNTIME_IMPORT.test("import type { PackagePage } from '@/graphql/package-page';")).toBe(false);
+    expect(RUNTIME_IMPORT.test("import { PackagePageDocument } from '@/types/generated/graphql';")).toBe(true);
+    expect(RUNTIME_IMPORT.test("import type { PackagePageFieldsFragment } from '@/types/generated/graphql';")).toBe(
+      false,
+    );
     expect(
       RUNTIME_IMPORT.test("import { fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';"),
     ).toBe(false);

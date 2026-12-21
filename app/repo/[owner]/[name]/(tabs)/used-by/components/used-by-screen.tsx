@@ -26,17 +26,17 @@ import { FollowSlot } from '@/components/package-follow/follow-slot';
 import { QuestionsBlock } from '@/components/questions-block/questions-block';
 import { Button } from '@/components/ui/button';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import type { RepoPackages, RepoUsedBy } from '@/graphql/repo-packages';
 import { dependentsReadText } from '@/lib/packages/downloads-month';
 import { DEFAULT_REGISTRY, downloadsUnitOf, REGISTRIES, REGISTRY_IDS, spelledNameOf } from '@/lib/packages/registries';
+import type { RepoPackagesFieldsFragment, RepoUsedByFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 type UsedByScreenProps = {
   nameWithOwner: string;
   /** What it publishes; "unavailable" while package data cannot be read. */
-  packages: RepoPackages | Unavailable;
+  packages: RepoPackagesFieldsFragment | Unavailable;
   /** The first page of its dependents, unfiltered; `null` without a dependent. */
-  firstPage: RepoUsedBy | Unavailable | null;
+  firstPage: RepoUsedByFieldsFragment | Unavailable | null;
   /** The tab's JSON-LD, but its questions' (the Questions block draws those). */
   jsonLd?: object[];
   /** The time the tab is drawn at: a next update or read whose date has passed is in progress. */
@@ -48,7 +48,7 @@ type UsedByScreenProps = {
  * the registries of the repository's packages that count them (the default registry while its packages are not known);
  * `null` when none of them counts downloads.
  */
-function downloadsFromText(packages: RepoPackages | null): string | null {
+function downloadsFromText(packages: RepoPackagesFieldsFragment | null): string | null {
   const listed = packages ? [...new Set(packages.items.map(registryOfRepoPackage))] : [];
   const counted = listed.filter((id) => downloadsUnitOf(id));
   // Packages on registries with no download counts (Go, Maven Central, pub.dev before its first): nothing is said of
@@ -61,12 +61,12 @@ function downloadsFromText(packages: RepoPackages | null): string | null {
   return `from ${listText(labels)} by calendar month`;
 }
 
-function introOf(packages: RepoPackages | null): string {
+function introOf(packages: RepoPackagesFieldsFragment | null): string {
   const from = downloadsFromText(packages);
   return `Repositories with 100+ stars that depend directly on a package this repository publishes. Forks, lockfiles and example folders don't count. Read monthly${from ? `; downloads ${from}` : ''}.`;
 }
 
-const Heading: FC<{ packages: RepoPackages | null }> = ({ packages }) => (
+const Heading: FC<{ packages: RepoPackagesFieldsFragment | null }> = ({ packages }) => (
   <div className="flex flex-col gap-1">
     <h2 className="text-lg font-semibold">Used by</h2>
     <p className="text-sm text-muted-foreground">{introOf(packages)}</p>
@@ -74,7 +74,7 @@ const Heading: FC<{ packages: RepoPackages | null }> = ({ packages }) => (
 );
 
 /** One package: a wide card; two or three: a card each in a row; more: a table of them. */
-const PackagesBlock: FC<{ packages: RepoPackages }> = ({ packages }) => {
+const PackagesBlock: FC<{ packages: RepoPackagesFieldsFragment }> = ({ packages }) => {
   if (packages.total === 1) {
     return <PackageCard pkg={packages.items[0]} wide />;
   }
@@ -92,7 +92,7 @@ const PackagesBlock: FC<{ packages: RepoPackages }> = ({ packages }) => {
 };
 
 /** No repository with 100+ stars depends on it yet: when it was read and is read next, Follow, and its package's page. */
-const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackages; now: Date }> = ({
+const NoDependents: FC<{ nameWithOwner: string; packages: RepoPackagesFieldsFragment; now: Date }> = ({
   nameWithOwner,
   packages,
   now,

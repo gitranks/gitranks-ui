@@ -14,7 +14,7 @@ import { type HomeBoxesRead, homeBoxesOf } from '@/lib/contribute/home-boxes';
 
 /**
  * Contribute's parts for wave 4, from fixtures, in every case: home's three boxes, drawn by Contribute home and exported
- * with it. The start flow's boards are its pages' (`getting-in.tsx`); the landing's are its own (`contribute.tsx`).
+ * with it. The start flow's boards are its pages' (`getting-in.tsx`); the landing's are its own (`contribute-landing.tsx`).
  */
 
 /** A labelled part of a board that shows several cases one under the other. */

@@ -13,8 +13,8 @@ import { RefChips } from '@/components/workspace/ref-chips';
 import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
 import { cn } from '@/lib/utils';
-import type { ContributeIssueSize } from '@/lib/workspace/contribute.types';
 import { SIZES } from '@/lib/workspace/format';
+import type { ContributeIssueSize } from '@/lib/workspace/issue-size.types';
 import { settingsPathOf, startPath } from '@/lib/workspace/paths';
 import { startPromptOf } from '@/lib/workspace/start/prompt';
 import {

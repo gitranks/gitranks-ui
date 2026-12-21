@@ -3,8 +3,19 @@
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { recheckEntityFacts, seedEntityFacts, useEntityFacts } from '../hooks/use-entity-facts';
 import { entityName, offeredBadges, settleStyle } from '../utils/badge-options';
+import { builderView, showsReadNote } from '../utils/builder-view';
+import { createRechecker, listenForReturn } from '../utils/recheck';
+import { AwaitingReadNote } from './awaiting-read-note';
+import { BadgeStep } from './badge-step';
+import { EmbedStep } from './embed-step';
+import { FindStep } from './find-step';
+import { StepsBar } from './steps-bar';
+import { StyleStep } from './style-step';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
+import type { EntityKind } from '@/badge/v3/types';
+import { recheckEntityFacts, seedEntityFacts, useEntityFacts } from '@/components/badge/use-entity-facts';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   BUILDER_KEYS,
   type BuilderQuery,
@@ -18,18 +29,7 @@ import {
   pickTarget,
   type Style,
   storedNameQuery,
-} from '../utils/builder-state';
-import { builderView, showsReadNote } from '../utils/builder-view';
-import { createRechecker, listenForReturn } from '../utils/recheck';
-import { AwaitingReadNote } from './awaiting-read-note';
-import { BadgeStep } from './badge-step';
-import { EmbedStep } from './embed-step';
-import { FindStep } from './find-step';
-import { StepsBar } from './steps-bar';
-import { StyleStep } from './style-step';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
-import type { EntityKind } from '@/badge/v3/types';
-import { Skeleton } from '@/components/ui/skeleton';
+} from '@/lib/badge/builder-state';
 
 const PARSERS = Object.fromEntries(BUILDER_KEYS.map((key) => [key, parseAsString])) as Record<
   (typeof BUILDER_KEYS)[number],

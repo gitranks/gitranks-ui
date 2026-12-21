@@ -1,5 +1,6 @@
 import { CardFrame } from './card-frame';
 import { USER_WALL_OFFERED } from './catalogue';
+import type { BadgeParams } from './catalogue.types';
 import { contributorsChart } from './contributors-chart';
 import { contributorsWall } from './contributors-wall';
 import { userCountChart } from './count-chart';
@@ -13,7 +14,6 @@ import {
   packageUsedByCard,
   packageUsedByChart,
 } from './package-cards';
-import type { BadgeParams } from './params';
 import { userProfileCard } from './profile-card';
 import { repoCommunityCard, repoRankCard, repoStarredByCard, repoStarsCard, repoTierCard } from './repo-cards';
 

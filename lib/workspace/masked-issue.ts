@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { ContributeIssueSize } from './contribute.types';
+import type { ContributeIssueSize } from './issue-size.types';
 import type { IssueHint, IssueLooksToday, IssueNumbers, IssueOutReason } from './masked-issue.types';
 import { ISSUE_VIEW_PARAM, learnIssuesPathOf, learnIssuesViewOf } from './path-matchers';
 import { PICK_ISSUE_PATHS } from './paths';

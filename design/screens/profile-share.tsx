@@ -22,13 +22,8 @@ import {
   tierFacts,
 } from '@/lib/profile-share/__fixtures__/share-card';
 import { profileSharePath } from '@/lib/profile-share/paths';
-import {
-  type ShareCardFacts,
-  type ShareCardTheme,
-  type ShareCardVariant,
-  shareCardOf,
-  shareCardOptionsOf,
-} from '@/lib/profile-share/share-card';
+import { type ShareCardFacts, shareCardOf, shareCardOptionsOf } from '@/lib/profile-share/share-card';
+import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
 import { absoluteUrl } from '@/lib/seo/site';
 import { avatarPath } from '@/utils/avatar-path';
 

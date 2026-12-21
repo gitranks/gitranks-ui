@@ -1,11 +1,11 @@
 import { fetchAvatar } from './avatars';
 import { Avatar, CardFrame, Line, Num, Words } from './card-frame';
 import { dot } from './card-parts';
+import type { BadgeParams } from './catalogue.types';
 import { contributorCount } from './contributors';
 import type { Drawing } from './drawing';
 import type { OrgFacts } from './facts';
 import { formatCompact, formatFull, topShare } from './format';
-import type { BadgeParams } from './params';
 
 export async function orgCard(org: OrgFacts, params: BadgeParams): Promise<Drawing | null> {
   const rank = org.rank?.s;

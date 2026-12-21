@@ -2,7 +2,7 @@ import { coursesInterviewsOf } from '../courses-interviews';
 import { forCourses } from '@/lib/interviews/__fixtures__/learn';
 import type { InterviewCompanyRef, InterviewsForCourses } from '@/lib/interviews/types';
 import type { LearnCourseCard } from '@/lib/learn/course.types';
-import type { CoursesInterviews } from '@/lib/learn/courses-interviews';
+import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 
 /*
  * Learn's list of all courses with Interviews, from the two made-up companies: the cards of the section's two courses

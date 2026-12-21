@@ -1,4 +1,4 @@
-import type { ShareCardTheme, ShareCardVariant } from './share-card';
+import type { ShareCardTheme, ShareCardVariant } from './share-card.types';
 
 /*
  * The addresses of a profile's share picture, and of a link that carries a choice of it; built here and nowhere else.

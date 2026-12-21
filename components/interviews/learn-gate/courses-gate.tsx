@@ -9,7 +9,7 @@ import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { INTERVIEWS_HOME_PATH, interviewCompanyPath } from '@/lib/interviews/paths';
-import type { CourseCompanyUse, CoursesCompany, CoursesInterviews } from '@/lib/learn/courses-interviews';
+import type { CourseCompanyUse, CoursesCompany, CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 import { cn } from '@/lib/utils';
 
 /*

@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { BADGE_CHECK_COPY } from '../utils/badge-check';
 import { EmbedStep } from './embed-step';
 import { findBadge } from '@/badge/v3/catalogue';
 import { NOW, repoHero, repoMid } from '@/badge/v3/fixtures';
+import { BADGE_CHECK_COPY } from '@/lib/badge/badge-check';
 
 describe('EmbedStep', () => {
   it('stamps the preview of a pending entity but never the code to copy', () => {

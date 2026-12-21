@@ -3,10 +3,10 @@
 import { Check } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 
-import { useBadgeCheck } from '../hooks/use-badge-check';
-import { BADGE_CHECK_COPY, badgeCheckViewOf } from '../utils/badge-check';
+import { useBadgeCheck } from '@/components/badge/use-badge-check';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { Button } from '@/components/ui/button';
+import { BADGE_CHECK_COPY, badgeCheckViewOf } from '@/lib/badge/badge-check';
 import type { BadgeCheckKind } from '@/types/daily-updates.types';
 
 type DailyUpdatesCardProps = {

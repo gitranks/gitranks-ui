@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 
 import { GALLERY_BADGES, type GALLERY_SECTIONS } from '../gallery-badges';
-import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { availableChoices, type BadgeTile, badgeTiles, entityNameOf } from '@/badge/v3/tiles';
 import type { GithubEntityKind } from '@/badge/v3/types';
 import { BadgeTiles } from '@/components/badge-tiles/badge-tiles';
 import { Link } from '@/components/link/link';
 import { MoreLink } from '@/components/shared/profile-card';
+import { builderHref } from '@/lib/badge/builder-state';
 import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 

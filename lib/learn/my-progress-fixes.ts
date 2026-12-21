@@ -5,6 +5,7 @@ import type { LearnIssueLesson } from './issues.types';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn } from './learn-links';
 import { learnDayOfDate, shortDayWords } from './my-progress';
+import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
 import { learnFixPath, learnFixWalkthroughPath } from './paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { pullRequestPath } from '@/lib/workspace/paths';
@@ -54,30 +55,6 @@ export type MyWalkthroughRow = {
   /** When the person first passed it. */
   passedAt: string;
 };
-
-/** One of the person's fixes merged on a day. */
-export type LearnDayFix = {
-  repo: string;
-  issueNumber: number;
-  number: number;
-  title: string;
-  lesson: LearnIssueLesson | null;
-};
-
-/** A walkthrough passed on a day: of another person's fix, or of their own (`mine`, maybe before it is sent). */
-export type LearnDayWalkthrough = {
-  repo: string;
-  issueNumber: number;
-  /** The pull request's number; null for their own fix before it is sent. */
-  number: number | null;
-  title: string;
-  fixer: string;
-  lesson: LearnIssueLesson | null;
-  mine: boolean;
-};
-
-/** What a day of My progress gains from real fixes: the fixes merged, and the walkthroughs passed. */
-export type LearnDayFixes = { fixesMerged: LearnDayFix[]; walkthroughs: LearnDayWalkthrough[] };
 
 const numberOf = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;

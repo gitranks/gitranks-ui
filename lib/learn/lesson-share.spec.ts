@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { regexLesson, setLesson } from './__fixtures__/lesson-page';
-import type { LearnAddress } from './address-gate';
+import type { LearnAddress } from './address.types';
 import { lessonNotServedResponse, lessonShareStateOf, lessonUnavailableResponse } from './lesson-share';
 import {
   factCardTextOf,

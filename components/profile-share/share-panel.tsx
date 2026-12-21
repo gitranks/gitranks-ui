@@ -8,7 +8,8 @@ import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CopyButton } from '@/components/workspace/copy-button';
 import { SegmentedRadios } from '@/components/workspace/settings/radio-pills';
-import type { ShareCardOption, ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card';
+import type { ShareCardOption } from '@/lib/profile-share/share-card';
+import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
 
 /*
  * The Share dialog's content: the picture a posted link shows, what it leads with, light or dark, and the link. Its

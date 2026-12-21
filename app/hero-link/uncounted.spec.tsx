@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Uncounted } from './components/uncounted';
-import { UnsungHeroCard } from '@/app/components/landing/unsung-hero-card';
+import { UnsungHeroCard } from '@/components/unsung-hero/unsung-hero-card';
 import { unsungHero } from '@/lib/unsung-hero/__fixtures__/hero';
 import { resetUnsungHero } from '@/lib/unsung-hero/use-unsung-hero';
 

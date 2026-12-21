@@ -90,10 +90,3 @@ query ContributeFeedComputedAt {
 mutation SkipIssue($issueId: ID!) {
   skipIssue(issueId: $issueId)
 }
-
-# The profile block "Issues for you": empty for anyone but the signed-in owner of the profile.
-query IssuesForProfile($login: String!) {
-  issuesForProfile(login: $login) {
-    ...ContributeIssueFields
-  }
-}

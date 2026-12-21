@@ -62,6 +62,15 @@ describe('data removal route', () => {
     expect(deleteSignInUser).not.toHaveBeenCalled();
   });
 
+  it('refuses a session that carries an error the same way: nothing is removed', async () => {
+    signIn('octocat');
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+    expect((await GET(new NextRequest('https://gitranks.com/api/me/data-removal'))).status).toBe(401);
+    expect((await post({ confirm: 'octocat' })).status).toBe(401);
+    expect(signedFetch).not.toHaveBeenCalled();
+    expect(deleteSignInUser).not.toHaveBeenCalled();
+  });
+
   it('reads the status as the signed-in user', async () => {
     signIn('OctoCat');
     upstream(200, { removed: false });

@@ -115,30 +115,6 @@ fragment ContributeReplyDraftFields on ContributeReplyDraft {
   updatedAt
 }
 
-query ContributeAttemptFollowUps($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    needsYou {
-      since
-      signals {
-        ...ContributePrSignalFields
-      }
-    }
-    followUps {
-      ...ContributeFollowUpsFields
-    }
-    followUpOf {
-      ...ContributeFollowUpOfFields
-    }
-    autosubmitAt
-    autopilot
-    # The pull request's reply drafts (a follow-up: the ones it wrote).
-    replyDrafts {
-      ...ContributeReplyDraftFields
-    }
-  }
-}
-
 # A run's replies posted as one comment on the pull request (one part of it, when split).
 fragment ContributeReplyBatchFields on ContributeReplyBatch {
   batchId
@@ -172,54 +148,6 @@ fragment ContributeReplyPlanFields on ContributeReplyDraft {
   }
   # A failed one comment's member: what that comment's Try again does; null otherwise.
   batchRetry
-}
-
-query ContributeAttemptRepliesPlan($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    # The repo's organization refuses GitRanks' review-thread replies, since its first refusal; null when it does not,
-    # or a personal account.
-    threadRepliesBlocked {
-      org
-      since
-      lastRefusedAt
-    }
-    # A run's approval tries one reply in its thread first.
-    probeFirst
-    # A run: what "Post them as one comment" would post now, the replies and the comment's text in parts; null when no
-    # reply can go.
-    oneComment {
-      draftIds
-      bodies
-    }
-    # A run: every thread reply not posted, as the one comment's text in parts, for Copy all.
-    copyBodies
-    # A run: its one comments, oldest first.
-    replyBatches {
-      ...ContributeReplyBatchFields
-    }
-    replyDrafts {
-      draftId
-      ...ContributeReplyPlanFields
-    }
-  }
-}
-
-# Whether a run's replies go straight to one comment (the organization refused GitRanks' thread replies lately), and
-# why each reply went as a comment: read on their own, so an API without them leaves the plan above.
-query ContributeAttemptOneCommentFirst($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    # A run's approval posts its thread replies as one comment at once, with no thread send: the organization refused
-    # GitRanks' thread replies lately.
-    oneCommentFirst
-    replyDrafts {
-      draftId
-      # Why it went (or goes) as a comment in place of its thread: `org_restricted`, the organization does not let
-      # GitRanks reply in review threads. An info, not a failure; null otherwise.
-      commentReason
-    }
-  }
 }
 
 # Posts a run's thread replies that did not reach their threads as one comment on the pull request (`draftIds`), or
@@ -311,40 +239,6 @@ fragment ContributeReplyDraftFlowFields on ContributeReplyDraft {
   resolveState
 }
 
-query ContributeAttemptFollowUpFlow($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    checkStatus {
-      ...ContributeCheckStatusFields
-    }
-    # A first attempt's open pull request: the threads waiting for an answer, between rounds.
-    reviewFeedback {
-      ...ContributeReviewFeedbackFields
-    }
-    # A follow-up: its round.
-    round {
-      ...ContributeFollowUpRoundFields
-    }
-    followUps {
-      # Each run so far, oldest first.
-      history {
-        ...ContributeFollowUpRoundFields
-      }
-    }
-    result {
-      tests {
-        command
-        # It could not run at all (dependencies, a toolchain).
-        notRun
-      }
-    }
-    replyDrafts {
-      draftId
-      ...ContributeReplyDraftFlowFields
-    }
-  }
-}
-
 query ContributeAttemptsMoves($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
@@ -370,24 +264,6 @@ fragment ContributePrSignalRunFields on ContributePrSignal {
   # How a run that pushed nothing ended: the agent's no-go (or the user's own agent giving it back with what is theirs
   # to do), a stop (a failure, a limit, a check that blocked it), or its approved commits failing to push.
   outcome
-}
-
-query ContributeAttemptMoves($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    needsYou {
-      since
-      signals {
-        ...ContributePrSignalFields
-        ...ContributePrSignalRunFields
-      }
-    }
-    followUps {
-      # When the last run ended: until the pull request is read again after it (`pullRequest.syncedAt`), what waits on
-      # it is from before the run.
-      lastEndedAt
-    }
-  }
 }
 
 mutation IgnoreReviewThreads($prId: ID!, $commentIds: [ID!]!, $ignore: Boolean!) {

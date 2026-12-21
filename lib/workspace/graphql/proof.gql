@@ -92,16 +92,6 @@ fragment ContributeProofFields on ContributeProof {
   }
 }
 
-query ContributeAttemptProof($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    # A review bot's ask for proof, and the user's own agent's proof for it.
-    proof {
-      ...ContributeProofFields
-    }
-  }
-}
-
 # What a press on a proof answers: the session and its new state.
 fragment ProofMoved on ContributeProofSession {
   id

@@ -1,9 +1,5 @@
-import type { ContributeAttemptDetail, ContributeReplyDraft } from './contribute.types';
-import type {
-  ContributeAttemptOneCommentFirstQuery,
-  ContributeAttemptRepliesPlanQuery,
-  ContributeReplyBatchFieldsFragment,
-} from './graphql/follow-ups.generated';
+import type { ContributeReplyDraft } from './contribute.types';
+import type { ContributeReplyBatchFieldsFragment } from './graphql/follow-ups.generated';
 
 /**
  * A run's thread replies posted together as one comment on the pull request (2026-11-14): what the page reads of the
@@ -22,8 +18,6 @@ export function firstSentenceOf(note: string | null | undefined): string {
   return sentence.length > 300 ? `${sentence.slice(0, 299).trimEnd()}…` : sentence;
 }
 
-const has = <T extends object>(row: T, key: keyof T) => row[key] !== undefined;
-
 /** Each draft with its plan fields, matched by id; a field the read does not answer is left as it was. */
 export function withReplyPlansOf<T extends { draftId: string }, Plan extends { draftId: string }>(
   drafts: T[],
@@ -37,32 +31,6 @@ export function withReplyPlansOf<T extends { draftId: string }, Plan extends { d
     const known = Object.fromEntries(Object.entries(plan).filter(([, value]) => value !== undefined));
     return { ...draft, ...known };
   });
-}
-
-/** What either of the plan's two reads answers. */
-type RepliesPlanRead = Partial<
-  Omit<NonNullable<ContributeAttemptRepliesPlanQuery['contributeAttempt']>, 'replyDrafts'> &
-    Omit<NonNullable<ContributeAttemptOneCommentFirstQuery['contributeAttempt']>, 'replyDrafts'>
-> & { attemptId: string; replyDrafts?: { draftId: string }[] };
-
-/** The run's replies plan over its detail; another attempt's read, or one the API does not answer, leaves it. */
-export function withRepliesPlanOf(
-  attempt: ContributeAttemptDetail,
-  read: RepliesPlanRead | null | undefined,
-): ContributeAttemptDetail {
-  if (!read || read.attemptId !== attempt.attemptId) return attempt;
-  return {
-    ...attempt,
-    ...(has(read, 'threadRepliesBlocked') ? { threadRepliesBlocked: read.threadRepliesBlocked ?? null } : {}),
-    ...(typeof read.probeFirst === 'boolean' ? { probeFirst: read.probeFirst } : {}),
-    ...(typeof read.oneCommentFirst === 'boolean' ? { oneCommentFirst: read.oneCommentFirst } : {}),
-    ...(has(read, 'oneComment') ? { oneComment: read.oneComment ?? null } : {}),
-    ...(Array.isArray(read.copyBodies) ? { copyBodies: read.copyBodies } : {}),
-    ...(Array.isArray(read.replyBatches) ? { replyBatches: read.replyBatches } : {}),
-    ...(attempt.replyDrafts && Array.isArray(read.replyDrafts)
-      ? { replyDrafts: withReplyPlansOf(attempt.replyDrafts, read.replyDrafts) }
-      : {}),
-  };
 }
 
 /** Approved with the push and held until the run's first reply answers in its thread: not the user's move. */

@@ -8,7 +8,8 @@ import { PROOF_ANCHOR } from '@/lib/workspace/pull-request-page';
 
 /**
  * A bot asks for proof that the fix works: today's proof card, under the box, with every step it has (connect the
- * agent, check what it captured, post it, answer the bot). Nothing while the pull request has no proof to give.
+ * agent, check what it captured, post it, answer the bot). Nothing while the pull request has no proof to give, nor while
+ * what its presses depend on was not read: whether a run is under way, and whose agent makes the changes.
  */
 export function ProofSection({
   view,
@@ -25,6 +26,7 @@ export function ProofSection({
   prNotes?: ContributePrNotesFieldsFragment;
   now: Date;
 }) {
+  if (first.followUps === undefined || first.runner === undefined || first.mode === undefined) return null;
   const model = contributionMovesOf({ view, first, current, shown: first, replies, prNotes, now });
   const move = model.moves.find(({ data }) => data.card === 'proof');
   if (!move) return null;

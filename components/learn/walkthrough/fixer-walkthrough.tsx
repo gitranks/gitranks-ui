@@ -16,7 +16,7 @@ import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer
 import { Box } from '@/components/workspace/status-box';
 import { answerLessonQuestion, answerWarmup, markStepShown, startLessonRun } from '@/lib/learn/actions';
 import type { LessonRun, LessonRunQuestion } from '@/lib/learn/learn.types';
-import { callVerdictOf, pickedIdsOf, playerQuestionOf } from '@/lib/learn/walkthrough';
+import { callVerdictOf, pickedIdsOf, playerQuestionOf } from '@/lib/learn/walkthrough-player';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { type PlayerResult, type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
 import { useKeyHints } from '@/lib/workspace/use-key-hints';

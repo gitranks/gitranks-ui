@@ -24,7 +24,6 @@
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
   "design/screens/learn-player.tsx": 606,
-  "lib/learn/walkthrough.ts": 521,
   "lib/profile-share/share-card.ts": 510,
   "lib/workspace/contribute.data.ts": 906,
   "lib/workspace/contribute.documents.ts": 1208,

@@ -3,8 +3,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { type ShareCard, type ShareCardChoice, type ShareCardFacts, shareCardOf } from './share-card';
 import { toRanks, toTierLists } from '@/badge/v3/load-user';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { ProfileShareCardDocument, type ProfileShareCardQuery } from '@/types/generated/operations';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 /** What a profile's picture is drawn from: its facts (null without a profile), or that they could not be read. */
 export type ShareCardRead = { facts: ShareCardFacts | null; failed: boolean };

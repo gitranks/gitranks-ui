@@ -4,10 +4,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PullButton } from './pull-button';
-import type { DailyUpdatesPick, DailyUpdatesViewer } from '@/types/daily-updates.types';
+import type { DailyUpdatesPick, DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
+import type { DailyUpdatesFacts } from '@/lib/daily-updates/daily-updates-view';
+import type { RepoPullAllowance } from '@/lib/repo/repo-pull.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
-import type { RepoPullAllowance } from '@/types/repo-pull.types';
-import type { DailyUpdatesFacts } from '@/utils/daily-updates-view';
 
 // Radix measures a tooltip's trigger when it opens (on focus, as after a dialog closes); jsdom has no ResizeObserver.
 globalThis.ResizeObserver ??= class {

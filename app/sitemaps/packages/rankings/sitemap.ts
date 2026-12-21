@@ -2,11 +2,11 @@ import type { MetadataRoute } from 'next';
 
 import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import { packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { apiRegistryOf, REGISTRY_IDS, type RegistryId } from '@/lib/packages/registries';
 import { SITEMAP_PAGE_DEPTH } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry, sitemapPagePriority } from '@/lib/sitemap/sitemap-url';
-import { packageRankingPath } from '@/utils/package-paths';
 
 /** One registry's rankings, each to the pages its ranked packages fill; none while the ranked count cannot be read. */
 async function registryEntries(registry: RegistryId): Promise<MetadataRoute.Sitemap> {

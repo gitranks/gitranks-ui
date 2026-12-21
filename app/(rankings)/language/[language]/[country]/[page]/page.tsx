@@ -13,14 +13,14 @@ import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchCountryLanguageRankings } from '@/graphql/helpers/fetch-country-language-rankings';
 import { fetchCountryLanguageFacts, fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import { fetchLanguageRankings } from '@/graphql/helpers/fetch-language-rankings';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
+import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/lib/routing/resolve-route-names';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import type { GlobalRankingsQuery } from '@/types/generated/operations';
-import { RankingTypeClient } from '@/types/ranking.types';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/utils/resolve-route-names';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

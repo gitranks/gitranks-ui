@@ -1,3 +1,4 @@
+import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from './package-paths';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { monthBefore, monthLong } from '@/lib/packages/downloads-month';
 import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/lib/packages/package-rankings';
@@ -11,6 +12,7 @@ import {
   spelledNameOf,
 } from '@/lib/packages/registries';
 import { formatCount, formatDay } from '@/lib/packages/used-by-summary';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine, pluralToLocale } from '@/lib/text/words';
@@ -19,8 +21,6 @@ import type {
   PackagePageFieldsFragment,
   PackageRanksFieldsFragment,
 } from '@/types/generated/operations';
-import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** Where a package's facts are, in markdown: `/package/<registry>/<name>/facts.md`. */
 export const packageMarkdownPath = (name: string, registry: RegistryId = DEFAULT_REGISTRY) =>

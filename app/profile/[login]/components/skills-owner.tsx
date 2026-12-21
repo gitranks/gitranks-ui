@@ -6,10 +6,10 @@ import { toast } from 'sonner';
 
 import { SkillsStrip } from '@/components/skills/skills-strip';
 import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 import { SKILLS_MINE_PATH, skillsPath } from '@/lib/skills/paths';
 import type { SkillsHiddenResult, SkillsMine, SkillsMineAnswer } from '@/lib/skills/skills.types';
 import { mineAfterOf } from '@/lib/skills/skills-view';
-import { loginFromPath } from '@/utils/login-from-path';
 
 /*
  * The owner's layer of a Skills address. The page is cached and the same for everyone, so who is reading is learnt here,

@@ -7,7 +7,7 @@ import { figmaVariables } from '@/badge/utils/figma-variables-mapping';
 import { getRankByRankingType } from '@/badge/utils/get-rank-by-ranking-type';
 import { getTitleByRankingType } from '@/badge/utils/get-title-by-ranking-type';
 import { getUsersBehindMe } from '@/badge/utils/users-behind-me';
-import { RankingType } from '@/types/ranking.types';
+import { RankingType } from '@/lib/rankings/ranking.types';
 
 const getSubtitleByRankingType = (rankingType: RankingType) => {
   switch (rankingType) {

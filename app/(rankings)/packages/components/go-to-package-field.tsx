@@ -7,8 +7,8 @@ import { packageNameOfInput } from './go-to-package';
 import { useReportPendingNavigation } from '@/components/navigation-progress/navigation-progress';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { packagePath } from '@/lib/packages/package-paths';
 import { DEFAULT_REGISTRY, REGISTRIES, type RegistryId } from '@/lib/packages/registries';
-import { packagePath } from '@/utils/package-paths';
 
 /**
  * "Go to a package": takes a package's name on the ranking's registry and opens its page. Its name is in the field's

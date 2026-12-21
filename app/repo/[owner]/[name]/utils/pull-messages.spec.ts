@@ -13,7 +13,7 @@ import {
   refreshNoteOf,
   TOKEN_PULLS_PER_DAY,
 } from './pull-messages';
-import type { RepoPullAllowance, RepoPullState } from '@/types/repo-pull.types';
+import type { RepoPullAllowance, RepoPullState } from '@/lib/repo/repo-pull.types';
 
 const NOW = Date.parse('2026-10-26T10:00:00.000Z');
 const IN_2H = '2026-10-26T12:00:00.000Z';

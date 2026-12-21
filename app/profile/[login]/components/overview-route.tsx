@@ -5,8 +5,8 @@ import { readBadgeFacts } from '@/badge/v3/card-facts';
 import { loadBadgeUserCard } from '@/badge/v3/load-user';
 import { fetchProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 /** A profile's overview, worldwide or in its country, as each of its routes draws it, under their `use cache`. */
 export async function overviewRoute(login: string, scope: 'global' | 'country') {

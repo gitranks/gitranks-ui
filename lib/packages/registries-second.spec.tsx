@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { packagePath } from './package-paths';
 import { PackageRankingFrame } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
 import { filterOptionsOf, followOf } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
@@ -17,7 +18,6 @@ import { noDependentsNote, usedByCardLine } from '@/lib/packages/used-by-summary
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
 import type { RepoPackageFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 // Maven Central is unlike npm in every way the table drives: no download counts (so no downloads ranking or badges),
 // two segments a name, joined by `:` in the name and by `/` in the address. These checks follow it through the site.

@@ -11,7 +11,7 @@ A folder imports only from its own layer or a lower one.
 | 0 | `types/` |
 
 - `badge/` and `graphql/` are layer 2 because `lib` imports both.
-- `scripts/check-deps.mjs` holds the order, in `pnpm lint`. The imports that still break it, all from `utils/`, are on `scripts/deps-ratchet.json`; the list only shrinks. A new folder under `lib/` joins `DOMAINS` (and the list in `SKILL.md`) or `INFRASTRUCTURE` in the script.
+- `scripts/check-deps.mjs` holds the order, in `pnpm lint`. No import breaks it, and there is no list of exceptions to add to. A new folder under `lib/` joins `DOMAINS` (and the list in `SKILL.md`) or `INFRASTRUCTURE` in the script.
 - No import cycles, type-only ones included: what two files both read goes to a file that imports neither (`contribution-moves.types.ts`).
 - Outside the layers: tooling (`next.config.ts`, `codegen.ts`, `vitest.config.mts`, `scripts/`, `guides/`) and every spec and fixture file. Specs may import upward.
 - `app/**/components` is private to its route. The guard takes the first folder of the address as the route, so a page may use the parts of another page under the same folder. A component a second route needs moves to `components/<domain>` or `components/shared`.

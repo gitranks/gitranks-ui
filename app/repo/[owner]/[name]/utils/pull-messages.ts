@@ -9,7 +9,7 @@ import {
   type RefreshMessage,
   TOKEN_NOTE,
 } from '@/components/refresh-dialogs/refresh-messages';
-import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/types/repo-pull.types';
+import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 /** Fetches a day for a visitor signed in with their own token, when the answer does not say. */

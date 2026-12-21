@@ -8,10 +8,10 @@ import {
   spelledNameOf,
 } from '@/lib/packages/registries';
 import { formatCount, formatDay } from '@/lib/packages/used-by-summary';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import type { SummaryPart } from '@/lib/text/summary-part';
 import { pluralToLocale } from '@/lib/text/words';
 import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/operations';
-import { getRepoPath } from '@/utils/repo-paths';
 
 const COMPACT_LONG = new Intl.NumberFormat('en-US', {
   notation: 'compact',

@@ -2,10 +2,10 @@ import { startOfMonth } from 'date-fns';
 import type { MetadataRoute } from 'next';
 
 import { fetchReposForSitemap } from '@/graphql/helpers/fetch-repo-sitemap-parts';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { listRepoImageUrls } from '@/lib/sitemap/badge-images';
 import { SITEMAP_REPO_PARTS_MAX } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /**
  * Every part a repository sitemap can have. The index lists only the parts that hold repositories

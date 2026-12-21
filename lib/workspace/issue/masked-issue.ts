@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
 import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
+import { languageColorOf } from '@/lib/languages/language-colors';
 import type {
   IssueHintFieldsFragment,
   IssueLooksTodayFieldsFragment,
@@ -9,7 +10,6 @@ import type {
 import { ISSUE_VIEW_PARAM, learnIssuesPathOf, learnIssuesViewOf } from '@/lib/workspace/path-matchers';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeIssueSize, IssueOutReason } from '@/types/generated/graphql';
-import { languageColorOf } from '@/utils/language-colors';
 
 /**
  * The words of a masked issue, its page and the window that says why details are hidden: one place, so the row, the

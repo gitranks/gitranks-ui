@@ -9,12 +9,12 @@ import { LeftColumnContainer, PageContainer } from '@/components/shared/profile-
 import { SkillsMissing } from '@/components/skills/skills-missing';
 import { SkillsPageView } from '@/components/skills/skills-page-view';
 import { SkillsStart } from '@/components/skills/skills-start';
+import { avatarPath, userAvatarAlt } from '@/lib/routing/avatar-path';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 import { skillsTitleOf } from '@/lib/skills/seo';
 import { fixesLeftLineOf } from '@/lib/skills/skills-fixes';
 import { otherBoxOf } from '@/lib/skills/skills-owner';
 import { ownerLayerOf } from '@/lib/skills/skills-view';
-import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
-import { loginFromPath } from '@/utils/login-from-path';
 
 /**
  * A Skills address with no public page: "[login] has no Skills page", the same for everyone, whatever the reason. Its

@@ -2,9 +2,9 @@ import { auth } from '@/auth';
 import { noStoreJson } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnQueueTop } from '@/lib/learn/learn-queue-top.data';
+import { isProfileOwner } from '@/lib/profile/profile-owner';
 import { NO_SKILLS_PROFILE, ownBlockOf, ownerBoxCaseOf, type SkillsProfileAnswer } from '@/lib/skills/skills-overview';
 import { loadSkillsOverview } from '@/lib/skills/skills-overview.data';
-import { isProfileOwner } from '@/utils/profile-owner';
 
 /**
  * What the signed-in owner's own profile overview shows them of Skills (`?login=`): which products they use, their

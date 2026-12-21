@@ -13,9 +13,9 @@ import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { CHECK_INTERVAL } from '@/components/shared/refresh/use-refresh-watch';
 import { Button } from '@/components/ui/button';
+import { type DailyUpdatesFacts, profileUpdatesViewOf } from '@/lib/daily-updates/daily-updates-view';
 import { cn } from '@/lib/utils';
 import type { UserFetchingStatus } from '@/types/generated/graphql';
-import { type DailyUpdatesFacts, profileUpdatesViewOf } from '@/utils/daily-updates-view';
 
 type FetchUserButtonProps = {
   className?: string;

@@ -12,6 +12,7 @@ import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { FOLLOW_CARD_TITLE } from '@/lib/follow/follow-copy';
 import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from '@/lib/home/landing-packages';
 import { dependentsReadText, downloadsNextUpdateText, monthName } from '@/lib/packages/downloads-month';
+import { packagePath, packageRankingPath } from '@/lib/packages/package-paths';
 import {
   DEPENDENT_MIN_STARS,
   downloadsMonthText,
@@ -23,7 +24,6 @@ import { REGISTRIES, type RegistryId, registryLabelList, spelledNameOf } from '@
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { cn } from '@/lib/utils';
 import { formatCompact, formatFull } from '@/utils/format-compact';
-import { packagePath, packageRankingPath } from '@/utils/package-paths';
 
 const PACKAGES_PATH = '/packages' as Route;
 const ACTION_CLASS = cn(buttonVariants({ size: 'lg' }), 'min-h-11 px-5 text-base font-semibold max-sm:w-full');

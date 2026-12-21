@@ -14,8 +14,8 @@ import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { ProfileCard, ProfileCardContent, ProfileCardHeader, ProfileCardsGrid } from '@/components/shared/profile-card';
 import { MIN_VALUE, ORG_NOT_RANKED_MESSAGE, RANK_DESCRIPTIONS } from '@/lib/app-consts';
 import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { PageOrgQuery } from '@/types/generated/operations';
-import { UserRankProp } from '@/types/ranking.types';
 
 type OrgScreenProps = {
   /** The login as the URL spells it. */

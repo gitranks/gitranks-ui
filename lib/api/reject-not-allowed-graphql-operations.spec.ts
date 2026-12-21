@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rejectNotAllowedGraphqlOperations } from './reject-not-allowed-graphql-operations';
 import * as generated from '@/types/generated/operations';
 
-const ROOT = join(__dirname, '..');
+const ROOT = join(__dirname, '../..');
 const SKIPPED = new Set(['node_modules', 'types', 'public']);
 /** The client itself, which defines `graphqlClient` and calls nothing. */
 const CLIENT_FILE = join('lib', 'graphql', 'graphql-client.ts');

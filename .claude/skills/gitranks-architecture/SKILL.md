@@ -5,19 +5,19 @@ description: 'Where code goes in gitranks-ui and the guards that keep it there: 
 
 # gitranks-ui architecture
 
-The placement rule decides where new code goes; the reference files say the rest, one topic each. Much of today's code predates the rule (most of `components/` is one folder per component, `utils/` and `types/` hold some files the rule puts elsewhere); it moves in its own PRs, never inside a logic change.
+The placement rule decides where new code goes; the reference files say the rest, one topic each. Much of today's code predates the rule (most of `components/` is one folder per component); it moves in its own PRs, never inside a logic change.
 
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
 - `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
-- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `badge`, `build`, `contribute`, `follow`, `home`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
+- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `badge`, `build`, `contribute`, `daily-updates`, `follow`, `home`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
-- `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types only.
+- `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types, and the two files those read (`auth-mode.types.ts`, `typed-document-node.ts`).
 - The player and question code of lessons, tests and reviews is `lib/course-kit` and `components/course-kit`: Learn, Build, Interviews and the workspace import it, and it imports no domain.
 - A helper two domains need goes to a shared folder under `lib/` named for its kind (such as `lib/text`), not into one of the domains.
-- The environment is read in one place. `lib/env.ts` (behind `server-only`) holds the server's variables, `lib/env.public.ts` the `NEXT_PUBLIC_*` ones, each read as a literal `process.env.<NAME>` so Next can inline it in a client bundle. Every other file calls their functions; a new variable gets a function there, keeping its default and its failure. `NODE_ENV` and `NEXT_PHASE` stay literal where they are read. The tooling files (`next.config.ts`, `codegen.ts`, `scripts/`, `guides/`, the vitest and postcss configs, `design/setup.tsx`, `lib/figma/download-icons.ts`) and specs read `process.env` themselves. The files on `scripts/process-env-ratchet.json` still read it: the sign-in and request-signing files, which move once the work on them that is handled outside this repo lands; `auth.config.ts`, which moves with them; `lib/workspace/grant/org-access.ts`, whose default is read by client and server code alike; and `utils/reject-wrong-origin.ts`, which as layer 1 cannot import `lib/`.
+- The environment is read in one place. `lib/env.ts` (behind `server-only`) holds the server's variables, `lib/env.public.ts` the `NEXT_PUBLIC_*` ones, each read as a literal `process.env.<NAME>` so Next can inline it in a client bundle. Every other file calls their functions; a new variable gets a function there, keeping its default and its failure. `NODE_ENV` and `NEXT_PHASE` stay literal where they are read. The tooling files (`next.config.ts`, `codegen.ts`, `scripts/`, `guides/`, the vitest and postcss configs, `design/setup.tsx`, `lib/figma/download-icons.ts`) and specs read `process.env` themselves. The files on `scripts/process-env-ratchet.json` still read it: the sign-in and request-signing files, which move once the work on them that is handled outside this repo lands; `auth.config.ts`, which moves with them; `lib/workspace/grant/org-access.ts`, whose default is read by client and server code alike; and `lib/api/reject-wrong-origin.ts`, which came from `utils/` and has still to read it through `lib/env.public.ts`.
 
 ## Guards
 
@@ -27,7 +27,7 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | --- | --- |
 | `scripts/check-max-lines.mjs` | a source file over 500 lines (specs, fixtures, snapshots and generated types aside); the files over it today are on `scripts/max-lines-ratchet.json` with a ceiling |
 | `scripts/check-knip.mjs` | an unused file or dependency; an unused export or type not on `scripts/knip-ratchet.json` |
-| `scripts/check-deps.mjs` | an import from a higher layer or of a file outside the layers, a route's `components/` imported from another route (the route is the first folder of the address), a shared folder under `lib/` or the course kernel importing a domain, the workspace importing a product (Learn's `learn-links` aside), an import cycle of any length, an import that does not resolve, a folder under `lib/` the script does not know (production files, type-only imports too); what `utils/` still imports from above it is on `scripts/deps-ratchet.json` |
+| `scripts/check-deps.mjs` | an import from a higher layer or of a file outside the layers, a route's `components/` imported from another route (the route is the first folder of the address), a shared folder under `lib/` or the course kernel importing a domain, the workspace importing a product (Learn's `learn-links` aside), an import cycle of any length, an import that does not resolve, a folder under `lib/` the script does not know (production files, type-only imports too) |
 | `scripts/check-graphql.mjs` | generated GraphQL output that is not what `pnpm codegen` writes, a `.gql` file no output reads, a document written by hand |
 | `scripts/check-workspace-imports.mjs` | an import across the product folders that its `ALLOWED` list does not name |
 | `scripts/check-prerender-reads.mjs` | a read of the clock or of chance during prerender |

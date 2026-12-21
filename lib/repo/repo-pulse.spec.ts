@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
 import {
   getRepoPulseContributorsUrl,
   getRepoPulseSeriesUrl,
@@ -8,7 +7,8 @@ import {
   PULSE_MAX_ROWS,
   parseRepoPulseContributorsParams,
   parseRepoPulseSeriesParams,
-} from '@/utils/repo-pulse';
+} from './repo-pulse';
+import { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
 
 const searchOf = (url: string) => new URL(url, 'https://gitranks.com').searchParams;
 

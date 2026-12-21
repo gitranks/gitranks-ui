@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { developerRankingOptions, RankingTypeSwitcher } from './ranking-type-switcher';
-import { RankingTypeClient } from '@/types/ranking.types';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 
 const links = (html: string) =>
   [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*?(data-state="active")?[^>]*>([^<]+)/g)].map(([, href, , label]) => [

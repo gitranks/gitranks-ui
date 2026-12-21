@@ -1,7 +1,7 @@
 import type { BestTierResult, ProfileTierType, ProfileTierWithData, RanksType } from './calculate-tiers.types';
 import { TIER_NAMES } from '@/lib/app-consts';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { RankTier, Tier } from '@/types/generated/graphql';
-import { UserRankProp } from '@/types/ranking.types';
 
 const BUCKETS: UserRankProp[] = [UserRankProp.s, UserRankProp.c, UserRankProp.f];
 

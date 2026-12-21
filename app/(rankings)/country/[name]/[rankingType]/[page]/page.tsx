@@ -13,15 +13,15 @@ import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchCountryLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { getRankingConfigByType, getRankingOrder } from '@/lib/rankings/get-ranking-config-by-type';
+import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
+import { isRankingType } from '@/lib/rankings/is-ranking-type';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
+import { resolveCountryName } from '@/lib/routing/resolve-route-names';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import { CountryRankingsDocument } from '@/types/generated/operations';
-import { getRankingConfigByType, getRankingOrder } from '@/utils/get-ranking-config-by-type';
-import { getRankingTitle } from '@/utils/get-ranking-title';
-import { isRankingType } from '@/utils/is-ranking-type';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { resolveCountryName } from '@/utils/resolve-route-names';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

@@ -4,8 +4,8 @@ import {
   REFRESH_TOASTS,
   type RefreshMessage,
 } from '@/components/refresh-dialogs/refresh-messages';
+import type { PickKind, PickRef } from '@/lib/daily-updates/daily-updates.types';
 import { anyRegistryPackageText, packageOfKey, REGISTRIES } from '@/lib/packages/registries';
-import type { PickKind, PickRef } from '@/types/daily-updates.types';
 
 /**
  * Every word of daily updates for a signed-in visitor, in one place: repositories and packages share the 3. Who else

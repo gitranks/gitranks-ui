@@ -6,8 +6,8 @@ import { UserCard } from '../user-card/user-card';
 import { ClickableRow } from './clickable-row';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { getRankingConfigByType } from '@/lib/rankings/get-ranking-config-by-type';
 import type { CountryQuery, CountryRankingsQuery, GlobalRankingsQuery } from '@/types/generated/operations';
-import { getRankingConfigByType } from '@/utils/get-ranking-config-by-type';
 
 type RankingTableProps = {
   rankingType: string;

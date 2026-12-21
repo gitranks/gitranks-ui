@@ -1,4 +1,4 @@
-import { RankingTypeClient, UserRankProp } from '@/types/ranking.types';
+import { RankingTypeClient, UserRankProp } from './ranking.types';
 
 export const getRankPropByType = (rankingType: RankingTypeClient): UserRankProp => {
   switch (rankingType) {

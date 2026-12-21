@@ -5,7 +5,7 @@ import { type FC, useTransition } from 'react';
 
 import { useReportPendingNavigation } from '@/components/navigation-progress/navigation-progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 
 type LanguageCountrySelectProps = {
   countries: string[];

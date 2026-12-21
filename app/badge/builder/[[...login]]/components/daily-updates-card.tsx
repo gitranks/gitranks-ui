@@ -7,7 +7,7 @@ import { useBadgeCheck } from '@/components/badge/use-badge-check';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { Button } from '@/components/ui/button';
 import { BADGE_CHECK_COPY, badgeCheckViewOf } from '@/lib/badge/badge-check';
-import type { BadgeCheckKind } from '@/types/daily-updates.types';
+import type { BadgeCheckKind } from '@/lib/daily-updates/daily-updates.types';
 
 type DailyUpdatesCardProps = {
   kind: BadgeCheckKind;

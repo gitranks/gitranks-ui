@@ -3,9 +3,9 @@ import type { FC } from 'react';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { TierChip } from '@/components/tier-chip/tier-chip';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
 import type { RankCardEntry, RankingKey } from '@/lib/rankings/rank-card.types';
 import { formatFull } from '@/utils/format-compact';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
 
 export const RANKING_LABELS: Record<RankingKey, { tab: string; title: string; unit: string }> = {
   s: { tab: 'Stars', title: 'Stars rank', unit: 'stars' },

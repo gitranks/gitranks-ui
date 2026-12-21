@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { getRepoCacheTag } from '@/lib/repo/repo-paths';
 import { PageRepoDocument, type PageRepoQuery } from '@/types/generated/operations';
-import { getRepoCacheTag } from '@/utils/repo-paths';
 
 /** The API's error code for a repository name it could not look up just now (not an answer that it is missing). */
 export const LOOKUP_UNAVAILABLE_CODE = 'REPO_LOOKUP_UNAVAILABLE';

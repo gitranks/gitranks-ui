@@ -5,9 +5,9 @@ import { LanguageCardStat } from './language-card-stat';
 import { Link } from '@/components/link/link';
 import { RepoLink } from '@/components/repo-link/repo-link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getRepoLanguageRankingPath } from '@/lib/repo/repo-paths';
 import type { RepoLanguagesQuery } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
-import { getRepoLanguageRankingPath } from '@/utils/repo-paths';
 
 type RepoLanguageCardProps = {
   data: RepoLanguagesQuery['repoLanguages'][number];

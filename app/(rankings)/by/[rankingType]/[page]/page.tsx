@@ -9,12 +9,12 @@ import { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { getRankingOrder } from '@/lib/rankings/get-ranking-config-by-type';
+import { isRankingType } from '@/lib/rankings/is-ranking-type';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import { GlobalRankingsDocument } from '@/types/generated/operations';
-import { getRankingOrder } from '@/utils/get-ranking-config-by-type';
-import { isRankingType } from '@/utils/is-ranking-type';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

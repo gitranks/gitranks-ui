@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { SOCIAL_CARD_SIZE, socialCardPath } from '@/badge/v3/links';
 import { monthLong } from '@/lib/packages/downloads-month';
 import { packageMarkdownPath } from '@/lib/packages/package-markdown';
+import { packagePath, packageRankingPath } from '@/lib/packages/package-paths';
 import { packageRankingFirstOrder } from '@/lib/packages/package-rankings';
 import {
   DEFAULT_REGISTRY,
@@ -14,14 +15,13 @@ import {
   spelledNameOf,
 } from '@/lib/packages/registries';
 import { formatCount } from '@/lib/packages/used-by-summary';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
 import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/operations';
-import { packagePath, packageRankingPath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** What the page says while the API cannot read package data. */
 export const PACKAGE_UNAVAILABLE_TEXT = 'Package data is not available right now. Try again in a few minutes.';

@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { getRepoPath } from '@/utils/repo-paths';
+import { getRepoPath } from './repo-paths';
 
 /** A repository's tabs: Overview is its own page, the others are under it. */
 export type RepoTab = 'overview' | 'used-by' | 'contributors';

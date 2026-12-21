@@ -6,8 +6,8 @@ import { RepoLink } from '@/components/repo-link/repo-link';
 import { StarCount } from '@/components/star-count/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
+import { getRepoLanguageRankingPath, getRepoPath } from '@/lib/repo/repo-paths';
 import type { RepoRankingsQuery } from '@/types/generated/operations';
-import { getRepoLanguageRankingPath, getRepoPath } from '@/utils/repo-paths';
 
 type RepoRankingTableProps = {
   data: RepoRankingsQuery['repoRankings'];

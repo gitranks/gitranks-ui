@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { signedOut } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 /** Answers the page reads, passed on as they came; any other answer becomes a bare failure. */
 const PASSED_STATUSES = new Set([200, 403, 404, 409]);

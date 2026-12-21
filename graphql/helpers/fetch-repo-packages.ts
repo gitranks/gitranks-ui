@@ -2,13 +2,13 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { apiRegistryOf, isListedApiRegistry, type PackageRef, type RegistryId } from '@/lib/packages/registries';
+import { getRepoCacheTag } from '@/lib/repo/repo-paths';
 import {
   RepoPackagesDocument,
   type RepoPackagesFieldsFragment,
   RepoUsedByDocument,
   type RepoUsedByFieldsFragment,
 } from '@/types/generated/operations';
-import { getRepoCacheTag } from '@/utils/repo-paths';
 
 /** The API's error code for package data it could not read just now (never an answer that there is none). */
 export const PACKAGES_UNAVAILABLE_CODE = 'PACKAGES_UNAVAILABLE';

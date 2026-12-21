@@ -10,8 +10,8 @@ import type {
   RankCardTotalValueProps,
 } from './rank-card.types';
 import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { cn } from '@/lib/utils';
-import { UserRankProp } from '@/types/ranking.types';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 export const RankCardItem: FC<RankCardItemProps> = ({ Icon, children, className }) => {

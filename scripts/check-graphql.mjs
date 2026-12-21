@@ -26,7 +26,7 @@ const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const EXEMPT =
   /(?:^codegen\.ts$|^scripts\/|^guides\/|\.spec\.|(?:^|\/)__fixtures__\/|\.fixtures\.|^types\/generated\/|\.generated\.ts$)/;
 /** Parses the queries browsers send, not documents of the site's own. */
-const PARSES_INCOMING = 'utils/reject-not-allowed-graphql-operations.ts';
+const PARSES_INCOMING = 'lib/api/reject-not-allowed-graphql-operations.ts';
 
 /** Whether a tracked path is a source file rule 3 reads. */
 export const isChecked = (path) => SOURCE.test(path) && !EXEMPT.test(path) && path !== PARSES_INCOMING;

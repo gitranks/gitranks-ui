@@ -1,7 +1,7 @@
 import type { PulseSeriesData } from '@/components/pulse/pulse.utils';
 import type { ContributorsPage, LoadContributorsPage } from '@/components/pulse/pulse-contributors-table.state';
 import type { LoadPulseSeries } from '@/components/pulse/pulse-series-provider';
-import { getRepoPulseContributorsUrl, getRepoPulseSeriesUrl } from '@/utils/repo-pulse';
+import { getRepoPulseContributorsUrl, getRepoPulseSeriesUrl } from '@/lib/repo/repo-pulse';
 
 async function readJson<T>(url: string): Promise<T> {
   const response = await fetch(url);

@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FetchUserButtonForNotFoundPage, FetchUserButtonForProfilePage } from './fetch-user-button';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
-import type { DailyUpdatesViewer } from '@/types/daily-updates.types';
+import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
+import type { DailyUpdatesFacts } from '@/lib/daily-updates/daily-updates-view';
 import { DailyUpdateReason } from '@/types/generated/graphql';
-import type { DailyUpdatesFacts } from '@/utils/daily-updates-view';
 
 // Radix measures a tooltip's trigger when it opens (on focus, as after a dialog closes); jsdom has no ResizeObserver.
 globalThis.ResizeObserver ??= class {

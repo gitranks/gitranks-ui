@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { ProfileTimeline } from './profile-timeline';
-import type { TimelineItemType } from '@/types/profile-timeline.types';
+import type { TimelineItemType } from '@/lib/profile/profile-timeline.types';
 
 const repos = (count: number) => Array.from({ length: count }, (_, i) => ({ name: `repo-${i}`, stargazers: i }));
 

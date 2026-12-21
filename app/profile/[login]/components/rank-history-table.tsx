@@ -4,7 +4,7 @@ import type { RankHistory, RankHistoryCell } from '../utils/rank-history';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { ProfileSection } from '@/components/shared/profile-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 type RankHistoryTableProps = {
   history: RankHistory;

@@ -13,10 +13,10 @@ import { TabsBar } from '@/components/nav-tabs/tabs-bar';
 import { MoreLink } from '@/components/shared/profile-card';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { builderHref } from '@/lib/badge/builder-state';
+import { getRepoLanguageRankingPath } from '@/lib/repo/repo-paths';
 import { OVERVIEW_SEGMENT, repoTabPath } from '@/lib/repo/repo-tabs';
 import { HeroVisit } from '@/lib/unsung-hero/hero-visit';
 import type { PageRepoQuery, RepoPackagesFieldsFragment } from '@/types/generated/operations';
-import { getRepoLanguageRankingPath } from '@/utils/repo-paths';
 
 type RepoFrameProps = {
   repo: NonNullable<PageRepoQuery['repo']>;

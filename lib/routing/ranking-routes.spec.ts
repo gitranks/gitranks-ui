@@ -7,8 +7,8 @@ import {
   RANKING_MAX_PAGE,
   RANKING_TYPES,
 } from './ranking-routes';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 import { CountrySummaryOrder, LanguageSummaryOrder } from '@/types/generated/graphql';
-import { RankingTypeClient } from '@/types/ranking.types';
 
 describe('isInvalidRankingPath', () => {
   it('keeps the literal sets in sync with the enums', () => {

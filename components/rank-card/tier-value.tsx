@@ -6,11 +6,11 @@ import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TiersExplanation } from '@/components/tiers-explanation/tiers-explanation';
 import { TIER_NAMES } from '@/lib/app-consts';
+import { hasTierData } from '@/lib/rankings/calculate-tiers/calculate-tiers';
+import type { ProfileTierType } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
+import type { UserRankProp } from '@/lib/rankings/ranking.types';
 import { cn } from '@/lib/utils';
 import type { Tier } from '@/types/generated/graphql';
-import type { UserRankProp } from '@/types/ranking.types';
-import { hasTierData } from '@/utils/calculate-tiers/calculate-tiers';
-import type { ProfileTierType } from '@/utils/calculate-tiers/calculate-tiers.types';
 
 type TierValueProps = {
   tierData?: ProfileTierType;

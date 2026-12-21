@@ -10,8 +10,8 @@ import {
 } from './render-star-history-badge';
 import { fetchBadgeRepo } from './star-history-badge.loader';
 import type { BadgeSeenReporter } from '@/badge/badge-seen-reporter';
+import { parseRepoParams } from '@/lib/repo/repo-paths';
 import type { StarHistoryRepoQuery } from '@/types/generated/operations';
-import { parseRepoParams } from '@/utils/repo-paths';
 
 const FILES: Record<string, StarHistoryBadgeFormat> = {
   'star-history.svg': 'svg',

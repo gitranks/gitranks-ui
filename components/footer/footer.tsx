@@ -2,9 +2,9 @@ import { FaGithub } from 'react-icons/fa';
 import { FaBluesky, FaMastodon, FaXTwitter } from 'react-icons/fa6';
 
 import { Link } from '../link/link';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import { packageRankingPath } from '@/utils/package-paths';
 
 const SITE_LINKS = [
   { href: '/by/stars/1', label: 'Developer Rankings' },

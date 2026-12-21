@@ -27,13 +27,13 @@ import { useDealFollowUp, visitorPhaseOf } from '@/components/shared/refresh/use
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
-import type { PickRef } from '@/types/daily-updates.types';
+import type { PickRef } from '@/lib/daily-updates/daily-updates.types';
 import {
   canPick as canPickOf,
   type DailyUpdatesFacts,
   pickableUpdatesViewOf,
   withoutPickReason,
-} from '@/utils/daily-updates-view';
+} from '@/lib/daily-updates/daily-updates-view';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 type PullButtonProps = {

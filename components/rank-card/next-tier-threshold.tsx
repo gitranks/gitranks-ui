@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import type { NextTierThresholdProps } from './rank-card.types';
 import { RANK_DESCRIPTIONS, TIER_NAMES } from '@/lib/app-consts';
-import { getNextTierThreshold } from '@/utils/get-next-tier-threshold';
+import { getNextTierThreshold } from '@/lib/rankings/get-next-tier-threshold';
 import { pluralize } from '@/utils/pluralize';
 
 export const NextTierThreshold: FC<NextTierThresholdProps> = ({ tiers, tierData, rankType, score }) => {

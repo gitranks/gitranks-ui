@@ -1,4 +1,4 @@
-import type { DailyUpdatesVisitResult } from '@/types/daily-updates.types';
+import type { DailyUpdatesVisitResult } from '@/lib/daily-updates/daily-updates.types';
 
 /**
  * Keeps the day's visit and the reads of the visitor's own daily updates in step, within one tab. A read waits for a

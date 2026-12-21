@@ -11,10 +11,10 @@ import { buildOrgRankingItemList } from '@/components/ranking-table/ranking-item
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import { OrgRankingsDocument } from '@/types/generated/operations';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

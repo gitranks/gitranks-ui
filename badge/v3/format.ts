@@ -1,5 +1,5 @@
 import type { Run, Segment, Tone } from './types';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
 
 const full = new Intl.NumberFormat('en-US');
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });

@@ -2,7 +2,7 @@ import type { Route } from 'next';
 import type { FC } from 'react';
 
 import { ButtonGroup, LinkGroupItem } from '../button-group/button-group';
-import { RankingTypeClient } from '@/types/ranking.types';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 
 /** One order a ranking can be shown in: its link, its label, and whether it is the one shown. */
 export type RankingOption = { href: Route; label: string; active: boolean };

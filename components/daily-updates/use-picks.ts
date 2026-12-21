@@ -13,8 +13,8 @@ import type {
   DailyUpdatesViewer,
   PickRef,
   PickRefreshStatus,
-} from '@/types/daily-updates.types';
-import { holdsPick, samePick } from '@/utils/daily-updates-view';
+} from '@/lib/daily-updates/daily-updates.types';
+import { holdsPick, samePick } from '@/lib/daily-updates/daily-updates-view';
 
 /** A pick's dialog on screen: its star step or block, the full note, or the daily-limit note. */
 export type PickDialog =

@@ -4,8 +4,8 @@ import { bodyOf, callDailyUpdates, callerOf, tooLarge } from './api-call';
 import { auth } from '@/auth';
 import { noStoreJson, signedOut } from '@/lib/api/respond';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
-import type { DailyUpdatesStartResult, DailyUpdatesViewer } from '@/types/daily-updates.types';
-import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
+import type { DailyUpdatesStartResult, DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
+import { isGithubLogin, profileCacheTag } from '@/lib/profile/profile-refresh';
 
 /** The signed-in visitor's daily updates: whether they are open to them, on, and their picks. */
 export const GET = auth(async function GET(req: AuthRequest) {

@@ -30,7 +30,7 @@ import { UNSUNG_HERO_BADGE, unsungHeroMonth } from './unsung-hero-badge';
 import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 import { monthShort } from '@/lib/packages/downloads-month';
 import { downloadsCountOf, downloadsUnitOf, REGISTRIES } from '@/lib/packages/registries';
-import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';
+import { getRankingTierData } from '@/lib/rankings/calculate-tiers/calculate-tiers';
 
 /** The neutral value of a badge with nothing to show right now. */
 const DASH = segment(text('–'));

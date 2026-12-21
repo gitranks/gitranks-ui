@@ -7,10 +7,10 @@ import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { GithubAvatar } from '@/components/shared/github-avatar';
 import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/components/shared/repo-ranking-header';
 import { StarCount } from '@/components/star-count/star-count';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { RepoRankingsQuery } from '@/types/generated/operations';
 import { formatFull } from '@/utils/format-compact';
-import { getRepoPath } from '@/utils/repo-paths';
 
 type RepoRow = RepoRankingsQuery['repoRankings'][number];
 type RankedRepo = RepoRow & { s: number; repo: NonNullable<RepoRow['repo']> };

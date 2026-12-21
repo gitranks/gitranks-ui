@@ -1,7 +1,7 @@
 import type { PulseContributorRow } from './pulse.utils';
 import { CONTRIBUTORS_PAGE_SIZE } from '@/lib/app-consts';
+import type { ContributorsQuery } from '@/lib/repo/pulse.types';
 import { OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
-import type { ContributorsQuery } from '@/types/pulse.types';
 
 export const DEFAULT_QUERY: ContributorsQuery = {
   period: OrgPulsePeriod.Last_12Months,

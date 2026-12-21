@@ -1,5 +1,5 @@
+import { RankingTypeClient } from './ranking.types';
 import { RankOrder } from '@/types/generated/graphql';
-import { RankingTypeClient } from '@/types/ranking.types';
 
 export const getRankingConfigByType = (rankingType: string) => {
   switch (rankingType) {

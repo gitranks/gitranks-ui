@@ -2,10 +2,14 @@ import { bodyOf, callDailyUpdates, callerOf, tooLarge } from '../api-call';
 import { auth } from '@/auth';
 import { noStoreJson, signedOut } from '@/lib/api/respond';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
+import type {
+  DailyUpdatesPickResult,
+  DailyUpdatesRemoveResult,
+  PickRef,
+} from '@/lib/daily-updates/daily-updates.types';
+import { isPickKind, packagePickOf } from '@/lib/daily-updates/daily-updates-view';
 import { packageOfKey } from '@/lib/packages/registries';
-import type { DailyUpdatesPickResult, DailyUpdatesRemoveResult, PickRef } from '@/types/daily-updates.types';
-import { isPickKind, packagePickOf } from '@/utils/daily-updates-view';
-import { parseRepoParams } from '@/utils/repo-paths';
+import { parseRepoParams } from '@/lib/repo/repo-paths';
 
 /** A repository pick of `owner` and `name`, by the repository page's own rule; `null` when they name none. */
 const repoPickOf = (owner: unknown, name: unknown): PickRef | null => {

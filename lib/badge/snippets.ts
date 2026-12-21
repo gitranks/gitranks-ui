@@ -1,7 +1,7 @@
 import { anyPackageRefOf } from './builder-state';
 import type { EntityKind, ImageFormat, Theme } from '@/badge/v3/types';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
+import { packagePath } from '@/lib/packages/package-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 /**
  * `/badge/{kind}/{name}/{badge}.svg`, each part of the name encoded; a package's scope keeps its `@`, as its badges'

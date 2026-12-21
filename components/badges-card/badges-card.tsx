@@ -9,9 +9,9 @@ import { BadgeTiles } from '@/components/badge-tiles/badge-tiles';
 import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import { builderHref } from '@/lib/badge/builder-state';
 import { markdownSnippet } from '@/lib/badge/snippets';
+import { packagePath } from '@/lib/packages/package-paths';
 import { REGISTRIES, REGISTRY_IDS } from '@/lib/packages/registries';
 import { absoluteUrl } from '@/lib/seo/site';
-import { packagePath } from '@/utils/package-paths';
 
 const INTRO: Record<EntityFacts['kind'], (name: string) => string> = {
   user: (name) => `Show ${name}'s ranks in a README or on a site. Click a badge for its code.`,

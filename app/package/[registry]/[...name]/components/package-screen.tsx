@@ -27,11 +27,11 @@ import {
 import { ProfileSummary } from '@/components/shared/profile-summary';
 import { dependentsReadText, downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsHistoryOf } from '@/lib/packages/package-downloads';
+import { PACKAGE_METHODOLOGY_PATH } from '@/lib/packages/package-paths';
 import { downloadsUnitOf, REGISTRIES, type RegistryId, registryOf, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { formatCount } from '@/lib/packages/used-by-summary';
 import type { PackagePageFieldsFragment } from '@/types/generated/operations';
-import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 
 type PackageScreenProps = {
   /** The registry the package is on. */

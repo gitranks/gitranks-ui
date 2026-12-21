@@ -90,7 +90,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 ## Icons and images
 
 - **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons** only for third-party brand
-  marks (or a stand-in for one), and for the percentage rings of `utils/get-percentage-icon.ts`, which lucide has none
+  marks (or a stand-in for one), and for the percentage rings of `lib/profile/get-percentage-icon.ts`, which lucide has none
   of. Metric glyphs (star, follower, pull request) are in `badge/icons`, in `currentColor`.
 - The logo is the podium star (`components/logo`, `public/logo-*.svg`).
 - Badges are SVG images for other people's READMEs, rendered under `badge/`: they keep their own schemes and fonts,

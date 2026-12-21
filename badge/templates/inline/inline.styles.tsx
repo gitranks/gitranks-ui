@@ -9,8 +9,8 @@ import {
   PADDING_SIDE,
   VALUE_BG,
 } from './inline.consts';
+import { BadgeCornerStyle } from '@/badge/badge-options.types';
 import { getContrastTextColor, getTextShadow } from '@/badge/utils/get-contrast-text-color';
-import { BadgeCornerStyle } from '@/types/badge.types';
 
 export const getContainerStyles = (cornerStyle: BadgeCornerStyle = BadgeCornerStyle.Rounded) => ({
   display: 'flex',

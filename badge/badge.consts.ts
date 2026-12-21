@@ -1,4 +1,4 @@
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 export const GITHUB_TOTAL_USERS = 100_000_000;
 

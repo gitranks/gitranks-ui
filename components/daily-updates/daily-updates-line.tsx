@@ -2,7 +2,7 @@
 
 import { type FC, useEffect, useState } from 'react';
 
-import { nextUpdateText } from '@/utils/daily-updates-view';
+import { nextUpdateText } from '@/lib/daily-updates/daily-updates-view';
 
 const MINUTE = 60_000;
 

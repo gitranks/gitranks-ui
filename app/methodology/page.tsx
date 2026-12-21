@@ -11,12 +11,12 @@ import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { MIN_PROFILES_THRESHOLD, MIN_VALUE, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
+import { PACKAGE_METHODOLOGY_PATH } from '@/lib/packages/package-paths';
 import { registryLabelList } from '@/lib/packages/registries';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
 import { CountrySummaryOrder } from '@/types/generated/graphql';
 import { formatSummaryDate } from '@/utils/format-summary-date';
-import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 
 export const metadata: Metadata = pageMetadata({
   title: { absolute: 'How GitRanks Ranks GitHub Developers' },

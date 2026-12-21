@@ -1,4 +1,4 @@
-import type { BadgeCornerStyle } from '@/types/badge.types';
+import type { BadgeCornerStyle } from '@/badge/badge-options.types';
 
 export type BadgeInlineProps = {
   label?: string;

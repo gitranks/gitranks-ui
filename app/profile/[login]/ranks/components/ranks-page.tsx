@@ -12,12 +12,12 @@ import { RankCard } from '@/components/rank-card/rank-card';
 import { ProfileCardsGrid } from '@/components/shared/profile-card';
 import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 import type { ShareCard } from '@/lib/profile-share/share-card';
+import { calculateTiers } from '@/lib/rankings/calculate-tiers/calculate-tiers';
+import { getTypeByRankProp } from '@/lib/rankings/get-rank-prop-by-ranking-type';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { RankTier } from '@/types/generated/graphql';
 import type { PageProfileRanksQuery } from '@/types/generated/operations';
-import { UserRankProp } from '@/types/ranking.types';
-import { calculateTiers } from '@/utils/calculate-tiers/calculate-tiers';
 import { shortenCountryName } from '@/utils/country-name-shortener';
-import { getTypeByRankProp } from '@/utils/get-rank-prop-by-ranking-type';
 
 type OverviewPageProps = {
   user: PageProfileRanksQuery['user'];

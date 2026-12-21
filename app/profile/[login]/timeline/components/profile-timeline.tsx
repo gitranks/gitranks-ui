@@ -4,13 +4,13 @@ import type { FC } from 'react';
 
 import { ProfileSection } from '@/components/shared/profile-card';
 import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/components/timeline/timeline';
+import { describeRemovedRepos } from '@/lib/profile/describe-removed-repos';
 import type {
   ChangeItemType,
   ChangeSetItemType,
   SocialAccountChangeItem,
   TimelineItemType,
-} from '@/types/profile-timeline.types';
-import { describeRemovedRepos } from '@/utils/describe-removed-repos';
+} from '@/lib/profile/profile-timeline.types';
 import { isObject } from '@/utils/is-object';
 import { splitCamelCase } from '@/utils/split-camelcase';
 

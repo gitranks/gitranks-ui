@@ -7,11 +7,11 @@ import { RegistryChip } from './package-card';
 import { ProfileCard } from '@/components/shared/profile-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { monthShort } from '@/lib/packages/downloads-month';
+import { packagePath } from '@/lib/packages/package-paths';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
 import { registryOfRepoPackage, spansRegistries } from '@/lib/packages/repo-package-registry';
 import { repoPackageDownloadsOf } from '@/lib/packages/used-by-summary';
 import type { RepoPackagesFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 const formatCount = (value: number) => value.toLocaleString('en-US');
 

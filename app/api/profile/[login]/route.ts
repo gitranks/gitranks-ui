@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { isGithubLogin, profileCacheTag } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
-import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
 
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
   if (!req.auth) {

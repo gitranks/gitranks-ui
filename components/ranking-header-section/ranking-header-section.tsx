@@ -6,8 +6,8 @@ import {
   type RankingOption,
   RankingTypeSwitcher,
 } from '../rank-type-switcher/ranking-type-switcher';
-import type { RankingTypeClient } from '@/types/ranking.types';
-import { getRankingTitle } from '@/utils/get-ranking-title';
+import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
+import type { RankingTypeClient } from '@/lib/rankings/ranking.types';
 
 type RankingHeaderSectionProps = {
   title: string;

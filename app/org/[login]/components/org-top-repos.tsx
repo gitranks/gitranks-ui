@@ -7,9 +7,9 @@ import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
 import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
 import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { PageOrgQuery } from '@/types/generated/operations';
-import { getRepoPath } from '@/utils/repo-paths';
 
 type OrgTopReposProps = {
   repos: NonNullable<PageOrgQuery['organization']>['topRepos'];

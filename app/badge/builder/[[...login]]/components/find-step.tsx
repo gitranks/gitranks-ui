@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { anyPackageRefOf, entityLabel, searchLookups } from '@/lib/badge/builder-state';
 import { monthShort } from '@/lib/packages/downloads-month';
+import { packagePath } from '@/lib/packages/package-paths';
 import {
   anyRegistryPackageText,
   DEFAULT_REGISTRY,
@@ -23,8 +24,7 @@ import {
   REGISTRIES,
   registryLabelList,
 } from '@/lib/packages/registries';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 /** The words for a search of one kind, or of any. */
 type Scope = EntityKind | 'any';

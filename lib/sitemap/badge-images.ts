@@ -2,9 +2,9 @@ import { isRankedIn, type RankingScores } from '@/badge/utils/is-ranked-in';
 import { type BadgeEntityPath, badgeImagePath, hasProfileCard } from '@/badge/v3/links';
 import { PROMOTION, type PromotedBadge, promotionSetFor } from '@/badge/v3/promotion';
 import type { By } from '@/badge/v3/types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
+import { avatarPath } from '@/lib/routing/avatar-path';
 import { absoluteSitemapUrl } from '@/lib/sitemap/sitemap-url';
-import { UserRankProp } from '@/types/ranking.types';
-import { avatarPath } from '@/utils/avatar-path';
 
 const XML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
 

@@ -1,6 +1,6 @@
+import type { ThemeType } from '@/badge/theme.types';
+import type { RankingType } from '@/lib/rankings/ranking.types';
 import type { GlobalRankByLoginQuery } from '@/types/generated/operations';
-import type { RankingType } from '@/types/ranking.types';
-import type { ThemeType } from '@/types/theme.types';
 
 export type BadgeMediumProps = {
   rankingType: RankingType;

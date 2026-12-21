@@ -8,8 +8,8 @@ import { BadgeTiles } from '@/components/badge-tiles/badge-tiles';
 import { Link } from '@/components/link/link';
 import { MoreLink } from '@/components/shared/profile-card';
 import { builderHref } from '@/lib/badge/builder-state';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
+import { packagePath } from '@/lib/packages/package-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 const pageOf = (entity: EntityFacts) => {
   switch (entity.kind) {

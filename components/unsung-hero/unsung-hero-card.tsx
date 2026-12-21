@@ -7,6 +7,7 @@ import type { FC } from 'react';
 
 import { GithubAvatar } from '@/components/shared/github-avatar';
 import { Button } from '@/components/ui/button';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import {
   heroWeekLabel,
@@ -16,7 +17,6 @@ import {
 } from '@/lib/unsung-hero/unsung-hero';
 import { reportHeroHit } from '@/lib/unsung-hero/use-unsung-hero';
 import { formatCompact, formatFull } from '@/utils/format-compact';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** The card's two sentences, as written: no other wording asks for a star. */
 export const HERO_CARD_ASK = 'Probably in your app too. A star is a free way to say thanks.';

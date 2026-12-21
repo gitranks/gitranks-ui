@@ -7,6 +7,7 @@ import { isProjectCourse, PROJECT_SECTION } from '@/lib/learn/courses-sections';
 import { LEARN_MAINTAINERS_PATH, LEARN_PATH } from '@/lib/learn/learn-path';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH } from '@/lib/learn/paths';
 import { courseMarkdownHrefOf } from '@/lib/learn/project-paths';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import {
   downloadsUnitOf,
   isDownloadsPending,
@@ -16,7 +17,6 @@ import {
 } from '@/lib/packages/registries';
 import { linkSafeLine } from '@/lib/text/words';
 import { CONTINUE_PATH, CONTRIBUTE_LANDING_MARKDOWN_PATH } from '@/lib/workspace/paths';
-import { packageRankingPath } from '@/utils/package-paths';
 
 /**
  * A registry's lines in the packages section: its rankings (by downloads in each calendar month; by dependents alone where it

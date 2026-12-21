@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { StarOnGitHub } from './star-on-github';
 import { GithubAvatar } from '@/components/shared/github-avatar';
 import { Button } from '@/components/ui/button';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import {
   type ArchiveHero,
   formatCompactCount,
@@ -16,7 +17,6 @@ import {
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import { heroWeekLabel } from '@/lib/unsung-hero/unsung-hero';
 import { cn } from '@/lib/utils';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** Where "Find an issue to fix" goes: issues picked for you to work on. */
 const CONTRIBUTE_PATH = '/contribute' as Route;

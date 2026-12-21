@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { packagePath } from './package-paths';
 import { rankedPackage } from '@/app/package/[registry]/[...name]/__fixtures__/package';
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import { buildPackageSEO } from '@/app/package/[registry]/[...name]/seo';
@@ -27,7 +28,6 @@ import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
 import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 // Every row of the table listed, as once RubyGems goes live too (the site does not list it yet).
 vi.mock('@/lib/packages/registries', async (importOriginal) => {

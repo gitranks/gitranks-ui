@@ -20,13 +20,13 @@ import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import type {
   HeroCandidateFragment,
   HeroMissFragment,
   HeroSlotFragment,
 } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { cn } from '@/lib/utils';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** A rule the candidate misses: amber, red when it blocks a slot (no public email, no link from GitHub). */
 export function MissLabels({ misses }: Readonly<{ misses: HeroMissFragment[] }>) {

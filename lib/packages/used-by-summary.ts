@@ -1,6 +1,8 @@
+import { packagePath } from './package-paths';
 import { registryOfRepoPackage, sharedRegistryOf } from './repo-package-registry';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsUnitOf, REGISTRIES, registryManifestList, spelledNameOf } from '@/lib/packages/registries';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import type { QuestionItem } from '@/lib/seo/question-item';
 import type { SummaryPart } from '@/lib/text/summary-part';
 import { pluralToLocale } from '@/lib/text/words';
@@ -9,8 +11,6 @@ import type {
   RepoPackagesFieldsFragment,
   RepoUsedByItemFieldsFragment,
 } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const COMPACT = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });

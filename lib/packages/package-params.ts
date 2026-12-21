@@ -1,5 +1,5 @@
+import { packagePath } from './package-paths';
 import { isRegistryId, nameOfSegments, type RegistryId } from '@/lib/packages/registries';
-import { packagePath } from '@/utils/package-paths';
 
 export type PackageParams = {
   /** The registry, by its name in URLs (exact, letter case included). */

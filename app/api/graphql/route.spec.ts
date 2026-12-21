@@ -12,7 +12,7 @@ const { request, current } = vi.hoisted(() => ({
 
 vi.mock('@/auth', () => ({ auth: async () => current.session }));
 vi.mock('@/lib/graphql/request', () => ({ request }));
-vi.mock('@/utils/reject-wrong-origin', () => ({ rejectWrongOrigin: () => false }));
+vi.mock('@/lib/api/reject-wrong-origin', () => ({ rejectWrongOrigin: () => false }));
 
 const { POST } = await import('./route');
 

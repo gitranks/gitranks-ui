@@ -20,10 +20,10 @@ import {
   PageContainer,
 } from '@/components/shared/profile-page-backbone';
 import { StarCount, StarsNotCountedTag } from '@/components/star-count/star-count';
+import { getRepoOwnerPath } from '@/lib/repo/repo-paths';
+import { avatarPath, repoOwnerAvatarAlt } from '@/lib/routing/avatar-path';
 import { hasStarsNotCounted } from '@/lib/stars-check';
 import type { PageRepoQuery } from '@/types/generated/operations';
-import { avatarPath, repoOwnerAvatarAlt } from '@/utils/avatar-path';
-import { getRepoOwnerPath } from '@/utils/repo-paths';
 
 type RepoLayoutProps = {
   repo: NonNullable<PageRepoQuery['repo']>;

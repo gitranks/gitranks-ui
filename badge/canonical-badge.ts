@@ -1,10 +1,10 @@
 import type { BadgeV2Params } from './badge.zod';
+import { BadgeContext, BadgeCornerStyle, BadgeMeta, BadgeType } from './badge-options.types';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { LABEL_BG, VALUE_BG } from '@/badge/templates/inline/inline.consts';
 import { isRankedIn, type RankingRanks, type RankingScores } from '@/badge/utils/is-ranked-in';
 import { publicSiteUri } from '@/lib/env.public';
-import { BadgeContext, BadgeCornerStyle, BadgeMeta, BadgeType } from '@/types/badge.types';
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 export const CANONICAL_BADGE_VARIANTS = [
   'stars-rank',

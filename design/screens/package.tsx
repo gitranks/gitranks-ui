@@ -14,9 +14,9 @@ import type { PackageFacts } from '@/badge/v3/facts';
 import { packageBig } from '@/badge/v3/fixtures';
 import { packageDealOf } from '@/components/refresh-dialogs/refresh-messages';
 import { outcomeView } from '@/lib/follow/follow-copy';
+import { packagePath } from '@/lib/packages/package-paths';
 import type { RegistryId } from '@/lib/packages/registries';
 import type { PackagePageFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 /** A read package's badge data, from its page's: what its Badges card shows tells the page's own story. */
 const badgeFactsOf = (pkg: PackagePageFieldsFragment): PackageFacts => ({

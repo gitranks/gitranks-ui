@@ -24,8 +24,8 @@ import {
 import { profileSharePath } from '@/lib/profile-share/paths';
 import { type ShareCardFacts, shareCardOf, shareCardOptionsOf } from '@/lib/profile-share/share-card';
 import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
+import { avatarPath } from '@/lib/routing/avatar-path';
 import { absoluteUrl } from '@/lib/seo/site';
-import { avatarPath } from '@/utils/avatar-path';
 
 /*
  * A profile's share picture, as a posted link shows it: one per lead, the numbers card with one and three counts,

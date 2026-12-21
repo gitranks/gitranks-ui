@@ -4,9 +4,9 @@ import { LayoutLeftColumn } from '../components/layout-left-column';
 import { SkillsLoginColumn } from '../components/skills-missing-screen';
 import { SkillsOwnerProvider } from '../components/skills-owner';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCardFacts } from '@/lib/profile-share/share-card.data';
-import { loginFromPath } from '@/utils/login-from-path';
-import { profileCacheTag } from '@/utils/profile-refresh';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 
 /**
  * The profile's left column around the Skills tab, public or not: a not-found page gets no params, so the column is

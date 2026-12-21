@@ -4,8 +4,8 @@ import { Separator } from '../ui/separator';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { RANK_DESCRIPTIONS, TIER_FRACTIONS, TIER_NAMES, TOP_LEVEL_FRACTIONS } from '@/lib/app-consts';
+import type { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { Tier } from '@/types/generated/graphql';
-import type { UserRankProp } from '@/types/ranking.types';
 
 type TiersExplanationProps = {
   rankedCount?: number;

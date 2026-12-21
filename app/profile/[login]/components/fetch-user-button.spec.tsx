@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FetchUserButtonForProfilePage } from './fetch-user-button';
+import type { DailyUpdatesFacts } from '@/lib/daily-updates/daily-updates-view';
 import { DailyUpdateReason } from '@/types/generated/graphql';
-import type { DailyUpdatesFacts } from '@/utils/daily-updates-view';
 
 const session = vi.hoisted(() => ({
   current: { data: null, status: 'loading' } as { data: unknown; status: string },

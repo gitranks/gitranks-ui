@@ -8,11 +8,11 @@ import { RankCardItem, RankCardPosition, RankCardTotalProfilesRanked } from './r
 import { TierValue } from './tier-value';
 import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
 import { DEFAULT_LANGUAGE_COLOR, NOT_AVAILABLE } from '@/lib/app-consts';
-import { UserRankProp } from '@/types/ranking.types';
-import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';
+import { getRankingTierData } from '@/lib/rankings/calculate-tiers/calculate-tiers';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { shortenCountryName } from '@/utils/country-name-shortener';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
 
 export const LanguageRankCard: FC<LanguageRankCardProps> = ({ language, country, isGlobalContext }) => {
   const { rankGlobal, rankCountry, tiersGlobal, tiersCountry, name, color, score } = language ?? {};

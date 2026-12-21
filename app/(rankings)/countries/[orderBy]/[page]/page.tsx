@@ -8,8 +8,8 @@ import { isCountrySummaryOrder } from './utils/is-country-summary-order';
 import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
 import { fetchCountrySummaryRanks } from '@/graphql/helpers/fetch-summary-ranks';
 import { previousSnapshotDate } from '@/lib/rankings/summary-ranking';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import type { CountrySummaryOrder } from '@/types/generated/graphql';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

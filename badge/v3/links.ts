@@ -1,7 +1,7 @@
 import type { ImageFormat } from './types';
 import { isRankedIn, type RankingRanks, type RankingScores } from '@/badge/utils/is-ranked-in';
 import { type RegistryId, segmentsOfName } from '@/lib/packages/registries';
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 /**
  * Badge image paths for pages, link previews and sitemaps. Kept apart from the renderer so pages can import it

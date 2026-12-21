@@ -5,6 +5,7 @@ import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
 import { Page } from '@/components/page/page';
 import { Pill } from '@/components/pill/pill';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import { DEPENDENT_MIN_STARS, PACKAGE_RANKING_ORDER_LIST, PACKAGE_RANKINGS } from '@/lib/packages/package-rankings';
 import {
   DOWNLOADS_PENDING,
@@ -16,7 +17,6 @@ import {
   registryLabelList,
 } from '@/lib/packages/registries';
 import { pageMetadata } from '@/lib/seo/page-metadata';
-import { packageRankingPath } from '@/utils/package-paths';
 
 export const metadata: Metadata = pageMetadata({
   title: 'How package rankings work',

@@ -3,11 +3,11 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { ExpiredRefreshStates } from '@/lib/profile/profile-refresh';
+import { getRepoCacheTag, parseRepoParams } from '@/lib/repo/repo-paths';
+import { recentPullState, repoPullPath } from '@/lib/repo/repo-pull';
+import type { RepoPullResult, RepoPullState, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 import { signedFetch } from '@/lib/signed-fetch';
-import type { RepoPullResult, RepoPullState, RepoPullStatus } from '@/types/repo-pull.types';
-import { ExpiredRefreshStates } from '@/utils/profile-refresh';
-import { getRepoCacheTag, parseRepoParams } from '@/utils/repo-paths';
-import { recentPullState, repoPullPath } from '@/utils/repo-pull';
 
 const expiredStates = new ExpiredRefreshStates();
 

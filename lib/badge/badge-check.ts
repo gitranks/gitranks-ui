@@ -1,4 +1,4 @@
-import type { BadgeCheckKind, BadgeCheckResult } from '@/types/daily-updates.types';
+import type { BadgeCheckKind, BadgeCheckResult } from '@/lib/daily-updates/daily-updates.types';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 /**

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isBadgeCheckResult } from '@/lib/badge/badge-check';
-import type { BadgeCheckKind, BadgeCheckResult } from '@/types/daily-updates.types';
+import type { BadgeCheckKind, BadgeCheckResult } from '@/lib/daily-updates/daily-updates.types';
 
 const UNAVAILABLE: BadgeCheckResult = { status: 'unavailable' };
 

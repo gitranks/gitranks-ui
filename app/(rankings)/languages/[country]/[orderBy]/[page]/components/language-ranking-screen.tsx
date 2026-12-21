@@ -23,12 +23,12 @@ import { ShareBar } from '@/components/summary-ranking/share-bar';
 import { SummaryTabs } from '@/components/summary-ranking/summary-tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { UserCard } from '@/components/user-card/user-card';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { GLOBAL_SCOPE } from '@/lib/routing/global-scope';
 import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import { formatNumberShort } from '@/utils/format-number-short';
 import { formatSummaryDate } from '@/utils/format-summary-date';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { GLOBAL_SCOPE } from '@/utils/global-scope';
 
 type LanguageRankingScreenProps = {
   /** `global` or a country's name. */

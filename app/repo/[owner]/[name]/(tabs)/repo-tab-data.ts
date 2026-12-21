@@ -2,8 +2,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { fetchRepo } from '@/graphql/helpers/fetch-repo';
+import { getRepoCacheTag, parseRepoParams } from '@/lib/repo/repo-paths';
 import { type RepoTab, repoTabPath } from '@/lib/repo/repo-tabs';
-import { getRepoCacheTag, parseRepoParams } from '@/utils/repo-paths';
 
 /**
  * The repository a tab is drawn for: an impossible or missing repository is not found; one found by an earlier name,

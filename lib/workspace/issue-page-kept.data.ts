@@ -1,7 +1,6 @@
 import 'server-only';
 
-import { parse } from 'graphql';
-
+import * as issuePageGql from './graphql/issue-page.generated';
 import { type IssueKeptForLearners, issueKeptOf } from './issue-page-kept';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -11,17 +10,10 @@ import type DocumentNode from '@/types/typed-document-node';
 /** How long the page waits for the read: a slower answer draws the page without it, as a failed one does. */
 export const ISSUE_PAGE_KEPT_TIMEOUT_MS = 3_000;
 
-/**
- * Whether the issue is kept for learners from the viewer now, in an operation of its own beside the page's read: an
- * API that does not answer the field fails this read alone. Personal, read per request.
- */
-export const IssuePageKeptDocument = parse(
-  `query IssuePageKept($id: ID!) {
-  issuePage(id: $id) {
-    keptForLearners { until }
-  }
-}`,
-) as DocumentNode<{ issuePage: unknown }, { id: string }>;
+export const IssuePageKeptDocument = issuePageGql.IssuePageKeptDocument as unknown as DocumentNode<
+  { issuePage: unknown },
+  { id: string }
+>;
 
 /** A read that worked: `kept` is null when the issue is not kept for learners from the viewer (or no issue has the id). */
 export type IssueKeptRead = { kept: IssueKeptForLearners | null };

@@ -1,12 +1,9 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { COURSE_DEPTHS_MAX, loadLearnCourseDepths, loadLearnCoursesMine } from '@/lib/learn/course.data';
 import { COURSE_DEPTHS_QUERY } from '@/lib/learn/mine-paths';
 import { isContentSlug } from '@/lib/learn/route-parsers';
-
-const NEVER_KEPT = { headers: { 'Cache-Control': 'private, no-store' } };
 
 /** The courses a depths ask names: each a slug's shape, once, and no more than the cap. */
 const depthCoursesOf = (value: string) =>
@@ -19,13 +16,13 @@ const depthCoursesOf = (value: string) =>
  * and on any failure. Never kept: an answer changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const asked = req.nextUrl.searchParams.get(COURSE_DEPTHS_QUERY);
   if (asked !== null) {
     const courses = depthCoursesOf(asked);
     const depths = viewer && courses.length ? await loadLearnCourseDepths(viewer, courses) : null;
-    return NextResponse.json({ depths }, NEVER_KEPT);
+    return noStoreJson({ depths });
   }
   const mine = viewer ? await loadLearnCoursesMine(viewer) : null;
-  return NextResponse.json({ mine }, NEVER_KEPT);
+  return noStoreJson({ mine });
 });

@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { loadBuildProjectMine } from '@/lib/build/project.data';
 
 /**
@@ -10,6 +10,6 @@ import { loadBuildProjectMine } from '@/lib/build/project.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { project } = (await params) as { project: string };
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   return buildReadResponse('mine', viewer ? await loadBuildProjectMine(project, viewer) : null);
 });

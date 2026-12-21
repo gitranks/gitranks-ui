@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { loadBuildDoors } from '@/lib/build/doors.data';
 
 /**
@@ -9,7 +9,7 @@ import { loadBuildDoors } from '@/lib/build/doors.data';
  * and on any failure. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   const query = req.nextUrl.searchParams;
   return buildReadResponse(
     'doors',

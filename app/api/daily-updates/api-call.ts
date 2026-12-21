@@ -1,15 +1,7 @@
-import { NextResponse } from 'next/server';
-
+import { noStoreJson } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
-
-/** The visitor's own state: never kept by a browser or the edge cache. */
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
-
-export const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
-
-export const notSignedIn = () => json({ message: 'Not authenticated' }, 401);
 
 /** The signed-in visitor: their login, and their email when the session holds a valid one. */
 export type DailyUpdatesCaller = { githubLogin: string; accountEmail?: string };
@@ -62,7 +54,7 @@ export async function callDailyUpdates<T>(
 /** A body here is a login or a pick's kind and name; anything larger is not one. */
 export const MAX_BODY = 1_000;
 
-export const tooLarge = () => json({ message: 'Body too large' }, 413);
+export const tooLarge = () => noStoreJson({ message: 'Body too large' }, 413);
 
 /**
  * The JSON body of a request: `too-large` past `MAX_BODY` characters (refused by its declared length before it is

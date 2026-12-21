@@ -1,6 +1,6 @@
 ---
 name: gitranks-architecture
-description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
+description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
 ---
 
 # gitranks-ui architecture
@@ -38,6 +38,8 @@ Each list only shrinks: an entry that no longer applies fails until it is remove
 
 | File | Topic |
 | --- | --- |
+| `references/auth.md` | who is signed in (a page, a route handler, the proxy), the answers route handlers share |
 | `references/layers.md` | the layer order, what each top-level folder may import, error and loading boundaries |
 | `references/graphql.md` | GraphQL operations, their generated types, how to convert a domain step by step |
 | `references/splitting.md` | the 500-line limit, how to split a file, move PRs and their checks |
+| `references/proxy.md` | what an address answers before its page renders: the proxy's rules, sections and response policy |

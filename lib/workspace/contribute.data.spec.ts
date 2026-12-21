@@ -1,4 +1,4 @@
-import { type DocumentNode, Kind } from 'graphql';
+import { type DocumentNode, Kind, print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, auth } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), auth: vi.fn() }));
@@ -328,7 +328,7 @@ describe("loadAttempt: the pull request's check notes and a run's check verdicts
     await loadAttempt('A_1');
     const asked = graphqlDirect.mock.calls.find(([document]) => document === ContributeAttemptCheckNotesDocument);
     expect(asked?.[1]).toEqual({ id: 'A_1' });
-    const source = ContributeAttemptCheckNotesDocument.loc?.source.body ?? '';
+    const source = print(ContributeAttemptCheckNotesDocument).replace(/\s+/g, ' ');
     expect(source).toContain('checkNotes { name kind why by round }');
     expect(source).toContain('checkVerdicts { name whose why }');
   });

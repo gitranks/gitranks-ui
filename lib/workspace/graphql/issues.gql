@@ -1,0 +1,72 @@
+fragment ContributeIssueFields on ContributeIssue {
+  issueId
+  repositoryId
+  nameWithOwner
+  number
+  url
+  title
+  labels
+  language
+  kind
+  size
+  score
+  rank
+  why
+}
+
+# The feed with each issue's masked form beside its repo's rules.
+query ContributeIssuesMasked($first: Int, $after: String, $filter: ContributeIssuesFilter) {
+  contributeIssues(first: $first, after: $after, filter: $filter) {
+    items {
+      ...ContributeIssueFields
+      tier
+      forNewcomers
+      maskId
+      repoRules {
+        manualOnly
+        lines {
+          kind
+          text
+          source {
+            label
+            url
+          }
+        }
+      }
+      masked {
+        ...MaskedIssueFields
+      }
+    }
+    next
+    total
+    computedAt
+  }
+}
+
+# The shown issues as they are now, in the order asked (1 to 50 ids); null when the API hides it from the user.
+query ContributeIssueStatus($issueIds: [ID!]!) {
+  contributeIssueStatus(issueIds: $issueIds) {
+    issueId
+    status
+    attemptId
+  }
+}
+
+# When the user's picks were last computed, without reading them: what the matching moment after a connect waits for.
+# Null when Contribute is hidden.
+query ContributeFeedComputedAt {
+  contributeFeedComputedAt {
+    computedAt
+  }
+}
+
+mutation SkipIssue($issueId: ID!) {
+  skipIssue(issueId: $issueId)
+}
+
+# The profile block "Issues for you": empty for anyone but the signed-in owner of the profile.
+query IssuesForProfile($login: String!) {
+  issuesForProfile(login: $login) {
+    ...ContributeIssueFields
+  }
+}

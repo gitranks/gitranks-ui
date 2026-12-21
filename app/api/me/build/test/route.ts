@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { buildTestOf, loadBuildTest } from '@/lib/build/test.data';
 import { shownTestOf } from '@/lib/build/test-code.data';
 
@@ -11,7 +11,7 @@ import { shownTestOf } from '@/lib/build/test-code.data';
  * not open to them, and on any failure. Never kept: every answer changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   const query = req.nextUrl.searchParams;
   const test = buildTestOf({ project: query.get('project'), kind: query.get('kind'), language: query.get('language') });
   if (!viewer || !test) return buildReadResponse('test', null);

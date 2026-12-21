@@ -2,6 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { signedOut } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DailyRefreshResult, DailyRefreshStatus } from '@/types/daily-refresh.types';
@@ -11,7 +12,7 @@ import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
 export const GET = auth(async function GET(req: AuthRequest) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   const response = await signedFetch('/daily-refresh/status', {}, 'client', githubLogin);
@@ -26,7 +27,7 @@ export const GET = auth(async function GET(req: AuthRequest) {
 export const POST = auth(async function POST(req: AuthRequest) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   const body = await req.json().catch(() => null);

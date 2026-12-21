@@ -11,7 +11,7 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: 
 vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 
 const { StartPageScreen, RESTART_HINT } = await import('./start-page-screen');
-const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect');
+const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
 const { fixAttemptOf, START_REF, startConnection, startViewOf, startViews } = await import(
   '@/lib/workspace/start/__fixtures__/start-page'
 );

@@ -1,13 +1,15 @@
 // Contribute and Learn share one workspace. What both sides use lives in `lib/workspace/` and `components/workspace/`;
-// what one side alone uses lives in its own folders. The player and question code Learn, Build, Interviews and Skills
-// share is `lib/course-kit/` and `components/course-kit/`: site-wide, it imports no product. This check keeps the sides
-// from importing each other:
+// what one side alone uses lives in its own folders. The player and question code Learn, Build and Interviews share
+// is `lib/course-kit/` and `components/course-kit/`, which import no product. This check keeps the sides from importing
+// each other:
 //
 // | Folder                                  | May import (besides the site-wide modules, which every folder may)      |
 // | --------------------------------------- | ----------------------------------------------------------------------- |
 // | lib/course-kit/ (site-wide: any folder  | itself                                                                  |
 // |   may import it)                        |                                                                         |
-// | components/course-kit/ (site-wide too)  | itself, lib/course-kit/                                                 |
+// | components/course-kit/ (any folder that | itself, lib/course-kit/                                                 |
+// |   may import components/workspace/ may  |                                                                         |
+// |   import it)                            |                                                                         |
 // | lib/workspace/                          | itself                                                                  |
 // | lib/contribute/, lib/learn/             | itself, lib/workspace/                                                  |
 // | components/workspace/                   | itself, lib/workspace/; its pull-request/ folder also lib/learn/        |
@@ -147,6 +149,7 @@ const MAY_IMPORT = {
     'components/learn',
     'lib/learn',
     'lib/build',
+    'components/course-kit',
     'components/workspace',
     'components/workspace/pull-request',
     'lib/workspace',
@@ -154,13 +157,13 @@ const MAY_IMPORT = {
   'lib/contribute': ['lib/contribute', 'lib/workspace'],
   'lib/learn': ['lib/learn', 'lib/workspace'],
   'lib/build': ['lib/build', 'lib/workspace'],
-  'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/workspace', 'lib/workspace'],
+  'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The doors into Build on Learn's and Contribute's pages: the one part of Build those pages may import. It fetches
   // the rest of Build's code with `import()` only for a signed-in person.
   'components/build/doors-gate': ['components/build/doors-gate', 'components/build', 'lib/workspace'],
-  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/workspace', 'lib/workspace'],
+  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/interviews': ['lib/interviews', 'lib/workspace'],
-  'components/interviews': ['components/interviews', 'lib/interviews', 'components/workspace', 'lib/workspace'],
+  'components/interviews': ['components/interviews', 'lib/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The parts of Interviews on Learn's pages: the one folder of Interviews Learn's components import, and the one of
   // Interviews that reads Learn's types (`TYPES_ONLY`).
   'components/interviews/learn-gate': [
@@ -169,10 +172,11 @@ const MAY_IMPORT = {
     'lib/interviews',
     'lib/workspace',
   ],
-  'app/interviews': ['app/interviews', 'lib/interviews', 'components/interviews', 'components/workspace', 'lib/workspace'],
+  'app/interviews': ['app/interviews', 'lib/interviews', 'components/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/auth': ['lib/auth', 'lib/workspace'],
-  'components/workspace': ['components/workspace', 'components/workspace/pull-request', 'components/build/doors-gate', 'lib/workspace'],
+  'components/workspace': ['components/course-kit', 'components/workspace', 'components/workspace/pull-request', 'components/build/doors-gate', 'lib/workspace'],
   'components/workspace/pull-request': [
+    'components/course-kit',
     'components/workspace',
     'components/workspace/pull-request',
     'lib/workspace',
@@ -180,6 +184,7 @@ const MAY_IMPORT = {
   ],
   'components/contribute': [
     'components/contribute',
+    'components/course-kit',
     'components/workspace',
     'components/workspace/pull-request',
     'lib/contribute',
@@ -189,6 +194,7 @@ const MAY_IMPORT = {
     'components/learn',
     'components/build/doors-gate',
     'components/interviews/learn-gate',
+    'components/course-kit',
     'components/workspace',
     'components/workspace/pull-request',
     'lib/learn',
@@ -209,7 +215,7 @@ const MAY_NOT_IMPORT = {
 };
 
 /** The site-wide folders whose own imports are checked: any folder may import them. */
-const SITE_WIDE = new Set(['lib/auth', 'lib/course-kit', 'components/course-kit']);
+const SITE_WIDE = new Set(['lib/auth', 'lib/course-kit']);
 
 /** The folders of Skills, which read Learn but never change a learner's data. */
 const SKILLS_ZONES = new Set(['lib/skills', 'components/skills', 'app/skills']);

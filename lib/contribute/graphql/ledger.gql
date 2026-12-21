@@ -1,0 +1,73 @@
+# Whether the ledger is public: the proxy's question, no viewer needed.
+query ContributeLedgerOpen {
+  contributeLedgerOpen
+}
+
+fragment LedgerLatest on ContributeLedgerLatest {
+  repo
+  at
+}
+
+query ContributeLedger {
+  contributeLedger {
+    totals {
+      opened
+      merged
+      closed
+      open
+      mergeRate
+      repos
+      people
+      oldestOpenAt
+      latestMerged {
+        ...LedgerLatest
+      }
+      latestClosed {
+        ...LedgerLatest
+      }
+    }
+    weeks {
+      weekStart
+      merged
+      closed
+      open
+    }
+    repos {
+      repo
+      opened
+      merged
+      closed
+      open
+      takesNewPrs
+      latestOpenedAt
+    }
+    recent {
+      repo
+      number
+      url
+      title
+      state
+      openedAt
+      endedAt
+    }
+    saidNo {
+      total
+      optedOut
+      hostileClose
+      closedNoAi
+      aiPolicy
+      outsidePrsClosed
+      paused
+      inPool
+    }
+    readAt
+    preview {
+      prs
+      merged
+      peopleBesides
+      goalPrs
+      goalMerged
+      goalPeopleBesides
+    }
+  }
+}

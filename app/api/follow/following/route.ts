@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server';
 
-import { followBodyOf, followCallerOf, followFailure, followJson, followRefusalOf } from '@/lib/follow/follow-route';
+import { noStoreJson } from '@/lib/api/respond';
+import { followBodyOf, followCallerOf, followFailure, followRefusalOf } from '@/lib/follow/follow-route';
 import { followingPressOf, pressSessionSettings } from '@/lib/follow/following-session';
 
 /**
@@ -18,5 +19,5 @@ export async function POST(req: NextRequest) {
   const caller = await followCallerOf(req);
   if (!caller.githubLogin) return followFailure('sign_in');
   const state = await pressSessionSettings(caller, press);
-  return state ? followJson(state) : followFailure('not_found');
+  return state ? noStoreJson(state) : followFailure('not_found');
 }

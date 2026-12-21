@@ -105,19 +105,31 @@ const SETTINGS_FIELDS = ['settings', 'contributeSettings', 'setContributeSetting
 /** The mutations that send settings, where an `autopilot` field or a `QUEUED` pace would go. */
 const SETTINGS_WRITES = ['setContributeSettings', 'connectClaudeKey'];
 
-/** The field names a selection set asks for directly, inline fragments included. */
-function fieldsOf(selections: SelectionSetNode | undefined): string[] {
-  return (selections?.selections ?? []).flatMap((selection) =>
-    selection.kind === Kind.FIELD
-      ? [selection.name.value]
-      : selection.kind === Kind.INLINE_FRAGMENT
-        ? fieldsOf(selection.selectionSet)
-        : [],
+type Fragments = Map<string, SelectionSetNode>;
+
+/** Every fragment of these documents, by name: a spread names one that may live in another file. */
+const fragmentsOf = (all: DocumentNode[]): Fragments =>
+  new Map(
+    all.flatMap((document) =>
+      document.definitions.flatMap((node) =>
+        node.kind === Kind.FRAGMENT_DEFINITION ? [[node.name.value, node.selectionSet] as const] : [],
+      ),
+    ),
   );
+
+/** The field names a selection set asks for directly, the ones of its fragments included. */
+function fieldsOf(selections: SelectionSetNode | undefined, fragments: Fragments): string[] {
+  return (selections?.selections ?? []).flatMap((selection) => {
+    if (selection.kind === Kind.FIELD) return [selection.name.value];
+    if (selection.kind === Kind.INLINE_FRAGMENT) return fieldsOf(selection.selectionSet, fragments);
+    const spread = fragments.get(selection.name.value);
+    if (!spread) throw new Error(`no fragment ${selection.name.value}`);
+    return fieldsOf(spread, fragments);
+  });
 }
 
 /** What a document still asks for or sends of the removed fields, as `<where>: <what>` lines. */
-function removedIn(where: string, document: DocumentNode): string[] {
+function removedIn(where: string, document: DocumentNode, fragments = fragmentsOf([document])): string[] {
   const found: string[] = [];
   const named = (name: string) => REMOVED_OPERATIONS.some((removed) => removed.toLowerCase() === name.toLowerCase());
   visit(document, {
@@ -127,7 +139,7 @@ function removedIn(where: string, document: DocumentNode): string[] {
     Field(node) {
       const name = node.name.value;
       if (named(name)) found.push(`${where}: field ${name}`);
-      const fields = fieldsOf(node.selectionSet);
+      const fields = fieldsOf(node.selectionSet, fragments);
       if (name === 'contributor') {
         for (const field of ['paused', 'pausedByYou']) {
           if (fields.includes(field)) found.push(`${where}: contributor { ${field} }`);
@@ -161,12 +173,13 @@ describe('the fields the API removes after this', () => {
     'reads every document the pages send, wherever it is built',
     async () => {
       const all = await documents();
-      const from = (path: string) => all.some(({ where }) => where.startsWith(`${path} `));
-      // Documents files, and documents built elsewhere and not exported, are among them: an empty scan cannot pass.
-      expect(from('lib/workspace/contribute.documents.ts')).toBe(true);
-      expect(from('lib/contribute/contribute-tab.documents.ts')).toBe(true);
+      const from = (path: string) => all.some(({ where }) => where === path || where.startsWith(`${path} `));
+      // The `.gql` files of both kinds, documents files, and documents built elsewhere are among them: an empty scan
+      // cannot pass.
+      expect(from('graphql/page-repo.gql')).toBe(true);
+      expect(from('lib/workspace/graphql/overview.gql')).toBe(true);
+      expect(from('lib/learn/lesson-page.documents.ts')).toBe(true);
       expect(from('lib/learn/learn-bar.data.ts')).toBe(true);
-      expect(all.some(({ where }) => where === 'lib/contribute/agent-page.ts ContributeAgentPage')).toBe(true);
       // Every file that builds documents gave at least one.
       for (const path of buildersOf()) {
         if (path.endsWith('reject-not-allowed-graphql-operations.ts')) continue; // parses what it is sent, at call time
@@ -177,7 +190,9 @@ describe('the fields the API removes after this', () => {
   );
 
   it('asks for no pause or resume, no paused or pausedByYou on contributor, no autopilot setting, no Learn record', async () => {
-    const found = (await documents()).flatMap(({ where, document }) => removedIn(where, document));
+    const all = await documents();
+    const fragments = fragmentsOf(all.map(({ document }) => document));
+    const found = all.flatMap(({ where, document }) => removedIn(where, document, fragments));
     expect(found).toEqual([]);
   });
 
@@ -190,7 +205,10 @@ describe('the fields the API removes after this', () => {
         mutation W { setContributeSettings(settings: { autopilot: true, pace: QUEUED }) { autopilot } }
         mutation K { connectClaudeKey(input: { limits: { pace: QUEUED } }) { result } }
         query LearnRecord { learnRecord(login: "a") { lessons } }
-        query P { learnPublicProgress(login: "a") { total } }`),
+        query P { learnPublicProgress(login: "a") { total } }
+        query F { contributeSettings { ...F1 } }
+        fragment F1 on ContributeSettings { pace ...F2 }
+        fragment F2 on ContributeSettings { autopilot }`),
     );
     expect(caught).toEqual([
       'probe: operation ContributePaused',
@@ -207,6 +225,7 @@ describe('the fields the API removes after this', () => {
       'probe: operation LearnRecord',
       'probe: field learnRecord',
       'probe: field learnPublicProgress',
+      'probe: contributeSettings { autopilot }',
     ]);
     const clean = `query Q { contribute { contributor { status settings { pace } } } }
       mutation W($settings: ContributeSettingsInput!) { setContributeSettings(settings: $settings) { pace } }

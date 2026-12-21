@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnLevel } from '@/lib/learn/course.data';
 import { checkFirstOf, courseNotStartedOf } from '@/lib/learn/course-boxes';
 import { loadLearnCourseMine } from '@/lib/learn/lesson-page.data';
@@ -18,7 +17,7 @@ import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { slug } = (await params) as { slug: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const askCheck = req.nextUrl.searchParams.get(CHECK_FIRST_QUERY) === '1';
   const [course, mainLanguage] = viewer
     ? await Promise.all([loadLearnCourseMine(slug, viewer), askCheck ? loadLearnMainLanguage(viewer) : null])
@@ -27,5 +26,5 @@ export const GET = auth(async function GET(req: AuthRequest, { params }) {
     askCheck && viewer && course && courseNotStartedOf(course)
       ? checkFirstOf(course, await loadLearnLevel(viewer))
       : false;
-  return NextResponse.json({ course, checkFirst, mainLanguage }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ course, checkFirst, mainLanguage });
 });

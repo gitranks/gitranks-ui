@@ -1,0 +1,106 @@
+# The proof a review bot asks for, and what the viewer does with it: each action answers its id and new state, and the
+# page reads the rest again.
+# An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
+
+query ContributeAttemptProof($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    proof {
+      prHeadSha
+      ask {
+        bot
+        title
+        detail
+        at
+        headSha
+        reReview
+      }
+      session {
+        id
+        state
+        agent {
+          name
+          model
+        }
+        leaseUntil
+        round
+        startedAt
+        stateAt
+        checkError
+        result {
+          outcome
+          summary
+          section {
+            heading
+            markdown
+          }
+          reply
+          note
+          redactions
+          headSha
+          files {
+            slot
+            name
+            caption
+            bytes
+            width
+            height
+          }
+        }
+        post {
+          step
+          commitSha
+          bodyAt
+          commentUrl
+          error
+        }
+        sendBack {
+          note
+        }
+        endedReason
+      }
+    }
+  }
+}
+
+# What a press on a proof answers: the session and its new state.
+fragment ProofMoved on ContributeProofSession {
+  id
+  state
+}
+
+mutation ApproveContributeProof($id: ID!, $checked: Boolean!) {
+  approveContributeProof(id: $id, checked: $checked) {
+    ...ProofMoved
+  }
+}
+
+mutation SendBackContributeProof($id: ID!, $note: String!) {
+  sendBackContributeProof(id: $id, note: $note) {
+    ...ProofMoved
+  }
+}
+
+mutation DiscardContributeProof($id: ID!) {
+  discardContributeProof(id: $id) {
+    ...ProofMoved
+  }
+}
+
+mutation TakeBackContributeProof($id: ID!) {
+  takeBackContributeProof(id: $id) {
+    ...ProofMoved
+  }
+}
+
+mutation PostContributeProofReply($id: ID!, $text: String!) {
+  postContributeProofReply(id: $id, text: $text) {
+    ...ProofMoved
+  }
+}
+
+mutation RetryContributeProof($id: ID!) {
+  retryContributeProof(id: $id) {
+    ...ProofMoved
+  }
+}

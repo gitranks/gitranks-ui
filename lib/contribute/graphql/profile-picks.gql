@@ -1,0 +1,31 @@
+# The block on the signed-in owner's own profile, each issue with its masked form; null for anyone else.
+query OwnProfilePicksMasked($login: String!) {
+  ownProfilePicks(login: $login) {
+    contributor
+    items {
+      repo
+      number
+      url
+      title
+      labels
+      language
+      kind
+      size
+      why
+      testCommand
+      fit
+      repoLanguage {
+        name
+        color
+      }
+      masked {
+        ...MaskedIssueFields
+      }
+    }
+    stats {
+      screenedRepos
+      issuesRead
+      readyIssues
+    }
+  }
+}

@@ -1,17 +1,15 @@
 import 'server-only';
 
-import { parse } from 'graphql';
-
+import * as startFlowGql from './graphql/start-flow.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { ContributeLanguage } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
 import type DocumentNode from '@/types/typed-document-node';
 
-/** The signed-in viewer's languages from their GitRanks profile, as the pool names them: strongest first, at most 3. */
-export const ContributeFlowLanguagesDocument = parse(
-  'query ContributeFlowLanguages { contributeProfileLanguages }',
-) as DocumentNode<{ contributeProfileLanguages: ContributeLanguage[] | null }>;
+export const ContributeFlowLanguagesDocument = startFlowGql.ContributeFlowLanguagesDocument as unknown as DocumentNode<{
+  contributeProfileLanguages: ContributeLanguage[] | null;
+}>;
 
 /**
  * The profile's languages, for the second step's line of languages and the dialog's start when nothing is saved: read

@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { loadBuildHome } from '@/lib/build/home.data';
 
 /**
@@ -9,6 +9,6 @@ import { loadBuildHome } from '@/lib/build/home.data';
  * failure. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   return buildReadResponse('home', viewer ? await loadBuildHome(viewer) : null);
 });

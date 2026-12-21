@@ -2,20 +2,18 @@ import type { ReactNode } from 'react';
 
 import { Header } from '@/components/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
+import { DaysBoxView } from '@/components/learn/my-progress/days-box';
+import { HistoryFailed, HistoryList, HistoryPending } from '@/components/learn/my-progress/history';
+import { LessonsBoxView } from '@/components/learn/my-progress/lessons-box';
 import { type MyProgressHistory, ProgressBody } from '@/components/learn/my-progress/my-progress-live';
+import { MY_PROGRESS_MAIN_CLASS } from '@/components/learn/my-progress/progress-frame';
 import {
-  DaysBoxView,
-  HistoryFailed,
-  HistoryList,
-  HistoryPending,
-  LessonsBoxView,
-  MY_PROGRESS_MAIN_CLASS,
   ProgressEmpty,
   ProgressFailed,
   ProgressPending,
   ProgressVisitor,
-  ViewHead,
-} from '@/components/learn/my-progress/my-progress-parts';
+} from '@/components/learn/my-progress/progress-messages';
+import { ViewHead } from '@/components/learn/my-progress/view-head';
 import {
   historyEarlier,
   historyFirst,
@@ -44,7 +42,13 @@ const noop = () => {};
 
 /** The sources that draw My progress, for the boards that show it. */
 export const MY_PROGRESS_SOURCES = [
-  'components/learn/my-progress/my-progress-parts.tsx',
+  'components/learn/my-progress/progress-frame.tsx',
+  'components/learn/my-progress/lessons-box.tsx',
+  'components/learn/my-progress/days-box.tsx',
+  'components/learn/my-progress/view-head.tsx',
+  'components/learn/my-progress/my-courses.tsx',
+  'components/learn/my-progress/history.tsx',
+  'components/learn/my-progress/progress-messages.tsx',
   'components/learn/my-progress/my-progress-live.tsx',
   'lib/learn/my-progress.ts',
   'app/(learn)/learn/progress/page.tsx',

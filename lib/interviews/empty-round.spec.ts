@@ -8,7 +8,7 @@ import {
   NO_LESSONS_OF_ITS_OWN,
   type RoundOfPlan,
 } from './empty-round';
-import type { InterviewItem } from './types';
+import type { InterviewItem } from './plan-page';
 
 const graphs: InterviewItem = {
   type: 'lessons',
@@ -19,7 +19,7 @@ const graphs: InterviewItem = {
   first: 'what-a-graph-is',
 };
 
-const round = (number: number, kind: string, title: string, items: InterviewItem[] = []): RoundOfPlan => ({
+const round = (number: number, kind: RoundOfPlan['kind'], title: string, items: InterviewItem[] = []): RoundOfPlan => ({
   number,
   kind,
   title,
@@ -105,10 +105,9 @@ describe('a round with no item of its own', () => {
     );
   });
 
-  it('says nothing for a round with items, and matches no round of no kind', () => {
-    const rounds = [round(1, '', 'Phone screen', [graphs]), round(2, '', 'Onsite')];
+  it('says nothing for a round with items', () => {
+    const rounds = [round(1, 'live_coding', 'Phone screen', [graphs])];
     expect(emptyRoundNoteOf(rounds, rounds[0])).toBeNull();
-    expect(textOf(rounds, rounds[1])).toBe(NO_LESSONS_OF_ITS_OWN);
   });
 
   it('names a round by its number alone with no title, and its title on one line', () => {

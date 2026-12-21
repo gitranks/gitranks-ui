@@ -1,41 +1,70 @@
-# Who holds the places of attempts at a time, and the limit.
+# A run that holds one place of the attempts at a time; `agentName` is the own agent's ("Claude Code"), if known.
+fragment ContributePlaceHolderFields on ContributePlaceHolder {
+  id
+  # `owner/name`.
+  repo
+  number
+  # Whose agent it is: `HOSTED`, GitRanks' hosted agent; `OWN`, the viewer's own agent over MCP.
+  agent
+  agentName
+}
+
+# Every place of the attempts at a time, both agents' together: who holds each (runs first, then hosted Starts in
+# line), the limit that holds, and the most the setting takes.
 fragment ContributePlacesFields on ContributePlaces {
   holders {
-    id
-    repo
-    number
-    agent
-    agentName
+    ...ContributePlaceHolderFields
   }
   limit
   most
 }
 
+# The viewer's newest live attempt on the issue, Fix or Learn: not ended or released.
 fragment StartPageAttemptFields on StartPageAttempt {
   id
   mode
   state
 }
 
+# An issue as the lists show it: the Start page's card and Learn's issues.
+fragment StartIssueRowFields on LearnIssue {
+  issueId
+  url
+  # `owner/name`.
+  repo
+  number
+  title
+  # The repository's GitHub language, as GitHub names it ("TypeScript").
+  language
+  # `S`, `M`, or null.
+  size
+  # One line on why it was picked.
+  why
+}
+
 # The Start page's answer for an issue.
 fragment StartPageIssueFields on StartPageIssue {
   repo
   number
+  # Null with `UNAVAILABLE`, or when GitHub's title could not be read: the page shows `owner/repo#n`.
   issue {
-    issueId
-    url
-    repo
-    number
-    title
-    language
-    size
-    why
+    ...StartIssueRowFields
   }
+  # Why it can't be started now: the first check that refuses it, in the API's order.
+  # `YOURS`: the viewer's own live attempt on it; the page goes on to its pull request's page (in lesson mode, a Fix
+  # attempt is worded). `OWN_IN_PROGRESS`: lesson mode, and another lesson of the viewer's own is in progress.
+  # `ACCOUNT_PAUSED`: GitRanks holds the account. `LIMIT_REACHED`: no room for a new claim (`limit` names which).
+  # `DAILY_LIMIT`: the day's claims are taken. `UNAVAILABLE`: not an issue this viewer can start here; the answer says
+  # nothing more. `TAKEN`: someone else's agent took it. `CLOSED`: closed on GitHub meanwhile. `REPO_UNAVAILABLE`: the
+  # project can't take a pull request from us right now.
   refusal
+  # With `LIMIT_REACHED`: `attempts_at_a_time` or `open_prs_at_a_time`.
   limit
+  # With `LIMIT_REACHED` at `attempts_at_a_time`: who holds every place, of both agents; null when not read.
   places {
     ...ContributePlacesFields
   }
+  # With `YOURS`.
   attempt {
     ...StartPageAttemptFields
   }
@@ -66,14 +95,18 @@ query StartPageAttempt($repo: String!, $number: Int!) {
   }
 }
 
+fragment StartPageCurrentFields on MyLearnAttempt {
+  attemptId
+  repo
+  issueNumber
+  title
+}
+
 # The viewer's own lesson in progress, for the link of `OWN_IN_PROGRESS`.
 query StartPageCurrent {
   myLearnAttempts {
     current {
-      attemptId
-      repo
-      issueNumber
-      title
+      ...StartPageCurrentFields
     }
   }
 }
@@ -87,13 +120,7 @@ query StartPageLimits {
         openPrsAtATime
       }
       limits {
-        level
-        reason
-        attemptsAtATime
-        openPrsAtATime
-        openPrsEffective
-        openPrsOverride
-        claimsPerDay
+        ...ContributeLimitsFields
       }
       scheduleCounts {
         prBound
@@ -105,23 +132,10 @@ query StartPageLimits {
 # Start one issue on the hosted agent now: the run it started, the viewer's run already on it, or why not.
 mutation StartContributeIssue($issueId: ID!) {
   startContributeIssue(issueId: $issueId) {
-    attempt {
-      id
-      repo
-      number
-      state
-    }
-    started
-    refusal
-    value
-    holder {
-      id
-      repo
-      number
-    }
+    ...IssueStartFields
+    # With `AGENT_BUSY`: who holds every place, of both agents; null when not read.
     places {
       ...ContributePlacesFields
     }
-    until
   }
 }

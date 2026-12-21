@@ -8,6 +8,8 @@ import { RoundLine, RoundLineAfterRow, RoundLineRow } from './round-line';
 import { INTERVIEWS_COLUMN } from '@/components/interviews/column';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { BasisChip } from '@/components/interviews/sources/basis-chip';
+import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
+import type { InterviewPlanCardFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import {
   INTERVIEWS_ABOUT_PATH,
   interviewCompanyPath,
@@ -25,9 +27,9 @@ import {
   roundSizeOf,
   thinWordsOf,
 } from '@/lib/interviews/plan';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import { roundLineOf } from '@/lib/interviews/round-line';
 import { dayWordsOf } from '@/lib/interviews/sources';
-import type { InterviewPlanCard, InterviewPlanMine, InterviewPlanPage } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -88,7 +90,7 @@ function PlanHead({ plan }: { plan: InterviewPlanPage }) {
 }
 
 /** The rounds on one line, then what happens after the interviews. */
-function PlanRounds({ plan, mine }: { plan: InterviewPlanPage; mine: InterviewPlanMine | null }) {
+function PlanRounds({ plan, mine }: { plan: InterviewPlanPage; mine: InterviewPlanMineFieldsFragment | null }) {
   if (!plan.rounds.length) return null;
   const after = plan.after.filter((fact) => fact.name.trim());
   const marks = roundLineOf(plan.rounds, mine, { after: after.length > 0 });
@@ -144,7 +146,7 @@ function PlanRounds({ plan, mine }: { plan: InterviewPlanPage; mine: InterviewPl
 
 /** "Software engineer · N1": a plan of the company as a row, with how many rounds it has. */
 function OtherPlans({ plan }: { plan: InterviewPlanPage }) {
-  const others = plan.others.filter((other: InterviewPlanCard) => other.slug !== plan.slug);
+  const others = plan.others.filter((other: InterviewPlanCardFieldsFragment) => other.slug !== plan.slug);
   if (!others.length) return null;
   return (
     <section data-plan-others aria-labelledby="others-title" className="flex flex-col gap-4">
@@ -215,7 +217,7 @@ function PlanFoot({ plan }: { plan: InterviewPlanPage }) {
 export type PlanViewProps = Omit<PlanBoxProps, 'box' | 'marks'> & {
   box: PlanBoxState;
   /** The person's read of the plan; none for a visitor, and until it comes. */
-  mine: InterviewPlanMine | null;
+  mine: InterviewPlanMineFieldsFragment | null;
   /** A browser with a session is reading the person's side: the box and the rounds stay hidden in their place. */
   reading?: boolean;
   /** Back from signing in, the plan is starting: the box and the rounds stay hidden in their place. */

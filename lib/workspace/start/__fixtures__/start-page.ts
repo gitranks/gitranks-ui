@@ -1,11 +1,8 @@
+import type { LearnStartConnection, StartPageIssue, StartPageIssueView, StartPageView } from '../start-page.types';
 import type {
-  LearnStartConnection,
-  StartIssueRow,
-  StartPageAttempt,
-  StartPageIssue,
-  StartPageIssueView,
-  StartPageView,
-} from '../start-page.types';
+  StartIssueRowFieldsFragment,
+  StartPageAttemptFieldsFragment,
+} from '@/lib/workspace/graphql/start-page.generated';
 
 /** The issue the Start page's fixtures are for. */
 export const START_REPO = 'driftwood-js/driftwood';
@@ -13,7 +10,7 @@ export const START_NUMBER = 934;
 export const START_REF = { repo: START_REPO, issue: START_NUMBER };
 export const START_PATH = `/my/start/${START_REPO}/${START_NUMBER}`;
 
-export const startIssue: StartIssueRow = {
+export const startIssue: StartIssueRowFieldsFragment = {
   issueId: 'I_kwDOdrift934',
   url: `https://github.com/${START_REPO}/issues/${START_NUMBER}`,
   repo: START_REPO,
@@ -45,14 +42,16 @@ export const startViewOf = (
 });
 
 /** The viewer's own attempt on the issue, taken as a regular fix. */
-export const fixAttemptOf = (state: StartPageAttempt['state'] = 'RUNNING'): StartPageAttempt => ({
+export const fixAttemptOf = (
+  state: StartPageAttemptFieldsFragment['state'] = 'RUNNING',
+): StartPageAttemptFieldsFragment => ({
   id: 'A_9',
   mode: 'FIX',
   state,
 });
 
 /** The viewer's own attempt on the issue, taken as a lesson. */
-export const lessonAttempt: StartPageAttempt = { id: 'A_7', mode: 'LEARN', state: 'RUNNING' };
+export const lessonAttempt: StartPageAttemptFieldsFragment = { id: 'A_7', mode: 'LEARN', state: 'RUNNING' };
 
 export const startViews = {
   open: startViewOf(),

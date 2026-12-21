@@ -2,15 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createLiveFeed, FILL_READS_MAX, LIVE_EXIT_AFTER_MS, LIVE_LEAVE_MS, type LiveFeedOptions } from './live-issues';
 import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
-import type { ContributeIssue, ContributeIssuePage, ContributeIssueStatus } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
+import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { skipOutcomeOf } from '@/lib/workspace/issue-row';
 
-type StatusRead = ContributeActionResult<ContributeIssueStatus[] | null>;
+type StatusRead = ContributeActionResult<ContributeIssueStatusFieldsFragment[] | null>;
 
 const ISSUES: ContributeIssue[] = [1, 2, 3, 4].map((n) => issue({ issueId: `I_${n}`, number: n, rank: n }));
-const taken = (issueId: string): ContributeIssueStatus => ({ issueId, status: 'TAKEN', attemptId: null });
-const yours = (issueId: string, attemptId: string): ContributeIssueStatus => ({
+const taken = (issueId: string): ContributeIssueStatusFieldsFragment => ({ issueId, status: 'TAKEN', attemptId: null });
+const yours = (issueId: string, attemptId: string): ContributeIssueStatusFieldsFragment => ({
   issueId,
   status: 'CLAIMED_BY_YOU',
   attemptId,
@@ -58,6 +59,13 @@ describe('a live list of issues', () => {
     expect(ids(feed)).toEqual(['I_1', 'I_3', 'I_4']);
     expect(feed.getSnapshot().total).toBe(41);
     expect(listener).toHaveBeenCalled();
+  });
+
+  it("keeps an issue the user's own look holds: it is still theirs to start", async () => {
+    const feed = feedOf();
+    feed.apply([{ issueId: 'I_1', status: 'LOOKING', attemptId: null }]);
+    await vi.advanceTimersByTimeAsync(LIVE_EXIT_AFTER_MS + LIVE_LEAVE_MS);
+    expect(rowOf(feed, 'I_1')).toMatchObject({ status: 'AVAILABLE', leaving: false });
   });
 
   it('drops a taken issue with no fold under reduced motion', async () => {

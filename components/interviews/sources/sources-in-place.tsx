@@ -6,8 +6,8 @@ import { useId, useState } from 'react';
 import type { WrongReport } from './report-send';
 import { SourceList } from './source-list';
 import { WrongForm, WrongLink } from './wrong-form';
+import type { InterviewSourceFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { readOnOf, sourcesWordsOf } from '@/lib/interviews/sources';
-import type { InterviewSource } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /**
@@ -23,7 +23,7 @@ export function SourcesInPlace({
   placeholder,
   after,
 }: Readonly<{
-  sources: readonly InterviewSource[];
+  sources: readonly InterviewSourceFieldsFragment[];
   /** The company's name, as the sources' lines say it ("Northwind's own page"). */
   company: string;
   report: WrongReport;

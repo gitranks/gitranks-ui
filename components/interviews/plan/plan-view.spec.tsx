@@ -41,8 +41,8 @@ const {
   tallgrassStarted,
 } = await import('@/lib/interviews/__fixtures__/mine');
 const { seniorJumped, seniorStartedToday } = await import('@/lib/interviews/__fixtures__/plan-mine');
-type Mine = import('@/lib/interviews/types').InterviewPlanMine;
-type Plan = import('@/lib/interviews/types').InterviewPlanPage;
+type Mine = import('@/lib/interviews/graphql/mine.generated').InterviewPlanMineFieldsFragment;
+type Plan = import('@/lib/interviews/plan-page').InterviewPlanPage;
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

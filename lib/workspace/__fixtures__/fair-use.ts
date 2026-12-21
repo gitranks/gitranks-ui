@@ -1,9 +1,9 @@
 import { contributor, limits, views } from './contribute-views';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import type {
-  ContributeFairUseNotice,
-  ContributeFairUseNotices,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+  ContributeFairUseNoticeFieldsFragment,
+  ContributeFairUseNoticesFieldsFragment,
+} from '@/lib/workspace/graphql/fair-use.generated';
 
 /** The messages as the API words them, filled: a made-up pull request on a made-up repository. */
 const PR = { name: 'acme/widgets#412', url: 'https://github.com/acme/widgets/pull/412' };
@@ -18,7 +18,9 @@ const VIEWING_1 =
   'You have looked at 140 issues on GitRanks and opened 1 pull requests through it. Is something in the way? Do you need help?';
 
 /** A message of each kind the pages draw; the first step's, with its choices, unless `patch` says otherwise. */
-export const fairUseNotice = (patch: Partial<ContributeFairUseNotice> = {}): ContributeFairUseNotice => ({
+export const fairUseNotice = (
+  patch: Partial<ContributeFairUseNoticeFieldsFragment> = {},
+): ContributeFairUseNoticeFieldsFragment => ({
   id: '583231-outsidePr-1-1',
   kind: 'OUTSIDE_PR_1',
   rule: 'OUTSIDE_PR',
@@ -76,15 +78,17 @@ export const answeredNotice = fairUseNotice({
 });
 
 /** What the API answers while its switches are off: nothing to show. */
-export const noFairUse: ContributeFairUseNotices = { rulesBanner: null, notices: [], block: null };
+export const noFairUse: ContributeFairUseNoticesFieldsFragment = { rulesBanner: null, notices: [], block: null };
 
-export const rulesBanner: ContributeFairUseNotices['rulesBanner'] = {
+export const rulesBanner: ContributeFairUseNoticesFieldsFragment['rulesBanner'] = {
   text: 'We updated our Terms of service. GitRanks Contribute has a new rule. By continuing to use Contribute you agree to it.',
   linkText: 'Read the new rule',
   path: '/terms#contribute-rules',
 };
 
-export const fairUse = (patch: Partial<ContributeFairUseNotices> = {}): ContributeFairUseNotices => ({
+export const fairUse = (
+  patch: Partial<ContributeFairUseNoticesFieldsFragment> = {},
+): ContributeFairUseNoticesFieldsFragment => ({
   ...noFairUse,
   ...patch,
 });

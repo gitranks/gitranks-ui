@@ -14,6 +14,11 @@ import {
 } from '@/components/workspace/masked-issue/facts';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { cn } from '@/lib/utils';
+import type {
+  FullIssueFieldsFragment,
+  IssueLooksTodayFieldsFragment,
+  MaskedIssueFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import {
   HOLDING_NOTE,
   issuePagePath,
@@ -22,7 +27,6 @@ import {
   starsTextOf,
   TAKEN_NOTE,
 } from '@/lib/workspace/masked-issue';
-import type { FullIssue, IssueLooksToday, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**
@@ -37,10 +41,10 @@ import type { IssueOutReason } from '@/types/generated/graphql';
 export type MaskedRowState = 'masked' | 'opening' | 'taken' | 'limit' | 'holding' | 'full';
 
 export type MaskedIssueRowProps = {
-  issue: MaskedIssue;
+  issue: MaskedIssueFieldsFragment;
   state?: MaskedRowState;
   /** With `full`: the issue as the person holds it. With `named`: the issue whose project the person named. */
-  full?: FullIssue | null;
+  full?: FullIssueFieldsFragment | null;
   /**
    * A row whose project the person named (their own stack, a project they contributed to): the project and the
    * issue's chip over the line of facts, and its own title, with the row's buttons as in every other state.
@@ -49,7 +53,7 @@ export type MaskedIssueRowProps = {
   /** The lesson it uses or teaches, when there is one. */
   lesson?: MaskedIssueLesson | null;
   /** With `limit`: the day's full issues, for the note. */
-  looks?: Pick<IssueLooksToday, 'limit'> | null;
+  looks?: Pick<IssueLooksTodayFieldsFragment, 'limit'> | null;
   /** A visitor's row: no Skip; the button leads to the sign-in. */
   visitor?: boolean;
   /** The viewer's own language colours. */

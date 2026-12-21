@@ -1,4 +1,4 @@
-import type { InterviewCompanyRef, InterviewsForCourse } from '../types';
+import type { InterviewCompanyRefFieldsFragment, InterviewsForCourseFieldsFragment } from '../graphql/public.generated';
 import { northwind, tallgrass } from './companies';
 import { forNorthwindCourse } from './learn';
 
@@ -10,21 +10,21 @@ import { forNorthwindCourse } from './learn';
  */
 
 /** A made-up company of the list: "Company 3", `company-3`, with a logo on the even ones. */
-export const numberedCompany = (n: number): InterviewCompanyRef => ({
+export const numberedCompany = (n: number): InterviewCompanyRefFieldsFragment => ({
   slug: `company-${n}`,
   name: `Company ${n}`,
   logo: n % 2 === 0,
 });
 
 /** Ten companies: Northwind, Tallgrass, then Company 3 to Company 10. */
-export const tenCompanies: InterviewCompanyRef[] = [
+export const tenCompanies: InterviewCompanyRefFieldsFragment[] = [
   northwind,
   tallgrass,
   ...[3, 4, 5, 6, 7, 8, 9, 10].map(numberedCompany),
 ];
 
 /** The algorithms course: ten companies' plans use it, and five of its groups are asked. */
-export const forAlgorithmsCourse: InterviewsForCourse = {
+export const forAlgorithmsCourse: InterviewsForCourseFieldsFragment = {
   companies: tenCompanies,
   groups: [
     {
@@ -43,7 +43,10 @@ export const forAlgorithmsCourse: InterviewsForCourse = {
 };
 
 /** The same course used by one company's plans alone. */
-export const forAlgorithmsOneCompany: InterviewsForCourse = { ...forAlgorithmsCourse, companies: [tallgrass] };
+export const forAlgorithmsOneCompany: InterviewsForCourseFieldsFragment = {
+  ...forAlgorithmsCourse,
+  companies: [tallgrass],
+};
 
 /** Northwind's own course: its plans, the day its facts were checked. */
 export { forNorthwindCourse };

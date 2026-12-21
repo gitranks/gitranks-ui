@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import type { IssuesList, IssuesListPublic, IssuesRow, LearnIssueLesson, LearnIssueWhy } from './issues.types';
 import { learnLessonPath } from './learn-links';
-import type { FullIssue, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Rows                                                                                                               */
@@ -22,7 +22,7 @@ export function rowLessonOf(
 }
 
 /** A row made of a masked issue alone (a skip's next issue, when the list cannot be read again): no lesson line. */
-export const bareRowOf = (issue: MaskedIssue): IssuesRow => ({
+export const bareRowOf = (issue: MaskedIssueFieldsFragment): IssuesRow => ({
   issue,
   full: null,
   lesson: null,
@@ -61,13 +61,13 @@ const countOrNull = (value: unknown): number | null => (typeof value === 'number
 export function issuesRowOf(value: unknown): IssuesRow | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
-  const issue = raw.issue as MaskedIssue | null | undefined;
+  const issue = raw.issue as MaskedIssueFieldsFragment | null | undefined;
   if (!issue || typeof issue.id !== 'string' || typeof issue.title !== 'string') return null;
   const lesson = raw.lesson as LearnIssueLesson | null | undefined;
   const lessonOk = !!lesson && typeof lesson.slug === 'string' && typeof lesson.title === 'string';
   return {
     issue: { ...issue, hints: Array.isArray(issue.hints) ? issue.hints : [] },
-    full: (raw.full as FullIssue | null | undefined) ?? null,
+    full: (raw.full as FullIssueFieldsFragment | null | undefined) ?? null,
     lesson: lessonOk ? lesson : null,
     why: isWhy(raw.why) && lessonOk ? raw.why : 'NO_LESSON',
     learnOnly: raw.learnOnly === true,

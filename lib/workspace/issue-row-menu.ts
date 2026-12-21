@@ -1,6 +1,6 @@
 import type { ContributeActionResult } from './errors';
+import type { IssueLookedFieldsFragment, IssueLooksTodayFieldsFragment } from './graphql/issue-page.generated';
 import { BAN_TEXT } from './masked-issue';
-import type { IssueLooked, IssueLooksToday } from './masked-issue.types';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**
@@ -66,7 +66,7 @@ export function rowStartsOf(agents: ConnectedAgents): RowStartKind[] {
 const count = new Intl.NumberFormat('en-US');
 
 /** "1 of 27 left today", beside "See the full issue"; null when the day's count is not known or none is left. */
-export const seeNoteOf = (looks: Pick<IssueLooksToday, 'left'> | null): string | null =>
+export const seeNoteOf = (looks: Pick<IssueLooksTodayFieldsFragment, 'left'> | null): string | null =>
   looks && looks.left > 0 ? `1 of ${count.format(looks.left)} left today` : null;
 
 /** The words of a press made before a start that did not hold the issue. */
@@ -86,7 +86,7 @@ export type RowPressOutcome =
   | { kind: 'gone'; line: string }
   | { kind: 'line'; line: string };
 
-export function rowPressOutcomeOf(result: ContributeActionResult<IssueLooked> | null): RowPressOutcome {
+export function rowPressOutcomeOf(result: ContributeActionResult<IssueLookedFieldsFragment> | null): RowPressOutcome {
   if (!result?.ok) return { kind: 'line', line: ROW_PRESS_LINES.failed };
   switch (result.data.outcome) {
     case 'OK':

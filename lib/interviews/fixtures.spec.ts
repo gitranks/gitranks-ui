@@ -14,8 +14,9 @@ import {
 } from './__fixtures__/companies';
 import { mineFull, myHomeTwo, seniorInProgress, seniorRoundDone, tallgrassStarted } from './__fixtures__/mine';
 import { northwindSeniorPlan, tallgrassSrePlan } from './__fixtures__/plans';
+import type { InterviewFactFieldsFragment, InterviewSourceFieldsFragment } from './graphql/public.generated';
 import { isInterviewCompanySlug, isInterviewPlanSlug } from './paths';
-import type { InterviewFact, InterviewPlanPage, InterviewSource } from './types';
+import type { InterviewPlanPage } from './plan-page';
 
 /* The fixtures the pages are built and tested on agree with each other and with the rules, as the API's answers do. */
 
@@ -24,7 +25,7 @@ const lessonsOf = (plan: InterviewPlanPage) =>
     .flatMap((round) => round.items)
     .reduce((sum, item) => sum + (item.type === 'lessons' ? item.lessons : 0), 0);
 
-const idsOf = (sources: readonly InterviewSource[]) => new Set(sources.map((source) => source.id));
+const idsOf = (sources: readonly InterviewSourceFieldsFragment[]) => new Set(sources.map((source) => source.id));
 
 const factsOf = (plan: InterviewPlanPage): { sources: string[] }[] => [
   ...plan.rounds,
@@ -65,7 +66,11 @@ describe("Interviews' fixtures", () => {
     }
     for (const page of [northwindPage, tallgrassPage]) {
       const ids = idsOf(page.sources);
-      const facts: InterviewFact[] = [...page.process, ...page.values, ...(page.timeline ? [page.timeline] : [])];
+      const facts: InterviewFactFieldsFragment[] = [
+        ...page.process,
+        ...page.values,
+        ...(page.timeline ? [page.timeline] : []),
+      ];
       for (const fact of facts) for (const id of fact.sources) expect(ids.has(id)).toBe(true);
       expect(page.official.every((source) => source.kind === 'official')).toBe(true);
     }

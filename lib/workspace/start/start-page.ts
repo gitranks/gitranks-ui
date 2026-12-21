@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
-import type { LearnStartConnection, StartMode, StartPageAttempt, StartPageIssueView } from './start-page.types';
+import type { LearnStartConnection, StartMode, StartPageIssueView } from './start-page.types';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
+import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS_WITH_VS_CODE, type McpClient } from '@/lib/workspace/mcp/clients';
 import { isSignedInAgent } from '@/lib/workspace/oauth-consent';
 import { PICK_ISSUE_PATHS, pullRequestPath } from '@/lib/workspace/paths';
@@ -180,15 +181,18 @@ export const isOpenPrsLimit = (limit: string | null | undefined): boolean =>
 
 /** Steps 2 and 3 show with no refusal, and with `YOURS` (lesson mode words its Fix attempt in step 3). */
 export const startStepsOpen = ({ start }: Pick<StartPageIssueView, 'start'>) =>
-  start.refusal === null || start.refusal === 'YOURS';
+  !start.refusal || start.refusal === 'YOURS';
 
 /**
  * What the page does with the viewer's attempt on the issue: open its pull request's page (`open`; a lesson's shows its
  * lesson), or, in lesson mode, stay and word a Fix attempt (`fix`). Null: no attempt.
  */
-export type StartClaim = { kind: 'open' | 'fix'; attempt: StartPageAttempt };
+export type StartClaim = { kind: 'open' | 'fix'; attempt: StartPageAttemptFieldsFragment };
 
-export function startClaimOf(attempt: StartPageAttempt | null | undefined, mode: StartMode): StartClaim | null {
+export function startClaimOf(
+  attempt: StartPageAttemptFieldsFragment | null | undefined,
+  mode: StartMode,
+): StartClaim | null {
   if (!attempt) return null;
   if (mode === 'lesson' && attempt.mode === 'FIX') return { kind: 'fix', attempt };
   return { kind: 'open', attempt };
@@ -207,5 +211,5 @@ export const startPullRequestPathOf = (
   view?: Pick<StartPageIssueView, 'start'> | null,
 ): Route => {
   const read = view?.start.issue;
-  return pullRequestPath({ repo: read && read.number === ref.issue ? read.repo : ref.repo, issue: ref.issue });
+  return pullRequestPath({ repo: read?.repo && read.number === ref.issue ? read.repo : ref.repo, issue: ref.issue });
 };

@@ -11,7 +11,7 @@ import { RoundsGlance } from './rounds-glance';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import type { NextScreen, NextThing } from '@/lib/interviews/next';
-import type { InterviewPlanPage } from '@/lib/interviews/types';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 
 /** Controls that take Enter themselves: Enter on one of them is theirs, not the screen's. */
 const TAKES_ENTER = 'a, button, input, textarea, select, summary, [role="dialog"], [contenteditable="true"]';

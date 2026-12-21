@@ -10,8 +10,8 @@ import {
 } from '@/components/workspace/masked-issue/facts';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { cn } from '@/lib/utils';
+import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import { clockOf, starsTextOf } from '@/lib/workspace/masked-issue';
-import type { FullIssue, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /**
  * Where a step of the issue page stands: the page's main step now (`main`), one that comes after it (`later`), or done
@@ -68,8 +68,8 @@ export function ReadStep({
   quiet = false,
   readLine,
 }: {
-  masked: MaskedIssue | null;
-  full: FullIssue;
+  masked: MaskedIssueFieldsFragment | null;
+  full: FullIssueFieldsFragment;
   lesson: MaskedIssueLesson | null;
   colors?: Readonly<Record<string, string>>;
   /** When the issue was opened on GitHub from this page; null: not yet. */

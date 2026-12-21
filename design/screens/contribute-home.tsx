@@ -22,8 +22,9 @@ import {
   warningNotice,
 } from '@/lib/workspace/__fixtures__/fair-use';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { ContributeFairUseNotice, ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeFairUseNoticeFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 
 /** A key and a live token the agent has called with: both ways connected. */
 const both: ContributeView = {
@@ -88,7 +89,7 @@ const DAY = homeRead({
 const DAY_ACTIVITY = activityOf(ownRun);
 
 /** A message's answer page, as the workspace's layout frames it. */
-const answerPage = (notice: ContributeFairUseNotice) =>
+const answerPage = (notice: ContributeFairUseNoticeFieldsFragment) =>
   frame(
     <main className="mx-auto flex w-full max-w-3xl flex-col px-4 pt-8 pb-16">
       <FairUseAnswerScreen notice={notice} byEmail />

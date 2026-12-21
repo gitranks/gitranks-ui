@@ -64,7 +64,7 @@ const IssuesScreen = ({
 const { FeedbackForm } = await import('@/components/contribute/feedback-dialog');
 const { Dialog } = await import('@/components/ui/dialog');
 const { ContributeIssuesMaskedDocument, IssuesForProfileDocument } = await import(
-  '@/lib/workspace/contribute.documents'
+  '@/lib/workspace/graphql/issues.generated'
 );
 const { NOW, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { fullReposSet, resolve, smallReposSet, stackSet } = await import('@/lib/workspace/__fixtures__/contribute-sets');
@@ -462,12 +462,15 @@ describe('the Issues page while the stack is worked out', () => {
 
   it("reads each issue's tier with the feed itself, and only there", () => {
     const feed = print(ContributeIssuesMaskedDocument);
-    expect(feed).toMatch(/items \{[^}]*\btier\b/);
+    expect(feed).toMatch(/items \{\s*\.\.\.ContributeFeedIssueFields\s/);
+    expect(feed).toMatch(/fragment ContributeFeedIssueFields on ContributeIssue \{[^}]*\btier\b/);
     expect(print(IssuesForProfileDocument)).not.toContain('tier');
   });
 
   it("reads each issue's page id with the feed, for named rows as for masked ones", () => {
-    expect(print(ContributeIssuesMaskedDocument)).toMatch(/items \{[^}]*\bmaskId\b/);
+    expect(print(ContributeIssuesMaskedDocument)).toMatch(
+      /fragment ContributeFeedIssueFields on ContributeIssue \{[^}]*\bmaskId\b/,
+    );
   });
 });
 

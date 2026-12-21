@@ -19,6 +19,11 @@ import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/fact
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
 import { MaskedListFoot } from '@/components/workspace/masked-issue/why-hidden';
 import { cn } from '@/lib/utils';
+import type {
+  FullIssueFieldsFragment,
+  IssueLooksTodayFieldsFragment,
+  MaskedIssueFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import { clearHeldMark, type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
 import { skipOutcomeOf } from '@/lib/workspace/issue-row';
 import { HIDDEN_SKIP_REASONS, SKIPPED_ROW_LINE, seeNoteOf } from '@/lib/workspace/issue-row-menu';
@@ -31,7 +36,6 @@ import {
   NO_MASKED_READS,
 } from '@/lib/workspace/masked-issue';
 import { lookAtIssue, signInToSeeIssue, skipIssueOut, skipMaskedIssue } from '@/lib/workspace/masked-issue.actions';
-import type { FullIssue, IssueLooksToday, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /** What a list's status line says when a press or a skip did not go through, or the issue left. */
@@ -48,12 +52,12 @@ type MaskedListApi = {
   pageView: string | null;
   visitor: boolean;
   colors?: Readonly<Record<string, string>>;
-  looks: IssueLooksToday | null;
+  looks: IssueLooksTodayFieldsFragment | null;
   /** No full issue left today, or the access is closed: every row's button is dimmed. */
   limited: boolean;
   /** The access is closed: the rows say nothing of the day's limit. */
   closed: boolean;
-  onLimit: (looks: IssueLooksToday | null) => void;
+  onLimit: (looks: IssueLooksTodayFieldsFragment | null) => void;
   onClosed: () => void;
   say: (text: string) => void;
   /** The mask ids on the screen now, for a skip to leave out of the next one. */
@@ -153,10 +157,10 @@ export function MaskedList({
 }
 
 export type MaskedListRowProps = {
-  issue: MaskedIssue;
+  issue: MaskedIssueFieldsFragment;
   lesson?: MaskedIssueLesson | null;
   /** A row whose project the person named: the issue in full, shown over the row's facts. */
-  full?: FullIssue | null;
+  full?: FullIssueFieldsFragment | null;
   /**
    * The row leaves the list: after "Show the next one", or when the issue is no longer open. The list drops its item;
    * without it the row removes itself.
@@ -166,7 +170,7 @@ export type MaskedListRowProps = {
    * A skip answered the next issue: the list puts it in the row's place (Learn's lists, the profile). Without it, or
    * with no next issue, the row says it is skipped.
    */
-  onReplace?: (next: MaskedIssue) => void;
+  onReplace?: (next: MaskedIssueFieldsFragment) => void;
   /**
    * Contribute's row: the title opens the issue's page and the "⋯" is its one control (See the full issue, and Skip
    * with its reasons), a skip acting at once and saying so in the row's place.

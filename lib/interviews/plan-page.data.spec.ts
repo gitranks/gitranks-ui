@@ -21,9 +21,9 @@ const { loadInterviewPlanMine, startInterviewPlan, stopInterviewPlan } = await i
 const { loadInterviewPlanAddress } = await import('./plan-address.data');
 const { interviewPlanMetadata, INTERVIEW_PLAN_MISSING_METADATA } = await import('./plan-seo');
 const { InterviewPlanMineDocument, StartInterviewPlanDocument, StopInterviewPlanDocument } = await import(
-  './mine.documents'
+  './graphql/mine.generated'
 );
-const { InterviewAddressDocument } = await import('./interviews.documents');
+const { InterviewAddressDocument } = await import('./graphql/interviews.generated');
 const { seniorInProgress, seniorStopped } = await import('./__fixtures__/mine');
 const { northwindSeniorPlan } = await import('./__fixtures__/plans');
 

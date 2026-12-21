@@ -1,6 +1,9 @@
 import type { Route } from 'next';
 
-import type { PlaceHolder, Places } from './issue-start';
+import type {
+  ContributePlaceHolderFieldsFragment,
+  ContributePlacesFieldsFragment,
+} from './graphql/start-page.generated';
 import { pullRequestByAttemptPath, WORKSPACE_ANCHORS, WORKSPACE_PATHS } from './paths';
 
 /**
@@ -22,10 +25,10 @@ export type PlacesWords = {
   runs: { href: Route; label: string };
 };
 
-type Group = { who: string; holders: PlaceHolder[] };
+type Group = { who: string; holders: ContributePlaceHolderFieldsFragment[] };
 
 /** The holders by agent, in their order: the hosted agent's runs, and each own agent's by its name. */
-function groupsOf(holders: PlaceHolder[], hosted: string): Group[] {
+function groupsOf(holders: ContributePlaceHolderFieldsFragment[], hosted: string): Group[] {
   const groups = new Map<string, Group>();
   for (const holder of holders) {
     const who = holder.agent === 'HOSTED' ? hosted : (holder.agentName ?? 'your own agent');
@@ -39,14 +42,14 @@ function groupsOf(holders: PlaceHolder[], hosted: string): Group[] {
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "acme/widgets#7", "acme/widgets#7 and kite/router#88", each linking its run. */
-function refsOf(holders: PlaceHolder[]): PlacesPart[] {
+function refsOf(holders: ContributePlaceHolderFieldsFragment[]): PlacesPart[] {
   return holders.flatMap((holder, index) => [
     ...(index === 0 ? [] : [index === holders.length - 1 ? ' and ' : ', ']),
     { label: `${holder.repo}#${holder.number}`, href: pullRequestByAttemptPath(holder.id) },
   ]);
 }
 
-function runsOf(holders: PlaceHolder[]): PlacesWords['runs'] {
+function runsOf(holders: ContributePlaceHolderFieldsFragment[]): PlacesWords['runs'] {
   if (holders.length === 1) return { href: pullRequestByAttemptPath(holders[0].id), label: 'See the run' };
   const hostedOnly = holders.every((holder) => holder.agent === 'HOSTED');
   return { href: hostedOnly ? WORKSPACE_PATHS.agentRuns : WORKSPACE_PATHS.pullRequests, label: 'See the runs' };
@@ -63,7 +66,7 @@ const limitText = (limit: number) =>
  * is one more than the places held, which can outnumber the limit (a setting lowered under the runs going); none past
  * the most the setting takes.
  */
-export function placesWordsOf(places: Places | null | undefined): PlacesWords | null {
+export function placesWordsOf(places: ContributePlacesFieldsFragment | null | undefined): PlacesWords | null {
   if (!places?.holders.length) return null;
   const { holders, limit, most } = places;
   const next = Math.max(limit, holders.length) + 1;
@@ -92,7 +95,9 @@ export const placesTextOf = (parts: PlacesPart[]): string =>
  * A row's words for its refused hosted Start: who holds the places and the limit, with one link, to allow one more
  * place in Settings or, at the most, to the runs.
  */
-export function placesRowOf(places: Places | null | undefined): { text: string; action: PlacesWords['runs'] } | null {
+export function placesRowOf(
+  places: ContributePlacesFieldsFragment | null | undefined,
+): { text: string; action: PlacesWords['runs'] } | null {
   const words = placesWordsOf(places);
   if (!words || !places) return null;
   if (words.allow === null)

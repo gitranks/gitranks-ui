@@ -7,12 +7,12 @@ import { MINE_MAIN_CLASS, MineBody, MineHead, MineMessage, MinePending } from '.
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { InterviewsMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { interviewsMineOf, mineViewOf } from '@/lib/interviews/mine';
 import { INTERVIEWS_MINE_MINE_PATH, INTERVIEWS_MINE_PATH } from '@/lib/interviews/paths';
-import type { InterviewsMine } from '@/lib/interviews/types';
 
 /** The person's plans from their route; null on any failure (Interviews not open to them, or an API that does not know it). */
-export async function readInterviewsMine(): Promise<InterviewsMine | null> {
+export async function readInterviewsMine(): Promise<InterviewsMineFieldsFragment | null> {
   try {
     const res = await fetch(INTERVIEWS_MINE_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;
@@ -27,7 +27,7 @@ type Page =
   | { kind: 'visitor' }
   | { kind: 'ended' }
   | { kind: 'failed' }
-  | { kind: 'ready'; mine: InterviewsMine; now: Date };
+  | { kind: 'ready'; mine: InterviewsMineFieldsFragment; now: Date };
 
 const BUTTON_CLASS = 'font-semibold max-sm:min-h-11';
 

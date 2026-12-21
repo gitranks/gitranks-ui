@@ -9,8 +9,8 @@ import {
 } from './__fixtures__/mine';
 import { seniorJumped, seniorStartedToday } from './__fixtures__/plan-mine';
 import { northwindSeniorPlan, tallgrassSrePlan } from './__fixtures__/plans';
+import type { InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
 import { roundLineOf, roundPointOf } from './round-line';
-import type { InterviewPlanMine } from './types';
 
 const senior = northwindSeniorPlan.rounds;
 const points = (marks: ReturnType<typeof roundLineOf>) => marks.map((mark) => mark.point);
@@ -96,7 +96,7 @@ describe('the line of rounds', () => {
 
   it('runs through a round with no item of its own once the person is past it, and never ticks it', () => {
     const rounds = tallgrassSrePlan.rounds;
-    const past: InterviewPlanMine = {
+    const past: InterviewPlanMineFieldsFragment = {
       ...tallgrassStarted,
       here: 3,
       rounds: tallgrassStarted.rounds.map((round) =>

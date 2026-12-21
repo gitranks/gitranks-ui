@@ -9,6 +9,7 @@ import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
 import { changesPollRunning } from '@/lib/workspace/changes-bus';
 import { type ContributeErrorCode, contributeErrorMessage } from '@/lib/workspace/errors';
+import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
 import type { PlacesWords } from '@/lib/workspace/places-words';
@@ -20,7 +21,7 @@ import {
   startYoursOf,
 } from '@/lib/workspace/start/start-page';
 import { readStartPageAttempt, readStartPageIssue } from '@/lib/workspace/start/start-page.actions';
-import type { StartMode, StartPageAttempt, StartPageView } from '@/lib/workspace/start/start-page.types';
+import type { StartMode, StartPageView } from '@/lib/workspace/start/start-page.types';
 import { startShownWait } from '@/lib/workspace/start/start-watch';
 import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
 
@@ -104,7 +105,7 @@ function LiveStartPage({
   const { repo, issue: number } = issueRef;
   const [issue, setIssue] = useState(initial.issue);
   const [connection, setConnection] = useState(initial.connection);
-  const [fix, setFix] = useState<StartPageAttempt | null>(() => {
+  const [fix, setFix] = useState<StartPageAttemptFieldsFragment | null>(() => {
     const yours = startYoursOf(initial.issue, mode);
     return yours?.kind === 'fix' ? yours.attempt : null;
   });
@@ -133,7 +134,7 @@ function LiveStartPage({
 
   /** The viewer's attempt on the issue: its pull request's page, or (lesson mode, a Fix attempt) the words for it. */
   const onAttempt = useCallback(
-    (attempt: StartPageAttempt | null) => {
+    (attempt: StartPageAttemptFieldsFragment | null) => {
       const claim = startClaimOf(attempt, mode);
       if (claim?.kind === 'open') {
         if (gone.current) return;
@@ -157,7 +158,7 @@ function LiveStartPage({
         if (result?.ok) {
           setIssue(result.data);
           issueRead.current = result.data;
-          onAttempt(result.data.start.refusal === 'YOURS' ? result.data.start.attempt : null);
+          onAttempt(result.data.start.refusal === 'YOURS' ? (result.data.start.attempt ?? null) : null);
         }
         setTimedOut(false);
         setRound((count) => count + 1);
@@ -214,7 +215,7 @@ function LiveStartPage({
   useChanges(['ATTEMPTS'], () => void askAttempt(), waits);
   // A refusal the viewer's own attempts clear (a run ends, a lesson is done, a pull request closes): asked again on each
   // change of their attempts, and the steps come back once it no longer holds.
-  useChanges(['ATTEMPTS'], askIssue, clearsByItself(issue.start.refusal));
+  useChanges(['ATTEMPTS'], askIssue, clearsByItself(issue.start.refusal ?? null));
   // biome-ignore lint/correctness/useExhaustiveDependencies: `round` starts a new wait after each ask of the issue.
   useEffect(() => {
     if (!waits) return;

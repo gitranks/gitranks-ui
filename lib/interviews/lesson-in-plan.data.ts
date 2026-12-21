@@ -1,19 +1,10 @@
 import 'server-only';
 
-import * as mineGql from './graphql/mine.generated';
-import { doc } from './interviews.documents';
+import { CourseStartedDocument, LessonHeldDocument } from './graphql/mine.generated';
 import { type LessonInPlan, type LessonPlace, lessonInPlanOf, type PlanAddress } from './lesson-in-plan';
 import { loadInterviewPlan } from './plan.data';
 import { loadInterviewPlanMine } from './plan-mine.data';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-
-export const LessonHeldDocument = doc<{ learnLessonMine: { held: boolean } | null }, { slug: string }>(
-  mineGql.LessonHeldDocument,
-);
-
-export const CourseStartedDocument = doc<{ learnCourseMine: { started: boolean } | null }, { slug: string }>(
-  mineGql.CourseStartedDocument,
-);
 
 /**
  * Whether the lesson is not repeated for the person inside the plan: held already, or new in a course they have not

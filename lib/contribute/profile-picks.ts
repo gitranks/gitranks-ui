@@ -1,4 +1,4 @@
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 /**
  * Contribute on the signed-in owner's own profile (owner-approved design 2026-11-12): before they connect, ready issues
@@ -29,7 +29,7 @@ export type ProfilePick = {
   fit: 'contributed' | 'language' | 'listed' | string;
   repoLanguage: { name: string; color: string } | null;
   /** The issue with its details hidden; null for one the person named, absent from an API that does not send it. */
-  masked?: MaskedIssue | null;
+  masked?: MaskedIssueFieldsFragment | null;
 };
 
 /** `GET /api/me/contribute/profile-block?login=`: what the owner's own profile shows them. */
@@ -48,7 +48,7 @@ export type OwnerIssue = {
   language: { name: string; color: string | null } | null;
   why: string | null;
   /** The issue with its details hidden: the row shows it masked, with "See the full issue". */
-  masked?: MaskedIssue | null;
+  masked?: MaskedIssueFieldsFragment | null;
 };
 
 export const OWN_PROFILE_BLOCK_PATH = '/api/me/contribute/profile-block';

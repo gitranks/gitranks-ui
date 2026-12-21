@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 
 import { INTERVIEWS_OPEN_TO_EVERYONE } from './interviews-parts';
 import { interviewPlanMarkdownPath, interviewPlanPath } from './paths';
+import type { InterviewPlanPage } from './plan-page';
 import { planCardTitleOf, planCardUrlOf } from './share-card';
 import { withInterviewsPreview } from './share-seo';
-import type { InterviewPlanPage } from './types';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
 /** Never indexed while Interviews is not open to everyone. */

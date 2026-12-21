@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { InterviewPlanPageFieldsFragment } from './graphql/public.generated';
+
 const { graphqlDirect, cacheLife, cacheTag, everyone } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
   cacheLife: vi.fn(),
@@ -89,6 +91,22 @@ describe('the public reads, cached for everyone and never throwing', () => {
     expect(await loadInterviewPlan('northwind', 'next')).toBeNull();
     expect(await loadInterviewPlan('about', 'sre')).toBeNull();
     expect(graphqlDirect).not.toHaveBeenCalled();
+  });
+
+  it("reads a plan's items as the API answers them, one object with the fields of both kinds", async () => {
+    const interviewPlan: InterviewPlanPageFieldsFragment = {
+      ...northwindSeniorPlan,
+      rounds: northwindSeniorPlan.rounds.map((round) => ({
+        ...round,
+        items: round.items.map((item) =>
+          item.type === 'lessons'
+            ? { ...item, project: null, steps: null }
+            : { ...item, course: null, group: null, lessons: null, first: null },
+        ),
+      })),
+    };
+    graphqlDirect.mockResolvedValueOnce({ interviewPlan });
+    expect(await loadInterviewPlan('northwind', 'senior-software-engineer')).toEqual(northwindSeniorPlan);
   });
 
   it('keeps what Learn shows of Interviews for hours when it holds something, and an empty answer for minutes', async () => {

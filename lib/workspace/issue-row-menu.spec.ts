@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { IssueLookedFieldsFragment } from './graphql/issue-page.generated';
 import {
   FULL_SKIP_REASONS,
   HIDDEN_SKIP_REASONS,
@@ -15,9 +16,8 @@ import {
   seeNoteOf,
 } from './issue-row-menu';
 import { BAN_TEXT } from './masked-issue';
-import type { IssueLooked } from './masked-issue.types';
 
-const looked = (outcome: IssueLooked['outcome'], until: string | null = null) =>
+const looked = (outcome: IssueLookedFieldsFragment['outcome'], until: string | null = null) =>
   ({ ok: true, data: { outcome, page: until ? { until } : null } }) as never;
 
 describe("a row's Starts", () => {

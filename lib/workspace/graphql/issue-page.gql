@@ -1,26 +1,64 @@
-# A masked issue's fields, as every read that lists open issues asks them.
+fragment IssueHintFields on IssueHint {
+  # A good sign a masked issue shows; never a warning.
+  kind
+  # With `MERGED_HERE`: how many fixes.
+  count
+}
+
+# A masked issue's fields, as every read that lists open issues asks them. A masked issue carries nothing that names
+# its issue: no project, number, link or GitHub id, and a rewritten title.
 fragment MaskedIssueFields on MaskedIssue {
+  # The mask id: public, and the id of the page of one issue.
   id
+  # The title rewritten without the project, its files, numbers or people.
   title
+  # The repository's GitHub language, e.g. "TypeScript".
   language
   size
+  # The issue's kind: bug, feature, docs, tests, refactor, performance.
   kind
+  # The project's rank tier, 1 (Stardust) to 7 (Supernova); null when it has none.
   projectTier
+  # `owner/name`, only on a page about that one project.
   project
+  # Up to two good signs.
   hints {
-    # A good sign a masked issue shows; never a warning.
-    kind
-    count
+    ...IssueHintFields
   }
 }
 
+# The full issues the viewer may see today, and what the limit is made of.
 fragment IssueLooksTodayFields on IssueLooksToday {
+  # Full issues a day.
   limit
+  # Left today, until 00:00 UTC.
   left
+  # The GitRanks tier, 1 Rookie to 7 Legend; null when not ranked.
   tier
+  # The tier's part of the limit.
   base
+  # Pull requests merged through GitRanks.
   merged
+  # A fair-use warning holds the limit down.
   warned
+}
+
+# The issue in full, for the viewer who holds it.
+fragment FullIssueFields on FullIssue {
+  # The mask id.
+  id
+  # `owner/name`.
+  repo
+  number
+  # The issue's page on GitHub.
+  url
+  # The issue's title, as GitHub has it.
+  title
+  labels
+  # The project's stars.
+  stars
+  # The project asks for an agreement to be signed; null: not known.
+  agreementToSign
 }
 
 fragment IssuePageFields on IssuePage {
@@ -31,25 +69,25 @@ fragment IssuePageFields on IssuePage {
   masked {
     ...MaskedIssueFields
   }
+  # The issue in full: while the viewer holds it (`FULL`), once they were shown it (`SEEN`, `STARTED`), and with
+  # `TAKEN`, `LEFT_POOL` and `NOT_AVAILABLE` when it was shown to them before.
   full {
-    id
-    repo
-    number
-    url
-    title
-    labels
-    stars
-    agreementToSign
+    ...FullIssueFields
   }
+  # With `FULL`: when the hold ends.
   until
+  # Another issue the viewer holds now: seeing this one gives it back.
   holding {
     id
     until
   }
   # Why an issue is not for the viewer. An issue shown in full: `TAKEN`, `FIXED`, `NOT_MY_PROJECT`, `TOO_HARD`,
   # `UNCLEAR`, `WRONG_MATCH`, `NOT_INTERESTING`. An issue never shown in full: `TOO_HARD`, `NOT_INTERESTING`.
+  # After a skip or a give-back: the reasons saved so far.
   reasons
+  # After a skip or a give-back: the note saved.
   note
+  # With `STARTED`: the address of the work on it.
   startPath
   looks {
     ...IssueLooksTodayFields
@@ -79,22 +117,32 @@ mutation SkipMaskedIssue($id: ID!, $surface: IssueSurface!, $reason: IssueOutRea
 }
 
 # The numbers of a night, the same for everyone.
+fragment IssueNumbersFields on IssueNumbers {
+  # Open issues the rules and models have read.
+  read
+  # Of them, the ones kept now.
+  kept
+  at
+}
+
 query IssueNumbers {
   issueNumbers {
-    read
-    kept
-    at
+    ...IssueNumbersFields
+  }
+}
+
+fragment IssueLookedFields on IssueLooked {
+  # What a press of "See the full issue" did.
+  outcome
+  page {
+    ...IssuePageFields
   }
 }
 
 # "See the full issue": holds it for the viewer and answers the page, or why not.
 mutation LookAtIssue($id: ID!, $surface: IssueSurface!, $channel: IssueLookChannel) {
   lookAtIssue(id: $id, surface: $surface, channel: $channel) {
-    # What a press of "See the full issue" did.
-    outcome
-    page {
-      ...IssuePageFields
-    }
+    ...IssueLookedFields
   }
 }
 
@@ -127,24 +175,36 @@ mutation ExtendIssueLook($id: ID!) {
   }
 }
 
+fragment IssueStartFields on ContributeIssueStart {
+  # The run: the one this call started, or the viewer's live one on the issue (then `started` is false).
+  attempt {
+    id
+    # `owner/name`.
+    repo
+    number
+    state
+  }
+  started
+  # The first check that refuses it, in the API's order. `SETUP_UNFINISHED`: the person has not gone through the
+  # onboarding the fix needs.
+  refusal
+  # With `LIMIT_REACHED` and `AGENT_BUSY`: the limit.
+  value
+  # With `AGENT_BUSY`, when one run holds every place: that run.
+  holder {
+    id
+    # `owner/name`.
+    repo
+    number
+  }
+  # With `KEY_WAITING`, `BUDGET`, `DAILY_LIMIT`, `PLATFORM_FULL`: when to try again (ISO); null: not known.
+  until
+}
+
 # Starts the held issue on the hosted agent, by its mask id.
 mutation StartMaskedIssue($maskId: ID!) {
   startContributeIssue(maskId: $maskId) {
-    attempt {
-      id
-      repo
-      number
-      state
-    }
-    started
-    refusal
-    value
-    holder {
-      id
-      repo
-      number
-    }
-    until
+    ...IssueStartFields
   }
 }
 

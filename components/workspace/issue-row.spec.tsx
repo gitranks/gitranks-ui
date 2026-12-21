@@ -19,7 +19,7 @@ const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 import type { IssueRowProps } from './issue-row';
-import type { IssueStart } from '@/lib/workspace/issue-start';
+import type { IssueStart } from '@/lib/workspace/start-refusals';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

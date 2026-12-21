@@ -16,9 +16,10 @@ import { createLiveFeed, type LiveFeed, type LiveRow } from '@/lib/contribute/li
 import { type OpenedIssueKey, withoutOpenedKey } from '@/lib/contribute/start-flow';
 import { cn } from '@/lib/utils';
 import { onContributeChanges } from '@/lib/workspace/changes-bus';
-import type { ContributeIssue, ContributeIssuesFilter } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuesFilter } from '@/types/generated/graphql';
 
-type LivePage = { items: ContributeIssue[]; total: number; next: string | null };
+type LivePage = { items: ContributeIssue[]; total: number; next?: string | null };
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -1,4 +1,4 @@
-import type { InterviewItem, InterviewRound } from './types';
+import type { InterviewItem, InterviewRound } from './plan-page';
 
 /*
  * What a round with no item of its own says. A plan gives each lesson group and project once, in the first round that
@@ -25,11 +25,11 @@ export type EmptyRoundNote =
 
 /**
  * The earlier round of the same kind that holds items, the first one, for a round with no item; null for a round with
- * items of its own, a round whose kind no earlier round with items shares, and a round of no kind. Never the round
- * itself, never a later round.
+ * items of its own, and a round whose kind no earlier round with items shares. Never the round itself, never a later
+ * round.
  */
 export function earlierRoundOf<T extends RoundOfPlan>(rounds: readonly T[], round: RoundOfPlan): T | null {
-  if (round.items.length || !round.kind?.trim()) return null;
+  if (round.items.length) return null;
   return rounds.find((one) => one.number < round.number && one.kind === round.kind && one.items.length > 0) ?? null;
 }
 

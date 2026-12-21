@@ -15,7 +15,7 @@ query CourseStarted($slug: String!) {
   }
 }
 
-# One of the person's plans as a row.
+# One of the person's plans as a row: where they stand, the rounds as marks and the next thing.
 fragment InterviewPlanRowFields on InterviewPlanRow {
   plan {
     ...InterviewPlanCardFields
@@ -39,28 +39,52 @@ fragment InterviewPlanRowFields on InterviewPlanRow {
   }
 }
 
+# Every plan of the person but the stopped ones.
+fragment InterviewsMineFields on InterviewsMine {
+  inProgress {
+    ...InterviewPlanRowFields
+  }
+  finished {
+    ...InterviewPlanRowFields
+  }
+}
+
 # My interviews: the plans in progress, then the finished ones.
 query InterviewsMine {
   interviewsMine {
-    inProgress {
-      ...InterviewPlanRowFields
-    }
-    finished {
-      ...InterviewPlanRowFields
-    }
+    ...InterviewsMineFields
+  }
+}
+
+# The plans in progress alone.
+fragment InterviewsMyHomeFields on InterviewsMyHome {
+  plans {
+    ...InterviewPlanRowFields
   }
 }
 
 # The person's plans in progress, the one worked on last first: Interviews home, a company's page, Learn home.
 query InterviewsMyHome {
   interviewsMyHome {
-    plans {
-      ...InterviewPlanRowFields
-    }
+    ...InterviewsMyHomeFields
   }
 }
 
-# One plan for the person.
+# One item for the person: lessons done of all, the next one's slug, and each lesson in order (the strip's squares).
+fragment InterviewItemMineFields on InterviewItemMine {
+  key
+  done
+  of
+  next
+  lessons {
+    slug
+    done
+  }
+}
+
+# One plan for the person. `here`: the round "You are here" points to. `learnedBefore`: the plan's lessons learned before
+# it was started. `next`: the keys of the round and the item to go on with. `reviewDue`: a lesson of the plan is due in
+# Learn's review. `justDone`: the number of the round just finished. A round's state is `none` with no item of its own.
 fragment InterviewPlanMineFields on InterviewPlanMine {
   state
   startedAt
@@ -73,14 +97,7 @@ fragment InterviewPlanMineFields on InterviewPlanMine {
     number
     state
     items {
-      key
-      done
-      of
-      next
-      lessons {
-        slug
-        done
-      }
+      ...InterviewItemMineFields
     }
   }
   next {
@@ -99,17 +116,22 @@ query InterviewPlanMine($company: String!, $plan: String!) {
   }
 }
 
+# What was just done, and the person's plan now.
+fragment InterviewNextFields on InterviewNext {
+  done {
+    kind
+    name
+    lessons
+  }
+  mine {
+    ...InterviewPlanMineFields
+  }
+}
+
 # The connecting screen, after one part (`after`: the part's key).
 query InterviewNext($company: String!, $plan: String!, $after: String!) {
   interviewNext(company: $company, plan: $plan, after: $after) {
-    done {
-      kind
-      name
-      lessons
-    }
-    mine {
-      ...InterviewPlanMineFields
-    }
+    ...InterviewNextFields
   }
 }
 

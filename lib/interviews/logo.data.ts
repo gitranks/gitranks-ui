@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { InterviewLogoDocument } from './interviews.documents';
+import { InterviewLogoDocument } from './graphql/interviews.generated';
 import { type InterviewLogoFileSize, interviewCompanyTag, isInterviewCompanySlug } from './paths';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -21,7 +21,7 @@ export async function loadInterviewLogo(company: string, size: InterviewLogoFile
     cacheLife('hours');
     return null;
   }
-  let logo: string | null = null;
+  let logo: string | null | undefined;
   try {
     ({ interviewLogo: logo } = await graphqlDirect(InterviewLogoDocument, { company, size }, { source: 'ssr' }));
   } catch {

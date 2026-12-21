@@ -8,17 +8,18 @@ import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
 import { FairUseBanners } from '@/components/workspace/fair-use-banners';
 import { HEADING } from '@/components/workspace/primitives';
 import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';
-import type { ContributeFairUseNotices, ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
 import { fairUseAnswerPathOf } from '@/lib/workspace/fair-use';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeFairUseNoticesFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
+import type { IssueLooksTodayFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
 import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { looksShortLineOf, looksTipOf, type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
-import type { IssueLooksToday } from '@/lib/workspace/masked-issue.types';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const LINK = 'font-semibold text-link hover:underline';
@@ -37,7 +38,7 @@ export type ContributeTabData = {
   set?: ContributeSetFieldsFragment | null;
   counts?: Pick<ContributeScheduleCountsFieldsFragment, 'prBound'>;
   /** What the top shows about fair use; null or left out when the API answers nothing. */
-  fairUse?: ContributeFairUseNotices | null;
+  fairUse?: ContributeFairUseNoticesFieldsFragment | null;
   /** For masked rows: the day's full issues, the numbers of a night. */
   masked?: MaskedListReads;
   now: Date;
@@ -63,7 +64,7 @@ export function pickedLineOf(computedAt: string | null | undefined, now: Date): 
 }
 
 /** "12 of 30 full issues left today." with its tip: how the day's limit is worked out. None left: no line. */
-function LooksShortLine({ looks }: { looks: IssueLooksToday }) {
+function LooksShortLine({ looks }: { looks: IssueLooksTodayFieldsFragment }) {
   const line = looksShortLineOf(looks);
   if (!line) return null;
   return (

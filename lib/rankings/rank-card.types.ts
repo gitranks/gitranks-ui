@@ -1,4 +1,4 @@
-import type { StarsNotCountedTotal } from '@/components/star-count/star-count';
+import type { StarsNotCountedTotal } from '@/lib/stars-check';
 
 export type RankCardTier = { tier: number; level: number };
 

@@ -3,10 +3,10 @@
 import type { Metadata } from 'next';
 import { cacheTag } from 'next/cache';
 
-import { ARCHIVE_UNAVAILABLE } from './archive';
 import { fetchUnsungHeroes } from './archive-read';
 import { UnsungHeroesScreen } from './components/unsung-heroes-screen';
 import { archiveJsonLdOf, archiveMetadataOf } from './seo';
+import { ARCHIVE_UNAVAILABLE } from '@/lib/unsung-hero/archive';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
 
 // One cached page for everyone, under the tag `unsung-hero`: every change of a hero expires it. Its metadata is its

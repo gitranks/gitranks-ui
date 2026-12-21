@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
 
-import { ProfileListItem } from '@/app/profile/[login]/components/profile-list-item';
+import { Flag } from '@/components/flag/flag';
+import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {
   ActionsContainer,
   AvatarAndNameContainer,
@@ -12,8 +13,7 @@ import {
   LeftColumnContainer,
   NameContainer,
   PageContainer,
-} from '@/app/profile/[login]/components/profile-page-backbone';
-import { Flag } from '@/components/flag/flag';
+} from '@/components/shared/profile-page-backbone';
 import { Button } from '@/components/ui/button';
 import type { PageOrgQuery } from '@/types/generated/graphql';
 import { avatarPath, orgAvatarAlt } from '@/utils/avatar-path';

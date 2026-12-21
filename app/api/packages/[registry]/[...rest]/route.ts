@@ -2,19 +2,16 @@ import { revalidateTag } from 'next/cache';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { claimExpiry, readStatus, readUpstream } from './refresh-status';
-import { parseDecodedPackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
-import type {
-  PackageRefreshResult,
-  PackageRefreshStatus,
-} from '@/app/package/[registry]/[...name]/utils/package-refresh.types';
 import { auth } from '@/auth';
-import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchPackage, fetchPackageDependents, PACKAGE_UNAVAILABLE } from '@/graphql/helpers/fetch-package';
 import { PRIVATE_NO_STORE, signedOut } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import { packageMarkdownOf, packageMarkdownPath } from '@/lib/packages/package-markdown';
+import { parseDecodedPackageParams } from '@/lib/packages/package-params';
 import { packageCacheTag } from '@/lib/packages/package-paths';
+import type { PackageRefreshResult, PackageRefreshStatus } from '@/lib/packages/package-refresh.types';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
 import { SITE_URL } from '@/lib/seo/site';
 import { signedFetch } from '@/lib/signed-fetch';

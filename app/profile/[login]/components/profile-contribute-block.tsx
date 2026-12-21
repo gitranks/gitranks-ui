@@ -8,25 +8,13 @@ import { type FC, type ReactNode, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { useStableRows } from '@/components/workspace/use-stable-rows';
+import type { OwnerIssue } from '@/lib/contribute/profile-picks';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { maskKeyOf } from '@/lib/workspace/masked-answer';
 import type { IssuePageFrom } from '@/lib/workspace/masked-issue';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import { START_AGENT_PATH } from '@/lib/workspace/paths';
-
-/** One issue as the owner's block shows it: where, what, the repository's language, and why it is a good one. */
-export type OwnerIssue = {
-  repo: string;
-  number: number;
-  url: string;
-  title: string | null;
-  /** The repository's language as GitHub names and colours it. */
-  language: { name: string; color: string | null } | null;
-  why: string | null;
-  /** The issue with its details hidden: the row shows it masked, with "See the full issue". */
-  masked?: MaskedIssue | null;
-};
 
 /** The owner before they connect (picked from the pool for their languages), or after (their own list's top). */
 export type OwnerBlockState = 'not_connected' | 'connected';

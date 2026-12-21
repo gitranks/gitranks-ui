@@ -4,13 +4,6 @@ import Link from 'next/link';
 import type { FC } from 'react';
 
 import { formatCompact, formatFull, GithubAvatar } from './landing-ui';
-import {
-  DEPENDENT_MIN_STARS,
-  downloadsMonthText,
-  PACKAGE_RANKINGS,
-  type PackageRankingDates,
-  type PackageRankingOrder,
-} from '@/app/packages/package-rankings';
 import { TABLET_SCROLL } from '@/components/nav-tabs/tabs-bar';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { buttonVariants } from '@/components/ui/button';
@@ -18,6 +11,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { FOLLOW_CARD_TITLE } from '@/lib/follow/follow-copy';
 import { dependentsReadText, downloadsNextUpdateText, monthName } from '@/lib/packages/downloads-month';
+import {
+  DEPENDENT_MIN_STARS,
+  downloadsMonthText,
+  PACKAGE_RANKINGS,
+  type PackageRankingDates,
+  type PackageRankingOrder,
+} from '@/lib/packages/package-rankings';
 import { REGISTRIES, type RegistryId, registryLabelList, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { cn } from '@/lib/utils';

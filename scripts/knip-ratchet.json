@@ -15,16 +15,6 @@
       "HOME_LEARN_STATES"
     ]
   },
-  "app/packages/package-rankings.ts": {
-    "exports": [
-      "packageRankingTitle"
-    ]
-  },
-  "app/profile/[login]/components/profile-card.tsx": {
-    "exports": [
-      "ProfileCardActions"
-    ]
-  },
   "badge/canonical-badge.ts": {
     "exports": [
       "getCanonicalBadgeTitle",
@@ -111,6 +101,11 @@
   "components/rank-chart/rank-chart.consts.tsx": {
     "exports": [
       "GAP_VALUE"
+    ]
+  },
+  "components/shared/profile-card.tsx": {
+    "exports": [
+      "ProfileCardActions"
     ]
   },
   "components/ui/alert-dialog.tsx": {
@@ -273,6 +268,11 @@
   "lib/link-token/follow-pages.ts": {
     "exports": [
       "packagesLabelOf"
+    ]
+  },
+  "lib/packages/package-rankings.ts": {
+    "exports": [
+      "packageRankingTitle"
     ]
   },
   "lib/rankings/summary-ranking.ts": {

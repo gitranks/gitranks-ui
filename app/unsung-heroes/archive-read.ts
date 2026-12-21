@@ -2,8 +2,8 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { ARCHIVE_UNAVAILABLE, type Archive, archiveOf } from './archive';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { ARCHIVE_UNAVAILABLE, type Archive, archiveOf } from '@/lib/unsung-hero/archive';
 import { UnsungHeroesDocument } from '@/lib/unsung-hero/graphql/archive.generated';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
 

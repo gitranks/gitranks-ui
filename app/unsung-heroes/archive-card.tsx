@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { ARCHIVE_LEAD, type Archive, formatCompactCount, formatFullCount } from './archive';
 import { CARD_COLORS, drawSocialCard, Figure, Frame } from '@/lib/social-card/social-card';
+import { ARCHIVE_LEAD, type Archive, formatCompactCount, formatFullCount } from '@/lib/unsung-hero/archive';
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import { heroWeekLabel } from '@/lib/unsung-hero/unsung-hero';
 

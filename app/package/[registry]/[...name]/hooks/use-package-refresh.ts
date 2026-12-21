@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { packageApiPath } from '../utils/package-params';
-import type { PackageRefreshResult, PackageRefreshStatus } from '../utils/package-refresh.types';
 import { PACKAGE_REFRESH_LABELS, PACKAGE_REFRESH_TOASTS } from '../utils/package-refresh-messages';
 import { fillTime, REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
+import { packageApiPath } from '@/lib/packages/package-params';
+import type { PackageRefreshResult, PackageRefreshStatus } from '@/lib/packages/package-refresh.types';
 import type { RegistryId } from '@/lib/packages/registries';
 import { timeLeftUntil } from '@/utils/format-time-left';
 

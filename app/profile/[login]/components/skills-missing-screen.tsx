@@ -4,8 +4,8 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
-import { LeftColumnContainer, PageContainer } from './profile-page-backbone';
 import { OwnerStrip, SkillsHeading, StripRow, useSkillsOwner } from './skills-owner';
+import { LeftColumnContainer, PageContainer } from '@/components/shared/profile-page-backbone';
 import { SkillsMissing } from '@/components/skills/skills-missing';
 import { SkillsPageView } from '@/components/skills/skills-page-view';
 import { SkillsStart } from '@/components/skills/skills-start';

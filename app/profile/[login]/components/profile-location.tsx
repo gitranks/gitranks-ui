@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react';
 
-import { ProfileListItem } from './profile-list-item';
 import { Flag } from '@/components/flag/flag';
+import { ProfileListItem } from '@/components/shared/profile-list-item';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 
 type ProfileLocationProps = {

@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
 import {

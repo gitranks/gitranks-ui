@@ -54,7 +54,7 @@ const buildReads = vi.hoisted(() => ({ loadBuildSettings: vi.fn(async (): Promis
 vi.mock('@/lib/build/settings.data', () => buildReads);
 const skillsReads = vi.hoisted(() => ({ loadSkillsMine: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock('@/lib/skills/skills.data', () => skillsReads);
-vi.mock('@/app/profile/[login]/components/skills-hidden.actions', () => ({ setSkillsHiddenAction: vi.fn() }));
+vi.mock('@/lib/profile/skills-hidden.actions', () => ({ setSkillsHiddenAction: vi.fn() }));
 
 const { SettingsScreen, SettingsView } = await import('./settings-view');
 const { KeyScreen, KeyView } = await import('@/app/(workspace)/my/agent/components/agent-pages');

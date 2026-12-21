@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { dependentsRanking, dependentsStarsRanking, downloadsRanking } from '../__fixtures__/package-rankings';
-import { PACKAGE_RANKINGS, packageRankingOf } from '../package-rankings';
 import { PackageRankingTable } from './package-ranking-table';
+import { PACKAGE_RANKINGS, packageRankingOf } from '@/lib/packages/package-rankings';
 
 vi.mock('@/components/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children, href }: { children: React.ReactNode; href: string }) => (

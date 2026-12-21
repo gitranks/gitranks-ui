@@ -1,0 +1,72 @@
+import { A, B, type LegalSection, List, P } from '@/components/legal/legal-page';
+
+export const LEARN: LegalSection = {
+  id: 'learn',
+  title: 'GitRanks Learn',
+  body: (
+    <>
+      <P>
+        GitRanks Learn is a way of working with Contribute: your agent fixes an issue and writes a short lesson on its
+        fix, you take the lesson on GitRanks, and the pull request can be approved after you pass it. This section
+        covers what it adds to <A href="#contribute">GitRanks Contribute</A>. Basis: contract (Article 6(1)(b)), to
+        provide what you ask for, unless stated otherwise.
+      </P>
+      <List>
+        <li>
+          <B>Your Learn profile</B>: your goal (a language, a project or a domain, which you name), a level per language
+          (we suggest them from the languages GitRanks ranks you in, and you correct them) and what lessons should focus
+          on. Your agent receives it with each issue, to write the lesson for you.
+        </li>
+        <li>
+          <B>Lessons</B>: what your agent sends us for a lesson (its steps, text, diagrams, code and questions), with
+          your GitHub username and id and the agent and model that wrote it. We check each lesson with AI before you see
+          it, so we send it, with the change and the issue&apos;s address, to our AI providers.
+        </li>
+        <li>
+          <B>Taking a lesson</B>: your answers, tries, how each step went, when you started and passed, how long it
+          took, your rating, and your likes, dislikes and reports on questions. We also record events as you go (steps
+          shown, questions answered, hints shown, copying a step for your agent) to see which lessons and questions work
+          and to improve them. Basis for the events: legitimate interests, in lessons that teach. Reports from two
+          people close a lesson&apos;s page until a person reads them; we are told by a notification. We may also hide a
+          lesson ourselves, for example after abuse or a legal request.
+        </li>
+        <li>
+          <B>What becomes public</B>: when GitRanks opens a lesson&apos;s pull request, the lesson becomes public under
+          your GitHub username, with the issue, the pull request, the agent that wrote it, and the goal and level it was
+          written for. So does your result: how each step went, when you passed and how long it took, and the questions
+          you were asked with their right answers, never the options you got wrong. Its form for machines also gives
+          your GitHub account id. Anyone can read them, search engines may list them, and the pull request links to its
+          public page, where your answers can be read. Your public results also count on the Skills page of your
+          GitRanks profile (lessons, the topics they cover, days active, and the Learn pull requests that were merged),
+          and in the image a link to that page shows when it is posted. You can hide your Skills page from the page
+          itself; search engines may list it once it shows 5 lessons or a merged fix. If you take someone else&apos;s
+          lesson, your result stays private unless you share it.
+        </li>
+        <li>
+          <B>Said it helped</B>: on the maintainers page, anyone signed in with GitHub can say that a pull request made
+          with Contribute or Learn helped. We store their GitHub username, id and account creation date, their role on
+          the repository (read from GitHub with their sign-in), what they picked and wrote, whether we may quote it, and
+          when they sent it. Notes from the repository&apos;s maintainers and collaborators may show their username on
+          the pull request&apos;s public page; others are counted and never named. The pull request&apos;s author can
+          hide a note from their page. Basis: legitimate interests, in showing what maintainers think of a pull request.
+        </li>
+        <li>
+          <B>Who is shown Learn</B>: to decide whether to show a signed-in person a block about Learn, we use what we
+          already know from their public work (a language they started recently, how old the account is, their tier,
+          whether their profile says they study) and whether they gave an issue back as too big. We record when you
+          close the block. Basis: legitimate interests, in telling likely learners about Learn.
+        </li>
+        <li>
+          <B>Taking a lesson down</B>: your lesson and every result on it stop being public. We keep them privately for
+          our own numbers until you delete your data.
+        </li>
+        <li>
+          <B>Deleting it</B>: <B>Delete all data</B> in Settings and removing your data from GitRanks also delete your
+          Learn profile, the lessons you wrote with every result, event and report on them (other people&apos;s results
+          on them included), your own results, answers, events and reports on other lessons, and any reactions left
+          before 24 November 2026 by you or on your results. Pull requests and their links stay on GitHub.
+        </li>
+      </List>
+    </>
+  ),
+};

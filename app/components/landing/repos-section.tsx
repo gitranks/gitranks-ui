@@ -3,8 +3,8 @@ import Link from 'next/link';
 import type { FC } from 'react';
 
 import { formatFull, GithubAvatar, LandingSection } from './landing-ui';
-import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/app/repos/components/repo-ranking-header';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/components/shared/repo-ranking-header';
 import { StarCount } from '@/components/star-count/star-count';
 import { cn } from '@/lib/utils';
 import type { RepoRankingsQuery } from '@/types/generated/graphql';

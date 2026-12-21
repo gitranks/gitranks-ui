@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildContributorsQuestions, buildContributorsSummary } from './contributors-summary';
-import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
 import { facts } from '@/components/pulse/pulse.fixtures';
+import type { SummaryPart } from '@/lib/text/summary-part';
 
 const text = (parts: SummaryPart[]) => parts.map((part) => (typeof part === 'string' ? part : part.text)).join('');
 

@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import { getStarHistoryNoteParts } from '../utils/star-history';
 import StarHistoryChart from './star-history-chart';
-import { ProfileCard, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
+import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import { StarCount } from '@/components/star-count/star-count';
 import type { PageRepoQuery } from '@/types/generated/graphql';
 

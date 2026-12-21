@@ -1,0 +1,87 @@
+# The public page of a fix: what "Learn from it" needs beside the timeline, the person's marks with their similar issues,
+# the proxy's one question about the page's address, and the parts its picture draws. Each is its own operation, apart
+# from the reads already in use, so an API that does not know one yet fails that read alone.
+
+# What "Learn from it" needs beside the timeline, the same for everyone; null for a pull request with no public page.
+query LearnFixPage($ref: LearnFixRef!) {
+  learnFix(ref: $ref) {
+    repo
+    issueNumber
+    number
+    state
+    made
+    fixer
+    questions
+    passes
+    lesson {
+      ...IssueLessonFields
+    }
+    answersShared
+    title
+    agent
+    mergedAt
+  }
+}
+
+# The person's marks on a fix and up to three similar issues of their list, masked; null when signed out.
+query LearnFixMarks($ref: LearnFixRef!) {
+  learnFixMine(ref: $ref) {
+    fixer
+    walkthroughHeld
+    answered
+    passedAt
+    lesson
+    lessonAt
+    similar {
+      issue {
+        ...LearnQueueIssueFields
+      }
+      because
+    }
+  }
+}
+
+# Where a fix page's address leads, asked by the proxy: the address's state and spelling, how the pull request was
+# made and stands, which says whether it has a "Learn from it" view at all, and whether its public page is shown (a
+# fixer who hides it hides both views).
+query LearnFixViewGate($ref: LearnFixRef!, $owner: String!, $repo: String!, $number: Int!) {
+  learnFixAddress(ref: $ref) {
+    state
+    owner
+    repo
+    number
+    login
+  }
+  learnFix(ref: $ref) {
+    repo
+    number
+    made
+    state
+  }
+  contributePrTimeline(owner: $owner, repo: $repo, number: $number) {
+    timeline {
+      number
+    }
+  }
+}
+
+# A fix as its public pages read it, the parts its picture draws; null for a pull request with no public page.
+query LearnFixCard($ref: LearnFixRef!) {
+  learnFix(ref: $ref) {
+    repo
+    issueNumber
+    number
+    state
+    made
+    fixer
+    lesson {
+      slug
+      title
+      course
+      courseName
+    }
+    title
+    agent
+    mergedAt
+  }
+}

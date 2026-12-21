@@ -12,9 +12,13 @@
 // |                                         |   components/interviews/learn-gate                                      |
 // | lib/auth/ (site-wide: any folder may    | itself, lib/workspace/                                                  |
 // |   import it)                            |                                                                         |
-// | Contribute's pages (app/contribute/)    | anything but lib/learn/, components/learn/ and Learn's pages            |
-// | Learn's pages (app/learn/, the groups   | anything but lib/contribute/, components/contribute/ and Contribute's   |
-// |   (learn) and (player), Learn's pages   |                                                                         |
+// | Contribute's pages (contribute/ in the  | anything but lib/learn/, components/learn/ and Learn's pages            |
+// |   groups (workspace) and (onboarding),  |                                                                         |
+// |   and their screens,                    |                                                                         |
+// |   components/contribute/screens/)       |                                                                         |
+// | Learn's pages (the groups (learn) and   | anything but lib/contribute/, components/contribute/ and Contribute's   |
+// |   (player), their screens in            |   pages                                                                 |
+// |   components/learn/front/, Learn's pages|                                                                         |
 // |   under /my (the fixer's walkthrough,   |                                                                         |
 // |   a lesson), and Learn's                |                                                                         |
 // |   pages in (public))                    |                                                                         |
@@ -106,6 +110,9 @@ export function zoneOf(path) {
   if (path.startsWith('lib/learn/')) return 'lib/learn';
   if (path.startsWith('components/workspace/pull-request/')) return 'components/workspace/pull-request';
   if (path.startsWith('components/workspace/')) return 'components/workspace';
+  // The screens of a product's pages, drawn by its routes alone: they follow the pages' rule, not the parts'.
+  if (path.startsWith('components/contribute/screens/')) return 'app/contribute';
+  if (path.startsWith('components/learn/front/')) return 'app/learn';
   if (path.startsWith('components/contribute/')) return 'components/contribute';
   if (path.startsWith('components/learn/')) return 'components/learn';
   if (/^app\/(?:\((?:workspace|onboarding)\)\/)?contribute\//.test(path)) return 'app/contribute';

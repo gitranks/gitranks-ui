@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { ContributeAboutView } from '@/app/contribute/components/landing-view';
+import { ContributeAboutView } from '@/components/contribute/screens/landing-view';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { LANDING_HERO } from '@/lib/contribute/landing-copy';
 import { pageMetadata } from '@/lib/seo/page-metadata';

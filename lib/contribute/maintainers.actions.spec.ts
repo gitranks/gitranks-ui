@@ -12,7 +12,7 @@ vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken }));
 vi.mock('next/headers', () => ({ cookies: async () => jar }));
 vi.mock('@/auth', () => ({ signIn }));
 
-const actions = await import('./actions');
+const actions = await import('./maintainers.actions');
 const { maintainerSignInCookie } = await import('@/lib/auth/light-sign-in');
 
 const TOKEN = 'gho_maintainerPageToken123';

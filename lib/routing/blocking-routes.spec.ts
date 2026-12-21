@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +19,11 @@ vi.mock('@/graphql/helpers/fetch-repo-languages', () => ({
   fetchRepoLanguages: async () => [{ language: null }, { language: 'Rust' }],
 }));
 
-const APP = join(dirname(fileURLToPath(import.meta.url)), '../../app');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+/** The site's pages by their paths in the repository. */
+const PAGES = execFileSync('git', ['ls-files', 'app/**/page.tsx'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
+/** A route group's folder, which is in no URL: `/(rankings)`. */
+const ROUTE_GROUP = /\/\([^.)][^)]*\)/g;
 
 /**
  * Pages that call `notFound()` or `permanentRedirect()` for params no build can know. Next decides a response's
@@ -51,7 +56,7 @@ const ROUTES = [
   },
   {
     segment: 'repos/language/[language]/[page]',
-    module: () => import('@/app/repos/language/[language]/[page]/layout'),
+    module: () => import('@/app/(rankings)/repos/language/[language]/[page]/layout'),
     params: ['language', 'page'],
   },
   // A repository's tabs: their layout lists the params (the Overview is reached at the repository's own address, by
@@ -63,7 +68,7 @@ const ROUTES = [
   })),
   {
     segment: 'repos/no-language/[page]',
-    module: () => import('@/app/repos/no-language/[page]/layout'),
+    module: () => import('@/app/(rankings)/repos/no-language/[page]/layout'),
     params: ['page'],
   },
   {
@@ -75,7 +80,7 @@ const ROUTES = [
   { segment: 'build/[project]', module: () => import('@/app/(build)/build/[project]/page'), params: ['project'] },
   {
     segment: 'packages/[registry]/[by]/[page]',
-    module: () => import('@/app/packages/[registry]/[by]/[page]/layout'),
+    module: () => import('@/app/(rankings)/packages/[registry]/[by]/[page]/layout'),
     params: ['registry', 'by', 'page'],
   },
 ];
@@ -103,33 +108,16 @@ describe('routes whose missing pages answer 404', () => {
     LOAD_TIMEOUT_MS,
   );
 
-  it.each(ROUTES)('$segment has no loading.tsx on its way', ({ segment }) => {
-    const parts = segment.split('/');
-    for (let depth = 0; depth <= parts.length; depth++) {
-      expect(existsSync(join(APP, ...parts.slice(0, depth), 'loading.tsx'))).toBe(false);
-    }
-  });
-
-  it("has no loading.tsx in the repository tabs' route group", () => {
-    for (const tab of ['', 'overview', 'used-by', 'contributors']) {
-      expect(existsSync(join(APP, 'repo/[owner]/[name]/(tabs)', tab, 'loading.tsx'))).toBe(false);
-    }
-  });
-
-  it("has no loading.tsx in Build's route group, on the way to a project", () => {
-    for (const dir of ['', 'build', 'build/[project]']) {
-      expect(existsSync(join(APP, '(build)', dir, 'loading.tsx'))).toBe(false);
-    }
-  });
-
-  it("has no loading.tsx in Build's player group, on the way to a step", () => {
-    for (const dir of ['', 'build', 'build/[project]', 'build/[project]/[step]']) {
-      expect(existsSync(join(APP, '(build-player)', dir, 'loading.tsx'))).toBe(false);
+  it.each(ROUTES)('$segment has no loading.tsx on its way, its route groups included', ({ segment }) => {
+    const pages = PAGES.filter((page) => dirname(page).replace(ROUTE_GROUP, '') === `app/${segment}`);
+    expect(pages).toHaveLength(1);
+    for (let folder = dirname(pages[0]); folder !== '.'; folder = dirname(folder)) {
+      expect(existsSync(join(ROOT, folder, 'loading.tsx')), folder).toBe(false);
     }
   });
 
   it('lists a language with ranked repositories, not the no-language list', async () => {
-    const { generateStaticParams } = await import('@/app/repos/language/[language]/[page]/layout');
+    const { generateStaticParams } = await import('@/app/(rankings)/repos/language/[language]/[page]/layout');
     await expect(generateStaticParams()).resolves.toEqual([{ language: 'Rust', page: '1' }]);
   });
 });

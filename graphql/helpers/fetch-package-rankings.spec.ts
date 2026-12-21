@@ -2,7 +2,7 @@ import { cacheLife } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchPackageRankingFacts, fetchPackageRankings } from './fetch-package-rankings';
-import { downloadsRanking, packageRankingFacts } from '@/app/packages/__fixtures__/package-rankings';
+import { downloadsRanking, packageRankingFacts } from '@/app/(rankings)/packages/__fixtures__/package-rankings';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { PackageRankingType, PackageRegistry } from '@/types/generated/graphql';
 

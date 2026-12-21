@@ -1,0 +1,303 @@
+# The owner's board. Enum values come in upper case; dates as ISO strings.
+
+# A package; `displayName` is the registry's spelling, when it differs from the stored name.
+fragment HeroPackage on UnsungHeroPackageView {
+  registry
+  name
+  displayName
+}
+
+# One of a slot's two emails. `noReceipt`: queued long enough ago with neither outcome.
+fragment HeroMail on UnsungHeroMailView {
+  queuedAt
+  sentAt
+  held
+  markedBy
+  noReceipt
+}
+
+# A rule a candidate or an application misses; `blocks`: it stops Schedule.
+fragment HeroMiss on UnsungHeroMissView {
+  code
+  label
+  blocks
+}
+
+# A slot. `noHeadsUp`: the maintainer gets no email before the week and no chance to opt out. `cancelledReason` is a string:
+# `cancelReasonText` has the words.
+fragment HeroSlot on UnsungHeroSlotView {
+  id
+  week
+  startsAt
+  endsAt
+  status
+  repo {
+    githubId
+    nameWithOwner
+    description
+    createdAt
+  }
+  package {
+    ...HeroPackage
+  }
+  maintainer {
+    githubId
+    login
+    name
+    hasEmail
+  }
+  line
+  reason
+  text
+  noHeadsUp
+  facts {
+    weeklyDownloads
+    downloads
+    downloadsPer
+    dependents
+    contributors
+  }
+  headsUp {
+    ...HeroMail
+  }
+  recap {
+    ...HeroMail
+  }
+  starsAtStart
+  starsNow
+  starsGained
+  visits
+  githubClicks
+  scheduledBy
+  scheduledAt
+  optedOutAt
+  cancelledReason
+}
+
+# A live check. `firstName` comes only in the check's own answer, null on the board. `refusals`: what Schedule would refuse
+# now, the week aside; `refusalsWithoutHeadsUp`: the same for a slot with no heads-up, which needs no public email.
+fragment HeroLiveCheck on UnsungHeroLiveCheckView {
+  at
+  outcome
+  package {
+    ...HeroPackage
+  }
+  nameWithOwner
+  githubStars
+  isFork
+  isArchived
+  licenseSpdx
+  pushedAt
+  ownerLogin
+  ownerType
+  ownerFollowers
+  firstName
+  hasEmail
+  advisories
+  advisoriesIncomplete
+  lookupAnswered
+  linked
+  downloads
+  downloadsPer
+  dependents
+  optedOut
+  misses {
+    ...HeroMiss
+  }
+  refusals
+  refusalsWithoutHeadsUp
+}
+
+# A shortlist row. `rank` is its place in the ranking its registry's list is read by (`rankBy`).
+fragment HeroCandidate on UnsungHeroCandidateView {
+  position
+  repo {
+    githubId
+    nameWithOwner
+    createdAt
+  }
+  package {
+    ...HeroPackage
+  }
+  downloads
+  downloadsPer
+  rank
+  rankBy
+  dependents
+  stars
+  pushedAt
+  owner {
+    githubId
+    login
+    type
+    followers
+    hasEmail
+  }
+  score
+  misses {
+    ...HeroMiss
+  }
+  liveCheck {
+    ...HeroLiveCheck
+  }
+}
+
+# An application. `package` is null for a nomination we could not find: `typed` says what was asked. `SCHEDULING`: the owner
+# pressed Schedule and it has not finished.
+fragment HeroApplicationRow on UnsungHeroApplicationView {
+  id
+  status
+  applicant {
+    login
+    owned
+  }
+  package {
+    ...HeroPackage
+  }
+  typed
+  repo {
+    githubId
+    nameWithOwner
+  }
+  note
+  misses {
+    ...HeroMiss
+  }
+  stars
+  downloads
+  downloadsPer
+  dependents
+  owner {
+    githubId
+    login
+    type
+    followers
+    hasEmail
+  }
+  sentAt
+  decidedAt
+  decidedBy
+  slot {
+    id
+    week
+    startsAt
+    status
+  }
+  liveCheck {
+    ...HeroLiveCheck
+  }
+}
+
+fragment HeroWeek on UnsungHeroWeekView {
+  week
+  startsAt
+  endsAt
+  closesAt
+}
+
+# The board: `nextWeek` is the first a slot with no heads-up may take, `firstOpenWeek` the first still open with it. The
+# lists of applications: in review, oldest first; scheduled, the open ones and then the newest closed; not picked, newest first.
+fragment HeroBoard on UnsungHeroAdminView {
+  live {
+    ...HeroSlot
+  }
+  upcoming {
+    ...HeroSlot
+  }
+  nextWeek {
+    ...HeroWeek
+  }
+  firstOpenWeek {
+    ...HeroWeek
+  }
+  shortlist {
+    ...HeroCandidate
+  }
+  shortlistBuiltAt
+  past {
+    ...HeroSlot
+  }
+  optOuts {
+    maintainerGithubId
+    login
+    at
+  }
+  applications {
+    inReview {
+      ...HeroApplicationRow
+    }
+    scheduled {
+      ...HeroApplicationRow
+    }
+    notPicked {
+      ...HeroApplicationRow
+    }
+  }
+  applicationCounts {
+    inReview
+    scheduled
+    notPicked
+  }
+}
+
+# What a press on a slot answers: why it was refused, or the slot as it now is.
+fragment HeroAction on UnsungHeroActionResult {
+  ok
+  refusal
+  slot {
+    ...HeroSlot
+  }
+}
+
+query UnsungHeroAdmin {
+  unsungHeroAdmin {
+    ...HeroBoard
+  }
+}
+
+mutation UnsungHeroSkip($repoGithubId: String!) {
+  unsungHeroSkip(repoGithubId: $repoGithubId) {
+    ...HeroAction
+  }
+}
+
+mutation UnsungHeroLiveCheck($repoGithubId: String!, $packageName: String, $applicationId: ID) {
+  unsungHeroLiveCheck(
+    repoGithubId: $repoGithubId
+    packageName: $packageName
+    applicationId: $applicationId
+  ) {
+    refusal
+    check {
+      ...HeroLiveCheck
+    }
+  }
+}
+
+mutation UnsungHeroSchedule($input: UnsungHeroScheduleInput!) {
+  unsungHeroSchedule(input: $input) {
+    ...HeroAction
+  }
+}
+
+mutation UnsungHeroCancel($id: ID!) {
+  unsungHeroCancel(id: $id) {
+    ...HeroAction
+  }
+}
+
+mutation UnsungHeroMarkNotified($id: ID!) {
+  unsungHeroMarkNotified(id: $id) {
+    ...HeroAction
+  }
+}
+
+mutation UnsungHeroApplicationNotPicked($id: ID!) {
+  unsungHeroApplicationNotPicked(id: $id) {
+    ok
+    refusal
+    application {
+      ...HeroApplicationRow
+    }
+  }
+}

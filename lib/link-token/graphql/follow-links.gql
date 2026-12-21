@@ -1,0 +1,62 @@
+# The pages a link in a follower's email opens. Each operation is keyed by a link's token alone and asked only by the
+# site's server.
+
+# A package followed at one address.
+fragment PackageFollowFields on PackageFollow {
+  id
+  channel
+  status
+  package {
+    registry
+    name
+  }
+  events {
+    notable
+    digest
+    milestones
+  }
+}
+
+# One address and its package follows. `addressHint` has its middle hidden; nothing is sent to a `paused` one: it refused
+# mail twice.
+fragment FollowSubscriberFields on FollowSubscriber {
+  id
+  channel
+  addressHint
+  paused
+  follows {
+    ...PackageFollowFields
+  }
+}
+
+# The follows a settings link (its address's) or an Unfollow link (that follow alone) reaches.
+query FollowingByToken($manageToken: String, $followToken: String) {
+  followingByToken(manageToken: $manageToken, followToken: $followToken) {
+    ...FollowSubscriberFields
+  }
+}
+
+# A change by a link: a follow's switches, its Unfollow or its Undo, or sending to a paused address again.
+mutation FollowChangeByToken($manageToken: String, $followToken: String, $followId: ID, $events: FollowEventSwitchesInput, $remove: Boolean, $undo: Boolean, $resumeSubscriberId: ID) {
+  followChangeByToken(
+    manageToken: $manageToken
+    followToken: $followToken
+    followId: $followId
+    events: $events
+    remove: $remove
+    undo: $undo
+    resumeSubscriberId: $resumeSubscriberId
+  ) {
+    follow {
+      ...PackageFollowFields
+    }
+    subscriber {
+      ...FollowSubscriberFields
+    }
+  }
+}
+
+# "Stop all package email": answers how many follows were removed.
+mutation FollowStopAllByToken($manageToken: String!) {
+  followStopAllByToken(manageToken: $manageToken)
+}

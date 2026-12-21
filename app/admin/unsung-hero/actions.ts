@@ -1,6 +1,5 @@
 'use server';
 
-import type { HeroActionResult, HeroApplicationRow, HeroBoard, HeroSlot } from './admin.types';
 import {
   type AdminAnswer,
   type AdminCaller,
@@ -16,6 +15,12 @@ import {
 } from './admin-api';
 import { APPLICATION_NOT_FOUND_TEXT, applicationNameOf, refusalText, weekShort } from './admin-copy';
 import { type AdminIntent, type AdminNotice, type AdminPress, type AdminState, adminPressOf } from './admin-state';
+import type {
+  HeroActionFragment,
+  HeroApplicationRowFragment,
+  HeroBoardFragment,
+  HeroSlotFragment,
+} from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const FAILURE_TEXT: Record<AdminFailure, string> = {
   not_found: 'Not done: the API answered “not found”. Your session may have ended: sign in again and reload this page.',
@@ -30,21 +35,21 @@ const failed = (intent: AdminIntent, failure: AdminFailure): AdminNotice => ({
 });
 
 /** The repository a press names, as the page last listed it. */
-function nameOf(board: HeroBoard | undefined, repoGithubId: string): string {
+function nameOf(board: HeroBoardFragment | undefined, repoGithubId: string): string {
   const row = board?.shortlist?.find((candidate) => candidate.repo.githubId === repoGithubId);
   const application = board?.applications?.inReview.find((each) => each.repo?.githubId === repoGithubId);
   return row?.repo.nameWithOwner ?? application?.repo?.nameWithOwner ?? 'the repository';
 }
 
 /** An application the page last listed, by its id. */
-const applicationOf = (board: HeroBoard | undefined, id: string): HeroApplicationRow | undefined =>
+const applicationOf = (board: HeroBoardFragment | undefined, id: string): HeroApplicationRowFragment | undefined =>
   board?.applications?.inReview.find((each) => each.id === id);
 
 /** A refusal's words; an application that is gone or no longer in review says so in its own words. */
 const refusalOf = (refusal: string, applicationId: string | null) =>
   applicationId && refusal === 'NOT_FOUND' ? APPLICATION_NOT_FOUND_TEXT : refusalText(refusal);
 
-function doneText(press: AdminPress, slot: HeroSlot | null, board: HeroBoard | undefined): string {
+function doneText(press: AdminPress, slot: HeroSlotFragment | null, board: HeroBoardFragment | undefined): string {
   const name = slot?.repo.nameWithOwner ?? ('repoGithubId' in press ? nameOf(board, press.repoGithubId) : 'the slot');
   const dates = slot ? weekShort(slot) : null;
   const week = dates ? ` (${dates})` : '';
@@ -66,15 +71,19 @@ function doneText(press: AdminPress, slot: HeroSlot | null, board: HeroBoard | u
 }
 
 /** A write's answer as the notice says it. */
-function noticeOf(press: AdminPress, answer: AdminAnswer<HeroActionResult>, board: HeroBoard | undefined): AdminNotice {
+function noticeOf(
+  press: AdminPress,
+  answer: AdminAnswer<HeroActionFragment>,
+  board: HeroBoardFragment | undefined,
+): AdminNotice {
   if (!answer.ok) return failed(press.intent, answer.failure);
   const { refusal, slot } = answer.data;
   const applicationId = press.intent === 'schedule' ? press.applicationId : null;
   if (refusal) return { intent: press.intent, tone: 'refused', text: refusalOf(refusal, applicationId) };
-  return { intent: press.intent, tone: 'done', text: doneText(press, slot, board) };
+  return { intent: press.intent, tone: 'done', text: doneText(press, slot ?? null, board) };
 }
 
-async function write(press: AdminPress, caller: AdminCaller): Promise<AdminAnswer<HeroActionResult>> {
+async function write(press: AdminPress, caller: AdminCaller): Promise<AdminAnswer<HeroActionFragment>> {
   switch (press.intent) {
     case 'skip':
       return skipCandidate(caller, press.repoGithubId);
@@ -131,8 +140,8 @@ export async function pressAdmin(previous: AdminState, form: FormData): Promise<
     return withBoard(previous, caller, notice, {
       repoGithubId,
       ...(applicationId ? { applicationId } : {}),
-      check,
-      refusal,
+      check: check ?? null,
+      refusal: refusal ?? null,
     });
   }
 

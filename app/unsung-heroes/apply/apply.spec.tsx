@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AMBIGUOUS, applicationOf, MY_PACKAGES, NOT_FOUND, VISITOR_VIEW, viewOf, WEEK_46 } from './__fixtures__/apply';
 import type { ApplyFormStart } from './components/apply-form';
-import type { HeroApplyView } from '@/lib/unsung-hero/apply.types';
 import { applyRulesOf } from '@/lib/unsung-hero/apply-prompt';
+import type { ApplyViewFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
@@ -27,7 +27,7 @@ const text = (html: string) =>
     .trim();
 
 const render = (
-  view: HeroApplyView | null,
+  view: ApplyViewFragment | null,
   { signedIn = true, start }: { signedIn?: boolean; start?: ApplyFormStart } = {},
 ) => text(renderToStaticMarkup(<HeroApplyScreen view={view} signedIn={signedIn} start={start} />));
 

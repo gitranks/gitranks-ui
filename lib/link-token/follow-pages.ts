@@ -1,12 +1,20 @@
 import type {
-  FollowChangeByTokenAnswer,
-  FollowChannel,
-  FollowEvents,
-  FollowPackage,
-  FollowSubscriber,
-  PackageFollow,
-} from './follow-links.types';
+  FollowChangeByTokenMutation,
+  FollowChangeByTokenMutationVariables,
+  FollowSubscriberFieldsFragment,
+  PackageFollowFieldsFragment,
+} from './graphql/follow-links.generated';
 import { DEFAULT_REGISTRY } from '@/lib/packages/registries';
+import type { FollowChannelName } from '@/types/generated/graphql';
+
+/** A package as a follow names it. */
+export type FollowPackage = Pick<PackageFollowFieldsFragment['package'], 'registry' | 'name'>;
+
+/** A follow's three switches: a 1,000+ star repository starts using it, the monthly digest, milestones. */
+export type FollowEvents = Omit<PackageFollowFieldsFragment['events'], '__typename'>;
+
+/** What a change answers: the follow, or for a resume the address, as it now is. */
+export type FollowChangeAnswer = FollowChangeByTokenMutation['followChangeByToken'];
 
 /**
  * What a link's page can show when it cannot show its follows: the link's cookie is gone (`timed-out`), following
@@ -27,7 +35,7 @@ export type UnfollowNote = 'undone' | 'undo-refused';
 /** `/follow/unfollow`: the link's one follow, at its address. */
 export type UnfollowState =
   | LinkTrouble
-  | { kind: 'follow'; follow: PackageFollow; addressHint: string; note?: UnfollowNote };
+  | { kind: 'follow'; follow: PackageFollowFieldsFragment; addressHint: string; note?: UnfollowNote };
 
 /**
  * What the last press on `/following` did, when the list alone does not say it. `channel` names where a resume or a
@@ -36,17 +44,19 @@ export type UnfollowState =
  */
 export type SettingsNotice =
   | { kind: 'stopped'; count: number }
-  | { kind: 'resumed'; channel?: FollowChannel }
-  | { kind: 'undo-refused'; package: FollowPackage; channel?: FollowChannel }
+  | { kind: 'resumed'; channel?: FollowChannelName }
+  | { kind: 'undo-refused'; package: FollowPackage; channel?: FollowChannelName }
   | { kind: 'link-gone' }
   | { kind: 'sign-in' }
   | { kind: 'failed' };
 
 /** `/following`: every follow of the address, by its settings link. */
-export type SettingsState = LinkTrouble | { kind: 'list'; subscribers: FollowSubscriber[]; notice?: SettingsNotice };
+export type SettingsState =
+  | LinkTrouble
+  | { kind: 'list'; subscribers: FollowSubscriberFieldsFragment[]; notice?: SettingsNotice };
 
 /** The Unfollow page from what its link reaches: one follow at one address, or nothing. */
-export function unfollowStateOf(subscribers: FollowSubscriber[]): UnfollowState {
+export function unfollowStateOf(subscribers: FollowSubscriberFieldsFragment[]): UnfollowState {
   const subscriber = subscribers.find((each) => each.follows.length);
   const follow = subscriber?.follows[0];
   if (!subscriber || !follow) return UNKNOWN;
@@ -60,7 +70,7 @@ export function unfollowStateOf(subscribers: FollowSubscriber[]): UnfollowState 
 export function unfollowStateAfter(
   previous: Extract<UnfollowState, { kind: 'follow' }>,
   change: 'remove' | 'undo',
-  answer: FollowChangeByTokenAnswer,
+  answer: FollowChangeAnswer,
 ): UnfollowState {
   const { follow } = answer;
   if (!follow) return UNKNOWN;
@@ -73,8 +83,8 @@ export function unfollowStateAfter(
  * Undo was answered still unfollowed, `done` (if any) otherwise.
  */
 export function settingsNoticeAfter(
-  change: { undo?: boolean; resumeSubscriberId?: string },
-  answer: FollowChangeByTokenAnswer,
+  change: Pick<FollowChangeByTokenMutationVariables, 'undo' | 'resumeSubscriberId'>,
+  answer: FollowChangeAnswer,
   done?: SettingsNotice,
 ): SettingsNotice | undefined {
   if (change.resumeSubscriberId) return answer.subscriber ? done : { kind: 'failed' };
@@ -85,7 +95,7 @@ export function settingsNoticeAfter(
 }
 
 /** The settings page from what its link reaches; no address at all is a link that reaches nothing. */
-export function settingsStateOf(subscribers: FollowSubscriber[], notice?: SettingsNotice): SettingsState {
+export function settingsStateOf(subscribers: FollowSubscriberFieldsFragment[], notice?: SettingsNotice): SettingsState {
   if (!subscribers.length) return UNKNOWN;
   return { kind: 'list', subscribers, ...(notice ? { notice } : {}) };
 }

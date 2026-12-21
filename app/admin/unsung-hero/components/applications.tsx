@@ -1,4 +1,3 @@
-import type { HeroApplicationCounts, HeroApplicationRow, HeroApplications, HeroCandidate } from '../admin.types';
 import {
   applicationNameOf,
   applicationSlotTag,
@@ -12,18 +11,20 @@ import {
 } from '../admin-copy';
 import { ConfirmPress } from './confirm-press';
 import type { PressAction } from './press';
+import type { ScheduleSubject } from './schedule-dialog';
 import { MissLabels } from './shortlist';
 import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { HeroApplicationRowFragment, HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { getRepoPath } from '@/utils/repo-paths';
 
 /**
  * An application as the Schedule dialog takes it: its repository, package, numbers, labels and the live check kept on
  * it. Null while there is nothing to schedule: a nomination we could not find, or no GitHub repository.
  */
-export function scheduleSubjectOf(row: HeroApplicationRow): HeroCandidate | null {
+export function scheduleSubjectOf(row: HeroApplicationRowFragment): ScheduleSubject | null {
   if (!row.repo || !row.package) return null;
   return {
     position: 0,
@@ -48,11 +49,11 @@ export function scheduleSubjectOf(row: HeroApplicationRow): HeroCandidate | null
 }
 
 /** Who sent it, and when: the owner of the repository, or a nomination. */
-const byline = (row: HeroApplicationRow) =>
+const byline = (row: HeroApplicationRowFragment) =>
   `${row.applicant.owned ? `by ${row.applicant.login}, the owner` : `nominated by ${row.applicant.login}`} · ${stamp(row.sentAt)}`;
 
 type RowsProps = {
-  rows: HeroApplicationRow[];
+  rows: HeroApplicationRowFragment[];
   action?: PressAction;
   pending?: boolean;
   onSchedule?: (applicationId: string) => void;
@@ -200,8 +201,8 @@ export function ApplicationsTable({
   pending,
   onSchedule,
 }: Readonly<{
-  applications: HeroApplications;
-  counts: HeroApplicationCounts;
+  applications: HeroBoardFragment['applications'];
+  counts: HeroBoardFragment['applicationCounts'];
   action?: PressAction;
   pending?: boolean;
   onSchedule?: (applicationId: string) => void;

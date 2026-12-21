@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { notFound, permanentRedirect } from 'next/navigation';
 
-import { type RepoTab, repoTabPath } from '../utils/repo-tabs';
 import { fetchRepo } from '@/graphql/helpers/fetch-repo';
+import { type RepoTab, repoTabPath } from '@/lib/repo/repo-tabs';
 import { getRepoCacheTag, parseRepoParams } from '@/utils/repo-paths';
 
 /**

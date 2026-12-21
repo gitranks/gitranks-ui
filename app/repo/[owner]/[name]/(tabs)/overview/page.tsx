@@ -6,11 +6,11 @@ import { cacheLife } from 'next/cache';
 import { buildRepoSEO, isRepoRanked } from '../../seo';
 import { repoForTab, repoForTabMetadata } from '../repo-tab-data';
 import { RepoOverviewScreen } from './components/repo-overview-screen';
-import { OVERVIEW_DEPENDENTS } from '@/components/dependents/dependents.consts';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { fetchRepoPackages, fetchRepoUsedBy, UNAVAILABLE } from '@/graphql/helpers/fetch-repo-packages';
 import { fetchRepoRankTiers } from '@/graphql/helpers/fetch-repo-rank-tiers';
 import { loadLearnEntityCard } from '@/lib/learn/entity-card.data';
+import { OVERVIEW_DEPENDENTS } from '@/lib/packages/dependents.consts';
 
 // Drawn at `/repo/<owner>/<name>`: the proxy sends that address here, and asked for by its own address this page is a
 // 404. Its metadata is the repository's own.

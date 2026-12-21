@@ -13,7 +13,8 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 
-import { LearnHomeError, LearnHomeView, type LearnHomeViewProps } from './learn-home-view';
+import { LearnHomeError } from './learn-home-error';
+import { LearnHomeView, type LearnHomeViewProps } from './learn-home-view';
 import {
   HOME_NOW,
   homeAllDone,

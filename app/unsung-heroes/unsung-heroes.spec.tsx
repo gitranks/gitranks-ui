@@ -2,7 +2,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiArchive, apiHeroOf } from './__fixtures__/archive';
-import { ARCHIVE_PICK_NOTE, ARCHIVE_UNAVAILABLE, type Archive, archiveOf, heroAnchorOf } from './archive';
+import {
+  ARCHIVE_PICK_NOTE,
+  ARCHIVE_UNAVAILABLE,
+  type Archive,
+  archiveOf,
+  heroAnchorOf,
+} from '@/lib/unsung-hero/archive';
 
 const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
 vi.mock('server-only', () => ({}));

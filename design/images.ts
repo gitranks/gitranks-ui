@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 
+import type { BadgeLoaders } from '@/badge/v3/badge-request.types';
+import { getBadgeResponse, parseEntityRef, parsePackageRef } from '@/badge/v3/badge-response';
 import type { EntityFacts } from '@/badge/v3/facts';
-import { type BadgeLoaders, getBadgeResponse, parseEntityRef, parsePackageRef } from '@/badge/v3/route';
 import { entityNameOf } from '@/badge/v3/tiles';
 import type { EntityKind } from '@/badge/v3/types';
 import { SITE_URL } from '@/lib/seo/site';

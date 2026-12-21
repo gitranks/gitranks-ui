@@ -1,4 +1,3 @@
-import type { OwnerIssue } from '@/app/profile/[login]/components/profile-contribute-block';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /**
@@ -38,6 +37,19 @@ export type OwnProfileBlockAnswer =
   | { kind: 'contributor'; issues: ProfilePick[] }
   | { kind: 'own'; issues: ProfilePick[]; stats: ProfilePicksStats | null }
   | { kind: 'none' };
+
+/** One issue as the owner's block shows it: where, what, the repository's language, and why it is a good one. */
+export type OwnerIssue = {
+  repo: string;
+  number: number;
+  url: string;
+  title: string | null;
+  /** The repository's language as GitHub names and colours it. */
+  language: { name: string; color: string | null } | null;
+  why: string | null;
+  /** The issue with its details hidden: the row shows it masked, with "See the full issue". */
+  masked?: MaskedIssue | null;
+};
 
 export const OWN_PROFILE_BLOCK_PATH = '/api/me/contribute/profile-block';
 

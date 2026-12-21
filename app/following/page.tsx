@@ -2,8 +2,8 @@ import { headers } from 'next/headers';
 import { Suspense } from 'react';
 
 import { FollowingPanel } from './components/following-panel';
-import { LinkPageMain } from '@/app/follow/components/link-page';
 import { Header } from '@/components/header/header';
+import { LinkPageMain } from '@/components/shared/link-page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { followCallerOf } from '@/lib/follow/follow-route';
 import { followingPageOf } from '@/lib/follow/following-session';

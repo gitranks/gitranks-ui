@@ -1,7 +1,5 @@
-import { yearOfDownloads } from './package-downloads';
-import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
-import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { monthLong } from '@/lib/packages/downloads-month';
+import { yearOfDownloads } from '@/lib/packages/package-downloads';
 import {
   downloadsCountOf,
   downloadsUnitOf,
@@ -9,6 +7,8 @@ import {
   type RegistryId,
   spelledNameOf,
 } from '@/lib/packages/registries';
+import { formatCount, formatDay } from '@/lib/packages/used-by-summary';
+import type { SummaryPart } from '@/lib/text/summary-part';
 import { pluralToLocale } from '@/lib/text/words';
 import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { getRepoPath } from '@/utils/repo-paths';

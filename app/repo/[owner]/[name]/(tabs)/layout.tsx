@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { RepoFrame } from '../components/repo-frame';
 import { isRepoRanked } from '../seo';
 import { readBadgeFacts } from '@/badge/v3/card-facts';
-import { loadBadgeRepoCard } from '@/badge/v3/load';
+import { loadBadgeRepoCard } from '@/badge/v3/load-repo';
 import { PROMOTION } from '@/badge/v3/promotion';
 import { fetchRepo } from '@/graphql/helpers/fetch-repo';
 import { fetchRepoPackages, UNAVAILABLE } from '@/graphql/helpers/fetch-repo-packages';

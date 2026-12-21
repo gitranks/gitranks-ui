@@ -8,12 +8,10 @@ const { loaders } = vi.hoisted(() => ({
   loaders: { user: vi.fn(), org: vi.fn(), repo: vi.fn(), package: vi.fn() },
 }));
 
-vi.mock('@/badge/v3/load', () => ({
-  loadBadgeUser: loaders.user,
-  loadBadgeOrg: loaders.org,
-  loadBadgeRepo: loaders.repo,
-  loadBadgePackage: loaders.package,
-}));
+vi.mock('@/badge/v3/load-user', () => ({ loadBadgeUser: loaders.user }));
+vi.mock('@/badge/v3/load-org', () => ({ loadBadgeOrg: loaders.org }));
+vi.mock('@/badge/v3/load-repo', () => ({ loadBadgeRepo: loaders.repo }));
+vi.mock('@/badge/v3/load-package', () => ({ loadBadgePackage: loaders.package }));
 
 const { GET } = await import('./route');
 

@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { BadgeLoaders } from './badge-request.types';
+import { getBadgeResponse, parseEntityRef } from './badge-response';
 import { badgesOf as allBadgesOf } from './catalogue';
 import type { EntityFacts } from './facts';
 import { getEntityFactsResponse } from './facts-route';
@@ -22,7 +24,6 @@ import {
   userUnranked,
 } from './fixtures';
 import { promotedBadges } from './promotion';
-import { type BadgeLoaders, getBadgeResponse, parseEntityRef } from './route';
 import { badgeTiles } from './tiles';
 import type { EntityKind } from './types';
 import { UNSUNG_HERO_BADGE } from './unsung-hero-badge';

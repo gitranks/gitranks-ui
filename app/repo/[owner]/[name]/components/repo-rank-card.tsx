@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
-import { Eyebrow, MoreLink, ProfileCard } from '@/app/profile/[login]/components/profile-card';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 type RepoRankCardProps = {

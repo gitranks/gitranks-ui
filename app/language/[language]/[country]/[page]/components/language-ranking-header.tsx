@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { LanguageCountrySelect } from '@/app/languages/[country]/[orderBy]/[page]/components/language-country-select';
+import { LanguageCountrySelect } from './language-country-select';
 
 type LanguageRankingHeaderProps = {
   country?: string;

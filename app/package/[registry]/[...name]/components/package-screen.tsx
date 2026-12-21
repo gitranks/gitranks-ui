@@ -3,7 +3,6 @@ import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
 
 import { PACKAGE_UNAVAILABLE_TEXT } from '../seo';
-import { downloadsHistoryOf } from '../utils/package-downloads';
 import { PACKAGE_NOT_READ } from '../utils/package-refresh-messages';
 import { buildPackageSummary, formatCountLong } from '../utils/package-summary';
 import DownloadsChart from './downloads-chart';
@@ -12,24 +11,25 @@ import { PackageDependentsList } from './package-dependents-list';
 import { hasDownloadsMonth, PackageDownloadsCard } from './package-downloads-card';
 import { hasRanks, PackageRanksCard } from './package-ranks-card';
 import { PackageUpdatesButton } from './package-updates-button';
-import { ProfileCard, ProfileCardsGrid, ProfileSection } from '@/app/profile/[login]/components/profile-card';
-import {
-  ActionRow,
-  ActionsContainer,
-  LeftColumnContainer,
-  PageContainer,
-} from '@/app/profile/[login]/components/profile-page-backbone';
-import { ProfileSummary } from '@/app/profile/[login]/components/profile-summary';
-import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { FollowSlot } from '@/components/package-follow/follow-slot';
 import { Pill } from '@/components/pill/pill';
 import { RepoLink } from '@/components/repo-link/repo-link';
+import { ProfileCard, ProfileCardsGrid, ProfileSection } from '@/components/shared/profile-card';
+import {
+  ActionRow,
+  ActionsContainer,
+  LeftColumnContainer,
+  PageContainer,
+} from '@/components/shared/profile-page-backbone';
+import { ProfileSummary } from '@/components/shared/profile-summary';
 import { dependentsReadText, downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
+import { downloadsHistoryOf } from '@/lib/packages/package-downloads';
 import { downloadsUnitOf, REGISTRIES, type RegistryId, registryOf, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
+import { formatCount } from '@/lib/packages/used-by-summary';
 import type { PackagePageFieldsFragment } from '@/types/generated/graphql';
 import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 

@@ -15,7 +15,7 @@ import { PulseCodeCharts } from './pulse-code-charts';
 import { PulseContributorsChart } from './pulse-contributors-chart';
 import { PulseContributorsTable } from './pulse-contributors-table';
 import type { LoadContributorsPage } from './pulse-contributors-table.state';
-import { ProfileCard, ProfileCardContent } from '@/app/profile/[login]/components/profile-card';
+import { ProfileCard, ProfileCardContent } from '@/components/shared/profile-card';
 import { cn } from '@/lib/utils';
 import { OrgPulseCountryGroup } from '@/types/generated/graphql';
 

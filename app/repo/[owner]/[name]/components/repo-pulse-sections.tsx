@@ -3,10 +3,10 @@
 import { type FC, useMemo } from 'react';
 
 import { repoPulseLoaders } from './repo-pulse-loaders';
-import { ProfileCardsGrid } from '@/app/profile/[login]/components/profile-card';
 import { type PulseFactsData, seriesFrom } from '@/components/pulse/pulse.utils';
 import { PulseCodeSection, PulseContributorsSection, PulseCountriesSection } from '@/components/pulse/pulse-sections';
 import { PulseSeriesProvider } from '@/components/pulse/pulse-series-provider';
+import { ProfileCardsGrid } from '@/components/shared/profile-card';
 
 const ID_PREFIX = 'repo-pulse';
 

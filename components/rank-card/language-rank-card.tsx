@@ -1,12 +1,12 @@
 import { Star, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
 import type { FC } from 'react';
 
-import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '../../app/profile/[login]/components/profile-card';
 import { RankDelta } from '../rank-delta/rank-delta';
 import { NextTierThreshold } from './next-tier-threshold';
 import type { LanguageRankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardPosition, RankCardTotalProfilesRanked } from './rank-card-item';
 import { TierValue } from './tier-value';
+import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
 import { DEFAULT_LANGUAGE_COLOR, NOT_AVAILABLE } from '@/lib/app-consts';
 import { UserRankProp } from '@/types/ranking.types';
 import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';

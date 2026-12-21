@@ -2,7 +2,7 @@ import { compareDesc, format, parseISO } from 'date-fns';
 import { ArrowRight } from 'lucide-react';
 import type { FC } from 'react';
 
-import { ProfileSection } from '../../components/profile-card';
+import { ProfileSection } from '@/components/shared/profile-card';
 import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/components/timeline/timeline';
 import type {
   ChangeItemType,

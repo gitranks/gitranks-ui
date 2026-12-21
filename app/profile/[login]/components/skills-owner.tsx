@@ -4,8 +4,8 @@ import { useSession } from 'next-auth/react';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { setSkillsHiddenAction } from './skills-hidden.actions';
 import { SkillsStrip } from '@/components/skills/skills-strip';
+import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { SKILLS_MINE_PATH, skillsPath } from '@/lib/skills/paths';
 import type { SkillsHiddenResult, SkillsMine, SkillsMineAnswer } from '@/lib/skills/skills.types';
 import { mineAfterOf } from '@/lib/skills/skills-view';

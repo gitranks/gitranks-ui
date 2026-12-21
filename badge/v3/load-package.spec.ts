@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { loadBadgePackage, loadBadgePackageCard } from './load';
+import { loadBadgePackage, loadBadgePackageCard } from './load-package';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));

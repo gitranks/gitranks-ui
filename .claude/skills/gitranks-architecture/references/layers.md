@@ -11,7 +11,7 @@ A folder imports only from its own layer or a lower one.
 | 0 | `types/` |
 
 - `badge/` and `graphql/` are layer 2 because `lib` imports both.
-- Files that break the order today (non-spec files), which new code does not add to: 7 in `components/` and 3 in `lib/` import `app/`; 3 in `badge/` import `app/` and 4 import `components/`; one in `graphql/helpers` imports `components/`; in `utils/`, 7 import `lib/` and one `graphql/`.
+- Files that break the order today (non-spec files), which new code does not add to: one in `components/` and one in `badge/` import `app/`; 4 in `badge/` import `components/`; in `utils/`, 7 import `lib/` and one `graphql/`.
 - Outside the layers: tooling (`next.config.ts`, `codegen.ts`, `vitest.config.mts`, `scripts/`, `guides/`) and every spec and fixture file. Specs may import upward.
 - `app/**/components` is private to its route. A component a second route needs moves to `components/<domain>` or `components/shared`.
 - Infrastructure folders under `lib/` (`api`, `auth`, `cache`, `graphql`, `proxy`, `routing`, `seo`, `sitemap`, `social-card`, …) import no domain, except the three aggregators (`sitemap`, `seo`, `routing`), which may import each domain's paths, reads and proxy rules. Exceptions today: in `lib/auth/`, `light-sign-in.ts` imports the workspace paths and `auth-callbacks.ts` its grant adapter (both allowed by `scripts/check-workspace-imports.mjs`), `auth-callbacks.ts` also `lib/follow`, and `sign-out.ts` `lib/unsung-hero`. New code adds no others.

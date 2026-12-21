@@ -1,0 +1,30 @@
+import type { FollowChannel, FollowChannelsView, FollowEvents, FollowFailure } from '@/lib/follow/follow.types';
+import type { FollowOutcomeView } from '@/lib/follow/follow-copy';
+
+export type FollowLoaded = { ok: true; data: FollowChannelsView } | { ok: false; failure: FollowFailure } | null;
+
+export type FollowDialogBodyProps = {
+  close: () => void;
+  outcome: FollowOutcomeView | null;
+  onBack: () => void;
+  loaded: FollowLoaded;
+  /** One package: the first switch says how many of its dependents have 1,000+ stars. */
+  oneNumbers: boolean;
+  events: FollowEvents;
+  onEvents: (events: FollowEvents) => void;
+  signedIn: boolean;
+  selected: ReadonlySet<FollowChannel>;
+  followed: (channel: FollowChannel) => boolean;
+  /** A visitor pressed Connect on Email: the row is open with why and the sign-in. */
+  emailOpen: boolean;
+  onEmailOpen: (open: boolean) => void;
+  sending: boolean;
+  canSubmit: boolean;
+  /** Nothing new to follow, only the switches of existing follows changed: the button says Save. */
+  saveOnly: boolean;
+  rowProblem: string | null;
+  onToggle: (channel: FollowChannel, on: boolean) => void;
+  onUnfollow: (channel: FollowChannel) => void;
+  onSubmit: () => void;
+  onSignIn: () => Promise<unknown>;
+};

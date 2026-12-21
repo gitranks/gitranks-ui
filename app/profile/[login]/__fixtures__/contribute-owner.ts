@@ -1,4 +1,4 @@
-import type { OwnerIssue } from '../components/profile-contribute-block';
+import type { OwnerIssue } from '@/lib/contribute/profile-picks';
 
 const TS = { name: 'TypeScript', color: '#3178c6' };
 const JS = { name: 'JavaScript', color: '#f1e05a' };

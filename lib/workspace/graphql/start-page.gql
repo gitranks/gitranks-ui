@@ -1,8 +1,10 @@
 # A run that holds one place of the attempts at a time; `agentName` is the own agent's ("Claude Code"), if known.
 fragment ContributePlaceHolderFields on ContributePlaceHolder {
   id
+  # `owner/name`.
   repo
   number
+  # Whose agent it is: `HOSTED`, GitRanks' hosted agent; `OWN`, the viewer's own agent over MCP.
   agent
   agentName
 }

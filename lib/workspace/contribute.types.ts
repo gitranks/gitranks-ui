@@ -139,7 +139,7 @@ export type ContributeIssuePage = Omit<
 > & { items: ContributeIssue[] };
 
 /** A pull request a fair-use notice names: `owner/name#number` and its page on GitHub. */
-export type ContributeFairUsePr = { name: string; url: string };
+export type ContributeFairUsePr = NonNullable<ContributeFairUseNoticeFieldsFragment['vars']['prs']>[number];
 
 /**
  * What the Contribute pages render from. `grant` comes from a field the API may not answer yet: `undefined` is "not

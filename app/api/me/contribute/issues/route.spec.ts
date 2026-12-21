@@ -72,6 +72,14 @@ describe('the profile block route', () => {
     );
   });
 
+  it('leaves out an issue the API does not name', async () => {
+    signIn('octocat');
+    const masked = { ...issue(1), issueId: null, nameWithOwner: null, number: null, url: null };
+    graphqlDirect.mockResolvedValueOnce({ issuesForProfile: [masked, issue(2)] });
+
+    expect(await (await get('octocat')).json()).toEqual({ issues: [issue(2)] });
+  });
+
   it('answers no issues when the API fails, so the profile shows no block', async () => {
     signIn('octocat');
     graphqlDirect.mockRejectedValueOnce(new Error('GraphQL error! 502: Bad Gateway'));

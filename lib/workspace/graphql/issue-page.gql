@@ -179,6 +179,7 @@ fragment IssueStartFields on ContributeIssueStart {
   # The run: the one this call started, or the viewer's live one on the issue (then `started` is false).
   attempt {
     id
+    # `owner/name`.
     repo
     number
     state
@@ -192,6 +193,7 @@ fragment IssueStartFields on ContributeIssueStart {
   # With `AGENT_BUSY`, when one run holds every place: that run.
   holder {
     id
+    # `owner/name`.
     repo
     number
   }

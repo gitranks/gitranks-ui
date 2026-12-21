@@ -5143,5 +5143,34 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
         setCookie: ['has-session=; Path=/; Max-Age=0; SameSite=Lax'],
       },
     },
+    {
+      path: '/package/npm/%40types/node',
+      who: 'none',
+      method: 'HEAD',
+      expect: { status: 308, location: '/package/npm/@types/node' },
+    },
+    {
+      path: '/learn/issues?show=fixed',
+      who: 'none',
+      method: 'HEAD',
+      expect: { status: 308, location: '/learn/issues?fixed=1', cacheControl: 'private, no-store' },
+    },
+    {
+      path: '/learn/fixes/_removed',
+      who: 'none',
+      method: 'HEAD',
+      expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
+    },
+    {
+      path: '/learn/progress?x=1',
+      who: 'session',
+      gates: { requestContributeAccess: 'managed' },
+      expect: {
+        status: 307,
+        location: '/learn/setup',
+        cacheControl: 'private, no-store',
+        asked: { requestContributeAccess: ['<request>'] },
+      },
+    },
   ],
 };

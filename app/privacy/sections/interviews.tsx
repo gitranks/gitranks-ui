@@ -1,7 +1,7 @@
 import { A, B, type LegalSection, P } from '@/components/legal/legal-page';
 
 export const INTERVIEWS: LegalSection = {
-  // Shown only once Interviews is open to everyone (`INTERVIEWS_OPEN_TO_EVERYONE`): see `Privacy` below.
+  // Shown only once Interviews is open to everyone (`INTERVIEWS_OPEN_TO_EVERYONE`): see `Privacy` in `../page.tsx`.
   id: 'interviews',
   title: 'GitRanks Interviews',
   body: (

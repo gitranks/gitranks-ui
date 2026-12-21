@@ -2,22 +2,16 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { fixRefInputOf } from './fix-ref';
 import { learnFixTag } from './tags';
-import {
-  type FixMine,
-  fixMineOf,
-  fixRefInputOf,
-  type Walkthrough,
-  type WalkthroughAnswers,
-  walkthroughAnswersOf,
-  walkthroughOf,
-} from './walkthrough';
 import {
   LearnFixMineDocument,
   LearnMyWalkthroughAnswersDocument,
   LearnWalkthroughAnswersDocument,
   LearnWalkthroughDocument,
 } from './walkthrough.documents';
+import type { FixMine, Walkthrough, WalkthroughAnswers } from './walkthrough.types';
+import { fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pr-feedback';

@@ -55,6 +55,17 @@ describe('the rank card route', () => {
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 
+  it('refuses a session that carries an error, and the browser keeps nothing', async () => {
+    signIn('octocat');
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+
+    const response = await get('octocat');
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    expect(graphqlDirect).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['no login', undefined],
     ['another login', 'someone'],

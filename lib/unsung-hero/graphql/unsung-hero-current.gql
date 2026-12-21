@@ -1,0 +1,21 @@
+# This week's hero; `null` in a week with none.
+query UnsungHeroCurrent {
+  unsungHero {
+    week
+    startsAt
+    endsAt
+    repo {
+      nameWithOwner
+    }
+    package {
+      registry
+      name
+    }
+    line
+    facts {
+      ...HeroUsageFacts
+    }
+    starsAtStart
+    starsGained
+  }
+}

@@ -31,7 +31,7 @@ import {
 } from '@/lib/learn/__fixtures__/walkthrough';
 import type { LessonRun } from '@/lib/learn/learn.types';
 import { LEARN_ISSUES_PATH, learnFixWalkthroughPath } from '@/lib/learn/paths';
-import type { Walkthrough } from '@/lib/learn/walkthrough';
+import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { pullRequestPath } from '@/lib/workspace/paths';
 
 /**
@@ -46,7 +46,8 @@ const SOURCES = [
   'components/learn/walkthrough/fixer-walkthrough.tsx',
   'components/learn/walkthrough/answers-view.tsx',
   'components/learn/walkthrough/walkthrough-parts.tsx',
-  'lib/learn/walkthrough.ts',
+  'lib/learn/walkthrough-answers.ts',
+  'lib/learn/walkthrough-player.ts',
 ];
 
 const PATH = learnFixWalkthroughPath(WALKTHROUGH_PR);

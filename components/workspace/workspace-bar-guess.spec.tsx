@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
 
 const { WorkspaceBarGuess } = await import('./workspace-bar-guess');
 const { WorkspaceBarFallback } = await import('./workspace-bar-fallback');
-const { TabsBar } = await import('@/components/tabs/tabs-bar');
+const { TabsBar } = await import('@/components/nav-tabs/tabs-bar');
 const { BAR_GUESS_SCRIPT } = await import('@/lib/workspace/workspace-bar-guess');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

@@ -1,3 +1,5 @@
+import type { UnsungHeroDownloadsPer } from '@/types/generated/graphql';
+
 // The Unsung hero board as the API answers it. Enum values come in upper case; dates as ISO strings.
 
 export type HeroStatus = 'SCHEDULED' | 'NOTIFIED' | 'LIVE' | 'DONE' | 'OPTED_OUT' | 'CANCELLED';
@@ -75,10 +77,10 @@ export type HeroRepo = {
 export type HeroPackage = { registry: HeroRegistry; name: string; displayName?: string | null };
 
 /** Downloads in the registry's period (`WEEK` or `MONTH`); null for a registry read by its dependents. */
-export type HeroDownloads = { downloads?: number | null; downloadsPer?: string | null };
+export type HeroDownloads = { downloads?: number | null; downloadsPer?: UnsungHeroDownloadsPer | null };
 
 /** The same, always answered: a row with no `weeklyDownloads` to fall back on must say its period. */
-export type HeroDownloadsAnswered = { downloads: number | null; downloadsPer: string | null };
+export type HeroDownloadsAnswered = { downloads: number | null; downloadsPer: UnsungHeroDownloadsPer | null };
 
 /** One of a slot's two emails. `noReceipt`: queued long enough ago with neither outcome. */
 export type HeroMail = {

@@ -3,6 +3,7 @@ import type { FC } from 'react';
 
 import { LangListWithSources } from '../lang-list-with-sources';
 import { ProfileCard, ProfileCardHeader } from '../profile-card';
+import { RankedShare } from './ranked-share';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
@@ -30,21 +31,6 @@ export const OsContributionsCard: FC<OsContributionsCardProps> = ({
   userRank,
   notRead,
 }) => {
-  const getTopRankedMessage = () => {
-    if (!totalRankedUsers || !userRank) {
-      return null;
-    }
-
-    const percentage = Math.max((userRank / totalRankedUsers) * 100, 0.1);
-
-    return (
-      <div className="text-sm">
-        {percentage > 50 ? 'Bottom' : 'Top'} {formatNumberShort(percentage > 50 ? 100 - percentage : percentage)}% of
-        ranked profiles
-      </div>
-    );
-  };
-
   const getTooltip = () => (
     <AdaptiveTooltip
       trigger={
@@ -90,7 +76,7 @@ export const OsContributionsCard: FC<OsContributionsCardProps> = ({
             {repoCount === 1 ? 'repository' : 'repositories'} contributed to
           </span>
         </div>
-        {getTopRankedMessage()}
+        <RankedShare rank={userRank} total={totalRankedUsers} />
         {!!languages?.length && (
           <div className="flex flex-wrap gap-x-2 gap-y-1 text-sm leading-tight">
             <span className="text-muted-foreground">Languages:</span>

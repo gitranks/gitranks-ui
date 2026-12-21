@@ -80,21 +80,28 @@ const ROUTES = [
   },
 ];
 
-describe('routes whose missing pages answer 404', () => {
-  it.each(ROUTES)('$segment lists params, so an unlisted one renders before the response', async (route) => {
-    const { generateStaticParams, instant } = (await route.module()) as {
-      generateStaticParams?: () => Promise<Record<string, string>[]>;
-      instant?: unknown;
-    };
+/** Loading a page's whole module graph, the share picture's most of all, takes seconds, and more on a busy machine. */
+const LOAD_TIMEOUT_MS = 60_000;
 
-    expect(instant).toBe(false);
-    const listed = await generateStaticParams?.();
-    expect(listed?.length).toBeGreaterThan(0);
-    for (const params of listed ?? []) {
-      expect(Object.keys(params).sort()).toEqual([...route.params].sort());
-      for (const value of Object.values(params)) expect(value).toBeTruthy();
-    }
-  });
+describe('routes whose missing pages answer 404', () => {
+  it.each(ROUTES)(
+    '$segment lists params, so an unlisted one renders before the response',
+    async (route) => {
+      const { generateStaticParams, instant } = (await route.module()) as {
+        generateStaticParams?: () => Promise<Record<string, string>[]>;
+        instant?: unknown;
+      };
+
+      expect(instant).toBe(false);
+      const listed = await generateStaticParams?.();
+      expect(listed?.length).toBeGreaterThan(0);
+      for (const params of listed ?? []) {
+        expect(Object.keys(params).sort()).toEqual([...route.params].sort());
+        for (const value of Object.values(params)) expect(value).toBeTruthy();
+      }
+    },
+    LOAD_TIMEOUT_MS,
+  );
 
   it.each(ROUTES)('$segment has no loading.tsx on its way', ({ segment }) => {
     const parts = segment.split('/');

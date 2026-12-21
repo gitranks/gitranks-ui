@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Every TypeScript file under `dirs` (repo paths), specs and fixtures left out. */
+/** Every TypeScript file under `dirs` (repo paths, forward slashes on any system), specs and fixtures left out. */
 function sourcesUnder(...dirs: string[]): string[] {
   const found: string[] = [];
   const walk = (dir: string) => {
@@ -20,7 +20,7 @@ function sourcesUnder(...dirs: string[]): string[] {
     }
   };
   for (const dir of dirs) walk(dir);
-  return found.map((path) => relative(ROOT, join(ROOT, path)));
+  return found.map((path) => relative(ROOT, join(ROOT, path)).split(sep).join('/'));
 }
 
 /** The lines of a file that are code, not a comment. */
@@ -53,12 +53,10 @@ describe("the workspace's addresses are built in one place", () => {
   const OLD_LEARN = /['"`]\/(?:learn\/(?:earlier|start|maintainers)|my\/settings\/goal)(?=[/'"`?#]|\$\{)/;
   /** The route that still answers an issue's old start address, by its own type. */
   const OLD_LEARN_ROUTE = 'app/(learn)/learn/start/[owner]/[repo]/[issue]/route.ts';
-  /** A repo path written with forward slashes on any system. */
-  const posix = (path: string) => path.split(sep).join('/');
 
   it("links none of Learn's retired pages outside the paths and the redirects", () => {
     const found = sourcesUnder('app', 'components', 'lib', 'design')
-      .filter((path) => !BUILDERS.includes(posix(path)) && posix(path) !== OLD_LEARN_ROUTE)
+      .filter((path) => !BUILDERS.includes(path) && path !== OLD_LEARN_ROUTE)
       .flatMap((path) =>
         codeLines(path)
           .filter(({ line }) => OLD_LEARN.test(line))

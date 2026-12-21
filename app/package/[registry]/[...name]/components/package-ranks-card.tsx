@@ -6,11 +6,11 @@ import { MoreLink, ProfileCard } from '@/app/profile/[login]/components/profile-
 import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { Pill } from '@/components/pill/pill';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
-import type { PackagePage, PackageRank } from '@/graphql/package-page';
 import { DEFAULT_REGISTRY, REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
+import type { PackagePageFieldsFragment, PackageRankFieldsFragment } from '@/types/generated/graphql';
 import { packageRankingPath } from '@/utils/package-paths';
 
-type PackageRanksCardProps = Pick<PackagePage, 'ranks'> & {
+type PackageRanksCardProps = Pick<PackagePageFieldsFragment, 'ranks'> & {
   registry: RegistryId;
 };
 
@@ -31,13 +31,13 @@ const rankTilesOf = (label: string) => [
   } as const,
 ];
 
-const RankTile: FC<{ registry: RegistryId; rank: PackageRank; by: string; label: string; title: string }> = ({
-  registry,
-  rank,
-  by,
-  label,
-  title,
-}) => (
+const RankTile: FC<{
+  registry: RegistryId;
+  rank: PackageRankFieldsFragment;
+  by: string;
+  label: string;
+  title: string;
+}> = ({ registry, rank, by, label, title }) => (
   <NextLink
     href={packageRankingPath(by, packageRankingPageOf(rank.rank), registry)}
     prefetch={false}
@@ -57,7 +57,7 @@ const tilesOf = (registry: RegistryId) =>
   rankTilesOf(REGISTRIES[registry].label).filter(({ key }) => key !== 'downloads' || registryHasDownloads(registry));
 
 /** Whether any of the registry's rankings ranks it: the card is left out until one does. */
-export const hasRanks = (ranks: PackagePage['ranks'], registry: RegistryId = DEFAULT_REGISTRY) =>
+export const hasRanks = (ranks: PackagePageFieldsFragment['ranks'], registry: RegistryId = DEFAULT_REGISTRY) =>
   !!ranks && tilesOf(registry).some(({ key }) => !!ranks[key]);
 
 /**

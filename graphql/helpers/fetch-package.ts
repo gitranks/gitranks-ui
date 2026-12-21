@@ -2,15 +2,15 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import {
-  type PackageDependents,
-  PackageDependentsDocument,
-  type PackagePage,
-  PackagePageDocument,
-} from '@/graphql/package-page';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
+import {
+  PackageDependentsDocument,
+  type PackageDependentsFieldsFragment,
+  PackagePageDocument,
+  type PackagePageFieldsFragment,
+} from '@/types/generated/graphql';
 
 /** The API's error code for package data it could not read just now (never an answer that there is none). */
 const PACKAGES_UNAVAILABLE_CODE = 'PACKAGES_UNAVAILABLE';
@@ -29,7 +29,7 @@ const isPackagesUnavailable = (error: unknown) =>
 const isBuild = () => process.env.NEXT_PHASE === 'phase-production-build';
 
 /** Whether a package's page changes soon by itself: a refresh under way, or a name nobody has read yet. */
-export const isPackageSettling = (pkg: Pick<PackagePage, 'state' | 'refreshRunning'>) =>
+export const isPackageSettling = (pkg: Pick<PackagePageFieldsFragment, 'state' | 'refreshRunning'>) =>
   pkg.state === 'NOT_READ' || pkg.refreshRunning === true;
 
 // The cached reads take the name as the registry spells it (old npm names may hold capitals): one entry per name,
@@ -69,8 +69,10 @@ const readPackage = async (registry: RegistryId, name: string) => {
  * the API could not read package data just now. A valid name nobody has read yet is a package with
  * `state: 'NOT_READ'`.
  */
-export const fetchPackage = (registry: RegistryId, name: string): Promise<PackagePage | null | Unavailable> =>
-  readPackage(registry, name);
+export const fetchPackage = (
+  registry: RegistryId,
+  name: string,
+): Promise<PackagePageFieldsFragment | null | Unavailable> => readPackage(registry, name);
 
 const readDependents = async (registry: RegistryId, name: string, offset: number, hideArchived: boolean) => {
   'use cache';
@@ -97,4 +99,5 @@ export const fetchPackageDependents = (
   registry: RegistryId,
   name: string,
   query: { offset: number; hideArchived: boolean },
-): Promise<PackageDependents | null | Unavailable> => readDependents(registry, name, query.offset, query.hideArchived);
+): Promise<PackageDependentsFieldsFragment | null | Unavailable> =>
+  readDependents(registry, name, query.offset, query.hideArchived);

@@ -8,9 +8,9 @@ import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
 import { registryOfRepoPackage, spansRegistries } from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
 import { repoPackageDownloadsOf } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import type { RepoPackages } from '@/graphql/repo-packages';
 import { monthShort } from '@/lib/packages/downloads-month';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+import type { RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 const formatCount = (value: number) => value.toLocaleString('en-US');
@@ -19,7 +19,10 @@ const formatCount = (value: number) => value.toLocaleString('en-US');
  * A row's downloads: the count, with its own month after it where it is not the column's (a package still on an older
  * month); a dash with none.
  */
-const DownloadsCell: FC<{ pkg: RepoPackages['items'][number]; month: string | null }> = ({ pkg, month }) => {
+const DownloadsCell: FC<{ pkg: RepoPackagesFieldsFragment['items'][number]; month: string | null }> = ({
+  pkg,
+  month,
+}) => {
   const downloads = repoPackageDownloadsOf(pkg);
   return (
     <TableCell className="px-4 py-2.5 text-right font-mono tabular-nums">
@@ -43,7 +46,7 @@ const DownloadsCell: FC<{ pkg: RepoPackages['items'][number]; month: string | nu
  * Nov 2026"); a row on another month says its own. A package with no count has a dash, and the column is left out when
  * no package has a month. The API lists the top 50; the rest are counted.
  */
-export const PackagesTable: FC<{ packages: Pick<RepoPackages, 'total' | 'items'> }> = ({ packages }) => {
+export const PackagesTable: FC<{ packages: Pick<RepoPackagesFieldsFragment, 'total' | 'items'> }> = ({ packages }) => {
   const more = packages.total - packages.items.length;
   // Packages on more than one registry name each one's.
   const registryChip = spansRegistries(packages.items);

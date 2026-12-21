@@ -1,8 +1,13 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { type RepoPackages, RepoPackagesDocument, type RepoUsedBy, RepoUsedByDocument } from '@/graphql/repo-packages';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { apiRegistryOf, isListedApiRegistry, type PackageRef, type RegistryId } from '@/lib/packages/registries';
+import {
+  RepoPackagesDocument,
+  type RepoPackagesFieldsFragment,
+  RepoUsedByDocument,
+  type RepoUsedByFieldsFragment,
+} from '@/types/generated/graphql';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 
 /** The API's error code for package data it could not read just now (never an answer that there is none). */
@@ -56,7 +61,7 @@ const readPackages = async (owner: string, name: string) => {
  * The packages on registries the site lists: a package on any other is left out, and out of the count, so nothing
  * links it to a page the site does not draw.
  */
-function listedOnly(packages: RepoPackages | null): RepoPackages | null {
+function listedOnly(packages: RepoPackagesFieldsFragment | null): RepoPackagesFieldsFragment | null {
   if (!packages) return null;
   const items = packages.items.filter(({ registry }) => isListedApiRegistry(registry));
   const dropped = packages.items.length - items.length;
@@ -67,8 +72,10 @@ function listedOnly(packages: RepoPackages | null): RepoPackages | null {
  * The packages a repository publishes: `null` when it publishes none, "unavailable" when the API could not read
  * them just now.
  */
-export const fetchRepoPackages = (owner: string, name: string): Promise<RepoPackages | null | Unavailable> =>
-  readPackages(owner.toLowerCase(), name.toLowerCase());
+export const fetchRepoPackages = (
+  owner: string,
+  name: string,
+): Promise<RepoPackagesFieldsFragment | null | Unavailable> => readPackages(owner.toLowerCase(), name.toLowerCase());
 
 export type UsedByQuery = {
   offset: number;
@@ -114,7 +121,7 @@ export const fetchRepoUsedBy = (
   owner: string,
   name: string,
   query: UsedByQuery,
-): Promise<RepoUsedBy | null | Unavailable> =>
+): Promise<RepoUsedByFieldsFragment | null | Unavailable> =>
   readUsedBy(
     owner.toLowerCase(),
     name.toLowerCase(),

@@ -4,9 +4,9 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { type FixMarks, fixKeyOf, fixMarksOf, type LearnFixPage, learnFixOf } from './fix-page';
 import { LearnFixMarksDocument, LearnFixPageDocument } from './fix-page.documents';
+import { fixRefInputOf } from './fix-ref';
 import { fixesCached } from './issues.data';
 import { LEARN_FIXES_TAG, learnFixTag } from './tags';
-import { fixRefInputOf } from './walkthrough';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';

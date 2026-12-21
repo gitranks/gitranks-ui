@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnSetup } from '@/lib/learn/setup.data';
 
 /**
@@ -11,7 +10,7 @@ import { loadLearnSetup } from '@/lib/learn/setup.data';
  * Never kept: our guess and a save change it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const setup = viewer ? await loadLearnSetup(viewer) : null;
-  return NextResponse.json({ setup, signedOut: !viewer }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ setup, signedOut: !viewer });
 });

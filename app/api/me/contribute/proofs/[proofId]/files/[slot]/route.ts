@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { NO_STORE } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 
 /** The image types a proof's screenshot may be, as the API checked them. */
@@ -11,7 +12,7 @@ const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif
 const HEADERS = {
   'Content-Security-Policy': "default-src 'none'",
   'X-Content-Type-Options': 'nosniff',
-  'Cache-Control': 'private, no-store',
+  ...NO_STORE,
 };
 
 const refused = (status: number) => new NextResponse(null, { status, headers: HEADERS });
@@ -21,7 +22,7 @@ const refused = (status: number) => new NextResponse(null, { status, headers: HE
  * checks), never cached. The bytes pass through as they came.
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
-  const githubLogin = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const githubLogin = viewerOf(req);
   if (!githubLogin) return refused(401);
 
   const { proofId, slot } = (await params) as { proofId: string; slot: string };

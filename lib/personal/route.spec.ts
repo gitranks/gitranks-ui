@@ -1,7 +1,7 @@
 import type { Session } from 'next-auth';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PERSONAL_NO_STORE, personalReadResponse, personalViewerOf, personalWrite } from './route';
+import { personalReadResponse, personalWrite } from './route';
 
 type Refusal = 'SIGNED_OUT' | 'INVALID' | 'LIMITED' | 'FAILED';
 const STATUS: Record<Refusal, number> = { SIGNED_OUT: 401, INVALID: 400, LIMITED: 429, FAILED: 502 };
@@ -19,22 +19,11 @@ const post = (auth: Session | null, body: string, type: string | null = 'applica
     { auth },
   );
 
-describe('personalViewerOf', () => {
-  it('is the session’s own login', () => {
-    expect(personalViewerOf({ auth: session() })).toBe('octocat');
-  });
-
-  it('is none signed out, and for a session that needs a new sign-in', () => {
-    expect(personalViewerOf({ auth: null })).toBeUndefined();
-    expect(personalViewerOf({ auth: session({ error: 'RefreshTokenError' } as Partial<Session>) })).toBeUndefined();
-  });
-});
-
 describe('personalReadResponse', () => {
   it('answers `{ [key]: value }`, never kept', async () => {
     const res = personalReadResponse('home', { a: 1 });
     expect(res.status).toBe(200);
-    expect(res.headers.get('cache-control')).toBe(PERSONAL_NO_STORE['Cache-Control']);
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
     expect(await res.json()).toEqual({ home: { a: 1 } });
   });
 

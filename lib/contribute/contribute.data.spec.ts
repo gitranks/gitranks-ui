@@ -1,3 +1,4 @@
+import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -27,7 +28,7 @@ describe("Contribute home's totals", () => {
   });
 
   it('asks for the top-level totals alone, not one side of them', () => {
-    const source = ContributeTabTotalsDocument.loc?.source.body ?? '';
+    const source = print(ContributeTabTotalsDocument).replace(/\s+/g, ' ');
     expect(source).toContain('totals { merged reposHelped }');
     expect(source).not.toContain('byMode');
   });

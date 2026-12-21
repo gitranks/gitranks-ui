@@ -1,6 +1,5 @@
 import { BLOCKED_WALKTHROUGH_WORDS } from './blocked-walkthrough';
 import { relativeLabel } from './format';
-import { onDayOf } from './pull-request-page';
 import type {
   PullRequestBox,
   PullRequestList,
@@ -8,6 +7,7 @@ import type {
   PullRequestListMark,
   PullRequestListRow,
 } from './pull-request-page.types';
+import { onDayOf } from './pull-request-words';
 
 /**
  * The words of the list of a person's pull requests, for Learn and Contribute: its groups, a row's line and button,

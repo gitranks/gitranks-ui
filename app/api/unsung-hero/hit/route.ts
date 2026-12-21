@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { NO_STORE, noStoreJson } from '@/lib/api/respond';
 import { followCallerOf } from '@/lib/follow/follow-route';
 import { heroHitOf } from '@/lib/unsung-hero/unsung-hero';
 import { sendHeroHit } from '@/lib/unsung-hero/unsung-hero-hit';
@@ -8,9 +9,7 @@ import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';
 /** A hit is two short fields; anything larger is not one. */
 const BODY_MAX = 1_000;
 
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
-
-const refuse = (status: number, message: string) => NextResponse.json({ message }, { status, headers: NO_STORE });
+const refuse = (status: number, message: string) => noStoreJson({ message }, status);
 
 async function bodyOf(req: NextRequest): Promise<unknown> {
   if (Number(req.headers.get('content-length')) > BODY_MAX) return undefined;

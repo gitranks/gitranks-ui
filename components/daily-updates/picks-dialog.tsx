@@ -2,7 +2,7 @@
 
 import type { FC } from 'react';
 
-import { PICK_LIST, PICKS_MAX, type PicksDialogCopy } from '../utils/pick-messages';
+import { PICK_LIST, PICKS_MAX, type PicksDialogCopy } from './pick-messages';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

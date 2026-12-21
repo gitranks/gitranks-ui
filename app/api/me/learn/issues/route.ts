@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadIssuesList } from '@/lib/learn/issues.data';
 import { issuesViewOf } from '@/lib/learn/issues-view';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';

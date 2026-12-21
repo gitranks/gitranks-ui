@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type BuildStartProject, BuildStartScreen } from './build-start-screen';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { TimeZoneNote } from '@/components/workspace/time-zone-note';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { buildStartMinePath } from '@/lib/build/paths';
 import { BUILD_AGENT_VARIANT, buildStartStageOf, mergeBuildStart } from '@/lib/build/start';
 import type { BuildProjectCard, BuildStart } from '@/lib/build/types';

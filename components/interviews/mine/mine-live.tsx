@@ -5,11 +5,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { MINE_MAIN_CLASS, MineBody, MineHead, MineMessage, MinePending } from './mine-parts';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { interviewsMineOf, mineViewOf } from '@/lib/interviews/mine';
 import { INTERVIEWS_MINE_MINE_PATH, INTERVIEWS_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewsMine } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The person's plans from their route; null on any failure (Interviews not open to them, or an API that does not know it). */
 export async function readInterviewsMine(): Promise<InterviewsMine | null> {

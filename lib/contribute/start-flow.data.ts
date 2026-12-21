@@ -2,8 +2,8 @@ import 'server-only';
 
 import { parse } from 'graphql';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import type { ContributeLanguage } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
 import type DocumentNode from '@/types/typed-document-node';

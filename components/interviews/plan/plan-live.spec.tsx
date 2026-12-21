@@ -21,13 +21,13 @@ vi.mock('next/link', () => ({
   ),
 }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 const { signIn } = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => ({ signIn }));
 
 const { PlanLive, planStartAddressOf } = await import('./plan-live');
 const { planMineOf } = await import('./plan-send');
-const { IDENTITY_PROVIDER } = await import('@/lib/auth-providers');
+const { IDENTITY_PROVIDER } = await import('@/lib/auth/auth-providers');
 const { northwindSeniorPlan } = await import('@/lib/interviews/__fixtures__/plans');
 const { seniorInProgress, seniorNotStarted, seniorStopped } = await import('@/lib/interviews/__fixtures__/mine');
 

@@ -167,7 +167,7 @@ describe('the workspace import rule', () => {
     expect(crosses('app/(interviews)/layout.tsx', 'components/header/header')).toBe(false);
     expect(crosses('components/interviews/sources/wrong-form.tsx', 'components/ui/button')).toBe(false);
     expect(crosses('components/interviews/x.tsx', 'components/workspace/show-more')).toBe(false);
-    expect(crosses('lib/interviews/interviews-gate.ts', 'lib/workspace/session-token')).toBe(false);
+    expect(crosses('lib/interviews/interviews-gate.ts', 'lib/workspace/paths')).toBe(false);
     // Nothing of Learn's, Contribute's or Build's, and nothing of Interviews' in theirs.
     for (const other of ['lib/learn/course', 'components/learn/course/course-header', 'lib/build/paths']) {
       expect(crosses('lib/interviews/paths.ts', other)).toBe(true);

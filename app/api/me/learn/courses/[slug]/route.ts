@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadLearnLevel } from '@/lib/learn/course.data';
 import { checkFirstOf, courseNotStartedOf } from '@/lib/learn/course-boxes';
 import { loadLearnCourseMine } from '@/lib/learn/lesson-page.data';

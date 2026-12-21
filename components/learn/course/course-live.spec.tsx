@@ -19,7 +19,7 @@ const { hint, signIn, sendLearnCourseFeedbackAction } = vi.hoisted(() => ({
 vi.mock('next-auth/react', () => ({ signIn }));
 vi.mock('@/lib/learn/course.actions', () => ({ sendLearnCourseFeedbackAction }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { CourseLive, readCourseSide } = await import('./course-live');
 const { algorithmsCourse, doneMine, freshMine, otherCourses, progressMine } = await import(

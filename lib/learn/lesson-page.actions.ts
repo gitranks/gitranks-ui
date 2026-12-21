@@ -1,5 +1,6 @@
 'use server';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { lessonAnswerInputOf, lessonFeedbackInputOf } from '@/lib/learn/lesson-answer-input';
 import {
@@ -8,7 +9,6 @@ import {
   type LearnLessonAnswered,
   SendLearnFeedbackDocument,
 } from '@/lib/learn/lesson-page.documents';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 
 /*

@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 
 import { LessonGoneLearnerBox } from './lesson-gone';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { type LessonGoneState, lessonGoneLearnerLineOf } from '@/lib/learn/lesson-gone';
 import type { LearnLessonMine } from '@/lib/learn/lesson-page';
 import { learnLessonMinePath } from '@/lib/learn/mine-paths';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The person's side of a lesson from their route; null for a visitor, a person Learn is not open to, or a failure. */
 export async function readLessonMine(slug: string): Promise<LearnLessonMine | null> {

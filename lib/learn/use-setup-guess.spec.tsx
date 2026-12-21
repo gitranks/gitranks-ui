@@ -9,7 +9,7 @@ const { hint, startLearnSetupGuessAction } = vi.hoisted(() => ({
 }));
 vi.mock('./setup.actions', () => ({ startLearnSetupGuessAction }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { forgetLearnSetupGuessStart, startLearnSetupGuessOnce, useLearnSetupGuess } = await import('./use-setup-guess');
 

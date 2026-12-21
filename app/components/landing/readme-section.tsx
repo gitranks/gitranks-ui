@@ -14,7 +14,7 @@ import type { GithubEntityKind } from '@/badge/v3/types';
 import { BadgeImages } from '@/components/badge-tiles/badge-tiles';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { hasSessionHint } from '@/lib/session-hint';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { cn } from '@/lib/utils';
 
 const TABS: { kind: GithubEntityKind; label: string; short?: string }[] = [

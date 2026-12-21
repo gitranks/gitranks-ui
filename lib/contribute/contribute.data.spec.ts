@@ -4,9 +4,7 @@ vi.mock('server-only', () => ({}));
 const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  viewerLogin,
-}));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { loadContributeTab } = await import('./contribute.data');
 const { ContributeTabTotalsDocument } = await import('./contribute-tab.documents');

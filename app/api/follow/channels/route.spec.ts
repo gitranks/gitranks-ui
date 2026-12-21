@@ -7,7 +7,7 @@ const { sessionTokenOf, readFollowChannels, readLinkToken } = vi.hoisted(() => (
   readLinkToken: vi.fn(async (_kind: string): Promise<string | null> => null),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/follow/follow-api', () => ({ readFollowChannels }));
 vi.mock('@/lib/link-token/link-cookie', () => ({ readLinkToken }));
 

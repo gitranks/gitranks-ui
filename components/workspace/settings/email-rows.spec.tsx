@@ -20,6 +20,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
 vi.mock('@/lib/contribute/actions', () => ({}));
+vi.mock('@/lib/auth/viewer', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));

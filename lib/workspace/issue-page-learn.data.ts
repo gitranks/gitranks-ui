@@ -2,8 +2,8 @@ import 'server-only';
 
 import { parse } from 'graphql';
 
-import { viewerLogin } from './contribute.data';
 import { type IssuePageLearn, issuePageLearnOf } from './issue-page-learn';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type DocumentNode from '@/types/typed-document-node';
 

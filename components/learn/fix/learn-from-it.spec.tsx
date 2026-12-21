@@ -11,7 +11,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh: vi.fn(), replace: vi.fn() }) }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { LearnFromIt } = await import('./learn-from-it');
 const { FIX_PR, learnFix, learnFixNoLesson, marksDone, marksFixer, marksHalfWay } = await import(

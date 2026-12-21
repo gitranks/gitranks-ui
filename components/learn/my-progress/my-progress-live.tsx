@@ -31,7 +31,8 @@ import {
 } from './my-progress-parts';
 import { LearnPlanRowView, useLearnPlanRowRead } from '@/components/interviews/learn-gate/plan-row';
 import { useFocusOnShow } from '@/components/learn/player/use-page-keys';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   LEARN_MY_FIXES_MINE_PATH,
   LEARN_MY_PROGRESS_MINE_PATH,
@@ -60,7 +61,6 @@ import {
   myWalkthroughsOf,
   type NoFixEnd,
 } from '@/lib/learn/my-progress-fixes';
-import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /** The person's progress and today's date as the API counts days, when the route knows it. */

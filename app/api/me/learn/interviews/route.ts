@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
 import { coursesInterviewsOf } from '@/components/interviews/learn-gate/courses-interviews';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
 import { INTERVIEWS_NO_STORE, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 import { loadInterviewsForCourses } from '@/lib/interviews/learn.data';

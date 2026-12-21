@@ -9,7 +9,7 @@ const { sessionTokenOf, pressSessionSettings, readLinkToken } = vi.hoisted(() =>
   readLinkToken: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/link-token/link-cookie', () => ({ readLinkToken }));
 vi.mock('@/lib/follow/following-session', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/follow/following-session')>()),

@@ -17,10 +17,10 @@ import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { WebAnalytics } from '@/components/web-analytics/web-analytics';
 import { WorkspaceBarGuess } from '@/components/workspace/workspace-bar-guess';
+import { SESSION_HINT_SCRIPT } from '@/lib/auth/session-hint';
 import { publicSiteUri } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
-import { SESSION_HINT_SCRIPT } from '@/lib/session-hint';
 import { BAR_GUESS_SCRIPT } from '@/lib/workspace/workspace-bar-guess';
 
 import './globals.css';
@@ -65,7 +65,7 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
       <head>
         <BrowserCheck />
         {/* Before the first paint: marks the root when the browser holds a session, so the header and the bars draw a
-            signed-in person's look from the start (`lib/session-hint.ts`). */}
+            signed-in person's look from the start (`lib/auth/session-hint.ts`). */}
         <script dangerouslySetInnerHTML={{ __html: SESSION_HINT_SCRIPT }} />
         {/* Beside it: marks the root when the page will most likely draw the workspace's tabs, so their place is kept
             from the first paint (`lib/workspace/workspace-bar-guess.ts`). It reads the browser's cookies alone. */}

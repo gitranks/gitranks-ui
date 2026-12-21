@@ -13,7 +13,7 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
 
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { CoursesLive, readCourseDepths, readCoursesSide } = await import('./courses-live');
 const { courseCards, coursesMine, lessonDepths, lessonList } = await import('@/lib/learn/__fixtures__/course');

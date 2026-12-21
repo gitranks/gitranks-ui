@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadFixMarks, NO_FIX_MARKS } from '@/lib/learn/fix-page.data';
 import { fixRefOf } from '@/lib/learn/walkthrough';
 

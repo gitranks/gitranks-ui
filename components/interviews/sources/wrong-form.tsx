@@ -5,9 +5,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { sendWrongReport, type WrongReport } from './report-send';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { REPORT_NOTE_MAX_LENGTH, REPORT_WORDS, reportNoteOf } from '@/lib/interviews/report';
-import { hasSessionHint } from '@/lib/session-hint';
 import { cn } from '@/lib/utils';
 
 /** Where the short form stands: a visitor's, being written, being sent, refused, or sent. */

@@ -1,8 +1,8 @@
 import { revalidateTag } from 'next/cache';
 
 import { bodyOf, callDailyUpdates, json, notSignedIn, tooLarge, viewerOf } from './api-call';
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import type { DailyUpdatesStartResult, DailyUpdatesViewer } from '@/types/daily-updates.types';
 import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
 

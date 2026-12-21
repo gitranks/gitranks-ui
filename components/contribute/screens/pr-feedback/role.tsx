@@ -4,10 +4,19 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
-import type { ContributePrCard, ContributePrViewer } from '@/lib/workspace/contribute.types';
+import type {
+  ContributePrCardFieldsFragment,
+  ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 
 /** The visitor's role in the PR's repo, in plain words, as GitHub answered for their account. */
-export function RoleBadge({ viewer, card }: { viewer: ContributePrViewer; card: ContributePrCard }) {
+export function RoleBadge({
+  viewer,
+  card,
+}: {
+  viewer: ContributePrViewerFieldsFragment;
+  card: ContributePrCardFieldsFragment;
+}) {
   const repo = card.nameWithOwner;
   if (viewer.roleConfirmed && viewer.role === 'MAINTAINER') {
     return (
@@ -40,8 +49,8 @@ export function RoleAlert({
   returnTo,
   orgAccessUrl,
 }: {
-  viewer: ContributePrViewer;
-  card: ContributePrCard;
+  viewer: ContributePrViewerFieldsFragment;
+  card: ContributePrCardFieldsFragment;
   returnTo: string;
   orgAccessUrl: string;
 }) {

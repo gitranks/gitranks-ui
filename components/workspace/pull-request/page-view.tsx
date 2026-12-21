@@ -39,9 +39,10 @@ import {
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
 import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
 import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestBox as Box, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/replies.actions';
 import { useFastChanges } from '@/lib/workspace/use-changes';
+import type { PullRequestBox as Box } from '@/types/generated/graphql';
 
 /** The boxes in which the agent or GitRanks works: the page moves on by itself then. */
 const WORKING: readonly Box[] = ['FIXING', 'WRITING_WALKTHROUGH', 'REWRITING_WALKTHROUGH', 'OPENING', 'ROUND_WORKING'];

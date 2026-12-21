@@ -9,13 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/workspace/primitives';
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { readingLibrariesOf, setReposOf, setSizeOf, stackPendingOf } from '@/lib/contribute/set-format';
-import type { ContributeLanguage, ContributeSet } from '@/lib/workspace/contribute.types';
 import { contributeSetErrorMessage } from '@/lib/workspace/errors';
 import { LANGUAGES, plural } from '@/lib/workspace/format';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { SETTINGS_PATHS, settingsPathOf } from '@/lib/workspace/paths';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The line above the other issues: the user's list had nothing (more) ready, so these follow it. */
-export function OtherIssuesDivider({ set, none }: { set: ContributeSet; none: boolean }) {
+export function OtherIssuesDivider({ set, none }: { set: ContributeSetFieldsFragment; none: boolean }) {
   const own = set.mode === 'STACK' ? "your stack's issues" : "your list's issues";
   const workingOut = set.mode === 'STACK' && stackPendingOf(set, new Date());
   return (
@@ -48,7 +49,7 @@ export function OtherIssuesDivider({ set, none }: { set: ContributeSet; none: bo
 }
 
 /** The heading over the user's own list's issues. */
-export function SetIssuesHeading({ set }: { set: ContributeSet }) {
+export function SetIssuesHeading({ set }: { set: ContributeSetFieldsFragment }) {
   return (
     <div className="flex items-center gap-3" data-divider="set">
       <Eyebrow>{set.mode === 'STACK' ? 'From your stack' : 'From your list'}</Eyebrow>
@@ -64,7 +65,7 @@ export function SetOnlyEmpty({
   set,
   languages,
 }: {
-  set: ContributeSet & { mode: 'STACK' | 'REPOS' };
+  set: ContributeSetFieldsFragment & { mode: 'STACK' | 'REPOS' };
   languages: ContributeLanguage[];
 }) {
   const router = useRouter();

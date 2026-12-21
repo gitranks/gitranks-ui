@@ -1,18 +1,20 @@
+import type { ContributeFeedbackContext, ContributeIssue } from '@/lib/workspace/contribute.types';
+import { plural } from '@/lib/workspace/format';
 import type {
-  ContributeFeedbackContext,
+  ContributeSetAddResultFieldsFragment,
+  ContributeSetFieldsFragment,
+  ContributeSetRepoFieldsFragment,
+  ContributeStackTargetFieldsFragment,
+} from '@/lib/workspace/graphql/set.generated';
+import type {
   ContributeFeedbackTopic,
-  ContributeIssue,
-  ContributeSet,
-  ContributeSetAddResult,
   ContributeSetFallback,
   ContributeSetList,
   ContributeSetListMode,
   ContributeSetMode,
   ContributeSetReason,
-  ContributeSetRepo,
   ContributeSetRepoStatus,
-} from '@/lib/workspace/contribute.types';
-import { plural } from '@/lib/workspace/format';
+} from '@/types/generated/graphql';
 
 /** The longest add input: a GitHub link to a repo. */
 export const ADD_INPUT_MAX = 200;
@@ -87,7 +89,7 @@ export const SOURCE_RULES = [
 
 /** A repo's status on a list, as its pill says it. */
 export function statusOf(
-  repo: Pick<ContributeSetRepo, 'status' | 'reasons'>,
+  repo: Pick<ContributeSetRepoFieldsFragment, 'status' | 'reasons'>,
   rules: SetRules,
 ): { label: string; tone: 'green' | 'amber' | 'red' | 'neutral' } {
   const statuses: Record<
@@ -107,13 +109,13 @@ export function statusOf(
 }
 
 /** A group of a list's rows: the repos one add brought in. */
-export type ViaGroup = { key: string; label: string; repos: ContributeSetRepo[]; addedAt: string };
+export type ViaGroup = { key: string; label: string; repos: ContributeSetRepoFieldsFragment[]; addedAt: string };
 
 /**
  * A list's repos by how they got there: "@me" first, then each user or org, the latest added first, then the repos
  * added one by one. Each group keeps the list's order.
  */
-export function viaGroupsOf(repos: ContributeSetRepo[]): ViaGroup[] {
+export function viaGroupsOf(repos: ContributeSetRepoFieldsFragment[]): ViaGroup[] {
   const groups = new Map<string, ViaGroup>();
   for (const repo of repos) {
     const { kind, login } = repo.via;
@@ -131,22 +133,22 @@ export function viaGroupsOf(repos: ContributeSetRepo[]): ViaGroup[] {
 }
 
 /** The list a mode edits, as the page reads it. */
-export function listOf(set: ContributeSet, mode: ContributeSetListMode) {
+export function listOf(set: ContributeSetFieldsFragment, mode: ContributeSetListMode) {
   return mode === 'STACK'
     ? { list: 'SOURCES' as const, repos: set.stack.sources, count: set.stack.count, cap: set.limits.sources }
     : { list: 'REPOS' as const, repos: set.repos.repos, count: set.repos.count, cap: set.limits.repos };
 }
 
 /** The libraries that count: every target but the ones in a language not supported yet. */
-export const countedTargetsOf = (set: ContributeSet) =>
+export const countedTargetsOf = (set: ContributeSetFieldsFragment) =>
   (set.stack.resolve?.targets ?? []).filter(({ status }) => status !== 'UNSUPPORTED');
 
 /** A stack's sources or libraries that are read or being read: what the agent can work on, now or soon. */
-const live = <T extends { status: ContributeSetRepo['status'] }>(entries: T[]) =>
+const live = <T extends { status: ContributeSetRepoFieldsFragment['status'] }>(entries: T[]) =>
   entries.filter(({ status }) => status === 'ACTIVE' || status === 'CHECKING');
 
 /** The stack's libraries the agent works on or soon will: read, or being read for the first time. */
-export const liveTargetsOf = (set: ContributeSet) => live(set.stack.resolve?.targets ?? []);
+export const liveTargetsOf = (set: ContributeSetFieldsFragment) => live(set.stack.resolve?.targets ?? []);
 
 /** A first read counts as under way this long after the repo was added; one that never lands stops counting. */
 const FIRST_READ_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -156,19 +158,19 @@ const FIRST_READ_WINDOW_MS = 24 * 60 * 60 * 1000;
  * the libraries are not worked out yet, or a source or library is still read for the first time (for a day at most).
  * Until one is read, the agent works on all issues, whatever happens when the stack has nothing ready.
  */
-export function stackPendingOf(set: ContributeSet, now: Date): boolean {
+export function stackPendingOf(set: ContributeSetFieldsFragment, now: Date): boolean {
   const { resolve } = set.stack;
   const sources = live(set.stack.sources);
   if (!sources.length) return false;
   const targets = liveTargetsOf(set);
   if (targets.some(({ status }) => status === 'ACTIVE')) return false;
-  const reading = (entry: ContributeSetRepo) =>
+  const reading = (entry: Pick<ContributeSetRepoFieldsFragment, 'status' | 'addedAt'>) =>
     entry.status === 'CHECKING' && now.getTime() - new Date(entry.addedAt).getTime() < FIRST_READ_WINDOW_MS;
   return !resolve || resolve.state === 'RESOLVING' || sources.some(reading) || targets.some(reading);
 }
 
 /** While pending: the libraries are found and only read for the first time (else they are still worked out). */
-export const readingLibrariesOf = (set: ContributeSet): number =>
+export const readingLibrariesOf = (set: ContributeSetFieldsFragment): number =>
   set.stack.resolve &&
   set.stack.resolve.state !== 'RESOLVING' &&
   !set.stack.sources.some(({ status }) => status === 'CHECKING')
@@ -176,15 +178,18 @@ export const readingLibrariesOf = (set: ContributeSet): number =>
     : 0;
 
 /** How many repos a mode works on now: the libraries of the stack, or the repos list's count. */
-export const setSizeOf = (set: ContributeSet, mode: ContributeSetListMode) =>
+export const setSizeOf = (set: ContributeSetFieldsFragment, mode: ContributeSetListMode) =>
   mode === 'STACK' ? countedTargetsOf(set).length : set.repos.count;
 
 /** The repos a mode works on now, for the counts the Issues page gives. */
-export const setReposOf = (set: ContributeSet, mode: ContributeSetListMode): ContributeSetRepo[] =>
+export const setReposOf = (
+  set: ContributeSetFieldsFragment,
+  mode: ContributeSetListMode,
+): (ContributeSetRepoFieldsFragment | ContributeStackTargetFieldsFragment)[] =>
   mode === 'STACK' ? countedTargetsOf(set) : set.repos.repos.filter(({ status }) => status !== 'UNSUPPORTED');
 
 /** Each mode's line in the Issues page's switcher. */
-export function modeSummaryOf(set: ContributeSet, mode: ContributeSetMode): string {
+export function modeSummaryOf(set: ContributeSetFieldsFragment, mode: ContributeSetMode): string {
   if (mode === 'STACK') {
     return set.stack.count
       ? `${plural(setSizeOf(set, 'STACK'), 'library', 'libraries')} from ${plural(set.stack.count, 'repo')}`
@@ -208,7 +213,11 @@ export function addTargetOf(input: string): { kind: 'me' | 'owner' | 'repo'; nam
 }
 
 /** Reasons merged by their words, most often first: "no outside PR merged in 90 days (38), archived (11)". */
-function reasonCountsOf(failed: ContributeSetAddResult['skipped']['failed'], rules: SetRules, top = 3): string {
+function reasonCountsOf(
+  failed: ContributeSetAddResultFieldsFragment['skipped']['failed'],
+  rules: SetRules,
+  top = 3,
+): string {
   const counts = new Map<string, number>();
   for (const { reason, count } of failed) {
     const words = lowerFirst(reasonText(reason, rules));
@@ -224,7 +233,7 @@ function reasonCountsOf(failed: ContributeSetAddResult['skipped']['failed'], rul
 /** The add's answer in plain words, for the notice under the input. `listed`: the list's repo ids after the add. */
 export function addNoticeOf(
   input: string,
-  result: Pick<ContributeSetAddResult, 'added' | 'passed' | 'considered' | 'full' | 'skipped'>,
+  result: Pick<ContributeSetAddResultFieldsFragment, 'added' | 'passed' | 'considered' | 'full' | 'skipped'>,
   list: { count: number; cap: number; rules: SetRules; listed: string[] },
 ): { tone: 'positive' | 'warn' | 'neutral'; title: string; details: string[] } {
   const target = addTargetOf(input);
@@ -379,7 +388,7 @@ export function tiersOf(
  * Whether the page should read itself again: a repo of the active mode's list is read for the first time, or (in
  * Stack mode) the libraries are being worked out. A list the user switched away from never counts.
  */
-export function settlingOf(set: ContributeSet): boolean {
+export function settlingOf(set: ContributeSetFieldsFragment): boolean {
   const checking = (repos: { status: ContributeSetRepoStatus }[]) => repos.some(({ status }) => status === 'CHECKING');
   if (set.mode === 'STACK') {
     const resolve = set.stack.resolve;

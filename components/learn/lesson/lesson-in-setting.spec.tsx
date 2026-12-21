@@ -5,7 +5,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { LessonSetting } from '@/lib/workspace/lesson-setting';
+import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 
 const { push, answerLearnLessonAction } = vi.hoisted(() => ({
   push: vi.fn(),
@@ -26,7 +26,7 @@ vi.mock('@/lib/learn/setup.actions', () => ({
 
 const { LessonLive } = await import('./lesson-live');
 const { LessonNeighbours } = await import('./lesson-neighbours');
-const { LessonSettingContext } = await import('@/components/workspace/player/lesson-setting');
+const { LessonSettingContext } = await import('@/components/course-kit/player/lesson-setting');
 const { mineLearned, mineNew, setDepths, setGroup, setLesson } = await import('@/lib/learn/__fixtures__/lesson-page');
 const { NO_LESSON_REAL } = await import('@/lib/learn/real-issues');
 const { lessonRealIssues } = await import('@/lib/learn/__fixtures__/real-issues');

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { loadAttempts, loadContribute } from './contribute.data';
+import { loadAttempts } from './attempt.data';
 import { hasContributeSign, type WorkspaceGate } from './gate';
 import { loadWorkspaceGate } from './gate.data';
 import {
@@ -13,6 +13,7 @@ import {
 } from './getting-in';
 import { loadIssuePage } from './masked-issue.data';
 import type { IssuePage } from './masked-issue.types';
+import { loadContribute } from './overview.data';
 import { contributeOpen } from './preview-gate';
 
 /**

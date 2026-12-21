@@ -4,8 +4,9 @@ import { HEADING } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { AttemptsAtATimeField } from '@/components/workspace/settings/attempts-field';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
-import type { ContributeDcoMode, ContributeLimits } from '@/lib/workspace/contribute.types';
+import type { ContributeLimits } from '@/lib/workspace/contribute.types';
 import { DCO_CHOICES } from '@/lib/workspace/settings-draft';
+import type { ContributeDcoMode } from '@/types/generated/graphql';
 
 /** Above these, one line says that large pull requests are merged less often. */
 const DEFAULT_MAX_LINES = 400;

@@ -13,8 +13,8 @@ import { scrollToHash } from '@/components/workspace/scroll-to-hash';
 import { runsOf, runsTabMarkOf } from '@/lib/workspace/agent-runs';
 import type { Audience } from '@/lib/workspace/audience';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 import type { WorkspaceTab } from '@/lib/workspace/gate';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { isMyPath } from '@/lib/workspace/path-matchers';
 import {
   buildOpensPage,
@@ -65,7 +65,7 @@ export function WorkspaceTabsNav({
   tabs: readonly WorkspaceTab[];
   /** The poll runs for this person (`pollsOf`). */
   poll?: boolean;
-  activity?: ContributeActivity | null;
+  activity?: ContributeActivityFieldsFragment | null;
   version?: string | null;
   needsYou?: number | null;
   /** Given to an account the workspace is open to. */
@@ -182,7 +182,7 @@ export function WorkspaceTabsBar({
 }
 
 /** While agents work: a spinner and their number ("2 at work" for screen readers). Queued or waiting runs show nothing. */
-export function AgentMark({ activity }: { activity: ContributeActivity | null }) {
+export function AgentMark({ activity }: { activity: ContributeActivityFieldsFragment | null }) {
   const { working } = runsTabMarkOf(runsOf(activity));
   if (!working) return null;
   return (

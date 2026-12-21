@@ -4,7 +4,7 @@ vi.mock('server-only', () => ({}));
 
 const { bigStep, removedFileStep, sketchStep } = await import('./__fixtures__/step-cases');
 const { codeLanguageOfPath, highlightQuestionCodes, highlightStepCodes } = await import('./step-code');
-const { linesOf } = await import('@/lib/workspace/learn-question');
+const { linesOf } = await import('@/lib/course-kit/learn-question');
 
 const text = (lines: { text: string }[][]) => lines.map((line) => line.map((token) => token.text).join(''));
 

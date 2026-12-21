@@ -9,6 +9,8 @@ import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-vi
 import { MorePages } from '@/components/contribute/screens/public-pages';
 import { Header } from '@/components/header/header';
 import { HeaderLine } from '@/components/workspace/header-line';
+import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
+import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
 import {
   allLiveFacts,
   maintainerFacts,
@@ -16,11 +18,12 @@ import {
   prCard,
   prReportSent,
   prViewer,
-} from '@/lib/contribute/__fixtures__/maintainers';
-import { maintainerConfig, maintainerRules } from '@/lib/contribute/__fixtures__/repo-rules';
-import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
-import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';
-import type { ContributeMaintainerFacts, ContributePrCard } from '@/lib/workspace/contribute.types';
+} from '@/lib/workspace/__fixtures__/maintainers';
+import { maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
+import type {
+  ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import type { PrFeedbackFlow } from '@/lib/workspace/pr-feedback';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 
@@ -39,7 +42,11 @@ const maintainersPage = (
     shown = false,
     from = null,
     facts = maintainerFacts(),
-  }: { shown?: boolean; from?: ContributePrCard | null; facts?: ContributeMaintainerFacts } = {},
+  }: {
+    shown?: boolean;
+    from?: ContributePrCardFieldsFragment | null;
+    facts?: ContributeMaintainerFactsFieldsFragment;
+  } = {},
 ) => (
   <>
     <Header section="contribute" />

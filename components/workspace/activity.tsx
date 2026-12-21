@@ -18,10 +18,10 @@ import {
   WAIT_TEXT,
 } from '@/lib/workspace/activity-format';
 import type {
-  ContributeActivity,
-  ContributeActivityItem,
-  ContributeActivityTab,
-} from '@/lib/workspace/contribute.types';
+  ContributeActivityFieldsFragment,
+  ContributeActivityItemFieldsFragment,
+} from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeActivityTab } from '@/types/generated/graphql';
 
 /** The repos an item lists before "Show N more". */
 const REPOS_SHOWN = 8;
@@ -30,7 +30,11 @@ const REPOS_SHOWN = 8;
  * What the one poll last read, for the tabs and the bar under them: the work in progress, the count of what needs the
  * user (null: not known, no count shown), and whether the user just started something.
  */
-export type WorkspaceLive = { activity: ContributeActivity | null; needsYou: number | null; announced: boolean };
+export type WorkspaceLive = {
+  activity: ContributeActivityFieldsFragment | null;
+  needsYou: number | null;
+  announced: boolean;
+};
 const ActivityContext = createContext<WorkspaceLive>({ activity: null, needsYou: null, announced: false });
 
 /** Tells the poll the user just started something long: it reads at once, and the bar says they can leave the page. */
@@ -45,7 +49,7 @@ export function ActivityProvider({
   announced,
   children,
 }: {
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   needsYou?: number | null;
   announced: boolean;
   children: ReactNode;
@@ -119,7 +123,7 @@ export function ActivityBarView({
   now = null,
   open: initiallyOpen = false,
 }: {
-  items: ContributeActivityItem[];
+  items: ContributeActivityItemFieldsFragment[];
   announced?: boolean;
   now?: Date | null;
   open?: boolean;
@@ -199,11 +203,12 @@ function ProgressLine({ share }: { share: number | null }) {
 }
 
 /** One item: its line, how far it is, and its repos with where each one is. */
-function ItemDetails({ item, now }: { item: ContributeActivityItem; now: Date | null }) {
+function ItemDetails({ item, now }: { item: ContributeActivityItemFieldsFragment; now: Date | null }) {
   const [all, setAll] = useState(false);
   const eta = now && isRunning(item) ? etaOf(item.expectedAt, now) : null;
   const shown = all ? item.repos : item.repos.slice(0, REPOS_SHOWN);
-  const counted = isRunning(item) && item.done !== null && item.total ? `${item.done} of ${item.total} done` : null;
+  const counted =
+    isRunning(item) && typeof item.done === 'number' && item.total ? `${item.done} of ${item.total} done` : null;
   const progress = [counted, eta ? `done in ${eta}` : null].filter(Boolean).join(' · ');
   const note =
     item.kind === 'STACK_RESOLVE'

@@ -11,16 +11,16 @@ import { Card } from '@/components/ui/card';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { undoPrAction } from '@/lib/contribute/maintainers.actions';
 import { cn } from '@/lib/utils';
-import type {
-  ContributePrAction,
-  ContributePrActionState,
-  ContributePrCard,
-  ContributePrFeedbackResult,
-} from '@/lib/workspace/contribute.types';
 import { prFeedbackErrorMessage } from '@/lib/workspace/errors';
+import type {
+  ContributePrActionStateFieldsFragment,
+  ContributePrCardFieldsFragment,
+  ContributePrFeedbackResultFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { appliedActionText, maintainersSectionPath, prUrlOf, undoneActionText } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction } from '@/types/generated/graphql';
 
-const live = (actions: ContributePrActionState[]) => actions.filter(({ undoneAt }) => !undoneAt);
+const live = (actions: ContributePrActionStateFieldsFragment[]) => actions.filter(({ undoneAt }) => !undoneAt);
 
 /** After a report: what applied at once (each with Undo), and what happens next. */
 export function ReportSent({
@@ -30,8 +30,8 @@ export function ReportSent({
   replyTo,
   timelinePath = null,
 }: {
-  card: ContributePrCard;
-  result: ContributePrFeedbackResult;
+  card: ContributePrCardFieldsFragment;
+  result: ContributePrFeedbackResultFieldsFragment;
   /** The PR's public timeline, when it has one: linked back to. */
   timelinePath?: string | null;
   /** What the visitor asked to stop at once: GitHub's answer at the send decides whether it applied. */

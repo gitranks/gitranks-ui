@@ -6,7 +6,8 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
-const { loadContribute, loadFairUseNotice, loadFairUseNotices } = await import('./contribute.data');
+const { loadContribute } = await import('./overview.data');
+const { loadFairUseNotice, loadFairUseNotices } = await import('./fair-use.data');
 const { ContributeLimitsDocument, ContributeOverviewDocument } = await import('./contribute.documents');
 const {
   AnswerContributeNoticeDocument,
@@ -19,8 +20,8 @@ const { answerFairUseNotice, appealFairUse, dismissFairUseNotice, dismissRulesBa
   './fair-use.actions'
 );
 const { accessClosedNotice, blockNotice, claimRatioWarning, fairUse, fairUseNotice, noFairUse, outsideFixNotice } =
-  await import('@/lib/contribute/__fixtures__/fair-use');
-const { limits } = await import('@/lib/contribute/__fixtures__/contribute-views');
+  await import('@/lib/workspace/__fixtures__/fair-use');
+const { limits } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 const notAnswered = () => Promise.reject(new Error('[{"message":"Cannot query field"}]'));
 

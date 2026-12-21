@@ -1,8 +1,8 @@
 'use server';
 
 import { run } from './action-run';
-import { SkipIssueDocument } from './contribute.documents';
 import type { ContributeActionResult } from './errors';
+import { SkipIssueDocument } from './graphql/issues.generated';
 import type { IssueStart } from './issue-start';
 import { StartContributeIssueDocument } from './issue-start.documents';
 

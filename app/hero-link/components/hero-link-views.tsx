@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 
 import { archiveHeroOf, cardHeroOf } from '../hero-link-previews';
 import { Uncounted } from './uncounted';
-import { UnsungHeroCard } from '@/app/components/landing/unsung-hero-card';
-import { HeroThisWeek, PastHeroRow } from '@/app/unsung-heroes/components/hero-parts';
 import { LinkCard, LinkHead } from '@/components/shared/link-page';
 import { Button } from '@/components/ui/button';
+import { HeroThisWeek, PastHeroRow } from '@/components/unsung-hero/hero-parts';
+import { UnsungHeroCard } from '@/components/unsung-hero/unsung-hero-card';
 import type { LinkTrouble } from '@/lib/link-token/follow-pages';
 import type { HeroLink, HeroLinkState } from '@/lib/link-token/hero-pages';
 import { heroWeekLabel } from '@/lib/unsung-hero/unsung-hero';

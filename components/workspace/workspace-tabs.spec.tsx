@@ -30,7 +30,8 @@ vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useRepo
 vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
 
 const { WorkspaceTabsNav } = await import('./workspace-tabs-nav');
@@ -40,7 +41,7 @@ const { HeaderLine } = await import('./header-line');
 const { default: WorkspaceLayout } = await import('@/app/(workspace)/layout');
 const { tabsOf } = await import('@/lib/workspace/gate');
 const { activeTabOf, workspaceTabsShown } = await import('@/lib/workspace/workspace-tabs');
-const { activityOf, QUEUED, READY, WORKING, FOLLOW_UP } = await import('@/lib/contribute/__fixtures__/agent-runs');
+const { activityOf, QUEUED, READY, WORKING, FOLLOW_UP } = await import('@/lib/workspace/__fixtures__/agent-runs');
 
 import type { WorkspaceGate, WorkspaceTab } from '@/lib/workspace/gate';
 

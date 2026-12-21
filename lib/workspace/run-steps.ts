@@ -1,4 +1,5 @@
-import type { ContributeAgentRun, ContributeAgentRunPhase } from './contribute.types';
+import type { ContributeAgentRunFieldsFragment } from './graphql/activity.generated';
+import type { ContributeAgentRunPhase } from '@/types/generated/graphql';
 
 /**
  * The steps an agent run walks, one list per kind of run and one name per step: the row's status and the screen
@@ -53,11 +54,11 @@ const AT: Record<RunKind, Partial<Record<ContributeAgentRunPhase, number>>> = {
 };
 
 /** Whether a run is Learn's: by its side, or by its lesson phase from an API that does not say the side. */
-export const isLearnRun = (run: Pick<ContributeAgentRun, 'mode' | 'phase'>) =>
+export const isLearnRun = (run: Pick<ContributeAgentRunFieldsFragment, 'mode' | 'phase'>) =>
   run.mode === 'LEARN' || run.phase === 'WRITING_LESSON';
 
 /** A run's kind: a follow-up by its kind, else a first run of its side. */
-export function runKindOf(run: Pick<ContributeAgentRun, 'kind' | 'phase' | 'mode'>): RunKind {
+export function runKindOf(run: Pick<ContributeAgentRunFieldsFragment, 'kind' | 'phase' | 'mode'>): RunKind {
   if (run.kind === 'FOLLOW_UP') return 'follow-up';
   return isLearnRun(run) ? 'learn' : 'fix';
 }
@@ -75,10 +76,11 @@ export const WORKING_PHASES: readonly ContributeAgentRunPhase[] = [
 ];
 
 /** Whether an agent works on the run now, by its phase: its status is then the name of its step. */
-export const isWorkingPhase = (run: Pick<ContributeAgentRun, 'phase'>) => WORKING_PHASES.includes(run.phase);
+export const isWorkingPhase = (run: Pick<ContributeAgentRunFieldsFragment, 'phase'>) =>
+  WORKING_PHASES.includes(run.phase);
 
 /** The steps a run walks, and the one it is on (0-based; the list's length once all are done). */
-export function stepsOf(run: Pick<ContributeAgentRun, 'phase' | 'kind' | 'mode'>): {
+export function stepsOf(run: Pick<ContributeAgentRunFieldsFragment, 'phase' | 'kind' | 'mode'>): {
   steps: readonly string[];
   at: number;
 } {
@@ -87,13 +89,13 @@ export function stepsOf(run: Pick<ContributeAgentRun, 'phase' | 'kind' | 'mode'>
 }
 
 /** The name of the step a run is on; null once all are done. */
-export function stepNameOf(run: Pick<ContributeAgentRun, 'phase' | 'kind' | 'mode'>): string | null {
+export function stepNameOf(run: Pick<ContributeAgentRunFieldsFragment, 'phase' | 'kind' | 'mode'>): string | null {
   const { steps, at } = stepsOf(run);
   return at < steps.length ? steps[at] : null;
 }
 
 /** What a screen reader hears of the bars: "Step 3 of 5: Working", or "All steps done". */
-export function stepsLabelOf(run: Pick<ContributeAgentRun, 'phase' | 'kind' | 'mode'>): string {
+export function stepsLabelOf(run: Pick<ContributeAgentRunFieldsFragment, 'phase' | 'kind' | 'mode'>): string {
   const { steps, at } = stepsOf(run);
   return at >= steps.length ? 'All steps done' : `Step ${at + 1} of ${steps.length}: ${steps[at]}`;
 }

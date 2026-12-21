@@ -1,6 +1,7 @@
 import { fetchAvatars } from './avatars';
 import { Avatar, CardFrame, Line, Num, sparkPaths, Words } from './card-frame';
 import { Bar, dot, Stat } from './card-parts';
+import type { BadgeParams } from './catalogue.types';
 import { contributorCount } from './contributors';
 import type { Drawing } from './drawing';
 import type { RepoFacts } from './facts';
@@ -8,7 +9,6 @@ import { formatCompact, formatFull, topShare } from './format';
 import { TierGlyph } from './glyphs';
 import { goalText } from './goals';
 import { monthKeysOf } from './month';
-import type { BadgeParams } from './params';
 import { bestCompletedMonth } from './race';
 import { tierColor, toneColor } from './schemes';
 import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';

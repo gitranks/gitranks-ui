@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-const { Diagram } = await import('@/components/workspace/blocks/diagram');
+const { Diagram } = await import('@/components/course-kit/blocks/diagram');
 const { STEPS } = await import('@/lib/learn/__fixtures__/lesson');
 
 describe('code in lesson text', () => {
   it('keeps the spaces inside a code span, which can be the point of a question', async () => {
-    const { RichText } = await import('@/components/workspace/blocks/rich-text');
+    const { RichText } = await import('@/components/course-kit/blocks/rich-text');
     const html = renderToStaticMarkup(<RichText text="What does `'a  b'.replace(/ /g, '-')` return?" />);
     expect(html.replaceAll('&#x27;', "'")).toContain("'a  b'.replace(/ /g, '-')");
     expect(html).toMatch(/<code class="[^"]*whitespace-break-spaces/);

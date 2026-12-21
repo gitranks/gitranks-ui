@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { JUST_SKIP, type RowSkipReason, SKIP_HEADING } from '@/lib/workspace/issue-row-menu';
-import type { IssueOutReason } from '@/lib/workspace/masked-issue.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 const ITEM = 'min-h-11 cursor-pointer sm:min-h-9';
 

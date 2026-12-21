@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PR_NOW, prLists, prRow, prRowsContribute, prRowsEvery } from './__fixtures__/pull-request';
 import { costOf, groupsOf, LIST_PLACE, limitLineOf, needsYouRowWordsOf, rowWordsOf } from './pull-request-list';
-import type { PullRequestBox } from './pull-request-page.types';
+import type { PullRequestBox } from '@/types/generated/graphql';
 
 describe('the groups', () => {
   it('puts each box in one group with one mark', () => {

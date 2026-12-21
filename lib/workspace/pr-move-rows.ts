@@ -1,5 +1,5 @@
 import { githubUrlOf } from './attempt-format';
-import type { ContributePrSignal, ContributePrSignalKind } from './contribute.types';
+import type { ContributePrSignal } from './contribute.types';
 import {
   clearsAllOf,
   PR_SIGNAL_KINDS,
@@ -28,6 +28,7 @@ import { proofCandidateOf } from './pr-moves-proof';
 import { proofStageOf, proofTellsBlock, proofWaits } from './proof';
 import { timeOrInfinity } from '@/lib/text/time';
 import { endSentence, pluralRawOrS } from '@/lib/text/words';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
  * One function per reason a pull request can wait on the user: its row, or null when it does not wait for that. Each

@@ -8,7 +8,8 @@ import {
   type Tone,
   toneLabelOf,
 } from './attempt-format';
-import type { ContributeAttempt, ContributeAttemptDetail, ContributeAttemptState } from './contribute.types';
+import type { ContributeAttempt, ContributeAttemptDetail } from './contribute.types';
+import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 /** The agent's own verdict on its change, as the card's pill says it. */
 export const VERDICTS = { DONE: 'Done', PARTIAL: 'Partly done', NO_GO: 'No-go' } as const;

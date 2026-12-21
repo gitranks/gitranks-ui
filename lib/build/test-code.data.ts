@@ -3,9 +3,9 @@ import 'server-only';
 import type { BuildActionResult } from './build-action';
 import type { BuildTestAnswerShown, BuildTestResultShown, BuildTestRunShown, BuildTestShown } from './test';
 import type { BuildTest, BuildTestAnswer, BuildTestResult, BuildTestRun } from './types';
-import { type HighlightedCode, plainCodeOf } from '@/lib/workspace/code-tokens';
-import { highlightCodes } from '@/lib/workspace/highlight';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
+import { highlightCodes } from '@/lib/course-kit/highlight';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * A test's questions with their code highlighted here, before the browser gets them: the test's page is read in the

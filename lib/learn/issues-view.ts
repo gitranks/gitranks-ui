@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import { LEARN_ISSUES_PATH, learnCourseRealWorldPath, learnLessonRealWorldPath, markdownPathOf } from './paths';
+import { LEARN_ISSUES_PATH } from './learn-links';
+import { learnCourseRealWorldPath, learnLessonRealWorldPath, markdownPathOf } from './paths';
 import { isContentSlug, orgLoginOf, repoNameOf } from './route-parsers';
 import { SETUP_LANGUAGES } from './setup';
 

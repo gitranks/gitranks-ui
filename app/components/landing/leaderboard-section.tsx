@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { LEADERBOARD_ROWS } from './landing-data';
 import { LandingSection } from './landing-ui';
 import { type Leaderboard, LeaderboardTabs } from './leaderboard-tabs';
+import { LEADERBOARD_ROWS } from '@/lib/home/landing-data';
 
 export const LeaderboardSection: FC<{ boards: Leaderboard[] }> = ({ boards }) => (
   <LandingSection

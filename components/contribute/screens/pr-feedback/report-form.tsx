@@ -12,14 +12,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { sendPrReport } from '@/lib/contribute/maintainers.actions';
-import type {
-  ContributePrAction,
-  ContributePrCard,
-  ContributePrFeedbackResult,
-  ContributePrViewer,
-  ContributeReportReason,
-} from '@/lib/workspace/contribute.types';
 import type { PrFeedbackErrorCode } from '@/lib/workspace/errors';
+import type {
+  ContributePrCardFieldsFragment,
+  ContributePrFeedbackResultFieldsFragment,
+  ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import {
   actionChoicesOf,
   hasErrors,
@@ -28,6 +26,7 @@ import {
   REPORT_REASONS,
   reportErrorsOf,
 } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction, ContributeReportReason } from '@/types/generated/graphql';
 
 export type PrReportInitial = { reasons?: ContributeReportReason[]; details?: string; actions?: ContributePrAction[] };
 
@@ -40,8 +39,8 @@ export function PrReportForm({
   initial,
   timelinePath = null,
 }: {
-  card: ContributePrCard;
-  viewer: ContributePrViewer;
+  card: ContributePrCardFieldsFragment;
+  viewer: ContributePrViewerFieldsFragment;
   returnTo: string;
   orgAccessUrl: string;
   /** The form as it starts: the catalogue draws it filled in. */
@@ -57,7 +56,7 @@ export function PrReportForm({
   const [replyTo, setReplyTo] = useState(viewer.replyTo ?? '');
   const [errors, setErrors] = useState<PrFeedbackFieldErrors>({});
   const [error, setError] = useState<PrFeedbackErrorCode | null>(null);
-  const [sent, setSent] = useState<ContributePrFeedbackResult | null>(null);
+  const [sent, setSent] = useState<ContributePrFeedbackResultFieldsFragment | null>(null);
   const [pending, startTransition] = useTransition();
 
   if (sent) {

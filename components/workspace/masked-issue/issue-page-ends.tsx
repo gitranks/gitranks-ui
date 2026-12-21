@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { WhyHiddenDialog } from '@/components/workspace/masked-issue/why-hidden';
 import { type IssueStarted, startedLineOf } from '@/lib/workspace/issue-page-learn';
 import { limitEndOf } from '@/lib/workspace/masked-issue';
-import type { IssueNumbers, IssuePage, IssuePageState } from '@/lib/workspace/masked-issue.types';
+import type { IssueNumbers, IssuePage } from '@/lib/workspace/masked-issue.types';
+import type { IssuePageState } from '@/types/generated/graphql';
 
 /**
  * The page of one issue in the states that are one sentence and one way on (a look that ended, the day's limit, an

@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
-import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
+import type { ContributeAgentRunFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { stepsLabelOf, stepsOf } from '@/lib/workspace/run-steps';
 
-type StepsRun = Pick<ContributeAgentRun, 'phase' | 'kind' | 'mode' | 'active'>;
+type StepsRun = Pick<ContributeAgentRunFieldsFragment, 'phase' | 'kind' | 'mode' | 'active'>;
 
 /** The bars: one per step, the done ones full, the current one pulsing while an agent works on it. */
 function Bars({ run }: { run: StepsRun }) {

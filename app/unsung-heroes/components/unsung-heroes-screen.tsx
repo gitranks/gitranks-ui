@@ -1,10 +1,10 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 
-import { Figure, HeroThisWeek, PastHeroRow } from './hero-parts';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Button } from '@/components/ui/button';
+import { Figure, HeroThisWeek, PastHeroRow } from '@/components/unsung-hero/hero-parts';
 import {
   ARCHIVE_LEAD,
   ARCHIVE_PICK_NOTE,

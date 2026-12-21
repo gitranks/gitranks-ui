@@ -7,8 +7,8 @@ import { useLiveActivity } from '@/components/workspace/agent/agent-runs';
 import { Action, type ActionMarkers, Eyebrow, HomeBox, Text, Title } from '@/components/workspace/home-box';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { type HomeBoxes, type HomeBoxesRead, type HomeBoxWords, homeBoxesOf } from '@/lib/contribute/home-boxes';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /** Contribute home's keys find the lit box's button by this mark. */
 const HOME_KEYS: ActionMarkers = { enter: 'data-home-enter' };
@@ -71,7 +71,13 @@ export function HomeBoxesView({ home, hints: hintsGiven }: { home: HomeBoxes; hi
  * newer one the poll brings, so box 2 follows a run as it starts and ends. A failed read of the runs stays failed until
  * the poll answers.
  */
-export function ContributeHomeBoxes({ read, activity }: { read: HomeBoxesRead; activity: ContributeActivity | null }) {
+export function ContributeHomeBoxes({
+  read,
+  activity,
+}: {
+  read: HomeBoxesRead;
+  activity: ContributeActivityFieldsFragment | null;
+}) {
   const live = useLiveActivity(activity);
   const runs = live ? live.runs : read.agent.runs;
   return <HomeBoxesView home={homeBoxesOf({ ...read, agent: { ...read.agent, runs } })} />;

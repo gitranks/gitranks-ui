@@ -1,11 +1,11 @@
 import { CardFrame, Line, Num, Words } from './card-frame';
 import { dot } from './card-parts';
+import type { BadgeParams } from './catalogue.types';
 import { Plot } from './chart-plot';
 import type { Drawing } from './drawing';
 import type { OrgFacts, RepoFacts } from './facts';
 import { formatFull } from './format';
 import { monthLabelOf } from './month';
-import type { BadgeParams } from './params';
 import type { CardPalette } from './schemes';
 
 type BarPoint = { label: string; value: number };

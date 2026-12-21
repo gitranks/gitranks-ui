@@ -5,7 +5,6 @@ import { LIST_PLACE } from '../pull-request-list';
 import type {
   LearnIssueLesson,
   PullRequestApproval,
-  PullRequestBox,
   PullRequestChecks,
   PullRequestList,
   PullRequestListRow,
@@ -14,6 +13,7 @@ import type {
   PullRequestRound,
   PullRequestRoundAsk,
 } from '../pull-request-page.types';
+import type { PullRequestBox } from '@/types/generated/graphql';
 
 /** The catalogue's clock: 28 Oct 2026, 12:00 UTC. */
 export const PR_NOW = new Date('2026-10-28T12:00:00.000Z');

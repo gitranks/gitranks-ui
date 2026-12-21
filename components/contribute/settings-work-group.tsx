@@ -19,8 +19,9 @@ import {
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
 import { useHashOpen } from '@/components/workspace/use-hash-open';
 import { listSummaryOf } from '@/lib/contribute/work-summary';
-import type { ContributePreferences, ContributeSet } from '@/lib/workspace/contribute.types';
+import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { SETTINGS_PATHS } from '@/lib/workspace/paths';
 
 /**
@@ -34,7 +35,7 @@ export function SettingsWorkGroup({
   title = 'What you work on',
   list,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   preferences: ContributePreferences | null;
   title?: string;
   /** The current mode's list, in place of its row. */
@@ -75,7 +76,7 @@ export function SettingsWorkGroup({
 }
 
 /** The ignored repos' row: how many, and Manage, which opens them with Unignore. Opens by itself at `#ignored`. */
-function IgnoredRow({ set, write }: { set: ContributeSet; write: SetWrite }) {
+function IgnoredRow({ set, write }: { set: ContributeSetFieldsFragment; write: SetWrite }) {
   const [open, setOpen] = useHashOpen('ignored');
   const count = set.ignore.length;
   return (

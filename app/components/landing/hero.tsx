@@ -5,8 +5,8 @@ import { Container } from './container';
 import type { ExampleRank } from './example-cards';
 import { HeroAside } from './hero-aside';
 import { HeroSignIn } from './hero-sign-in';
-import { formatCompact } from './landing-ui';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
+import { formatCompact } from '@/utils/format-compact';
 
 type StatItem = { value: string; label: string };
 

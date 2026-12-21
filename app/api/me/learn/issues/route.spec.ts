@@ -21,7 +21,7 @@ vi.mock('@/auth', () => ({
 vi.mock('@/lib/learn/issues.data', () => ({ loadIssuesList }));
 vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads }));
 vi.mock('@/lib/learn/learn-sign.data', () => ({ loadLearnSign }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContributeSetupState }));
+vi.mock('@/lib/workspace/setup.data', () => ({ loadContributeSetupState }));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 const { personalList } = await import('@/lib/learn/__fixtures__/issues');

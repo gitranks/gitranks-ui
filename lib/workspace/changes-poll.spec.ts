@@ -31,11 +31,14 @@ import {
   startChangesPolling,
   takesVersion,
 } from './changes-poll';
-import type { ContributeActivity, ContributeActivityItem } from './contribute.types';
-import { QUEUED, READY, WORKING } from '@/lib/contribute/__fixtures__/agent-runs';
+import type {
+  ContributeActivityFieldsFragment,
+  ContributeActivityItemFieldsFragment,
+} from './graphql/activity.generated';
+import { QUEUED, READY, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 
 const AT = '2026-10-31T21:00:00.000Z';
-const item = (kind: ContributeActivityItem['kind'], done = 0): ContributeActivityItem => ({
+const item = (kind: ContributeActivityItemFieldsFragment['kind'], done = 0): ContributeActivityItemFieldsFragment => ({
   kind,
   tabs: ['ISSUES', 'SETTINGS'],
   label: 'Reading issues from 2 of 3 repos',
@@ -45,7 +48,11 @@ const item = (kind: ContributeActivityItem['kind'], done = 0): ContributeActivit
   expectedAt: null,
   repos: [{ repositoryId: 'R_1', nameWithOwner: 'acme/one', stage: done ? 'READ' : 'READING' }],
 });
-const activityOf = (...items: ContributeActivityItem[]): ContributeActivity => ({ items, runs: [], readAt: AT });
+const activityOf = (...items: ContributeActivityItemFieldsFragment[]): ContributeActivityFieldsFragment => ({
+  items,
+  runs: [],
+  readAt: AT,
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -328,7 +335,7 @@ describe('what a read does', () => {
     const queued = { ...activityOf(), runs: [QUEUED] };
     expect(runningOf(working)).toBe(true);
     expect(runningOf(settled)).toBe(false);
-    const reads = (activity: ContributeActivity, runsReadDue: boolean, waitingReadDue = false) =>
+    const reads = (activity: ContributeActivityFieldsFragment, runsReadDue: boolean, waitingReadDue = false) =>
       readsActivity({ activity, running: false, waitingReadDue, runsReadDue });
     expect(reads(settled, false)).toBe(false);
     expect(reads(settled, true)).toBe(true);
@@ -467,7 +474,10 @@ describe('the poll session', () => {
     ok: true,
     data: { changes: { version, activity: false, changed: changed as never }, ...extra },
   });
-  const sessionOf = (reads: Read[], options: { path?: string; activity?: ContributeActivity | null } = {}) => {
+  const sessionOf = (
+    reads: Read[],
+    options: { path?: string; activity?: ContributeActivityFieldsFragment | null } = {},
+  ) => {
     const deps = {
       read: vi.fn(async () => reads.shift() ?? answer('9.9')),
       refresh: vi.fn(),

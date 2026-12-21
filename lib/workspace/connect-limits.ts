@@ -1,12 +1,6 @@
-import type {
-  ContributeClaudePlan,
-  ContributeConnectLimits,
-  ContributeModel,
-  ContributePace,
-  ContributePreferences,
-  ContributeSettings,
-} from './contribute.types';
+import type { ContributeConnectLimits, ContributePreferences, ContributeSettings } from './contribute.types';
 import { LANGUAGES, MODELS, ordinalDay, parseAmount, planOf, usd } from './format';
+import type { ContributeClaudePlan, ContributeModel, ContributePace } from '@/types/generated/graphql';
 
 /**
  * What a first key starts from, as the API sets it: the connect sends only what the user changed, so these describe

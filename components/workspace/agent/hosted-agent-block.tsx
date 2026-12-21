@@ -11,16 +11,13 @@ import { HEADING, Meter } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
 import { cn } from '@/lib/utils';
-import type {
-  ContributeComingSoonProvider,
-  ContributeScheduleCounts,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
 import type { ContributeNotice } from '@/lib/workspace/contribute-state';
 import { claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/contribute-state';
 import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { budgetSummaryOf, keySummaryOf, levelSummaryOf, modelSummaryOf } from '@/lib/workspace/settings-summary';
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 /** What the hosted agent is, for someone without a key: where it runs, what it costs, and the way to start it. */
 export function HostedAgentPitch() {

@@ -14,7 +14,6 @@ import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/pla
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
 import { cn } from '@/lib/utils';
 import { SIZES } from '@/lib/workspace/format';
-import type { ContributeIssueSize } from '@/lib/workspace/issue-size.types';
 import { settingsPathOf, startPath } from '@/lib/workspace/paths';
 import { startPromptOf } from '@/lib/workspace/start/prompt';
 import {
@@ -33,6 +32,7 @@ import type {
   StartPageIssueView,
 } from '@/lib/workspace/start/start-page.types';
 import { startRefusalOf } from '@/lib/workspace/start-refusals';
+import type { ContributeIssueSize } from '@/types/generated/graphql';
 
 const card = 'flex flex-col gap-3.5 rounded-2xl bg-card p-4.5 sm:p-5.5';
 const activeCard = 'border-2 border-primary';

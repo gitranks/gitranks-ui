@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ContributeConnectResult } from '@/types/generated/graphql';
+
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn() }));
 
 vi.mock('next/navigation', () => ({
@@ -16,7 +18,10 @@ vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/learn/actions', () => ({}));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));
@@ -39,10 +44,10 @@ const { GithubSettingsScreen, PullRequestsSettingsScreen } = await import(
 const { PreferencesFields } = await import('@/components/contribute/preferences-fields');
 const { ContributeNotices } = await import('@/components/workspace/contribute-notices');
 const { ConnectResult } = await import('@/components/workspace/agent/connect-result');
-const { NOW, limits, mcpToken, settings, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { NOW, limits, mcpToken, settings, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { contributeNoticesOf } = await import('@/lib/workspace/contribute-state');
 
-import type { ContributeConnectResult, ContributeIssue, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeView } from '@/lib/workspace/contribute.types';
 
 const text = (html: string) =>
   html

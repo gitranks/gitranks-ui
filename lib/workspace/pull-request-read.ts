@@ -1,32 +1,34 @@
 import type {
   LearnIssueLesson,
   PullRequestApproval,
-  PullRequestBox,
   PullRequestChange,
   PullRequestCheck,
-  PullRequestCheckClass,
   PullRequestChecks,
   PullRequestFile,
   PullRequestList,
-  PullRequestListGroup,
-  PullRequestListMark,
   PullRequestListRow,
   PullRequestOnlyYou,
-  PullRequestOutcome,
   PullRequestPage,
   PullRequestReply,
   PullRequestRound,
   PullRequestRoundAsk,
-  PullRequestRoundCloser,
-  PullRequestRoundNotNeeded,
-  PullRequestRoundState,
-  PullRequestStage,
   PullRequestsMerged,
   PullRequestWalkthroughCard,
   PullRequestWaysOn,
 } from './pull-request-page.types';
 import { pullRequestProgressOf } from './pull-request-progress';
 import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
+import type {
+  PullRequestBox,
+  PullRequestCheckClass,
+  PullRequestListGroup,
+  PullRequestListMark,
+  PullRequestOutcome,
+  PullRequestRoundCloser,
+  PullRequestRoundNotNeeded,
+  PullRequestRoundState,
+  PullRequestStage,
+} from '@/types/generated/graphql';
 
 /*
  * The pull request's page, Approve and the list of pull requests as the API answers them, read tolerantly: a field the

@@ -43,7 +43,10 @@ vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <spa
 vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => data);
+vi.mock('@/lib/workspace/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/contribute/contribute.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => ({}));
@@ -62,7 +65,7 @@ const { Landing } = await import('./landing');
 const { SignInButton, SignInPanel, startSignIn } = await import('@/components/workspace/sign-in-dialog');
 const { SettingsView } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { Dialog } = await import('@/components/ui/dialog');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 

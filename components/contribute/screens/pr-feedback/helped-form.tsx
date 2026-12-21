@@ -12,13 +12,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { sendPrHelped } from '@/lib/contribute/maintainers.actions';
-import type {
-  ContributeHelpedLike,
-  ContributePrCard,
-  ContributePrFeedbackResult,
-  ContributePrViewer,
-} from '@/lib/workspace/contribute.types';
 import type { PrFeedbackErrorCode } from '@/lib/workspace/errors';
+import type {
+  ContributePrCardFieldsFragment,
+  ContributePrFeedbackResultFieldsFragment,
+  ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import {
   HELPED_LIKES,
   hasErrors,
@@ -26,6 +25,7 @@ import {
   PR_FEEDBACK_DETAILS_MAX,
   type PrFeedbackFieldErrors,
 } from '@/lib/workspace/pr-feedback';
+import type { ContributeHelpedLike } from '@/types/generated/graphql';
 
 export type PrHelpedInitial = { likes?: ContributeHelpedLike[]; word?: string };
 
@@ -38,8 +38,8 @@ export function PrHelpedForm({
   initial,
   timelinePath = null,
 }: {
-  card: ContributePrCard;
-  viewer: ContributePrViewer;
+  card: ContributePrCardFieldsFragment;
+  viewer: ContributePrViewerFieldsFragment;
   returnTo: string;
   orgAccessUrl: string;
   initial?: PrHelpedInitial;
@@ -53,7 +53,7 @@ export function PrHelpedForm({
   const [replyTo, setReplyTo] = useState(viewer.replyTo ?? '');
   const [errors, setErrors] = useState<PrFeedbackFieldErrors>({});
   const [error, setError] = useState<PrFeedbackErrorCode | null>(null);
-  const [sent, setSent] = useState<ContributePrFeedbackResult | null>(null);
+  const [sent, setSent] = useState<ContributePrFeedbackResultFieldsFragment | null>(null);
   const [pending, startTransition] = useTransition();
   const contributor = card.contributorLogin ?? 'its author';
   // A user's word reaches us alone; a maintainer's or collaborator's reaches the PR's author too.

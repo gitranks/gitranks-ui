@@ -13,9 +13,8 @@ import {
 import { hasLearnView } from '@/lib/learn/fix-page';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
 import { fixRefOf } from '@/lib/learn/fix-ref';
-import { fromLearn } from '@/lib/learn/learn-links';
+import { fromLearn, learnFixPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH } from '@/lib/learn/learn-path';
-import { learnFixPath } from '@/lib/learn/paths';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { fixTitleOf, learnFixJsonLd, learnFixMetadata } from '@/lib/learn/seo/fix';
 import { pullRequestPath } from '@/lib/workspace/paths';

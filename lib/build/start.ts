@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 import { durationWordsOf } from './duration';
 import type { BuildLevel, BuildMine, BuildProjectCard, BuildStart } from './types';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import type { AgentConnectVariant } from '@/lib/workspace/agent-connect';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * The start flow, `/build/start`: what "Connect your agent" opens. Two steps, both always on the page: connect your

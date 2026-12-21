@@ -1,10 +1,11 @@
 import type { Route } from 'next';
 
 import { detailText, EVENT_LABELS } from './attempt-format';
-import type { ContributeActivity, ContributeAgentRun, ContributeAgentRunPhase } from './contribute.types';
 import { relativeLabel, usd } from './format';
+import type { ContributeActivityFieldsFragment, ContributeAgentRunFieldsFragment } from './graphql/activity.generated';
 import { pullRequestByAttemptPath } from './paths';
 import { isWorkingPhase, stepNameOf } from './run-steps';
+import type { ContributeAgentRunPhase } from '@/types/generated/graphql';
 
 /**
  * The user's agent runs as the activity read lists them (`runs`): the Agent tab's count, Right now's lanes, the runs
@@ -16,16 +17,18 @@ type SettledPhase = Extract<ContributeAgentRunPhase, 'READY' | 'DONE' | 'STOPPED
 
 export const SETTLED_PHASES: readonly SettledPhase[] = ['READY', 'DONE', 'STOPPED'];
 
-export const isSettled = (run: Pick<ContributeAgentRun, 'phase'>) =>
+export const isSettled = (run: Pick<ContributeAgentRunFieldsFragment, 'phase'>) =>
   (SETTLED_PHASES as readonly ContributeAgentRunPhase[]).includes(run.phase);
 
-export const runsOf = (activity: ContributeActivity | null | undefined): ContributeAgentRun[] => activity?.runs ?? [];
+export const runsOf = (
+  activity: ContributeActivityFieldsFragment | null | undefined,
+): ContributeAgentRunFieldsFragment[] => activity?.runs ?? [];
 
 /** Whether an agent works on one of them now: the poll goes fast, the header's dot moves. */
-export const anyActive = (runs: readonly ContributeAgentRun[]) => runs.some(({ active }) => active);
+export const anyActive = (runs: readonly ContributeAgentRunFieldsFragment[]) => runs.some(({ active }) => active);
 
 /** The header's few words: what works, else what waits, else how the latest one ended; '' with no runs. */
-export function indicatorLabelOf(runs: readonly ContributeAgentRun[]): string {
+export function indicatorLabelOf(runs: readonly ContributeAgentRunFieldsFragment[]): string {
   const working = runs.filter(({ active }) => active).length;
   if (working) return `${working} ${working === 1 ? 'agent' : 'agents'} working`;
   const live = runs.filter((run) => !isSettled(run));
@@ -42,7 +45,7 @@ export function indicatorLabelOf(runs: readonly ContributeAgentRun[]): string {
  * How many agents work (the Agent tab's spinner), else how many runs are live but not working (queued, the user's own
  * agent gone quiet, waiting for the user), and the words for both. Settled runs count for nothing.
  */
-export function runsTabMarkOf(runs: readonly ContributeAgentRun[]): {
+export function runsTabMarkOf(runs: readonly ContributeAgentRunFieldsFragment[]): {
   working: number;
   waiting: number;
   label: string;
@@ -57,10 +60,10 @@ export function runsTabMarkOf(runs: readonly ContributeAgentRun[]): {
  * ended (done, stopped). A run that waits for the user (a review ready, the autopilot about to submit) is Needs
  * you's alone, so it is never in both.
  */
-export function laneRunsOf(runs: readonly ContributeAgentRun[]): {
-  hosted: ContributeAgentRun[];
-  own: ContributeAgentRun[];
-  finished: ContributeAgentRun[];
+export function laneRunsOf(runs: readonly ContributeAgentRunFieldsFragment[]): {
+  hosted: ContributeAgentRunFieldsFragment[];
+  own: ContributeAgentRunFieldsFragment[];
+  finished: ContributeAgentRunFieldsFragment[];
 } {
   const live = runs.filter((run) => !isSettled(run) && run.phase !== 'WAITING_FOR_YOU');
   return {
@@ -80,7 +83,7 @@ const SETTLED_TEXT: Record<SettledPhase, string> = {
  * A run's few words of state: settled ones as the user acts on them; one an agent works on by its step's name (the
  * name its bars say to a screen reader); queued, waiting and submitting ones as the API says.
  */
-export const phaseTextOf = (run: Pick<ContributeAgentRun, 'phase' | 'label' | 'kind' | 'mode'>) =>
+export const phaseTextOf = (run: Pick<ContributeAgentRunFieldsFragment, 'phase' | 'label' | 'kind' | 'mode'>) =>
   isSettled(run)
     ? SETTLED_TEXT[run.phase as SettledPhase]
     : isWorkingPhase(run)
@@ -101,7 +104,7 @@ export function durationLabel(seconds: number): string {
  * of the read. Null for a hosted run, a working agent, or a settled run.
  */
 export function quietAgentOf(
-  run: Pick<ContributeAgentRun, 'runner' | 'active' | 'phase' | 'lastCallAt'>,
+  run: Pick<ContributeAgentRunFieldsFragment, 'runner' | 'active' | 'phase' | 'lastCallAt'>,
   readAt: string,
 ): string | null {
   if (run.runner !== 'MCP' || run.active || isSettled(run) || run.phase === 'QUEUED') return null;
@@ -113,8 +116,8 @@ export const spendLabelOf = ({
   spendUsd,
   budgetUsd,
   phase,
-}: Pick<ContributeAgentRun, 'spendUsd' | 'budgetUsd' | 'phase'>) =>
-  spendUsd === null || budgetUsd === null || phase === 'QUEUED'
+}: Pick<ContributeAgentRunFieldsFragment, 'spendUsd' | 'budgetUsd' | 'phase'>) =>
+  typeof spendUsd !== 'number' || typeof budgetUsd !== 'number' || phase === 'QUEUED'
     ? null
     : `${usd(Math.round(spendUsd * 100) / 100)} of ${usd(budgetUsd)}`;
 
@@ -127,7 +130,7 @@ const QUEUED_BY: Record<string, string> = {
 };
 
 /** The latest line of its timeline, as the attempt's page words it; who queued it while queued. */
-export function eventLineOf({ latestEvent }: Pick<ContributeAgentRun, 'latestEvent'>): string | null {
+export function eventLineOf({ latestEvent }: Pick<ContributeAgentRunFieldsFragment, 'latestEvent'>): string | null {
   if (!latestEvent) return null;
   const detail = latestEvent.detail?.trim() ?? '';
   if (latestEvent.state === 'QUEUED') return QUEUED_BY[detail] ?? EVENT_LABELS.QUEUED;
@@ -136,18 +139,23 @@ export function eventLineOf({ latestEvent }: Pick<ContributeAgentRun, 'latestEve
 }
 
 /** Where a run's row leads, and what its link says. */
-export function runLinkOf(run: Pick<ContributeAgentRun, 'attemptId' | 'phase'>): { href: Route; label: string } {
+export function runLinkOf(run: Pick<ContributeAgentRunFieldsFragment, 'attemptId' | 'phase'>): {
+  href: Route;
+  label: string;
+} {
   const href = pullRequestByAttemptPath(run.attemptId);
   if (run.phase === 'READY' || run.phase === 'WAITING_FOR_YOU') return { href, label: 'Review' };
   return { href, label: run.phase === 'DONE' ? 'See it' : 'Details' };
 }
 
 /** `acme/widgets#42`. */
-export const runRefOf = ({ nameWithOwner, number }: Pick<ContributeAgentRun, 'nameWithOwner' | 'number'>) =>
-  `${nameWithOwner ?? 'a repo'}#${number}`;
+export const runRefOf = ({
+  nameWithOwner,
+  number,
+}: Pick<ContributeAgentRunFieldsFragment, 'nameWithOwner' | 'number'>) => `${nameWithOwner ?? 'a repo'}#${number}`;
 
 /** A run's title, as a heading falls back to it. */
-export const runTitleOf = ({ title, number }: Pick<ContributeAgentRun, 'title' | 'number'>) =>
+export const runTitleOf = ({ title, number }: Pick<ContributeAgentRunFieldsFragment, 'title' | 'number'>) =>
   title?.trim() || `Issue #${number}`;
 
 /**
@@ -155,9 +163,9 @@ export const runTitleOf = ({ title, number }: Pick<ContributeAgentRun, 'title' |
  * the page's. A poll that answered none (the API hid it) leaves the page's: the next page read says the same.
  */
 export function newerActivity(
-  page: ContributeActivity | null | undefined,
-  polled: ContributeActivity | null | undefined,
-): ContributeActivity | null {
+  page: ContributeActivityFieldsFragment | null | undefined,
+  polled: ContributeActivityFieldsFragment | null | undefined,
+): ContributeActivityFieldsFragment | null {
   if (!polled) return page ?? null;
   if (!page) return polled;
   return polled.readAt >= page.readAt ? polled : page;

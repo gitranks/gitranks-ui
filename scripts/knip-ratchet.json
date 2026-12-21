@@ -4,17 +4,6 @@
       "resetPackageRefreshState"
     ]
   },
-  "app/badge/builder/[[...login]]/utils/builder-state.ts": {
-    "exports": [
-      "parsePackageSearch"
-    ]
-  },
-  "app/components/landing/products-block-read.ts": {
-    "exports": [
-      "HOME_CONTRIBUTE_STATES",
-      "HOME_LEARN_STATES"
-    ]
-  },
   "badge/canonical-badge.ts": {
     "exports": [
       "getCanonicalBadgeTitle",
@@ -172,6 +161,11 @@
       "fetchInsightClient"
     ]
   },
+  "lib/badge/builder-state.ts": {
+    "exports": [
+      "parsePackageSearch"
+    ]
+  },
   "lib/build/home.ts": {
     "exports": [
       "VISITOR_HOME"
@@ -190,6 +184,17 @@
   "lib/contribute/profile-issues.ts": {
     "exports": [
       "profileIssuesUrl"
+    ]
+  },
+  "lib/course-kit/use-key-hints.ts": {
+    "exports": [
+      "resetKeyHints"
+    ]
+  },
+  "lib/home/products-block-read.ts": {
+    "exports": [
+      "HOME_CONTRIBUTE_STATES",
+      "HOME_LEARN_STATES"
     ]
   },
   "lib/interviews/interviews-everyone.ts": {
@@ -436,11 +441,6 @@
   "lib/workspace/submit-bounce.ts": {
     "exports": [
       "settledStepsOf"
-    ]
-  },
-  "lib/workspace/use-key-hints.ts": {
-    "exports": [
-      "resetKeyHints"
     ]
   },
   "utils/calculate-tiers/calculate-tiers.ts": {

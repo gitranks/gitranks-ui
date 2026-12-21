@@ -24,11 +24,9 @@ vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadContributeSet: vi.fn(),
-  loadIssues: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({ loadContributeSet: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/learn/actions', () => ({}));
@@ -68,12 +66,11 @@ const { Dialog } = await import('@/components/ui/dialog');
 const { ContributeIssuesMaskedDocument, IssuesForProfileDocument } = await import(
   '@/lib/workspace/contribute.documents'
 );
-const { NOW, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { fullReposSet, resolve, smallReposSet, stackSet } = await import(
-  '@/lib/contribute/__fixtures__/contribute-sets'
-);
+const { NOW, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { fullReposSet, resolve, smallReposSet, stackSet } = await import('@/lib/workspace/__fixtures__/contribute-sets');
 
-import type { ContributeIssue, ContributeSet } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue } from '@/lib/workspace/contribute.types';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 
 const text = (html: string) =>
   html
@@ -84,10 +81,10 @@ const text = (html: string) =>
     .replace(/\s+/g, ' ');
 
 /** The list's page. */
-const settings = (set?: ContributeSet | null) =>
+const settings = (set?: ContributeSetFieldsFragment | null) =>
   renderToStaticMarkup(<WorkSettingsScreen now={NOW} set={set} preferences={views.active.contributor.preferences} />);
 /** The Settings summary. */
-const summary = (set?: ContributeSet | null, setFailed = false) =>
+const summary = (set?: ContributeSetFieldsFragment | null, setFailed = false) =>
   renderToStaticMarkup(<SettingsScreen view={views.active} set={set} setFailed={setFailed} />);
 const noWrite = async () => null;
 
@@ -377,8 +374,10 @@ const issue = (patch: Partial<ContributeIssue>): ContributeIssue => ({
 });
 
 describe('Issues for you, by mode', () => {
-  const render = (set: ContributeSet | null | undefined, page: Parameters<typeof IssuesScreen>[0]['page']) =>
-    renderToStaticMarkup(<IssuesScreen view={views.active} page={page} now={NOW} set={set} />);
+  const render = (
+    set: ContributeSetFieldsFragment | null | undefined,
+    page: Parameters<typeof IssuesScreen>[0]['page'],
+  ) => renderToStaticMarkup(<IssuesScreen view={views.active} page={page} now={NOW} set={set} />);
   const somePage = { items: [issue({})], next: null, total: 1, computedAt: '2026-10-28T07:00:00.000Z' };
 
   it("puts the list's issues first, and the other issues under a divider", () => {

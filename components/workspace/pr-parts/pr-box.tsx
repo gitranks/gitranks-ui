@@ -23,9 +23,10 @@ import {
 } from '@/lib/workspace/pull-request-box';
 import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
 import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestOutcome, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 import { progressTitleOf } from '@/lib/workspace/pull-request-progress';
 import { boxRoundOf } from '@/lib/workspace/pull-request-rounds';
+import type { PullRequestOutcome } from '@/types/generated/graphql';
 
 /** What the box's buttons do: the page sends each press to the API. */
 export type PullRequestBoxPresses = {

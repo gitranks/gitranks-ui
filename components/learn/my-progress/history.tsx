@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 
 import { Figure } from './progress-frame';
 import { Button } from '@/components/ui/button';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import {
   dayTitleOf,
@@ -13,7 +14,6 @@ import {
   myProgressPath,
 } from '@/lib/learn/my-progress';
 import { dayWalkthroughHrefOf, myFixPagePath } from '@/lib/learn/my-progress-fixes';
-import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /** Lessons as links, " · " between them. */

@@ -31,7 +31,8 @@ import {
   NO_MASKED_READS,
 } from '@/lib/workspace/masked-issue';
 import { lookAtIssue, signInToSeeIssue, skipIssueOut, skipMaskedIssue } from '@/lib/workspace/masked-issue.actions';
-import type { FullIssue, IssueLooksToday, IssueOutReason, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { FullIssue, IssueLooksToday, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 /** What a list's status line says when a press or a skip did not go through, or the issue left. */
 export const MASKED_LIST_NOTICES = {

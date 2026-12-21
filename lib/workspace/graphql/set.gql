@@ -1,7 +1,40 @@
 # What the viewer works on: the mode, the lists and the ignored repos.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
+# A repo with no issue ready: its open issues, those still being sorted, the rest by kind (most first).
+fragment ContributeSetRepoIssuesFields on ContributeSetRepoIssues {
+  open
+  waiting
+  skipped {
+    # Why an open issue did not pass our checks.
+    kind
+    count
+  }
+}
+
 fragment ContributeSetRepoFields on ContributeSetRepo {
+  repositoryId
+  nameWithOwner
+  stars
+  # Null: a language not supported yet.
+  language
+  # "@me", a user or org (its login), or on its own.
+  via {
+    kind
+    login
+  }
+  addedAt
+  status
+  # Why it did not pass the rules, in the order the page lists them; empty otherwise.
+  reasons
+  # An active, read repo with no issue ready: why it shows none. Null or absent otherwise.
+  issues {
+    ...ContributeSetRepoIssuesFields
+  }
+}
+
+# A library the user's stack uses.
+fragment ContributeStackTargetFields on ContributeStackTarget {
   repositoryId
   nameWithOwner
   stars
@@ -14,82 +47,85 @@ fragment ContributeSetRepoFields on ContributeSetRepo {
   status
   reasons
   issues {
-    open
-    waiting
-    skipped {
-      kind
-      count
-    }
+    ...ContributeSetRepoIssuesFields
+  }
+  # How many of the user's repos use it.
+  usage
+  # Up to 5 of its package names those repos depend on.
+  packages
+}
+
+# The libraries worked out from the user's repos, the last time.
+fragment ContributeStackResolveFields on ContributeStackResolve {
+  state
+  startedAt
+  endedAt
+  # Packages read.
+  packages
+  # Packages with no GitHub repo.
+  unlinked
+  # The ones that passed, most used first; then the ones in a language not supported yet.
+  targets {
+    ...ContributeStackTargetFields
+  }
+  # The libraries that did not pass the rules.
+  failed {
+    repositoryId
+    nameWithOwner
+    usage
+    reasons
   }
 }
 
+fragment ContributeIgnoredRepoFields on ContributeIgnoredRepo {
+  repositoryId
+  nameWithOwner
+  at
+}
+
+fragment ContributeSetLimitsFields on ContributeSetLimits {
+  sources
+  repos
+  targets
+  ignore
+  addsPerDay
+  resolvesPerDay
+  feedbackPerDay
+  feedbackMaxChars
+}
+
+# What the user works on: the mode, each mode's list and fallback, and the ignored repos.
 fragment ContributeSetFields on ContributeSet {
+  # Where the user's issues come from: every project we pick, the libraries their repos use, or their own list.
   mode
+  # Grows with every change.
   version
   stack {
     sources {
       ...ContributeSetRepoFields
     }
+    # The repos that count toward the cap.
     count
+    # When a list has nothing ready: wait for new issues, or work on all issues meanwhile.
     fallback
+    # Null before the libraries were first worked out.
     resolve {
-      state
-      startedAt
-      endedAt
-      packages
-      unlinked
-      targets {
-        repositoryId
-        nameWithOwner
-        stars
-        language
-        via {
-          kind
-          login
-        }
-        addedAt
-        status
-        reasons
-        issues {
-          open
-          waiting
-          skipped {
-            kind
-            count
-          }
-        }
-        usage
-        packages
-      }
-      failed {
-        repositoryId
-        nameWithOwner
-        usage
-        reasons
-      }
+      ...ContributeStackResolveFields
     }
   }
   repos {
     repos {
       ...ContributeSetRepoFields
     }
+    # The repos that count toward the cap.
     count
     fallback
   }
   ignore {
-    repositoryId
-    nameWithOwner
-    at
+    ...ContributeIgnoredRepoFields
   }
   limits {
-    sources
-    repos
-    targets
-    ignore
-    addsPerDay
-    resolvesPerDay
-    feedbackPerDay
-    feedbackMaxChars
+    ...ContributeSetLimitsFields
   }
 }
 
@@ -111,28 +147,37 @@ mutation SetContributeFallback($mode: ContributeSetListMode!, $fallback: Contrib
   }
 }
 
-mutation AddToContributeSet($list: ContributeSetList!, $input: String!) {
-  addToContributeSet(list: $list, input: $input) {
-    added {
+# What one add did, and the set after it.
+fragment ContributeSetAddResultFields on ContributeSetAddResult {
+  added {
+    ...ContributeSetRepoFields
+  }
+  # Passed the rules: the ones added and the ones that did not fit.
+  passed
+  # Repos read: a user's or org's most-starred ones, or 1 for a repo.
+  considered
+  # The list filled up before every passing repo fit.
+  full
+  skipped {
+    ignored
+    duplicate
+    unsupported {
       ...ContributeSetRepoFields
     }
-    passed
-    considered
-    full
-    skipped {
-      ignored
-      duplicate
-      unsupported {
-        ...ContributeSetRepoFields
-      }
-      failed {
-        reason
-        count
-      }
+    failed {
+      reason
+      count
     }
-    set {
-      ...ContributeSetFields
-    }
+  }
+  set {
+    ...ContributeSetFields
+  }
+}
+
+# `list` is one the user edits: the stack's sources, or the repos.
+mutation AddToContributeSet($list: ContributeSetList!, $input: String!) {
+  addToContributeSet(list: $list, input: $input) {
+    ...ContributeSetAddResultFields
   }
 }
 

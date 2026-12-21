@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { type FC, useEffect, useState } from 'react';
 
-import { GithubAvatar } from './landing-ui';
 import { RANKING_LABELS, RankFacts } from './rank-facts';
 import { Flag } from '@/components/flag/flag';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import type { RankCardData, RankingKey } from '@/lib/rankings/rank-card.types';
 import { cn } from '@/lib/utils';
 

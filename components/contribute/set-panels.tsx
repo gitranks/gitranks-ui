@@ -19,7 +19,11 @@ import { useHashOpen } from '@/components/workspace/use-hash-open';
 import { unignoreContributeRepo } from '@/lib/contribute/actions';
 import { SOURCE_RULES, WORK_RULES } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';
-import type { ContributeIgnoredRepo, ContributeSet, ContributeSetLimits } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeIgnoredRepoFieldsFragment,
+  ContributeSetFieldsFragment,
+  ContributeSetLimitsFieldsFragment,
+} from '@/lib/workspace/graphql/set.generated';
 
 function Rules({ title, rules }: { title: string; rules: string[] }) {
   return (
@@ -38,14 +42,16 @@ function Rules({ title, rules }: { title: string; rules: string[] }) {
 }
 
 /** "Lists hold up to 50 repos each", from the set's own caps; null when they are not known. */
-export function listCapsLineOf(limits: Pick<ContributeSetLimits, 'sources' | 'repos'> | undefined): string | null {
+export function listCapsLineOf(
+  limits: Pick<ContributeSetLimitsFieldsFragment, 'sources' | 'repos'> | undefined,
+): string | null {
   if (!limits) return null;
   if (limits.sources === limits.repos) return `Lists hold up to ${limits.repos} repos each`;
   return `Your stack's sources hold up to ${limits.sources} repos, and the repos you support up to ${limits.repos}`;
 }
 
 /** The rules a repo the user adds must pass, in plain words, with the lists' caps and how often they are checked. */
-export function RulesContent({ limits }: { limits?: Pick<ContributeSetLimits, 'sources' | 'repos'> }) {
+export function RulesContent({ limits }: { limits?: Pick<ContributeSetLimitsFieldsFragment, 'sources' | 'repos'> }) {
   const caps = listCapsLineOf(limits);
   return (
     <div className="flex flex-col gap-4" data-rules>
@@ -76,7 +82,7 @@ export function RulesDialog({
   onFeedback: () => void;
   className?: string;
   /** The set's caps, for the lists' line. */
-  limits?: Pick<ContributeSetLimits, 'sources' | 'repos'>;
+  limits?: Pick<ContributeSetLimitsFieldsFragment, 'sources' | 'repos'>;
 }) {
   const [open, setOpen] = useHashOpen('rules');
   return (
@@ -113,7 +119,7 @@ export function RulesDialog({
 }
 
 /** The repos never picked, in any mode, with Unignore, and what to do when the list is full. */
-export function IgnoredList({ set, write }: { set: ContributeSet; write: SetWrite }) {
+export function IgnoredList({ set, write }: { set: ContributeSetFieldsFragment; write: SetWrite }) {
   const full = set.ignore.length >= set.limits.ignore;
   return (
     <div className="flex flex-col gap-3" data-ignored>
@@ -146,7 +152,7 @@ export function IgnoredList({ set, write }: { set: ContributeSet; write: SetWrit
   );
 }
 
-function IgnoredChip({ repo, write }: { repo: ContributeIgnoredRepo; write: SetWrite }) {
+function IgnoredChip({ repo, write }: { repo: ContributeIgnoredRepoFieldsFragment; write: SetWrite }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const unignore = () =>

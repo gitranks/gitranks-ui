@@ -17,13 +17,10 @@ const actions = {
   ...(await import('./issue-actions')),
   ...(await import('@/lib/contribute/actions')),
 };
-const {
-  AddToContributeSetDocument,
-  ContributeIssueStatusDocument,
-  ContributeIssuesMaskedDocument,
-  SetContributeEmailSettingsDocument,
-  SendContributeFeedbackDocument,
-} = await import('@/lib/workspace/contribute.documents');
+const { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument, SetContributeEmailSettingsDocument } =
+  await import('@/lib/workspace/contribute.documents');
+const { AddToContributeSetDocument } = await import('@/lib/workspace/graphql/set.generated');
+const { SendContributeFeedbackDocument } = await import('@/lib/workspace/graphql/activity.generated');
 
 type Action = (...args: never[]) => Promise<{ ok: boolean; error?: string; message?: string }>;
 

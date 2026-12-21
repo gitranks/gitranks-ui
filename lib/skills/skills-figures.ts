@@ -1,5 +1,5 @@
 import type { SkillsFigure, SkillsFigureKey, SkillsKind, SkillsNumbers } from './skills.types';
-import type { LearnFixMade } from '@/lib/workspace/pull-request-page.types';
+import type { LearnFixMade } from '@/types/generated/graphql';
 
 /*
  * The numbers box's words: each figure's number, its label and the line under it, and the line under the row. Pure,

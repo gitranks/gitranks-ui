@@ -4,7 +4,8 @@ import { SetListEditor } from './set-list-editor';
 import { FallbackChoice, useSetWrite } from './set-section';
 import { StackTargets } from './stack-targets';
 import { Panel } from '@/components/workspace/primitives';
-import type { ContributeSet, ContributeSetListMode } from '@/lib/workspace/contribute.types';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /**
  * The current mode's list, changed in place: the add input and its repos, the libraries worked out from a stack, and
@@ -15,7 +16,7 @@ export function SetListScreen({
   mode,
   now,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   mode: ContributeSetListMode;
   now?: Date;
 }) {

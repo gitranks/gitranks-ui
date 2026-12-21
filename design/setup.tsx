@@ -45,7 +45,7 @@ vi.mock('@/components/daily-updates/use-daily-updates-viewer', () => ({
   }),
 }));
 // "Check my badge", answered in the browser: the state's answer, when it names one.
-vi.mock('@/app/badge/builder/[[...login]]/hooks/use-badge-check', () => ({
+vi.mock('@/components/badge/use-badge-check', () => ({
   useBadgeCheck: () => ({
     result: (globalThis as DesignGlobals).__designBadgeCheck ?? null,
     checking: false,
@@ -126,7 +126,12 @@ vi.mock('@/lib/profile-share/share-card.data', async () => {
   };
 });
 vi.mock('@/lib/auth/viewer', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/contribute.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/setup.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/fair-use.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/agent.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/settings.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/overview.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/attempt.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/runs.data', async () => (await import('./inert')).inert());
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({
@@ -134,8 +139,8 @@ vi.mock('@/components/navigation-progress/navigation-progress', () => ({
   LinkPendingStatus: () => null,
 }));
 // The builder's loader: the facts of the entity its URL names, from the fixtures the badge images are drawn from.
-vi.mock('@/app/badge/builder/[[...login]]/hooks/use-entity-facts', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/app/badge/builder/[[...login]]/hooks/use-entity-facts')>();
+vi.mock('@/components/badge/use-entity-facts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/components/badge/use-entity-facts')>();
   const { findBadgeFacts } = await import('./images');
   return {
     ...real,

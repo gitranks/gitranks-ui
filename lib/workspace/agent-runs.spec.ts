@@ -11,7 +11,7 @@ import {
   runsTabMarkOf,
   spendLabelOf,
 } from './agent-runs';
-import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/contribute/__fixtures__/agent-runs';
+import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 
 describe('the agent runs', () => {
   it('says in the header what works, else what waits, else how the latest one ended', () => {
@@ -64,6 +64,7 @@ describe('the agent runs', () => {
     expect(spendLabelOf(runOf({ spendUsd: 0.4049 }))).toBe('$0.40 of $2');
     expect(spendLabelOf(runOf({ runner: 'MCP', spendUsd: null, budgetUsd: null }))).toBeNull();
     expect(spendLabelOf(QUEUED)).toBeNull();
+    expect(spendLabelOf(runOf({ spendUsd: undefined }))).toBeNull();
   });
 
   it('words the latest event as the timeline does, a fixed code as words', () => {

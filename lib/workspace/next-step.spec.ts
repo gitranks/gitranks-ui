@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { ContributeAttemptDetail } from './contribute.types';
 import { contributionMovesOf } from './contribution-moves';
 import { contributionOf, defaultNoteOf, nextStepOf } from './next-step';
-import { feedbackThread, followUp, followUps } from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import { feedbackThread, followUp, followUps } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   nextForAgreement,
   nextForChecks,
@@ -16,7 +16,7 @@ import {
   nextForSilent,
   nextForYou,
   signal,
-} from '@/lib/contribute/__fixtures__/needs-you';
+} from '@/lib/workspace/__fixtures__/needs-you';
 
 /** The contribution's moves, as the page reads them beside the first attempt. */
 const movesOf = (first: ContributeAttemptDetail, current?: ContributeAttemptDetail) =>

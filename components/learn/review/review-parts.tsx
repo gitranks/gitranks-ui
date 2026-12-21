@@ -3,15 +3,16 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode, Ref } from 'react';
 
+import { LiveStatus } from '@/components/course-kit/player/live-status';
+import { type PlayerCrumb, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { reviewPlace } from '@/components/learn/player/places';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
-import { LiveStatus } from '@/components/workspace/player/live-status';
-import { type PlayerCrumb, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import { coursePath, LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { coursePath } from '@/lib/learn/paths';
 import {
   type LearnReviewAnswered,
   nothingDueOf,

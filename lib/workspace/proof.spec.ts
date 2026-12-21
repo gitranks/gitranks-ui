@@ -14,7 +14,7 @@ import {
   proofWaits,
 } from './proof';
 import { proofTileStageOf } from './sessions';
-import { mcpToken, NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   nextForProof,
   nextForYou,
@@ -22,7 +22,7 @@ import {
   proofResult,
   proofSession,
   prsNeedingYou,
-} from '@/lib/contribute/__fixtures__/needs-you';
+} from '@/lib/workspace/__fixtures__/needs-you';
 
 const proof = (patch: Partial<ContributeProof> = {}): ContributeProof => ({ ask: proofAsk(), session: null, ...patch });
 

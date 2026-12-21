@@ -20,6 +20,7 @@ fragment PullRequestRoundAskFields on PullRequestRoundAsk {
 
 fragment PullRequestPageFields on PullRequestPage {
   attemptId
+  # Which product a fix was made in.
   made
   hosted
   agent
@@ -33,9 +34,11 @@ fragment PullRequestPageFields on PullRequestPage {
     ...IssueLessonFields
   }
   lessonConfirmed
+  # The strip's stages: Learn has all five, Contribute has no Walkthrough.
   stages
   stage
   working
+  # Where a pull request stands, one state at a time, each with its words and its one action.
   box
   round
   openingStep
@@ -61,6 +64,7 @@ fragment PullRequestPageFields on PullRequestPage {
   }
   rounds {
     n
+    # A round: what one answer to the maintainers takes.
     state
     openedAt
     asked {
@@ -78,7 +82,9 @@ fragment PullRequestPageFields on PullRequestPage {
     since {
       ...PullRequestRoundAskFields
     }
+    # Why the person marked a round as not needed.
     notNeeded
+    # Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more").
     closedBy
     prompt
   }
@@ -92,6 +98,7 @@ fragment PullRequestPageFields on PullRequestPage {
     notYours
     rows {
       name
+      # Who can act on a check that does not pass.
       class
       reason
       url
@@ -99,6 +106,7 @@ fragment PullRequestPageFields on PullRequestPage {
   }
   rules
   lessonToAsk
+  # What became of a pull request, as one line under the box.
   outcome
   waysOn {
     lessonQuestions

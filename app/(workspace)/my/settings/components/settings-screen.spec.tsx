@@ -32,7 +32,10 @@ const reads = vi.hoisted(() => ({
   loadProfileLanguages: vi.fn(async () => []),
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => reads);
+vi.mock('@/lib/workspace/overview.data', () => reads);
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/setup.data', () => reads);
+vi.mock('@/lib/workspace/settings.data', () => reads);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: reads.viewerLogin }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 const jar = vi.hoisted(() => ({ value: undefined as string | undefined }));
@@ -61,7 +64,7 @@ const { KeyScreen, KeyView } = await import('@/app/(workspace)/my/agent/componen
 const { PullRequestsSettingsScreen } = await import('./settings-pages');
 const { SettingsAnchors } = await import('@/components/workspace/settings/settings-anchors');
 const { contributor, email, limits, settingsViews, views } = await import(
-  '@/lib/contribute/__fixtures__/contribute-views'
+  '@/lib/workspace/__fixtures__/contribute-views'
 );
 const { learnEmail, learnIssuesEmail, learnLessonIssuesEmail } = await import('@/lib/learn/__fixtures__/settings');
 const { setupGuessed, setupSaved, setupWorking } = await import('@/lib/learn/__fixtures__/setup');

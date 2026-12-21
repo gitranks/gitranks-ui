@@ -4,19 +4,14 @@ import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { undoPrAction } from '@/lib/contribute/maintainers.actions';
-import type {
-  ContributeBlockedContributor,
-  ContributeMaintainerRepo,
-  ContributePrAction,
-  ContributeStoppedPr,
-} from '@/lib/workspace/contribute.types';
 import { type PrFeedbackErrorCode, prFeedbackErrorMessage } from '@/lib/workspace/errors';
-import { fullDayLabel } from '@/lib/workspace/maintainers-format';
+import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers-format';
 import { prUrlOf } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction } from '@/types/generated/graphql';
 
 type Row = { key: string; feedbackId: string; kind: ContributePrAction; label: string; since: string; by: string };
 
-const rowsOf = (blocked: ContributeBlockedContributor[], stopped: ContributeStoppedPr[]) => ({
+const rowsOf = ({ blockedContributors: blocked, stoppedPrs: stopped }: MaintainerRepo) => ({
   blocked: blocked.map(
     (item): Row => ({
       key: `b-${item.feedbackId}`,
@@ -43,11 +38,11 @@ const rowsOf = (blocked: ContributeBlockedContributor[], stopped: ContributeStop
  * A repository's blocked contributors and stopped PRs on "Your repos", each with its Undo. Nothing when it has
  * neither.
  */
-export function MaintainerRepoActions({ repo }: { repo: ContributeMaintainerRepo }) {
+export function MaintainerRepoActions({ repo }: { repo: MaintainerRepo }) {
   const [gone, setGone] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<PrFeedbackErrorCode | null>(null);
   const [pending, startTransition] = useTransition();
-  const rows = rowsOf(repo.blockedContributors ?? [], repo.stoppedPrs ?? []);
+  const rows = rowsOf(repo);
   const blocked = rows.blocked.filter(({ key }) => !gone.has(key));
   const stopped = rows.stopped.filter(({ key }) => !gone.has(key));
   if (!blocked.length && !stopped.length && !error) return null;

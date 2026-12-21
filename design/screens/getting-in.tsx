@@ -18,16 +18,17 @@ import { FlowBack, FlowFrame } from '@/components/workspace/getting-in/flow-fram
 import { MaskedIssueRow } from '@/components/workspace/masked-issue/masked-issue-row';
 import { HEADING } from '@/components/workspace/primitives';
 import { ContributeNoProfile, ContributeSettingUp, ContributeSetupFailed } from '@/components/workspace/setting-up';
-import { issuePage } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { views } from '@/lib/contribute/__fixtures__/contribute-views';
 import { startRead } from '@/lib/contribute/__fixtures__/wave-4-parts';
 import { type FirstIssueState, firstIssueLineOf } from '@/lib/contribute/start-flow';
 import { type StartWaysRead, startWaysOf } from '@/lib/contribute/start-ways';
+import { issuePage } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { ContributeIssuePage, ContributeLanguage, ContributeSetupState } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage, ContributeSetupState } from '@/lib/workspace/contribute.types';
 import type { FlowConnected } from '@/lib/workspace/getting-in';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /**
  * The flow that starts Contribute, as its pages draw it: the site header (its Contribute marked by the path), no

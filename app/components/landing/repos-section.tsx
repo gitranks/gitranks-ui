@@ -2,12 +2,14 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { formatFull, GithubAvatar, LandingSection } from './landing-ui';
+import { LandingSection } from './landing-ui';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/components/shared/repo-ranking-header';
 import { StarCount } from '@/components/star-count/star-count';
 import { cn } from '@/lib/utils';
 import type { RepoRankingsQuery } from '@/types/generated/graphql';
+import { formatFull } from '@/utils/format-compact';
 import { getRepoPath } from '@/utils/repo-paths';
 
 type RepoRow = RepoRankingsQuery['repoRankings'][number];

@@ -1,4 +1,14 @@
-import type { ContributeMaintainerRepo, ContributeOptOutResult, ContributeRepoPermission } from './contribute.types';
+import type {
+  ContributeMaintainerRepoFieldsFragment,
+  ContributeOptOutResultFieldsFragment,
+  MaintainerReposWithRulesQuery,
+} from './graphql/maintainer.generated';
+import type { ContributeRepoPermission } from '@/types/generated/graphql';
+
+type RepoWithRules = MaintainerReposWithRulesQuery['maintainerRepos']['repos'][number];
+
+/** A repository of "Your repos"; its keys and rules are absent when the API answered without them. */
+export type MaintainerRepo = ContributeMaintainerRepoFieldsFragment & Partial<Pick<RepoWithRules, 'config' | 'rules'>>;
 
 /** GitHub's permission as a role, in plain words: never GitHub's own names. */
 export function roleWordOf(permission: ContributeRepoPermission): string {
@@ -18,7 +28,7 @@ export const fullDayLabel = (iso: string | null | undefined) => {
 };
 
 /** What happened to one repository asked to be opted out (`out`) or back in (`in`), in plain words. */
-export function optOutResultText(result: ContributeOptOutResult, change: OptOutChange): string {
+export function optOutResultText(result: ContributeOptOutResultFieldsFragment, change: OptOutChange): string {
   if (result.reason === 'NOT_MAINTAINER') {
     return 'Not changed: GitHub says your account does not administer or maintain it.';
   }
@@ -29,9 +39,9 @@ export function optOutResultText(result: ContributeOptOutResult, change: OptOutC
 
 /** The listed repositories with what the API answered for each one asked. */
 export function withOptOutResults(
-  repos: ContributeMaintainerRepo[],
-  results: ContributeOptOutResult[],
-): ContributeMaintainerRepo[] {
+  repos: MaintainerRepo[],
+  results: ContributeOptOutResultFieldsFragment[],
+): MaintainerRepo[] {
   const byId = new Map(results.map((result) => [result.repoId, result]));
   return repos.map((repo) => {
     const result = byId.get(repo.repoId);

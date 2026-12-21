@@ -5,10 +5,10 @@ import {
   mythQuestion,
   outputQuestion,
   pickLineQuestion,
-} from '@/lib/workspace/__fixtures__/learn-question';
-import { type HighlightedCode, plainCodeOf } from '@/lib/workspace/code-tokens';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import { type LearnCode, type LearnQuestion, verdictOf } from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/__fixtures__/learn-question';
+import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import { type LearnCode, type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
 
 /*
  * A lesson's page, as the design catalogue draws it: "Find duplicates in one pass with a set" in a short and a

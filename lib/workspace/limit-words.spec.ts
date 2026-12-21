@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { limitLineOf, limitReachedOf, limitWordsOf } from './limit-words';
-import { limits, settings } from '@/lib/contribute/__fixtures__/contribute-views';
+import { limits, settings } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const said = (counts: Parameters<typeof limitWordsOf>[0]) => {
   const { lead, rest } = limitWordsOf(counts);

@@ -10,7 +10,7 @@ import {
 } from './paths';
 import { itemsMineOf } from './plan';
 import type { InterviewCompanyRef, InterviewPlanMine, InterviewPlanPage } from './types';
-import type { LessonSetting, LessonSettingLine } from '@/lib/workspace/lesson-setting';
+import type { LessonSetting, LessonSettingLine } from '@/lib/course-kit/lesson-setting';
 
 /*
  * A lesson inside a plan: Learn's lesson at its own address with `?plan=<company>/<plan>`. With the person's plan in

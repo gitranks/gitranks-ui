@@ -15,11 +15,7 @@ import { ProofPreview } from './proof-preview';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/workspace/code-block';
 import { agentLabelOf, githubUrlOf } from '@/lib/workspace/attempt-format';
-import type {
-  ContributeAttemptDetail,
-  ContributeProofPostStep,
-  ContributeProofSession,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeAttemptDetail, ContributeProofSession } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS } from '@/lib/workspace/mcp/clients';
 import type { UserMove } from '@/lib/workspace/next-step';
@@ -35,6 +31,7 @@ import {
   shortShaOf,
   sizeOf,
 } from '@/lib/workspace/proof';
+import type { ContributeProofPostStep } from '@/types/generated/graphql';
 
 /**
  * A review bot asks for proof only the user's machine can capture (2026-11-03): their own agent captures it, they

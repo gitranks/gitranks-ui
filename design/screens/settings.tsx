@@ -10,12 +10,12 @@ import { ZoneChoices } from '@/components/learn/settings/zone-choices';
 import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf } from '@/lib/contribute/__fixtures__/agent-runs';
-import { contributor, email, settingsViews } from '@/lib/contribute/__fixtures__/contribute-views';
 import { BOARD_ZONES, learnEmail, learnIssuesEmail, learnLessonIssuesEmail } from '@/lib/learn/__fixtures__/settings';
 import { setupGuessed, setupSaved, setupWorking } from '@/lib/learn/__fixtures__/setup';
 import type { LearnBarState } from '@/lib/learn/learn-bar';
 import { type LearnEmailSettings, zoneChoicesOf } from '@/lib/learn/settings';
+import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import { contributor, email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 import type { ContributeEmailSettings, ContributeView } from '@/lib/workspace/contribute.types';
 
 /*

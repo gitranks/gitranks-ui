@@ -26,8 +26,8 @@ import {
   type IssuesEnd,
   mergedOnOf,
 } from '@/lib/learn/issues-ends';
+import { learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { learnFixPath, learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
 /*

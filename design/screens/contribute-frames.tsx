@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { Header } from '@/components/header/header';
 import { HeaderLine } from '@/components/workspace/header-line';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf } from '@/lib/contribute/__fixtures__/agent-runs';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
+import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /** Every tab, as a person with the Contribute sign sees them. */
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
@@ -12,7 +12,7 @@ const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 /** The page as the workspace's layout frames it: the site header (it marks itself by the path), then the tabs. */
 export const frame = (
   children: ReactNode,
-  activity: ContributeActivity = activityOf(),
+  activity: ContributeActivityFieldsFragment = activityOf(),
   needsYou: number | null = 2,
 ) => (
   <>

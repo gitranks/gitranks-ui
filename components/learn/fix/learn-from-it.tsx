@@ -21,7 +21,8 @@ import {
 } from '@/lib/learn/fix-page';
 import { learnFixMarksPath } from '@/lib/learn/mine-paths';
 import { cn } from '@/lib/utils';
-import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import { NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
 /*

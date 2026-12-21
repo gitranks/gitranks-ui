@@ -1,4 +1,5 @@
-import { isLanguageKey, type LessonAnswerInput, pickedOf } from './lesson-answer-input';
+import type { LessonAnswerInput } from './lesson-answer-input';
+import { isLanguageKey, pickedOf } from './lesson-answer-input';
 import type { LearnLessonLink } from './lesson-page';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';

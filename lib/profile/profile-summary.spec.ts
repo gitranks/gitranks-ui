@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildProfileSummary, type ProfileSummaryInput, type SummaryPart } from './profile-summary';
+import { buildProfileSummary, type ProfileSummaryInput } from './profile-summary';
+import type { SummaryPart } from '@/lib/text/summary-part';
 
 const summaryToText = (parts: SummaryPart[]) =>
   parts.map((part) => (typeof part === 'string' ? part : part.text)).join('');

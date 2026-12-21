@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { OrgScreen } from './components/org-screen';
 import { buildOrgSEO } from './seo';
 import { readBadgeFacts } from '@/badge/v3/card-facts';
-import { loadBadgeOrgCard } from '@/badge/v3/load';
+import { loadBadgeOrgCard } from '@/badge/v3/load-org';
 import { fetchOrg } from '@/graphql/helpers/fetch-org';
 import { orgTag } from '@/lib/cache/tags';
 import { loadLearnEntityCard } from '@/lib/learn/entity-card.data';

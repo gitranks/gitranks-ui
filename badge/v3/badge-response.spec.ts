@@ -1,9 +1,10 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BadgeLoaders } from './badge-request.types';
+import { BADGE_CACHE_HEADERS, getBadgeResponse, parseBadgeFile, parseEntityRef } from './badge-response';
 import type { EntityFacts } from './facts';
 import { NOW, orgBig, repoBig, repoMid, repoUnranked, userMid } from './fixtures';
-import { BADGE_CACHE_HEADERS, type BadgeLoaders, getBadgeResponse, parseBadgeFile, parseEntityRef } from './route';
 
 const loaders = {
   user: vi.fn<BadgeLoaders['user']>(),
@@ -11,7 +12,9 @@ const loaders = {
   repo: vi.fn<BadgeLoaders['repo']>(),
 };
 
-vi.mock('./load', () => ({ loadBadgeUser: loaders.user, loadBadgeOrg: loaders.org, loadBadgeRepo: loaders.repo }));
+vi.mock('./load-user', () => ({ loadBadgeUser: loaders.user }));
+vi.mock('./load-org', () => ({ loadBadgeOrg: loaders.org }));
+vi.mock('./load-repo', () => ({ loadBadgeRepo: loaders.repo }));
 
 const { after, reportContributeBadgeSeen, reportBadgeSeen } = vi.hoisted(() => ({
   after: vi.fn<(task: () => Promise<void>) => void>(),

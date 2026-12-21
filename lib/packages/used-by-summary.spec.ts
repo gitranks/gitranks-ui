@@ -15,7 +15,7 @@ import {
   onePackage,
   threePackages,
 } from '@/components/dependents/dependents.fixtures';
-import type { SummaryPart } from '@/lib/profile/profile-summary';
+import type { SummaryPart } from '@/lib/text/summary-part';
 
 /** A day the fixtures' next update is still ahead of. */
 const NOW = new Date('2026-12-05T00:00:00Z');

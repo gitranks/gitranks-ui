@@ -231,7 +231,7 @@ describe('check-live-schema', () => {
     expect(exitOf({ JWT_SIGNING_KEY_FILE: join(root, 'none'), JWT_SIGNING_KID_FILE: join(root, 'none') })).toBe(2);
   });
 
-  it('is asked for by the image build, which mounts both files', () => {
+  it('is asked for by the image build, which mounts every secret', () => {
     const dockerfile = readFileSync('Dockerfile', 'utf8');
     for (const [name, id] of [
       ['JWT_SIGNING_KEY_FILE', 'jwt_signing_key'],
@@ -240,6 +240,8 @@ describe('check-live-schema', () => {
       expect(dockerfile).toContain(`--mount=type=secret,id=${id},required=true`);
       expect(dockerfile).toContain(`${name}=/run/secrets/${id}`);
     }
+    expect(dockerfile).toContain('--mount=type=secret,id=uri_gitranks,required=true');
+    expect(dockerfile.match(/^\s*(ARG|ENV) .*(URI_GITRANKS|SECRET|TOKEN|KEY|KID)/gm)).toBeNull();
     expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toMatch(
       /^node scripts\/check-live-schema\.mjs && /,
     );

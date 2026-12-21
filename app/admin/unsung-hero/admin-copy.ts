@@ -1,18 +1,21 @@
-import type {
-  HeroApplicationRow,
-  HeroCancelReason,
-  HeroMail,
-  HeroRefusal,
-  HeroSlot,
-  HeroStatus,
-  HeroWeek,
-  RankingMonth,
-} from './admin.types';
 import { monthShort } from '@/lib/packages/downloads-month';
 import { REGISTRIES, registryOfApi } from '@/lib/packages/registries';
+import type {
+  HeroApplicationRowFragment,
+  HeroMailFragment,
+  HeroSlotFragment,
+  HeroWeekFragment,
+} from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { type ApiHeroUsageFacts, type HeroUsage, heroUsageOf } from '@/lib/unsung-hero/hero-usage';
+import type { UnsungHeroRefusal, UnsungHeroStatus } from '@/types/generated/graphql';
 
 // Words, numbers and dates of the board. Every date is UTC: weeks start Monday 00:00 UTC.
+
+/** A registry's downloads ranking: the month it is of (`2026-11`), and when it was ranked. */
+export type RankingMonth = { month: string; ranksAt: string | null };
+
+/** Each registry's downloads ranking, by the registry as the API names it (`NPM`). */
+export type DownloadsMonths = Readonly<Record<string, RankingMonth>>;
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -134,7 +137,7 @@ export const weekdayDate = (at: string): string => WEEKDAY_DATE.format(new Date(
 export const stamp = (at: string): string => `${STAMP.format(new Date(at))} UTC`;
 
 /** The week as the board names it: `Nov 23 – 29`, `Nov 30 – Dec 6`. */
-export function weekShort({ startsAt, endsAt }: Pick<HeroWeek, 'startsAt' | 'endsAt'>): string {
+export function weekShort({ startsAt, endsAt }: Pick<HeroWeekFragment, 'startsAt' | 'endsAt'>): string {
   const start = new Date(startsAt);
   const last = new Date(new Date(endsAt).getTime() - DAY_MS);
   const startMonth = MONTH_SHORT.format(start);
@@ -147,7 +150,7 @@ export function weekShort({ startsAt, endsAt }: Pick<HeroWeek, 'startsAt' | 'end
 export const repoNameOf = (nameWithOwner: string): string => nameWithOwner.slice(nameWithOwner.indexOf('/') + 1);
 
 /** What each refusal means, and what to do about it. */
-export const REFUSAL_TEXT: Record<HeroRefusal, string> = {
+export const REFUSAL_TEXT: Record<UnsungHeroRefusal, string> = {
   NOT_ON_SHORTLIST: 'This repository is no longer on the shortlist.',
   NO_LIVE_CHECK: 'Run a live check first.',
   LIVE_CHECK_STALE: 'The live check is more than 10 minutes old. Run it again.',
@@ -180,9 +183,10 @@ export const REFUSAL_TEXT: Record<HeroRefusal, string> = {
 export const APPLICATION_NOT_FOUND_TEXT =
   'That application is no longer in review: it was cancelled, scheduled or marked not picked. Reload the page.';
 
-export const refusalText = (refusal: string): string => REFUSAL_TEXT[refusal as HeroRefusal] ?? `Refused (${refusal}).`;
+export const refusalText = (refusal: string): string =>
+  REFUSAL_TEXT[refusal as UnsungHeroRefusal] ?? `Refused (${refusal}).`;
 
-export const STATUS_LABEL: Record<HeroStatus, string> = {
+export const STATUS_LABEL: Record<UnsungHeroStatus, string> = {
   SCHEDULED: 'Scheduled',
   NOTIFIED: 'Maintainer told',
   LIVE: 'Live',
@@ -191,7 +195,7 @@ export const STATUS_LABEL: Record<HeroStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
-export const STATUS_TONE: Record<HeroStatus, 'neutral' | 'green' | 'violet' | 'amber' | 'red'> = {
+export const STATUS_TONE: Record<UnsungHeroStatus, 'neutral' | 'green' | 'violet' | 'amber' | 'red'> = {
   SCHEDULED: 'neutral',
   NOTIFIED: 'violet',
   LIVE: 'green',
@@ -201,7 +205,7 @@ export const STATUS_TONE: Record<HeroStatus, 'neutral' | 'green' | 'violet' | 'a
 };
 
 /** What a shortlist row with a slot says, by the slot's state: `Scheduled · Nov 30 – Dec 6`. */
-const TAKEN_WORD: Record<HeroStatus, string> = {
+const TAKEN_WORD: Record<UnsungHeroStatus, string> = {
   SCHEDULED: 'Scheduled',
   NOTIFIED: 'Scheduled',
   LIVE: 'Live',
@@ -210,15 +214,15 @@ const TAKEN_WORD: Record<HeroStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
-export const takenTag = (slot: Pick<HeroSlot, 'status' | 'startsAt' | 'endsAt'>): string =>
+export const takenTag = (slot: Pick<HeroSlotFragment, 'status' | 'startsAt' | 'endsAt'>): string =>
   `${TAKEN_WORD[slot.status]} · ${weekShort(slot)}`;
 
 /** An application's slot as its row says it: `Scheduled · Nov 30 – Dec 6` (its week ends 7 days after it starts). */
-export const applicationSlotTag = (slot: Pick<HeroSlot, 'status' | 'startsAt'>): string =>
+export const applicationSlotTag = (slot: Pick<HeroSlotFragment, 'status' | 'startsAt'>): string =>
   takenTag({ ...slot, endsAt: new Date(new Date(slot.startsAt).getTime() + 7 * DAY_MS).toISOString() });
 
 /** What an application is for: its repository, else its package, else what was typed. */
-export const applicationNameOf = (row: Pick<HeroApplicationRow, 'repo' | 'package' | 'typed'>): string =>
+export const applicationNameOf = (row: Pick<HeroApplicationRowFragment, 'repo' | 'package' | 'typed'>): string =>
   row.repo?.nameWithOwner ??
   (row.package ? (row.package.displayName ?? row.package.name) : row.typed ? `“${row.typed}”` : 'the application');
 
@@ -229,7 +233,8 @@ export const notPickedConfirm = (name: string) => ({
   confirm: 'Not picked',
 });
 
-const CANCEL_REASON: Record<HeroCancelReason, string> = {
+/** By the reason as the API stores it, in lower case. */
+const CANCEL_REASON: Readonly<Record<string, string | undefined>> = {
   owner: 'Cancelled by you',
   gone: 'The repository is gone: deleted or made private',
   archived: 'The repository was archived',
@@ -241,13 +246,13 @@ const CANCEL_REASON: Record<HeroCancelReason, string> = {
   removed: 'The maintainer’s account was removed',
 };
 
-export const cancelReasonText = (reason: string | null): string =>
-  reason ? (CANCEL_REASON[reason as HeroCancelReason] ?? `Cancelled (${reason})`) : 'Cancelled';
+export const cancelReasonText = (reason: string | null | undefined): string =>
+  reason ? (CANCEL_REASON[reason] ?? `Cancelled (${reason})`) : 'Cancelled';
 
 /** One line on an email of a slot, and whether it needs the owner. */
 export type MailLine = { text: string; tone: 'neutral' | 'amber' };
 
-function mailLine(name: 'Heads-up' | 'Recap', mail: HeroMail): MailLine | null {
+function mailLine(name: 'Heads-up' | 'Recap', mail: HeroMailFragment): MailLine | null {
   if (mail.sentAt) {
     const by = mail.markedBy ? `, marked by ${mail.markedBy}` : '';
     return { text: `${name} sent ${stamp(mail.sentAt)}${by}`, tone: 'neutral' };
@@ -265,7 +270,9 @@ function mailLine(name: 'Heads-up' | 'Recap', mail: HeroMail): MailLine | null {
 }
 
 /** Where a slot's heads-up stands; a slot with no heads-up says so. */
-export function headsUpLine(slot: Pick<HeroSlot, 'status' | 'startsAt' | 'headsUp' | 'noHeadsUp'>): MailLine | null {
+export function headsUpLine(
+  slot: Pick<HeroSlotFragment, 'status' | 'startsAt' | 'headsUp' | 'noHeadsUp'>,
+): MailLine | null {
   const line = slot.headsUp ? mailLine('Heads-up', slot.headsUp) : null;
   if (line) return line;
   if (slot.noHeadsUp) {
@@ -281,7 +288,7 @@ export function headsUpLine(slot: Pick<HeroSlot, 'status' | 'startsAt' | 'headsU
 }
 
 /** Where a slot's recap stands. */
-export const recapLine = (slot: Pick<HeroSlot, 'recap'>): MailLine | null =>
+export const recapLine = (slot: Pick<HeroSlotFragment, 'recap'>): MailLine | null =>
   slot.recap ? mailLine('Recap', slot.recap) : null;
 
 /**
@@ -291,7 +298,7 @@ export const recapLine = (slot: Pick<HeroSlot, 'recap'>): MailLine | null =>
  */
 export type CancelState = { kind: 'cancellable' } | { kind: 'locked'; why: string } | { kind: 'none' };
 
-export function cancelStateOf(slot: Pick<HeroSlot, 'status' | 'headsUp' | 'noHeadsUp'>): CancelState {
+export function cancelStateOf(slot: Pick<HeroSlotFragment, 'status' | 'headsUp' | 'noHeadsUp'>): CancelState {
   if (slot.status === 'CANCELLED' || slot.status === 'OPTED_OUT' || slot.status === 'DONE') return { kind: 'none' };
   if (slot.noHeadsUp && (slot.status === 'SCHEDULED' || slot.status === 'LIVE')) return { kind: 'cancellable' };
   if (slot.status === 'SCHEDULED') {
@@ -308,11 +315,12 @@ export function cancelStateOf(slot: Pick<HeroSlot, 'status' | 'headsUp' | 'noHea
 }
 
 /** Mark notified applies to a scheduled slot whose heads-up left with no receipt. */
-export const markableOf = (slot: Pick<HeroSlot, 'status' | 'headsUp'>): boolean =>
+export const markableOf = (slot: Pick<HeroSlotFragment, 'status' | 'headsUp'>): boolean =>
   slot.status === 'SCHEDULED' && !!slot.headsUp?.noReceipt;
 
 /** `+318`; nothing when unknown. */
-export const gained = (n: number | null): string => (typeof n === 'number' ? `+${full(Math.max(0, n))}` : '—');
+export const gained = (n: number | null | undefined): string =>
+  typeof n === 'number' ? `+${full(Math.max(0, n))}` : '—';
 
 /** The confirm step before Skip: a skip is kept for good, and this page cannot take it back. */
 export const skipConfirm = (nameWithOwner: string) => ({

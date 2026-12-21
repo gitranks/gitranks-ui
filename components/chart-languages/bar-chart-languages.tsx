@@ -6,7 +6,7 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YA
 
 import type { CartesianViewBox, ChartLanguagesProps, ValueLabelProps } from './chart-languages.types';
 import { CustomTooltip } from './custom-tooltip';
-import { DEFAULT_LANGUAGE_COLOR } from '@/app/app.consts';
+import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
 import { formatBytes } from '@/utils/format-bytes';
 import { formatNumberShort } from '@/utils/format-number-short';
 

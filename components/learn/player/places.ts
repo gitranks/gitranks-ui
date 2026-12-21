@@ -1,4 +1,4 @@
-import type { AnswerPartPlace } from '@/components/workspace/question/answer-part';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import { type LearnPicked, type LearnQuestionType, openNoteOf } from '@/lib/workspace/learn-question';
 
 /**

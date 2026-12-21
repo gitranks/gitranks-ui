@@ -1,13 +1,7 @@
 import 'server-only';
 
 import {
-  FollowChangeByTokenDocument,
-  type FollowChangeByTokenVariables,
-  FollowingByTokenDocument,
-  FollowStopAllByTokenDocument,
-} from './follow-links.documents';
-import type { FollowChangeByTokenAnswer, FollowSubscriber } from './follow-links.types';
-import {
+  type FollowChangeAnswer,
   type SettingsNotice,
   type SettingsState,
   settingsNoticeAfter,
@@ -17,6 +11,13 @@ import {
   unfollowStateAfter,
   unfollowStateOf,
 } from './follow-pages';
+import {
+  FollowChangeByTokenDocument,
+  type FollowChangeByTokenMutationVariables,
+  FollowingByTokenDocument,
+  FollowStopAllByTokenDocument,
+  type FollowSubscriberFieldsFragment,
+} from './graphql/follow-links.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -32,7 +33,7 @@ const ask = <TData, TVariables extends Record<string, unknown>>(
 
 type Asker = { manageToken: string } | { followToken: string };
 
-async function listBy(asker: Asker): Promise<FollowSubscriber[] | null> {
+async function listBy(asker: Asker): Promise<FollowSubscriberFieldsFragment[] | null> {
   try {
     return (await ask(FollowingByTokenDocument, asker)).followingByToken;
   } catch {
@@ -41,7 +42,7 @@ async function listBy(asker: Asker): Promise<FollowSubscriber[] | null> {
 }
 
 /** A change by a link: the follow (or address) as it now is; null when following cannot be reached. */
-async function changeBy(variables: FollowChangeByTokenVariables): Promise<FollowChangeByTokenAnswer | null> {
+async function changeBy(variables: FollowChangeByTokenMutationVariables): Promise<FollowChangeAnswer | null> {
   try {
     return (await ask(FollowChangeByTokenDocument, variables)).followChangeByToken;
   } catch {
@@ -77,7 +78,7 @@ export async function settingsPageOf(manageToken: string, notice?: SettingsNotic
 /** A change on the settings page, and the page as it now is (with `failed` when the change did not go through). */
 export async function changeBySettings(
   manageToken: string,
-  change: Omit<FollowChangeByTokenVariables, 'manageToken' | 'followToken'>,
+  change: Omit<FollowChangeByTokenMutationVariables, 'manageToken' | 'followToken'>,
   done?: SettingsNotice,
 ): Promise<SettingsState> {
   const answer = await changeBy({ manageToken, ...change });

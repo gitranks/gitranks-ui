@@ -1,4 +1,3 @@
-import type { HeroSlot } from '../admin.types';
 import {
   cancelLiveConfirm,
   cancelStateOf,
@@ -13,11 +12,12 @@ import { ConfirmPress } from './confirm-press';
 import { type PressAction, PressButton } from './press';
 import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
+import type { HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { cn } from '@/lib/utils';
 import { getRepoPath } from '@/utils/repo-paths';
 
 /** A slot's repository, linked to its page here, with its package. */
-export function SlotName({ slot }: Readonly<{ slot: HeroSlot }>) {
+export function SlotName({ slot }: Readonly<{ slot: HeroSlotFragment }>) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -35,7 +35,7 @@ export function SlotName({ slot }: Readonly<{ slot: HeroSlot }>) {
   );
 }
 
-export function SlotStatus({ slot }: Readonly<{ slot: HeroSlot }>) {
+export function SlotStatus({ slot }: Readonly<{ slot: HeroSlotFragment }>) {
   return <Pill tone={STATUS_TONE[slot.status]}>{STATUS_LABEL[slot.status]}</Pill>;
 }
 
@@ -62,7 +62,7 @@ export function SlotActions({
   slot,
   action,
   pending,
-}: Readonly<{ slot: HeroSlot; action?: PressAction; pending?: boolean }>) {
+}: Readonly<{ slot: HeroSlotFragment; action?: PressAction; pending?: boolean }>) {
   const cancel = cancelStateOf(slot);
   const markable = markableOf(slot);
   if (cancel.kind === 'none' && !markable) return null;

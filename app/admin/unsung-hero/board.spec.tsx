@@ -14,7 +14,6 @@ import {
   SHORTLIST_WITH_SLOTS,
   slotOf,
 } from './__fixtures__/board';
-import { HERO_REFUSALS } from './admin.types';
 import {
   cancelReasonText,
   cancelStateOf,
@@ -29,6 +28,7 @@ import {
   weekShort,
 } from './admin-copy';
 import { isoWeekOf, weekOptionsOf } from './admin-weeks';
+import { UnsungHeroRefusal } from '@/types/generated/graphql';
 
 vi.mock('server-only', () => ({}));
 
@@ -121,7 +121,7 @@ describe('the slot states', () => {
   });
 
   it('has words for every refusal and every cancel reason', () => {
-    for (const refusal of HERO_REFUSALS) expect(REFUSAL_TEXT[refusal]).toMatch(/\.$/);
+    for (const refusal of Object.values(UnsungHeroRefusal)) expect(REFUSAL_TEXT[refusal]).toMatch(/\.$/);
     expect(cancelReasonText('owner_changed')).toBe('The repository belonged to another account at the heads-up');
     expect(cancelReasonText('not_live')).toBe('The week ended before GitHub’s star count could be read');
     expect(cancelReasonText('something_new')).toBe('Cancelled (something_new)');

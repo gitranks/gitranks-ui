@@ -11,9 +11,9 @@ import {
   NOT_TOLD,
   slotOf,
 } from './__fixtures__/board';
-import type { HeroBoard } from './admin.types';
 import { APPLICATION_NOT_FOUND_TEXT, REFUSAL_TEXT } from './admin-copy';
 import type { AdminState } from './admin-state';
+import type { HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const { auth, signedFetch } = vi.hoisted(() => ({ auth: vi.fn(), signedFetch: vi.fn() }));
 vi.mock('server-only', () => ({}));
@@ -25,7 +25,7 @@ const { pressAdmin } = await import('./actions');
 const ADMIN = { user: { githubLogin: 'octocat', email: 'octocat@example.com' } };
 const BEFORE: AdminState = { board: boardOf(), notice: null, check: null };
 /** The board the API answers after a press: one row fewer. */
-const AFTER: HeroBoard = boardOf({ shortlist: [CHECKED] });
+const AFTER: HeroBoardFragment = boardOf({ shortlist: [CHECKED] });
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();

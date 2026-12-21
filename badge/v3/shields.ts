@@ -28,7 +28,7 @@ import type { BadgeParams } from './params';
 import { type RaceState, repoRace, userClimbRace, userStarsRace } from './race';
 import type { By, Segment, ShieldContent } from './types';
 import { UNSUNG_HERO_BADGE, unsungHeroMonth } from './unsung-hero-badge';
-import { REPO_TIER_NAMES, TIER_NAMES } from '@/app/app.consts';
+import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 import { monthShort } from '@/lib/packages/downloads-month';
 import { downloadsCountOf, downloadsUnitOf, REGISTRIES } from '@/lib/packages/registries';
 import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';

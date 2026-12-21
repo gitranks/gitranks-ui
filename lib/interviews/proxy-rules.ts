@@ -3,7 +3,7 @@ import { interviewsMarkdownRouteOf, isInterviewsPath } from './paths';
 import { ALL, rule, type Section } from '@/lib/proxy/rules';
 
 /** What an Interviews page tells search engines while Interviews is open only to some people. */
-export const INTERVIEWS_NOINDEX = 'noindex, nofollow';
+const INTERVIEWS_NOINDEX = 'noindex, nofollow';
 
 /** Interviews' addresses, its logos, pictures and Markdown copies included. */
 export const interviewsSection: Section = {

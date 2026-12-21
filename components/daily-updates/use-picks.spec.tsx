@@ -3,8 +3,8 @@ import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { pickCopyOf } from './pick-messages';
 import { type PicksState, usePicks } from './use-picks';
-import { pickCopyOf } from '@/app/repo/[owner]/[name]/utils/pick-messages';
 import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
 import type { DailyUpdatesPick, DailyUpdatesViewer, PickRef } from '@/types/daily-updates.types';
 

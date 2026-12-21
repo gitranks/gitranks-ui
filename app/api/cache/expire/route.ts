@@ -78,7 +78,10 @@ function sharedSecretClaims(token: string): Record<string, unknown> | null {
 type Proof = "the API's key" | 'the shared secret';
 let lastProof: Proof | undefined;
 
-/** Logs what served calls are signed with, at the first one and at each change, so the secret's last use is on record. */
+/**
+ * Logs what served calls are signed with: a process's first call, and each change after it. So a process's latest line
+ * says what its calls use now; no line in a while says only that nothing changed.
+ */
 function noteProof(proof: Proof) {
   if (proof === lastProof) return;
   lastProof = proof;
@@ -118,7 +121,7 @@ const isTagList = (value: unknown): value is string[] =>
 /**
  * Expires the cached data of repositories, profiles, organizations, packages, Learn's courses, lessons, fixes and
  * project cards, Build's projects and steps, Interviews' pages, and Skills pages whose data changed, of the Unsung
- * heroes and of GitRanks' posts: `{ tags }`, 1 to `MAX_TAGS` tags of a repository, a profile, an organization
+ * heroes and of the lists of GitRanks' posts: `{ tags }`, 1 to `MAX_TAGS` tags of a repository, a profile, an organization
  * (`org:<login>`), a package, a Learn page (`learn:courses`, `learn:course:<slug>`, `learn:lesson:<slug>`,
  * `learn:fixes`, `learn:fix:<owner>/<repo>#<number>`, `learn:entity:repo:<owner>/<name>`, `learn:entity:org:<login>`),
  * a Build page (`build:projects`, `build:project:<slug>`, `build:step:<project>:<step>`), an Interviews page

@@ -12,7 +12,7 @@ export const orgTag = (login: string) => `org:${login.toLowerCase()}`;
 /** Whether a tag is an organization's, as the API sends it to expire: a login of GitHub's characters, up to 39. */
 export const isOrgTag = (tag: string): boolean => /^org:[a-z0-9-]{1,39}$/.test(tag);
 
-/** The cache tag of the page that lists GitRanks' posts. */
+/** The cache tag of every list of GitRanks' posts: their page's and the home page's. */
 export const insightsTag = 'insights';
 
 /** The cache tag of every page that lists Learn's courses. */

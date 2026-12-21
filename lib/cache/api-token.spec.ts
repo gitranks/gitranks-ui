@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, type KeyObject } from 'node:crypto';
 
 import jwt from 'jsonwebtoken';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,7 +18,7 @@ const NOW = Date.UTC(2026, 11, 21, 12);
 const now = NOW / 1000;
 
 /** The claims of the API's token; a claim set to `undefined` is left out. */
-const tokenOf = (claims: object = {}, options: jwt.SignOptions = {}, key: jwt.PrivateKey = api.privateKey) => {
+const tokenOf = (claims: object = {}, options: jwt.SignOptions = {}, key: KeyObject = api.privateKey) => {
   const payload = { iss: 'gitranks', aud: 'gitranks-ui', iat: now, exp: now + 300, ...claims };
   const kept = Object.fromEntries(Object.entries(payload).filter(([, value]) => value !== undefined));
   return jwt.sign(kept, key, {

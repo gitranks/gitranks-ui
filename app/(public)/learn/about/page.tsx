@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { LearnAboutView } from '@/app/learn/components/learn-front';
+import { LearnAboutView } from '@/components/learn/front/learn-front';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { LEARN_ABOUT_METADATA } from '@/lib/learn/lesson-seo';
 

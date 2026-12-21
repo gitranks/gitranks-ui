@@ -1,8 +1,7 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
-import { ClipLoader } from 'react-spinners';
 
 import { fetchEntityFacts } from '../hooks/use-entity-facts';
 import { entityName } from '../utils/badge-options';
@@ -223,7 +222,7 @@ export function FindStep({
           />
           <Button type="submit" size="lg" disabled={lookup.status === 'loading'} className="shrink-0">
             {lookup.status === 'loading' ? (
-              <ClipLoader size={16} color="currentColor" />
+              <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
             ) : (
               <Search className="size-4" aria-hidden="true" />
             )}

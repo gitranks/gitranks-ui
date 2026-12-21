@@ -5,8 +5,8 @@ import type { FC } from 'react';
 
 import { registryOfRepoPackage } from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
 import { repoPackageDownloadsOf } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
-import type { RepoPackage } from '@/graphql/repo-packages';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+import type { RepoPackageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 /** A card, as `ProfileCard` draws one, that is a link as a whole. */
@@ -27,7 +27,7 @@ export const RegistryChip: FC<{ label: string }> = ({ label }) => (
  * repository's only package, with its role spelled out and "Package page". `registryChip` names its registry, for a
  * repository whose packages are on more than one.
  */
-export const PackageCard: FC<{ pkg: RepoPackage; wide?: boolean; registryChip?: boolean }> = ({
+export const PackageCard: FC<{ pkg: RepoPackageFieldsFragment; wide?: boolean; registryChip?: boolean }> = ({
   pkg,
   wide = false,
   registryChip = false,

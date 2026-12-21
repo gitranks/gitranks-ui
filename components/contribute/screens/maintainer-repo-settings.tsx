@@ -2,11 +2,11 @@
 
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
 
-import { setMaintainerConfig } from '@/app/(public)/contribute/maintainers/actions';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RuleSource } from '@/components/workspace/pull-request/repo-rules';
 import { RadioPills, useSettledPick } from '@/components/workspace/settings/radio-pills';
+import { setMaintainerConfig } from '@/lib/contribute/maintainers.actions';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import type {

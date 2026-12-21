@@ -14,14 +14,14 @@ import {
   UNAVAILABLE,
   type Unavailable,
 } from '@/graphql/helpers/fetch-repo-packages';
-import type { RepoPackages } from '@/graphql/repo-packages';
+import type { RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 
 /**
  * The first page of the tab's dependents, unfiltered: the one the page draws; `null` without a dependent. A publisher
  * with dependents whose list answers nothing is read as package data that could not be read: kept for minutes, not
  * indexed.
  */
-async function firstPageOf(owner: string, name: string, packages: RepoPackages | Unavailable | null) {
+async function firstPageOf(owner: string, name: string, packages: RepoPackagesFieldsFragment | Unavailable | null) {
   if (!packages || packages === UNAVAILABLE || packages.dependents === 0) return null;
   const page = await fetchRepoUsedBy(owner, name, {
     offset: 0,

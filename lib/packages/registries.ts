@@ -33,7 +33,7 @@ import {
   pubRequirementName,
   rubygemsRequirementName,
 } from '@/lib/packages/registry-names';
-import type { PackageRegistry } from '@/types/generated/graphql';
+import type { DownloadsMonth, PackageRegistry } from '@/types/generated/graphql';
 
 /**
  * The period a registry's downloads are counted over: one calendar month, for every registry that publishes counts (a
@@ -422,9 +422,6 @@ export function packageOfKey(key: string): PackageRef | null {
 /** A package's name as people know it: the name alone on the default registry, `<registry>/<name>` on another. */
 export const packageDisplayNameOf = ({ registry, name }: PackageRef) =>
   registry === DEFAULT_REGISTRY ? name : `${registry}/${name}`;
-
-/** A package's downloads in one calendar month: its month (`2026-11`), its count, and the month before's count. */
-export type DownloadsMonth = { month: string; count: number; prev?: number | null };
 
 /**
  * A package's downloads in its registry's month: the month (`2026-11`), its count and the month before's (`null`

@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { LandingStartButton } from './start-button';
-import { HashSafeLink } from '@/app/contribute/components/public-pages';
+import { HashSafeLink } from '@/components/contribute/screens/public-pages';
 import { WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { cn } from '@/lib/utils';
 import type { LandingStart } from '@/lib/workspace/getting-in';

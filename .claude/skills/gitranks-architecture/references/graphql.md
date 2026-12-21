@@ -7,7 +7,7 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 | `.gql` files | Generated into |
 | --- | --- |
 | `lib/<domain>/graphql/<name>.gql`: every new operation | `lib/<domain>/graphql/<name>.generated.ts`, beside it |
-| `graphql/**/*.gql`: rankings, profile, repository and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
+| `graphql/**/*.gql`: rankings, profile, repository, package and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
 
 - For an operation `UnsungHeroCurrent` the generated file exports `UnsungHeroCurrentDocument`, `UnsungHeroCurrentQuery` and `UnsungHeroCurrentQueryVariables`; for a fragment `HeroUsageFacts`, `HeroUsageFactsFragment`. Codegen writes names in PascalCase: `LearnPRHero` exports `LearnPrHeroDocument`.
 - Generated files are committed and never edited. Biome, the line limit and the unused-export check skip them; knip still fails on a generated file nothing imports, and check-graphql on a `*Document` no code imports.
@@ -25,6 +25,7 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 | `pnpm codegen` | writes both outputs from the committed schema; an operation that reads a field the schema does not have fails it |
 | `node scripts/check-graphql.mjs` | the three rules at the top of the script, among them every validation rule of GraphQL (codegen skips unused variables and unknown directives); writes nothing |
 | `node scripts/check-graphql.mjs --list` | the files that build documents by hand today |
+| `node scripts/check-live-schema.mjs` | first in `pnpm build`: the `.gql` operations against the schema the running API answers with. In a deploy build an operation that does not fit, or a schema that cannot be read, stops the build; any other build skips it and says so |
 | `pnpm check:graphql` | the same check, then the spec that validates what the listed files build against the schema |
 
 A field the schema does not have cannot be read yet. The snapshot is refreshed outside this repo; do not add a field to it by hand, and do not go back to a hand-written document for it.

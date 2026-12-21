@@ -4,8 +4,8 @@ import { Suspense } from 'react';
 
 import { FIRST_ISSUE } from '../copy';
 import { FirstIssueList } from '../first-issue-list';
-import { StillRanking } from '@/app/contribute/components/still-ranking';
 import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
+import { StillRanking } from '@/components/contribute/screens/still-ranking';
 import { FirstIssueStep } from '@/components/contribute/start/first-issue-step';
 import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';

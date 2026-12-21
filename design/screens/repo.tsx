@@ -23,10 +23,9 @@ import {
   threePackages,
 } from '@/components/dependents/dependents.fixtures';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import type { RepoPackages } from '@/graphql/repo-packages';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
 import type { DailyUpdatesViewer } from '@/types/daily-updates.types';
-import { DailyUpdateReason } from '@/types/generated/graphql';
+import { DailyUpdateReason, type RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 
 const badges = withBadgeFacts(repoBig);
 const youngBadges = withBadgeFacts(youngRepoFacts);
@@ -44,7 +43,7 @@ const picker = {
 };
 
 /** The tabbed page of `nebula/ui` around a tab: its packages decide the Used by tab and its count. */
-const bigFrame = (packages: RepoPackages | Unavailable | null, tab: ReactElement) => (
+const bigFrame = (packages: RepoPackagesFieldsFragment | Unavailable | null, tab: ReactElement) => (
   <RepoFrame
     repo={bigRepo}
     packages={packages}
@@ -106,7 +105,7 @@ const youngOnDailyUpdates = (reason: DailyUpdateReason) =>
   });
 
 /** `nebula/ui`'s Used by tab for what it publishes, with the first page of its dependents. */
-const usedBy = (packages: RepoPackages | Unavailable, page: typeof firstPage | null = firstPage) =>
+const usedBy = (packages: RepoPackagesFieldsFragment | Unavailable, page: typeof firstPage | null = firstPage) =>
   bigFrame(
     packages,
     <UsedByScreen

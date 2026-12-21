@@ -1,7 +1,12 @@
-import type { RepoPackage, RepoPackages, RepoUsedBy, RepoUsedByItem } from '@/graphql/repo-packages';
+import type {
+  RepoPackageFieldsFragment,
+  RepoPackagesFieldsFragment,
+  RepoUsedByFieldsFragment,
+  RepoUsedByItemFieldsFragment,
+} from '@/types/generated/graphql';
 
 /** A package `nebula/ui` publishes, with its downloads in November 2026. */
-const pkg = (name: string, dependents: number, downloads: number): RepoPackage => ({
+const pkg = (name: string, dependents: number, downloads: number): RepoPackageFieldsFragment => ({
   registry: 'NPM',
   name,
   dependents,
@@ -19,7 +24,7 @@ const READ = {
 };
 
 /** Three packages, 231 repositories with 100+ stars using at least one of them. */
-export const threePackages: RepoPackages = {
+export const threePackages: RepoPackagesFieldsFragment = {
   total: 3,
   items: [pkg('@nebula/ui', 214, 412_880), pkg('@nebula/icons', 61, 96_140), pkg('@nebula/tokens', 9, 18_302)],
   dependents: 231,
@@ -29,7 +34,7 @@ export const threePackages: RepoPackages = {
 };
 
 /** One package, read on the same day as its downloads. */
-export const onePackage: RepoPackages = {
+export const onePackage: RepoPackagesFieldsFragment = {
   total: 1,
   items: [pkg('@nebula/ui', 214, 412_880)],
   dependents: 214,
@@ -40,7 +45,7 @@ export const onePackage: RepoPackages = {
 };
 
 /** Five packages, one of them with no dependent yet. */
-export const fivePackages: RepoPackages = {
+export const fivePackages: RepoPackagesFieldsFragment = {
   total: 5,
   items: [
     pkg('@nebula/ui', 214, 412_880),
@@ -57,7 +62,7 @@ export const fivePackages: RepoPackages = {
 };
 
 /** One package that no repository with 100+ stars uses yet. */
-export const noDependents: RepoPackages = {
+export const noDependents: RepoPackagesFieldsFragment = {
   total: 1,
   items: [pkg('@nebula/ui', 0, 2_118)],
   dependents: 0,
@@ -68,7 +73,7 @@ export const noDependents: RepoPackages = {
   downloadsReadAt: null,
 };
 
-const row = (nameWithOwner: string, stars: number, uses: string[], archived = false): RepoUsedByItem => ({
+const row = (nameWithOwner: string, stars: number, uses: string[], archived = false): RepoUsedByItemFieldsFragment => ({
   nameWithOwner,
   ownerAvatarUrl: null,
   stars,
@@ -77,7 +82,7 @@ const row = (nameWithOwner: string, stars: number, uses: string[], archived = fa
 });
 
 /** The most-starred repositories that use `nebula/ui`'s packages; one is archived. */
-export const dependentRows: RepoUsedByItem[] = [
+export const dependentRows: RepoUsedByItemFieldsFragment[] = [
   row('orbit-hq/console', 48_210, ['@nebula/ui', '@nebula/icons']),
   row('lumen-labs/studio', 21_877, ['@nebula/ui']),
   row('kestrel/admin-kit', 9_644, ['@nebula/ui', '@nebula/tokens']),
@@ -93,4 +98,4 @@ export const dependentRows: RepoUsedByItem[] = [
 ];
 
 /** The first page of the list: 12 rows of 231, one archived. */
-export const firstPage: RepoUsedBy = { total: 231, archived: 1, items: dependentRows };
+export const firstPage: RepoUsedByFieldsFragment = { total: 231, archived: 1, items: dependentRows };

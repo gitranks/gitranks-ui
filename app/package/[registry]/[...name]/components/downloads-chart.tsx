@@ -4,12 +4,12 @@ import dynamic from 'next/dynamic';
 import type { FC } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import type { PackageDownloadsPoint } from '@/graphql/package-page';
+import type { PackageDownloadsPointFieldsFragment } from '@/types/generated/graphql';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 type DownloadsChartProps = {
   /** Calendar months, oldest first. */
-  points: readonly PackageDownloadsPoint[];
+  points: readonly PackageDownloadsPointFieldsFragment[];
   /** What the chart shows, for assistive tech: its range and its total. */
   label: string;
 };

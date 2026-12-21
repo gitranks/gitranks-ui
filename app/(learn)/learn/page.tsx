@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { LearnFrontView } from '@/app/learn/components/learn-front';
+import { LearnFrontView } from '@/components/learn/front/learn-front';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { loadLearnCourses } from '@/lib/learn/course.data';
 import { learnLandingMetadata } from '@/lib/learn/seo/landing';

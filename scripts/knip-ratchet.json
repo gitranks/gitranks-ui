@@ -218,22 +218,6 @@
       "lessonResultPath"
     ]
   },
-  "lib/learn/learn.types.ts": {
-    "types": [
-      "LessonBlockType",
-      "LessonCompareOf",
-      "LessonCompareSide",
-      "LessonDiagramEdge",
-      "LessonDiagramLayout",
-      "LessonDiagramNode",
-      "LessonDiagramTone",
-      "LessonDiffLine",
-      "LessonDiffLineKind",
-      "LessonPage",
-      "LessonReportReason",
-      "MyLearnAttempt"
-    ]
-  },
   "lib/learn/lesson-page.data.ts": {
     "exports": [
       "loadLearnCourseGroups"

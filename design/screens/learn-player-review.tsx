@@ -24,7 +24,7 @@ import {
   reviewSideEmpty,
 } from '@/lib/learn/__fixtures__/review';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
-import type { LearnReviewChange } from '@/lib/learn/review';
+import type { LearnReviewChange } from '@/types/generated/graphql';
 
 /** The review's page under its strip, at a point of its run (no squares before the set is read). */
 function Review({

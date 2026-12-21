@@ -1,8 +1,8 @@
 'use server';
 
+import { AnswerLearnReviewDocument, type LearnReviewAnsweredFieldsFragment } from './graphql/review.generated';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
-import { type LearnReviewAnswered, reviewAnswerInputOf } from './review';
-import { AnswerLearnReviewDocument } from './review.documents';
+import { reviewAnswerInputOf } from './review';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -16,7 +16,7 @@ export async function answerLearnReviewAction(input: {
   picked: unknown;
   forgot: boolean;
   language: string | null;
-}): Promise<LearnActionResult<LearnReviewAnswered | null>> {
+}): Promise<LearnActionResult<LearnReviewAnsweredFieldsFragment | null>> {
   const answer = reviewAnswerInputOf(input ?? {});
   if (!answer) return invalidAnswer();
   const githubLogin = await viewerLogin();

@@ -1,5 +1,6 @@
 import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
-import { type LearnPicked, type LearnQuestionType, openNoteOf } from '@/lib/course-kit/learn-question';
+import { type LearnPicked, openNoteOf } from '@/lib/course-kit/learn-question';
+import type { LearnQuestionType } from '@/types/generated/graphql';
 
 /**
  * The three places that ask, as their boards draw them. Each sets only what differs: its extra choice, whether a

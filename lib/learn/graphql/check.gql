@@ -14,31 +14,43 @@ fragment LearnQuestionFields on LearnQuestion {
   }
 }
 
+# One question of the check: the group it stands for, the question without its key, and whether it is answered.
+fragment LearnCheckQuestionFields on LearnCheckQuestion {
+  group {
+    ...LearnLessonLinkFields
+  }
+  question {
+    ...LearnQuestionFields
+  }
+  answered
+}
+
+# A group on the result: how its question went, and its lessons in order. A lesson's `proposed`: the answers propose it
+# as known; `learned`: it is learned already.
+fragment LearnCheckGroupFields on LearnCheckGroup {
+  group {
+    ...LearnLessonLinkFields
+  }
+  outcome
+  lessons {
+    slug
+    title
+    proposed
+    learned
+  }
+}
+
+# A run of the check: its questions, and once it ended, the result.
 fragment LearnCheckFields on LearnCheck {
   id
   course {
     ...LearnLessonLinkFields
   }
   questions {
-    group {
-      ...LearnLessonLinkFields
-    }
-    question {
-      ...LearnQuestionFields
-    }
-    answered
+    ...LearnCheckQuestionFields
   }
   result {
-    group {
-      ...LearnLessonLinkFields
-    }
-    outcome
-    lessons {
-      slug
-      title
-      proposed
-      learned
-    }
+    ...LearnCheckGroupFields
   }
 }
 
@@ -67,12 +79,17 @@ mutation StopLearnCheck($course: String!) {
   }
 }
 
+# What saving the marks answered: where the person starts (none when nothing is left) and how many are marked.
+fragment LearnKnownSavedFields on LearnKnownSaved {
+  start {
+    ...LearnLessonLinkFields
+  }
+  known
+}
+
 # Saves which lessons of a course are marked as known; `check`, the run whose result it saves.
 mutation SaveLearnKnown($course: String!, $known: [String!]!, $check: String) {
   saveLearnKnown(course: $course, known: $known, check: $check) {
-    start {
-      ...LearnLessonLinkFields
-    }
-    known
+    ...LearnKnownSavedFields
   }
 }

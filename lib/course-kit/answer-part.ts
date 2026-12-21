@@ -5,7 +5,6 @@ import {
   isChoice,
   type LearnPicked,
   type LearnQuestion,
-  type LearnQuestionType,
   MISSED_NOTE,
   OUT_OF_ORDER_NOTE,
   openNoteOf,
@@ -13,6 +12,7 @@ import {
   orderItemsOf,
   rightOf,
 } from '@/lib/course-kit/learn-question';
+import type { LearnQuestionType } from '@/types/generated/graphql';
 
 /**
  * The answer part's rules: what differs between the places that ask, how an option is marked, what the status slot

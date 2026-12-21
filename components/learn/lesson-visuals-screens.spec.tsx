@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LessonBlock } from '@/components/course-kit/blocks/lesson-block';
 import { VISUALS_STEP } from '@/lib/learn/__fixtures__/lesson';
-import type { LessonBlock as Block } from '@/lib/learn/learn.types';
+import type { LessonBlock as Block } from '@/types/generated/graphql';
 
 const text = (html: string) =>
   html

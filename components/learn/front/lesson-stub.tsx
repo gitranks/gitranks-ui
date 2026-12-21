@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import type { LessonVisibility } from '@/lib/learn/learn.types';
 import { LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { stubTextOf } from '@/lib/learn/lesson-public';
+import type { LessonVisibility } from '@/types/generated/graphql';
 
 /**
  * A lesson link that no longer opens a lesson: removed by its author, or (the lesson page alone) paused while reports

@@ -1,16 +1,17 @@
 'use server';
 
-import { viewerLogin } from '@/lib/auth/viewer';
-import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import {
   AnswerLessonQuestionDocument,
   AnswerWarmupDocument,
+  type LessonRunFieldsFragment,
   MarkStepShownDocument,
   RemoveLessonDocument,
   StartLessonRunDocument,
-} from '@/lib/learn/learn.documents';
-import type { LessonAnswerResult, LessonRun, LessonWarmupAnswer } from '@/lib/learn/learn.types';
+} from './graphql/lesson-run.generated';
+import { viewerLogin } from '@/lib/auth/viewer';
+import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
+import type { LessonAnswerResult, LessonWarmupAnswer } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /** Ids as the API takes them: short strings, never anything else from the browser. */
@@ -45,7 +46,7 @@ async function run<TData, TVariables extends Record<string, unknown>, T>(
 }
 
 /** Opens the viewer's run of their Learn attempt's lesson: the open one when there is one, else a new one. */
-export async function startLessonRun(attemptId: string): Promise<ContributeActionResult<LessonRun>> {
+export async function startLessonRun(attemptId: string): Promise<ContributeActionResult<LessonRunFieldsFragment>> {
   const id = idOf(attemptId);
   if (!id) return invalid();
   return run(StartLessonRunDocument, { attemptId: id }, (data) => data.startLessonRun);
@@ -55,7 +56,7 @@ export async function startLessonRun(attemptId: string): Promise<ContributeActio
 export async function answerWarmup(
   runId: string,
   answers: LessonWarmupAnswer[],
-): Promise<ContributeActionResult<LessonRun>> {
+): Promise<ContributeActionResult<LessonRunFieldsFragment>> {
   const id = idOf(runId);
   if (!id || !Array.isArray(answers) || answers.length > 20) return invalid();
   const clean: LessonWarmupAnswer[] = [];

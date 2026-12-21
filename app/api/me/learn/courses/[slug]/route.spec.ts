@@ -27,7 +27,7 @@ const { GET } = (await import('./route')) as unknown as {
 };
 const { LearnCourseMineDocument } = await import('@/lib/learn/graphql/lesson-page.generated');
 const { LearnSetupLevelDocument } = await import('@/lib/learn/graphql/course.generated');
-const { LearnSetupMainLanguageDocument } = await import('@/lib/learn/review.documents');
+const { LearnSetupMainLanguageDocument } = await import('@/lib/learn/graphql/review.generated');
 
 const get = (slug: string, query = '') =>
   GET(new NextRequest(`https://gitranks.com/api/me/learn/courses/${slug}${query}`), {

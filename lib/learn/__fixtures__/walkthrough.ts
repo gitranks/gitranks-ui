@@ -1,10 +1,10 @@
-import type { LessonRun, LessonStep } from '../learn.types';
+import type { LessonRunFieldsFragment, LessonStepFieldsFragment } from '../graphql/lesson-run.generated';
 import type { FixMine, Walkthrough, WalkthroughAnswers, WalkthroughPart } from '../walkthrough.types';
 import { playerQuestionOf } from '../walkthrough-player';
 import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
-import type { LessonBlock } from '@/lib/course-kit/blocks/block.types';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
+import type { LessonBlock } from '@/types/generated/graphql';
 
 /*
  * A fix's walkthrough, as the design catalogue draws it: octocat's fix of acme/widgets #42 (pull request #57), four
@@ -215,7 +215,7 @@ export const readerMine: FixMine = { fixer: false, held: false, passedAt: null, 
 export const fixerMine: FixMine = { fixer: true, held: false, passedAt: null, similar: null };
 
 /** The fixer's parts, as their run names them. */
-export const fixerSteps: LessonStep[] = walkthroughParts.map((part) => ({
+export const fixerSteps: LessonStepFieldsFragment[] = walkthroughParts.map((part) => ({
   id: part.id,
   parts: [part.id],
   title: part.heading,
@@ -232,7 +232,7 @@ const wireOf = (part: WalkthroughPart) => ({
 });
 
 /** The fixer's run: the first part answered, the second asked. */
-export const fixerRun: LessonRun = {
+export const fixerRun: LessonRunFieldsFragment = {
   id: 'RUN_W',
   version: 3,
   steps: walkthroughParts.map((part, index) => ({
@@ -252,7 +252,7 @@ export const fixerRun: LessonRun = {
 };
 
 /** A version 2 run that asked the part's other question after a wrong pick: the reason over the new question. */
-export const fixerRunAskAgain: LessonRun = {
+export const fixerRunAskAgain: LessonRunFieldsFragment = {
   ...fixerRun,
   current: {
     question: { ...wireOf(walkthroughParts[1]), id: 'q-fix-2', prompt: 'Which line refuses the empty name?' },

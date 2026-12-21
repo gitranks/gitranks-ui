@@ -6,7 +6,9 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { answerLearnCheckAction, saveLearnKnownAction, stopLearnCheckAction } = await import('./check.actions');
-const { AnswerLearnCheckDocument, SaveLearnKnownDocument, StopLearnCheckDocument } = await import('./check.documents');
+const { AnswerLearnCheckDocument, SaveLearnKnownDocument, StopLearnCheckDocument } = await import(
+  './graphql/check.generated'
+);
 const { checkEnded } = await import('./__fixtures__/check');
 
 const as = { source: 'client', githubLogin: 'octocat' };

@@ -1,4 +1,4 @@
-import type { LessonVisibility } from './learn.types';
+import type { LessonVisibility } from '@/types/generated/graphql';
 
 /**
  * What a stub says, by why the lesson is closed: removed by its author, or (the lesson page alone) held while reports

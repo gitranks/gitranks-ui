@@ -10,7 +10,7 @@ import { WalkthroughHead, WalkthroughPartArticle } from '@/components/learn/walk
 import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { type PageParams, Unavailable } from '@/components/workspace/pull-request/page-read';
 import { LEARN_APPROVE_PAGE_BUILT } from '@/lib/learn/built-pages';
-import type { LearnAttemptLesson } from '@/lib/learn/learn.types';
+import type { LearnAttemptLessonFieldsFragment } from '@/lib/learn/graphql/lesson-run.generated';
 import { LEARN_PULL_REQUESTS_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import { pullRequestApprovePath } from '@/lib/workspace/paths';
 
@@ -42,7 +42,7 @@ function crumbsOf(repo: string, issue: number, base: Route): PlayerCrumb[] {
 const OPENING: ReadonlySet<string> = new Set(['PENDING_AUTOSUBMIT', 'SUBMITTING']);
 
 /** The pull request the walkthrough is about, once it is open: from the lesson, else from the attempt. */
-const openPrOf = (lesson: LearnAttemptLesson, number: number | null | undefined) =>
+const openPrOf = (lesson: LearnAttemptLessonFieldsFragment, number: number | null | undefined) =>
   lesson.head?.subject.pr ?? number ?? null;
 
 /**

@@ -6,7 +6,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { answerLearnReviewAction } = await import('./review.actions');
-const { AnswerLearnReviewDocument } = await import('./review.documents');
+const { AnswerLearnReviewDocument } = await import('./graphql/review.generated');
 const { reviewReply } = await import('./__fixtures__/review');
 
 const pick = { item: 'r1', picked: 0, forgot: false, language: 'python' };

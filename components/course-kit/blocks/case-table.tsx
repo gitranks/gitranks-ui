@@ -13,7 +13,7 @@ export function CaseTable({
 }: {
   columns: readonly string[];
   rows: readonly (readonly string[])[];
-  ring: number | null;
+  ring?: number | null;
 }) {
   if (!columns.length || !rows.length) return null;
   return (

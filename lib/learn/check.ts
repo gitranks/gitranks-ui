@@ -1,9 +1,15 @@
+import type {
+  LearnCheckFieldsFragment,
+  LearnCheckGroupFieldsFragment,
+  LearnCheckQuestionFieldsFragment,
+} from './graphql/check.generated';
 import type { LearnCourseFieldsFragment } from './graphql/course.generated';
 import type { LearnCourseMineFieldsFragment, LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
 import { isContentSlug } from './route-parsers';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
-import type { LearnPicked, LearnQuestion } from '@/lib/course-kit/learn-question';
+import type { LearnPicked } from '@/lib/course-kit/learn-question';
+import type { LearnCheckOutcome } from '@/types/generated/graphql';
 
 /*
  * The check of a course and "What you know": one question for each group, no right or wrong until the end,
@@ -11,38 +17,11 @@ import type { LearnPicked, LearnQuestion } from '@/lib/course-kit/learn-question
  * specs and the catalogue read the same words and counts.
  */
 
-/** How a group's check question went. */
-export type LearnCheckOutcome = 'RIGHT' | 'WRONG' | 'DONT_KNOW' | 'NOT_ANSWERED';
-
-/** One question of the check: the group it stands for, the question without its key, and whether it is answered. */
-export type LearnCheckQuestion = { group: LearnLessonLinkFieldsFragment; question: LearnQuestion; answered: boolean };
-
-/** A lesson on the result: whether the answers propose it as known, and whether it is learned already. */
-export type LearnCheckLesson = { slug: string; title: string; proposed: boolean; learned: boolean };
-
-/** A group on the result: how its question went, and its lessons in order. */
-export type LearnCheckGroup = {
-  group: LearnLessonLinkFieldsFragment;
-  outcome: LearnCheckOutcome;
-  lessons: LearnCheckLesson[];
-};
-
-/** A run of the check: its questions, and once it ended, the result. */
-export type LearnCheck = {
-  id: string;
-  course: LearnLessonLinkFieldsFragment;
-  questions: LearnCheckQuestion[];
-  result: LearnCheckGroup[] | null;
-};
-
-/** What saving the marks answered: where the person starts (none when nothing is left) and how many are marked. */
-export type LearnKnownSaved = { start: LearnLessonLinkFieldsFragment | null; known: number };
-
 /** A question as the page draws it: with its code highlighted on the server. */
-export type CheckQuestionShown = LearnCheckQuestion & { highlighted: HighlightedCode[] };
+export type CheckQuestionShown = LearnCheckQuestionFieldsFragment & { highlighted: HighlightedCode[] };
 
 /** The person's run as their route answers it. */
-export type CheckSide = Omit<LearnCheck, 'questions'> & { questions: CheckQuestionShown[] };
+export type CheckSide = Omit<LearnCheckFieldsFragment, 'questions'> & { questions: CheckQuestionShown[] };
 
 // The sheet of what the person knows: the check's result and "What you know" draw the same one.
 
@@ -53,7 +32,7 @@ export type KnownLesson = { slug: string; title: string; learned: boolean; propo
 export type KnownGroup = { slug: string; title: string; outcome: LearnCheckOutcome | null; lessons: KnownLesson[] };
 
 /** The check's result as a sheet. */
-export const knownGroupsOfResult = (result: readonly LearnCheckGroup[]): KnownGroup[] =>
+export const knownGroupsOfResult = (result: readonly LearnCheckGroupFieldsFragment[]): KnownGroup[] =>
   result.map(({ group, outcome, lessons }) => ({
     slug: group.slug,
     title: group.title,

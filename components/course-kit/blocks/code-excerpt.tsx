@@ -17,12 +17,12 @@ export function CodeExcerpt({
   excerpt,
   changes,
 }: {
-  repo: string | null;
-  commit: string | null;
-  path: string | null;
-  fromLine: number | null;
-  toLine: number | null;
-  excerpt: string | null;
+  repo?: string | null;
+  commit?: string | null;
+  path?: string | null;
+  fromLine?: number | null;
+  toLine?: number | null;
+  excerpt?: string | null;
   changes?: ExcerptChanges;
 }) {
   const lines = (excerpt ?? '').split('\n');

@@ -23,9 +23,10 @@ import { hasSessionHint } from '@/lib/auth/session-hint';
 import { runWordsOf } from '@/lib/course-kit/player';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
+import type { LearnReviewAnsweredFieldsFragment } from '@/lib/learn/graphql/review.generated';
 import { learnReviewMinePath } from '@/lib/learn/mine-paths';
 import { learnReviewPath } from '@/lib/learn/paths';
-import type { LearnReviewAnswered, ReviewDone, ReviewItemShown, ReviewSide } from '@/lib/learn/review';
+import type { ReviewDone, ReviewItemShown, ReviewSide } from '@/lib/learn/review';
 import { answerLearnReviewAction } from '@/lib/learn/review.actions';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
@@ -48,7 +49,7 @@ export async function readReviewSide(course: string | null): Promise<ReviewSide 
 }
 
 /** One answered lesson of the sitting: the call's reply, whether it was "I don't remember", and its course. */
-type Answered = { reply: LearnReviewAnswered; forgot: boolean; course: LearnLessonLinkFieldsFragment };
+type Answered = { reply: LearnReviewAnsweredFieldsFragment; forgot: boolean; course: LearnLessonLinkFieldsFragment };
 
 /**
  * Where the page stands: not known yet, a visitor, a session that ended while the page was up, a session whose review
@@ -278,7 +279,7 @@ function ReviewQuestion({
   last: boolean;
   mainLanguage: string | null;
   answered: Answered | null;
-  onAnswered: (reply: LearnReviewAnswered, forgot: boolean) => void;
+  onAnswered: (reply: LearnReviewAnsweredFieldsFragment, forgot: boolean) => void;
   onConflict: () => void;
   onSignedOut: () => void;
   onNext: () => void;

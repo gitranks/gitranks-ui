@@ -257,6 +257,7 @@ export const CONTRIBUTE_FLOW_SCREENS: Screen[] = [
       'app/(onboarding)/contribute/start/agent/own/page.tsx',
       'components/contribute/start/own-agent-step.tsx',
       'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/use-agent-connect.ts',
       'components/workspace/agent/agent-connect-view.tsx',
       'components/workspace/agent/agent-picker.tsx',
       'components/workspace/agent/connect-token-step.tsx',

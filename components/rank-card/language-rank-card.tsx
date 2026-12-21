@@ -7,7 +7,7 @@ import { NextTierThreshold } from './next-tier-threshold';
 import type { LanguageRankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardPosition, RankCardTotalProfilesRanked } from './rank-card-item';
 import { TierValue } from './tier-value';
-import { DEFAULT_LANGUAGE_COLOR, NOT_AVAILABLE } from '@/app/app.consts';
+import { DEFAULT_LANGUAGE_COLOR, NOT_AVAILABLE } from '@/lib/app-consts';
 import { UserRankProp } from '@/types/ranking.types';
 import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';
 import { shortenCountryName } from '@/utils/country-name-shortener';

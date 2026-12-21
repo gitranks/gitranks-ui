@@ -17,7 +17,6 @@ import { buildPackageRankingJsonLd, buildPackageRankingQuestions } from '../seo'
 import { GoToPackageField } from './go-to-package-field';
 import { PackageRankingTable } from './package-ranking-table';
 import { type PackageRegistryTab, PackageRegistryTabs } from './package-registry-tabs';
-import { ITEMS_PER_PAGE, MAX_PAGES } from '@/app/app.consts';
 import { Header } from '@/components/header/header';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Link } from '@/components/link/link';
@@ -29,6 +28,7 @@ import { RankingTypeSwitcher } from '@/components/rank-type-switcher/ranking-typ
 import { RankingStats } from '@/components/ranking-stats/ranking-stats';
 import { buildPackageRankingStats } from '@/components/ranking-stats/ranking-stats.utils';
 import type { PackageRankingFactsData, PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { REGISTRIES, REGISTRY_IDS, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/utils/package-paths';

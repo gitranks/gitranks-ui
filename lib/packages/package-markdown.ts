@@ -1,7 +1,7 @@
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
 import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/app/packages/package-rankings';
 import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import type { PackageDownloads, PackagePage, PackageRanks } from '@/graphql/package-page';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { monthBefore, monthLong } from '@/lib/packages/downloads-month';
 import {
   DEFAULT_REGISTRY,

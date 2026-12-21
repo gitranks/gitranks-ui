@@ -1,4 +1,4 @@
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import {
   dependentsReadText,
   downloadsNextUpdateText,

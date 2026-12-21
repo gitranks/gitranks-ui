@@ -1,51 +1,58 @@
+# Learn home and Learn's bar, the signed-in person's own: null when Learn is not open to them.
+
+# A course suggested to a new learner, and why: `main-language`, `most-start` or `other-language`.
+fragment LearnSuggestedCourseFields on LearnSuggestedCourse {
+  course {
+    ...LearnCourseCardFields
+  }
+  reason
+}
+
+# `next`: the lesson to go on with; `nextCourse`, with no next lesson, the course to pick next. `courses` are the ones
+# started, `otherCourses` the rest.
+fragment LearnHomeFields on LearnHome {
+  highlight
+  next {
+    ...LearnLessonLinkFields
+  }
+  nextCourse {
+    ...LearnLessonLinkFields
+  }
+  due
+  repeatedToday
+  learnedToday
+  nextReviewAt
+  nextReviewLessons
+  courses {
+    ...LearnCourseMineCardFields
+  }
+  learned
+  practised
+  mastered
+  otherCourses {
+    ...LearnCourseCardFields
+  }
+  suggested {
+    ...LearnSuggestedCourseFields
+  }
+}
+
 query LearnHome {
   learnHome {
-    highlight
-    next {
-      ...LearnLessonLinkFields
-    }
-    nextCourse {
-      ...LearnLessonLinkFields
-    }
-    due
-    repeatedToday
-    learnedToday
-    nextReviewAt
-    nextReviewLessons
-    courses {
-      course {
-        ...LearnCourseCardFields
-      }
-      learned
-      practised
-      mastered
-      known
-      due
-      next {
-        ...LearnLessonLinkFields
-      }
-      finishedAt
-    }
-    learned
-    practised
-    mastered
-    otherCourses {
-      ...LearnCourseCardFields
-    }
-    suggested {
-      course {
-        ...LearnCourseCardFields
-      }
-      reason
-    }
+    ...LearnHomeFields
   }
+}
+
+# How far setup is, the lessons due, and the person's pull requests with how many need them.
+fragment LearnBarFields on LearnBar {
+  setup
+  due
+  pullRequests
+  pullRequestsNeedYou
 }
 
 query LearnBar {
   learnBar {
-    setup
-    due
-    pullRequests
-    pullRequestsNeedYou
+    ...LearnBarFields
   }
 }

@@ -1,8 +1,8 @@
 import type { LearnCourseCard } from '../course';
 import type { LearnCourseMineCardFieldsFragment } from '../graphql/course.generated';
+import type { LearnSetupFieldsFragment } from '../graphql/setup.generated';
 import type { LearnHomeRead } from '../home';
 import { type TryLesson, tryLessonOf } from '../landing';
-import type { LearnSetupRead } from '../setup';
 import { courseCards } from './course';
 import { outputExampleCodes, outputLesson, outputQuestionCodes, setExampleCodes, setLesson } from './lesson-page';
 
@@ -140,7 +140,7 @@ export const homeNewLearner: LearnHomeRead = {
 export const homeNoCourses: LearnHomeRead = empty;
 
 /** The setup the new learner saved: Go and Python, experienced developer. */
-export const homeSetup: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'> = {
+export const homeSetup: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'> = {
   mainLanguage: 'go',
   otherLanguages: ['python'],
   level: 3,

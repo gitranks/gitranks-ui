@@ -21,7 +21,7 @@ vi.mock('server-only', () => ({}));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 const { myFixes } = await import('@/lib/learn/__fixtures__/my-progress');
-const { LearnMyFixesDocument, LearnProgressIssuesDocument } = await import('@/lib/learn/my-progress.documents');
+const { LearnMyFixesDocument, LearnProgressIssuesDocument } = await import('@/lib/learn/graphql/my-progress.generated');
 
 const NO_END = { openIssues: null, email: null };
 const get = () => GET(new NextRequest('https://gitranks.com/api/me/learn/progress/fixes'));
@@ -78,7 +78,7 @@ describe('the route of "Your fixes"', () => {
     });
     answers(
       async () => ({ learnMyFixes: [] }),
-      async () => ({ learnHome: { thirdBox: { openIssues: 0 }, issues: { emailOn: 'yes' } } }),
+      async () => ({ learnHome: { thirdBox: { openIssues: 0 }, issues: null } }),
     );
     expect((await (await get()).json()).end).toEqual(NO_END);
     answers(

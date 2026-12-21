@@ -1,9 +1,11 @@
-import { type LearnEmailSettings, type LearnEmailSettingsInput, learnSettingsErrorOf } from '@/lib/learn/settings';
+import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
+import { learnSettingsErrorOf } from '@/lib/learn/settings';
 import { saveLearnEmailSettingsAction } from '@/lib/learn/settings.actions';
 import { forgetSentTimeZone, rememberSentTimeZone } from '@/lib/workspace/email-settings';
 import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
+import type { LearnEmailSettingsInput } from '@/types/generated/graphql';
 
-type Saved = { ok: true; data: LearnEmailSettings } | { ok: false; error: string };
+type Saved = { ok: true; data: LearnEmailSettingsFieldsFragment } | { ok: false; error: string };
 
 /** Saves from a row: the new settings, or the words of why they were not saved. */
 export async function saveLearnEmail(input: LearnEmailSettingsInput): Promise<Saved> {

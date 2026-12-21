@@ -1,9 +1,14 @@
 import type { LearnCourseCard } from '../course';
 import type { LearnCourseMineCardFieldsFragment } from '../graphql/course.generated';
-import { addLearnDays, type LearnDay, type LearnHistory, type LearnMyProgress } from '../my-progress';
+import {
+  addLearnDays,
+  type LearnDay,
+  type LearnDayFixes,
+  type LearnHistory,
+  type LearnMyProgress,
+} from '../my-progress';
 import { type MyFixRow, type MyWalkthroughRow, withDayFixes } from '../my-progress-fixes';
 import { courseCards } from './course';
-import type { LearnDayFixes } from '@/lib/learn/my-progress-fixes.types';
 
 /** The day the boards are drawn on: Sunday 22 Nov 2026. */
 export const PROGRESS_TODAY = '2026-11-22';

@@ -7,7 +7,7 @@ import {
   type LearnAttemptLessonFieldsFragment,
   LearnSideDocument,
 } from './graphql/lesson-run.generated';
-import type { LearnSetupRead } from './setup';
+import type { LearnSetupFieldsFragment } from './graphql/setup.generated';
 import { loadLearnSetup as loadSetupOf } from './setup.data';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -18,7 +18,7 @@ import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
  * The viewer's own setup of Learn (`/learn/setup`), for the page of one issue to tell whether they use Learn: null
  * signed out, when Learn is not open to them, and on any failure. Read once per request.
  */
-export const loadLearnSetupOfMine = cache(async (): Promise<LearnSetupRead | null> => {
+export const loadLearnSetupOfMine = cache(async (): Promise<LearnSetupFieldsFragment | null> => {
   const githubLogin = await viewerLogin();
   return githubLogin ? loadSetupOf(githubLogin) : null;
 });

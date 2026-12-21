@@ -10,10 +10,10 @@ import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
 import { HomeRealIssues } from '@/components/learn/home/home-real-issues';
 import { LearnPlanRowLive, type ServedLearnPlans } from '@/components/learn/interviews-gate/plan-row';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { homeBoxesOf, isNewLearner, type LearnHomeRead } from '@/lib/learn/home';
 import { learnTodayIn } from '@/lib/learn/my-progress';
 import type { HomeReal } from '@/lib/learn/real-issues';
-import type { LearnSetupRead } from '@/lib/learn/setup';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 
 /*
@@ -30,7 +30,7 @@ const ignore = () => {};
 
 export type LearnHomeViewProps = {
   home: LearnHomeRead;
-  setup: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'> | null;
+  setup: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'> | null;
   /** The moment the page was drawn, and the zone the person's days are counted in (null: Learn's default). */
   now: string;
   timeZone: string | null;

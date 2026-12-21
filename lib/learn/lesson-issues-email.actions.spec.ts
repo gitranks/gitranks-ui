@@ -8,7 +8,7 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 const { setLearnLessonIssuesEmailAction } = await import('./issues.actions');
 const { loadLearnLessonIssuesEmail } = await import('./settings.data');
 const { SetLearnLessonIssuesEmailDocument } = await import('./graphql/issues.generated');
-const { LearnLessonIssuesEmailSettingsDocument } = await import('./settings.documents');
+const { LearnLessonIssuesEmailSettingsDocument } = await import('./graphql/settings.generated');
 
 const LESSON = 'find-duplicates-with-a-set';
 const apiError = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));

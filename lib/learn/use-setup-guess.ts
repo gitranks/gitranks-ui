@@ -3,9 +3,9 @@
 import { useEffect } from 'react';
 
 import type { LearnActionResult } from './learn-action';
-import type { LearnSetupState } from './setup';
 import { startLearnSetupGuessAction } from './setup.actions';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { LearnSetupState } from '@/types/generated/graphql';
 
 /*
  * We guess a person's setup the first time they open a Learn page. Starting the guess is safe on every visit (it

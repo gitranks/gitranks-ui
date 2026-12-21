@@ -116,20 +116,25 @@ mutation SetLearnLessonIssuesEmail($on: Boolean!, $lesson: String) {
   }
 }
 
+# A row of the top of the learner's list: the masked issue, and the full one only where the learner named its project.
+fragment LearnQueueTopRowFields on LearnQueueIssue {
+  issue {
+    ...MaskedIssueFields
+  }
+  full {
+    repo
+    number
+    url
+    title
+  }
+}
+
 # The learner's own list with "For you" on, its rows masked; null when Learn is not open to them. Asked without the
 # Issues page's flag, so the read notes no visit to Issues.
 query LearnQueueTop {
   learnQueue(input: {forYou: true, learned: false}) {
     rows {
-      issue {
-        ...MaskedIssueFields
-      }
-      full {
-        repo
-        number
-        url
-        title
-      }
+      ...LearnQueueTopRowFields
     }
   }
 }

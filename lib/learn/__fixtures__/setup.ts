@@ -1,14 +1,8 @@
-import {
-  type LearnSetupRead,
-  pendingSetupForm,
-  type SetupForm,
-  setupFormAfter,
-  setupFormPick,
-  setupFormUnread,
-} from '../setup';
+import type { LearnSetupFieldsFragment } from '../graphql/setup.generated';
+import { pendingSetupForm, type SetupForm, setupFormAfter, setupFormPick, setupFormUnread } from '../setup';
 
 /** Our guess has not started: the person's very first Learn page. */
-export const setupNone: LearnSetupRead = {
+export const setupNone: LearnSetupFieldsFragment = {
   state: 'NONE',
   mainLanguage: null,
   otherLanguages: [],
@@ -17,10 +11,10 @@ export const setupNone: LearnSetupRead = {
 };
 
 /** Our guess runs. */
-export const setupWorking: LearnSetupRead = { ...setupNone, state: 'WORKING' };
+export const setupWorking: LearnSetupFieldsFragment = { ...setupNone, state: 'WORKING' };
 
 /** Our guess from the public profile, as the design catalogue draws it: Go, Python too, an experienced developer. */
-export const setupGuessed: LearnSetupRead = {
+export const setupGuessed: LearnSetupFieldsFragment = {
   state: 'GUESSED',
   mainLanguage: 'go',
   otherLanguages: ['python'],
@@ -29,7 +23,7 @@ export const setupGuessed: LearnSetupRead = {
 };
 
 /** Our guess found no language: the level alone, at "Some experience". */
-export const setupNothing: LearnSetupRead = {
+export const setupNothing: LearnSetupFieldsFragment = {
   state: 'GUESSED',
   mainLanguage: null,
   otherLanguages: [],
@@ -38,7 +32,7 @@ export const setupNothing: LearnSetupRead = {
 };
 
 /** A setup the person saved before. */
-export const setupSaved: LearnSetupRead = {
+export const setupSaved: LearnSetupFieldsFragment = {
   state: 'SAVED',
   mainLanguage: 'rust',
   otherLanguages: ['python', 'go'],

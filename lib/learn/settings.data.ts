@@ -1,21 +1,19 @@
 import 'server-only';
 
 import {
-  type LearnEmailSettings,
+  LearnEmailSettingsDocument,
+  type LearnEmailSettingsFieldsFragment,
+  LearnIssuesEmailSettingsDocument,
+  LearnLessonIssuesEmailSettingsDocument,
+} from './graphql/settings.generated';
+import { type LearnSetupFieldsFragment, LearnSetupOfMineDocument } from './graphql/setup.generated';
+import {
   type LearnIssuesEmailSetting,
   type LearnLessonIssuesSetting,
   learnEmailSettingsOf,
   learnIssuesEmailOf,
   learnLessonIssuesSettingOf,
 } from './settings';
-import {
-  LearnEmailSettingsDocument,
-  LearnIssuesEmailSettingsDocument,
-  LearnLessonIssuesEmailSettingsDocument,
-} from './settings.documents';
-import type { LearnSetupRead } from './setup';
-import { setupReadOf } from './setup';
-import { LearnSetupOfMineDocument } from './setup.documents';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -24,8 +22,10 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * did not load.
  */
 
-/** Learn's email settings: null when Learn is not open to the person, undefined on a failure or an answer out of shape. */
-export async function loadLearnEmailSettings(githubLogin: string): Promise<LearnEmailSettings | null | undefined> {
+/** Learn's email settings: null when Learn is not open to the person, undefined on a failure or for a zone the server does not know. */
+export async function loadLearnEmailSettings(
+  githubLogin: string,
+): Promise<LearnEmailSettingsFieldsFragment | null | undefined> {
   try {
     const { learnEmailSettings } = await graphqlDirect(LearnEmailSettingsDocument, {}, { source: 'ssr', githubLogin });
     if (learnEmailSettings === null) return null;
@@ -36,11 +36,12 @@ export async function loadLearnEmailSettings(githubLogin: string): Promise<Learn
 }
 
 /** The person's setup, for its row: null when Learn is not open to them, undefined on a failure. */
-export async function loadLearnSetupForSettings(githubLogin: string): Promise<LearnSetupRead | null | undefined> {
+export async function loadLearnSetupForSettings(
+  githubLogin: string,
+): Promise<LearnSetupFieldsFragment | null | undefined> {
   try {
     const { learnSetupOfMine } = await graphqlDirect(LearnSetupOfMineDocument, {}, { source: 'ssr', githubLogin });
-    if (learnSetupOfMine === null) return null;
-    return setupReadOf(learnSetupOfMine) ?? undefined;
+    return learnSetupOfMine;
   } catch {
     return undefined;
   }

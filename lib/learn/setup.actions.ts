@@ -1,10 +1,15 @@
 'use server';
 
+import {
+  type LearnSetupFieldsFragment,
+  SaveLearnSetupDocument,
+  StartLearnSetupGuessDocument,
+} from './graphql/setup.generated';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
-import { type LearnSetupRead, type LearnSetupState, setupInputOf, setupReadOf } from './setup';
-import { SaveLearnSetupDocument, StartLearnSetupGuessDocument } from './setup.documents';
+import { setupInputOf } from './setup';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { LearnSetupState } from '@/types/generated/graphql';
 
 /*
  * Set up Learn's writes, each as the session's user and never one named in the arguments. Null data when Learn is not
@@ -35,7 +40,7 @@ export async function saveLearnSetupAction(
     level: number;
   },
   options?: { onboarding?: boolean },
-): Promise<LearnActionResult<LearnSetupRead | null>> {
+): Promise<LearnActionResult<LearnSetupFieldsFragment | null>> {
   const setup = setupInputOf(input);
   if (!setup) return invalidAnswer();
   const githubLogin = await viewerLogin();
@@ -43,7 +48,7 @@ export async function saveLearnSetupAction(
   try {
     const variables = options?.onboarding === true ? { setup, onboarding: true } : { setup };
     const data = await graphqlDirect(SaveLearnSetupDocument, variables, { source: 'client', githubLogin });
-    return { ok: true, data: setupReadOf(data.saveLearnSetup) };
+    return { ok: true, data: data.saveLearnSetup ?? null };
   } catch (error) {
     return { ok: false, error: learnErrorOf(error) };
   }

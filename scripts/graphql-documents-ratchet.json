@@ -1,10 +1,4 @@
 [
-  "lib/learn/home.data.ts",
-  "lib/learn/learn-bar.data.ts",
-  "lib/learn/learn-queue-top.data.ts",
-  "lib/learn/my-progress.documents.ts",
-  "lib/learn/settings.documents.ts",
-  "lib/learn/setup.documents.ts",
   "lib/skills/skills-overview.data.ts",
   "lib/skills/skills.documents.ts"
 ]

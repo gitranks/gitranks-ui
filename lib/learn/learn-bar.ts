@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import type { LearnBarFieldsFragment } from './graphql/home.generated';
 import {
   FROM_LEARN,
   LEARN_HOME_PATH,
@@ -19,13 +20,7 @@ export const LEARN_SETUP_SETTLED_EVENT = 'gitranks:learn-setup-settled';
  * What the API answers for Learn's bar: how far setup is, what is due, the person's pull requests. `onboarded` is the
  * Learn sign, which the bar's route reads beside it: true or false, null or missing when it cannot be read.
  */
-export type LearnBarRead = {
-  setup: 'NONE' | 'WORKING' | 'GUESSED' | 'SAVED';
-  due: number;
-  pullRequests: boolean;
-  pullRequestsNeedYou: number;
-  onboarded?: boolean | null;
-};
+export type LearnBarRead = LearnBarFieldsFragment & { onboarded?: boolean | null };
 
 /** What waits for the person, on the bar's right: lessons due, and their pull requests with how many need them. */
 export type LearnBarWaiting = { due: number; pullRequests: boolean; pullRequestsNeedYou: number };

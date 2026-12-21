@@ -25,14 +25,13 @@ import type { BuildSettingsFieldsFragment } from '@/lib/build/graphql/settings.g
 import { loadBuildSettings } from '@/lib/build/settings.data';
 import { modeTitleOf } from '@/lib/contribute/set-format';
 import { preferencesSummaryOf } from '@/lib/contribute/work-summary';
-import type { LearnEmailSettings, LearnIssuesEmailSetting, LearnLessonIssuesSetting } from '@/lib/learn/settings';
+import type { LearnIssuesEmailSetting, LearnLessonIssuesSetting } from '@/lib/learn/settings';
 import {
   loadLearnEmailSettings,
   loadLearnIssuesEmail,
   loadLearnLessonIssuesEmail,
   loadLearnSetupForSettings,
 } from '@/lib/learn/settings.data';
-import type { LearnSetupRead } from '@/lib/learn/setup';
 import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
@@ -327,11 +326,11 @@ export function SettingsScreen({
   /** The choice an email's "instead" link offers (`?email=`): the group asks before switching. */
   emailHint?: ContributeNeedsYouEmail | null;
   /** Learn's setup: null when there is none. */
-  learnSetup?: LearnSetupRead | null;
+  learnSetup?: Awaited<ReturnType<typeof loadLearnSetupForSettings>>;
   /** Learn's setup did not load: its row says so. */
   learnSetupFailed?: boolean;
   /** Learn's email settings: null when there are none. */
-  learnEmail?: LearnEmailSettings | null;
+  learnEmail?: Awaited<ReturnType<typeof loadLearnEmailSettings>>;
   /** Learn's email settings did not load: a line in Email says so. */
   learnEmailFailed?: boolean;
   /** "A new issue for you": its row is drawn only when this read answered. */

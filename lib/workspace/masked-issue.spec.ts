@@ -31,7 +31,7 @@ import {
   WHY_HIDDEN_CLOSING,
   WHY_HIDDEN_REASONS,
 } from './masked-issue';
-import type { LearnSetupRead } from '@/lib/learn/setup';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 
 describe('the page of one issue', () => {
   it('is at an address that names only the mask id', () => {
@@ -61,7 +61,7 @@ describe('the page of one issue', () => {
 });
 
 /** A setup as the API answers it, at `state`. */
-const setupRead = (patch: Partial<LearnSetupRead> = {}): LearnSetupRead => ({
+const setupRead = (patch: Partial<LearnSetupFieldsFragment> = {}): LearnSetupFieldsFragment => ({
   state: 'SAVED',
   mainLanguage: 'python',
   otherLanguages: [],

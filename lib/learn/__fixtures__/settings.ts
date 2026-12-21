@@ -1,4 +1,5 @@
-import type { LearnEmailSettings, LearnIssuesEmailSetting, LearnLessonIssuesSetting } from '../settings';
+import type { LearnEmailSettingsFieldsFragment } from '../graphql/settings.generated';
+import type { LearnIssuesEmailSetting, LearnLessonIssuesSetting } from '../settings';
 
 /** Learn's email settings as the design catalogue draws them. */
 export const learnEmail = {
@@ -10,7 +11,7 @@ export const learnEmail = {
   chosen: { lessonsToRepeat: true, timeZone: 'Europe/Berlin', timeZoneBy: 'PERSON' },
   /** No zone known: the API answers New York. */
   unknown: { lessonsToRepeat: false, timeZone: 'America/New_York', timeZoneBy: 'DEVICE' },
-} satisfies Record<string, LearnEmailSettings>;
+} satisfies Record<string, LearnEmailSettingsFieldsFragment>;
 
 /** The cities the boards' open list shows, the device's (Lisbon) first. */
 export const BOARD_ZONES = [

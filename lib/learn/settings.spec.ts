@@ -25,18 +25,10 @@ const WINTER = new Date('2026-01-15T12:00:00.000Z');
 const SUMMER = new Date('2026-07-15T12:00:00.000Z');
 
 describe("Learn's email settings as the API answers them", () => {
-  it('takes an answer of the right shape, and nothing else', () => {
+  it('takes an answer whose zone is a real one, and nothing for none', () => {
     expect(learnEmailSettingsOf(learnEmail.chosen)).toEqual(learnEmail.chosen);
-    expect(learnEmailSettingsOf({ ...learnEmail.chosen, extra: 1 })).toEqual(learnEmail.chosen);
-    for (const bad of [
-      null,
-      'on',
-      { ...learnEmail.chosen, lessonsToRepeat: 'yes' },
-      { ...learnEmail.chosen, timeZone: 'Mars/Olympus' },
-      { ...learnEmail.chosen, timeZoneBy: 'SOMEONE' },
-    ]) {
-      expect(learnEmailSettingsOf(bad)).toBeNull();
-    }
+    expect(learnEmailSettingsOf({ ...learnEmail.chosen, timeZone: 'Mars/Olympus' })).toBeNull();
+    expect(learnEmailSettingsOf(null)).toBeNull();
   });
 
   it('knows a real zone name from an offset, a made-up name or one far too long', () => {
@@ -49,15 +41,15 @@ describe("Learn's email settings as the API answers them", () => {
 });
 
 describe('"A new issue for you" as the API answers it', () => {
-  it('reads the switch and the list it covers, no list until it was first turned on, and nothing of another shape', () => {
+  it('reads the switch and the list it covers, no list until it was first turned on, and nothing for none', () => {
     expect(learnIssuesEmailOf({ newIssues: true, newIssuesCover: 'FOR_YOU' })).toEqual({ on: true, cover: 'FOR_YOU' });
     expect(learnIssuesEmailOf({ newIssues: false, newIssuesCover: 'LEARNED' })).toEqual({
       on: false,
       cover: 'LEARNED',
     });
     expect(learnIssuesEmailOf({ newIssues: false, newIssuesCover: null })).toEqual({ on: false, cover: null });
-    expect(learnIssuesEmailOf({ newIssues: true, newIssuesCover: 'ALL' })).toEqual({ on: true, cover: null });
-    for (const odd of [null, undefined, 'on', {}, { newIssues: 'true' }]) expect(learnIssuesEmailOf(odd)).toBeNull();
+    expect(learnIssuesEmailOf({ newIssues: false })).toEqual({ on: false, cover: null });
+    expect(learnIssuesEmailOf(null)).toBeNull();
   });
 });
 

@@ -6,10 +6,10 @@ import { Action, Box } from './learn-home-box';
 import { CourseStats } from '@/components/learn/courses/course-card';
 import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { kindLabelOf, type LearnHomeRead, SUGGESTED_REASON_WORDS, suggestedForOf } from '@/lib/learn/home';
 import { LEARN_COURSES_PATH, LEARN_SETUP_PATH } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
-import type { LearnSetupRead } from '@/lib/learn/setup';
 import { cn } from '@/lib/utils';
 
 /** A new learner's first pick: the suggested courses, the first lit, in the boxes' place. */
@@ -19,7 +19,7 @@ export function FirstCourse({
   hints,
 }: {
   home: LearnHomeRead;
-  setup: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'> | null;
+  setup: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'> | null;
   hints: boolean;
 }) {
   const forWhom = suggestedForOf(setup);

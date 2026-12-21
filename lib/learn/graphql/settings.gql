@@ -20,12 +20,16 @@ mutation SaveLearnEmailSettings($settings: LearnEmailSettingsInput!) {
   }
 }
 
+fragment LearnIssuesEmailSettingsFields on LearnEmailSettings {
+  newIssues
+  newIssuesCover
+}
+
 # "A new issue for you" on or off, and the list it covers: an operation of its own beside the read above, so an API
 # that does not know it yet fails it alone and Settings draws its other rows.
 query LearnIssuesEmailSettings {
   learnEmailSettings {
-    newIssues
-    newIssuesCover
+    ...LearnIssuesEmailSettingsFields
   }
 }
 
@@ -33,7 +37,6 @@ query LearnIssuesEmailSettings {
 # not know it yet fails it alone and Settings leaves only its row out.
 query LearnLessonIssuesEmailSettings {
   learnEmailSettings {
-    lessonIssues
-    lessonIssuesAsked
+    ...LearnLessonIssuesEmailFields
   }
 }

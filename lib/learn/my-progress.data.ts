@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { fixesCached } from './issues.data';
-import { isLearnDay, type LearnHistory, type LearnMyProgress } from './my-progress';
 import {
   LearnHistoryDocument,
   LearnHistoryFixesDocument,
@@ -10,7 +8,10 @@ import {
   LearnMyProgressFixesDocument,
   LearnMyWalkthroughsDocument,
   LearnProgressIssuesDocument,
-} from './my-progress.documents';
+} from './graphql/my-progress.generated';
+import { fixesCached } from './issues.data';
+import { shownCountOf } from './issues-read';
+import { isLearnDay, type LearnDayFixes, type LearnHistory, type LearnMyProgress } from './my-progress';
 import {
   dayFixesOf,
   type MyFixRow,
@@ -20,7 +21,6 @@ import {
   type NoFixEnd,
   withDayFixes,
 } from './my-progress-fixes';
-import type { LearnDayFixes } from './my-progress-fixes.types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { readFaultOf } from '@/lib/graphql/read-fault';
 import { ContributeEmailSettingsDocument } from '@/lib/workspace/graphql/settings.generated';
@@ -40,28 +40,11 @@ const limitedAs = (githubLogin: string) => ({
   signal: AbortSignal.timeout(MY_PROGRESS_FIXES_TIMEOUT_MS),
 });
 
-const isCount = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
-
-const COUNTS = ['learned', 'practised', 'mastered', 'known', 'activeDays'] as const;
-
-/**
- * Why the page cannot draw an answer: none came, a count is not a number, or a list is not a list. Null for an answer
- * it can draw.
- */
-export function myProgressFaultOf(value: LearnMyProgress | null | undefined): string | null {
-  if (!value) return 'no answer';
-  const count = COUNTS.find((key) => !isCount(value[key]));
-  if (count) return `${count} is not a number`;
-  if (!Array.isArray(value.days)) return 'days is not a list';
-  if (!Array.isArray(value.courses)) return 'courses is not a list';
-  return null;
-}
-
 /** What each day of the last 26 weeks gains from real fixes; null on any failure. */
 async function loadProgressDayFixes(githubLogin: string): Promise<Map<string, LearnDayFixes> | null> {
   try {
     const { learnMyProgress } = await graphqlDirect(LearnMyProgressFixesDocument, {}, limitedAs(githubLogin));
-    return dayFixesOf(learnMyProgress?.days);
+    return learnMyProgress ? dayFixesOf(learnMyProgress.days) : null;
   } catch {
     return null;
   }
@@ -69,16 +52,15 @@ async function loadProgressDayFixes(githubLogin: string): Promise<Map<string, Le
 
 /**
  * The person's progress, its days with their fixes merged and walkthroughs passed when that read answers in time: null
- * when Learn is not open to them, and on any failure or an answer it cannot draw, each logged with what went wrong, so
+ * when Learn is not open to them, and on any failure, each logged with what went wrong, so
  * "Your progress did not load" can be traced.
  */
 export async function loadLearnMyProgress(githubLogin: string): Promise<LearnMyProgress | null> {
   const fixes = loadProgressDayFixes(githubLogin);
   try {
     const { learnMyProgress } = await graphqlDirect(LearnMyProgressDocument, {}, { source: 'ssr', githubLogin });
-    const fault = myProgressFaultOf(learnMyProgress);
-    if (!fault && learnMyProgress) return { ...learnMyProgress, days: withDayFixes(learnMyProgress.days, await fixes) };
-    console.warn(`My progress not drawn: ${fault}`);
+    if (learnMyProgress) return { ...learnMyProgress, days: withDayFixes(learnMyProgress.days, await fixes) };
+    console.warn('My progress not drawn: no answer');
     return null;
   } catch (error) {
     console.warn(`My progress read failed: ${readFaultOf(error)}`);
@@ -112,7 +94,7 @@ async function loadHistoryDayFixes(
 ): Promise<Map<string, LearnDayFixes> | null> {
   try {
     const { learnHistory } = await graphqlDirect(LearnHistoryFixesDocument, { before }, limitedAs(githubLogin));
-    return dayFixesOf(learnHistory?.days);
+    return learnHistory ? dayFixesOf(learnHistory.days) : null;
   } catch {
     return null;
   }
@@ -128,7 +110,7 @@ export async function loadLearnHistory(githubLogin: string, before: string | nul
   const fixes = loadHistoryDayFixes(githubLogin, before);
   try {
     const { learnHistory } = await graphqlDirect(LearnHistoryDocument, { before }, { source: 'ssr', githubLogin });
-    if (!learnHistory || !Array.isArray(learnHistory.days) || typeof learnHistory.more !== 'boolean') return null;
+    if (!learnHistory) return null;
     return { days: withDayFixes(learnHistory.days, await fixes), more: learnHistory.more };
   } catch {
     return null;
@@ -141,17 +123,10 @@ const NO_FIX_END: NoFixEnd = { openIssues: null, email: null };
 async function loadNoFixEnd(githubLogin: string): Promise<NoFixEnd> {
   try {
     const { learnHome } = await graphqlDirect(LearnProgressIssuesDocument, {}, limitedAs(githubLogin));
-    const count = learnHome?.thirdBox?.openIssues;
     const issues = learnHome?.issues;
     return {
-      openIssues: typeof count === 'number' && Number.isFinite(count) && count > 0 ? Math.floor(count) : null,
-      email:
-        typeof issues?.emailOn === 'boolean'
-          ? {
-              emailOn: issues.emailOn,
-              emailTo: typeof issues.emailTo === 'string' && issues.emailTo ? issues.emailTo : null,
-            }
-          : null,
+      openIssues: shownCountOf(learnHome?.thirdBox?.openIssues),
+      email: issues ? { emailOn: issues.emailOn, emailTo: issues.emailTo || null } : null,
     };
   } catch {
     return NO_FIX_END;
@@ -166,7 +141,7 @@ export async function loadLearnMyFixes(githubLogin: string): Promise<{ fixes: My
   let fixes: MyFixRow[] | null;
   try {
     const { learnMyFixes } = await graphqlDirect(LearnMyFixesDocument, {}, limitedAs(githubLogin));
-    fixes = myFixesOf(learnMyFixes);
+    fixes = learnMyFixes ? myFixesOf(learnMyFixes) : null;
   } catch {
     fixes = null;
   }
@@ -200,7 +175,7 @@ export async function loadLearnMyWalkthroughs(
   let walkthroughs: MyWalkthroughRow[] | null;
   try {
     const { learnMyWalkthroughs } = await graphqlDirect(LearnMyWalkthroughsDocument, {}, limitedAs(githubLogin));
-    walkthroughs = myWalkthroughsOf(learnMyWalkthroughs);
+    walkthroughs = learnMyWalkthroughs ? myWalkthroughsOf(learnMyWalkthroughs) : null;
   } catch {
     walkthroughs = null;
   }

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 
-import { Checklist, LimitTiles } from '@/components/contribute/screens/maintainers/checks';
-import { MaintainersFoot } from '@/components/contribute/screens/maintainers/foot';
-import { Hero } from '@/components/contribute/screens/maintainers/hero';
-import { LearnPart } from '@/components/contribute/screens/maintainers/learn-part';
-import { CARD, Dot, MUTED, Section, SMALL } from '@/components/contribute/screens/maintainers/section';
-import { BadgeCard, ConfigCard, ConfigFile } from '@/components/contribute/screens/maintainers/work-with-us';
+import { Checklist, LimitTiles } from './maintainers/checks';
+import { MaintainersFoot } from './maintainers/foot';
+import { Hero } from './maintainers/hero';
+import { LearnPart } from './maintainers/learn-part';
+import { CARD, Dot, MUTED, Section, SMALL } from './maintainers/section';
+import { BadgeCard, ConfigCard, ConfigFile } from './maintainers/work-with-us';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CONTACT_EMAIL } from '@/lib/legal';

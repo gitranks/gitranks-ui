@@ -1,15 +1,15 @@
 import Link from 'next/link';
 
+import { AuthSection } from './mcp-docs/auth-section';
+import { DocActions } from './mcp-docs/doc-actions';
+import { ExampleBrief } from './mcp-docs/example-brief';
+import { PrivacySection } from './mcp-docs/privacy-section';
+import { SetupSection } from './mcp-docs/setup-section';
+import { LINK, SiteText } from './mcp-docs/site-text';
+import { StartSection } from './mcp-docs/start-section';
+import { ToolsSection } from './mcp-docs/tools-section';
+import { Troubles } from './mcp-docs/troubles';
 import { DocLayout, DocSection, MorePages, PublicPageHead } from './public-pages';
-import { AuthSection } from '@/components/contribute/screens/mcp-docs/auth-section';
-import { DocActions } from '@/components/contribute/screens/mcp-docs/doc-actions';
-import { ExampleBrief } from '@/components/contribute/screens/mcp-docs/example-brief';
-import { PrivacySection } from '@/components/contribute/screens/mcp-docs/privacy-section';
-import { SetupSection } from '@/components/contribute/screens/mcp-docs/setup-section';
-import { LINK, SiteText } from '@/components/contribute/screens/mcp-docs/site-text';
-import { StartSection } from '@/components/contribute/screens/mcp-docs/start-section';
-import { ToolsSection } from '@/components/contribute/screens/mcp-docs/tools-section';
-import { Troubles } from '@/components/contribute/screens/mcp-docs/troubles';
 import { SetupClip } from '@/components/workspace/agent/setup-clip';
 import { CodeBlock } from '@/components/workspace/code-block';
 import {

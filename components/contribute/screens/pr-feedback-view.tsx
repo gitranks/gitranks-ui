@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { MaintainerSignIn } from './maintainers-view';
-import { PrHelpedForm, type PrHelpedInitial, PrReportForm, type PrReportInitial } from './pr-feedback-forms';
+import { MaintainerSignIn } from '@/components/contribute/screens/maintainers/your-repos';
+import { PrHelpedForm, type PrHelpedInitial } from '@/components/contribute/screens/pr-feedback/helped-form';
+import { PrReportForm, type PrReportInitial } from '@/components/contribute/screens/pr-feedback/report-form';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

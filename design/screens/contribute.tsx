@@ -12,14 +12,12 @@ import { FaqScreen } from '@/components/contribute/screens/faq';
 import { Landing } from '@/components/contribute/screens/landing';
 import { LandingHead } from '@/components/contribute/screens/landing-parts/head';
 import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
-import {
-  MaintainerReposPanel,
-  MaintainersFoot,
-  MaintainersScreen,
-  PrStrip,
-} from '@/components/contribute/screens/maintainers-view';
+import { MaintainersFoot, PrStrip } from '@/components/contribute/screens/maintainers/foot';
+import { MaintainerReposPanel } from '@/components/contribute/screens/maintainers/your-repos';
+import { MaintainersScreen } from '@/components/contribute/screens/maintainers-view';
 import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
-import { HelpedSent, ReportSent } from '@/components/contribute/screens/pr-feedback-forms';
+import { HelpedSent } from '@/components/contribute/screens/pr-feedback/helped-sent';
+import { ReportSent } from '@/components/contribute/screens/pr-feedback/report-sent';
 import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
 import { MorePages } from '@/components/contribute/screens/public-pages';
 import { Header } from '@/components/header/header';
@@ -525,6 +523,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     sources: [
       'app/(public)/contribute/maintainers/page.tsx',
       'components/contribute/screens/maintainers-view.tsx',
+      'components/contribute/screens/maintainers/',
       'components/contribute/screens/maintainer-repos-form.tsx',
       'components/contribute/screens/maintainer-repo-settings.tsx',
     ],
@@ -648,7 +647,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     sources: [
       'app/(public)/contribute/maintainers/report/page.tsx',
       'components/contribute/screens/pr-feedback-view.tsx',
-      'components/contribute/screens/pr-feedback-forms.tsx',
+      'components/contribute/screens/pr-feedback/',
       'lib/workspace/pr-feedback.ts',
     ],
     states: [
@@ -856,6 +855,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     sources: [
       'app/(public)/contribute/mcp/page.tsx',
       'components/contribute/screens/mcp-docs.tsx',
+      'components/contribute/screens/mcp-docs/',
       'components/contribute/screens/public-pages.tsx',
       'lib/contribute/mcp-docs.ts',
     ],

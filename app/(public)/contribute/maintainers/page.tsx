@@ -3,14 +3,10 @@ import { Suspense } from 'react';
 
 import { ContributeBadgePreview } from '@/components/contribute/screens/contribute-badge-preview';
 import { LaunchedMorePages } from '@/components/contribute/screens/launched-more-pages';
-import {
-  BadgeMarkdown,
-  MaintainerReposLoading,
-  MaintainerReposPanel,
-  MaintainersFoot,
-  MaintainersScreen,
-  PrStrip,
-} from '@/components/contribute/screens/maintainers-view';
+import { MaintainersFoot, PrStrip } from '@/components/contribute/screens/maintainers/foot';
+import { BadgeMarkdown } from '@/components/contribute/screens/maintainers/work-with-us';
+import { MaintainerReposLoading, MaintainerReposPanel } from '@/components/contribute/screens/maintainers/your-repos';
+import { MaintainersScreen } from '@/components/contribute/screens/maintainers-view';
 import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { loadMaintainerRepos } from '@/lib/contribute/maintainers.data';
 import { loadMaintainerFacts, loadPrStrip } from '@/lib/contribute/pr-feedback.data';

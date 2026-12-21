@@ -7,23 +7,13 @@ import type {
   ContributePathsFieldsFragment,
 } from './graphql/agent.generated';
 import type {
-  ContributeAttemptBodyUpdateQuery,
-  ContributeAttemptCheckNotesQuery,
-  ContributeAttemptCheckStopQuery,
-  ContributeAttemptClaimStepsQuery,
-  ContributeAttemptDcoQuery,
-  ContributeAttemptDecisionsQuery,
-  ContributeAttemptDisclosureQuery,
   ContributeAttemptFieldsFragment,
-  ContributeAttemptHoldQuery,
-  ContributeAttemptLearnQuery,
   ContributeAttemptPullRequestFieldsFragment,
   ContributeAttemptQuery,
-  ContributeAttemptRepoRulesQuery,
-  ContributeAttemptRetryQuery,
-  ContributeAttemptReviewReasonQuery,
+  ContributeAttemptRepliesQuery,
+  ContributeAttemptRunsQuery,
   ContributeAttemptSubmitFieldsFragment,
-  ContributeAttemptTimelineQuery,
+  ContributeAttemptTermsQuery,
   ContributePrFixFieldsFragment,
   ContributePrIssueFieldsFragment,
   ContributeRepoConventionsFieldsFragment,
@@ -31,9 +21,6 @@ import type {
 } from './graphql/attempt.generated';
 import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
 import type {
-  ContributeAttemptFollowUpFlowQuery,
-  ContributeAttemptOneCommentFirstQuery,
-  ContributeAttemptRepliesPlanQuery,
   ContributeAttemptsFollowUpsQuery,
   ContributeAttemptsMovesQuery,
   ContributeFollowUpRoundFieldsFragment,
@@ -56,11 +43,7 @@ import type {
   ContributeLimitsFieldsFragment,
   ContributorFieldsFragment,
 } from './graphql/overview.generated';
-import type {
-  ContributeAttemptProofQuery,
-  ContributeProofAskFieldsFragment,
-  ContributeProofSessionFieldsFragment,
-} from './graphql/proof.generated';
+import type { ContributeProofAskFieldsFragment, ContributeProofSessionFieldsFragment } from './graphql/proof.generated';
 import type { ContributeGrantFieldsFragment } from './graphql/settings.generated';
 import type {
   ContributeOnboardingQuery,
@@ -165,8 +148,13 @@ export type ContributeOwnAgent = {
   signIn?: boolean;
 };
 
-/** What one read of an attempt answers. Each beside the review is its own, so an API without it leaves the rest. */
+/** What one read of an attempt answers. */
 type AttemptRead<Q extends { contributeAttempt?: unknown }> = Omit<NonNullable<Q['contributeAttempt']>, '__typename'>;
+
+/** The three reads beside the review: a page may stay without any of them, or without a field of one. */
+export type AttemptReplies = AttemptRead<ContributeAttemptRepliesQuery>;
+export type AttemptRuns = AttemptRead<ContributeAttemptRunsQuery>;
+export type AttemptTerms = AttemptRead<ContributeAttemptTermsQuery>;
 
 /** One attempt in a read of several. */
 type AttemptRow<Q extends { contributeAttempts?: unknown[] | null }> = Omit<
@@ -198,10 +186,11 @@ export type ContributeAttempt = Omit<ContributeAttemptFieldsFragment, '__typenam
     Omit<AttemptRow<ContributeAttemptsFollowUpsQuery>, 'needsYou' | 'followUps'> &
       Omit<AttemptRow<ContributeAttemptsMovesQuery>, 'round'> &
       AttemptRow<ContributeAttemptsOwnAgentQuery> &
-      AttemptRead<ContributeAttemptReviewReasonQuery> &
-      Omit<AttemptRead<ContributeAttemptHoldQuery>, 'newcomersLabel'> &
-      AttemptRead<ContributeAttemptCheckStopQuery> &
-      AttemptRead<ContributeAttemptLearnQuery>
+      Pick<AttemptRuns, 'checkLimit'> &
+      Pick<
+        AttemptTerms,
+        'reviewReason' | 'reviewAt' | 'reviewReasonSource' | 'mode' | 'learnActiveAt' | 'learnGatePassed'
+      >
   > & {
     needsYou?: ContributeNeedsYou | null;
     followUps?: ContributeFollowUps | null;
@@ -222,8 +211,8 @@ type ContributeAttemptResult = Omit<AttemptResult, 'tests'> & {
 };
 
 /** A hosted session's latest go/no-go, with a no-go's release. */
-export type ContributeGoNoGo = NonNullable<AttemptRead<ContributeAttemptDecisionsQuery>['goNoGo']> &
-  Partial<Omit<NonNullable<AttemptRead<ContributeAttemptRetryQuery>['goNoGo']>, '__typename'>>;
+export type ContributeGoNoGo = Omit<NonNullable<AttemptRuns['goNoGo']>, 'release'> &
+  Partial<Pick<NonNullable<AttemptRuns['goNoGo']>, 'release'>>;
 
 /** One attempt for the review screen. `patch` is `git format-patch` text: untrusted, rendered as text only. */
 export type ContributeAttemptDetail = ContributeAttempt &
@@ -234,27 +223,16 @@ export type ContributeAttemptDetail = ContributeAttempt &
     goNoGo?: ContributeGoNoGo | null;
     replyDrafts?: ContributeReplyDraft[];
   } & Partial<
-    AttemptRead<ContributeAttemptHoldQuery> &
-      AttemptRead<ContributeAttemptDcoQuery> &
-      AttemptRead<ContributeAttemptDisclosureQuery> &
-      AttemptRead<ContributeAttemptTimelineQuery> &
-      AttemptRead<ContributeAttemptBodyUpdateQuery> &
-      AttemptRead<ContributeAttemptProofQuery> &
-      AttemptRead<ContributeAttemptRepoRulesQuery> &
-      AttemptRead<ContributeAttemptClaimStepsQuery> &
-      AttemptRead<ContributeAttemptCheckNotesQuery> &
-      Omit<AttemptRead<ContributeAttemptRetryQuery>, 'goNoGo'> &
-      Omit<AttemptRead<ContributeAttemptDecisionsQuery>, 'goNoGo'> &
-      Pick<AttemptRead<ContributeAttemptFollowUpFlowQuery>, 'reviewFeedback'> &
-      Omit<AttemptRead<ContributeAttemptRepliesPlanQuery>, 'replyDrafts'> &
-      Omit<AttemptRead<ContributeAttemptOneCommentFirstQuery>, 'replyDrafts'>
+    Omit<AttemptReplies, 'replyDrafts'> &
+      Omit<AttemptRuns, 'result' | 'goNoGo' | 'needsYou' | 'followUps' | 'round'> &
+      Omit<AttemptTerms, 'result' | 'submit' | keyof ContributeConventionsFields>
   > &
   ContributeConventionsFields;
 
 /** What the flow's reads and the plan's add to a reply. */
 type ReplyExtras = Partial<
   Omit<ContributeReplyDraftFlowFieldsFragment & ContributeReplyPlanFieldsFragment, '__typename'> &
-    Pick<AttemptRead<ContributeAttemptOneCommentFirstQuery>['replyDrafts'][number], 'commentReason'>
+    Pick<AttemptReplies['replyDrafts'][number], 'commentReason'>
 >;
 
 /** A reply a follow-up drafted; posted on GitHub only once the user approves it. Its text is untrusted. */

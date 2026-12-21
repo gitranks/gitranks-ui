@@ -10,7 +10,8 @@ import { PullRequestFootLinks } from '@/components/workspace/pr-parts/foot-links
 import { PullRequestIssueCard } from '@/components/workspace/pr-parts/issue-card';
 import { PullRequestBox, PullRequestOutcomeLine } from '@/components/workspace/pr-parts/pr-box';
 import { FixLinkLine, PullRequestCards } from '@/components/workspace/pr-parts/pr-cards';
-import { RoundsList, SinceOpened } from '@/components/workspace/pr-parts/rounds-list';
+import { SinceOpened } from '@/components/workspace/pr-parts/round-asks';
+import { RoundsList } from '@/components/workspace/pr-parts/rounds-list';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
 import { useGrantGithub } from '@/components/workspace/use-grant-github';
 import { PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
@@ -36,7 +37,8 @@ import {
   setReplyAction,
 } from '@/lib/workspace/pull-request.actions';
 import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
-import { type BoxEnding, PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
+import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
+import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
 import type { PullRequestBox as Box, PullRequestPage } from '@/lib/workspace/pull-request-page.types';
 import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/replies.actions';
 import { useFastChanges } from '@/lib/workspace/use-changes';

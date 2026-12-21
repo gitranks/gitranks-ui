@@ -183,9 +183,11 @@ export const WORKSPACE_PR_PART_SCREENS: Screen[] = [
       'components/workspace/pr-parts/pr-cards.tsx',
       'components/workspace/pr-parts/more-waiting.tsx',
       'components/workspace/pr-parts/rounds-list.tsx',
+      'components/workspace/pr-parts/open-round.tsx',
+      'components/workspace/pr-parts/closed-round.tsx',
       'components/workspace/pr-parts/checks-line.tsx',
       'components/workspace/pr-parts/foot-links.tsx',
-      'lib/workspace/pull-request-page.ts',
+      'lib/workspace/pull-request-box.ts',
     ],
     states: [
       {

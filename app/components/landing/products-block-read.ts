@@ -1,12 +1,6 @@
-import type {
-  HomeContributeCard,
-  HomeContributeState,
-  HomeLearnCard,
-  HomeLearnState,
-  HomeProducts,
-} from './products-block-words';
+import type { HomeContributeCard, HomeLearnCard, HomeProducts } from './products-block-words';
 import { nonBlankText } from '@/lib/parse/unknown';
-import type { PullRequestBox } from '@/lib/workspace/pull-request-page.types';
+import type { HomeContributeState, HomeLearnState, PullRequestBox } from '@/types/generated/graphql';
 
 /*
  * The home block's personal layer as it travels: the route the browser asks once the page is up, its answer, and the

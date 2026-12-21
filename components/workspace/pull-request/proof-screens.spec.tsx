@@ -20,7 +20,7 @@ vi.mock('@/lib/workspace/contribute.data', () => ({
 }));
 const { ProofPreview } = await import('./proof-preview');
 const { ProofSection } = await import('./proof-section');
-const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect');
+const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
 const { NOW, mcpToken, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
 const { nextForProof, proofResult, proofSession, proofAsk } = await import('@/lib/contribute/__fixtures__/needs-you');
 

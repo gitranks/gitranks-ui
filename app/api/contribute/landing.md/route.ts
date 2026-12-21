@@ -1,5 +1,6 @@
 import { connection } from 'next/server';
 
+import { NO_STORE, PRIVATE_NO_STORE } from '@/lib/api/respond';
 import { loadAgentPage } from '@/lib/contribute/agent-page';
 import { contributeLandingDocOf } from '@/lib/contribute/landing-doc';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -22,7 +23,7 @@ function docOf(stats: Parameters<typeof contributeLandingDocOf>[0]): string {
 export async function GET(): Promise<Response> {
   await connection();
   if (!(await contributeShown())) {
-    return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
+    return new Response('Not found', { status: 404, headers: NO_STORE });
   }
   const [page, open] = await Promise.all([loadAgentPage(), contributeOpen(Date.now())]);
   return new Response(docOf(page?.stats), {
@@ -31,7 +32,7 @@ export async function GET(): Promise<Response> {
       'X-Content-Type-Options': 'nosniff',
       'X-Robots-Tag': 'noindex',
       Link: `<${WORKSPACE_PATHS.contribute}>; rel="canonical"`,
-      'Cache-Control': open ? 'public, max-age=300, s-maxage=300' : 'private, no-store',
+      'Cache-Control': open ? 'public, max-age=300, s-maxage=300' : PRIVATE_NO_STORE,
     },
   });
 }

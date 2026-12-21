@@ -1,7 +1,7 @@
 import type { Screen } from '../registry';
 import { BuildStartScreen, type BuildStartScreenProps } from '@/components/build/start/build-start-screen';
 import { Header } from '@/components/header/header';
-import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect';
+import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect-view';
 import { codingAgentCard } from '@/lib/build/__fixtures__/projects';
 import { startedBuild, startProject, startProjects } from '@/lib/build/__fixtures__/start';
 import { buildStartPath } from '@/lib/build/paths';
@@ -69,7 +69,11 @@ export const BUILD_START_SCREENS: Screen[] = [
       'app/(build-player)/build/start/page.tsx',
       'components/build/start/build-start-live.tsx',
       'components/build/start/build-start-screen.tsx',
-      'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/agent-connect-view.tsx',
+      'components/workspace/agent/agent-picker.tsx',
+      'components/workspace/agent/connect-token-step.tsx',
+      'components/workspace/agent/connect-sign-in-step.tsx',
+      'components/workspace/agent/connect-hello-step.tsx',
       'components/workspace/getting-in/flow-frame.tsx',
       'lib/build/start.ts',
     ],

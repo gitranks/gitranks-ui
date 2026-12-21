@@ -1,11 +1,12 @@
 import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
 import type { Move, MoveKind, NoRun, RuleItem, SessionRef } from './contribution-moves';
 import type { ActionId } from './hard-stop';
+import { addressTitleOf, PILLS, PROOF_TITLES, ruleItemTitleOf } from './move-card-words';
 import { contributionOf, nextStepOf } from './next-step';
-import { type Candidate, candidatesOf, FIXED_BY, type NeedsYouKind } from './pr-moves';
-import { agentConnectedOf, type ProofStage } from './proof';
+import { candidatesOf, FIXED_BY } from './pr-moves';
+import type { Candidate, NeedsYouKind } from './pr-moves.types';
+import { agentConnectedOf } from './proof';
 import { waitingThreadsOf } from './sessions';
-import { pluralRawOrS } from '@/lib/text/words';
 
 /**
  * The moves an open pull request's next step and proof hold (2026-11-13), on their cards, in Needs you's order
@@ -20,32 +21,6 @@ const RUN_KINDS: MoveKind[] = ['changes', 'comment', 'check', 'other', 'threads'
 const RULE_KINDS: MoveKind[] = ['title', 'description', 'changelog'];
 const PROOF_KINDS: MoveKind[] = ['proof', 'proof-review', 'proof-failed'];
 const FOUND_KINDS: MoveKind[] = ['bot', 'run-found'];
-
-/** Needs you's pill words, for the PR-level cards' kind lines. */
-const PILLS: Partial<Record<MoveKind, string>> = {
-  changes: 'Changes requested',
-  comment: 'New comment',
-  check: 'Check failing',
-  other: 'Something changed',
-  threads: 'Review comments',
-  'run-recommended': 'Recommended',
-  replies: 'Replies to approve',
-  conversation: 'Conversation comment',
-  'check-yours': 'Check only you can clear',
-  agreement: 'Agreement to sign',
-  title: 'Title rule',
-  description: 'Description rule',
-  changelog: 'Changelog rule',
-  'fix-failed': 'A fix failed',
-  bot: 'Bot blocks merge',
-  'run-found': 'Only you can do this',
-  dco: 'Sign-off missing',
-  'repo-out': 'Repo out of Contribute',
-  silent: 'No answer in 30 days',
-  proof: 'Proof needed',
-  'proof-review': 'Check the proof',
-  'proof-failed': 'Posting failed',
-};
 
 /** A PR move's card, from Needs you's reasons on the open pull request, in their order. */
 type PrCard = { slot: number; move: Move };
@@ -432,43 +407,3 @@ export function prCardsOf({
   }
   return { cards, replySlot };
 }
-
-/** `a`, `a and b`, `a, b and c`. */
-const listed = (items: string[]) =>
-  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '');
-
-/**
- * "Address 7 comments from maintainer-mo and coderabbitai": the next-run card's title over the comments it takes; more
- * than three authors, "Address 9 review comments".
- */
-export function addressTitleOf(threads: { author: string | null }[]): string {
-  const authors = [...new Set(threads.map(({ author }) => author || 'a reviewer'))];
-  const count = threads.length;
-  if (authors.length > 3) return `Address ${count} review comments`;
-  return `Address ${pluralRawOrS(count, 'comment')} from ${listed(authors)}`;
-}
-
-/** A rule item's title, as the rules card says it alone or among others. */
-export function ruleItemTitleOf(item: RuleItem, agreement = 'CLA'): string {
-  switch (item.kind) {
-    case 'title':
-      return 'Retitle the pull request';
-    case 'description':
-      return item.issue?.check ? 'Fix the description' : 'Fill in the description on GitHub';
-    case 'changelog':
-      return 'Fix the changelog line';
-    case 'cla':
-      return `Sign the ${agreement}`;
-  }
-}
-
-/** The proof card's title, by its stage. */
-export const PROOF_TITLES: Partial<Record<ProofStage, string>> = {
-  'not-connected': 'Prove the fix on your machine',
-  connected: 'Run the proof prompt in your agent',
-  review: 'Check the proof, then post it',
-  cannot: "Your agent couldn't capture the proof",
-  'fix-broken': "Your agent found the fix doesn't work",
-  unreadable: "The proof can't be shown",
-  failed: 'Posting the proof failed',
-};

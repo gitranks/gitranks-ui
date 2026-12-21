@@ -1,5 +1,5 @@
-import type { ApiArchive, ApiArchiveHero } from './archive.documents';
 import { pluralIntl } from '@/lib/text/words';
+import type { ArchivedHeroFragment, UnsungHeroesQuery } from '@/lib/unsung-hero/graphql/archive.generated';
 import { type HeroUsage, heroUsageOf } from '@/lib/unsung-hero/hero-usage';
 
 /** A hero as the archive draws it, in "This week" or among the past heroes. Star numbers are GitHub's own count. */
@@ -55,7 +55,7 @@ export const ARCHIVE_UNAVAILABLE = 'unavailable' as const;
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
 /** A hero as the archive draws it, field by field, so nothing else of the answer reaches the page. */
-export const archiveHeroOf = (hero: ApiArchiveHero): ArchiveHero => ({
+export const archiveHeroOf = (hero: ArchivedHeroFragment): ArchiveHero => ({
   startsAt: hero.startsAt,
   endsAt: hero.endsAt,
   live: hero.live === true,
@@ -72,7 +72,7 @@ export const archiveHeroOf = (hero: ApiArchiveHero): ArchiveHero => ({
   starsGained: Math.max(0, count(hero.starsGained) ?? 0),
 });
 
-export const archiveOf = (archive: ApiArchive): Archive => ({
+export const archiveOf = (archive: NonNullable<UnsungHeroesQuery['unsungHeroes']>): Archive => ({
   live: archive.live ? archiveHeroOf(archive.live) : null,
   past: (archive.past ?? []).map(archiveHeroOf),
   totals: {

@@ -18,6 +18,12 @@ A folder imports only from its own layer or a lower one.
 - Infrastructure folders under `lib/` (`api`, `auth`, `cache`, `graphql`, `proxy`, `routing`, `seo`, `sitemap`, `social-card`, …) import no domain, except the three aggregators (`sitemap`, `seo`, `routing`), which may import each domain's paths, reads and proxy rules. Exceptions today: in `lib/auth/`, `light-sign-in.ts` imports the workspace paths and `auth-callbacks.ts` its grant adapter (both allowed by `scripts/check-workspace-imports.mjs`), `auth-callbacks.ts` also `lib/follow`, and `sign-out.ts` `lib/unsung-hero`. New code adds no others.
 - Product folders (`workspace`, `learn`, `build`, `interviews`, `skills`, `contribute`) cross only where `scripts/check-workspace-imports.mjs` allows.
 
+## What a client file exports
+
+A `'use client'` file exports components and hooks; types and constants may stay beside them. Any other function that a second file needs, a spec included, lives in `lib/<domain>` (or, when only one route uses it, in that route's own `utils/`), in a file without `'use client'`. A function only its own file uses is not exported.
+
+One exception: a hook's own module, a `.ts` file that exports a hook, may also export the functions that read, fill or clear what the hook keeps for the page: a top-level `let`, or a `Map`, `Set` or `WeakMap` created empty, that both use. `node scripts/check-client-exports.mjs` checks this in `pnpm lint`, `components/ui` aside.
+
 ## Error and loading boundaries
 
 The root layout does not wrap the page in `Suspense`. A fallback there would stream a large hidden segment and turn every `notFound()` into a 200. With `cacheComponents` on, a page either prerenders whole or puts its own `Suspense` around the parts read per request (`scripts/check-blocking-routes.mjs` fails the build on a blocking route). So a missing `loading.tsx` is not a missing shell. The two that exist (`app/badge/builder/[[...login]]`, `app/badge/gallery`) are the only route-level fallbacks.

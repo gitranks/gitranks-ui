@@ -401,10 +401,7 @@ export function PullRequestPageView({
           onPage(() => setReplyAction(refInput, round, reply, { leftOut: leftOut === true, text }));
         }}
       />
-      <SinceOpened
-        since={page.since}
-        onAsks={(comment) => onPage(() => markCommentAsksAction(refInput, comment))}
-      />
+      <SinceOpened since={page.since} onAsks={(comment) => onPage(() => markCommentAsksAction(refInput, comment))} />
       {takeDown}
       <PullRequestFootLinks
         rules={page.rules}

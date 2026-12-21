@@ -27,7 +27,7 @@ vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({
 }));
 vi.mock('@/lib/learn/fix-share.data', () => ({ loadFixCard: fix }));
 vi.mock('@/lib/learn/fix-page.data', () => ({ loadFixPage: page }));
-vi.mock('@/components/header/header', () => ({
+vi.mock('@/components/layout/header/header', () => ({
   Header: ({ section }: { section: string }) => <div data-header={section} />,
 }));
 vi.mock('@/components/learn/bar/learn-bar-live', () => ({ LearnBarLive: () => <div data-learn-bar="" /> }));

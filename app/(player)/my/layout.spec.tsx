@@ -7,7 +7,7 @@ vi.mock('@/components/workspace/shell/my-gate', () => ({ MyGate: () => null }));
 
 const { default: PlayerMyLayout, metadata } = await import('./layout');
 const { default: PlayerLearnLayout } = await import('../learn/layout');
-const { Header } = await import('@/components/header/header');
+const { Header } = await import('@/components/layout/header/header');
 const { OriginHeader } = await import('@/components/workspace/shell/origin-header');
 const { MyGate } = await import('@/components/workspace/shell/my-gate');
 const { default: playerMyError } = await import('./error');

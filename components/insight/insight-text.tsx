@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import { SegmentType } from '@/types/generated/graphql';
 import type { InsightsQuery } from '@/types/generated/operations';
 

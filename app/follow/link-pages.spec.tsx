@@ -6,7 +6,7 @@ import { LINK_PAGE_HEADERS } from '@/lib/link-token/link-token';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect: vi.fn() }));
 
 const { UnfollowView } = await import('./components/unfollow-view');

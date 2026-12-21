@@ -12,17 +12,17 @@ import {
   languagesPath,
 } from '../language-ranking';
 import { LanguageScopePicker } from './language-scope-picker';
-import { Flag } from '@/components/flag/flag';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Link } from '@/components/link/link';
-import { Pagination } from '@/components/pagination/pagination';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { RankingStats } from '@/components/ranking-stats/ranking-stats';
-import { ClickableRow } from '@/components/ranking-table/clickable-row';
-import { ShareBar } from '@/components/summary-ranking/share-bar';
-import { SummaryTabs } from '@/components/summary-ranking/summary-tabs';
+import { JsonLd } from '@/components/infra/json-ld';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { RankingStats } from '@/components/rankings/ranking-stats/ranking-stats';
+import { ClickableRow } from '@/components/rankings/ranking-table/clickable-row';
+import { ShareBar } from '@/components/rankings/summary-ranking/share-bar';
+import { SummaryTabs } from '@/components/rankings/summary-ranking/summary-tabs';
+import { UserCard } from '@/components/rankings/user-card/user-card';
+import { Flag } from '@/components/shared/flag';
+import { Link } from '@/components/shared/link/link';
+import { Pagination } from '@/components/shared/pagination';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { UserCard } from '@/components/user-card/user-card';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import { GLOBAL_SCOPE } from '@/lib/routing/global-scope';
 import { buildRankingItemList } from '@/lib/seo/json-ld';

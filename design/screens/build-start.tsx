@@ -1,6 +1,6 @@
 import type { Screen } from '../registry';
 import { BuildStartScreen, type BuildStartScreenProps } from '@/components/build/start/build-start-screen';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect-view';
 import { codingAgentCard } from '@/lib/build/__fixtures__/projects';
 import { startedBuild, startProject, startProjects } from '@/lib/build/__fixtures__/start';

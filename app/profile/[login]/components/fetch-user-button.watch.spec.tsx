@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FetchUserButtonForNotFoundPage, FetchUserButtonForProfilePage } from './fetch-user-button';
-import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
+import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { UserFetchingStatus } from '@/types/generated/graphql';
 

@@ -1,8 +1,8 @@
 import { InfoIcon } from 'lucide-react';
 import type { FC } from 'react';
 
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
-import BarChartLanguages from '@/components/chart-languages/bar-chart-languages';
+import BarChartLanguages from '@/app/profile/[login]/components/overview-cards/chart-languages/bar-chart-languages';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { LearnFromIt } from '@/components/learn/fix/learn-from-it';
 import {
   FixChangeCard,

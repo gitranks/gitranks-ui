@@ -17,7 +17,7 @@ import { ProfileFrame } from '@/app/profile/[login]/components/profile-frame';
 import { ProfileLearnListBox, ProfilePickedBox } from '@/app/profile/[login]/components/profile-owner-boxes';
 import type { UserFacts } from '@/badge/v3/facts';
 import { userBig, userUnranked } from '@/badge/v3/fixtures';
-import { REFRESH_MESSAGES } from '@/components/refresh-dialogs/refresh-messages';
+import { REFRESH_MESSAGES } from '@/components/shared/refresh/refresh-messages';
 import { SkillsBlock } from '@/components/skills/skills-block';
 import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { learnerNumbers } from '@/lib/skills/__fixtures__/skills';

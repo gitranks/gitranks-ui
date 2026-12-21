@@ -1,4 +1,4 @@
-import { B, type LegalSection, List } from '@/components/legal/legal-page';
+import { B, type LegalSection, List } from '@/components/layout/legal-page';
 
 export const COOKIES: LegalSection = {
   id: 'cookies',

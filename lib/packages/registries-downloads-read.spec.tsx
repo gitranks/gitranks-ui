@@ -16,7 +16,7 @@ import { downloadsUnitOf, REGISTRIES, type RegistryId, registryHasDownloads } fr
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
 import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/operations';
 
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({ FollowSlot: () => null }));
 vi.mock('@/app/package/[registry]/[...name]/components/package-updates-button', () => ({
   PackageUpdatesButton: () => null,

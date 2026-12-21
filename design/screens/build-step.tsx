@@ -1,6 +1,6 @@
 import type { Screen } from '../registry';
 import { BuildStepView, type BuildStepViewProps } from '@/components/build/step/step-view';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { projectMineOne, projectMineTwo, stepMineCurrent, stepMineTwo } from '@/lib/build/__fixtures__/builds';
 import { mcpServerProject } from '@/lib/build/__fixtures__/project';

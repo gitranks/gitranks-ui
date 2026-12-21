@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { loadLearnProjectCourse, loadLearnProjectOpenIssues } from '@/lib/learn/course.data';
 import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { type LearnProjectRoute, projectOfRoute } from '@/lib/learn/project-paths';

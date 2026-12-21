@@ -7,7 +7,7 @@ import { LandingProjects } from '@/components/build/home/home-landing';
 import { HomeView } from '@/components/build/home/home-view';
 import { ProjectCards } from '@/components/build/project-card';
 import { ProjectsView } from '@/components/build/projects/projects-view';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { barBuilder } from '@/lib/build/__fixtures__/builds';
 import {
   buildProjectsFourteen,

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
 
-import { Flag } from '@/components/flag/flag';
+import { Flag } from '@/components/shared/flag';
 import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {
   ActionsContainer,

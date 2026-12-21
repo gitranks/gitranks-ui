@@ -2,9 +2,9 @@
 
 import { type FC, useEffect, useRef } from 'react';
 
-import { revealSideways } from '@/components/nav-tabs/reveal-sideways';
-import { Tab } from '@/components/nav-tabs/tabs';
-import { TabsBar } from '@/components/nav-tabs/tabs-bar';
+import { revealSideways } from '@/components/shared/nav-tabs/reveal-sideways';
+import { Tab } from '@/components/shared/nav-tabs/tabs';
+import { TabsBar } from '@/components/shared/nav-tabs/tabs-bar';
 import type { RegistryId } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 

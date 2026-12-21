@@ -8,7 +8,7 @@ import {
   GithubSettingsScreen,
   PullRequestsSettingsScreen,
 } from '@/app/(workspace)/my/settings/components/settings-pages';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { RunsScreen } from '@/components/workspace/agent/runs-view';
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';

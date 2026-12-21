@@ -1,6 +1,6 @@
-import { Header } from '@/components/header/header';
-import { Link } from '@/components/link/link';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Link } from '@/components/shared/link/link';
+import { Page } from '@/components/shared/page';
 
 const LINKS = [
   { href: '/by/stars/1', label: 'Developer Rankings' },

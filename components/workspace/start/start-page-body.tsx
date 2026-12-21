@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
-import { reportLearnEvent } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportLearnEvent } from '@/components/infra/contribute-click-tracker';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
 import { type ContributeErrorCode, contributeErrorMessage } from '@/lib/workspace/errors';

@@ -12,7 +12,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => actions);
 const tracker = vi.hoisted(() => ({ reportContributeConnect: vi.fn() }));
-vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
+vi.mock('@/components/infra/contribute-click-tracker', () => tracker);
 
 const { OwnAgentStep } = await import('./own-agent-step');
 const { AgentConnect } = await import('@/components/workspace/agent/agent-connect');

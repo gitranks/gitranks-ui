@@ -92,7 +92,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 - **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons** only for third-party brand
   marks (or a stand-in for one), and for the percentage rings of `lib/profile/get-percentage-icon.ts`, which lucide has none
   of. Metric glyphs (star, follower, pull request) are in `badge/icons`, in `currentColor`.
-- The logo is the podium star (`components/logo`, `public/logo-*.svg`).
+- The logo is the podium star (`components/layout/logo`, `public/logo-*.svg`).
 - Badges are SVG images for other people's READMEs, rendered under `badge/`: they keep their own schemes and fonts,
   outside these tokens.
 - Avatars are round, from GitHub at 2×, with a generated fallback.
@@ -103,7 +103,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
   `npx shadcn add`.
   Ours beside them: `side-panel` and the checkbox's `TriStateCheckbox`, so that Radix stays in this folder.
 - GitRanks components (`TierChip`, `RankDelta`, `RankCard`, `RankingTable`, `Meter`, the shared `Pill` in
-  `components/pill` with its `small` size for the mark beside a menu item, …) compose those primitives. Reuse before
+  `components/shared/pill` with its `small` size for the mark beside a menu item, …) compose those primitives. Reuse before
   adding: search `components/` and the area's `components/` folder first.
 - One `primary` button per view; beside it `outline` or `secondary`; `ghost` for icon buttons.
 

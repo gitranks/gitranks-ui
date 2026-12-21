@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { HEADING, PageTitle } from '@/components/workspace/ui/primitives';
 import type {
   ContributeLedgerFieldsFragment,

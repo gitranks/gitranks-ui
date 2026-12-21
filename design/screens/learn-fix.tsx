@@ -1,5 +1,5 @@
 import type { Screen } from '../registry';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { FixLearnBlock } from '@/components/learn/fix/fix-learn-block';
 import { LearnFromIt } from '@/components/learn/fix/learn-from-it';

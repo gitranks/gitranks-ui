@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { IssuePageScreen, type IssuePageScreenProps } from '@/components/workspace/masked-issue/issue-page-screen';
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';

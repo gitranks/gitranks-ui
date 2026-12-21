@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { Suspense } from 'react';
 
 import { FollowingPanel } from './components/following-panel';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LinkPageMain } from '@/components/shared/link-page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { followCallerOf } from '@/lib/follow/follow-route';

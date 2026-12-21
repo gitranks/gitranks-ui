@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { DaysBoxView } from '@/components/learn/my-progress/days-box';
 import { HistoryFailed, HistoryList, HistoryPending } from '@/components/learn/my-progress/history';

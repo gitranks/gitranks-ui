@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
-import { Header } from '@/components/header/header';
-import { Link } from '@/components/link/link';
+import { Header } from '@/components/layout/header/header';
+import { Link } from '@/components/shared/link/link';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { PRIVACY_COPY as COPY } from '@/lib/profile/privacy-copy';
 

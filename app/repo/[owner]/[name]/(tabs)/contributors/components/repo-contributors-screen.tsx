@@ -2,10 +2,10 @@ import type { FC } from 'react';
 
 import { RepoContributorsSections } from '../../../components/repo-contributors-sections';
 import { buildContributorsQuestions, buildContributorsSummary } from '../../../utils/contributors-summary';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { QuestionsBlock } from '@/components/questions-block/questions-block';
+import { JsonLd } from '@/components/infra/json-ld';
 import { ProfileCard } from '@/components/shared/profile-card';
 import { ProfileSummary } from '@/components/shared/profile-summary';
+import { QuestionsBlock } from '@/components/shared/questions-block';
 import type { RepoPulseFactsRead } from '@/graphql/helpers/fetch-repo-pulse';
 import type { PageRepoQuery } from '@/types/generated/operations';
 

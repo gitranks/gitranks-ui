@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 
 import { SkillsHeading } from '../components/skills-owner';
 import { SkillsScreen } from '../components/skills-screen';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
 import { skillsTag } from '@/lib/cache/tags';
 import { profileCacheTag } from '@/lib/profile/profile-refresh';

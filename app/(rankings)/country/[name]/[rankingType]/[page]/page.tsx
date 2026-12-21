@@ -3,12 +3,12 @@
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Pagination } from '@/components/pagination/pagination';
-import { RankingStats } from '@/components/ranking-stats/ranking-stats';
-import { buildRankingStats } from '@/components/ranking-stats/ranking-stats.utils';
-import { buildUserRankingItemList } from '@/components/ranking-table/ranking-item-list';
-import { RankingTable } from '@/components/ranking-table/ranking-table';
+import { JsonLd } from '@/components/infra/json-ld';
+import { RankingStats } from '@/components/rankings/ranking-stats/ranking-stats';
+import { buildRankingStats } from '@/components/rankings/ranking-stats/ranking-stats.utils';
+import { buildUserRankingItemList } from '@/components/rankings/ranking-table/ranking-item-list';
+import { RankingTable } from '@/components/rankings/ranking-table/ranking-table';
+import { Pagination } from '@/components/shared/pagination';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchCountryLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';

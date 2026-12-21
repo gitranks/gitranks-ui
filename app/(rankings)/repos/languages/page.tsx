@@ -5,7 +5,7 @@ import { cacheLife } from 'next/cache';
 
 import { RepoLanguageCard } from './components/repo-language-card';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
-import { PageGrid } from '@/components/grid/grid';
+import { PageGrid } from '@/app/(rankings)/repos/languages/components/grid';
 import { ALL_REPOS_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { pageMetadata } from '@/lib/seo/page-metadata';

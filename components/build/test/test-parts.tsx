@@ -10,7 +10,7 @@ import { LiveStatus } from '@/components/course-kit/player/live-status';
 import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
 import { AnswerPart } from '@/components/course-kit/question/answer-part';
 import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
-import { ShareButton } from '@/components/share/share-button';
+import { ShareButton } from '@/components/shared/share-button';
 import { Button } from '@/components/ui/button';
 import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from '@/lib/build/paths';

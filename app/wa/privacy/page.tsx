@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
 export const metadata: Metadata = pageMetadata({

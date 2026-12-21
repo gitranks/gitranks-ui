@@ -21,8 +21,8 @@ const INTERVIEWS_FOLDERS = [
 const THIS_FILE = 'lib/interviews/interviews-copy.spec.ts';
 /** Interviews' words outside its folders: the header's Grow menu, its sitemap, and what Learn's own files say of it. */
 const INTERVIEWS_FILES = [
-  'components/header/components/grow-menu-item.tsx',
-  'components/header/components/main-menu.tsx',
+  'components/layout/header/components/grow-menu-item.tsx',
+  'components/layout/header/components/main-menu.tsx',
   'lib/sitemap/interviews-sitemap.ts',
   'lib/sitemap/interviews-sitemap.spec.ts',
   'app/sitemaps/interviews/sitemap.xml/route.ts',

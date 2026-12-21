@@ -5,7 +5,7 @@ import { notReadPackage, onBadge, quietPackage, rankedPackage } from '../__fixtu
 import { PackageScreen } from './package-screen';
 import type { FollowSlotProps } from '@/components/package-follow/follow-slot';
 
-vi.mock('@/components/header/header', () => ({ Header: () => <header data-header /> }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => <header data-header /> }));
 vi.mock('@/components/package-follow/follow-slot', () => ({
   FollowSlot: (props: FollowSlotProps) => <div data-follow={props.placement} data-label={props.label} />,
 }));

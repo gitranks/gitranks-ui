@@ -2,7 +2,7 @@ import { type ReactNode, Suspense } from 'react';
 
 import { LearnDoorCount } from './learn-door-count';
 import { BuildBarLive } from '@/components/build/bar/build-bar-live';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
 import { WorkspaceBarFallback } from '@/components/workspace/shell/workspace-bar-fallback';
 import { WorkspaceClientSlots } from '@/components/workspace/shell/workspace-client-slots';

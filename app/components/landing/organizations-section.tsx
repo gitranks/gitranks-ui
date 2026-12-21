@@ -2,11 +2,11 @@ import Link from 'next/link';
 import type { FC } from 'react';
 
 import { LandingSection } from './landing-ui';
-import { Flag } from '@/components/flag/flag';
 import { seriesColor } from '@/components/pulse/pulse.utils';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { Flag } from '@/components/shared/flag';
 import { GithubAvatar } from '@/components/shared/github-avatar';
-import { StarTotalCount } from '@/components/star-count/star-count';
+import { StarTotalCount } from '@/components/shared/star-count';
 import { FEATURED_ORG } from '@/lib/home/landing-data';
 import type { OrgRankingsQuery, PageOrgQuery } from '@/types/generated/operations';
 import { formatCompact, formatFull } from '@/utils/format-compact';

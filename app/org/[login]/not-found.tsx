@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import RandomMonsterAvatar from '@/components/monster-avatar/monster-avatar';
+import RandomMonsterAvatar from '@/components/shared/monster-avatar/monster-avatar';
 import { ProfileLoginFromUrl } from '@/components/shared/profile-login-from-url';
 import {
   AvatarAndNameContainer,

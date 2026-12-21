@@ -8,7 +8,7 @@ import { CourseBuildLine } from '@/components/build/doors/course-build-line';
 import { type GoFurtherParts, GoFurtherRows } from '@/components/build/doors/go-further-rows';
 import { IssueBuildLine } from '@/components/build/doors/issue-build-line';
 import { BuildRemindersRow } from '@/components/build/settings/build-reminders-row';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings/settings-rows';
 import {
   doorsAllBuilt,

@@ -5,7 +5,7 @@ import RootError from './error';
 import GlobalError from './global-error';
 
 vi.mock('./globals.css', () => ({}));
-vi.mock('@/components/header/header', () => ({ Header: () => <header data-header /> }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => <header data-header /> }));
 
 const textOf = (html: string) =>
   html

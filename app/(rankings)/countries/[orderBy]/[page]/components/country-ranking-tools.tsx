@@ -6,10 +6,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { type FC, type ReactNode, useEffect, useState } from 'react';
 
 import { countriesPagePath, countryAnchor } from '../country-paths';
-import { Flag } from '@/components/flag/flag';
-import { Link } from '@/components/link/link';
-import { PickerPopover } from '@/components/summary-ranking/picker-popover';
-import { useViewerCountry } from '@/components/summary-ranking/use-viewer-country';
+import { PickerPopover } from '@/components/rankings/summary-ranking/picker-popover';
+import { useViewerCountry } from '@/components/rankings/summary-ranking/use-viewer-country';
+import { Flag } from '@/components/shared/flag';
+import { Link } from '@/components/shared/link/link';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 /** One country, on any page of the ranking. */

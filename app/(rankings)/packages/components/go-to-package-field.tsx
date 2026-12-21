@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState, useTransition } from 'react';
 
 import { packageNameOfInput } from './go-to-package';
-import { useReportPendingNavigation } from '@/components/navigation-progress/navigation-progress';
+import { useReportPendingNavigation } from '@/components/infra/navigation-progress';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { packagePath } from '@/lib/packages/package-paths';

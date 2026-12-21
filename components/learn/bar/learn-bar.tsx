@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef } from 'react';
 
-import { BarItem, PHONE_TARGET } from '@/components/nav-tabs/bar-item';
-import { revealSideways } from '@/components/nav-tabs/reveal-sideways';
-import { Tab } from '@/components/nav-tabs/tabs';
-import { TabsBar } from '@/components/nav-tabs/tabs-bar';
+import { BarItem, PHONE_TARGET } from '@/components/shared/nav-tabs/bar-item';
+import { revealSideways } from '@/components/shared/nav-tabs/reveal-sideways';
+import { Tab } from '@/components/shared/nav-tabs/tabs';
+import { TabsBar } from '@/components/shared/nav-tabs/tabs-bar';
 import {
   LEARN_BAR_LINKS,
   LEARN_BAR_TABS,

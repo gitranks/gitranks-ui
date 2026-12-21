@@ -1,4 +1,4 @@
-import { A, type LegalSection, List } from '@/components/legal/legal-page';
+import { A, type LegalSection, List } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
 /** "How long we keep it": the Interviews line, drawn only once Interviews is open to everyone. */

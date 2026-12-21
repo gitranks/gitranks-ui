@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { packageNameOf, usageShort } from '@/lib/unsung-hero/apply-copy';
 import { registryLabelOf } from '@/lib/unsung-hero/apply-prompt';

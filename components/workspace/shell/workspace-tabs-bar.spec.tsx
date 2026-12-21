@@ -27,7 +27,7 @@ vi.mock('next/link', () => ({
   ),
   useLinkStatus: () => ({ pending: false }),
 }));
-vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
+vi.mock('@/components/infra/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 
 const { WorkspaceTabsBar } = await import('./workspace-tabs-nav');
 

@@ -8,7 +8,7 @@ import { PackagesSection } from '@/app/components/landing/packages-section';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <tr data-href={href}>{children}</tr>
   ),

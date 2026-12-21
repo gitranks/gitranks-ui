@@ -3,8 +3,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
-import { tierStrongTextClass } from '@/components/tier-chip/tier-chip';
+import { RepoTierIcon } from '@/components/rankings/repo-tier-icon/repo-tier-icon';
+import { tierStrongTextClass } from '@/components/rankings/tier-chip';
 import { cn } from '@/lib/utils';
 import type { IssueHintFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import {

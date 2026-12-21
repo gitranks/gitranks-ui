@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
-import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { ClickableRow } from '@/components/ranking-table/clickable-row';
-import { StarTotalCount } from '@/components/star-count/star-count';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { ClickableRow } from '@/components/rankings/ranking-table/clickable-row';
+import { UserCard } from '@/components/rankings/user-card/user-card';
+import { StarTotalCount } from '@/components/shared/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { UserCard } from '@/components/user-card/user-card';
 import type { CountryQuery, OrgRankingsQuery } from '@/types/generated/operations';
 import { getCountryFlag } from '@/utils/get-country-flag';
 

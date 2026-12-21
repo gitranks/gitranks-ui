@@ -1,6 +1,6 @@
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 import { Eyebrow, ProfileCard, ProfileCardContent } from '@/components/shared/profile-card';
 import { cn } from '@/lib/utils';
 

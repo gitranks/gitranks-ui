@@ -29,7 +29,7 @@ const actions = vi.hoisted(() => ({
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
 vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => actions);
 const tracker = vi.hoisted(() => ({ reportContributeConnect: vi.fn() }));
-vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
+vi.mock('@/components/infra/contribute-click-tracker', () => tracker);
 const auth = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => auth);
 // The note that sends the browser's time zone, drawn as a mark.

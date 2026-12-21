@@ -1,5 +1,5 @@
 import type { Screen } from '../registry';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LessonView, type LessonViewProps } from '@/components/learn/lesson/lesson-view';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import {

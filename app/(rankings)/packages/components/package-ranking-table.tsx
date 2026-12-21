@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
-import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { ClickableRow } from '@/components/ranking-table/clickable-row';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { ClickableRow } from '@/components/rankings/ranking-table/clickable-row';
+import { LinkWithStopPropagation } from '@/components/rankings/user-card/components/link-with-stop-propagation';
+import { ProfileAvatar } from '@/components/rankings/user-card/components/profile-avatar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
-import { ProfileAvatar } from '@/components/user-card/components/profile-avatar';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { packagePath } from '@/lib/packages/package-paths';
 import {

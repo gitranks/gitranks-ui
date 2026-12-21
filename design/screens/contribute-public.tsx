@@ -5,7 +5,7 @@ import { ContinueScreen } from '@/components/contribute/screens/continue-view';
 import { FaqScreen } from '@/components/contribute/screens/faq';
 import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
 import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { emptyLedger, ledger, publicLedger } from '@/lib/contribute/__fixtures__/ledger';
@@ -223,7 +223,7 @@ export const CONTRIBUTE_TERMS_SCREEN: Screen = {
   title: 'Terms, with the Contribute section',
   area: 'contribute',
   route: '/terms',
-  sources: ['app/terms/page.tsx', 'components/legal/legal-page.tsx'],
+  sources: ['app/terms/page.tsx', 'components/layout/legal-page.tsx'],
   states: [
     {
       id: 'launched',

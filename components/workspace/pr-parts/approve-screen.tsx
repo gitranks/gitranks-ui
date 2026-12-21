@@ -8,7 +8,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { type DiffFileMark, DiffViewer } from './diff-viewer';
-import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeStep } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';

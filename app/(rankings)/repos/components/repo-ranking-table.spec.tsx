@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RepoRankingTable } from './repo-ranking-table';
 
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children }: { children: React.ReactNode }) => <tr>{children}</tr>,
 }));
 

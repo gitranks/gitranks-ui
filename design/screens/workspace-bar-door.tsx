@@ -47,7 +47,7 @@ export const WORKSPACE_BAR_DOOR_SCREENS: Screen[] = [
       'app/(workspace)/learn-door-count.tsx',
       'components/workspace/shell/workspace-bar-fallback.tsx',
       'lib/workspace/shell/workspace-bar-guess.ts',
-      'components/nav-tabs/bar-item.tsx',
+      'components/shared/nav-tabs/bar-item.tsx',
     ],
     states: [
       {

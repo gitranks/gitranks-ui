@@ -4,7 +4,7 @@ import type { Screen } from '../registry';
 import { BuildBar } from '@/components/build/bar/build-bar';
 import { MineBody } from '@/components/build/mine/mine-body';
 import { MINE_MAIN_CLASS, MineHead } from '@/components/build/mine/mine-head';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import {
   MINE_NOW,
   mineBoardBuiltInPart,

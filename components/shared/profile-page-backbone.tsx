@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { Page } from '@/components/page/page';
+import { Page } from './page';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { cn } from '@/lib/utils';
 

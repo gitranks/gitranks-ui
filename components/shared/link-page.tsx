@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import type { FollowPackage } from '@/lib/link-token/follow-pages';
 import { type LinkTrouble, packageLabelOf } from '@/lib/link-token/follow-pages';
 import { packagePath } from '@/lib/packages/package-paths';

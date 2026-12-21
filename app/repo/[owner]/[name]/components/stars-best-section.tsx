@@ -16,9 +16,9 @@ import {
 } from '../utils/stars-best';
 import { tierCountText } from '../utils/who-builds-it';
 import { TIER_BG, TierAvatar } from './tier-avatar';
+import { tierLabel, tierStrongTextClass, tierTextClass } from '@/components/rankings/tier-chip';
+import { TierIcon } from '@/components/rankings/tier-icon';
 import { Eyebrow, ProfileCard } from '@/components/shared/profile-card';
-import { tierLabel, tierStrongTextClass, tierTextClass } from '@/components/tier-chip/tier-chip';
-import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 import type { PageRepoQuery } from '@/types/generated/operations';

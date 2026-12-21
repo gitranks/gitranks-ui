@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { countriesPagePath } from './country-paths';
-import type { StatsPart } from '@/components/ranking-stats/ranking-stats.utils';
+import type { StatsPart } from '@/components/rankings/ranking-stats/ranking-stats.utils';
 import {
   biggestClimb,
   competitionRanks,

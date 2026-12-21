@@ -1,4 +1,4 @@
-import { A, B, type LegalSection, P } from '@/components/legal/legal-page';
+import { A, B, type LegalSection, P } from '@/components/layout/legal-page';
 
 export const INTERVIEWS: LegalSection = {
   // Shown only once Interviews is open to everyone (`INTERVIEWS_OPEN_TO_EVERYONE`): see `Privacy` in `../page.tsx`.

@@ -5,9 +5,9 @@ import { notFound } from 'next/navigation';
 
 import { OrgRankingTable } from '../components/org-ranking-table';
 import { RANK_NAME } from '@/badge/badge.consts';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Pagination } from '@/components/pagination/pagination';
-import { buildOrgRankingItemList } from '@/components/ranking-table/ranking-item-list';
+import { JsonLd } from '@/components/infra/json-ld';
+import { buildOrgRankingItemList } from '@/components/rankings/ranking-table/ranking-item-list';
+import { Pagination } from '@/components/shared/pagination';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

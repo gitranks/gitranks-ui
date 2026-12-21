@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 
 import { OriginHeaderPick } from './origin-header-pick';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { audienceOf } from '@/lib/workspace/audience';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { LAST_BAR_COOKIE, lastBarOf } from '@/lib/workspace/settings/settings-bar';

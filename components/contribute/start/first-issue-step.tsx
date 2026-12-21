@@ -15,7 +15,7 @@ import {
 
 import { WhoDoesTheWork } from './who-does-the-work';
 import { LanguagesDialog } from '@/components/contribute/languages-dialog';
-import { reportContributeStepOnce } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeStepOnce } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { FLOW_WAYS_OUT, FlowBookmark, FlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';

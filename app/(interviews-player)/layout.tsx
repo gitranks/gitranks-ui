@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 
 /**
  * Interviews' pages read from top to bottom (the connecting screen): the site header and no bar. The page draws its

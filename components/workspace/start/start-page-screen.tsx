@@ -3,7 +3,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useId } from 'react';
 
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { Button } from '@/components/ui/button';
 import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
 import { StartRefusal } from '@/components/workspace/start/start-refusal';

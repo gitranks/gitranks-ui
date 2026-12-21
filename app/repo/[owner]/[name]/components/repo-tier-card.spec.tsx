@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RepoTierCard } from './repo-tier-card';
 
-vi.mock('@/components/rank-chart/rank-chart', () => ({
+vi.mock('@/components/rankings/rank-chart/rank-chart', () => ({
   RankChart: ({ children, labels }: { children: React.ReactNode; labels: string[] }) => (
     <div data-labels={labels.join(',')}>{children}</div>
   ),

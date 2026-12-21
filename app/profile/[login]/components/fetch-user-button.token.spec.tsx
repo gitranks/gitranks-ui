@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FetchUserButtonForProfilePage } from './fetch-user-button';
-import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
+import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

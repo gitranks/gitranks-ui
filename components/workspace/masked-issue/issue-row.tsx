@@ -8,7 +8,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { GONE, type IssueLive, IssueLiveStatus, isGone, useFocusOnGone } from './issue-live-status';
 import { IssueRowMenu, type RowMenuEntry } from './issue-row-menu';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { Button } from '@/components/ui/button';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import { MaskedIssueRow, type MaskedIssueRowProps } from '@/components/workspace/masked-issue/masked-issue-row';

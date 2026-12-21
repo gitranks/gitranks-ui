@@ -1,7 +1,7 @@
 import { day, full, gained, headsUpLine, recapLine, usageCell, usageOfRow, weekShort } from '../admin-copy';
 import type { PressAction } from './press';
 import { MailLineText, SlotActions, SlotName, SlotStatus } from './slot-parts';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import type { HeroBoardFragment, HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';

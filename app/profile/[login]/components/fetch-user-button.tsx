@@ -6,10 +6,10 @@ import { Children, type ComponentProps, cloneElement, type FC, type ReactElement
 
 import { useProfileRefresh } from '../hooks/use-profile-refresh';
 import { FetchUserDialog } from './fetch-user-dialog';
-import { ButtonHint } from '@/components/button-hint/button-hint';
 import { useDailyUpdatesText } from '@/components/daily-updates/daily-updates-line';
-import { DAILY_UPDATES_LINES, fillLogin, REFRESH_LABELS } from '@/components/refresh-dialogs/refresh-messages';
+import { ButtonHint } from '@/components/shared/button-hint';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
+import { DAILY_UPDATES_LINES, fillLogin, REFRESH_LABELS } from '@/components/shared/refresh/refresh-messages';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { CHECK_INTERVAL } from '@/components/shared/refresh/use-refresh-watch';
 import { Button } from '@/components/ui/button';

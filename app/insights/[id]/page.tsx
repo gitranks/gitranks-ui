@@ -3,10 +3,10 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { buildInsightSEO } from './seo';
-import { Header } from '@/components/header/header';
+import { JsonLd } from '@/components/infra/json-ld';
 import { InsightDetailContent } from '@/components/insight/insight-detail-content';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Page } from '@/components/shared/page';
 import { fetchInsightServer } from '@/graphql/helpers/fetch-insights-server';
 
 type InsightDetailsPageProps = {

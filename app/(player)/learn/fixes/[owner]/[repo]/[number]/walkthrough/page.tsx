@@ -1,7 +1,7 @@
 import type { Metadata, Route } from 'next';
 import { notFound } from 'next/navigation';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { WalkthroughNotHere } from '@/components/learn/walkthrough/walkthrough-not-here';
 import {
   AboutThisFix,

@@ -1,5 +1,5 @@
-import { EmptyRanking } from '@/components/empty-ranking/empty-ranking';
-import { Link } from '@/components/link/link';
+import { EmptyRanking } from '@/components/rankings/empty-ranking';
+import { Link } from '@/components/shared/link/link';
 
 export default function CountryRankingNotFound() {
   return (

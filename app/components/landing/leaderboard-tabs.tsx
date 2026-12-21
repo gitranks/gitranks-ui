@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 
-import { Flag } from '@/components/flag/flag';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { Flag } from '@/components/shared/flag';
 import { GithubAvatar } from '@/components/shared/github-avatar';
-import { StarTotalCount } from '@/components/star-count/star-count';
+import { StarTotalCount } from '@/components/shared/star-count';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RankingKey } from '@/lib/rankings/rank-card.types';
 import type { StarsNotCountedTotal } from '@/lib/stars-check';

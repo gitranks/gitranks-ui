@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { orgTag } from '@/lib/cache/tags';
 
 // Renders as one piece, like the profile layout: no Suspense boundary (it would move the page into

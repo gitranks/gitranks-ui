@@ -11,12 +11,12 @@ import { PackageDependentsList } from './package-dependents-list';
 import { hasDownloadsMonth, PackageDownloadsCard } from './package-downloads-card';
 import { hasRanks, PackageRanksCard } from './package-ranks-card';
 import { PackageUpdatesButton } from './package-updates-button';
-import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
-import { Header } from '@/components/header/header';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
+import { Header } from '@/components/layout/header/header';
 import { FollowSlot } from '@/components/package-follow/follow-slot';
-import { Pill } from '@/components/pill/pill';
-import { RepoLink } from '@/components/repo-link/repo-link';
+import { RepoLink } from '@/components/rankings/repo-link';
+import { ExternalIconButton } from '@/components/shared/external-icon-button';
+import { Pill } from '@/components/shared/pill';
 import { ProfileCard, ProfileCardsGrid, ProfileSection } from '@/components/shared/profile-card';
 import {
   ActionRow,

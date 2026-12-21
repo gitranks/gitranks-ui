@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { flushSync } from 'react-dom';
 
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/workspace/ui/confirm-dialog';
 import { HEADING } from '@/components/workspace/ui/primitives';

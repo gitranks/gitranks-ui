@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import type { FC } from 'react';
 
-import { TierAvatarBadge } from '@/components/tier-chip/tier-chip';
+import { TierAvatarBadge } from '@/components/rankings/tier-chip';
 import { cn } from '@/lib/utils';
 
 // Literal class names so Tailwind generates them: the developer tier colours (tier-1 … tier-7).

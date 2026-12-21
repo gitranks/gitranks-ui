@@ -2,7 +2,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { buttonVariants } from '@/components/ui/button';
 import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';

@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 import { cancelApplication } from '../actions';
 import { ApplyCard, RegistryPill } from './apply-parts';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import {
   AlertDialog,
   AlertDialogCancel,

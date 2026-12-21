@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
 import { LangListWithSources } from '../lang-list-with-sources';
+import ChartStarsSnapshot from './chart-stars-snapshot';
 import { RankedShare } from './ranked-share';
-import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
 import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import { StarTotalCount } from '@/components/star-count/star-count';
+import { StarTotalCount } from '@/components/shared/star-count';
 import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 

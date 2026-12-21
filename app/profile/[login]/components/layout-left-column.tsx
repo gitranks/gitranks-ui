@@ -7,9 +7,9 @@ import { FaGithub } from 'react-icons/fa';
 import { getSocialIcon } from '../utils/get-social-icon';
 import { FetchUserButtonForProfilePage } from './fetch-user-button';
 import { ProfileLocation } from './profile-location';
-import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
-import { LinkPendingStatus } from '@/components/navigation-progress/navigation-progress';
+import { LinkPendingStatus } from '@/components/infra/navigation-progress';
 import { ShareProfile } from '@/components/profile-share/share-profile';
+import { ExternalIconButton } from '@/components/shared/external-icon-button';
 import { Eyebrow } from '@/components/shared/profile-card';
 import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {

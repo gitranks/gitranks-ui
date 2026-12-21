@@ -1,12 +1,12 @@
 import { Medal, Star } from 'lucide-react';
 import type { FC } from 'react';
 
-import { Link } from '@/components/link/link';
-import { repoTierLabel } from '@/components/repo-tier-chip/repo-tier-chip';
-import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
+import { repoTierLabel } from '@/components/rankings/repo-tier-chip';
+import { RepoTierIcon } from '@/components/rankings/repo-tier-icon/repo-tier-icon';
+import { tierTextClass } from '@/components/rankings/tier-chip';
+import { Link } from '@/components/shared/link/link';
 import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components/shared/profile-card';
-import { StarCount } from '@/components/star-count/star-count';
-import { tierTextClass } from '@/components/tier-chip/tier-chip';
+import { StarCount } from '@/components/shared/star-count';
 import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { PageOrgQuery } from '@/types/generated/operations';

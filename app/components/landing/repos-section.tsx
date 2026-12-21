@@ -3,10 +3,10 @@ import Link from 'next/link';
 import type { FC } from 'react';
 
 import { LandingSection } from './landing-ui';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
 import { GithubAvatar } from '@/components/shared/github-avatar';
 import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/components/shared/repo-ranking-header';
-import { StarCount } from '@/components/star-count/star-count';
+import { StarCount } from '@/components/shared/star-count';
 import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { RepoRankingsQuery } from '@/types/generated/operations';

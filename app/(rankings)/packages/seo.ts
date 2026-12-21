@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { buildPackageRankingItemList } from '@/components/ranking-table/ranking-item-list';
+import { buildPackageRankingItemList } from '@/components/rankings/ranking-table/ranking-item-list';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { monthLong } from '@/lib/packages/downloads-month';
 import { packageRankingPath } from '@/lib/packages/package-paths';

@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 
 type LanguageCardStatProps = {
   value: string | ReactNode;

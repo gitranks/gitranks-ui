@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Page } from '@/components/shared/page';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
 // Every `/badge/builder/<login>` canonicalizes to the bare builder too (see the page).

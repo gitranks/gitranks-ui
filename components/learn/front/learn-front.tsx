@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
 import { LearnHomeError } from '@/components/learn/home/learn-home-error';

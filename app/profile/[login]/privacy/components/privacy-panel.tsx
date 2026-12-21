@@ -5,7 +5,7 @@ import { signIn, signOut, useSession } from 'next-auth/react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

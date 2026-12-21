@@ -7,7 +7,7 @@ const stub =
     <div data-part={name} data-contribute={contribute === undefined ? undefined : String(contribute)} />
   );
 
-vi.mock('@/components/header/header', () => ({ Header: stub('header') }));
+vi.mock('@/components/layout/header/header', () => ({ Header: stub('header') }));
 vi.mock('./container', () => ({
   Container: ({ children }: { children: unknown }) => <div data-part="container">{children as never}</div>,
 }));

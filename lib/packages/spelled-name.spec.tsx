@@ -25,7 +25,7 @@ import {
 } from '@/lib/packages/used-by-summary';
 import type { RepoPackageFieldsFragment, RepoPackagesFieldsFragment } from '@/types/generated/operations';
 
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({
   FollowSlot: (props: FollowSlotProps) => (
     <div data-follow={props.placement} data-label={props.label} data-keys={props.packages.map((p) => p.name).join()} />

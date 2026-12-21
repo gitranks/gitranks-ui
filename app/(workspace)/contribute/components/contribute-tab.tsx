@@ -3,8 +3,8 @@ import Link from 'next/link';
 
 import { ContributeHomeBoxes } from './home-boxes';
 import { ContributeIssueList } from './issue-list';
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import { AgentPromptCard } from '@/components/contribute/agent-prompt-card';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 import { FairUseBanners } from '@/components/workspace/fair-use/fair-use-banners';
 import { HEADING } from '@/components/workspace/ui/primitives';
 import { askAgentOf, type HomeBoxesRead } from '@/lib/contribute/home-boxes';

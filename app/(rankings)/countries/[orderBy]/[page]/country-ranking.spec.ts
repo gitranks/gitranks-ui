@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { countryAnchor } from './country-paths';
 import { buildCountryRanking, COUNTRIES_PER_PAGE, countryRankingHref } from './country-ranking';
-import { countrySummaries, previousCountries } from '@/components/summary-ranking/__fixtures__/summary-rankings';
+import {
+  countrySummaries,
+  previousCountries,
+} from '@/components/rankings/summary-ranking/__fixtures__/summary-rankings';
 import { CountrySummaryOrder } from '@/types/generated/graphql';
 
 const factsText = (parts: ReturnType<typeof buildCountryRanking>) =>

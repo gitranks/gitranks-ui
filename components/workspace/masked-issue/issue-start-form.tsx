@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
-import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeStep } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';

@@ -1,4 +1,4 @@
-import { repoTierLabel } from '@/components/repo-tier-chip/repo-tier-chip';
+import { repoTierLabel } from '@/components/rankings/repo-tier-chip';
 import type { Tier } from '@/types/generated/graphql';
 
 type TierRef = Pick<Tier, 'tier' | 'level'>;

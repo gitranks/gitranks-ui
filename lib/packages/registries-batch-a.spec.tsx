@@ -35,7 +35,7 @@ vi.mock('@/lib/packages/registries', async (importOriginal) => {
   actual.REGISTRY_IDS.splice(0, actual.REGISTRY_IDS.length, ...actual.ALL_REGISTRY_IDS);
   return actual;
 });
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({ FollowSlot: () => null }));
 vi.mock('@/app/package/[registry]/[...name]/components/package-updates-button', () => ({
   PackageUpdatesButton: () => null,

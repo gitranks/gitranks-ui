@@ -3,7 +3,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
-import { ShareButton } from '@/components/share/share-button';
+import { ShareButton } from '@/components/shared/share-button';
 import { Button } from '@/components/ui/button';
 import type { SkillsMine } from '@/lib/skills/skills.types';
 import { stripOf } from '@/lib/skills/skills-owner';

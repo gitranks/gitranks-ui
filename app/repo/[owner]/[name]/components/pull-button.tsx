@@ -13,16 +13,16 @@ import {
   pullLabelOf,
   pullModeOf,
 } from '../utils/pull-messages';
-import { ButtonHint } from '@/components/button-hint/button-hint';
 import { useDailyUpdatesText } from '@/components/daily-updates/daily-updates-line';
 import { OnDailyDialog, PickDialogs } from '@/components/daily-updates/pick-dialogs';
 import { PICK_LABELS, pickCopyOf } from '@/components/daily-updates/pick-messages';
 import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-updates-viewer';
 import { usePicks } from '@/components/daily-updates/use-picks';
-import { dealPageOf, keepDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
-import { RefreshDialog, type RefreshDialogAction } from '@/components/refresh-dialogs/refresh-dialog';
-import { REFRESH_LABELS, STAR_REPO_URL } from '@/components/refresh-dialogs/refresh-messages';
+import { ButtonHint } from '@/components/shared/button-hint';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
+import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
+import { RefreshDialog, type RefreshDialogAction } from '@/components/shared/refresh/refresh-dialog';
+import { REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
 import { useDealFollowUp, visitorPhaseOf } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';

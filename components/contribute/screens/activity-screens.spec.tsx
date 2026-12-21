@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/lib/workspace/shell/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
-vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
+vi.mock('@/components/infra/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 
 const { ActivityBarView } = await import('@/components/workspace/shell/activity');
 const { WorkspaceTabsNav } = await import('@/components/workspace/shell/workspace-tabs-nav');

@@ -18,7 +18,7 @@ import { RIGHTS } from './sections/rights';
 import { TRANSFERS } from './sections/transfers';
 import { VISITORS } from './sections/visitors';
 import { WHO } from './sections/who';
-import { LegalPage, type LegalSection } from '@/components/legal/legal-page';
+import { LegalPage, type LegalSection } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 

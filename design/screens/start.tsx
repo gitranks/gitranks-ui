@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect-view';
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { StartPageScreen, type StartPageScreenProps } from '@/components/workspace/start/start-page-screen';

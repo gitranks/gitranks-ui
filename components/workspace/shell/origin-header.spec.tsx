@@ -12,7 +12,7 @@ vi.mock('next/headers', () => ({ cookies }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => search.value }));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute }));
 // The two headers as plain marks: which one is drawn is what is checked here.
-vi.mock('@/components/header/header', () => ({
+vi.mock('@/components/layout/header/header', () => ({
   Header: ({ section }: { section?: string }) => <header data-section={section ?? 'none'} />,
 }));
 

@@ -1,5 +1,5 @@
 import { mail } from './mail';
-import { A, B, type LegalSection, List, P } from '@/components/legal/legal-page';
+import { A, B, type LegalSection, List, P } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
 /**

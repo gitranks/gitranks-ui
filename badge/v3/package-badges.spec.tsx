@@ -15,7 +15,7 @@ import { promotedBadges } from './promotion';
 import { renderBadge } from './render';
 import { shieldContent } from './shields';
 import { badgeAlt, badgeTiles } from './tiles';
-import { BadgesCard } from '@/components/badges-card/badges-card';
+import { BadgesCard } from '@/components/badge/badges-card';
 
 // Avatars are never fetched here, and the reads are never made: the mappers and the drawing are pure.
 vi.mock('./avatars', () => ({

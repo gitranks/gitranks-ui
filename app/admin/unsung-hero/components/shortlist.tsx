@@ -16,8 +16,8 @@ import {
 } from '../admin-copy';
 import { ConfirmPress } from './confirm-press';
 import type { PressAction } from './press';
-import { Link } from '@/components/link/link';
-import { Pill } from '@/components/pill/pill';
+import { Link } from '@/components/shared/link/link';
+import { Pill } from '@/components/shared/pill';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getRepoPath } from '@/lib/repo/repo-paths';

@@ -1,11 +1,11 @@
 import type { FC } from 'react';
 
-import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { ClickableRow } from '@/components/ranking-table/clickable-row';
-import { RepoLink } from '@/components/repo-link/repo-link';
-import { StarCount } from '@/components/star-count/star-count';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { ClickableRow } from '@/components/rankings/ranking-table/clickable-row';
+import { RepoLink } from '@/components/rankings/repo-link';
+import { LinkWithStopPropagation } from '@/components/rankings/user-card/components/link-with-stop-propagation';
+import { StarCount } from '@/components/shared/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
 import { getRepoLanguageRankingPath, getRepoPath } from '@/lib/repo/repo-paths';
 import type { RepoRankingsQuery } from '@/types/generated/operations';
 

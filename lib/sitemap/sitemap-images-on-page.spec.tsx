@@ -8,7 +8,7 @@ import { LayoutLeftColumn as ProfileLayout } from '@/app/profile/[login]/compone
 import { RepoLayout } from '@/app/repo/[owner]/[name]/components/repo-layout';
 import type { EntityFacts, OrgFacts, RepoFacts, UserFacts } from '@/badge/v3/facts';
 import { NOW, orgBig, orgMid, repoBig, repoMid, userBig, userMid, userSmall, userUnranked } from '@/badge/v3/fixtures';
-import { BadgesCard } from '@/components/badges-card/badges-card';
+import { BadgesCard } from '@/components/badge/badges-card';
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'unauthenticated' }),

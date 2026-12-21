@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { FollowDialog } from './follow-dialog';
-import { ButtonHint } from '@/components/button-hint/button-hint';
+import { ButtonHint } from '@/components/shared/button-hint';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { FollowPackage, FollowRow } from '@/lib/follow/follow.types';

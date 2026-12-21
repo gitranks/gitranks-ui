@@ -3,7 +3,7 @@
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { type FC, useTransition } from 'react';
 
-import { useReportPendingNavigation } from '@/components/navigation-progress/navigation-progress';
+import { useReportPendingNavigation } from '@/components/infra/navigation-progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 

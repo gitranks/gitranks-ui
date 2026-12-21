@@ -24,7 +24,7 @@ import { buildUsedBySummary, noDependentsNote, usedByCardLine } from '@/lib/pack
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://gitranks.com';
 });
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({
   FollowSlot: (props: { packages: unknown; label: string }) => (
     <div data-follow={JSON.stringify(props.packages)} data-label={props.label} />
@@ -39,7 +39,7 @@ vi.mock('@/app/package/[registry]/[...name]/components/package-badge-section', (
 vi.mock('@/app/package/[registry]/[...name]/components/downloads-chart', () => ({
   default: (props: { label: string }) => <div data-chart={props.label} />,
 }));
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children }: { children: React.ReactNode }) => <tr>{children}</tr>,
 }));
 vi.mock('next/navigation', () => ({

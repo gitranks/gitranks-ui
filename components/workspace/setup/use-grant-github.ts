@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { signIn } from 'next-auth/react';
 import { useState } from 'react';
 
-import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeStep } from '@/components/infra/contribute-click-tracker';
 import { CONTRIBUTE_PROVIDER } from '@/lib/auth/auth-providers';
 
 /**

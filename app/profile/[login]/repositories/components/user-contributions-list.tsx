@@ -4,7 +4,7 @@ import { type FC, useMemo, useState } from 'react';
 
 import { groupAndSortContributions } from '../../utils/contrib-group-and-sort';
 import { ContributionRepositoryCard } from './contribution-repository-card';
-import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/components/timeline/timeline';
+import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/app/profile/[login]/components/timeline';
 import { Button } from '@/components/ui/button';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
 import type { Contribution } from '@/types/generated/graphql';

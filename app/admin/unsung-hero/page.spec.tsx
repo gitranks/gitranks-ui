@@ -8,7 +8,7 @@ const { auth, signedFetch } = vi.hoisted(() => ({ auth: vi.fn(), signedFetch: vi
 vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({
   fetchPackageRankingFacts: async () => ({ ranked: 1, downloadsMonth: '2026-11' }),
 }));

@@ -1,141 +1,225 @@
 # The pull request's page, Approve and the list of pull requests.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
+# A lesson an issue or a fix is linked to.
 fragment IssueLessonFields on LearnIssueLesson {
   slug
   title
+  # The course's slug.
   course
   courseName
 }
 
+# What asked for an answer, or what came after a round was sent. `kind` is the signal's: `changes_requested`, `comment`,
+# `conversation`, `check_failed`, or one the UI does not know yet.
 fragment PullRequestRoundAskFields on PullRequestRoundAsk {
+  # The comment's id, where GitHub gives one.
   id
   kind
   author
   bot
+  # Three lines at most of what they wrote.
   excerpt
+  # A review's comments, or a bot's.
   comments
   url
+}
+
+# A reply the agent drafted.
+fragment PullRequestReplyFields on PullRequestReply {
+  id
+  # Whom it answers: a login, or a review ("mara-k’s review").
+  to
+  text
+  # The person left it out: it is not sent with the round.
+  leftOut
+}
+
+fragment PullRequestRoundFields on PullRequestRound {
+  n
+  # A round: what one answer to the maintainers takes.
+  state
+  openedAt
+  asked {
+    ...PullRequestRoundAskFields
+  }
+  # What the agent did, in its own short words.
+  did
+  commits
+  replies {
+    ...PullRequestReplyFields
+  }
+  sentAt
+  # What came after it was sent and asks for nothing.
+  since {
+    ...PullRequestRoundAskFields
+  }
+  # Why the person marked a round as not needed.
+  notNeeded
+  # Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more").
+  closedBy
+  # The prompt for the person's own agent, while the round waits.
+  prompt
+}
+
+fragment PullRequestCheckFields on PullRequestCheck {
+  name
+  # Who can act on a check that does not pass.
+  class
+  reason
+  url
+}
+
+# Four counts, and a row for each check that does not pass. A count the API does not know is null.
+fragment PullRequestChecksFields on PullRequestChecks {
+  pass
+  agentCanFix
+  needsYou
+  notYours
+  rows {
+    ...PullRequestCheckFields
+  }
+}
+
+fragment PullRequestWalkthroughCardFields on PullRequestWalkthroughCard {
+  questions
+  answered
+  passedAt
+  # People who read it; null before it is public.
+  readers
+  # The person's answers are shared.
+  shared
+}
+
+# Something only the person can do. `kind`: `cla`, `dco`, `conversation`, `title`, `check_yours`, `bot_blocked`,
+# `github`, `replies_failed`, or one the UI does not know yet.
+fragment PullRequestOnlyYouFields on PullRequestOnlyYou {
+  kind
+  text
+  url
+}
+
+# A Learn fix's three ways on once its pull request is with the maintainers or merged, as addresses: "Learn the lesson
+# it used", "Another issue on this lesson", "Back to your course". Each is null when what it leads to does not exist.
+fragment PullRequestWaysOnFields on PullRequestWaysOn {
+  lessonQuestions
+  lessonIssues
+  course
+}
+
+# The run under way while an agent works.
+fragment PullRequestProgressFields on PullRequestProgress {
+  # The run's steps, in order; `QUEUED` is before the first and never among them.
+  steps
+  step
+  startedAt
+  # Hosted: spent so far, and the person's limit of one run.
+  spentUsd
+  limitUsd
+  # Hosted: what deciding cost, once it decided.
+  decidingUsd
+  # Hosted, while deciding: the most it may spend, and by when it must have decided.
+  decidingLimitUsd
+  decidingStopsAt
+  # Hosted: when the run stops whatever it is doing.
+  stopsAt
+  model
+  effort
+  # What the agent is doing now: one line, and when it was read.
+  doing {
+    text
+    at
+  }
+  # Hosted: why it decided it can fix the issue, in its own words.
+  plan
+  # The person's own agent: its last call, and until when it holds the issue.
+  lastCallAt
+  holdsUntil
+  # What happened so far, oldest first.
+  events {
+    kind
+    at
+  }
+}
+
+fragment PullRequestChangeFields on PullRequestChange {
+  # The agent's short words about it.
+  summary
+  files
+  added
+  removed
 }
 
 fragment PullRequestPageFields on PullRequestPage {
   attemptId
   # Which product a fix was made in.
   made
+  # A hosted agent started it.
   hosted
+  # The person's own agent's name; null for a hosted one.
   agent
+  # `owner/name`.
   repo
   issueNumber
   issueTitle
   issueUrl
+  # The pull request's number, once it is open.
   number
   url
   lesson {
     ...IssueLessonFields
   }
+  # The fix confirmed the lesson; before that it is a prediction.
   lessonConfirmed
   # The strip's stages: Learn has all five, Contribute has no Walkthrough.
   stages
+  # The current stage, or the one an ended pull request stopped at.
   stage
+  # The agent or GitRanks works in the current stage now.
   working
   # Where a pull request stands, one state at a time, each with its words and its one action.
   box
+  # The round the box is about.
   round
+  # While `OPENING`: the part it is in, 1 to 5.
   openingStep
+  # Autopilot will send it unless the person says "Don't send it".
   autoSend
+  # A hosted round stopped at the person's limit.
   stoppedAtLimit
   onlyYou {
-    kind
-    text
-    url
+    ...PullRequestOnlyYouFields
   }
   change {
-    summary
-    files
-    added
-    removed
+    ...PullRequestChangeFields
   }
   walkthrough {
-    questions
-    answered
-    passedAt
-    readers
-    shared
+    ...PullRequestWalkthroughCardFields
   }
+  # Newest first.
   rounds {
-    n
-    # A round: what one answer to the maintainers takes.
-    state
-    openedAt
-    asked {
-      ...PullRequestRoundAskFields
-    }
-    did
-    commits
-    replies {
-      id
-      to
-      text
-      leftOut
-    }
-    sentAt
-    since {
-      ...PullRequestRoundAskFields
-    }
-    # Why the person marked a round as not needed.
-    notNeeded
-    # Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more").
-    closedBy
-    prompt
+    ...PullRequestRoundFields
   }
+  # Words that ask for nothing from before any round was sent, oldest first.
   since {
     ...PullRequestRoundAskFields
   }
   checks {
-    pass
-    agentCanFix
-    needsYou
-    notYours
-    rows {
-      name
-      # Who can act on a check that does not pass.
-      class
-      reason
-      url
-    }
+    ...PullRequestChecksFields
   }
+  # The repository's rules for pull requests, as text.
   rules
+  # The lesson's own questions can be offered.
   lessonToAsk
   # What became of a pull request, as one line under the box.
   outcome
+  # A Learn fix's ways on; null for Contribute and before the pull request is sent.
   waysOn {
-    lessonQuestions
-    lessonIssues
-    course
+    ...PullRequestWaysOnFields
   }
+  # Null when no agent works.
   progress {
-    steps
-    step
-    startedAt
-    spentUsd
-    limitUsd
-    decidingUsd
-    decidingLimitUsd
-    decidingStopsAt
-    stopsAt
-    model
-    effort
-    doing {
-      text
-      at
-    }
-    plan
-    lastCallAt
-    holdsUntil
-    events {
-      kind
-      at
-    }
+    ...PullRequestProgressFields
   }
 }
 
@@ -146,32 +230,47 @@ query PullRequestPage($ref: PullRequestRef!) {
   }
 }
 
+# One file of the change, for Approve's list.
+fragment PullRequestFileFields on PullRequestFile {
+  path
+  added
+  removed
+}
+
+# What Approve needs before the press.
+fragment PullRequestApprovalFields on PullRequestApproval {
+  title
+  description
+  # What GitRanks adds under the description.
+  footer
+  # A prefix the project wants the title to start with.
+  titlePrefix
+  signOffNeeded
+  # The person's settings give the sign-off.
+  signOffOn
+  # GitHub's permission to open pull requests is there.
+  githubAllowed
+  # Learn: the walkthrough is passed; null for Contribute.
+  walkthroughPassed
+  # The lesson whose questions are offered after sending.
+  lessonLater {
+    ...IssueLessonFields
+  }
+  change {
+    ...PullRequestChangeFields
+  }
+  # The change file by file, the first 300 at most.
+  files {
+    ...PullRequestFileFields
+  }
+  # How many files the change has, listed or not.
+  filesTotal
+}
+
 # What Approve needs; null when the fix is not theirs or does not wait for its approval.
 query PullRequestApproval($ref: PullRequestRef!) {
   pullRequestApproval(ref: $ref) {
-    title
-    description
-    footer
-    titlePrefix
-    signOffNeeded
-    signOffOn
-    githubAllowed
-    walkthroughPassed
-    lessonLater {
-      ...IssueLessonFields
-    }
-    change {
-      summary
-      files
-      added
-      removed
-    }
-    files {
-      path
-      added
-      removed
-    }
-    filesTotal
+    ...PullRequestApprovalFields
   }
 }
 
@@ -208,14 +307,21 @@ fragment PullRequestListRowFields on PullRequestListRow {
   box
   round
   mark
+  # A stopped row ended at the person's limit, not by a maintainer's stop.
   stoppedAtLimit
+  # The agent's name.
   agent
+  # What a hosted run cost so far.
   costUsd
   lesson {
     ...IssueLessonFields
   }
+  # The fix's public page was removed.
   pageRemoved
+  # When it came to where it stands.
   since
+  # The row's page: the issue's, or an earlier attempt's when a later fix of the same issue exists; null when the
+  # repository's name is not known (no page then).
   path
 }
 
@@ -225,9 +331,12 @@ query PullRequestList($after: String) {
     rows {
       ...PullRequestListRowFields
     }
+    # Open now.
     open
+    # Open at a time.
     limit
     atLimit
+    # The cursor of 20 more of "Ended".
     more
   }
 }
@@ -239,14 +348,19 @@ query PullRequestListMerged {
     rows {
       ...PullRequestListRowFields
     }
+    # Open now.
     open
+    # Open at a time.
     limit
     atLimit
+    # The cursor of 20 more of "Ended".
     more
     merged {
+      # The newest one by its merge time (its row's `since`); null when none is merged.
       newest {
         ...PullRequestListRowFields
       }
+      # Whether the newest one's public page shows now.
       newestPublicPage
     }
   }

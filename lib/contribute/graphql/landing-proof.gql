@@ -1,26 +1,36 @@
+# A pull request that has a public page, as the landing reads it.
+fragment LandingProofPrFields on ContributeMergedPr {
+  nameWithOwner
+  number
+  url
+  title
+  openedAt
+  # Null for an open one.
+  mergedAt
+  # The sender's GitHub login; null when not known (the by-line then names the agent alone).
+  contributorLogin
+  # The agent as the footer names it: "Claude Code", "GitRanks' hosted agent", "an AI agent".
+  agent
+  issue {
+    number
+    url
+    # The issue's title as it was taken; null when not known (the card leaves it out).
+    title
+    # The kind triage gave it; null when it gave none.
+    kind
+    language
+  }
+  change {
+    files
+    added
+    removed
+  }
+}
+
 # The newest pull requests with a public page that a person reviewed, newest merge first; with none merged, the newest
 # open one (`open: true`). The same for everyone, so it is asked with no viewer.
 query ContributeNewestMerged {
   contributeNewestMerged(open: true) {
-    nameWithOwner
-    number
-    url
-    title
-    openedAt
-    mergedAt
-    contributorLogin
-    agent
-    issue {
-      number
-      url
-      title
-      kind
-      language
-    }
-    change {
-      files
-      added
-      removed
-    }
+    ...LandingProofPrFields
   }
 }

@@ -29,7 +29,7 @@ import {
   walkthroughNoLesson,
   walkthroughQuestions,
 } from '@/lib/learn/__fixtures__/walkthrough';
-import type { LessonRun } from '@/lib/learn/learn.types';
+import type { LessonRunFieldsFragment } from '@/lib/learn/graphql/lesson-run.generated';
 import { LEARN_ISSUES_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { pullRequestPath } from '@/lib/workspace/paths';
@@ -89,7 +89,7 @@ const fixerCrumbs = [
 ];
 
 /** The fixer's own run, before the pull request opens. */
-const Fixer = ({ run }: { run: LessonRun }) => (
+const Fixer = ({ run }: { run: LessonRunFieldsFragment }) => (
   <FixerWalkthroughPlayer
     attemptId="A_1"
     crumbs={fixerCrumbs}

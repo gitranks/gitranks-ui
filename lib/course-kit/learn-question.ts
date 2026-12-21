@@ -1,21 +1,11 @@
 import { nonBlankText, recordOrEmpty } from '@/lib/parse/unknown';
+import type { LearnQuestionType } from '@/types/generated/graphql';
 
 /**
  * A question of a lesson, the review or the check, and everything about it that needs no screen: what its content
  * holds, whether it carries its key, the verdict on a pick, the keys that answer it and the words around it. The same
  * rules for all six kinds, so every place that asks behaves the same.
  */
-
-/** The six kinds of question, as the API names them. */
-export const LEARN_QUESTION_TYPES = [
-  'PICK_ONE',
-  'PICK_ALL',
-  'PREDICT_OUTPUT',
-  'PICK_LINE',
-  'PUT_IN_ORDER',
-  'MYTH_OR_FACT',
-] as const;
-export type LearnQuestionType = (typeof LEARN_QUESTION_TYPES)[number];
 
 /** One language's version of the code a question shows. */
 export type LearnCode = { language: string; code: string };

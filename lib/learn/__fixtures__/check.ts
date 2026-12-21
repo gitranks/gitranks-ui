@@ -1,8 +1,10 @@
-import type { CheckSide, LearnCheckGroup, LearnCheckOutcome } from '../check';
+import type { CheckSide } from '../check';
+import type { LearnCheckGroupFieldsFragment } from '../graphql/check.generated';
 import type { LearnCourseMineFieldsFragment } from '../graphql/lesson-page.generated';
 import { algorithmsCourse } from './course';
 import { hasDuplicateCodes } from './player';
 import { checkQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
+import type { LearnCheckOutcome } from '@/types/generated/graphql';
 
 /*
  * The check's fixtures, as the design catalogue draws them: the algorithms course's run of nine questions, and its
@@ -26,7 +28,7 @@ export const checkRunOf = (answered: number): CheckSide => ({
 });
 
 /** A result from each group's outcome: a right answer proposes the whole group, nothing learned yet. */
-export const checkResultOf = (outcomes: readonly LearnCheckOutcome[]): LearnCheckGroup[] =>
+export const checkResultOf = (outcomes: readonly LearnCheckOutcome[]): LearnCheckGroupFieldsFragment[] =>
   algorithmsCourse.groups.map((group, at) => ({
     group: { slug: group.slug, title: group.name },
     outcome: outcomes[at] ?? 'NOT_ANSWERED',
@@ -55,7 +57,7 @@ export const checkResultAll = checkResultOf([R, R, R, R, R, R, R, R, R]);
 export const checkResultStopped = checkResultOf([R, W, D]);
 
 /** A run that ended, as its route answers it: the result, no questions. */
-export const checkEnded = (result: LearnCheckGroup[] = checkResult): CheckSide => ({
+export const checkEnded = (result: LearnCheckGroupFieldsFragment[] = checkResult): CheckSide => ({
   id: 'run-1',
   course,
   questions: [],

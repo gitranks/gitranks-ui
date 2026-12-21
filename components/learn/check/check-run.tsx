@@ -8,8 +8,9 @@ import { useQuestionRun } from '@/components/course-kit/player/use-question-run'
 import { type LearnAnswer, useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { Button } from '@/components/ui/button';
 import { runWordsOf } from '@/lib/course-kit/player';
-import type { CheckQuestionShown, CheckSide, LearnCheckGroup } from '@/lib/learn/check';
+import type { CheckQuestionShown, CheckSide } from '@/lib/learn/check';
 import { answerLearnCheckAction, stopLearnCheckAction } from '@/lib/learn/check.actions';
+import type { LearnCheckFieldsFragment } from '@/lib/learn/graphql/check.generated';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 
@@ -27,7 +28,7 @@ export function CheckRun({
 }: {
   course: LearnLessonLinkFieldsFragment;
   check: CheckSide;
-  onResult: (check: { id: string; result: LearnCheckGroup[] | null }) => void;
+  onResult: (check: Pick<LearnCheckFieldsFragment, 'id' | 'result'>) => void;
   onReload: () => void;
   onWithdrawn: () => void;
 }) {

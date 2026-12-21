@@ -12,7 +12,7 @@ vi.mock('@/lib/course-kit/highlight', () => ({ highlightCodes }));
 
 const { loadLearnReviewSide } = await import('./review.data');
 const { LearnCourseNextDocument, LearnHomeNextDocument, LearnReviewDocument, LearnSetupMainLanguageDocument } =
-  await import('./review.documents');
+  await import('./graphql/review.generated');
 const { reviewItem } = await import('./__fixtures__/review');
 
 const { highlighted: _, ...item } = reviewItem('r1');

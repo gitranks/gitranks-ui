@@ -35,11 +35,11 @@ import {
   knownCountsOf,
   knownGroupsOfCourse,
   knownGroupsOfResult,
-  type LearnCheckGroup,
   sheetActionsOf,
   startOf,
   tickedFirstOf,
 } from '@/lib/learn/check';
+import type { LearnCheckGroupFieldsFragment } from '@/lib/learn/graphql/check.generated';
 
 const CHECK_COURSE = { slug: algorithmsCourse.slug, title: algorithmsCourse.name };
 
@@ -89,7 +89,7 @@ function Sheet({
   untick = [],
   open,
 }: {
-  result: LearnCheckGroup[];
+  result: LearnCheckGroupFieldsFragment[];
   tick?: readonly string[];
   untick?: readonly string[];
   open?: string;

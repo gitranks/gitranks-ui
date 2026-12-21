@@ -1,8 +1,9 @@
 import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
+import type { LearnReviewItemFieldsFragment } from './graphql/review.generated';
 import type { LessonAnswerInput } from './lesson-answer-input';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
-import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import type { LearnReviewChange } from '@/types/generated/graphql';
 
 /*
  * The daily review: the lessons that are due, one question each, no lesson text and the lesson's name hidden
@@ -10,33 +11,11 @@ import type { LearnQuestion } from '@/lib/course-kit/learn-question';
  * the page, the specs and the catalogue read the same words.
  */
 
-/** One lesson of today's set: an opaque id, its course, and its question without the key. */
-export type LearnReviewItem = { id: string; course: LearnLessonLinkFieldsFragment; question: LearnQuestion };
-
-/** Today's set: ten lessons at most, how many more wait, and with nothing due when the next review is. */
-export type LearnReview = {
-  items: LearnReviewItem[];
-  more: number;
-  nextReviewAt: string | null;
-  nextReviewLessons: number;
-};
-
-/** What an answer changed: Practised now, Mastered now, or back tomorrow at the same depth. */
-export type LearnReviewChange = 'PRACTISED' | 'MASTERED' | 'BACK_TOMORROW';
-
-/** The API's verdict on a review's answer: the question with its key, the lesson it was, and what changed. */
-export type LearnReviewAnswered = {
-  right: boolean;
-  question: LearnQuestion;
-  lesson: LearnLessonLinkFieldsFragment;
-  change: LearnReviewChange;
-};
-
 /** Where to go once the review is done: the next lesson to learn, or the next course to start. */
 export type ReviewNext = { kind: 'lesson' | 'course'; link: LearnLessonLinkFieldsFragment };
 
 /** An item as the page draws it: with its code highlighted on the server. */
-export type ReviewItemShown = LearnReviewItem & { highlighted: HighlightedCode[] };
+export type ReviewItemShown = LearnReviewItemFieldsFragment & { highlighted: HighlightedCode[] };
 
 /** The signed-in person's review as their route answers it. */
 export type ReviewSide = {

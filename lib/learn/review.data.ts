@@ -1,7 +1,7 @@
 import 'server-only';
 
+import { LearnCourseNextDocument, LearnHomeNextDocument, LearnReviewDocument } from './graphql/review.generated';
 import type { ReviewNext, ReviewSide } from './review';
-import { LearnCourseNextDocument, LearnHomeNextDocument, LearnReviewDocument } from './review.documents';
 import { isContentSlug } from './route-parsers';
 import { loadLearnMainLanguage } from './setup.data';
 import { plainCodeOf } from '@/lib/course-kit/code-tokens';
@@ -56,7 +56,7 @@ export async function loadLearnReviewSide(githubLogin: string, course: string | 
   return {
     items,
     more: review.more,
-    nextReviewAt: review.nextReviewAt,
+    nextReviewAt: review.nextReviewAt ?? null,
     nextReviewLessons: review.nextReviewLessons,
     next,
     mainLanguage,

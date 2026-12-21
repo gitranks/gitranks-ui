@@ -7,9 +7,9 @@ import { Diagram } from './diagram';
 import { RichText } from './rich-text';
 import { SequenceDiagram } from './sequence-diagram';
 import { Counts, LINE_CLASSES } from '@/components/shared/diff-lines';
-import type { LessonBlock as Block, LessonDiffLineKind } from '@/lib/course-kit/blocks/block.types';
 import type { PatchLineKind } from '@/lib/text/patch';
 import { cn } from '@/lib/utils';
+import type { LessonBlock as Block, LessonDiffLineKind } from '@/types/generated/graphql';
 
 const DIFF_KINDS: Record<LessonDiffLineKind, PatchLineKind> = { HUNK: 'hunk', CTX: 'context', ADD: 'add', DEL: 'del' };
 
@@ -49,7 +49,7 @@ function DiffBlock({ block }: { block: Block }) {
 }
 
 /** A drawn block (a diagram, a before-and-after, a table) in a figure, its caption under it. */
-function Figure({ kind, caption, children }: { kind: string; caption: string | null; children: ReactNode }) {
+function Figure({ kind, caption, children }: { kind: string; caption?: string | null; children: ReactNode }) {
   return (
     <figure className="m-0 flex min-w-0 flex-col gap-2.5 rounded-lg border bg-muted/40 p-4" data-block={kind}>
       {children}

@@ -6,7 +6,6 @@ import { LessonBlock } from '@/components/course-kit/blocks/lesson-block';
 import type { PlayerCrumb } from '@/components/course-kit/player/player-strip';
 import { Button } from '@/components/ui/button';
 import { OpensGitHub, OpensNewTab } from '@/components/workspace/page-link';
-import type { LessonBlock as Block } from '@/lib/course-kit/blocks/block.types';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { hasLearnView, type LearnFixPage } from '@/lib/learn/fix-page';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
@@ -14,6 +13,7 @@ import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { questionsWordsOf } from '@/lib/learn/walkthrough-answers';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import type { LessonBlock as Block } from '@/types/generated/graphql';
 
 /*
  * The pieces every page of a fix's walkthrough draws the same: the line of facts and the title, one part of the

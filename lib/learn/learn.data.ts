@@ -2,8 +2,11 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { LearnAttemptLessonDocument, LearnSideDocument } from './learn.documents';
-import type { LearnAttemptLesson } from './learn.types';
+import {
+  LearnAttemptLessonDocument,
+  type LearnAttemptLessonFieldsFragment,
+  LearnSideDocument,
+} from './graphql/lesson-run.generated';
 import type { LearnSetupRead } from './setup';
 import { loadLearnSetup as loadSetupOf } from './setup.data';
 import { viewerLogin } from '@/lib/auth/viewer';
@@ -40,7 +43,7 @@ export const loadUsesLearnSide = cache(async (): Promise<boolean> => {
  * attempt, signed out, or Learn not open to them), which the page answers with a 404. An outage throws
  * `ContributeUnavailableError`. Read once per request.
  */
-export const loadAttemptLesson = cache(async (attemptId: string): Promise<LearnAttemptLesson | null> => {
+export const loadAttemptLesson = cache(async (attemptId: string): Promise<LearnAttemptLessonFieldsFragment | null> => {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return null;
   try {
@@ -49,7 +52,7 @@ export const loadAttemptLesson = cache(async (attemptId: string): Promise<LearnA
       { attemptId },
       { source: 'ssr', githubLogin },
     );
-    return learnAttemptLesson;
+    return learnAttemptLesson ?? null;
   } catch (failure) {
     const { error } = contributeErrorOf(failure);
     if (error === 'NOT_FOUND' || error === 'SIGNED_OUT' || error === 'INVALID' || error === 'NOT_AVAILABLE_YET') {

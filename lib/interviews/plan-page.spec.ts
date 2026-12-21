@@ -41,17 +41,17 @@ describe('a plan as the site reads it', () => {
     ]);
   });
 
-  it('keeps an item of no lessons or no steps', () => {
-    expect(itemsOf({ ...lessons, lessons: 0 }, { ...project, steps: 0 })).toHaveLength(2);
+  it('keeps an item whose number or first lesson did not come, with no number and no link', () => {
+    expect(itemsOf({ ...lessons, lessons: null, first: null }, { ...project, steps: null })).toEqual([
+      { ...graphs, lessons: 0, first: null },
+      { type: 'project', key: project.key, project: project.project, steps: 0 },
+    ]);
   });
 
   it.each([
     ['lessons with no course', { ...lessons, course: null }],
     ['lessons with no group', { ...lessons, group: null }],
-    ['lessons with no number', { ...lessons, lessons: null }],
-    ['lessons with no first lesson', { ...lessons, first: null }],
     ['a project with no name', { ...project, project: null }],
-    ['a project with no number of steps', { ...project, steps: null }],
   ])('leaves out %s, and keeps the others', (_name, broken) => {
     expect(itemsOf(broken, lessons)).toEqual([graphs]);
   });

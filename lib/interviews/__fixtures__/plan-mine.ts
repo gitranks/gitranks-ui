@@ -12,7 +12,7 @@ const itemOf = (key: string, done: number): InterviewItemMineFieldsFragment => {
   const item = northwindSeniorPlan.rounds.flatMap((round) => round.items).find((one) => one.key === key);
   if (item?.type !== 'lessons') throw new Error(`no lessons item ${key}`);
   const slugs = [
-    item.first,
+    item.first ?? `${item.group.slug}-1`,
     ...Array.from({ length: item.lessons - 1 }, (_, index) => `${item.group.slug}-${index + 2}`),
   ];
   return {

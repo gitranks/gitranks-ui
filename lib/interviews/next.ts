@@ -7,7 +7,6 @@ import type {
 } from './graphql/mine.generated';
 import {
   interviewCompanyPath,
-  interviewLessonPath,
   interviewPlanPath,
   interviewProjectPath,
   interviewRoundPath,
@@ -19,6 +18,7 @@ import {
   countWordsOf,
   itemsMineOf,
   lessonItemsMineOf,
+  planLessonHrefOf,
   roundLessonsOf,
   roundMineOf,
   roundSizeWordsOf,
@@ -113,10 +113,6 @@ export const NEXT_FINISHED_NOTE =
 /** The round that holds a part, by the part's key; null when no round does. */
 export const roundOfPart = (plan: Pick<InterviewPlanPage, 'rounds'>, key: string): InterviewRound | null =>
   plan.rounds.find((round) => round.items.some((item) => item.key === key)) ?? null;
-
-/** A lesson of a part, opened inside the plan. */
-const lessonHref = (plan: InterviewPlanPage, lesson: string) =>
-  interviewLessonPath(lesson, plan.company.slug, plan.slug);
 
 /** "Round 3 of 5", "Round 2", as the line's caption and the head say a round. */
 const roundOfWords = (number: number, count: number) => (count > 0 ? `Round ${number} of ${count}` : `Round ${number}`);
@@ -274,7 +270,7 @@ function panelOf(plan: InterviewPlanPage, mine: InterviewPlanMineFieldsFragment,
         name: item.group.name,
         words: partWordsOf(item.lessons, own),
         done,
-        href: lessonHref(plan, (!done && own?.next) || item.first),
+        href: planLessonHrefOf(plan, (!done && own?.next) || item.first),
       },
     ];
   });

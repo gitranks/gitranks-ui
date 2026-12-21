@@ -6,7 +6,7 @@ import type {
   InterviewPlanCardFieldsFragment,
   InterviewSourceFieldsFragment,
 } from './graphql/public.generated';
-import { interviewLessonPath, interviewProjectPath, isProjectKey } from './paths';
+import { interviewLessonPath, interviewPlanPath, interviewProjectPath, isProjectKey } from './paths';
 import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
 import { hereOf } from './round-line';
 import { dayWordsOf, processFactWordsOf } from './sources';
@@ -325,11 +325,15 @@ export type BoxNext = {
   lessons: number;
 };
 
+/** Where a lesson of the plan opens: inside the plan; the plan's page when the lesson is not known. */
+export const planLessonHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, lesson: string | null): Route =>
+  lesson ? interviewLessonPath(lesson, plan.company.slug, plan.slug) : interviewPlanPath(plan.company.slug, plan.slug);
+
 /** Where the next thing opens: its lesson inside the plan, or a project's page in Build. */
 export const boxNextHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, next: BoxNext): Route =>
   next.item.type === 'project'
     ? interviewProjectPath(next.item.project.slug)
-    : interviewLessonPath(next.lesson ?? next.item.first, plan.company.slug, plan.slug);
+    : planLessonHrefOf(plan, next.lesson ?? next.item.first);
 
 /**
  * The box's state. `visitor`: no session (sign in to start). `start`: signed in, the plan not started or stopped

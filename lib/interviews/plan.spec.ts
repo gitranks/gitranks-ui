@@ -25,6 +25,7 @@ import {
   minutesWordsOf,
   planBoxOf,
   planFactsOf,
+  planLessonHrefOf,
   planNoticeOf,
   planSizeWordsOf,
   roundCountWordsOf,
@@ -241,6 +242,13 @@ describe("the plan's head", () => {
 });
 
 describe('the box "what to do now"', () => {
+  it('opens the lesson inside the plan, and the plan itself when the lesson is not known', () => {
+    expect(planLessonHrefOf(senior, 'graphs-1')).toBe(
+      '/learn/lessons/graphs-1?plan=northwind/senior-software-engineer',
+    );
+    expect(planLessonHrefOf(senior, null)).toBe('/interviews/northwind/senior-software-engineer');
+  });
+
   it('asks a visitor to sign in, and a session with no read to start', () => {
     expect(planBoxOf(senior, null, { session: false })).toEqual({ kind: 'visitor' });
     expect(planBoxOf(senior, seniorInProgress, { session: false })).toEqual({ kind: 'visitor' });

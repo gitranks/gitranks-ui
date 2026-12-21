@@ -22,7 +22,7 @@ const itemMine = (item: InterviewItem, done: number): InterviewItemMineFieldsFra
   // A project is built or not: one of the person's builds of it is Built.
   if (item.type !== 'lessons') return { key: item.key, done: Math.min(done, 1), of: 1, next: null, lessons: [] };
   const slugs = [
-    item.first,
+    item.first ?? `${item.group.slug}-1`,
     ...Array.from({ length: item.lessons - 1 }, (_, index) => `${item.group.slug}-${index + 2}`),
   ];
   return {

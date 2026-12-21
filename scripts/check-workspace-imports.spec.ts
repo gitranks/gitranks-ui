@@ -263,7 +263,9 @@ describe('the workspace import rule', () => {
       expect(crosses(page, 'components/build/doors/issue-build-line')).toBe(true);
     }
     expect(crosses('app/(build)/build/page.tsx', 'components/build/doors/door-marks')).toBe(false);
-    expect(crosses('components/build/project-card.tsx', 'components/build/doors/door-marks')).toBe(false);
+    // The header and the front page draw some of Build's components, so these fetch no door either.
+    expect(crosses('components/build/build-viewer.ts', 'components/build/doors/door-marks')).toBe(true);
+    expect(crosses('app/page.tsx', 'components/build/doors')).toBe(true);
     expect(crosses('components/build/doors/course-build-line.tsx', 'lib/build/paths')).toBe(false);
     expect(crosses('app/(learn)/learn/components/course-with-build.tsx', 'components/build/doors-gate')).toBe(false);
     expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors-gate')).toBe(true);

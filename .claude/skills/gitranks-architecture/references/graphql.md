@@ -1,0 +1,51 @@
+# GraphQL operations and their types
+
+An operation is a `.gql` file, checked against the committed schema (`types/generated/schema.graphql`) and typed from it by `pnpm codegen`. No document and no API type is written by hand. `node scripts/check-graphql.mjs` (in `pnpm lint`) holds that; files that predate it are on `scripts/graphql-documents-ratchet.json`, which only shrinks.
+
+## Where things are
+
+| `.gql` files | Generated into |
+| --- | --- |
+| `lib/<domain>/graphql/<name>.gql`: every new operation | `lib/<domain>/graphql/<name>.generated.ts`, beside it |
+| `graphql/**/*.gql`: rankings, profile, repository and badge operations | `types/generated/graphql.ts`, which also holds every schema type and enum |
+
+- For an operation `UnsungHeroCurrent` the generated file exports `UnsungHeroCurrentDocument`, `UnsungHeroCurrentQuery` and `UnsungHeroCurrentQueryVariables`; for a fragment `HeroUsageFacts`, `HeroUsageFactsFragment`.
+- Generated files are committed and never edited. Biome, the line limit and the unused-export check skip them; knip still fails on a generated file nothing imports.
+- A fragment has one home: the domain that owns its type. Another domain spreads it by name, with no import; its type is exported only from its home. Fragments do not cross between `lib/` and the top-level `graphql/`: declare the fields again in a fragment of the domain.
+- A fragment lives in a file whose types code imports, or beside an operation that spreads it. A file holding only a fragment nobody imports is an unused file to knip.
+- Operation and fragment names are unique across the repository.
+- Enums come from `@/types/generated/graphql` (`PackageRegistry`, `UnsungHeroDownloadsPer`): a const object and a string union, so `'NPM'` is assignable.
+- `DateTime` is `string`. A `JSON` field is `unknown`: it gets one parser, `lib/<domain>/<name>.parse.ts`, built on `lib/parse/unknown.ts`. The parser's return type is the one hand-written type for API data allowed.
+- Types a `lib` function computes for a component (view models such as `UnsungHero`) are not API types and stay hand-written.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm codegen` | writes both outputs from the committed schema; an operation the schema refuses fails it |
+| `node scripts/check-graphql.mjs` | the three rules at the top of the script; writes nothing |
+| `node scripts/check-graphql.mjs --list` | the files that build documents by hand today |
+| `pnpm check:graphql` | the same check, then the spec that validates what the listed files build against the schema |
+
+A field the schema does not have cannot be read yet. The snapshot is refreshed outside this repo; do not add a field to it by hand, and do not go back to a hand-written document for it.
+
+## Converting a domain
+
+The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-hero-read.ts` and `lib/unsung-hero/hero-usage.ts`. Convert a fragment's home before the domains that borrow it. A file over 500 lines cannot grow: split it first, in its own PR.
+
+1. Take the domain's files from `--list`. Check who imports each one: `git grep -n "<name>.documents"`, specs, fixtures and `design/` included.
+2. Write each operation in `lib/<domain>/graphql/<name>.gql`, one file per screen or flow. Keep the operation's name, variables, defaults and selection exactly as they are: a conversion changes no request. Group the comments with the operation (`#`).
+3. Turn each field list held in a string constant (`const ISSUE = '…'`) into a fragment on its schema type, spread where the constant was interpolated. One constant used on two schema types becomes two fragments.
+4. Run `pnpm codegen`. Compare the old and new documents: with fragments inlined, the selections must match. A fragment changes the text sent and nothing else.
+5. Point the callers at the generated file: `import { XDocument, type XQuery } from './graphql/<name>.generated'`. Name a nested type from the operation, `NonNullable<XQuery['field']>`, or give it a fragment and use the fragment's type.
+6. Delete the hand-written API types and run `pnpm types`. Follow the errors:
+   - A field the schema allows to be null is typed `field?: T | null`. Handle the null; never cast it away and never keep the hand type to hide it.
+   - A hand type that says `string` where the schema has an enum: use the enum, in the other hand types that feed the same function too.
+   - A hand type more than one unconverted file uses becomes an alias of a generated type (`export type ApiHeroUsageFacts = Partial<HeroUsageFactsFragment>`) until they convert.
+   - `Record<string, never>` variables: call `graphqlDirect(XDocument)` with none.
+7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A fixture that no longer fits held a shape the API does not answer: fix the fixture.
+8. Delete the `*.documents.ts` file (or the document in a `*.data.ts`) and the API types file, and remove their entries from `scripts/graphql-documents-ratchet.json`. A file on the knip or line list leaves it in the same PR when it no longer applies.
+9. Specs that mock or import the old documents file name the generated one. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text.
+10. Run `pnpm lint`, `pnpm types` and `pnpm test`. Commit the `.gql` files, the generated files and the shorter list together.
+
+When the list is empty, delete it, its spec (`scripts/check-graphql-documents.spec.ts`) and the `check:graphql` line that runs it.

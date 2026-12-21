@@ -30,6 +30,6 @@ Where new code goes, what each layer may import, and how big a file may grow: th
 
 - `app/` holds routes; `app/**/components` is private to its route. `components/ui` holds primitives, `components/shared` composites used by more than one domain, `components/<domain>` one domain's components. `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic; the other `lib/` folders are shared infrastructure and import no domain. `utils/` holds pure, domain-free formatters; `types/` generated and ambient types only.
 - A folder imports only from its own layer or a lower one: `app/`, `design/`, `proxy.ts` (4) → `components/` (3) → `lib/`, `badge/`, `graphql/`, `auth.ts`, `auth.config.ts` (2) → `utils/` (1) → `types/` (0).
-- No source file over 500 lines (`scripts/check-max-lines.mjs`); no unused file, export or dependency (`scripts/check-knip.mjs`). Both run in `pnpm lint`; files over the limit today are on a shrink-only list.
+- No source file over 500 lines (`scripts/check-max-lines.mjs`); no unused file, export or dependency (`scripts/check-knip.mjs`); no import against the layers and no import cycle (`scripts/check-deps.mjs`). All run in `pnpm lint`; files over the limit today are on a shrink-only list.
 - A new guard takes its file list from `git ls-files`, never from walking the folder tree.
 - Code that predates these rules moves in its own PRs, never inside a logic change.

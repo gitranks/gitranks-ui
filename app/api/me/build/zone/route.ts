@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { buildZoneOf } from '@/lib/build/zone';
 import { loadBuildTimeZone } from '@/lib/build/zone.data';
 
@@ -10,7 +10,7 @@ import { loadBuildTimeZone } from '@/lib/build/zone.data';
  * page then writes dates in the browser's zone. Never kept: a save changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   if (!viewer) return buildReadResponse('zone', null);
   const saved = await loadBuildTimeZone(viewer);
   return buildReadResponse('zone', saved ? buildZoneOf(saved.timeZone) : null);

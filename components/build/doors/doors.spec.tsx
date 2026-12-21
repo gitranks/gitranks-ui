@@ -194,10 +194,11 @@ describe("the doors' gate, the one part Learn's and Contribute's pages import", 
     vi.unstubAllGlobals();
   });
 
-  /** Draws, then lets the reads and the fetched code settle. */
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  /** Draws, then lets the reads settle. */
   const draw = async (part: ReactNode) => {
     await act(async () => root.render(part));
-    for (let i = 0; i < 5; i += 1) await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    for (let i = 0; i < 5; i += 1) await settle();
   };
   const page = (
     <>
@@ -230,11 +231,18 @@ describe("the doors' gate, the one part Learn's and Contribute's pages import", 
     const fetch = routes(doorsOne);
     vi.stubGlobal('fetch', fetch);
     await draw(page);
-    expect(container.querySelector('[data-course-build-line]')?.textContent).toBe(
-      'Build it yourself: a key-value database',
+    // The doors' code is imported on demand, which takes as long as it takes: look again until all three are drawn.
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(container.querySelector('[data-course-build-line]')?.textContent).toBe(
+          'Build it yourself: a key-value database',
+        );
+        expect(container.querySelector('[data-further-row="project"]')).not.toBeNull();
+        expect(container.textContent).toContain('New to this?');
+      },
+      { timeout: 10_000 },
     );
-    expect(container.querySelector('[data-further-row="project"]')).not.toBeNull();
-    expect(container.textContent).toContain('New to this?');
     expect(fetch.mock.calls.map(([url]) => url).sort()).toEqual([
       '/api/me/build/doors?course=algorithms',
       '/api/me/build/doors?lesson=find-duplicates',

@@ -1,9 +1,7 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
-import { INTERVIEWS_NO_STORE, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 
 /**
  * Whether GitRanks Interviews is open to the signed-in person (the API's `interviewsOpen`), for what the site draws
@@ -12,7 +10,7 @@ import { INTERVIEWS_NO_STORE, interviewsViewerOf } from '@/lib/interviews/interv
  * may change account.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   const open = viewer ? await interviewsOpenWithin(viewer) : false;
-  return NextResponse.json({ open }, { headers: INTERVIEWS_NO_STORE });
+  return noStoreJson({ open });
 });

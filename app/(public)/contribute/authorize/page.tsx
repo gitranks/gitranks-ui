@@ -6,7 +6,7 @@ import {
   type AuthorizeState,
   authorizeStateFor,
   authorizeWithSetup,
-} from '@/app/contribute/components/authorize-view';
+} from '@/components/contribute/screens/authorize-view';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { loadContributeSetupState } from '@/lib/workspace/contribute.data';

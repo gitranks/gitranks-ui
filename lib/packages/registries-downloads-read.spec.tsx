@@ -11,11 +11,10 @@ import type { PackageFacts } from '@/badge/v3/facts';
 import { NOW, packagePypi } from '@/badge/v3/fixtures';
 import { resolveParams } from '@/badge/v3/params';
 import { firstPage, onePackage } from '@/components/dependents/dependents.fixtures';
-import type { PackagePage } from '@/graphql/package-page';
-import type { RepoPackage } from '@/graphql/repo-packages';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { downloadsUnitOf, REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
 
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({ FollowSlot: () => null }));
@@ -40,7 +39,7 @@ const text = (html: string) =>
 const READ_MONTHLY: readonly RegistryId[] = ['pub', 'nuget', 'rubygems'];
 
 // A pub.dev package with its month's downloads and a downloads rank.
-const pubPackage: PackagePage = {
+const pubPackage: PackagePageFieldsFragment = {
   ...rankedPackage,
   registry: 'PUB',
   name: 'http',
@@ -77,7 +76,7 @@ describe('pub.dev, NuGet and RubyGems with their monthly downloads read', () => 
   });
 
   it("show downloads on a repository's Used by tab when its packages are on pub.dev alone", () => {
-    const pkg: RepoPackage = {
+    const pkg: RepoPackageFieldsFragment = {
       registry: 'PUB',
       name: 'http',
       dependents: 214,

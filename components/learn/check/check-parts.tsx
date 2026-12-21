@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, ChevronDown, Minus } from 'lucide-react';
-import { Checkbox as CheckboxPrimitive } from 'radix-ui';
+import { Check, ChevronDown } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, type Ref, useId } from 'react';
 
 import { checkPlace } from '@/components/learn/player/places';
 import { Button } from '@/components/ui/button';
+import { TriStateCheckbox } from '@/components/ui/checkbox';
 import { Kbd } from '@/components/workspace/kbd';
 import { LiveStatus } from '@/components/workspace/player/live-status';
 import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
@@ -159,33 +159,6 @@ export function CheckQuestionCard({
   );
 }
 
-/** A box that is on, off, or partly on (a group with some of its lessons ticked). */
-function Box({
-  id,
-  box,
-  label,
-  onChange,
-}: {
-  id?: string;
-  box: 'on' | 'off' | 'mixed';
-  label?: string;
-  onChange: () => void;
-}) {
-  return (
-    <CheckboxPrimitive.Root
-      id={id}
-      checked={box === 'on' ? true : box === 'mixed' ? 'indeterminate' : false}
-      onCheckedChange={onChange}
-      aria-label={label}
-      className="peer grid size-5 shrink-0 place-content-center rounded-[4px] border border-input outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground"
-    >
-      <CheckboxPrimitive.Indicator className="grid place-content-center">
-        {box === 'mixed' ? <Minus className="size-3.5" /> : <Check className="size-3.5" />}
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
-  );
-}
-
 /** One lesson of an opened group: its box, or, learned, a check and "Learned". */
 function LessonRow({
   lesson,
@@ -208,7 +181,7 @@ function LessonRow({
   }
   return (
     <li className="flex min-h-11 items-center gap-3 px-3" data-known-lesson={lesson.slug}>
-      <Box id={id} box={ticked ? 'on' : 'off'} onChange={() => onLesson(lesson)} />
+      <TriStateCheckbox id={id} box={ticked ? 'on' : 'off'} onChange={() => onLesson(lesson)} />
       <label htmlFor={id} className={cn('flex-1 cursor-pointer py-2.5', !ticked && 'text-muted-foreground')}>
         {lesson.title}
       </label>
@@ -249,7 +222,7 @@ function GroupRow({
         {box === 'learned' ? (
           <Check className="size-5 shrink-0 text-positive" aria-hidden="true" />
         ) : (
-          <Box box={box} label={`${group.title}: ${words}`} onChange={() => onGroup(group)} />
+          <TriStateCheckbox box={box} label={`${group.title}: ${words}`} onChange={() => onGroup(group)} />
         )}
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-medium">{group.title}</span>

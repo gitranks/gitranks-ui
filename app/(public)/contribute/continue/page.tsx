@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { ContinueScreen } from '@/app/contribute/components/continue-view';
+import { ContinueScreen } from '@/components/contribute/screens/continue-view';
 import { CONTINUE_HEAD } from '@/lib/contribute/continue-page';
 
 export const metadata: Metadata = {

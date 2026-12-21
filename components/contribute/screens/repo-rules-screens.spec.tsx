@@ -19,7 +19,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({}));
 vi.mock('@/components/workspace/open-on-hash', () => ({
   OpenOnHash: ({ id }: { id: string }) => <i data-open-on-hash={id} />,
 }));
-vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({ setMaintainerConfig: vi.fn() }));
+vi.mock('@/lib/contribute/maintainers.actions', () => ({ setMaintainerConfig: vi.fn() }));
 vi.mock('@/lib/workspace/contribute.data', () => ({
   loadContribute: vi.fn(),
   loadIssues: vi.fn(),

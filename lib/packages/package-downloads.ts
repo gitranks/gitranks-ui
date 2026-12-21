@@ -1,5 +1,5 @@
 import { monthBefore, monthLong, monthName, monthOfDay, monthShort } from '@/lib/packages/downloads-month';
-import type { PackageDownloadsFieldsFragment, PackageDownloadsPointFieldsFragment } from '@/types/generated/graphql';
+import type { PackageDownloadsFieldsFragment, PackageDownloadsPointFieldsFragment } from '@/types/generated/operations';
 
 /** "October 2026": the month a history point or a day is in. */
 export const formatMonth = (value: string) => monthLong(monthOfDay(value)) ?? '';

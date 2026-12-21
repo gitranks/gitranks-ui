@@ -30,7 +30,7 @@ function withoutDescriptions(document: DocumentNode): DocumentNode {
 
 const source = readFileSync(process.env.CODEGEN_SCHEMA || SNAPSHOT, 'utf8');
 
-/** What both operation outputs share: how a scalar, an enum and a typed document are written. */
+/** What the TypeScript outputs share: how a scalar, an enum and a typed document are written. */
 const OPERATIONS = {
   documentNodeImport: '@/types/typed-document-node',
   enumsAsConst: true,
@@ -42,10 +42,27 @@ const config: CodegenConfig = {
   // Sorted, as codegen sorts a schema it loads itself, so the outputs do not follow the file's order.
   schema: lexicographicSortSchema(buildASTSchema(withoutDescriptions(parse(source)))),
   generates: {
+    // The schema's types and enums, and no document: a browser module may import an enum's values from here.
     './types/generated/graphql.ts': {
-      documents: ['graphql/**/*.gql'],
-      plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
+      plugins: ['typescript'],
       config: OPERATIONS,
+    },
+    './types/generated/operations.ts': {
+      documents: ['graphql/**/*.gql'],
+      // One file, with the schema's types imported from the file beside it as the `lib/` files import them.
+      preset: {
+        buildGeneratesSection: ({ baseOutputDir, plugins, pluginMap, ...options }) => [
+          {
+            ...options,
+            filename: baseOutputDir,
+            plugins: [{ schemaTypes: {} }, ...plugins],
+            pluginMap: { ...pluginMap, schemaTypes: { plugin: () => "import type * as Types from './graphql';\n" } },
+            config: { ...options.config, namespacedImportName: 'Types' },
+          },
+        ],
+      },
+      plugins: ['typescript-operations', 'typed-document-node'],
+      config: { ...OPERATIONS, useTypeImports: true },
     },
     './lib/': {
       documents: ['lib/**/graphql/*.gql'],

@@ -1,6 +1,6 @@
 import { InsightPostCard } from './insight-post-card';
 import { InsightRepliesList } from './insight-replies-list';
-import type { InsightQuery } from '@/types/generated/graphql';
+import type { InsightQuery } from '@/types/generated/operations';
 
 type InsightDetailContentProps = {
   insight: NonNullable<InsightQuery['insight']>;

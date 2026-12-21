@@ -1,4 +1,4 @@
-import type { GlobalRankByLoginQuery } from '@/types/generated/graphql';
+import type { GlobalRankByLoginQuery } from '@/types/generated/operations';
 import type { RankingType } from '@/types/ranking.types';
 import type { ThemeType } from '@/types/theme.types';
 

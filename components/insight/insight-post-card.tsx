@@ -2,7 +2,7 @@ import { InsightContainer } from './insight-container';
 import { InsightHeader } from './insight-header';
 import InsightText from './insight-text';
 import { Link as CustomLink } from '@/components/link/link';
-import type { InsightQuery, InsightsQuery } from '@/types/generated/graphql';
+import type { InsightQuery, InsightsQuery } from '@/types/generated/operations';
 
 type ListedInsightPost = InsightsQuery['insights'][number];
 type DetailInsightPost = NonNullable<InsightQuery['insight']>;

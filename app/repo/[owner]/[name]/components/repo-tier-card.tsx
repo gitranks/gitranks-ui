@@ -10,7 +10,7 @@ import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
-import type { PageRepoQuery, RepoRankTiersQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery, RepoRankTiersQuery } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
 import { getRankingPageOf, getRepoRankingPath } from '@/utils/repo-paths';
 

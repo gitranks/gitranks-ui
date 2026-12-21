@@ -1,6 +1,6 @@
 import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
 import type { SummaryPart } from '@/lib/text/summary-part';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 import { getRepoLanguageRankingPath, getRepoOwnerPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = NonNullable<PageRepoQuery['repo']>;

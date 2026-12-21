@@ -1,7 +1,7 @@
 import type { LoadContributorsPage } from '@/components/pulse/pulse-contributors-table.state';
 import type { LoadPulseSeries } from '@/components/pulse/pulse-series-provider';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
-import { OrgPulseContributorsDocument, OrgPulseSeriesDocument } from '@/types/generated/graphql';
+import { OrgPulseContributorsDocument, OrgPulseSeriesDocument } from '@/types/generated/operations';
 
 /** The organization's series and contributor pages, read through the GraphQL proxy. */
 export function orgPulseLoaders(login: string) {

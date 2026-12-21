@@ -8,7 +8,7 @@ import { GithubAvatar } from '@/components/shared/github-avatar';
 import { ALL_REPOS_LINK, REPO_LANGUAGES_LINK } from '@/components/shared/repo-ranking-header';
 import { StarCount } from '@/components/star-count/star-count';
 import { cn } from '@/lib/utils';
-import type { RepoRankingsQuery } from '@/types/generated/graphql';
+import type { RepoRankingsQuery } from '@/types/generated/operations';
 import { formatFull } from '@/utils/format-compact';
 import { getRepoPath } from '@/utils/repo-paths';
 

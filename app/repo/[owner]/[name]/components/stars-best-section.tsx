@@ -21,7 +21,7 @@ import { tierLabel, tierStrongTextClass, tierTextClass } from '@/components/tier
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 
 type StarsBest = NonNullable<NonNullable<PageRepoQuery['repo']>['starsBest']>;
 type Stargazer = StarsBest['top'][number];

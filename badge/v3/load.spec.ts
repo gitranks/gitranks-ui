@@ -4,13 +4,8 @@ import { toOrgFacts } from './load-org';
 import { toRankGoal } from './load-parts';
 import { toRepoFacts } from './load-repo';
 import { toUserFacts } from './load-user';
-import {
-  type BadgeOrgQuery,
-  type BadgeRepoQuery,
-  type BadgeUserQuery,
-  RankGoalScope,
-  RankGoalUnit,
-} from '@/types/generated/graphql';
+import { RankGoalScope, RankGoalUnit } from '@/types/generated/graphql';
+import type { BadgeOrgQuery, BadgeRepoQuery, BadgeUserQuery } from '@/types/generated/operations';
 
 // The mappers are pure; the client is never called here.
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect: vi.fn() }));

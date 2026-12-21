@@ -4,7 +4,7 @@ import { toUserCardFacts } from './card-facts';
 import type { TierTable, UserFacts, UserRanks, UserTierLists } from './facts';
 import { keepFor, scoreRecord, toRankGoal, toWalls } from './load-parts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { BadgeUserCardDocument, BadgeUserDocument, type BadgeUserQuery } from '@/types/generated/graphql';
+import { BadgeUserCardDocument, BadgeUserDocument, type BadgeUserQuery } from '@/types/generated/operations';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
 const NO_RANKS: UserRanks = {

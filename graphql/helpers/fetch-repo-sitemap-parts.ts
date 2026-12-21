@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { RepoSitemapPartsDocument, ReposForSitemapDocument } from '@/types/generated/graphql';
+import { RepoSitemapPartsDocument, ReposForSitemapDocument } from '@/types/generated/operations';
 
 /** How many repository sitemaps the index lists; 0 for minutes when the count cannot be read, so the index still answers. */
 export const fetchRepoSitemapParts = async () => {

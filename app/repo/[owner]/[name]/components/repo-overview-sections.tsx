@@ -10,7 +10,7 @@ import { WhoBuildsItCard } from './who-builds-it-card';
 import { ProfileCard, ProfileCardsGrid } from '@/components/shared/profile-card';
 import { ProfileSummary } from '@/components/shared/profile-summary';
 import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
-import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/operations';
 import { getRankingPageOf, getRepoLanguageRankingPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type RepoOverviewSectionsProps = {

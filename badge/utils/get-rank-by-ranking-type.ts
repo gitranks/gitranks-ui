@@ -1,5 +1,5 @@
 import type { DeltaSentimentType } from '../badge.types';
-import type { GlobalRankByLoginQuery } from '@/types/generated/graphql';
+import type { GlobalRankByLoginQuery } from '@/types/generated/operations';
 import { RankingType } from '@/types/ranking.types';
 
 type RankByTypeResult = { rank?: number; delta?: number; sentiment?: DeltaSentimentType; value?: number | null };

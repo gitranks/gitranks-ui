@@ -1,13 +1,12 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { CountrySummaryOrder, LanguageSummaryOrder } from '@/types/generated/graphql';
 import {
   CountryLanguageSummaryRanksDocument,
-  type CountrySummaryOrder,
   CountrySummaryRanksDocument,
-  type LanguageSummaryOrder,
   LanguageSummaryRanksDocument,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 /** The API's largest page of language summaries. */
 const LANGUAGE_PAGE = 100;

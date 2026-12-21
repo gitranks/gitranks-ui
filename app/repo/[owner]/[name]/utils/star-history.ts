@@ -1,4 +1,4 @@
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 
 export type RepoHistory = NonNullable<NonNullable<PageRepoQuery['repo']>['history']>;
 

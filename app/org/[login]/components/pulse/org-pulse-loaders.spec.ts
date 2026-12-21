@@ -1,13 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { series } from '@/components/pulse/pulse.fixtures';
-import {
-  OrgActivityGroupBy,
-  OrgPulseContributorSort,
-  OrgPulseContributorsDocument,
-  OrgPulsePeriod,
-  OrgPulseSeriesDocument,
-} from '@/types/generated/graphql';
+import { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
+import { OrgPulseContributorsDocument, OrgPulseSeriesDocument } from '@/types/generated/operations';
 
 const { graphqlClient } = vi.hoisted(() => ({ graphqlClient: vi.fn() }));
 

@@ -1,4 +1,3 @@
-import { type Style, styleQuery } from './builder-state';
 import {
   availabilityOf,
   type BadgeDefinition,
@@ -13,6 +12,7 @@ import { type BadgeParams, BadgeParamsError, resolveParams, schemesOf } from '@/
 import { shieldContent } from '@/badge/v3/shields';
 import { packageDownloadsFact } from '@/badge/v3/tiles';
 import type { BadgeFormat, By, ContributorKey, Scheme, Segment, WallOrder } from '@/badge/v3/types';
+import { type Style, styleQuery } from '@/lib/badge/builder-state';
 
 /** A badge the builder offers, with the options it starts from (a developer ranked only by contributions starts there). */
 export type OfferedBadge = { badge: BadgeDefinition; style: Style };

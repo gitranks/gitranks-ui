@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 
 import type { MarkColors } from './schemes';
 import type { SegmentIcon } from './types';
-import { MARK_STAR_PATH } from '@/components/logo/logo.consts';
-import { repoTierLargeShapes, repoTierSmallShapes } from '@/components/repo-tier-icon/repo-tier-shapes';
+import { repoTierLargeShapes, repoTierSmallShapes } from '@/badge/repo-tier-shapes';
 import { tierIconShapes } from '@/components/tier-icon/tier-icon';
+import { MARK_STAR_PATH } from '@/lib/logo.consts';
 
 /** The podium mark in its two colours, as the site's logo draws it. */
 export function Mark({ size, colors }: Readonly<{ size: number; colors: MarkColors }>): ReactElement {

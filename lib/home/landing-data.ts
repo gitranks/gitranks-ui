@@ -1,6 +1,10 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from './packages-section';
+import {
+  LANDING_PACKAGE_ROWS,
+  type LandingPackages,
+  type LandingRegistry,
+} from '@/app/components/landing/packages-section';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { insightsTag, LEARN_COURSES_TAG, orgTag } from '@/lib/cache/tags';

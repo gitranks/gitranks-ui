@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { formatCompact, formatFull, GithubAvatar } from './landing-ui';
+import { formatCompact, formatFull, GithubAvatar } from '@/app/components/landing/landing-ui';
 import { Button } from '@/components/ui/button';
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import {

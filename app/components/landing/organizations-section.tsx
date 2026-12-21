@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { FEATURED_ORG } from './landing-data';
 import { formatCompact, formatFull, GithubAvatar, LandingSection } from './landing-ui';
 import { Flag } from '@/components/flag/flag';
 import { seriesColor } from '@/components/pulse/pulse.utils';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { StarTotalCount } from '@/components/star-count/star-count';
+import { FEATURED_ORG } from '@/lib/home/landing-data';
 import type { OrgRankingsQuery, PageOrgQuery } from '@/types/generated/graphql';
 
 type OrgRow = OrgRankingsQuery['orgRankings'][number];

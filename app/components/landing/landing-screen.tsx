@@ -7,14 +7,6 @@ import { FaqSection } from './faq-section';
 import { Hero } from './hero';
 import { InsightTicker } from './insight-ticker';
 import { InsightsSection } from './insights-section';
-import type {
-  fetchFeaturedOrg,
-  fetchGlobalTiers,
-  fetchLandingInsights,
-  fetchLeaderboards,
-  fetchTopOrgs,
-  fetchTopRepos,
-} from './landing-data';
 import { formatCompact, tierAt } from './landing-ui';
 import { LeaderboardSection } from './leaderboard-section';
 import type { Leaderboard } from './leaderboard-tabs';
@@ -28,6 +20,14 @@ import { SupportStrip } from './support-strip';
 import { TiersSection } from './tiers-section';
 import { UpdatesSection } from './updates-section';
 import { Header } from '@/components/header/header';
+import type {
+  fetchFeaturedOrg,
+  fetchGlobalTiers,
+  fetchLandingInsights,
+  fetchLeaderboards,
+  fetchTopOrgs,
+  fetchTopRepos,
+} from '@/lib/home/landing-data';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
 import type { CountryQuery, CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/graphql';

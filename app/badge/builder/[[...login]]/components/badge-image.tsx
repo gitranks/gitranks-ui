@@ -3,12 +3,12 @@
 import { useTheme } from 'next-themes';
 
 import { entityName, paramsOf } from '../utils/badge-options';
-import { type Style, styleQuery } from '../utils/builder-state';
-import { badgeImageUrl } from '../utils/snippets';
 import type { BadgeDefinition } from '@/badge/v3/catalogue';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { pendingQuery } from '@/badge/v3/pending';
 import type { Theme } from '@/badge/v3/types';
+import { type Style, styleQuery } from '@/lib/badge/builder-state';
+import { badgeImageUrl } from '@/lib/badge/snippets';
 import { cn } from '@/lib/utils';
 
 /** The site's theme as the visitor sees it. */

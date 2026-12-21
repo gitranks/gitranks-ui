@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HOME_NOW, homeProducts } from './__fixtures__/products-block';
 import { ProductsBlockGrow } from './products-block-grow';
-import type { HomeProducts } from './products-block-words';
+import type { HomeProducts } from '@/lib/home/products-block-words';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 

@@ -1,10 +1,10 @@
-import type { FactsState } from '../hooks/use-entity-facts';
 import { entityName } from './badge-options';
-import { type BuilderState, type BuilderStep, entityLabel, packageRefOf, stepOf } from './builder-state';
 import type { BadgeDefinition } from '@/badge/v3/catalogue';
 import { awaitsRead, type EntityFacts } from '@/badge/v3/facts';
 import { awaitsReadFor } from '@/badge/v3/pending';
 import type { EntityKind } from '@/badge/v3/types';
+import type { FactsState } from '@/components/badge/use-entity-facts';
+import { type BuilderState, type BuilderStep, entityLabel, packageRefOf, stepOf } from '@/lib/badge/builder-state';
 import { anyRegistryPackageText, REGISTRIES } from '@/lib/packages/registries';
 
 const KIND_NAMES: Record<EntityKind, string> = {

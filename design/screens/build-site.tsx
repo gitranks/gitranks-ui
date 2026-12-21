@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { HOME_NOW, homeLearnCourses, homeProducts } from '@/app/components/landing/__fixtures__/products-block';
 import { ProductsBlockGrow } from '@/app/components/landing/products-block-grow';
-import type { HomeProducts } from '@/app/components/landing/products-block-words';
 import type { BuildViewer } from '@/components/build/build-viewer';
 import { GrowList, GrowMenuItem, type GrowSection } from '@/components/header/components/grow-menu-item';
 import type { MenuSection } from '@/components/header/components/main-menu';
@@ -19,6 +18,7 @@ import {
 import { sideNothingWaits } from '@/lib/build/__fixtures__/home';
 import type { BuildCardSide } from '@/lib/build/home-card';
 import type { BuildHome } from '@/lib/build/types';
+import type { HomeProducts } from '@/lib/home/products-block-words';
 
 /*
  * The site's header with Grow and the home page's block with Build's card, as every viewer sees them: the header's
@@ -107,7 +107,7 @@ const SOURCES = [
   'app/components/landing/products-block-grow.tsx',
   'components/build/build-bar-read.ts',
   'app/components/landing/products-block-live.tsx',
-  'app/components/landing/products-block-words.ts',
+  'lib/home/products-block-words.ts',
   'lib/build/home-card.ts',
 ];
 

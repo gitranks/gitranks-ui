@@ -7,7 +7,7 @@ import { pendingQuery } from './pending';
 import { shieldContent } from './shields';
 import type { BadgeFormat, By, Segment, Theme } from './types';
 import { wallLayout } from './wall-layout';
-import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
+import { builderHref } from '@/lib/badge/builder-state';
 import { downloadsCountOf, downloadsUnitOf, registryDownloadsText } from '@/lib/packages/registries';
 import { pluralIntl } from '@/lib/text/words';
 

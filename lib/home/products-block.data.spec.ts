@@ -1,7 +1,7 @@
 import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { homeProducts } from './__fixtures__/products-block';
+import { homeProducts } from '@/app/components/landing/__fixtures__/products-block';
 
 const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
 

@@ -105,7 +105,7 @@ describe('page cache handler', () => {
     expect(await handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).not.toBeNull();
 
     await handler.revalidateTag('repo:acme/rocket', { expire: 0 });
-    setClocks(kept + 2_000);
+    setClocks(kept + 1_001);
 
     expect(await handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).toBeNull();
   });

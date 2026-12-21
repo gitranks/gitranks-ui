@@ -1,3 +1,4 @@
+import { Share2 } from 'lucide-react';
 import { FaMastodon, FaTwitch, FaYoutube } from 'react-icons/fa';
 import {
   FaBluesky,
@@ -9,7 +10,6 @@ import {
   FaStackOverflow,
   FaXTwitter,
 } from 'react-icons/fa6';
-import { IoShareSocialOutline } from 'react-icons/io5';
 import { SiBinance } from 'react-icons/si';
 
 export const getSocialIcon = (provider: string, url: string = '') => {
@@ -54,7 +54,7 @@ export const getSocialIcon = (provider: string, url: string = '') => {
         return FaGithub;
       }
 
-      return IoShareSocialOutline;
+      return Share2;
     }
   }
 };

@@ -1,5 +1,3 @@
-'use client';
-
 import { cn } from '@/lib/utils';
 import type { ContributeAgentRun } from '@/lib/workspace/contribute.types';
 import { stepsLabelOf, stepsOf } from '@/lib/workspace/run-steps';

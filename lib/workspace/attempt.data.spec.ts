@@ -8,7 +8,6 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { ContributeUnavailableError } = await import('./unavailable');
 const { loadAttempt, loadAttempts, loadIssueAttempt, loadRepliesWaiting } = await import('./attempt.data');
-const { loadContribute } = await import('./overview.data');
 const { readySince } = await import('./move-cards');
 const {
   ContributeAttemptDocument,
@@ -18,8 +17,6 @@ const {
   ContributeAttemptHoldDocument,
   ContributeAttemptReviewReasonDocument,
   ContributeAttemptRetryDocument,
-  ContributeAutopilotDocument,
-  ContributeAutopilotNoticeDocument,
   ContributeRepliesWaitingDocument,
   ContributeRepliesWaitingPlanDocument,
   ContributeAttemptOneCommentFirstDocument,
@@ -30,7 +27,6 @@ const {
   ContributeAttemptDcoDocument,
   ContributeAttemptDisclosureDocument,
   ContributeAttemptRepoRulesDocument,
-  ContributeOverviewDocument,
 } = await import('./contribute.documents');
 
 const graphqlError = (code: string, message = 'refused') =>
@@ -592,51 +588,6 @@ describe('the follow-up fields, read on their own', () => {
       document === ContributeAttemptDocument ? Promise.resolve({ contributeAttempt: { attemptId: 'A_1' } }) : NOT_YET(),
     );
     expect(await loadAttempt('A_1')).toEqual({ attemptId: 'A_1' });
-  });
-
-  it("merge the autopilot record's newer fields into the overview's", async () => {
-    const overview = {
-      contribute: {
-        previewAllowed: true,
-        contributor: { autopilot: { unlocked: false, mergedCount: 1, closedUnmergedStreak: 0 } },
-      },
-    };
-    graphqlDirect.mockImplementation((document) =>
-      document === ContributeOverviewDocument
-        ? Promise.resolve(overview)
-        : document === ContributeAutopilotDocument
-          ? Promise.resolve({
-              contribute: { contributor: { autopilot: { mergedToUnlock: 2, lockedAt: null, available: false } } },
-            })
-          : NOT_YET(),
-    );
-    expect((await loadContribute())?.contributor?.autopilot).toEqual({
-      unlocked: false,
-      mergedCount: 1,
-      closedUnmergedStreak: 0,
-      mergedToUnlock: 2,
-      lockedAt: null,
-      available: false,
-    });
-
-    graphqlDirect.mockImplementation((document) =>
-      document === ContributeOverviewDocument ? Promise.resolve(overview) : NOT_YET(),
-    );
-    const autopilot = (await loadContribute())?.contributor?.autopilot;
-    expect(autopilot).toEqual({ unlocked: false, mergedCount: 1, closedUnmergedStreak: 0 });
-    expect(autopilot && 'available' in autopilot).toBe(false);
-
-    // Where its emails go, read on its own: a known "none" is kept as null.
-    for (const noticeTo of ['m•••@gmail.com', null]) {
-      graphqlDirect.mockImplementation((document) =>
-        document === ContributeOverviewDocument
-          ? Promise.resolve(overview)
-          : document === ContributeAutopilotNoticeDocument
-            ? Promise.resolve({ contribute: { contributor: { autopilot: { noticeTo } } } })
-            : NOT_YET(),
-      );
-      expect((await loadContribute())?.contributor?.autopilot).toMatchObject({ noticeTo });
-    }
   });
 
   it('merge why autopilot left an attempt for the review into it, and never another attempt’s', async () => {

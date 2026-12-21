@@ -35,6 +35,8 @@ const data = vi.hoisted(() => ({
   loadProfileLanguages: vi.fn(async () => ['Rust']),
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/settings.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));

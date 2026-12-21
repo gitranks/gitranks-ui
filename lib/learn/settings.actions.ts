@@ -3,8 +3,8 @@
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnEmailSettings, learnEmailSettingsInputOf, learnEmailSettingsOf } from './settings';
 import { SaveLearnEmailSettingsDocument } from './settings.documents';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /**
  * Saves Learn's email settings as the session's user, never one named in the arguments: "Lessons to repeat" on or off,

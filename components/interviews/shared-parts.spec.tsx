@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 const { signIn } = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => ({ signIn }));
 
@@ -15,7 +15,7 @@ const { SourcesInPlace } = await import('./sources/sources-in-place');
 const { SourceList } = await import('./sources/source-list');
 const { WrongForm } = await import('./sources/wrong-form');
 const { REPORT_WORDS } = await import('@/lib/interviews/report');
-const { IDENTITY_PROVIDER } = await import('@/lib/auth-providers');
+const { IDENTITY_PROVIDER } = await import('@/lib/auth/auth-providers');
 const { northwind, northwindSources, tallgrass, tallgrassSources } = await import(
   '@/lib/interviews/__fixtures__/companies'
 );

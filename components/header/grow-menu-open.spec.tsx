@@ -22,7 +22,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 const hint = vi.hoisted(() => ({ present: false }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 // Interviews open to everyone.
 vi.mock('@/lib/interviews/interviews-parts', () => ({ INTERVIEWS_OPEN_TO_EVERYONE: true }));
 

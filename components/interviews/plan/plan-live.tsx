@@ -6,11 +6,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { readPlanMine, startPlan, stopPlan } from './plan-send';
 import { PlanView } from './plan-view';
 import { INTERVIEWS_READ_WAIT_MS } from '@/components/interviews/interviews-read';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { interviewPlanPath, PLAN_START_QUERY } from '@/lib/interviews/paths';
 import { planBoxOf } from '@/lib/interviews/plan';
 import type { InterviewPlanMine, InterviewPlanPage, InterviewStopReason } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** Where the person's side stands: not known yet, a visitor's page, or a session with its read (none when it failed). */
 type Side = { kind: 'pending' } | { kind: 'visitor' } | { kind: 'session'; mine: InterviewPlanMine | null };

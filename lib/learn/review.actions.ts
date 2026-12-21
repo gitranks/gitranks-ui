@@ -3,8 +3,8 @@
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnReviewAnswered, reviewAnswerInputOf } from './review';
 import { AnswerLearnReviewDocument } from './review.documents';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /**
  * One answer of the review, as the session's user and never one named in the arguments: a pick, or "I don't remember".

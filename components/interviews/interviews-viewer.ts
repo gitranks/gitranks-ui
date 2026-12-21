@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from 'react';
 
 import { readInterviewsKeyWithin } from './interviews-read';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { INTERVIEWS_OPEN_MINE_PATH } from '@/lib/interviews/paths';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /*
  * Whether the site draws Interviews around its own pages for this browser: the header's Grow entry, and later the

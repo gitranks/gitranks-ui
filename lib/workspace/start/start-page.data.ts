@@ -16,10 +16,11 @@ import type {
   StartPageLimits,
   StartPageView,
 } from './start-page.types';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { RequestSource } from '@/lib/signed-fetch';
 import { effectiveSettingOf } from '@/lib/workspace/access-limits';
-import { ContributeUnavailableError, loadOwnAgent, viewerLogin } from '@/lib/workspace/contribute.data';
+import { ContributeUnavailableError, loadOwnAgent } from '@/lib/workspace/contribute.data';
 import { ContributeOnboardingDocument } from '@/lib/workspace/contribute.documents';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import { contributeMcpSignIn } from '@/lib/workspace/mcp-sign-in';

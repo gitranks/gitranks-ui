@@ -4,8 +4,8 @@ import { cache } from 'react';
 
 import { ContributeLedgerDocument } from './ledger.documents';
 import type { ContributeLedger } from './ledger.types';
+import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerEmail, viewerLogin } from '@/lib/workspace/contribute.data';
 
 /**
  * The Contribute ledger (ledger design 2026-11-03 §6), or null when the API hides it from this visitor: everyone while

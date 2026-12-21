@@ -1,9 +1,9 @@
 'use server';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { run } from '@/lib/workspace/action-run';
 import { agentConnectedOf } from '@/lib/workspace/agent-connect';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import {
   ApproveContributeOAuthDocument,
   ContributeAgentConnectedDocument,

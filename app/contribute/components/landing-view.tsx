@@ -3,16 +3,12 @@ import type { ReactNode } from 'react';
 
 import { Landing } from './landing';
 import { ContributeNoProfileOf, ContributeSettingUp } from '@/components/workspace/setting-up';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { loadAgentPage } from '@/lib/contribute/agent-page';
 import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
 import { type LandingProof, landingProofOf } from '@/lib/contribute/landing-proof';
 import { loadLandingLedgerOpen, loadLandingProof } from '@/lib/contribute/landing-proof.data';
-import {
-  loadContribute,
-  loadContributeSetupState,
-  loadProviderInterests,
-  viewerLogin,
-} from '@/lib/workspace/contribute.data';
+import { loadContribute, loadContributeSetupState, loadProviderInterests } from '@/lib/workspace/contribute.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { hasContributeSignIn } from '@/lib/workspace/contribute-state';
 import { contributeResumeOf, type LandingStart } from '@/lib/workspace/getting-in';

@@ -29,6 +29,7 @@ vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <spa
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
+vi.mock('@/lib/auth/viewer', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
 

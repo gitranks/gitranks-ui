@@ -2,7 +2,7 @@ import type { Adapter } from 'next-auth/adapters';
 import type { JWT } from 'next-auth/jwt';
 
 import { isGrantAvailable } from './grant-availability';
-import { CONTRIBUTE_PROVIDER } from '@/lib/auth-providers';
+import { CONTRIBUTE_PROVIDER } from '@/lib/auth/auth-providers';
 
 /** Where GitHub's consent lands when it came from another GitHub account than the signed-in one. */
 export const GRANT_REFUSED_PATH = '/my/settings/github?grant=refused';

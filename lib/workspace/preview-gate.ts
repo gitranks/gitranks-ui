@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
 
 import { ContributeOpenDocument, ContributePreviewDocument } from './contribute.documents';
-import { sessionTokenOf } from './session-token';
 import { setupStateOf } from './setup-state';
+import { sessionTokenOf } from '@/lib/auth/session-token';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** How long an answer of `contributeOpen` is reused: the launch reaches every server within a minute. */

@@ -1,12 +1,12 @@
 import NextAuth from 'next-auth';
 
 import authConfig from './auth.config';
+import { createAuthCallbacks } from './lib/auth/auth-callbacks';
+import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth/auth-providers';
 import { httpAdapter } from './lib/auth/http-adapter';
-import { createAuthCallbacks } from './lib/auth-callbacks';
-import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth-providers';
+import { currentSessionToken } from './lib/auth/session-token';
 import { askFirstFetch } from './lib/workspace/first-fetch';
 import { withContributeGrant } from './lib/workspace/grant-adapter';
-import { currentSessionToken } from './lib/workspace/session-token';
 
 // database but jwt ¯\_(ツ)_/¯
 // https://authjs.dev/guides/edge-compatibility#middleware
@@ -32,7 +32,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         void askFirstFetch(profile?.login as string | undefined, profile?.email);
       }
 
-      // The token sign-in's tokens go to the store from the `jwt` callback (`lib/auth-callbacks.ts`), where a failure
+      // The token sign-in's tokens go to the store from the `jwt` callback (`lib/auth/auth-callbacks.ts`), where a failure
       // fails the sign-in: Auth.js only logs an event's.
     },
   },

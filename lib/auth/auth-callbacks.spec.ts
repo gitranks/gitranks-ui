@@ -10,15 +10,15 @@ const { jar, currentSessionToken, lightSignInSession, githubSignedIn } = vi.hois
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('./workspace/session-token', () => ({ currentSessionToken }));
-vi.mock('./auth/http-adapter', () => ({ githubSignedIn }));
-vi.mock('./auth/light-sign-in', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./auth/light-sign-in')>();
+vi.mock('./session-token', () => ({ currentSessionToken }));
+vi.mock('./http-adapter', () => ({ githubSignedIn }));
+vi.mock('./light-sign-in', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./light-sign-in')>();
   return { ...actual, lightSignInSession: lightSignInSession.mockImplementation(actual.lightSignInSession) };
 });
 
 const { createAuthCallbacks } = await import('./auth-callbacks');
-const { withMaintainerToken } = await import('./auth/light-sign-in');
+const { withMaintainerToken } = await import('./light-sign-in');
 
 const TOKEN = 'gho_maintainerPageToken123';
 const callbacks = createAuthCallbacks() as unknown as {

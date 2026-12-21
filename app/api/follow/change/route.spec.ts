@@ -6,7 +6,7 @@ const { sessionTokenOf, changeFollow } = vi.hoisted(() => ({
   changeFollow: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/follow/follow-api', () => ({ changeFollow }));
 
 const { POST } = await import('./route');

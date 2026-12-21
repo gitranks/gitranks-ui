@@ -5,13 +5,13 @@ import { useEffect, useState } from 'react';
 
 import { CourseView } from './course-view';
 import { type ServedCourseInterviews, useCourseInterviews } from '@/components/interviews/learn-gate/course-gate';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { sendLearnCourseFeedbackAction } from '@/lib/learn/course.actions';
 import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
 import type { CoursePerson } from '@/lib/learn/course-boxes';
 import { learnCourseMinePath, learnCourseRealMinePath, learnCourseSidePath } from '@/lib/learn/mine-paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
-import { hasSessionHint } from '@/lib/session-hint';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /**

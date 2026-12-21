@@ -1,7 +1,7 @@
 import { signIn } from 'next-auth/react';
 
 import { flowWayBackHereOf, withFlowWayBack } from './flow-way-back';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 
 /**
  * GitHub's sign-in, back to the flow's address `path` (not to the page the button is on), with the way back the

@@ -7,7 +7,8 @@ import { type ReactNode, use, useEffect, useRef, useState } from 'react';
 import { type LessonCalls, LessonPlayer, type LessonViewer } from './lesson-player';
 import { LessonRealWorldStreamed, type SharedFixes } from './lesson-real-world';
 import { LessonSettingContext } from '@/components/workspace/player/lesson-setting';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   ANSWER_KEPT_NOTE,
   dropKeptAnswer,
@@ -34,7 +35,6 @@ import { courseHrefOf } from '@/lib/learn/project-paths';
 import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
-import { hasSessionHint } from '@/lib/session-hint';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 

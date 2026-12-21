@@ -42,7 +42,7 @@ import {
   withoutBadgeCheck,
 } from '@/components/refresh-dialogs/refresh-messages';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
 import { cn } from '@/lib/utils';
 import type { DailyRefreshResult, DailyRefreshStatus } from '@/types/daily-refresh.types';

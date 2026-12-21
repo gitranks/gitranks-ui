@@ -4,7 +4,7 @@ import type { Account, Profile } from 'next-auth';
 import type { Adapter, AdapterAccount, AdapterUser } from 'next-auth/adapters';
 
 import { authFetch, SIGN_IN_TIMEOUT_MS, type SignInSurface } from './auth-fetch';
-import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
+import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 
 /**
  * Auth.js's adapter over the sign-in store's routes (`authFetch`), where users and accounts are kept. Ids are the

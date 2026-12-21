@@ -1,7 +1,7 @@
-import type { ApiArchive, ApiArchiveHero } from '../archive.documents';
+import type { ArchivedHeroFragment, UnsungHeroesQuery } from '@/lib/unsung-hero/graphql/archive.generated';
 
 /** A made-up hero: invented repositories and maintainers. */
-export const apiHeroOf = (overrides: Partial<ApiArchiveHero> = {}): ApiArchiveHero => ({
+export const apiHeroOf = (overrides: Partial<ArchivedHeroFragment> = {}): ArchivedHeroFragment => ({
   startsAt: '2026-11-16T00:00:00.000Z',
   endsAt: '2026-11-23T00:00:00.000Z',
   live: true,
@@ -41,7 +41,7 @@ const pastOf = (
   });
 
 /** The archive with a hero this week and four past ones, newest first. */
-export const apiArchive: ApiArchive = {
+export const apiArchive: NonNullable<UnsungHeroesQuery['unsungHeroes']> = {
   live: apiHeroOf(),
   past: [
     pastOf(

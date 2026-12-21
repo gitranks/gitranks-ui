@@ -245,6 +245,9 @@ export const WORKSPACE_SCREENS: Screen[] = [
     sources: [
       'app/(workspace)/my/settings/components/settings-pages.tsx',
       'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/pull-request-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
     ],
     states: [
       {
@@ -290,7 +293,14 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Model and effort',
     area: 'workspace',
     route: '/my/agent/model',
-    sources: ['app/(workspace)/my/agent/components/agent-pages.tsx', 'components/workspace/settings/settings-form.tsx'],
+    sources: [
+      'app/(workspace)/my/agent/components/agent-pages.tsx',
+      'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/budget-fields.tsx',
+      'components/workspace/settings/model-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
+    ],
     states: [
       {
         id: 'form',

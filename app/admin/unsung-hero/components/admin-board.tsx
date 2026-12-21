@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { DownloadsMonths } from '../admin.types';
+import type { DownloadsMonths } from '../admin-copy';
 import type { AdminNotice, AdminState } from '../admin-state';
 import { ApplicationsTable } from './applications';
 import { OptOutsTable, PastTable } from './past';

@@ -1,4 +1,5 @@
-import type { HeroBoard, HeroLiveCheck, HeroRefusal } from './admin.types';
+import type { HeroBoardFragment, HeroLiveCheckFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
+import type { PackageRegistry, UnsungHeroRefusal } from '@/types/generated/graphql';
 
 export type AdminIntent = 'skip' | 'live-check' | 'schedule' | 'cancel' | 'mark-notified' | 'not-picked';
 
@@ -12,12 +13,12 @@ export type AdminNotice = { intent: AdminIntent; tone: 'done' | 'refused' | 'fai
 export type AdminCheck = {
   repoGithubId: string;
   applicationId?: string | null;
-  check: HeroLiveCheck | null;
-  refusal: HeroRefusal | null;
+  check: HeroLiveCheckFragment | null;
+  refusal: UnsungHeroRefusal | null;
 };
 
 /** The page: the board as last read, and what the last press answered. */
-export type AdminState = { board: HeroBoard; notice: AdminNotice | null; check: AdminCheck | null };
+export type AdminState = { board: HeroBoardFragment; notice: AdminNotice | null; check: AdminCheck | null };
 
 /** One press, as a button's form sends it. */
 export type AdminPress =
@@ -28,7 +29,7 @@ export type AdminPress =
       repoGithubId: string;
       week: string;
       /** The registry as the API names it, `NPM`, `PYPI`: the row's. */
-      registry: string;
+      registry: PackageRegistry;
       name: string;
       line: string;
       reason: string | null;
@@ -45,8 +46,9 @@ const ID = /^[A-Za-z0-9_=+/-]{1,100}$/;
 const WORDS_MAX = 2_000;
 /** The longest package name of any registry (Maven's `group:artifact`). */
 const NAME_MAX = 500;
-/** A registry as the API names it. */
 const REGISTRY = /^[A-Z]{1,20}$/;
+/** A registry as the API names it: one newer than this build passes too, and the API decides. */
+const isApiRegistry = (value: unknown): value is PackageRegistry => typeof value === 'string' && REGISTRY.test(value);
 
 const idOf = (value: FormDataEntryValue | null): string | null =>
   typeof value === 'string' && ID.test(value) ? value : null;
@@ -72,11 +74,10 @@ export function adminPressOf(form: FormData): AdminPress | null {
       const repoGithubId = idOf(form.get('repoGithubId'));
       const week = wordsOf(form.get('week'), 16)?.trim();
       const name = wordsOf(form.get('name'), NAME_MAX)?.trim();
-      const registryField = form.get('registry');
-      const registry = typeof registryField === 'string' && REGISTRY.test(registryField) ? registryField : null;
+      const registry = form.get('registry');
       const line = wordsOf(form.get('line'));
       const text = wordsOf(form.get('text'));
-      if (!repoGithubId || !week || !registry || !name || line === null || text === null) return null;
+      if (!repoGithubId || !week || !isApiRegistry(registry) || !name || line === null || text === null) return null;
       const headsUp = form.get('headsUp') !== 'false';
       const reason = headsUp ? wordsOf(form.get('reason'))?.trim() || null : null;
       const applicationId = idOf(form.get('applicationId'));

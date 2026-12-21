@@ -1,10 +1,10 @@
-import type { ApiHeroLink } from '../hero-links.documents';
+import type { UnsungHeroLinkFieldsFragment } from '../graphql/hero-links.generated';
 
 /** A slot's token, of a stored token's shape: 43 base64url characters, as 32 random bytes are written. */
 export const HERO_TOKEN = 'hErO_tOkEn-0123456789abcdefghijklmnopqrstuv';
 
 /** A made-up week: an invented repository and maintainer. */
-export const heroLinkOf = (overrides: Partial<ApiHeroLink> = {}): ApiHeroLink => ({
+export const heroLinkOf = (overrides: Partial<UnsungHeroLinkFieldsFragment> = {}): UnsungHeroLinkFieldsFragment => ({
   state: 'UPCOMING',
   startsAt: '2026-11-23T00:00:00.000Z',
   endsAt: '2026-11-30T00:00:00.000Z',

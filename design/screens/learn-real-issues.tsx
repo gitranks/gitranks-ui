@@ -47,6 +47,7 @@ const SOURCES = [
   'components/learn/lesson/lesson-player.tsx',
   'components/learn/home/home-real-issues.tsx',
   'components/learn/home/learn-home-view.tsx',
+  'components/learn/home/third-box.tsx',
   'components/learn/course/course-boxes.tsx',
   'components/learn/course/course-header.tsx',
   'components/learn/landing/learn-landing-view.tsx',

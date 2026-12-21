@@ -1,0 +1,531 @@
+# An attempt, read in parts, and what the viewer does with it.
+# An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
+
+# Why autopilot left an attempt for the review, and when it became ready (`readySince`): read on their own.
+query ContributeAttemptReviewReason($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    reviewReason
+    reviewAt
+  }
+}
+
+# A hold's source and the issue's first-timers label (autopilot limits): read on their own, like the reason.
+query ContributeAttemptHold($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    reviewReasonSource
+    newcomersLabel
+  }
+}
+
+# The attempt's repo rules and the limits it runs under: read on its own, so an API without them leaves the rest.
+query ContributeAttemptRepoRules($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    repoRules {
+      manualOnly
+      lines {
+        kind
+        text
+        quote
+        source {
+          label
+          url
+        }
+      }
+      caps {
+        lines
+        files
+        linesSource
+        filesSource
+      }
+    }
+  }
+}
+
+# A follow-up run's new description for its pull request: read on its own, so an API without it leaves the rest.
+query ContributeAttemptBodyUpdate($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    prBodyUpdate
+  }
+}
+
+# The claim's check, step by step: read on its own, so an API without it leaves the rest.
+query ContributeAttemptClaimSteps($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    claimSteps {
+      key
+      words
+      at
+      state
+    }
+  }
+}
+
+# An open pull request's failing checks that call nobody, each with why, and a run's verdicts on the failing checks:
+# read on their own, so an API without them leaves the rest.
+query ContributeAttemptCheckNotes($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    checkNotes {
+      name
+      kind
+      why
+      by
+      round
+    }
+    checkVerdicts {
+      name
+      whose
+      why
+    }
+  }
+}
+
+fragment ContributeAttemptPullRequestFields on ContributeAttemptPullRequest {
+  prId
+  number
+  url
+  state
+  openedAt
+  mergedAt
+  closedAt
+  reviewDecision
+  checks
+  syncedAt
+}
+
+fragment ContributeAttemptFields on ContributeAttempt {
+  attemptId
+  issueId
+  repositoryId
+  nameWithOwner
+  number
+  title
+  url
+  kind
+  state
+  model
+  budgetUsd
+  costUsd
+  endReason
+  endDetail
+  checksPassed
+  approvedAt
+  createdAt
+  updatedAt
+  submit {
+    step
+    waitUntil
+    fork
+    branch
+    lastError {
+      reason
+      note
+      at
+    }
+  }
+  pullRequest {
+    ...ContributeAttemptPullRequestFields
+  }
+}
+
+query ContributeAttempts($state: ContributeAttemptState, $first: Int) {
+  contributeAttempts(state: $state, first: $first) {
+    ...ContributeAttemptFields
+  }
+}
+
+query ContributeAttempt($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    issueId
+    repositoryId
+    nameWithOwner
+    number
+    title
+    url
+    kind
+    state
+    model
+    budgetUsd
+    costUsd
+    endReason
+    endDetail
+    checksPassed
+    approvedAt
+    createdAt
+    updatedAt
+    submit {
+      step
+      waitUntil
+      fork
+      branch
+      lastError {
+        reason
+        note
+        at
+      }
+    }
+    pullRequest {
+      ...ContributeAttemptPullRequestFields
+    }
+    patch
+    result {
+      verdict
+      summary
+      tests {
+        command
+        passed
+        output
+      }
+      filesChanged
+      risk
+      riskNotes
+      prBody
+    }
+    readiness {
+      install
+      build
+      test
+      toolchain
+      notes
+    }
+    checks {
+      name
+      passed
+      detail
+    }
+    cost {
+      totalUsd
+      goNoGoUsd
+      workUsd
+      runtimeUsd
+    }
+    approval {
+      title
+      body
+      dco
+      at
+    }
+    events {
+      state
+      detail
+      at
+    }
+  }
+}
+
+query ContributeAttemptSubmitClock($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    submit {
+      step
+      waitUntil
+      fork
+      branch
+      lastError {
+        reason
+        note
+        at
+      }
+      steps {
+        step
+        startedAt
+        doneAt
+      }
+      stepStartedAt
+      forkPending
+      retryAt
+      syncBranch
+    }
+  }
+}
+
+fragment ContributeAttemptPrFixesFields on ContributeAttemptDetail {
+  prIssues {
+    kind
+    check
+    message
+    suggestion
+    why
+    steps
+    fields {
+      label
+      value
+      note
+      tick
+    }
+    source {
+      label
+      url
+    }
+  }
+  prTitle
+  prBody
+  prFix {
+    kind
+    state
+    note
+    at
+  }
+}
+
+fragment ContributeRepoConventionsFields on ContributeRepoConventions {
+  title {
+    hard
+    source
+    types
+    scopes
+    requireScope
+    pattern
+  }
+  titleExamples
+  template {
+    path
+    aiAsks
+  }
+  changelog {
+    kind
+    path
+    required
+    source
+  }
+  cla {
+    check
+    signUrl
+    agreement
+    signComment
+  }
+  dco
+  generated
+  notes
+  titlePrefix
+  templateByHuman
+  agentMarker
+}
+
+query ContributeAttemptConventions($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    conventions {
+      ...ContributeRepoConventionsFields
+    }
+    ...ContributeAttemptPrFixesFields
+    result {
+      prTitle
+    }
+  }
+}
+
+mutation FixContributePullRequest($attemptId: ID!, $kind: ContributePrFixKind!, $title: String, $body: String) {
+  fixContributePullRequest(
+    attemptId: $attemptId
+    kind: $kind
+    title: $title
+    body: $body
+  ) {
+    attemptId
+    conventions {
+      ...ContributeRepoConventionsFields
+    }
+    ...ContributeAttemptPrFixesFields
+  }
+}
+
+# Whether the repo requires a DCO sign-off: read on its own, so an API without it leaves the review as it was.
+query ContributeAttemptDco($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    dcoRequired
+  }
+}
+
+# The PR's footer as the API writes it, and whether the commits carry the gitranks co-author: read on its own, too.
+query ContributeAttemptDisclosure($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    prFooter
+    prCoAuthored
+  }
+}
+
+# A first attempt's public timeline: whether its PR can have one for the viewer and its switch, and the footer the
+# approval's checkbox gives. Read on its own, as the fields above.
+query ContributeAttemptTimeline($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    prFooterTimeline
+    timeline {
+      eligible
+      shown
+    }
+  }
+}
+
+# A no-go at the check's limit: read on its own, as the field above.
+query ContributeAttemptCheckStop($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    checkLimit {
+      limit
+      decided
+    }
+  }
+}
+
+# Whether the stop can be tried again, and how (a bigger check budget, or work on it anyway), with the no-go's release
+# for the taken warning: read on its own, as the fields above.
+query ContributeAttemptRetry($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    retry {
+      kind
+      takenBy
+    }
+    goNoGo {
+      release
+    }
+  }
+}
+
+# The agent's decisions on the run: its go/no-go and its brief. Read on their own, as the fields above.
+query ContributeAttemptDecisions($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    goNoGo {
+      verdict
+      reason
+      decidedAtLimit
+      at
+    }
+    brief
+  }
+}
+
+# A follow-up on the threads the user chose to address; the pull request's other waiting threads are ignored.
+mutation StartFollowUpOn($prId: ID!, $commentIds: [ID!], $reason: String) {
+  startFollowUp(prId: $prId, commentIds: $commentIds, reason: $reason) {
+    ...ContributeAttemptFields
+  }
+}
+
+# A follow-up's approval with its replies as edited: the commits are pushed, then the replies sent are posted.
+mutation ApproveFollowUp($id: ID!, $title: String!, $replies: [ContributeReplyInput!]) {
+  approveAttempt(id: $id, title: $title, body: "", dco: false, replies: $replies) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation StartFollowUp($prId: ID!, $reason: String) {
+  startFollowUp(prId: $prId, reason: $reason) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation MarkNeedsYouHandled($prId: ID!) {
+  markNeedsYouHandled(prId: $prId) {
+    ...ContributeAttemptFields
+  }
+}
+
+# "Mark as handled" for some of the pull request's signals alone: an operation of its own, as it is newer.
+mutation MarkNeedsYouHandledKinds($prId: ID!, $kinds: [ContributePrSignalKind!]) {
+  markNeedsYouHandled(prId: $prId, kinds: $kinds) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation VetoAutopilot($attemptId: ID!) {
+  vetoAutopilot(attemptId: $attemptId) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation ApproveAttempt($id: ID!, $title: String!, $body: String!, $dco: Boolean!) {
+  approveAttempt(id: $id, title: $title, body: $body, dco: $dco) {
+    ...ContributeAttemptFields
+  }
+}
+
+# The approval with the PR timeline's checkbox: sent only when the form showed it.
+mutation ApproveAttemptWithTimeline($id: ID!, $title: String!, $body: String!, $dco: Boolean!, $timeline: Boolean) {
+  approveAttempt(
+    id: $id
+    title: $title
+    body: $body
+    dco: $dco
+    timeline: $timeline
+  ) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation RetryAttempt($id: ID!, $note: String) {
+  retryAttempt(id: $id, note: $note) {
+    ...ContributeAttemptFields
+  }
+}
+
+mutation DiscardAttempt($id: ID!) {
+  discardAttempt(id: $id) {
+    ...ContributeAttemptFields
+  }
+}
+
+# An attempt as the address by attempt reads it: a run or a first attempt, Fix or Learn, and its first attempt.
+query ContributeAttemptRef($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    kind
+    mode
+    nameWithOwner
+    number
+    followUpOf {
+      attemptId
+    }
+    pullRequest {
+      prId
+    }
+  }
+}
+
+# The viewer's newest first attempt on an issue, the repo's current name, and the earlier ones (the page's address).
+query ContributeAttemptByIssue($owner: String!, $repo: String!, $number: Int!) {
+  contributeAttemptRef(owner: $owner, repo: $repo, number: $number) {
+    attemptId
+    mode
+    repo
+    number
+    earlier
+  }
+}
+
+# A Learn attempt's own fields, read beside the attempt so an API without them leaves it as it was.
+query ContributeAttemptLearn($id: ID!) {
+  contributeAttempt(id: $id) {
+    attemptId
+    mode
+    learnActiveAt
+    learnGatePassed
+  }
+}
+
+# The attempts' Learn fields, read beside a list of attempts.
+query ContributeAttemptsLearn($state: ContributeAttemptState, $first: Int) {
+  contributeAttempts(state: $state, first: $first) {
+    attemptId
+    mode
+    learnActiveAt
+  }
+}
+
+mutation SetPrTimeline($attemptId: ID!, $shown: Boolean!) {
+  setContributePrTimeline(attemptId: $attemptId, shown: $shown) {
+    attemptId
+    shown
+  }
+}

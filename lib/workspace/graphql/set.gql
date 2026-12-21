@@ -1,0 +1,161 @@
+# What the viewer works on: the mode, the lists and the ignored repos.
+# An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
+
+fragment ContributeSetRepoFields on ContributeSetRepo {
+  repositoryId
+  nameWithOwner
+  stars
+  language
+  via {
+    kind
+    login
+  }
+  addedAt
+  status
+  reasons
+  issues {
+    open
+    waiting
+    skipped {
+      kind
+      count
+    }
+  }
+}
+
+fragment ContributeSetFields on ContributeSet {
+  mode
+  version
+  stack {
+    sources {
+      ...ContributeSetRepoFields
+    }
+    count
+    fallback
+    resolve {
+      state
+      startedAt
+      endedAt
+      packages
+      unlinked
+      targets {
+        repositoryId
+        nameWithOwner
+        stars
+        language
+        via {
+          kind
+          login
+        }
+        addedAt
+        status
+        reasons
+        issues {
+          open
+          waiting
+          skipped {
+            kind
+            count
+          }
+        }
+        usage
+        packages
+      }
+      failed {
+        repositoryId
+        nameWithOwner
+        usage
+        reasons
+      }
+    }
+  }
+  repos {
+    repos {
+      ...ContributeSetRepoFields
+    }
+    count
+    fallback
+  }
+  ignore {
+    repositoryId
+    nameWithOwner
+    at
+  }
+  limits {
+    sources
+    repos
+    targets
+    ignore
+    addsPerDay
+    resolvesPerDay
+    feedbackPerDay
+    feedbackMaxChars
+  }
+}
+
+query ContributeSet {
+  contributeSet {
+    ...ContributeSetFields
+  }
+}
+
+mutation SetContributeMode($mode: ContributeSetMode!) {
+  setContributeMode(mode: $mode) {
+    ...ContributeSetFields
+  }
+}
+
+mutation SetContributeFallback($mode: ContributeSetListMode!, $fallback: ContributeSetFallback!) {
+  setContributeFallback(mode: $mode, fallback: $fallback) {
+    ...ContributeSetFields
+  }
+}
+
+mutation AddToContributeSet($list: ContributeSetList!, $input: String!) {
+  addToContributeSet(list: $list, input: $input) {
+    added {
+      ...ContributeSetRepoFields
+    }
+    passed
+    considered
+    full
+    skipped {
+      ignored
+      duplicate
+      unsupported {
+        ...ContributeSetRepoFields
+      }
+      failed {
+        reason
+        count
+      }
+    }
+    set {
+      ...ContributeSetFields
+    }
+  }
+}
+
+mutation RemoveFromContributeSet($list: ContributeSetList!, $repositoryIds: [ID!]!) {
+  removeFromContributeSet(list: $list, repositoryIds: $repositoryIds) {
+    ...ContributeSetFields
+  }
+}
+
+mutation IgnoreContributeRepo($repositoryId: ID!) {
+  ignoreContributeRepo(repositoryId: $repositoryId) {
+    ...ContributeSetFields
+  }
+}
+
+mutation UnignoreContributeRepo($repositoryId: ID!) {
+  unignoreContributeRepo(repositoryId: $repositoryId) {
+    ...ContributeSetFields
+  }
+}
+
+mutation ResolveContributeStack {
+  resolveContributeStack {
+    ...ContributeSetFields
+  }
+}

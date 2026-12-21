@@ -1,14 +1,11 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadIssuesList } from '@/lib/learn/issues.data';
 import { issuesViewOf } from '@/lib/learn/issues-view';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
-
-const NEVER_KEPT = { headers: { 'Cache-Control': 'private, no-store' } };
 
 /**
  * The signed-in person's five on Issues, read in the browser after the visitor's five are up, by the view in the
@@ -24,8 +21,8 @@ const NEVER_KEPT = { headers: { 'Cache-Control': 'private, no-store' } };
  * Never kept: every press changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
-  if (!viewer) return NextResponse.json({ state: 'signed-out' }, NEVER_KEPT);
+  const viewer = viewerOf(req);
+  if (!viewer) return noStoreJson({ state: 'signed-out' });
   const view = issuesViewOf(Object.fromEntries(req.nextUrl.searchParams));
   const [read, reads, learnOnboarded] = await Promise.all([
     loadIssuesList(viewer, view),
@@ -33,8 +30,8 @@ export const GET = auth(async function GET(req: AuthRequest) {
     view.lesson ? loadLearnSign(viewer) : null,
   ]);
   if (read.kind === 'unavailable' && (await loadContributeSetupState()) === 'managed')
-    return NextResponse.json({ state: 'managed' }, NEVER_KEPT);
-  if (read.kind !== 'ok') return NextResponse.json({ state: read.kind }, NEVER_KEPT);
+    return noStoreJson({ state: 'managed' });
+  if (read.kind !== 'ok') return noStoreJson({ state: read.kind });
   const sign = view.lesson ? { learnOnboarded } : {};
-  return NextResponse.json({ state: 'ok', list: read.data, reads, ...sign }, NEVER_KEPT);
+  return noStoreJson({ state: 'ok', list: read.data, reads, ...sign });
 });

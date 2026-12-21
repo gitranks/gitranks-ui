@@ -1,0 +1,31 @@
+query ContributeAgentPage {
+  contributeAgentPage {
+    stats {
+      readyIssues
+      repos
+      languages {
+        language
+        issues
+      }
+      checkedAt
+    }
+    sample {
+      day
+      items {
+        repo
+        number
+        url
+        title
+        labels
+        language
+        kind
+        size
+        why
+        testCommand
+        masked {
+          ...MaskedIssueFields
+        }
+      }
+    }
+  }
+}

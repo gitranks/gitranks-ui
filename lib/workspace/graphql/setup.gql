@@ -1,0 +1,69 @@
+# Whether Contribute is open to everyone, signed-out visitors included.
+query ContributeOpen {
+  contributeOpen
+}
+
+# The viewer's GitRanks account is being set up: a new account, read for the first time now.
+query ContributeSetup {
+  contributeSetup
+}
+
+# Where the viewer's GitRanks setup stands. A read of an account with no profile asks its first read when none is on
+# its way or ended within the hour, so a new account answers SETTING_UP at once.
+query ContributeSetupState {
+  contributeSetupState
+}
+
+# "Try again" after a first read that failed: asks it again (never while one is on its way); the state after.
+mutation RetryContributeSetup {
+  retryContributeSetup
+}
+
+# Asked on every sign-in: a new account's first read, when GitRanks has none of it yet.
+mutation ContributeFirstFetch {
+  contributeFirstFetch
+}
+
+query ContributePreview {
+  contribute {
+    previewAllowed
+  }
+  contributeSetup
+  contributeSetupState
+}
+
+# Whether the user is onboarded: read on its own, so an API without it leaves the rest.
+query ContributeOnboarding {
+  contribute {
+    contributor {
+      onboardedAt
+      onboardedVia
+    }
+  }
+}
+
+# The two signs, read on their own: a failed read leaves them unknown and the rest of the page as it is.
+query ContributeSigns {
+  contribute {
+    contributor {
+      contributeOnboardedAt
+      learnOnboardedAt
+    }
+  }
+}
+
+# Sets the Contribute sign once: true when it is set (now or before), false when no agent is connected and nothing was
+# set.
+mutation MarkContributeOnboarded {
+  markContributeOnboarded
+}
+
+# Which sides the user uses (Contribute, Learn); null from an older API.
+query ContributeSides {
+  contribute {
+    sides {
+      contribute
+      learn
+    }
+  }
+}

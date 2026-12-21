@@ -135,7 +135,7 @@ describe('sending', () => {
   });
 
   it('refuses at once what names no package, and a visitor', async () => {
-    expect(await sendApplication({ registry: 'npm', name: 'tiny-clamp' })).toEqual({
+    expect(await sendApplication({ registry: 'npm' as never, name: 'tiny-clamp' })).toEqual({
       ok: false,
       refusal: 'BAD_INPUT',
       application: null,

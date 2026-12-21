@@ -1,7 +1,7 @@
 import 'server-only';
 
-import type { FollowingChangeVariables } from './follow.documents';
 import { changeFollowing, type FollowCaller, readFollowing, stopAllFollowing } from './follow-api';
+import type { FollowingChangeMutationVariables } from './graphql/follow.generated';
 import {
   isFollowEvents,
   isFollowId,
@@ -60,7 +60,7 @@ export async function sessionSettingsState(
   return answer.failure === 'not_found' || answer.failure === 'sign_in' ? null : UNAVAILABLE;
 }
 
-const changeOf = (press: Exclude<FollowingPress, { action: 'stop-all' }>): FollowingChangeVariables => {
+const changeOf = (press: Exclude<FollowingPress, { action: 'stop-all' }>): FollowingChangeMutationVariables => {
   switch (press.action) {
     case 'events':
       return { followId: press.followId, events: press.events };

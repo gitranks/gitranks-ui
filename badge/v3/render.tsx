@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 import satori from 'satori';
 
 import { joinAuto, shareImages } from './auto-svg';
-import { type Drawing, frameNameOf, notYetDrawing, prepareDrawing } from './cards';
+import { frameNameOf, notYetDrawing, prepareDrawing } from './cards';
 import type { BadgeDefinition } from './catalogue';
+import type { Drawing } from './drawing';
 import type { EntityFacts } from './facts';
 import { SOCIAL_CARD_SIZE } from './links';
 import type { BadgeParams } from './params';

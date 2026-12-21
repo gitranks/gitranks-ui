@@ -1,7 +1,26 @@
-import type { FollowChannel, FollowChannelsView, FollowEvents, FollowFailure } from '@/lib/follow/follow.types';
+import type {
+  FollowChannel,
+  FollowChannelsView,
+  FollowEvents,
+  FollowFailure,
+  FollowPackage,
+  FollowRow,
+} from '@/lib/follow/follow.types';
 import type { FollowOutcomeView } from '@/lib/follow/follow-copy';
 
 export type FollowLoaded = { ok: true; data: FollowChannelsView } | { ok: false; failure: FollowFailure } | null;
+
+export type FollowDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  packages: FollowPackage[];
+  label: string;
+  /** The signed-in viewer; undefined for a visitor. */
+  login?: string;
+  /** The signed-in viewer's follows of the packages, as the slot read them. */
+  follows: FollowRow[];
+  onFollowsChange: (follows: FollowRow[]) => void;
+};
 
 export type FollowDialogBodyProps = {
   close: () => void;

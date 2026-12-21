@@ -4,13 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { ProfileContributeBlock } from './profile-contribute-block';
 import { ProfileLearnListBox, ProfilePickedBox } from './profile-owner-boxes';
-import {
-  OWN_PROFILE_BLOCK_PATH,
-  type OwnProfileBlockAnswer,
-  ownIssueOf,
-  ownMatchOf,
-} from '@/lib/contribute/profile-picks';
-import { isProfileOwner } from '@/lib/profile/profile-owner';
+import { type OwnProfileBlockAnswer, ownIssueOf, ownMatchOf, ownProfileBlockUrl } from '@/lib/contribute/profile-picks';
 import { skillsProfileMinePath } from '@/lib/skills/paths';
 import { NO_SKILLS_PROFILE, ownerBoxCaseOf, type SkillsProfileAnswer } from '@/lib/skills/skills-overview';
 
@@ -26,10 +20,6 @@ async function read<T>(url: string): Promise<T | null> {
 
 /** What the owner's own profile reads for its box and its block: Contribute's picks, and their Skills view. */
 export type OwnerReads = { picks: OwnProfileBlockAnswer; skills: SkillsProfileAnswer };
-
-/** Where the box asks, for the owner of `profile`; null, nothing asked, for anyone else or nobody. */
-export const ownProfileBlockUrl = (viewer: string | null | undefined, profile: string): string | null =>
-  isProfileOwner(viewer, profile) ? `${OWN_PROFILE_BLOCK_PATH}?login=${encodeURIComponent(profile.trim())}` : null;
 
 /**
  * The owner's reads, in the browser after the cached page loads, both asked together: null until both answer, and for

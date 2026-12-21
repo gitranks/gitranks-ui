@@ -9,6 +9,7 @@ import {
   byChoices,
   type Choice,
   CUSTOM_START,
+  choiceLabelOf,
   extraChoices,
   languageChoices,
   languageOf,
@@ -329,10 +330,6 @@ function Segmented<T extends string>({
     </fieldset>
   );
 }
-
-/** A choice as its item says it: the name, and what it would show where there is a sample. */
-export const choiceLabelOf = (choice: Choice<string> | undefined) =>
-  choice?.sample ? `${choice.name} (${choice.sample})` : choice?.name;
 
 function SelectField<T extends string>({
   label,

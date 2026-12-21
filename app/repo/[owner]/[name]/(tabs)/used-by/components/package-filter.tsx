@@ -11,13 +11,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import type { PackageFilterOption } from '@/lib/packages/used-by-list';
 import { cn } from '@/lib/utils';
 
 /** The value of "All packages". */
 const ALL = '';
-
-/** One package the filter lists: its value (`<registry>/<name>`), its name, and its registry when there are several. */
-export type PackageFilterOption = { value: string; name: string; registryLabel?: string };
 
 type PackageFilterProps = {
   /** The repository's packages, as the filter lists them. */

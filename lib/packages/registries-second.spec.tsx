@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { packagePath } from './package-paths';
 import { PackageRankingFrame } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
-import { filterOptionsOf, followOf } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
 import { availabilityOf, findBadge } from '@/badge/v3/catalogue';
 import { packageBig } from '@/badge/v3/fixtures';
 import { resolveParams } from '@/badge/v3/params';
@@ -14,6 +13,7 @@ import { packageCacheTag, packageMarkdownRewriteOf } from '@/lib/packages/packag
 import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { type RegistryId, registryLabelList } from '@/lib/packages/registries';
 import { spansRegistries } from '@/lib/packages/repo-package-registry';
+import { filterOptionsOf, followOf } from '@/lib/packages/used-by-list';
 import { noDependentsNote, usedByCardLine } from '@/lib/packages/used-by-summary';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';

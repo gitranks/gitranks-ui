@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { factsStamp, previewSrc } from './badge-image';
+import { factsStamp, previewSrc } from './preview-src';
 import { findBadge } from '@/badge/v3/catalogue';
 import { repoBig, repoMid } from '@/badge/v3/fixtures';
 

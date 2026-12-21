@@ -18,7 +18,7 @@ import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog } from '@/components/shared/refresh/refresh-dialog';
 import { packageDealOf, REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
-import { useDealFollowUp, visitorPhaseOf } from '@/components/shared/refresh/use-deal-follow-up';
+import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
@@ -30,6 +30,7 @@ import {
   withoutPickReason,
 } from '@/lib/daily-updates/daily-updates-view';
 import type { RegistryId } from '@/lib/packages/registries';
+import { visitorPhaseOf } from '@/lib/repo/visitor-phase';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 type PackageUpdatesButtonProps = {

@@ -3,8 +3,8 @@ import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import { awaitsRead, type EntityFacts } from '@/badge/v3/facts';
 import { awaitsReadFor } from '@/badge/v3/pending';
 import type { EntityKind } from '@/badge/v3/types';
-import type { FactsState } from '@/components/badge/use-entity-facts';
 import { type BuilderState, type BuilderStep, entityLabel, packageRefOf, stepOf } from '@/lib/badge/builder-state';
+import type { FactsState } from '@/lib/badge/facts-state';
 import { anyRegistryPackageText, REGISTRIES } from '@/lib/packages/registries';
 
 const KIND_NAMES: Record<EntityKind, string> = {
@@ -13,6 +13,16 @@ const KIND_NAMES: Record<EntityKind, string> = {
   repo: 'repository',
   package: anyRegistryPackageText(),
 };
+
+const KIND_LABELS = {
+  user: 'developer',
+  org: 'organization',
+  repo: 'repository',
+} as const;
+
+/** "developer", "repository", "npm package": what an entity is, a package with its registry. */
+export const kindLabelOf = (facts: EntityFacts) =>
+  facts.kind === 'package' ? `${REGISTRIES[facts.registry].label} package` : KIND_LABELS[facts.kind];
 
 /** What a badge is called by its format: "the “stars” card". */
 export const FORMAT_NAMES: Record<BadgeDefinition['format'], string> = {

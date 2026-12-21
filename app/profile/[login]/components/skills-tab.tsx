@@ -7,13 +7,9 @@ import { useEffect, useState } from 'react';
 import { Tab } from '@/components/shared/nav-tabs/tabs';
 import { Pill } from '@/components/shared/pill';
 import { loginFromPath } from '@/lib/routing/login-from-path';
-import { SKILLS_SEEN_MINE_PATH, SKILLS_TAB_MINE_PATH, skillsPath } from '@/lib/skills/paths';
+import { isSkillsTabPath, SKILLS_SEEN_MINE_PATH, SKILLS_TAB_MINE_PATH, skillsPath } from '@/lib/skills/paths';
 import type { SkillsTabAnswer } from '@/lib/skills/skills.types';
 import { readSkillsBrief } from '@/lib/skills/skills-brief-read';
-
-/** Whether a path is the Skills tab of `login`, in any spelling of the login. */
-export const isSkillsTabPath = (pathname: string, login: string) =>
-  loginFromPath(pathname).toLowerCase() === skillsPath(loginFromPath(login)).toLowerCase();
 
 /**
  * The profile's Skills tab, after Languages. The layout is cached for everyone, so it is decided here, in the browser:

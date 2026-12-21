@@ -4,31 +4,22 @@ import type { FC, MouseEvent, ReactNode } from 'react';
 
 import { AdaptiveTooltip } from './adaptive-tooltip';
 import { Badge } from '@/components/ui/badge';
-import { hasStarsNotCounted, type StarsCheck, type StarsNotCountedTotal } from '@/lib/stars-check';
+import {
+  FULL,
+  hasStarsNotCounted,
+  repoStarsNotCountedText,
+  type StarsCheck,
+  type StarsNotCountedTotal,
+  totalStarsNotCountedText,
+} from '@/lib/stars-check';
 import { cn } from '@/lib/utils';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 /** `full` in tables and headers (`1,101,747`), `compact` in cards (`1.1M`), as DESIGN.md has it. */
 export type StarCountFormat = 'full' | 'compact';
 
-const FULL = new Intl.NumberFormat('en-US');
-
 const formatStars = (value: number, format: StarCountFormat) =>
   format === 'compact' ? formatNumberShort(value) : FULL.format(value);
-
-const stars = (count: number) => `${FULL.format(count)} ${count === 1 ? 'star' : 'stars'}`;
-const isNot = (count: number) => (count === 1 ? 'isn’t' : 'aren’t');
-
-/** A repository's hover: "206 stars from suspected fake accounts aren't counted. GitHub shows 219." */
-export const repoStarsNotCountedText = (notCounted: number, githubStars: number) =>
-  `${stars(notCounted)} from suspected fake accounts ${isNot(notCounted)} counted. GitHub shows ${FULL.format(githubStars)}.`;
-
-/**
- * A developer's or an organization's hover: "6,500 stars from suspected fake accounts on 1 repository aren't
- * counted." GitHub shows no total, so it names none.
- */
-export const totalStarsNotCountedText = ({ stars: count, repositories }: StarsNotCountedTotal) =>
-  `${stars(count)} from suspected fake accounts on ${FULL.format(repositories)} ${repositories === 1 ? 'repository' : 'repositories'} ${isNot(count)} counted.`;
 
 /** A row the pointer opens (`ClickableRow`) must not open when the hover's trigger is tapped. */
 const stopPropagation = (event: MouseEvent) => event.stopPropagation();

@@ -1,9 +1,9 @@
-import {
-  DailyUpdateReason,
-  type PackageDependentFieldsFragment,
-  type PackageDownloadsPointFieldsFragment,
-  type PackagePageFieldsFragment,
-} from '@/types/generated/graphql';
+import { DailyUpdateReason } from '@/types/generated/graphql';
+import type {
+  PackageDependentFieldsFragment,
+  PackageDownloadsPointFieldsFragment,
+  PackagePageFieldsFragment,
+} from '@/types/generated/operations';
 
 /**
  * 24 whole months, Dec 2024 – Nov 2026, as npm's days add up into them: 4.2 million in the first, 140,000 more each

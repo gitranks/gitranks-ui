@@ -7,7 +7,7 @@ import { QuestionsBlock } from '@/components/questions-block/questions-block';
 import { ProfileCard } from '@/components/shared/profile-card';
 import { ProfileSummary } from '@/components/shared/profile-summary';
 import type { RepoPulseFactsRead } from '@/graphql/helpers/fetch-repo-pulse';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 
 type RepoContributorsScreenProps = {
   repo: Pick<NonNullable<PageRepoQuery['repo']>, 'owner' | 'name' | 'nameWithOwner' | 'stars' | 'createdAt'>;

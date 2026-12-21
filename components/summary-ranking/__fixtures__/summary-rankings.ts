@@ -1,5 +1,9 @@
 import { developerAt } from '@/components/ranking-table/__fixtures__/global-rankings';
-import type { CountryLanguageSummaryQuery, CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/graphql';
+import type {
+  CountryLanguageSummaryQuery,
+  CountrySummaryQuery,
+  LanguageSummaryQuery,
+} from '@/types/generated/operations';
 
 /** The monthly snapshot the fixtures stand for, and the one before it. */
 export const SNAPSHOT = '2026-10-01';

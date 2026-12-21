@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import type { FC } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-import type { PackageDownloadsPointFieldsFragment } from '@/types/generated/graphql';
+import type { PackageDownloadsPointFieldsFragment } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 type DownloadsChartProps = {

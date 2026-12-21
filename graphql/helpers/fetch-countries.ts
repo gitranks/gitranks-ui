@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { CountryDocument } from '@/types/generated/graphql';
+import { CountryDocument } from '@/types/generated/operations';
 
 export const fetchCountries = async () => {
   'use cache';

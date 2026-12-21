@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { RepoRankTiersDocument } from '@/types/generated/graphql';
+import { RepoRankTiersDocument } from '@/types/generated/operations';
 
 /**
  * The global repository tier table, best bucket first (`null` until one is built). `ok: false` when it could not be

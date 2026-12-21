@@ -7,7 +7,7 @@ import { changeText, type DownloadsPeriod, downloadsPerStar, monthPeriodOf } fro
 import { REGISTRIES, type RegistryId, registryOf } from '@/lib/packages/registries';
 import { formatCount } from '@/lib/packages/used-by-summary';
 import { cn } from '@/lib/utils';
-import type { PackageDownloadsFieldsFragment } from '@/types/generated/graphql';
+import type { PackageDownloadsFieldsFragment } from '@/types/generated/operations';
 
 type PackageDownloadsCardProps = {
   /** The registry the package is on. */

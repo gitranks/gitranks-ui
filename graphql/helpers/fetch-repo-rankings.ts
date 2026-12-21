@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { RepoRankingsDocument, type RepoRankingsQueryVariables } from '@/types/generated/graphql';
+import { RepoRankingsDocument, type RepoRankingsQueryVariables } from '@/types/generated/operations';
 
 export const fetchRepoRankings = async (props: RepoRankingsQueryVariables) => {
   'use cache';

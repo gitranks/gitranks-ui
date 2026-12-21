@@ -8,7 +8,7 @@ import type {
   RepoPackageFieldsFragment,
   RepoPackagesFieldsFragment,
   RepoUsedByItemFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 

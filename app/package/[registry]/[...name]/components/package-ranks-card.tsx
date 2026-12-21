@@ -7,7 +7,7 @@ import { MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { packageRankingFirstOrder, packageRankingPageOf } from '@/lib/packages/package-rankings';
 import { DEFAULT_REGISTRY, REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { formatCount } from '@/lib/packages/used-by-summary';
-import type { PackagePageFieldsFragment, PackageRankFieldsFragment } from '@/types/generated/graphql';
+import type { PackagePageFieldsFragment, PackageRankFieldsFragment } from '@/types/generated/operations';
 import { packageRankingPath } from '@/utils/package-paths';
 
 type PackageRanksCardProps = Pick<PackagePageFieldsFragment, 'ranks'> & {

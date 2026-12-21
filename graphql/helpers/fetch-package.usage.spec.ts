@@ -57,8 +57,8 @@ describe("a package's page reads", () => {
 
   it('spot a runtime import and let a type-only one be', () => {
     expect(RUNTIME_IMPORT.test("import { fetchPackage } from '@/graphql/helpers/fetch-package';")).toBe(true);
-    expect(RUNTIME_IMPORT.test("import { PackagePageDocument } from '@/types/generated/graphql';")).toBe(true);
-    expect(RUNTIME_IMPORT.test("import type { PackagePageFieldsFragment } from '@/types/generated/graphql';")).toBe(
+    expect(RUNTIME_IMPORT.test("import { PackagePageDocument } from '@/types/generated/operations';")).toBe(true);
+    expect(RUNTIME_IMPORT.test("import type { PackagePageFieldsFragment } from '@/types/generated/operations';")).toBe(
       false,
     );
     expect(RUNTIME_IMPORT.test("import type { PackageRead } from '@/graphql/helpers/fetch-package';")).toBe(false);

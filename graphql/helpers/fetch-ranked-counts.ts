@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { BadgeTiersDocument } from '@/types/generated/graphql';
+import { BadgeTiersDocument } from '@/types/generated/operations';
 
 /**
  * How many profiles each ranking holds, worldwide (`global`) or in one country. Shared by every profile.

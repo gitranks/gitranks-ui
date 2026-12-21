@@ -5,7 +5,7 @@ import type { OrgFacts } from './facts';
 import { keepFor, toPulse, toWalls } from './load-parts';
 import { orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { BadgeOrgCardDocument, BadgeOrgDocument, type BadgeOrgQuery } from '@/types/generated/graphql';
+import { BadgeOrgCardDocument, BadgeOrgDocument, type BadgeOrgQuery } from '@/types/generated/operations';
 
 export function toOrgFacts({ organization: org, orgRankTotal }: BadgeOrgQuery, login: string): OrgFacts | null {
   if (!org) return null;

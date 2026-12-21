@@ -13,7 +13,7 @@ import type {
   RepoPackagesFieldsFragment,
   RepoRankTiersQuery,
   RepoUsedByFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 type RepoOverviewScreenProps = {
   repo: NonNullable<PageRepoQuery['repo']>;

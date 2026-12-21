@@ -1,7 +1,8 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { CountrySummaryDocument, CountrySummaryOrder } from '@/types/generated/graphql';
+import { CountrySummaryOrder } from '@/types/generated/graphql';
+import { CountrySummaryDocument } from '@/types/generated/operations';
 
 /** Every country's monthly summary with its leaders, in ranking order: the latest snapshot unless `date` names one. */
 export const fetchCountrySummaries = async (

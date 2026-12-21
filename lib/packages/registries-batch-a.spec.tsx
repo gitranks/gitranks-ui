@@ -26,7 +26,7 @@ import {
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
-import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 
 // Every row of the table listed, as once RubyGems goes live too (the site does not list it yet).

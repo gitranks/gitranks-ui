@@ -10,7 +10,7 @@ import { monthShort } from '@/lib/packages/downloads-month';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
 import { registryOfRepoPackage, spansRegistries } from '@/lib/packages/repo-package-registry';
 import { repoPackageDownloadsOf } from '@/lib/packages/used-by-summary';
-import type { RepoPackagesFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment } from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 
 const formatCount = (value: number) => value.toLocaleString('en-US');

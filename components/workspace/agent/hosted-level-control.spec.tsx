@@ -8,7 +8,7 @@ vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 
 const { HostedAgentControl } = await import('./hosted-agent-control');
 const { agentTabViews, contributor, NOW, settings, views } = await import(
-  '@/lib/contribute/__fixtures__/contribute-views'
+  '@/lib/workspace/__fixtures__/contribute-views'
 );
 
 import type { ContributeAutopilot, ContributeHostedLevel, ContributeView } from '@/lib/workspace/contribute.types';

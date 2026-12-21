@@ -11,7 +11,7 @@ import {
   runsTabMarkOf,
   spendLabelOf,
 } from './agent-runs';
-import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/contribute/__fixtures__/agent-runs';
+import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 
 describe('the agent runs', () => {
   it('says in the header what works, else what waits, else how the latest one ended', () => {

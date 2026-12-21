@@ -14,7 +14,6 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import { SettingsGroup, SettingsList, SettingsPageHead, SettingsRow } from '@/components/workspace/settings-rows';
 import { MODES, modeTitleOf } from '@/lib/contribute/set-format';
-import { loadContribute, loadContributeSet, loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import type {
   ContributePreferences,
   ContributeSet,
@@ -23,9 +22,12 @@ import type {
 } from '@/lib/workspace/contribute.types';
 import { accessNoticesOf } from '@/lib/workspace/contribute-state';
 import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { contributeHidden } from '@/lib/workspace/setting-up';
+import { loadContributeSet } from '@/lib/workspace/settings.data';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** Settings' own pages: Save goes back to it. */
 const BACK_TO_SETTINGS = { href: SETTINGS_PATHS.summary, label: 'Settings' };

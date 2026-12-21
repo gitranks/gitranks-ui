@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { parsePatch } from './patch';
-import { PATCH } from '@/lib/contribute/__fixtures__/contribute-attempts';
+import { PATCH } from '@/lib/workspace/__fixtures__/contribute-attempts';
 
 describe('parsePatch', () => {
   it('reads each file of a two-commit format-patch, without the mail headers or the signature', () => {

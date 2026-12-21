@@ -439,7 +439,7 @@ const e = await import('@/lib/learn/learn-path');`;
   it('checks the code, not its specs or fixtures', () => {
     expect(isChecked('lib/workspace/paths.ts')).toBe(true);
     expect(isChecked('lib/workspace/paths.spec.ts')).toBe(false);
-    expect(isChecked('lib/contribute/__fixtures__/needs-you.ts')).toBe(false);
+    expect(isChecked('lib/workspace/__fixtures__/needs-you.ts')).toBe(false);
     expect(isChecked('components/ui/button.tsx')).toBe(false);
   });
 

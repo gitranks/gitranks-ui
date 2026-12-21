@@ -12,7 +12,7 @@ import {
   withRepliesPlanOf,
   withReplyPlansOf,
 } from './one-comment';
-import { detail, flowDraft } from '@/lib/contribute/__fixtures__/contribute-attempts';
+import { detail, flowDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
 
 const batch = (patch: Partial<ContributeReplyBatch> = {}): ContributeReplyBatch => ({
   batchId: 'B_1',

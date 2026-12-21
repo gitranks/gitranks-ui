@@ -16,7 +16,7 @@ import {
   AutopilotRecord,
 } from '@/components/workspace/autopilot';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/contribute/__fixtures__/agent-runs';
+import { activityOf, FOLLOW_UP, QUEUED, READY, runOf, WORKING } from '@/lib/workspace/__fixtures__/agent-runs';
 import {
   agentTabViews,
   contributor,
@@ -24,8 +24,8 @@ import {
   NOW,
   settings,
   views,
-} from '@/lib/contribute/__fixtures__/contribute-views';
-import { learnerPageOf, OWN_LEARN, pageOf, previewPageOf } from '@/lib/contribute/__fixtures__/runs';
+} from '@/lib/workspace/__fixtures__/contribute-views';
+import { learnerPageOf, OWN_LEARN, pageOf, previewPageOf } from '@/lib/workspace/__fixtures__/runs';
 import type { ContributeActivity, ContributeView } from '@/lib/workspace/contribute.types';
 
 /*

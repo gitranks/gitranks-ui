@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 
 import { FairUseAnswerScreen } from './fair-use-answer';
 import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
-import { loadContributeEmailSettings, loadFairUseNotice } from '@/lib/workspace/contribute.data';
+import { loadFairUseNotice } from '@/lib/workspace/fair-use.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
+import { loadContributeEmailSettings } from '@/lib/workspace/settings.data';
 
 /**
  * The answer page's reads: the message, and whether the user has an address it went to as well. Signed out (or with a

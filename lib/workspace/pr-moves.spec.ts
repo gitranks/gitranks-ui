@@ -10,10 +10,10 @@ import { contributionOf } from './next-step';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { candidatesOf } from './pr-moves';
 import type { PrContext } from './pr-moves.types';
-import { followUp, followUpRun, followUps } from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { replyWaiting } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { NOW } from '@/lib/contribute/__fixtures__/contribute-views';
-import { nextForProof, openPr, signal } from '@/lib/contribute/__fixtures__/needs-you';
+import { followUp, followUpRun, followUps } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { replyWaiting } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
+import { nextForProof, openPr, signal } from '@/lib/workspace/__fixtures__/needs-you';
 
 /**
  * Every row an open pull request can hold, in full: kind, pill, sentence, button and time, for each reason and each

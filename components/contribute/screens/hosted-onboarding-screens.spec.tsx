@@ -16,13 +16,13 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 
 const { KeyConnect } = await import('@/components/workspace/agent/key-connect');
 const { LimitsManual } = await import('@/components/workspace/settings/limits-manual');
 const { Matching } = await import('@/components/workspace/matching');
-const { settings } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { settings } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { manualDraftOf } = await import('@/lib/workspace/connect-limits');
 
 import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';

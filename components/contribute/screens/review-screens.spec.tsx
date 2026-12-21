@@ -11,17 +11,13 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadIssues: vi.fn(),
-  loadAttempt: vi.fn(),
-  loadAttempts: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn(), loadAttempts: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 const { DiffViewer, LARGE_FILE_LINES, MAX_FILE_LINES, MAX_TOTAL_LINES } = await import(
   '@/components/workspace/diff-viewer'
 );
-const { PATCH } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
+const { PATCH } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 
 const text = (html: string) =>
   html

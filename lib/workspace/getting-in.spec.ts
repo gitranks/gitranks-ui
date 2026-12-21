@@ -12,7 +12,7 @@ import {
   flowConnectedOf,
   hasAnyAttempt,
 } from './getting-in';
-import { contributor, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import { contributor, views } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const SIGNED_OUT: WorkspaceGate = { kind: 'signed-out' };
 const SETTING_UP: WorkspaceGate = { kind: 'setting-up' };

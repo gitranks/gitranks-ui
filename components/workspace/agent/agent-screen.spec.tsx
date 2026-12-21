@@ -17,14 +17,16 @@ const reads = vi.hoisted(() => ({
   loadRuns: vi.fn(),
   loadScheduleCounts: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => reads);
+vi.mock('@/lib/workspace/overview.data', () => reads);
+vi.mock('@/lib/workspace/setup.data', () => reads);
+vi.mock('@/lib/workspace/settings.data', () => reads);
 vi.mock('@/lib/workspace/runs.data', () => ({ loadRuns: reads.loadRuns }));
 
 const { AgentScreen } = await import('./agent-screen');
 const { AgentView } = await import('./agent-view');
-const { agentTabViews, NOW, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { learnerPageOf, previewPageOf, pageOf, NO_GO, OWN_LEARN } = await import('@/lib/contribute/__fixtures__/runs');
-const { activityOf, WORKING } = await import('@/lib/contribute/__fixtures__/agent-runs');
+const { agentTabViews, NOW, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { learnerPageOf, previewPageOf, pageOf, NO_GO, OWN_LEARN } = await import('@/lib/workspace/__fixtures__/runs');
+const { activityOf, WORKING } = await import('@/lib/workspace/__fixtures__/agent-runs');
 
 import type { ComponentProps } from 'react';
 

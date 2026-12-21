@@ -8,7 +8,8 @@ const contribute = vi.hoisted(() => ({
   loadOwnAgent: vi.fn(async (): Promise<unknown> => undefined),
   ContributeUnavailableError: class ContributeUnavailableError extends Error {},
 }));
-vi.mock('@/lib/workspace/contribute.data', () => contribute);
+vi.mock('@/lib/workspace/agent.data', () => contribute);
+vi.mock('@/lib/workspace/unavailable', () => contribute);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: contribute.viewerLogin }));
 vi.mock('@/lib/workspace/mcp-sign-in', () => ({ contributeMcpSignIn: vi.fn(async () => true) }));
 
@@ -16,7 +17,7 @@ const { loadStartPageView, startPageAttemptOf, startPageOnboarded, startPageView
   './start-page.data'
 );
 const { fixAttemptOf, startViews } = await import('./__fixtures__/start-page');
-const { mcpToken } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { mcpToken } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { print } = await import('graphql');
 
 const READER = { source: 'ssr' as const, githubLogin: 'octocat' };

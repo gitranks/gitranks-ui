@@ -96,3 +96,14 @@ query BadgeRepo($owner: String!, $name: String!) {
     repos
   }
 }
+
+# The repository's latest week as Unsung hero, for its badge; null for one that never was a hero. Asked on its own, so
+# its failure loses only that badge.
+query BadgeRepoUnsungHero($owner: String!, $name: String!) {
+  repo(owner: $owner, name: $name) {
+    unsungHero {
+      week
+      startsAt
+    }
+  }
+}

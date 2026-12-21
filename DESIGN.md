@@ -89,8 +89,9 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 
 ## Icons and images
 
-- **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons/si** only for third-party brand
-  marks. Metric glyphs (star, follower, pull request) are in `components/icons`, in `currentColor`.
+- **lucide-react** for interface icons (`size-4` in text and buttons). **react-icons** only for third-party brand
+  marks (or a stand-in for one), and for the percentage rings of `utils/get-percentage-icon.ts`, which lucide has none
+  of. Metric glyphs (star, follower, pull request) are in `components/icons`, in `currentColor`.
 - The logo is the podium star (`components/logo`, `public/logo-*.svg`).
 - Badges are SVG images for other people's READMEs, rendered under `badge/`: they keep their own schemes and fonts,
   outside these tokens.
@@ -100,6 +101,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 
 - `components/ui/*` stay stock shadcn: restyle through tokens and call-site classes; pull new variants with
   `npx shadcn add`.
+  Ours beside them: `side-panel` and the checkbox's `TriStateCheckbox`, so that Radix stays in this folder.
 - GitRanks components (`TierChip`, `RankDelta`, `RankCard`, `RankingTable`, `Meter`, the shared `Pill` in
   `components/pill` with its `small` size for the mark beside a menu item, …) compose those primitives. Reuse before
   adding: search `components/` and the area's `components/` folder first.

@@ -1,9 +1,7 @@
 {
   "app/components/landing/landing-sections.tsx": 508,
   "app/privacy/page.tsx": 662,
-  "badge/v3/load.ts": 524,
-  "components/build/mine/mine-parts.tsx": 539,
-  "components/build/project/project-box.tsx": 527,
+  "badge/v3/load.ts": 523,
   "components/build/test/build-test-live.tsx": 534,
   "components/learn/check/check-live.tsx": 610,
   "components/learn/home/learn-home-view.tsx": 525,

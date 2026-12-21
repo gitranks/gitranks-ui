@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { fixRefOf, sameLogin } from '@/lib/learn/walkthrough';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 import { loadFixMine } from '@/lib/learn/walkthrough.data';
+import { sameLogin } from '@/lib/learn/walkthrough-answers';
 
 const NONE = { mine: null, answers: null };
 

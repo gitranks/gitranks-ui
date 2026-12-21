@@ -1,9 +1,6 @@
 {
-  "app/privacy/page.tsx": 662,
   "components/build/test/build-test-live.tsx": 534,
   "components/learn/check/check-live.tsx": 610,
-  "components/learn/home/learn-home-view.tsx": 525,
-  "components/package-follow/follow-dialog.tsx": 531,
   "design/screens/contribute.tsx": 944,
   "design/screens/learn-player.tsx": 606,
   "lib/workspace/contribute.documents.ts": 761,

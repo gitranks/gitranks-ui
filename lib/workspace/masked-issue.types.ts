@@ -1,4 +1,4 @@
-import type { ContributeIssueSize } from './contribute.types';
+import type { ContributeIssueSize } from './issue-size.types';
 
 /**
  * A masked issue and the page of one issue, as the GitRanks GraphQL API answers them. A masked issue carries nothing

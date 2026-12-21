@@ -222,7 +222,7 @@ describe('the workspace import rule', () => {
   it("lets the parts of Interviews on Learn's pages read Learn's types alone", () => {
     const gate = 'components/interviews/learn-gate/courses-gate.tsx';
     const source = [
-      "import type { CoursesInterviews } from '@/lib/learn/courses-interviews';",
+      "import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';",
       "export type { LearnCourseCard } from '@/lib/learn/course';",
       'import {',
       '  type LearnCourseCard,',

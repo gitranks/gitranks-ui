@@ -1,4 +1,5 @@
-import { type LearnAddress, learnAddressGateFrom } from './address-gate';
+import type { LearnAddress } from './address.types';
+import { learnAddressGateFrom } from './address-gate';
 import type { LearnCourse } from './course.types';
 import { PAUSED_RETRY_AFTER } from './lesson-share';
 import type { LearnProjectRoute } from './project-paths';

@@ -11,7 +11,7 @@ const BUILDER_PATH = /^\/badge\/builder(?:\/(?<login>[^/]+))?\/?$/;
  * An old builder link (its query names, or a login in the path) as the new builder's path and query, with its choices
  * mapped; `null` for any other request. The builder page is cached and never sees the query, so it happens here.
  */
-export function v2BuilderRedirect(url: URL): string | null {
+function v2BuilderRedirect(url: URL): string | null {
   const match = BUILDER_PATH.exec(url.pathname);
   if (!match) return null;
 
@@ -69,7 +69,7 @@ const REPO_PAGE = /^\/repo\/([^/]+)\/([^/]+)\/?$/;
  * `null` for any other path. Only a path the 404 checks let through gets here, so owner and name are possible GitHub
  * names.
  */
-export function repoOverviewRewriteOf(pathname: string): string | null {
+function repoOverviewRewriteOf(pathname: string): string | null {
   const match = REPO_PAGE.exec(pathname);
   return match ? `/repo/${match[1]}/${match[2]}/overview` : null;
 }

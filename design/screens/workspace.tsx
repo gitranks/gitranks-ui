@@ -83,6 +83,8 @@ export const WORKSPACE_SCREENS: Screen[] = [
     sources: [
       'components/workspace/agent/connect-view.tsx',
       'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/use-agent-connect.ts',
+      'lib/workspace/agent-connect-state.ts',
       'components/workspace/agent/agent-connect-view.tsx',
       'components/workspace/agent/agent-picker.tsx',
       'components/workspace/agent/connect-token-step.tsx',
@@ -243,6 +245,9 @@ export const WORKSPACE_SCREENS: Screen[] = [
     sources: [
       'app/(workspace)/my/settings/components/settings-pages.tsx',
       'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/pull-request-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
     ],
     states: [
       {
@@ -288,7 +293,14 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Model and effort',
     area: 'workspace',
     route: '/my/agent/model',
-    sources: ['app/(workspace)/my/agent/components/agent-pages.tsx', 'components/workspace/settings/settings-form.tsx'],
+    sources: [
+      'app/(workspace)/my/agent/components/agent-pages.tsx',
+      'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/budget-fields.tsx',
+      'components/workspace/settings/model-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
+    ],
     states: [
       {
         id: 'form',

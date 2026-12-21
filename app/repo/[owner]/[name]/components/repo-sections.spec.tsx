@@ -6,7 +6,7 @@ import { bigRepo, bigRepoPulse, repoLanguages, repoRankTiers, youngRepo } from '
 import { RepoContributorsSections } from './repo-contributors-sections';
 import { RepoOverviewSections } from './repo-overview-sections';
 import { RepoPulseArea } from './repo-pulse-area';
-import { REPO_MIN_RANK_STARS } from '@/app/app.consts';
+import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
 
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: null, status: 'loading' }),

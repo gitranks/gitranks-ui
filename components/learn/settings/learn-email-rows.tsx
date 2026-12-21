@@ -1,12 +1,14 @@
 'use client';
 
-import { BookOpen, Check, ChevronsUpDown, CircleDot, Clock, Repeat } from 'lucide-react';
+import { BookOpen, ChevronsUpDown, CircleDot, Clock, Repeat } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useId, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { useId, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 
+import { RowValue } from './email-row-value';
+import { saveLearnEmail, sendDeviceZone } from './save-learn-email';
+import { noSubscribe, ZoneChoices } from './zone-choices';
 import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
-import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SettingsRow } from '@/components/workspace/settings-rows';
 import { setLearnIssuesEmailAction, setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
@@ -19,7 +21,6 @@ import {
   LESSONS_TO_REPEAT_LINE,
   LESSONS_TO_REPEAT_TITLE,
   type LearnEmailSettings,
-  type LearnEmailSettingsInput,
   type LearnIssuesEmailSetting,
   learnSettingsErrorOf,
   NEW_ISSUES_LINE,
@@ -28,15 +29,12 @@ import {
   settingsAfterPick,
   TIME_ZONE_TITLE,
   timeZoneLineOf,
-  type ZoneChoice,
   zoneChoicesOf,
   zoneLabelOf,
   zonePickInputOf,
   zoneSourceOf,
 } from '@/lib/learn/settings';
-import { saveLearnEmailSettingsAction } from '@/lib/learn/settings.actions';
-import { browserTimeZone, forgetSentTimeZone, rememberSentTimeZone } from '@/lib/workspace/email-settings';
-import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
+import { browserTimeZone } from '@/lib/workspace/email-settings';
 
 /*
  * Learn's rows of Settings' Email group: "Lessons to repeat", "New issues for you", "Issues for my lessons"
@@ -44,76 +42,6 @@ import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions
  * change saves at once and sends only its own field, so the switch never moves the zone and a zone never moves the
  * switch. A save that fails moves the row back and says why; a change while one saves is ignored.
  */
-
-const noSubscribe = () => () => {};
-
-type Saved = { ok: true; data: LearnEmailSettings } | { ok: false; error: string };
-
-/** Saves from a row: the new settings, or the words of why they were not saved. */
-async function saveLearnEmail(input: LearnEmailSettingsInput): Promise<Saved> {
-  const result = await saveLearnEmailSettingsAction(input).catch(() => null);
-  if (!result) return { ok: false, error: learnSettingsErrorOf('FAILED') };
-  if (!result.ok) return { ok: false, error: learnSettingsErrorOf(result.error) };
-  if (!result.data) return { ok: false, error: learnSettingsErrorOf('CLOSED') };
-  return { ok: true, data: result.data };
-}
-
-/**
- * Sends the device's zone as the device's, kept by the Email rows and the morning emails: the zone kept, or null when
- * the save failed. A failed save forgets the zone as sent, so the next visit sends it again (`TimeZoneNote`).
- */
-async function sendDeviceZone(zone: string): Promise<{ kept: string | null } | null> {
-  const sent = await setContributeEmailSettings({ timeZone: zone }).catch(() => null);
-  if (!sent?.ok) {
-    forgetSentTimeZone();
-    return null;
-  }
-  rememberSentTimeZone(zone);
-  return { kept: sent.data.timeZone };
-}
-
-/** A row's line, and why its last change did not save under it. */
-function RowValue({
-  id,
-  line,
-  error,
-  retry,
-}: {
-  id: string;
-  line: ReactNode;
-  error: string | null;
-  /** A second save that failed after the row's own: what did not save, and a button to send it again. */
-  retry?: { line: string; onRetry: () => void; pending: boolean };
-}) {
-  return (
-    <>
-      <span id={id} className="block text-pretty">
-        {line}
-      </span>
-      {error ? (
-        <span role="alert" className="mt-1 block font-medium text-destructive">
-          {error}
-        </span>
-      ) : null}
-      {retry ? (
-        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1" data-time-zone-unsaved="">
-          <span role="alert" className="font-medium text-destructive">
-            {retry.line}
-          </span>
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto p-0 max-sm:min-h-11"
-            aria-disabled={retry.pending || undefined}
-            onClick={retry.onRetry}
-          >
-            Try again
-          </Button>
-        </span>
-      ) : null}
-    </>
-  );
-}
 
 /** In place of Learn's two rows when their read failed: the rest of the group works as usual. */
 export function LearnEmailFailedRow() {
@@ -467,54 +395,5 @@ export function TimeZoneRow({
         </PopoverContent>
       </Popover>
     </SettingsRow>
-  );
-}
-
-/**
- * The time zone's list: a search, and the cities with their offsets, the device's first and marked, the one in use
- * checked. Picking one calls `onPick` with its zone.
- */
-export function ZoneChoices({
-  choices,
-  selected,
-  onPick,
-}: {
-  choices: readonly ZoneChoice[];
-  selected: string;
-  onPick: (zone: string) => void;
-}) {
-  const inBrowser = useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
-  return (
-    // Search the cities and the zones' names, not the values that keep items apart.
-    <Command
-      filter={(_, search, keywords) =>
-        keywords?.join(' ').toLowerCase().includes(search.toLowerCase().trim()) ? 1 : 0
-      }
-    >
-      <CommandInput placeholder="Search a city" aria-label="Search a city" />
-      <CommandList>
-        {/* Counted once the list is in the browser: the server's render would say none before the items count. */}
-        {inBrowser ? <CommandEmpty>No city found.</CommandEmpty> : null}
-        {choices.map((choice) => (
-          <CommandItem
-            key={choice.zone}
-            value={choice.zone}
-            keywords={[choice.label, choice.zone.replace(/_/g, ' ')]}
-            onSelect={() => onPick(choice.zone)}
-            data-zone={choice.zone}
-          >
-            <span className="truncate">
-              {choice.label}
-              {choice.device ? <span className="text-muted-foreground"> · from your device</span> : null}
-            </span>
-            {choice.zone === selected ? <Check className="ml-auto" aria-label="Selected" /> : null}
-          </CommandItem>
-        ))}
-      </CommandList>
-    </Command>
   );
 }

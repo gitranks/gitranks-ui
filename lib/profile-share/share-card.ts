@@ -1,10 +1,10 @@
 import { profileCardPath, profileSharePath } from './paths';
-import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import type { TierTable, UserListFacts } from '@/badge/v3/facts';
 import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
 import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
+import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
 import { hashOf } from '@/lib/social-card/version-hash';
 import { UserRankProp } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';

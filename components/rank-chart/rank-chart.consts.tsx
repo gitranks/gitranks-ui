@@ -1,4 +1,4 @@
-import { TIER_NAMES } from '@/app/app.consts';
+import { TIER_NAMES } from '@/lib/app-consts';
 
 // Rookie to Legend, from the tier tokens in globals.css (they switch with the theme).
 export const DEFAULT_COLORS = TIER_NAMES.map((_, index) => `var(--tier-${index + 1})`);

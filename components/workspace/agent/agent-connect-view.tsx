@@ -164,10 +164,14 @@ export function AgentConnectView({
   const connectBlock = useRef<HTMLDivElement>(null);
   const helloBlock = useRef<HTMLDivElement>(null);
 
+  // By what it says, not by the object: while a token is being made, React replays the state's later changes on each
+  // draw, and a move already made must not be made again.
+  const { target, n } = focus ?? {};
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `n` tells one move from the next.
   useEffect(() => {
-    if (focus?.target === 'connect') (connectHeading.current ?? connectBlock.current)?.focus();
-    if (focus?.target === 'hello') (helloHeading.current ?? helloBlock.current)?.focus();
-  }, [focus]);
+    if (target === 'connect') (connectHeading.current ?? connectBlock.current)?.focus();
+    if (target === 'hello') (helloHeading.current ?? helloBlock.current)?.focus();
+  }, [target, n]);
 
   const picker = <AgentPicker client={client} clients={clients} onClient={onClient} />;
   const nameField = (

@@ -9,7 +9,7 @@ import type {
 import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './errors';
 import { CONFIG_FILE } from './maintainer-config';
 import { fullDayLabel } from './maintainers-format';
-import { TIER_NAMES } from '@/app/app.consts';
+import { TIER_NAMES } from '@/lib/app-consts';
 import { pluralRaw } from '@/lib/text/words';
 
 /** The line under the caps and autopilot in Settings. */

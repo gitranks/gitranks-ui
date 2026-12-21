@@ -1,5 +1,3 @@
-'use client';
-
 import type { FC, ReactElement, ReactNode } from 'react';
 import { ResponsiveContainer } from 'recharts';
 

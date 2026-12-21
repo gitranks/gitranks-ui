@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cruiseFiles, findingsOf, isScanned, problemsOf } from './check-deps.mjs';
+import { crossesRoute, cruiseFiles, findingsOf, isScanned, problemsOf, unnamedFoldersOf } from './check-deps.mjs';
 
 /** The findings of a small tree of its own: each file's imports, one line each. */
 async function findingsIn(tree: Record<string, string[]>) {
@@ -15,7 +15,7 @@ async function findingsIn(tree: Record<string, string[]>) {
       mkdirSync(dirname(join(root, file)), { recursive: true });
       writeFileSync(join(root, file), `${imports.join('\n')}\nexport type A = 1;\n`);
     }
-    return findingsOf((await cruiseFiles(Object.keys(tree), root)).summary.violations);
+    return findingsOf(await cruiseFiles(Object.keys(tree).filter(isScanned), root));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -28,6 +28,8 @@ describe('check-deps', () => {
     expect(isScanned('lib/learn/paths.ts')).toBe(true);
     expect(isScanned('proxy.ts')).toBe(true);
     expect(isScanned('auth.config.ts')).toBe(true);
+    expect(isScanned('lib/cache/handler.cjs')).toBe(true);
+    expect(isScanned('lib/repo/data.json')).toBe(false);
     expect(isScanned('lib/learn/paths.spec.ts')).toBe(false);
     expect(isScanned('lib/learn/__fixtures__/a.ts')).toBe(false);
     expect(isScanned('components/pulse/pulse.fixtures.ts')).toBe(false);
@@ -74,6 +76,80 @@ describe('check-deps', () => {
     ]);
   });
 
+  it('knows a route by its address, not by its groups, slots and intercepting folders', () => {
+    const part = 'app/a/components/p.tsx';
+    for (const file of [
+      'app/a/page.tsx',
+      'app/a/[id]/page.tsx',
+      'app/(g)/a/layout.tsx',
+      'app/@modal/(.)a/page.tsx',
+      'app/(g)/@m/a/page.tsx',
+      'design/s.tsx',
+    ]) {
+      expect(crossesRoute(file, part)).toBe(false);
+    }
+    for (const file of [
+      'app/page.tsx',
+      'app/layout.tsx',
+      'app/(g)/layout.tsx',
+      'app/@modal/default.tsx',
+      'app/b/page.tsx',
+      'app/components/c.tsx',
+      'proxy.ts',
+    ]) {
+      expect(crossesRoute(file, part)).toBe(true);
+    }
+    expect(crossesRoute('app/[slug]/page.tsx', 'app/[slug]/components/p.tsx')).toBe(false);
+    expect(crossesRoute('app/[...all]/page.tsx', 'app/[...all]/components/p.tsx')).toBe(false);
+    expect(crossesRoute('app/@modal/(.)a/page.tsx', 'app/@modal/(.)a/components/p.tsx')).toBe(false);
+    // The parts of a group, or of `app/` itself, are for what stands under it.
+    expect(crossesRoute('app/(g)/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(false);
+    expect(crossesRoute('app/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(true);
+    expect(crossesRoute('app/b/page.tsx', 'app/components/p.tsx')).toBe(false);
+    expect(crossesRoute('proxy.ts', 'app/components/p.tsx')).toBe(true);
+  });
+
+  it('reads every form of import, and every file whatever the marks in its path', async () => {
+    const page = 'app/(g)/a/[[...slug]]/page.tsx';
+    const forms = [
+      "export type { A } from '@/components/c1';",
+      "export type * from '@/components/c2';",
+      "export type * as N from '@/components/c3';",
+      "export { type A as B } from '../components/c4';",
+      "type C = Promise<import('@/components/c5').A>;",
+      "const load = () => import('@/components/c6');",
+      "import '@/components/c7';",
+    ];
+    const parts = Object.fromEntries(forms.map((_, index) => [`components/c${index + 1}.tsx`, []]));
+    const findings = await findingsIn({
+      ...parts,
+      'lib/a.ts': forms,
+      'app/b/components/own.tsx': [],
+      [page]: [from('@/app/b/components/own')],
+    });
+    expect(findings).toEqual([
+      ...forms.map((_, index) => `layer: lib/a.ts -> components/c${index + 1}.tsx`),
+      `route-private: ${page} -> app/b/components/own.tsx`,
+    ]);
+  });
+
+  it('refuses an import that does not resolve or leaves the layers, and leaves fixtures aside', async () => {
+    const findings = await findingsIn({
+      'lib/a.ts': [from('@/lib/gone'), from('../scripts/tool'), from('some-package')],
+      'scripts/tool.ts': [],
+      'components/c.tsx': [],
+      'lib/learn/__fixtures__/f.ts': [from('@/components/c')],
+      'design/s.tsx': [from('@/lib/learn/__fixtures__/f')],
+    });
+    expect(findings).toEqual(['outside: lib/a.ts -> scripts/tool.ts', 'unresolved: lib/a.ts -> @/lib/gone']);
+  });
+
+  it('names a folder under lib that is on neither list', () => {
+    expect(
+      unnamedFoldersOf(['lib/learn/a.ts', 'lib/cache/a.ts', 'lib/consts.ts', 'lib/new/a.ts', 'lib/new/b.ts']),
+    ).toEqual(['new']);
+  });
+
   it('keeps shared folders under lib free of domains, the aggregators and named sign-in imports aside', async () => {
     const findings = await findingsIn({
       'lib/workspace/paths.ts': [],
@@ -100,6 +176,12 @@ describe('check-deps', () => {
       'lib/learn/a.ts': [from('./b')],
     });
     expect(findings).toEqual(['cycle: lib/learn/a.ts -> lib/learn/b.ts -> lib/learn/c.ts -> lib/learn/a.ts']);
+    expect(
+      await findingsIn({
+        'lib/a.ts': ["export type { A as B } from './b';"],
+        'lib/b.ts': ["import type { B } from './a';"],
+      }),
+    ).toEqual(['cycle: lib/a.ts -> lib/b.ts -> lib/a.ts']);
   });
 
   it('fails a finding the list lacks and an entry no longer found', () => {

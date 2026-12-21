@@ -28,7 +28,7 @@ vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({
 }));
 
 const { BuildStartScreen } = await import('./build-start-screen');
-const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect');
+const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
 const { BUILD_AGENT_VARIANT } = await import('@/lib/build/start');
 const { startedBuild, startProject, startProjects } = await import('@/lib/build/__fixtures__/start');
 const { codingAgentCard } = await import('@/lib/build/__fixtures__/projects');

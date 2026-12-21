@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
-import { AgentConnectView } from '@/components/workspace/agent/agent-connect';
+import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { IssuePageScreen, type IssuePageScreenProps } from '@/components/workspace/masked-issue/issue-page-screen';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
 import { fullPage, issueNumbers, issuePage, MASKED_NOW } from '@/lib/workspace/__fixtures__/masked-issue';
@@ -98,7 +98,7 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
       'components/workspace/masked-issue/issue-page-live.tsx',
       'components/workspace/masked-issue/issue-page-screen.tsx',
       'components/workspace/masked-issue/issue-start-form.tsx',
-      'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/agent-connect-view.tsx',
       'lib/workspace/issue-page-learn.ts',
       'lib/workspace/issue-page-learn.data.ts',
       'lib/workspace/issue-page-kept.ts',

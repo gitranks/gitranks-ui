@@ -9,7 +9,7 @@ import {
   PullRequestsSettingsScreen,
 } from '@/app/(workspace)/my/settings/components/settings-pages';
 import { Header } from '@/components/header/header';
-import { AgentConnectView } from '@/components/workspace/agent/agent-connect';
+import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { RunsScreen } from '@/components/workspace/agent/runs-view';
 import { LearnPill } from '@/components/workspace/learn-pill';
 import { LimitNotice } from '@/components/workspace/limit-notice';
@@ -80,7 +80,7 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Connect your own agent',
     area: 'workspace',
     route: '/my/agent/connect',
-    sources: ['components/workspace/agent/agent-connect.tsx', 'components/workspace/agent/connect-view.tsx'],
+    sources: ['components/workspace/agent/agent-connect-view.tsx', 'components/workspace/agent/connect-view.tsx'],
     states: [
       {
         id: 'token',

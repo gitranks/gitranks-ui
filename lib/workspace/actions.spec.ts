@@ -17,9 +17,7 @@ const actions = {
   ...(await import('./issue-actions')),
   ...(await import('@/lib/contribute/actions')),
 };
-const { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument } = await import(
-  '@/lib/workspace/contribute.documents'
-);
+const { ContributeIssueStatusDocument, ContributeIssuesMaskedDocument } = await import('./graphql/issues.generated');
 const { SetContributeEmailSettingsDocument } = await import('@/lib/workspace/graphql/settings.generated');
 const { AddToContributeSetDocument } = await import('@/lib/workspace/graphql/set.generated');
 const { SendContributeFeedbackDocument } = await import('@/lib/workspace/graphql/activity.generated');

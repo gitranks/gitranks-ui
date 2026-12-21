@@ -8,14 +8,7 @@ fragment LearnQueueIssueFields on LearnQueueIssue {
     ...MaskedIssueFields
   }
   full {
-    id
-    repo
-    number
-    url
-    title
-    labels
-    stars
-    agreementToSign
+    ...FullIssueFields
   }
   lesson {
     ...IssueLessonFields

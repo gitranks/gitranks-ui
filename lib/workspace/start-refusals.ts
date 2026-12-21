@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import { contributeErrorMessage } from './errors';
 import { dayLabel, usd } from './format';
-import type { IssueStart, IssueStartRefusal } from './issue-start';
+import type { StartContributeIssueMutation } from './graphql/start-page.generated';
 import type { LimitCounts } from './limit-words';
 import {
   GETTING_IN_PATHS,
@@ -13,8 +13,12 @@ import {
 } from './paths';
 import { type PlacesWords, placesRowOf, placesWordsOf } from './places-words';
 import { isOpenPrsLimit } from './start/start-page';
-import type { StartPageIssueView, StartPageRefusal } from './start/start-page.types';
+import type { StartPageIssueView } from './start/start-page.types';
 import { CONTACT_EMAIL } from '@/lib/legal';
+import type { ContributeStartRefusal } from '@/types/generated/graphql';
+
+/** A hosted start of one issue the person chose, as the API answers it; `places` is left out for a masked one. */
+export type IssueStart = StartContributeIssueMutation['startContributeIssue'];
 
 /**
  * Why an issue can't be started now, in one sentence with one next step: the texts the Start page says for each
@@ -58,9 +62,9 @@ export function startRefusalOf(
     text,
     action,
   });
-  const refusal: StartPageRefusal | null = start.refusal;
-  switch (refusal) {
+  switch (start.refusal) {
     case null:
+    case undefined:
     case 'YOURS':
       return null;
     case 'OWN_IN_PROGRESS': {
@@ -107,7 +111,7 @@ export type IssueStartAction = StartRefusalAction | { retry: true; label: 'Try a
  * away as a taken row does, or stays without a control until the list is read again.
  */
 export type IssueStartRefusalCopy = {
-  code: IssueStartRefusal | 'FAILED';
+  code: ContributeStartRefusal | 'FAILED';
   text: string | null;
   /** `LIMIT_REACHED`: the limit's own notice in place of a sentence. */
   limit: LimitCounts | null;
@@ -119,7 +123,7 @@ export type IssueStartRefusalCopy = {
 export type IssueStartFacts = { capUsd?: number | null; keyWaiting?: 'EXHAUSTED' | 'LIMIT_REACHED' | null };
 
 const TRY_AGAIN = { retry: true, label: 'Try again' } as const;
-const until = (iso: string | null) => (dayLabel(iso) ? ` until ${dayLabel(iso)}` : '');
+const until = (iso: string | null | undefined) => (dayLabel(iso) ? ` until ${dayLabel(iso)}` : '');
 
 /** The words for a failed or timed-out Start whose run could not be found either. */
 export const ISSUE_START_FAILED: IssueStartRefusalCopy = {
@@ -144,7 +148,7 @@ export function issueStartRefusalOf(answer: IssueStart, facts: IssueStartFacts =
       const places = placesRowOf(answer.places);
       if (places) return say(places.text, places.action);
       return say(
-        busyText(answer.value),
+        busyText(answer.value ?? null),
         answer.holder
           ? { href: pullRequestByAttemptPath(answer.holder.id), label: 'See the run' }
           : { href: WORKSPACE_PATHS.agentRuns, label: 'All runs' },

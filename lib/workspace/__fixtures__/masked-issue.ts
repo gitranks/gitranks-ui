@@ -1,17 +1,17 @@
+import type { FairUseAppealFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import type {
-  FairUseAppeal,
-  FullIssue,
-  IssueLooksToday,
-  IssueNumbers,
-  IssuePage,
-  MaskedIssue,
-} from '../masked-issue.types';
+  FullIssueFieldsFragment,
+  IssueLooksTodayFieldsFragment,
+  IssueNumbersFieldsFragment,
+  IssuePageFieldsFragment,
+  MaskedIssueFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 
 /** The catalogue's clock: 28 Oct 2026, 12:00 UTC. */
 export const MASKED_NOW = new Date('2026-10-28T12:00:00.000Z');
 
 /** A masked issue with two good signs, as a list shows it. */
-export const maskedIssue = (patch: Partial<MaskedIssue> = {}): MaskedIssue => ({
+export const maskedIssue = (patch: Partial<MaskedIssueFieldsFragment> = {}): MaskedIssueFieldsFragment => ({
   id: 'q7k2m9xa',
   title: 'Tags show twice in a sidebar after one of them is renamed',
   language: 'TypeScript',
@@ -27,7 +27,7 @@ export const maskedIssue = (patch: Partial<MaskedIssue> = {}): MaskedIssue => ({
 });
 
 /** More masked issues, for a list. */
-export const maskedIssues: MaskedIssue[] = [
+export const maskedIssues: MaskedIssueFieldsFragment[] = [
   maskedIssue(),
   maskedIssue({
     id: 'r3n8p1vd',
@@ -51,7 +51,7 @@ export const maskedIssues: MaskedIssue[] = [
 ];
 
 /** The same issue in full, for the person who holds it. */
-export const fullIssue = (patch: Partial<FullIssue> = {}): FullIssue => ({
+export const fullIssue = (patch: Partial<FullIssueFieldsFragment> = {}): FullIssueFieldsFragment => ({
   id: 'q7k2m9xa',
   repo: 'acme/notebook',
   number: 1290,
@@ -64,7 +64,7 @@ export const fullIssue = (patch: Partial<FullIssue> = {}): FullIssue => ({
 });
 
 /** 20 full issues a day for a Skilled account, 17 left. */
-export const looksToday = (patch: Partial<IssueLooksToday> = {}): IssueLooksToday => ({
+export const looksToday = (patch: Partial<IssueLooksTodayFieldsFragment> = {}): IssueLooksTodayFieldsFragment => ({
   limit: 20,
   left: 17,
   tier: 2,
@@ -78,7 +78,7 @@ export const looksToday = (patch: Partial<IssueLooksToday> = {}): IssueLooksToda
 export const looksAtLimit = looksToday({ limit: 10, left: 0, tier: 1, base: 10 });
 
 /** The numbers of a night. */
-export const issueNumbers: IssueNumbers = {
+export const issueNumbers: IssueNumbersFieldsFragment = {
   read: 2_707_100,
   kept: 3_138,
   at: '2026-10-28T03:40:00.000Z',
@@ -88,7 +88,7 @@ export const issueNumbers: IssueNumbers = {
 export const HELD_UNTIL = '2026-10-28T12:14:00.000Z';
 
 /** The page of one issue in a state, from the masked issue above. */
-export const issuePage = (patch: Partial<IssuePage> = {}): IssuePage => ({
+export const issuePage = (patch: Partial<IssuePageFieldsFragment> = {}): IssuePageFieldsFragment => ({
   state: 'MASKED',
   masked: maskedIssue(),
   full: null,
@@ -102,8 +102,8 @@ export const issuePage = (patch: Partial<IssuePage> = {}): IssuePage => ({
 });
 
 /** The page right after the press: the issue in full, held. */
-export const fullPage = (patch: Partial<IssuePage> = {}): IssuePage =>
+export const fullPage = (patch: Partial<IssuePageFieldsFragment> = {}): IssuePageFieldsFragment =>
   issuePage({ state: 'FULL', full: fullIssue(), until: HELD_UNTIL, looks: looksToday({ left: 16 }), ...patch });
 
 /** A request to look again, not answered yet. */
-export const openAppeal: FairUseAppeal = { at: '2026-10-27T09:30:00.000Z', answeredAt: null };
+export const openAppeal: FairUseAppealFieldsFragment = { at: '2026-10-27T09:30:00.000Z', answeredAt: null };

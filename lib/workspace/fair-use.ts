@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import type { ContributeFairUseNotice, ContributeFairUsePr } from './contribute.types';
+import type { ContributeFairUsePr } from './contribute.types';
+import type { ContributeFairUseNoticeFieldsFragment } from './graphql/fair-use.generated';
 import { escapeRegExp } from '@/lib/text/words';
 
 /** The anchor of Contribute's rule for pull requests on issues from a contributor's list, in the Terms of service. */
@@ -19,13 +20,13 @@ export const FAIR_USE_ANSWER_MAX = 2_000;
 const NOTICE_ID = /^[A-Za-z0-9_=+/-]{1,100}-(?:outsidePr|viewing|outsideFix|claimRatio)-[123]-\d{1,6}$/;
 
 /** The rules of today, each with three steps: an email, 5 full issues a day, access closed. */
-const STEP_RULES: readonly ContributeFairUseNotice['rule'][] = ['OUTSIDE_FIX', 'CLAIM_RATIO'];
+const STEP_RULES: readonly ContributeFairUseNoticeFieldsFragment['rule'][] = ['OUTSIDE_FIX', 'CLAIM_RATIO'];
 
 /**
  * Whether a message closed the user's access under one of today's rules: its answer is a request to look again
  * ("Ask us to look again"), not an answer to the message.
  */
-export const isAccessClosed = (notice: Pick<ContributeFairUseNotice, 'rule' | 'phase'>): boolean =>
+export const isAccessClosed = (notice: Pick<ContributeFairUseNoticeFieldsFragment, 'rule' | 'phase'>): boolean =>
   STEP_RULES.includes(notice.rule) && notice.phase >= 3;
 
 /** The words of the way to ask us to look again at a closed access. */
@@ -80,7 +81,7 @@ export function rulesBannerPartsOf(text: string): { title: string | null; rest: 
 }
 
 /** The answer page's label over the text box, by the message's step: an addition to a choice, or the answer itself. */
-export function fairUseTextLabelOf(notice: Pick<ContributeFairUseNotice, 'phase' | 'choices'>): {
+export function fairUseTextLabelOf(notice: Pick<ContributeFairUseNoticeFieldsFragment, 'phase' | 'choices'>): {
   label: string;
   optional: boolean;
 } {

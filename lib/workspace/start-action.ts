@@ -1,10 +1,10 @@
 import type { Route } from 'next';
 
 import type { ContributeActionResult } from './errors';
-import type { IssueStart } from './issue-start';
 import { pullRequestPath } from './paths';
 import {
   ISSUE_START_FAILED,
+  type IssueStart,
   type IssueStartFacts,
   type IssueStartRefusalCopy,
   issueStartRefusalOf,

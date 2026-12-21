@@ -1,10 +1,11 @@
 import type { Route } from 'next';
 
-import type { ContributeIssue, ContributeIssueRepoRules } from './contribute.types';
+import type { ContributeIssue } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from './format';
+import type { MaskedIssueFieldsFragment } from './graphql/issue-page.generated';
+import type { ContributeIssueRepoRulesFieldsFragment } from './graphql/issues.generated';
 import { type ConnectedAgents, SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
-import type { MaskedIssue } from './masked-issue.types';
 import { startPath } from './paths';
 import type { ContributeIssueSize } from '@/types/generated/graphql';
 
@@ -38,9 +39,9 @@ export type IssueRowIssue = {
   labels: string[];
   /** Contribute's rows: kept for first-time contributors, and its repo's rules (null: not known). */
   forNewcomers?: boolean;
-  repoRules?: ContributeIssueRepoRules | null;
+  repoRules?: ContributeIssueRepoRulesFieldsFragment | null;
   /** The issue masked, when the list sends it so: the row then shows this alone. */
-  masked?: MaskedIssue | null;
+  masked?: MaskedIssueFieldsFragment | null;
 };
 
 /** A Contribute issue as a row shows it. */
@@ -49,9 +50,9 @@ export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => (
   maskId: issue.maskId ?? issue.masked?.id ?? null,
   repo: issue.nameWithOwner,
   number: issue.number,
-  title: issue.title,
+  title: issue.title ?? null,
   language: issue.language ? LANGUAGES[issue.language] : null,
-  size: issue.size,
+  size: issue.size ?? null,
   why: issue.why,
   labels: issue.labels,
   forNewcomers: issue.forNewcomers,

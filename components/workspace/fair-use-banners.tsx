@@ -8,7 +8,6 @@ import { type ReactNode, useState } from 'react';
 import { FairUseMessage } from './fair-use-message';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { ContributeFairUseNotice, ContributeFairUseNotices } from '@/lib/workspace/contribute.types';
 import {
   ASK_AGAIN,
   CONTRIBUTE_RULES_PATH,
@@ -17,6 +16,10 @@ import {
   rulesBannerPartsOf,
 } from '@/lib/workspace/fair-use';
 import { dismissFairUseNotice, dismissRulesBanner } from '@/lib/workspace/fair-use.actions';
+import type {
+  ContributeFairUseNoticeFieldsFragment,
+  ContributeFairUseNoticesFieldsFragment,
+} from '@/lib/workspace/graphql/fair-use.generated';
 
 const LINK = 'font-semibold text-link hover:underline';
 const TONES = {
@@ -77,7 +80,7 @@ function Banner({
  * "Answer", the message's answer page, then the rule in the Terms. A closed access asks "Ask us to look again" on the
  * same page instead, where its form is.
  */
-function MessageActions({ notice }: { notice: ContributeFairUseNotice }) {
+function MessageActions({ notice }: { notice: ContributeFairUseNoticeFieldsFragment }) {
   return (
     <>
       <Button asChild className="max-sm:min-h-11">
@@ -99,7 +102,7 @@ function MessageActions({ notice }: { notice: ContributeFairUseNotice }) {
  * closed for good on every device.
  * A close hides the banner at once and is sent to the API; a close that fails shows it again.
  */
-export function FairUseBanners({ fairUse }: { fairUse: ContributeFairUseNotices | null | undefined }) {
+export function FairUseBanners({ fairUse }: { fairUse: ContributeFairUseNoticesFieldsFragment | null | undefined }) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   if (!fairUse) return null;
 
@@ -159,7 +162,7 @@ function MessageBanner({
   name,
   onClose,
 }: {
-  notice: ContributeFairUseNotice;
+  notice: ContributeFairUseNoticeFieldsFragment;
   name: string;
   onClose?: () => void;
 }) {

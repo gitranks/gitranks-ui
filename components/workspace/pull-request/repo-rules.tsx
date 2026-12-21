@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { createContext } from 'react';
 
 import { cn } from '@/lib/utils';
-import type { ContributeRuleSource } from '@/lib/workspace/contribute.types';
+import type { ContributeRuleSourceFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
 import { httpsOnly } from '@/lib/workspace/pr-conventions';
 import { REPOS_ASK_LESS } from '@/lib/workspace/repo-rules';
@@ -18,7 +18,13 @@ export const RulesOpen = createContext(false);
  * Where a rule comes from, as a link to it (the file on GitHub, the maintainers page); nothing for one we can't link.
  * `compact` draws the arrow alone, its label in its title and for screen readers.
  */
-export function RuleSource({ source, compact = false }: { source?: ContributeRuleSource | null; compact?: boolean }) {
+export function RuleSource({
+  source,
+  compact = false,
+}: {
+  source?: ContributeRuleSourceFieldsFragment | null;
+  compact?: boolean;
+}) {
   const href = source ? httpsOnly(source.url) : null;
   if (!source || !href) return null;
   if (compact) {

@@ -1,16 +1,16 @@
 'use server';
 
 import { run } from './action-run';
-import type { ContributeFairUseNotice } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { FAIR_USE_ANSWER_MAX, fairUseNoticeIdOf } from './fair-use';
 import {
   AnswerContributeNoticeDocument,
   AppealFairUseDocument,
+  type ContributeFairUseNoticeFieldsFragment,
   DismissContributeNoticeDocument,
-} from './fair-use.documents';
+  type FairUseAppealFieldsFragment,
+} from './graphql/fair-use.generated';
 import { APPEAL_MAX } from './masked-issue';
-import type { FairUseAppeal } from './masked-issue.types';
 
 const notFound = (): ContributeActionResult<never> => ({ ok: false, error: 'NOT_FOUND' });
 
@@ -31,7 +31,7 @@ export type FairUseAnswerInput = { noticeId: string; choice: string | null; text
 /** The user's answer to a message, a choice it offers, text, or both: the message with its answer. */
 export async function answerFairUseNotice(
   input: FairUseAnswerInput,
-): Promise<ContributeActionResult<ContributeFairUseNotice>> {
+): Promise<ContributeActionResult<ContributeFairUseNoticeFieldsFragment>> {
   const id = fairUseNoticeIdOf(input?.noticeId);
   if (!id) return notFound();
   const text = typeof input.text === 'string' ? input.text.trim() : '';
@@ -48,7 +48,7 @@ export async function answerFairUseNotice(
 }
 
 /** Asks us to look again at a closed access, with the user's words: the request as saved, or the one already open. */
-export async function appealFairUse(text: string): Promise<ContributeActionResult<FairUseAppeal>> {
+export async function appealFairUse(text: string): Promise<ContributeActionResult<FairUseAppealFieldsFragment>> {
   const words = typeof text === 'string' ? text.trim() : '';
   if (!words) return { ok: false, error: 'INVALID', message: 'Write what we should look at again.' };
   if (words.length > APPEAL_MAX) {

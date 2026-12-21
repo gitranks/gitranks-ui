@@ -15,7 +15,7 @@ const {
   ContributeFairUseNoticeDocument,
   ContributeFairUseNoticesDocument,
   DismissContributeNoticeDocument,
-} = await import('./fair-use.documents');
+} = await import('./graphql/fair-use.generated');
 const { answerFairUseNotice, appealFairUse, dismissFairUseNotice, dismissRulesBanner } = await import(
   './fair-use.actions'
 );

@@ -1,10 +1,8 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
 import { coursesInterviewsOf } from '@/components/interviews/learn-gate/courses-interviews';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
-import { INTERVIEWS_NO_STORE, interviewsViewerOf } from '@/lib/interviews/interviews-route';
 import { loadInterviewsForCourses } from '@/lib/interviews/learn.data';
 import { loadLearnCourse } from '@/lib/learn/course.data';
 import type { LearnCourse } from '@/lib/learn/course.types';
@@ -17,7 +15,7 @@ import type { LearnCourse } from '@/lib/learn/course.types';
  * answers only for this person.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   let interviews = null;
   if (viewer && (await interviewsOpenWithin(viewer))) {
     try {
@@ -31,5 +29,5 @@ export const GET = auth(async function GET(req: AuthRequest) {
       interviews = null;
     }
   }
-  return NextResponse.json({ interviews }, { headers: INTERVIEWS_NO_STORE });
+  return noStoreJson({ interviews });
 });

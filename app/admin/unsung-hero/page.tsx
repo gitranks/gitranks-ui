@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import type { DownloadsMonths } from './admin.types';
 import { adminCaller, readAdminBoard } from './admin-api';
+import type { DownloadsMonths } from './admin-copy';
 import { AdminPanel } from './components/admin-panel';
 import { Header } from '@/components/header/header';
 import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';

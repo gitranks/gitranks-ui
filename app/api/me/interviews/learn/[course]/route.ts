@@ -1,7 +1,7 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 import { loadInterviewsForCourse } from '@/lib/interviews/learn.data';
 import { isInterviewSlug } from '@/lib/interviews/paths';
 
@@ -13,7 +13,7 @@ import { isInterviewSlug } from '@/lib/interviews/paths';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { course } = (await params) as { course: string };
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   if (!viewer || !isInterviewSlug(course) || !(await interviewsOpenWithin(viewer))) {
     return interviewsReadResponse('course', null);
   }

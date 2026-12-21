@@ -16,7 +16,7 @@ import { firstMovesOf, type RunRead, replyMovesOf, runMovesOf, runRoundOf } from
 import { prCardsOf } from './move-cards-pr';
 import type { RunFinding, UserMove } from './next-step';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
-import type { NeedsYouKind } from './pr-moves';
+import type { NeedsYouKind } from './pr-moves.types';
 import { agentConnectedOf, type ProofStage } from './proof';
 import type { RunTrouble } from './reply-trouble';
 import { mayStartOf } from './session-head-logic';
@@ -25,7 +25,6 @@ import { nextRunNumberOf, proofTileStageOf, waitingThreadsOf } from './sessions'
 import { timeOrInfinity } from '@/lib/text/time';
 
 export { runFlowOf, runRoundOf } from './move-cards';
-export { addressTitleOf, ruleItemTitleOf } from './move-cards-pr';
 
 /**
  * A contribution's moves (2026-11-13): what waits for the user on it, in Needs you's order, which session holds each

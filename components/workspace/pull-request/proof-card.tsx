@@ -23,7 +23,7 @@ import type {
 import { relativeLabel } from '@/lib/workspace/format';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS } from '@/lib/workspace/mcp/clients';
 import type { UserMove } from '@/lib/workspace/next-step';
-import { clipped } from '@/lib/workspace/pr-moves';
+import { clipped } from '@/lib/workspace/pr-move-words';
 import {
   lastUsedTokenOf,
   PROOF_FILE_MB,

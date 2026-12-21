@@ -1,6 +1,6 @@
 ---
 name: gitranks-architecture
-description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
+description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
 ---
 
 # gitranks-ui architecture
@@ -10,7 +10,7 @@ The placement rule decides where new code goes; the reference files say the rest
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
-- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain (created by the first one). `components/<domain>` holds one domain's components.
+- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
 - `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `build`, `contribute`, `follow`, `interviews`, `learn`, `link-token`, `packages`, `profile-share`, `rankings`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
@@ -38,6 +38,8 @@ Each list only shrinks: an entry that no longer applies fails until it is remove
 
 | File | Topic |
 | --- | --- |
+| `references/auth.md` | who is signed in (a page, a route handler, the proxy), the answers route handlers share |
 | `references/layers.md` | the layer order, what each top-level folder may import, error and loading boundaries |
 | `references/graphql.md` | GraphQL operations, their generated types, how to convert a domain step by step |
 | `references/splitting.md` | the 500-line limit, how to split a file, move PRs and their checks |
+| `references/proxy.md` | what an address answers before its page renders: the proxy's rules, sections and response policy |

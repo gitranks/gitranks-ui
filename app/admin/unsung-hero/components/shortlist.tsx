@@ -1,6 +1,6 @@
-import type { DownloadsMonths, HeroCandidate, HeroMiss, HeroSlot } from '../admin.types';
 import {
   byRegistryOrder,
+  type DownloadsMonths,
   downloadsCell,
   downloadsHeader,
   downloadsMonthAt,
@@ -20,11 +20,16 @@ import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type {
+  HeroCandidateFragment,
+  HeroMissFragment,
+  HeroSlotFragment,
+} from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { cn } from '@/lib/utils';
 import { getRepoPath } from '@/utils/repo-paths';
 
 /** A rule the candidate misses: amber, red when it blocks a slot (no public email, no link from GitHub). */
-export function MissLabels({ misses }: Readonly<{ misses: HeroMiss[] }>) {
+export function MissLabels({ misses }: Readonly<{ misses: HeroMissFragment[] }>) {
   if (!misses.length) return null;
   return (
     <div className="flex flex-wrap gap-1">
@@ -41,8 +46,8 @@ export function MissLabels({ misses }: Readonly<{ misses: HeroMiss[] }>) {
  * Each repository's slot on the board, by its GitHub id: live first, then the coming weeks, then the past. A cancelled
  * slot does not count: its repository may be scheduled again.
  */
-export function slotsByRepoOf(slots: readonly HeroSlot[]): Map<string, HeroSlot> {
-  const byRepo = new Map<string, HeroSlot>();
+export function slotsByRepoOf(slots: readonly HeroSlotFragment[]): Map<string, HeroSlotFragment> {
+  const byRepo = new Map<string, HeroSlotFragment>();
   for (const slot of slots) {
     if (slot.status !== 'CANCELLED' && !byRepo.has(slot.repo.githubId)) byRepo.set(slot.repo.githubId, slot);
   }
@@ -50,7 +55,7 @@ export function slotsByRepoOf(slots: readonly HeroSlot[]): Map<string, HeroSlot>
 }
 
 /** The row's last live check in one line: ready, or what Schedule would refuse. */
-function CheckLine({ candidate }: Readonly<{ candidate: HeroCandidate }>) {
+function CheckLine({ candidate }: Readonly<{ candidate: HeroCandidateFragment }>) {
   const check = candidate.liveCheck;
   if (!check) return null;
   const verdict = check.refusals.length
@@ -64,15 +69,17 @@ function CheckLine({ candidate }: Readonly<{ candidate: HeroCandidate }>) {
 }
 
 type RowProps = {
-  slots?: ReadonlyMap<string, HeroSlot>;
+  slots?: ReadonlyMap<string, HeroSlotFragment>;
   action?: PressAction;
   pending?: boolean;
   onSchedule?: (repoGithubId: string) => void;
 };
 
 /** The shortlist by registry, in the switch's order: each registry has its own list, numbered on its own. */
-export function registryGroupsOf(shortlist: readonly HeroCandidate[]): { registry: string; rows: HeroCandidate[] }[] {
-  const byRegistry = new Map<string, HeroCandidate[]>();
+export function registryGroupsOf(
+  shortlist: readonly HeroCandidateFragment[],
+): { registry: string; rows: HeroCandidateFragment[] }[] {
+  const byRegistry = new Map<string, HeroCandidateFragment[]>();
   for (const candidate of shortlist) {
     const rows = byRegistry.get(candidate.package.registry) ?? [];
     rows.push(candidate);
@@ -96,7 +103,7 @@ function CandidateRows({
   pending,
   onSchedule,
   month,
-}: Readonly<RowProps & { rows: HeroCandidate[]; month?: string | null }>) {
+}: Readonly<RowProps & { rows: HeroCandidateFragment[]; month?: string | null }>) {
   const downloadsTitle = downloadsHeader(rows.map(usageOfRow), month);
   return (
     <div className="relative overflow-x-auto">
@@ -224,8 +231,8 @@ export function ShortlistTable({
   downloadsMonths = {},
 }: Readonly<
   RowProps & {
-    shortlist: HeroCandidate[];
-    builtAt: string | null;
+    shortlist: HeroCandidateFragment[];
+    builtAt: string | null | undefined;
     /**
      * Each registry's downloads ranking, for the downloads column's head: its month is named only when the shortlist
      * was built at or after that ranking (the candidates keep the figures they were built with).

@@ -1,0 +1,4 @@
+# The signed-in viewer's languages from their GitRanks profile, as the pool names them: strongest first, at most 3.
+query ContributeFlowLanguages {
+  contributeProfileLanguages
+}

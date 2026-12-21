@@ -9,7 +9,7 @@ import {
   PullRequestsSettingsScreen,
 } from '@/app/(workspace)/my/settings/components/settings-pages';
 import { Header } from '@/components/header/header';
-import { AgentConnectView } from '@/components/workspace/agent/agent-connect';
+import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { RunsScreen } from '@/components/workspace/agent/runs-view';
 import { LearnPill } from '@/components/workspace/learn-pill';
 import { LimitNotice } from '@/components/workspace/limit-notice';
@@ -80,7 +80,16 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Connect your own agent',
     area: 'workspace',
     route: '/my/agent/connect',
-    sources: ['components/workspace/agent/agent-connect.tsx', 'components/workspace/agent/connect-view.tsx'],
+    sources: [
+      'components/workspace/agent/connect-view.tsx',
+      'components/workspace/agent/agent-connect.tsx',
+      'components/workspace/agent/agent-connect-view.tsx',
+      'components/workspace/agent/agent-picker.tsx',
+      'components/workspace/agent/connect-token-step.tsx',
+      'components/workspace/agent/connect-sign-in-step.tsx',
+      'components/workspace/agent/connect-hello-step.tsx',
+      'lib/workspace/agent-connect.ts',
+    ],
     states: [
       {
         id: 'token',
@@ -234,6 +243,9 @@ export const WORKSPACE_SCREENS: Screen[] = [
     sources: [
       'app/(workspace)/my/settings/components/settings-pages.tsx',
       'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/pull-request-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
     ],
     states: [
       {
@@ -279,7 +291,14 @@ export const WORKSPACE_SCREENS: Screen[] = [
     title: 'Model and effort',
     area: 'workspace',
     route: '/my/agent/model',
-    sources: ['app/(workspace)/my/agent/components/agent-pages.tsx', 'components/workspace/settings/settings-form.tsx'],
+    sources: [
+      'app/(workspace)/my/agent/components/agent-pages.tsx',
+      'components/workspace/settings/settings-form.tsx',
+      'components/workspace/settings/budget-fields.tsx',
+      'components/workspace/settings/model-fields.tsx',
+      'components/workspace/settings/settings-fields.tsx',
+      'lib/workspace/settings-draft.ts',
+    ],
     states: [
       {
         id: 'form',

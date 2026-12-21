@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { packageSearchesOf, parsePackageSearch } from '@/app/badge/builder/[[...login]]/utils/builder-state';
+import { packageSearchesOf, parsePackageSearch } from '@/lib/badge/builder-state';
 import { parsePackageParams } from '@/lib/packages/package-params';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import {

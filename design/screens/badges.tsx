@@ -4,12 +4,12 @@ import { withBadgeFacts } from '../images';
 import type { Screen } from '../registry';
 import { BadgeBuilder } from '@/app/badge/builder/[[...login]]/components/badge-builder';
 import BadgeLayout from '@/app/badge/builder/[[...login]]/layout';
-import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { GalleryScreen } from '@/app/badge/gallery/components/gallery-screen';
 import BadgeGalleryLayout from '@/app/badge/gallery/layout';
 import { findBadge } from '@/badge/v3/catalogue';
 import { packageBadgeName } from '@/badge/v3/facts';
 import { orgBig, packageBig, packageNew, repoBig, userBig } from '@/badge/v3/fixtures';
+import { builderHref } from '@/lib/badge/builder-state';
 
 const leaders = [withBadgeFacts(userBig), withBadgeFacts(repoBig), withBadgeFacts(orgBig)];
 // Packages: one used by 16 repos with 100+ stars and published from a repository; one new, with no repository known.

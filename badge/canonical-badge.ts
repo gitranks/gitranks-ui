@@ -1,5 +1,5 @@
+import type { BadgeV2Params } from './badge.zod';
 import { RANK_NAME } from '@/badge/badge.consts';
-import type { BadgeV2Params } from '@/badge/badge.types';
 import { LABEL_BG, VALUE_BG } from '@/badge/templates/inline/inline.consts';
 import { isRankedIn, type RankingRanks, type RankingScores } from '@/badge/utils/is-ranked-in';
 import { publicSiteUri } from '@/lib/env.public';

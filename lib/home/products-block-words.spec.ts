@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { contributeCards, HOME_NOW, homeProducts, learnCards } from './__fixtures__/products-block';
 import {
   contributeCardOf,
   HOME_PROMOS,
@@ -9,6 +8,12 @@ import {
   needsYouLineOf,
   showsContributeOf,
 } from './products-block-words';
+import {
+  contributeCards,
+  HOME_NOW,
+  homeProducts,
+  learnCards,
+} from '@/app/components/landing/__fixtures__/products-block';
 import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
 
 const uses = { usesContribute: true, usesLearn: true, contribute: null, learn: null };

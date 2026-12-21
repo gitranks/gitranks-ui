@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 
+import { LandingScreen } from './components/landing/landing-screen';
+import { fetchReadmeShowcase } from './components/landing/readme-showcase';
+import { fetchCountries } from '@/graphql/helpers/fetch-countries';
+import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
+import { fetchLanguageSummaries } from '@/graphql/helpers/fetch-language-summary';
 import {
   fetchContributeForVisitors,
   fetchFeaturedOrg,
@@ -10,12 +15,7 @@ import {
   fetchLeaderboards,
   fetchTopOrgs,
   fetchTopRepos,
-} from './components/landing/landing-data';
-import { LandingScreen } from './components/landing/landing-screen';
-import { fetchReadmeShowcase } from './components/landing/readme-showcase';
-import { fetchCountries } from '@/graphql/helpers/fetch-countries';
-import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
-import { fetchLanguageSummaries } from '@/graphql/helpers/fetch-language-summary';
+} from '@/lib/home/landing-data';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/seo/site';
 import { fetchUnsungHero } from '@/lib/unsung-hero/unsung-hero-read';

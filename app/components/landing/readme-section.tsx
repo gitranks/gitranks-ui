@@ -7,14 +7,14 @@ import { type FC, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { type ReadmeContent, readmeContent } from './readme-badges';
 import type { ReadmeShowcase } from './readme-showcase';
-import { useEntityFacts } from '@/app/badge/builder/[[...login]]/hooks/use-entity-facts';
-import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import type { BadgeTile } from '@/badge/v3/tiles';
 import type { GithubEntityKind } from '@/badge/v3/types';
+import { useEntityFacts } from '@/components/badge/use-entity-facts';
 import { BadgeImages } from '@/components/badge-tiles/badge-tiles';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { builderHref } from '@/lib/badge/builder-state';
 import { cn } from '@/lib/utils';
 
 const TABS: { kind: GithubEntityKind; label: string; short?: string }[] = [

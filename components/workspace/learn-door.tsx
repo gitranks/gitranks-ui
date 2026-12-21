@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { BarCount, BarItem } from '@/components/tabs/bar-item';
+import { BarCount, BarItem } from '@/components/nav-tabs/bar-item';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

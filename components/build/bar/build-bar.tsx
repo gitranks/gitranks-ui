@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react';
 
-import { BarItem } from '@/components/tabs/bar-item';
-import { revealSideways } from '@/components/tabs/reveal-sideways';
-import { Tab } from '@/components/tabs/tabs';
-import { TabsBar } from '@/components/tabs/tabs-bar';
+import { BarItem } from '@/components/nav-tabs/bar-item';
+import { revealSideways } from '@/components/nav-tabs/reveal-sideways';
+import { Tab } from '@/components/nav-tabs/tabs';
+import { TabsBar } from '@/components/nav-tabs/tabs-bar';
 import { BUILD_BAR_TABS, BUILD_BAR_TEST_HREF, type BuildBarTab, type BuildBarView } from '@/lib/build/build-bar';
 
 /** Build's pages are one reading column of 860px, and the bar's row is as wide. */

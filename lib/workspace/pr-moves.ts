@@ -1,14 +1,5 @@
-import type { Route } from 'next';
-
-import { githubUrlOf, type Tone } from './attempt-format';
-import type {
-  ContributeAttempt,
-  ContributeContribution,
-  ContributePrSignal,
-  ContributePrSignalKind,
-  ContributeReplyWaiting,
-  ContributeView,
-} from './contribute.types';
+import { githubUrlOf } from './attempt-format';
+import type { ContributePrSignalKind } from './contribute.types';
 import {
   clearsAllOf,
   PR_SIGNAL_KINDS,
@@ -20,8 +11,21 @@ import {
 import { replyRowOf } from './needs-you-replies';
 import { isToApprove } from './one-comment';
 import { pullRequestByAttemptPath } from './paths';
-import { type ContributePrConventionIssue, httpsOnly, PR_FIX_WORDS } from './pr-conventions';
-import { askedForOf, type ProofStage, proofStageOf, proofTellsBlock, proofWaits } from './proof';
+import { httpsOnly, PR_FIX_WORDS } from './pr-conventions';
+import {
+  agreementOf,
+  botVerdictOf,
+  clipped,
+  draftsTo,
+  nextRunOf,
+  orgOf,
+  pushDetailOf,
+  ruleSource,
+  runOutcomeOf,
+} from './pr-move-words';
+import type { Candidate, NeedsYouAction, NeedsYouKind, NeedsYouSecondary, PrContext } from './pr-moves.types';
+import { proofCandidateOf } from './pr-moves-proof';
+import { proofStageOf, proofTellsBlock, proofWaits } from './proof';
 import { timeOrInfinity } from '@/lib/text/time';
 import { endSentence, pluralRawOrS } from '@/lib/text/words';
 
@@ -32,253 +36,7 @@ import { endSentence, pluralRawOrS } from '@/lib/text/words';
  * parity spec holds the two to the same lead. Pure.
  */
 
-/** What a row is about, one per reason Needs you lists. */
-export type NeedsYouKind =
-  | 'key'
-  | 'grant'
-  | 'autopilot'
-  | 'review'
-  | 'own-review'
-  | 'run-ready'
-  | 'run-autopilot'
-  | 'changes'
-  | 'comment'
-  | 'check'
-  | 'replies'
-  | 'reply-failed'
-  | 'conversation'
-  | 'check-yours'
-  | 'agreement'
-  | 'cla'
-  | 'title'
-  | 'description'
-  | 'changelog'
-  | 'bot'
-  | 'proof'
-  | 'proof-working'
-  | 'proof-review'
-  | 'proof-failed'
-  | 'proof-posted'
-  | 'run-found'
-  | 'run-stopped'
-  | 'push-failed'
-  | 'dco'
-  | 'silent'
-  | 'repo-out'
-  | 'fix-failed'
-  | 'other'
-  | 'working'
-  | 'own-working'
-  | 'pushed'
-  | 'signing-off';
-
-/** The row's button: a page of ours, or GitHub (`copy`: text put on the clipboard first, the comment to post). */
-export type NeedsYouAction =
-  | { label: string; href: Route; aria: string }
-  | { label: string; external: string; copy?: string; aria: string };
-
-/**
- * The row's small second action: a page of ours, or "I signed it": the signals of `kinds` marked handled. `all`: they
- * are every signal on the pull request, so an API that does not take `kinds` yet clears the same; never for a
- * conversation comment or the checks only the user can clear, which always name their own kind.
- */
-export type NeedsYouSecondary =
-  | { label: string; href: Route }
-  | { label: string; handled: { prId: string; prNumber: number; kinds: ContributePrSignalKind[]; all: boolean } };
-
-export type NeedsYouItem = {
-  key: string;
-  kind: NeedsYouKind;
-  tone: Tone;
-  pill: string;
-  /** `repo · PR #12`, `repo · issue #871`, `Claude key …k3Qa`. */
-  where: string | null;
-  title: string | null;
-  /** The user's move in one sentence (a working row: what the run does). Untrusted parts are plain text. */
-  move: string;
-  /** The other things waiting on the same pull request: "and 2 more". */
-  more: number;
-  /** Null while nothing is for the user to do (the sign-off being sent). */
-  action: NeedsYouAction | null;
-  secondary: NeedsYouSecondary | null;
-  /** A run under way: a live dot, an outline button, not counted. */
-  working: boolean;
-};
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Words
-
-/** Text set in brackets inside a sentence: without its own closing full stop. */
-export const bracketed = (text: string) => text.trim().replace(/[.!?…]+$/, '');
-
-/**
- * A failed push's detail worth saying: none when it only restates that the push failed (the API's fallback when the
- * push left no note, `The push failed (patch_conflict)`): the row already says so.
- */
-export const pushDetailOf = (detail: string | null | undefined): string | null => {
-  const text = detail?.trim();
-  return text && !/^the push failed\b/i.test(text) ? text : null;
-};
-
-/** Untrusted text cut to a line: `max` characters at most, with an ellipsis. */
-export const clipped = (text: string, max = 160) => {
-  const line = text.replace(/\s+/g, ' ').trim();
-  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
-};
-
-/** `42 min`, `3 h`, `2 d`: how long until `at`, for a pill. */
-export function shortLeftOf(at: string | null | undefined, now: Date): string | null {
-  const ms = timeOrInfinity(at) - now.getTime();
-  if (!Number.isFinite(ms)) return null;
-  const minutes = Math.max(1, Math.round(ms / 60_000));
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.round(minutes / 60);
-  return hours < 48 ? `${hours} h` : `${Math.round(hours / 24)} d`;
-}
-
-/**
- * A review bot's ask for proof, as its row says it: the ask itself, the user's agent at work on it, the proof back for
- * the user, a post that failed, or one posted that the bot has yet to read. Null when no proof is asked or under way.
- */
-function proofCandidateOf(
-  pr: ContributeContribution,
-  stage: ProofStage,
-  by: string | null,
-  toNext: (label: string) => NeedsYouAction,
-): Omit<Candidate, 'at'> | null {
-  if (stage === 'ask-cleared') return null;
-  const bot = pr.proof?.ask?.bot ?? by ?? 'The review bot';
-  switch (stage) {
-    case 'working':
-    case 'posting':
-      return {
-        kind: 'proof-working',
-        tone: 'violet',
-        pill: stage === 'posting' ? 'Posting the proof' : 'Your agent',
-        move:
-          stage === 'posting'
-            ? 'GitRanks is posting the proof you checked.'
-            : 'Your own agent is capturing the proof on your machine.',
-        action: toNext('See the proof'),
-        secondary: null,
-      };
-    case 'review':
-    case 'cannot':
-    case 'fix-broken':
-    case 'unreadable':
-      return {
-        kind: 'proof-review',
-        tone: 'amber',
-        pill: 'Check the proof',
-        move:
-          stage === 'review'
-            ? `Your agent captured the proof ${bot} asks for. Check it, then post it.`
-            : stage === 'cannot'
-              ? "Your agent couldn't capture the proof. Read why, and the reply it drafted."
-              : stage === 'fix-broken'
-                ? "Your agent found the fix doesn't work. Read what it saw."
-                : "Your agent's proof can't be shown here. Send it back, or discard it.",
-        action: toNext(stage === 'review' ? 'Check the proof' : 'Read it'),
-        secondary: null,
-      };
-    case 'failed':
-      return {
-        kind: 'proof-failed',
-        tone: 'red',
-        pill: 'Posting failed',
-        move: 'Posting the proof failed; its page says why. Try again, or discard it.',
-        action: toNext('See what failed'),
-        secondary: null,
-      };
-    case 'posted':
-      return {
-        kind: 'proof-posted',
-        tone: 'violet',
-        pill: 'Bot reads it',
-        move: `Proof posted. ${bot} reads it again; this leaves once it lets the merge through.`,
-        action: toNext('See the proof'),
-        secondary: null,
-      };
-    default:
-      return {
-        kind: 'proof',
-        tone: 'amber',
-        pill: 'Proof needed',
-        move: `${bot} asks for ${askedForOf(pr.proof?.ask?.title ?? 'proof')}. Your own agent can capture it on your machine.`,
-        action: toNext('Get the proof'),
-        secondary: null,
-      };
-  }
-}
-
-/** A review bot's block as its signal tells it: `clawsweeper: Blocked before merge …`. */
-export function botVerdictOf(signal: Pick<ContributePrSignal, 'detail'>): { by: string | null; verdict: string } {
-  const detail = (signal.detail ?? '').trim();
-  const at = detail.indexOf(': ');
-  return at > 0 ? { by: detail.slice(0, at), verdict: detail.slice(at + 2) } : { by: null, verdict: detail };
-}
-
-/** How a run that pushed nothing ended: a stop, a failed push, else the agent's no-go (also when the API does not say). */
-export function runOutcomeOf(signal: Pick<ContributePrSignal, 'outcome'>): 'no_go' | 'stopped' | 'push_failed' {
-  const outcome = String(signal.outcome ?? '').toLowerCase();
-  return outcome === 'stopped' || outcome === 'push_failed' ? outcome : 'no_go';
-}
-
-/**
- * Who asks a PR rule, to open its row: `fallback` with the repo's file that asks it, "The repo's rules (in its
- * .github/agents/pr-and-commit-rules.md)", from the issue's `source`. Rows say why the user sees them (owner, 2026-11-03).
- */
-const ruleSource = (issue: ContributePrConventionIssue | undefined, fallback: string): string => {
-  const label = issue?.source?.label?.trim();
-  return label ? `${fallback} (in its ${clipped(label, 80)})` : fallback;
-};
-
-/** The repo's agreement by its own name: a CLA, or a DCO signed like one. */
-const agreementOf = (cla: { agreement?: string | null } | null | undefined) =>
-  cla?.agreement === 'DCO' ? 'DCO' : 'CLA';
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The rows
-
 const KNOWN_KINDS = new Set<string>(PR_SIGNAL_KINDS);
-
-/** A submission bounced for want of GitHub access: the first submit, before the grant, or after it was revoked. */
-const GRANT_REASONS = new Set(['grant_missing', 'grant_revoked']);
-
-/** The order of the groups: the key, GitHub access, autopilot, the reviews, the replies, the pull requests. */
-export const GROUPS = { key: 0, grant: 2, autopilot: 3, review: 4, replies: 5, pr: 6 } as const;
-
-export const isGrantBounce = (view: ContributeView, attempt: ContributeAttempt) =>
-  view.grant?.connected !== true &&
-  attempt.state === 'REVIEW' &&
-  GRANT_REASONS.has(attempt.submit?.lastError?.reason?.toLowerCase() ?? '');
-
-/** The organization, as reply rows name it: the owner part of the repo's name. */
-const orgOf = (nameWithOwner: string | null | undefined) => nameWithOwner?.split('/')[0] || 'the organization';
-
-/** The next run's number: one past the runs so far. */
-const nextRunOf = (pr: ContributeContribution) =>
-  Math.max(pr.followUps?.used ?? 0, pr.followUps?.history?.length ?? 0) + 1;
-
-/** One reason waiting on an open pull request, before the first of them is chosen to lead its row. */
-export type Candidate = Pick<NeedsYouItem, 'kind' | 'tone' | 'pill' | 'move' | 'action' | 'secondary'> & { at: number };
-
-/** Who the drafts answer: `@mo`, or "the maintainers" when several or none are named. Logins as GitHub writes them. */
-const draftsTo = (drafts: ContributeReplyWaiting[]) => {
-  const authors = new Set(drafts.map(({ comment }) => comment?.author ?? null));
-  const [author] = authors;
-  return authors.size === 1 && author ? `@${author}` : 'the maintainers';
-};
-
-/** A pull request whose page holds what to do next: what the reads found, and the replies waiting on it. */
-export type PrContext = {
-  pr: ContributeContribution;
-  /** The reply drafts on it the user can approve now. */
-  drafts: ContributeReplyWaiting[];
-  /** The follow-ups read (in flight, or listed), to name a run's number and step. */
-  runs: ContributeAttempt[];
-  now: Date;
-};
 
 /**
  * The reasons on an open pull request, in Needs you's order: what a run can do first (changes requested, a review

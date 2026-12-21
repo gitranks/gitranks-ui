@@ -2,68 +2,101 @@
 # page reads the rest again.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
+# A screenshot the agent sent, checked and stripped of its metadata.
+fragment ContributeProofFileFields on ContributeProofFile {
+  slot
+  name
+  caption
+  bytes
+  width
+  height
+}
+
+# What the agent sent back. Every text in it is untrusted.
+fragment ContributeProofResultFields on ContributeProofResult {
+  # What the agent came back with: the proof, why it could not capture it, or that the fix itself does not
+  # work.
+  outcome
+  summary
+  # `PROVED`: the section added to the pull request's description, its images as `proof:<slot>`.
+  section {
+    heading
+    markdown
+  }
+  # `CANNOT_PROVE`: the reply drafted for the pull request.
+  reply
+  # `FIX_BROKEN`: what failed.
+  note
+  # What the agent says it removed: "2 IP addresses".
+  redactions
+  # The pull request's head the proof ran on.
+  headSha
+  files {
+    ...ContributeProofFileFields
+  }
+}
+
+# The newest proof for the ask, as the user follows it.
+fragment ContributeProofSessionFields on ContributeProofSession {
+  id
+  # A proof's states: waiting for an agent, held by one (`RUNNING`, `UPLOADING` its screenshots, `CHECKING`
+  # them), back for the user (`REVIEW`), being posted, posted, or ended (`FAILED` waits for a retry; `DISCARDED`
+  # is over).
+  state
+  agent {
+    ...ContributeAgentFields
+  }
+  leaseUntil
+  round
+  startedAt
+  # When it last changed state: back for review, posted.
+  stateAt
+  # Why the last screenshots were refused: the agent is told too.
+  checkError
+  result {
+    ...ContributeProofResultFields
+  }
+  post {
+    step
+    commitSha
+    bodyAt
+    commentUrl
+    error
+  }
+  sendBack {
+    note
+  }
+  endedReason
+}
+
+# What a review bot asks for: its open checklist item (`title`, `detail`), when this ask was first seen, the head it
+# read, and the command that has it read the pull request again (null when it names none). Its text is untrusted.
+fragment ContributeProofAskFields on ContributeProofAsk {
+  bot
+  title
+  detail
+  at
+  headSha
+  reReview
+}
+
+# A review bot's ask for proof (null when none), the newest proof (null before any), and the pull request's head as
+# the last read saw it (null when unknown): a proof captured on another head says so.
+fragment ContributeProofFields on ContributeProof {
+  prHeadSha
+  ask {
+    ...ContributeProofAskFields
+  }
+  session {
+    ...ContributeProofSessionFields
+  }
+}
+
 query ContributeAttemptProof($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     proof {
-      prHeadSha
-      ask {
-        bot
-        title
-        detail
-        at
-        headSha
-        reReview
-      }
-      session {
-        id
-        # A proof's states: waiting for an agent, held by one (`RUNNING`, `UPLOADING` its screenshots, `CHECKING`
-        # them), back for the user (`REVIEW`), being posted, posted, or ended (`FAILED` waits for a retry; `DISCARDED`
-        # is over).
-        state
-        agent {
-          name
-          model
-        }
-        leaseUntil
-        round
-        startedAt
-        stateAt
-        checkError
-        result {
-          # What the agent came back with: the proof, why it could not capture it, or that the fix itself does not
-          # work.
-          outcome
-          summary
-          section {
-            heading
-            markdown
-          }
-          reply
-          note
-          redactions
-          headSha
-          files {
-            slot
-            name
-            caption
-            bytes
-            width
-            height
-          }
-        }
-        post {
-          step
-          commitSha
-          bodyAt
-          commentUrl
-          error
-        }
-        sendBack {
-          note
-        }
-        endedReason
-      }
+      ...ContributeProofFields
     }
   }
 }

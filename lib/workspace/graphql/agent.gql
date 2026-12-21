@@ -176,6 +176,7 @@ query ContributeAttemptOwnAgent($id: ID!) {
     sendBacksLeft
     openedBy
     result {
+      # The title the user's own agent proposed; `undefined` while the API does not answer it.
       prTitle
     }
   }

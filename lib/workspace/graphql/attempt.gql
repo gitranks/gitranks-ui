@@ -19,28 +19,34 @@ query ContributeAttemptHold($id: ID!) {
   }
 }
 
+fragment ContributeRepoRulesFields on ContributeRepoRules {
+  manualOnly
+  lines {
+    # What a repository's rule is about.
+    kind
+    text
+    quote
+    source {
+      label
+      url
+    }
+  }
+  caps {
+    lines
+    files
+    # Null when the line limit is the user's own; else where the repo's comes from, in words.
+    linesSource
+    # Null when the file limit is the user's own; else where the repo's comes from, in words.
+    filesSource
+  }
+}
+
 # The attempt's repo rules and the limits it runs under: read on its own, so an API without them leaves the rest.
 query ContributeAttemptRepoRules($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     repoRules {
-      manualOnly
-      lines {
-        # What a repository's rule is about.
-        kind
-        text
-        quote
-        source {
-          label
-          url
-        }
-      }
-      caps {
-        lines
-        files
-        linesSource
-        filesSource
-      }
+      ...ContributeRepoRulesFields
     }
   }
 }
@@ -57,6 +63,7 @@ query ContributeAttemptBodyUpdate($id: ID!) {
 query ContributeAttemptClaimSteps($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # One step of the claim's check: what it is doing, in words, and whether it is running, done or failed.
     claimSteps {
       key
       words
@@ -71,6 +78,9 @@ query ContributeAttemptClaimSteps($id: ID!) {
 query ContributeAttemptCheckNotes($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A failing check no signal names, and why. `why` and `round`: a run's verdict, its reason in one sentence and the
+    # run's number; `by`: the login of who pushed the commit it started failing on. Each null otherwise. `name` and
+    # `why` are untrusted plain text.
     checkNotes {
       name
       # Why a failing check of the open pull request's head calls nobody: a run's verdict on it (not from this pull
@@ -80,6 +90,7 @@ query ContributeAttemptCheckNotes($id: ID!) {
       by
       round
     }
+    # A run's verdict on one failing check of the pull request, with its reason in one sentence. Untrusted plain text.
     checkVerdicts {
       name
       # Whose a failing check is, as a follow-up run judged it.
@@ -102,6 +113,26 @@ fragment ContributeAttemptPullRequestFields on ContributeAttemptPullRequest {
   syncedAt
 }
 
+# What last went wrong in a submission: a fixed code, and the API's note for the user.
+fragment ContributeSubmitErrorFields on ContributeSubmitError {
+  reason
+  note
+  at
+}
+
+# A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests. The steps'
+# clock (`steps`, `stepStartedAt`, `forkPending`, `retryAt`) is read in an operation of its own: absent while the API
+# does not answer it.
+fragment ContributeAttemptSubmitFields on ContributeAttemptSubmit {
+  step
+  waitUntil
+  fork
+  branch
+  lastError {
+    ...ContributeSubmitErrorFields
+  }
+}
+
 fragment ContributeAttemptFields on ContributeAttempt {
   attemptId
   issueId
@@ -122,15 +153,7 @@ fragment ContributeAttemptFields on ContributeAttempt {
   createdAt
   updatedAt
   submit {
-    step
-    waitUntil
-    fork
-    branch
-    lastError {
-      reason
-      note
-      at
-    }
+    ...ContributeAttemptSubmitFields
   }
   pullRequest {
     ...ContributeAttemptPullRequestFields
@@ -141,6 +164,12 @@ query ContributeAttempts($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     ...ContributeAttemptFields
   }
+}
+
+fragment ContributeAttemptEventFields on ContributeAttemptEvent {
+  state
+  detail
+  at
 }
 
 query ContributeAttempt($id: ID!) {
@@ -164,15 +193,7 @@ query ContributeAttempt($id: ID!) {
     createdAt
     updatedAt
     submit {
-      step
-      waitUntil
-      fork
-      branch
-      lastError {
-        reason
-        note
-        at
-      }
+      ...ContributeAttemptSubmitFields
     }
     pullRequest {
       ...ContributeAttemptPullRequestFields
@@ -216,39 +237,38 @@ query ContributeAttempt($id: ID!) {
       at
     }
     events {
-      state
-      detail
-      at
+      ...ContributeAttemptEventFields
     }
   }
+}
+
+# The clock of a submission's steps.
+fragment ContributeSubmitClockFields on ContributeAttemptSubmit {
+  # When a write step (fork, sync, push, pull request) started and finished; `doneAt` null while it runs or failed.
+  steps {
+    step
+    startedAt
+    doneAt
+  }
+  stepStartedAt
+  forkPending
+  retryAt
+  # The fork's branch the sync brings up to date: where the user syncs by hand.
+  # The fork's branch the sync brings up to date (read with the clock): where the user syncs by hand.
+  syncBranch
 }
 
 query ContributeAttemptSubmitClock($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     submit {
-      step
-      waitUntil
-      fork
-      branch
-      lastError {
-        reason
-        note
-        at
-      }
-      steps {
-        step
-        startedAt
-        doneAt
-      }
-      stepStartedAt
-      forkPending
-      retryAt
-      syncBranch
+      ...ContributeAttemptSubmitFields
+      ...ContributeSubmitClockFields
     }
   }
 }
 
+# The fields of the follow-up flow (2026-10-31), asked on their own: an API without them leaves the rest.
 fragment ContributeAttemptPrFixesFields on ContributeAttemptDetail {
   prIssues {
     kind
@@ -370,15 +390,28 @@ query ContributeAttemptTimeline($id: ID!) {
   }
 }
 
+# The go/no-go check's limit a no-go was decided at (`decided`), or reached with no verdict.
+fragment ContributeCheckLimitFields on ContributeCheckLimit {
+  limit
+  decided
+}
+
 # A no-go at the check's limit: read on its own, as the field above.
 query ContributeAttemptCheckStop($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     checkLimit {
-      limit
-      decided
+      ...ContributeCheckLimitFields
     }
   }
+}
+
+fragment ContributeRetryFields on ContributeRetry {
+  # What `retryAttempt` does with a stop, once: `BOOST`, a check that ran out, again on twice its budget;
+  # `OVERRIDE`, a no-go that is a judgement, worked on anyway by a new run told the user overrode it.
+  kind
+  # An override of a taken no-go: who may be working on it, at most 3 logins; [] when not known.
+  takenBy
 }
 
 # Whether the stop can be tried again, and how (a bigger check budget, or work on it anyway), with the no-go's release
@@ -387,12 +420,12 @@ query ContributeAttemptRetry($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     retry {
-      # What `retryAttempt` does with a stop, once: `BOOST`, a check that ran out, again on twice its budget;
-      # `OVERRIDE`, a no-go that is a judgement, worked on anyway by a new run told the user overrode it.
-      kind
-      takenBy
+      ...ContributeRetryFields
     }
+    # A hosted session's latest go/no-go: its verdict, its whole reason, and the check's cap it was written at.
     goNoGo {
+      # A no-go's release (`taken`, `closed`, `already_fixed`, …): `taken` warns by the retry. Null for a go, an older
+      # run, or when the agent gave none; `undefined` while the API does not answer it.
       release
     }
   }
@@ -405,6 +438,7 @@ query ContributeAttemptDecisions($id: ID!) {
     goNoGo {
       verdict
       reason
+      # budget or time when the agent wrote it on being told to wrap up at the check's cap; null otherwise.
       decidedAtLimit
       at
     }

@@ -12,7 +12,6 @@ import { formatCompact, formatFull, GithubAvatar, LandingSection } from './landi
 import { type Leaderboard, LeaderboardTabs } from './leaderboard-tabs';
 import { ReadmeSection } from './readme-section';
 import type { ReadmeShowcase } from './readme-showcase';
-import { RANK_DESCRIPTIONS, TELEGRAM_BOT_URL, TIER_FRACTIONS, TIER_NAMES, WHATSAPP_BOT_URL } from '@/app/app.consts';
 import { Flag } from '@/components/flag/flag';
 import { InsightPostCard } from '@/components/insight/insight-post-card';
 import InsightText from '@/components/insight/insight-text';
@@ -22,6 +21,7 @@ import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { Button } from '@/components/ui/button';
+import { RANK_DESCRIPTIONS, TELEGRAM_BOT_URL, TIER_FRACTIONS, TIER_NAMES, WHATSAPP_BOT_URL } from '@/lib/app-consts';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
 import type {

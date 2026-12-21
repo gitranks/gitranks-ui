@@ -11,7 +11,7 @@ import { monthKeysOf } from './month';
 import type { BadgeParams } from './params';
 import { bestCompletedMonth } from './race';
 import { tierColor, toneColor } from './schemes';
-import { REPO_TIER_NAMES, TIER_NAMES } from '@/app/app.consts';
+import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 
 /** "Legends", "Elites"; "Skilled" stays as it is. */
 const tierPlural = (tier: number, count: number) => {

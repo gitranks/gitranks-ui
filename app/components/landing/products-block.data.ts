@@ -11,7 +11,7 @@ import { HomeProductsDocument } from '@/lib/home/graphql/home-products.generated
  */
 export async function loadHomeProducts(githubLogin: string): Promise<HomeProducts | null> {
   try {
-    const { homeProducts } = await graphqlDirect(HomeProductsDocument, {}, { source: 'client', githubLogin });
+    const { homeProducts } = await graphqlDirect(HomeProductsDocument, undefined, { source: 'client', githubLogin });
     return homeProductsOf(homeProducts);
   } catch {
     return null;

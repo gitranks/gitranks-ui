@@ -10,7 +10,7 @@ The placement rule decides where new code goes; the reference files say the rest
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
-- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain (created by the first one). `components/<domain>` holds one domain's components.
+- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
 - `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `build`, `contribute`, `follow`, `interviews`, `learn`, `link-token`, `packages`, `profile-share`, `rankings`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.

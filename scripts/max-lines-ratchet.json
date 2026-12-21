@@ -7,7 +7,6 @@
   "app/privacy/page.tsx": 662,
   "app/profile/[login]/components/fetch-user-button.tsx": 653,
   "app/repo/[owner]/[name]/components/pull-button.tsx": 568,
-  "badge/v3/cards.tsx": 850,
   "badge/v3/load.ts": 524,
   "components/build/mine/mine-parts.tsx": 539,
   "components/build/project/project-box.tsx": 527,

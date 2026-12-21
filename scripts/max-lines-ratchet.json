@@ -4,7 +4,7 @@
   "app/contribute/components/mcp-docs.tsx": 672,
   "app/contribute/components/pr-feedback-forms.tsx": 756,
   "app/privacy/page.tsx": 662,
-  "badge/v3/load.ts": 524,
+  "badge/v3/load.ts": 523,
   "components/build/mine/mine-parts.tsx": 539,
   "components/build/project/project-box.tsx": 527,
   "components/build/test/build-test-live.tsx": 534,

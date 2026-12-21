@@ -12,11 +12,11 @@ import { noDependentsNote, usedByCardLine } from '@/app/repo/[owner]/[name]/util
 import { availabilityOf, findBadge } from '@/badge/v3/catalogue';
 import { packageBig } from '@/badge/v3/fixtures';
 import { resolveParams } from '@/badge/v3/params';
-import type { RepoPackage } from '@/graphql/repo-packages';
 import { packageCacheTag, packageMarkdownRewriteOf } from '@/lib/packages/package-paths';
 import { type RegistryId, registryLabelList } from '@/lib/packages/registries';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
+import type { RepoPackageFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 
 // Maven Central is unlike npm in every way the table drives: no download counts (so no downloads ranking or badges),
@@ -131,7 +131,7 @@ describe('a registry with no download counts and two-part names: Maven Central',
   });
 
   it('says nothing about downloads on Used by for a registry without download counts', () => {
-    const pkg: RepoPackage = {
+    const pkg: RepoPackageFieldsFragment = {
       registry: 'MAVEN',
       name: 'org.slf4j:slf4j-api',
       dependents: 0,
@@ -151,7 +151,7 @@ describe('a registry with no download counts and two-part names: Maven Central',
   });
 
   it("names each package's registry on a repository whose packages are on both", () => {
-    const pkg: RepoPackage = {
+    const pkg: RepoPackageFieldsFragment = {
       registry: 'MAVEN',
       name: 'org.slf4j:slf4j-api',
       dependents: 3,

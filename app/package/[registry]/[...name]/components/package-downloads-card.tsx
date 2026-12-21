@@ -4,17 +4,17 @@ import { changeText, type DownloadsPeriod, downloadsPerStar, monthPeriodOf } fro
 import { Sparkline } from './sparkline';
 import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
 import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
-import type { PackageDownloads } from '@/graphql/package-page';
 import { downloadsNextUpdateText } from '@/lib/packages/downloads-month';
 import { REGISTRIES, type RegistryId, registryOf } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';
+import type { PackageDownloadsFieldsFragment } from '@/types/generated/graphql';
 
 type PackageDownloadsCardProps = {
   /** The registry the package is on. */
   registry: RegistryId;
   /** The package's name, for the link to its weekly downloads on the registry's own page. */
   name: string;
-  downloads: PackageDownloads;
+  downloads: PackageDownloadsFieldsFragment;
   /** The repository that publishes it, for the per-star line. */
   repo?: { nameWithOwner: string; stars: number } | null;
   /** The time the page is drawn at: a next update whose date has passed is in progress. */
@@ -49,7 +49,7 @@ const Period: FC<{ period: DownloadsPeriod }> = ({ period }) => (
 );
 
 /** Whether the card has a month to show: none before the package's first month is read. */
-export const hasDownloadsMonth = (downloads: PackageDownloads | null | undefined) =>
+export const hasDownloadsMonth = (downloads: PackageDownloadsFieldsFragment | null | undefined) =>
   !!downloads && monthPeriodOf(downloads) !== null;
 
 /**

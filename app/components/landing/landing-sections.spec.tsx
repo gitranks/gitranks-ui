@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { FaqSection, InsightTicker } = await import('./landing-sections');
+const { FaqSection } = await import('./faq-section');
+const { InsightTicker } = await import('./insight-ticker');
 const { SegmentType } = await import('@/types/generated/graphql');
 
 const QUESTIONS = [

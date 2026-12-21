@@ -1,0 +1,7 @@
+# How much a hero is used, as it was picked: `heroUsageOf` (lib/unsung-hero/hero-usage.ts) reads it.
+fragment HeroUsageFacts on UnsungHeroLinkFacts {
+  weeklyDownloads
+  downloads
+  downloadsPer
+  dependents
+}

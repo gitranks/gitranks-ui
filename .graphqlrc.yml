@@ -1,4 +1,6 @@
 projects:
   web:
     schema: './types/generated/schema.graphql'
-    documents: '**/*.gql'
+    documents:
+      - 'graphql/**/*.gql'
+      - 'lib/**/graphql/*.gql'

@@ -61,6 +61,17 @@ describe('/api/daily-updates/picks', () => {
   it.each([
     ['POST', POST],
     ['DELETE', DELETE],
+  ] as const)('%s answers 401 and calls nothing for a session that carries an error', async (method, handler) => {
+    signIn();
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+
+    expect((await call(handler, method, ROCKET)).status).toBe(401);
+    expect(signedFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['POST', POST],
+    ['DELETE', DELETE],
   ] as const)('%s refuses a body that names no repository', async (method, handler) => {
     signIn();
 

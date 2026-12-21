@@ -39,6 +39,10 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** A file's path in the repository, with forward slashes on any system. */
 const repoPath = (path: string) => relative(ROOT, path).split(sep).join('/');
+
+/** Loading every module that builds a document takes seconds, and more on a busy machine. */
+const LOAD_TIMEOUT_MS = 60_000;
+
 /** Not the pages' own: builds, tooling, and the API's schema as generated (`types/`). */
 const SKIP_TOP = new Set(['.next', '.git', '.claude', '.design', 'types']);
 
@@ -153,20 +157,24 @@ function removedIn(where: string, document: DocumentNode): string[] {
 type Has<T, U> = U extends T ? true : false;
 
 describe('the fields the API removes after this', () => {
-  it('reads every document the pages send, wherever it is built', async () => {
-    const all = await documents();
-    const from = (path: string) => all.some(({ where }) => where.startsWith(`${path} `));
-    // Documents files, and documents built elsewhere and not exported, are among them: an empty scan cannot pass.
-    expect(from('lib/workspace/contribute.documents.ts')).toBe(true);
-    expect(from('lib/contribute/contribute-tab.documents.ts')).toBe(true);
-    expect(from('lib/learn/learn-bar.data.ts')).toBe(true);
-    expect(all.some(({ where }) => where === 'lib/contribute/agent-page.ts ContributeAgentPage')).toBe(true);
-    // Every file that builds documents gave at least one.
-    for (const path of buildersOf()) {
-      if (path.endsWith('reject-not-allowed-graphql-operations.ts')) continue; // parses what it is sent, at call time
-      expect(from(repoPath(path)), repoPath(path)).toBe(true);
-    }
-  });
+  it(
+    'reads every document the pages send, wherever it is built',
+    async () => {
+      const all = await documents();
+      const from = (path: string) => all.some(({ where }) => where.startsWith(`${path} `));
+      // Documents files, and documents built elsewhere and not exported, are among them: an empty scan cannot pass.
+      expect(from('lib/workspace/contribute.documents.ts')).toBe(true);
+      expect(from('lib/contribute/contribute-tab.documents.ts')).toBe(true);
+      expect(from('lib/learn/learn-bar.data.ts')).toBe(true);
+      expect(all.some(({ where }) => where === 'lib/contribute/agent-page.ts ContributeAgentPage')).toBe(true);
+      // Every file that builds documents gave at least one.
+      for (const path of buildersOf()) {
+        if (path.endsWith('reject-not-allowed-graphql-operations.ts')) continue; // parses what it is sent, at call time
+        expect(from(repoPath(path)), repoPath(path)).toBe(true);
+      }
+    },
+    LOAD_TIMEOUT_MS,
+  );
 
   it('asks for no pause or resume, no paused or pausedByYou on contributor, no autopilot setting, no Learn record', async () => {
     const found = (await documents()).flatMap(({ where, document }) => removedIn(where, document));

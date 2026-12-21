@@ -3,12 +3,14 @@ import {
   OrgPulseContributorSort,
   OrgPulseCountryGroup,
   OrgPulsePeriod,
-  type PulseContributorFieldsFragment,
-  type PulseCountryFieldsFragment,
-  type PulseLabelLinesFieldsFragment,
-  type PulseSeriesFieldsFragment,
-  type PulseTotalsFieldsFragment,
 } from '@/types/generated/graphql';
+import type {
+  PulseContributorFieldsFragment,
+  PulseCountryFieldsFragment,
+  PulseLabelLinesFieldsFragment,
+  PulseSeriesFieldsFragment,
+  PulseTotalsFieldsFragment,
+} from '@/types/generated/operations';
 
 export type PulseSeriesData = PulseSeriesFieldsFragment;
 export type PulseContributorRow = PulseContributorFieldsFragment;

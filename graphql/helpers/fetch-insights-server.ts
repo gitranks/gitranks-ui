@@ -1,5 +1,5 @@
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { InsightDocument, InsightsDocument } from '@/types/generated/graphql';
+import { InsightDocument, InsightsDocument } from '@/types/generated/operations';
 
 type FetchInsightsOptions = {
   skip?: number;

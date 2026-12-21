@@ -13,7 +13,7 @@ import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
-import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/operations';
 import { getRepoPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = Parameters<typeof repoImagesOf>[0];

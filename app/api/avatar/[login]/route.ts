@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { AvatarByLoginDocument } from '@/types/generated/graphql';
+import { AvatarByLoginDocument } from '@/types/generated/operations';
 
 type Props = { params: Promise<{ login: string }> };
 

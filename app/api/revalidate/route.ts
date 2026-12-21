@@ -2,7 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ProfileFetchingStatusDocument } from '@/types/generated/graphql';
+import { ProfileFetchingStatusDocument } from '@/types/generated/operations';
 import { ExpiredRefreshStates, isGithubLogin, profileCacheTag, recentRefreshState } from '@/utils/profile-refresh';
 
 const expiredStates = new ExpiredRefreshStates();

@@ -19,7 +19,7 @@ import { buildRankingItemList } from '@/lib/seo/json-ld';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
-import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/graphql';
+import type { PackageDependentFieldsFragment, PackagePageFieldsFragment } from '@/types/generated/operations';
 import { packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 

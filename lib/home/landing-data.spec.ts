@@ -1,12 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  GlobalRankingsDocument,
-  PackageRankingType,
-  PackageRegistry,
-  RankOrder,
-  RepoRankingsDocument,
-} from '@/types/generated/graphql';
+import { PackageRankingType, PackageRegistry, RankOrder } from '@/types/generated/graphql';
+import { GlobalRankingsDocument, RepoRankingsDocument } from '@/types/generated/operations';
 
 const { graphqlDirect, cacheLife, cacheTag, fetchPackageRankings, fetchPackageRankingFacts } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),

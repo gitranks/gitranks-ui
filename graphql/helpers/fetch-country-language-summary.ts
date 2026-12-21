@@ -1,7 +1,10 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { CountryLanguageSummaryDocument, type CountryLanguageSummaryQueryVariables } from '@/types/generated/graphql';
+import {
+  CountryLanguageSummaryDocument,
+  type CountryLanguageSummaryQueryVariables,
+} from '@/types/generated/operations';
 
 export const fetchCountryLanguageSummaries = async (props: CountryLanguageSummaryQueryVariables) => {
   'use cache';

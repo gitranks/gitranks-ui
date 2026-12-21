@@ -31,7 +31,7 @@ import type { LandingPackages } from '@/lib/home/landing-packages';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import { tierAt } from '@/lib/rankings/tier-at';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
-import type { CountryQuery, CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/graphql';
+import type { CountryQuery, CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/operations';
 import { formatCompact } from '@/utils/format-compact';
 
 const EXAMPLE_COUNT = 3;

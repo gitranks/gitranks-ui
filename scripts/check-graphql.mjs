@@ -144,7 +144,7 @@ export function operationProblems(files, schema) {
       const within = whole.definitions.find(
         ({ loc }) => at && loc.source === at.source && loc.start <= at.start && at.end <= loc.end,
       );
-      const where = at ? `${at.source.name}:${at.startToken.line}, ${within.name.value}` : 'operations';
+      const where = at ? `${at.source.name}:${at.startToken.line}${within?.name ? `, ${within.name.value}` : ''}` : 'operations';
       problems.push(`${where}: ${error.message}`);
     }
   }

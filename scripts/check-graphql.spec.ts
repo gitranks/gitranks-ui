@@ -138,6 +138,12 @@ describe('check-graphql: the .gql files', () => {
     ]);
   });
 
+  it('names the line alone of a definition with no name', () => {
+    expect(operationProblems({ 'lib/a/graphql/a.gql': 'schema { query: Query }' }, SCHEMA)).toEqual([
+      expect.stringMatching(/^lib\/a\/graphql\/a\.gql:1: /),
+    ]);
+  });
+
   it('names a file that does not parse', () => {
     expect(operationProblems({ 'lib/a/graphql/a.gql': 'query A {' }, SCHEMA)).toEqual([
       expect.stringContaining('lib/a/graphql/a.gql: Syntax Error'),

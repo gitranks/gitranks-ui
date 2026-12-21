@@ -26,7 +26,8 @@ import { filesUnder } from './check-prerender-reads.mjs';
 export const ATTEMPTS = 4;
 const RETRY_BASE_MS = 1_000;
 const ATTEMPT_TIMEOUT_MS = 20_000;
-const RETRIED_STATUSES = new Set([502, 503, 504]);
+/** What a gateway answers when the API behind it is late, busy or gone for a moment. */
+const isPassing = (status) => status === 429 || status >= 500;
 
 /** Thrown when the schema could not be read. Its message is printed: it never carries an address, a token or a body. */
 export class SchemaUnread extends Error {}
@@ -89,7 +90,7 @@ export async function liveSchema({ base, token, bypass, fetch = globalThis.fetch
         redirect: 'error',
         signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
       });
-      if (last || !RETRIED_STATUSES.has(answer.status)) body = await answer.text();
+      if (last || !isPassing(answer.status)) body = await answer.text();
     } catch (error) {
       if (last) {
         const reason = error?.name === 'TimeoutError' ? ' in time' : codeOf(error?.cause?.code ?? error?.code);
@@ -152,7 +153,8 @@ export async function run({ env, root, fetch, wait, read, say = console.log, fai
       fetch,
       wait,
     });
-    const problems = operationProblems(files, schema);
+    // A suggestion names a field of the running API that the committed snapshot may not have: it is not printed.
+    const problems = operationProblems(files, schema).map((problem) => problem.replace(/ Did you mean .*$/s, ''));
     for (const problem of problems) fail(`check-live-schema: ${problem}`);
     if (problems.length) {
       fail(`check-live-schema: ${problems.length} problem${problems.length > 1 ? 's' : ''}: the running API does not serve what the site asks`);

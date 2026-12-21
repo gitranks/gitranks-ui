@@ -1,6 +1,7 @@
 // @vitest-environment node
+import { spawnSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -93,6 +94,14 @@ describe('check-live-schema', () => {
     ]);
   });
 
+  it("does not print the running API's own names: no suggestion", async () => {
+    expect(await check(answering(API.replace('stars: Int', 'starsUnreleased: Int')))).toBe(1);
+    expect(said[0]).toBe(
+      'check-live-schema: lib/a/graphql/a.gql:3, RepoStars: Cannot query field "stars" on type "Repo".',
+    );
+    expect(said.join()).not.toContain('Unreleased');
+  });
+
   it('skips and says so in a build that names no key, and asks nothing', async () => {
     const api = answering(API);
     expect(await check(api, { URI_GITRANKS: 'https://api.test' })).toBe(0);
@@ -152,12 +161,28 @@ describe('check-live-schema', () => {
     expect(api).toHaveBeenCalledTimes(1);
   });
 
-  it('asks again after a gateway answer or a dropped connection', async () => {
+  it.each([429, 500, 502, 503, 504, 522])('asks again after a %i, and after a dropped connection', async (status) => {
     const api = answering(API)
-      .mockResolvedValueOnce(new Response('', { status: 502 }))
+      .mockResolvedValueOnce(new Response('', { status }))
       .mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await check(api)).toBe(0);
     expect(waits).toEqual([1000, 2000]);
+  });
+
+  it('gives up on a gateway answer that stays, and stops the build', async () => {
+    const api = vi.fn(async () => {
+      if (api.mock.calls.length > ATTEMPTS) throw new Error('asked without end');
+      return new Response('', { status: 502 });
+    });
+    expect(await check(api)).toBe(2);
+    expect(api).toHaveBeenCalledTimes(ATTEMPTS);
+    expect(said[0]).toContain('the API answered 502, not JSON');
+  });
+
+  it('gives each attempt a limited time', async () => {
+    const api = answering(API);
+    await check(api);
+    expect((api.mock.calls[0] as unknown as [string, RequestInit])[1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it.each([
@@ -194,5 +219,29 @@ describe('check-live-schema', () => {
     const paths = Object.keys(operationFiles(process.cwd()));
     expect(paths.length).toBeGreaterThan(30);
     expect(paths.every((path) => /^(?:graphql|lib)\/.*\.gql$/.test(path))).toBe(true);
+  });
+
+  it('ends the process with its result', () => {
+    const script = join(process.cwd(), 'scripts/check-live-schema.mjs');
+    const exitOf = (env: Record<string, string>) =>
+      spawnSync(process.execPath, [script], {
+        env: { ...process.env, JWT_SIGNING_KEY_FILE: '', JWT_SIGNING_KID_FILE: '', ...env },
+      }).status;
+    expect(exitOf({})).toBe(0);
+    expect(exitOf({ JWT_SIGNING_KEY_FILE: join(root, 'none'), JWT_SIGNING_KID_FILE: join(root, 'none') })).toBe(2);
+  });
+
+  it('is asked for by the image build, which mounts both files', () => {
+    const dockerfile = readFileSync('Dockerfile', 'utf8');
+    for (const [name, id] of [
+      ['JWT_SIGNING_KEY_FILE', 'jwt_signing_key'],
+      ['JWT_SIGNING_KID_FILE', 'jwt_signing_kid'],
+    ]) {
+      expect(dockerfile).toContain(`--mount=type=secret,id=${id},required=true`);
+      expect(dockerfile).toContain(`${name}=/run/secrets/${id}`);
+    }
+    expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toMatch(
+      /^node scripts\/check-live-schema\.mjs && /,
+    );
   });
 });

@@ -10,7 +10,7 @@ import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
-import { ContributeOpenDocument } from '@/lib/workspace/contribute.documents';
+import { ContributeOpenDocument } from '@/lib/workspace/graphql/setup.generated';
 import {
   BadgeTiersDocument,
   GlobalRankingsDocument,

@@ -6,7 +6,6 @@ import {
   ApproveRepliesAsOneCommentDocument,
   ApproveReplyDocument,
   DismissReplyDocument,
-  IgnoreReviewThreadsDocument,
   MarkNeedsYouHandledDocument,
   MarkNeedsYouHandledKindsDocument,
   StartFollowUpDocument,
@@ -14,7 +13,6 @@ import {
 } from '@/lib/workspace/contribute.documents';
 import type {
   ContributeAttempt,
-  ContributePrSignalKind,
   ContributeRepliesOneComment,
   ContributeReplyDraft,
   ContributeReplyUserDismissReason,
@@ -22,7 +20,9 @@ import type {
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { FOLLOW_UP_THREADS_MAX } from '@/lib/workspace/follow-up-flow';
 import { FOLLOW_UP_NOTE_MAX, PR_SIGNAL_KINDS } from '@/lib/workspace/follow-up-format';
+import { IgnoreReviewThreadsDocument } from '@/lib/workspace/graphql/follow-ups.generated';
 import { isRequestKey, ONE_COMMENT_DRAFTS_MAX } from '@/lib/workspace/one-comment';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
  * Starts a follow-up run on the user's open pull request (its node id): new commits and drafted replies, for review.

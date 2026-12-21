@@ -1,6 +1,5 @@
 import type {
   ContributeAutopilot,
-  ContributeHostedLevel,
   ContributeLimits,
   ContributeScheduleCounts,
   ContributeSettings,
@@ -8,6 +7,7 @@ import type {
 } from './contribute.types';
 import { AUTOPILOT_UNLOCK_AT, dayLabel, timeLeftLabel } from './format';
 import { limitReachedOf } from './limit-words';
+import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /** Autopilot is on: the hosted agent's level chosen, and unlocked by the user's record. */
 export const autopilotOnOf = (

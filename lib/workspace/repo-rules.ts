@@ -4,13 +4,13 @@ import type {
   ContributeMaintainerConfigValue,
   ContributeMaintainerRepoConfig,
   ContributeMaintainerRepoRules,
-  ContributeRepoRuleKind,
 } from './contribute.types';
 import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './errors';
 import { CONFIG_FILE } from './maintainer-config';
 import { fullDayLabel } from './maintainers-format';
 import { TIER_NAMES } from '@/lib/app-consts';
 import { pluralRaw } from '@/lib/text/words';
+import type { ContributeRepoRuleKind } from '@/types/generated/graphql';
 
 /** The line under the caps and autopilot in Settings. */
 export const REPOS_ASK_LESS =

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ContributeAttemptDetail, ContributePrSignal, ContributePrSignalKind } from './contribute.types';
+import type { ContributeAttemptDetail, ContributePrSignal } from './contribute.types';
 import { ACTION_IDS, type ActionId } from './hard-stop';
 import { prCardsOf } from './move-cards-pr';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
@@ -20,6 +20,7 @@ import {
   proofSession,
   signal,
 } from '@/lib/workspace/__fixtures__/needs-you';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
  * Every card an open pull request can hold, in full: kinds, slot, tone, words, actions and data, for each reason and

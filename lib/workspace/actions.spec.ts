@@ -22,8 +22,8 @@ const {
   ContributeIssueStatusDocument,
   ContributeIssuesMaskedDocument,
   SetContributeEmailSettingsDocument,
-  SendContributeFeedbackDocument,
 } = await import('@/lib/workspace/contribute.documents');
+const { SendContributeFeedbackDocument } = await import('@/lib/workspace/graphql/activity.generated');
 
 type Action = (...args: never[]) => Promise<{ ok: boolean; error?: string; message?: string }>;
 

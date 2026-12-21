@@ -1,4 +1,4 @@
-import { ContributeMcpSignInDocument } from './contribute.documents';
+import { ContributeMcpSignInDocument } from './graphql/agent.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** How long an answer of `contributeMcpSignIn` is reused: a switch reaches every server within a minute. */

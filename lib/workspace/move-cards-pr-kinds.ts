@@ -1,4 +1,4 @@
-import type { ContributeAttemptDetail, ContributePrSignalKind, ContributeView } from './contribute.types';
+import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
 import type { Move, MoveKind, NoRun, RuleItem } from './contribution-moves';
 import type { ActionId } from './hard-stop';
 import { addressTitleOf, PILLS, PROOF_TITLES, ruleItemTitleOf } from './move-card-words';
@@ -8,6 +8,7 @@ import { candidatesOf, FIXED_BY } from './pr-moves';
 import type { Candidate, NeedsYouKind } from './pr-moves.types';
 import { agentConnectedOf, type ProofStage } from './proof';
 import { waitingThreadsOf } from './sessions';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
  * One function per card an open pull request can hold: the card with its slot, or null when nothing of its kind waits.

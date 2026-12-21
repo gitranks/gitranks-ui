@@ -1,4 +1,5 @@
-import type { ContributeMaintainerRepo, ContributeOptOutResult, ContributeRepoPermission } from './contribute.types';
+import type { ContributeMaintainerRepo, ContributeOptOutResult } from './contribute.types';
+import type { ContributeRepoPermission } from '@/types/generated/graphql';
 
 /** GitHub's permission as a role, in plain words: never GitHub's own names. */
 export function roleWordOf(permission: ContributeRepoPermission): string {

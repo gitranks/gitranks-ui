@@ -2,8 +2,8 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ContributeSetupDocument, ContributeSetupStateDocument } from './contribute.documents';
 import type { ContributeSetupState } from './contribute.types';
+import { ContributeSetupDocument, ContributeSetupStateDocument } from './graphql/setup.generated';
 import { setupStateOf } from './setup-state';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

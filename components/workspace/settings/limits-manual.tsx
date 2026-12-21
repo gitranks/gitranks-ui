@@ -10,7 +10,7 @@ import {
   manualLimitsOf,
   manualSummaryOf,
 } from '@/lib/workspace/connect-limits';
-import type { ContributePace } from '@/lib/workspace/contribute.types';
+import type { ContributePace } from '@/types/generated/graphql';
 
 const inputClass = 'h-11 rounded-lg px-2.5 text-sm';
 

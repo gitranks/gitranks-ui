@@ -5,7 +5,7 @@ import { SkillsLine } from './skills-line';
 import { Button } from '@/components/ui/button';
 import type { SkillsFixes } from '@/lib/skills/skills.types';
 import { fixesLineOf, moreFixesOf, namesProduct } from '@/lib/skills/skills-fixes';
-import type { LearnFixMade } from '@/lib/workspace/pull-request-page.types';
+import type { LearnFixMade } from '@/types/generated/graphql';
 
 /**
  * "Fixes in real projects": the heading, the line that names the products that made them, the rows (merged first, then

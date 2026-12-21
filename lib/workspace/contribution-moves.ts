@@ -4,7 +4,6 @@ import type {
   ContributeFollowUpRound,
   ContributePrNotes,
   ContributePrSignal,
-  ContributePrSignalKind,
   ContributeReplyDraft,
   ContributeReplyWaiting,
   ContributeView,
@@ -23,6 +22,7 @@ import { mayStartOf } from './session-head-logic';
 import { type BounceWords, firstStatusOf, nextStatusOf, roundLeadOf, runStatusOf } from './session-status';
 import { nextRunNumberOf, proofTileStageOf, waitingThreadsOf } from './sessions';
 import { timeOrInfinity } from '@/lib/text/time';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 export { runFlowOf, runRoundOf } from './move-cards';
 

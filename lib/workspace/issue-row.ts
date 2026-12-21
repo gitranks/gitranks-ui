@@ -1,11 +1,12 @@
 import type { Route } from 'next';
 
-import type { ContributeIssue, ContributeIssueRepoRules, ContributeIssueSize } from './contribute.types';
+import type { ContributeIssue, ContributeIssueRepoRules } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from './format';
 import { SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
 import type { MaskedIssue } from './masked-issue.types';
 import { startPath } from './paths';
+import type { ContributeIssueSize } from '@/types/generated/graphql';
 
 /**
  * One issue row, the same on both front tabs: what it shows of the issue, and what its Start does. A Contribute row

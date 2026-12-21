@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { END_REASONS, ranOutCapOf } from './attempt-format';
-import type { ContributeAttemptEndReason, ContributeSubmitError } from './contribute.types';
+import type { ContributeSubmitError } from './contribute.types';
 import { contributionMovesOf } from './contribution-moves';
 import {
   bounceOf,
@@ -27,6 +27,7 @@ import {
   stopped,
 } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import type { ContributeAttemptEndReason } from '@/types/generated/graphql';
 
 const first = (patch: Parameters<typeof detail>[0]) => firstStatusOf(detail(patch), { now: NOW });
 const error = (reason: string, note = 'GitHub said no. Try later.'): ContributeSubmitError => ({

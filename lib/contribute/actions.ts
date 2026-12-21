@@ -13,7 +13,6 @@ import {
   IgnoreContributeRepoDocument,
   RemoveFromContributeSetDocument,
   ResolveContributeStackDocument,
-  SendContributeFeedbackDocument,
   SetContributeFallbackDocument,
   SetContributeModeDocument,
   SetPreferencesDocument,
@@ -21,7 +20,6 @@ import {
 } from '@/lib/workspace/contribute.documents';
 import type {
   ContributeFeedbackContext,
-  ContributeFeedbackTopic,
   ContributeIssuePage,
   ContributeIssueStatus,
   ContributeIssuesFilter,
@@ -29,11 +27,7 @@ import type {
   ContributePreferencesInput,
   ContributeSet,
   ContributeSetAddResult,
-  ContributeSetFallback,
-  ContributeSetList,
   ContributeSetListMode,
-  ContributeSetMode,
-  ContributeSetReason,
 } from '@/lib/workspace/contribute.types';
 import {
   type ContributeActionResult,
@@ -41,6 +35,14 @@ import {
   contributeSetErrorOf,
 } from '@/lib/workspace/errors';
 import { KINDS, LANGUAGES, SIZES } from '@/lib/workspace/format';
+import { SendContributeFeedbackDocument } from '@/lib/workspace/graphql/activity.generated';
+import type {
+  ContributeFeedbackTopic,
+  ContributeSetFallback,
+  ContributeSetList,
+  ContributeSetMode,
+  ContributeSetReason,
+} from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**

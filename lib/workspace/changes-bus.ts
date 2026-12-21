@@ -1,4 +1,5 @@
-import type { ContributeActivity, ContributeChangeArea } from './contribute.types';
+import type { ContributeActivity } from './contribute.types';
+import type { ContributeChangeArea } from '@/types/generated/graphql';
 
 /**
  * Between the one poll (in the tabs, `ChangesProvider`) and the parts of the page that follow it: the page is a sibling

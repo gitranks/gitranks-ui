@@ -46,9 +46,9 @@ import {
 } from '@/lib/workspace/issue-row-menu';
 import { clockOf, issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { lookAtIssue, skipIssueOut } from '@/lib/workspace/masked-issue.actions';
-import type { IssueOutReason } from '@/lib/workspace/masked-issue.types';
 import { startPath } from '@/lib/workspace/paths';
 import type { IssueStartFacts, IssueStartRefusalCopy } from '@/lib/workspace/start-refusals';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 const link = 'font-semibold text-link hover:underline';
 

@@ -24,7 +24,6 @@ import type {
   ContributeIssue,
   ContributeIssuePage,
   ContributeIssuesFilter,
-  ContributeLanguage,
   ContributeSet,
 } from '@/lib/workspace/contribute.types';
 import { type ConnectedAgents, issueRowOfContribute } from '@/lib/workspace/issue-row';
@@ -32,6 +31,7 @@ import type { LimitCounts } from '@/lib/workspace/limit-words';
 import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { IssueStartFacts } from '@/lib/workspace/start-refusals';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 const link = 'font-semibold text-link hover:underline';
 /** The issues fetched once, for any list of issues: what a person works on is changed in Settings. */

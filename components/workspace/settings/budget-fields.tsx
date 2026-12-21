@@ -4,10 +4,10 @@ import { type DraftForm, DraftInput, Field, Fold, selectClass } from './settings
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { ContributePace } from '@/lib/workspace/contribute.types';
 import { ordinalDay, PACES } from '@/lib/workspace/format';
 import { WORKSPACE_ANCHORS } from '@/lib/workspace/paths';
 import { moreLimitsSummaryOf } from '@/lib/workspace/settings-draft';
+import type { ContributePace } from '@/types/generated/graphql';
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 

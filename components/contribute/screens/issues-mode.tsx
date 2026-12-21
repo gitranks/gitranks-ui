@@ -9,10 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Eyebrow } from '@/components/workspace/primitives';
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { readingLibrariesOf, setReposOf, setSizeOf, stackPendingOf } from '@/lib/contribute/set-format';
-import type { ContributeLanguage, ContributeSet } from '@/lib/workspace/contribute.types';
+import type { ContributeSet } from '@/lib/workspace/contribute.types';
 import { contributeSetErrorMessage } from '@/lib/workspace/errors';
 import { LANGUAGES, plural } from '@/lib/workspace/format';
 import { SETTINGS_PATHS, settingsPathOf } from '@/lib/workspace/paths';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The line above the other issues: the user's list had nothing (more) ready, so these follow it. */
 export function OtherIssuesDivider({ set, none }: { set: ContributeSet; none: boolean }) {

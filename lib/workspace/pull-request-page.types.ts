@@ -1,12 +1,21 @@
+import type {
+  LearnFixMade,
+  PullRequestBox,
+  PullRequestCheckClass,
+  PullRequestListGroup,
+  PullRequestListMark,
+  PullRequestOutcome,
+  PullRequestRoundCloser,
+  PullRequestRoundNotNeeded,
+  PullRequestRoundState,
+  PullRequestStage,
+} from '@/types/generated/graphql';
 /**
  * A pull request's page, Approve and the list of pull requests, as the GitRanks GraphQL API answers them: one page for
  * Learn and Contribute. The parts in `components/workspace/pr-parts/` draw them from this data alone.
  */
 
 import type { PullRequestProgress } from './pull-request-progress';
-
-/** Which product a fix was made in. */
-export type LearnFixMade = 'LEARN' | 'CONTRIBUTE';
 
 /** A lesson an issue or a fix is linked to. */
 export type LearnIssueLesson = {
@@ -16,48 +25,6 @@ export type LearnIssueLesson = {
   course: string;
   courseName: string;
 };
-
-/** The strip's stages: Learn has all five, Contribute has no Walkthrough. */
-export type PullRequestStage = 'FIX' | 'WALKTHROUGH' | 'APPROVE' | 'REVIEW' | 'MERGED';
-
-/** Where a pull request stands, one state at a time, each with its words and its one action. */
-export type PullRequestBox =
-  | 'FIXING'
-  | 'WRITING_WALKTHROUGH'
-  | 'REWRITING_WALKTHROUGH'
-  | 'WALKTHROUGH'
-  | 'APPROVE'
-  | 'OPENING'
-  | 'OPEN'
-  | 'ONLY_YOU'
-  | 'ROUND_WAITING'
-  | 'ROUND_WORKING'
-  | 'ROUND_READY'
-  | 'WITH_MAINTAINERS'
-  | 'MERGED'
-  | 'CLOSED'
-  | 'STOPPED'
-  | 'DISCARDED';
-
-/** A round: what one answer to the maintainers takes. */
-export type PullRequestRoundState = 'WAITING' | 'WORKING' | 'READY' | 'SENT' | 'NOT_NEEDED';
-
-/** Why the person marked a round as not needed. */
-export type PullRequestRoundNotNeeded =
-  | 'FAILS_ON_BASE'
-  | 'ASKS_NOTHING'
-  | 'ALREADY_ANSWERED'
-  | 'BOT_IS_WRONG'
-  | 'OTHER';
-
-/** Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more"). */
-export type PullRequestRoundCloser = 'PERSON' | 'GITRANKS';
-
-/** Who can act on a check that does not pass. */
-export type PullRequestCheckClass = 'AGENT_CAN_FIX' | 'NEEDS_YOU' | 'NOT_YOURS';
-
-/** What became of a pull request, as one line under the box. */
-export type PullRequestOutcome = 'SILENT' | 'REPO_OUT';
 
 /**
  * What asked for an answer, or what came after a round was sent. `kind` is the signal's: `changes_requested`,
@@ -236,10 +203,6 @@ export type PullRequestApproval = {
   /** How many files the change has, listed or not. */
   filesTotal?: number;
 };
-
-export type PullRequestListGroup = 'NEEDS_YOU' | 'IN_PROGRESS' | 'ENDED';
-
-export type PullRequestListMark = 'NEEDS_YOU' | 'AGENT_WORKING' | 'MAINTAINERS' | 'MERGED';
 
 export type PullRequestListRow = {
   attemptId: string;

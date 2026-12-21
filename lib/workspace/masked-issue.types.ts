@@ -1,13 +1,16 @@
-import type { ContributeIssueSize } from './contribute.types';
+import type {
+  ContributeIssueSize,
+  IssueHintKind,
+  IssueLookOutcome,
+  IssueOutReason,
+  IssuePageState,
+} from '@/types/generated/graphql';
 
 /**
  * A masked issue and the page of one issue, as the GitRanks GraphQL API answers them. A masked issue carries nothing
  * that names its issue: no project, number, link or GitHub id, and a rewritten title. "See the full issue" uncovers
  * one for the viewer and holds it for them for 15 minutes.
  */
-
-/** A good sign a masked issue shows; never a warning. */
-export type IssueHintKind = 'AGREED' | 'MERGES_OUTSIDE' | 'MERGED_HERE';
 
 export type IssueHint = {
   kind: IssueHintKind;
@@ -70,37 +73,6 @@ export type IssueLooksToday = {
 /** Another issue the viewer holds now. */
 export type IssueHeld = { id: string; until: string };
 
-/**
- * The page of one issue for the viewer: masked (never seen in full), full (held by them), seen (shown in full before,
- * not held now), or how their look ended or was refused. `EXPIRED`, `REPLACED` and `GIVEN_BACK` come only from an API
- * that does not answer `SEEN` yet.
- */
-export type IssuePageState =
-  | 'MASKED'
-  | 'FULL'
-  | 'SEEN'
-  | 'STARTED'
-  | 'GIVEN_BACK'
-  | 'EXPIRED'
-  | 'REPLACED'
-  | 'TAKEN'
-  | 'LIMIT'
-  | 'LEFT_POOL'
-  | 'NOT_AVAILABLE';
-
-/**
- * Why an issue is not for the viewer. An issue shown in full: `TAKEN`, `FIXED`, `NOT_MY_PROJECT`, `TOO_HARD`,
- * `UNCLEAR`, `WRONG_MATCH`, `NOT_INTERESTING`. An issue never shown in full: `TOO_HARD`, `NOT_INTERESTING`.
- */
-export type IssueOutReason =
-  | 'TAKEN'
-  | 'FIXED'
-  | 'NOT_MY_PROJECT'
-  | 'TOO_HARD'
-  | 'UNCLEAR'
-  | 'WRONG_MATCH'
-  | 'NOT_INTERESTING';
-
 export type IssuePage = {
   state: IssuePageState;
   masked: MaskedIssue | null;
@@ -121,9 +93,6 @@ export type IssuePage = {
   startPath: string | null;
   looks: IssueLooksToday | null;
 };
-
-/** What a press of "See the full issue" did. */
-export type IssueLookOutcome = 'OK' | 'TAKEN' | 'LIMIT' | 'NOT_AVAILABLE' | 'LEFT_POOL' | 'SUSPENDED';
 
 export type IssueLooked = { outcome: IssueLookOutcome; page: IssuePage | null };
 

@@ -18,8 +18,9 @@ import { setContributeMode } from '@/lib/contribute/actions';
 import { MODES } from '@/lib/contribute/set-format';
 import { keptListOf } from '@/lib/contribute/work-summary';
 import { cn } from '@/lib/utils';
-import type { ContributeSet, ContributeSetMode } from '@/lib/workspace/contribute.types';
+import type { ContributeSet } from '@/lib/workspace/contribute.types';
 import { switchPathOf } from '@/lib/workspace/paths';
+import type { ContributeSetMode } from '@/types/generated/graphql';
 
 const ICONS = { STACK: Layers, REPOS: LayoutGrid, ALL: Globe } as const;
 

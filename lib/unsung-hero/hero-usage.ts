@@ -1,3 +1,5 @@
+import type { HeroUsageFactsFragment } from './graphql/hero-usage.generated';
+
 /**
  * How much a hero is used, as it was picked: its downloads in its registry's period (a week, or a month for a registry
  * counted by the month), or, for a registry that publishes no download counts, how many repositories with 100+ stars
@@ -11,13 +13,11 @@ export type HeroUsage = {
   dependents: number | null;
 };
 
-/** The facts as the API answers them: `downloadsPer` in capitals, and a hero picked before months only `weeklyDownloads`. */
-export type ApiHeroUsageFacts = {
-  weeklyDownloads?: number | null;
-  downloads?: number | null;
-  downloadsPer?: string | null;
-  dependents?: number | null;
-};
+/**
+ * The facts as the API answers them (`HeroUsageFacts`, for whoever reads them in full): `downloadsPer` in capitals, and
+ * a hero picked before months only `weeklyDownloads`.
+ */
+export type ApiHeroUsageFacts = Partial<HeroUsageFactsFragment>;
 
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 

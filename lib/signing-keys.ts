@@ -13,3 +13,17 @@ export const PINNED_PUBLIC_KEYS: Readonly<Record<string, string>> = {
     '',
   ].join('\n'),
 };
+
+/**
+ * The public half of each key the API signs its calls to this site with, by kid (P-256, SPKI PEM): the one proof such a
+ * call is the API's (`lib/cache/api-token.ts`). A new key's line is live here before the API signs with it.
+ */
+export const API_PUBLIC_KEYS: Readonly<Record<string, string>> = {
+  'gitranks-1': [
+    '-----BEGIN PUBLIC KEY-----',
+    'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAECqMmfATxE8CViqtTY7wmOgzG31yy',
+    'WIjDyTs68PrMWIP4YG8e1RzUq+NFo/z5OeNgLxUxb9I80i1A8uO9yLeCpg==',
+    '-----END PUBLIC KEY-----',
+    '',
+  ].join('\n'),
+};

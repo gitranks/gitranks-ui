@@ -30,19 +30,29 @@ function withoutDescriptions(document: DocumentNode): DocumentNode {
 
 const source = readFileSync(process.env.CODEGEN_SCHEMA || SNAPSHOT, 'utf8');
 
+/** What both operation outputs share: how a scalar, an enum and a typed document are written. */
+const OPERATIONS = {
+  documentNodeImport: '@/types/typed-document-node',
+  enumsAsConst: true,
+  strictScalars: true,
+  scalars: { DateTime: 'string', JSON: 'unknown' },
+};
+
 const config: CodegenConfig = {
   // Sorted, as codegen sorts a schema it loads itself, so the outputs do not follow the file's order.
   schema: lexicographicSortSchema(buildASTSchema(withoutDescriptions(parse(source)))),
-  documents: ['**/*.gql'],
   generates: {
     './types/generated/graphql.ts': {
+      documents: ['graphql/**/*.gql'],
       plugins: ['typescript', 'typescript-operations', 'typed-document-node'],
-      config: {
-        documentNodeImport: '@/types/typed-document-node',
-        enumsAsConst: true,
-        strictScalars: true,
-        scalars: { DateTime: 'string', JSON: 'unknown' },
-      },
+      config: OPERATIONS,
+    },
+    './lib/': {
+      documents: ['lib/**/graphql/*.gql'],
+      preset: 'near-operation-file',
+      presetConfig: { extension: '.generated.ts', baseTypesPath: '~@/types/generated/graphql' },
+      plugins: ['typescript-operations', 'typed-document-node'],
+      config: { ...OPERATIONS, useTypeImports: true },
     },
     './types/generated/schema.graphql': {
       plugins: ['schema-ast'],

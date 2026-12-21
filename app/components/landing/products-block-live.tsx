@@ -4,10 +4,10 @@ import { useSession } from 'next-auth/react';
 import { type FC, useEffect, useState } from 'react';
 
 import { ProductsBlockGrow } from './products-block-grow';
-import { HOME_PRODUCTS_URL, type HomeProductsAnswer, homeProductsOf } from './products-block-read';
-import type { HomeProducts } from './products-block-words';
 import { useBuildViewer } from '@/components/build/build-viewer';
 import { useBuildCardSide } from '@/components/build/home-card-live';
+import { HOME_PRODUCTS_URL, type HomeProductsAnswer, homeProductsOf } from '@/lib/home/products-block-read';
+import type { HomeProducts } from '@/lib/home/products-block-words';
 import type { CourseInLine } from '@/lib/learn/courses-line';
 
 /**

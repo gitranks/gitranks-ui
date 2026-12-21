@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { type MouseEvent, type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { badgeAlt, entityName, paramsOf } from '../utils/badge-options';
-import { type Style, styleQuery } from '../utils/builder-state';
-import { badgeImageUrl, badgeLinkUrl, SNIPPET_FORMATS, type SnippetFormat, snippetOf } from '../utils/snippets';
 import { BadgeImage, usePageTheme } from './badge-image';
 import { DailyUpdatesCard } from './daily-updates-card';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { UNSUNG_HERO_BADGE } from '@/badge/v3/unsung-hero-badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { type Style, styleQuery } from '@/lib/badge/builder-state';
+import { badgeImageUrl, badgeLinkUrl, SNIPPET_FORMATS, type SnippetFormat, snippetOf } from '@/lib/badge/snippets';
 import { SITE_URL } from '@/lib/seo/site';
 
 const COPY_KEYS = 'Press Ctrl+C / ⌘C to copy.';

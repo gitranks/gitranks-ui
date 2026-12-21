@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 
-import { BADGE_CHECK_COPY, badgeCheckViewOf } from '../utils/badge-check';
+import { BADGE_CHECK_COPY, badgeCheckViewOf } from '@/lib/badge/badge-check';
 import type { BadgeCheckKind, BadgeCheckResult } from '@/types/daily-updates.types';
 
 type BadgeCheckStatusProps = {

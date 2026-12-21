@@ -2,11 +2,11 @@ import type { ReactElement } from 'react';
 
 import { CardFrame, Line, Num, sparkPaths, Words } from './card-frame';
 import { packageGrowthOf, packagePerStarOf } from './catalogue';
+import type { BadgeParams } from './catalogue.types';
 import type { Drawing } from './drawing';
 import type { PackageFacts } from './facts';
 import { formatCompact, formatCount, formatFull, perStarText } from './format';
 import { Mark } from './glyphs';
-import type { BadgeParams } from './params';
 import { type CardPalette, toneColor } from './schemes';
 import { MONO_FONT } from './shield';
 import { monthOfDay, monthShort } from '@/lib/packages/downloads-month';

@@ -1,4 +1,4 @@
-import type { HomeContributeCard, HomeLearnCard, HomeProducts } from '../products-block-words';
+import type { HomeContributeCard, HomeLearnCard, HomeProducts } from '@/lib/home/products-block-words';
 
 /** The time every home block fixture is drawn at. */
 export const HOME_NOW = new Date('2026-11-24T09:00:00Z');

@@ -11,13 +11,13 @@ import { GOLDEN, type GoldenAnswer, type GoldenGates, type GoldenRow } from './_
  * is a change in behaviour. The edge cache keeps or skips a page by these answers, so a changed `Cache-Control` or
  * hint cookie on a ranking, entity or badge row is a cache regression.
  *
- * The modules mocked are the ones `proxy.spec.ts` mocks: Auth.js and every gate that asks the API. A gate answers what
+ * The modules mocked are Auth.js and every gate that asks the API. A gate answers what
  * the row's `gates` says, else its default below. Path parsing is never mocked: it is what the corpus pins.
  */
 
 const ORIGIN = 'https://gitranks.com';
 
-/** Auth.js's middleware, as `proxy.spec.ts` mocks it: an answer that sets its CSRF cookie. */
+/** Auth.js's middleware: an answer that sets its CSRF cookie. */
 const withSession = vi.fn(
   (_request: unknown, _event: unknown) => new Response(null, { headers: { 'set-cookie': 'authjs.csrf-token=x' } }),
 );
@@ -95,7 +95,7 @@ vi.stubGlobal('fetch', () => {
 
 const { default: proxy, config } = await import('./proxy');
 
-/** What each gate answers unless the row says otherwise: the defaults of `proxy.spec.ts`. */
+/** What each gate answers unless the row says otherwise. */
 const DEFAULT_GATES: Required<GoldenGates> = {
   requestContributeAccess: 'hidden',
   requestWorkspaceAccess: 'hidden',

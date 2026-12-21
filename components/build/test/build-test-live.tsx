@@ -18,7 +18,8 @@ import { Button } from '@/components/ui/button';
 import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
 import { usePlayer } from '@/components/workspace/player/use-player';
 import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { buildTestPath } from '@/lib/build/paths';
 import {
   answerGroupsOf,
@@ -38,7 +39,6 @@ import {
 import { answerBuildTestRun, readBuildProjectMine, readBuildTest, startBuildTestRun } from '@/lib/build/test-live';
 import type { BuildLanguage, BuildMine, BuildTestKind } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
-import { hasSessionHint } from '@/lib/session-hint';
 import type { LearnQuestion } from '@/lib/workspace/learn-question';
 import { type PlayerResult, runWordsOf } from '@/lib/workspace/player';
 

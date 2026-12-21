@@ -8,8 +8,8 @@ import { signIn, useSession } from 'next-auth/react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
-import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth-providers';
-import { signOutHere } from '@/lib/sign-out';
+import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
+import { signOutHere } from '@/lib/auth/sign-out';
 
 const AVATAR_SIZE = 32;
 

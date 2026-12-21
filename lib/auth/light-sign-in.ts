@@ -3,8 +3,8 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import type { JWT } from 'next-auth/jwt';
 
+import { currentSessionToken } from './session-token';
 import { MAINTAINER_RETURN_PATHS, MAINTAINERS_PATH } from '@/lib/workspace/paths';
-import { currentSessionToken } from '@/lib/workspace/session-token';
 
 /**
  * The light sign-in of the maintainers pages (Contribute's). The maintainers page lists a visitor's repositories with the GitHub token of their light
@@ -12,7 +12,7 @@ import { currentSessionToken } from '@/lib/workspace/session-token';
  * sends the sign-in back to the page with that nonce in its address. The sign-in's callback keeps the token only when
  * both agree, so a mark left by a sign-in abandoned at GitHub is never applied to another one. The token then stays in
  * the session for `MAINTAINER_TOKEN_TTL_MS`: an encrypted cookie only the server opens, never put in what the browser
- * is given (the `session` callback, `lib/auth-callbacks.ts`).
+ * is given (the `session` callback, `lib/auth/auth-callbacks.ts`).
  */
 const SIGN_IN_COOKIE = 'gitranks-maintainer-sign-in';
 

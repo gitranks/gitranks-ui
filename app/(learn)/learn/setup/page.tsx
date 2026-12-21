@@ -4,11 +4,12 @@ import { connection } from 'next/server';
 
 import { SetupLive } from '@/components/learn/setup/setup-live';
 import { OnboardingNoProfile } from '@/components/learn/setup/setup-no-profile';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 import { learnSetupPageOf } from '@/lib/learn/onboarding';
 import { LEARN_SETUP_METADATA } from '@/lib/learn/seo/setup';
 import { loadLearnSetup } from '@/lib/learn/setup.data';
-import { loadContributeSetupState, viewerLogin } from '@/lib/workspace/contribute.data';
+import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
 import { learnBackOf } from '@/lib/workspace/path-matchers';
 
 /**

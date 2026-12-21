@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { loadSkillsTab } from '@/lib/skills/skills.data';
 import type { SkillsTabAnswer } from '@/lib/skills/skills.types';
 import { SKILLS_SEEN_COOKIE, tabNewOf } from '@/lib/skills/skills-seen';

@@ -1,8 +1,8 @@
 import 'server-only';
 
-import { viewerLogin } from './contribute.data';
 import { type ContributeRunsFilter, type ContributeRunsPage, RUNS_PAGE_SIZE } from './runs';
 import { ContributeRunsDocument } from './runs.documents';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /**

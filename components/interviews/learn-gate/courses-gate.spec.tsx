@@ -12,7 +12,7 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
 }));
 
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { useCoursesInterviews } = await import('./courses-gate');
 const { courseCardOf, coursesInterviewsFrom, coursesInterviewsOf, COURSES_INTERVIEWS_MINE_PATH } = await import(

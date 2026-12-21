@@ -1,7 +1,6 @@
 import 'server-only';
 
 import { type BlockedWalkthroughs, blockedWalkthroughsOf } from './blocked-walkthrough';
-import { viewerLogin } from './contribute.data';
 import { type FlaggedFiles, flaggedFilesOf } from './flagged-files';
 import {
   AttemptFlaggedFilesDocument,
@@ -21,6 +20,7 @@ import type {
   PullRequestPage,
 } from './pull-request-page.types';
 import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullRequestsMergedOf } from './pull-request-read';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 

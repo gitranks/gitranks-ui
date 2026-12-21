@@ -7,8 +7,8 @@ import { type IssuesView, issuesViewOf } from './issues-view';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnLessonIssuesEmail, learnLessonIssuesEmailOf } from './lesson-issues-email';
 import { isContentSlug } from './route-parsers';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 const isCover = (value: unknown): value is IssuesEmailCover => value === 'FOR_YOU' || value === 'LEARNED';
 

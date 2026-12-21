@@ -20,7 +20,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { ProjectsView } = await import('./projects-view');
 const { ProjectsLive } = await import('./projects-live');

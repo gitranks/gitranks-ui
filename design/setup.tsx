@@ -125,6 +125,7 @@ vi.mock('@/lib/profile-share/share-card.data', async () => {
     loadShareCard: async (login: string) => ({ card: shareCardOf({ ...globalFacts, login }), failed: false }),
   };
 });
+vi.mock('@/lib/auth/viewer', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/runs.data', async () => (await import('./inert')).inert());

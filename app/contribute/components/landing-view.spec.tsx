@@ -30,6 +30,7 @@ const data = vi.hoisted(() => ({
   viewerLogin: vi.fn(async (): Promise<string | null> => null),
 }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ contributeOpen: vi.fn(async () => true) }));
 vi.mock('@/lib/workspace/preview-gate', () => gate);
 vi.mock('@/lib/contribute/agent-page', () => ({ loadAgentPage: vi.fn(async () => null) }));

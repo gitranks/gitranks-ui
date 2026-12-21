@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { logTextOf } from '@/lib/graphql/read-fault';
 
 /** The longest path, digest, error name and message a log line keeps, and the largest report read at all. */

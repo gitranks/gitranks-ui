@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { readInterviewsKey } from '../interviews-read';
 import { InterviewsBar } from './interviews-bar';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   type InterviewsBarView,
   interviewsBarPlaceOf,
@@ -13,7 +14,6 @@ import {
 } from '@/lib/interviews/interviews-bar';
 import { INTERVIEWS_BAR_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewsBar as InterviewsBarRead } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The event a page sends when it changed what the bar shows (a plan started or stopped): the bar reads itself again. */
 export const INTERVIEWS_BAR_CHANGED_EVENT = 'interviews:bar-changed';

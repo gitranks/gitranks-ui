@@ -22,7 +22,7 @@ vi.mock('next/link', () => ({
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const hint = vi.hoisted(() => ({ present: false }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { InterviewsHomeView } = await import('./home-view');
 const { InterviewsHomeLive } = await import('./home-live');

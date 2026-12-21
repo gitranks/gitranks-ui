@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
 
 /** Where the sign-in brings the visitor back: Contribute's landing, where they asked for it. */

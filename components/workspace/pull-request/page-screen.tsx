@@ -8,10 +8,11 @@ import { PrNotesPanel } from './pr-notes';
 import { ProofSection } from './proof-section';
 import { WalkthroughTakeDown } from './walkthrough-take-down';
 import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
 import { ownAgentChangesOf } from '@/lib/workspace/attempt-format';
 import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
-import { loadAttempt, loadPrNotes, loadRepliesWaiting, viewerLogin } from '@/lib/workspace/contribute.data';
+import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/contribute.data';
 import type { ContributeAttemptDetail, ContributeReplyWaiting } from '@/lib/workspace/contribute.types';
 import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
 import {

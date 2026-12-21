@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 
 import { BuildStepView, type BuildStepViewProps } from './step-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { HOME_READ_WAIT_MS } from '@/lib/build/home';
 import { buildProjectMinePath, buildStepMinePath } from '@/lib/build/paths';
 import type { StepPersonal } from '@/lib/build/step-page';
 import type { BuildProjectMine, BuildStepMine } from '@/lib/build/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** One of the person's routes: its `mine`; none on any failure. */
 async function readMine<T>(path: string): Promise<T | null> {

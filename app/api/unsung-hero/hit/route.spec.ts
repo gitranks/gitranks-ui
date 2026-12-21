@@ -6,7 +6,7 @@ const { sessionTokenOf, signedFetch } = vi.hoisted(() => ({
   signedFetch: vi.fn(async (..._args: unknown[]) => new Response(null, { status: 204 })),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
 
 const { POST } = await import('./route');

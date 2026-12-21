@@ -59,8 +59,8 @@ export function groupOf<T extends { attemptId: string }>(read: GroupRead<T> | un
 
 /**
  * The review with the groups' fields. The submission's clock goes only on the step the review names: the two reads may
- * see two steps. The tests that could not run and the agent's title go on the review's result. The proof waits while a
- * run is under way, so it is left out when the runs were not read.
+ * see two steps. The tests that could not run and the agent's title go on the review's result. The proof's card waits
+ * while a run is under way, and offers a run of ours only on a change our agent made: with either not read, no proof.
  */
 export function withGroupsOf(
   review: ContributeAttemptDetail,
@@ -71,7 +71,7 @@ export function withGroupsOf(
   const { result: ran, ...run } = runs ?? {};
   const { result: proposed, submit: timed, ...term } = terms ?? {};
   const attempt: ContributeAttemptDetail = { ...review, ...replies, ...run, ...term };
-  if (run.followUps === undefined) delete attempt.proof;
+  if ([run.followUps, term.runner, term.mode].includes(undefined)) delete attempt.proof;
   if (review.submit && timed?.step === review.submit.step) attempt.submit = { ...review.submit, ...timed };
   if (review.result && (ran || proposed)) {
     const notRun = new Map(ran?.tests.map((test) => [test.command, test.notRun]));

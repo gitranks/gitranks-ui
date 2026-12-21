@@ -81,6 +81,7 @@ const FIRSTS: Record<string, ContributeAttemptDetail> = {
     },
   },
   "a broken fix of the user's own agent": { ...nextForProof.fixBroken, runner: 'MCP', mode: 'LEARN' },
+  "a broken fix of the user's own agent, not Learn": { ...nextForProof.fixBroken, runner: 'MCP', mode: 'FIX' },
   "a change of the user's own agent": { ...ownAgentAttempt, mode: 'LEARN' },
 };
 const PAGES: PullRequestPage[] = [

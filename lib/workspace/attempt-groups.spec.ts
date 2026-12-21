@@ -118,7 +118,7 @@ describe('the review with its groups', () => {
     expect(half).not.toHaveProperty('prTitle');
   });
 
-  it('leaves the proof out while it is not known whether a run is under way', () => {
+  it('leaves the proof out while it is not known whether a run is under way, or who made the change', () => {
     const { review } = nextForProof;
     expect(merged(review).proof?.session?.state).toBe('REVIEW');
     expect(merged(review, [null, [], []]).proof).toBeDefined();
@@ -127,6 +127,12 @@ describe('the review with its groups', () => {
     for (const runs of [null, ['followUps'], ['needsYou']]) {
       const terms = read(ContributeAttemptTermsDocument, [], review).attempt;
       const known = runs ? read(ContributeAttemptRunsDocument, runs, review).attempt : undefined;
+      expect(withGroupsOf(bare as never, undefined, known, terms)).not.toHaveProperty('proof');
+    }
+    for (const field of ['openedBy', 'learnGatePassed']) {
+      const terms = read(ContributeAttemptTermsDocument, [field], review).attempt;
+      const known = read(ContributeAttemptRunsDocument, [], review).attempt;
+      expect(terms).toHaveProperty('proof');
       expect(withGroupsOf(bare as never, undefined, known, terms)).not.toHaveProperty('proof');
     }
   });

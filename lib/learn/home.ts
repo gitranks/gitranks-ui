@@ -1,19 +1,15 @@
+import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course';
 import { COURSE_KIND_LABELS, countWords, lessonsWords, shortListOf } from './course';
-import type {
-  CourseSection,
-  CourseSectionKind,
-  LearnCourseCard,
-  LearnCourseKind,
-  LearnCourseMineCard,
-} from './course.types';
 import { reviewMinutesWords, toRepeatWords } from './course-boxes';
 import { courseSectionsOf } from './courses-sections';
-import type { LearnLessonLink } from './lesson-page';
+import type { LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
+import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import { addLearnDays, learnTodayIn, shortDayWords } from './my-progress';
 import { learnCourseProjectOf } from './project-course';
 import { type LearnSetupRead, SETUP_LEVELS } from './setup';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
+import type { LearnCourseKind } from '@/types/generated/graphql';
 
 /*
  * Learn home: the rules of what it shows, from the person's `learnHome` answer. Every field is read
@@ -29,15 +25,15 @@ export type LearnSuggestedCourse = { course: LearnCourseCard; reason: LearnSugge
 /** The person's Learn home as the API answers it. */
 export type LearnHomeRead = {
   highlight: 'REVIEW' | 'NEXT_LESSON' | null;
-  next: LearnLessonLink | null;
+  next: LearnLessonLinkFieldsFragment | null;
   /** With no next lesson: the course to pick next, its slug and its name. */
-  nextCourse: LearnLessonLink | null;
+  nextCourse: LearnLessonLinkFieldsFragment | null;
   due: number;
   repeatedToday: number;
   learnedToday: number;
   nextReviewAt: string | null;
   nextReviewLessons: number;
-  courses: LearnCourseMineCard[];
+  courses: LearnCourseMineCardFieldsFragment[];
   learned: number;
   practised: number;
   mastered: number;
@@ -51,7 +47,7 @@ const REASONS: readonly LearnSuggestedReason[] = ['main-language', 'most-start',
 const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** A lesson's or a course's link: its slug and its title; null when either is missing. */
-export function linkOf(value: unknown): LearnLessonLink | null {
+export function linkOf(value: unknown): LearnLessonLinkFieldsFragment | null {
   const raw = recordOrNull(value);
   const slug = nonBlankText(raw?.slug);
   const title = nonBlankText(raw?.title);
@@ -81,7 +77,7 @@ export function courseCardOf(value: unknown): LearnCourseCard | null {
   };
 }
 
-function mineCardOf(value: unknown): LearnCourseMineCard | null {
+function mineCardOf(value: unknown): LearnCourseMineCardFieldsFragment | null {
   const raw = recordOrNull(value);
   const course = courseCardOf(raw?.course);
   if (!raw || !course) return null;
@@ -165,8 +161,8 @@ export function learnPageOf({
 
 /** The first box: the next lesson, the next course, a first pick, or nothing left to start. */
 export type HomeLessonBox =
-  | { kind: 'next'; lesson: LearnLessonLink; course: string | null }
-  | { kind: 'next-course'; course: LearnLessonLink; finished: string | null; lessons: number | null }
+  | { kind: 'next'; lesson: LearnLessonLinkFieldsFragment; course: string | null }
+  | { kind: 'next-course'; course: LearnLessonLinkFieldsFragment; finished: string | null; lessons: number | null }
   | { kind: 'pick' }
   | { kind: 'all-done' };
 
@@ -182,7 +178,7 @@ export type HomeReviewBox =
 export type HomeBoxes = { lesson: HomeLessonBox; review: HomeReviewBox; highlight: 'lesson' | 'review' | null };
 
 /** The course most recently finished, by its day. */
-function lastFinishedOf(courses: readonly LearnCourseMineCard[]): string | null {
+function lastFinishedOf(courses: readonly LearnCourseMineCardFieldsFragment[]): string | null {
   const finished = courses
     .filter((mine) => mine.finishedAt)
     .sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));

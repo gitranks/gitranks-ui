@@ -1,7 +1,7 @@
 import { countWords } from './course';
-import type { LearnCourse, LearnCourseCard, LearnCourseMine } from './course.types';
 import { courseFinishedOf, groupStandingOf, mineBySlugOf } from './course-squares';
-import type { LearnGroupLesson, LearnLessonLink } from './lesson-page';
+import type { LearnCourseFieldsFragment, LearnGroupLessonFieldsFragment } from './graphql/course.generated';
+import type { LearnCourseMineFieldsFragment, LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The three boxes                                                                                                    */
@@ -9,11 +9,17 @@ import type { LearnGroupLesson, LearnLessonLink } from './lesson-page';
 
 /** The first box: where to start or go on, the course finished, or why nothing new is left. */
 export type CourseFirstBox =
-  | { kind: 'start'; lesson: LearnLessonLink; group: string }
-  | { kind: 'next'; lesson: LearnLessonLink; group: string; why: string; finishedGroup: string | null }
-  | { kind: 'finished'; learned: number; lessons: number; pausedLeft: number; rated: boolean | null }
+  | { kind: 'start'; lesson: LearnLessonLinkFieldsFragment; group: string }
+  | { kind: 'next'; lesson: LearnLessonLinkFieldsFragment; group: string; why: string; finishedGroup: string | null }
+  | {
+      kind: 'finished';
+      learned: number;
+      lessons: number;
+      pausedLeft: number;
+      rated: LearnCourseMineFieldsFragment['feedbackGood'];
+    }
   /** Every lesson left is marked as known: the first of them, to learn it by answering. */
-  | { kind: 'known-left'; lesson: LearnLessonLink; group: string; known: number }
+  | { kind: 'known-left'; lesson: LearnLessonLinkFieldsFragment; group: string; known: number }
   /** Every lesson left is paused: they come back once corrected. */
   | { kind: 'paused-left'; paused: number };
 
@@ -39,7 +45,7 @@ export type CourseLastBox =
   | { kind: 'sign-in' }
   | {
       kind: 'further';
-      next: LearnCourseCard | null;
+      next: LearnCourseFieldsFragment['next'];
       /** The open issues of the learner's list for lessons of the course: "Fix a real issue" among the ways on. */
       issues?: number;
     }
@@ -60,7 +66,7 @@ export type CourseBoxes = {
 };
 
 /** Where a lesson sits: its group and its place in it. */
-function placeOf(course: Pick<LearnCourse, 'groups'>, slug: string) {
+function placeOf(course: Pick<LearnCourseFieldsFragment, 'groups'>, slug: string) {
   for (const [groupIndex, group] of course.groups.entries()) {
     const index = group.lessons.findIndex((lesson) => lesson.slug === slug);
     if (index >= 0) return { group, groupIndex, index };
@@ -69,7 +75,10 @@ function placeOf(course: Pick<LearnCourse, 'groups'>, slug: string) {
 }
 
 /** The first lesson, in course order, that passes a test, with its group's name. */
-function firstLessonWhere(course: Pick<LearnCourse, 'groups'>, test: (lesson: LearnGroupLesson) => boolean) {
+function firstLessonWhere(
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  test: (lesson: LearnGroupLessonFieldsFragment) => boolean,
+) {
   for (const group of course.groups) {
     const lesson = group.lessons.find(test);
     if (lesson) return { lesson: { slug: lesson.slug, title: lesson.title }, group: group.name };
@@ -78,14 +87,19 @@ function firstLessonWhere(course: Pick<LearnCourse, 'groups'>, test: (lesson: Le
 }
 
 /** The first lesson of the course that is not paused. */
-const firstLessonOf = (course: Pick<LearnCourse, 'groups'>) => firstLessonWhere(course, (lesson) => !lesson.paused);
+const firstLessonOf = (course: Pick<LearnCourseFieldsFragment, 'groups'>) =>
+  firstLessonWhere(course, (lesson) => !lesson.paused);
 
 /**
  * Why the next lesson is next, in a few words after its group: the first the learner does not know yet, the first of
  * the course, the first of the next group (and the group just finished), or the next in its group. Paused lessons do
  * not count: the first lesson a learner can take is the first.
  */
-function nextWhyOf(course: Pick<LearnCourse, 'groups'>, mine: LearnCourseMine, slug: string) {
+function nextWhyOf(
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  mine: LearnCourseMineFieldsFragment,
+  slug: string,
+) {
   const place = placeOf(course, slug);
   if (!place) return { why: 'the next lesson of this course.', finishedGroup: null };
   const own = mineBySlugOf(mine);
@@ -107,9 +121,12 @@ function nextWhyOf(course: Pick<LearnCourse, 'groups'>, mine: LearnCourseMine, s
  * The first box of a learner with no next lesson: the course finished (`courseFinishedOf`), or else every lesson left
  * is marked as known (the first of them is offered, to learn it by answering), or paused.
  */
-function nothingNextOf(course: Pick<LearnCourse, 'groups' | 'lessons'>, mine: LearnCourseMine): CourseFirstBox {
+function nothingNextOf(
+  course: Pick<LearnCourseFieldsFragment, 'groups' | 'lessons'>,
+  mine: LearnCourseMineFieldsFragment,
+): CourseFirstBox {
   const own = mineBySlugOf(mine);
-  const unlearned = (lesson: LearnGroupLesson) => (own.get(lesson.slug)?.depth ?? 'NONE') === 'NONE';
+  const unlearned = (lesson: LearnGroupLessonFieldsFragment) => (own.get(lesson.slug)?.depth ?? 'NONE') === 'NONE';
   const lessons = course.groups.flatMap((group) => group.lessons);
   const pausedLeft = lessons.filter((lesson) => lesson.paused && unlearned(lesson)).length;
   const known = firstLessonWhere(
@@ -132,8 +149,8 @@ function nothingNextOf(course: Pick<LearnCourse, 'groups' | 'lessons'>, mine: Le
  * course lights the review while lessons are due, and no box otherwise.
  */
 export function courseBoxesOf(
-  course: Pick<LearnCourse, 'groups' | 'lessons' | 'checkOffered' | 'next'>,
-  mine: LearnCourseMine | null,
+  course: Pick<LearnCourseFieldsFragment, 'groups' | 'lessons' | 'checkOffered' | 'next'>,
+  mine: LearnCourseMineFieldsFragment | null,
   {
     checkFirst = false,
     person = 'visitor',
@@ -229,17 +246,19 @@ export const EXPERIENCED_LEVEL = 3;
  * groups means none is answered yet, only opened, and the page offers the check as if no run existed. Any other count
  * (fewer, or more when the course read is older than the run) keeps "Finish the check", so no answer is ever hidden.
  */
-export const checkAnsweredOf = (course: Pick<LearnCourse, 'groups'>, mine: Pick<LearnCourseMine, 'check'>) =>
-  mine.check.state === 'UNFINISHED' && mine.check.left !== course.groups.length;
+export const checkAnsweredOf = (
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  mine: Pick<LearnCourseMineFieldsFragment, 'check'>,
+) => mine.check.state === 'UNFINISHED' && mine.check.left !== course.groups.length;
 
 /** A course not started: not the person's own, as the API says (`started`). */
-export const courseNotStartedOf = (mine: Pick<LearnCourseMine, 'started'>) => !mine.started;
+export const courseNotStartedOf = (mine: Pick<LearnCourseMineFieldsFragment, 'started'>) => !mine.started;
 
 /**
  * Whether the check leads a course's page (`courseBoxesOf`'s `checkFirst`): a course not started, for a learner whose
  * level, set up or guessed, is an experienced developer's. Everyone else starts at the first lesson.
  */
-export const checkFirstOf = (mine: Pick<LearnCourseMine, 'started'>, level: number | null) =>
+export const checkFirstOf = (mine: Pick<LearnCourseMineFieldsFragment, 'started'>, level: number | null) =>
   courseNotStartedOf(mine) && level === EXPERIENCED_LEVEL;
 
 /** "4 lessons to repeat". */

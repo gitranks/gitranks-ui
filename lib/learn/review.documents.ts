@@ -1,5 +1,5 @@
+import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import * as reviewGql from './graphql/review.generated';
-import type { LearnLessonLink } from './lesson-page';
 import type { LearnReview, LearnReviewAnswered } from './review';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -20,10 +20,10 @@ export const LearnSetupMainLanguageDocument = doc<{ learnSetupOfMine: { mainLang
 );
 
 export const LearnHomeNextDocument = doc<{
-  learnHome: { next: LearnLessonLink | null; nextCourse: LearnLessonLink | null } | null;
+  learnHome: { next: LearnLessonLinkFieldsFragment | null; nextCourse: LearnLessonLinkFieldsFragment | null } | null;
 }>(reviewGql.LearnHomeNextDocument);
 
 export const LearnCourseNextDocument = doc<
-  { learnCourseMine: { slug: string; next: LearnLessonLink | null } | null },
+  { learnCourseMine: { slug: string; next: LearnLessonLinkFieldsFragment | null } | null },
   { slug: string }
 >(reviewGql.LearnCourseNextDocument);

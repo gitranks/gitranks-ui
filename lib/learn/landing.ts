@@ -1,5 +1,5 @@
+import type { CourseSection, LearnCourseCard } from './course';
 import { lessonsWords } from './course';
-import type { CourseSection, LearnCourseCard } from './course.types';
 import { type CourseInLine, landingCoursesLineOf } from './courses-line';
 import { courseSectionsOf } from './courses-sections';
 import { LEARN_HOME_PATH } from './learn-links';

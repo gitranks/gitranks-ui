@@ -2,24 +2,20 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import type { LearnAddress, LearnAddressKind } from './address.types';
+import type { LearnAddressKind } from './address-gate';
 import { isAddressSlug } from './address-gate';
-import type { LearnCourseMine } from './course.types';
-import type {
-  HighlightedExample,
-  LearnCourseGroup,
-  LearnGroupLesson,
-  LearnLesson,
-  LearnLessonMine,
-  LearnLessonProject,
-} from './lesson-page';
+import type { LearnGroupLessonFieldsFragment } from './graphql/course.generated';
 import {
   LearnAddressDocument,
+  type LearnAddressFieldsFragment,
   LearnCourseGroupsDocument,
   LearnCourseMineDocument,
+  type LearnCourseMineFieldsFragment,
+  type LearnCourseOutlineFieldsFragment,
   LearnLessonDocument,
   LearnLessonMineDocument,
-} from './lesson-page.documents';
+} from './graphql/lesson-page.generated';
+import type { HighlightedExample, LearnLesson, LearnLessonMine, LearnLessonProject } from './lesson-page';
 import { isContentSlug } from './route-parsers';
 import { learnCourseTag, learnLessonTag } from './tags';
 import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
@@ -39,7 +35,7 @@ export type LearnLessonPage = {
   lesson: LearnLesson;
   examples: HighlightedExample[];
   questionCodes: HighlightedCode[];
-  group: LearnGroupLesson[];
+  group: LearnGroupLessonFieldsFragment[];
 };
 
 /** A read the API says it cannot answer: an unknown slug, a bad ask, or a field it does not know yet. */
@@ -49,7 +45,10 @@ const isMissingAnswer = (failure: unknown) => {
 };
 
 /** A course's groups in order, and a project course's project (null for any other course). */
-export type LearnCourseOutline = { groups: LearnCourseGroup[]; project: LearnLessonProject | null };
+export type LearnCourseOutline = {
+  groups: LearnCourseOutlineFieldsFragment['groups'];
+  project: LearnLessonProject | null;
+};
 
 /**
  * A course's groups, in order, with a project course's name; cached under the course's tag: for hours when it has
@@ -77,7 +76,7 @@ export async function loadLearnCourseOutline(course: string): Promise<LearnCours
 }
 
 /** A course's groups, in order (`loadLearnCourseOutline`); null with none. */
-export async function loadLearnCourseGroups(course: string): Promise<LearnCourseGroup[] | null> {
+export async function loadLearnCourseGroups(course: string): Promise<LearnCourseOutline['groups'] | null> {
   return (await loadLearnCourseOutline(course))?.groups ?? null;
 }
 
@@ -94,7 +93,7 @@ export async function loadLearnLessonPage(slug: string): Promise<LearnLessonPage
     cacheLife('hours');
     return null;
   }
-  let lesson: LearnLesson | null;
+  let lesson: LearnLesson | null | undefined;
   try {
     ({ learnLesson: lesson } = await graphqlDirect(LearnLessonDocument, { slug }, { source: 'ssr' }));
   } catch (failure) {
@@ -135,7 +134,10 @@ export async function loadLearnLessonPage(slug: string): Promise<LearnLessonPage
  * for hours under its tag, which a pause, a removal and a return expire (a project's, under the list's tag, which
  * every change of the content expires). A failed read throws.
  */
-export async function loadLearnAddress(kind: LearnAddressKind, slug: string): Promise<LearnAddress | null> {
+export async function loadLearnAddress(
+  kind: LearnAddressKind,
+  slug: string,
+): Promise<LearnAddressFieldsFragment | null> {
   'use cache';
   cacheTag(kind === 'lesson' ? learnLessonTag(slug) : kind === 'course' ? learnCourseTag(slug) : LEARN_COURSES_TAG);
   cacheLife('hours');
@@ -162,7 +164,10 @@ export async function loadLearnLessonMine(slug: string, githubLogin: string): Pr
  * The signed-in person's side of a course, whole (each lesson's depth among it): null when Learn is not open to them,
  * and on failure. Never kept.
  */
-export async function loadLearnCourseMine(slug: string, githubLogin: string): Promise<LearnCourseMine | null> {
+export async function loadLearnCourseMine(
+  slug: string,
+  githubLogin: string,
+): Promise<LearnCourseMineFieldsFragment | null> {
   if (!isContentSlug(slug)) return null;
   try {
     const { learnCourseMine } = await graphqlDirect(LearnCourseMineDocument, { slug }, { source: 'ssr', githubLogin });

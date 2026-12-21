@@ -1,12 +1,15 @@
+import type { LearnCourseCard } from '../course';
 import type {
-  LearnCourse,
-  LearnCourseCard,
-  LearnCourseLessonMine,
-  LearnCourseMine,
-  LearnCourseMineCard,
-  LearnLessonListItem,
-} from '../course.types';
-import type { LearnCourseGroup, LearnDepth, LearnLessonLevel } from '../lesson-page';
+  LearnCourseFieldsFragment,
+  LearnCourseGroupFieldsFragment,
+  LearnCourseMineCardFieldsFragment,
+  LearnLessonListItemFieldsFragment,
+} from '../graphql/course.generated';
+import type {
+  LearnCourseLessonMineFieldsFragment,
+  LearnCourseMineFieldsFragment,
+} from '../graphql/lesson-page.generated';
+import type { LearnDepth, LearnLessonLevel } from '@/types/generated/graphql';
 
 /*
  * The courses the boards of a course's page and of all courses draw: the algorithms course with its 86 lessons in 9
@@ -166,9 +169,10 @@ const slugOf = (text: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-const groups: LearnCourseGroup[] = GROUPS.map(([name, lessons]) => ({
+const groups: LearnCourseGroupFieldsFragment[] = GROUPS.map(([name, lessons]) => ({
   slug: slugOf(name),
   name,
+  contributing: false,
   lessons: lessons.map(([title, level]) => ({ slug: slugOf(title), title, level, paused: false })),
 }));
 
@@ -226,7 +230,7 @@ export const courseCards: LearnCourseCard[] = [
 const cardOf = (slug: string) => courseCards.find((course) => course.slug === slug) as LearnCourseCard;
 
 /** The algorithms course, whole, as everyone reads it. */
-export const algorithmsCourse: LearnCourse = {
+export const algorithmsCourse: LearnCourseFieldsFragment = {
   ...cardOf('algorithms'),
   about:
     'How to store data and work through it fast. The ideas behind most coding interviews, one small lesson at a time.',
@@ -237,7 +241,7 @@ export const algorithmsCourse: LearnCourse = {
 };
 
 /** The same course with "Find duplicates in one pass with a set" paused. */
-export const algorithmsCoursePaused: LearnCourse = {
+export const algorithmsCoursePaused: LearnCourseFieldsFragment = {
   ...algorithmsCourse,
   groups: algorithmsCourse.groups.map((group) => ({
     ...group,
@@ -251,13 +255,14 @@ export const algorithmsCoursePaused: LearnCourse = {
 export const otherCourses: LearnCourseCard[] = ['databases', 'design-patterns', 'system-design'].map(cardOf);
 
 /** A language course, for the line under its title. */
-export const goCourse: LearnCourse = {
+export const goCourse: LearnCourseFieldsFragment = {
   ...cardOf('go'),
   about: 'The language itself, from the first variable to goroutines and channels. One small lesson at a time.',
   groups: [
     {
       slug: 'basics',
       name: 'Basics',
+      contributing: false,
       lessons: [{ slug: 'go-variables', title: 'Declare a variable with :=', level: E, paused: false }],
     },
   ],
@@ -275,9 +280,11 @@ type Own = { depth?: LearnDepth; known?: boolean; due?: boolean };
 /** A learner's side from the lessons the boards mark, by place; the counts follow from them. */
 function mineOf(
   marks: Record<string, Own>,
-  rest: Partial<Pick<LearnCourseMine, 'next' | 'check' | 'finishedAt' | 'feedbackGood'>> & { nextAt?: string } = {},
-): LearnCourseMine {
-  const lessons: LearnCourseLessonMine[] = Object.entries(marks).map(([at, own]) => ({
+  rest: Partial<Pick<LearnCourseMineFieldsFragment, 'next' | 'check' | 'finishedAt' | 'feedbackGood'>> & {
+    nextAt?: string;
+  } = {},
+): LearnCourseMineFieldsFragment {
+  const lessons: LearnCourseLessonMineFieldsFragment[] = Object.entries(marks).map(([at, own]) => ({
     slug: lessonAt(at).slug,
     depth: own.depth ?? 'NONE',
     known: !!own.known && (own.depth ?? 'NONE') === 'NONE',
@@ -420,7 +427,10 @@ export const knownLaterMine = mineOf(
 /* All courses                                                                                                        */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const mineCard = (slug: string, patch: Partial<LearnCourseMineCard>): LearnCourseMineCard => ({
+const mineCard = (
+  slug: string,
+  patch: Partial<LearnCourseMineCardFieldsFragment>,
+): LearnCourseMineCardFieldsFragment => ({
   course: cardOf(slug),
   learned: 0,
   practised: 0,
@@ -433,7 +443,7 @@ const mineCard = (slug: string, patch: Partial<LearnCourseMineCard>): LearnCours
 });
 
 /** A learner with two courses started. */
-export const coursesMine: LearnCourseMineCard[] = [
+export const coursesMine: LearnCourseMineCardFieldsFragment[] = [
   mineCard('algorithms', { learned: 10, practised: 4, mastered: 1, due: 4 }),
   mineCard('go', { learned: 3, practised: 1 }),
 ];
@@ -449,7 +459,12 @@ export const coursesMineAllLearned = mineCard('algorithms', {
 /** A learner who took Go's check: twelve learned, forty marked as known. */
 export const coursesMineChecked = mineCard('go', { learned: 12, practised: 4, known: 40 });
 
-const item = (course: string, group: string, title: string, level: LearnLessonLevel = E): LearnLessonListItem => ({
+const item = (
+  course: string,
+  group: string,
+  title: string,
+  level: LearnLessonLevel = E,
+): LearnLessonListItemFieldsFragment => ({
   slug: slugOf(title),
   title,
   level,
@@ -460,7 +475,7 @@ const item = (course: string, group: string, title: string, level: LearnLessonLe
 });
 
 /** Every lesson, for the search: the algorithms course's, and some of the other courses'. */
-export const lessonList: LearnLessonListItem[] = [
+export const lessonList: LearnLessonListItemFieldsFragment[] = [
   ...groups.flatMap((group) =>
     group.lessons.map((lesson) => item('algorithms', group.name, lesson.title, lesson.level)),
   ),
@@ -489,7 +504,7 @@ export const lessonDepths: Record<string, LearnDepth> = {
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** A repository's course, with a group about one repository and the group on contributing. */
-export const djangoCourse: LearnCourse = {
+export const djangoCourse: LearnCourseFieldsFragment = {
   slug: 'django',
   name: 'Django, from the inside',
   kind: 'REPOSITORY',
@@ -513,6 +528,7 @@ export const djangoCourse: LearnCourse = {
       slug: 'requests',
       name: 'Requests',
       repo: 'django/django',
+      contributing: false,
       lessons: [{ slug: 'django-request-handler', title: 'Where a request starts', level: E, paused: false }],
     },
     {
@@ -528,7 +544,7 @@ export const djangoCourse: LearnCourse = {
 };
 
 /** An organisation's course, over three of its repositories. */
-export const kubernetesCourse: LearnCourse = {
+export const kubernetesCourse: LearnCourseFieldsFragment = {
   ...djangoCourse,
   slug: 'kubernetes',
   name: 'Kubernetes, from the inside',
@@ -551,6 +567,7 @@ export const kubernetesCourse: LearnCourse = {
       slug: 'scheduler',
       name: 'The scheduler',
       repo: 'kubernetes/kubernetes',
+      contributing: false,
       lessons: [{ slug: 'kubernetes-scheduler', title: 'How a pod finds a node', level: M, paused: false }],
     },
   ],

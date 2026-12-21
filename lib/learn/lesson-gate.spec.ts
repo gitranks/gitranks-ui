@@ -10,7 +10,7 @@ const { graphqlDirect, addressAsk, passAsk } = vi.hoisted(() => ({
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { lessonGateOf } = await import('./lesson-gate');
-const { LearnAddressDocument } = await import('./lesson-page.documents');
+const { LearnAddressDocument } = await import('./graphql/lesson-page.generated');
 
 const SLUG = 'route-cache-miss-8f3k';
 

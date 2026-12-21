@@ -2,7 +2,10 @@
 # all courses and their level; their rating of a course. A course's own side is `LearnCourseMine`, which a lesson's page
 # shares.
 
-# A project course's project, as its card and its page name it.
+# A project course's project, as its card and its page name it: its name, its repository (`owner/name`) or its
+# organisation, both lower case, its main language, its GitHub address, whether GitRanks has a page for it, the short
+# names of an organisation's `covers` repositories (none for a repository's course), and the day it was last checked
+# against the code (`YYYY-MM-DD`).
 fragment LearnCourseProjectFields on LearnCourseProject {
   name
   repo
@@ -14,7 +17,11 @@ fragment LearnCourseProjectFields on LearnCourseProject {
   checkedAt
 }
 
-# A course's card: a project course's carries its project; a course of the section Interviews, its section.
+# A course's card: a project course's carries its project; a course of the section Interviews (a company course,
+# Interview skills), its section. `kind`: a topic course works in any language; a language course is about one (or
+# JavaScript and TypeScript together); a project course is about one repository or one organisation, written by
+# GitRanks from the project's docs and code; a company course is about one company's interviews. Its numbers are each
+# null until worth showing.
 fragment LearnCourseCardFields on LearnCourseCard {
   slug
   name
@@ -39,37 +46,69 @@ query LearnCourses {
   }
 }
 
+# A lesson as the list of every lesson gives it, for the search of all courses.
+fragment LearnLessonListItemFields on LearnLessonListItem {
+  slug
+  title
+  level
+  course {
+    ...LearnLessonLinkFields
+  }
+  group {
+    ...LearnLessonLinkFields
+  }
+  paused
+  changedAt
+}
+
 # Every live lesson of every course, paused ones included, for the search of all courses.
 query LearnLessons {
   learnLessons {
-    slug
-    title
-    level
-    course {
-      ...LearnLessonLinkFields
-    }
-    group {
-      ...LearnLessonLinkFields
-    }
-    paused
-    changedAt
+    ...LearnLessonListItemFields
   }
+}
+
+# Whether a live lesson has a listed merged fix: null when the API could not say, and then its view is left out of the
+# sitemap.
+fragment LearnLessonFixesListedFields on LearnLessonListItem {
+  slug
+  course {
+    slug
+  }
+  paused
+  fixesListed
 }
 
 # Which live lessons have a listed merged fix, for the sitemap alone: its own read, so the list of courses never asks for
 # it and keeps its own time.
 query LearnLessonsFixesListed {
   learnLessons {
-    slug
-    course {
-      slug
-    }
-    paused
-    fixesListed
+    ...LearnLessonFixesListedFields
   }
 }
 
-# A course whole, as everyone reads it: its groups name their repository and the group about contributing.
+# A lesson of a course's group, as the course lists it.
+fragment LearnGroupLessonFields on LearnCourseLessonRow {
+  slug
+  title
+  level
+  paused
+}
+
+# A course's group: its lessons in order. In an organisation's course, `repo` is the repository the group is about;
+# `contributing` marks a project course's last group, about contributing to the project.
+fragment LearnCourseGroupFields on LearnCourseGroup {
+  slug
+  name
+  repo
+  contributing
+  lessons {
+    ...LearnGroupLessonFields
+  }
+}
+
+# A course whole, as everyone reads it: its groups of lessons in order, and the course to take after it. `issuesFixed`:
+# the merged fixes that used a lesson of the course, null under 5; a card does not read it.
 fragment LearnCourseFields on LearnCourse {
   slug
   name
@@ -90,16 +129,7 @@ fragment LearnCourseFields on LearnCourse {
   }
   about
   groups {
-    slug
-    name
-    repo
-    contributing
-    lessons {
-      slug
-      title
-      level
-      paused
-    }
+    ...LearnCourseGroupFields
   }
   next {
     ...LearnCourseCardFields
@@ -129,21 +159,26 @@ query LearnProjectOpenIssues($repo: String, $org: String) {
   }
 }
 
+# The learner's side of a course in the list. `learned` counts every depth; `known`: marked as known and not learned.
+fragment LearnCourseMineCardFields on LearnCourseMineCard {
+  course {
+    ...LearnCourseCardFields
+  }
+  learned
+  practised
+  mastered
+  known
+  due
+  next {
+    ...LearnLessonLinkFields
+  }
+  finishedAt
+}
+
 # The signed-in person's courses; null when Learn is not open to them.
 query LearnCoursesMine {
   learnCoursesMine {
-    course {
-      ...LearnCourseCardFields
-    }
-    learned
-    practised
-    mastered
-    known
-    due
-    next {
-      ...LearnLessonLinkFields
-    }
-    finishedAt
+    ...LearnCourseMineCardFields
   }
 }
 

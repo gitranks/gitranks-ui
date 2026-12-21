@@ -1,5 +1,5 @@
+import type { LearnCourseCard } from './course';
 import { countWords, lessonsWords } from './course';
-import type { LearnCourseCard } from './course.types';
 import { type FoundCourse, isWholeNameOf } from './course-search';
 import type { CourseCompanyUse, CoursesCompanyCourse, CoursesInterviews } from './courses-interviews.types';
 

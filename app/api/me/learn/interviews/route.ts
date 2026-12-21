@@ -5,7 +5,7 @@ import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';
 import { loadInterviewsForCourses } from '@/lib/interviews/learn.data';
 import { loadLearnCourse } from '@/lib/learn/course.data';
-import type { LearnCourse } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 
 /**
  * What the list of all courses shows of Interviews, for a person Interviews is open to, read in the browser after the
@@ -23,7 +23,7 @@ export const GET = auth(async function GET(req: AuthRequest) {
       const read = await Promise.all(answer.section.map(({ slug }) => loadLearnCourse(slug).catch(() => null)));
       interviews = coursesInterviewsOf(
         answer,
-        read.filter((course): course is LearnCourse => course !== null),
+        read.filter((course): course is LearnCourseFieldsFragment => course !== null),
       );
     } catch {
       interviews = null;

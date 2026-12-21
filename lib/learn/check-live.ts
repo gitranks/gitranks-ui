@@ -1,5 +1,5 @@
+import type { LearnCourseMineFieldsFragment } from './graphql/lesson-page.generated';
 import type { CheckSide } from '@/lib/learn/check';
-import type { LearnCourseMine } from '@/lib/learn/course.types';
 import { learnCheckMinePath, learnCourseMinePath } from '@/lib/learn/mine-paths';
 
 /** The person's run from its route: the run, or none (with `missing` when the course offers no check). */
@@ -25,11 +25,11 @@ export async function readCheckSide(
 }
 
 /** The person's side of the course, for "What you know": null when there is none, and on any failure. */
-export async function readKnownSide(course: string): Promise<LearnCourseMine | null> {
+export async function readKnownSide(course: string): Promise<LearnCourseMineFieldsFragment | null> {
   try {
     const res = await fetch(learnCourseMinePath(course), { cache: 'no-store' });
     if (!res.ok) return null;
-    const { course: mine } = (await res.json()) as { course?: LearnCourseMine | null };
+    const { course: mine } = (await res.json()) as { course?: LearnCourseMineFieldsFragment | null };
     return mine && mine.slug === course && Array.isArray(mine.lessons) ? mine : null;
   } catch {
     return null;

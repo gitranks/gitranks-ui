@@ -16,7 +16,7 @@ vi.mock('@/lib/course-kit/highlight', () => ({ highlightCodes }));
 
 const { loadLearnAddress, loadLearnCourseGroups, loadLearnCourseMine, loadLearnLessonMine, loadLearnLessonPage } =
   await import('./lesson-page.data');
-const { LearnCourseGroupsDocument, LearnLessonDocument } = await import('./lesson-page.documents');
+const { LearnCourseGroupsDocument, LearnLessonDocument } = await import('./graphql/lesson-page.generated');
 const { setGroup, setLesson } = await import('./__fixtures__/lesson-page');
 
 const apiError = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));

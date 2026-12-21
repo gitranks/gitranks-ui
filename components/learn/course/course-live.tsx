@@ -8,9 +8,11 @@ import { CourseView } from './course-view';
 import { type ServedCourseInterviews, useCourseInterviews } from '@/components/learn/interviews-gate/course-gate';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import { sendLearnCourseFeedbackAction } from '@/lib/learn/course.actions';
-import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
 import type { CoursePerson } from '@/lib/learn/course-boxes';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LearnCourseMineFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { learnCourseMinePath, learnCourseRealMinePath, learnCourseSidePath } from '@/lib/learn/mine-paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
@@ -19,7 +21,7 @@ import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
  * The signed-in person's side of a course, whether the check leads the page, and their setup's main language (asked
  * with the check; null when it has none, or it was not read).
  */
-export type CourseSide = { mine: LearnCourseMine; checkFirst: boolean; mainLanguage: string | null };
+export type CourseSide = { mine: LearnCourseMineFieldsFragment; checkFirst: boolean; mainLanguage: string | null };
 
 // The check's page is live: a course not started may lead with it.
 const CHECK_PAGE_LIVE = true;
@@ -33,7 +35,7 @@ export async function readCourseSide(slug: string, askCheck = CHECK_PAGE_LIVE): 
     const res = await fetch(askCheck ? learnCourseSidePath(slug) : learnCourseMinePath(slug), { cache: 'no-store' });
     if (!res.ok) return null;
     const { course, checkFirst, mainLanguage } = (await res.json()) as {
-      course?: LearnCourseMine | null;
+      course?: LearnCourseMineFieldsFragment | null;
       checkFirst?: unknown;
       mainLanguage?: unknown;
     };
@@ -79,7 +81,7 @@ export function CourseLive({
   interviews: served,
   doors,
 }: {
-  course: LearnCourse;
+  course: LearnCourseFieldsFragment;
   others: readonly LearnCourseCard[];
   /** A project course's open issues to fix, read apart from the cached course. */
   projectIssues?: number | null;

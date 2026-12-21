@@ -17,8 +17,8 @@ import {
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import { countWords } from '@/lib/learn/course';
-import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
 import { coursesSearchOf, foundWordsOf, LESSONS_SHOWN_FIRST, markedTextOf } from '@/lib/learn/course-search';
 import { type CourseSquareKind, SQUARE_WORDS } from '@/lib/learn/course-squares';
 import {
@@ -29,18 +29,22 @@ import {
 } from '@/lib/learn/courses-interviews';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
+import type {
+  LearnCourseMineCardFieldsFragment,
+  LearnLessonListItemFieldsFragment,
+} from '@/lib/learn/graphql/course.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
-import type { LearnDepth } from '@/lib/learn/lesson-page';
 import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /** Everything the list of all courses draws from: plain data, the same for everyone but the learner's side. */
 export type CoursesViewProps = {
   courses: readonly LearnCourseCard[];
   /** Every live lesson, for the search. */
-  lessons: readonly LearnLessonListItem[];
+  lessons: readonly LearnLessonListItemFieldsFragment[];
   /** The signed-in person's courses; null for a visitor. */
-  mine: readonly LearnCourseMineCard[] | null;
+  mine: readonly LearnCourseMineCardFieldsFragment[] | null;
   /** The learner's depth on each lesson of the courses they started, for the squares of the lessons found; null until read. */
   depths: Readonly<Record<string, LearnDepth>> | null;
   /** Called once the search shows a lesson of a course the learner started: its square needs the depths. */
@@ -85,7 +89,7 @@ function FoundLesson({
   learner,
   depth,
 }: {
-  lesson: LearnLessonListItem;
+  lesson: LearnLessonListItemFieldsFragment;
   query: string;
   learner: boolean;
   /** The learner's depth on it; null until it is known. */
@@ -175,7 +179,7 @@ export function CoursesView({
   const learner = mine !== null;
   const shownLessons = allLessons ? search.lessons : search.lessons.slice(0, LESSONS_SHOWN_FIRST);
   // A lesson of a course not started is not started: only a started course's lessons wait for the depths.
-  const depthOf = (lesson: LearnLessonListItem): LearnDepth | null =>
+  const depthOf = (lesson: LearnLessonListItemFieldsFragment): LearnDepth | null =>
     !learner ? null : !mineOf.has(lesson.course.slug) ? 'NONE' : depths ? (depths[lesson.slug] ?? 'NONE') : null;
   const squaresShown = learner && shownLessons.some((lesson) => mineOf.has(lesson.course.slug));
   useEffect(() => {

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { runWordsOf } from '@/lib/course-kit/player';
 import type { CheckQuestionShown, CheckSide, LearnCheckGroup } from '@/lib/learn/check';
 import { answerLearnCheckAction, stopLearnCheckAction } from '@/lib/learn/check.actions';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 
 /**
@@ -25,7 +25,7 @@ export function CheckRun({
   onReload,
   onWithdrawn,
 }: {
-  course: LearnLessonLink;
+  course: LearnLessonLinkFieldsFragment;
   check: CheckSide;
   onResult: (check: { id: string; result: LearnCheckGroup[] | null }) => void;
   onReload: () => void;

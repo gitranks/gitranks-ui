@@ -9,7 +9,7 @@ import type {
   SkillsNumbers,
   SkillsPage,
 } from '../skills.types';
-import type { LearnDepth } from '@/lib/learn/lesson-page';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /** Skills pages as the API answers them, for the specs and the design catalogue: the boards' people and numbers. */
 

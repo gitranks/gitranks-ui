@@ -4,7 +4,7 @@ const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { learnAddressGateFrom, learnAddressGateOf } = await import('./address-gate');
-const { LearnAddressDocument } = await import('./lesson-page.documents');
+const { LearnAddressDocument } = await import('./graphql/lesson-page.generated');
 
 const answer = (state: string, movedTo: string | null = null) => ({
   learnAddress: { state, movedTo, title: 'Sets', course: { slug: 'algorithms', title: 'Algorithms' } },

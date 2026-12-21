@@ -1,4 +1,5 @@
-import type { LearnDepth, LearnGroupLesson, LearnLesson, LearnLessonMine } from '../lesson-page';
+import type { LearnGroupLessonFieldsFragment } from '../graphql/course.generated';
+import type { LearnLesson, LearnLessonMine } from '../lesson-page';
 import { hasDuplicateCodes, nestedLoopCodes } from './player';
 import {
   answerAfter,
@@ -9,6 +10,7 @@ import {
 import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { type LearnCode, type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /*
  * A lesson's page, as the design catalogue draws it: "Find duplicates in one pass with a set" in a short and a
@@ -169,7 +171,11 @@ export const setLessonWithVisual: LearnLesson = {
   },
 };
 
-const lesson = (slug: string, title: string, level: LearnGroupLesson['level'] = 'EASY'): LearnGroupLesson => ({
+const lesson = (
+  slug: string,
+  title: string,
+  level: LearnGroupLessonFieldsFragment['level'] = 'EASY',
+): LearnGroupLessonFieldsFragment => ({
   slug,
   title,
   level,
@@ -177,7 +183,7 @@ const lesson = (slug: string, title: string, level: LearnGroupLesson['level'] = 
 });
 
 /** "Hash maps and sets": nine lessons, this one the third. */
-export const setGroup: LearnGroupLesson[] = [
+export const setGroup: LearnGroupLessonFieldsFragment[] = [
   lesson('what-a-hash-is', 'What a hash is'),
   lesson('how-a-hash-map-finds-a-key', 'How a hash map finds a key'),
   lesson('find-duplicates-with-a-set', 'Find duplicates in one pass with a set'),
@@ -190,12 +196,12 @@ export const setGroup: LearnGroupLesson[] = [
 ];
 
 /** The same group with this lesson moved to the end: the last of its group. */
-export const setGroupLast: LearnGroupLesson[] = [
+export const setGroupLast: LearnGroupLessonFieldsFragment[] = [
   ...setGroup.filter((entry) => entry.slug !== setLesson.slug),
   setGroup[2],
 ];
 
-const depthsOf = (group: readonly LearnGroupLesson[], depths: readonly LearnDepth[]) =>
+const depthsOf = (group: readonly LearnGroupLessonFieldsFragment[], depths: readonly LearnDepth[]) =>
   Object.fromEntries(group.flatMap((entry, index) => (depths[index] ? [[entry.slug, depths[index]]] : [])));
 
 /** A member who learned the two lessons before this one. */
@@ -310,7 +316,7 @@ export const regexLesson: LearnLesson = {
 };
 
 /** "Strings and regex": fourteen lessons, this one the sixth. */
-export const regexGroup: LearnGroupLesson[] = [
+export const regexGroup: LearnGroupLessonFieldsFragment[] = [
   lesson('strings-are-read-only', 'Strings cannot be changed in place'),
   lesson('join-strings-with-a-template', 'Join strings with a template'),
   lesson('split-a-string', 'Split a string into parts'),
@@ -398,7 +404,7 @@ export const loopLesson: LearnLesson = {
 };
 
 /** "Big-O": six lessons, this one the third. */
-export const loopGroup: LearnGroupLesson[] = [
+export const loopGroup: LearnGroupLessonFieldsFragment[] = [
   lesson('what-big-o-counts', 'What Big-O counts'),
   lesson('one-loop-is-linear', 'One loop is linear time'),
   lesson('big-o-of-two-loops', 'Big-O of two loops'),
@@ -447,7 +453,7 @@ export const outputExampleCodes: HighlightedCode[] = [plainCodeOf({ language: 'p
 export const outputQuestionCodes: HighlightedCode[] = outputQuestion.codes.map(plainCodeOf);
 
 /** "Stacks and queues": five lessons, this one the first. */
-export const outputGroup: LearnGroupLesson[] = [
+export const outputGroup: LearnGroupLessonFieldsFragment[] = [
   lesson('push-and-pop-a-stack', 'Push and pop a stack'),
   lesson('a-queue-gives-back-the-first', 'A queue gives back the first item in'),
   lesson('undo-with-a-stack', 'Undo with a stack'),

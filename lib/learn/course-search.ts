@@ -1,17 +1,16 @@
-import type {
-  CountPart,
-  CourseSection,
-  LearnCourseCard,
-  LearnCourseKind,
-  LearnCourseProject,
-  LearnLessonListItem,
-} from './course.types';
+import type { CountPart, CourseSection, LearnCourseCard } from './course';
 import type { CourseSquare } from './course-squares';
 import type { CourseCompanyUse } from './courses-interviews.types';
 import { courseSectionsOf } from './courses-sections';
-import type { LearnCourseGroup, LearnGroupLesson } from './lesson-page';
+import type {
+  LearnCourseGroupFieldsFragment,
+  LearnCourseProjectFieldsFragment,
+  LearnGroupLessonFieldsFragment,
+  LearnLessonListItemFieldsFragment,
+} from './graphql/course.generated';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { escapeRegExp } from '@/lib/text/words';
+import type { LearnCourseKind } from '@/types/generated/graphql';
 
 /** The words a search finds a kind of course by. */
 const KIND_WORDS: Record<LearnCourseKind, string> = {
@@ -43,8 +42,8 @@ export function passesFilter(square: CourseSquare, filter: CourseFilter): boolea
 
 /** How many lessons each filter keeps, among the lessons a search found. */
 export function filterCountsOf(
-  lessons: readonly LearnGroupLesson[],
-  squareOf: (lesson: LearnGroupLesson) => CourseSquare,
+  lessons: readonly LearnGroupLessonFieldsFragment[],
+  squareOf: (lesson: LearnGroupLessonFieldsFragment) => CourseSquare,
 ): Record<CourseFilter, number> {
   const counts: Record<CourseFilter, number> = { all: 0, 'to-learn': 0, due: 0 };
   for (const lesson of lessons) {
@@ -127,13 +126,17 @@ export function markedTextOf(text: string, query: string): MarkedText {
 }
 
 /** A group as a course's search shows it: matched by its name (every lesson shows) or by some lessons' titles. */
-export type CourseSearchGroup = { group: LearnCourseGroup; byName: boolean; lessons: LearnGroupLesson[] };
+export type CourseSearchGroup = {
+  group: LearnCourseGroupFieldsFragment;
+  byName: boolean;
+  lessons: LearnGroupLessonFieldsFragment[];
+};
 
 /**
  * A course's search: the groups whose name matches, whole (a paused lesson keeps its place there), then each group's
  * lessons whose title matches, paused ones never; in order.
  */
-export function courseSearchOf(groups: readonly LearnCourseGroup[], query: string): CourseSearchGroup[] {
+export function courseSearchOf(groups: readonly LearnCourseGroupFieldsFragment[], query: string): CourseSearchGroup[] {
   const q = searchQueryOf(query);
   if (!q) return groups.map((group) => ({ group, byName: false, lessons: group.lessons }));
   return groups.flatMap((group): CourseSearchGroup[] => {
@@ -144,7 +147,7 @@ export function courseSearchOf(groups: readonly LearnCourseGroup[], query: strin
 }
 
 /** A project's main language by its name ("Go"); null with none. */
-const projectLanguageNameOf = (project: Pick<LearnCourseProject, 'language'>) =>
+const projectLanguageNameOf = (project: Pick<LearnCourseProjectFieldsFragment, 'language'>) =>
   project.language ? languageNameOf(project.language) : null;
 
 /**
@@ -167,7 +170,7 @@ export function isWholeNameOf(name: string, query: string): boolean {
 export type CoursesSearch = {
   query: string;
   sections: (CourseSection & { found: FoundCourse[] })[];
-  lessons: LearnLessonListItem[];
+  lessons: LearnLessonListItemFieldsFragment[];
 };
 
 /**
@@ -177,7 +180,7 @@ export type CoursesSearch = {
  */
 export function coursesSearchOf(
   courses: readonly LearnCourseCard[],
-  lessons: readonly LearnLessonListItem[],
+  lessons: readonly LearnLessonListItemFieldsFragment[],
   raw: string,
   uses?: ReadonlyMap<string, CourseCompanyUse[]>,
 ): CoursesSearch {

@@ -3,8 +3,8 @@ import type { Ref } from 'react';
 
 import { Figure } from './progress-frame';
 import { Button } from '@/components/ui/button';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import {
   dayTitleOf,
   type HistoryEntry,
@@ -17,7 +17,7 @@ import { dayWalkthroughHrefOf, myFixPagePath } from '@/lib/learn/my-progress-fix
 import { cn } from '@/lib/utils';
 
 /** Lessons as links, " · " between them. */
-function LessonLinks({ links }: { links: readonly LearnLessonLink[] }) {
+function LessonLinks({ links }: { links: readonly LearnLessonLinkFieldsFragment[] }) {
   return (
     <span className="text-sm text-muted-foreground">
       {links.map((link, index) => (

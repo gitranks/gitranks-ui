@@ -1,5 +1,5 @@
-import type { LearnAddress } from './address.types';
 import { learnAddressGateFrom } from './address-gate';
+import type { LearnAddressFieldsFragment } from './graphql/lesson-page.generated';
 import type { LearnLesson } from './lesson-page';
 import { isContentSlug } from './route-parsers';
 
@@ -26,7 +26,7 @@ export async function lessonShareStateOf(
   slug: string,
   read: {
     lesson: (slug: string) => Promise<LearnLesson | null>;
-    address: (slug: string) => Promise<Pick<LearnAddress, 'state' | 'movedTo'> | null>;
+    address: (slug: string) => Promise<Pick<LearnAddressFieldsFragment, 'state' | 'movedTo'> | null>;
   },
 ): Promise<LessonShareState> {
   if (!isContentSlug(slug)) return { kind: 'missing' };
@@ -41,7 +41,7 @@ export async function lessonShareStateOf(
     case 'removed':
       return { kind: 'removed' };
     case 'moved':
-      return { kind: 'moved', slug: address.movedTo as string };
+      return { kind: 'moved', slug: gate.slug };
     default:
       // Live by its address, yet not readable as live: a moment between two deploys. Not found for now.
       return { kind: 'missing' };

@@ -1,5 +1,5 @@
+import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course';
 import { countWords } from './course';
-import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course.types';
 import { SETUP_LANGUAGES } from './setup';
 import { isOneOfTopicLanguages, languageNameOf } from '@/lib/course-kit/learn-question';
 

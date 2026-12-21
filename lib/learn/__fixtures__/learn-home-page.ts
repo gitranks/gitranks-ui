@@ -1,4 +1,5 @@
-import type { LearnCourseCard, LearnCourseMineCard } from '../course.types';
+import type { LearnCourseCard } from '../course';
+import type { LearnCourseMineCardFieldsFragment } from '../graphql/course.generated';
 import type { LearnHomeRead } from '../home';
 import { type TryLesson, tryLessonOf } from '../landing';
 import type { LearnSetupRead } from '../setup';
@@ -15,7 +16,7 @@ export const HOME_NOW = '2026-10-28T12:00:00.000Z';
 const cardOf = (slug: string) => courseCards.find((course) => course.slug === slug) as LearnCourseCard;
 const others = (...started: string[]) => courseCards.filter((course) => !started.includes(course.slug));
 
-const mine = (slug: string, patch: Partial<LearnCourseMineCard>): LearnCourseMineCard => ({
+const mine = (slug: string, patch: Partial<LearnCourseMineCardFieldsFragment>): LearnCourseMineCardFieldsFragment => ({
   course: cardOf(slug),
   learned: 0,
   practised: 0,

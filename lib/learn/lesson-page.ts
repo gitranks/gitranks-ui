@@ -1,26 +1,20 @@
+import type { LearnGroupLessonFieldsFragment } from './graphql/course.generated';
+import type {
+  LearnCodeSourceFieldsFragment,
+  LearnLessonFieldsFragment,
+  LearnLessonLinkFieldsFragment,
+  LearnLessonMineFieldsFragment,
+} from './graphql/lesson-page.generated';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import { answerStartOf, type LearnAnswerState } from '@/lib/course-kit/learn-answer';
-import {
-  codeOf,
-  type LearnCode,
-  type LearnPicked,
-  type LearnQuestion,
-  verdictOf,
-} from '@/lib/course-kit/learn-question';
+import { codeOf, type LearnPicked, type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /**
  * A lesson's page: the lesson as the API gives it, the person's side of it, its place in its group, and the rules the
  * page draws from them (the squares, the depth line, the insights, the main button's words, where the examples sit).
  * Pure, so the page, the specs and the catalogue read the same rules.
  */
-
-/** How deep a lesson is learned: not yet, learned in the lesson, practised in a review, mastered. */
-export type LearnDepth = 'NONE' | 'LEARNED' | 'PRACTISED' | 'MASTERED';
-
-export type LearnLessonLevel = 'EASY' | 'MEDIUM' | 'HARD';
-
-/** A link to a lesson, a course or a group: its slug and its title. */
-export type LearnLessonLink = { slug: string; title: string };
 
 /** A project course's project, as a lesson of it names it: its name, and its repository or its organisation. */
 export type LearnLessonProject = { name: string; repo: string | null; org: string | null };
@@ -29,82 +23,17 @@ export type LearnLessonProject = { name: string; repo: string | null; org: strin
  * A lesson's course: its slug and title, and its project when it is a project course (read with the course's groups,
  * so links lead to the project's address and a quote names the project).
  */
-export type LearnLessonCourse = LearnLessonLink & { project?: LearnLessonProject | null };
+export type LearnLessonCourse = LearnLessonLinkFieldsFragment & { project?: LearnLessonProject | null };
 
-/** "Did you know?": its own short title, the text, where it comes from and a link to it. */
-export type LearnFact = { title: string; text: string; source: string; url: string };
-
-/**
- * Where a quote of a project's code comes from: the repository (`owner/name`), the file at a full commit, its first
- * and last line there, and the day it was quoted (`YYYY-MM-DD`).
- */
-export type LearnCodeSource = {
-  repo: string;
-  path: string;
-  commit: string;
-  firstLine: number;
-  lastLine: number;
-  at: string;
-};
+/** A lesson as everyone reads it, its course with its project when it is a project course. */
+export type LearnLesson = Omit<LearnLessonFieldsFragment, 'course'> & { course: LearnLessonCourse };
 
 /**
- * One example of a lesson, by its name (`main` is the lesson's own), in each language of its course. A project
- * course's example may quote the project's own code instead: then `source` says where from, and its one code is the
- * quoted lines.
+ * The person's side of a lesson. `held` (left out where not read): learned in another setting (an interview plan) in a
+ * course the person has not started, so not repeated until they start it. Outside that setting, the lesson is drawn as
+ * new, so an answer on it starts the course.
  */
-export type LearnExample = { name: string; codes: LearnCode[]; source?: LearnCodeSource | null };
-
-/** A lesson as the API gives it to everyone. */
-export type LearnLesson = {
-  slug: string;
-  title: string;
-  level: LearnLessonLevel;
-  /** The lesson in Markdown. A line of its own `[[example: name]]` or `[[visual: name]]` places one there. */
-  body: string;
-  course: LearnLessonCourse;
-  group: LearnLessonLink;
-  examples: LearnExample[];
-  /** The visuals the body can place, by name. */
-  visuals: unknown;
-  /** The lesson's own question, with its key: the page grades it. */
-  question: LearnQuestion;
-  /** The answer to give in an interview. */
-  say: string;
-  fact: LearnFact | null;
-  /** A prompt for the person's own agent. */
-  deeper: string | null;
-  buildsOn: LearnLessonLink[];
-  previous: LearnLessonLink | null;
-  next: LearnLessonLink | null;
-  changedAt: string;
-  publishedAt: string;
-  /** The merged fixes in real projects that used it, counted each night: null under 3 (left out where not read). */
-  fixesMerged?: number | null;
-};
-
-/** The person's side of a lesson: how deep, when it is next asked, their answer and their rating. */
-export type LearnLessonMine = {
-  depth: LearnDepth;
-  /** Marked as known without answering: never counted or shown as learned. */
-  known: boolean;
-  learnedAt: string | null;
-  dueAt: string | null;
-  /** The right answer they gave, as it was sent. */
-  picked: unknown;
-  /**
-   * The language of the code it was given in, when the page knows it (the answer given on it): it is graded in that
-   * language. Null otherwise: the page's language then.
-   */
-  language: string | null;
-  tries: number | null;
-  /** "Good", "Not good", or not rated. */
-  feedbackGood: boolean | null;
-  /**
-   * Learned in another setting (an interview plan) in a course the person has not started: not repeated until they
-   * start it. Outside that setting, the lesson is drawn as new, so an answer on it starts the course.
-   */
-  held?: boolean;
-};
+export type LearnLessonMine = LearnLessonMineFieldsFragment & { held?: boolean };
 
 /**
  * The person's side of a lesson as the lesson's own page draws it, outside the setting it was learned in: a held
@@ -123,23 +52,8 @@ export function mineOutsideSettingOf(mine: LearnLessonMine): LearnLessonMine {
 export type HighlightedExample = {
   name: string;
   codes: readonly HighlightedCode[];
-  source?: LearnCodeSource | null;
+  source?: LearnCodeSourceFieldsFragment | null;
   project?: string | null;
-};
-
-/** A lesson of a course's group, as the course lists it. */
-export type LearnGroupLesson = { slug: string; title: string; level: LearnLessonLevel; paused: boolean };
-
-/**
- * A course's group: its lessons in order. In an organisation's course, `repo` is the repository the group is about;
- * `contributing` marks a project course's last group, about contributing to the project.
- */
-export type LearnCourseGroup = {
-  slug: string;
-  name: string;
-  lessons: LearnGroupLesson[];
-  repo?: string | null;
-  contributing?: boolean;
 };
 
 /** A square of the strip: one for each lesson of the group, by its depth; the current one ringed until it is learned. */
@@ -183,7 +97,7 @@ export const lessonPlayerKeyOf = (lesson: Pick<LearnLesson, 'slug' | 'question'>
  * group's (it is the fresher). A lesson not in the group is placed first, so the page still draws.
  */
 export function lessonPlaceOf(
-  lessons: readonly LearnGroupLesson[],
+  lessons: readonly LearnGroupLessonFieldsFragment[],
   slug: string,
   member: { depths: Readonly<Record<string, LearnDepth>>; current: LearnDepth } | null,
 ): LessonPlace {
@@ -193,7 +107,7 @@ export function lessonPlaceOf(
     lessons.findIndex((lesson) => lesson.slug === slug),
   );
   if (!member) return { index, count, squares: null, learned: null };
-  const depthOf = (lesson: LearnGroupLesson) =>
+  const depthOf = (lesson: LearnGroupLessonFieldsFragment) =>
     lesson.slug === slug
       ? deeperOf(member.current, member.depths[slug] ?? 'NONE')
       : (member.depths[lesson.slug] ?? 'NONE');
@@ -231,7 +145,7 @@ export function mainLabelOf({
   member: boolean;
   keep?: boolean;
   last: boolean;
-  next: LearnLessonLink | null;
+  next: LearnLessonFieldsFragment['next'];
 }): string {
   if (!member) return 'Sign in to keep your progress';
   if (keep) return 'Keep your progress';
@@ -261,7 +175,7 @@ function dayNumberOf(date: Date, timeZone?: string): number {
 }
 
 /** When the lesson is asked again, in calendar days of the person's time zone: "Review tomorrow.", "Review in 3 days." */
-export function reviewWordsOf(dueAt: string | null, now: Date, timeZone?: string): string | null {
+export function reviewWordsOf(dueAt: LearnLessonMine['dueAt'], now: Date, timeZone?: string): string | null {
   const due = dueAt ? new Date(dueAt) : null;
   if (!due || Number.isNaN(due.getTime())) return null;
   const days = dayNumberOf(due, timeZone) - dayNumberOf(now, timeZone);
@@ -286,7 +200,7 @@ export function depthLineOf({
   groupFinished = false,
 }: {
   depth: LearnDepth;
-  dueAt: string | null;
+  dueAt: LearnLessonMine['dueAt'];
   now: Date;
   timeZone?: string;
   groupFinished?: boolean;

@@ -10,7 +10,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { LandingBand } from '@/components/workspace/getting-in/landing-band';
 import { H2, MUTED_SECTION, WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
-import type { LearnCourseCard } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import type { LearnFixes } from '@/lib/learn/issues.types';
 import {
   LANDING_GAINS,

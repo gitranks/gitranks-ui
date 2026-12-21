@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 
-import type { LearnCourse, LearnCourseCard } from '../course.types';
+import type { LearnCourseCard } from '../course';
 import {
   courseShareDescriptionOf,
   LEARN_CARD_HEADLINE,
   learnCourseCardUrlOf,
   learnCoursesCardUrlOf,
 } from '../course-share-card';
+import type { LearnCourseFieldsFragment } from '../graphql/course.generated';
+import type { LearnAddressFieldsFragment } from '../graphql/lesson-page.generated';
 import { learnShareTitleOf } from '../lesson-share-card';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH } from '../paths';
 import { courseHrefOf, courseMarkdownHrefOf } from '../project-paths';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
-import type { LearnAddress } from '@/lib/learn/address.types';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
@@ -25,7 +26,7 @@ const NO_INDEX = { index: false, follow: false } as const;
 const NO_INDEX_FOLLOW = { index: false, follow: true } as const;
 
 /** A course's description: its own words about itself, clipped to what search engines show. */
-export const courseDescriptionOf = (course: Pick<LearnCourse, 'about'>): string =>
+export const courseDescriptionOf = (course: Pick<LearnCourseFieldsFragment, 'about'>): string =>
   clipText(course.about.replace(/\s+/g, ' ').trim(), DESCRIPTION_MAX);
 
 /** The description of all courses. */
@@ -54,7 +55,7 @@ export function withPreview(metadata: Metadata, preview: Preview, markdown: stri
 
 /** What a course's metadata reads. */
 type MetadataCourse = Pick<
-  LearnCourse,
+  LearnCourseFieldsFragment,
   'slug' | 'name' | 'about' | 'kind' | 'languages' | 'lessons' | 'numbers' | 'changedAt' | 'project'
 >;
 
@@ -103,7 +104,7 @@ export function learnCoursesMetadata(
  * What a project course is about, for its structured data: the repository's code, or the organisation, at GitHub;
  * null for any other course.
  */
-function projectAboutOf(course: Pick<LearnCourse, 'project'>): object | null {
+function projectAboutOf(course: Pick<LearnCourseFieldsFragment, 'project'>): object | null {
   const { project } = course;
   if (!project) return null;
   return project.repo
@@ -115,7 +116,7 @@ function projectAboutOf(course: Pick<LearnCourse, 'project'>): object | null {
  * A course's structured data: a `Course` with its lessons as its parts (a paused lesson is left out: its address
  * answers that it is paused), what a project course is about, and its breadcrumbs (Learn, All courses, the course).
  */
-export function learnCourseJsonLd(course: MetadataCourse & Pick<LearnCourse, 'groups'>): object[] {
+export function learnCourseJsonLd(course: MetadataCourse & Pick<LearnCourseFieldsFragment, 'groups'>): object[] {
   const url = absoluteUrl(courseHrefOf(course));
   const about = projectAboutOf(course);
   const crumbs = [
@@ -176,7 +177,7 @@ export function learnCoursesJsonLd(courses: readonly Pick<LearnCourseCard, 'slug
 export const COURSE_GONE_TITLE = { PAUSED: 'This course is paused', REMOVED: 'This course was removed' } as const;
 
 /** A paused or removed course's page: its state as the title, never kept by search engines. */
-export function learnCourseGoneMetadata(address: Pick<LearnAddress, 'state'> | null): Metadata {
+export function learnCourseGoneMetadata(address: Pick<LearnAddressFieldsFragment, 'state'> | null): Metadata {
   const title = address?.state === 'PAUSED' ? COURSE_GONE_TITLE.PAUSED : COURSE_GONE_TITLE.REMOVED;
   return { title, robots: NO_INDEX };
 }

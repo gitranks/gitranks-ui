@@ -5,6 +5,7 @@ import type { ComponentType, ReactNode } from 'react';
 import { Figure } from '@/components/learn/course/course-header';
 import { Marked } from '@/components/learn/course/course-lessons';
 import { SQUARE_CLASS } from '@/components/learn/course/course-marks';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import {
   countWords,
   courseBarLabelOf,
@@ -16,8 +17,8 @@ import {
   learnersWords,
   lessonsWords,
 } from '@/lib/learn/course';
-import type { LearnCourseCard, LearnCourseMineCard } from '@/lib/learn/course.types';
 import type { MarkedText } from '@/lib/learn/course-search';
+import type { LearnCourseMineCardFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { projectLanguageOf } from '@/lib/learn/project-course';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { cn } from '@/lib/utils';
@@ -70,7 +71,7 @@ export function CourseStats({
   className,
 }: {
   course: LearnCourseCard;
-  mine: LearnCourseMineCard | null;
+  mine: LearnCourseMineCardFieldsFragment | null;
   className?: string;
 }) {
   const learners = learnersOf(course.numbers);
@@ -146,7 +147,7 @@ export function CourseCard({
   course: LearnCourseCard;
   /** The name as the search marked it. */
   name?: MarkedText;
-  mine: LearnCourseMineCard | null;
+  mine: LearnCourseMineCardFieldsFragment | null;
   logo?: ReactNode;
   uses?: ReactNode;
 }) {

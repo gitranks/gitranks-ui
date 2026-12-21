@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
+import type { LearnAddressFieldsFragment } from '../graphql/lesson-page.generated';
 import type { LearnLesson } from '../lesson-page';
 import { learnFactCardUrlOf, learnLessonCardUrlOf, learnShareTitleOf } from '../lesson-share-card';
 import { learnFactPath, learnLessonMarkdownPath } from '../paths';
 import { courseHrefOf } from '../project-paths';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
-import type { LearnAddress } from '@/lib/learn/address.types';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
@@ -138,7 +138,7 @@ export function learnLessonJsonLd(lesson: MetadataLesson): object[] {
 export const LESSON_GONE_TITLE = { PAUSED: 'This lesson is paused', REMOVED: 'This lesson was removed' } as const;
 
 /** A paused or removed lesson's page: its state as the title, never kept by search engines. */
-export function learnLessonGoneMetadata(address: Pick<LearnAddress, 'state'> | null): Metadata {
+export function learnLessonGoneMetadata(address: Pick<LearnAddressFieldsFragment, 'state'> | null): Metadata {
   const title = address?.state === 'PAUSED' ? LESSON_GONE_TITLE.PAUSED : LESSON_GONE_TITLE.REMOVED;
   return { title, robots: NO_INDEX };
 }

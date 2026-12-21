@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { LearnCourseCard } from './course';
+
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://example.test';
 });
@@ -8,7 +10,6 @@ vi.mock('server-only', () => ({}));
 import { algorithmsCourse, courseCards } from './__fixtures__/course';
 import { tryLessons } from './__fixtures__/learn-home-page';
 import { outputLesson, setExampleCodes, setLesson } from './__fixtures__/lesson-page';
-import type { LearnCourseCard } from './course.types';
 import { landingMarkdownResponse } from './course-markdown-response';
 import { LANDING_COURSES_LINE_EMPTY, landingCoursesLineOf } from './courses-line';
 import {

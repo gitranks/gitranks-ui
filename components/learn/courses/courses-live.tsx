@@ -5,10 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CoursesView } from './courses-view';
 import { useCoursesInterviews } from '@/components/learn/interviews-gate/courses-gate';
 import { hasSessionHint } from '@/lib/auth/session-hint';
-import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
-import type { LearnDepth } from '@/lib/learn/lesson-page';
+import type {
+  LearnCourseMineCardFieldsFragment,
+  LearnLessonListItemFieldsFragment,
+} from '@/lib/learn/graphql/course.generated';
 import { LEARN_COURSES_MINE_PATH, learnCourseDepthsPath } from '@/lib/learn/mine-paths';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /** A JSON answer of one of the person's routes; null on any failure. */
 async function readJson<T>(path: string): Promise<T | null> {
@@ -21,9 +25,9 @@ async function readJson<T>(path: string): Promise<T | null> {
 }
 
 /** The person's courses from their route; null when there are none to show, and on any failure. */
-export async function readCoursesSide(): Promise<LearnCourseMineCard[] | null> {
+export async function readCoursesSide(): Promise<LearnCourseMineCardFieldsFragment[] | null> {
   const answer = await readJson<{ mine?: unknown }>(LEARN_COURSES_MINE_PATH);
-  return Array.isArray(answer?.mine) ? (answer.mine as LearnCourseMineCard[]) : null;
+  return Array.isArray(answer?.mine) ? (answer.mine as LearnCourseMineCardFieldsFragment[]) : null;
 }
 
 /** The depth of each lesson in the given courses of the person; null on any failure. */
@@ -47,12 +51,12 @@ export function CoursesLive({
   interviews: served = null,
 }: {
   courses: readonly LearnCourseCard[];
-  lessons: readonly LearnLessonListItem[];
+  lessons: readonly LearnLessonListItemFieldsFragment[];
   query: string;
   interviews?: CoursesInterviews | null;
 }) {
   const interviews = useCoursesInterviews(served);
-  const [mine, setMine] = useState<LearnCourseMineCard[] | null>(null);
+  const [mine, setMine] = useState<LearnCourseMineCardFieldsFragment[] | null>(null);
   const [depths, setDepths] = useState<Record<string, LearnDepth> | null>(null);
   const asked = useRef(false);
 

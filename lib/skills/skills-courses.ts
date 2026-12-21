@@ -1,7 +1,7 @@
 import type { SkillsCourse, SkillsCourseKind, SkillsGroup, SkillsLesson } from './skills.types';
 import { countOf, dayWordsOf } from './skills-figures';
 import type { CourseSquare } from '@/lib/learn/course-squares';
-import type { LearnDepth } from '@/lib/learn/lesson-page';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /*
  * "Courses" on a Skills page: a course card's head, a group's count, the groups not started, a lesson's square and the

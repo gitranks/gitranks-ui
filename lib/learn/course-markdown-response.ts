@@ -1,4 +1,4 @@
-import type { LearnCourseCard } from './course.types';
+import type { LearnCourseCard } from './course';
 import { learnCourseMarkdownOf, learnCoursesMarkdownOf } from './course-markdown';
 import { type CourseShareState, courseNotServedResponse, courseUnavailableResponse } from './course-share';
 import { learnLandingMarkdownOf } from './landing';

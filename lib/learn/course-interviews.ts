@@ -1,7 +1,8 @@
 import { lessonsWords } from './course';
-import type { LearnCourse } from './course.types';
 import type { CourseBoxes } from './course-boxes';
 import type { CoursesCompany } from './courses-interviews.types';
+import type { LearnCourseFieldsFragment } from './graphql/course.generated';
+import type { InterviewBasis } from '@/types/generated/graphql';
 
 /*
  * What a course's page and its lessons show of Interviews, as Learn reads it: the companies whose interview plans use
@@ -9,15 +10,15 @@ import type { CoursesCompany } from './courses-interviews.types';
  * Pure. The page draws it only once Interviews is open to the viewer.
  */
 
-/** Who states that a topic is asked: the company's own pages, candidates' reports, or both. */
-export type CourseTopicBasis = 'official' | 'reported' | 'both';
-
-/** One group whose topic is asked: the topic as a sentence says it ("graphs"), the companies, and who states it. */
+/**
+ * One group whose topic is asked: the topic as a sentence says it ("graphs"), the companies, and who states it (the
+ * company's own pages, candidates' reports, or both).
+ */
 export type CourseInterviewsGroup = {
   group: string;
   topic: string;
   companies: CoursesCompany[];
-  basis: CourseTopicBasis;
+  basis: InterviewBasis;
 };
 
 /**
@@ -53,7 +54,7 @@ export const courseGroupInterviewsOf = (
  * The lessons in the row of facts of a company's own course: "18 lessons, one group for each round", or the count alone
  * with one group.
  */
-export const companyCourseLessonsFactOf = (course: Pick<LearnCourse, 'lessons' | 'groups'>): string =>
+export const companyCourseLessonsFactOf = (course: Pick<LearnCourseFieldsFragment, 'lessons' | 'groups'>): string =>
   course.groups.length > 1 ? `${lessonsWords(course.lessons)}, one group for each round` : lessonsWords(course.lessons);
 
 /** The sentence under a company's own course's name ends with the notice. */

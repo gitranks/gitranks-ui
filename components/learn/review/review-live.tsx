@@ -22,7 +22,7 @@ import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { runWordsOf } from '@/lib/course-kit/player';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { learnReviewMinePath } from '@/lib/learn/mine-paths';
 import { learnReviewPath } from '@/lib/learn/paths';
 import type { LearnReviewAnswered, ReviewDone, ReviewItemShown, ReviewSide } from '@/lib/learn/review';
@@ -48,7 +48,7 @@ export async function readReviewSide(course: string | null): Promise<ReviewSide 
 }
 
 /** One answered lesson of the sitting: the call's reply, whether it was "I don't remember", and its course. */
-type Answered = { reply: LearnReviewAnswered; forgot: boolean; course: LearnLessonLink };
+type Answered = { reply: LearnReviewAnswered; forgot: boolean; course: LearnLessonLinkFieldsFragment };
 
 /**
  * Where the page stands: not known yet, a visitor, a session that ended while the page was up, a session whose review
@@ -66,7 +66,7 @@ type Personal =
  * reads today's set, and a visitor is asked to sign in. While the set is on its way, the card's place waits; a set
  * that does not come says so, with a way to try again. The sitting asks each lesson once, then ends with what changed.
  */
-export function ReviewLive({ course }: { course: LearnLessonLink | null }) {
+export function ReviewLive({ course }: { course: LearnLessonLinkFieldsFragment | null }) {
   useLearnSetupGuess();
   const [personal, setPersonal] = useState<Personal>({ kind: 'pending' });
   const scope = course?.slug ?? null;
@@ -133,7 +133,7 @@ function ReviewStill({
   onReload,
 }: {
   personal: Personal;
-  course: LearnLessonLink | null;
+  course: LearnLessonLinkFieldsFragment | null;
   onReload: () => void;
 }) {
   const hints = useKeyHints();
@@ -185,7 +185,7 @@ function ReviewSitting({
   onConflict,
   onSignedOut,
 }: {
-  course: LearnLessonLink | null;
+  course: LearnLessonLinkFieldsFragment | null;
   side: ReviewSide;
   kept: Answered[];
   focusFirst: boolean;

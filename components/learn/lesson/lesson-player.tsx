@@ -20,6 +20,7 @@ import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import type { LearnPicked } from '@/lib/course-kit/learn-question';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import {
   deeperOf,
@@ -29,8 +30,6 @@ import {
   isGroupFinished,
   isLastOfGroup,
   isRightAnswer,
-  type LearnDepth,
-  type LearnGroupLesson,
   type LearnLesson,
   type LearnLessonMine,
   lessonPlaceOf,
@@ -43,6 +42,7 @@ import { courseHrefOf } from '@/lib/learn/project-paths';
 import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay, type LessonReal } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /** A signed-in person's side: the lesson's, and the depth of each lesson of the group (by slug). */
 export type LessonViewer = { mine: LearnLessonMine; depths: Readonly<Record<string, LearnDepth>> };
@@ -167,7 +167,7 @@ export function LessonPlayer({
   held = false,
 }: {
   lesson: LearnLesson;
-  group: readonly LearnGroupLesson[];
+  group: readonly LearnGroupLessonFieldsFragment[];
   viewer: LessonViewer | null;
   questionCodes?: readonly HighlightedCode[];
   mainLanguage?: string | null;

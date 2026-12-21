@@ -2,13 +2,14 @@
 
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { lessonAnswerInputOf, lessonFeedbackInputOf } from '@/lib/learn/lesson-answer-input';
 import {
   AnswerLearnLessonDocument,
   AnswerLearnLessonInPlanDocument,
-  type LearnLessonAnswered,
+  type AnswerLearnLessonInPlanMutation,
+  type AnswerLearnLessonMutation,
   SendLearnFeedbackDocument,
-} from '@/lib/learn/lesson-page.documents';
+} from '@/lib/learn/graphql/lesson-page.generated';
+import { lessonAnswerInputOf, lessonFeedbackInputOf } from '@/lib/learn/lesson-answer-input';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 
 /*
@@ -21,6 +22,11 @@ const invalid = <T>(): ContributeActionResult<T> => ({
   error: 'INVALID',
   message: 'That was not accepted.',
 });
+
+/** What the API answers to a lesson's answer; the person's side says whether the lesson is held only for a plan's. */
+type LearnLessonAnswered =
+  | AnswerLearnLessonMutation['answerLearnLesson']
+  | AnswerLearnLessonInPlanMutation['answerLearnLesson'];
 
 /** An interview plan's address as a lesson opened from it carries it: two slugs, `<company>/<plan>`. */
 const PLAN = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -39,7 +45,7 @@ export async function answerLearnLessonAction(input: {
   tries: number;
   language: string | null;
   plan?: string | null;
-}): Promise<ContributeActionResult<LearnLessonAnswered | null>> {
+}): Promise<ContributeActionResult<LearnLessonAnswered>> {
   const answer = lessonAnswerInputOf(input ?? {});
   if (!answer) return invalid();
   const plan = input.plan ?? null;

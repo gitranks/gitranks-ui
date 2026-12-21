@@ -1,8 +1,7 @@
 import type { Route } from 'next';
 
-import type { LearnAddress, LearnAddressKind } from './address.types';
+import { LearnAddressDocument, type LearnAddressFieldsFragment } from './graphql/lesson-page.generated';
 import { learnLessonPath } from './learn-links';
-import { LearnAddressDocument } from './lesson-page.documents';
 import { coursePath } from './paths';
 import { isContentSlug, learnProjectCourseRouteOf, orgLoginOf, repoNameOf } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -12,6 +11,12 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * seconds, and answers a missing one with a 404, a removed one with a 410 and its page, a paused one with a 503 and its
  * page, a moved one with a permanent redirect. Anything else, a failed or a slow ask included, goes on to the page.
  */
+
+/**
+ * Which kind of page an address is: a lesson's or a course's by its slug, or a project course's by its project
+ * (`repository` with `owner/name`, `org` with the login).
+ */
+export type LearnAddressKind = 'lesson' | 'course' | 'repository' | 'org';
 
 /** What the proxy does with an address. `unknown`: the ask failed or was slow, and the page answers as it can. */
 export type LearnAddressGate =
@@ -47,7 +52,7 @@ function projectPathOf(path: string | null | undefined): Route | null {
  */
 export function learnAddressGateFrom(
   kind: LearnAddressKind,
-  address: Pick<LearnAddress, 'state' | 'movedTo' | 'path'>,
+  address: Pick<LearnAddressFieldsFragment, 'state' | 'movedTo' | 'path'>,
 ): LearnAddressGate {
   switch (address.state) {
     case 'LIVE': {

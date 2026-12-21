@@ -37,7 +37,6 @@ import {
   listedCoursesOf,
   shortListOf,
 } from './course';
-import type { LearnCourseKind } from './course.types';
 import { checkFirstOf, courseBoxesOf, courseNotStartedOf, reviewMinutesWords } from './course-boxes';
 import {
   coursePageKeyOf,
@@ -65,6 +64,7 @@ import {
 } from './course-squares';
 import { courseSectionsOf, isProjectCourse, topicLanguagesLineOf } from './courses-sections';
 import { courseMarkdownPath, coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH } from './paths';
+import type { LearnCourseKind } from '@/types/generated/graphql';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 

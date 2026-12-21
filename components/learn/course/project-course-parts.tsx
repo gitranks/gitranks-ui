@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import type { LearnCourseProject } from '@/lib/learn/course.types';
+import type { LearnCourseProjectFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import {
   PROJECT_WRITTEN_BY,
@@ -31,7 +31,7 @@ export function ProjectFacts({
   slug,
   openIssues,
 }: {
-  project: LearnCourseProject;
+  project: LearnCourseProjectFieldsFragment;
   slug: string;
   openIssues: number | null;
 }) {
@@ -60,7 +60,7 @@ export function ProjectFacts({
 }
 
 /** Who wrote the course and when it was last checked against the code; for an organisation, what it covers. */
-export function ProjectAuthor({ project }: { project: LearnCourseProject }) {
+export function ProjectAuthor({ project }: { project: LearnCourseProjectFieldsFragment }) {
   const covers = projectCoversLineOf(project);
   return (
     <p className="m-0 max-w-[70ch] text-sm text-muted-foreground" data-project-author="">
@@ -81,7 +81,7 @@ export function GroupRepo({ repo }: { repo: string | null | undefined }) {
 }
 
 /** The foot of a project course: who wrote it, its Markdown copy, and the line for its maintainers. */
-export function ProjectFoot({ project, markdown }: { project: LearnCourseProject; markdown: string }) {
+export function ProjectFoot({ project, markdown }: { project: LearnCourseProjectFieldsFragment; markdown: string }) {
   return (
     <p className="m-0 text-xs text-muted-foreground" data-project-foot="">
       {PROJECT_WRITTEN_BY} ·{' '}

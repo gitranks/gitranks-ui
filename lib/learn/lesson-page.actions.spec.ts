@@ -7,7 +7,7 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { answerLearnLessonAction, sendLearnFeedbackAction } = await import('./lesson-page.actions');
 const { AnswerLearnLessonDocument, AnswerLearnLessonInPlanDocument, SendLearnFeedbackDocument } = await import(
-  './lesson-page.documents'
+  './graphql/lesson-page.generated'
 );
 
 const answer = { slug: 'sets', question: 'q1', picked: [0, 2], tries: 2, language: 'python' };

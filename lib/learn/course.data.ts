@@ -1,3 +1,4 @@
+import type { LearnCourseCard } from './course';
 import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
@@ -5,22 +6,18 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { listedCoursesOf } from './course';
 import {
   LearnCourseDocument,
+  type LearnCourseFieldsFragment,
+  type LearnCourseMineCardFieldsFragment,
   LearnCoursesDocument,
   LearnCoursesMineDocument,
+  type LearnLessonFixesListedFieldsFragment,
+  type LearnLessonListItemFieldsFragment,
   LearnLessonsDocument,
   LearnLessonsFixesListedDocument,
   LearnProjectCourseDocument,
   LearnProjectOpenIssuesDocument,
   LearnSetupLevelDocument,
-} from './course.documents';
-import type {
-  LearnCourse,
-  LearnCourseCard,
-  LearnCourseMineCard,
-  LearnLessonFixesListed,
-  LearnLessonListItem,
-} from './course.types';
-import type { LearnDepth } from './lesson-page';
+} from './graphql/course.generated';
 import { loadLearnCourseMine } from './lesson-page.data';
 import type { LearnProject } from './project-paths';
 import { isContentSlug } from './route-parsers';
@@ -28,6 +25,7 @@ import { learnCourseTag } from './tags';
 import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /*
  * All courses and a course in two layers. The public one is the same for everyone and read with no session: cached
@@ -57,7 +55,7 @@ export async function loadLearnCourses(): Promise<LearnCourseCard[]> {
 }
 
 /** Every live lesson, for the search of all courses; cached as the courses are, under the list's tag. */
-export async function loadLearnLessons(): Promise<LearnLessonListItem[]> {
+export async function loadLearnLessons(): Promise<LearnLessonListItemFieldsFragment[]> {
   'use cache';
   cacheTag(LEARN_COURSES_TAG);
   const { learnLessons } = await graphqlDirect(LearnLessonsDocument, {}, { source: 'ssr' });
@@ -72,11 +70,11 @@ export async function loadLearnLessons(): Promise<LearnLessonListItem[]> {
  * something. A failed read throws; so does an answer where no lesson's `fixesListed` is known (the API could not read
  * its fixes), so nothing is kept and the sitemap reads again soon.
  */
-export async function loadLearnLessonsFixesListed(): Promise<LearnLessonFixesListed[]> {
+export async function loadLearnLessonsFixesListed(): Promise<LearnLessonFixesListedFieldsFragment[]> {
   'use cache';
   cacheTag(LEARN_COURSES_TAG);
   const { learnLessons } = await graphqlDirect(LearnLessonsFixesListedDocument, {}, { source: 'ssr' });
-  if (learnLessons.length && learnLessons.every((lesson) => lesson.fixesListed === null)) {
+  if (learnLessons.length && learnLessons.every((lesson) => lesson.fixesListed == null)) {
     throw new Error('No lesson says whether it has a listed merged fix');
   }
   if (learnLessons.length) cacheLife('hours');
@@ -89,14 +87,14 @@ export async function loadLearnLessonsFixesListed(): Promise<LearnLessonFixesLis
  * (the course after it is named on the page, with its numbers); a null only for minutes, so a deploy in between is not
  * kept long. A failed read throws: nothing is kept.
  */
-export async function loadLearnCourse(slug: string): Promise<LearnCourse | null> {
+export async function loadLearnCourse(slug: string): Promise<LearnCourseFieldsFragment | null> {
   'use cache';
   cacheTag(learnCourseTag(slug), LEARN_COURSES_TAG);
   if (!isContentSlug(slug)) {
     cacheLife('hours');
     return null;
   }
-  let course: LearnCourse | null;
+  let course: LearnCourseFieldsFragment | null | undefined;
   try {
     ({ learnCourse: course } = await graphqlDirect(LearnCourseDocument, { slug }, { source: 'ssr' }));
   } catch (failure) {
@@ -105,7 +103,7 @@ export async function loadLearnCourse(slug: string): Promise<LearnCourse | null>
   }
   if (course) cacheLife('hours');
   else cacheLife('minutes');
-  return course;
+  return course ?? null;
 }
 
 /**
@@ -113,10 +111,10 @@ export async function loadLearnCourse(slug: string): Promise<LearnCourse | null>
  * for hours under its course's tag (known once read) and the list's; a null only for minutes, under the list's tag. A
  * failed read throws: nothing is kept. Its open issues are not part of it (`loadLearnProjectOpenIssues`).
  */
-export async function loadLearnProjectCourse(project: LearnProject): Promise<LearnCourse | null> {
+export async function loadLearnProjectCourse(project: LearnProject): Promise<LearnCourseFieldsFragment | null> {
   'use cache';
   cacheTag(LEARN_COURSES_TAG);
-  let course: LearnCourse | null;
+  let course: LearnCourseFieldsFragment | null | undefined;
   try {
     ({ learnProjectCourse: course } = await graphqlDirect(LearnProjectCourseDocument, project, { source: 'ssr' }));
   } catch (failure) {
@@ -127,7 +125,7 @@ export async function loadLearnProjectCourse(project: LearnProject): Promise<Lea
     cacheTag(learnCourseTag(course.slug));
     cacheLife('hours');
   } else cacheLife('minutes');
-  return course;
+  return course ?? null;
 }
 
 /**
@@ -161,7 +159,7 @@ export async function loadLearnLevel(githubLogin: string): Promise<number | null
  * The signed-in person's courses, for their figure and bar on each card: null when Learn is not open to them, and on
  * any failure. One read, whatever the number of courses. Never kept.
  */
-export async function loadLearnCoursesMine(githubLogin: string): Promise<LearnCourseMineCard[] | null> {
+export async function loadLearnCoursesMine(githubLogin: string): Promise<LearnCourseMineCardFieldsFragment[] | null> {
   try {
     const { learnCoursesMine } = await graphqlDirect(LearnCoursesMineDocument, {}, { source: 'ssr', githubLogin });
     return learnCoursesMine ?? null;

@@ -1,6 +1,6 @@
+import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import type { LessonAnswerInput } from './lesson-answer-input';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
-import type { LearnLessonLink } from './lesson-page';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
@@ -11,7 +11,7 @@ import type { LearnQuestion } from '@/lib/course-kit/learn-question';
  */
 
 /** One lesson of today's set: an opaque id, its course, and its question without the key. */
-export type LearnReviewItem = { id: string; course: LearnLessonLink; question: LearnQuestion };
+export type LearnReviewItem = { id: string; course: LearnLessonLinkFieldsFragment; question: LearnQuestion };
 
 /** Today's set: ten lessons at most, how many more wait, and with nothing due when the next review is. */
 export type LearnReview = {
@@ -28,12 +28,12 @@ export type LearnReviewChange = 'PRACTISED' | 'MASTERED' | 'BACK_TOMORROW';
 export type LearnReviewAnswered = {
   right: boolean;
   question: LearnQuestion;
-  lesson: LearnLessonLink;
+  lesson: LearnLessonLinkFieldsFragment;
   change: LearnReviewChange;
 };
 
 /** Where to go once the review is done: the next lesson to learn, or the next course to start. */
-export type ReviewNext = { kind: 'lesson' | 'course'; link: LearnLessonLink };
+export type ReviewNext = { kind: 'lesson' | 'course'; link: LearnLessonLinkFieldsFragment };
 
 /** An item as the page draws it: with its code highlighted on the server. */
 export type ReviewItemShown = LearnReviewItem & { highlighted: HighlightedCode[] };
@@ -50,7 +50,11 @@ export type ReviewSide = {
 };
 
 /** One lesson answered in this sitting, for the end's list. */
-export type ReviewDone = { lesson: LearnLessonLink; course: LearnLessonLink; change: LearnReviewChange };
+export type ReviewDone = {
+  lesson: LearnLessonLinkFieldsFragment;
+  course: LearnLessonLinkFieldsFragment;
+  change: LearnReviewChange;
+};
 
 /** The line under the card once answered: a bold lead, the words after it, and the depth now (none when it stays). */
 export function reviewChangeLineOf(

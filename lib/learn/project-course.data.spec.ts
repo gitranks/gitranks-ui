@@ -10,7 +10,7 @@ vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { loadLearnProjectCourse, loadLearnProjectOpenIssues } = await import('./course.data');
-const { LearnProjectCourseDocument, LearnProjectOpenIssuesDocument } = await import('./course.documents');
+const { LearnProjectCourseDocument, LearnProjectOpenIssuesDocument } = await import('./graphql/course.generated');
 const { djangoCourse } = await import('./__fixtures__/course');
 
 const apiError = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));

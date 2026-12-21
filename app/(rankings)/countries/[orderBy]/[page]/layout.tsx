@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { isCountrySummaryOrder } from './utils/is-country-summary-order';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { RANK_NAME } from '@/badge/badge.consts';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { CountrySummaryOrder } from '@/types/generated/graphql';
 import type { UserRankProp } from '@/types/ranking.types';
@@ -57,10 +56,5 @@ export default async function CountriesLayout({ children, params }: LayoutProps<
     return notFound();
   }
 
-  return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">{children}</Page>
-    </>
-  );
+  return <RankingsFrame>{children}</RankingsFrame>;
 }

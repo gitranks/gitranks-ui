@@ -5,8 +5,7 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../../components/repo-language-ranking';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { parsePageParam } from '@/utils/parse-page-param';
@@ -49,12 +48,9 @@ export default async function RepoLanguageRankingLayout({
   }
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <RepoRankingHeader title={repoLanguageRankingTitle(languageName)} link={REPO_LANGUAGES_LINK} />
-        {children}
-      </Page>
-    </>
+    <RankingsFrame>
+      <RepoRankingHeader title={repoLanguageRankingTitle(languageName)} link={REPO_LANGUAGES_LINK} />
+      {children}
+    </RankingsFrame>
   );
 }

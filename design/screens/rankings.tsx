@@ -3,6 +3,7 @@ import {
   GlobalRankingFrame,
   GlobalRankingScreen,
 } from '@/app/(rankings)/by/[rankingType]/components/global-ranking-view';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { CountryRankingScreen } from '@/app/(rankings)/countries/[orderBy]/[page]/components/country-ranking-screen';
 import { buildCountryRanking } from '@/app/(rankings)/countries/[orderBy]/[page]/country-ranking';
 import { LanguageRankingScreen } from '@/app/(rankings)/languages/[country]/[orderBy]/[page]/components/language-ranking-screen';
@@ -18,8 +19,6 @@ import {
 import { PackageRankingFrame, PackageRankingScreen } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { repoRankingPage } from '@/app/(rankings)/repos/__fixtures__/repo-rankings';
 import { RepoRankingTable } from '@/app/(rankings)/repos/components/repo-ranking-table';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
 import { Pagination } from '@/components/pagination/pagination';
 import {
   countries,
@@ -50,14 +49,7 @@ import { getRepoRankingPath } from '@/utils/repo-paths';
 const countryRanking = () => {
   const order = CountrySummaryOrder.Stars;
   const ranking = buildCountryRanking(order, 1, countrySummaries, previousCountries);
-  return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        {ranking && <CountryRankingScreen order={order} page={1} ranking={ranking} />}
-      </Page>
-    </>
-  );
+  return <RankingsFrame>{ranking && <CountryRankingScreen order={order} page={1} ranking={ranking} />}</RankingsFrame>;
 };
 
 const languageRanking = (scope: 'global' | 'Belgium') => () => {
@@ -73,14 +65,11 @@ const languageRanking = (scope: 'global' | 'Belgium') => () => {
     world: isGlobal ? null : worldLanguages,
   });
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        {ranking && (
-          <LanguageRankingScreen scope={scope} order={order} page={1} ranking={ranking} countries={pickerCountries} />
-        )}
-      </Page>
-    </>
+    <RankingsFrame>
+      {ranking && (
+        <LanguageRankingScreen scope={scope} order={order} page={1} ranking={ranking} countries={pickerCountries} />
+      )}
+    </RankingsFrame>
   );
 };
 
@@ -186,14 +175,11 @@ export const RANKINGS_SCREENS: Screen[] = [
         height: 1500,
         // The layout and the page, from their parts: the page reads its rows in a server component.
         render: () => (
-          <>
-            <Header section="rankings" />
-            <Page className="max-w-5xl gap-6">
-              <RepoRankingHeader title="Repository Ranking" link={REPO_LANGUAGES_LINK} />
-              <RepoRankingTable data={repoRankingPage} />
-              <Pagination prev={getRepoRankingPath(39)} next={getRepoRankingPath(41)} />
-            </Page>
-          </>
+          <RankingsFrame>
+            <RepoRankingHeader title="Repository Ranking" link={REPO_LANGUAGES_LINK} />
+            <RepoRankingTable data={repoRankingPage} />
+            <Pagination prev={getRepoRankingPath(39)} next={getRepoRankingPath(41)} />
+          </RankingsFrame>
         ),
       },
     ],

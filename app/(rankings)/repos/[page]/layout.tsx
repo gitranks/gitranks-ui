@@ -4,8 +4,7 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { parsePageParam } from '@/utils/parse-page-param';
@@ -38,12 +37,9 @@ export default async function RepoRankingLayout({ children }: LayoutProps<'/repo
   cacheLife('hours');
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <RepoRankingHeader title="Repository Ranking" link={REPO_LANGUAGES_LINK} />
-        {children}
-      </Page>
-    </>
+    <RankingsFrame>
+      <RepoRankingHeader title="Repository Ranking" link={REPO_LANGUAGES_LINK} />
+      {children}
+    </RankingsFrame>
   );
 }

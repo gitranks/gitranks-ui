@@ -6,10 +6,9 @@ import { buildPackageRankingJsonLd, buildPackageRankingQuestions } from '../seo'
 import { GoToPackageField } from './go-to-package-field';
 import { PackageRankingTable } from './package-ranking-table';
 import { type PackageRegistryTab, PackageRegistryTabs } from './package-registry-tabs';
-import { Header } from '@/components/header/header';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Link } from '@/components/link/link';
-import { Page } from '@/components/page/page';
 import { Pagination } from '@/components/pagination/pagination';
 import { Pill } from '@/components/pill/pill';
 import { QuestionsBlock } from '@/components/questions-block/questions-block';
@@ -102,34 +101,31 @@ const RankingNote: FC<{
 export const PackageRankingFrame: FC<PackageRankingFrameProps> = ({ registry, order, dates, now, children }) => {
   const tabs = registryTabsOf(registry, order);
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold">{`Package Ranking · ${PACKAGE_RANKINGS[order].label}`}</h1>
-            <Pill tone="violet" size="small">
-              Beta
-            </Pill>
-          </div>
-          {tabs.length ? <PackageRegistryTabs tabs={tabs} /> : null}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <RankingTypeSwitcher
-              beside
-              label="Rank by"
-              options={packageRankingOrdersOf(registry).map((option) => ({
-                href: packageRankingPath(option, 1, registry),
-                label: PACKAGE_RANKINGS[option].label,
-                active: option === order,
-              }))}
-            />
-            <GoToPackageField registry={registry} />
-          </div>
-          <RankingNote registry={registry} order={order} dates={dates} now={now} />
+    <RankingsFrame>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">{`Package Ranking · ${PACKAGE_RANKINGS[order].label}`}</h1>
+          <Pill tone="violet" size="small">
+            Beta
+          </Pill>
         </div>
-        {children}
-      </Page>
-    </>
+        {tabs.length ? <PackageRegistryTabs tabs={tabs} /> : null}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <RankingTypeSwitcher
+            beside
+            label="Rank by"
+            options={packageRankingOrdersOf(registry).map((option) => ({
+              href: packageRankingPath(option, 1, registry),
+              label: PACKAGE_RANKINGS[option].label,
+              active: option === order,
+            }))}
+          />
+          <GoToPackageField registry={registry} />
+        </div>
+        <RankingNote registry={registry} order={order} dates={dates} now={now} />
+      </div>
+      {children}
+    </RankingsFrame>
   );
 };
 

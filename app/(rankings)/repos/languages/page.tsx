@@ -4,9 +4,8 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 
 import { RepoLanguageCard } from './components/repo-language-card';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { PageGrid } from '@/components/grid/grid';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
 import { ALL_REPOS_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { pageMetadata } from '@/lib/seo/page-metadata';
@@ -24,16 +23,13 @@ export default async function RepoLanguagesPage() {
   const languages = await fetchRepoLanguages();
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <RepoRankingHeader title="Repositories by Language" link={ALL_REPOS_LINK} />
-        <PageGrid>
-          {languages.map((item) => (
-            <RepoLanguageCard key={item.language ?? ''} data={item} />
-          ))}
-        </PageGrid>
-      </Page>
-    </>
+    <RankingsFrame>
+      <RepoRankingHeader title="Repositories by Language" link={ALL_REPOS_LINK} />
+      <PageGrid>
+        {languages.map((item) => (
+          <RepoLanguageCard key={item.language ?? ''} data={item} />
+        ))}
+      </PageGrid>
+    </RankingsFrame>
   );
 }

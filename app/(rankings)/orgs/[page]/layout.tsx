@@ -4,9 +4,8 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { RANK_NAME } from '@/badge/badge.consts';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { parsePageParam } from '@/utils/parse-page-param';
 
@@ -37,14 +36,11 @@ export default async function RankingListLayout({ children }: LayoutProps<'/orgs
   cacheLife('hours');
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <h1 className="text-2xl font-semibold">{RANK_NAME.o}</h1>
-        </div>
-        {children}
-      </Page>
-    </>
+    <RankingsFrame>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="text-2xl font-semibold">{RANK_NAME.o}</h1>
+      </div>
+      {children}
+    </RankingsFrame>
   );
 }

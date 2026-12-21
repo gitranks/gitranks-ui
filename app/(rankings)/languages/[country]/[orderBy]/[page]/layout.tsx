@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { isLanguageSummaryOrder } from './utils/is-language-summary-order';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import { parsePageParam } from '@/utils/parse-page-param';
@@ -75,10 +74,5 @@ export default async function LanguagesSummaryLayout({
     return notFound();
   }
 
-  return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">{children}</Page>
-    </>
-  );
+  return <RankingsFrame>{children}</RankingsFrame>;
 }

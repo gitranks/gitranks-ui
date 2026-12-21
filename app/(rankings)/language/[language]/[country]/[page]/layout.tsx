@@ -5,8 +5,7 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { LanguageRankingHeader } from './components/language-ranking-header';
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
 import { pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
@@ -76,12 +75,9 @@ export default async function RankingListLayout({
     .toSorted((a, b) => a.localeCompare(b));
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <LanguageRankingHeader country={countryName} language={languageName} countryNames={countryNames} />
-        {children}
-      </Page>
-    </>
+    <RankingsFrame>
+      <LanguageRankingHeader country={countryName} language={languageName} countryNames={countryNames} />
+      {children}
+    </RankingsFrame>
   );
 }

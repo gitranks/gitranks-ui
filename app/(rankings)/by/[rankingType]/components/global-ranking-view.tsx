@@ -1,8 +1,7 @@
 import type { FC, ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { JsonLd } from '@/components/json-ld/json-ld';
-import { Page } from '@/components/page/page';
 import { Pagination } from '@/components/pagination/pagination';
 import { DeveloperRankingHeaderSection } from '@/components/ranking-header-section/ranking-header-section';
 import { RankingStats } from '@/components/ranking-stats/ranking-stats';
@@ -23,13 +22,10 @@ export const GlobalRankingFrame: FC<{ rankingType: RankingTypeClient; children: 
   rankingType,
   children,
 }) => (
-  <>
-    <Header section="rankings" />
-    <Page className="max-w-5xl gap-6">
-      <DeveloperRankingHeaderSection rankingType={rankingType} />
-      {children}
-    </Page>
-  </>
+  <RankingsFrame>
+    <DeveloperRankingHeaderSection rankingType={rankingType} />
+    {children}
+  </RankingsFrame>
 );
 
 type GlobalRankingScreenProps = {

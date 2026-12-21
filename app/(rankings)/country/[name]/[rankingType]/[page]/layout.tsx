@@ -4,8 +4,7 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { DeveloperRankingHeaderSection } from '@/components/ranking-header-section/ranking-header-section';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
@@ -66,12 +65,9 @@ export default async function RankingListLayout({
   }
 
   return (
-    <>
-      <Header section="rankings" />
-      <Page className="max-w-5xl gap-6">
-        <DeveloperRankingHeaderSection rankingType={rankingType} countryName={countryName} />
-        {children}
-      </Page>
-    </>
+    <RankingsFrame>
+      <DeveloperRankingHeaderSection rankingType={rankingType} countryName={countryName} />
+      {children}
+    </RankingsFrame>
   );
 }

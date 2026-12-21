@@ -49,7 +49,7 @@ The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-he
    - `Record<string, never>` variables: call `graphqlDirect(XDocument)` with none.
 7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A fixture that no longer fits held a shape the API does not answer: fix the fixture.
 8. Delete the `*.documents.ts` file (or the document in a `*.data.ts`) and the API types file, and remove their entries from `scripts/graphql-documents-ratchet.json`. A file on the knip or line list leaves it in the same PR when it no longer applies.
-9. Specs that mock or import the old documents file name the generated one. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. `lib/workspace/removed-fields.spec.ts` names a few files by path: when one of them converts, name another that is still on the list. It follows fragment spreads; a new spec that looks for a field must too.
+9. Specs that mock or import the old documents file name the generated one. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. A new spec that looks for a field must follow the spreads.
 10. Run `pnpm lint`, `pnpm types` and `pnpm test`. Commit the `.gql` files, the generated files and the shorter list together.
 
 When the list is empty, delete it, its spec (`scripts/check-graphql-documents.spec.ts`) and the `check:graphql` line that runs it.

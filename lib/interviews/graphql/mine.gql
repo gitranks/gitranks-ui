@@ -1,0 +1,133 @@
+# The signed-in person's own reads and writes: asked for that person alone, null when Interviews is not open to them, and
+# never kept.
+
+# Whether the person's lesson is held: learned in a plan, in a course they have not started, and not repeated.
+query LessonHeld($slug: String!) {
+  learnLessonMine(slug: $slug) {
+    held
+  }
+}
+
+# Whether the person started a course.
+query CourseStarted($slug: String!) {
+  learnCourseMine(slug: $slug) {
+    started
+  }
+}
+
+# One of the person's plans as a row.
+fragment InterviewPlanRowFields on InterviewPlanRow {
+  plan {
+    ...InterviewPlanCardFields
+  }
+  state
+  finishedAt
+  workedAt
+  here
+  justDone
+  rounds {
+    key
+    state
+  }
+  next {
+    round
+    roundName
+    item
+    itemName
+    lessons
+    lesson
+  }
+}
+
+# My interviews: the plans in progress, then the finished ones.
+query InterviewsMine {
+  interviewsMine {
+    inProgress {
+      ...InterviewPlanRowFields
+    }
+    finished {
+      ...InterviewPlanRowFields
+    }
+  }
+}
+
+# The person's plans in progress, the one worked on last first: Interviews home, a company's page, Learn home.
+query InterviewsMyHome {
+  interviewsMyHome {
+    plans {
+      ...InterviewPlanRowFields
+    }
+  }
+}
+
+# One plan for the person.
+fragment InterviewPlanMineFields on InterviewPlanMine {
+  state
+  startedAt
+  finishedAt
+  stoppedAt
+  here
+  learnedBefore
+  rounds {
+    key
+    number
+    state
+    items {
+      key
+      done
+      of
+      next
+      lessons {
+        slug
+        done
+      }
+    }
+  }
+  next {
+    round
+    item
+    lesson
+  }
+  reviewDue
+  justDone
+}
+
+# One plan for the person.
+query InterviewPlanMine($company: String!, $plan: String!) {
+  interviewPlanMine(company: $company, plan: $plan) {
+    ...InterviewPlanMineFields
+  }
+}
+
+# The connecting screen, after one part (`after`: the part's key).
+query InterviewNext($company: String!, $plan: String!, $after: String!) {
+  interviewNext(company: $company, plan: $plan, after: $after) {
+    done {
+      kind
+      name
+      lessons
+    }
+    mine {
+      ...InterviewPlanMineFields
+    }
+  }
+}
+
+# Starts a plan, or starts a stopped one again: the plan for the person, as `interviewPlanMine` answers it.
+mutation StartInterviewPlan($company: String!, $plan: String!) {
+  startInterviewPlan(company: $company, plan: $plan) {
+    ...InterviewPlanMineFields
+  }
+}
+
+# Stops a plan, with the reason the person picked or none.
+mutation StopInterviewPlan($company: String!, $plan: String!, $reason: String) {
+  stopInterviewPlan(company: $company, plan: $plan, reason: $reason) {
+    ...InterviewPlanMineFields
+  }
+}
+
+# One "This is wrong" on one fact (`fact`: its key), from a plan's page or a company's (`plan` null).
+mutation ReportInterviewFact($company: String!, $plan: String, $fact: String!, $note: String!) {
+  reportInterviewFact(company: $company, plan: $plan, fact: $fact, note: $note)
+}

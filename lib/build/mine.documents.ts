@@ -1,14 +1,7 @@
-import { BUILD_MINE, doc, WAITING_TEST } from './build.documents';
+import { doc } from './build.documents';
+import * as homeGql from './graphql/home.generated';
 import type { BuildMineList } from './types';
 
-/* My builds, and removing a build in progress. Both are the signed-in person's own. */
+export const BuildMineDocument = doc<{ buildMine: BuildMineList | null }>(homeGql.BuildMineDocument);
 
-/** The tests that wait, the builds in progress and the built ones; null signed out. */
-export const BuildMineDocument = doc<{ buildMine: BuildMineList | null }>(
-  `query BuildMine { buildMine { tests { ${WAITING_TEST} } inProgress { ${BUILD_MINE} } built { ${BUILD_MINE} } } }`,
-);
-
-/** Removes a build in progress; a built one is refused. */
-export const RemoveBuildDocument = doc<{ removeBuild: boolean | null }, { build: string }>(
-  'mutation RemoveBuild($build: String!) { removeBuild(build: $build) }',
-);
+export const RemoveBuildDocument = doc<{ removeBuild: boolean | null }, { build: string }>(homeGql.RemoveBuildDocument);

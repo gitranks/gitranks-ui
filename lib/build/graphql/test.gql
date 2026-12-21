@@ -1,0 +1,64 @@
+# A test of a build: reading it (which writes nothing), starting a run, and answering one question.
+
+fragment BuildTestRunFields on BuildTestRun {
+  run
+  questions {
+    ...BuildQuestionFields
+  }
+  answered
+}
+
+fragment BuildTestResultFields on BuildTestResult {
+  run
+  right
+  passed
+  items {
+    question {
+      ...BuildQuestionFields
+    }
+    pick
+    step {
+      ...BuildStepRefFields
+    }
+  }
+}
+
+# The person's test of a project's build: the open run, the last result, whether a run can start.
+query BuildTest($project: String!, $kind: String!, $language: String) {
+  buildTest(project: $project, kind: $kind, language: $language) {
+    kind
+    project {
+      slug
+      name
+    }
+    language
+    need
+    open {
+      ...BuildTestRunFields
+    }
+    last {
+      ...BuildTestResultFields
+    }
+    canStart
+    nextTryAt
+  }
+}
+
+# Starts a run, or answers the open one as it is.
+mutation StartBuildTest($project: String!, $kind: String!, $language: String) {
+  startBuildTest(project: $project, kind: $kind, language: $language) {
+    ...BuildTestRunFields
+  }
+}
+
+# One answer: the option's place in the run's order, or null for "I don't know". The tenth brings the result.
+mutation AnswerBuildTest($run: String!, $question: String!, $pick: Int) {
+  answerBuildTest(run: $run, question: $question, pick: $pick) {
+    run {
+      ...BuildTestRunFields
+    }
+    result {
+      ...BuildTestResultFields
+    }
+  }
+}

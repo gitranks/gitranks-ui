@@ -2,7 +2,6 @@ import { ATTEMPT_STATES, isOwnAgent, ownAgentChangesOf, type Tone, wordsOf } fro
 import type {
   ContributeAttemptDetail,
   ContributeFollowUpRound,
-  ContributePrNotes,
   ContributePrSignal,
   ContributeReplyDraft,
   ContributeReplyWaiting,
@@ -10,6 +9,7 @@ import type {
 } from './contribute.types';
 import { shortSha } from './follow-up-flow';
 import { type RepoOutReason, repoSaidNoOf } from './follow-up-format';
+import type { ContributePrNotesFieldsFragment } from './graphql/maintainer.generated';
 import { type ActionId, type HardStop, hardStopOf } from './hard-stop';
 import { firstMovesOf, type RunRead, replyMovesOf, runMovesOf, runRoundOf } from './move-cards';
 import { prCardsOf } from './move-cards-pr';
@@ -162,7 +162,7 @@ export type MovesInput = {
   shown?: ContributeAttemptDetail;
   /** The pull request's waiting replies; the model keeps those of its PR and not in a run's review. */
   replies?: ContributeReplyWaiting[];
-  prNotes?: ContributePrNotes;
+  prNotes?: ContributePrNotesFieldsFragment;
   now: Date;
   /**
    * A Learn attempt whose Lesson view the viewer has (Learn open to them): before its pull request, its moves are the

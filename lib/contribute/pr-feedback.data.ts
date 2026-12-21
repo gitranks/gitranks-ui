@@ -4,9 +4,14 @@ import { cacheLife } from 'next/cache';
 
 import { currentMaintainerToken } from '@/lib/auth/light-sign-in';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeMaintainerFactsDocument, ContributePrCardDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributeMaintainerFacts, ContributePrCard, ContributePrViewer } from '@/lib/workspace/contribute.types';
 import { type PrFeedbackErrorCode, prFeedbackErrorOf } from '@/lib/workspace/errors';
+import {
+  ContributeMaintainerFactsDocument,
+  type ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardDocument,
+  type ContributePrCardFieldsFragment,
+  type ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { PAGE_READ_TIMEOUT_MS, readPublicCard, TIMED_OUT, within } from '@/lib/workspace/pr-card.data';
 import { type PrTarget, prRefText } from '@/lib/workspace/pr-feedback';
 
@@ -17,7 +22,7 @@ export { loadPrStrip } from '@/lib/workspace/pr-card.data';
  * The maintainers page's numbers and the file's keys, as Contribute enforces them: the same for everyone, kept for
  * minutes. Null when the API does not answer in time; the page then leaves the numbers out.
  */
-export async function loadMaintainerFacts(): Promise<ContributeMaintainerFacts | null> {
+export async function loadMaintainerFacts(): Promise<ContributeMaintainerFactsFieldsFragment | null> {
   'use cache';
   cacheLife('minutes');
   try {
@@ -33,9 +38,9 @@ export async function loadMaintainerFacts(): Promise<ContributeMaintainerFacts |
 
 /** What the report page shows: the sign-in, the form for the visitor's role, or why it can't. */
 export type PrReportRead =
-  | { state: 'signed-out'; card: ContributePrCard | null }
-  | { state: 'found'; card: ContributePrCard; viewer: ContributePrViewer }
-  | { state: 'failed'; error: PrFeedbackErrorCode; card: ContributePrCard | null };
+  | { state: 'signed-out'; card: ContributePrCardFieldsFragment | null }
+  | { state: 'found'; card: ContributePrCardFieldsFragment; viewer: ContributePrViewerFieldsFragment }
+  | { state: 'failed'; error: PrFeedbackErrorCode; card: ContributePrCardFieldsFragment | null };
 
 /**
  * The PR the report page names, and the visitor's role in its repo, read with the GitHub token of the page's sign-in

@@ -1,41 +1,60 @@
 # The maintainers page, and the notes on a pull request. The GitHub token is always a variable, never part of the text.
 
+# A public repository the visitor administers or maintains, and whether it is out of Contribute.
+fragment ContributeMaintainerRepoFields on ContributeMaintainerRepo {
+  # The repository's GitHub node id: what an opt-out takes.
+  repoId
+  nameWithOwner
+  # What a GitHub token may do in a repository; the maintainers page lists only `ADMIN` and `MAINTAIN`.
+  permission
+  stars
+  isArchived
+  optedOut
+  optedOutAt
+  # Contributors a report took no more GitRanks PRs from in it, each undoable.
+  blockedContributors {
+    # Null once they deleted their Contribute data.
+    login
+    since
+    # The maintainer who did it.
+    by
+    # The report: what Undo takes.
+    feedbackId
+  }
+  # Its PRs a report stopped GitRanks work on, each undoable.
+  stoppedPrs {
+    number
+    since
+    by
+    feedbackId
+  }
+}
+
 query MaintainerRepos($token: String!) {
   maintainerRepos(token: $token) {
+    # The GitHub account the sign-in belongs to.
     login
+    # GitHub held more repositories than were read (the most-starred ones).
     truncated
+    # Most stars first.
     repos {
-      repoId
-      nameWithOwner
-      # What a GitHub token may do in a repository; the maintainers page lists only `ADMIN` and `MAINTAIN`.
-      permission
-      stars
-      isArchived
-      optedOut
-      optedOutAt
-      blockedContributors {
-        login
-        since
-        by
-        feedbackId
-      }
-      stoppedPrs {
-        number
-        since
-        by
-        feedbackId
-      }
+      ...ContributeMaintainerRepoFields
     }
   }
 }
 
+# One `.github/gitranks.yml` key as it stands for a repository the visitor maintains.
 fragment ContributeMaintainerConfigFields on ContributeMaintainerConfigValue {
   key
+  # In the file's words (allowed, 3, pro…); null when neither the file nor the page sets it.
   value
   # Who set a key's value: the repo's `.github/gitranks.yml` (which wins), or a maintainer on the page.
   source
+  # The maintainer who set it on the page; shown on "Your repos" alone.
   setBy
+  # The file's value for the key that was not read (outside its values); null when there is none.
   ignoredRaw
+  # When the file was last read (ISO); null before the first read.
   fileReadAt
 }
 
@@ -59,28 +78,13 @@ query MaintainerReposWithRules($token: String!) {
     login
     truncated
     repos {
-      repoId
-      nameWithOwner
-      permission
-      stars
-      isArchived
-      optedOut
-      optedOutAt
-      blockedContributors {
-        login
-        since
-        by
-        feedbackId
-      }
-      stoppedPrs {
-        number
-        since
-        by
-        feedbackId
-      }
+      ...ContributeMaintainerRepoFields
+      # Every `.github/gitranks.yml` key and its value here; absent from an older API.
       config {
         ...ContributeMaintainerConfigFields
       }
+      # Its rules as GitRanks follows them, with who set each on the page; null when not known, absent from an older
+      # API.
       rules {
         ...ContributeMaintainerRulesFields
       }
@@ -106,12 +110,15 @@ mutation SetContributeMaintainerConfig($token: String!, $repoId: ID!, $key: Stri
   }
 }
 
+# One repository asked to be opted out or back in, in the order asked.
 fragment ContributeOptOutResultFields on ContributeOptOutResult {
   repoId
+  # Null when the id names no repository the account can see.
   nameWithOwner
   optedOut
   optedOutAt
   # Why a repository asked to be opted out or back in was left as it was.
+  # Null when it was changed.
   reason
 }
 
@@ -127,68 +134,110 @@ mutation OptInRepos($token: String!, $repoIds: [ID!]!) {
   }
 }
 
+# A `.github/gitranks.yml` key; the page shows the `live` ones alone, and never how many there are.
+fragment ContributeConfigKeyFields on ContributeConfigKey {
+  key
+  # onOff, yesNo, allowedOff, int, tier or contact.
+  kind
+  # Its values in words.
+  values
+  meaning
+  live
+  # Settable on the page too, not only in the file.
+  page
+  min
+  max
+}
+
+# The maintainers page's numbers, as Contribute enforces them.
+fragment ContributeMaintainerFactsFields on ContributeMaintainerFacts {
+  prsPerMonth
+  monthDays
+  # Misses that take Contribute out of a repo: a pull request with no answer for `silentDays`, or closed as wrong.
+  missesMax
+  silentDays
+  # The days misses count over, and how long the repo stays out after `missesMax` of them.
+  outDays
+  attemptsPerRepo
+  # The badge's priority; null until it applies.
+  badgeBoost
+  configKeys {
+    ...ContributeConfigKeyFields
+  }
+}
+
 query ContributeMaintainerFacts {
   contributeMaintainerFacts {
-    prsPerMonth
-    monthDays
-    missesMax
-    silentDays
-    outDays
-    attemptsPerRepo
-    badgeBoost
-    configKeys {
-      key
-      kind
-      values
-      meaning
-      live
-      page
-      min
-      max
-    }
+    ...ContributeMaintainerFactsFields
   }
+}
+
+# One of our PRs, as the PR on GitHub shows it.
+fragment ContributePrCardFields on ContributePrCard {
+  # Its first attempt: what a note takes.
+  attemptId
+  repositoryId
+  nameWithOwner
+  number
+  title
+  openedAt
+  contributorLogin
+  # False: opened by the contributor's autopilot, unreviewed.
+  reviewed
+  # Who made the change, as the PR's footer says it.
+  agentPhrase
+  # The signed-in visitor is its contributor.
+  isAuthor
+  # A GitRanks Learn pull request's lesson: `slug` while its page is open to everyone, null while it is not public.
+  # Null for any other pull request.
+  learn {
+    slug
+  }
+}
+
+# The signed-in visitor in the PR's repo.
+fragment ContributePrViewerFields on ContributePrViewer {
+  # Null when GitHub could not be asked (`roleConfirmed` false).
+  login
+  # The writer's role in the PR's repo, as GitHub answered for their account.
+  role
+  # False: GitHub could not be asked, so the role is USER and nothing applies by itself.
+  roleConfirmed
+  # The repo's organization, when it may hide a maintainer's role (third-party app restrictions).
+  restrictedOrg
+  replyTo
 }
 
 query ContributePrCard($from: ID, $pr: String, $token: String) {
   contributePrCard(from: $from, pr: $pr, token: $token) {
     card {
-      attemptId
-      repositoryId
-      nameWithOwner
-      number
-      title
-      openedAt
-      contributorLogin
-      reviewed
-      agentPhrase
-      isAuthor
-      learn {
-        slug
-      }
+      ...ContributePrCardFields
     }
     viewer {
-      login
-      # The writer's role in the PR's repo, as GitHub answered for their account.
-      role
-      roleConfirmed
-      restrictedOrg
-      replyTo
+      ...ContributePrViewerFields
     }
   }
 }
 
+fragment ContributePrActionStateFields on ContributePrActionState {
+  # What a maintainer's report may do at once, each undoable.
+  kind
+  appliedAt
+  undoneAt
+}
+
+# A note sent: its number and what it applied.
 fragment ContributePrFeedbackResultFields on ContributePrFeedbackResult {
   feedbackId
   kind
   number
+  # R-0042, H-0007.
   label
+  # Appended to the visitor's earlier note on the PR.
   added
   role
   actions {
-    # What a maintainer's report may do at once, each undoable.
-    kind
-    appliedAt
-    undoneAt
+    ...ContributePrActionStateFields
   }
 }
 
@@ -227,33 +276,39 @@ mutation UndoContributePrAction($token: String!, $feedbackId: ID!, $repoId: ID!,
   ) {
     feedbackId
     actions {
-      kind
-      appliedAt
-      undoneAt
+      ...ContributePrActionStateFields
     }
   }
 }
 
+# A "this PR helped" note, as the PR's contributor sees it.
 fragment ContributePrNoteFields on ContributePrNote {
   feedbackId
   login
   role
   likes
+  # A maintainer's or collaborator's word; never a user's.
   word
   at
   hidden
 }
 
+# The maintainers' say on the viewer's PR.
+fragment ContributePrNotesFields on ContributePrNotes {
+  stopped {
+    login
+    at
+  }
+  # Newest first, hidden ones too.
+  notes {
+    ...ContributePrNoteFields
+  }
+}
+
 # The contributor's own view of the notes on their PR: read on its own, so an API without it leaves the page.
 query ContributePrNotes($attemptId: ID!) {
   contributePrNotes(attemptId: $attemptId) {
-    stopped {
-      login
-      at
-    }
-    notes {
-      ...ContributePrNoteFields
-    }
+    ...ContributePrNotesFields
   }
 }
 

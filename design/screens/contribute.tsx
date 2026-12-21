@@ -71,10 +71,12 @@ import type {
   ContributeActivity,
   ContributeFairUseNotice,
   ContributeIssuePage,
-  ContributeMaintainerFacts,
-  ContributePrCard,
   ContributeView,
 } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 import type { PrFeedbackFlow } from '@/lib/workspace/pr-feedback';
 import type { PrTimeline } from '@/lib/workspace/pr-timeline.types';
@@ -176,7 +178,11 @@ const maintainersPage = (
     shown = false,
     from = null,
     facts = maintainerFacts(),
-  }: { shown?: boolean; from?: ContributePrCard | null; facts?: ContributeMaintainerFacts } = {},
+  }: {
+    shown?: boolean;
+    from?: ContributePrCardFieldsFragment | null;
+    facts?: ContributeMaintainerFactsFieldsFragment;
+  } = {},
 ) => (
   <>
     <Header section="contribute" />

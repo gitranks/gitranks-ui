@@ -11,7 +11,10 @@ import { ScrollToHash } from '@/components/workspace/scroll-to-hash';
 import { loadMaintainerRepos } from '@/lib/contribute/maintainers.data';
 import { loadMaintainerFacts, loadPrStrip } from '@/lib/contribute/pr-feedback.data';
 import { githubIdentityClientId } from '@/lib/env';
-import type { ContributeMaintainerFacts, ContributePrCard } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { BADGE_EXAMPLE_REPO } from '@/lib/workspace/maintainer-config';
 import { orgAccessOf } from '@/lib/workspace/org-access';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
@@ -72,7 +75,7 @@ export default async function MaintainersPage({ searchParams }: PageProps<'/cont
   );
 }
 
-async function StripSlot({ card }: { card: Promise<ContributePrCard | null> }) {
+async function StripSlot({ card }: { card: Promise<ContributePrCardFieldsFragment | null> }) {
   const read = await card;
   if (!read) return null;
   // The card streams in above `#learn`: once it is in place, land on the part the address names again.
@@ -84,11 +87,11 @@ async function StripSlot({ card }: { card: Promise<ContributePrCard | null> }) {
   );
 }
 
-async function BadgeMarkdownSlot({ card }: { card: Promise<ContributePrCard | null> }) {
+async function BadgeMarkdownSlot({ card }: { card: Promise<ContributePrCardFieldsFragment | null> }) {
   return <BadgeMarkdown repo={(await card)?.nameWithOwner ?? BADGE_EXAMPLE_REPO} />;
 }
 
-async function FootSlot({ card }: { card: Promise<ContributePrCard | null> }) {
+async function FootSlot({ card }: { card: Promise<ContributePrCardFieldsFragment | null> }) {
   return <MaintainersFoot card={await card} />;
 }
 
@@ -97,7 +100,7 @@ async function MaintainerRepos({
   facts,
 }: {
   searchParams: Query;
-  facts: ContributeMaintainerFacts | null;
+  facts: ContributeMaintainerFactsFieldsFragment | null;
 }) {
   const from = attemptIdOf((await searchParams).from);
   return (

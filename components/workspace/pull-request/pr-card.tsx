@@ -1,10 +1,10 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { ContributePrCard } from '@/lib/workspace/contribute.types';
+import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { prCardFacts, prUrlOf } from '@/lib/workspace/pr-feedback';
 
 /** The PR a note is about, as GitHub shows it: its title, `owner/repo#n`, who opened it and how. */
-export function PrCardFacts({ card, className }: { card: ContributePrCard; className?: string }) {
+export function PrCardFacts({ card, className }: { card: ContributePrCardFieldsFragment; className?: string }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <span className="text-base font-semibold text-balance break-words">
@@ -28,7 +28,7 @@ export function PrCardFacts({ card, className }: { card: ContributePrCard; class
 }
 
 /** The PR card on the report pages. */
-export function PrCard({ card }: { card: ContributePrCard }) {
+export function PrCard({ card }: { card: ContributePrCardFieldsFragment }) {
   return (
     <Card data-pr-card={card.attemptId} className="gap-0 py-4">
       <CardContent className="flex flex-col gap-1 px-4 sm:px-6">

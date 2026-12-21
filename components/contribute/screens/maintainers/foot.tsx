@@ -8,14 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { PrCardFacts } from '@/components/workspace/pull-request/pr-card';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import type { ContributePrCard } from '@/lib/workspace/contribute.types';
+import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { prUrlOf, reportPathOf } from '@/lib/workspace/pr-feedback';
 
 /** The page's foot: the question about the pull request the visitor came from, or the note alone. */
 export const FOOT_ID = 'feedback';
 
 /** The two notes on a PR, each its own form on the report page: the strip's buttons and the foot's answers. */
-function feedbackLinksOf(card: ContributePrCard) {
+function feedbackLinksOf(card: ContributePrCardFieldsFragment) {
   return {
     helped: reportPathOf({ from: card.attemptId }, 'helped'),
     notHelped: reportPathOf({ from: card.attemptId }),
@@ -26,7 +26,13 @@ function feedbackLinksOf(card: ContributePrCard) {
  * The PR a footer link came from, with the two notes on it. A Learn PR has one more line: the author answered
  * questions before sending it, their answers on its public page when it has one, and the part about Learn.
  */
-export function PrStrip({ card, timelinePath = null }: { card: ContributePrCard; timelinePath?: string | null }) {
+export function PrStrip({
+  card,
+  timelinePath = null,
+}: {
+  card: ContributePrCardFieldsFragment;
+  timelinePath?: string | null;
+}) {
   const links = feedbackLinksOf(card);
   return (
     <Card
@@ -92,7 +98,7 @@ function MailLink() {
  * The page's end: one question about the PR a footer link came from, its two answers opening the same two forms as the
  * strip's buttons, and where to write. With no PR there is nothing to ask, and only the note is left.
  */
-export function MaintainersFoot({ card }: { card: ContributePrCard | null }) {
+export function MaintainersFoot({ card }: { card: ContributePrCardFieldsFragment | null }) {
   if (!card) {
     return (
       <section

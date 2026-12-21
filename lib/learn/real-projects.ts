@@ -1,5 +1,5 @@
 import { LEARN_MY_WALKTHROUGHS_MINE_PATH } from './mine-paths';
-import { myWalkthroughsOf } from './my-progress-fixes';
+import type { MyWalkthroughRow } from './my-progress-fixes';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /*
@@ -109,9 +109,8 @@ export async function readPassedFixes(): Promise<ReadonlySet<string> | null> {
   try {
     const res = await fetch(LEARN_MY_WALKTHROUGHS_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;
-    const { walkthroughs } = (await res.json()) as { walkthroughs?: unknown };
-    const rows = myWalkthroughsOf(walkthroughs);
-    return rows ? new Set(rows.map(fixKeyOf)) : null;
+    const { walkthroughs } = (await res.json()) as { walkthroughs: MyWalkthroughRow[] | null };
+    return walkthroughs ? new Set(walkthroughs.map(fixKeyOf)) : null;
   } catch {
     return null;
   }

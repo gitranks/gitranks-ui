@@ -7,8 +7,8 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { saveLearnEmailSettingsAction } = await import('./settings.actions');
 const { loadLearnEmailSettings, loadLearnSetupForSettings } = await import('./settings.data');
-const { LearnEmailSettingsDocument, SaveLearnEmailSettingsDocument } = await import('./settings.documents');
-const { LearnSetupOfMineDocument } = await import('./setup.documents');
+const { LearnEmailSettingsDocument, SaveLearnEmailSettingsDocument } = await import('./graphql/settings.generated');
+const { LearnSetupOfMineDocument } = await import('./graphql/setup.generated');
 const { learnEmail } = await import('./__fixtures__/settings');
 const { setupSaved } = await import('./__fixtures__/setup');
 
@@ -49,10 +49,10 @@ describe("the save of Learn's email settings", () => {
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 
-  it('answers no data when Learn is not open, and a failure for an answer out of shape', async () => {
+  it('answers no data when Learn is not open, and a failure for a zone it does not know', async () => {
     graphqlDirect.mockResolvedValueOnce({ saveLearnEmailSettings: null });
     expect(await saveLearnEmailSettingsAction({ lessonsToRepeat: true })).toEqual({ ok: true, data: null });
-    graphqlDirect.mockResolvedValueOnce({ saveLearnEmailSettings: { lessonsToRepeat: 'yes' } });
+    graphqlDirect.mockResolvedValueOnce({ saveLearnEmailSettings: { ...learnEmail.on, timeZone: 'Mars/Olympus' } });
     expect(await saveLearnEmailSettingsAction({ lessonsToRepeat: true })).toEqual({ ok: false, error: 'FAILED' });
   });
 
@@ -75,7 +75,7 @@ describe("Settings' reads of Learn's rows", () => {
     );
     graphqlDirect.mockResolvedValueOnce({ learnEmailSettings: null });
     expect(await loadLearnEmailSettings('octocat')).toBeNull();
-    graphqlDirect.mockResolvedValueOnce({ learnEmailSettings: { lessonsToRepeat: true } });
+    graphqlDirect.mockResolvedValueOnce({ learnEmailSettings: { ...learnEmail.on, timeZone: 'Mars/Olympus' } });
     expect(await loadLearnEmailSettings('octocat')).toBeUndefined();
     graphqlDirect.mockRejectedValueOnce(new Error('down'));
     expect(await loadLearnEmailSettings('octocat')).toBeUndefined();

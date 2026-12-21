@@ -1,8 +1,8 @@
 'use server';
 
+import { type LearnEmailSettingsFieldsFragment, SaveLearnEmailSettingsDocument } from './graphql/settings.generated';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
-import { type LearnEmailSettings, learnEmailSettingsInputOf, learnEmailSettingsOf } from './settings';
-import { SaveLearnEmailSettingsDocument } from './settings.documents';
+import { learnEmailSettingsInputOf, learnEmailSettingsOf } from './settings';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -14,7 +14,7 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  */
 export async function saveLearnEmailSettingsAction(
   input: unknown,
-): Promise<LearnActionResult<LearnEmailSettings | null>> {
+): Promise<LearnActionResult<LearnEmailSettingsFieldsFragment | null>> {
   const settings = learnEmailSettingsInputOf(input);
   if (!settings) return invalidAnswer();
   const githubLogin = await viewerLogin();

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, current } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
@@ -47,7 +47,19 @@ const { barTwoTests, homeBuilder, mineFull, projectMineTwo, startFresh, stepMine
 const { endTestOpen, testRun } = await import('@/lib/build/__fixtures__/test');
 const { keyValueDatabaseStepNine } = await import('@/lib/build/__fixtures__/doors');
 const { keyValueDatabaseCard, webServerCard } = await import('@/lib/build/__fixtures__/projects');
-const { webServerBuilt } = await import('@/lib/build/__fixtures__/builds');
+const {
+  apiMineOf,
+  buildBuilt,
+  buildGoldEarned,
+  buildGoldOpen,
+  buildInPart,
+  buildInProgress,
+  buildTestLeft,
+  keyValueDatabaseEndTest,
+  webServerBuilt,
+  webServerGoldTest,
+} = await import('@/lib/build/__fixtures__/builds');
+const { readBuildMine } = await import('@/components/build/mine/mine-live');
 
 const URL_BASE = 'https://gitranks.com';
 const signedIn = () => {
@@ -285,5 +297,27 @@ describe('the doors into Build', () => {
     expect(await (await get('course=Not%20a%20slug')).json()).toEqual({ doors: null });
     expect(await (await get('')).json()).toEqual({ doors: null });
     expect(graphqlDirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("a route's answer in the browser's reader", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps every build of my builds, in each state, and the tests that wait', async () => {
+    const list = {
+      tests: [keyValueDatabaseEndTest, webServerGoldTest],
+      inProgress: [buildInProgress, buildTestLeft, buildInPart],
+      built: [buildBuilt, buildGoldOpen, buildGoldEarned],
+    };
+    signedIn();
+    graphqlDirect.mockReset().mockResolvedValue({
+      buildMine: { tests: list.tests, inProgress: list.inProgress.map(apiMineOf), built: list.built.map(apiMineOf) },
+    });
+    const { GET } = await route('./mine/route');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => GET?.(new NextRequest(`${URL_BASE}/api/me/build/mine`))),
+    );
+    expect(await readBuildMine()).toMatchObject(list);
   });
 });

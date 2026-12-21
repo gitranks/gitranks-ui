@@ -1,3 +1,4 @@
+import type { LearnSetupFieldsFragment } from './graphql/setup.generated';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /*
@@ -26,21 +27,8 @@ export const SETUP_LEVELS: { level: SetupLevel; label: string }[] = [
 
 const isSetupLevel = (value: unknown): value is SetupLevel => value === 1 || value === 2 || value === 3;
 
-/** None yet, our guess running, our guess waiting for the person, the person's own. */
-export type LearnSetupState = 'NONE' | 'WORKING' | 'GUESSED' | 'SAVED';
-const SETUP_STATES: readonly LearnSetupState[] = ['NONE', 'WORKING', 'GUESSED', 'SAVED'];
-
 /** The three fields, by the names the API gives them in `guessed`. */
 export type SetupField = 'mainLanguage' | 'otherLanguages' | 'level';
-
-/** The setup as the API answers it: its state, the three fields, and which of them are still our guess. */
-export type LearnSetupRead = {
-  state: LearnSetupState;
-  mainLanguage: string | null;
-  otherLanguages: string[];
-  level: number | null;
-  guessed: string[];
-};
 
 /** The three fields as the page holds them: only Learn's seven languages, and a level of the three. */
 export type SetupValues = {
@@ -49,24 +37,10 @@ export type SetupValues = {
   level: SetupLevel | null;
 };
 
-const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-
-/** The API's answer when it has the setup's shape; null for anything else. */
-export function setupReadOf(value: unknown): LearnSetupRead | null {
-  if (!value || typeof value !== 'object') return null;
-  const raw = value as Record<string, unknown>;
-  if (!SETUP_STATES.includes(raw.state as LearnSetupState)) return null;
-  return {
-    state: raw.state as LearnSetupState,
-    mainLanguage: typeof raw.mainLanguage === 'string' ? raw.mainLanguage : null,
-    otherLanguages: arrayOf(raw.otherLanguages).filter((item): item is string => typeof item === 'string'),
-    level: typeof raw.level === 'number' ? raw.level : null,
-    guessed: arrayOf(raw.guessed).filter((item): item is string => typeof item === 'string'),
-  };
-}
-
 /** A read's fields as the page shows them: a language not of the seven dropped, the main one never among the others. */
-export function valuesOfRead(read: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'>): SetupValues {
+export function valuesOfRead(
+  read: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'>,
+): SetupValues {
   const mainLanguage = isSetupLanguage(read.mainLanguage) ? read.mainLanguage : null;
   const otherLanguages = SETUP_LANGUAGES.filter(
     (language) => language !== mainLanguage && read.otherLanguages.includes(language),
@@ -139,7 +113,7 @@ const FOR_NOW_LANGUAGE: SetupLanguage = 'python';
  * are filled; a field they chose stays as they chose it. With no language found, the main language is the one they
  * switched an example to (`examplePick`), else Python for now.
  */
-export function setupFormAfter(form: SetupForm, read: LearnSetupRead, examplePick: string | null): SetupForm {
+export function setupFormAfter(form: SetupForm, read: LearnSetupFieldsFragment, examplePick: string | null): SetupForm {
   if (read.state === 'NONE' || read.state === 'WORKING') {
     return { ...form, source: form.source === 'pending' ? 'waiting' : form.source };
   }

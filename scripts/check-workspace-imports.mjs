@@ -93,7 +93,6 @@ export const ALLOWED = [
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/contribute/work-summary',
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/settings',
   'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/settings.data',
-  'app/(workspace)/my/settings/components/settings-view.tsx -> lib/learn/setup',
 ];
 
 /** Build's routes: its two groups, its start flow inside the flow frame, and its personal API routes. */

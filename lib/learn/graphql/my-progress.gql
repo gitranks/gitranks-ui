@@ -2,6 +2,8 @@
 # real fixes, each apart from those two: an API that does not know one yet fails that read alone, and the page draws
 # without it.
 
+# One day with something done, by the person's local date. `learned` and `repeated` hold the lessons a page still shows;
+# `lessons` counts the others too.
 fragment LearnDayFields on LearnDay {
   day
   lessons
@@ -14,74 +16,94 @@ fragment LearnDayFields on LearnDay {
   }
 }
 
-# My progress: lessons by depth, the days of the last 26 weeks, every day counted, the courses started.
-query LearnMyProgress {
-  learnMyProgress {
+# My progress: lessons by depth (`learned` counts every depth; `known`, the lessons marked and not learned), the days of
+# the last 26 weeks, oldest first, every day with something done ever (`activeDays`), the courses started.
+fragment LearnMyProgressFields on LearnMyProgress {
+  learned
+  practised
+  mastered
+  known
+  days {
+    ...LearnDayFields
+  }
+  activeDays
+  courses {
+    course {
+      slug
+      name
+      kind
+      covers
+      languages
+      lessons
+      numbers {
+        learners
+        goodShare
+      }
+    }
     learned
     practised
     mastered
     known
-    days {
-      ...LearnDayFields
+    due
+    next {
+      ...LearnLessonLinkFields
     }
-    activeDays
-    courses {
-      course {
-        slug
-        name
-        kind
-        covers
-        languages
-        lessons
-        numbers {
-          learners
-          goodShare
-        }
-      }
-      learned
-      practised
-      mastered
-      known
-      due
-      next {
-        ...LearnLessonLinkFields
-      }
-      finishedAt
-    }
+    finishedAt
+  }
+}
+
+query LearnMyProgress {
+  learnMyProgress {
+    ...LearnMyProgressFields
   }
 }
 
 # A page of History: the days with something done before `before` (a local date), newest first.
+fragment LearnHistoryFields on LearnHistory {
+  days {
+    ...LearnDayFields
+  }
+  more
+}
+
 query LearnHistory($before: String) {
   learnHistory(before: $before) {
-    days {
-      ...LearnDayFields
-    }
-    more
+    ...LearnHistoryFields
   }
+}
+
+# One of the person's fixes merged on a day.
+fragment LearnDayFixFields on LearnFixRow {
+  repo
+  issueNumber
+  number
+  title
+  lesson {
+    ...IssueLessonFields
+  }
+}
+
+# A walkthrough passed on a day: of another person's fix, or of the person's own (`mine`). `number`, the pull request's,
+# is null for their own fix before it is sent.
+fragment LearnDayWalkthroughFields on LearnDayWalkthrough {
+  repo
+  issueNumber
+  number
+  title
+  fixer
+  lesson {
+    ...IssueLessonFields
+  }
+  mine
 }
 
 fragment LearnDayFixesFields on LearnDay {
   day
   fixesMerged {
-    repo
-    issueNumber
-    number
-    title
-    lesson {
-      ...IssueLessonFields
-    }
+    ...LearnDayFixFields
   }
   walkthroughs {
-    repo
-    issueNumber
-    number
-    title
-    fixer
-    lesson {
-      ...IssueLessonFields
-    }
-    mine
+    ...LearnDayWalkthroughFields
   }
 }
 
@@ -103,37 +125,48 @@ query LearnHistoryFixes($before: String) {
   }
 }
 
+# A fix of the person's: its pull request's `number` and `state`, both null before it is sent; the lesson it confirmed
+# (before it is sent, the one its issue is linked to); whether it made its lesson Mastered; how many other people passed
+# its walkthrough; and when it was opened, merged or closed.
+fragment LearnMyFixRowFields on LearnMyFix {
+  repo
+  issueNumber
+  number
+  title
+  state
+  lesson {
+    ...IssueLessonFields
+  }
+  mastered
+  readers
+  at
+}
+
 # "Your fixes": every fix of the person's made with Learn, newest first.
 query LearnMyFixes {
   learnMyFixes {
-    repo
-    issueNumber
-    number
-    title
-    state
-    lesson {
-      ...IssueLessonFields
-    }
-    mastered
-    readers
-    at
+    ...LearnMyFixRowFields
   }
 }
 
 # "Walkthroughs": the walkthroughs of other people's fixes the person passed.
+fragment LearnMyWalkthroughFields on LearnMyWalkthrough {
+  fix {
+    repo
+    issueNumber
+    number
+    title
+    fixer
+    lesson {
+      ...IssueLessonFields
+    }
+  }
+  passedAt
+}
+
 query LearnMyWalkthroughs {
   learnMyWalkthroughs {
-    fix {
-      repo
-      issueNumber
-      number
-      title
-      fixer
-      lesson {
-        ...IssueLessonFields
-      }
-    }
-    passedAt
+    ...LearnMyWalkthroughFields
   }
 }
 

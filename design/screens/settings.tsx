@@ -12,8 +12,9 @@ import { SettingsGroup, SettingsList } from '@/components/workspace/settings-row
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
 import { BOARD_ZONES, learnEmail, learnIssuesEmail, learnLessonIssuesEmail } from '@/lib/learn/__fixtures__/settings';
 import { setupGuessed, setupSaved, setupWorking } from '@/lib/learn/__fixtures__/setup';
+import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
 import type { LearnBarState } from '@/lib/learn/learn-bar';
-import { type LearnEmailSettings, zoneChoicesOf } from '@/lib/learn/settings';
+import { zoneChoicesOf } from '@/lib/learn/settings';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import { contributor, email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
@@ -69,7 +70,7 @@ function Case({ title, children }: { title: string; children: ReactNode }) {
 
 /** The Email group with Learn's rows: "Lessons to repeat" first from Learn, the time zone last. */
 const emailGroup = (
-  settings: LearnEmailSettings,
+  settings: LearnEmailSettingsFieldsFragment,
   contribute: ContributeEmailSettingsFieldsFragment = LISBON,
   savedZone?: string | null,
 ) => (

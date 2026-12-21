@@ -11,13 +11,13 @@ import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-key
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { keptAnswerFor, readKeptAnswer } from '@/lib/learn/kept-answer';
 import type { LearnActionResult } from '@/lib/learn/learn-action';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_SETUP_MINE_PATH } from '@/lib/learn/mine-paths';
 import { lessonSlugOfBack, onboardingLineOf, onboardingSaveOf, onboardingTicksOf } from '@/lib/learn/onboarding';
 import {
-  type LearnSetupRead,
   missingOf,
   pendingSetupForm,
   type SetupForm,
@@ -28,7 +28,6 @@ import {
   setupFormPick,
   setupFormUnread,
   setupInputOfForm,
-  setupReadOf,
 } from '@/lib/learn/setup';
 import { saveLearnSetupAction, startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
 import { readPicked } from '@/lib/learn/use-example-language';
@@ -42,13 +41,16 @@ export const SETUP_POLLS = 15;
  * The person's setup from its route: `'signed-out'` when the session is gone or needs a new sign-in; null when there is
  * none (Learn not open to them), and on any failure.
  */
-export async function readSetup(): Promise<LearnSetupRead | 'signed-out' | null> {
+export async function readSetup(): Promise<LearnSetupFieldsFragment | 'signed-out' | null> {
   try {
     const res = await fetch(LEARN_SETUP_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;
-    const { setup, signedOut } = (await res.json()) as { setup?: unknown; signedOut?: boolean };
-    if (signedOut === true) return 'signed-out';
-    return setupReadOf(setup);
+    const { setup, signedOut } = (await res.json()) as {
+      setup: LearnSetupFieldsFragment | null;
+      signedOut: boolean;
+    };
+    if (signedOut) return 'signed-out';
+    return setup;
   } catch {
     return null;
   }
@@ -182,7 +184,7 @@ export function SetupLive({
     async (input: SetupInput) => {
       setSaving(true);
       setNotice(null);
-      const result: LearnActionResult<LearnSetupRead | null> = await saveLearnSetupAction(input, {
+      const result: LearnActionResult<LearnSetupFieldsFragment | null> = await saveLearnSetupAction(input, {
         onboarding,
       }).catch(() => ({ ok: false as const, error: 'FAILED' as const }));
       if (!result.ok || !result.data) {

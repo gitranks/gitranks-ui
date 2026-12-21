@@ -20,7 +20,9 @@ vi.mock('server-only', () => ({}));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 const { myProgress, myProgressWithFixes } = await import('@/lib/learn/__fixtures__/my-progress');
-const { LearnMyProgressDocument, LearnMyProgressFixesDocument } = await import('@/lib/learn/my-progress.documents');
+const { LearnMyProgressDocument, LearnMyProgressFixesDocument } = await import(
+  '@/lib/learn/graphql/my-progress.generated'
+);
 
 const get = () => GET(new NextRequest('https://gitranks.com/api/me/learn/progress'));
 const signIn = (error?: string) => {
@@ -126,12 +128,10 @@ describe("My progress's route", () => {
     expect(await (await get()).json()).toEqual({ progress: myProgress, today: null, signedOut: false });
   });
 
-  it('answers none when Learn is not open to them, the answer is odd or the API fails', async () => {
+  it('answers none when Learn is not open to them or the API fails', async () => {
     signIn();
     for (const progress of [
       async () => ({ learnMyProgress: null }),
-      async () => ({ learnMyProgress: { ...myProgress, days: null } }),
-      async () => ({ learnMyProgress: { ...myProgress, learned: '105' } }),
       async () => {
         throw new Error('down');
       },

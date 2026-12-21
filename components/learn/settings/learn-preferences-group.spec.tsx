@@ -10,7 +10,7 @@ const { LearnPreferencesGroup } = await import('./learn-preferences-group');
 const { LEARN_SETUP_SETTLED_EVENT } = await import('@/lib/learn/learn-bar');
 const { setupGuessed, setupNone, setupWorking } = await import('@/lib/learn/__fixtures__/setup');
 
-import type { LearnSetupRead } from '@/lib/learn/setup';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -35,7 +35,7 @@ describe('"Languages and level" while our guess runs', () => {
     ['none yet', null],
     ['none yet, as the API says it', setupNone],
   ])('reads the page again when the bar finds the guess in: %s', (_state, setup) => {
-    act(() => root.render(<LearnPreferencesGroup setup={setup as LearnSetupRead | null} />));
+    act(() => root.render(<LearnPreferencesGroup setup={setup as LearnSetupFieldsFragment | null} />));
     expect(refresh).not.toHaveBeenCalled();
     settle();
     expect(refresh).toHaveBeenCalledTimes(1);

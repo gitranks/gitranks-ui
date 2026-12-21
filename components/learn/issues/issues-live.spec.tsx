@@ -112,7 +112,7 @@ describe('Issues in the browser', () => {
   });
 
   it("marks the fixes a person passed on a lesson's own view, after reading their five and their walkthroughs", async () => {
-    const passedRow = { fix: { ...learnFixes.rows[0], lesson: null }, passedAt: '2026-11-18T11:00:00Z' };
+    const passedRow = { ...learnFixes.rows[0], lesson: null, passedAt: '2026-11-18T11:00:00Z' };
     fetchMock.mockImplementation((url: string) =>
       url.endsWith('/walkthroughs')
         ? answer({ walkthroughs: [passedRow] })

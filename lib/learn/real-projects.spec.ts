@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { MyWalkthroughRow } from './my-progress-fixes';
 import {
   fixesCountLineOf,
   fixKeyOf,
@@ -106,8 +107,13 @@ describe("a fix's row", () => {
 });
 
 describe('the walkthroughs the person passed', () => {
-  const row = (number: number) => ({
-    fix: { repo: 'acme/widgets', issueNumber: 31, number, title: 'Use a set', fixer: 'hubot', lesson: null },
+  const row = (number: number): MyWalkthroughRow => ({
+    repo: 'acme/widgets',
+    issueNumber: 31,
+    number,
+    title: 'Use a set',
+    fixer: 'hubot',
+    lesson: null,
     passedAt: '2026-11-18T11:00:00Z',
   });
   const answer = (status: number, body: unknown) =>
@@ -116,7 +122,7 @@ describe('the walkthroughs the person passed', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('reads them from the signed-in route, never kept, as the keys the marks match', async () => {
-    const fetch = answer(200, { walkthroughs: [row(36), row(40), {}] });
+    const fetch = answer(200, { walkthroughs: [row(36), row(40)] });
     expect(await readPassedFixes()).toEqual(new Set(['acme/widgets#36', 'acme/widgets#40']));
     expect(fetch).toHaveBeenCalledWith('/api/me/learn/progress/walkthroughs', { cache: 'no-store' });
   });

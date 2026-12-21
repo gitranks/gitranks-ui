@@ -3,7 +3,13 @@ import type { Route } from 'next';
 import { countWords } from './course';
 import type { LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
 import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
-import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
+import type {
+  LearnDayFieldsFragment,
+  LearnDayFixFieldsFragment,
+  LearnDayWalkthroughFieldsFragment,
+  LearnHistoryFieldsFragment,
+  LearnMyProgressFieldsFragment,
+} from './graphql/my-progress.generated';
 import { LEARN_PROGRESS_PATH } from './paths';
 import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
 
@@ -13,36 +19,23 @@ import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
  * specs agree. The fixes' own rules are in `my-progress-fixes.ts`.
  */
 
+/** What a day of My progress gains from real fixes: the fixes merged, and the walkthroughs passed. */
+export type LearnDayFixes = {
+  fixesMerged: LearnDayFixFieldsFragment[];
+  walkthroughs: LearnDayWalkthroughFieldsFragment[];
+};
+
 /**
  * One day with something done: how many lessons were learned and reviews answered, and links to them; the person's
  * fixes merged and the walkthroughs passed that day when their read answered (`my-progress-fixes.ts`).
  */
-export type LearnDay = {
-  /** The person's local date, `2026-11-20`. */
-  day: string;
-  lessons: number;
-  reviews: number;
-  /** The lessons learned that day that a page still shows; `lessons` counts the others too. */
-  learned: LearnLessonLinkFieldsFragment[];
-  /** The lessons repeated in a review that day that a page still shows. */
-  repeated: LearnLessonLinkFieldsFragment[];
-} & Partial<LearnDayFixes>;
+export type LearnDay = LearnDayFieldsFragment & Partial<LearnDayFixes>;
 
-/** My progress as the API answers it. `learned` counts every depth; `known`, the lessons marked and not learned. */
-export type LearnMyProgress = {
-  learned: number;
-  practised: number;
-  mastered: number;
-  known: number;
-  /** The days with something done in the last 26 weeks, oldest first. */
-  days: LearnDay[];
-  /** Every day with something done, ever. */
-  activeDays: number;
-  courses: LearnCourseMineCardFieldsFragment[];
-};
+/** My progress as the page draws it. */
+export type LearnMyProgress = Omit<LearnMyProgressFieldsFragment, 'days'> & { days: LearnDay[] };
 
 /** A page of History: twenty days at most, newest first, and whether earlier ones wait. */
-export type LearnHistory = { days: LearnDay[]; more: boolean };
+export type LearnHistory = Omit<LearnHistoryFieldsFragment, 'days'> & { days: LearnDay[] };
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The address                                                                                                        */
@@ -375,8 +368,8 @@ export type HistoryEntry =
       words: string;
       links: LearnLessonLinkFieldsFragment[];
     }
-  | { kind: 'fix'; key: string; label: string; fix: LearnDayFix }
-  | { kind: 'walkthrough'; key: string; label: string; walkthrough: LearnDayWalkthrough };
+  | { kind: 'fix'; key: string; label: string; fix: LearnDayFixFieldsFragment }
+  | { kind: 'walkthrough'; key: string; label: string; walkthrough: LearnDayWalkthroughFieldsFragment };
 
 /**
  * A day's lines: the fixes merged first, then the walkthroughs passed, the review and the lessons learned, as the

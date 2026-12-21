@@ -1,5 +1,7 @@
 # Set up Learn, each the signed-in person's own: the setup, starting our guess, and a save.
 
+# `state`: none yet, our guess running, our guess waiting for the person, the person's own. `guessed` names the fields
+# that are still our guess.
 fragment LearnSetupFields on LearnSetup {
   state
   mainLanguage

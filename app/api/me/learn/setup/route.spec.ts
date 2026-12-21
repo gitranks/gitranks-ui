@@ -57,8 +57,6 @@ describe("Set up Learn's route", () => {
 
     graphqlDirect.mockResolvedValueOnce({ learnSetupOfMine: null });
     expect(await (await get()).json()).toEqual({ setup: null, signedOut: false });
-    graphqlDirect.mockResolvedValueOnce({ learnSetupOfMine: { state: 'ODD' } });
-    expect(await (await get()).json()).toEqual({ setup: null, signedOut: false });
     graphqlDirect.mockRejectedValueOnce(new Error('down'));
     expect(await (await get()).json()).toEqual({ setup: null, signedOut: false });
   });

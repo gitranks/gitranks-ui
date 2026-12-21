@@ -51,21 +51,12 @@ const kubernetes = kubernetesCourse.project ?? null;
 
 describe("a project course's project", () => {
   it('reads the project the API sends, and nothing for a course without one', () => {
-    expect(learnCourseProjectOf({ ...django })).toEqual(django);
-    expect(learnCourseProjectOf({ name: 'Kubernetes', repo: null, org: 'kubernetes' })).toEqual({
-      name: 'Kubernetes',
-      repo: null,
-      org: 'kubernetes',
-      language: '',
-      githubUrl: 'https://github.com/kubernetes',
-      onGitranks: false,
-      covers: [],
-      checkedAt: '',
-    });
+    expect(learnCourseProjectOf(django)).toEqual(django);
+    expect(learnCourseProjectOf(kubernetes)).toEqual(kubernetes);
     // A repository's course names no organisation, even when the API sends one.
-    expect(learnCourseProjectOf({ name: 'Django', repo: 'django/django', org: 'django' })?.org).toBeNull();
-    for (const value of [null, undefined, 'django', [], {}, { name: 'Django' }, { repo: 'django/django' }]) {
-      expect(learnCourseProjectOf(value), JSON.stringify(value)).toBeNull();
+    expect(learnCourseProjectOf({ ...django!, org: 'django' })?.org).toBeNull();
+    for (const project of [null, undefined, { ...django!, repo: null }, { ...kubernetes!, org: undefined }]) {
+      expect(learnCourseProjectOf(project)).toBeNull();
     }
   });
 

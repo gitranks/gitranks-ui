@@ -15,7 +15,6 @@ import {
   setupInputOfForm,
   setupIntroOf,
   setupPillOf,
-  setupReadOf,
   valuesOfRead,
 } from './setup';
 
@@ -24,16 +23,6 @@ const pills = (form: SetupForm) => FIELDS.map((field) => setupPillOf(form, field
 const formOf = (index: number) => setupForms[index].form;
 
 describe('Set up Learn: what the API answers', () => {
-  it('reads a setup of the shape it has, and nothing else', () => {
-    expect(setupReadOf(setupGuessed)).toEqual(setupGuessed);
-    expect(setupReadOf({ state: 'NOPE' })).toBeNull();
-    expect(setupReadOf(null)).toBeNull();
-    expect(setupReadOf('GUESSED')).toBeNull();
-    expect(
-      setupReadOf({ state: 'GUESSED', mainLanguage: 3, otherLanguages: ['go', 4], level: '2', guessed: 'x' }),
-    ).toEqual({ state: 'GUESSED', mainLanguage: null, otherLanguages: ['go'], level: null, guessed: [] });
-  });
-
   it('shows only the seven languages, never the main one among the others, six at most, and a level of the three', () => {
     expect(
       valuesOfRead({ mainLanguage: 'go', otherLanguages: ['go', 'typescript', 'ruby', 'python'], level: 3 }),

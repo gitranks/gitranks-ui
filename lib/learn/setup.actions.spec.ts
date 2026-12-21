@@ -6,7 +6,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { saveLearnSetupAction, startLearnSetupGuessAction } = await import('./setup.actions');
-const { SaveLearnSetupDocument, StartLearnSetupGuessDocument } = await import('./setup.documents');
+const { SaveLearnSetupDocument, StartLearnSetupGuessDocument } = await import('./graphql/setup.generated');
 const { setupSaved } = await import('./__fixtures__/setup');
 
 const input = { mainLanguage: 'rust', otherLanguages: ['python', 'go'], level: 2 };

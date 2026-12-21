@@ -1,5 +1,7 @@
 # Learn's email settings, the signed-in person's own: the read and the save. Null when Learn is not open to them.
 
+# The zone is New York when the person has none. `timeZoneBy`: the device's zone, saved on each visit, or the person's
+# own, kept.
 fragment LearnEmailSettingsFields on LearnEmailSettings {
   lessonsToRepeat
   timeZone
@@ -20,12 +22,16 @@ mutation SaveLearnEmailSettings($settings: LearnEmailSettingsInput!) {
   }
 }
 
+fragment LearnIssuesEmailSettingsFields on LearnEmailSettings {
+  newIssues
+  newIssuesCover
+}
+
 # "A new issue for you" on or off, and the list it covers: an operation of its own beside the read above, so an API
 # that does not know it yet fails it alone and Settings draws its other rows.
 query LearnIssuesEmailSettings {
   learnEmailSettings {
-    newIssues
-    newIssuesCover
+    ...LearnIssuesEmailSettingsFields
   }
 }
 
@@ -33,7 +39,6 @@ query LearnIssuesEmailSettings {
 # not know it yet fails it alone and Settings leaves only its row out.
 query LearnLessonIssuesEmailSettings {
   learnEmailSettings {
-    lessonIssues
-    lessonIssuesAsked
+    ...LearnLessonIssuesEmailFields
   }
 }

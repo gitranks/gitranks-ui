@@ -1,19 +1,18 @@
 import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course';
 import { COURSE_KIND_LABELS, countWords, lessonsWords, shortListOf } from './course';
 import { reviewMinutesWords, toRepeatWords } from './course-boxes';
-import { courseSectionsOf } from './courses-sections';
-import type { LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
+import { courseSectionsOf, isProjectCourse } from './courses-sections';
+import type { LearnCourseCardFieldsFragment, LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
+import type { LearnHomeFieldsFragment, LearnSuggestedCourseFieldsFragment } from './graphql/home.generated';
 import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
+import type { LearnSetupFieldsFragment } from './graphql/setup.generated';
 import { addLearnDays, learnTodayIn, shortDayWords } from './my-progress';
 import { learnCourseProjectOf } from './project-course';
-import { type LearnSetupRead, SETUP_LEVELS } from './setup';
+import { SETUP_LEVELS } from './setup';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
-import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
-import type { LearnCourseKind } from '@/types/generated/graphql';
 
 /*
- * Learn home: the rules of what it shows, from the person's `learnHome` answer. Every field is read
- * tolerantly: an answer without a newer field shows that part empty, never fails the page.
+ * Learn home: the rules of what it shows, from the person's `learnHome` answer.
  */
 
 /** Why a course is suggested to a new learner, as the API keys it. */
@@ -22,110 +21,44 @@ export type LearnSuggestedReason = 'main-language' | 'most-start' | 'other-langu
 /** A course suggested to a new learner, and why (null for a reason this page does not know). */
 export type LearnSuggestedCourse = { course: LearnCourseCard; reason: LearnSuggestedReason | null };
 
-/** The person's Learn home as the API answers it. */
-export type LearnHomeRead = {
-  highlight: 'REVIEW' | 'NEXT_LESSON' | null;
-  next: LearnLessonLinkFieldsFragment | null;
-  /** With no next lesson: the course to pick next, its slug and its name. */
-  nextCourse: LearnLessonLinkFieldsFragment | null;
-  due: number;
-  repeatedToday: number;
-  learnedToday: number;
-  nextReviewAt: string | null;
-  nextReviewLessons: number;
-  courses: LearnCourseMineCardFieldsFragment[];
-  learned: number;
-  practised: number;
-  mastered: number;
-  otherCourses: LearnCourseCard[];
-  suggested: LearnSuggestedCourse[];
-};
+/** The person's Learn home as the page draws it. */
+export type LearnHomeRead = Omit<LearnHomeFieldsFragment, 'suggested'> & { suggested: LearnSuggestedCourse[] };
 
-const KINDS: readonly LearnCourseKind[] = ['TOPIC', 'LANGUAGE', 'REPOSITORY', 'ORG'];
 const REASONS: readonly LearnSuggestedReason[] = ['main-language', 'most-start', 'other-language'];
 
-const arrayOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-
-/** A lesson's or a course's link: its slug and its title; null when either is missing. */
-export function linkOf(value: unknown): LearnLessonLinkFieldsFragment | null {
-  const raw = recordOrNull(value);
-  const slug = nonBlankText(raw?.slug);
-  const title = nonBlankText(raw?.title);
-  return slug && title ? { slug, title } : null;
+/**
+ * A course's card, a company course and a project course with no project left out: Learn home draws neither. The
+ * section is not carried, so Interview skills stands among the topics here.
+ */
+export function courseCardOf({ section: _, ...course }: LearnCourseCardFieldsFragment): LearnCourseCard | null {
+  if (course.kind === 'COMPANY') return null;
+  const project = learnCourseProjectOf(course.project);
+  if (isProjectCourse(course) && !project) return null;
+  return { ...course, project };
 }
 
-/** A course's card; null for one without a slug, a name or a kind this page draws, or a project course with no project. */
-export function courseCardOf(value: unknown): LearnCourseCard | null {
-  const raw = recordOrNull(value);
-  const slug = nonBlankText(raw?.slug);
-  const name = nonBlankText(raw?.name);
-  const kind = raw?.kind as LearnCourseKind;
-  if (!slug || !name || !KINDS.includes(kind)) return null;
-  const project = learnCourseProjectOf(raw?.project);
-  if ((kind === 'REPOSITORY' || kind === 'ORG') && !project) return null;
-  const numbers = recordOrNull(raw?.numbers);
-  const numberOf = (field: unknown) => (typeof field === 'number' && Number.isFinite(field) ? field : null);
+function mineCardOf(mine: LearnCourseMineCardFieldsFragment): LearnCourseMineCardFieldsFragment[] {
+  const course = courseCardOf(mine.course);
+  return course ? [{ ...mine, course, next: mine.next ?? null, finishedAt: mine.finishedAt ?? null }] : [];
+}
+
+function suggestedOf({ course, reason }: LearnSuggestedCourseFieldsFragment): LearnSuggestedCourse[] {
+  const card = courseCardOf(course);
+  return card ? [{ course: card, reason: REASONS.find((one) => one === reason) ?? null }] : [];
+}
+
+/** The API's answer as the page reads it; null when there is none (Learn not open to the person). */
+export function learnHomeReadOf(home: LearnHomeFieldsFragment | null | undefined): LearnHomeRead | null {
+  if (!home) return null;
   return {
-    slug,
-    name,
-    kind,
-    covers: nonBlankText(raw?.covers) ?? '',
-    languages: arrayOf(raw?.languages).filter((language): language is string => typeof language === 'string'),
-    lessons: countOrZero(raw?.lessons),
-    numbers: { learners: numberOf(numbers?.learners), goodShare: numberOf(numbers?.goodShare) },
-    ...(project ? { project } : {}),
-  };
-}
-
-function mineCardOf(value: unknown): LearnCourseMineCardFieldsFragment | null {
-  const raw = recordOrNull(value);
-  const course = courseCardOf(raw?.course);
-  if (!raw || !course) return null;
-  return {
-    course,
-    learned: countOrZero(raw.learned),
-    practised: countOrZero(raw.practised),
-    mastered: countOrZero(raw.mastered),
-    known: countOrZero(raw.known),
-    due: countOrZero(raw.due),
-    next: linkOf(raw.next),
-    finishedAt: nonBlankText(raw.finishedAt),
-  };
-}
-
-function suggestedOf(value: unknown): LearnSuggestedCourse | null {
-  const raw = recordOrNull(value);
-  const course = courseCardOf(raw?.course);
-  if (!course) return null;
-  const reason = raw?.reason as LearnSuggestedReason;
-  return { course, reason: REASONS.includes(reason) ? reason : null };
-}
-
-const listOf = <T>(value: unknown, read: (item: unknown) => T | null): T[] =>
-  arrayOf(value)
-    .map(read)
-    .filter((item): item is T => item !== null);
-
-/** The API's answer as the page reads it; null when there is none (Learn not open to the person, or no answer). */
-export function learnHomeReadOf(value: unknown): LearnHomeRead | null {
-  const raw = recordOrNull(value);
-  if (!raw) return null;
-  const highlight = raw.highlight === 'REVIEW' || raw.highlight === 'NEXT_LESSON' ? raw.highlight : null;
-  return {
-    highlight,
-    next: linkOf(raw.next),
-    nextCourse: linkOf(raw.nextCourse),
-    due: countOrZero(raw.due),
-    repeatedToday: countOrZero(raw.repeatedToday),
-    learnedToday: countOrZero(raw.learnedToday),
-    nextReviewAt: nonBlankText(raw.nextReviewAt),
-    nextReviewLessons: countOrZero(raw.nextReviewLessons),
-    courses: listOf(raw.courses, mineCardOf),
-    learned: countOrZero(raw.learned),
-    practised: countOrZero(raw.practised),
-    mastered: countOrZero(raw.mastered),
-    otherCourses: listOf(raw.otherCourses, courseCardOf),
-    suggested: listOf(raw.suggested, suggestedOf).slice(0, 3),
+    ...home,
+    highlight: home.highlight ?? null,
+    next: home.next ?? null,
+    nextCourse: home.nextCourse ?? null,
+    nextReviewAt: home.nextReviewAt ?? null,
+    courses: home.courses.flatMap(mineCardOf),
+    otherCourses: home.otherCourses.flatMap((course) => courseCardOf(course) ?? []),
+    suggested: home.suggested.flatMap(suggestedOf).slice(0, 3),
   };
 }
 
@@ -146,7 +79,7 @@ export function learnPageOf({
   home,
 }: {
   sign: boolean | null;
-  setup: Pick<LearnSetupRead, 'state'> | null;
+  setup: Pick<LearnSetupFieldsFragment, 'state'> | null;
   home: Pick<LearnHomeRead, 'learned' | 'courses' | 'suggested'> | null;
 }): 'home' | 'landing' {
   if (sign !== null) return sign ? 'home' : 'landing';
@@ -378,7 +311,7 @@ function listWords(items: readonly string[]): string {
 
 /** "Suggested for Go and Python, experienced developer"; null when the setup names no language. */
 export function suggestedForOf(
-  setup: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'> | null,
+  setup: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'> | null,
 ): string | null {
   if (!setup?.mainLanguage) return null;
   const languages = [setup.mainLanguage, ...setup.otherLanguages.filter((language) => language !== setup.mainLanguage)];

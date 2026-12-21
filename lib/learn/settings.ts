@@ -1,9 +1,16 @@
+import type { LearnLessonIssuesEmailFieldsFragment } from './graphql/issues.generated';
+import type {
+  LearnEmailSettingsFieldsFragment,
+  LearnIssuesEmailSettingsFieldsFragment,
+} from './graphql/settings.generated';
+import type { LearnSetupFieldsFragment } from './graphql/setup.generated';
 import type { LearnActionError } from './learn-action';
 import { LEARN_DEFAULT_TIME_ZONE } from './my-progress';
 import { LEARN_SETUP_PATH } from './paths';
-import { type LearnSetupRead, SETUP_LEVELS, valuesOfRead } from './setup';
+import { SETUP_LEVELS, valuesOfRead } from './setup';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { zoneCityOf } from '@/lib/workspace/email-settings';
+import type { LearnEmailSettingsInput, LearnQueueCover } from '@/types/generated/graphql';
 
 /*
  * Learn's rows of Settings: "Languages and level" under Learn preferences, and in Email the switch "Lessons
@@ -11,30 +18,10 @@ import { zoneCityOf } from '@/lib/workspace/email-settings';
  * never moves the zone and a zone never moves the switch.
  */
 
-/** Who chose the time zone: the device's, saved on each visit, or the person's own, kept. */
-export type LearnTimeZoneBy = 'DEVICE' | 'PERSON';
-
-/** Learn's email settings as the API answers them: the zone is New York when the person has none. */
-export type LearnEmailSettings = { lessonsToRepeat: boolean; timeZone: string; timeZoneBy: LearnTimeZoneBy };
-
-/** What a save sends: each field only when it changes. */
-export type LearnEmailSettingsInput = {
-  lessonsToRepeat?: boolean;
-  timeZone?: string;
-  timeZoneBy?: LearnTimeZoneBy;
-};
-
-const isZoneBy = (value: unknown): value is LearnTimeZoneBy => value === 'DEVICE' || value === 'PERSON';
-
-/** The API's answer when it has the settings' shape; null for anything else. */
-export function learnEmailSettingsOf(value: unknown): LearnEmailSettings | null {
-  if (!value || typeof value !== 'object') return null;
-  const raw = value as Record<string, unknown>;
-  if (typeof raw.lessonsToRepeat !== 'boolean' || !isTimeZoneName(raw.timeZone) || !isZoneBy(raw.timeZoneBy)) {
-    return null;
-  }
-  return { lessonsToRepeat: raw.lessonsToRepeat, timeZone: raw.timeZone, timeZoneBy: raw.timeZoneBy };
-}
+/** The API's settings; null for none, or with a zone the server does not know. */
+export const learnEmailSettingsOf = (
+  settings: LearnEmailSettingsFieldsFragment | null | undefined,
+): LearnEmailSettingsFieldsFragment | null => (settings && isTimeZoneName(settings.timeZone) ? settings : null);
 
 /** The longest zone name taken; IANA names are far shorter. */
 const TIME_ZONE_MAX = 64;
@@ -92,15 +79,13 @@ export const LEARN_EMAIL_READ_FAILED =
 export const LESSONS_TO_REPEAT_LINE = 'One email a day at most, in the morning, and only when a lesson is still due.';
 
 /** "A new issue for you" as Settings reads it: on or off, and the list it covers (null until first turned on). */
-export type LearnIssuesEmailSetting = { on: boolean; cover: 'FOR_YOU' | 'LEARNED' | null };
+export type LearnIssuesEmailSetting = { on: boolean; cover: LearnQueueCover | null };
 
-/** The switch of "A new issue for you" as the API answers it; null for any other shape. */
-export function learnIssuesEmailOf(value: unknown): LearnIssuesEmailSetting | null {
-  if (!value || typeof value !== 'object') return null;
-  const { newIssues, newIssuesCover } = value as { newIssues?: unknown; newIssuesCover?: unknown };
-  if (typeof newIssues !== 'boolean') return null;
-  return { on: newIssues, cover: newIssuesCover === 'FOR_YOU' || newIssuesCover === 'LEARNED' ? newIssuesCover : null };
-}
+/** The switch of "A new issue for you" as the API answers it; null for none. */
+export const learnIssuesEmailOf = (
+  settings: LearnIssuesEmailSettingsFieldsFragment | null | undefined,
+): LearnIssuesEmailSetting | null =>
+  settings ? { on: settings.newIssues, cover: settings.newIssuesCover ?? null } : null;
 
 /** "A new issue for you": its row, the same switch as "Email me when one appears" on Issues. */
 export const NEW_ISSUES_TITLE = 'New issues for you';
@@ -110,12 +95,10 @@ export const NEW_ISSUES_LINE =
 /** "Email me issues for my lessons" as Settings reads it; its row is drawn only when the API answers it. */
 export type LearnLessonIssuesSetting = { on: boolean };
 
-/** The switch of "Email me issues for my lessons" as the API answers it; null for any other shape, null included. */
-export function learnLessonIssuesSettingOf(value: unknown): LearnLessonIssuesSetting | null {
-  if (!value || typeof value !== 'object') return null;
-  const { lessonIssues } = value as { lessonIssues?: unknown };
-  return typeof lessonIssues === 'boolean' ? { on: lessonIssues } : null;
-}
+/** The switch of "Email me issues for my lessons" as the API answers it; null for none, or one that does not say. */
+export const learnLessonIssuesSettingOf = (
+  settings: LearnLessonIssuesEmailFieldsFragment | null | undefined,
+): LearnLessonIssuesSetting | null => (settings?.lessonIssues == null ? null : { on: settings.lessonIssues });
 
 /** Its row, beside "New issues for you", with the same small line as the button on a lesson's view. */
 export const LESSON_ISSUES_TITLE = 'Issues for my lessons';
@@ -154,7 +137,7 @@ export type ZoneSource = 'person' | 'device' | 'unknown' | null;
  * read from the zone saved for the Email rows: `savedZone` null for none, undefined when that read failed.
  */
 export function zoneSourceOf(
-  settings: Pick<LearnEmailSettings, 'timeZoneBy'>,
+  settings: Pick<LearnEmailSettingsFieldsFragment, 'timeZoneBy'>,
   savedZone: string | null | undefined,
 ): ZoneSource {
   if (settings.timeZoneBy === 'PERSON') return 'person';
@@ -208,7 +191,7 @@ export function zonePickInputOf(zone: string, deviceZone: string | null): LearnE
  * device's zone while another is kept (none yet, or an earlier device's) is saved, to send it.
  */
 export function pickChangesNothing(
-  settings: Pick<LearnEmailSettings, 'timeZone' | 'timeZoneBy'>,
+  settings: Pick<LearnEmailSettingsFieldsFragment, 'timeZone' | 'timeZoneBy'>,
   savedZone: string | null | undefined,
   zone: string,
   deviceZone: string | null,
@@ -223,7 +206,7 @@ export const DEVICE_ZONE_NOT_SAVED = "We couldn't save your device's time zone, 
 
 /** The settings once a pick is saved, as the row shows them while the save runs. */
 export function settingsAfterPick(
-  settings: LearnEmailSettings,
+  settings: LearnEmailSettingsFieldsFragment,
   input: LearnEmailSettingsInput,
   deviceZone: string | null,
 ) {
@@ -245,7 +228,9 @@ const andWords = (words: readonly string[]) =>
   words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 
 /** The setup in a line: "Python first · also Go and Rust · Some experience"; null with nothing in it. */
-export function setupSummaryOf(read: Pick<LearnSetupRead, 'mainLanguage' | 'otherLanguages' | 'level'>): string | null {
+export function setupSummaryOf(
+  read: Pick<LearnSetupFieldsFragment, 'mainLanguage' | 'otherLanguages' | 'level'>,
+): string | null {
   const values = valuesOfRead(read);
   const parts = [
     values.mainLanguage ? `${languageNameOf(values.mainLanguage)} first` : null,
@@ -268,7 +253,7 @@ export type SetupRow = {
  * The row for the setup as read: the person's own, our guess waiting for them, our guess running, none yet, or a read
  * that failed (`undefined`). Its button always opens Set up Learn.
  */
-export function setupRowOf(read: LearnSetupRead | null | undefined): SetupRow {
+export function setupRowOf(read: LearnSetupFieldsFragment | null | undefined): SetupRow {
   if (read === undefined) {
     return {
       kind: 'failed',

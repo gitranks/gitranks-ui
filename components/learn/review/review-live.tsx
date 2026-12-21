@@ -24,29 +24,13 @@ import { runWordsOf } from '@/lib/course-kit/player';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import type { LearnReviewAnsweredFieldsFragment } from '@/lib/learn/graphql/review.generated';
-import { learnReviewMinePath } from '@/lib/learn/mine-paths';
 import { learnReviewPath } from '@/lib/learn/paths';
 import type { ReviewDone, ReviewItemShown, ReviewSide } from '@/lib/learn/review';
 import { answerLearnReviewAction } from '@/lib/learn/review.actions';
+import { readReviewSide } from '@/lib/learn/review-read';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-
-/**
- * The person's review from its route: `'signed-out'` when the session is gone or needs a new sign-in; null when there
- * is none (Learn not open to them), and on any failure.
- */
-export async function readReviewSide(course: string | null): Promise<ReviewSide | 'signed-out' | null> {
-  try {
-    const res = await fetch(learnReviewMinePath(course), { cache: 'no-store' });
-    if (!res.ok) return null;
-    const { review, signedOut } = (await res.json()) as { review?: ReviewSide | null; signedOut?: boolean };
-    if (signedOut === true) return 'signed-out';
-    return review && Array.isArray(review.items) ? review : null;
-  } catch {
-    return null;
-  }
-}
 
 /** One answered lesson of the sitting: the call's reply, whether it was "I don't remember", and its course. */
 type Answered = { reply: LearnReviewAnsweredFieldsFragment; forgot: boolean; course: LearnLessonLinkFieldsFragment };

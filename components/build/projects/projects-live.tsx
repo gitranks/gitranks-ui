@@ -9,7 +9,7 @@ import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/project
 import { BUILD_PROJECTS_MINE_PATH } from '@/lib/build/paths';
 
 /** The person's builds of every project they touched; null signed out, or on any failure. */
-export async function readProjectsSide(): Promise<BuildMine[] | null> {
+async function readProjectsSide(): Promise<BuildMine[] | null> {
   try {
     const res = await fetch(BUILD_PROJECTS_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;

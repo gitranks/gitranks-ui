@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-import { readFixMine } from './answers-view';
 import { FixStateView, githubPrActionOf } from './walkthrough-parts';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { readFixMine } from '@/lib/learn/fix-mine-read';
 import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**

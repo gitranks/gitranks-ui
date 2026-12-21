@@ -6,31 +6,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { MineBody, type RemoveOutcome } from './mine-body';
 import { MINE_MAIN_CLASS, MineHead } from './mine-head';
 import { MineMessage, MinePending } from './mine-messages';
-import { askBuildBarAgain } from '@/components/build/bar/build-bar-live';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { askBuildBarAgain } from '@/lib/build/bar-event';
 import type { BuildActionResult } from '@/lib/build/build-action';
 import type { BuildMineList } from '@/lib/build/build-mine';
 import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
-import { mineListOf, mineViewOf, withoutBuild } from '@/lib/build/mine';
-import { BUILD_MINE_MINE_PATH, BUILD_MINE_PATH, BUILD_REMOVE_MINE_PATH, buildTestMinePath } from '@/lib/build/paths';
+import { mineViewOf, withoutBuild } from '@/lib/build/mine';
+import { readBuildMine } from '@/lib/build/mine-read';
+import { BUILD_MINE_PATH, BUILD_REMOVE_MINE_PATH, buildTestMinePath } from '@/lib/build/paths';
 import { type TestStanding, testStandingOf } from '@/lib/build/test';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
 
-/** The person's builds from their route; null on any failure (signed out, or an API that does not know it). */
-export async function readBuildMine(): Promise<BuildMineList | null> {
-  try {
-    const res = await fetch(BUILD_MINE_MINE_PATH, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return mineListOf(((await res.json()) as { mine?: unknown }).mine);
-  } catch {
-    return null;
-  }
-}
-
 /** Removes a build in progress through its route; a failure to reach it reads as `FAILED`. */
-export async function postRemoveBuild(build: string): Promise<BuildActionResult<boolean | null>> {
+async function postRemoveBuild(build: string): Promise<BuildActionResult<boolean | null>> {
   try {
     const res = await fetch(BUILD_REMOVE_MINE_PATH, {
       method: 'POST',
@@ -48,7 +38,7 @@ export async function postRemoveBuild(build: string): Promise<BuildActionResult<
  * Where each test that waits stands (a run in progress, a failed try), by build: each read on its own, none where a
  * read fails, so the row then offers the test as for a first try.
  */
-export async function readMineStandings(list: BuildMineList): Promise<Record<string, TestStanding | null>> {
+async function readMineStandings(list: BuildMineList): Promise<Record<string, TestStanding | null>> {
   const readOne = async (test: BuildMineList['tests'][number]) => {
     try {
       const res = await fetch(buildTestMinePath(test.project.slug, test.kind, test.language, { plain: true }), {

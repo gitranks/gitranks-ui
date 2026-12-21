@@ -28,8 +28,8 @@ const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { NextView } = await import('./next-view');
-const { NextLive, afterOfAddress } = await import('./next-live');
-const { nextScreenOf } = await import('@/lib/interviews/next');
+const { NextLive } = await import('./next-live');
+const { afterOfAddress, nextScreenOf } = await import('@/lib/interviews/next');
 const { northwindSeniorPlan } = await import('@/lib/interviews/__fixtures__/plans');
 const { nextAfterPart, nextAfterPlan, nextAfterRound, seniorStopped } = await import(
   '@/lib/interviews/__fixtures__/mine'

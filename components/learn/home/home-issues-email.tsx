@@ -12,7 +12,7 @@ import { learnSettingsErrorOf } from '@/lib/learn/settings';
 type HomeEmail = { emailOn: boolean; emailTo: string | null };
 
 /** The person's list email, from their route; null on any failure or when it is not answered. */
-export async function readHomeIssuesEmail(): Promise<HomeEmail | null> {
+async function readHomeIssuesEmail(): Promise<HomeEmail | null> {
   try {
     const res = await fetch(LEARN_HOME_ISSUES_EMAIL_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;

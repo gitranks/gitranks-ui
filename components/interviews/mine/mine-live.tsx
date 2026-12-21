@@ -12,7 +12,7 @@ import { interviewsMineOf, mineViewOf } from '@/lib/interviews/mine';
 import { INTERVIEWS_MINE_MINE_PATH, INTERVIEWS_MINE_PATH } from '@/lib/interviews/paths';
 
 /** The person's plans from their route; null on any failure (Interviews not open to them, or an API that does not know it). */
-export async function readInterviewsMine(): Promise<InterviewsMineFieldsFragment | null> {
+async function readInterviewsMine(): Promise<InterviewsMineFieldsFragment | null> {
   try {
     const res = await fetch(INTERVIEWS_MINE_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;

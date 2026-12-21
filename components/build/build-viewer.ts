@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 import { forgetBuildBarRead, readBuildBarWithin } from './build-bar-read';
 import { hasSessionHint } from '@/lib/auth/session-hint';
-import { readPersonalKey, readPersonalKeyWithin } from '@/lib/personal/read-key';
+import { BUILD_READ_WAIT_MS } from '@/lib/build/read-key';
 
 /*
  * What the site knows of the viewer and Build around its own pages: whether they started a build, for Grow's "New" in
@@ -19,19 +19,9 @@ export type BuildViewer = { hasBuild: boolean | null };
 /** What the server renders, and what a browser has until its answer comes. */
 export const SERVED_BUILD_VIEWER: BuildViewer = { hasBuild: null };
 
-/** The longest the browser waits for each of the person's reads about Build; a later answer is not known. */
-export const BUILD_READ_WAIT_MS = 3_000;
-
 let viewer: BuildViewer = SERVED_BUILD_VIEWER;
 let asked = false;
 const listeners = new Set<() => void>();
-
-/** One key of the JSON answer of one of the person's routes; undefined on any failure. */
-export const readBuildKey = readPersonalKey;
-
-/** `readBuildKey` within `waitMs`: later, undefined, and the read stops. */
-export const readBuildKeyWithin = (path: string, key: string, waitMs = BUILD_READ_WAIT_MS): Promise<unknown> =>
-  readPersonalKeyWithin(path, key, waitMs);
 
 /**
  * Asks once for this document. A browser with no session asks nothing and keeps what was served; a signed-in person's

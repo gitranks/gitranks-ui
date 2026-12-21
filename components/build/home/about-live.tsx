@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 
 import { HomeLanding } from './home-landing';
-import { readKey } from './home-live';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { BuildStart } from '@/lib/build/build-mine';
 import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
+import { readKey } from '@/lib/build/home-read';
 import { buildStartMinePath } from '@/lib/build/paths';
 
 /**

@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { BUILD_READ_WAIT_MS, readBuildKey } from './build-viewer';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { BuildHome, BuildMine } from '@/lib/build/build-mine';
 import type { BuildCardSide } from '@/lib/build/home-card';
 import { BUILD_HOME_MINE_PATH, BUILD_PROJECTS_MINE_PATH } from '@/lib/build/paths';
+import { BUILD_READ_WAIT_MS } from '@/lib/build/read-key';
+import { readPersonalKey } from '@/lib/personal/read-key';
 
 /** The person's side of Build's card as read: each null when not read, or the read failed. */
 export type BuildCardReads = Pick<BuildCardSide, 'home' | 'builds'>;
@@ -37,7 +38,7 @@ function homeOf(value: unknown): BuildHome | null {
  * The person's side of Build's card: their home and every build they have, read together, within the wait. A read
  * that fails is null; past the wait both are.
  */
-export async function readBuildCardSide(waitMs = BUILD_CARD_WAIT_MS): Promise<BuildCardReads> {
+async function readBuildCardSide(waitMs = BUILD_CARD_WAIT_MS): Promise<BuildCardReads> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<[undefined, undefined]>((resolve) => {
@@ -49,8 +50,8 @@ export async function readBuildCardSide(waitMs = BUILD_CARD_WAIT_MS): Promise<Bu
   try {
     const [home, builds] = await Promise.race([
       Promise.all([
-        readBuildKey(BUILD_HOME_MINE_PATH, 'home', controller.signal),
-        readBuildKey(BUILD_PROJECTS_MINE_PATH, 'builds', controller.signal),
+        readPersonalKey(BUILD_HOME_MINE_PATH, 'home', controller.signal),
+        readPersonalKey(BUILD_PROJECTS_MINE_PATH, 'builds', controller.signal),
       ]),
       late,
     ]);

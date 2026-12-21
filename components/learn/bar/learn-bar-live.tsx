@@ -13,26 +13,13 @@ import {
   learnBarPlaceOf,
   learnBarStateOf,
 } from '@/lib/learn/learn-bar';
+import { readLearnBar } from '@/lib/learn/learn-bar-read';
 import { startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
 import { rememberBar } from '@/lib/workspace/settings/settings-bar';
-
-/** Where the browser reads Learn's bar for the signed-in person. */
-export const LEARN_BAR_PATH = '/api/me/learn/bar';
 
 /** How often the bar is read again while our guess runs, and how many times at most from one page. */
 export const GUESS_POLL_MS = 2000;
 export const GUESS_POLLS = 15;
-
-/** The person's bar as the API answers it; none on any failure. */
-export async function readLearnBar(): Promise<LearnBarRead | null> {
-  try {
-    const res = await fetch(LEARN_BAR_PATH, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return ((await res.json()) as { bar?: LearnBarRead | null }).bar ?? null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Learn's bar on Learn's pages. The page is the same for everyone, so the bar starts as a visitor's and the person's

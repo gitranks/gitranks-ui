@@ -40,14 +40,14 @@ import { cn } from '@/lib/utils';
 export type CheckMode = 'check' | 'known';
 
 /** The strip's way back: Learn, the course, then the check or "What you know". */
-export const checkCrumbsOf = (course: LearnLessonLinkFieldsFragment, mode: CheckMode): PlayerCrumb[] => [
+const checkCrumbsOf = (course: LearnLessonLinkFieldsFragment, mode: CheckMode): PlayerCrumb[] => [
   { label: 'Learn', href: LEARN_HOME_PATH },
   { label: course.title, href: coursePath(course.slug) },
   { label: mode === 'known' ? 'What you know' : 'Check' },
 ];
 
 /** The result's strip end: a square for each group, answered or not, and how many were answered. */
-export function checkResultEndOf(result: readonly LearnCheckGroupFieldsFragment[]) {
+export function CheckResultEnd({ result }: { result: readonly LearnCheckGroupFieldsFragment[] }) {
   const squares: PlayerSquare[] = result.map((group) => (group.outcome === 'NOT_ANSWERED' ? 'waiting' : 'answered'));
   return <PlayerRunEnd squares={squares} words={checkResultWordsOf(result.map((group) => group.outcome))} />;
 }

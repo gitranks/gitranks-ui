@@ -4,9 +4,8 @@ import { Check } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { noSubscribe } from '@/lib/learn/no-subscribe';
 import type { ZoneChoice } from '@/lib/learn/settings';
-
-export const noSubscribe = () => () => {};
 
 /**
  * The time zone's list: a search, and the cities with their offsets, the device's first and marked, the one in use

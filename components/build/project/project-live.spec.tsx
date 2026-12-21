@@ -34,7 +34,8 @@ vi.mock('@/lib/build/zone-live', () => ({
 }));
 vi.mock('@/components/workspace/shell/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
 
-const { ProjectLive, readProjectMine } = await import('./project-live');
+const { ProjectLive } = await import('./project-live');
+const { readProjectMine } = await import('@/lib/build/project-read');
 const {
   mcpServerFiveParts,
   mineGoldOpen,

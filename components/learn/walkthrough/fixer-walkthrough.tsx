@@ -36,7 +36,7 @@ const isDone = (run: LessonRunFieldsFragment, stepId: string) =>
  * Where the fixer's run stands as the strip draws it: the parts answered so far (in order, the way a run passes
  * them), and the one on screen.
  */
-export function fixerRunOf(
+function fixerRunOf(
   stepIds: readonly string[],
   run: LessonRunFieldsFragment | null,
   shownStep: string | null,

@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { readLearnBar } from '@/components/learn/bar/learn-bar-live';
 import { LearnDoorDue } from '@/components/workspace/shell/learn-door';
+import { readLearnBar } from '@/lib/learn/learn-bar-read';
 
 /**
  * The count on the door into Learn: the lessons due, the same number as "Review" in Learn's bar, read in the browser

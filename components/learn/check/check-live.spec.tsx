@@ -25,7 +25,7 @@ vi.mock('@/lib/learn/setup.actions', () => ({ startLearnSetupGuessAction }));
 const { CheckLive } = await import('./check-live');
 const { readCheckSide, readKnownSide } = await import('@/lib/learn/check-live');
 const { forgetLearnSetupGuessStart } = await import('@/lib/learn/use-setup-guess');
-const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/use-example-language');
+const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/example-language');
 const { hasDuplicateCodes } = await import('@/lib/learn/__fixtures__/player');
 const {
   checkEnded,

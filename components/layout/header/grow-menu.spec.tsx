@@ -28,7 +28,8 @@ vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }
 vi.mock('@/lib/interviews/interviews-parts', () => ({ INTERVIEWS_OPEN_TO_EVERYONE: false }));
 
 const { MainMenu } = await import('./components/main-menu');
-const { BUILD_READ_WAIT_MS, resetBuildViewer } = await import('@/components/build/build-viewer');
+const { resetBuildViewer } = await import('@/components/build/build-viewer');
+const { BUILD_READ_WAIT_MS } = await import('@/lib/build/read-key');
 const { readBuildBar } = await import('@/components/build/build-bar-read');
 const { resetInterviewsViewer } = await import('@/components/interviews/interviews-viewer');
 const { INTERVIEWS_OPEN_TO_EVERYONE } = await import('@/lib/interviews/interviews-parts');

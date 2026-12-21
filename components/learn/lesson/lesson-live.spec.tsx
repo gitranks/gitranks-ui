@@ -646,7 +646,7 @@ const { lessonPartsOf } = await import('./lesson-view');
 const { loopGroup, loopLesson, loopQuestionCodes, loopExampleCodes } = await import(
   '@/lib/learn/__fixtures__/lesson-page'
 );
-const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/use-example-language');
+const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/example-language');
 
 describe("the language of a lesson's examples", () => {
   /** The person's routes, the lesson's side bringing their setup's main language. */

@@ -6,13 +6,8 @@ import { useEffect, useState } from 'react';
 import { readBuildBar } from '../build-bar-read';
 import { BuildBar } from './build-bar';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { BUILD_BAR_CHANGED_EVENT } from '@/lib/build/bar-event';
 import { type BuildBarView, buildBarPlaceOf, buildBarViewOf, VISITOR_BUILD_BAR } from '@/lib/build/build-bar';
-
-/** The event a page sends when it changed what the bar shows (a build removed): the bar reads itself again. */
-export const BUILD_BAR_CHANGED_EVENT = 'build:bar-changed';
-
-/** Asks Build's bar on this page to read the person's bar again. */
-export const askBuildBarAgain = () => window.dispatchEvent(new Event(BUILD_BAR_CHANGED_EVENT));
 
 /**
  * Build's bar on Build's pages. The page is the same for everyone, so the bar starts as a visitor's, and the person's

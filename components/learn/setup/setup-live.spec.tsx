@@ -23,7 +23,7 @@ type SetupMode = import('./setup-live').SetupMode;
 const { setupGuessed, setupNone, setupNothing, setupSaved, setupWorking } = await import(
   '@/lib/learn/__fixtures__/setup'
 );
-const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/use-example-language');
+const { EXAMPLE_LANGUAGE_KEY } = await import('@/lib/learn/example-language');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -20,7 +20,8 @@ const { startLearnSetupGuessAction } = vi.hoisted(() => ({
 // Our guess of the person's setup, which every Learn page a signed-in person opens starts.
 vi.mock('@/lib/learn/setup.actions', () => ({ startLearnSetupGuessAction }));
 
-const { ReviewLive, readReviewSide } = await import('./review-live');
+const { ReviewLive } = await import('./review-live');
+const { readReviewSide } = await import('@/lib/learn/review-read');
 const { forgetLearnSetupGuessStart } = await import('@/lib/learn/use-setup-guess');
 const { algorithms, reviewItem, reviewNext, reviewReply, reviewSide, reviewSideEmpty, reviewSideMore } = await import(
   '@/lib/learn/__fixtures__/review'

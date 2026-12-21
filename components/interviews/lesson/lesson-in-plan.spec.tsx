@@ -8,7 +8,8 @@ import type { LessonSettingState } from '@/components/course-kit/player/lesson-s
 const { hint } = vi.hoisted(() => ({ hint: { present: true } }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
-const { LessonInPlanProvider, planOfAddress } = await import('./lesson-in-plan');
+const { LessonInPlanProvider } = await import('./lesson-in-plan');
+const { planOfAddress } = await import('@/lib/interviews/lesson-in-plan');
 const { LessonSettingContext } = await import('@/components/course-kit/player/lesson-setting');
 const { graphsInPlan, graphsTitles } = await import('@/lib/interviews/__fixtures__/lesson-in-plan');
 

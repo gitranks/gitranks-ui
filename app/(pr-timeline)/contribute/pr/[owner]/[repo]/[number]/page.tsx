@@ -18,9 +18,9 @@ import { learnFixPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { pageMetadata } from '@/lib/seo/page-metadata';
+import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
 import { parsePrLink } from '@/lib/workspace/pr-feedback';
 import { NO_PR, publicPrTimeline, publicPrTimelineHelped } from '@/lib/workspace/pr-timeline.data';
-import type { PrTimeline } from '@/lib/workspace/pr-timeline.types';
 import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 
 // No PR is known at build time: generateStaticParams lists one no repository has, so every real page renders on
@@ -40,13 +40,16 @@ async function prOf(params: Params) {
   return pr && String(pr.number) === number ? pr : null;
 }
 
-const refOf = (timeline: PrTimeline) => ({ nameWithOwner: timeline.nameWithOwner, number: timeline.number });
+const refOf = (timeline: PrTimelineFieldsFragment) => ({
+  nameWithOwner: timeline.nameWithOwner,
+  number: timeline.number,
+});
 
 /**
  * A Learn fix's public part, or none: a pull request made with Contribute (or an API that does not know the read
  * yet). A failed read throws, so the page is never kept as a Contribute pull request for a passing outage.
  */
-async function learnFixOf(timeline: PrTimeline): Promise<LearnFixPage | null> {
+async function learnFixOf(timeline: PrTimelineFieldsFragment): Promise<LearnFixPage | null> {
   const fix = await loadFixPage(refOf(timeline));
   return fix?.made === 'LEARN' ? fix : null;
 }

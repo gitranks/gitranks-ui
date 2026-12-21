@@ -64,15 +64,11 @@ export function LandingProofCard({ pr, className }: { pr: LandingProofPr; classN
         </div>
         <span className="font-semibold">{pr.title}</span>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
-          {pr.change ? (
-            <>
-              <span>
-                <span className="text-positive">+{pr.change.added}</span>{' '}
-                <span className="text-negative">−{pr.change.removed}</span>
-              </span>
-              <span className="text-muted-foreground">{filesOf(pr.change.files)}</span>
-            </>
-          ) : null}
+          <span>
+            <span className="text-positive">+{pr.change.added}</span>{' '}
+            <span className="text-negative">−{pr.change.removed}</span>
+          </span>
+          <span className="text-muted-foreground">{filesOf(pr.change.files)}</span>
           <span className="text-muted-foreground">{proofByOf(pr)}</span>
         </div>
         <Link href={prTimelinePath(pr)} className="self-start text-sm font-semibold text-link hover:underline">

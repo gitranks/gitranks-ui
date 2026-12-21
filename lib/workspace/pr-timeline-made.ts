@@ -1,4 +1,4 @@
-import type { PrTimeline, PrTimelineMilestone } from './pr-timeline.types';
+import type { PrTimelineFieldsFragment, PrTimelineMilestoneFieldsFragment } from './graphql/pr-timeline.generated';
 import { pluralToLocaleOrS } from '@/lib/text/words';
 
 /*
@@ -33,12 +33,8 @@ export function minutesWordsOf(minutes: number): string {
 }
 
 /** "on the first try", "after 7 tries"; null when the row does not say. */
-const triesWordsOf = (tries: number | null) =>
-  tries === null || tries < 1
-    ? null
-    : tries <= ORDINALS.length
-      ? `on the ${ORDINALS[tries - 1]} try`
-      : `after ${tries} tries`;
+const triesWordsOf = (tries: number | null | undefined) =>
+  !tries || tries < 1 ? null : tries <= ORDINALS.length ? `on the ${ORDINALS[tries - 1]} try` : `after ${tries} tries`;
 
 /** "A, B and C". */
 const listOf = (items: string[]) =>
@@ -81,18 +77,22 @@ export type MadeOptions = {
   questions?: number | null;
 };
 
-const whoOf = (timeline: PrTimeline) => timeline.contributorLogin ?? 'The contributor';
+const whoOf = (timeline: PrTimelineFieldsFragment) => timeline.contributorLogin ?? 'The contributor';
 
 /**
  * The agent the pull request was made with, as the timeline names it ("Claude (Opus)", "Codex (GPT)"), without the
  * product in front ("GitRanks Contribute and …"); null when it never said. The Fix row and the byline both read it.
  */
-export function agentNameOf(timeline: Pick<PrTimeline, 'agentPhrase'>): string | null {
+export function agentNameOf(timeline: Pick<PrTimelineFieldsFragment, 'agentPhrase'>): string | null {
   const phrase = (timeline.agentPhrase ?? '').trim();
   return phrase.replace(/^GitRanks (?:Contribute|Learn),? (?:powered by|and)\s+/i, '').trim() || null;
 }
 
-function fixRowOf(timeline: PrTimeline, worked: PrTimelineMilestone, checks: PrTimelineMilestone | null): MadeRow {
+function fixRowOf(
+  timeline: PrTimelineFieldsFragment,
+  worked: PrTimelineMilestoneFieldsFragment,
+  checks: PrTimelineMilestoneFieldsFragment | null,
+): MadeRow {
   const took = worked.minutes ? ` in ${minutesWordsOf(worked.minutes)}` : '';
   const name = agentNameOf(timeline);
   const agent = timeline.ownAgent
@@ -123,14 +123,14 @@ function fixRowOf(timeline: PrTimeline, worked: PrTimelineMilestone, checks: PrT
 }
 
 /** A review's words: "tomas-r asked for changes", "mara-k approved it", "A maintainer commented". */
-function askWordsOf(row: PrTimelineMilestone): string {
+function askWordsOf(row: PrTimelineMilestoneFieldsFragment): string {
   const who = row.login ?? 'A maintainer';
   if (row.reviewState === 'APPROVED') return `${who} approved it`;
   if (row.reviewState === 'CHANGES_REQUESTED') return `${who} asked for changes`;
   return `${who} commented`;
 }
 
-type Round = { asks: PrTimelineMilestone[]; work: PrTimelineMilestone[] };
+type Round = { asks: PrTimelineMilestoneFieldsFragment[]; work: PrTimelineMilestoneFieldsFragment[] };
 
 function roundRowOf(round: Round, number: number): MadeRow {
   const first = round.asks[0] ?? round.work[0];
@@ -163,14 +163,14 @@ function roundRowOf(round: Round, number: number): MadeRow {
   };
 }
 
-function afterOpeningOf(timeline: PrTimeline, row: PrTimelineMilestone): string {
+function afterOpeningOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMilestoneFieldsFragment): string {
   const days = daysBetween(timeline.openedAt, row.at);
   return days
     ? `${pluralToLocaleOrS(days, 'day')} after the pull request opened.`
     : 'The same day the pull request opened.';
 }
 
-function endRowOf(timeline: PrTimeline, row: PrTimelineMilestone): MadeRow | null {
+function endRowOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMilestoneFieldsFragment): MadeRow | null {
   const base = { date: dayMonthOf(row.at), at: row.at };
   switch (row.kind) {
     case 'STOPPED':
@@ -223,7 +223,7 @@ function endRowOf(timeline: PrTimeline, row: PrTimelineMilestone): MadeRow | nul
  * The rows of "How it was made", oldest first. A kind this page does not know is left out; with `questions`, the
  * walkthrough's row counts them.
  */
-export function madeRowsOf(timeline: PrTimeline, { questions = null }: MadeOptions = {}): MadeRow[] {
+export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = null }: MadeOptions = {}): MadeRow[] {
   const rows: MadeRow[] = [];
   const all = timeline.milestones;
   const worked = all.find((row) => row.kind === 'WORKED');
@@ -337,7 +337,7 @@ export function madeRowsOf(timeline: PrTimeline, { questions = null }: MadeOptio
 export type FixStatePill = { text: string; tone: 'positive' | 'brand' | 'muted' };
 
 export function fixStatePillOf(
-  timeline: Pick<PrTimeline, 'state' | 'openedAt' | 'mergedAt' | 'closedAt'>,
+  timeline: Pick<PrTimelineFieldsFragment, 'state' | 'openedAt' | 'mergedAt' | 'closedAt'>,
 ): FixStatePill {
   if (timeline.state === 'MERGED') {
     return { text: timeline.mergedAt ? `merged ${dayMonthOf(timeline.mergedAt)}` : 'merged', tone: 'positive' };
@@ -357,11 +357,11 @@ export function fixStatePillOf(
 export type FixByline = { before: string; login: string | null; after: string };
 
 export function fixBylineOf(
-  timeline: PrTimeline,
+  timeline: PrTimelineFieldsFragment,
   made: 'LEARN' | 'CONTRIBUTE',
   agent: string | null = null,
 ): FixByline {
-  const login = timeline.contributorLogin;
+  const login = timeline.contributorLogin ?? null;
   const name = agentNameOf(timeline) ?? (agent?.trim() || null);
   if (made === 'CONTRIBUTE') {
     const before = !name
@@ -392,7 +392,7 @@ export function fixBylineOf(
 /** The change card: the agent's own words on the fix, and its numbers. */
 export type FixChange = { text: string | null; pills: string[]; diffUrl: string };
 
-export function fixChangeOf(timeline: PrTimeline): FixChange {
+export function fixChangeOf(timeline: PrTimelineFieldsFragment): FixChange {
   const worked = timeline.milestones.find((row) => row.kind === 'WORKED');
   const { change } = timeline;
   const pills = [

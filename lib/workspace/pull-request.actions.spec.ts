@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const actions = await import('./pull-request.actions');
-const documents = await import('./pull-request.documents');
+const documents = await import('./graphql/pull-request.generated');
 
 const REF = { owner: 'acme', repo: 'widgets', issue: 42, attempt: 'A_1' };
 const signedIn = (login = 'octocat') =>

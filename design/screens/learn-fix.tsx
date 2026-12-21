@@ -28,8 +28,8 @@ import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { fixTitleOf } from '@/lib/learn/seo/fix';
 import { closedTimeline, learnTimeline, openTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
+import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import type { PrTimeline } from '@/lib/workspace/pr-timeline.types';
 import { fixBylineOf, fixChangeOf, fixStatePillOf } from '@/lib/workspace/pr-timeline-made';
 import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 
@@ -69,7 +69,7 @@ const LearnView = ({
   marks = null,
 }: {
   fix?: LearnFixPage;
-  timeline?: PrTimeline;
+  timeline?: PrTimelineFieldsFragment;
   marks?: FixMarks | null;
 }) => (
   <>
@@ -105,7 +105,13 @@ const LearnView = ({
 );
 
 /** "How it was made" for a Learn fix: the toggle only while it has a "Learn from it". */
-const MadeView = ({ fix = learnFix, timeline = learnTimeline }: { fix?: LearnFixPage; timeline?: PrTimeline }) => {
+const MadeView = ({
+  fix = learnFix,
+  timeline = learnTimeline,
+}: {
+  fix?: LearnFixPage;
+  timeline?: PrTimelineFieldsFragment;
+}) => {
   const block = fixLearnBlockOf(FIX_PR, fix);
   return (
     <>

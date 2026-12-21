@@ -1,4 +1,4 @@
-import { ContributeLedgerOpenDocument } from './ledger.documents';
+import { ContributeLedgerOpenDocument } from './graphql/ledger.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** How long an answer of `contributeLedgerOpen` is reused: opening the ledger reaches every server within a minute. */

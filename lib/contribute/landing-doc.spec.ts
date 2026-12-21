@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AgentPageStats } from './agent-page.types';
 import { LANDING_QUESTIONS } from './faq';
+import type { AgentPageStatsFieldsFragment } from './graphql/agent-page.generated';
 import {
   LANDING_BAND_TEXT,
   LANDING_DEFAULTS,
@@ -13,7 +13,12 @@ import {
 } from './landing-copy';
 import { contributeLandingDocOf } from './landing-doc';
 
-const STATS: AgentPageStats = { readyIssues: 2792, repos: 1291, languages: [], checkedAt: '2026-11-24T12:05:55Z' };
+const STATS: AgentPageStatsFieldsFragment = {
+  readyIssues: 2792,
+  repos: 1291,
+  languages: [],
+  checkedAt: '2026-11-24T12:05:55Z',
+};
 
 describe('/contribute.md', () => {
   const doc = contributeLandingDocOf(STATS);
@@ -99,7 +104,7 @@ describe('/contribute.md', () => {
 
   it('leaves the numbers out when they are not there or cannot be drawn', () => {
     expect(contributeLandingDocOf(null)).not.toContain('issues ready in');
-    const broken = contributeLandingDocOf({ readyIssues: null } as unknown as AgentPageStats);
+    const broken = contributeLandingDocOf({ readyIssues: null } as unknown as AgentPageStatsFieldsFragment);
     expect(broken).not.toContain('issues ready in');
     expect(broken).toContain('## From an issue to a merged pull request');
   });

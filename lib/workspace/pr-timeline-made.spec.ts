@@ -10,7 +10,7 @@ import {
   stoppedTimeline,
   unknownKindTimeline,
 } from './__fixtures__/pr-timeline';
-import type { PrTimeline } from './pr-timeline.types';
+import type { PrTimelineFieldsFragment } from './graphql/pr-timeline.generated';
 import {
   dayMonthOf,
   fixBylineOf,
@@ -22,7 +22,7 @@ import {
 } from './pr-timeline-made';
 
 const LONG_DASH = '—';
-const rowsOf = (timeline: PrTimeline, questions: number | null = null) =>
+const rowsOf = (timeline: PrTimelineFieldsFragment, questions: number | null = null) =>
   madeRowsOf(timeline, { questions }).map(({ label, date, text, note, dot }) => ({ label, date, text, note, dot }));
 
 describe('madeRowsOf', () => {
@@ -76,7 +76,7 @@ describe('madeRowsOf', () => {
       note: 'Nobody from the project has answered yet.',
       dot: 'other',
     });
-    const asked: PrTimeline = {
+    const asked: PrTimelineFieldsFragment = {
       ...openTimeline,
       milestones: [
         ...openTimeline.milestones,

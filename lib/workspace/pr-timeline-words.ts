@@ -1,5 +1,6 @@
-import type { PrTimeline, PrTimelineActor, PrTimelineMilestone } from './pr-timeline.types';
+import type { PrTimelineFieldsFragment, PrTimelineMilestoneFieldsFragment } from './graphql/pr-timeline.generated';
 import { pluralToLocaleOrS } from '@/lib/text/words';
+import type { ContributePrTimelineActor } from '@/types/generated/graphql';
 
 /** A row as the page draws it: the title, who did it, a paragraph, small numbers, links. */
 export type PrTimelineRowWords = {
@@ -42,7 +43,7 @@ export const durationOf = (minutes: number) => {
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 };
 
-const ACTORS: Readonly<Record<PrTimelineActor, string | null>> = {
+const ACTORS: Readonly<Record<ContributePrTimelineActor, string | null>> = {
   AGENT: 'Agent',
   CONTRIBUTOR: 'Contributor',
   AUTOPILOT: 'Autopilot',
@@ -52,16 +53,16 @@ const ACTORS: Readonly<Record<PrTimelineActor, string | null>> = {
 };
 
 /** The numbers a work row carries: its minutes, files, lines and tests. */
-function workPills(row: PrTimelineMilestone): string[] {
+function workPills(row: PrTimelineMilestoneFieldsFragment): string[] {
   const pills: string[] = [];
-  if (row.minutes !== null) pills.push(durationOf(row.minutes));
+  if (typeof row.minutes === 'number') pills.push(durationOf(row.minutes));
   if (row.files) pills.push(pluralToLocaleOrS(row.files, 'file'));
   if (row.added || row.removed) pills.push(`+${row.added ?? 0} −${row.removed ?? 0}`);
   if (row.testsAdded) pills.push(`${pluralToLocaleOrS(row.testsAdded, 'test')} added`);
   return pills;
 }
 
-const whoOf = (row: PrTimelineMilestone, timeline: PrTimeline) =>
+const whoOf = (row: PrTimelineMilestoneFieldsFragment, timeline: PrTimelineFieldsFragment) =>
   row.login ?? timeline.contributorLogin ?? 'The contributor';
 
 /** The title of a row whose kind this page does not know yet: a plain row, never a broken page. */
@@ -71,7 +72,10 @@ export const PLAIN_ROW_TITLE = 'Another step';
  * One row's words: every sentence on the page is written here, from the row's kind and numbers. A kind the API adds
  * before this page learns it is drawn as a plain row: its title, its actor, nothing else.
  */
-export function milestoneWordsOf(row: PrTimelineMilestone, timeline: PrTimeline): PrTimelineRowWords {
+export function milestoneWordsOf(
+  row: PrTimelineMilestoneFieldsFragment,
+  timeline: PrTimelineFieldsFragment,
+): PrTimelineRowWords {
   const base = { actor: ACTORS[row.by] ?? null, agent: row.by === 'AGENT', text: null, pills: [] as string[] };
   const who = whoOf(row, timeline);
   switch (row.kind) {
@@ -87,13 +91,14 @@ export function milestoneWordsOf(row: PrTimelineMilestone, timeline: PrTimeline)
         title: 'Checked the issue before writing code',
         text: row.overridden
           ? `The agent advised against it; ${timeline.contributorLogin ?? 'the contributor'} chose to go ahead.`
-          : row.text,
-        pills: row.minutes !== null ? [durationOf(row.minutes)] : [],
+          : (row.text ?? null),
+        pills: typeof row.minutes === 'number' ? [durationOf(row.minutes)] : [],
       };
     case 'WORKED':
-      return { ...base, title: 'Wrote the fix', text: row.text, pills: workPills(row) };
+      return { ...base, title: 'Wrote the fix', text: row.text ?? null, pills: workPills(row) };
     case 'CHECKS': {
-      const tries = row.tries === null ? null : row.tries === 1 ? 'on the first try' : `after ${row.tries} tries`;
+      const tries =
+        typeof row.tries !== 'number' ? null : row.tries === 1 ? 'on the first try' : `after ${row.tries} tries`;
       const notes = [
         row.failingFirst ? 'A new test fails without the fix and passes with it.' : null,
         tries ? `The contributor’s agent passed them ${tries}.` : null,
@@ -131,7 +136,7 @@ export function milestoneWordsOf(row: PrTimelineMilestone, timeline: PrTimeline)
               : `${who} commented`,
       };
     case 'FOLLOW_UP':
-      return { ...base, title: 'Worked on the review', text: row.text, pills: workPills(row) };
+      return { ...base, title: 'Worked on the review', text: row.text ?? null, pills: workPills(row) };
     case 'UPDATE_APPROVED':
       return {
         ...base,
@@ -174,7 +179,7 @@ export function milestoneWordsOf(row: PrTimelineMilestone, timeline: PrTimeline)
 /** The facts under the head, at most five: one with nothing to say (no agent work, no checks) is left out. */
 export type PrTimelineFact = { label: string; value: string; note: string | null };
 
-export function factsOf(timeline: PrTimeline): PrTimelineFact[] {
+export function factsOf(timeline: PrTimelineFieldsFragment): PrTimelineFact[] {
   const rows = timeline.milestones;
   const runs = rows.filter((row) => row.kind === 'WORKED' || row.kind === 'FOLLOW_UP');
   const minutes = rows
@@ -214,7 +219,7 @@ export function factsOf(timeline: PrTimeline): PrTimelineFact[] {
   return facts.filter((fact): fact is PrTimelineFact => fact.value !== null);
 }
 
-function endFactOf(timeline: PrTimeline): PrTimelineFact {
+function endFactOf(timeline: PrTimelineFieldsFragment): PrTimelineFact {
   const days = (end: string) => Math.max(0, Math.round((Date.parse(end) - Date.parse(timeline.openedAt)) / DAY_MS));
   const span = (end: string) => (days(end) ? pluralToLocaleOrS(days(end), 'day') : 'Same day');
   if (timeline.state === 'MERGED' && timeline.mergedAt) {
@@ -235,12 +240,12 @@ function endFactOf(timeline: PrTimeline): PrTimelineFact {
 }
 
 /** The head's line under the title: who opened it, and how it was reviewed. */
-export function openedLineOf(timeline: PrTimeline): string {
+export function openedLineOf(timeline: PrTimelineFieldsFragment): string {
   const login = timeline.contributorLogin ?? 'its contributor';
   return timeline.reviewed
     ? `opened ${shortDateOf(timeline.openedAt)} by ${login}, who reviewed and submitted it`
     : `opened ${shortDateOf(timeline.openedAt)} by ${login}’s autopilot, not reviewed by a person`;
 }
 
-export const stateWordOf = (state: PrTimeline['state']) =>
+export const stateWordOf = (state: PrTimelineFieldsFragment['state']) =>
   state === 'MERGED' ? 'Merged' : state === 'CLOSED' ? 'Closed' : 'Open';

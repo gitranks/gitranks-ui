@@ -8,7 +8,7 @@ const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { loadContributeTab, loadIssues } = await import('./contribute.data');
-const { ContributeTabTotalsDocument } = await import('./contribute-tab.documents');
+const { ContributeTabTotalsDocument } = await import('./graphql/contribute-tab.generated');
 const { ContributeIssuesMaskedDocument } = await import('@/lib/workspace/graphql/issues.generated');
 
 const answer = (totals: unknown) => graphqlDirect.mockImplementation(async () => totals);

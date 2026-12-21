@@ -2,6 +2,7 @@
 
 import {
   AnswerLessonQuestionDocument,
+  type AnswerLessonQuestionMutation,
   AnswerWarmupDocument,
   type LessonRunFieldsFragment,
   MarkStepShownDocument,
@@ -11,7 +12,7 @@ import {
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
-import type { LessonAnswerResult, LessonWarmupAnswer } from '@/types/generated/graphql';
+import type { LessonWarmupAnswer } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /** Ids as the API takes them: short strings, never anything else from the browser. */
@@ -82,7 +83,7 @@ export async function answerLessonQuestion(
   runId: string,
   questionId: string,
   picked: string[],
-): Promise<ContributeActionResult<LessonAnswerResult>> {
+): Promise<ContributeActionResult<AnswerLessonQuestionMutation['answerLessonQuestion']>> {
   const id = idOf(runId);
   const question = idOf(questionId);
   const ids = idsOf(picked);

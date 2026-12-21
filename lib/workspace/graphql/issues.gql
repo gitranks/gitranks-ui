@@ -14,41 +14,67 @@ fragment ContributeIssueFields on ContributeIssue {
   why
 }
 
-# The feed with each issue's masked form beside its repo's rules.
+fragment ContributeRuleSourceFields on ContributePrIssueSource {
+  label
+  url
+}
+
+fragment ContributeIssueRepoRulesFields on ContributeIssueRepoRules {
+  # A person reviews and submits every pull request there: autopilot never does.
+  manualOnly
+  # Empty when the repository sets none.
+  lines {
+    kind
+    text
+    source {
+      ...ContributeRuleSourceFields
+    }
+  }
+}
+
+fragment ContributeFeedIssueFields on ContributeIssue {
+  ...ContributeIssueFields
+  # 0: from the user's own list (and every issue in the "All issues" mode), 1: an other issue shown after it, when the
+  # list has nothing (more) ready. Read by the feed alone; issues read elsewhere leave it out.
+  tier
+  # A label keeps it for first-time contributors (first-timers-only, newcomers). The feed asks it.
+  forNewcomers
+  # The issue page's id (`/my/issues/<maskId>`), named or masked; null for an issue with no page.
+  maskId
+  # Its repo's rules for AI contributions, in our words; null when not known.
+  repoRules {
+    ...ContributeIssueRepoRulesFields
+  }
+  # The issue with its details hidden, shown in their place; null for an issue the person named.
+  masked {
+    ...MaskedIssueFields
+  }
+}
+
+# The feed with each issue's masked form beside its repo's rules. A masked one leaves the fields that name it null.
 query ContributeIssuesMasked($first: Int, $after: String, $filter: ContributeIssuesFilter) {
   contributeIssues(first: $first, after: $after, filter: $filter) {
     items {
-      ...ContributeIssueFields
-      tier
-      forNewcomers
-      maskId
-      repoRules {
-        manualOnly
-        lines {
-          kind
-          text
-          source {
-            label
-            url
-          }
-        }
-      }
-      masked {
-        ...MaskedIssueFields
-      }
+      ...ContributeFeedIssueFields
     }
+    # The next page's cursor; null on the last page.
     next
     total
     computedAt
   }
 }
 
+fragment ContributeIssueStatusFields on ContributeIssueStatus {
+  issueId
+  status
+  # The user's attempt on it, with `CLAIMED_BY_YOU`; null otherwise.
+  attemptId
+}
+
 # The shown issues as they are now, in the order asked (1 to 50 ids); null when the API hides it from the user.
 query ContributeIssueStatus($issueIds: [ID!]!) {
   contributeIssueStatus(issueIds: $issueIds) {
-    issueId
-    status
-    attemptId
+    ...ContributeIssueStatusFields
   }
 }
 

@@ -14,7 +14,17 @@ withBadgeFacts({ ...userMid, login: 'octocat' });
 
 const SOURCES = [
   'app/components/landing/landing-screen.tsx',
-  'app/components/landing/landing-sections.tsx',
+  'app/components/landing/insight-ticker.tsx',
+  'app/components/landing/hero.tsx',
+  'app/components/landing/leaderboard-section.tsx',
+  'app/components/landing/insights-section.tsx',
+  'app/components/landing/organizations-section.tsx',
+  'app/components/landing/places-section.tsx',
+  'app/components/landing/badges-section.tsx',
+  'app/components/landing/tiers-section.tsx',
+  'app/components/landing/updates-section.tsx',
+  'app/components/landing/faq-section.tsx',
+  'app/components/landing/support-strip.tsx',
   'app/components/landing/hero-aside.tsx',
   'app/components/landing/unsung-hero-card.tsx',
   'app/components/landing/your-rank-card.tsx',

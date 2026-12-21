@@ -15,6 +15,7 @@ withBadgeFacts({ ...userMid, login: 'octocat' });
 const SOURCES = [
   'app/components/landing/landing-screen.tsx',
   'app/components/landing/insight-ticker.tsx',
+  'app/components/landing/container.tsx',
   'app/components/landing/hero.tsx',
   'app/components/landing/leaderboard-section.tsx',
   'app/components/landing/insights-section.tsx',

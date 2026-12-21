@@ -1,5 +1,5 @@
 import { SkillsLine } from './skills-line';
-import type { SkillsNumbers } from '@/lib/skills/skills.types';
+import type { SkillsNumbersFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { countsBuildsOf, figureWordsOf, shownFigures, sinceLineOf } from '@/lib/skills/skills-figures';
 import { cn } from '@/lib/utils';
 
@@ -21,7 +21,7 @@ export function SkillsNumbersBox({
   numbers,
   place = 'tab',
 }: {
-  numbers: SkillsNumbers;
+  numbers: SkillsNumbersFieldsFragment;
   /** Whose figures to draw: the tab's, or the block's. */
   place?: 'tab' | 'block';
 }) {

@@ -1,6 +1,6 @@
 import { FixStar, SkillsCourseCard } from './skills-course-card';
 import { CourseMark } from '@/components/learn/course/course-marks';
-import type { SkillsCourse } from '@/lib/skills/skills.types';
+import type { SkillsCourseFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { DEPTH_WORDS, hasStar, STAR_WORDS, squareOf } from '@/lib/skills/skills-courses';
 
 /** What Learned, Practised and Mastered mean, and the star while a lesson has one. */
@@ -27,7 +27,7 @@ export function SkillsLegend({ star }: { star: boolean }) {
  * "Courses": the legend, one card for each course the person learned a lesson in, and how the squares work (pointed
  * at on a computer, tapped on a phone). Nothing without a course.
  */
-export function SkillsCoursesSection({ courses, now }: { courses: readonly SkillsCourse[]; now: Date }) {
+export function SkillsCoursesSection({ courses, now }: { courses: readonly SkillsCourseFieldsFragment[]; now: Date }) {
   if (!courses.length) return null;
   return (
     <section aria-labelledby="skills-courses" className="flex flex-col gap-3" data-skills-courses="">

@@ -1,5 +1,10 @@
+import type {
+  SkillsBuiltFieldsFragment,
+  SkillsCourseFieldsFragment,
+  SkillsFixFieldsFragment,
+} from './graphql/skills.generated';
 import { skillsPath, skillsProfilePath } from './paths';
-import type { SkillsBuilt, SkillsCourse, SkillsFix, SkillsPage } from './skills.types';
+import type { SkillsPage } from './skills.types';
 import { builtLineOf, builtRowOf } from './skills-built';
 import { COURSE_KIND_WORDS, courseCountsOf, finishedWordsOf, groupCountOf, notStartedLineOf } from './skills-courses';
 import {
@@ -45,7 +50,7 @@ const lineOf = (parts: readonly LinePart[]) =>
     .join('');
 
 /** One fix: its title (a link to our page when it has one), the project, its state and its two GitHub links. */
-function fixLineOf(fix: SkillsFix, { both, now }: { both: boolean; now: Date }) {
+function fixLineOf(fix: SkillsFixFieldsFragment, { both, now }: { both: boolean; now: Date }) {
   const links = fixLinksOf(fix);
   const lesson = fixLessonOf(fix);
   const parts = [
@@ -63,7 +68,7 @@ function fixLineOf(fix: SkillsFix, { both, now }: { both: boolean; now: Date }) 
 }
 
 /** One built project: what was built (a link to its page), its facts, its marks and the day; its one line under it. */
-function builtRowLineOf(row: SkillsBuilt, now: Date): string {
+function builtRowLineOf(row: SkillsBuiltFieldsFragment, now: Date): string {
   const words = builtRowOf(row, now);
   const parts = [
     link(words.thing, words.href),
@@ -76,7 +81,7 @@ function builtRowLineOf(row: SkillsBuilt, now: Date): string {
 }
 
 /** One course: its name, its kind and counts, each group started with its count, and the groups not started. */
-function courseSectionOf(course: SkillsCourse, now: Date): string {
+function courseSectionOf(course: SkillsCourseFieldsFragment, now: Date): string {
   const kind = COURSE_KIND_WORDS[course.course.kind] ?? 'Course';
   const finished = finishedWordsOf(course, now);
   const notStarted = notStartedLineOf(course.notStarted);

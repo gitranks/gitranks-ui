@@ -1,7 +1,11 @@
-import type { SkillsCourse, SkillsCourseKind, SkillsGroup, SkillsLesson } from './skills.types';
+import type {
+  SkillsCourseFieldsFragment,
+  SkillsGroupFieldsFragment,
+  SkillsLessonFieldsFragment,
+} from './graphql/skills.generated';
 import { countOf, dayWordsOf } from './skills-figures';
 import type { CourseSquare } from '@/lib/learn/course-squares';
-import type { LearnDepth } from '@/types/generated/graphql';
+import type { LearnCourseKind, LearnDepth } from '@/types/generated/graphql';
 
 /*
  * "Courses" on a Skills page: a course card's head, a group's count, the groups not started, a lesson's square and the
@@ -9,7 +13,7 @@ import type { LearnDepth } from '@/types/generated/graphql';
  */
 
 /** A course's kind in words. */
-export const COURSE_KIND_WORDS: Record<SkillsCourseKind, string> = {
+export const COURSE_KIND_WORDS: Record<LearnCourseKind, string> = {
   TOPIC: 'Topic course',
   LANGUAGE: 'Language course',
   REPOSITORY: 'Repository course',
@@ -21,7 +25,9 @@ export const COURSE_KIND_WORDS: Record<SkillsCourseKind, string> = {
  * The counts under a course's name: "23 of 86 lessons learned · 6 practised · 1 mastered", or "All 62 lessons learned ·
  * 20 practised" once every lesson is learned. A part with nothing in it is left out.
  */
-export function courseCountsOf(course: Pick<SkillsCourse, 'course' | 'learned' | 'practised' | 'mastered'>): string {
+export function courseCountsOf(
+  course: Pick<SkillsCourseFieldsFragment, 'course' | 'learned' | 'practised' | 'mastered'>,
+): string {
   const total = course.course.lessons;
   const learned =
     total === 1 && course.learned >= 1
@@ -37,13 +43,13 @@ export function courseCountsOf(course: Pick<SkillsCourse, 'course' | 'learned' |
 }
 
 /** "Finished on 12 Nov" ("Finished on 12 Nov 2025" in another year than `now`'s) for a course whose every shown lesson is learned; null otherwise. */
-export function finishedWordsOf(course: Pick<SkillsCourse, 'finishedAt'>, now: Date): string | null {
+export function finishedWordsOf(course: Pick<SkillsCourseFieldsFragment, 'finishedAt'>, now: Date): string | null {
   const day = dayWordsOf(course.finishedAt, now);
   return day ? `Finished on ${day}` : null;
 }
 
 /** A group's count: "all 8", or "7 of 12". */
-export function groupCountOf(group: Pick<SkillsGroup, 'learned' | 'lessons'>): string {
+export function groupCountOf(group: Pick<SkillsGroupFieldsFragment, 'learned' | 'lessons'>): string {
   const total = group.lessons.length;
   return group.learned >= total ? `all ${countOf(total)}` : `${countOf(group.learned)} of ${countOf(total)}`;
 }
@@ -60,7 +66,7 @@ const SQUARE_KIND: Record<LearnDepth, CourseSquare['kind']> = {
 };
 
 /** A lesson's square, in the course page's colours: its depth alone, never due here. */
-export const squareOf = (lesson: Pick<SkillsLesson, 'depth'>): CourseSquare => ({
+export const squareOf = (lesson: Pick<SkillsLessonFieldsFragment, 'depth'>): CourseSquare => ({
   kind: SQUARE_KIND[lesson.depth],
   due: false,
 });
@@ -77,11 +83,11 @@ export const DEPTH_WORDS: Record<LearnDepth, string> = {
 export const STAR_WORDS = 'A merged fix used this lesson';
 
 /** A square's name for a screen reader: "Hash maps: practised", "…: mastered, used in a merged fix". */
-export function squareLabelOf(lesson: Pick<SkillsLesson, 'title' | 'depth' | 'fix'>): string {
+export function squareLabelOf(lesson: Pick<SkillsLessonFieldsFragment, 'title' | 'depth' | 'fix'>): string {
   const depth = lesson.depth === 'NONE' ? 'not learned' : lesson.depth.toLowerCase();
   return `${lesson.title}: ${depth}${lesson.fix ? ', used in a merged fix' : ''}`;
 }
 
 /** Whether any shown lesson carries the star: the legend names the star only then. */
-export const hasStar = (courses: readonly Pick<SkillsCourse, 'groups'>[]) =>
+export const hasStar = (courses: readonly Pick<SkillsCourseFieldsFragment, 'groups'>[]) =>
   courses.some((course) => course.groups.some((group) => group.lessons.some((lesson) => lesson.fix)));

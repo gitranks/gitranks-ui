@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { SkillsFix, SkillsFixes } from './skills.types';
+import type { SkillsFixesFieldsFragment, SkillsFixFieldsFragment } from './graphql/skills.generated';
 import { dayWordsOf, type LinePart } from './skills-figures';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { learnFixPath } from '@/lib/learn/learn-links';
@@ -22,7 +22,7 @@ export const FIXES_PAGE = 20;
  * lead there. While the "Learn from it" view is not built, a Learn fix's title is plain text and "How it was made"
  * still leads to the timeline. A fix whose page was hidden has no link to our pages: its GitHub links alone.
  */
-export function fixLinksOf(fix: Pick<SkillsFix, 'repo' | 'number' | 'made' | 'page'>): {
+export function fixLinksOf(fix: Pick<SkillsFixFieldsFragment, 'repo' | 'number' | 'made' | 'page'>): {
   title: Route | null;
   made: Route | null;
 } {
@@ -34,7 +34,7 @@ export function fixLinksOf(fix: Pick<SkillsFix, 'repo' | 'number' | 'made' | 'pa
 }
 
 /** "merged 20 Nov" ("merged 20 Nov 2025" in another year than `now`'s), or "open, in review". */
-export function fixStateWordsOf(fix: Pick<SkillsFix, 'state' | 'mergedAt'>, now: Date): string {
+export function fixStateWordsOf(fix: Pick<SkillsFixFieldsFragment, 'state' | 'mergedAt'>, now: Date): string {
   if (fix.state !== 'MERGED') return 'open, in review';
   const day = dayWordsOf(fix.mergedAt, now);
   return day ? `merged ${day}` : 'merged';
@@ -42,7 +42,7 @@ export function fixStateWordsOf(fix: Pick<SkillsFix, 'state' | 'mergedAt'>, now:
 
 /** The lesson a fix used, "Used …" once merged and "Uses …" while open; null for a fix with no lesson. */
 export function fixLessonOf(
-  fix: Pick<SkillsFix, 'state' | 'lesson'>,
+  fix: Pick<SkillsFixFieldsFragment, 'state' | 'lesson'>,
 ): { verb: 'Used' | 'Uses'; lesson: LearnIssueLesson } | null {
   if (!fix.lesson) return null;
   return { verb: fix.state === 'MERGED' ? 'Used' : 'Uses', lesson: fix.lesson };
@@ -70,7 +70,7 @@ export function fixesLineOf(made: readonly LearnFixMade[], login: string): LineP
 }
 
 /** The button under the list: "Show 20 more", fewer when fewer are left; null when every fix is listed. */
-export function moreFixesOf(fixes: Pick<SkillsFixes, 'rows' | 'total' | 'next'>): string | null {
+export function moreFixesOf(fixes: Pick<SkillsFixesFieldsFragment, 'rows' | 'total' | 'next'>): string | null {
   const left = fixes.total - fixes.rows.length;
   if (!fixes.next || left <= 0) return null;
   return `Show ${Math.min(FIXES_PAGE, left)} more`;

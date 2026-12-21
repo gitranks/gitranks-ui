@@ -149,7 +149,7 @@ describe('the workspace import rule', () => {
     // The gates into Build and Interviews stay light; the logic draws nothing.
     for (const file of [
       'components/build/doors-gate.tsx',
-      'components/interviews/learn-gate/courses-gate.tsx',
+      'components/learn/interviews-gate/courses-gate.tsx',
       'lib/course-kit/player.ts',
     ]) {
       expect(crosses(file, 'components/course-kit/question/answer-part')).toBe(true);
@@ -273,18 +273,21 @@ describe('the workspace import rule', () => {
   });
 
   it("lets Learn's components import Interviews' parts on Learn's pages, and nothing else of Interviews", () => {
-    expect(zoneOf('components/interviews/learn-gate/courses-gate.tsx')).toBe('components/interviews/learn-gate');
-    expect(crosses('components/learn/courses/courses-view.tsx', 'components/interviews/learn-gate/courses-gate')).toBe(
+    expect(zoneOf('components/learn/interviews-gate/courses-gate.tsx')).toBe('components/learn/interviews-gate');
+    expect(crosses('components/learn/courses/courses-view.tsx', 'components/learn/interviews-gate/courses-gate')).toBe(
       false,
     );
     expect(crosses('components/learn/courses/courses-view.tsx', 'components/interviews/company-logo')).toBe(true);
     expect(crosses('components/learn/courses/courses-view.tsx', 'lib/interviews/paths')).toBe(true);
-    expect(crosses('lib/learn/course.ts', 'components/interviews/learn-gate/courses-interviews')).toBe(true);
+    expect(crosses('lib/learn/course.ts', 'components/learn/interviews-gate/courses-interviews')).toBe(true);
+    expect(crosses('components/contribute/mode-cards.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
+    expect(crosses('app/(workspace)/my/start/page.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
+    expect(crosses('components/skills/skill-row.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
     // The parts read Interviews and Learn's types; the rest of Interviews never reads Learn.
-    expect(crosses('components/interviews/learn-gate/courses-gate.tsx', 'components/interviews/company-logo')).toBe(
+    expect(crosses('components/learn/interviews-gate/courses-gate.tsx', 'components/interviews/company-logo')).toBe(
       false,
     );
-    const gate = 'components/interviews/learn-gate/courses-gate.tsx';
+    const gate = 'components/learn/interviews-gate/courses-gate.tsx';
     expect(crosses(gate, 'lib/learn/courses-interviews', undefined, true)).toBe(false);
     expect(crosses(gate, 'lib/learn/courses-interviews')).toBe(true);
     expect(crosses(gate, 'components/learn/courses/course-card', undefined, true)).toBe(true);
@@ -293,7 +296,7 @@ describe('the workspace import rule', () => {
   });
 
   it("lets the parts of Interviews on Learn's pages read Learn's types alone", () => {
-    const gate = 'components/interviews/learn-gate/courses-gate.tsx';
+    const gate = 'components/learn/interviews-gate/courses-gate.tsx';
     const source = [
       "import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';",
       "export type { LearnCourseCard } from '@/lib/learn/course';",

@@ -1,4 +1,4 @@
-import { coursesInterviewsOf } from '../courses-interviews';
+import { coursesInterviewsOf } from '@/components/learn/interviews-gate/courses-interviews';
 import { forCourses } from '@/lib/interviews/__fixtures__/learn';
 import type { InterviewCompanyRef, InterviewsForCourses } from '@/lib/interviews/types';
 import type { LearnCourseCard } from '@/lib/learn/course.types';

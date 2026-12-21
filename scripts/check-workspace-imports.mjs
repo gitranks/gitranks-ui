@@ -18,7 +18,7 @@
 // |                                         |   components/workspace/                                                 |
 // | components/learn/                       | itself (not its front/), lib/learn/, lib/workspace/,                    |
 // |                                         |   components/workspace/,                                                |
-// |                                         |   components/interviews/learn-gate                                      |
+// |                                         |   components/learn/interviews-gate                                      |
 // | lib/auth/ (site-wide: any folder may    | itself, lib/workspace/                                                  |
 // |   import it)                            |                                                                         |
 // | Contribute's pages (contribute/ in the  | anything but lib/learn/, components/learn/ and Learn's pages            |
@@ -37,8 +37,8 @@
 // | lib/skills/ (Skills, shared by every    | itself, Learn's read-only parts (lib/learn/), Build's (lib/build/),     |
 // |   product)                              |   lib/workspace/; never a server action                                 |
 // | components/skills/                      | itself, lib/skills/, Learn's read-only parts (lib/learn/ and            |
-// |                                         |   components/learn/, not its front/), Build's (lib/build/),             |
-// |                                         |   components/workspace/,                                                |
+// |                                         |   components/learn/, not its front/ or interviews-gate/), Build's       |
+// |                                         |   (lib/build/), components/workspace/,                                  |
 // |                                         |   lib/workspace/; never a server action                                 |
 // | The Skills page (app/profile/[login]/   | anything but Contribute's own (lib/contribute/, components/contribute/, |
 // |   skills/)                              |   its pages), Learn's pages and any server action                       |
@@ -57,11 +57,12 @@
 // | Interviews' routes (the groups          | themselves, lib/interviews/, components/interviews/,                    |
 // |   (interviews) and (interviews-player), |   components/workspace/ (not its pull-request/ folder), lib/workspace/  |
 // |   app/api/me/interviews/)               |                                                                         |
-// | components/interviews/learn-gate/ (the  | itself, components/interviews/, lib/interviews/, lib/workspace/;        |
+// | components/learn/interviews-gate/ (the  | itself, components/interviews/, lib/interviews/, lib/workspace/;        |
 // |   parts of Interviews on Learn's pages) |   Learn's types alone (`import type` from lib/learn/)                   |
 //
 // Build is a section of its own: nothing of Learn's or Contribute's. What it needs from Learn moved to the shared folders.
-// Interviews is one too, apart from Build as well. Its parts on Learn's pages are the one folder of it Learn imports.
+// Interviews is one too, apart from Build as well. Its parts on Learn's pages are a folder of Learn's: beside it
+// only Learn's routes, and their screens in front/, may import Interviews.
 //
 // Learn's own parts include components/learn/entity/, the Learn card on a project's page. A server action module is
 // one whose file starts with the `'use server'` directive, or one of Learn's modules named `actions` or
@@ -104,7 +105,6 @@ const INTERVIEWS_ROUTES = ['app/(interviews)/', 'app/(interviews-player)/', 'app
 /** The folder rule's name for a path, or null for a site-wide module every folder may import. */
 export function zoneOf(path) {
   if (path.startsWith('lib/interviews/')) return 'lib/interviews';
-  if (path.startsWith('components/interviews/learn-gate/')) return 'components/interviews/learn-gate';
   if (path.startsWith('components/interviews/')) return 'components/interviews';
   if (INTERVIEWS_ROUTES.some((dir) => path.startsWith(dir))) return 'app/interviews';
   if (path.startsWith('lib/build/')) return 'lib/build';
@@ -126,6 +126,7 @@ export function zoneOf(path) {
   // The screens of a product's pages, drawn by its routes alone: they follow the pages' rule, not the parts'.
   if (path.startsWith('components/contribute/screens/')) return 'app/contribute';
   if (path.startsWith('components/learn/front/')) return 'app/learn';
+  if (path.startsWith('components/learn/interviews-gate/')) return 'components/learn/interviews-gate';
   if (path.startsWith('components/contribute/')) return 'components/contribute';
   if (path.startsWith('components/learn/')) return 'components/learn';
   if (/^app\/(?:\((?:workspace|onboarding)\)\/)?contribute\//.test(path)) return 'app/contribute';
@@ -167,10 +168,10 @@ const MAY_IMPORT = {
   'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/interviews': ['lib/interviews', 'lib/workspace'],
   'components/interviews': ['components/interviews', 'lib/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
-  // The parts of Interviews on Learn's pages: the one folder of Interviews Learn's components import, and the one of
-  // Interviews that reads Learn's types (`TYPES_ONLY`).
-  'components/interviews/learn-gate': [
-    'components/interviews/learn-gate',
+  // The parts of Interviews on Learn's pages: the one folder of Learn's parts that may import Interviews. Of the rest of
+  // Learn it reads types alone (`TYPES_ONLY`).
+  'components/learn/interviews-gate': [
+    'components/learn/interviews-gate',
     'components/interviews',
     'lib/interviews',
     'lib/workspace',
@@ -189,7 +190,7 @@ const MAY_IMPORT = {
   ],
   'components/learn': [
     'components/learn',
-    'components/interviews/learn-gate',
+    'components/learn/interviews-gate',
     'components/course-kit',
     'components/workspace',
     'components/workspace/pull-request',
@@ -200,13 +201,13 @@ const MAY_IMPORT = {
 
 /** The folders a folder may import types from, with `import type` or `export type`, and nothing else. */
 const TYPES_ONLY = {
-  'components/interviews/learn-gate': ['lib/learn'],
+  'components/learn/interviews-gate': ['lib/learn'],
 };
 
 const MAY_NOT_IMPORT = {
-  'app/contribute': ['components/build/doors', 'lib/learn', 'components/learn', 'app/learn'],
+  'app/contribute': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn'],
   'app/learn': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/shared': ['components/build/doors', 'lib/learn', 'components/learn', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/shared': ['components/build/doors', 'lib/learn', 'components/learn', 'components/learn/interviews-gate', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
   'app/skills': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
 };
 

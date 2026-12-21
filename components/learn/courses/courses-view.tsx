@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CourseCard } from './course-card';
-import {
-  CourseCompanyLogo,
-  CourseCompanyUses,
-  CoursesCompaniesRow,
-} from '@/components/interviews/learn-gate/courses-gate';
 import { CountLine } from '@/components/learn/course/course-header';
 import { Marked } from '@/components/learn/course/course-lessons';
 import { CourseMark, SQUARE_CLASS } from '@/components/learn/course/course-marks';
 import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
+import {
+  CourseCompanyLogo,
+  CourseCompanyUses,
+  CoursesCompaniesRow,
+} from '@/components/learn/interviews-gate/courses-gate';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';

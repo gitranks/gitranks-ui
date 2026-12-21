@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LessonPlayer } from './lesson-player';
 import { LessonView, type LessonViewProps, lessonPartsOf } from './lesson-view';
-import { LessonInterviewsNote } from '@/components/interviews/learn-gate/course-gate';
+import { LessonInterviewsNote } from '@/components/learn/interviews-gate/course-gate';
 import {
   LESSON_NOW,
   mineLearned,

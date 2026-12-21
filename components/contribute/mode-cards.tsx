@@ -18,7 +18,7 @@ import { setContributeMode } from '@/lib/contribute/actions';
 import { MODES } from '@/lib/contribute/set-format';
 import { keptListOf } from '@/lib/contribute/work-summary';
 import { cn } from '@/lib/utils';
-import type { ContributeSet } from '@/lib/workspace/contribute.types';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { switchPathOf } from '@/lib/workspace/paths';
 import type { ContributeSetMode } from '@/types/generated/graphql';
 
@@ -31,7 +31,7 @@ const CARD =
  * The three modes as cards, the current one filled. Picking a mode with a list opens its guided switch; All issues,
  * which has no list, asks once and switches.
  */
-export function ModeCards({ set, write }: { set: ContributeSet; write: SetWrite }) {
+export function ModeCards({ set, write }: { set: ContributeSetFieldsFragment; write: SetWrite }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();

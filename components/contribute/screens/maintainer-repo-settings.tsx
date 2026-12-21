@@ -10,13 +10,12 @@ import { setMaintainerConfig } from '@/lib/contribute/maintainers.actions';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import type {
-  ContributeConfigKey,
-  ContributeMaintainerConfigValue,
-  ContributeMaintainerRepo,
-  ContributeMaintainerRepoRules,
-} from '@/lib/workspace/contribute.types';
+  ContributeConfigKeyFieldsFragment,
+  ContributeMaintainerConfigFieldsFragment,
+  ContributeMaintainerRulesFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { CONFIG_FILE } from '@/lib/workspace/maintainer-config';
-import { fullDayLabel } from '@/lib/workspace/maintainers-format';
+import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers-format';
 import {
   type ConfigControl,
   configNoteOf,
@@ -41,9 +40,9 @@ export function MaintainerRepoSettings({
   repo,
   keys,
 }: {
-  repo: ContributeMaintainerRepo;
+  repo: MaintainerRepo;
   /** Every key, as the page's facts list them: the live ones the page sets get a control. */
-  keys: ContributeConfigKey[];
+  keys: ContributeConfigKeyFieldsFragment[];
 }) {
   const [state, setState] = useState<RepoSettingsState>(() => ({ config: repo.config ?? [], rules: repo.rules }));
   // Numbered saves: only the newest one's answer replaces the keys and rules (`configSaverOf`).
@@ -89,7 +88,7 @@ function RulesWeRead({
   rules,
   readAt,
 }: {
-  rules: ContributeMaintainerRepoRules | null | undefined;
+  rules: ContributeMaintainerRulesFieldsFragment | null | undefined;
   readAt: string | null;
 }) {
   const read = fullDayLabel(readAt);
@@ -155,7 +154,7 @@ function ConfigField({
   save,
 }: {
   control: ConfigControl;
-  value: ContributeMaintainerConfigValue | undefined;
+  value: ContributeMaintainerConfigFieldsFragment | undefined;
   save: (next: string | null) => Promise<SaveOutcome>;
 }) {
   const id = useId();

@@ -5,7 +5,7 @@ import { Suspense } from 'react';
 import { type PlayerCrumb, PlayerStrip } from '@/components/course-kit/player/player-strip';
 import { FixerWaiting } from '@/components/learn/walkthrough/fixer-waiting';
 import { FixerWalkthroughPlayer } from '@/components/learn/walkthrough/fixer-walkthrough';
-import { lessonPageOf } from '@/components/learn/walkthrough/lesson-page';
+import { lessonPageOf } from './walkthrough-read';
 import { WalkthroughHead, WalkthroughPartArticle } from '@/components/learn/walkthrough/walkthrough-parts';
 import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { type PageParams, Unavailable } from '@/components/workspace/pull-request/page-read';

@@ -9,17 +9,17 @@ import { RadioPills, useSettledPick } from '@/components/workspace/settings/radi
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { FALLBACKS, settlingOf, stackPendingOf } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';
-import type { ContributeSet, ContributeSetListMode } from '@/lib/workspace/contribute.types';
 import {
   type ContributeSetAction,
   type ContributeSetActionResult,
   contributeSetErrorMessage,
 } from '@/lib/workspace/errors';
-import type { ContributeSetFallback } from '@/types/generated/graphql';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import type { ContributeSetFallback, ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Runs a change to the set and shows its answer; resolves to the failure's message, or null. */
 export type SetWrite = (
-  call: () => Promise<ContributeSetActionResult<ContributeSet>>,
+  call: () => Promise<ContributeSetActionResult<ContributeSetFieldsFragment>>,
   action: ContributeSetAction,
 ) => Promise<string | null>;
 
@@ -27,9 +27,9 @@ export type SetWrite = (
  * The set as the page read it, or the answer to the user's last change if newer, `write` to change it, and whether a
  * change is on its way. The feedback dialog is opened through `setFeedback`.
  */
-export function useSetWrite(loaded: ContributeSet) {
+export function useSetWrite(loaded: ContributeSetFieldsFragment) {
   const router = useRouter();
-  const [written, setWritten] = useState<ContributeSet | null>(null);
+  const [written, setWritten] = useState<ContributeSetFieldsFragment | null>(null);
   const [feedback, setFeedback] = useState<FeedbackOpen | null>(null);
   const [writing, setWriting] = useState(0);
   // The newer of the page's read and the last change's answer.
@@ -67,7 +67,7 @@ export function FallbackChoice({
   write,
   divided = true,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   mode: ContributeSetListMode;
   write: SetWrite;
   /** A rule above it, under what comes before it in its panel. */

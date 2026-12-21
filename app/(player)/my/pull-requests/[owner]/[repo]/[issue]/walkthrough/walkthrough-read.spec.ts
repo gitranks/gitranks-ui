@@ -24,7 +24,7 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learnData);
 
-const { lessonPageOf } = await import('./lesson-page');
+const { lessonPageOf } = await import('./walkthrough-read');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 

@@ -28,13 +28,18 @@ import {
   spendLabelOf,
 } from '@/lib/workspace/agent-runs';
 import { contributeActivitySnapshot, onContributeActivity } from '@/lib/workspace/changes-bus';
-import type { ContributeActivity, ContributeAgentRun } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeActivityFieldsFragment,
+  ContributeAgentRunFieldsFragment,
+} from '@/lib/workspace/graphql/activity.generated';
 
 /**
  * The work in progress as the page read it, or as the one poll read it since, whichever is newer: the page is a sibling
  * of the tabs, so the poll's reads come through the bus (`publishContributeActivity`).
  */
-export function useLiveActivity(page: ContributeActivity | null | undefined): ContributeActivity | null {
+export function useLiveActivity(
+  page: ContributeActivityFieldsFragment | null | undefined,
+): ContributeActivityFieldsFragment | null {
   const polled = useSyncExternalStore(onContributeActivity, contributeActivitySnapshot, () => null);
   return newerActivity(page, polled);
 }
@@ -42,7 +47,7 @@ export function useLiveActivity(page: ContributeActivity | null | undefined): Co
 const SETTLED_TONE = { READY: 'violet', DONE: 'green', STOPPED: 'neutral' } as const;
 
 /** One run: repo#issue and title, its phase with the steps, how long, the spend, its latest event and the link. */
-export function RunRow({ run, readAt }: { run: ContributeAgentRun; readAt: string }) {
+export function RunRow({ run, readAt }: { run: ContributeAgentRunFieldsFragment; readAt: string }) {
   const settled = isSettled(run);
   const event = eventLineOf(run);
   const link = runLinkOf(run);
@@ -92,7 +97,7 @@ export function RunRow({ run, readAt }: { run: ContributeAgentRun; readAt: strin
   );
 }
 
-function RunList({ runs, readAt }: { runs: readonly ContributeAgentRun[]; readAt: string }) {
+function RunList({ runs, readAt }: { runs: readonly ContributeAgentRunFieldsFragment[]; readAt: string }) {
   return (
     <ul className="flex flex-col divide-y">
       {runs.map((run) => (
@@ -106,7 +111,13 @@ function RunList({ runs, readAt }: { runs: readonly ContributeAgentRun[]; readAt
  * Right now's few words beside its heading, live, of the runs its lanes show: "2 agents working"; with none read, `idle`
  * ("No agent at work"), or nothing.
  */
-export function LiveRunsLabel({ activity, idle }: { activity: ContributeActivity | null | undefined; idle?: string }) {
+export function LiveRunsLabel({
+  activity,
+  idle,
+}: {
+  activity: ContributeActivityFieldsFragment | null | undefined;
+  idle?: string;
+}) {
   const live = useLiveActivity(activity);
   const { hosted, own } = laneRunsOf(runsOf(live));
   // Idle only once the runs are read: unread, nothing says none is at work.
@@ -115,7 +126,7 @@ export function LiveRunsLabel({ activity, idle }: { activity: ContributeActivity
 }
 
 /** Whether a run has started: one only queued has not, and leaves its lane's hold (a pause, a cap) in sight. */
-const isStarted = ({ phase }: Pick<ContributeAgentRun, 'phase'>) => phase !== 'QUEUED';
+const isStarted = ({ phase }: Pick<ContributeAgentRunFieldsFragment, 'phase'>) => phase !== 'QUEUED';
 
 const LANES = {
   hosted: { title: 'Hosted agent', note: 'on your Claude key', Icon: Cloud },
@@ -135,7 +146,7 @@ function Lane({
   children,
 }: {
   name: LaneName;
-  runs: readonly ContributeAgentRun[];
+  runs: readonly ContributeAgentRunFieldsFragment[];
   readAt: string;
   header?: LaneNote;
   children: ReactNode;
@@ -175,7 +186,7 @@ export function RightNowLanes({
   paused,
   none,
 }: {
-  activity: ContributeActivity | null | undefined;
+  activity: ContributeActivityFieldsFragment | null | undefined;
   /** Each lane header's words, as the page read them. */
   notes?: Partial<Record<LaneName, LaneNote>>;
   hosted?: ReactNode;
@@ -228,12 +239,12 @@ export function RightNowLanes({
  * it does not move each time a run starts or ends. `activity` null: the read failed (until the poll answers), which the
  * line says instead of claiming nothing runs.
  */
-export function WorkingNowSection({ activity }: { activity: ContributeActivity | null | undefined }) {
+export function WorkingNowSection({ activity }: { activity: ContributeActivityFieldsFragment | null | undefined }) {
   const live = useLiveActivity(activity);
   return <WorkingNowView activity={live ?? null} />;
 }
 
-export function WorkingNowView({ activity }: { activity: ContributeActivity | null }) {
+export function WorkingNowView({ activity }: { activity: ContributeActivityFieldsFragment | null }) {
   const runs = activity?.runs ?? [];
   const working = runs.filter(({ active }) => active).length;
   return (
@@ -264,7 +275,7 @@ export function WorkingNowView({ activity }: { activity: ContributeActivity | nu
   );
 }
 
-export function LiveRunPhaseView({ run, children }: { run: ContributeAgentRun; children: ReactNode }) {
+export function LiveRunPhaseView({ run, children }: { run: ContributeAgentRunFieldsFragment; children: ReactNode }) {
   const event = eventLineOf(run);
   // The row's own line says the submission's step and the own agent's hold; a hosted run's time and spend are fresher here.
   const facts =

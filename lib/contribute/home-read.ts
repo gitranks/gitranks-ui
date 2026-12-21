@@ -1,8 +1,9 @@
 import type { ContributeHomeTotals } from './contribute-tab.documents';
 import type { HomeAgentRead, HomeBoxesRead, HomeMergedRead, HomeNeedsYouRow } from './home-boxes';
-import type { ContributeActivity, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { connectedKeyOf, contributeNoticesOf } from '@/lib/workspace/contribute-state';
 import { dayLabel } from '@/lib/workspace/format';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import { KEY_NOTICE_KINDS, type KeyNotice } from '@/lib/workspace/notice-words';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
@@ -38,7 +39,11 @@ const PERIODS = [
 ] as const;
 
 /** What box 2 reads: the runs (null when they could not be read), what is connected, the key's notice, the holds. */
-export function homeAgentReadOf(view: ContributeView, activity: ContributeActivity | null, now: Date): HomeAgentRead {
+export function homeAgentReadOf(
+  view: ContributeView,
+  activity: ContributeActivityFieldsFragment | null,
+  now: Date,
+): HomeAgentRead {
   const key = !!connectedKeyOf(view);
   const notice =
     (contributeNoticesOf(view).find((each): each is KeyNotice =>
@@ -105,7 +110,7 @@ export function homeBoxesReadOf({
   view: ContributeView;
   list: PullRequestListWithMerged | undefined;
   totals: ContributeHomeTotals | null;
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   firstDay: boolean;
   skillsHref: string | null;
   now: Date;

@@ -1,9 +1,9 @@
 import 'server-only';
 
+import type { ContributePrCardFieldsFragment } from './graphql/maintainer.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributePrCardDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributePrCard } from '@/lib/workspace/contribute.types';
 import { type PrFeedbackErrorCode, prFeedbackErrorOf } from '@/lib/workspace/errors';
+import { ContributePrCardDocument } from '@/lib/workspace/graphql/maintainer.generated';
 import { attemptIdOf } from '@/lib/workspace/pr-feedback';
 
 /*
@@ -34,7 +34,7 @@ export async function within<T>(read: Promise<T>, ms: number): Promise<T | typeo
 /** A footer link's PR as anyone may see it, or why not: `NOT_OURS` for a 404, anything else to try again. */
 export async function readPublicCard(
   attemptId: string,
-): Promise<{ card: ContributePrCard } | { error: PrFeedbackErrorCode }> {
+): Promise<{ card: ContributePrCardFieldsFragment } | { error: PrFeedbackErrorCode }> {
   try {
     const { contributePrCard } = await graphqlDirect(
       ContributePrCardDocument,
@@ -52,7 +52,7 @@ export async function readPublicCard(
  * The PR a footer link names (`?from=`), as anyone may see it: no token, nothing about the visitor. Null for an id we
  * did not give, a PR not opened yet, any failure or a slow answer: the page then shows no strip, never an error.
  */
-export async function loadPrStrip(from: unknown): Promise<ContributePrCard | null> {
+export async function loadPrStrip(from: unknown): Promise<ContributePrCardFieldsFragment | null> {
   const attemptId = attemptIdOf(from);
   if (!attemptId) return null;
   const read = await within(readPublicCard(attemptId), PAGE_READ_TIMEOUT_MS);

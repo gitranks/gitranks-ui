@@ -1,11 +1,11 @@
-import type {
-  ContributeConfigKey,
-  ContributeIssueRepoRules,
-  ContributeMaintainerConfigValue,
-  ContributeMaintainerRepoConfig,
-  ContributeMaintainerRepoRules,
-} from './contribute.types';
+import type { ContributeIssueRepoRules } from './contribute.types';
 import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './errors';
+import type {
+  ContributeConfigKeyFieldsFragment,
+  ContributeMaintainerConfigFieldsFragment,
+  ContributeMaintainerRulesFieldsFragment,
+  SetContributeMaintainerConfigMutation,
+} from './graphql/maintainer.generated';
 import { CONFIG_FILE } from './maintainer-config';
 import { fullDayLabel } from './maintainers-format';
 import { TIER_NAMES } from '@/lib/app-consts';
@@ -75,7 +75,7 @@ export type ConfigControl = { key: string; label: string; hint?: string } & (
   | { type: 'text'; placeholder: string }
 );
 
-export function configControlOf(key: ContributeConfigKey): ConfigControl | null {
+export function configControlOf(key: ContributeConfigKeyFieldsFragment): ConfigControl | null {
   const field = FIELDS[key.key] ?? { label: key.key };
   const base = { key: key.key, label: field.label, ...(field.hint ? { hint: field.hint } : {}) };
   const values = KIND_VALUES[key.kind];
@@ -88,14 +88,20 @@ export function configControlOf(key: ContributeConfigKey): ConfigControl | null 
     return { ...base, type: 'select', options: [{ value: UNSET, label: 'Anyone' }, ...tiers] };
   }
   if (key.kind === 'int') {
-    return { ...base, type: 'number', min: key.min, max: key.max, placeholder: field.placeholder ?? 'Not set' };
+    return {
+      ...base,
+      type: 'number',
+      min: key.min ?? null,
+      max: key.max ?? null,
+      placeholder: field.placeholder ?? 'Not set',
+    };
   }
   if (key.kind === 'contact') return { ...base, type: 'text', placeholder: field.placeholder ?? '' };
   return null;
 }
 
 /** The keys "Your repos" sets: live ones the page may set, in the API's order, each with a control. */
-export const pageControlsOf = (keys: ContributeConfigKey[]): ConfigControl[] =>
+export const pageControlsOf = (keys: ContributeConfigKeyFieldsFragment[]): ConfigControl[] =>
   keys
     .filter(({ live, page }) => live && page)
     .map(configControlOf)
@@ -126,7 +132,7 @@ export function configDraftErrorOf(control: ConfigControl, draft: string): strin
 }
 
 /** Where a key's value comes from, under its control: the file (locked), who set it here, or a value we skipped. */
-export function configNoteOf(value: ContributeMaintainerConfigValue | undefined): string | null {
+export function configNoteOf(value: ContributeMaintainerConfigFieldsFragment | undefined): string | null {
   if (!value) return null;
   if (value.source === 'FILE') {
     const read = fullDayLabel(value.fileReadAt);
@@ -140,20 +146,20 @@ export function configNoteOf(value: ContributeMaintainerConfigValue | undefined)
 }
 
 /** When the repo's file was last read, from any of its keys; null before the first read. */
-export const fileReadAtOf = (config: ContributeMaintainerConfigValue[]): string | null =>
+export const fileReadAtOf = (config: ContributeMaintainerConfigFieldsFragment[]): string | null =>
   config.find(({ fileReadAt }) => fileReadAt)?.fileReadAt ?? null;
 
 // ─── "Your repos": saving a key ───────────────────────────────────────────────────────────────────────────────────────
 
 /** A repo's keys and rules as "Your repos" holds them between saves. */
 export type RepoSettingsState = {
-  config: ContributeMaintainerConfigValue[];
-  rules: ContributeMaintainerRepoRules | null | undefined;
+  config: ContributeMaintainerConfigFieldsFragment[];
+  rules: ContributeMaintainerRulesFieldsFragment | null | undefined;
 };
 
 /** What saving one key answered: the repo after it, or why not (with the API's words for a refused value). */
 export type ConfigSaveResult =
-  | { ok: true; data: ContributeMaintainerRepoConfig }
+  | { ok: true; data: SetContributeMaintainerConfigMutation['setContributeMaintainerConfig'] }
   | { ok: false; error: MaintainerConfigErrorCode; message?: string };
 
 /** How a save went, for the field: saved, or why not in words. */

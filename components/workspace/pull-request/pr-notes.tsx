@@ -6,13 +6,24 @@ import { Button } from '@/components/ui/button';
 import { Panel } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
 import { hidePrNote } from '@/lib/workspace/attempts.actions';
-import type { ContributePrNote, ContributePrNotes } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel } from '@/lib/workspace/format';
+import type {
+  ContributePrNoteFieldsFragment,
+  ContributePrNotesFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import { likeLabelOf, ROLE_WORDS } from '@/lib/workspace/pr-feedback';
 
 /** One note: their word (from maintainers and collaborators alone), then who, their role, when and what they liked. */
-function Note({ note, onHide, pending }: { note: ContributePrNote; onHide: () => void; pending: boolean }) {
+function Note({
+  note,
+  onHide,
+  pending,
+}: {
+  note: ContributePrNoteFieldsFragment;
+  onHide: () => void;
+  pending: boolean;
+}) {
   const meta = [
     note.login,
     ROLE_WORDS[note.role].toLowerCase(),
@@ -45,7 +56,13 @@ function Note({ note, onHide, pending }: { note: ContributePrNote; onHide: () =>
  * can be hidden; hidden ones are counted in a line, to show again. Nothing without a note: a maintainer's stop is the
  * header's to say.
  */
-export function PrNotesPanel({ notes: read, className }: { notes: ContributePrNotes; className?: string }) {
+export function PrNotesPanel({
+  notes: read,
+  className,
+}: {
+  notes: ContributePrNotesFieldsFragment;
+  className?: string;
+}) {
   const [notes, setNotes] = useState(read.notes);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();

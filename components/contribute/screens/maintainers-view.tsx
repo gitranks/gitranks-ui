@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
-import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
+import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import { BADGE_EXAMPLE_REPO, liveKeysOf } from '@/lib/workspace/maintainer-config';
 
 const STEPS = [
@@ -41,7 +41,7 @@ export function MaintainersScreen({
   more = null,
 }: {
   /** The numbers and keys Contribute enforces; null while the API does not answer them (the numbers are left out). */
-  facts: ContributeMaintainerFacts | null;
+  facts: ContributeMaintainerFactsFieldsFragment | null;
   /** The PR a footer link came from, above everything. */
   strip?: ReactNode;
   /** The badge's image. */

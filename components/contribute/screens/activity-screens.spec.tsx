@@ -15,7 +15,10 @@ const { WorkspaceTabsNav } = await import('@/components/workspace/workspace-tabs
 
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 
-import type { ContributeActivity, ContributeActivityItem } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeActivityFieldsFragment,
+  ContributeActivityItemFieldsFragment,
+} from '@/lib/workspace/graphql/activity.generated';
 
 const NOW = new Date('2026-10-31T12:04:00.000Z');
 const text = (html: string) =>
@@ -26,7 +29,7 @@ const text = (html: string) =>
     .replaceAll('&amp;', '&')
     .replace(/\s+/g, ' ');
 
-const reads: ContributeActivityItem = {
+const reads: ContributeActivityItemFieldsFragment = {
   kind: 'FIRST_READS',
   tabs: ['ISSUES', 'SETTINGS'],
   label: 'Reading issues from 14 of 20 repos',
@@ -49,7 +52,7 @@ const reads: ContributeActivityItem = {
     })),
   ],
 };
-const resolve: ContributeActivityItem = {
+const resolve: ContributeActivityItemFieldsFragment = {
   kind: 'STACK_RESOLVE',
   tabs: ['ISSUES', 'SETTINGS'],
   label: 'Working out the libraries your stack uses',
@@ -59,7 +62,7 @@ const resolve: ContributeActivityItem = {
   expectedAt: '2026-10-31T12:17:00.000Z',
   repos: [{ repositoryId: 'R_src', nameWithOwner: 'me/app', stage: 'READING' }],
 };
-const waiting: ContributeActivityItem = {
+const waiting: ContributeActivityItemFieldsFragment = {
   kind: 'FIRST_READS_WAITING',
   tabs: ['ISSUES', 'SETTINGS'],
   label: '2 repos waiting their turn in the shared queue',
@@ -137,7 +140,7 @@ describe('the activity bar', () => {
 });
 
 describe('the tabs with work in progress', () => {
-  const activity: ContributeActivity = { items: [reads], runs: [], readAt: NOW.toISOString() };
+  const activity: ContributeActivityFieldsFragment = { items: [reads], runs: [], readAt: NOW.toISOString() };
 
   it('dots the tabs the work belongs to, and shows the bar on them', () => {
     pathname = '/my/settings';

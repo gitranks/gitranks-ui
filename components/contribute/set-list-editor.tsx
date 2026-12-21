@@ -24,14 +24,14 @@ import {
 } from '@/lib/contribute/set-format';
 import { setRepoEmptyLineOf } from '@/lib/contribute/set-issues-format';
 import { cn } from '@/lib/utils';
-import type {
-  ContributeSet,
-  ContributeSetAddResult,
-  ContributeSetListMode,
-  ContributeSetRepo,
-} from '@/lib/workspace/contribute.types';
 import { dayLabel, LANGUAGES, plural } from '@/lib/workspace/format';
+import type {
+  ContributeSetAddResultFieldsFragment,
+  ContributeSetFieldsFragment,
+  ContributeSetRepoFieldsFragment,
+} from '@/lib/workspace/graphql/set.generated';
 import { settingsPathOf } from '@/lib/workspace/paths';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Rows a group shows before "Show more". */
 const GROUP_ROWS = 5;
@@ -51,7 +51,7 @@ export function SetListEditor({
   now,
   divided = true,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   mode: ContributeSetListMode;
   write: SetWrite;
   onFeedback: (open: FeedbackOpen) => void;
@@ -76,7 +76,7 @@ export function SetListEditor({
     startAdding(async () => {
       setError(null);
       setNotice(null);
-      const answer: { result?: ContributeSetAddResult } = {};
+      const answer: { result?: ContributeSetAddResultFieldsFragment } = {};
       const failure = await write(async () => {
         const result = await addToContributeSet(list, trimmed);
         if (!result.ok) return result;
@@ -268,7 +268,7 @@ function ViaGroupRows({
 }: {
   label: string;
   detail: string;
-  repos: ContributeSetRepo[];
+  repos: ContributeSetRepoFieldsFragment[];
   first: boolean;
 } & Omit<Parameters<typeof RepoRow>[0], 'repo'>) {
   const [open, setOpen] = useState(true);
@@ -321,7 +321,7 @@ function RepoRow({
   write,
   onFeedback,
 }: {
-  repo: ContributeSetRepo;
+  repo: ContributeSetRepoFieldsFragment;
   list: ReturnType<typeof listOf>['list'];
   rules: SetRules;
   mode: ContributeSetListMode;

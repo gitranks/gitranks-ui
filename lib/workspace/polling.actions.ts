@@ -1,11 +1,15 @@
 'use server';
 
+import type { ContributeChangesFieldsFragment } from './graphql/activity.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeActivityDocument, ContributeChangesDocument } from '@/lib/workspace/contribute.documents';
-import type { ContributeChanges, ContributeChangesRead } from '@/lib/workspace/contribute.types';
+import type { ContributeChangesRead } from '@/lib/workspace/contribute.types';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
-import { ContributeNeedsYouCountDocument } from '@/lib/workspace/graphql/activity.generated';
+import {
+  ContributeActivityDocument,
+  ContributeChangesDocument,
+  ContributeNeedsYouCountDocument,
+} from '@/lib/workspace/graphql/activity.generated';
 import type { ContributeChangeArea } from '@/types/generated/graphql';
 
 const VERSION = /^\d{1,15}\.\d{1,15}$/;
@@ -33,7 +37,7 @@ export async function readWorkspaceChanges(
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
   const variables = { since: typeof since === 'string' && VERSION.test(since) ? since : null };
-  let changes: ContributeChanges | null;
+  let changes: ContributeChangesFieldsFragment | null;
   try {
     ({ contributeChanges: changes = null } = await graphqlDirect(ContributeChangesDocument, variables, {
       source: 'client',

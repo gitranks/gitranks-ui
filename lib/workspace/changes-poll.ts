@@ -1,7 +1,8 @@
 import { activitySignatureOf, isRunning } from './activity-format';
 import { anyActive, isSettled, runsOf } from './agent-runs';
-import type { ContributeActivity, ContributeChangesRead } from './contribute.types';
+import type { ContributeChangesRead } from './contribute.types';
 import type { ContributeActionResult } from './errors';
+import type { ContributeActivityFieldsFragment } from './graphql/activity.generated';
 import type { ContributeChangeArea } from '@/types/generated/graphql';
 
 /**
@@ -251,7 +252,7 @@ export function readsActivity({
   waitingReadDue,
   runsReadDue,
 }: {
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   /** The last poll's flag, or the user just started something. */
   running: boolean;
   waitingReadDue: boolean;
@@ -266,7 +267,7 @@ export function readsActivity({
 /** What the poll holds between reads. */
 export type HeldChanges = {
   version: string | null;
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   /** The work in progress as `activitySignatureOf` sums it: a move of it reads the page again. */
   signature: string;
   /** A long read may run: the poll goes fast and reads the bar. */
@@ -275,11 +276,15 @@ export type HeldChanges = {
 };
 
 /** A long read runs, or an agent works on a run: the poll goes fast. */
-export const runningOf = (activity: ContributeActivity | null) =>
+export const runningOf = (activity: ContributeActivityFieldsFragment | null) =>
   !!activity?.items.some(isRunning) || anyActive(runsOf(activity));
 
 /** What the poll holds at first, from the page's read. */
-export const heldOf = (version: string | null, activity: ContributeActivity | null, now: number): HeldChanges => ({
+export const heldOf = (
+  version: string | null,
+  activity: ContributeActivityFieldsFragment | null,
+  now: number,
+): HeldChanges => ({
   version,
   activity,
   signature: activitySignatureOf(activity),
@@ -347,7 +352,7 @@ export type ChangesSessionDeps = {
   /** The parts that follow the poll hear what moved. */
   emit: (changed: readonly ContributeChangeArea[]) => void;
   /** The work in progress the bar shows. */
-  showActivity: (activity: ContributeActivity | null) => void;
+  showActivity: (activity: ContributeActivityFieldsFragment | null) => void;
   /** The count of what needs the user, read with the changes (null: the API does not answer it). */
   showNeedsYou?: (count: number | null) => void;
   pathname: () => string;
@@ -364,7 +369,7 @@ export type ChangesSessionDeps = {
  */
 export function createChangesSession(
   version: string | null,
-  activity: ContributeActivity | null,
+  activity: ContributeActivityFieldsFragment | null,
   deps: ChangesSessionDeps,
 ) {
   const now = deps.now ?? Date.now;
@@ -418,7 +423,7 @@ export function createChangesSession(
       return held.running || deps.held?.() || now() < announcedUntil ? 'fast' : 'normal';
     },
     /** A newer read of the page: its version (and work) taken. True when a read waits on it (`announce`). */
-    takePage(pageVersion: string | null, pageActivity: ContributeActivity | null): boolean {
+    takePage(pageVersion: string | null, pageActivity: ContributeActivityFieldsFragment | null): boolean {
       if (pageActivity && !(held.activity && pageActivity.readAt <= held.activity.readAt)) {
         held = {
           ...held,

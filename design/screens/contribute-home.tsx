@@ -22,12 +22,8 @@ import {
   warningNotice,
 } from '@/lib/workspace/__fixtures__/fair-use';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
-import type {
-  ContributeActivity,
-  ContributeFairUseNotice,
-  ContributeIssuePage,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeFairUseNotice, ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /** A key and a live token the agent has called with: both ways connected. */
 const both: ContributeView = {
@@ -67,7 +63,7 @@ const ownRun = runOf({
 });
 
 /** Contribute home as its page reads it: both ways connected, the issues for the person, nothing paused. */
-const home = (patch: Partial<ContributeTabData> = {}, activity: ContributeActivity = activityOf()) =>
+const home = (patch: Partial<ContributeTabData> = {}, activity: ContributeActivityFieldsFragment = activityOf()) =>
   frame(
     <ContributeTabScreen
       view={both}

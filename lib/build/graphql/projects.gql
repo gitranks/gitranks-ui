@@ -1,5 +1,6 @@
 # The list of projects and a project's page, the same for everyone; and the signed-in person's builds of them, with the
-# start flow's state, read again while the page waits for the agent and for the build.
+# start flow's state, read again while the page waits for the agent and for the build. Dates are ISO strings: a day
+# (`2026-12-03`) for a gold test's `date`, a moment for the others.
 
 # A project as a card shows it, on Home and on Projects. `thing`: how Skills and the doors name what was built ("an MCP
 # server"). `level`: 1 is easy, 3 is hard. `subject`: for the groups of the list. `minutes`: the base, start to end.

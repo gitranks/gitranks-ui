@@ -1,20 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildBuilt, buildInPart, buildInProgress, buildTestLeft } from './__fixtures__/builds';
+import { apiMineOf, buildBuilt, buildInPart, buildInProgress, buildTestLeft } from './__fixtures__/builds';
 import { type BuildState, buildMineOf, buildMinesOf } from './build-mine';
 import type { BuildMineFieldsFragment } from './graphql/projects.generated';
 
 type StateAnswer = BuildMineFieldsFragment['state'];
 
-/** A state as the API answers it: every kind's fields, null where the kind has none. */
-const answered = (state: BuildState): StateAnswer => ({
-  step: null,
-  of: null,
-  builtAt: null,
-  score: null,
-  ...state,
-  gold: 'gold' in state ? { date: null, at: null, ...state.gold } : null,
-});
+const answered = (state: BuildState): StateAnswer => apiMineOf({ ...buildInProgress, state }).state;
 const withState = (state: StateAnswer): BuildMineFieldsFragment => ({ ...buildInProgress, state });
 const stateOf = (state: StateAnswer) => buildMineOf(withState(state))?.state ?? null;
 
@@ -35,7 +27,7 @@ describe("a person's build as the site reads it", () => {
 
   it('keeps the rest of the build as answered, a part in progress too', () => {
     for (const build of [buildInProgress, buildTestLeft, buildBuilt, buildInPart]) {
-      expect(buildMineOf({ ...build, state: answered(build.state) })).toEqual(build);
+      expect(buildMineOf(apiMineOf(build))).toEqual(build);
     }
   });
 

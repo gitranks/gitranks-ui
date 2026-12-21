@@ -1,5 +1,6 @@
 import type { BuildHome, BuildMine, BuildMineList, BuildProjectMine, BuildStart } from '../build-mine';
 import type { BuildBarFieldsFragment, BuildWaitingTestFieldsFragment } from '../graphql/home.generated';
+import type { BuildMineFieldsFragment } from '../graphql/projects.generated';
 import type { BuildStepMineFieldsFragment } from '../graphql/step.generated';
 import { mcpServerBase, mcpServerStep } from './project';
 import { codingAgentCard, interpreterCard, jsonParserCard, keyValueDatabaseCard, webServerCard } from './projects';
@@ -10,6 +11,19 @@ import { codingAgentCard, interpreterCard, jsonParserCard, keyValueDatabaseCard,
  */
 
 const MCP = { slug: 'mcp-server', name: 'Build an MCP server', thing: 'an MCP server' };
+
+/** A build as the API answers it: its state and its gold test with every kind's fields, null where the kind has none. */
+export const apiMineOf = ({ state, ...build }: BuildMine): BuildMineFieldsFragment => ({
+  ...build,
+  state: {
+    step: null,
+    of: null,
+    builtAt: null,
+    score: null,
+    ...state,
+    gold: 'gold' in state ? { date: null, at: null, ...state.gold } : null,
+  },
+});
 
 const slugsBefore = (number: number) => mcpServerBase.slice(0, number - 1).map((step) => step.slug);
 const allSlugs = mcpServerBase.map((step) => step.slug);

@@ -361,14 +361,30 @@ function isWaitingTest(value: unknown): value is BuildWaitingTestFieldsFragment 
   );
 }
 
-/** Whether a value has what a row of a build reads; its state is checked by `buildMineOf`. */
+/** The step of an optional part a build is on; null for none or anything the page cannot read. */
+function partStepOf(value: unknown): BuildMineFieldsFragment['partStep'] {
+  if (!isRecord(value) || typeof value.part !== 'string' || typeof value.of !== 'number') return null;
+  const { part, step, of } = value;
+  if (!isRecord(step) || typeof step.number !== 'number') return null;
+  return { part, step: { slug: String(step.slug ?? ''), title: String(step.title ?? ''), number: step.number }, of };
+}
+
+/** Whether a value has what every row of a build reads; `buildMineOf` checks its state, `buildsOf` the rest. */
 function isBuild(value: unknown): value is BuildMineFieldsFragment {
   if (!isRecord(value) || typeof value.build !== 'string' || !isProject(value.project)) return false;
   if (!isBuildLanguage(value.language) || !isRecord(value.state) || typeof value.lastStepAt !== 'string') return false;
   return Array.isArray(value.stepsDone) && Array.isArray(value.partsBuilt);
 }
 
-const buildsOf = (value: unknown[]): BuildMine[] => buildMinesOf(value.filter(isBuild));
+const buildsOf = (value: unknown[]): BuildMine[] =>
+  buildMinesOf(
+    value.filter(isBuild).map((item) => ({
+      ...item,
+      partStep: partStepOf(item.partStep),
+      partsOf: typeof item.partsOf === 'number' ? item.partsOf : 0,
+      answeredEveryStep: item.answeredEveryStep === true,
+    })),
+  );
 
 /** My builds as the route answers them (`{ mine }`): null when the answer is not a list the page can draw. */
 export function mineListOf(value: unknown): BuildMineList | null {

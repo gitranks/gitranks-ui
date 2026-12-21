@@ -1,4 +1,5 @@
-# A test of a build: reading it (which writes nothing), starting a run, and answering one question.
+# A test of a build: reading it (which writes nothing), starting a run, and answering one question. `nextTryAt` is a
+# moment, as an ISO string.
 
 # A run of a test in progress: its questions without their keys, options in the run's order.
 fragment BuildTestRunFields on BuildTestRun {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isSkillsCardPath,
   isSkillsMarkdownPath,
+  isSkillsTabPath,
   isSkillsTag,
   SKILLS_LOGINS_TAG,
   skillsCardPath,
@@ -102,5 +103,13 @@ describe('SKILLS_LOGINS_TAG', () => {
   it('is not a page tag, so only this site expires it', () => {
     expect(SKILLS_LOGINS_TAG).toBe('skills-logins');
     expect(isSkillsTag(SKILLS_LOGINS_TAG)).toBe(false);
+  });
+});
+
+describe('isSkillsTabPath', () => {
+  it('knows the Skills tab of a login in any spelling, and nothing else', () => {
+    expect(isSkillsTabPath('/profile/OctoCat/skills', 'octocat')).toBe(true);
+    expect(isSkillsTabPath('/profile/octocat', 'octocat')).toBe(false);
+    expect(isSkillsTabPath('/profile/octocat/skills', 'hubot')).toBe(false);
   });
 });

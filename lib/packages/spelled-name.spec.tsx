@@ -7,16 +7,12 @@ import { buildPackageSEO } from '@/app/package/[registry]/[...name]/seo';
 import { buildPackageSummary } from '@/app/package/[registry]/[...name]/utils/package-summary';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
 import { PackagesTable } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/packages-table';
-import {
-  filterOptionsOf,
-  followOf,
-  withSpelledUses,
-} from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
 import { buildUsedBySEO } from '@/app/repo/[owner]/[name]/tab-seo';
 import { dependentRows, fivePackages, onePackage, threePackages } from '@/components/dependents/dependents.fixtures';
 import type { FollowSlotProps } from '@/components/package-follow/follow-slot';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { spelledNameOf } from '@/lib/packages/registries';
+import { filterOptionsOf, followOf, withSpelledUses } from '@/lib/packages/used-by-list';
 import {
   buildUsedByQuestions,
   buildUsedBySummary,

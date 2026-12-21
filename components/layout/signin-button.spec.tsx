@@ -33,7 +33,7 @@ vi.mock('next/image', () => ({
   default: (props: React.ComponentProps<'img'>) => <img {...props} alt={props.alt} />,
 }));
 
-const { default: SigninButton, showsAdminLinks } = await import('./signin-button');
+const { default: SigninButton } = await import('./signin-button');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -67,13 +67,6 @@ const openMenu = async () => {
 const items = () => [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
 
 describe('the avatar menu', () => {
-  it('shows the admin links only to the admin login, in any case', () => {
-    expect(showsAdminLinks('maslianok')).toBe(true);
-    expect(showsAdminLinks('Maslianok')).toBe(true);
-    expect(showsAdminLinks('octocat')).toBe(false);
-    expect(showsAdminLinks(undefined)).toBe(false);
-  });
-
   it('lists only Profile and Sign Out for everyone else', async () => {
     await act(async () => root.render(<SigninButton />));
     await openMenu();

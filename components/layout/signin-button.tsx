@@ -20,20 +20,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { showsAdminLinks } from '@/lib/auth/admin-links';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { signOutHere } from '@/lib/auth/sign-out';
 
 const AVATAR_SIZE = 32;
-
-/**
- * Logins that see the admin links in the menu. Only a shortcut: the admin pages themselves are guarded by the API,
- * which answers them to its own admins and nobody else.
- */
-const MENU_ADMIN_LOGINS: readonly string[] = ['maslianok'];
-
-/** Whether the menu shows the admin links to this login (GitHub logins match in any case). */
-export const showsAdminLinks = (login: string | null | undefined) =>
-  !!login && MENU_ADMIN_LOGINS.some((admin) => admin.toLowerCase() === login.toLowerCase());
 
 const UNSUNG_HERO_ADMIN_PATH = '/admin/unsung-hero';
 

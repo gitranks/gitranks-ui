@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ProfilePickFieldsFragment } from './graphql/profile-picks.generated';
-import { ownIssueOf, ownMatchOf, profilePickOf } from './profile-picks';
+import { ownIssueOf, ownMatchOf, ownProfileBlockUrl, profilePickOf } from './profile-picks';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 
 const pick = (over: Partial<ProfilePickFieldsFragment> = {}): ProfilePickFieldsFragment => ({
@@ -76,5 +76,13 @@ describe("the owner's block picks", () => {
     expect(ownMatchOf([pick(), pick({ repoLanguage: go }), pick()])).toBe('TypeScript and Go');
     expect(ownMatchOf([pick()])).toBe('TypeScript');
     expect(ownMatchOf([pick({ repoLanguage: null })])).toBeUndefined();
+  });
+});
+
+describe('ownProfileBlockUrl', () => {
+  it("asks only on the owner's own profile: nothing for a visitor, signed in or out", () => {
+    expect(ownProfileBlockUrl('OctoCat', 'octocat ')).toBe('/api/me/contribute/profile-block?login=octocat');
+    expect(ownProfileBlockUrl('someone', 'octocat')).toBeNull();
+    expect(ownProfileBlockUrl(undefined, 'octocat')).toBeNull();
   });
 });

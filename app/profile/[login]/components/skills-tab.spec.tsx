@@ -7,7 +7,7 @@ const { useSession, path } = vi.hoisted(() => ({ useSession: vi.fn(), path: { na
 vi.mock('next-auth/react', () => ({ useSession }));
 vi.mock('next/navigation', () => ({ usePathname: () => path.name }));
 
-const { isSkillsTabPath, SkillsTab } = await import('./skills-tab');
+const { SkillsTab } = await import('./skills-tab');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -43,14 +43,6 @@ afterEach(() => {
   container.remove();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
-});
-
-describe('isSkillsTabPath', () => {
-  it('knows the Skills tab of a login in any spelling, and nothing else', () => {
-    expect(isSkillsTabPath('/profile/OctoCat/skills', 'octocat')).toBe(true);
-    expect(isSkillsTabPath('/profile/octocat', 'octocat')).toBe(false);
-    expect(isSkillsTabPath('/profile/octocat/skills', 'hubot')).toBe(false);
-  });
 });
 
 describe("the profile's Skills tab", () => {

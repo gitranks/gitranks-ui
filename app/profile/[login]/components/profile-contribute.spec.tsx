@@ -18,7 +18,7 @@ vi.mock('@/lib/learn/built-pages', async (importOriginal) => ({
   },
 }));
 
-const { OwnerBoxView, ProfileContributeView, ownProfileBlockUrl } = await import('./profile-contribute');
+const { OwnerBoxView, ProfileContributeView } = await import('./profile-contribute');
 const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 const pick = (n: number, fit = 'language', language = { name: 'TypeScript', color: '#3178c6' }) => ({
@@ -61,12 +61,6 @@ const box = (picks: OwnProfileBlockAnswer, answer: ReturnType<typeof skills>) =>
 describe("the owner's box on their own profile", () => {
   beforeEach(() => {
     built.issues = true;
-  });
-
-  it("asks only on the owner's own profile: nothing for a visitor, signed in or out", () => {
-    expect(ownProfileBlockUrl('OctoCat', 'octocat ')).toBe('/api/me/contribute/profile-block?login=octocat');
-    expect(ownProfileBlockUrl('someone', 'octocat')).toBeNull();
-    expect(ownProfileBlockUrl(undefined, 'octocat')).toBeNull();
   });
 
   it('picks issues for someone who uses neither product, with a way into each', () => {

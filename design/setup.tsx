@@ -157,8 +157,8 @@ vi.mock('@/lib/unsung-hero/use-unsung-hero', async (importOriginal) => ({
   useUnsungHero: () => null,
 }));
 // A package page's Badges card reads its facts on the server: the fixtures the badge images are drawn from.
-vi.mock('@/badge/v3/load', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/badge/v3/load')>();
+vi.mock('@/badge/v3/load-package', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/badge/v3/load-package')>();
   const { findBadgeFacts } = await import('./images');
   return {
     ...real,

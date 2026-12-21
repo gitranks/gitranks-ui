@@ -1,0 +1,187 @@
+# One number of the row: what it counts, its value, and the number worded after it.
+fragment SkillsFigureFields on SkillsFigure {
+  key
+  value
+  second
+  name
+  also
+}
+
+# The numbers box's fields, as every read of a person's numbers asks them.
+fragment SkillsNumbersFields on SkillsNumbers {
+  kind
+  figures {
+    ...SkillsFigureFields
+  }
+  blockFigures {
+    ...SkillsFigureFields
+  }
+  since
+  languages
+  fixes
+  courses
+  made
+}
+
+# A page of a person's fixes in real projects.
+fragment SkillsFixesFields on SkillsFixes {
+  rows {
+    repo
+    issueNumber
+    issueUrl
+    number
+    url
+    language
+    title
+    made
+    state
+    mergedAt
+    lesson {
+      ...IssueLessonFields
+    }
+    page
+  }
+  total
+  next
+}
+
+# The page's fields, Build's Built rows among them.
+fragment SkillsPageFields on SkillsPage {
+  login
+  numbers {
+    ...SkillsNumbersFields
+  }
+  fixes {
+    ...SkillsFixesFields
+  }
+  built {
+    project
+    thing
+    line
+    languages
+    steps
+    parts
+    partsOf
+    builtAt
+    gold
+    answeredAll
+  }
+  courses {
+    course {
+      slug
+      name
+      kind
+      covers
+      languages
+      lessons
+      numbers {
+        learners
+        goodShare
+      }
+    }
+    learned
+    practised
+    mastered
+    finishedAt
+    groups {
+      slug
+      name
+      learned
+      lessons {
+        slug
+        title
+        level
+        depth
+        fix
+      }
+    }
+    notStarted
+  }
+  indexable
+}
+
+# The owner's view's fields: where the page stands, the page, and which products they use.
+fragment SkillsMineFields on SkillsMine {
+  state
+  page {
+    ...SkillsPageFields
+  }
+  usesContribute
+  usesLearn
+  usesBuild
+  tabNew
+}
+
+# A person's public page; null when it is not public (nothing to show, hidden, or no such person).
+query SkillsPage($login: String!) {
+  skillsPage(login: $login) {
+    ...SkillsPageFields
+  }
+}
+
+# The numbers alone, for the tab and the profile's block; null when the page is not public.
+query SkillsBrief($login: String!) {
+  skillsBrief(login: $login) {
+    login
+    numbers {
+      ...SkillsNumbersFields
+    }
+  }
+}
+
+# The next fixes of a public page, after a cursor.
+query SkillsFixes($login: String!, $after: String!) {
+  skillsFixes(login: $login, after: $after) {
+    ...SkillsFixesFields
+  }
+}
+
+# The logins whose page search engines may index, a page at a time.
+query SkillsLogins($after: String) {
+  skillsLogins(after: $after) {
+    logins
+    next
+  }
+}
+
+# The viewer's own page and where it stands; null signed out.
+query SkillsMine {
+  skillsMine {
+    ...SkillsMineFields
+  }
+}
+
+# What the viewer's tab needs: its state and its "New" mark.
+query SkillsTab {
+  skillsMine {
+    state
+    tabNew
+  }
+}
+
+# What the viewer's profile overview needs: where their page stands, its numbers, and which products they use.
+query SkillsOverview {
+  skillsMine {
+    state
+    page {
+      login
+      numbers {
+        ...SkillsNumbersFields
+      }
+    }
+    usesContribute
+    usesLearn
+  }
+}
+
+# "Hide this page" and "Show it to everyone": the owner's view after it; null with nothing to show.
+mutation SetSkillsHidden($hidden: Boolean!) {
+  setSkillsHidden(hidden: $hidden) {
+    ...SkillsMineFields
+  }
+}
+
+# The owner opened their tab: its "New" mark goes. False when there was nothing to mark.
+mutation MarkSkillsSeen {
+  markSkillsSeen
+}

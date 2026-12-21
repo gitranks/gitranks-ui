@@ -142,38 +142,11 @@ describe("the owner's reads and writes", () => {
 });
 
 describe("Build's fields", () => {
-  const unknown = (field: string, type: string) =>
-    new Error(
-      JSON.stringify([
-        {
-          message: `Cannot query field "${field}" on type "${type}".`,
-          extensions: { code: 'GRAPHQL_VALIDATION_FAILED' },
-        },
-      ]),
-    );
-  const { built: _built, ...pageBefore } = contributorPage;
-  const { usesBuild: _usesBuild, ...mineBefore } = skillsMine.publicLearner;
-  const { built: _learnerBuilt, ...learnerBefore } = skillsMine.publicLearner.page as NonNullable<
-    typeof skillsMine.publicLearner.page
-  >;
-
   it("are asked: the Built rows on the page, and the owner's usesBuild", () => {
     const page = print(documents.SkillsPageDocument);
     for (const field of ['built', 'thing', 'partsOf', 'builtAt', 'gold', 'answeredAll']) expect(page).toContain(field);
     expect(print(documents.SkillsMineDocument)).toContain('usesBuild');
     expect(print(documents.SetSkillsHiddenDocument)).toContain('usesBuild');
-  });
-
-  it('are not in the documents for an API that does not know them, which ask everything else as before', () => {
-    for (const document of [
-      documents.SkillsPageBeforeBuildDocument,
-      documents.SkillsMineBeforeBuildDocument,
-      documents.SetSkillsHiddenBeforeBuildDocument,
-    ]) {
-      const query = print(document);
-      expect(query).not.toMatch(/\bbuilt\b|usesBuild/);
-      expect(query).toContain('indexable');
-    }
   });
 
   it('pass through: the owner reads their built projects', async () => {
@@ -183,60 +156,21 @@ describe("Build's fields", () => {
     expect(mine?.usesBuild).toBe(true);
   });
 
-  it('are read as empty when the answer has none', async () => {
-    graphqlDirect.mockResolvedValueOnce({ skillsPage: pageBefore });
-    await expect(data.loadSkillsPage('octocat')).resolves.toEqual({ value: contributorPage, failed: false });
-    graphqlDirect.mockResolvedValueOnce({ skillsMine: { ...mineBefore, page: learnerBefore } });
-    await expect(data.loadSkillsMine('octocat')).resolves.toEqual(skillsMine.publicLearner);
+  it('leave no Built key on a page with nothing built', async () => {
+    const { built: _built, ...bare } = contributorPage;
+    graphqlDirect.mockResolvedValue({ skillsPage: { ...bare, built: [] }, skillsMine: null });
+    const { value } = await data.loadSkillsPage('octocat');
+    expect(value).toEqual(bare);
+    expect(value).not.toHaveProperty('built');
+    const mine = { ...skillsMine.publicLearner, page: { ...bare, built: [] } };
+    graphqlDirect.mockResolvedValue({ skillsMine: mine, setSkillsHidden: mine });
+    expect((await data.loadSkillsMine('octocat'))?.page).not.toHaveProperty('built');
+    expect((await data.setSkillsHidden('octocat', true))?.page).not.toHaveProperty('built');
   });
 
-  it('are asked again without them when the API does not know them, and the page still answers', async () => {
-    graphqlDirect
-      .mockRejectedValueOnce(unknown('built', 'SkillsPage'))
-      .mockResolvedValueOnce({ skillsPage: pageBefore });
-    await expect(data.loadSkillsPage('octocat')).resolves.toEqual({ value: contributorPage, failed: false });
-    expect(graphqlDirect).toHaveBeenLastCalledWith(
-      documents.SkillsPageBeforeBuildDocument,
-      { login: 'octocat' },
-      { source: 'ssr' },
-    );
-    expect(cacheLife).toHaveBeenCalledExactlyOnceWith('quarterHour');
-
-    graphqlDirect
-      .mockRejectedValueOnce(unknown('usesBuild', 'SkillsMine'))
-      .mockResolvedValueOnce({ skillsMine: { ...mineBefore, page: learnerBefore } });
-    await expect(data.loadSkillsMine('octocat')).resolves.toEqual(skillsMine.publicLearner);
-    expect(graphqlDirect).toHaveBeenLastCalledWith(
-      documents.SkillsMineBeforeBuildDocument,
-      {},
-      { source: 'client', githubLogin: 'octocat' },
-    );
-
-    graphqlDirect
-      .mockRejectedValueOnce(unknown('usesBuild', 'SkillsMine'))
-      .mockResolvedValueOnce({ setSkillsHidden: { ...mineBefore, page: learnerBefore } });
-    await expect(data.setSkillsHidden('octocat', true)).resolves.toEqual(skillsMine.publicLearner);
-    expect(graphqlDirect).toHaveBeenLastCalledWith(
-      documents.SetSkillsHiddenBeforeBuildDocument,
-      { hidden: true },
-      { source: 'client', githubLogin: 'octocat' },
-    );
-  });
-
-  it('say the fallback once, not on every read', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    for (let read = 0; read < 2; read += 1) {
-      graphqlDirect
-        .mockRejectedValueOnce(unknown('built', 'SkillsPage'))
-        .mockResolvedValueOnce({ skillsPage: pageBefore });
-      await data.loadSkillsPage('octocat');
-    }
-    expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
-    warn.mockRestore();
-  });
-
-  it('do not hide another failure: it is not asked again', async () => {
-    graphqlDirect.mockRejectedValueOnce(new Error('down'));
+  it('are asked once: a refused read is a failed one', async () => {
+    const refused = JSON.stringify([{ message: 'Cannot query field "built" on type "SkillsPage".' }]);
+    graphqlDirect.mockRejectedValue(new Error(refused));
     await expect(data.loadSkillsPage('octocat')).resolves.toEqual({ value: null, failed: true });
     expect(graphqlDirect).toHaveBeenCalledTimes(1);
   });

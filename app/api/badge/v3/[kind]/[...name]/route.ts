@@ -1,7 +1,10 @@
 import type { NextRequest } from 'next/server';
 
 import { getEntityFactsResponse } from '@/badge/v3/facts-route';
-import { loadBadgeOrg, loadBadgePackage, loadBadgeRepo, loadBadgeUser } from '@/badge/v3/load';
+import { loadBadgeOrg } from '@/badge/v3/load-org';
+import { loadBadgePackage } from '@/badge/v3/load-package';
+import { loadBadgeRepo } from '@/badge/v3/load-repo';
+import { loadBadgeUser } from '@/badge/v3/load-user';
 
 const LOADERS = { user: loadBadgeUser, org: loadBadgeOrg, repo: loadBadgeRepo };
 

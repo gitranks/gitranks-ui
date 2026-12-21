@@ -1,9 +1,9 @@
 import { Package, Star } from 'lucide-react';
 import type { FC } from 'react';
 
+import { LanguageCardStat } from './language-card-stat';
 import { Link } from '@/components/link/link';
 import { RepoLink } from '@/components/repo-link/repo-link';
-import { LanguageCardStat } from '@/components/shared/language-card-stat';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { RepoLanguagesQuery } from '@/types/generated/graphql';
 import { formatNumberShort } from '@/utils/format-number-short';

@@ -1,5 +1,5 @@
 [
-  "badge/v3/load.ts",
+  "badge/v3/load-repo.ts",
   "lib/build/build.documents.ts",
   "lib/build/doors.documents.ts",
   "lib/build/home.documents.ts",

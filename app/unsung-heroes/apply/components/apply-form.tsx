@@ -12,13 +12,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { CodeBlock } from '@/components/workspace/code-block';
 import { CopyButton } from '@/components/workspace/copy-button';
-import type {
-  ApplyPackage,
-  ApplyRegistry,
-  ApplyResolved,
-  ApplySendInput,
-  HeroApplication,
-} from '@/lib/unsung-hero/apply.types';
 import {
   APPLY_NOTE_MAX,
   APPLY_TYPED_MAX,
@@ -30,24 +23,31 @@ import {
   usageShort,
 } from '@/lib/unsung-hero/apply-copy';
 import { applyPromptOf, type PromptPackage } from '@/lib/unsung-hero/apply-prompt';
+import type {
+  ApplyPackageFragment,
+  ApplyRegistryFragment,
+  ApplyResolvedFragment,
+  HeroApplicationFragment,
+} from '@/lib/unsung-hero/graphql/apply.generated';
 import { cn } from '@/lib/utils';
+import type { HeroApplySendInput } from '@/types/generated/graphql';
 
 /** Where the form starts: nothing chosen, unless the catalogue draws a later step. */
 export type ApplyFormStart = {
   /** A package of the viewer's own, by `packageKey`. */
   chosen?: string;
   /** A nomination as typed, and what the lookup answered. */
-  nominate?: { typed: string; resolved: ApplyResolved | null; picked?: string };
+  nominate?: { typed: string; resolved: ApplyResolvedFragment | null; picked?: string };
   note?: string;
   promptOpen?: boolean;
 };
 
 /** What would be sent: a package we found, or a nomination as typed; and how the send names it. */
-type Subject = { pkg: ApplyPackage | null; name: string; prompt: PromptPackage; send: ApplySendInput };
+type Subject = { pkg: ApplyPackageFragment | null; name: string; prompt: PromptPackage; send: HeroApplySendInput };
 
-const UNAVAILABLE: ApplyResolved = { status: 'UNAVAILABLE', packages: [] };
+const UNAVAILABLE: ApplyResolvedFragment = { status: 'UNAVAILABLE', packages: [] };
 
-const subjectOfPackage = (pkg: ApplyPackage, send: ApplySendInput): Subject => ({
+const subjectOfPackage = (pkg: ApplyPackageFragment, send: HeroApplySendInput): Subject => ({
   pkg,
   name: packageNameOf(pkg),
   prompt: pkg,
@@ -63,8 +63,8 @@ function Resolution({
   onPick,
 }: Readonly<{
   typed: string;
-  resolved: ApplyResolved | null;
-  registries: readonly ApplyRegistry[];
+  resolved: ApplyResolvedFragment | null;
+  registries: readonly ApplyRegistryFragment[];
   picked: string | null;
   onPick: (key: string) => void;
 }>) {
@@ -128,7 +128,7 @@ function PromptBox({
   registries,
   open,
   onToggle,
-}: Readonly<{ subject: Subject; registries: readonly ApplyRegistry[]; open: boolean; onToggle: () => void }>) {
+}: Readonly<{ subject: Subject; registries: readonly ApplyRegistryFragment[]; open: boolean; onToggle: () => void }>) {
   const id = useId();
   const prompt = applyPromptOf(subject.prompt, registries);
   const Chevron = open ? ChevronDown : ChevronRight;
@@ -176,15 +176,15 @@ export function ApplyForm({
   start,
   onSent,
 }: Readonly<{
-  registries: readonly ApplyRegistry[];
-  packages: readonly ApplyPackage[];
+  registries: readonly ApplyRegistryFragment[];
+  packages: readonly ApplyPackageFragment[];
   start?: ApplyFormStart;
-  onSent: (application: HeroApplication) => void;
+  onSent: (application: HeroApplicationFragment) => void;
 }>) {
   const [nominating, setNominating] = useState(!!start?.nominate || packages.length === 0);
   const [chosen, setChosen] = useState<string | null>(start?.chosen ?? null);
   const [typed, setTyped] = useState(start?.nominate?.typed ?? '');
-  const [resolved, setResolved] = useState<{ input: string; answer: ApplyResolved } | null>(
+  const [resolved, setResolved] = useState<{ input: string; answer: ApplyResolvedFragment } | null>(
     start?.nominate?.resolved ? { input: start.nominate.typed.trim(), answer: start.nominate.resolved } : null,
   );
   const [picked, setPicked] = useState<string | null>(start?.nominate?.picked ?? null);

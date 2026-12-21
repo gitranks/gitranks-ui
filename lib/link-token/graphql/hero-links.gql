@@ -1,0 +1,59 @@
+# The two pages an Unsung hero heads-up links to. Each operation is keyed by the link's token alone and asked only by the
+# site's server. None asks for an address: the answers hold none.
+
+# The week a link names.
+fragment UnsungHeroLinkFields on UnsungHeroLink {
+  state
+  startsAt
+  endsAt
+  repo {
+    nameWithOwner
+    description
+    createdAt
+  }
+  package {
+    registry
+    name
+  }
+  maintainer {
+    login
+    name
+  }
+  line
+  text
+  facts {
+    ...HeroUsageFacts
+    contributors
+  }
+  stars
+  starsAtStart
+  canOptOut
+  undoUntil
+}
+
+# The week a link names; null for a token no week has. Changes nothing.
+query UnsungHeroLink($token: String!) {
+  unsungHeroLink(token: $token) {
+    ...UnsungHeroLinkFields
+  }
+}
+
+# The opt-out page's button.
+mutation UnsungHeroOptOut($token: String!) {
+  unsungHeroOptOut(token: $token) {
+    result
+    link {
+      ...UnsungHeroLinkFields
+    }
+  }
+}
+
+# The opt-out page's Undo, for 7 days.
+mutation UnsungHeroOptOutUndo($token: String!) {
+  unsungHeroOptOutUndo(token: $token) {
+    result
+    link {
+      ...UnsungHeroLinkFields
+    }
+  }
+}

@@ -1,7 +1,7 @@
 'use server';
 
 import { changeBySettings, settingsPageOf, stopAllBySettings } from '@/lib/link-token/follow-links.data';
-import type { FollowEvents } from '@/lib/link-token/follow-links.types';
+import type { FollowEvents } from '@/lib/link-token/follow-pages';
 import { isFollowEvents, isFollowId, type SettingsState, TIMED_OUT } from '@/lib/link-token/follow-pages';
 import { keepLinkToken, readLinkToken } from '@/lib/link-token/link-cookie';
 

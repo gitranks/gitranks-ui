@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { APPLY_RULES, applyPromptOf, applyRulesOf, registryLabelOf, registryNamesOf } from './apply-prompt';
+import type { ApplyRegistryFragment } from './graphql/apply.generated';
 import { ALL_REGISTRY_IDS, REGISTRIES as REGISTRIES_TABLE } from '@/lib/packages/registries';
 
-const REGISTRIES = [
+const REGISTRIES: ApplyRegistryFragment[] = [
   { id: 'NPM', label: 'npm' },
   { id: 'PYPI', label: 'PyPI' },
   { id: 'GO', label: 'Go' },
@@ -26,7 +27,7 @@ describe('the rules', () => {
 });
 
 describe('Heavily used, by the registries listed', () => {
-  const first = (registries: { id: string; label: string }[]) => applyRulesOf(registries)[0].text;
+  const first = (registries: ApplyRegistryFragment[]) => applyRulesOf(registries)[0].text;
 
   it('names only listed registries with no download counts', () => {
     expect(first(REGISTRIES)).toBe(
@@ -42,7 +43,9 @@ describe('Heavily used, by the registries listed', () => {
     const listed = ALL_REGISTRY_IDS.map((id) => ({ id: REGISTRIES_TABLE[id].api, label: REGISTRIES_TABLE[id].label }));
     expect(first(listed)).toContain('For Go and Maven Central, which publish no download counts');
     // A registry the table does not list is not said to have none.
-    expect(first([{ id: 'SWIFT', label: 'Swift' }])).toBe('Among the most downloaded packages in its registry.');
+    expect(first([{ id: 'SWIFT' as never, label: 'Swift' }])).toBe(
+      'Among the most downloaded packages in its registry.',
+    );
     // One the table counts downloads for, however the API names it, is not either.
     expect(first([{ id: 'CRATES', label: 'crates.io' }])).toBe('Among the most downloaded packages in its registry.');
     // Nor is pub.dev while its first count is not read, nor NuGet or RubyGems: they publish counts.
@@ -50,7 +53,7 @@ describe('Heavily used, by the registries listed', () => {
       ['PUB', 'pub.dev'],
       ['NUGET', 'NuGet'],
       ['RUBYGEMS', 'RubyGems'],
-    ]) {
+    ] as const) {
       expect(first([{ id, label }]), id).toBe('Among the most downloaded packages in its registry.');
     }
   });

@@ -14,7 +14,5 @@
   "lib/learn/review.documents.ts",
   "lib/learn/settings.documents.ts",
   "lib/learn/setup.documents.ts",
-  "lib/learn/walkthrough.documents.ts",
-  "lib/skills/skills-overview.data.ts",
-  "lib/skills/skills.documents.ts"
+  "lib/learn/walkthrough.documents.ts"
 ]

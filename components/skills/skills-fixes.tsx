@@ -3,7 +3,7 @@
 import { SkillsFixRow } from './skills-fix-row';
 import { SkillsLine } from './skills-line';
 import { Button } from '@/components/ui/button';
-import type { SkillsFixes } from '@/lib/skills/skills.types';
+import type { SkillsFixesFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { fixesLineOf, moreFixesOf, namesProduct } from '@/lib/skills/skills-fixes';
 import type { LearnFixMade } from '@/types/generated/graphql';
 
@@ -21,7 +21,7 @@ export function SkillsFixesSection({
   loading = false,
   leftLine = null,
 }: {
-  fixes: SkillsFixes;
+  fixes: SkillsFixesFieldsFragment;
   made: readonly LearnFixMade[];
   login: string;
   now: Date;

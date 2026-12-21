@@ -1,6 +1,6 @@
 import { LEARN_MY_WALKTHROUGHS_MINE_PATH } from './mine-paths';
 import { myWalkthroughsOf } from './my-progress-fixes';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /*
  * A lesson in real projects: the lesson's open issues and the merged fixes that used it, two groups always in

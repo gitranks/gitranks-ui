@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { useState, useTransition } from 'react';
 
 import { PullRequestListView } from '@/components/workspace/pr-parts/pr-list';
-import { learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { pullRequestPath } from '@/lib/workspace/paths';
 import { moreEndedAction } from '@/lib/workspace/pull-request.actions';

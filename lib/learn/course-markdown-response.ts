@@ -2,8 +2,9 @@ import type { LearnCourseCard } from './course.types';
 import { learnCourseMarkdownOf, learnCoursesMarkdownOf } from './course-markdown';
 import { type CourseShareState, courseNotServedResponse, courseUnavailableResponse } from './course-share';
 import { learnLandingMarkdownOf } from './landing';
+import { LEARN_HOME_PATH } from './learn-links';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
-import { courseMarkdownPath, LEARN_COURSES_PATH, LEARN_HOME_PATH } from './paths';
+import { courseMarkdownPath, LEARN_COURSES_PATH } from './paths';
 import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf } from './project-paths';
 
 /**

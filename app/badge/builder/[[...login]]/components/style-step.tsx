@@ -20,15 +20,16 @@ import {
   settleStyle,
   valueChoices,
 } from '../utils/badge-options';
-import type { Style } from '../utils/builder-state';
 import { BadgeImage } from './badge-image';
-import { type BadgeDefinition, findBadge } from '@/badge/v3/catalogue';
+import { findBadge } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { LABEL_MAX_LENGTH } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Style } from '@/lib/badge/builder-state';
 import { cn } from '@/lib/utils';
 
 /** Style changes reach the previews this long after the last one. */

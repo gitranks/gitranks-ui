@@ -48,7 +48,7 @@ import {
   testStandingOf,
 } from './test';
 import type { BuildTestResult } from './types';
-import { plainCodeOf } from '@/lib/workspace/code-tokens';
+import { plainCodeOf } from '@/lib/course-kit/code-tokens';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 const PROJECT = { name: 'Build an MCP server' };

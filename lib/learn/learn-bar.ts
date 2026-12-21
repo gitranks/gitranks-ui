@@ -1,14 +1,13 @@
 import type { Route } from 'next';
 
-import { FROM_LEARN, LEARN_PULL_REQUESTS_PATH, LEARN_SETTINGS_PATH } from './learn-links';
 import {
-  LEARN_COURSES_PATH,
+  FROM_LEARN,
   LEARN_HOME_PATH,
   LEARN_ISSUES_PATH,
-  LEARN_PROGRESS_PATH,
-  LEARN_REVIEW_PATH,
-  LEARN_SETUP_PATH,
-} from './paths';
+  LEARN_PULL_REQUESTS_PATH,
+  LEARN_SETTINGS_PATH,
+} from './learn-links';
+import { LEARN_COURSES_PATH, LEARN_PROGRESS_PATH, LEARN_REVIEW_PATH, LEARN_SETUP_PATH } from './paths';
 
 /**
  * Sent on the window when the bar, having read again while our guess ran, finds it in (or the person's own setup):

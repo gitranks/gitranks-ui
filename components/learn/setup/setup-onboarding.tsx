@@ -2,15 +2,15 @@ import Link from 'next/link';
 import type { Ref } from 'react';
 
 import { type SetupNotice, SetupOption, setupNoticeWordsOf } from './setup-parts';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
-import { Kbd } from '@/components/workspace/kbd';
 import { HEADING } from '@/components/workspace/primitives';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { LEARN_PREFERENCES_PATH } from '@/lib/learn/learn-links';
 import { HOW_LEARN_WORKS, ONBOARDING_STEPS, YOUR_LANGUAGES_TEXT } from '@/lib/learn/onboarding';
 import { SETUP_LANGUAGES, type SetupLanguage } from '@/lib/learn/setup';
 import { cn } from '@/lib/utils';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * Learn's onboarding as its boards draw it, from plain data: two steps in one frame like Contribute's, under the strip

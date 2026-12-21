@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { BUILD_HOME_PATH } from '@/lib/build/paths';
-import { LEARN_HOME_PATH } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { type LinePart, PRODUCT_NAMES } from '@/lib/skills/skills-figures';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

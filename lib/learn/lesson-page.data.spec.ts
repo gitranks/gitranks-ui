@@ -12,7 +12,7 @@ const { graphqlDirect, cacheLife, cacheTag, highlightCodes } = vi.hoisted(() => 
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('@/lib/workspace/highlight', () => ({ highlightCodes }));
+vi.mock('@/lib/course-kit/highlight', () => ({ highlightCodes }));
 
 const { loadLearnAddress, loadLearnCourseGroups, loadLearnCourseMine, loadLearnLessonMine, loadLearnLessonPage } =
   await import('./lesson-page.data');

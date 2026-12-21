@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { RichText } from '@/components/workspace/blocks/rich-text';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
 import { CopyButton } from '@/components/workspace/copy-button';
 import { PageLink } from '@/components/workspace/page-link';
 import { cn } from '@/lib/utils';

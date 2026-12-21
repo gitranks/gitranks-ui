@@ -26,8 +26,8 @@ import { pageAtOf, sessionPath } from './sessions';
 
 /**
  * Where a session stands, in one line (M3), when nothing waits on it: a lead (a live dot, a pill or a check), a title,
- * one fact, at most one link, and the rest behind Details. And the words a submit that came back for approval says,
- * reason by reason. Pure: the status line, the move cards and their specs read the same.
+ * one fact, at most one link, and the rest behind Details. Pure: the status line, the move cards and their specs read
+ * the same.
  */
 
 type StatusLead = { kind: 'dot' } | { kind: 'pill'; label: string; tone: Tone } | { kind: 'check' } | null;

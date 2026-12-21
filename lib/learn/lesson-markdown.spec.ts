@@ -10,8 +10,8 @@ import {
 } from './__fixtures__/lesson-page';
 import { learnLessonMarkdownOf } from './lesson-markdown';
 import type { LearnLesson } from './lesson-page';
+import { orderQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
 import { absoluteUrl } from '@/lib/seo/site';
-import { orderQuestion } from '@/lib/workspace/__fixtures__/learn-question';
 
 const FENCE = '```';
 /** Never in our copy: written by its code point. */

@@ -11,12 +11,8 @@ import {
   MCP_DOC_TOOLS,
   MCP_PLUGIN_DOCS_SHOWN,
 } from './mcp-docs';
-import {
-  LEARN_COURSES_MARKDOWN_PATH,
-  LEARN_COURSES_PATH,
-  LEARN_HOME_PATH,
-  LEARN_LANDING_MARKDOWN_PATH,
-} from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH } from '@/lib/learn/paths';
 import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import { MCP_INSTALL_LINKS } from '@/lib/workspace/mcp-install-links';
 

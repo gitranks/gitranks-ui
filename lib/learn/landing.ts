@@ -2,16 +2,17 @@ import { lessonsWords } from './course';
 import type { CourseSection, LearnCourseCard } from './course.types';
 import { type CourseInLine, landingCoursesLineOf } from './courses-line';
 import { courseSectionsOf } from './courses-sections';
+import { LEARN_HOME_PATH } from './learn-links';
 import { LEARN_MAINTAINERS_PATH } from './learn-path';
 import type { LearnLesson } from './lesson-page';
-import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_HOME_PATH } from './paths';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH } from './paths';
 import { courseMarkdownHrefOf } from './project-paths';
 import { lessonPlainTextOf } from './seo/lesson';
+import { type HighlightedCode, highlightedOf } from '@/lib/course-kit/code-tokens';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { clipText } from '@/lib/seo/clip-text';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
-import { type HighlightedCode, highlightedOf } from '@/lib/workspace/code-tokens';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * Learn's landing and How Learn works: the words both pages, the Markdown copy and the structured

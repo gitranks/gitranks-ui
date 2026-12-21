@@ -1,18 +1,12 @@
-import { type Style, styleQuery } from './builder-state';
-import {
-  availabilityOf,
-  type BadgeDefinition,
-  badgesOf,
-  type ExtraKey,
-  repoLanguageOf,
-  userLanguageOf,
-} from '@/badge/v3/catalogue';
+import { availabilityOf, badgesOf, repoLanguageOf, userLanguageOf } from '@/badge/v3/catalogue';
+import type { BadgeDefinition, BadgeParams, ExtraKey } from '@/badge/v3/catalogue.types';
 import { contributorCount } from '@/badge/v3/contributors';
 import { type EntityFacts, packageBadgeName, wallOf } from '@/badge/v3/facts';
-import { type BadgeParams, BadgeParamsError, resolveParams, schemesOf } from '@/badge/v3/params';
+import { BadgeParamsError, resolveParams, schemesOf } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';
 import { packageDownloadsFact } from '@/badge/v3/tiles';
 import type { BadgeFormat, By, ContributorKey, Scheme, Segment, WallOrder } from '@/badge/v3/types';
+import { type Style, styleQuery } from '@/lib/badge/builder-state';
 
 /** A badge the builder offers, with the options it starts from (a developer ranked only by contributions starts there). */
 export type OfferedBadge = { badge: BadgeDefinition; style: Style };

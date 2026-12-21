@@ -7,9 +7,8 @@ import { signIn, useSession } from 'next-auth/react';
 import type { FC } from 'react';
 
 import type { FetchUserDialogState, ProfileRefresh } from '../hooks/use-profile-refresh';
-import { BadgeCheckStatus } from '@/app/badge/builder/[[...login]]/components/badge-check-status';
-import { useBadgeCheck } from '@/app/badge/builder/[[...login]]/hooks/use-badge-check';
-import { builderHref } from '@/app/badge/builder/[[...login]]/utils/builder-state';
+import { BadgeCheckStatus } from '@/components/badge/badge-check-status';
+import { useBadgeCheck } from '@/components/badge/use-badge-check';
 import { dealPageOf, keepDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
 import { RefreshDialog, type RefreshDialogAction } from '@/components/refresh-dialogs/refresh-dialog';
 import {
@@ -21,6 +20,7 @@ import {
   withoutBadgeCheck,
 } from '@/components/refresh-dialogs/refresh-messages';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
+import { builderHref } from '@/lib/badge/builder-state';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 type FetchUserDialogProps = {

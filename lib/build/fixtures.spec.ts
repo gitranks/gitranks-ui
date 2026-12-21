@@ -9,7 +9,7 @@ import { failedResult, passedResult, testQuestionsKeyed, testQuestionsKeyless, t
 import { buildBarViewOf } from './build-bar';
 import { isBuildProjectSlug, isBuildStepSlug } from './paths';
 import type { BuildMine } from './types';
-import { isKeyed, optionsOf, verdictOf } from '@/lib/workspace/learn-question';
+import { isKeyed, optionsOf, verdictOf } from '@/lib/course-kit/learn-question';
 
 /* The fixtures the pages are built and tested on agree with each other and with the rules, as the API's answers do. */
 

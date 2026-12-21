@@ -1,0 +1,29 @@
+import { Fragment } from 'react';
+
+import { Kbd } from '@/components/shared/kbd';
+import type { KeyLineItem } from '@/lib/course-kit/answer-part';
+import { cn } from '@/lib/utils';
+
+/**
+ * The line of keys under a question: each group's keys, then what they do. It keeps its height without hints, so the
+ * page below it does not move when the first key is pressed.
+ */
+export function KeyLine({ items, hints, className }: { items: KeyLineItem[]; hints: boolean; className?: string }) {
+  return (
+    <div
+      className={cn('flex min-h-8 flex-wrap items-center gap-2 text-xs text-muted-foreground', className)}
+      data-key-line=""
+    >
+      {hints
+        ? items.map((item) => (
+            <Fragment key={item.does}>
+              {item.keys.map((key) => (
+                <Kbd key={key}>{key}</Kbd>
+              ))}
+              <span>{item.does}</span>
+            </Fragment>
+          ))
+        : null}
+    </div>
+  );
+}

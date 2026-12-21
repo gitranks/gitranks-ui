@@ -1,4 +1,4 @@
-import type { CodeToken, HighlightedCode } from '@/lib/workspace/code-tokens';
+import type { CodeToken, HighlightedCode } from '@/lib/course-kit/code-tokens';
 
 /*
  * A step's changed file as its page draws it: the unified diff the API sends, read into lines, and the rows the page

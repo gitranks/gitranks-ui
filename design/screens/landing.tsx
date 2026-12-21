@@ -27,7 +27,7 @@ const SOURCES = [
   'app/components/landing/faq-section.tsx',
   'app/components/landing/support-strip.tsx',
   'app/components/landing/hero-aside.tsx',
-  'app/components/landing/unsung-hero-card.tsx',
+  'components/unsung-hero/unsung-hero-card.tsx',
   'app/components/landing/your-rank-card.tsx',
   'app/components/landing/example-cards.tsx',
   'app/components/landing/rank-facts.tsx',
@@ -92,7 +92,7 @@ export const LANDING_SCREENS: Screen[] = [
     title: 'Landing · package block',
     area: 'landing',
     route: '/',
-    sources: ['app/components/landing/packages-section.tsx', 'app/components/landing/landing-data.ts'],
+    sources: ['app/components/landing/packages-section.tsx', 'lib/home/landing-data.ts'],
     states: [
       {
         id: 'downloads',

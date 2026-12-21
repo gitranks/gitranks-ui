@@ -24,7 +24,7 @@ describe('the workspace import rule, with Windows paths', () => {
       crossingsOf(approve, `import { A } from '../../../../../../../../components/learn/question/answer-part';`),
     ).toEqual([`${approve} -> components/learn/question/answer-part`]);
     expect(
-      crossingsOf(approve, `import { P } from '../../../../../../../../components/workspace/player/player-strip';`),
+      crossingsOf(approve, `import { P } from '../../../../../../../../components/course-kit/player/player-strip';`),
     ).toEqual([]);
     expect(zoneOf('app/(player)/my/pull-requests/[owner]/[repo]/[issue]/walkthrough/page.tsx')).toBe('app/learn');
   });

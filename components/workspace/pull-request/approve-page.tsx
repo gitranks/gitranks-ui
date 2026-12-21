@@ -3,9 +3,8 @@ import { redirect } from 'next/navigation';
 
 import { ApproveView } from './approve-view';
 import { gate, type PageParams, pageOf, pagePathOf, paramOf, type Query, Unavailable } from './page-read';
-import { PlayerStrip } from '@/components/workspace/player/player-strip';
-import { LEARN_PULL_REQUESTS_PATH } from '@/lib/learn/learn-links';
-import { learnLessonPath } from '@/lib/learn/paths';
+import { PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { LEARN_PULL_REQUESTS_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { ownAgentChangesOf } from '@/lib/workspace/attempt-format';
 import { RESUME_PARAM } from '@/lib/workspace/grant-resume';
 import {

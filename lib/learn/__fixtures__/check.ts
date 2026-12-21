@@ -2,7 +2,7 @@ import type { CheckSide, LearnCheckGroup, LearnCheckOutcome } from '../check';
 import type { LearnCourseMine } from '../course.types';
 import { algorithmsCourse } from './course';
 import { hasDuplicateCodes } from './player';
-import { checkQuestion } from '@/lib/workspace/__fixtures__/learn-question';
+import { checkQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
 
 /*
  * The check's fixtures, as the design catalogue draws them: the algorithms course's run of nine questions, and its

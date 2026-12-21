@@ -17,8 +17,8 @@ import {
 import { buildStepPath } from '@/lib/build/paths';
 import { highlightQuestionCodes, highlightStepCodes } from '@/lib/build/step-code';
 import type { BuildStepPage } from '@/lib/build/types';
-import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
-import { verdictOf } from '@/lib/workspace/learn-question';
+import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
+import { verdictOf } from '@/lib/course-kit/learn-question';
 
 type PageProps = Partial<Omit<BuildStepViewProps, 'page' | 'codes' | 'questionCodes'>> & { page?: BuildStepPage };
 

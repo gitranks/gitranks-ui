@@ -1,6 +1,7 @@
 import { countWords } from './course';
+import { learnLessonPath } from './learn-links';
 import type { LearnLesson } from './lesson-page';
-import { learnFactCardPath, learnLessonCardPath, learnLessonPath } from './paths';
+import { learnFactCardPath, learnLessonCardPath } from './paths';
 import { clipText } from '@/lib/seo/clip-text';
 import { hashOf } from '@/lib/social-card/version-hash';
 

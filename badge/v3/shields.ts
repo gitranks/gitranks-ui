@@ -1,5 +1,4 @@
 import {
-  type BadgeDefinition,
   isUserRankedIn,
   packageGrowthOf,
   packagePerStarOf,
@@ -9,6 +8,7 @@ import {
   userLanguageOf,
   userRanksIn,
 } from './catalogue';
+import type { BadgeDefinition, BadgeParams } from './catalogue.types';
 import { contributorSegment } from './contributors';
 import type { EntityFacts, OrgFacts, PackageFacts, RankGoal, RepoFacts, UserFacts, UserListFacts } from './facts';
 import {
@@ -24,7 +24,6 @@ import {
   topShare,
 } from './format';
 import { goalAmount, goalText } from './goals';
-import type { BadgeParams } from './params';
 import { type RaceState, repoRace, userClimbRace, userStarsRace } from './race';
 import type { By, Segment, ShieldContent } from './types';
 import { UNSUNG_HERO_BADGE, unsungHeroMonth } from './unsung-hero-badge';

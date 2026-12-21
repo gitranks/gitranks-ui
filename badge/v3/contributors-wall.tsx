@@ -1,11 +1,11 @@
 import { fetchAvatars } from './avatars';
 import { Avatar, CardFrame } from './card-frame';
 import { dot } from './card-parts';
+import type { BadgeParams } from './catalogue.types';
 import { contributorCount } from './contributors';
 import type { Drawing } from './drawing';
 import { type ContributorsWall, type OrgFacts, type RepoFacts, type UserFacts, wallOf } from './facts';
 import { formatFull } from './format';
-import type { BadgeParams } from './params';
 import { WALL_AVATAR, WALL_COLUMNS, WALL_GAP, WALL_WIDTH, wallLayout } from './wall-layout';
 
 function wallFooter(entity: RepoFacts | UserFacts | OrgFacts, wall: ContributorsWall): string {

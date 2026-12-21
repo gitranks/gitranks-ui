@@ -5,9 +5,10 @@ import { LEARN_CARD_HEADLINE, learnCoursesCardUrlOf } from '../course-share-card
 import { LANDING_QUESTIONS, LANDING_SEARCH_TITLE, landingTextOf } from '../landing';
 import type { LearnLesson } from '../lesson-page';
 import { learnLessonCardUrlOf } from '../lesson-share-card';
-import { LEARN_HOME_PATH, LEARN_LANDING_MARKDOWN_PATH, learnLessonPath } from '../paths';
+import { LEARN_LANDING_MARKDOWN_PATH } from '../paths';
 import { learnCoursesJsonLd, withPreview } from './course';
 import { lessonDescriptionOf } from './lesson';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';

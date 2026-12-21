@@ -1,5 +1,10 @@
-import { answerReducerOf, answerStartOf, type LearnAnswerAction, type LearnAnswerState } from '../learn-answer';
-import type { LearnQuestion } from '../learn-question';
+import {
+  answerReducerOf,
+  answerStartOf,
+  type LearnAnswerAction,
+  type LearnAnswerState,
+} from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /** A lesson's own `pick-all`, keyed. */
 export const pickAllQuestion: LearnQuestion = {

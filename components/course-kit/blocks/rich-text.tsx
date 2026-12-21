@@ -1,4 +1,4 @@
-import { codeSpansOf } from '@/lib/workspace/blocks/code-spans';
+import { codeSpansOf } from '@/lib/course-kit/blocks/code-spans';
 
 /** Plain text with `code` spans, as a lesson writes it: never HTML. */
 export function RichText({ text }: { text: string }) {

@@ -1,4 +1,4 @@
-import { type LearnAnswerState, pickCountOf } from '@/lib/workspace/learn-answer';
+import { type LearnAnswerState, pickCountOf } from '@/lib/course-kit/learn-answer';
 import {
   againNoteOf,
   EXTRA_NOTE,
@@ -12,7 +12,7 @@ import {
   optionsOf,
   orderItemsOf,
   rightOf,
-} from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/learn-question';
 
 /**
  * The answer part's rules: what differs between the places that ask, how an option is marked, what the status slot

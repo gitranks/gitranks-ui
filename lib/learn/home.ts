@@ -12,8 +12,8 @@ import type { LearnLessonLink } from './lesson-page';
 import { addLearnDays, learnTodayIn, shortDayWords } from './my-progress';
 import { learnCourseProjectOf } from './project-course';
 import { type LearnSetupRead, SETUP_LEVELS } from './setup';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { countOrZero, nonBlankText, recordOrNull } from '@/lib/parse/unknown';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * Learn home: the rules of what it shows, from the person's `learnHome` answer. Every field is read

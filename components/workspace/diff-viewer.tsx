@@ -1,6 +1,6 @@
 import { HEADING } from './primitives';
+import { type PatchFile, type PatchLineKind, parsePatch } from '@/lib/text/patch';
 import { cn } from '@/lib/utils';
-import { type PatchFile, type PatchLineKind, parsePatch } from '@/lib/workspace/patch';
 
 /** A file with more lines than this starts collapsed. */
 export const LARGE_FILE_LINES = 120;

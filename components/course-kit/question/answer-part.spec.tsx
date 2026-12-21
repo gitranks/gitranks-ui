@@ -13,9 +13,9 @@ import {
   pickAllQuestion,
   pickLineQuestion,
   pickOneQuestion,
-} from '@/lib/workspace/__fixtures__/learn-question';
-import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/__fixtures__/learn-question';
+import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

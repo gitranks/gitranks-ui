@@ -1,10 +1,10 @@
 import type { Ref } from 'react';
 
-import { RichText } from '@/components/workspace/blocks/rich-text';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
+import { type AnswerPartPlace, statusOf } from '@/lib/course-kit/answer-part';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 import { cn } from '@/lib/utils';
-import { type AnswerPartPlace, statusOf } from '@/lib/workspace/answer-part';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
 
 /**
  * The status slot: what to do, why a pick is wrong, why the answer is right. It is at least the board's height, so the

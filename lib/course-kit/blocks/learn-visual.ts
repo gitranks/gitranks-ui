@@ -1,11 +1,11 @@
-import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 import type {
   LessonBlock,
   LessonCompareSide,
   LessonDiagramEdge,
   LessonDiagramNode,
   LessonDiagramTone,
-} from '@/lib/workspace/blocks/block.types';
+} from '@/lib/course-kit/blocks/block.types';
+import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
 
 /**
  * A course's visual (a table, a diagram, a before-and-after of two diagrams), as the API gives it, turned into the

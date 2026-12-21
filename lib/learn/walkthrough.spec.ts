@@ -15,8 +15,8 @@ import { answeredDateOf, rightWhyOf, triesSummaryOf, triesWordsOf } from './walk
 import { walkthroughBlockOf } from './walkthrough-blocks';
 import { callVerdictOf, pickedIdsOf, playerQuestionOf } from './walkthrough-player';
 import { fixAddressOf, fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
-import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
-import { answerStartOf } from '@/lib/workspace/learn-answer';
+import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
+import { answerStartOf } from '@/lib/course-kit/learn-answer';
 
 const PR = { nameWithOwner: 'acme/widgets', number: 57 };
 

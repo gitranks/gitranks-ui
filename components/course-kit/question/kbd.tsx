@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 
-import { Kbd } from '@/components/workspace/kbd';
+import { Kbd } from '@/components/shared/kbd';
+import type { KeyLineItem } from '@/lib/course-kit/answer-part';
 import { cn } from '@/lib/utils';
-import type { KeyLineItem } from '@/lib/workspace/answer-part';
 
 /**
  * The line of keys under a question: each group's keys, then what they do. It keeps its height without hints, so the

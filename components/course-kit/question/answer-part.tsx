@@ -7,13 +7,13 @@ import { Status } from './answer-status';
 import { KeyLine } from './kbd';
 import { QuestionPart } from './question-part';
 import type { LearnAnswer } from './use-learn-answer';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { RichText } from '@/components/workspace/blocks/rich-text';
-import { Kbd } from '@/components/workspace/kbd';
-import { type AnswerPartPlace, keyLineOf } from '@/lib/workspace/answer-part';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import { type LearnQuestion, QUESTION_TYPE_LABELS } from '@/lib/workspace/learn-question';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
+import { type AnswerPartPlace, keyLineOf } from '@/lib/course-kit/answer-part';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import { type LearnQuestion, QUESTION_TYPE_LABELS } from '@/lib/course-kit/learn-question';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 
 /**
  * The answer part: the card that asks one question of any kind and gives its verdict, and the line of keys under it.

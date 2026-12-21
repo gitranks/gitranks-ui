@@ -14,8 +14,9 @@ import { CountLine } from '@/components/learn/course/course-header';
 import { Marked } from '@/components/learn/course/course-lessons';
 import { CourseMark, SQUARE_CLASS } from '@/components/learn/course/course-marks';
 import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { countWords } from '@/lib/learn/course';
 import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
 import { coursesSearchOf, foundWordsOf, LESSONS_SHOWN_FIRST, markedTextOf } from '@/lib/learn/course-search';
@@ -31,7 +32,6 @@ import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
 import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH, learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** Everything the list of all courses draws from: plain data, the same for everyone but the learner's side. */
 export type CoursesViewProps = {

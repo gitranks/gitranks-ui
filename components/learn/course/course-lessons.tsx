@@ -8,7 +8,7 @@ import { CountLine } from './course-header';
 import { CourseMark, SquareCard } from './course-marks';
 import { GroupRepo } from './project-course-parts';
 import { GroupAskedAt } from '@/components/interviews/learn-gate/course-gate';
-import { Kbd } from '@/components/workspace/kbd';
+import { Kbd } from '@/components/shared/kbd';
 import { countWords, LEVEL_WORDS } from '@/lib/learn/course';
 import type { LearnCourseLessonMine } from '@/lib/learn/course.types';
 import {

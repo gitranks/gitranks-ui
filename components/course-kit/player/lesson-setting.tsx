@@ -2,7 +2,7 @@
 
 import { createContext } from 'react';
 
-import type { LessonSetting } from '@/lib/workspace/lesson-setting';
+import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 
 /**
  * The setting a lesson's page was opened in, as the part that opened it provides it. `setting`: the setting once it is

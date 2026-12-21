@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
+import { VisualBlock } from '@/components/course-kit/blocks/visual-block';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { ExampleBlock } from '@/components/learn/blocks/example-block';
 import {
   CheckFrame,
@@ -24,11 +29,10 @@ import {
   ReviewVisitor,
 } from '@/components/learn/review/review-parts';
 import { Button } from '@/components/ui/button';
-import { VisualBlock } from '@/components/workspace/blocks/visual-block';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { QuestionPart } from '@/components/workspace/question/question-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import { answerAfter, checkQuestion, pickLineQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
+import { canSendOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
 import {
   checkResult,
   checkResultAll,
@@ -72,10 +76,6 @@ import {
 } from '@/lib/learn/check';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import type { LearnReviewChange } from '@/lib/learn/review';
-import { answerAfter, checkQuestion, pickLineQuestion } from '@/lib/workspace/__fixtures__/learn-question';
-import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
 
 const noop = () => {};
 
@@ -296,19 +296,19 @@ export const LEARN_PLAYER_SCREEN: Screen = {
   area: 'learn',
   route: '/learn/review',
   sources: [
-    'components/workspace/player/player-strip.tsx',
+    'components/course-kit/player/player-strip.tsx',
     'components/learn/player/places.ts',
-    'components/workspace/player/use-player.ts',
+    'components/course-kit/player/use-player.ts',
     'components/learn/review/review-parts.tsx',
     'components/learn/check/check-parts.tsx',
     'lib/learn/check.ts',
     'lib/learn/review.ts',
     'components/learn/blocks/example-block.tsx',
-    'components/workspace/blocks/code-lines.tsx',
-    'components/workspace/blocks/visual-block.tsx',
-    'lib/workspace/player.ts',
-    'lib/workspace/highlight.ts',
-    'lib/workspace/blocks/learn-visual.ts',
+    'components/course-kit/blocks/code-lines.tsx',
+    'components/course-kit/blocks/visual-block.tsx',
+    'lib/course-kit/player.ts',
+    'lib/course-kit/highlight.ts',
+    'lib/course-kit/blocks/learn-visual.ts',
   ],
   states: [
     {

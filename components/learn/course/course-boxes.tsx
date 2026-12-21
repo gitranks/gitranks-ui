@@ -7,8 +7,8 @@ import { type ReactNode, useState } from 'react';
 
 import { CourseMark } from './course-marks';
 import { GoFurtherDoor } from '@/components/build/doors-gate';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
 import { countWords, lessonsWords } from '@/lib/learn/course';
 import {
   type CourseBoxes,

@@ -7,14 +7,19 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { InsightsPanel } from './insights-panel';
 import { LessonFeedback } from './lesson-feedback';
 import { LessonStripEnd } from './lesson-strip-end';
+import { type PlayerCrumb, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { lessonPlace } from '@/components/learn/player/places';
 import { useHydrated } from '@/components/pulse/use-hydrated';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
-import { type PlayerCrumb, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { QuestionPart } from '@/components/workspace/question/question-part';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import type { LearnPicked } from '@/lib/course-kit/learn-question';
+import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import {
   deeperOf,
   depthLineOf,
@@ -36,12 +41,7 @@ import { LEARN_HOME_PATH, learnFactPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay, type LessonReal } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import type { LearnPicked } from '@/lib/workspace/learn-question';
-import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** A signed-in person's side: the lesson's, and the depth of each lesson of the group (by slug). */
 export type LessonViewer = { mine: LearnLessonMine; depths: Readonly<Record<string, LearnDepth>> };

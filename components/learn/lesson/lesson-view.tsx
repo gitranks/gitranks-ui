@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { type HighlightedExample, LessonArticle } from './lesson-article';
 import { LessonFooter, type LessonFooterLinks, LessonNeighbours } from './lesson-more';
 import { type LessonCalls, type LessonDrawn, LessonPlayer, type LessonViewer } from './lesson-player';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import { type LearnGroupLesson, type LearnLesson, lessonPlaceOf, lessonPlayerKeyOf } from '@/lib/learn/lesson-page';
 import type { LessonReal } from '@/lib/learn/real-issues';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 
 export type { HighlightedExample } from './lesson-article';
 export type { LessonFooterLinks } from './lesson-more';

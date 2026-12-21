@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 
+import type { OptionMark } from '@/lib/course-kit/answer-part';
 import { cn } from '@/lib/utils';
-import type { OptionMark } from '@/lib/workspace/answer-part';
 
 export const OPTION_MARK: Record<OptionMark, string> = {
   plain: '',

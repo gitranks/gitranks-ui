@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { highlightCodes } = vi.hoisted(() => ({ highlightCodes: vi.fn() }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/highlight', () => ({ highlightCodes }));
+vi.mock('@/lib/course-kit/highlight', () => ({ highlightCodes }));
 
 const { shownAnswerOf, shownResultOf, shownRunOf, shownStartOf, shownTestOf } = await import('./test-code.data');
 const { endTestOpen, endTestPassed, failedResult, testRun } = await import('./__fixtures__/test');
 const { endTestFailedCode, predictQuestion } = await import('./__fixtures__/test-pages');
-const { plainCodeOf } = await import('@/lib/workspace/code-tokens');
+const { plainCodeOf } = await import('@/lib/course-kit/code-tokens');
 
 const COLOURED = [{ language: 'typescript', lines: [[{ text: 'if', light: '#d73a49' }]] }];
 const withCode = {

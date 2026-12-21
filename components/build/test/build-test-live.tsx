@@ -14,10 +14,10 @@ import {
   TestQuestion,
   TestResult,
 } from './test-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
+import { usePlayer } from '@/components/course-kit/player/use-player';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { Button } from '@/components/ui/button';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
-import { usePlayer } from '@/components/workspace/player/use-player';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { buildTestPath } from '@/lib/build/paths';
@@ -39,8 +39,8 @@ import {
 import { answerBuildTestRun, readBuildProjectMine, readBuildTest, startBuildTestRun } from '@/lib/build/test-live';
 import type { BuildLanguage, BuildMine, BuildTestKind } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import { type PlayerResult, runWordsOf } from '@/lib/workspace/player';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import { type PlayerResult, runWordsOf } from '@/lib/course-kit/player';
 
 /** Where the page stands: not known yet, a visitor, a read or a start that failed, no test now, a run, or a result. */
 type Personal =

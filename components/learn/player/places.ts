@@ -1,5 +1,5 @@
-import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
-import { type LearnPicked, type LearnQuestionType, openNoteOf } from '@/lib/workspace/learn-question';
+import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
+import { type LearnPicked, type LearnQuestionType, openNoteOf } from '@/lib/course-kit/learn-question';
 
 /**
  * The three places that ask, as their boards draw them. Each sets only what differs: its extra choice, whether a

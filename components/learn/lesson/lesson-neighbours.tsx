@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { use } from 'react';
 
-import { LessonSettingContext } from '@/components/workspace/player/lesson-setting';
+import { LessonSettingContext } from '@/components/course-kit/player/lesson-setting';
 import { isFirstOfGroup, isLastOfGroup, type LearnLesson, type LessonPlace } from '@/lib/learn/lesson-page';
 import { learnLessonPath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';

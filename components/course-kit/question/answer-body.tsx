@@ -1,13 +1,19 @@
 import { Indicator, MarkIcon, OPTION_MARK } from './option-mark';
 import { OrderList } from './order-list';
 import { type LearnAnswer, PICKER } from './use-learn-answer';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { RichText } from '@/components/workspace/blocks/rich-text';
-import { Kbd } from '@/components/workspace/kbd';
+import {
+  type AnswerPartPlace,
+  isPicked,
+  mythMarkOf,
+  type OptionMark,
+  optionMarkOf,
+} from '@/lib/course-kit/answer-part';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import { isChoice, type LearnQuestion, optionsOf } from '@/lib/course-kit/learn-question';
 import { cn } from '@/lib/utils';
-import { type AnswerPartPlace, isPicked, mythMarkOf, type OptionMark, optionMarkOf } from '@/lib/workspace/answer-part';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import { isChoice, type LearnQuestion, optionsOf } from '@/lib/workspace/learn-question';
 
 /** The part of the card that is picked from, by kind. */
 export function AnswerBody({

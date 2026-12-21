@@ -3,8 +3,8 @@ import type { Route } from 'next';
 import type { LearnCourseProject } from './course.types';
 import { issuesCountTextOf } from './issues-chips';
 import type { LearnCodeSource } from './lesson-page';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * A project course's own parts, pure: the line of facts with its links, who wrote it and when it was last checked

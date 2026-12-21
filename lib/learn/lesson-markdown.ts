@@ -10,9 +10,6 @@ import {
 import { learnLessonMarkdownPath, learnLessonPath } from './paths';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from './project-course';
 import { courseHrefOf } from './project-paths';
-import { recordOrEmpty } from '@/lib/parse/unknown';
-import { absoluteUrl } from '@/lib/seo/site';
-import { oneLine } from '@/lib/text/words';
 import {
   isChoice,
   isKeyed,
@@ -22,7 +19,10 @@ import {
   optionsOf,
   orderItemsOf,
   QUESTION_TYPE_LABELS,
-} from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/learn-question';
+import { recordOrEmpty } from '@/lib/parse/unknown';
+import { absoluteUrl } from '@/lib/seo/site';
+import { oneLine } from '@/lib/text/words';
 
 /*
  * A lesson's Markdown copy, for agents: everything the lesson's public answer holds, the question's key included, in

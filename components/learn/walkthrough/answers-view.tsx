@@ -15,11 +15,12 @@ import {
   WalkthroughPartArticle,
   walkthroughCrumbsOf,
 } from './walkthrough-parts';
+import { PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
 import { useEnter } from '@/components/learn/player/use-page-keys';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
-import { PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
 import { learnFixMinePath } from '@/lib/learn/mine-paths';
 import { learnFixWalkthroughPath } from '@/lib/learn/paths';
@@ -43,7 +44,6 @@ import {
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** The signed-in person's side of a fix from their route; both null signed out and on any failure. */
 export async function readFixMine(

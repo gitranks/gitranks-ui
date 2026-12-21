@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 
 import { CodeExcerpt } from './code-excerpt';
 import { Diagram } from './diagram';
-import type { LessonBlock as Block, LessonCompareSide } from '@/lib/workspace/blocks/block.types';
-import type { DiagramOptions } from '@/lib/workspace/blocks/diagram-layout';
-import { lineDiffOf } from '@/lib/workspace/blocks/line-diff';
+import type { LessonBlock as Block, LessonCompareSide } from '@/lib/course-kit/blocks/block.types';
+import type { DiagramOptions } from '@/lib/course-kit/blocks/diagram-layout';
+import { lineDiffOf } from '@/lib/course-kit/blocks/line-diff';
 
 const PANE_HEAD = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 

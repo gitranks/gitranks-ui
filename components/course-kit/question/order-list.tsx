@@ -4,10 +4,10 @@ import { Check, ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useRef } from 'react';
 
 import { type LearnAnswer, PICKER } from './use-learn-answer';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
 import { Button } from '@/components/ui/button';
-import { RichText } from '@/components/workspace/blocks/rich-text';
+import { type LearnQuestion, orderItemsOf } from '@/lib/course-kit/learn-question';
 import { cn } from '@/lib/utils';
-import { type LearnQuestion, orderItemsOf } from '@/lib/workspace/learn-question';
 
 /**
  * `put-in-order`'s rows: dragged, or picked by number (or a click on its text) and moved with the arrow keys or the

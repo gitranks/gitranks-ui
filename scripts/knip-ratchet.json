@@ -192,6 +192,11 @@
       "profileIssuesUrl"
     ]
   },
+  "lib/course-kit/use-key-hints.ts": {
+    "exports": [
+      "resetKeyHints"
+    ]
+  },
   "lib/interviews/interviews-everyone.ts": {
     "exports": [
       "resetInterviewsOpenToEveryone"
@@ -436,11 +441,6 @@
   "lib/workspace/submit-bounce.ts": {
     "exports": [
       "settledStepsOf"
-    ]
-  },
-  "lib/workspace/use-key-hints.ts": {
-    "exports": [
-      "resetKeyHints"
     ]
   },
   "utils/calculate-tiers/calculate-tiers.ts": {

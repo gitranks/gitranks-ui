@@ -1,10 +1,9 @@
 'use client';
 
 import { type LearnAnswer, PICKER } from './use-learn-answer';
-import { CodeBox, CodeLine } from '@/components/workspace/blocks/code-lines';
-import { cn } from '@/lib/utils';
-import { type HighlightedCode, plainCodeOf } from '@/lib/workspace/code-tokens';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
+import { CodeBox, CodeLine } from '@/components/course-kit/blocks/code-lines';
+import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import {
   codeOf,
   isChoice,
@@ -14,7 +13,8 @@ import {
   linesOf,
   optionsOf,
   rightOf,
-} from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/learn-question';
+import { cn } from '@/lib/utils';
 
 const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 

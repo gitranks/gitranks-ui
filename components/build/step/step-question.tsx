@@ -1,11 +1,11 @@
 'use client';
 
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
+import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * "Check yourself": the step's question, drawn with the shared question card. A step's question is public, with its

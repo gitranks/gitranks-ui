@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Fragment, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { type CourseBoxCalls, CourseBoxesRow } from './course-boxes';
+import type { CourseDoors } from './course-doors';
 import { CourseHeader, CourseProgressLine } from './course-header';
 import { type CourseLessonsView, CourseList, CourseSquares, CourseToolbar } from './course-lessons';
 import { CourseLegend } from './course-marks';
@@ -82,6 +83,8 @@ export type CourseViewProps = {
    * own course. None for anyone Interviews is not open to: the page is then today's.
    */
   interviews?: CourseInterviews | null;
+  /** What another section draws on the page, from the route; left out, the page draws none of it. */
+  doors?: CourseDoors;
   /** For the catalogue: a state drawn as it stands. */
   drawn?: { view?: CourseLessonsView; filter?: CourseFilter; query?: string; openCard?: string };
   hints?: boolean;
@@ -103,6 +106,7 @@ export function CourseView({
   openIssues = null,
   projectIssues = null,
   interviews = null,
+  doors,
   drawn = {},
   hints: hintsGiven,
 }: CourseViewProps) {
@@ -179,8 +183,16 @@ export function CourseView({
         onLanguage={pickLanguage}
         projectIssues={projectIssues}
         interviews={interviews}
+        Door={doors?.Line}
       />
-      <CourseBoxesRow boxes={boxes} slug={course.slug} hints={hints} calls={calls} issuesHref={issuesHref} />
+      <CourseBoxesRow
+        boxes={boxes}
+        slug={course.slug}
+        hints={hints}
+        calls={calls}
+        issuesHref={issuesHref}
+        Further={doors?.Further}
+      />
       <div className="flex flex-col gap-3">
         <CourseProgressLine course={course} mine={mine} />
         <CourseToolbar

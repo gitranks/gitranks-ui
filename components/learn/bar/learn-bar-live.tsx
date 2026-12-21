@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 import { LearnBar } from './learn-bar';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   LEARN_SETUP_SETTLED_EVENT,
   type LearnBarRead,
@@ -13,7 +14,6 @@ import {
   learnBarStateOf,
 } from '@/lib/learn/learn-bar';
 import { startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
-import { hasSessionHint } from '@/lib/session-hint';
 import { rememberBar } from '@/lib/workspace/settings-bar';
 
 /** Where the browser reads Learn's bar for the signed-in person. */

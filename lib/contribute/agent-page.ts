@@ -4,8 +4,8 @@ import { parse } from 'graphql';
 import { cache } from 'react';
 
 import type { AgentPage } from './agent-page.types';
+import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerEmail, viewerLogin } from '@/lib/workspace/contribute.data';
 import { MASKED_ISSUE_FIELDS } from '@/lib/workspace/masked-issue.fields';
 import type DocumentNode from '@/types/typed-document-node';
 

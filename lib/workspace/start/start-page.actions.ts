@@ -3,7 +3,7 @@
 import { learnStartNumberOf, learnStartRepoOf } from './start-page';
 import { startPageAttemptOf, startPageViewOf } from './start-page.data';
 import type { StartMode, StartPageAttempt, StartPageIssueView } from './start-page.types';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
+import { viewerLogin } from '@/lib/auth/viewer';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 
 const invalid = (): ContributeActionResult<never> => ({ ok: false, error: 'INVALID' });

@@ -7,7 +7,7 @@ const { graphqlDirect, token, everyone } = vi.hoisted(() => ({
   everyone: vi.fn(async (_now: number) => false),
 }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf: async () => token.current }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf: async () => token.current }));
 vi.mock('./interviews-everyone', () => ({ interviewsOpenToEveryone: everyone }));
 
 const { INTERVIEWS_OPEN_TIMEOUT_MS, interviewsGateOf, interviewsOpenFor } = await import('./interviews-gate');

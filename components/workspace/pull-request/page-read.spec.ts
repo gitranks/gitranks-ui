@@ -18,6 +18,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learnData);
 

@@ -4,13 +4,13 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 import { ProjectView } from './project-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { HOME_READ_WAIT_MS } from '@/lib/build/home';
 import { buildProjectMinePath, buildTestMinePath } from '@/lib/build/paths';
 import type { ProjectSide } from '@/lib/build/project';
 import type { ProjectCourseRow } from '@/lib/build/project-courses';
 import type { BuildProjectMine, BuildProjectPage, BuildTest } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The person's side of a project from its route; null when there is none, and on any failure. */
 export async function readProjectMine(slug: string): Promise<BuildProjectMine | null> {

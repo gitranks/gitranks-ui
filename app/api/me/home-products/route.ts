@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { loadHomeProducts } from '@/app/components/landing/products-block.data';
 import type { HomeProductsAnswer } from '@/app/components/landing/products-block-read';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 
 /**
  * The home block's two cards for the signed-in person, asked by the browser once the page is up: `{ products }`, null

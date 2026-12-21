@@ -2,7 +2,6 @@ import { revalidateTag } from 'next/cache';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { claimExpiry, readStatus, readUpstream } from './refresh-status';
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { parseDecodedPackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
 import type {
   PackageRefreshResult,
@@ -11,7 +10,8 @@ import type {
 import { auth } from '@/auth';
 import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchPackage, fetchPackageDependents, PACKAGE_UNAVAILABLE } from '@/graphql/helpers/fetch-package';
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { packageMarkdownOf, packageMarkdownPath } from '@/lib/packages/package-markdown';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';

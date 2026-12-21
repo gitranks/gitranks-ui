@@ -14,7 +14,7 @@ const { setLearnIssuesEmailAction } = vi.hoisted(() => ({ setLearnIssuesEmailAct
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction, readMoreLearnFixes: vi.fn() }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { ADDRESS_READ_GAP_MS, IssuesLive, readIssuesMine } = await import('./issues-live');
 const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');

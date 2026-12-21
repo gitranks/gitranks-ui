@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { HomeLanding } from './home-landing';
 import { readKey } from './home-live';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { buildStartMinePath } from '@/lib/build/paths';
 import type { BuildProjectCard, BuildStart } from '@/lib/build/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /**
  * "How Build works" as it lives in the browser: the landing for everyone, whose main button turns in place into "Pick

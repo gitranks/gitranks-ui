@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { PROFILE_ISSUES_MAX } from '@/lib/contribute/profile-issues';
 import { type OwnProfileBlockAnswer, profilePickOf } from '@/lib/contribute/profile-picks';
 import { OwnProfilePicksMaskedDocument } from '@/lib/contribute/profile-picks.data';

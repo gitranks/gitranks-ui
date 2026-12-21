@@ -1,7 +1,7 @@
 import type { NextAuthConfig } from 'next-auth';
 import GitHub from 'next-auth/providers/github';
 
-import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER } from './lib/auth-providers';
+import { CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER } from './lib/auth/auth-providers';
 
 const identityClientId = process.env.AUTH_GITHUB_BASIC_ID;
 const identityClientSecret = process.env.AUTH_GITHUB_BASIC_SECRET;

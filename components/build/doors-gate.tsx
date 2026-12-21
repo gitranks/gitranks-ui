@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 
 import type { GoFurtherParts } from './doors/go-further-rows';
-import { hasSessionHint } from '@/lib/session-hint';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 
 /*
  * The doors into Build as Learn's and Contribute's pages import them: the only part of Build those pages hold. It

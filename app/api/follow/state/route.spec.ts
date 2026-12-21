@@ -6,7 +6,7 @@ const { sessionTokenOf, readFollowState } = vi.hoisted(() => ({
   readFollowState: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/session-token', () => ({ sessionTokenOf }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/follow/follow-api', () => ({ readFollowState }));
 
 const { POST } = await import('./route');

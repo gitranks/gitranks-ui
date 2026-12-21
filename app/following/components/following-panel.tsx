@@ -5,7 +5,7 @@ import { useState, useTransition } from 'react';
 
 import { changeFollowing, resumeAddress, setFollowEvents, stopAllEmail } from '../actions';
 import { FollowingView } from './following-view';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { type FollowingPressAnswer, postFollowingPress } from '@/lib/follow/follow-client';
 import type { SettingsState } from '@/lib/link-token/follow-pages';
 import { LINK_PAGES } from '@/lib/link-token/link-token';

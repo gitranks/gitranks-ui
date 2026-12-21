@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import { ORIGINAL_USER_AGENT_HEADER } from '@/app/app.consts';
 import { auth } from '@/auth';
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
 import { request } from '@/lib/graphql/request';
 import { rejectNotAllowedGraphqlOperations } from '@/utils/reject-not-allowed-graphql-operations';
 import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';

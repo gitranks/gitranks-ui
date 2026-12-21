@@ -36,6 +36,7 @@ const data = vi.hoisted(() => ({
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const place = vi.hoisted(() => ({ loadContributeFlowPlace: vi.fn(), loadOpenedIssue: vi.fn() }));
 vi.mock('@/lib/workspace/getting-in.data', () => place);
 vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadMaskedListReads: vi.fn(async () => undefined) }));

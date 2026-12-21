@@ -185,6 +185,7 @@ export const PROFILE_SHARE_SCREENS: Screen[] = [
       'components/profile-share/profile-share-card.tsx',
       'components/profile-share/profile-card-response.tsx',
       'lib/profile-share/share-card.ts',
+      'lib/profile-share/share-card-layout.ts',
       'lib/social-card/card-parts.tsx',
       'app/profile/[login]/seo.ts',
     ],

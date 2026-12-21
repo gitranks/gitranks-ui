@@ -41,6 +41,7 @@ import type {
   ContributeCheckStatus,
   ContributeChecksState,
   ContributeCheckVerdictWhose,
+  ContributeIssueStatusValue,
   ContributeModel,
   ContributeOpenedBy,
   ContributeProofOutcome,
@@ -124,6 +125,12 @@ type NamingField = 'issueId' | 'repositoryId' | 'nameWithOwner' | 'number' | 'ur
 export type ContributeIssue = Omit<ContributeIssueFieldsFragment, NamingField> & {
   [Field in NamingField]: NonNullable<ContributeIssueFieldsFragment[Field]>;
 } & Partial<Omit<ContributeFeedIssueFieldsFragment, keyof ContributeIssueFieldsFragment>>;
+
+/**
+ * Where a shown issue stands: free, the user's own agent is on it, or another contributor took it. One the user's own
+ * look holds (`LOOKING`) is still theirs to start: free, to them.
+ */
+export type LiveStatus = Exclude<ContributeIssueStatusValue, 'LOOKING'>;
 
 /** A page of the feed as the lists hold it. */
 export type ContributeIssuePage = Omit<

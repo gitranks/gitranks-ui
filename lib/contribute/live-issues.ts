@@ -1,8 +1,7 @@
-import type { ContributeIssue, ContributeIssuePage } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeIssuePage, LiveStatus } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { isMaskKey } from '@/lib/workspace/masked-answer';
-import type { ContributeIssueStatusValue } from '@/types/generated/graphql';
 
 /** A page of the feed, as the Issues list reads it. */
 export const ISSUES_PAGE_SIZE = 10;
@@ -18,12 +17,6 @@ export const LIVE_LEAVE_MS = 300;
  * fill reads on while there is a cursor, up to this many pages.
  */
 export const FILL_READS_MAX = 5;
-
-/**
- * Where a shown issue stands: free, the user's own agent is on it, or another contributor took it. One the user's own
- * look holds (`LOOKING`) is still theirs to start: free, to them.
- */
-export type LiveStatus = Exclude<ContributeIssueStatusValue, 'LOOKING'>;
 
 export type LiveRow = {
   issue: ContributeIssue;

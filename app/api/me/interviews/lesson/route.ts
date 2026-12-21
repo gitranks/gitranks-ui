@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 import { isLessonPlace, planQueryOf } from '@/lib/interviews/lesson-in-plan';
 import { loadLessonInPlan } from '@/lib/interviews/lesson-in-plan.data';
 
@@ -11,7 +11,7 @@ import { loadLessonInPlan } from '@/lib/interviews/lesson-in-plan.data';
  * failure. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   const query = req.nextUrl.searchParams;
   const address = planQueryOf(`${query.get('company') ?? ''}/${query.get('plan') ?? ''}`);
   const lesson = { slug: query.get('lesson'), course: query.get('course'), group: query.get('group') };

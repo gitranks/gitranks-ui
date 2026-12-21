@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { isLearnDay } from '@/lib/learn/my-progress';
 import { loadLearnHistory } from '@/lib/learn/my-progress.data';
 
@@ -12,12 +11,11 @@ import { loadLearnHistory } from '@/lib/learn/my-progress.data';
  * needs a new sign-in. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
   const before = req.nextUrl.searchParams.get('before') || null;
   if (before !== null && !isLearnDay(before)) {
-    return NextResponse.json({ history: null, signedOut: false }, { status: 400, headers });
+    return noStoreJson({ history: null, signedOut: false }, 400);
   }
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const history = viewer ? await loadLearnHistory(viewer, before) : null;
-  return NextResponse.json({ history, signedOut: !viewer }, { headers });
+  return noStoreJson({ history, signedOut: !viewer });
 });

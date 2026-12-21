@@ -1,13 +1,10 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnQueueTop } from '@/lib/learn/learn-queue-top.data';
 import { NO_SKILLS_PROFILE, ownBlockOf, ownerBoxCaseOf, type SkillsProfileAnswer } from '@/lib/skills/skills-overview';
 import { loadSkillsOverview } from '@/lib/skills/skills-overview.data';
 import { isProfileOwner } from '@/utils/profile-owner';
-
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
 /**
  * What the signed-in owner's own profile overview shows them of Skills (`?login=`): which products they use, their
@@ -15,15 +12,13 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' };
  * same empty answer for anyone else, without asking the API, and when the view cannot be read. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   if (!viewer || !isProfileOwner(viewer, req.nextUrl.searchParams.get('login'))) {
-    return NextResponse.json(NO_SKILLS_PROFILE, { headers: NO_STORE });
+    return noStoreJson(NO_SKILLS_PROFILE);
   }
   const mine = await loadSkillsOverview(viewer);
-  if (!mine) return NextResponse.json(NO_SKILLS_PROFILE, { headers: NO_STORE });
+  if (!mine) return noStoreJson(NO_SKILLS_PROFILE);
   const sides = { usesContribute: mine.usesContribute, usesLearn: mine.usesLearn };
   const learnRows = ownerBoxCaseOf(sides) === 'learns' ? await loadLearnQueueTop(viewer) : null;
-  return NextResponse.json({ sides, block: ownBlockOf(mine), learnRows } satisfies SkillsProfileAnswer, {
-    headers: NO_STORE,
-  });
+  return noStoreJson({ sides, block: ownBlockOf(mine), learnRows } satisfies SkillsProfileAnswer);
 });

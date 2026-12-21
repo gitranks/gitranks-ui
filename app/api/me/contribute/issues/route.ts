@@ -1,14 +1,11 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { PROFILE_ISSUES_MAX, type ProfileIssuesAnswer } from '@/lib/contribute/profile-issues';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { IssuesForProfileDocument } from '@/lib/workspace/contribute.documents';
 import type { ContributeIssue } from '@/lib/workspace/contribute.types';
 import { isProfileOwner } from '@/utils/profile-owner';
-
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
 
 /**
  * The profile block "Issues for you": the best few issues picked for the signed-in viewer, on their own profile only
@@ -16,7 +13,7 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' };
  * then.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const login = req.nextUrl.searchParams.get('login');
   let issues: ContributeIssue[] = [];
 
@@ -33,5 +30,5 @@ export const GET = auth(async function GET(req: AuthRequest) {
     }
   }
 
-  return NextResponse.json({ issues } satisfies ProfileIssuesAnswer, { headers: NO_STORE });
+  return noStoreJson({ issues } satisfies ProfileIssuesAnswer);
 });

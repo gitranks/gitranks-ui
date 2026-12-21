@@ -6,7 +6,7 @@ import { HomeLanding } from './home-landing';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { BuildStart } from '@/lib/build/build-mine';
 import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
-import { readKey } from '@/lib/build/home-read';
+import { readKeyOrNull } from '@/lib/build/home-read';
 import { buildStartMinePath } from '@/lib/build/paths';
 
 /**
@@ -19,7 +19,7 @@ export function AboutLive({ projects }: { projects: readonly BuildProjectCardFie
   useEffect(() => {
     if (!hasSessionHint(document.cookie)) return;
     let live = true;
-    void readKey<BuildStart>(buildStartMinePath(), 'start').then((start) => {
+    void readKeyOrNull<BuildStart>(buildStartMinePath(), 'start').then((start) => {
       if (live && start?.agentConnected === true) setAgentConnected(true);
     });
     return () => {

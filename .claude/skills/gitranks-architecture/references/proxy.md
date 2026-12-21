@@ -29,4 +29,5 @@
 - `missing` and `moved` are `private, no-store`. Set `store: true` only when the answer is the same for everyone.
 - `owns` is the domain's own path predicate, in every spelling it accepts. No address is owned by two sections: `lib/routing/proxy-sections.spec.ts` checks it over the golden corpus.
 - A page with its own `Cache-Control` is a line in `lib/routing/response-policy.ts`.
+- A rule's cases go in its section's spec, `lib/<domain>/proxy-rules.spec.ts`, which asks that section alone (`__fixtures__/proxy-answers.ts`) and mocks that domain's gates alone. `lib/proxy/respond.spec.ts` covers what each kind of answer is as a response, `lib/routing/response-policy.spec.ts` a passing page's headers. `proxy.spec.ts` keeps what only the whole proxy shows: when Auth.js runs, and the matcher.
 - `proxy.golden.spec.ts` pins the whole answer of each row in `__fixtures__/proxy-golden.ts`. A new rule adds rows; an existing row changes only with a change in behaviour that is meant, named in the PR.

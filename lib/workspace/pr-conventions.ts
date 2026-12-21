@@ -23,7 +23,7 @@ export const PR_FIX_WORDS: Record<ContributePrFixFieldsFragment['kind'], string>
   CO_AUTHOR: 'Adding the co-author line',
 };
 
-/** The fields the attempt carries for them, read on their own. */
+/** The fields the attempt carries for them, read beside its review. */
 export type ContributeConventionsFields = {
   conventions?: ContributeRepoConventionsFieldsFragment | null;
 } & Partial<Omit<ContributeAttemptPrFixesFieldsFragment, '__typename'>>;

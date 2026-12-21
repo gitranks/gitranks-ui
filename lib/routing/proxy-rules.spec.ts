@@ -53,8 +53,6 @@ describe('an address that can name nothing', () => {
   it.each([
     '/profile/torvalds/ranks',
     '/org/vercel',
-    '/repo/react/react',
-    '/repo/x/.github',
     '/insights/6650F0C2A1B2C3D4E5F60718',
     '/package/npm/react',
     '/package/npm/@types/node',
@@ -67,8 +65,8 @@ describe('an address that can name nothing', () => {
     '/repo/facebook/react/used-by',
     '/repo/facebook/react/used-by/',
     '/repo/facebook/react/contributors',
-  ])('is not %s, which goes on for everyone', async (path) => {
-    for (const cookie of [undefined, SESSION]) expect((await answer(path, cookie)).kind).not.toBe('missing');
+  ])('is not %s, which goes on to its page for everyone', async (path) => {
+    for (const cookie of [undefined, SESSION]) expect(await answer(path, cookie)).toEqual(PAGE);
   });
 });
 
@@ -133,6 +131,9 @@ describe("a repository's own page", () => {
       for (const path of ['/repo/facebook/react', '/repo/facebook/react/']) {
         expect(await answer(path, cookie), path).toEqual(drawnAt('/repo/facebook/react/overview'));
       }
+    }
+    for (const repo of ['/repo/react/react', '/repo/x/.github']) {
+      expect(await answer(repo), repo).toEqual(drawnAt(`${repo}/overview`));
     }
     expect(await answer('/repo/facebook/react?_rsc=1x2y3', SESSION)).toEqual(
       drawnAt('/repo/facebook/react/overview?_rsc=1x2y3'),

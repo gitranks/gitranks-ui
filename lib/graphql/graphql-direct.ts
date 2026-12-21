@@ -1,22 +1,40 @@
-import { print } from 'graphql';
+import { type GraphQLFormattedError, print } from 'graphql';
 
 import type { RequestSource } from '../signed-fetch';
-import { request } from './request';
+import { errorOf, requestPartial } from './request';
 import type DocumentNode from '@/types/typed-document-node';
 
+type DirectParams = {
+  revalidate?: number;
+  source?: RequestSource;
+  githubLogin?: string;
+  accountEmail?: string;
+  /** Stops the request at request time (the proxy's gates give up on a slow answer); the build has its own. */
+  signal?: AbortSignal;
+};
+
+/** The operation's data. Any error in the answer is thrown, and the data that came with it is lost. */
 export const graphqlDirect = async <TData, TVariables extends Record<string, unknown>>(
   document: DocumentNode<TData, TVariables>,
   variables?: TVariables,
-  params?: {
-    revalidate?: number;
-    source?: RequestSource;
-    githubLogin?: string;
-    accountEmail?: string;
-    /** Stops the request at request time (the proxy's gates give up on a slow answer); the build has its own. */
-    signal?: AbortSignal;
-  },
+  params?: DirectParams,
 ): Promise<TData> => {
-  const query = print(document);
-  const { data } = await request(query, variables, params);
-  return data as TData;
+  const { data, errors } = await graphqlDirectPartial(document, variables, params);
+  if (errors.length) throw errorOf(errors);
+  return data;
+};
+
+/**
+ * The operation's data together with its errors, for a read whose parts may fail alone. A field that failed is null in
+ * the data, or, where the schema does not let it be null, its nearest parent that may be; its error's `path` names it,
+ * which tells it from a field that is null by itself. Throws as `graphqlDirect` does when there is no data at all: a
+ * failed request, a query the API refuses.
+ */
+export const graphqlDirectPartial = async <TData, TVariables extends Record<string, unknown>>(
+  document: DocumentNode<TData, TVariables>,
+  variables?: TVariables,
+  params?: DirectParams,
+): Promise<{ data: TData; errors: readonly GraphQLFormattedError[] }> => {
+  const { data, errors } = await requestPartial(print(document), variables, params);
+  return { data: data as TData, errors };
 };

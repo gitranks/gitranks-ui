@@ -18,6 +18,11 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 - `DateTime` is `string`. A `JSON` field is `unknown`: it gets one parser, `lib/<domain>/<name>.parse.ts`, built on `lib/parse/unknown.ts`. The parser's return type is the one hand-written type for API data allowed.
 - Types a `lib` function computes for a component (view models such as `UnsungHero`) are not API types and stay hand-written.
 
+## Reading
+
+- `graphqlDirect(XDocument, variables, options)` answers the data and throws on any error in the answer. Use it unless a part of the read may fail alone.
+- `graphqlDirectPartial` answers `{ data, errors }`. Only a field the schema lets be null can fail alone: a failed non-null field nulls its nearest parent that may be null, up to the whole root field. A null whose `path` is in `errors` is "not read", not "none": the caller tells the two apart.
+
 ## Commands
 
 | Command | Does |

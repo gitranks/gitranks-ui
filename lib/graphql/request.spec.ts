@@ -4,7 +4,7 @@ const { signedFetch } = vi.hoisted(() => ({ signedFetch: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('../signed-fetch', () => ({ signedFetch }));
 
-const { BUILD_ATTEMPT_TIMEOUT_MS, BUILD_RETRIES, request } = await import('./request');
+const { BUILD_ATTEMPT_TIMEOUT_MS, BUILD_RETRIES, request, requestPartial } = await import('./request');
 
 const answer = (status: number, body: unknown, statusText = '') =>
   signedFetch.mockResolvedValueOnce(
@@ -29,6 +29,12 @@ describe('request', () => {
     await expect(request('{ ok }')).rejects.toThrow(JSON.stringify(errors));
   });
 
+  it('throws the errors of a 200 that holds data too', async () => {
+    const errors = [{ message: 'down', path: ['b'] }];
+    answer(200, { data: { a: 1, b: null }, errors });
+    await expect(request('{ a b }')).rejects.toThrow(JSON.stringify(errors));
+  });
+
   it('throws the GraphQL errors a 400 carries: an unknown field, a variable it cannot read', async () => {
     const unknown = [
       {
@@ -49,6 +55,31 @@ describe('request', () => {
     await expect(request('{ ok }')).rejects.toThrow('GraphQL error! 400: Bad Request');
     answer(502, { errors: [{ message: 'upstream' }] }, 'Bad Gateway');
     await expect(request('{ ok }')).rejects.toThrow('GraphQL error! 502: Bad Gateway');
+  });
+
+  describe('partial', () => {
+    it('answers the data and no errors of a 200', async () => {
+      answer(200, { data: { ok: true } });
+      expect(await requestPartial('{ ok }')).toEqual({ data: { ok: true }, errors: [], status: 200 });
+    });
+
+    it('answers the data together with the errors', async () => {
+      const errors = [{ message: 'down', path: ['b'], extensions: { code: 'SERVICE_UNAVAILABLE' } }];
+      answer(200, { data: { a: 1, b: null }, errors });
+      expect(await requestPartial('{ a b }')).toEqual({ data: { a: 1, b: null }, errors, status: 200 });
+    });
+
+    it('throws when no data came: errors alone, a refused query, a failed request', async () => {
+      const errors = [{ message: 'nope', extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } }];
+      for (const body of [{ data: null, errors }, { errors }]) {
+        answer(200, body);
+        await expect(requestPartial('{ ok }')).rejects.toThrow(JSON.stringify(errors));
+      }
+      answer(400, { errors }, 'Bad Request');
+      await expect(requestPartial('{ ok }')).rejects.toThrow(JSON.stringify(errors));
+      answer(502, 'gateway', 'Bad Gateway');
+      await expect(requestPartial('{ ok }')).rejects.toThrow('GraphQL error! 502: Bad Gateway');
+    });
   });
 
   describe('during the build', () => {

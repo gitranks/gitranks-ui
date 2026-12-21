@@ -4,7 +4,7 @@ import type { Session } from 'next-auth';
 import { __NEXTAUTH, SessionContext } from 'next-auth/react';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { hasSessionHint, SESSION_HINT_ATTRIBUTE } from '@/lib/session-hint';
+import { hasSessionHint, SESSION_HINT_ATTRIBUTE } from '@/lib/auth/session-hint';
 
 /** What one read of the session gives: a proper answer (a person, or none), or no answer at all. */
 export type SessionRead = { ok: true; session: Session | null } | { ok: false };

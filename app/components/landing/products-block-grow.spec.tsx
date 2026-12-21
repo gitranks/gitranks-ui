@@ -18,7 +18,7 @@ const session = vi.hoisted(() => ({
 }));
 vi.mock('next-auth/react', () => ({ useSession: () => session.current }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { ProductsBlockLive } = await import('./products-block-live');
 const { ProductsBlockGrow } = await import('./products-block-grow');

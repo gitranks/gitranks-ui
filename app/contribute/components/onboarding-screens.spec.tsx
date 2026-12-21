@@ -44,6 +44,7 @@ vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/contribute/contribute.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));

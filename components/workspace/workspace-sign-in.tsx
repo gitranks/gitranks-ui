@@ -6,7 +6,7 @@ import { FaGithub } from 'react-icons/fa';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 
 const COPY = {
   contribution: { eyebrow: 'GitRanks Contribute', title: 'Sign in to see this contribution' },

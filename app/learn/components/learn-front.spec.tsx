@@ -27,7 +27,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ viewerLogin: m.viewerLogin }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: m.viewerLogin }));
 vi.mock('@/lib/learn/my-progress.data', () => ({ loadLearnTimeZone: m.loadLearnTimeZone }));
 vi.mock('@/lib/learn/home.data', () => ({ loadLearnHome: m.loadLearnHome }));
 vi.mock('@/lib/learn/setup.data', () => ({ loadLearnSetup: m.loadLearnSetup }));

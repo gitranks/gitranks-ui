@@ -1,8 +1,8 @@
 'use server';
 
 import { signIn } from '@/auth';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { currentMaintainerToken, markMaintainerSignIn } from '@/lib/auth/light-sign-in';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import {
   ContributePrHelpedDocument,

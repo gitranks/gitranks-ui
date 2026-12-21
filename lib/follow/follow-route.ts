@@ -5,8 +5,8 @@ import { type NextRequest, NextResponse } from 'next/server';
 import type { FollowFailure } from './follow.types';
 import type { FollowAnswer, FollowCaller } from './follow-api';
 import { isVerifiedAccountEmail } from './verified-email';
-import { accountEmailOf } from '@/lib/account-email';
-import { sessionTokenOf } from '@/lib/workspace/session-token';
+import { accountEmailOf } from '@/lib/auth/account-email';
+import { sessionTokenOf } from '@/lib/auth/session-token';
 import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';
 
 // What every follow route shares: the origin check, who asks, the body, and the answer. Every answer is per viewer and is

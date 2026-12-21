@@ -1,3 +1,5 @@
+import type { AuthMode } from '@/types/auth-mode.types';
+
 /**
  * Sign-in that only proves who the user is. GitHub asks for read-only access to the profile and email, and we keep no
  * token from it, except when it is started on the page for maintainers: there its token stays in the session for that
@@ -11,8 +13,6 @@ export const IDENTITY_PROVIDER = 'github-basic';
  * on the user's behalf, which is why it is offered only to users who want more refreshes.
  */
 export const TOKEN_PROVIDER = 'github';
-
-export type AuthMode = 'identity' | 'token';
 
 /** Sessions from before the identity sign-in carry a token and no mode. */
 export const authModeOf = (token: Record<string, unknown>): AuthMode => {

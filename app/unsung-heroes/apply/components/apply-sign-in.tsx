@@ -6,7 +6,7 @@ import { FaGithub } from 'react-icons/fa';
 
 import { ApplyCard } from './apply-parts';
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { UNSUNG_HERO_APPLY_PATH } from '@/lib/unsung-hero/unsung-hero';
 
 /** Signed out: the GitHub sign-in, back to this page. */

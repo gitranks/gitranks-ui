@@ -26,7 +26,7 @@ import {
 import type { IssueLooked, IssueOutReason, IssuePage, MaskedIssue } from './masked-issue.types';
 import { learnSetupHrefOf } from './path-matchers';
 import { signIn } from '@/auth';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 
 /** What the page of one issue does, as the session's user, never one named in the arguments. */
 

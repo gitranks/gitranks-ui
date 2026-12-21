@@ -8,10 +8,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { type LearnPlanRow, learnPlanRowOf } from '@/lib/interviews/learn-course';
 import { INTERVIEWS_MY_HOME_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewsMyHome } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 import { cn } from '@/lib/utils';
 
 /*

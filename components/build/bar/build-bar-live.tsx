@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react';
 
 import { readBuildBar } from '../build-bar-read';
 import { BuildBar } from './build-bar';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { type BuildBarView, buildBarPlaceOf, buildBarViewOf, VISITOR_BUILD_BAR } from '@/lib/build/build-bar';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The event a page sends when it changed what the bar shows (a build removed): the bar reads itself again. */
 export const BUILD_BAR_CHANGED_EVENT = 'build:bar-changed';

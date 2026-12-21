@@ -3,6 +3,7 @@
 import type { Route } from 'next';
 import { revalidateTag } from 'next/cache';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { learnFixTag } from '@/lib/learn/tags';
 import { fixMineOf, fixRefInputOf, type WalkthroughAnswers, walkthroughAnswersOf } from '@/lib/learn/walkthrough';
@@ -11,7 +12,6 @@ import {
   PassLearnWalkthroughDocument,
   ShareLearnWalkthroughAnswersDocument,
 } from '@/lib/learn/walkthrough.documents';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';

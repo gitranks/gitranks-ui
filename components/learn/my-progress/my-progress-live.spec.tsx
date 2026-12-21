@@ -12,7 +12,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
 
 const { hint, signIn } = vi.hoisted(() => ({ hint: { present: false }, signIn: vi.fn(async () => undefined) }));
 // The session's hint cookie, as the browser holds it.
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 vi.mock('next-auth/react', () => ({ signIn }));
 // Interviews is closed to this person: its row asks nothing here (`my-progress-plan-row.spec.tsx` draws it).
 vi.mock('@/components/interviews/interviews-viewer', () => ({ interviewsOpenForDocument: async () => false }));

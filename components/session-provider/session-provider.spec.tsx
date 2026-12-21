@@ -9,8 +9,8 @@ import { RETRY_FIRST_MS, RETRY_MAX_MS, readSession, SessionProvider } from './se
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', async (original) => ({
-  ...(await original<typeof import('@/lib/session-hint')>()),
+vi.mock('@/lib/auth/session-hint', async (original) => ({
+  ...(await original<typeof import('@/lib/auth/session-hint')>()),
   hasSessionHint: () => hint.present,
 }));
 

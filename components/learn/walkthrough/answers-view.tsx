@@ -19,6 +19,7 @@ import { useEnter } from '@/components/learn/player/use-page-keys';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
 import { PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
 import { learnFixMinePath } from '@/lib/learn/mine-paths';
 import { learnFixWalkthroughPath } from '@/lib/learn/paths';
@@ -37,7 +38,6 @@ import {
   type WalkthroughQuestion,
 } from '@/lib/learn/walkthrough';
 import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
-import { hasSessionHint } from '@/lib/session-hint';
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pr-feedback';

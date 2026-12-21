@@ -2,7 +2,7 @@
 import { signIn, useSession } from 'next-auth/react';
 
 import { Link } from '@/components/link/link';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 
 export const LinkToProfile = () => {
   const { data: session } = useSession();

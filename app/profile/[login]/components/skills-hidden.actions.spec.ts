@@ -9,7 +9,7 @@ const { setSkillsHidden, revalidateTag, viewer } = vi.hoisted(() => ({
 }));
 vi.mock('next/cache', () => ({ revalidateTag }));
 vi.mock('@/lib/skills/skills.data', () => ({ setSkillsHidden }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ viewerLogin: async () => viewer.login }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: async () => viewer.login }));
 
 const { setSkillsHiddenAction } = await import('./skills-hidden.actions');
 

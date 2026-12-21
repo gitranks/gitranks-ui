@@ -3,8 +3,8 @@ import 'server-only';
 import { type ContributeHomeTotals, ContributeTabTotalsDocument } from './contribute-tab.documents';
 import { ISSUES_PAGE_SIZE } from './live-issues';
 import { keyedPageOf } from './masked-feed';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { ContributeIssuesMaskedDocument } from '@/lib/workspace/contribute.documents';
 import type { ContributeIssuePage, ContributeIssuesFilter } from '@/lib/workspace/contribute.types';
 

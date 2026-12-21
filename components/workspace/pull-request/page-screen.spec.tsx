@@ -26,6 +26,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/workspace/pull-request.data', async (original) => ({
   ...(await original<typeof import('@/lib/workspace/pull-request.data')>()),
   ...prData,

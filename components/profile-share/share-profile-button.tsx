@@ -9,7 +9,8 @@ import { SharePanel } from './share-panel';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { profileCardPath, profileSharePath } from '@/lib/profile-share/paths';
-import type { ShareCardOption, ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card';
+import type { ShareCardOption } from '@/lib/profile-share/share-card';
+import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
 import { absoluteUrl } from '@/lib/seo/site';
 
 /** The kind of a lead, for counting: never the language's name, nor whose profile it is. */

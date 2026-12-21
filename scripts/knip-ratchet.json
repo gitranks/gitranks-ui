@@ -424,13 +424,6 @@
       "pickOf"
     ]
   },
-  "lib/workspace/session-status.ts": {
-    "exports": [
-      "firstSentence",
-      "noRunWhyOf",
-      "settledStepsOf"
-    ]
-  },
   "lib/workspace/sessions.ts": {
     "exports": [
       "NEXT_RUN_TILE"

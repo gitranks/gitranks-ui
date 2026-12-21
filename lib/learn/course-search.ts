@@ -7,7 +7,7 @@ import type {
   LearnLessonListItem,
 } from './course.types';
 import type { CourseSquare } from './course-squares';
-import type { CourseCompanyUse } from './courses-interviews';
+import type { CourseCompanyUse } from './courses-interviews.types';
 import { courseSectionsOf } from './courses-sections';
 import type { LearnCourseGroup, LearnGroupLesson } from './lesson-page';
 import { escapeRegExp } from '@/lib/text/words';

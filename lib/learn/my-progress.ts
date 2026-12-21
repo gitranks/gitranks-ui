@@ -3,7 +3,7 @@ import type { Route } from 'next';
 import { countWords } from './course';
 import type { LearnCourseMineCard } from './course.types';
 import type { LearnLessonLink } from './lesson-page';
-import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes';
+import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
 import { LEARN_PROGRESS_PATH } from './paths';
 import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
 

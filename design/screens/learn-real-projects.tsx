@@ -2,7 +2,8 @@ import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { type IssuesLayer, IssuesScreen } from '@/components/learn/issues/issues-screen';
+import { IssuesScreen } from '@/components/learn/issues/issues-screen';
+import type { IssuesLayer } from '@/components/learn/issues/issues-screen.types';
 import { LessonIssuesEmail } from '@/components/learn/issues/lesson-issues-email';
 import { RealProjectsEnd } from '@/components/learn/issues/real-projects';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';

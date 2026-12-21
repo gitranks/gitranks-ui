@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
-import { type IssuesLayer, IssuesScreen } from '@/components/learn/issues/issues-screen';
+import type { IssuesLayer } from './issues-screen.types';
+import { IssuesScreen } from '@/components/learn/issues/issues-screen';
 import { useLessonIssuesEmail } from '@/components/learn/issues/lesson-issues-email';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';
 import { hasSessionHint } from '@/lib/auth/session-hint';

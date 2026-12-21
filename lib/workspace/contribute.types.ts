@@ -1,3 +1,4 @@
+import type { ContributeIssueSize } from './issue-size.types';
 import type { MaskedAnswer } from './masked-answer';
 import type { MaskedIssue } from './masked-issue.types';
 import type {
@@ -24,7 +25,6 @@ export type ContributeEffort = 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH' | 'MAX';
 export type ContributeDcoMode = 'ASK' | 'STANDING';
 export type ContributeLanguage = 'JS_TS' | 'PYTHON' | 'GO' | 'RUST' | 'JAVA' | 'PHP' | 'RUBY';
 export type ContributeIssueKind = 'BUG' | 'FEATURE' | 'DOCS' | 'TESTS' | 'REFACTOR' | 'PERFORMANCE';
-export type ContributeIssueSize = 'S' | 'M' | 'L';
 export type ContributorStatus = 'ONBOARDING' | 'ACTIVE' | 'PAUSED';
 export type ContributeClaudePlan = 'MAX_5X' | 'MAX_20X' | 'TEAM_STANDARD' | 'TEAM_PREMIUM' | 'CREDITS';
 export type ContributeOnboardingStep = 'KEY' | 'PREFERENCES' | 'DONE';

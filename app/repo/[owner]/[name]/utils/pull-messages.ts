@@ -1,5 +1,6 @@
 import type { Session } from 'next-auth';
 
+import type { PickCopy } from '@/components/daily-updates/pick-messages';
 import {
   fillTime,
   REFRESH_LABELS,
@@ -207,4 +208,19 @@ export function pullLabelOf(mode: PullMode, allowance: RepoPullAllowance | null 
   }
 
   return 'Refresh';
+}
+
+/**
+ * What a refresh right after a pick leads to: a refresh that runs says so with the pick, one that ends reloads the page
+ * as always. Any refusal (today's fetch used, not ready, an error) is no failure of the pick, which stands: it is on
+ * daily updates and its first update comes soon. `null`: no refresh was asked.
+ */
+export function pickedOutcomeOf(outcome: PullOutcome | null, toasts: PickCopy['toasts']): PullOutcome {
+  if (outcome?.kind === 'poll') {
+    return { kind: 'poll', toast: toasts.pickedRefreshing };
+  }
+  if (outcome?.kind === 'reload') {
+    return outcome;
+  }
+  return { kind: 'toast', tone: 'success', text: toasts.pickedNoRefresh };
 }

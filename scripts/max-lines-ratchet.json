@@ -18,16 +18,13 @@
   "components/learn/settings/learn-email-rows.tsx": 520,
   "components/package-follow/follow-dialog.tsx": 531,
   "components/workspace/agent/agent-connect.tsx": 1203,
-  "components/workspace/pull-request/page-view.tsx": 580,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
   "design/screens/learn-player.tsx": 606,
-  "lib/learn/walkthrough.ts": 521,
   "lib/profile-share/share-card.ts": 510,
   "lib/workspace/contribute.data.ts": 906,
   "lib/workspace/contribute.documents.ts": 1208,
   "lib/workspace/contribute.types.ts": 1786,
-  "lib/workspace/pr-moves.ts": 668,
-  "proxy.ts": 575
+  "lib/workspace/pr-moves.ts": 668
 }

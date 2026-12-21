@@ -5,7 +5,7 @@ import { fetchGlobalTiers } from '@/app/components/landing/landing-data';
 import { tierAt } from '@/app/components/landing/landing-ui';
 import type { RankCardData, RankCardEntry } from '@/app/components/landing/rank-card.types';
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { GlobalRankByLoginDocument } from '@/types/generated/graphql';
 
@@ -63,7 +63,7 @@ const readRankCard = async (login: string): Promise<RankCardData | null> => {
  * browser's copy: the card is always the session's, and any other login is refused.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const login = req.auth?.user.githubLogin;
+  const login = viewerOf(req);
   if (!login) {
     return NextResponse.json({ message: 'Not authenticated' }, { status: 401, headers: NO_STORE });
   }

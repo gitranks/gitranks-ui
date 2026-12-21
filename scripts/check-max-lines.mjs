@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const MAX_LINES = 500;
 
 const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
-const NOT_COUNTED = /(?:\.spec\.|(?:^|\/)__fixtures__\/|\.fixtures\.|(?:^|\/)__snapshots__\/|^types\/generated\/)/;
+const NOT_COUNTED = /(?:\.spec\.|(?:^|\/)__fixtures__\/|\.fixtures\.|(?:^|\/)__snapshots__\/|^types\/generated\/|\.generated\.ts$)/;
 
 /** Whether a tracked path is a source file the limit applies to. */
 export const isCounted = (path) => SOURCE.test(path) && !NOT_COUNTED.test(path);

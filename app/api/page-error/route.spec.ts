@@ -75,4 +75,10 @@ describe('a "try again" page\'s report', () => {
     expect((await report({ path: 'https://elsewhere.example' })).status).toBe(204);
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it('logs nothing for a session that carries an error', async () => {
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+    expect((await report({ path: '/my' })).status).toBe(204);
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

@@ -151,6 +151,17 @@ describe('package routes', () => {
     expect(revalidateTag).toHaveBeenCalledTimes(2);
   });
 
+  it('refuses "Refresh now" to a session that carries an error, without calling the API', async () => {
+    current.session = {
+      user: { githubLogin: 'octo-dev', email: 'octo@example.com' },
+      expires: '2099-01-01T00:00:00.000Z',
+      error: 'RefreshTokenError',
+    };
+    expect((await call('POST', 'npm/react/refresh')).status).toBe(401);
+    expect(signedFetch).not.toHaveBeenCalled();
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
   it('asks for "Refresh now" signed as the visitor, with their email, and expires the page once one starts', async () => {
     expect((await call('POST', 'npm/react/refresh')).status).toBe(401);
 

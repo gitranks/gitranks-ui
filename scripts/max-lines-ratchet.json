@@ -28,6 +28,5 @@
   "lib/workspace/contribute.documents.ts": 1208,
   "lib/workspace/contribute.types.ts": 1786,
   "lib/workspace/pr-moves.ts": 668,
-  "lib/workspace/pull-request-page.ts": 838,
-  "proxy.ts": 575
+  "lib/workspace/pull-request-page.ts": 838
 }

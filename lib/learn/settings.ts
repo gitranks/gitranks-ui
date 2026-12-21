@@ -18,7 +18,7 @@ import type { LearnEmailSettingsInput, LearnQueueCover } from '@/types/generated
  * never moves the zone and a zone never moves the switch.
  */
 
-/** The API's settings; null for none, or with a zone the browser does not know. */
+/** The API's settings; null for none, or with a zone the server does not know. */
 export const learnEmailSettingsOf = (
   settings: LearnEmailSettingsFieldsFragment | null | undefined,
 ): LearnEmailSettingsFieldsFragment | null => (settings && isTimeZoneName(settings.timeZone) ? settings : null);

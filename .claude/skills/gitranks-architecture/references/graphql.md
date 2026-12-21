@@ -1,6 +1,6 @@
 # GraphQL operations and their types
 
-An operation is a `.gql` file, checked against the committed schema (`types/generated/schema.graphql`) and typed from it by `pnpm codegen`. No document and no API type is written by hand. `node scripts/check-graphql.mjs` (in `pnpm lint`) holds that.
+An operation is a `.gql` file, checked against the committed schema (`types/generated/schema.graphql`) and typed from it by `pnpm codegen`. No document and no API type is written by hand. `node scripts/check-graphql.mjs` (in `pnpm lint`) refuses a document written by hand; a type written by hand is for the review to catch.
 
 ## Where things are
 
@@ -40,10 +40,10 @@ The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-he
 
 1. Write the operation in `lib/<domain>/graphql/<name>.gql`, one file per screen or flow, with its comments (`#`) above it. A field list asked in more than one place is a fragment on its schema type.
 2. Run `pnpm codegen` and import from the generated file: `import { XDocument, type XQuery } from './graphql/<name>.generated'`. Name a nested type from the operation, `NonNullable<XQuery['field']>`, or give it a fragment and use the fragment's type. Never write the type by hand.
-3. A field the schema allows to be null is typed `field?: T | null`. Handle the null; never cast it away.
+3. A field the schema allows to be null is typed `field?: T | null`. Handle the null; never cast it away. Where the schema has an enum, use the enum and not `string`, in the types of the functions it is passed to as well.
 4. A union by `kind` where the schema has one flat type with nullable fields (`BuildState`, `BuildGold`) is not an API type: it is a view model, and a `lib` function builds it from the generated type, with a case for a `kind` whose fields came back null (`lib/build/build-mine.ts`, `lib/interviews/plan-page.ts`).
 5. A route of ours that hands on what `lib` read answers that function's type, and the browser reads it by the same type. Never pass it again through the function that reads the API's answer: the shapes differ, and rows are dropped.
 6. An operation without variables: `graphqlDirect(XDocument)` with none, or `{}` before options.
-7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. A new spec that looks for a field must follow the spreads.
+7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A fixture that does not fit holds a shape the API does not answer: fix the fixture. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. A new spec that looks for a field must follow the spreads.
 8. A change of fields or fragments that should change no request: compare the old and new documents. With fragments inlined, the selections must match.
 9. Run `pnpm lint`, `pnpm types` and `pnpm test`. Commit the `.gql` files and the generated files together.

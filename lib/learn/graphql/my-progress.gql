@@ -2,6 +2,8 @@
 # real fixes, each apart from those two: an API that does not know one yet fails that read alone, and the page draws
 # without it.
 
+# One day with something done, by the person's local date. `learned` and `repeated` hold the lessons a page still shows;
+# `lessons` counts the others too.
 fragment LearnDayFields on LearnDay {
   day
   lessons
@@ -14,7 +16,8 @@ fragment LearnDayFields on LearnDay {
   }
 }
 
-# My progress: lessons by depth, the days of the last 26 weeks, every day counted, the courses started.
+# My progress: lessons by depth (`learned` counts every depth; `known`, the lessons marked and not learned), the days of
+# the last 26 weeks, oldest first, every day with something done ever (`activeDays`), the courses started.
 fragment LearnMyProgressFields on LearnMyProgress {
   learned
   practised

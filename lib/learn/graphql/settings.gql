@@ -1,5 +1,7 @@
 # Learn's email settings, the signed-in person's own: the read and the save. Null when Learn is not open to them.
 
+# The zone is New York when the person has none. `timeZoneBy`: the device's zone, saved on each visit, or the person's
+# own, kept.
 fragment LearnEmailSettingsFields on LearnEmailSettings {
   lessonsToRepeat
   timeZone

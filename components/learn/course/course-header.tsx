@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { CourseDoors } from './course-doors';
 import { ProjectAuthor, ProjectFacts } from './project-course-parts';
-import { CoursePlansLine, CourseTitleLogo } from '@/components/interviews/learn-gate/course-gate';
+import { CoursePlansLine, CourseTitleLogo } from '@/components/learn/interviews-gate/course-gate';
 import {
   DropdownMenu,
   DropdownMenuContent,

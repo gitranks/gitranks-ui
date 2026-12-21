@@ -17,7 +17,7 @@ vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }
 
 const { CoursesLive } = await import('./courses-live');
 const { resetInterviewsViewer } = await import('@/components/interviews/interviews-viewer');
-const { coursesInterviews } = await import('@/components/interviews/learn-gate/__fixtures__/courses');
+const { coursesInterviews } = await import('@/components/learn/interviews-gate/__fixtures__/courses');
 const { courseCards, lessonList } = await import('@/lib/learn/__fixtures__/course');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

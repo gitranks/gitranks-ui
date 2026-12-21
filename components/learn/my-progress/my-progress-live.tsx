@@ -20,7 +20,7 @@ import {
 import { MY_PROGRESS_MAIN_CLASS } from './progress-frame';
 import { ProgressEmpty, ProgressFailed, ProgressPending, ProgressVisitor } from './progress-messages';
 import { ViewHead } from './view-head';
-import { LearnPlanRowView, useLearnPlanRowRead } from '@/components/interviews/learn-gate/plan-row';
+import { LearnPlanRowView, useLearnPlanRowRead } from '@/components/learn/interviews-gate/plan-row';
 import { useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';

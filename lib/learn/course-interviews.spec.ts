@@ -10,7 +10,7 @@ import {
   companyPlansButtonOf,
   courseGroupInterviewsOf,
 } from './course-interviews';
-import { interviewSkillsCourse, northwindCourse } from '@/components/interviews/learn-gate/__fixtures__/course';
+import { interviewSkillsCourse, northwindCourse } from '@/components/learn/interviews-gate/__fixtures__/course';
 import { freshMine } from '@/lib/learn/__fixtures__/course';
 
 const own: CourseCompanyOwn = {

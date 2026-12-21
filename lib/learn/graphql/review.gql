@@ -1,0 +1,67 @@
+# The review: today's set, where to go once it is done, and an answer. Every one is the signed-in person's own.
+
+# Today's set, for every course or one: questions without their key. Null when Learn is not open to the person.
+query LearnReview($course: String) {
+  learnReview(course: $course) {
+    items {
+      id
+      course {
+        ...LearnLessonLinkFields
+      }
+      question {
+        ...LearnQuestionFields
+      }
+    }
+    more
+    nextReviewAt
+    nextReviewLessons
+  }
+}
+
+# A pick, or "I don't remember", for one item: the verdict with the key, the lesson, and what changed.
+mutation AnswerLearnReview($item: String!, $picked: JSON, $forgot: Boolean, $language: String) {
+  answerLearnReview(
+    item: $item
+    picked: $picked
+    forgot: $forgot
+    language: $language
+  ) {
+    right
+    question {
+      ...LearnQuestionFields
+    }
+    lesson {
+      ...LearnLessonLinkFields
+    }
+    change
+  }
+}
+
+# The main language of the person's setup, or of our guess of it: the review asks code in it first.
+query LearnSetupMainLanguage {
+  learnSetupOfMine {
+    mainLanguage
+  }
+}
+
+# Where Learn home sends the person next: a lesson, or with none left a course to start.
+query LearnHomeNext {
+  learnHome {
+    next {
+      ...LearnLessonLinkFields
+    }
+    nextCourse {
+      ...LearnLessonLinkFields
+    }
+  }
+}
+
+# The next lesson of one course for the person.
+query LearnCourseNext($slug: String!) {
+  learnCourseMine(slug: $slug) {
+    slug
+    next {
+      ...LearnLessonLinkFields
+    }
+  }
+}

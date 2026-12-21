@@ -1,0 +1,78 @@
+# A course's check: the run, an answer, "Stop and see the result", and saving the marks. Every one is the signed-in
+# person's own.
+
+fragment LearnQuestionFields on LearnQuestion {
+  id
+  type
+  prompt
+  example
+  visual
+  content
+  codes {
+    language
+    code
+  }
+}
+
+fragment LearnCheckFields on LearnCheck {
+  id
+  course {
+    ...LearnLessonLinkFields
+  }
+  questions {
+    group {
+      ...LearnLessonLinkFields
+    }
+    question {
+      ...LearnQuestionFields
+    }
+    answered
+  }
+  result {
+    group {
+      ...LearnLessonLinkFields
+    }
+    outcome
+    lessons {
+      slug
+      title
+      proposed
+      learned
+    }
+  }
+}
+
+# The person's run of a course's check: questions without keys, or the result once it ended.
+query LearnCheck($course: String!) {
+  learnCheck(course: $course) {
+    ...LearnCheckFields
+  }
+}
+
+# One answer, or "I don't know". No verdict comes back.
+mutation AnswerLearnCheck($course: String!, $group: String!, $picked: JSON, $dontKnow: Boolean, $language: String) {
+  answerLearnCheck(
+    course: $course
+    group: $group
+    picked: $picked
+    dontKnow: $dontKnow
+    language: $language
+  )
+}
+
+# "Stop and see the result": ends the run and answers it with its result.
+mutation StopLearnCheck($course: String!) {
+  stopLearnCheck(course: $course) {
+    ...LearnCheckFields
+  }
+}
+
+# Saves which lessons of a course are marked as known; `check`, the run whose result it saves.
+mutation SaveLearnKnown($course: String!, $known: [String!]!, $check: String) {
+  saveLearnKnown(course: $course, known: $known, check: $check) {
+    start {
+      ...LearnLessonLinkFields
+    }
+    known
+  }
+}

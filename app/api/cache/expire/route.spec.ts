@@ -4,15 +4,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidateTag }));
+vi.mock('server-only', () => ({}));
+
+/** The API's key of these specs, pinned as the real line pins the real key. */
+const api = await vi.hoisted(async () => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  return { privateKey: pair.privateKey, publicPem: pair.publicKey.export({ type: 'spki', format: 'pem' }).toString() };
+});
+vi.mock('@/lib/signing-keys', () => ({ API_PUBLIC_KEYS: { 'gitranks-1': api.publicPem } }));
 
 const { POST } = await import('./route');
+const { insightsTag, orgTag } = await import('@/lib/cache/tags');
 const { isNpmPackageName, NPM_NAME_MAX_LENGTH } = await import('@/lib/packages/npm-package-name');
 const { packageCacheTag } = await import('@/lib/packages/package-paths');
 
-const SECRET = 'spec-secret';
-
-const tokenOf = (claims: object, secret = SECRET, options: jwt.SignOptions = { expiresIn: '5m' }) =>
-  jwt.sign(claims, secret, options);
+/** A token signed with the API's key; `lib/cache/api-token.spec.ts` holds every token of it that is refused. */
+const keyToken = (claims: object = {}) =>
+  jwt.sign({ iss: 'gitranks', aud: 'gitranks-ui', ...claims }, api.privateKey, {
+    algorithm: 'ES256',
+    keyid: 'gitranks-1',
+    expiresIn: 300,
+  });
 
 const post = (body: unknown, authorization?: string) =>
   POST(
@@ -23,19 +36,13 @@ const post = (body: unknown, authorization?: string) =>
     }),
   );
 
-const signed = (body: unknown, claims: object = { source: 'gitranks' }) => post(body, `Bearer ${tokenOf(claims)}`);
+const signed = (body: unknown) => post(body, `Bearer ${keyToken()}`);
 
 const TAGS = ['repo:octo-org/hello.world', 'profile:octocat'];
 
 describe('POST /api/cache/expire', () => {
-  beforeEach(() => {
-    revalidateTag.mockReset();
-    vi.stubEnv('INTERNAL_JWT_SECRET', SECRET);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
+  beforeEach(() => revalidateTag.mockReset());
+  afterEach(() => vi.unstubAllEnvs());
 
   it('expires each tag at once and says how many', async () => {
     const response = await signed({ tags: TAGS });
@@ -46,6 +53,20 @@ describe('POST /api/cache/expire', () => {
     expect(revalidateTag.mock.calls).toEqual([
       ['repo:octo-org/hello.world', { expire: 0 }],
       ['profile:octocat', { expire: 0 }],
+    ]);
+  });
+
+  it("takes an organization's tag, as orgTag writes it, and the posts' tag, beside the others", async () => {
+    const tags = [orgTag('Octo-Org'), `org:${'a'.repeat(39)}`, insightsTag, 'profile:octocat'];
+    const response = await signed({ tags });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ expired: 4 });
+    expect(revalidateTag.mock.calls.map(([tag]) => tag)).toEqual([
+      'org:octo-org',
+      `org:${'a'.repeat(39)}`,
+      'insights',
+      'profile:octocat',
     ]);
   });
 
@@ -198,17 +219,10 @@ describe('POST /api/cache/expire', () => {
 
   it.each([
     ['no token', undefined],
-    ['a token that is not a bearer', `Basic ${tokenOf({ source: 'gitranks' })}`],
+    ['a token that is not a bearer', `Basic ${keyToken()}`],
     ['a made-up token', 'Bearer not-a-token'],
-    ['a wrong secret', `Bearer ${tokenOf({ source: 'gitranks' }, 'another-secret')}`],
-    ['an expired token', `Bearer ${tokenOf({ source: 'gitranks' }, SECRET, { expiresIn: '-1s' })}`],
-    ['a token with no end date', `Bearer ${tokenOf({ source: 'gitranks' }, SECRET, {})}`],
-    [
-      'a token issued an hour ago',
-      `Bearer ${tokenOf({ source: 'gitranks', iat: Math.floor(Date.now() / 1000) - 3600 }, SECRET, { expiresIn: '2h' })}`,
-    ],
-    ['another algorithm', `Bearer ${tokenOf({ source: 'gitranks' }, SECRET, { algorithm: 'HS512', expiresIn: '5m' })}`],
-    ['an unsigned token', `Bearer ${tokenOf({ source: 'gitranks' }, '', { algorithm: 'none' })}`],
+    ["a token of the API's key for another receiver", `Bearer ${keyToken({ aud: 'gitranks' })}`],
+    ['an unsigned token', `Bearer ${jwt.sign({ source: 'gitranks' }, '', { algorithm: 'none' })}`],
   ])('answers 401 for %s', async (_name, authorization) => {
     const response = await post({ tags: TAGS }, authorization);
 
@@ -217,26 +231,12 @@ describe('POST /api/cache/expire', () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
-  it('answers 401 for every call while the secret is unset', async () => {
-    vi.stubEnv('INTERNAL_JWT_SECRET', '');
-    const response = await post({ tags: TAGS }, `Bearer ${tokenOf({ source: 'gitranks' }, '', { algorithm: 'none' })}`);
-
-    expect(response.status).toBe(401);
-    expect(revalidateTag).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['a page render', { source: 'ssr' }],
-    ['a visitor', { source: 'client', githubLogin: 'octocat' }],
-    ['a badge', { source: 'badge' }],
-    ['a build', { source: 'build' }],
-    ['no source', {}],
-    ['another spelling', { source: 'GitRanks' }],
-  ])("answers 403 for the site's own token of %s", async (_name, claims) => {
-    const response = await signed({ tags: TAGS }, claims);
-
-    expect(response.status).toBe(403);
-    expect(response.headers.get('cache-control')).toBe('private, no-store');
+  it('answers 401 for a token signed with the shared secret, the secret set, whatever source it names', async () => {
+    vi.stubEnv('INTERNAL_JWT_SECRET', 'spec-secret');
+    for (const source of ['gitranks', 'ssr']) {
+      const token = jwt.sign({ source }, 'spec-secret', { expiresIn: '5m' });
+      expect((await post({ tags: TAGS }, `Bearer ${token}`)).status).toBe(401);
+    }
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
@@ -248,7 +248,15 @@ describe('POST /api/cache/expire', () => {
     ['an empty list', { tags: [] }],
     ['over 100 tags', { tags: Array.from({ length: 101 }, (_, index) => `profile:octocat${index}`) }],
     ['a tag that is not a string', { tags: ['profile:octocat', 42] }],
-    ['another kind of tag', { tags: ['org:octo-org'] }],
+    ['another kind of tag', { tags: ['country:ukraine'] }],
+    ['an organization tag with no login', { tags: ['org:'] }],
+    ['an organization tag in capitals', { tags: ['org:Octo-Org'] }],
+    ['an organization tag over 39 characters', { tags: [`org:${'a'.repeat(40)}`] }],
+    ['an organization tag with a slash', { tags: ['org:octo/x'] }],
+    ['an organization tag with a dot', { tags: ['org:octo.org'] }],
+    ['an organization tag with a line break', { tags: ['org:octo\n'] }],
+    ["one post's tag", { tags: ['insights:1'] }],
+    ['the singular of the posts tag', { tags: ['insight'] }],
     ['a tag without a kind', { tags: ['octocat'] }],
     ['a tag in capitals', { tags: ['profile:OctoCat'] }],
     ['a tag with nothing after the kind', { tags: ['repo:'] }],

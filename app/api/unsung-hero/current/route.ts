@@ -1,13 +1,12 @@
 import { connection, NextResponse } from 'next/server';
 
+import { PRIVATE_NO_STORE } from '@/lib/api/respond';
 import { fetchUnsungHero } from '@/lib/unsung-hero/unsung-hero-read';
 
-/** A failure: no cache keeps it. */
-const PRIVATE = 'private, no-store';
 /** The same answer for everyone: a shared cache keeps it a minute. */
 const PUBLIC = 'public, s-maxage=60';
 
-const answer = (body: unknown, status: number, cacheControl = PRIVATE) =>
+const answer = (body: unknown, status: number, cacheControl = PRIVATE_NO_STORE) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': cacheControl } });
 
 /**

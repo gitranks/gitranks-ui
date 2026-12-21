@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadHomeIssuesEmail } from '@/lib/learn/real-issues.data';
 
 /**
@@ -10,7 +9,7 @@ import { loadHomeIssuesEmail } from '@/lib/learn/real-issues.data';
  * answer it, and on any failure. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const email = viewer ? await loadHomeIssuesEmail(viewer).catch(() => null) : null;
-  return NextResponse.json({ email }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ email });
 });

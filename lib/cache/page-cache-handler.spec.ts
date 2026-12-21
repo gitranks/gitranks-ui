@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const PageCacheHandler = require('./page-cache-handler.cjs');
@@ -44,6 +44,16 @@ const page = (tags: string) => ({
 });
 const setCtx = { cacheControl: { revalidate: 3600, expire: 86400 }, isRoutePPREnabled: true, isFallback: false };
 const onDisk = (pathname: string) => existsSync(join(distDir, `${ROUTE}${pathname}.html`));
+
+/**
+ * Sets the time for the two clocks Next's cache compares: it stamps a page and an expiry with `Date.now()`, and reads
+ * the present from `performance`. On real time the two differ by a few milliseconds, either way.
+ */
+const setClocks = (ms: number) => {
+  vi.spyOn(Date, 'now').mockReturnValue(ms);
+  vi.spyOn(performance, 'now').mockReturnValue(ms - performance.timeOrigin);
+};
+afterEach(() => vi.restoreAllMocks());
 
 describe('page cache handler', () => {
   it('keeps the pages of a developer, an organization, a repository, a package or a post in memory only', () => {
@@ -88,11 +98,14 @@ describe('page cache handler', () => {
   });
 
   it('stops serving a kept page once a refresh expires its tag', async () => {
+    const kept = Date.UTC(2026, 0, 1);
+    setClocks(kept);
     await handler.set(`${ROUTE}/repo/acme/rocket`, page('_N_T_/layout,repo:acme/rocket'), setCtx);
+    setClocks(kept + 1_000);
     expect(await handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).not.toBeNull();
 
-    await new Promise((resolve) => setTimeout(resolve, 5));
     await handler.revalidateTag('repo:acme/rocket', { expire: 0 });
+    setClocks(kept + 1_001);
 
     expect(await handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).toBeNull();
   });

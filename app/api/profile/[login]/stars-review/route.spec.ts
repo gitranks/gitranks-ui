@@ -62,6 +62,20 @@ describe('stars review route', () => {
     const response = await call(handler, 'OctoCat', method);
 
     expect(response.status).toBe(401);
+    expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(signedFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['GET', GET],
+    ['POST', POST],
+  ])('answers %s with 401 to a session that carries an error or no login', async (method, handler) => {
+    signIn('octocat');
+    current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+    expect((await call(handler, 'OctoCat', method)).status).toBe(401);
+
+    current.session = { user: {}, expires: '2099-01-01T00:00:00.000Z' };
+    expect((await call(handler, 'OctoCat', method)).status).toBe(401);
     expect(signedFetch).not.toHaveBeenCalled();
   });
 

@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadCourseOpenIssues } from '@/lib/learn/real-issues.data';
 
 /**
@@ -11,7 +10,7 @@ import { loadCourseOpenIssues } from '@/lib/learn/real-issues.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { slug } = (await params) as { slug: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const openIssues = viewer ? await loadCourseOpenIssues(slug, viewer).catch(() => null) : null;
-  return NextResponse.json({ openIssues }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ openIssues });
 });

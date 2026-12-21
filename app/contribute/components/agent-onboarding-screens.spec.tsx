@@ -18,7 +18,8 @@ vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/contribute.data', () => ({ loadContribute: vi.fn(), loadIssues: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 
-const { AgentConnect, AgentConnectView } = await import('@/components/workspace/agent/agent-connect');
+const { AgentConnect } = await import('@/components/workspace/agent/agent-connect');
+const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
 const { mcpToken, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 

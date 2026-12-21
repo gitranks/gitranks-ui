@@ -81,8 +81,11 @@ describe('loadMaintainerRepos', () => {
     answer(200, { data: { maintainerRepos: REPOS } });
     await loadMaintainerRepos();
     const query = sent().query.replace(/\s+/g, ' ');
-    expect(query).toContain('config { key value source setBy ignoredRaw fileReadAt }');
-    expect(query).toContain('rules { manualOnly lines { kind text quote setBy source { label url } } }');
+    expect(query).toContain(
+      'config { ...ContributeMaintainerConfigFields } rules { ...ContributeMaintainerRulesFields }',
+    );
+    expect(query).toContain('{ key value source setBy ignoredRaw fileReadAt }');
+    expect(query).toContain('{ manualOnly lines { kind text quote setBy source { label url } } }');
 
     signedFetch.mockReset();
     answer(400, { errors: [{ message: 'Cannot query field "config" on type "ContributeMaintainerRepo".' }] });

@@ -10,8 +10,9 @@ import type {
 import { auth } from '@/auth';
 import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchPackage, fetchPackageDependents, PACKAGE_UNAVAILABLE } from '@/graphql/helpers/fetch-package';
+import { PRIVATE_NO_STORE, signedOut } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { packageMarkdownOf, packageMarkdownPath } from '@/lib/packages/package-markdown';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
@@ -23,15 +24,13 @@ import { signedFetch } from '@/lib/signed-fetch';
 // `@scope/x`; no static segment may follow a catch-all, so the action is the last segment); and its facts in markdown,
 // `/api/packages/<registry>/<name>/facts.md`, which the proxy answers `/package/<registry>/<name>/facts.md` with.
 
-/** A failure, a redirect, a refresh's status: never kept by a shared cache. */
-const PRIVATE = 'private, no-store';
 /** A page of dependents as the repository's other reads: the browser five minutes, a shared cache an hour. */
 const PUBLIC = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
 
 /** A refresh that landed this long ago or less may not be on the cached page yet: its status expires it. */
 const LANDED_WINDOW_MS = 10 * 60_000;
 
-const answer = (body: unknown, status: number, cacheControl = PRIVATE) =>
+const answer = (body: unknown, status: number, cacheControl = PRIVATE_NO_STORE) =>
   NextResponse.json(body, { status, headers: { 'Cache-Control': cacheControl } });
 
 const notFound = () => answer({ message: 'Not found' }, 404);
@@ -43,7 +42,7 @@ const ACTIONS: ReadonlySet<string> = new Set<Action>(['dependents', 'refresh', '
 const MARKDOWN_PUBLIC = 'public, max-age=300, s-maxage=3600';
 
 /** A markdown answer. Never indexed: the page itself is, and this is its copy for agents. */
-const markdown = (body: string, status: number, cacheControl = PRIVATE) =>
+const markdown = (body: string, status: number, cacheControl = PRIVATE_NO_STORE) =>
   new Response(body, {
     status,
     headers: {
@@ -78,13 +77,13 @@ async function facts(req: NextRequest, { registry, name }: Target) {
     // The site's own address: behind the proxy a route handler's request URL is the server's bind address.
     return NextResponse.redirect(new URL(packageMarkdownPath(pkg.name, registry), SITE_URL || req.url), {
       status: 308,
-      headers: { 'Cache-Control': PRIVATE },
+      headers: { 'Cache-Control': PRIVATE_NO_STORE },
     });
   }
   if (pkg.state === 'NOT_READ') {
     return markdown(`The ${label} package ${name} has not been read here yet.\n`, 404);
   }
-  return markdown(packageMarkdownOf(pkg, registry), 200, pkg.refreshRunning ? PRIVATE : MARKDOWN_PUBLIC);
+  return markdown(packageMarkdownOf(pkg, registry), 200, pkg.refreshRunning ? PRIVATE_NO_STORE : MARKDOWN_PUBLIC);
 }
 
 /** A package the path names, by its registry and name. */
@@ -184,9 +183,9 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
   if (target?.action !== 'refresh') {
     return notFound();
   }
-  const githubLogin = req.auth?.user.githubLogin;
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return answer({ message: 'Not authenticated' }, 401);
+    return signedOut();
   }
 
   const accountEmail = accountEmailOf(req.auth?.user.email);

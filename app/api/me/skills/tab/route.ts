@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadSkillsTab } from '@/lib/skills/skills.data';
 import type { SkillsTabAnswer } from '@/lib/skills/skills.types';
 import { SKILLS_SEEN_COOKIE, tabNewOf } from '@/lib/skills/skills-seen';
@@ -11,9 +10,8 @@ import { SKILLS_SEEN_COOKIE, tabNewOf } from '@/lib/skills/skills-seen';
  * without a session (the API is not asked) and when it cannot be read. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const tab = viewer ? await loadSkillsTab(viewer) : null;
   const seen = req.cookies.get(SKILLS_SEEN_COOKIE)?.value;
-  return NextResponse.json({ tabNew: tabNewOf(tab?.tabNew === true, seen) } satisfies SkillsTabAnswer, { headers });
+  return noStoreJson({ tabNew: tabNewOf(tab?.tabNew === true, seen) } satisfies SkillsTabAnswer);
 });

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { signedOut } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import { isGithubLogin } from '@/utils/profile-refresh';
 
@@ -20,8 +21,9 @@ const passOn = async (response: Response) => {
 
 /** The profile owner's view of the review of their stars. */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
-  if (!req.auth) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+  const githubLogin = viewerOf(req);
+  if (!githubLogin) {
+    return signedOut();
   }
 
   const { login } = await params;
@@ -30,15 +32,16 @@ export const GET = auth(async function GET(req: AuthRequest, { params }) {
     return NextResponse.json({ message: 'Invalid login' }, { status: 400 });
   }
 
-  const response = await signedFetch(`/user/stars-review/${login}`, {}, 'client', req.auth.user.githubLogin);
+  const response = await signedFetch(`/user/stars-review/${login}`, {}, 'client', githubLogin);
 
   return passOn(response);
 });
 
 /** The profile owner reports that the review is a mistake. */
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
-  if (!req.auth) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+  const githubLogin = viewerOf(req);
+  if (!githubLogin) {
+    return signedOut();
   }
 
   const { login } = await params;
@@ -55,7 +58,7 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
       body: JSON.stringify({ login }),
     },
     'client',
-    req.auth.user.githubLogin,
+    githubLogin,
   );
 
   return passOn(response);

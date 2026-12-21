@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { type DocumentNode, Kind, parse, type SelectionSetNode, visit } from 'graphql';
@@ -36,6 +36,9 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/auth', () => ({ auth: vi.fn() }));
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+/** A file's path in the repository, with forward slashes on any system. */
+const repoPath = (path: string) => relative(ROOT, path).split(sep).join('/');
 /** Not the pages' own: builds, tooling, and the API's schema as generated (`types/`). */
 const SKIP_TOP = new Set(['.next', '.git', '.claude', '.design', 'types']);
 
@@ -72,7 +75,7 @@ function documents(): Promise<Found[]> {
       for (const document of parsed.documents.slice(from)) found.push({ where: whereOf(path, document), document });
     }
     for (const path of filesUnder(ROOT, ['.gql', '.graphql'])) {
-      found.push({ where: relative(ROOT, path), document: parse(readFileSync(path, 'utf8')) });
+      found.push({ where: repoPath(path), document: parse(readFileSync(path, 'utf8')) });
     }
     return found;
   })();
@@ -83,7 +86,7 @@ const whereOf = (path: string, document: DocumentNode) => {
   const names = document.definitions.flatMap((node) =>
     node.kind === Kind.OPERATION_DEFINITION && node.name ? [node.name.value] : [],
   );
-  return `${relative(ROOT, path)} ${names.join(', ') || '(unnamed)'}`;
+  return `${repoPath(path)} ${names.join(', ') || '(unnamed)'}`;
 };
 
 const REMOVED_OPERATIONS = [
@@ -161,7 +164,7 @@ describe('the fields the API removes after this', () => {
     // Every file that builds documents gave at least one.
     for (const path of buildersOf()) {
       if (path.endsWith('reject-not-allowed-graphql-operations.ts')) continue; // parses what it is sent, at call time
-      expect(from(relative(ROOT, path)), relative(ROOT, path)).toBe(true);
+      expect(from(repoPath(path)), repoPath(path)).toBe(true);
     }
   });
 

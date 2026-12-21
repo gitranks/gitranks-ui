@@ -42,7 +42,7 @@ function Rules({ title, rules }: { title: string; rules: string[] }) {
 }
 
 /** "Lists hold up to 50 repos each", from the set's own caps; null when they are not known. */
-export function listCapsLineOf(
+function listCapsLineOf(
   limits: Pick<ContributeSetLimitsFieldsFragment, 'sources' | 'repos'> | undefined,
 ): string | null {
   if (!limits) return null;

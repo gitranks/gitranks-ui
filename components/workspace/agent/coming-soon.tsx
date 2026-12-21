@@ -10,13 +10,11 @@ import { toast } from 'sonner';
 import { SignInButton } from './sign-in-dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { contributeErrorMessage } from '@/lib/workspace/errors';
+import { comingSoonStatusOf, type Noted, withInterest } from '@/lib/workspace/agent/coming-soon';
+import { flipInterest } from '@/lib/workspace/agent/flip-interest';
 import { COMING_SOON } from '@/lib/workspace/format';
-import { noteProviderInterest, withdrawProviderInterest } from '@/lib/workspace/settings/key-settings.actions';
 import type { LandingViewer } from '@/lib/workspace/setup/contribute-state';
 import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
-
-type Noted = ReadonlySet<ContributeComingSoonProvider>;
 
 /** Each card's mark; a provider without one shows its initials. */
 export const PROVIDER_ICONS: Partial<Record<ContributeComingSoonProvider, IconType>> = {
@@ -29,52 +27,11 @@ export const PROVIDER_ICONS: Partial<Record<ContributeComingSoonProvider, IconTy
   XAI: RiGrokAiFill,
 };
 
-const EMAIL_ONCE = "We'll email you once, when it opens";
-
 /** Overview's one line of what is coming: the first two, and how many more. */
-export function comingSoonLineOf(): string {
+function comingSoonLineOf(): string {
   const [first, second, ...rest] = COMING_SOON.map(({ title }) => title);
   const more = rest.length ? ` and ${rest.length} more` : '';
   return rest.length ? `your ${first}, ${second}${more}.` : `your ${[first, second].filter(Boolean).join(' and ')}.`;
-}
-
-/** What the user is on the list for, among the cards shown; '' for none. */
-export function comingSoonStatusOf(noted: Noted): string {
-  const titles = COMING_SOON.filter(({ provider }) => noted.has(provider)).map(({ title }) => title);
-  if (titles.length === 0) return '';
-  if (titles.length === 1) return `You're on the list for ${titles[0]}. ${EMAIL_ONCE}.`;
-  return `You're on the list for ${titles.length} of these. We'll email you once, when each one opens.`;
-}
-
-/** `noted` with `provider` on the list (`on`) or off it. */
-export function withInterest(noted: Noted, provider: ContributeComingSoonProvider, on: boolean): Noted {
-  const next = new Set(noted);
-  if (on) next.add(provider);
-  else next.delete(provider);
-  return next;
-}
-
-/**
- * Puts `provider` on the list (`on`) or takes it off: the card changes at once, and back again with a toast when the
- * call fails or never answers (offline, or a deploy under way). True when the call went through.
- */
-export async function flipInterest(
-  provider: ContributeComingSoonProvider,
-  on: boolean,
-  update: (change: (noted: Noted) => Noted) => void,
-): Promise<boolean> {
-  update((noted) => withInterest(noted, provider, on));
-  let message: string;
-  try {
-    const result = await (on ? noteProviderInterest(provider) : withdrawProviderInterest(provider));
-    if (result.ok) return true;
-    message = contributeErrorMessage(result.error, result.message);
-  } catch {
-    message = contributeErrorMessage('FAILED');
-  }
-  update((noted) => withInterest(noted, provider, !on));
-  toast.error(message);
-  return false;
 }
 
 /** The cards rise in one after another, 50ms apart. */
@@ -116,7 +73,7 @@ function useNotify(initial: readonly ContributeComingSoonProvider[]) {
     if (inFlight.current.has(provider)) return;
     inFlight.current.add(provider);
     setBusy((current) => withInterest(current, provider, true));
-    void flipInterest(provider, !noted.has(provider), setNoted).finally(() => {
+    void flipInterest(provider, !noted.has(provider), setNoted, toast.error).finally(() => {
       inFlight.current.delete(provider);
       setBusy((current) => withInterest(current, provider, false));
     });

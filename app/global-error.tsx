@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { reportPageError } from '@/components/workspace/shell/try-again';
+import { reportPageError } from '@/lib/shell/report-page-error';
 
 import './globals.css';
 

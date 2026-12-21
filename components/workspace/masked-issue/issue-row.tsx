@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-import { GONE, type IssueLive, IssueLiveStatus, isGone, useFocusOnGone } from './issue-live-status';
+import { GONE, IssueLiveStatus, useFocusOnGone } from './issue-live-status';
 import { IssueRowMenu, type RowMenuEntry } from './issue-row-menu';
 import { Pill } from '@/components/shared/pill';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { type ContributeSource, contributeSource } from '@/lib/workspace/click-t
 import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
 import { clearHeldMark, useHeldMark, writeHeldMark } from '@/lib/workspace/issue/held-mark';
 import { skipIssue } from '@/lib/workspace/issue/issue-actions';
+import { type IssueLive, isGone } from '@/lib/workspace/issue/issue-live';
 import {
   type IssueRowIssue,
   type IssueRowSide,

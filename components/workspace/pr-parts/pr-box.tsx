@@ -7,7 +7,7 @@ import { type ReactNode, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
-import { MoreWaiting, moreWaitingOf, useRowFocus } from '@/components/workspace/pr-parts/more-waiting';
+import { MoreWaiting, useRowFocus } from '@/components/workspace/pr-parts/more-waiting';
 import { PullRequestProgressBlock } from '@/components/workspace/pr-parts/pr-progress';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { CopyButton } from '@/components/workspace/ui/copy-button';
@@ -22,6 +22,7 @@ import {
   openingStepOf,
 } from '@/lib/workspace/pull-request/pull-request-box';
 import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
+import { moreWaitingOf } from '@/lib/workspace/pull-request/pull-request-only-you';
 import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { progressTitleOf } from '@/lib/workspace/pull-request/pull-request-progress';

@@ -319,3 +319,9 @@ export const renewalLabelOf = (day: number, guess: number | null) => {
   const label = ordinalDay(day).replace(/^the/, 'The');
   return day === guess ? `${label} (today, our guess)` : label;
 };
+
+const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
+
+/** The reset day's items: every day of the month, today marked as our guess until a day is set. */
+export const renewalDayOptionsOf = (renewalDay: number | null | undefined, guessDay: number) =>
+  DAYS.map((day) => ({ value: String(day), label: renewalLabelOf(day, renewalDay ? null : guessDay) }));

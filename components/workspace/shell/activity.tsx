@@ -10,7 +10,6 @@ import type {
   ContributeActivityItemFieldsFragment,
 } from '@/lib/workspace/graphql/activity.generated';
 import {
-  ACTIVITY_STARTED_EVENT,
   activityTabsOf,
   etaOf,
   isRunning,
@@ -36,11 +35,6 @@ export type WorkspaceLive = {
   announced: boolean;
 };
 const ActivityContext = createContext<WorkspaceLive>({ activity: null, needsYou: null, announced: false });
-
-/** Tells the poll the user just started something long: it reads at once, and the bar says they can leave the page. */
-export function announceActivity() {
-  window.dispatchEvent(new Event(ACTIVITY_STARTED_EVENT));
-}
 
 /** The one poll's reads (`ChangesProvider`), for the tabs and the bar under them. */
 export function ActivityProvider({

@@ -3,19 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { RANKING_REFRESH_FOR_SECONDS, RANKING_REFRESH_SECONDS, rankingTickOf } from '@/lib/contribute/still-ranking';
 import { changesPollRunning, holdFastChanges } from '@/lib/workspace/shell/changes-bus';
-
-/**
- * How often the wait looks again while the first picks are ranked, and for how long before it stops: ten minutes, well
- * past the few minutes the words promise, so "this page fills in by itself" holds while the person leaves it open.
- */
-export const RANKING_REFRESH_SECONDS = 5;
-export const RANKING_WAIT_MINUTES = 10;
-export const RANKING_REFRESH_FOR_SECONDS = RANKING_WAIT_MINUTES * 60;
-
-/** One tick of the wait: read the page again, or stop once the round has run `forSeconds`. */
-export const rankingTickOf = (startedAt: number, now: number, forSeconds = RANKING_REFRESH_FOR_SECONDS) =>
-  now - startedAt >= forSeconds * 1000 ? 'stop' : 'refresh';
 
 /**
  * The first picks are computed after the key is connected. While they are, Contribute's poll goes fast (5 then 10 s),

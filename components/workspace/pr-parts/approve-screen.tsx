@@ -8,7 +8,6 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { type DiffFileMark, DiffViewer } from './diff-viewer';
-import { reportContributeStep } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -17,6 +16,7 @@ import { FlaggedNotice } from '@/components/workspace/pr-parts/flagged-notice';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
+import { reportContributeStep } from '@/lib/workspace/click-report';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import {
   changeWithoutOf,

@@ -9,7 +9,9 @@ vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
 vi.mock('sonner', () => ({ toast }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 
-const { ComingSoon, PROVIDER_ICONS, comingSoonStatusOf, flipInterest, withInterest } = await import('./coming-soon');
+const { ComingSoon, PROVIDER_ICONS } = await import('./coming-soon');
+const { comingSoonStatusOf, withInterest } = await import('@/lib/workspace/agent/coming-soon');
+const { flipInterest } = await import('@/lib/workspace/agent/flip-interest');
 const { COMING_SOON } = await import('@/lib/workspace/format');
 
 const text = (html: string) =>
@@ -154,7 +156,7 @@ describe('a press of "Notify me"', () => {
     let answer: (value: unknown) => void = () => {};
     actions.noteProviderInterest.mockReturnValue(new Promise((resolve) => (answer = resolve)));
 
-    const done = flipInterest('GEMINI', true, update);
+    const done = flipInterest('GEMINI', true, update, toast.error);
     expect(noted.has('GEMINI')).toBe(true);
     answer({ ok: true, data: true });
 
@@ -168,26 +170,26 @@ describe('a press of "Notify me"', () => {
   it('takes it off with the withdrawal', async () => {
     actions.withdrawProviderInterest.mockResolvedValue({ ok: true, data: true });
 
-    expect(await flipInterest('COPILOT', false, update)).toBe(true);
+    expect(await flipInterest('COPILOT', false, update, toast.error)).toBe(true);
     expect(actions.withdrawProviderInterest).toHaveBeenCalledWith('COPILOT');
     expect(noted.size).toBe(0);
   });
 
   it('rolls back and says why when the call fails', async () => {
     actions.noteProviderInterest.mockResolvedValue({ ok: false, error: 'FAILED' });
-    expect(await flipInterest('XAI', true, update)).toBe(false);
+    expect(await flipInterest('XAI', true, update, toast.error)).toBe(false);
     expect([...noted]).toEqual(['COPILOT']);
     expect(toast.error).toHaveBeenLastCalledWith('Something went wrong. Try again in a minute.');
 
     actions.withdrawProviderInterest.mockResolvedValue({ ok: false, error: 'NOT_AVAILABLE_YET' });
-    expect(await flipInterest('COPILOT', false, update)).toBe(false);
+    expect(await flipInterest('COPILOT', false, update, toast.error)).toBe(false);
     expect([...noted]).toEqual(['COPILOT']);
     expect(toast.error).toHaveBeenLastCalledWith('This is not available yet. It is coming soon.');
   });
 
   it('rolls back and says why when the call never answers', async () => {
     actions.noteProviderInterest.mockRejectedValue(new TypeError('Failed to fetch'));
-    expect(await flipInterest('XAI', true, update)).toBe(false);
+    expect(await flipInterest('XAI', true, update, toast.error)).toBe(false);
     expect([...noted]).toEqual(['COPILOT']);
     expect(toast.error).toHaveBeenLastCalledWith('Something went wrong. Try again in a minute.');
   });
@@ -196,7 +198,7 @@ describe('a press of "Notify me"', () => {
     let answer: (value: unknown) => void = () => {};
     actions.noteProviderInterest.mockReturnValue(new Promise((resolve) => (answer = resolve)));
 
-    const done = flipInterest('XAI', true, update);
+    const done = flipInterest('XAI', true, update, toast.error);
     update((current) => withInterest(current, 'JULES', true));
     answer({ ok: false, error: 'FAILED' });
     await done;

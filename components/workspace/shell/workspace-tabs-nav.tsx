@@ -9,7 +9,6 @@ import { HeaderLine } from './header-line';
 import { revealSideways } from '@/components/shared/nav-tabs/reveal-sideways';
 import { Tab } from '@/components/shared/nav-tabs/tabs';
 import { TabsBar } from '@/components/shared/nav-tabs/tabs-bar';
-import { scrollToHash } from '@/components/workspace/ui/scroll-to-hash';
 import { runsOf, runsTabMarkOf } from '@/lib/workspace/agent/agent-runs';
 import type { Audience } from '@/lib/workspace/audience';
 import { contributeSource } from '@/lib/workspace/click-tracking';
@@ -25,6 +24,7 @@ import {
   rememberBar,
   settingsBarOf,
 } from '@/lib/workspace/settings/settings-bar';
+import { scrollToHash } from '@/lib/workspace/shell/scroll-to-hash';
 import { activeTabOf, WORKSPACE_TABS, workspaceTabsShown } from '@/lib/workspace/shell/workspace-tabs';
 
 /** Every tab link's mark: moving between tabs is never counted as a step into Contribute. */

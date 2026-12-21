@@ -4,18 +4,13 @@ import { Lock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
-import {
-  AUTOPILOT_NO_EMAIL,
-  AUTOPILOT_NO_EMAIL_ON,
-  AutopilotConfirm,
-  AutopilotHowLink,
-  autopilotErrorMessage,
-} from './autopilot';
+import { AUTOPILOT_NO_EMAIL_ON, AutopilotConfirm, AutopilotHowLink } from './autopilot';
 import { Pill } from '@/components/shared/pill';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useSettledPick } from '@/components/workspace/settings/radio-pills';
 import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
+import { AUTOPILOT_NO_EMAIL, autopilotErrorMessage } from '@/lib/workspace/agent/autopilot-errors';
 import {
   AUTOPILOT_LOCK_AT,
   autopilotChoiceOf,

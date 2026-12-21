@@ -25,7 +25,7 @@ async function reportOf(req: Request): Promise<Record<string, unknown> | null> {
 }
 
 /**
- * A "try again" page reports what it caught (`components/workspace/shell/try-again.tsx`): logged as one line with the
+ * A "try again" page reports what it caught (`lib/shell/report-page-error.ts`): logged as one line with the
  * signed-in login, so a person who writes that a page did not load can be traced. A server error comes with its
  * digest, the key to Next's own log line of it; a browser error with its name and message. Signed out, or a report
  * that is too large or not JSON, nothing is logged. Always 204: the page never waits on it.

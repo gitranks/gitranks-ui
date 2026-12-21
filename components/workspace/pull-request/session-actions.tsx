@@ -24,7 +24,6 @@ import {
   commentActionsInit,
   commentActionsReducer,
   commentViewOf,
-  isOff,
   type PendingSource,
   type ReplyEdit,
 } from '@/lib/workspace/session/comment-actions';
@@ -96,10 +95,6 @@ const Context = createContext<SessionActions | null>(null);
 
 /** The session's actions; null outside a provider (a button rendered alone reads as nothing pending). */
 export const useSessionActions = () => useContext(Context);
-
-/** Whether a control is off: its own state, or a long action pending or gone through. Nothing pending outside one. */
-export const offOf = (actions: SessionActions | null, state?: Pick<ActionState, 'disabled' | 'busy'> | null) =>
-  isOff(state, { pending: actions?.pending ?? null, done: actions?.done ?? null });
 
 /** For the catalogue and the specs: a static render shows a pending, failed or open state without a click. */
 type SessionActionsSeed = { pending?: PendingSource; error?: ActionError; formOpen?: boolean };

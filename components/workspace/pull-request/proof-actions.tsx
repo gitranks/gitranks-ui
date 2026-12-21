@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useState, useTransition } from 'react';
 
-import { offOf, useSessionActions } from './session-actions';
+import { useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
@@ -17,6 +17,7 @@ import {
   sendBackContributeProof,
 } from '@/lib/workspace/pull-request/proof.actions';
 import { startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
+import { offOf } from '@/lib/workspace/session/comment-actions';
 import { pageBaseOf } from '@/lib/workspace/session/sessions';
 import { holdFastChanges } from '@/lib/workspace/shell/changes-bus';
 

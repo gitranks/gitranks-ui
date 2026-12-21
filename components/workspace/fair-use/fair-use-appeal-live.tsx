@@ -1,17 +1,9 @@
 'use client';
 
-import { FairUseAppealForm, type FairUseAppealSent } from './fair-use-appeal';
+import { FairUseAppealForm } from './fair-use-appeal';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import { appealFairUse } from '@/lib/workspace/fair-use/fair-use.actions';
+import { sendFairUseAppeal } from '@/lib/workspace/fair-use/send-appeal';
 import type { FairUseAppealFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
-
-/**
- * Sends a request to look again at a closed access: the request as saved (or the one already open), or why it was not
- * sent, with its code, which the form says. Pass it as the form's `onSend` wherever the form shows.
- */
-export async function sendFairUseAppeal(text: string): Promise<FairUseAppealSent> {
-  return appealFairUse(text).catch((): FairUseAppealSent => ({ ok: false, error: 'FAILED' }));
-}
 
 /**
  * A closed access with the request to look again wired: the closing words, the form, and the other way to ask, by

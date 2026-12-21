@@ -166,7 +166,7 @@ describe('A2, matching', () => {
 
 describe('the first picks still being ranked', () => {
   it('reads the page again for ten minutes, then stops', async () => {
-    const { rankingTickOf, RANKING_REFRESH_FOR_SECONDS } = await import('./still-ranking');
+    const { rankingTickOf, RANKING_REFRESH_FOR_SECONDS } = await import('@/lib/contribute/still-ranking');
 
     expect(RANKING_REFRESH_FOR_SECONDS).toBe(600);
     expect(rankingTickOf(0, 5_000)).toBe('refresh');

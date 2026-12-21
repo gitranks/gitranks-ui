@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
-import { sendFairUseAppeal } from '@/components/workspace/fair-use/fair-use-appeal-live';
 import { type IssuePageNotice, IssuePageScreen } from '@/components/workspace/masked-issue/issue-page-screen';
 import { useIssuePage } from '@/components/workspace/masked-issue/use-issue-page';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
+import { sendFairUseAppeal } from '@/lib/workspace/fair-use/send-appeal';
 import type {
   IssueLookedFieldsFragment,
   IssueNumbersFieldsFragment,

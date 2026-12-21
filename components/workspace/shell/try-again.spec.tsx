@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ContributeError, LearnError, PAGE_ERROR_PATH, reportPageError, SharedPageError, SiteError } from './try-again';
+import { ContributeError, LearnError, SharedPageError, SiteError } from './try-again';
+import { PAGE_ERROR_PATH, reportPageError } from '@/lib/shell/report-page-error';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

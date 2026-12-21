@@ -26,7 +26,7 @@ export const DELETE_CONFIRMATION = 'delete';
  * What deleting removes, as the person has it: the Claude key only with a key. "your Claude key, your agent tokens,
  * the GitHub access, your settings, and your attempts and lessons".
  */
-export function deletedThingsOf({ hasKey }: { hasKey: boolean }): string {
+function deletedThingsOf({ hasKey }: { hasKey: boolean }): string {
   return [
     hasKey ? 'your Claude key' : null,
     'your agent tokens',

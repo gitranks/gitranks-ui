@@ -6,14 +6,7 @@ import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { onlyYouUrlOf, onlyYouWordsOf } from '@/lib/workspace/pull-request/pull-request-only-you';
-import type { PullRequestOnlyYou, PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
-
-/**
- * The things only the person can do that the box does not show: while the box is about one (`ONLY_YOU`), the others;
- * in any other state, all of them.
- */
-export const moreWaitingOf = (page: Pick<PullRequestPage, 'box' | 'onlyYou'>): readonly PullRequestOnlyYou[] =>
-  page.box === 'ONLY_YOU' ? page.onlyYou.slice(1) : page.onlyYou;
+import type { PullRequestOnlyYou } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** A control the focus can go back to: still on the page, and not waiting. */
 const focusable = (element: Element | null | undefined): element is HTMLElement =>

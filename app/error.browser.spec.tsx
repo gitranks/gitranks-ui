@@ -7,10 +7,7 @@ import ModalError from './@modal/error';
 import RootError from './error';
 
 vi.mock('@/components/layout/header/header', () => ({ Header: () => <header data-header /> }));
-vi.mock('@/components/workspace/shell/try-again', async (load) => ({
-  ...(await load<typeof import('@/components/workspace/shell/try-again')>()),
-  reportPageError: vi.fn(),
-}));
+vi.mock('@/lib/shell/report-page-error', () => ({ reportPageError: vi.fn() }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

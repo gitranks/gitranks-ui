@@ -31,7 +31,7 @@ vi.mock('@/lib/learn/settings.actions', () => ({}));
 vi.mock('@/lib/learn/learn.data', () => ({}));
 
 const { ConnectScreen } = await import('@/components/workspace/agent/connect-view');
-const { renewalDayOptionsOf } = await import('@/components/workspace/agent/key-connect');
+const { renewalDayOptionsOf } = await import('@/lib/workspace/settings/connect-limits');
 const { helperModelLabelOf, testModelLabelOf } = await import('@/lib/workspace/settings/settings-draft');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');

@@ -1,4 +1,4 @@
-import type { PullRequestOnlyYou } from './pull-request-page.types';
+import type { PullRequestOnlyYou, PullRequestPage } from './pull-request-page.types';
 import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 
 /** The words of something only the person can do, by its kind: the box's title, its action and the second one. */
@@ -87,3 +87,10 @@ export function onlyYouWordsOf(item: Pick<PullRequestOnlyYou, 'kind' | 'url'>): 
     }
   );
 }
+
+/**
+ * The things only the person can do that the box does not show: while the box is about one (`ONLY_YOU`), the others;
+ * in any other state, all of them.
+ */
+export const moreWaitingOf = (page: Pick<PullRequestPage, 'box' | 'onlyYou'>): readonly PullRequestOnlyYou[] =>
+  page.box === 'ONLY_YOU' ? page.onlyYou.slice(1) : page.onlyYou;

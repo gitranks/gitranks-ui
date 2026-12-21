@@ -62,7 +62,8 @@ vi.mock('@/lib/learn/settings.actions', () => ({}));
 vi.mock('@/lib/learn/learn.data', () => ({ loadAttemptLesson: vi.fn(async () => null) }));
 
 const { Landing } = await import('./landing');
-const { SignInButton, SignInPanel, startSignIn } = await import('@/components/workspace/agent/sign-in-dialog');
+const { SignInButton, SignInPanel } = await import('@/components/workspace/agent/sign-in-dialog');
+const { startSignIn } = await import('@/lib/workspace/agent/start-sign-in');
 const { SettingsView } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { Dialog } = await import('@/components/ui/dialog');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');

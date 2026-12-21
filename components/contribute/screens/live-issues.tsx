@@ -10,9 +10,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type { IssueLive } from '@/components/workspace/masked-issue/issue-live-status';
 import { readIssueStatuses, readIssuesPage } from '@/lib/contribute/actions';
-import { createLiveFeed, type LiveFeed, type LiveRow } from '@/lib/contribute/live-issues';
+import { createLiveFeed, type LiveRow } from '@/lib/contribute/live-issues';
 import { type OpenedIssueKey, withoutOpenedKey } from '@/lib/contribute/start-flow';
 import { cn } from '@/lib/utils';
 import type { ContributeIssue } from '@/lib/workspace/contribute.types';
@@ -31,7 +30,7 @@ const signatureOf = (page: LivePage) => `${page.total}|${page.next ?? ''}|${page
  * The focus on a row about to leave, moved to the nearest row that stays (the next one first), else to the list
  * itself: never lost to the page.
  */
-export function moveFocusOff(scope: HTMLElement | null, issueId: string) {
+function moveFocusOff(scope: HTMLElement | null, issueId: string) {
   if (!scope) return;
   const rows = [...scope.querySelectorAll<HTMLElement>('[data-live-row]')];
   const at = rows.findIndex((row) => row.dataset.liveRow === issueId);
@@ -161,12 +160,3 @@ export function LiveRowItem({ row, children }: { row: LiveRow; children: ReactNo
     </li>
   );
 }
-
-/** What a row knows of its issue as it is now, and what it tells the list. */
-export const liveOf = (feed: LiveFeed, row: LiveRow): IssueLive => ({
-  status: row.status,
-  attemptId: row.attemptId,
-  onTaken: () => feed.markTaken(row.issue.issueId),
-  onSkipped: () => feed.forget(row.issue.issueId),
-  onFold: () => feed.fold(row.issue.issueId),
-});

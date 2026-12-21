@@ -2,18 +2,24 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { SKILLS_LOGINS_TAG } from './paths';
 import {
   MarkSkillsSeenDocument,
   SetSkillsHiddenDocument,
   SkillsBriefDocument,
+  type SkillsBriefFieldsFragment,
   SkillsFixesDocument,
+  type SkillsFixesFieldsFragment,
   SkillsLoginsDocument,
+  type SkillsLoginsQuery,
   SkillsMineDocument,
+  type SkillsMineFieldsFragment,
   SkillsPageDocument,
+  type SkillsPageFieldsFragment,
   SkillsTabDocument,
-} from './skills.documents';
-import type { SkillsBrief, SkillsFixes, SkillsMine, SkillsPage, SkillsState } from './skills.types';
+  type SkillsTabQuery,
+} from './graphql/skills.generated';
+import { SKILLS_LOGINS_TAG } from './paths';
+import type { SkillsMine, SkillsPage } from './skills.types';
 import { skillsTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -28,13 +34,16 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * A page as the site keeps it: the Built rows when there are some, else no `built` key at all, so a page with nothing
  * of Build is the same data as before Build (the public page hands it to the browser whole).
  */
-function withBuiltOf(page: SkillsPage): SkillsPage {
+function withBuiltOf(page: SkillsPageFieldsFragment): SkillsPage {
   const { built, ...rest } = page;
-  return built?.length ? page : rest;
+  return built.length ? page : rest;
 }
 
 /** The owner's view, its page as the site keeps one. */
-const keptMineOf = (mine: SkillsMine): SkillsMine => ({ ...mine, page: mine.page ? withBuiltOf(mine.page) : null });
+const keptMineOf = (mine: SkillsMineFieldsFragment): SkillsMine => ({
+  ...mine,
+  page: mine.page ? withBuiltOf(mine.page) : null,
+});
 
 /*
  * The public reads are fifteen minutes fresh, as the API keeps its own answers. An answer of no page is read again
@@ -61,7 +70,7 @@ export async function loadSkillsPage(login: string): Promise<SkillsRead<SkillsPa
 }
 
 /** A person's numbers alone, for the tab and the profile's block. */
-export async function loadSkillsBrief(login: string): Promise<SkillsRead<SkillsBrief>> {
+export async function loadSkillsBrief(login: string): Promise<SkillsRead<SkillsBriefFieldsFragment>> {
   'use cache';
   cacheTag(skillsTag(login));
   try {
@@ -76,7 +85,7 @@ export async function loadSkillsBrief(login: string): Promise<SkillsRead<SkillsB
 }
 
 /** The fixes of a public page after a cursor. */
-export async function loadSkillsFixes(login: string, after: string): Promise<SkillsRead<SkillsFixes>> {
+export async function loadSkillsFixes(login: string, after: string): Promise<SkillsRead<SkillsFixesFieldsFragment>> {
   'use cache';
   cacheTag(skillsTag(login));
   try {
@@ -97,10 +106,10 @@ export async function loadSkillsLogins(): Promise<string[] | null> {
   'use cache';
   cacheTag(SKILLS_LOGINS_TAG);
   const logins: string[] = [];
-  let after: string | null = null;
+  let after: string | null | undefined = null;
   try {
     for (let page = 0; page < SKILLS_LOGIN_PAGES; page += 1) {
-      const { skillsLogins }: { skillsLogins: { logins: string[]; next: string | null } } = await graphqlDirect(
+      const { skillsLogins }: SkillsLoginsQuery = await graphqlDirect(
         SkillsLoginsDocument,
         { after },
         { source: 'ssr' },
@@ -130,7 +139,7 @@ export async function loadSkillsMine(githubLogin: string): Promise<SkillsMine | 
 }
 
 /** What the viewer's tab needs; null when it cannot be read or there is no viewer. */
-export async function loadSkillsTab(githubLogin: string): Promise<{ state: SkillsState; tabNew: boolean } | null> {
+export async function loadSkillsTab(githubLogin: string): Promise<NonNullable<SkillsTabQuery['skillsMine']> | null> {
   try {
     const { skillsMine } = await graphqlDirect(SkillsTabDocument, {}, { source: 'client', githubLogin });
     return skillsMine ?? null;

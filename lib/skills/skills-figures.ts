@@ -1,5 +1,5 @@
-import type { SkillsFigure, SkillsFigureKey, SkillsKind, SkillsNumbers } from './skills.types';
-import type { LearnFixMade } from '@/types/generated/graphql';
+import type { SkillsFigureFieldsFragment, SkillsNumbersFieldsFragment } from './graphql/skills.generated';
+import type { LearnFixMade, SkillsFigureKey, SkillsKind } from '@/types/generated/graphql';
 
 /*
  * The numbers box's words: each figure's number, its label and the line under it, and the line under the row. Pure,
@@ -15,16 +15,16 @@ export const countOf = (value: number) => COUNT.format(value);
 const counted = (value: number, one: string, many: string) => `${countOf(value)} ${value === 1 ? one : many}`;
 
 /** "in 5 projects"; null with nothing to count. */
-const inOf = (value: number | null, one: string, many: string) =>
-  value !== null && value > 0 ? `in ${counted(value, one, many)}` : null;
+const inOf = (value: number | null | undefined, one: string, many: string) =>
+  value && value > 0 ? `in ${counted(value, one, many)}` : null;
 
 /**
  * Whether a figure has something in it: a number above zero, or the agent's name. A figure with nothing in it is left
  * out, so no number on the page is ever a zero.
  */
-export function hasSomething(figure: SkillsFigure): boolean {
+export function hasSomething(figure: SkillsFigureFieldsFragment): boolean {
   if (figure.key === 'AGENT') return !!figure.name?.trim();
-  return figure.value !== null && figure.value > 0;
+  return (figure.value ?? 0) > 0;
 }
 
 /** Every figure the site knows how to word. */
@@ -44,7 +44,7 @@ const KNOWN_FIGURES = new Set<string>([
 const saidUnknown = new Set<string>();
 
 /** Whether the site words a figure: one the API adds later is left out of the row (and logged once), never a failure. */
-function isKnown(figure: SkillsFigure): boolean {
+function isKnown(figure: SkillsFigureFieldsFragment): boolean {
   if (KNOWN_FIGURES.has(figure.key)) return true;
   if (!saidUnknown.has(figure.key)) {
     saidUnknown.add(figure.key);
@@ -54,7 +54,7 @@ function isKnown(figure: SkillsFigure): boolean {
 }
 
 /** The figures worth showing, in their order: the row is shorter, it never holds a hole. */
-export const shownFigures = (figures: readonly SkillsFigure[]) =>
+export const shownFigures = (figures: readonly SkillsFigureFieldsFragment[]) =>
   figures.filter((figure) => isKnown(figure) && hasSomething(figure));
 
 /** What a contributor's, a learner's, a person's of both and a builder's days count. */
@@ -71,7 +71,7 @@ const DAYS_UNDER_WITH_BUILDS = 'with a fix, a step or a lesson';
 /**
  * Whether the numbers count built projects: a builder's, or a row with "projects built" in it.
  */
-export const countsBuildsOf = (numbers: Pick<SkillsNumbers, 'kind' | 'figures'>): boolean =>
+export const countsBuildsOf = (numbers: Pick<SkillsNumbersFieldsFragment, 'kind' | 'figures'>): boolean =>
   numbers.kind === 'BUILDER' ||
   numbers.figures.some((figure) => figure.key === 'PROJECTS_BUILT' && hasSomething(figure));
 
@@ -83,7 +83,12 @@ export type FigureWords = { value: string; mono: boolean; label: string; under: 
  * `builds`: the numbers count built projects (`countsBuildsOf`), so the days count a step of a build too. Singular for
  * one: "1 fix merged", "in 1 project", "1 lesson learned", "1 day active", "1 project built".
  */
-export function figureWordsOf(figure: SkillsFigure, kind: SkillsKind, fixes: number, builds = false): FigureWords {
+export function figureWordsOf(
+  figure: SkillsFigureFieldsFragment,
+  kind: SkillsKind,
+  fixes: number,
+  builds = false,
+): FigureWords {
   const value = figure.value ?? 0;
   const second = figure.second;
   const number = (label: string, under: string | null = null): FigureWords => ({
@@ -113,7 +118,7 @@ export function figureWordsOf(figure: SkillsFigure, kind: SkillsKind, fixes: num
     case 'PROJECTS_BUILT':
       return number(
         value === 1 ? 'project built' : 'projects built',
-        second !== null && second > 0 ? `${countOf(second)} repeated after a week` : null,
+        second && second > 0 ? `${countOf(second)} repeated after a week` : null,
       );
     case 'AGENT': {
       const also = figure.also?.trim();
@@ -154,7 +159,7 @@ export type LinePart = string | { product: SkillsProduct };
  * the page lists one (a learner's fixes made with Learn too).
  */
 export function sinceLineOf(
-  numbers: Pick<SkillsNumbers, 'kind' | 'since' | 'languages' | 'fixes' | 'made' | 'figures'>,
+  numbers: Pick<SkillsNumbersFieldsFragment, 'kind' | 'since' | 'languages' | 'fixes' | 'made' | 'figures'>,
 ): LinePart[] {
   const { made } = numbers;
   const month = monthOf(numbers.since);
@@ -208,7 +213,7 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', t
 const DAY_YEAR = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** A day as a page writes it, in UTC: "20 Nov", with the year when it is not `now`'s: "20 Nov 2025". Null when unreadable. */
-export function dayWordsOf(at: string | null, now: Date): string | null {
+export function dayWordsOf(at: string | null | undefined, now: Date): string | null {
   const when = at ? new Date(at) : null;
   if (!when || Number.isNaN(when.getTime())) return null;
   return (when.getUTCFullYear() === now.getUTCFullYear() ? DAY : DAY_YEAR).format(when);

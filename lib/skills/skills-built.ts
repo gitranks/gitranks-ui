@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { SkillsBuilt } from './skills.types';
+import type { SkillsBuiltFieldsFragment } from './graphql/skills.generated';
 import { countOf, dayWordsOf, type LinePart, listWords } from './skills-figures';
 import { isBuildLanguage } from '@/lib/build/kinds';
 import { buildProjectPath } from '@/lib/build/paths';
@@ -35,7 +35,7 @@ export const builtLanguagesOf = (languages: readonly string[]) =>
   listWords(languages.map((language) => (isBuildLanguage(language) ? LANGUAGE_NAMES[language] : language)));
 
 /** A row's words. */
-export function builtRowOf(row: SkillsBuilt, now: Date): BuiltRowWords {
+export function builtRowOf(row: SkillsBuiltFieldsFragment, now: Date): BuiltRowWords {
   const languages = builtLanguagesOf(row.languages);
   const facts = [
     languages,

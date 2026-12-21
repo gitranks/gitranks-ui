@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
+import type { SkillsFigureFieldsFragment } from './graphql/skills.generated';
 import { skillsMarkdownPath, skillsPath, skillsProfilePath } from './paths';
-import type { SkillsFigure, SkillsPage } from './skills.types';
+import type { SkillsPage } from './skills.types';
 import { countOf, listWords, shownFigures } from './skills-figures';
 import { skillsCardAltOf, skillsCardOf, skillsCardUrlOf } from './skills-share-card';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
@@ -20,7 +21,7 @@ export const skillsTitleOf = (login: string) => `${login}’s skills · GitRanks
 const counted = (value: number, one: string, many: string) => `${countOf(value)} ${value === 1 ? one : many}`;
 
 /** "5 fixes merged in 5 open-source projects"; null for a figure that counts no fix. */
-function fixesClauseOf(figure: SkillsFigure | undefined): string | null {
+function fixesClauseOf(figure: SkillsFigureFieldsFragment | undefined): string | null {
   if (!figure?.value) return null;
   const what =
     figure.key === 'FIXES_MERGED'
@@ -31,14 +32,14 @@ function fixesClauseOf(figure: SkillsFigure | undefined): string | null {
 }
 
 /** "103 lessons learned in 3 courses"; null without one. */
-function lessonsClauseOf(figure: SkillsFigure | undefined): string | null {
+function lessonsClauseOf(figure: SkillsFigureFieldsFragment | undefined): string | null {
   if (!figure?.value) return null;
   const where = figure.second ? ` in ${counted(figure.second, 'course', 'courses')}` : '';
   return `${counted(figure.value, 'lesson learned', 'lessons learned')}${where}`;
 }
 
 /** "3 projects built with GitRanks Build"; null without one. */
-function builtClauseOf(figure: SkillsFigure | undefined): string | null {
+function builtClauseOf(figure: SkillsFigureFieldsFragment | undefined): string | null {
   if (!figure?.value) return null;
   return `${counted(figure.value, 'project built', 'projects built')} with GitRanks Build`;
 }
@@ -51,7 +52,7 @@ function builtClauseOf(figure: SkillsFigure | undefined): string | null {
 export function skillsDescriptionOf(page: Pick<SkillsPage, 'login' | 'numbers'>): string {
   const { numbers } = page;
   const figures = shownFigures(numbers.figures);
-  const find = (key: SkillsFigure['key']) => figures.find((figure) => figure.key === key);
+  const find = (key: SkillsFigureFieldsFragment['key']) => figures.find((figure) => figure.key === key);
   const fixes = fixesClauseOf(find('FIXES_MERGED') ?? find('PULL_REQUESTS_OPEN'));
   const languages = numbers.languages.slice(0, 3);
   const fixesPart = fixes && languages.length ? `${fixes}, in ${listWords(languages)}` : fixes;

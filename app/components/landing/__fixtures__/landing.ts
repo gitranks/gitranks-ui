@@ -6,7 +6,8 @@ import { NOW, orgBig, repoBig, userBig } from '@/badge/v3/fixtures';
 import { facts as pulseFacts } from '@/components/pulse/pulse.fixtures';
 import { countries, globalRankings } from '@/components/ranking-table/__fixtures__/global-rankings';
 import type { RankCardData } from '@/lib/rankings/rank-card.types';
-import { InsightCategory, type InsightsQuery, type RepoRankingsQuery, SegmentType } from '@/types/generated/graphql';
+import { InsightCategory, SegmentType } from '@/types/generated/graphql';
+import type { InsightsQuery, RepoRankingsQuery } from '@/types/generated/operations';
 
 type RepoRow = RepoRankingsQuery['repoRankings'][number];
 

@@ -1,7 +1,7 @@
 import { cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { PageProfileRanksDocument } from '@/types/generated/graphql';
+import { PageProfileRanksDocument } from '@/types/generated/operations';
 import { profileCacheTag } from '@/utils/profile-refresh';
 
 export const fetchProfilePageRanks = async (login: string, context: string = 'global') => {

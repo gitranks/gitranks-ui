@@ -1,14 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { series } from '@/components/pulse/pulse.fixtures';
+import { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
 import {
-  OrgActivityGroupBy,
-  OrgPulseContributorSort,
-  OrgPulsePeriod,
   RepoPulseContributorsDocument,
   RepoPulseFactsDocument,
   RepoPulseSeriesDocument,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 const { graphqlDirect, cacheTag, cacheLife } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),

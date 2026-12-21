@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { LandingSection } from './landing-ui';
 import { InsightPostCard } from '@/components/insight/insight-post-card';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
-import type { InsightsQuery } from '@/types/generated/graphql';
+import type { InsightsQuery } from '@/types/generated/operations';
 
 export type Insight = InsightsQuery['insights'][number];
 

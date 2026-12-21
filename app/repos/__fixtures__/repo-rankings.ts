@@ -1,4 +1,4 @@
-import type { RepoRankingsQuery } from '@/types/generated/graphql';
+import type { RepoRankingsQuery } from '@/types/generated/operations';
 
 type Row = RepoRankingsQuery['repoRankings'][number];
 

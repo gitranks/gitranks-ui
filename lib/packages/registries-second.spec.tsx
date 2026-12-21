@@ -16,7 +16,7 @@ import { spansRegistries } from '@/lib/packages/repo-package-registry';
 import { noDependentsNote, usedByCardLine } from '@/lib/packages/used-by-summary';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
-import type { RepoPackageFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackageFieldsFragment } from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 
 // Maven Central is unlike npm in every way the table drives: no download counts (so no downloads ranking or badges),

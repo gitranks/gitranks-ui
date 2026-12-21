@@ -13,20 +13,24 @@ import {
   firstLessonPage,
   learnerPage,
 } from '@/lib/skills/__fixtures__/skills';
-import type { SkillsBrief } from '@/lib/skills/skills.types';
+import type { SkillsBriefFieldsFragment } from '@/lib/skills/graphql/skills.generated';
+import type { SkillsPage } from '@/lib/skills/skills.types';
 import type { SkillsCardRead } from '@/lib/skills/skills-card.data';
 import { type SkillsCard, skillsCardOf, skillsCardUrlOf } from '@/lib/skills/skills-share-card';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 const LONG_LOGIN = 'a-very-long-github-login-of-39-chars-xy';
 
-const briefOf = (page: SkillsBrief): SkillsBrief => ({ login: page.login, numbers: page.numbers });
+const briefOf = (page: SkillsPage): SkillsBriefFieldsFragment => ({
+  login: page.login,
+  numbers: page.numbers,
+});
 const reading =
-  (brief: SkillsBrief | null, extra: Partial<SkillsCardRead> = {}) =>
+  (brief: SkillsBriefFieldsFragment | null, extra: Partial<SkillsCardRead> = {}) =>
   async (): Promise<SkillsCardRead> => ({ brief, failed: false, ...extra });
 const png = async () => new Uint8Array([1, 2, 3]);
-const cardOf = (page: SkillsBrief) => skillsCardOf(page) as SkillsCard;
-const bare = (page: SkillsBrief): SkillsBrief => ({
+const cardOf = (page: Pick<SkillsPage, 'login' | 'numbers'>) => skillsCardOf(page) as SkillsCard;
+const bare = (page: SkillsPage): SkillsBriefFieldsFragment => ({
   login: page.login,
   numbers: { ...page.numbers, blockFigures: [] },
 });

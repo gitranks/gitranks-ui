@@ -2,12 +2,8 @@ import { cacheLife } from 'next/cache';
 
 import type { ContributorsWall, ContributorsWalls, EntityFacts, PulseFacts, RankGoal, UserFacts } from './facts';
 import { readsSoon } from './pending';
-import {
-  type BadgeRankGoalFragment,
-  type BadgeWallFragment,
-  RankGoalScope,
-  RankGoalUnit,
-} from '@/types/generated/graphql';
+import { RankGoalScope, RankGoalUnit } from '@/types/generated/graphql';
+import type { BadgeRankGoalFragment, BadgeWallFragment } from '@/types/generated/operations';
 
 type Json = Record<string, unknown> | null | undefined;
 

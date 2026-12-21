@@ -7,7 +7,7 @@ import {
   type RepoPackagesFieldsFragment,
   RepoUsedByDocument,
   type RepoUsedByFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 
 /** The API's error code for package data it could not read just now (never an answer that there is none). */

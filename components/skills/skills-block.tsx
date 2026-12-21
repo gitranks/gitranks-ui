@@ -3,10 +3,11 @@ import Link from 'next/link';
 
 import { SkillsNumbersBox } from './skills-numbers-box';
 import { MoreLink, ProfileSection } from '@/components/shared/profile-card';
+import type { SkillsNumbersFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { skillsPath } from '@/lib/skills/paths';
-import type { SkillsNumbers, SkillsState } from '@/lib/skills/skills.types';
 import { shownFigures } from '@/lib/skills/skills-figures';
 import { blockLinkOf, blockOwnerLineOf } from '@/lib/skills/skills-owner';
+import type { SkillsState } from '@/types/generated/graphql';
 
 /**
  * The Skills block on the profile's overview: the tab's numbers box with three numbers at most, under the heading
@@ -20,7 +21,7 @@ export function SkillsBlock({
   id = 'profile-skills',
 }: {
   login: string;
-  numbers: SkillsNumbers | null;
+  numbers: SkillsNumbersFieldsFragment | null;
   /** The page's state, for its owner alone; null for everyone else. */
   ownState?: SkillsState | null;
   /** The section's id, which the profile's links point at; a board that draws the block twice gives each its own. */

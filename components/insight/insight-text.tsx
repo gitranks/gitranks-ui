@@ -1,7 +1,8 @@
 import { memo } from 'react';
 
 import { Link } from '@/components/link/link';
-import { type InsightsQuery, SegmentType } from '@/types/generated/graphql';
+import { SegmentType } from '@/types/generated/graphql';
+import type { InsightsQuery } from '@/types/generated/operations';
 
 type InsightTextData = Pick<InsightsQuery['insights'][number], 'segments' | 'entities'>;
 

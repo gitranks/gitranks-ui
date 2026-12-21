@@ -5,7 +5,7 @@ import { ClickableRow } from '@/components/ranking-table/clickable-row';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { UserCard } from '@/components/user-card/user-card';
-import type { CountryQuery, OrgRankingsQuery } from '@/types/generated/graphql';
+import type { CountryQuery, OrgRankingsQuery } from '@/types/generated/operations';
 import { getCountryFlag } from '@/utils/get-country-flag';
 
 type OrgRankingTableProps = {

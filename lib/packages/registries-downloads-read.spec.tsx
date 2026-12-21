@@ -14,7 +14,7 @@ import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { downloadsUnitOf, REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { isInvalidRankingPath } from '@/lib/routing/ranking-routes';
-import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/operations';
 
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/package-follow/follow-slot', () => ({ FollowSlot: () => null }));

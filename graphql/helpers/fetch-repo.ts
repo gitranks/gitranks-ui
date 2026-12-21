@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { PageRepoDocument, type PageRepoQuery } from '@/types/generated/graphql';
+import { PageRepoDocument, type PageRepoQuery } from '@/types/generated/operations';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 
 /** The API's error code for a repository name it could not look up just now (not an answer that it is missing). */

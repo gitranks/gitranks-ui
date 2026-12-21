@@ -1,6 +1,6 @@
 import { orgBig } from '@/badge/v3/fixtures';
 import { facts as pulseFacts } from '@/components/pulse/pulse.fixtures';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 
 type Org = NonNullable<PageOrgQuery['organization']>;
 

@@ -1,14 +1,13 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { PackageRegistry, RepoSitemapTab } from '@/types/generated/graphql';
 import {
-  type PackageRegistry,
   PackageSitemapPartsDocument,
   PackagesForSitemapDocument,
-  type RepoSitemapTab,
   RepoTabSitemapPartsDocument,
   RepoTabsForSitemapDocument,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 // Cached as the repository sitemaps are: an answer for hours; no answer (an error) is 0 parts or an empty part for
 // minutes, so the index and every part still answer.

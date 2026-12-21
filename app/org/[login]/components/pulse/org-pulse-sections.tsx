@@ -15,7 +15,7 @@ import {
 import { PulseSeriesProvider } from '@/components/pulse/pulse-series-provider';
 import { useHydrated } from '@/components/pulse/use-hydrated';
 import { ProfileCardContent, ProfileCardsGrid } from '@/components/shared/profile-card';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 
 export type OrgPulseFactsData = NonNullable<NonNullable<PageOrgQuery['organization']>['pulse']>;
 

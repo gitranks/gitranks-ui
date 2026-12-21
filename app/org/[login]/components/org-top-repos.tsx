@@ -8,7 +8,7 @@ import { ProfileCard, ProfileCardContent, ProfileCardHeader } from '@/components
 import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { cn } from '@/lib/utils';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 import { getRepoPath } from '@/utils/repo-paths';
 
 type OrgTopReposProps = {

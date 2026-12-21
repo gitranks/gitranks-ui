@@ -5,7 +5,7 @@ import {
   type RegistryId,
   registryOfListedApi,
 } from '@/lib/packages/registries';
-import type { RepoPackageFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackageFieldsFragment } from '@/types/generated/operations';
 
 // A repository's packages are read with only the registries the site lists kept (`fetchRepoPackages`), so each one's
 // registry is one of the table's.

@@ -8,7 +8,7 @@ import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { GithubAvatar } from '@/components/shared/github-avatar';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { FEATURED_ORG } from '@/lib/home/landing-data';
-import type { OrgRankingsQuery, PageOrgQuery } from '@/types/generated/graphql';
+import type { OrgRankingsQuery, PageOrgQuery } from '@/types/generated/operations';
 import { formatCompact, formatFull } from '@/utils/format-compact';
 
 type OrgRow = OrgRankingsQuery['orgRankings'][number];

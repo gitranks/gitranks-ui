@@ -6,7 +6,7 @@ import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
-import type { InsightQuery } from '@/types/generated/graphql';
+import type { InsightQuery } from '@/types/generated/operations';
 
 type Insight = NonNullable<InsightQuery['insight']>;
 

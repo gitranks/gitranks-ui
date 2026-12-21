@@ -1,4 +1,6 @@
-import type { SkillsFixes, SkillsMine, SkillsPage, SkillsState } from './skills.types';
+import type { SkillsFixesFieldsFragment } from './graphql/skills.generated';
+import type { SkillsMine, SkillsPage } from './skills.types';
+import type { SkillsState } from '@/types/generated/graphql';
 
 /*
  * What a Skills address draws once its owner's view is in, and how "Show 20 more" adds rows. Pure: the page's two
@@ -39,8 +41,11 @@ export const mineAfterOf = (before: SkillsMine, after: SkillsMine | null): Skill
  * The fixes after "Show 20 more": the rows shown, then the new ones not shown yet (a fix merged in between can move
  * between pages), with the new total and cursor.
  */
-export function moreFixesAfter(shown: SkillsFixes, next: SkillsFixes): SkillsFixes {
-  const key = (fix: SkillsFixes['rows'][number]) => `${fix.repo.toLowerCase()}#${fix.number}`;
+export function moreFixesAfter(
+  shown: SkillsFixesFieldsFragment,
+  next: SkillsFixesFieldsFragment,
+): SkillsFixesFieldsFragment {
+  const key = (fix: SkillsFixesFieldsFragment['rows'][number]) => `${fix.repo.toLowerCase()}#${fix.number}`;
   const seen = new Set(shown.rows.map(key));
   return {
     rows: [...shown.rows, ...next.rows.filter((fix) => !seen.has(key(fix)))],

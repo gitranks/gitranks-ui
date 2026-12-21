@@ -20,7 +20,7 @@ import type {
   RepoPackageFieldsFragment,
   RepoUsedByFieldsFragment,
   RepoUsedByItemFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 /** Where the browser reads more rows of a repository's dependents. */
 export const usedByRoutePath = (nameWithOwner: string) => {

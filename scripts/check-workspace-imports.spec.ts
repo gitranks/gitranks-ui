@@ -143,6 +143,18 @@ describe('the workspace import rule', () => {
     }
   });
 
+  it("lets the pull request's page link to Learn, and its routes hand it Learn's part, by one module each", () => {
+    const parts = 'components/workspace/pull-request/page-links.ts';
+    expect(crosses(parts, 'lib/learn/learn-links')).toBe(false);
+    expect(crosses(parts, 'lib/learn/paths')).toBe(true);
+    expect(crosses(parts, 'lib/learn/actions')).toBe(true);
+    expect(crosses('components/workspace/home-box.tsx', 'lib/learn/learn-links')).toBe(true);
+    const route = 'app/(workspace)/my/pull-requests/[owner]/[repo]/[issue]/(latest)/page.tsx';
+    expect(crosses(route, 'components/learn/pull-request-gate')).toBe(false);
+    expect(crosses(route, 'components/learn/walkthrough/walkthrough-take-down')).toBe(true);
+    expect(crosses(parts, 'components/learn/pull-request-gate')).toBe(true);
+  });
+
   it('keeps the shared library to itself', () => {
     expect(crosses('lib/workspace/needs-you.ts', 'lib/workspace/paths')).toBe(false);
     expect(crosses('lib/workspace/needs-you.ts', 'lib/utils')).toBe(false);
@@ -206,12 +218,13 @@ describe('the workspace import rule', () => {
     expect(crosses('components/build/project-card.tsx', 'components/interviews/company-logo')).toBe(true);
   });
 
-  it("lets Learn and the shared components import Build's doors through the gate alone, which holds no Build words", () => {
+  it("lets Learn and an issue's page import Build's doors through the gate alone, which holds no Build words", () => {
     expect(zoneOf('components/build/doors-gate.tsx')).toBe('components/build/doors-gate');
     expect(zoneOf('components/build/doors/course-build-line.tsx')).toBe('components/build');
     expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors-gate')).toBe(false);
+    expect(crosses('app/(workspace)/my/issues/[id]/page.tsx', 'components/build/doors-gate')).toBe(false);
     expect(crosses('components/workspace/masked-issue/issue-page-screen.tsx', 'components/build/doors-gate')).toBe(
-      false,
+      true,
     );
     expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors/course-build-line')).toBe(true);
     expect(crosses('components/workspace/masked-issue/issue-page-screen.tsx', 'components/build/build-viewer')).toBe(
@@ -255,8 +268,8 @@ describe('the workspace import rule', () => {
     expect(crossingsOf(gate, source)).toEqual([`${gate} -> lib/learn/course`, `${gate} -> lib/learn/paths`]);
   });
 
-  it('lets only the pull request folder of the shared components read Learn', () => {
-    expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/learn/learn.types')).toBe(false);
+  it('lets no shared component read Learn', () => {
+    expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/learn/learn.types')).toBe(true);
     expect(crosses('components/workspace/agent/agent-connect.tsx', 'lib/learn/learn.types')).toBe(true);
     expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/contribute/overview')).toBe(true);
   });

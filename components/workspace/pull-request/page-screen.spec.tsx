@@ -34,9 +34,8 @@ vi.mock('@/lib/workspace/pull-request.data', async (original) => ({
 vi.mock('./page-view', () => ({ PullRequestPageView: () => null }));
 vi.mock('./proof-section', () => ({ ProofSection: () => null }));
 vi.mock('./pr-notes', () => ({ PrNotesPanel: () => null }));
-vi.mock('./walkthrough-take-down', () => ({ WalkthroughTakeDown: () => null }));
-const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
-vi.mock('@/lib/learn/learn.data', () => learnData);
+/** Learn's part of the page, as a route hands it. */
+const takeDown = vi.fn();
 vi.mock('@/components/workspace/workspace-sign-in', () => ({ WorkspaceSignIn: () => null }));
 
 const { PullRequestPageScreen } = await import('./page-screen');
@@ -55,7 +54,7 @@ type ViewProps = {
     timeline: { nameWithOwner: string; number: number; shown: boolean } | null;
   };
   maintainers: ReactElement<{ notes: unknown }> | null;
-  takeDown: ReactElement<{ slug: string }> | null;
+  takeDown: ReactElement | null;
 };
 
 /** A person with neither sign, a token waiting for its agent. */
@@ -68,6 +67,7 @@ const open = (params: Record<string, string> = {}, query: Record<string, string>
   PullRequestPageScreen({
     params: Promise.resolve({ owner: 'acme', repo: 'widgets', issue: '42', ...params }),
     searchParams: Promise.resolve(query),
+    takeDown,
   }) as Promise<ReactElement<ViewProps> | null>;
 
 const FIRST = detail({ attemptId: 'A_1', kind: 'FIRST', mode: 'LEARN', nameWithOwner: 'acme/widgets', number: 42 });
@@ -81,7 +81,7 @@ beforeEach(() => {
   prData.loadPullRequestPage.mockResolvedValue(prPage({ attemptId: 'A_1', repo: 'acme/widgets', issueNumber: 42 }));
   prData.loadTimelineSwitch.mockResolvedValue(null);
   data.loadPrNotes.mockResolvedValue(undefined);
-  learnData.loadAttemptLesson.mockReset().mockResolvedValue(null);
+  takeDown.mockReset().mockResolvedValue(null);
   prData.loadBlockedWalkthroughs.mockResolvedValue(null);
 });
 
@@ -159,16 +159,18 @@ describe("the pull request's page, by its address", () => {
     prData.loadTimelineSwitch.mockResolvedValue({ shown: false });
     const notes = { stopped: null, notes: [{ feedbackId: 'F_1', login: 'mona', hidden: false }] };
     data.loadPrNotes.mockResolvedValue(notes);
-    learnData.loadAttemptLesson.mockResolvedValue({ head: { slug: 'retry-list-1x' }, visibility: 'PUBLIC' });
+    const down = <p data-down="" />;
+    takeDown.mockResolvedValue(down);
     const page = await open();
     // Hidden by the person: the switch stays, to show it again.
     expect(page?.props.ops.timeline).toEqual({ nameWithOwner: 'acme/widgets', number: 57, shown: false });
     expect(prData.loadTimelineSwitch).toHaveBeenCalledWith('A_1');
     expect(page?.props.maintainers?.props.notes).toBe(notes);
-    expect(page?.props.takeDown?.props.slug).toBe('retry-list-1x');
+    expect(page?.props.takeDown).toBe(down);
+    expect(takeDown).toHaveBeenCalledWith('A_1');
 
     // A walkthrough already down, no notes, no switch: none of them.
-    learnData.loadAttemptLesson.mockResolvedValue({ head: { slug: 'retry-list-1x' }, visibility: 'REMOVED' });
+    takeDown.mockResolvedValue(null);
     data.loadPrNotes.mockResolvedValue({ stopped: null, notes: [] });
     prData.loadTimelineSwitch.mockResolvedValue(null);
     const quiet = await open();
@@ -183,7 +185,7 @@ describe("the pull request's page, by its address", () => {
       );
       data.loadAttempt.mockResolvedValue({ ...FIRST, pullRequest: { prId: 'PR_1', number: 57 } });
       data.loadPrNotes.mockReturnValue(new Promise(() => {}));
-      learnData.loadAttemptLesson.mockReturnValue(new Promise(() => {}));
+      takeDown.mockReturnValue(new Promise(() => {}));
       const pending = open();
       await vi.advanceTimersByTimeAsync(2500);
       const page = await pending;

@@ -22,7 +22,7 @@ vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learnData);
 
-const { lessonPageOf } = await import('./page-read');
+const { lessonPageOf } = await import('./lesson-page');
 const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
 const { detail } = await import('@/lib/contribute/__fixtures__/contribute-attempts');
 

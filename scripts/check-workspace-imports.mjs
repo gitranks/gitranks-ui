@@ -10,12 +10,13 @@
 // | components/course-kit/ (site-wide too)  | itself, lib/course-kit/                                                 |
 // | lib/workspace/                          | itself                                                                  |
 // | lib/contribute/, lib/learn/             | itself, lib/workspace/                                                  |
-// | components/workspace/                   | itself, lib/workspace/; its pull-request/ folder also lib/learn/        |
+// | components/workspace/                   | itself, lib/workspace/; its pull-request/ folder also                   |
+// |                                         |   lib/learn/learn-links                                                 |
 // | components/contribute/                  | itself (not its screens/), lib/contribute/, lib/workspace/,             |
 // |                                         |   components/workspace/                                                 |
 // | components/learn/                       | itself (not its front/), lib/learn/, lib/workspace/,                    |
 // |                                         |   components/workspace/,                                                |
-// |                                         |   components/build/doors-gate (also for components/workspace/),         |
+// |                                         |   components/build/doors-gate,                                          |
 // |                                         |   components/interviews/learn-gate                                      |
 // | lib/auth/ (site-wide: any folder may    | itself, lib/workspace/                                                  |
 // |   import it)                            |                                                                         |
@@ -31,7 +32,7 @@
 // |   pages in (public))                    |                                                                         |
 // | Shared pages (both products open them:  | anything but either product's own: lib/learn/, components/learn/,       |
 // |   (workspace)/my/ and (player)/my/,     |   lib/contribute/, components/contribute/ and either product's pages    |
-// |   Approve included)                     |                                                                         |
+// |   Approve included)                     |   but components/learn/pull-request-gate                                |
 // | lib/skills/ (Skills, shared by every    | itself, Learn's read-only parts (lib/learn/), Build's (lib/build/),     |
 // |   product)                              |   lib/workspace/; never a server action                                 |
 // | components/skills/                      | itself, lib/skills/, Learn's read-only parts (lib/learn/ and            |
@@ -47,8 +48,8 @@
 // |   (build-player), app/api/me/build/,    |   its pull-request/ folder), lib/workspace/                             |
 // |   the start flow app/(onboarding)/build)|                                                                         |
 // | components/build/doors-gate (the doors  | itself, components/build/, lib/workspace/; the rest of Build's code is  |
-// |   into Build on Learn's and Contribute's|   fetched with import() only for a signed-in person                     |
-// |   pages)                                |                                                                         |
+// |   into Build on Learn's pages and an    |   fetched with import() only for a signed-in person                     |
+// |   issue's page)                         |                                                                         |
 // | lib/interviews/ (Interviews)            | itself, lib/workspace/                                                  |
 // | components/interviews/                  | itself, lib/interviews/, components/workspace/ (not its pull-request/   |
 // |                                         |   folder), lib/workspace/                                               |
@@ -155,7 +156,7 @@ const MAY_IMPORT = {
   'lib/learn': ['lib/learn', 'lib/workspace'],
   'lib/build': ['lib/build', 'lib/workspace'],
   'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/workspace', 'lib/workspace'],
-  // The doors into Build on Learn's and Contribute's pages: the one part of Build those pages may import. It fetches
+  // The doors into Build on Learn's pages and an issue's page: the one part of Build those pages may import. It fetches
   // the rest of Build's code with `import()` only for a signed-in person.
   'components/build/doors-gate': ['components/build/doors-gate', 'components/build', 'lib/workspace'],
   'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/workspace', 'lib/workspace'],
@@ -171,13 +172,8 @@ const MAY_IMPORT = {
   ],
   'app/interviews': ['app/interviews', 'lib/interviews', 'components/interviews', 'components/workspace', 'lib/workspace'],
   'lib/auth': ['lib/auth', 'lib/workspace'],
-  'components/workspace': ['components/workspace', 'components/workspace/pull-request', 'components/build/doors-gate', 'lib/workspace'],
-  'components/workspace/pull-request': [
-    'components/workspace',
-    'components/workspace/pull-request',
-    'lib/workspace',
-    'lib/learn',
-  ],
+  'components/workspace': ['components/workspace', 'components/workspace/pull-request', 'lib/workspace'],
+  'components/workspace/pull-request': ['components/workspace', 'components/workspace/pull-request', 'lib/workspace'],
   'components/contribute': [
     'components/contribute',
     'components/workspace',
@@ -206,6 +202,14 @@ const MAY_NOT_IMPORT = {
   'app/learn': ['lib/contribute', 'components/contribute', 'app/contribute'],
   'app/shared': ['lib/learn', 'components/learn', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
   'app/skills': ['lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
+};
+
+/** The single modules a folder may import from a folder it may not. */
+const MODULES = {
+  // Learn's addresses a pull request's page links to.
+  'components/workspace/pull-request': ['lib/learn/learn-links'],
+  // Learn's part of the pull request's page, which its routes hand to it.
+  'app/shared': ['components/learn/pull-request-gate'],
 };
 
 /** The site-wide folders whose own imports are checked: any folder may import them. */
@@ -241,6 +245,7 @@ export function crosses(from, to, isServerAction = () => false, typeOnly = false
   // Site-wide modules: every folder may import them.
   if (!a || !b || SITE_WIDE.has(b)) return false;
   if (typeOnly && TYPES_ONLY[a]?.includes(b)) return false;
+  if (MODULES[a]?.includes(to)) return false;
   if (MAY_IMPORT[a]) return !MAY_IMPORT[a].includes(b);
   return (MAY_NOT_IMPORT[a] ?? []).includes(b);
 }

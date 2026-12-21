@@ -1,6 +1,4 @@
 {
-  "components/build/test/build-test-live.tsx": 534,
-  "components/learn/check/check-live.tsx": 577,
   "design/screens/contribute.tsx": 944,
   "design/screens/learn-player.tsx": 606,
   "lib/workspace/contribute.data.ts": 906,

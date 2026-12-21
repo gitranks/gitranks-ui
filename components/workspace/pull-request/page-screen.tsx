@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 import { fixPageUrlOf, pullRequestLinksOf } from './page-links';
 import { gate, type PageParams, pageOf, pagePathOf, type Query, Unavailable, withQuery } from './page-read';
 import { type PullRequestOps, PullRequestPageView } from './page-view';
 import { PrNotesPanel } from './pr-notes';
 import { ProofSection } from './proof-section';
-import { WalkthroughTakeDown } from './walkthrough-take-down';
 import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
@@ -53,14 +53,6 @@ function walkthroughSendBackOf(first: ContributeAttemptDetail): WalkthroughSendB
   return (first.sendBacksLeft ?? 0) > 0 ? 'yes' : 'none-left';
 }
 
-/** The fixer's walkthrough of a Learn fix, while it is public or paused: the one they may take down. */
-async function takeDownSlugOf(attemptId: string): Promise<string | null> {
-  const { loadAttemptLesson } = await import('@/lib/learn/learn.data');
-  const lesson = await part(loadAttemptLesson(attemptId));
-  const visible = lesson?.visibility === 'PUBLIC' || lesson?.visibility === 'HELD';
-  return visible ? (lesson?.head?.slug ?? null) : null;
-}
-
 /** The replies of the pull request that did not post, by the newest run that drafted any. */
 function failedRepliesOf(waiting: ContributeReplyWaiting[] | undefined, prId: string | null) {
   const failed = (waiting ?? []).filter((reply) => reply.prId === prId && reply.state === 'FAILED');
@@ -77,9 +69,12 @@ function failedRepliesOf(waiting: ContributeReplyWaiting[] | undefined, prId: st
 export async function PullRequestPageScreen({
   params,
   searchParams,
+  takeDown,
 }: {
   params: Promise<PageParams & { runId?: string }>;
   searchParams: Promise<Query>;
+  /** Learn's "Take the walkthrough down" for a fix made with it, from the route; asked once the pull request is open. */
+  takeDown: (attemptId: string) => Promise<ReactNode>;
 }) {
   const [query, route] = await Promise.all([searchParams, params]);
   const { runId } = route;
@@ -109,7 +104,7 @@ export async function PullRequestPageScreen({
   const prId = first.pullRequest?.prId ?? null;
   const kinds = new Set(page.onlyYou.map(({ kind }) => kind));
   const open = page.number !== null;
-  const [timeline, waiting, current, prNotes, blocked, takeDown] = await Promise.all([
+  const [timeline, waiting, current, prNotes, blocked, takeDownPart] = await Promise.all([
     open ? loadTimelineSwitch(first.attemptId) : null,
     kinds.has('replies_failed') || kinds.has('bot_blocked') ? loadRepliesWaiting() : undefined,
     kinds.has('bot_blocked') && first.followUps?.currentAttemptId
@@ -117,7 +112,7 @@ export async function PullRequestPageScreen({
       : undefined,
     first.pullRequest ? part(loadPrNotes(first.attemptId)) : null,
     page.made === 'LEARN' && page.box === 'WALKTHROUGH' ? loadBlockedWalkthroughs() : null,
-    page.made === 'LEARN' && open && !earlier ? takeDownSlugOf(first.attemptId) : null,
+    page.made === 'LEARN' && open && !earlier ? part(takeDown(first.attemptId)) : null,
   ]);
   const now = new Date();
   const latest = !earlier;
@@ -148,7 +143,7 @@ export async function PullRequestPageScreen({
       walkthroughBlocked={blocked?.get(first.attemptId) ?? null}
       ending={endingOf(first)}
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
-      takeDown={takeDown ? <WalkthroughTakeDown slug={takeDown} /> : null}
+      takeDown={takeDownPart}
       proof={
         kinds.has('bot_blocked') ? (
           <ProofSection

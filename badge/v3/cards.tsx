@@ -36,7 +36,7 @@ import { bestCompletedMonth } from './race';
 import { type CardPalette, tierColor, toneColor } from './schemes';
 import type { By } from './types';
 import { WALL_AVATAR, WALL_COLUMNS, WALL_GAP, WALL_WIDTH, wallLayout } from './wall-layout';
-import { REPO_TIER_NAMES, TIER_NAMES } from '@/app/app.consts';
+import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 
 /** A card or chart, drawn once per palette. */
 export type Drawing = { width: number; height: number; draw: (palette: CardPalette) => ReactElement };

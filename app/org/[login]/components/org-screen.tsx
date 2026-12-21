@@ -5,7 +5,6 @@ import { buildOrgSEO } from '../seo';
 import { LayoutLeftColumn } from './layout-left-column';
 import { OrgTopRepos } from './org-top-repos';
 import { OrgPulseSections } from './pulse/org-pulse-sections';
-import { MIN_VALUE, ORG_NOT_RANKED_MESSAGE, RANK_DESCRIPTIONS } from '@/app/app.consts';
 import {
   ProfileCard,
   ProfileCardContent,
@@ -18,6 +17,7 @@ import { JsonLd } from '@/components/json-ld/json-ld';
 import { LearnEntityCard } from '@/components/learn/entity/learn-entity-card';
 import { RankCardItem, RankCardPosition, RankCardTotalValue } from '@/components/rank-card/rank-card-item';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { MIN_VALUE, ORG_NOT_RANKED_MESSAGE, RANK_DESCRIPTIONS } from '@/lib/app-consts';
 import type { LearnEntityCard as LearnEntityCardData } from '@/lib/learn/entity-card';
 import type { PageOrgQuery } from '@/types/generated/graphql';
 import { UserRankProp } from '@/types/ranking.types';

@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
 import type { NextTierThresholdProps } from './rank-card.types';
-import { RANK_DESCRIPTIONS, TIER_NAMES } from '@/app/app.consts';
+import { RANK_DESCRIPTIONS, TIER_NAMES } from '@/lib/app-consts';
 import { getNextTierThreshold } from '@/utils/get-next-tier-threshold';
 import { pluralize } from '@/utils/pluralize';
 

@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { MIN_VALUE } from '@/app/app.consts';
+import { MIN_VALUE } from '@/lib/app-consts';
 import { type RegistryId, spelledNameOf } from '@/lib/packages/registries';
 import { RankingTypeClient } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';

@@ -8,7 +8,7 @@ import type { RankCardProps } from './rank-card.types';
 import { RankCardItem } from './rank-card-item';
 import { RankedCardContent } from './ranked-card-content';
 import { TierValue } from './tier-value';
-import { RANK_DESCRIPTIONS } from '@/app/app.consts';
+import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 
 export const RankCard: FC<RankCardProps> = (props) => {
   const { tierData, rankType, tiers, rankingName } = props;

@@ -2,7 +2,9 @@ import { cacheLife } from 'next/cache';
 
 import { fetchLeaderboards, fetchTopOrgs, fetchTopRepos } from '@/app/components/landing/landing-data';
 import type { EntityFacts } from '@/badge/v3/facts';
-import { loadBadgeOrg, loadBadgeRepo, loadBadgeUser } from '@/badge/v3/load';
+import { loadBadgeOrg } from '@/badge/v3/load-org';
+import { loadBadgeRepo } from '@/badge/v3/load-repo';
+import { loadBadgeUser } from '@/badge/v3/load-user';
 import type { GithubEntityKind } from '@/badge/v3/types';
 
 /** The #1 of each ranking, by the name its badge URLs use; `null` where a ranking could not be read or is empty. */

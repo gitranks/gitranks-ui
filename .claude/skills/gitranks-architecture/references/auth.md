@@ -14,7 +14,7 @@
 
 - A session that carries `error` needs a new sign-in: it is signed out for every read and write. `viewerLogin` and `viewerOf` hold that rule, so a handler never reads `req.auth?.user.githubLogin` itself. `req.auth` is read directly only for something `viewerOf` does not give (the email, the user id, how they signed in), after `viewerOf` gave a login. `api/profile/[login]` alone reads the session and its `error` itself, because it answers an expired sign-in in words of its own.
 - The person is always the session's, never one named in the request. A login in a query never says who is asking: it is the profile on screen, which a handler compares with the session's login before it answers with anything personal, or it keys the browser's copy of an answer (the rank card). Keep that comparison.
-- No type is imported from a route handler's file: a shared one goes to `lib/` or `types/`.
+- No type is imported from a route handler's file: a shared one goes to `lib/`.
 
 ## What a handler answers
 

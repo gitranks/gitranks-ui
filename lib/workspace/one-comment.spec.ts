@@ -8,10 +8,9 @@ import {
   isToApprove,
   requestKeyOf,
   waitsForProbe,
-  withRepliesPlanOf,
   withReplyPlansOf,
 } from './one-comment';
-import { detail, flowDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { flowDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import type { ContributeReplyBatchFieldsFragment } from '@/lib/workspace/graphql/follow-ups.generated';
 
 const batch = (patch: Partial<ContributeReplyBatchFieldsFragment> = {}): ContributeReplyBatchFieldsFragment => ({
@@ -35,33 +34,6 @@ describe('the replies plan, read on its own', () => {
     expect('waitsForProbe' in merged[0]).toBe(false);
     expect(merged[1]).toBe(drafts[1]);
     expect(withReplyPlansOf(drafts, undefined)).toBe(drafts);
-  });
-
-  it('merges the run’s plan over its detail, and leaves another attempt’s or an unanswered read', () => {
-    const run = detail({ attemptId: 'A_F1', replyDrafts: [flowDraft({ draftId: 'D_1' })] });
-    const read = {
-      attemptId: 'A_F1',
-      threadRepliesBlocked: null,
-      probeFirst: true,
-      oneComment: { draftIds: ['D_1'], bodies: ['Replies…'] },
-      copyBodies: ['Replies…'],
-      replyBatches: [],
-      replyDrafts: [{ draftId: 'D_1', canGoInOneComment: true }],
-    };
-    expect(withRepliesPlanOf(run, read)).toMatchObject({
-      threadRepliesBlocked: null,
-      probeFirst: true,
-      oneComment: { draftIds: ['D_1'] },
-      copyBodies: ['Replies…'],
-      replyBatches: [],
-      replyDrafts: [{ draftId: 'D_1', canGoInOneComment: true }],
-    });
-    expect(withRepliesPlanOf(run, { ...read, attemptId: 'A_2' })).toBe(run);
-    expect(withRepliesPlanOf(run, undefined)).toBe(run);
-    const bare = withRepliesPlanOf(run, { attemptId: 'A_F1' });
-    expect(
-      ['threadRepliesBlocked', 'probeFirst', 'oneComment', 'copyBodies', 'replyBatches'].some((key) => key in bare),
-    ).toBe(false);
   });
 });
 
@@ -91,28 +63,6 @@ describe('a failed comment’s offer', () => {
     ['not_found', null, { tryAgain: false, grantFirst: false, copy: false }],
   ] as const)('%s, %s', (reason, retry, offer) => {
     expect(batchOfferOf(batch({ retry, lastError: { reason, note: '', at: 'x' } }))).toEqual(offer);
-  });
-});
-
-describe('the one-comment-first read', () => {
-  const attempt = {
-    attemptId: 'A_1',
-    replyDrafts: [{ draftId: 'D_1' }, { draftId: 'D_2' }],
-  } as unknown as Parameters<typeof withRepliesPlanOf>[0];
-
-  it("merges the run's flag and each reply's comment reason, and leaves them out for an older API", () => {
-    const read = {
-      attemptId: 'A_1',
-      oneCommentFirst: true,
-      replyDrafts: [{ draftId: 'D_1', commentReason: 'org_restricted' }],
-    };
-    expect(withRepliesPlanOf(attempt, read)).toMatchObject({
-      oneCommentFirst: true,
-      replyDrafts: [{ draftId: 'D_1', commentReason: 'org_restricted' }, { draftId: 'D_2' }],
-    });
-    const older = withRepliesPlanOf(attempt, { attemptId: 'A_1' });
-    expect('oneCommentFirst' in older).toBe(false);
-    expect(older.replyDrafts).toEqual(attempt.replyDrafts);
   });
 });
 

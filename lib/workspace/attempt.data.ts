@@ -2,59 +2,34 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import {
-  byAttemptId,
-  settled,
-  withCheckNotesOf,
-  withConventionsOf,
-  withFields,
-  withFollowUpFlow,
-  withMovesOf,
-} from './attempt-merge';
+import { groupOf, withGroupsOf } from './attempt-groups';
+import { byAttemptId, settled, withFields } from './attempt-merge';
 import type { ByAttemptRead, IssueAttemptRef } from './by-attempt';
 import type { ContributeAttempt, ContributeAttemptDetail, ContributeReplyWaiting } from './contribute.types';
 import { contributeErrorOf } from './errors';
-import { ContributeAttemptOwnAgentDocument, ContributeAttemptsOwnAgentDocument } from './graphql/agent.generated';
+import { ContributeAttemptsOwnAgentDocument } from './graphql/agent.generated';
 import {
-  ContributeAttemptBodyUpdateDocument,
   ContributeAttemptByIssueDocument,
-  ContributeAttemptCheckNotesDocument,
-  ContributeAttemptCheckStopDocument,
-  ContributeAttemptClaimStepsDocument,
-  ContributeAttemptConventionsDocument,
-  ContributeAttemptDcoDocument,
-  ContributeAttemptDecisionsDocument,
-  ContributeAttemptDisclosureDocument,
   ContributeAttemptDocument,
-  ContributeAttemptHoldDocument,
-  ContributeAttemptLearnDocument,
   ContributeAttemptRefDocument,
-  ContributeAttemptRepoRulesDocument,
-  ContributeAttemptRetryDocument,
-  ContributeAttemptReviewReasonDocument,
-  ContributeAttemptSubmitClockDocument,
+  ContributeAttemptRepliesDocument,
+  ContributeAttemptRunsDocument,
   ContributeAttemptsDocument,
   ContributeAttemptsLearnDocument,
   type ContributeAttemptsQuery,
-  ContributeAttemptTimelineDocument,
+  ContributeAttemptTermsDocument,
 } from './graphql/attempt.generated';
 import {
-  ContributeAttemptFollowUpFlowDocument,
-  ContributeAttemptFollowUpsDocument,
-  ContributeAttemptMovesDocument,
-  ContributeAttemptOneCommentFirstDocument,
-  ContributeAttemptRepliesPlanDocument,
   ContributeAttemptsFollowUpsDocument,
   ContributeAttemptsMovesDocument,
   ContributeRepliesWaitingDocument,
   ContributeRepliesWaitingPlanDocument,
 } from './graphql/follow-ups.generated';
 import { ContributePrNotesDocument, type ContributePrNotesFieldsFragment } from './graphql/maintainer.generated';
-import { ContributeAttemptProofDocument } from './graphql/proof.generated';
-import { withRepliesPlanOf, withReplyPlansOf } from './one-comment';
+import { withReplyPlansOf } from './one-comment';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
-import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { graphqlDirect, graphqlDirectPartial } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 import type { ContributeAttemptState } from '@/types/generated/graphql';
 
@@ -175,193 +150,22 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
 
   const options = { source: 'ssr' as const, githubLogin };
   const review = graphqlDirect(ContributeAttemptDocument, { id }, options);
-  // The follow-up fields are read beside the review, and left out when the API does not answer them.
-  const followUps = Promise.resolve(graphqlDirect(ContributeAttemptFollowUpsDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  const ownAgent = Promise.resolve(graphqlDirect(ContributeAttemptOwnAgentDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  const reviewReason = Promise.resolve(graphqlDirect(ContributeAttemptReviewReasonDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // A hold's source and the issue's first-timers label (autopilot limits); left out when not answered.
-  const hold = Promise.resolve(graphqlDirect(ContributeAttemptHoldDocument, { id }, options)).catch(() => undefined);
-  // The submission's step clock, for the stepper's durations; left out when the API does not answer it.
-  const clock = Promise.resolve(graphqlDirect(ContributeAttemptSubmitClockDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // The follow-up flow's fields (the threads, the checks in a word, the rounds); left out when not answered.
-  const flow = Promise.resolve(graphqlDirect(ContributeAttemptFollowUpFlowDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // Whether the repo requires a DCO sign-off; left out when not answered.
-  const dco = Promise.resolve(graphqlDirect(ContributeAttemptDcoDocument, { id }, options)).catch(() => undefined);
-  // The PR's footer and co-author as the API writes them; left out when not answered.
-  const disclosure = Promise.resolve(graphqlDirect(ContributeAttemptDisclosureDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // Whether the check ran out; left out when not answered.
-  const checkStop = Promise.resolve(graphqlDirect(ContributeAttemptCheckStopDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // Whether the stop can be tried again, and how, with the no-go's release; left out when not answered.
-  const retry = Promise.resolve(graphqlDirect(ContributeAttemptRetryDocument, { id }, options)).catch(() => undefined);
-  // The agent's go/no-go and its brief; left out when not answered.
-  const decisions = Promise.resolve(graphqlDirect(ContributeAttemptDecisionsDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // The repo's PR conventions, the open PR's fixes, and the agent's proposed title; left out when not answered.
-  const conventions = Promise.resolve(graphqlDirect(ContributeAttemptConventionsDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // A run that ended with its number and outcome, and when the last run ended; left out when not answered.
-  const moves = Promise.resolve(graphqlDirect(ContributeAttemptMovesDocument, { id }, options)).catch(() => undefined);
-  // A review bot's ask for proof and the user's own agent's proof; left out when not answered.
-  const proof = Promise.resolve(graphqlDirect(ContributeAttemptProofDocument, { id }, options)).catch(() => undefined);
-  // The repo's rules and the limits the attempt runs under there; left out when not answered.
-  const repoRules = Promise.resolve(graphqlDirect(ContributeAttemptRepoRulesDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // The claim's check, step by step; left out when not answered.
-  const claimSteps = Promise.resolve(graphqlDirect(ContributeAttemptClaimStepsDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // The failing checks that call nobody, and a run's verdicts on the failing checks; left out when not answered.
-  const checkNotes = Promise.resolve(graphqlDirect(ContributeAttemptCheckNotesDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // The run's replies plan (one comment, the org's refusal, the first reply in its thread); left out when not answered.
-  const repliesPlan = Promise.resolve(graphqlDirect(ContributeAttemptRepliesPlanDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // Whether the run's replies go straight to one comment, and why each went as a comment; left out when not answered.
-  const oneCommentFirst = Promise.resolve(
-    graphqlDirect(ContributeAttemptOneCommentFirstDocument, { id }, options),
-  ).catch(() => undefined);
-  // A follow-up run's new description for its pull request; left out when not answered.
-  const bodyUpdate = Promise.resolve(graphqlDirect(ContributeAttemptBodyUpdateDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // A first attempt's public timeline and its footer; left out when not answered.
-  const timelineRead = Promise.resolve(graphqlDirect(ContributeAttemptTimelineDocument, { id }, options)).catch(
-    () => undefined,
-  );
-  // A Learn attempt's mode and lesson state; left out when not answered.
-  const learn = Promise.resolve(graphqlDirect(ContributeAttemptLearnDocument, { id }, options)).catch(() => undefined);
+  // Read beside the review: a part that fails is left out, and the page stays.
+  const groups = Promise.allSettled([
+    graphqlDirectPartial(ContributeAttemptRepliesDocument, { id }, options),
+    graphqlDirectPartial(ContributeAttemptRunsDocument, { id }, options),
+    graphqlDirectPartial(ContributeAttemptTermsDocument, { id }, options),
+  ]);
   try {
     const { contributeAttempt: read } = await review;
     if (!read) return read;
-    const timed = (await clock)?.contributeAttempt;
-    const contributeAttempt =
-      timed?.attemptId === read.attemptId && read.submit && timed.submit?.step === read.submit.step
-        ? { ...read, submit: { ...read.submit, ...timed.submit } }
-        : read;
-    const extra = (await followUps)?.contributeAttempt;
-    const reason = (await reviewReason)?.contributeAttempt;
-    // Why autopilot left it for the review, and when it became ready (the ready cards' order and wait run from it).
-    const withFollowUps = withFields(
-      reason?.attemptId === contributeAttempt.attemptId ? withFields(contributeAttempt, reason) : contributeAttempt,
-      extra?.attemptId === contributeAttempt.attemptId ? extra : undefined,
+    const [replies, runs, terms] = await groups;
+    return withGroupsOf(
+      read,
+      readGroup('ContributeAttemptReplies', replies, read.attemptId),
+      readGroup('ContributeAttemptRuns', runs, read.attemptId),
+      readGroup('ContributeAttemptTerms', terms, read.attemptId),
     );
-    const flowRead = (await flow)?.contributeAttempt;
-    const withFlow = withRepliesPlanOf(
-      withRepliesPlanOf(
-        withFollowUpFlow(withFollowUps, flowRead?.attemptId === contributeAttempt.attemptId ? flowRead : undefined),
-        (await repliesPlan)?.contributeAttempt,
-      ),
-      (await oneCommentFirst)?.contributeAttempt,
-    );
-    const dcoRead = (await dco)?.contributeAttempt;
-    const withDco =
-      dcoRead?.attemptId === contributeAttempt.attemptId && typeof dcoRead.dcoRequired === 'boolean'
-        ? { ...withFlow, dcoRequired: dcoRead.dcoRequired }
-        : withFlow;
-    const disclosureRead = (await disclosure)?.contributeAttempt;
-    const withDisclosure =
-      disclosureRead?.attemptId === contributeAttempt.attemptId && typeof disclosureRead.prFooter === 'string'
-        ? { ...withDco, prFooter: disclosureRead.prFooter, prCoAuthored: disclosureRead.prCoAuthored ?? null }
-        : withDco;
-    const timelineOwn = (await timelineRead)?.contributeAttempt;
-    const withTimeline =
-      timelineOwn?.attemptId === contributeAttempt.attemptId
-        ? { ...withDisclosure, prFooterTimeline: timelineOwn.prFooterTimeline, timeline: timelineOwn.timeline }
-        : withDisclosure;
-    const stopRead = (await checkStop)?.contributeAttempt;
-    const withStop =
-      stopRead?.attemptId === contributeAttempt.attemptId && stopRead.checkLimit !== undefined
-        ? { ...withTimeline, checkLimit: stopRead.checkLimit ?? null }
-        : withTimeline;
-    const retryRead = (await retry)?.contributeAttempt;
-    const retryOwn = retryRead?.attemptId === contributeAttempt.attemptId ? retryRead : undefined;
-    const withRetry = retryOwn && retryOwn.retry !== undefined ? { ...withStop, retry: retryOwn.retry } : withStop;
-    const decisionsRead = (await decisions)?.contributeAttempt;
-    const release = retryOwn?.goNoGo?.release;
-    const withDecisions =
-      decisionsRead?.attemptId === contributeAttempt.attemptId && decisionsRead.goNoGo !== undefined
-        ? {
-            ...withRetry,
-            goNoGo:
-              decisionsRead.goNoGo && release !== undefined
-                ? { ...decisionsRead.goNoGo, release }
-                : decisionsRead.goNoGo,
-            brief: decisionsRead.brief ?? null,
-          }
-        : withRetry;
-    const conventionsRead = (await conventions)?.contributeAttempt;
-    const movesRead = (await moves)?.contributeAttempt;
-    const withConventions = withMovesOf(
-      withConventionsOf(
-        withDecisions,
-        conventionsRead?.attemptId === contributeAttempt.attemptId ? conventionsRead : undefined,
-      ),
-      movesRead?.attemptId === contributeAttempt.attemptId ? movesRead : undefined,
-    );
-    const proofRead = (await proof)?.contributeAttempt;
-    const withProofOnly =
-      proofRead?.attemptId === contributeAttempt.attemptId && proofRead.proof !== undefined
-        ? { ...withConventions, proof: proofRead.proof }
-        : withConventions;
-    const rulesRead = (await repoRules)?.contributeAttempt;
-    const withRules =
-      rulesRead?.attemptId === contributeAttempt.attemptId && rulesRead.repoRules !== undefined
-        ? { ...withProofOnly, repoRules: rulesRead.repoRules ?? null }
-        : withProofOnly;
-    const stepsRead = (await claimSteps)?.contributeAttempt;
-    const withSteps =
-      stepsRead?.attemptId === contributeAttempt.attemptId && Array.isArray(stepsRead.claimSteps)
-        ? { ...withRules, claimSteps: stepsRead.claimSteps }
-        : withRules;
-    const withNotes = withCheckNotesOf(withSteps, (await checkNotes)?.contributeAttempt);
-    const holdRead = (await hold)?.contributeAttempt;
-    const withProof =
-      holdRead?.attemptId === contributeAttempt.attemptId && holdRead.newcomersLabel !== undefined
-        ? {
-            ...withNotes,
-            reviewReasonSource: holdRead.reviewReasonSource ?? null,
-            newcomersLabel: holdRead.newcomersLabel ?? null,
-          }
-        : withNotes;
-    const learnRead = (await learn)?.contributeAttempt;
-    const withLearn =
-      learnRead?.attemptId === contributeAttempt.attemptId && (learnRead.mode === 'LEARN' || learnRead.mode === 'FIX')
-        ? {
-            ...withProof,
-            mode: learnRead.mode,
-            learnActiveAt: learnRead.learnActiveAt ?? null,
-            learnGatePassed: learnRead.learnGatePassed ?? null,
-          }
-        : withProof;
-    const bodyRead = (await bodyUpdate)?.contributeAttempt;
-    const withBody =
-      bodyRead?.attemptId === contributeAttempt.attemptId && bodyRead.prBodyUpdate !== undefined
-        ? { ...withLearn, prBodyUpdate: bodyRead.prBodyUpdate ?? null }
-        : withLearn;
-    const agent = (await ownAgent)?.contributeAttempt;
-    if (agent?.attemptId !== contributeAttempt.attemptId) return withBody;
-    const { result, ...fields } = agent;
-    const merged = withFields(withBody, fields);
-    return merged.result && result ? { ...merged, result: { ...merged.result, prTitle: result.prTitle } } : merged;
   } catch (failure) {
     const { error } = contributeErrorOf(failure);
     if (error === 'NOT_FOUND' || error === 'SIGNED_OUT' || error === 'INVALID') return null;
@@ -369,6 +173,18 @@ async function readAttempt(id: string): Promise<ContributeAttemptDetail | null |
     console.warn(`Attempt read failed for ${logTextOf(id, ADDRESS_LENGTH)}: ${readFaultOf(failure)}`);
     throw new ContributeUnavailableError();
   }
+}
+
+/** What a group answered for the attempt, with a log line for the group when it is lost, else for each field not read. */
+function readGroup<T extends { attemptId: string }>(
+  operation: string,
+  result: PromiseSettledResult<NonNullable<Parameters<typeof groupOf<T>>[0]>>,
+  attemptId: string,
+) {
+  const { attempt, unread } = groupOf(settled(result), attemptId);
+  if (!attempt) console.warn(`Attempt read lost: ${operation}`);
+  for (const field of unread) console.warn(`Attempt field not read: ${operation}.${field}`);
+  return attempt;
 }
 
 /**

@@ -160,24 +160,3 @@ query ContributeAttemptsOwnAgent($state: ContributeAttemptState, $first: Int) {
     openedBy
   }
 }
-
-query ContributeAttemptOwnAgent($id: ID!) {
-  contributeAttempt(id: $id) {
-    attemptId
-    runner
-    agent {
-      ...ContributeAgentFields
-    }
-    changesRequested {
-      note
-      at
-    }
-    leaseUntil
-    sendBacksLeft
-    openedBy
-    result {
-      # The title the user's own agent proposed.
-      prTitle
-    }
-  }
-}

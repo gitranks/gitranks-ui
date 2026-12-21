@@ -90,7 +90,8 @@ export async function PullRequestPageScreen({
     const run = await loadAttempt(runId).catch(() => undefined);
     if (run === undefined) return <Unavailable />;
     if (run === null) notFound();
-    if (run.kind !== 'FOLLOW_UP' || run.followUpOf?.attemptId !== first.attemptId) {
+    // Whose run it is may not have been read: the page stays, at no round (a move would come back here).
+    if (run.kind !== 'FOLLOW_UP' || (run.followUpOf !== undefined && run.followUpOf?.attemptId !== first.attemptId)) {
       redirect(withQuery(pullRequestByAttemptPath(runId), query));
     }
     openRound = run.round?.round ?? null;

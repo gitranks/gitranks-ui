@@ -1,4 +1,11 @@
-import { type FieldNode, Kind, type OperationDefinitionNode, type SelectionSetNode } from 'graphql';
+import {
+  type DocumentNode,
+  type FieldNode,
+  type FragmentDefinitionNode,
+  Kind,
+  type OperationDefinitionNode,
+  type SelectionSetNode,
+} from 'graphql';
 import { describe, expect, it } from 'vitest';
 
 import { interviewsHome, northwindPage, tallgrassPage } from './__fixtures__/companies';
@@ -24,7 +31,7 @@ import * as everyone from './public.documents';
 
 /*
  * Every Interviews document parses, and carries the operation name the API's contract gives it: the export's name
- * without "Document". The shared fields are written once, so a page asks for the same shape as the others. The
+ * without "Document". The shared fields are fragments, so a page asks for the same shape as the others. The
  * documents are cast to their types, so a field left out of a selection would still type-check: each document is
  * held against the fixtures of its type, and must ask for every field they hold.
  */
@@ -76,12 +83,22 @@ describe("Interviews' documents", () => {
   });
 });
 
-/** The fields a selection set asks for, by name. */
+/** The fragments every document carries, by name: one name is one definition. */
+const FRAGMENTS = new Map(
+  documents
+    .flatMap(([, document]) => (document as DocumentNode).definitions)
+    .filter((definition): definition is FragmentDefinitionNode => definition.kind === Kind.FRAGMENT_DEFINITION)
+    .map((definition) => [definition.name.value, definition]),
+);
+
+/** The fields a selection set asks for, its fragments' among them, by name. */
 const fieldsOf = (selection: SelectionSetNode | undefined): Map<string, FieldNode> =>
   new Map(
-    (selection?.selections ?? []).flatMap((node) =>
-      node.kind === Kind.FIELD ? [[node.name.value, node] as const] : [],
-    ),
+    (selection?.selections ?? []).flatMap((node): (readonly [string, FieldNode])[] => {
+      if (node.kind === Kind.FIELD) return [[node.name.value, node]];
+      if (node.kind === Kind.FRAGMENT_SPREAD) return [...fieldsOf(FRAGMENTS.get(node.name.value)?.selectionSet)];
+      return [];
+    }),
   );
 
 /** The fields of an answer, as `path.to.field`, that its selection does not ask for. */

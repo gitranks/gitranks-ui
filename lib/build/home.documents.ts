@@ -1,9 +1,5 @@
-import { BUILD_MINE, doc, PROJECT_CARD, WAITING_TEST } from './build.documents';
+import { doc } from './build.documents';
+import * as homeGql from './graphql/home.generated';
 import type { BuildHome } from './types';
 
-/* Build's home for a person with a build. The landing reads the projects (`projects.documents.ts`). */
-
-/** The builds in progress, the tests that wait and three projects to build next; null signed out. */
-export const BuildHomeDocument = doc<{ buildHome: BuildHome | null }>(
-  `query BuildHome { buildHome { builds { ${BUILD_MINE} } tests { ${WAITING_TEST} } next { ${PROJECT_CARD} } } }`,
-);
+export const BuildHomeDocument = doc<{ buildHome: BuildHome | null }>(homeGql.BuildHomeDocument);

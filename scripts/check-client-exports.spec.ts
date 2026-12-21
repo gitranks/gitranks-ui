@@ -44,6 +44,10 @@ describe('check-client-exports', () => {
       "export const ROWS = [1, 2];\nexport const label = 'a';\nexport const ids = ROWS.map((row) => row + 1);",
     ],
     ['a component under the default name', 'function RowError() {}\nexport { RowError as default };'],
+    [
+      'a constant that holds components and hooks',
+      'const Row = () => null;\nconst useRow = () => 1;\nexport const PARTS = { a: Row, b: [Row], useRow };',
+    ],
     ['what is not exported', 'function rowOf() {}\nexport const Row = () => rowOf();'],
   ])('leaves %s alone', (_, source) => {
     expect(flagged(source)).toEqual([]);
@@ -73,6 +77,11 @@ describe('check-client-exports', () => {
     it.each([
       ['a function that keeps nothing', 'export const rowOf = () => 1;', ['rowOf']],
       ['a function on state no hook reads', 'let other = 1;\nexport const next = () => ++other;', ['next']],
+      [
+        'a function on a constant set',
+        "const KINDS = new Set(['a']);\nexport const useKind = (k: string) => KINDS.has(k);\nexport const isKind = (k: string) => KINDS.has(k);",
+        ['isKind'],
+      ],
       ['a parameter named like the state', 'export const rowOf = (reads: string) => reads;', ['rowOf']],
       ['a property named like the state', 'export const rowOf = (a: { reads: string }) => a.reads;', ['rowOf']],
     ])('flags %s', (_, source, names) => {
@@ -89,6 +98,12 @@ describe('check-client-exports', () => {
     const lib = { 'lib/x/b.ts': 'export function rowOf() {}\nexport const SIZE = 1;' };
     expect(flagged("export { rowOf, SIZE } from '@/lib/x/b';", lib)).toEqual(['rowOf']);
     expect(flagged("export * from '@/lib/x/b';", lib)).toEqual(['rowOf']);
+  });
+
+  it('judges a default sent on by its name in its own file', () => {
+    const from = (source: string) => flagged("export { default } from '@/lib/x/b';", { 'lib/x/b.ts': source });
+    expect(from('export default function RowError() {}')).toEqual([]);
+    expect(from('export default function rowOf() {}')).toEqual(['rowOf']);
   });
 
   it("reads only 'use client' files", () => {

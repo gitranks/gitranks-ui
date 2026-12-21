@@ -20,9 +20,9 @@ A folder imports only from its own layer or a lower one.
 
 ## What a client file exports
 
-A `'use client'` file exports components and hooks. Any other function that a second file needs, a spec included, lives in `lib/<domain>` (or, when only one route uses it, in that route's own `utils/`), in a file without `'use client'`. A function only its own file uses is not exported.
+A `'use client'` file exports components and hooks; types and constants may stay beside them. Any other function that a second file needs, a spec included, lives in `lib/<domain>` (or, when only one route uses it, in that route's own `utils/`), in a file without `'use client'`. A function only its own file uses is not exported.
 
-One exception: a hook's own module, a `.ts` file that exports a hook, may also export the functions that read, fill or clear what the hook keeps for the page: a top-level `let`, `Map`, `Set` or `WeakMap` that both use. `node scripts/check-client-exports.mjs` checks all of this in `pnpm lint`.
+One exception: a hook's own module, a `.ts` file that exports a hook, may also export the functions that read, fill or clear what the hook keeps for the page: a top-level `let`, or a `Map`, `Set` or `WeakMap` created empty, that both use. `node scripts/check-client-exports.mjs` checks this in `pnpm lint`, `components/ui` aside.
 
 ## Error and loading boundaries
 

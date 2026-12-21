@@ -3,11 +3,14 @@
 // check reads every `'use client'` file and flags each exported function that is neither a component (a PascalCase
 // name) nor a hook (`useX`): one written there, one made by `fn.bind()` or by a call given a function
 // (`debounce(() => …)`), an object or a list that holds one, and one re-exported from another file (`export *` too).
-// Left alone: types, constants that hold no function, classes, and the result of any other call (`createStore()`),
-// whose kind only its types say. And one kind of function stays with its hook: in a hook's own module (a `.ts` file, so
-// one without markup, that exports a hook), a function that reads, fills or clears what the hook keeps for the page: a
-// top-level `let`, `Map`, `Set` or `WeakMap` that both of them use, themselves or through the file's own functions.
-// `components/ui` is stock shadcn and is not checked, nor are specs and fixtures.
+// Left alone: types, constants that hold no function or only components and hooks, classes, and the result of any other
+// call (`createStore()`, `debounce(save)`), whose kind only its types say. Not seen: a function read off an object
+// (`helpers.rowOf`), one a spread brings, a whole module exported under a name (`export * as rows`), and a `let` given
+// its function later. And one kind of function stays with its hook: in a hook's own module (a `.ts` file, so one without
+// markup, that exports a hook where it is written), a function that reads, fills or clears what the hook keeps for the
+// page: a top-level `let`, or a `Map`, `Set` or `WeakMap` created empty (one created full is a constant), that both of
+// them use, themselves or through the file's own functions.
+// `components/ui` is not checked, nor are design screens, scripts, types, specs and fixtures.
 //
 // `node scripts/check-client-exports.mjs [--list]`; `--list` prints the findings as Markdown and never fails.
 import { execFileSync } from 'node:child_process';
@@ -39,7 +42,7 @@ function holdsFunction(node, named) {
   const inner = (item) => holdsFunction(item, named);
   if (!value) return false;
   if (FUNCTIONS.has(value.type)) return true;
-  if (value.type === 'Identifier') return named(value.name);
+  if (value.type === 'Identifier') return !MAY_EXPORT.test(value.name) && named(value.name);
   if (value.type === 'ConditionalExpression') return inner(value.consequent) || inner(value.alternate);
   if (value.type === 'LogicalExpression') return inner(value.left) || inner(value.right);
   if (value.type === 'ObjectExpression') return value.properties.some((item) => item.type === 'Property' && inner(item.value));
@@ -114,7 +117,7 @@ function defaultNameOf(node) {
  * What a file exports at run time (not types), as `{ name, local, start }`: `local` is the name it has where it is
  * declared, by which `export { LearnError as default }` is judged.
  */
-export function exportsOf(file, ctx, seen = new Set()) {
+function exportsOf(file, ctx, seen = new Set()) {
   if (seen.has(file)) return [];
   seen.add(file);
   return ctx.programOf(file).body.flatMap((statement) => {
@@ -138,7 +141,11 @@ export function exportsOf(file, ctx, seen = new Set()) {
       .filter((item) => item.exportKind !== 'type')
       .map((item) => {
         const name = nameOf(item.exported);
-        return { name, local: name === 'default' ? nameOf(item.local) : name, start: item.start };
+        const local = name === 'default' ? nameOf(item.local) : name;
+        // `export { default } from './row'` is judged by the name the default has in its own file.
+        const target = local === 'default' && statement.source ? ctx.resolve(file, statement.source.value) : null;
+        const there = target ? exportsOf(target, ctx, seen).find((other) => other.name === 'default') : null;
+        return { name, local: there?.local ?? local, start: item.start };
       });
   });
 }
@@ -185,7 +192,7 @@ function sharesHookState(file, name, program) {
     for (const { id, init } of declaration.declarations) {
       if (id.type !== 'Identifier') continue;
       const value = unwrap(init);
-      if (declaration.kind === 'let' || (value?.type === 'NewExpression' && KEEPERS.has(value.callee.name))) state.add(id.name);
+      if (declaration.kind === 'let' || (value?.type === 'NewExpression' && KEEPERS.has(value.callee.name) && !value.arguments.length)) state.add(id.name);
       else add(id.name, init);
     }
   }
@@ -245,7 +252,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     for (const { file, line, name } of problems) {
       console.error(
-        `check-client-exports: ${file}:${line}: \`${name}\` is a function a 'use client' file exports, and no component or hook; move it to lib/<domain>, or drop \`export\` when only this file uses it`,
+        `check-client-exports: ${file}:${line}: \`${name}\` is a function a 'use client' file exports, and no component or hook; move it to lib/<domain> (or its only route's utils/), or drop \`export\` when only this file uses it`,
       );
     }
     console.log(`check-client-exports: ${count}`);

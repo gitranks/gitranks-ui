@@ -11,6 +11,11 @@ import { StepQuestion } from './step-question';
 import { StepStrip } from './step-strip';
 import { type WholeFile, WholeFileDrawn, WholeFilePanel } from './whole-file-panel';
 import { RichText } from '@/components/course-kit/blocks/rich-text';
+import type {
+  BuildProjectPageFieldsFragment,
+  BuildStepRefFieldsFragment,
+} from '@/lib/build/graphql/projects.generated';
+import type { BuildStepPageFieldsFragment } from '@/lib/build/graphql/step.generated';
 import { buildStepPath } from '@/lib/build/paths';
 import { addedLinesOf, type BuildStepCodes } from '@/lib/build/step-diff';
 import {
@@ -35,11 +40,11 @@ import {
   stripSquaresOf,
   stripStepsOf,
 } from '@/lib/build/step-page';
-import type { BuildLanguage, BuildProjectPage, BuildStepPage, BuildStepRef } from '@/lib/build/types';
 import { useBuildLanguage } from '@/lib/build/use-build-language';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { cn } from '@/lib/utils';
+import type { BuildLanguage } from '@/types/generated/graphql';
 
 /*
  * A step's page, one reading column, the same order for everyone: the title and the row with the sentence to say;
@@ -52,9 +57,9 @@ import { cn } from '@/lib/utils';
  */
 
 export type BuildStepViewProps = {
-  page: BuildStepPage;
+  page: BuildStepPageFieldsFragment;
   /** The step's project, for the strip's squares and the first step's lists; none when its read failed. */
-  project: BuildProjectPage | null;
+  project: BuildProjectPageFieldsFragment | null;
   codes: BuildStepCodes;
   questionCodes: readonly HighlightedCode[];
   /** The person's side, once read in the browser; none for a visitor, and until it is read. */
@@ -131,7 +136,7 @@ function AroundCard({
   cardRef,
 }: {
   project: string;
-  step: BuildStepRef;
+  step: BuildStepRefFieldsFragment;
   side: 'before' | 'after';
   cardRef?: Ref<HTMLAnchorElement>;
 }) {

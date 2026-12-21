@@ -20,7 +20,7 @@ import {
   doorsTestLeft,
   doorsTwo,
 } from '@/lib/build/__fixtures__/doors';
-import type { BuildDoors } from '@/lib/build/types';
+import type { BuildDoors } from '@/lib/build/build-mine';
 import { email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /*

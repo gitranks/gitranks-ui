@@ -7,6 +7,7 @@ import { ProjectCards } from '@/components/build/project-card';
 import { SayRow } from '@/components/build/say-row';
 import { StepSquares } from '@/components/build/step-squares';
 import { buttonVariants } from '@/components/ui/button';
+import type { BuildMine } from '@/lib/build/build-mine';
 import {
   type BuildHomeBox,
   type BuildHomeView,
@@ -25,7 +26,6 @@ import {
 } from '@/lib/build/paths';
 import { LANGUAGE_NAMES, numberWordsFirst } from '@/lib/build/project-card';
 import { FAILED_TEST_ACTION, FAILED_TEST_WORDS, goingWordsOf, goOnLabelOf, rightWordsOf } from '@/lib/build/test';
-import type { BuildMine } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

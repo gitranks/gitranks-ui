@@ -13,8 +13,8 @@ import {
 } from './__fixtures__/builds';
 import { jsonParserBuiltPlain, webServerBuiltMarked } from './__fixtures__/home';
 import { codingAgentCard, interpreterCard } from './__fixtures__/projects';
+import type { BuildHome } from './build-mine';
 import { BUILD_CARD_PROMO, type BuildCardSide, buildCardOf } from './home-card';
-import type { BuildHome } from './types';
 
 const home = (fields: Partial<BuildHome> = {}): BuildHome => ({ builds: [], tests: [], next: [], ...fields });
 const side = (fields: Partial<BuildCardSide> = {}): BuildCardSide => ({

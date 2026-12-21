@@ -4,7 +4,8 @@ const { signedFetch } = vi.hoisted(() => ({ signedFetch: vi.fn() }));
 vi.mock('server-only', () => ({}));
 vi.mock('../signed-fetch', () => ({ signedFetch }));
 
-const { BUILD_ATTEMPT_TIMEOUT_MS, BUILD_RETRIES, request } = await import('./request');
+const { ORIGINAL_USER_AGENT_HEADER } = await import('@/lib/app-consts');
+const { BUILD_ATTEMPT_TIMEOUT_MS, BUILD_RETRIES, request, requestPartial } = await import('./request');
 
 const answer = (status: number, body: unknown, statusText = '') =>
   signedFetch.mockResolvedValueOnce(
@@ -29,6 +30,51 @@ describe('request', () => {
     await expect(request('{ ok }')).rejects.toThrow(JSON.stringify(errors));
   });
 
+  it('throws the errors of a 200 that holds data too', async () => {
+    const errors = [
+      { message: 'down', path: ['b'] },
+      { message: 'gone', path: ['c'], extensions: { code: 'NOT_FOUND' } },
+    ];
+    answer(200, { data: { a: 1, b: null, c: null }, errors });
+    await expect(request('{ a b c }')).rejects.toThrow(new Error(JSON.stringify(errors)));
+  });
+
+  it.each([[[]], [{ message: 'odd' }], [true]])(
+    'throws errors that are no list of any, data or not: %j',
+    async (errors) => {
+      for (const read of [request, requestPartial]) {
+        for (const data of [{ ok: true }, null]) {
+          answer(200, { data, errors });
+          await expect(read('{ ok }')).rejects.toThrow(new Error(JSON.stringify(errors)));
+        }
+      }
+    },
+  );
+
+  it('sends the caller and its options', async () => {
+    answer(200, { data: { ok: true } });
+    const { signal } = new AbortController();
+    await request(
+      '{ ok }',
+      { id: 1 },
+      {
+        source: 'client',
+        githubLogin: 'octocat',
+        accountEmail: 'o@x.test',
+        originalUserAgent: 'UA',
+        revalidate: 60,
+        signal,
+      },
+    );
+    const [path, init, ...caller] = signedFetch.mock.calls[0];
+    expect(path).toBe('/graphql');
+    expect(JSON.parse(init.body)).toEqual({ query: '{ ok }', variables: { id: 1 } });
+    expect(init).toMatchObject({ method: 'POST', next: { revalidate: 60 } });
+    expect(init.signal).toBe(signal);
+    expect(init.headers).toMatchObject({ [ORIGINAL_USER_AGENT_HEADER]: 'UA' });
+    expect(caller).toEqual(['client', 'octocat', 'o@x.test']);
+  });
+
   it('throws the GraphQL errors a 400 carries: an unknown field, a variable it cannot read', async () => {
     const unknown = [
       {
@@ -49,6 +95,31 @@ describe('request', () => {
     await expect(request('{ ok }')).rejects.toThrow('GraphQL error! 400: Bad Request');
     answer(502, { errors: [{ message: 'upstream' }] }, 'Bad Gateway');
     await expect(request('{ ok }')).rejects.toThrow('GraphQL error! 502: Bad Gateway');
+  });
+
+  describe('partial', () => {
+    it('answers the data and no errors of a 200', async () => {
+      answer(200, { data: { ok: true } });
+      expect(await requestPartial('{ ok }')).toEqual({ data: { ok: true }, errors: [], status: 200 });
+    });
+
+    it('answers the data together with the errors', async () => {
+      const errors = [{ message: 'down', path: ['b'], extensions: { code: 'SERVICE_UNAVAILABLE' } }];
+      answer(200, { data: { a: 1, b: null }, errors });
+      expect(await requestPartial('{ a b }')).toEqual({ data: { a: 1, b: null }, errors, status: 200 });
+    });
+
+    it('throws when no data came: errors alone, a refused query, a failed request', async () => {
+      const errors = [{ message: 'nope', extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } }];
+      for (const body of [{ data: null, errors }, { errors }]) {
+        answer(200, body);
+        await expect(requestPartial('{ ok }')).rejects.toThrow(JSON.stringify(errors));
+      }
+      answer(400, { errors }, 'Bad Request');
+      await expect(requestPartial('{ ok }')).rejects.toThrow(JSON.stringify(errors));
+      answer(502, 'gateway', 'Bad Gateway');
+      await expect(requestPartial('{ ok }')).rejects.toThrow('GraphQL error! 502: Bad Gateway');
+    });
   });
 
   describe('during the build', () => {

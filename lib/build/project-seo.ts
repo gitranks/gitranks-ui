@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
+import type { BuildSharedRowFieldsFragment } from './graphql/doors.generated';
+import type { BuildProjectPageFieldsFragment } from './graphql/projects.generated';
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
 import { buildProjectMarkdownPath, buildProjectPath, buildStepPath } from './paths';
 import { buildShareUrlOf } from './project-share';
-import { type BuildSharedRow, personCardUrlOf, personPreviewOf, projectCardUrlOf, stepCardUrlOf } from './share-card';
+import { personCardUrlOf, personPreviewOf, projectCardUrlOf, stepCardUrlOf } from './share-card';
 import { stepDescriptionOf } from './step-page';
-import type { BuildProjectPage, BuildStepPage } from './types';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
@@ -25,7 +27,7 @@ export function withBuildPreview(metadata: Metadata, { picture, alt, title, desc
 
 /** What a project's metadata reads. */
 type MetadataProject = Pick<
-  BuildProjectPage,
+  BuildProjectPageFieldsFragment,
   'slug' | 'name' | 'line' | 'thing' | 'baseSteps' | 'minutes' | 'languages'
 >;
 
@@ -38,7 +40,7 @@ type MetadataProject = Pick<
  */
 export function buildProjectMetadata(
   project: MetadataProject,
-  person: { login: string; row: BuildSharedRow } | null = null,
+  person: { login: string; row: BuildSharedRowFieldsFragment } | null = null,
 ): Metadata {
   const metadata = pageMetadata({
     title: project.name,
@@ -67,7 +69,7 @@ export function buildProjectMetadata(
 }
 
 /** A step's page: its name and its project's, the first paragraph of what it does, its address and its picture. */
-export function buildStepMetadata(page: BuildStepPage): Metadata {
+export function buildStepMetadata(page: BuildStepPageFieldsFragment): Metadata {
   const title = `${page.step.title} · ${page.project.name}`;
   return withBuildPreview(
     pageMetadata({

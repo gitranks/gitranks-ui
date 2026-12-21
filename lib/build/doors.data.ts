@@ -2,10 +2,11 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { BuildCourseProjectsDocument, BuildLessonCourseDocument } from './doors.documents';
+import type { BuildDoors } from './build-mine';
+import { BuildCourseProjectsDocument, BuildLessonCourseDocument } from './graphql/doors.generated';
+import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
 import { BUILD_PROJECTS_TAG, isBuildSlug } from './paths';
 import { loadBuildProjectsMine } from './projects.data';
-import type { BuildDoors, BuildProjectCard } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -18,10 +19,10 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * The projects that name a course, in our order: [] when none does, null when the read failed. Hours when there are
  * some; minutes for none or a failure.
  */
-export async function loadBuildCourseProjects(course: string): Promise<BuildProjectCard[] | null> {
+export async function loadBuildCourseProjects(course: string): Promise<BuildProjectCardFieldsFragment[] | null> {
   'use cache';
   cacheTag(BUILD_PROJECTS_TAG);
-  let projects: BuildProjectCard[] | null = null;
+  let projects: BuildProjectCardFieldsFragment[] | null = null;
   try {
     const { buildCourseProjects } = await graphqlDirect(BuildCourseProjectsDocument, { course }, { source: 'ssr' });
     projects = Array.isArray(buildCourseProjects) ? buildCourseProjects : null;

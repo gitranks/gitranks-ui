@@ -20,9 +20,18 @@ const { answerBuildTest, buildTestOf, loadBuildTest, startBuildTest } = await im
 const { buildProjectsFew } = await import('./__fixtures__/projects');
 const { mcpServerProject } = await import('./__fixtures__/project');
 const { listTheToolsStep } = await import('./__fixtures__/step');
-const { barTwoTests, homeBuilder, mineFull, projectMineTwo, startFresh, stepMineTwo } = await import(
-  './__fixtures__/builds'
-);
+const {
+  apiMineOf,
+  barTwoTests,
+  buildBuilt,
+  buildInProgress,
+  homeBuilder,
+  mineFull,
+  projectMineTwo,
+  startFresh,
+  startStarted,
+  stepMineTwo,
+} = await import('./__fixtures__/builds');
 const { endTestOpen, testRun } = await import('./__fixtures__/test');
 
 const apiError = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));
@@ -129,6 +138,32 @@ describe("the person's own reads, never kept and never throwing", () => {
     graphqlDirect.mockRejectedValueOnce(unknownField);
     expect(await read()).toBeNull();
     expect(cacheLife).not.toHaveBeenCalled();
+  });
+
+  describe('a build, answered with the fields of every kind of state', () => {
+    const api = apiMineOf(buildBuilt);
+    const unread = { ...api, state: { ...api.state, score: null } };
+    const answers = [apiMineOf(buildInProgress), unread, api];
+    const read = [buildInProgress, buildBuilt];
+
+    it("reads each with its own kind's fields, and leaves out of a list one that came without them", async () => {
+      graphqlDirect.mockResolvedValueOnce({ buildHome: { ...homeBuilder, builds: answers } });
+      expect(await loadBuildHome('octocat')).toEqual({ ...homeBuilder, builds: read });
+      graphqlDirect.mockResolvedValueOnce({ buildProjectsMine: answers });
+      expect(await loadBuildProjectsMine('octocat')).toEqual(read);
+      graphqlDirect.mockResolvedValueOnce({ buildProjectMine: { ...projectMineTwo, builds: answers } });
+      expect(await loadBuildProjectMine('mcp-server', 'octocat')).toEqual({ ...projectMineTwo, builds: read });
+      graphqlDirect.mockResolvedValueOnce({ buildMine: { tests: [], inProgress: answers, built: answers } });
+      expect(await loadBuildMine('octocat')).toEqual({ tests: [], inProgress: read, built: read });
+    });
+
+    it('gives the start flow its build, and no state at all for one it cannot read', async () => {
+      const started = startStarted.build as NonNullable<typeof startStarted.build>;
+      graphqlDirect.mockResolvedValueOnce({ buildStart: { agentConnected: true, build: apiMineOf(started) } });
+      expect(await loadBuildStart('octocat', 'mcp-server')).toEqual(startStarted);
+      graphqlDirect.mockResolvedValueOnce({ buildStart: { agentConnected: true, build: unread } });
+      expect(await loadBuildStart('octocat', 'mcp-server')).toBeNull();
+    });
   });
 
   it('asks nothing for slugs no project or step can have', async () => {

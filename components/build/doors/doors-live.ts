@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { readBuildKeyWithin } from '@/components/build/build-viewer';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildDoors } from '@/lib/build/build-mine';
 import { buildDoorsMinePath } from '@/lib/build/paths';
-import type { BuildDoors } from '@/lib/build/types';
 
 /*
  * The doors into Build are drawn only for a signed-in person, once their browser read them: a cached page of Learn's or

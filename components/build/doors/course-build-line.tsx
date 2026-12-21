@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 
 import { useBuildDoors } from './doors-live';
+import type { BuildDoors } from '@/lib/build/build-mine';
 import { courseLineOf, placeWordsOf } from '@/lib/build/doors';
-import type { BuildDoors } from '@/lib/build/types';
 
 const LINK = 'font-medium text-link hover:underline';
 

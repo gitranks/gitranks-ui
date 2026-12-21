@@ -2,15 +2,17 @@ import 'server-only';
 
 import { type BuildActionResult, buildErrorOf, invalidBuildAction } from './build-action';
 import { isBuildId } from './build-ids';
-import { BuildMineDocument, RemoveBuildDocument } from './mine.documents';
-import type { BuildMineList } from './types';
+import { type BuildMineList, buildMinesOf } from './build-mine';
+import { BuildMineDocument, RemoveBuildDocument } from './graphql/home.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** My builds for the signed-in person: null on any failure. Never kept. */
 export async function loadBuildMine(githubLogin: string): Promise<BuildMineList | null> {
   try {
     const { buildMine } = await graphqlDirect(BuildMineDocument, {}, { source: 'ssr', githubLogin });
-    return buildMine ?? null;
+    if (!buildMine) return null;
+    const { inProgress, built } = buildMine;
+    return { ...buildMine, inProgress: buildMinesOf(inProgress), built: buildMinesOf(built) };
   } catch {
     return null;
   }

@@ -8,7 +8,7 @@ const { listTheToolsStep } = await import('@/lib/build/__fixtures__/step');
 const { BUILD_HOME_CARD_URL, personCardUrlOf, projectCardUrlOf, stepCardUrlOf } = await import(
   '@/lib/build/share-card'
 );
-type Row = import('@/lib/build/share-card').BuildSharedRow;
+type Row = import('@/lib/build/graphql/doors.generated').BuildSharedRowFieldsFragment;
 
 /** A PNG's width and height, from its header. */
 const sizeOf = (png: Uint8Array) => {

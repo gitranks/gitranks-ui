@@ -18,6 +18,12 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 - `DateTime` is `string`. A `JSON` field is `unknown`: it gets one parser, `lib/<domain>/<name>.parse.ts`, built on `lib/parse/unknown.ts`. The parser's return type is the one hand-written type for API data allowed.
 - Types a `lib` function computes for a component (view models such as `UnsungHero`) are not API types and stay hand-written.
 
+## Reading
+
+- `graphqlDirect(XDocument, variables, options)` answers the data and throws on any error in the answer. Use it unless a part of the read may fail alone.
+- `graphqlDirectPartial` answers `{ data, errors }`. Only a field the schema lets be null can fail alone: a failed non-null field nulls its nearest parent that may be null, and a failed root field that is non-null loses the whole answer, which is thrown. Do not join such a root field with others.
+- A null at an error's `path`, or at a start of it (`hero` for `hero.name`), is "not read", not "none": the caller tells the two apart. A cached read (`'use cache'`) that came with errors is not kept for its full lifetime.
+
 ## Commands
 
 | Command | Does |
@@ -44,7 +50,7 @@ The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-he
    - A field the schema allows to be null is typed `field?: T | null`. Handle the null; never cast it away and never keep the hand type to hide it.
    - A hand type that says `string` where the schema has an enum: use the enum, in the other hand types that feed the same function too. Import it as a type in a module the browser loads: `types/generated/graphql` holds documents too, and its value import brings them into the page's files.
    - A hand type more than one unconverted file uses becomes an alias of a generated type (`export type ApiHeroUsageFacts = Partial<HeroUsageFactsFragment>`) until they convert.
-   - A union by `kind` written by hand where the schema has one flat type with nullable fields (`BuildState`, `BuildGold` in `lib/build/types.ts`) is not an API type: keep it as a view model, and write the `lib` function that builds it from the generated type, with a case for a `kind` whose fields came back null.
+   - A union by `kind` written by hand where the schema has one flat type with nullable fields (`BuildState`, `BuildGold`) is not an API type: keep it as a view model, and write the `lib` function that builds it from the generated type, with a case for a `kind` whose fields came back null (`lib/build/build-mine.ts`, `lib/interviews/plan-page.ts`).
    - `Record<string, never>` variables: call `graphqlDirect(XDocument)` with none.
 7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A fixture that no longer fits held a shape the API does not answer: fix the fixture.
 8. Delete the `*.documents.ts` file (or the document in a `*.data.ts`) and the API types file, and remove their entries from `scripts/graphql-documents-ratchet.json`. A file on the knip or line list leaves it in the same PR when it no longer applies.

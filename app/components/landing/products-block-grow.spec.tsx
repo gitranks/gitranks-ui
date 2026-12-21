@@ -11,7 +11,7 @@ import {
   webServerGoldTest,
 } from '@/lib/build/__fixtures__/builds';
 import { sideNothingWaits } from '@/lib/build/__fixtures__/home';
-import type { BuildHome, BuildMine } from '@/lib/build/types';
+import type { BuildHome, BuildMine } from '@/lib/build/build-mine';
 
 const session = vi.hoisted(() => ({
   current: { data: null, status: 'unauthenticated' } as { data: unknown; status: string },

@@ -7,9 +7,10 @@ import { type BuildStartProject, BuildStartScreen } from './build-start-screen';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { TimeZoneNote } from '@/components/workspace/time-zone-note';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { BuildStart } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildStartMinePath } from '@/lib/build/paths';
 import { BUILD_AGENT_VARIANT, buildStartStageOf, mergeBuildStart } from '@/lib/build/start';
-import type { BuildProjectCard, BuildStart } from '@/lib/build/types';
 import { AGENT_POLL_MS } from '@/lib/workspace/agent-connect';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 
@@ -18,9 +19,9 @@ export type BuildStartLiveProps = {
   /** The state the server read; null signed out, and when it could not be read. */
   start: BuildStart | null;
   /** The live project the address names (`?project=`); none when it names none. */
-  project: BuildProjectCard | null;
+  project: BuildProjectCardFieldsFragment | null;
   /** Every live project, for the list to pick from. */
-  projects: BuildProjectCard[];
+  projects: BuildProjectCardFieldsFragment[];
   /** When the server drew the page: a sign-in after it is an agent calling, for "Connect another agent". */
   openedAt: string;
 };
@@ -37,7 +38,7 @@ export function BuildStartLive({ signedIn, start: initial, project, projects, op
   const [client, setClient] = useState<McpClient | null>(null);
   const [connectedHere, setConnectedHere] = useState(false);
   const [another, setAnother] = useState(false);
-  const [picked, setPicked] = useState<BuildProjectCard | null>(null);
+  const [picked, setPicked] = useState<BuildProjectCardFieldsFragment | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   // A read answered nothing (signed out since, or a failure): the page stops asking and says so.
   const [lost, setLost] = useState(false);

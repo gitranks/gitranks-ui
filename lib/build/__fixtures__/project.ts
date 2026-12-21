@@ -1,4 +1,8 @@
-import type { BuildPart, BuildProjectPage, BuildStepRef } from '../types';
+import type {
+  BuildPartFieldsFragment,
+  BuildProjectPageFieldsFragment,
+  BuildStepRefFieldsFragment,
+} from '../graphql/projects.generated';
 import { codingAgentCard, interpreterCard, mcpServerCard } from './projects';
 
 /*
@@ -6,11 +10,11 @@ import { codingAgentCard, interpreterCard, mcpServerCard } from './projects';
  * The step titles are the boards'; the slugs are what the content will use (`list-the-tools` is the spec's).
  */
 
-const refs = (steps: [slug: string, title: string][]): BuildStepRef[] =>
+const refs = (steps: [slug: string, title: string][]): BuildStepRefFieldsFragment[] =>
   steps.map(([slug, title], index) => ({ slug, title, number: index + 1 }));
 
 /** The base, in order. */
-export const mcpServerBase: BuildStepRef[] = refs([
+export const mcpServerBase: BuildStepRefFieldsFragment[] = refs([
   ['what-you-will-build', 'What you will build'],
   ['read-one-message', 'Read one message'],
   ['a-prompt-to-talk-to-your-server', 'A prompt to talk to your server'],
@@ -30,14 +34,14 @@ export const mcpServerBase: BuildStepRef[] = refs([
 ]);
 
 /** A base step by its number, 1 to 16. */
-export const mcpServerStep = (number: number): BuildStepRef => {
+export const mcpServerStep = (number: number): BuildStepRefFieldsFragment => {
   const step = mcpServerBase[number - 1];
   if (!step) throw new Error(`The first project has no base step ${number}`);
   return step;
 };
 
 /** The optional part: the same server on the official SDK. Its steps count from 1. */
-export const mcpServerSdkPart: BuildPart = {
+export const mcpServerSdkPart: BuildPartFieldsFragment = {
   slug: 'official-sdk',
   name: 'The same server on the official SDK',
   line: 'See what the SDK does for you, now that you know what is under it.',
@@ -52,7 +56,7 @@ export const mcpServerSdkPart: BuildPart = {
 };
 
 /** The first project's page, the same for everyone. */
-export const mcpServerProject: BuildProjectPage = {
+export const mcpServerProject: BuildProjectPageFieldsFragment = {
   ...mcpServerCard,
   about: [
     'A server your own agent starts and uses, with two tools you wrote.',
@@ -88,7 +92,7 @@ export const mcpServerProject: BuildProjectPage = {
 };
 
 /** A small project: no optional part, no course, one next project. */
-export const smallProject: BuildProjectPage = {
+export const smallProject: BuildProjectPageFieldsFragment = {
   ...mcpServerProject,
   parts: 0,
   partsFull: [],

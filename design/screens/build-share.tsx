@@ -4,9 +4,10 @@ import type { Screen } from '../registry';
 import { BuildShareCard } from '@/components/build/share/build-cards';
 import { mcpServerProject } from '@/lib/build/__fixtures__/project';
 import { listTheToolsStep } from '@/lib/build/__fixtures__/step';
+import type { BuildSharedRowFieldsFragment } from '@/lib/build/graphql/doors.generated';
 import { buildProjectMetadata, buildStepMetadata } from '@/lib/build/project-seo';
 import { BUILD_HOME_METADATA } from '@/lib/build/seo';
-import { type BuildSharedRow, HOME_CARD, personCardOf, projectCardOf, stepCardOf } from '@/lib/build/share-card';
+import { HOME_CARD, personCardOf, projectCardOf, stepCardOf } from '@/lib/build/share-card';
 
 /*
  * Build's share pictures, as a posted link shows each: a project a person built, a project, a step and Build's home.
@@ -14,7 +15,7 @@ import { type BuildSharedRow, HOME_CARD, personCardOf, projectCardOf, stepCardOf
  */
 
 /** octocat's build of the first project, as their public Skills page lists it, repeated after a week. */
-const SHARED: BuildSharedRow = {
+const SHARED: BuildSharedRowFieldsFragment = {
   project: 'mcp-server',
   thing: 'an MCP server',
   languages: ['typescript'],

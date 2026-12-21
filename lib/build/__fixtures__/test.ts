@@ -1,4 +1,10 @@
-import type { BuildStepRef, BuildTest, BuildTestItem, BuildTestResult, BuildTestRun } from '../types';
+import type { BuildStepRefFieldsFragment } from '../graphql/projects.generated';
+import type {
+  BuildTestFieldsFragment,
+  BuildTestItemFieldsFragment,
+  BuildTestResultFieldsFragment,
+  BuildTestRunFieldsFragment,
+} from '../graphql/test.generated';
 import { mcpServerStep } from './project';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
@@ -170,11 +176,11 @@ export const testQuestionsKeyed: LearnQuestion[] = KEYED.map((keyed) => question
 
 const rightPick = (keyed: Keyed) => keyed.options.findIndex((option) => option.right);
 const wrongPick = (keyed: Keyed) => keyed.options.findIndex((option) => !option.right);
-const stepOf = (keyed: Keyed): BuildStepRef => mcpServerStep(keyed.step);
+const stepOf = (keyed: Keyed): BuildStepRefFieldsFragment => mcpServerStep(keyed.step);
 
 /** A result: each question picked right, except those named wrong (a wrong option) or unknown (null). */
-const resultOf = (run: string, wrong: number[], unknown: number[] = []): BuildTestResult => {
-  const items: BuildTestItem[] = KEYED.map((keyed, index) => ({
+const resultOf = (run: string, wrong: number[], unknown: number[] = []): BuildTestResultFieldsFragment => {
+  const items: BuildTestItemFieldsFragment[] = KEYED.map((keyed, index) => ({
     question: testQuestionsKeyed[index],
     pick: unknown.includes(index + 1) ? null : wrong.includes(index + 1) ? wrongPick(keyed) : rightPick(keyed),
     step: stepOf(keyed),
@@ -184,16 +190,16 @@ const resultOf = (run: string, wrong: number[], unknown: number[] = []): BuildTe
 };
 
 /** A run in progress, three questions answered. */
-export const testRun: BuildTestRun = { run: 'r-mcp-ts-1', questions: testQuestionsKeyless, answered: 3 };
+export const testRun: BuildTestRunFieldsFragment = { run: 'r-mcp-ts-1', questions: testQuestionsKeyless, answered: 3 };
 
 /** A run not answered yet. */
-export const testRunFresh: BuildTestRun = { ...testRun, run: 'r-mcp-ts-2', answered: 0 };
+export const testRunFresh: BuildTestRunFieldsFragment = { ...testRun, run: 'r-mcp-ts-2', answered: 0 };
 
 /** Passed: 9 of 10, only question 2 wrong. */
-export const passedResult: BuildTestResult = resultOf('r-mcp-ts-1', [2]);
+export const passedResult: BuildTestResultFieldsFragment = resultOf('r-mcp-ts-1', [2]);
 
 /** Failed: 6 of 10, questions 2, 5 and 9 wrong and question 8 "I don't know". */
-export const failedResult: BuildTestResult = resultOf('r-mcp-ts-0', [2, 5, 9], [8]);
+export const failedResult: BuildTestResultFieldsFragment = resultOf('r-mcp-ts-0', [2, 5, 9], [8]);
 
 const TEST_BASE = {
   kind: 'end',
@@ -203,13 +209,25 @@ const TEST_BASE = {
 } as const;
 
 /** The end test before a first try. */
-export const endTestReady: BuildTest = { ...TEST_BASE, open: null, last: null, canStart: true, nextTryAt: null };
+export const endTestReady: BuildTestFieldsFragment = {
+  ...TEST_BASE,
+  open: null,
+  last: null,
+  canStart: true,
+  nextTryAt: null,
+};
 
 /** The end test with a run in progress. */
-export const endTestOpen: BuildTest = { ...TEST_BASE, open: testRun, last: null, canStart: false, nextTryAt: null };
+export const endTestOpen: BuildTestFieldsFragment = {
+  ...TEST_BASE,
+  open: testRun,
+  last: null,
+  canStart: false,
+  nextTryAt: null,
+};
 
 /** The end test after a failed try: the end test has no wait, so it can be started again at once. */
-export const endTestFailed: BuildTest = {
+export const endTestFailed: BuildTestFieldsFragment = {
   ...TEST_BASE,
   open: null,
   last: failedResult,
@@ -218,7 +236,7 @@ export const endTestFailed: BuildTest = {
 };
 
 /** The end test passed. */
-export const endTestPassed: BuildTest = {
+export const endTestPassed: BuildTestFieldsFragment = {
   ...TEST_BASE,
   open: null,
   last: passedResult,
@@ -227,7 +245,7 @@ export const endTestPassed: BuildTest = {
 };
 
 /** The gold test, open, before a try: 8 right answers pass. */
-export const goldTestReady: BuildTest = {
+export const goldTestReady: BuildTestFieldsFragment = {
   ...TEST_BASE,
   kind: 'gold',
   need: 8,

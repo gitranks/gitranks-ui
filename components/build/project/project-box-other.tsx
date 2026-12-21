@@ -1,9 +1,10 @@
 import { Quiet, TextLink } from './project-box-parts';
 import { ProjectSay } from './project-say';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import { buildTestPath } from '@/lib/build/paths';
 import { otherBuildLineOf } from '@/lib/build/project';
-import type { BuildMine, BuildProjectPage } from '@/lib/build/types';
 
 /**
  * The person's other build of the project, last in the box: where it stands, with a way to its test when one waits,
@@ -15,7 +16,7 @@ export function OtherBuild({
   other,
   zone,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   other: BuildMine;
   zone?: string;

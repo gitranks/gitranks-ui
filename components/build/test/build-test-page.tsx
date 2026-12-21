@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { BuildTestLive } from './build-test-live';
+import { isBuildLanguage } from '@/lib/build/kinds';
 import { loadBuildProject } from '@/lib/build/project.data';
 import { TEST_NAMES } from '@/lib/build/test';
-import { type BuildLanguage, type BuildTestKind, isBuildLanguage } from '@/lib/build/types';
+import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /*
  * The two tests' pages, `/build/<project>/test` and `/build/<project>/test/gold`: only the person's own, so they hold

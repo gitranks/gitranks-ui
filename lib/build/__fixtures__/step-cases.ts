@@ -1,7 +1,9 @@
-import type { BuildFileStatus, BuildLanguage, BuildStepLanguage, BuildStepPage, BuildStepRef } from '../types';
+import type { BuildStepRefFieldsFragment } from '../graphql/projects.generated';
+import type { BuildStepLanguageFieldsFragment, BuildStepPageFieldsFragment } from '../graphql/step.generated';
 import { mcpServerSdkPart, mcpServerStep } from './project';
 import { listTheToolsQuestion, listTheToolsStep } from './step';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import type { BuildChangeStatus, BuildLanguage } from '@/types/generated/graphql';
 
 /*
  * More steps of the first project, for every case a step's page draws: a big one with five changed files, a small one
@@ -85,8 +87,8 @@ function sideOf(
   changes: Change[],
   kept: { path: string; text: string }[],
   note: string | null = null,
-): BuildStepLanguage {
-  const statusOf = (change: Change): BuildFileStatus =>
+): BuildStepLanguageFieldsFragment {
+  const statusOf = (change: Change): BuildChangeStatus =>
     change.before === null ? 'added' : change.after === null ? 'removed' : 'changed';
   return {
     language,
@@ -402,10 +404,10 @@ const bigQuestion: LearnQuestion = {
   },
 };
 
-const step = (number: number): BuildStepRef => mcpServerStep(number);
+const step = (number: number): BuildStepRefFieldsFragment => mcpServerStep(number);
 
 /** "Give each tool its own file": the biggest step of the base, five files in TypeScript. */
-export const bigStep: BuildStepPage = {
+export const bigStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: step(11),
   say: [
@@ -450,7 +452,7 @@ export const bigStep: BuildStepPage = {
 };
 
 /** "Logs go to stderr, never stdout": a three-line diff, and one thing to try. */
-export const smallStep: BuildStepPage = {
+export const smallStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: step(12),
   say: [
@@ -480,7 +482,7 @@ export const smallStep: BuildStepPage = {
 };
 
 /** The first step: what you will build. It brings in no code, and has nothing to try yet. */
-export const firstStepNoCode: BuildStepPage = {
+export const firstStepNoCode: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: step(1),
   say: [
@@ -513,7 +515,7 @@ const STOP_SERVER_TS = SERVER_TS_11.replace(
 );
 
 /** "Stop cleanly": a step that removes a file, and changes another. */
-export const removedFileStep: BuildStepPage = {
+export const removedFileStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: step(14),
   say: 'When your agent closes, it closes the server too. This step lets the server stop at once and quietly, and removes `log.ts`, which nothing uses any more.',
@@ -554,7 +556,7 @@ test("answers ${method}", async () => {
 ).join('')}`;
 
 /** "A test for every message": one long new file of tests. */
-export const longDiffStep: BuildStepPage = {
+export const longDiffStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: step(15),
   say: 'Every message your server knows gets a test, so a change that breaks one shows at once.',
@@ -575,14 +577,14 @@ export const longDiffStep: BuildStepPage = {
   after: step(16),
 };
 
-const sdkStep = (number: number): BuildStepRef => {
+const sdkStep = (number: number): BuildStepRefFieldsFragment => {
   const found = mcpServerSdkPart.steps[number - 1];
   if (!found) throw new Error(`The optional part has no step ${number}`);
   return found;
 };
 
 /** Step 3 of the optional part, on the official SDK. */
-export const partStep: BuildStepPage = {
+export const partStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: sdkStep(3),
   of: mcpServerSdkPart.steps.length,
@@ -631,7 +633,7 @@ const outputQuestion: LearnQuestion = {
 };
 
 /** "List the tools" with a sketch, a note in each language, and a question that shows code. */
-export const sketchStep: BuildStepPage = {
+export const sketchStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   sketch: [
     'agent                         your server',

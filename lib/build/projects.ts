@@ -1,4 +1,5 @@
-import type { BuildProjectCard, BuildSubject } from './types';
+import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
+import type { BuildSubject } from '@/types/generated/graphql';
 
 /*
  * The list of projects: few projects are one grid; from nine on they are grouped by subject and the page gets a
@@ -19,16 +20,17 @@ export const SUBJECTS: { subject: BuildSubject; name: string }[] = [
 ];
 
 /** A group of the list: its subject's heading, and its projects in our order. */
-export type ProjectsGroup = { subject: BuildSubject; name: string; cards: BuildProjectCard[] };
+export type ProjectsGroup = { subject: BuildSubject; name: string; cards: BuildProjectCardFieldsFragment[] };
 
 /** Whether the list is long enough for groups and a search. */
-export const isGroupedList = (cards: readonly BuildProjectCard[]) => cards.length >= PROJECTS_GROUPED_FROM;
+export const isGroupedList = (cards: readonly BuildProjectCardFieldsFragment[]) =>
+  cards.length >= PROJECTS_GROUPED_FROM;
 
 /** The text a search looks in: a project's name and its line. */
-const searchTextOf = (card: BuildProjectCard) => `${card.name}\n${card.line}`.toLowerCase();
+const searchTextOf = (card: BuildProjectCardFieldsFragment) => `${card.name}\n${card.line}`.toLowerCase();
 
 /** Whether a project matches what was typed: every word of it, in the name or the line. */
-export function matchesSearch(card: BuildProjectCard, query: string): boolean {
+export function matchesSearch(card: BuildProjectCardFieldsFragment, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const text = searchTextOf(card);
   return words.every((word) => text.includes(word));
@@ -41,7 +43,7 @@ export type ProjectsSearch = { query: string; groups: ProjectsGroup[]; shown: nu
  * The grouped list for what was typed, trimmed: every project for nothing typed. A project of a subject the list has
  * no group for is not lost: it goes to the end, under the last subject's heading.
  */
-export function projectsSearchOf(cards: readonly BuildProjectCard[], typed: string): ProjectsSearch {
+export function projectsSearchOf(cards: readonly BuildProjectCardFieldsFragment[], typed: string): ProjectsSearch {
   const query = typed.trim();
   const found = query ? cards.filter((card) => matchesSearch(card, query)) : [...cards];
   const known = new Set(SUBJECTS.map((entry) => entry.subject));

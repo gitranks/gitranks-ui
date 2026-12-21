@@ -1,9 +1,11 @@
 import 'server-only';
 
 import { BuildShareCard } from './build-cards';
+import type { BuildSharedRowFieldsFragment } from '@/lib/build/graphql/doors.generated';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
+import type { BuildStepPageFieldsFragment } from '@/lib/build/graphql/step.generated';
 import {
   BUILD_HOME_CARD_URL,
-  type BuildSharedRow,
   buildProjectCardPath,
   buildStepCardPath,
   builtRowFor,
@@ -16,7 +18,6 @@ import {
   stepCardOf,
   stepCardVersionOf,
 } from '@/lib/build/share-card';
-import type { BuildProjectPage, BuildStepPage } from '@/lib/build/types';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 import { isGithubLogin } from '@/utils/profile-refresh';
 
@@ -74,7 +75,7 @@ async function versionedCard(
 }
 
 /** Reads a person's public Built rows: null when they have no public page, `failed` when it could not be read. */
-type BuiltOf = (login: string) => Promise<{ value: readonly BuildSharedRow[] | null; failed: boolean }>;
+type BuiltOf = (login: string) => Promise<{ value: readonly BuildSharedRowFieldsFragment[] | null; failed: boolean }>;
 
 /**
  * A project's picture, or with `?by=<login>` the picture of that person's build of it: drawn only when their public
@@ -83,11 +84,11 @@ type BuiltOf = (login: string) => Promise<{ value: readonly BuildSharedRow[] | n
 export async function projectCardResponse(
   search: string,
   by: string | null,
-  project: () => Promise<BuildProjectPage | null>,
+  project: () => Promise<BuildProjectPageFieldsFragment | null>,
   builtOf: BuiltOf,
   draw: Draw = drawSocialCard,
 ): Promise<Response> {
-  let page: BuildProjectPage | null;
+  let page: BuildProjectPageFieldsFragment | null;
   try {
     page = await project();
   } catch {
@@ -118,10 +119,10 @@ export async function projectCardResponse(
 /** A step's picture. */
 export async function stepCardResponse(
   search: string,
-  step: () => Promise<BuildStepPage | null>,
+  step: () => Promise<BuildStepPageFieldsFragment | null>,
   draw: Draw = drawSocialCard,
 ): Promise<Response> {
-  let page: BuildStepPage | null;
+  let page: BuildStepPageFieldsFragment | null;
   try {
     page = await step();
   } catch {

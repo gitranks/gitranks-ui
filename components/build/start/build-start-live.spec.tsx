@@ -41,7 +41,7 @@ const { BUILD_START_LATE_MS } = await import('@/lib/build/start');
 const { startConnected, startFresh, startProject, startProjects, startStarted } = await import(
   '@/lib/build/__fixtures__/start'
 );
-type BuildStart = import('@/lib/build/types').BuildStart;
+type BuildStart = import('@/lib/build/build-mine').BuildStart;
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

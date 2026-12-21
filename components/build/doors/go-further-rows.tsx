@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 
 import { type DoorMark, DoorMarkTile } from './door-marks';
 import { useBuildDoors } from './doors-live';
+import type { BuildDoors } from '@/lib/build/build-mine';
 import { type FurtherRow, furtherProjectRowOf, issuesLineOf, JOB_ROW, nextCourseLineOf } from '@/lib/build/doors';
-import type { BuildDoors } from '@/lib/build/types';
 
 /** What "Go further" has from the course's page: the next course and the open issues, each when there is one. */
 export type GoFurtherParts = {

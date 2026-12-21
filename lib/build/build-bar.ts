@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import type { BuildBarFieldsFragment } from './graphql/home.generated';
 import {
   BUILD_ABOUT_PATH,
   BUILD_HOME_PATH,
@@ -9,7 +10,6 @@ import {
   isBuildPath,
   RESERVED_PROJECT_SLUGS,
 } from './paths';
-import type { BuildBar } from './types';
 import { buildOpensPage } from '@/lib/workspace/settings-bar';
 
 /*
@@ -44,7 +44,7 @@ const testsOf = (tests: number | null | undefined): number | null =>
   typeof tests === 'number' && Number.isFinite(tests) && tests >= 1 ? Math.floor(tests) : null;
 
 /** The bar for the API's answer; a visitor's for none (signed out, or a failed read). */
-export function buildBarViewOf(read: BuildBar | null | undefined): BuildBarView {
+export function buildBarViewOf(read: BuildBarFieldsFragment | null | undefined): BuildBarView {
   if (!read) return VISITOR_BUILD_BAR;
   return {
     tabs: read.hasBuild ? ['home', 'projects', 'mine', 'settings'] : ['home', 'projects'],

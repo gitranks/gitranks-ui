@@ -4,8 +4,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 
 import { useBuildDoors } from './doors-live';
+import type { BuildDoors } from '@/lib/build/build-mine';
 import { issueBuildLineOf } from '@/lib/build/doors';
-import type { BuildDoors } from '@/lib/build/types';
 
 const LINK = 'font-medium text-foreground hover:underline';
 

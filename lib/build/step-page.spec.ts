@@ -15,6 +15,7 @@ import {
 import { mcpServerProject, mcpServerStep } from './__fixtures__/project';
 import { listTheToolsStep } from './__fixtures__/step';
 import { bigStep, partStep, smallStep } from './__fixtures__/step-cases';
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
 import {
   agentRowOf,
   buildFileUrlOf,
@@ -42,7 +43,6 @@ import {
   stripSquaresOf,
   stripStepsOf,
 } from './step-page';
-import type { BuildStepPage } from './types';
 import { shownLanguageOf } from './use-build-language';
 
 const step9 = { ...listTheToolsStep, step: mcpServerStep(9) };
@@ -242,7 +242,7 @@ describe("a step's words", () => {
   });
 
   it('knows the first step of the base, and describes a step from its first paragraph', () => {
-    const first: BuildStepPage = { ...listTheToolsStep, step: mcpServerStep(1) };
+    const first: BuildStepPageFieldsFragment = { ...listTheToolsStep, step: mcpServerStep(1) };
     expect(isFirstStep(first)).toBe(true);
     expect(isFirstStep(listTheToolsStep)).toBe(false);
     expect(isFirstStep({ ...partStep, step: { ...partStep.step, number: 1 } })).toBe(false);

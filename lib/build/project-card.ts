@@ -1,5 +1,7 @@
+import type { BuildMine } from './build-mine';
 import { durationWordsOf } from './duration';
-import type { BuildLanguage, BuildLevel, BuildMine, BuildProjectCard } from './types';
+import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
+import type { BuildLanguage } from '@/types/generated/graphql';
 
 /*
  * A project as a card says it, on Home and on Projects: its facts on the last line (level, steps, time), and for a
@@ -7,7 +9,7 @@ import type { BuildLanguage, BuildLevel, BuildMine, BuildProjectCard } from './t
  */
 
 /** A project's level, in words. */
-export const LEVEL_WORDS: Record<BuildLevel, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+export const LEVEL_WORDS: Record<number, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 
 /** A language's name. */
 export const LANGUAGE_NAMES: Record<BuildLanguage, string> = { typescript: 'TypeScript', python: 'Python' };
@@ -24,7 +26,7 @@ export const numberWordsFirst = (count: number): string => {
 };
 
 /** A card's last line: "Easy · 16 steps · about an hour and a half". A fact the API did not give is left out. */
-export function projectFactsOf(card: Pick<BuildProjectCard, 'level' | 'baseSteps' | 'minutes'>): string {
+export function projectFactsOf(card: Pick<BuildProjectCardFieldsFragment, 'level' | 'baseSteps' | 'minutes'>): string {
   const facts = [
     LEVEL_WORDS[card.level] ?? '',
     card.baseSteps > 0 ? `${card.baseSteps.toLocaleString('en-US')} ${card.baseSteps === 1 ? 'step' : 'steps'}` : '',

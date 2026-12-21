@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import {
   BUILD_HOME_PATH,
   BUILD_PROJECTS_PATH,
@@ -8,14 +9,13 @@ import {
   isBuildProjectSlug,
   isBuildStepSlug,
 } from '@/lib/build/paths';
-import type { BuildProjectPage } from '@/lib/build/types';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 
 /** A live project as the sitemap lists it: its slug, and its steps (the base's, then each part's) once its page was read. */
 export type BuildSitemapProject = {
   slug: string;
-  base: Pick<BuildProjectPage['base'][number], 'slug'>[] | null;
-  parts?: { steps: Pick<BuildProjectPage['base'][number], 'slug'>[] }[];
+  base: Pick<BuildProjectPageFieldsFragment['base'][number], 'slug'>[] | null;
+  parts?: { steps: Pick<BuildProjectPageFieldsFragment['base'][number], 'slug'>[] }[];
 };
 
 /**

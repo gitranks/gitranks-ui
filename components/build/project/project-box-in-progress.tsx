@@ -3,10 +3,11 @@ import type { ReactNode } from 'react';
 import { Box, movedAsideOf, Quiet, TextLink } from './project-box-parts';
 import { ProjectSay } from './project-say';
 import { ProjectSquares } from './project-squares';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import { buildStepPath } from '@/lib/build/paths';
 import { squaresOf, stepMarksOf } from '@/lib/build/project';
-import type { BuildMine, BuildProjectPage } from '@/lib/build/types';
 
 /** A build on a step of the base. */
 export function InProgressBox({
@@ -15,7 +16,7 @@ export function InProgressBox({
   zone,
   tail,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   zone?: string;
   tail: ReactNode;

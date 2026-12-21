@@ -1,5 +1,6 @@
+import type { BuildProjectMine } from '../build-mine';
+import type { BuildTestItemFieldsFragment, BuildTestResultFieldsFragment } from '../graphql/test.generated';
 import type { BuildTestResultShown, BuildTestRunShown, BuildTestShown } from '../test';
-import type { BuildProjectMine, BuildTestItem, BuildTestResult } from '../types';
 import { buildBuilt, buildGoldEarned, buildGoldOpen, buildInProgress, buildTestLeft } from './builds';
 import { mcpServerStep } from './project';
 import { testQuestionsKeyed, testQuestionsKeyless, testRun } from './test';
@@ -66,8 +67,13 @@ const wrongPick = (question: LearnQuestion) =>
 const STEPS = [12, 7, 4, 5, 9, 10, 2, 13, 14, 15];
 
 /** A result of ten: each picked right, except those named wrong (a wrong option) or unknown (null), from 1. */
-export function testResultOf(run: string, wrong: number[], unknown: number[] = [], need = 7): BuildTestResult {
-  const items: BuildTestItem[] = testQuestionsKeyed.map((question, index) => ({
+export function testResultOf(
+  run: string,
+  wrong: number[],
+  unknown: number[] = [],
+  need = 7,
+): BuildTestResultFieldsFragment {
+  const items: BuildTestItemFieldsFragment[] = testQuestionsKeyed.map((question, index) => ({
     question,
     pick: unknown.includes(index + 1) ? null : wrong.includes(index + 1) ? wrongPick(question) : rightPick(question),
     step: mcpServerStep(STEPS[index]),

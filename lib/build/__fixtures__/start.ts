@@ -1,4 +1,4 @@
-import type { BuildMine, BuildStart } from '../types';
+import type { BuildMine, BuildStart } from '../build-mine';
 import { buildInProgress, startFresh, startStarted } from './builds';
 import { mcpServerStep } from './project';
 import { buildProjectsFew, mcpServerCard } from './projects';

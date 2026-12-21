@@ -2,9 +2,9 @@ import type { Route } from 'next';
 
 import type { SkillsBuilt } from './skills.types';
 import { countOf, dayWordsOf, type LinePart, listWords } from './skills-figures';
+import { isBuildLanguage } from '@/lib/build/kinds';
 import { buildProjectPath } from '@/lib/build/paths';
 import { type BuildCardMark, LANGUAGE_NAMES } from '@/lib/build/project-card';
-import { isBuildLanguage } from '@/lib/build/types';
 import { pluralIntl } from '@/lib/text/words';
 
 /*

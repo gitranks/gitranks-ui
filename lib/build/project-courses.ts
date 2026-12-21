@@ -1,4 +1,5 @@
-import type { BuildProjectPage } from './types';
+import type { BuildCourseFactsFieldsFragment } from './graphql/doors.generated';
+import type { BuildProjectPageFieldsFragment } from './graphql/projects.generated';
 
 /*
  * The Learn courses that help with a project, as its page lists them under "Before you start" and names the first in
@@ -6,16 +7,13 @@ import type { BuildProjectPage } from './types';
  * course the list does not have (a failed read) keeps its name alone: nothing is guessed.
  */
 
-/** What Learn's list of courses says of one course: its line and how many lessons it has. */
-export type BuildCourseFacts = { slug: string; covers: string | null; lessons: number | null };
-
 /** One course's row: its slug and name, and, when Learn's list has it, its line and its lessons. */
 export type ProjectCourseRow = { slug: string; name: string; line: string | null; lessons: number | null };
 
 /** The project's courses in its order, each with what Learn's list says of it. */
 export function courseRowsOf(
-  project: Pick<BuildProjectPage, 'courses'>,
-  cards: readonly BuildCourseFacts[],
+  project: Pick<BuildProjectPageFieldsFragment, 'courses'>,
+  cards: readonly BuildCourseFactsFieldsFragment[],
 ): ProjectCourseRow[] {
   const bySlug = new Map(cards.map((card) => [card.slug, card]));
   return project.courses.map((course) => {

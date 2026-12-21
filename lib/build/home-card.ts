@@ -1,9 +1,9 @@
 import type { Route } from 'next';
 
+import type { BuildHome, BuildMine } from './build-mine';
 import { buildsInProgressOf, placeWordsOf, stepOfBuild } from './home';
 import { BUILD_TEST_NEED, BUILD_TEST_QUESTIONS, CONTINUE_SENTENCE } from './mine';
 import { BUILD_HOME_PATH, BUILD_MINE_PATH, BUILD_PROJECTS_PATH, buildProjectPath, buildTestPath } from './paths';
-import type { BuildHome, BuildMine } from './types';
 import { pluralRaw } from '@/lib/text/words';
 
 /*

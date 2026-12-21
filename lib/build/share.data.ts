@@ -2,10 +2,13 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import {
+  BuildCourseFactsDocument,
+  type BuildCourseFactsFieldsFragment,
+  BuildSharedBuiltDocument,
+  type BuildSharedRowFieldsFragment,
+} from './graphql/doors.generated';
 import { BUILD_PROJECTS_TAG } from './paths';
-import type { BuildCourseFacts } from './project-courses';
-import { BuildCourseFactsDocument, BuildSharedBuiltDocument } from './share.documents';
-import type { BuildSharedRow } from './share-card';
 import { LEARN_COURSES_TAG, skillsTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -21,7 +24,7 @@ export type SharedRead<T> = { value: T; failed: boolean };
  * A person's built projects as their public Skills page lists them: none when the page is not public. Kept fifteen
  * minutes, as the Skills page is, under that page's tag: a hidden page's builds stop being shared at once.
  */
-export async function loadSharedBuilt(login: string): Promise<SharedRead<BuildSharedRow[]>> {
+export async function loadSharedBuilt(login: string): Promise<SharedRead<BuildSharedRowFieldsFragment[]>> {
   'use cache';
   cacheTag(skillsTag(login));
   try {
@@ -39,7 +42,7 @@ export async function loadSharedBuilt(login: string): Promise<SharedRead<BuildSh
  * an empty list (no course live, or a deploy in between) for minutes, under the courses' tag too, so a change to a
  * course's lessons reaches a project's page.
  */
-export async function loadBuildCourseFacts(): Promise<BuildCourseFacts[]> {
+export async function loadBuildCourseFacts(): Promise<BuildCourseFactsFieldsFragment[]> {
   'use cache';
   cacheTag(BUILD_PROJECTS_TAG, LEARN_COURSES_TAG);
   try {

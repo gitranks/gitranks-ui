@@ -6,6 +6,8 @@ import { Actions, Box, Chip, Main, Quiet, Words } from './project-box-parts';
 import { ProjectSay } from './project-say';
 import { ProjectShareActions } from './project-share';
 import { ProjectSquares } from './project-squares';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import {
   dayOf,
@@ -18,7 +20,6 @@ import {
   stepMarksOf,
 } from '@/lib/build/project';
 import { goingWordsOf, goOnLabelOf, type TestStanding } from '@/lib/build/test';
-import type { BuildMine, BuildProjectPage } from '@/lib/build/types';
 
 /**
  * A built project: the date, the marks, and the gold test; or the optional part in progress. Last, Share and Put it
@@ -33,7 +34,7 @@ export function BuiltBox({
   tail,
   login,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   goldHref: Route;
   /** Where the open gold test stands: a run in progress; none for a test not started. */

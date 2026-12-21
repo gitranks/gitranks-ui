@@ -1,10 +1,16 @@
 # Build's row in Settings: the person's reminders, read and saved.
 
+# The person's Build settings, as Settings reads them: `reminders`, Build's two emails (the gold test is open; a build
+# stands still), one switch for both, on from the first build until turned off.
+fragment BuildSettingsFields on BuildSettings {
+  reminders
+}
+
 # The person's Build settings: null when they have no build yet (no row is drawn for them).
 # `reminders` unset reads as true.
 query BuildSettings {
   buildSettings {
-    reminders
+    ...BuildSettingsFields
   }
 }
 
@@ -12,6 +18,6 @@ query BuildSettings {
 # yet.
 mutation SaveBuildSettings($input: BuildSettingsInput!) {
   saveBuildSettings(input: $input) {
-    reminders
+    ...BuildSettingsFields
   }
 }

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildStepPath } from '@/lib/build/paths';
 import { minutesWordsOf, needLinesOf } from '@/lib/build/step-page';
-import type { BuildProjectPage } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
  * take, and what the project needs. Each section is left out when it has nothing to list.
  */
 
-export function StepPlan({ project, here }: { project: BuildProjectPage; here: string }) {
+export function StepPlan({ project, here }: { project: BuildProjectPageFieldsFragment; here: string }) {
   const minutes = minutesWordsOf(project.minutes);
   const needs = needLinesOf(project.needsFull);
   return (

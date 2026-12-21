@@ -18,25 +18,37 @@ query BuildLessonCourse($slug: String!) {
   }
 }
 
+# A project a person built, as their public Skills page lists it: what it builds as a sentence names it ("an MCP
+# server"), the languages built (the first built first), the most steps a build of it passed, when it was first built,
+# and whether the gold test was passed.
+fragment BuildSharedRowFields on SkillsBuilt {
+  project
+  thing
+  languages
+  steps
+  builtAt
+  gold
+}
+
 # A person's public Built rows; `skillsPage` is null when their page is not public.
 query BuildSharedBuilt($login: String!) {
   skillsPage(login: $login) {
     built {
-      project
-      thing
-      languages
-      steps
-      builtAt
-      gold
+      ...BuildSharedRowFields
     }
   }
+}
+
+# What Learn's list of courses says of one course: its line and how many lessons it has.
+fragment BuildCourseFactsFields on LearnCourseCard {
+  slug
+  covers
+  lessons
 }
 
 # Every live Learn course's line and lessons.
 query BuildCourseFacts {
   learnCourses {
-    slug
-    covers
-    lessons
+    ...BuildCourseFactsFields
   }
 }

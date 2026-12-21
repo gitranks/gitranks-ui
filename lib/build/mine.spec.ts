@@ -318,6 +318,13 @@ describe("My builds: the route's answer", () => {
     expect(list?.built).toEqual([mineBoardGoldOpensOn.built[0]]);
   });
 
+  it('keeps a build whose part in progress it cannot read, without the part', () => {
+    const [build] = mineBoardGoldOpensOn.built;
+    const wire = { ...build, partStep: { part: 'x', step: null, of: 3 }, partsOf: null, answeredEveryStep: null };
+    const list = mineListOf({ tests: [], inProgress: [], built: [wire, buildInPart] });
+    expect(list?.built).toEqual([{ ...build, partStep: null, partsOf: 0, answeredEveryStep: false }, buildInPart]);
+  });
+
   it('refuses an answer that is not a list', () => {
     expect(mineListOf(null)).toBeNull();
     expect(mineListOf({ tests: [] })).toBeNull();

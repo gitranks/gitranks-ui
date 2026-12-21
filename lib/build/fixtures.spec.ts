@@ -7,8 +7,8 @@ import { buildProjectsFew, buildProjectsMany, mcpServerCard } from './__fixtures
 import { listTheToolsStep } from './__fixtures__/step';
 import { failedResult, passedResult, testQuestionsKeyed, testQuestionsKeyless, testRun } from './__fixtures__/test';
 import { buildBarViewOf } from './build-bar';
+import type { BuildMine } from './build-mine';
 import { isBuildProjectSlug, isBuildStepSlug } from './paths';
-import type { BuildMine } from './types';
 import { isKeyed, optionsOf, verdictOf } from '@/lib/course-kit/learn-question';
 
 /* The fixtures the pages are built and tested on agree with each other and with the rules, as the API's answers do. */
@@ -42,15 +42,15 @@ describe("Build's fixtures", () => {
     expect(testQuestionsKeyless.every((question) => !isKeyed(question))).toBe(true);
     expect(testQuestionsKeyed.every((question) => isKeyed(question))).toBe(true);
     for (const result of [passedResult, failedResult]) {
-      const right = result.items.filter((item) => verdictOf(item.question, item.pick, null)?.right).length;
+      const right = result.items.filter((item) => verdictOf(item.question, item.pick ?? null, null)?.right).length;
       expect(right).toBe(result.right);
       expect(result.passed).toBe(result.right >= 7);
       for (const item of result.items) {
-        if (item.pick !== null) expect(item.pick).toBeLessThan(optionsOf(item.question).length);
+        if (item.pick != null) expect(item.pick).toBeLessThan(optionsOf(item.question).length);
       }
     }
     expect([passedResult.right, failedResult.right]).toEqual([9, 6]);
-    expect(failedResult.items.filter((item) => item.pick === null)).toHaveLength(1);
+    expect(failedResult.items.filter((item) => item.pick == null)).toHaveLength(1);
   });
 
   it('give every build the steps its state says are done', () => {

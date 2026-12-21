@@ -1,13 +1,11 @@
+import type { BuildMine, BuildProjectMine } from './build-mine';
+import type { BuildStepRefFieldsFragment } from './graphql/projects.generated';
 import type {
-  BuildMine,
-  BuildProjectMine,
-  BuildStepRef,
-  BuildTest,
-  BuildTestAnswer,
-  BuildTestKind,
-  BuildTestResult,
-  BuildTestRun,
-} from './types';
+  BuildTestAnswerFieldsFragment,
+  BuildTestFieldsFragment,
+  BuildTestResultFieldsFragment,
+  BuildTestRunFieldsFragment,
+} from './graphql/test.generated';
 import { dayKeyIn, daysFromTo, dayWordsIn, timeWordsIn } from './zone';
 import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
 import {
@@ -20,6 +18,7 @@ import {
   rightOf,
   rightWhyOf,
 } from '@/lib/course-kit/learn-question';
+import type { BuildTestKind } from '@/types/generated/graphql';
 
 /*
  * The two tests of a build, and their result, in words and rules that need no screen: which view the page shows, the
@@ -28,19 +27,21 @@ import {
  */
 
 /** A run as the page draws it: each question with code also carries it highlighted on the server, by question id. */
-export type BuildTestRunShown = BuildTestRun & { highlighted?: Record<string, HighlightedCode[]> };
+export type BuildTestRunShown = BuildTestRunFieldsFragment & { highlighted?: Record<string, HighlightedCode[]> };
 
 /** A result as the page draws it: each answer whose question has code also carries it highlighted, by question id. */
-export type BuildTestResultShown = BuildTestResult & { highlighted?: Record<string, HighlightedCode[]> };
+export type BuildTestResultShown = BuildTestResultFieldsFragment & { highlighted?: Record<string, HighlightedCode[]> };
 
 /** A test as the page reads it: its open run and its last result with the code highlighted. */
-export type BuildTestShown = Omit<BuildTest, 'open' | 'last'> & {
-  open: BuildTestRunShown | null;
-  last: BuildTestResultShown | null;
+export type BuildTestShown = Omit<BuildTestFieldsFragment, 'open' | 'last'> & {
+  open?: BuildTestRunShown | null;
+  last?: BuildTestResultShown | null;
 };
 
 /** An answer as the page reads it: with the tenth, the result with its code highlighted. */
-export type BuildTestAnswerShown = Omit<BuildTestAnswer, 'result'> & { result: BuildTestResultShown | null };
+export type BuildTestAnswerShown = Omit<BuildTestAnswerFieldsFragment, 'result'> & {
+  result?: BuildTestResultShown | null;
+};
 
 /** What the strip calls each test. */
 export const TEST_NAMES: Record<BuildTestKind, string> = { end: 'The test', gold: 'The gold test' };
@@ -73,13 +74,16 @@ export function buildTestViewOf(test: BuildTestShown): BuildTestView {
  * The person's build that the test is of: the one in the test's language, or none. The API answers in the language of
  * the build it picked (the one touched last when `?language=` names none), so the test's language is the build's.
  */
-export function testBuildOf(mine: BuildProjectMine | null, test: Pick<BuildTest, 'language'>): BuildMine | null {
+export function testBuildOf(
+  mine: BuildProjectMine | null,
+  test: Pick<BuildTestFieldsFragment, 'language'>,
+): BuildMine | null {
   if (!mine?.builds.length) return null;
   return mine.builds.find((build) => build.language === test.language) ?? null;
 }
 
 /** The line above each question: how many questions, and how many right pass. The mark is set apart. */
-export function testRuleOf(test: Pick<BuildTest, 'kind' | 'need'>, count: number) {
+export function testRuleOf(test: Pick<BuildTestFieldsFragment, 'kind' | 'need'>, count: number) {
   return test.kind === 'gold'
     ? { lead: `${count} questions about what you built. ${test.need} right earns the `, mark: 'gold mark', tail: '.' }
     : {
@@ -118,7 +122,7 @@ export type BuildTestAnswerRow = {
   picked: string | null;
   right: string;
   why: string | null;
-  step: BuildStepRef;
+  step: BuildStepRefFieldsFragment;
   /** The question's code, as its card drew it: highlighted when the server could, else plain; none without code. */
   code: HighlightedCode | null;
   /** The options are code's output: set in mono. */
@@ -150,13 +154,13 @@ export function answerRowsOf(result: BuildTestResultShown, language: string | nu
     return {
       number: index + 1,
       prompt: item.question.prompt,
-      picked: item.pick === null ? null : (options[item.pick]?.text ?? null),
+      picked: item.pick == null ? null : (options[item.pick]?.text ?? null),
       right: rights.map((at) => options[at]?.text ?? '').join(' and '),
       why: rightWhyOf(item.question, language),
       step: item.step,
       code: codeLinesOf(item.question, language, result.highlighted?.[item.question.id]),
       mono: item.question.type === 'PREDICT_OUTPUT',
-      isRight: item.pick !== null && rights.includes(item.pick) && rights.length === 1,
+      isRight: item.pick != null && rights.includes(item.pick) && rights.length === 1,
     };
   });
 }
@@ -168,7 +172,10 @@ export function answerGroupsOf(result: BuildTestResultShown, language: string | 
 }
 
 /** The score and what it means, as the result's title says it. Never a zero. */
-export function scoreTitleOf(test: Pick<BuildTest, 'kind' | 'need'>, result: BuildTestResult): string {
+export function scoreTitleOf(
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'need'>,
+  result: BuildTestResultFieldsFragment,
+): string {
   const count = result.items.length;
   const score = result.right ? `${result.right} of ${count}.` : `None of the ${count} right.`;
   if (test.kind === 'gold') {
@@ -184,8 +191,8 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The sentence under the score. */
 export function scoreTextOf(
-  test: Pick<BuildTest, 'kind' | 'need'>,
-  result: BuildTestResult,
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'need'>,
+  result: BuildTestResultFieldsFragment,
   project: { name: string },
 ): string {
   const more = Math.max(1, test.need - result.right);
@@ -235,8 +242,8 @@ export type BuildTestBox = {
  * or says when the next try opens.
  */
 export function testBoxOf(
-  test: Pick<BuildTest, 'kind' | 'need' | 'canStart' | 'nextTryAt'>,
-  result: BuildTestResult,
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'need' | 'canStart' | 'nextTryAt'>,
+  result: BuildTestResultFieldsFragment,
   build: BuildMine | null,
   now: Date,
   timeZone?: string,
@@ -326,7 +333,7 @@ export const RUN_EXPIRED_NOTE = 'Your last test ran out after a day without its 
 
 /** Why a test cannot start, when there is no result to show: its title and sentence. */
 export function closedWordsOf(
-  test: Pick<BuildTest, 'kind' | 'nextTryAt'>,
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'nextTryAt'>,
   build: BuildMine | null,
   timeZone?: string,
 ): { title: string; text: string } {
@@ -376,7 +383,9 @@ export type TestStanding =
   | { kind: 'going'; answered: number; count: number }
   | { kind: 'failed'; right: number; count: number; need: number };
 
-export function testStandingOf(test: Pick<BuildTest, 'kind' | 'need' | 'open' | 'last'> | null): TestStanding | null {
+export function testStandingOf(
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'need' | 'open' | 'last'> | null,
+): TestStanding | null {
   if (!test) return null;
   const { open, last } = test;
   const count = open?.questions.length ?? 0;

@@ -10,6 +10,8 @@ import { CodeBlock } from '@/components/workspace/code-block';
 import { CopyButton } from '@/components/workspace/copy-button';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';
 import { HEADING } from '@/components/workspace/primitives';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH, BUILD_SETTINGS_PATH, buildProjectPath } from '@/lib/build/paths';
 import {
   BUILD_START_HEAD,
@@ -24,7 +26,6 @@ import {
   stripStepOf,
   BUILD_START_WORDS as WORDS,
 } from '@/lib/build/start';
-import type { BuildMine, BuildProjectCard } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -41,9 +42,9 @@ const linkClass = 'font-medium text-link hover:underline max-sm:min-h-11 inline-
 /** Where step 2 stands once the agent is connected: the sentence of one project, or the list to pick from. */
 export type BuildStartProject =
   /** The sentence of a project: the one the address named (`back`, the way back to it), or one picked from the list. */
-  | { kind: 'say'; project: BuildProjectCard; from: 'address' | 'list' }
+  | { kind: 'say'; project: BuildProjectCardFieldsFragment; from: 'address' | 'list' }
   /** The live projects, as rows. */
-  | { kind: 'pick'; projects: BuildProjectCard[] };
+  | { kind: 'pick'; projects: BuildProjectCardFieldsFragment[] };
 
 export type BuildStartScreenProps = {
   stage: BuildStartStage;
@@ -55,7 +56,7 @@ export type BuildStartScreenProps = {
   another?: boolean;
   onAnother?: () => void;
   project: BuildStartProject;
-  onPick?: (project: BuildProjectCard) => void;
+  onPick?: (project: BuildProjectCardFieldsFragment) => void;
   onPickAnother?: () => void;
   /** The build, once started. */
   build: BuildMine | null;

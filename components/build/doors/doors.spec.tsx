@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { doorsInProgress, doorsMany, doorsOne, doorsPlaces } from '@/lib/build/__fixtures__/doors';
-import type { BuildDoors } from '@/lib/build/types';
+import type { BuildDoors } from '@/lib/build/build-mine';
 
 vi.mock('next/link', () => ({
   default: ({

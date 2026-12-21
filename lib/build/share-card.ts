@@ -1,9 +1,12 @@
 import type { Route } from 'next';
 
 import { durationWordsOf } from './duration';
+import type { BuildSharedRowFieldsFragment } from './graphql/doors.generated';
+import type { BuildProjectPageFieldsFragment } from './graphql/projects.generated';
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
+import { isBuildLanguage } from './kinds';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from './paths';
 import { dayYearOf, languageNameOf, languagesWordsOf, stepsWordsOf } from './project';
-import { type BuildProjectPage, type BuildStepPage, isBuildLanguage } from './types';
 import { hashOf } from '@/lib/social-card/version-hash';
 
 /*
@@ -47,25 +50,11 @@ const lineOf = (text: string) => text.trim().replace(/\.$/, '');
 /* A project a person built                                                                                           */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-/**
- * A project a person built, as their public Skills page lists it: what it builds as a sentence names it ("an MCP
- * server"), the languages built (the first built first), the most steps a build of it passed, when it was first built,
- * and whether the gold test was passed.
- */
-export type BuildSharedRow = {
-  project: string;
-  thing: string;
-  languages: string[];
-  steps: number;
-  builtAt: string;
-  gold: boolean;
-};
-
 /** The Built row of a person's public Skills page for one project, when they built it; null otherwise. */
 export const builtRowFor = (
-  built: readonly BuildSharedRow[] | null | undefined,
+  built: readonly BuildSharedRowFieldsFragment[] | null | undefined,
   project: string,
-): BuildSharedRow | null => built?.find((row) => row.project === project) ?? null;
+): BuildSharedRowFieldsFragment | null => built?.find((row) => row.project === project) ?? null;
 
 /** The languages a project was built in, as a sentence names them: "TypeScript", "TypeScript and Python". */
 function builtLanguagesOf(languages: readonly string[]): string | null {
@@ -75,13 +64,17 @@ function builtLanguagesOf(languages: readonly string[]): string | null {
 }
 
 /** What a project a person built draws. */
-type PersonCardProject = Pick<BuildProjectPage, 'slug' | 'thing' | 'baseSteps'>;
+type PersonCardProject = Pick<BuildProjectPageFieldsFragment, 'slug' | 'thing' | 'baseSteps'>;
 
 /**
  * A person's build: "@octocat built an MCP server", how it was built, when, and the gold mark only when it was earned.
  * The steps are the most a build of it passed, else the base's.
  */
-export function personCardOf(project: PersonCardProject, login: string, row: BuildSharedRow): BuildCardWords {
+export function personCardOf(
+  project: PersonCardProject,
+  login: string,
+  row: BuildSharedRowFieldsFragment,
+): BuildCardWords {
   const steps = row.steps > 0 ? row.steps : project.baseSteps;
   const languages = builtLanguagesOf(row.languages);
   const how = [languages ? `In ${languages}` : null, steps > 0 ? `in ${steps} ${steps === 1 ? 'step' : 'steps'}` : null]
@@ -102,7 +95,7 @@ export function personCardOf(project: PersonCardProject, login: string, row: Bui
 }
 
 /** A person's build's preview: its title and description. */
-export const personPreviewOf = (project: PersonCardProject, login: string, row: BuildSharedRow) => ({
+export const personPreviewOf = (project: PersonCardProject, login: string, row: BuildSharedRowFieldsFragment) => ({
   title: `${login} built ${row.thing || project.thing} · GitRanks Build`,
   description: row.gold
     ? 'Built step by step with their own AI agent, and repeated a week later. Build one yourself.'
@@ -110,7 +103,7 @@ export const personPreviewOf = (project: PersonCardProject, login: string, row: 
 });
 
 /** A person's build's picture's version: a hash of what it draws. */
-export const personCardVersionOf = (project: PersonCardProject, login: string, row: BuildSharedRow) => {
+export const personCardVersionOf = (project: PersonCardProject, login: string, row: BuildSharedRowFieldsFragment) => {
   const words = personCardOf(project, login, row);
   return hashOf(['person', login.toLowerCase(), words.title, ...words.lines, words.address].join('\n'));
 };
@@ -119,7 +112,7 @@ export const personCardVersionOf = (project: PersonCardProject, login: string, r
 export const personCardQueryOf = (login: string, version: string) => `?by=${encodeURIComponent(login)}&v=${version}`;
 
 /** A person's build's picture, under its one current address. */
-export const personCardUrlOf = (project: PersonCardProject, login: string, row: BuildSharedRow) =>
+export const personCardUrlOf = (project: PersonCardProject, login: string, row: BuildSharedRowFieldsFragment) =>
   `${buildProjectCardPath(project.slug)}${personCardQueryOf(login, personCardVersionOf(project, login, row))}`;
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -127,7 +120,10 @@ export const personCardUrlOf = (project: PersonCardProject, login: string, row: 
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** What a project's picture draws. */
-type ProjectCardProject = Pick<BuildProjectPage, 'slug' | 'name' | 'line' | 'baseSteps' | 'minutes' | 'languages'>;
+type ProjectCardProject = Pick<
+  BuildProjectPageFieldsFragment,
+  'slug' | 'name' | 'line' | 'baseSteps' | 'minutes' | 'languages'
+>;
 
 /** A project: its name, its line, and its facts ("16 steps · about an hour and a half · TypeScript or Python"). */
 export function projectCardOf(project: ProjectCardProject): BuildCardWords {
@@ -161,7 +157,7 @@ export const projectCardUrlOf = (project: ProjectCardProject) =>
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** What a step's picture draws. */
-type StepCardPage = Pick<BuildStepPage, 'project' | 'step' | 'of' | 'part'>;
+type StepCardPage = Pick<BuildStepPageFieldsFragment, 'project' | 'step' | 'of' | 'part'>;
 
 /** A step: its place in the label, its name, then its project, and its optional part when it is in one. */
 export function stepCardOf(page: StepCardPage): BuildCardWords {

@@ -13,13 +13,10 @@ import {
   UndoContributePrActionDocument,
 } from '@/lib/workspace/contribute.documents';
 import type {
-  ContributeHelpedLike,
   ContributeMaintainerRepoConfig,
   ContributeOptOutResult,
-  ContributePrAction,
   ContributePrFeedbackResult,
   ContributePrUndoResult,
-  ContributeReportReason,
 } from '@/lib/workspace/contribute.types';
 import {
   type MaintainerConfigError,
@@ -41,6 +38,7 @@ import {
   reportErrorsOf,
   textOrNull,
 } from '@/lib/workspace/pr-feedback';
+import type { ContributeHelpedLike, ContributePrAction, ContributeReportReason } from '@/types/generated/graphql';
 
 /** The API changes at most this many repositories a call; a larger choice goes in turns. */
 const IDS_PER_CALL = 100;

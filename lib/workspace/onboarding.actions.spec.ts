@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { markContributeOnboarded } = await import('./onboarding.actions');
-const { MarkContributeOnboardedDocument } = await import('./contribute.documents');
+const { MarkContributeOnboardedDocument } = await import('./graphql/setup.generated');
 
 describe('markContributeOnboarded', () => {
   beforeEach(() => {

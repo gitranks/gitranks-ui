@@ -1,6 +1,12 @@
 fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
   id
+  # Which message a fair-use notice is: its rule and its step. The two rules of today: `INFO` an email, `WARNING` 5
+  # full issues a day, `BAN` access closed. The earlier ones: 1 a note, 2 the list cut, 3 the block.
   kind
+  # Contribute's fair-use rules: an issue taken on GitRanks and fixed by a pull request opened outside it
+  # (`OUTSIDE_FIX`), and many issues taken with few pull requests through GitRanks (`CLAIM_RATIO`); the earlier rules,
+  # pull requests opened outside GitRanks (`OUTSIDE_PR`) and issues viewed with none worked on (`VIEWING`), for the
+  # messages they wrote.
   rule
   phase
   text

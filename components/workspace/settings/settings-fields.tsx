@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { ContributeModel } from '@/lib/workspace/contribute.types';
 import { MODELS } from '@/lib/workspace/format';
 import type { Draft } from '@/lib/workspace/settings-draft';
+import type { ContributeModel } from '@/types/generated/graphql';
 
 export const inputClass = 'h-auto rounded-lg py-2.5 font-mono md:text-base';
 export const selectClass = 'data-[size=default]:h-auto w-full rounded-lg py-2.5 text-base';

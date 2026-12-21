@@ -20,11 +20,11 @@ const {
   RetryAttemptDocument,
   StartFollowUpDocument,
   StartFollowUpOnDocument,
-  IgnoreReviewThreadsDocument,
   MarkNeedsYouHandledDocument,
   MarkNeedsYouHandledKindsDocument,
   VetoAutopilotDocument,
 } = await import('@/lib/workspace/contribute.documents');
+const { IgnoreReviewThreadsDocument } = await import('@/lib/workspace/graphql/follow-ups.generated');
 
 describe('the follow-up actions', () => {
   beforeEach(() => {

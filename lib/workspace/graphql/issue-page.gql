@@ -8,6 +8,7 @@ fragment MaskedIssueFields on MaskedIssue {
   projectTier
   project
   hints {
+    # A good sign a masked issue shows; never a warning.
     kind
     count
   }
@@ -23,6 +24,9 @@ fragment IssueLooksTodayFields on IssueLooksToday {
 }
 
 fragment IssuePageFields on IssuePage {
+  # The page of one issue for the viewer: masked (never seen in full), full (held by them), seen (shown in full
+  # before, not held now), or how their look ended or was refused. `EXPIRED`, `REPLACED` and `GIVEN_BACK` come only
+  # from an API that does not answer `SEEN` yet.
   state
   masked {
     ...MaskedIssueFields
@@ -42,6 +46,8 @@ fragment IssuePageFields on IssuePage {
     id
     until
   }
+  # Why an issue is not for the viewer. An issue shown in full: `TAKEN`, `FIXED`, `NOT_MY_PROJECT`, `TOO_HARD`,
+  # `UNCLEAR`, `WRONG_MATCH`, `NOT_INTERESTING`. An issue never shown in full: `TOO_HARD`, `NOT_INTERESTING`.
   reasons
   note
   startPath
@@ -84,6 +90,7 @@ query IssueNumbers {
 # "See the full issue": holds it for the viewer and answers the page, or why not.
 mutation LookAtIssue($id: ID!, $surface: IssueSurface!, $channel: IssueLookChannel) {
   lookAtIssue(id: $id, surface: $surface, channel: $channel) {
+    # What a press of "See the full issue" did.
     outcome
     page {
       ...IssuePageFields

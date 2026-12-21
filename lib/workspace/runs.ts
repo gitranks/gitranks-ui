@@ -9,42 +9,22 @@ import {
   noGoReasonOf,
   type Tone,
 } from './attempt-format';
+import type { ContributeAgent, ContributeAttemptCheckName } from './contribute.types';
+import { EFFORTS, isSpent, MODELS } from './format';
+import { WORKSPACE_PATHS } from './paths';
 import type {
-  ContributeAgent,
-  ContributeAttemptCheckName,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptRunner,
   ContributeAttemptState,
   ContributeEffort,
   ContributeModel,
-} from './contribute.types';
-import { EFFORTS, isSpent, MODELS } from './format';
-import { WORKSPACE_PATHS } from './paths';
+  ContributeNoGoCategory,
+  ContributeRunOutcome,
+  ContributeRunOutcomeFilter,
+} from '@/types/generated/graphql';
 
 /** The Runs page: every run the user's agents made, newest first, a page at a time, with totals over the filter. */
-
-export type ContributeRunOutcome =
-  | 'RUNNING'
-  | 'REVIEW'
-  | 'PR_OPEN'
-  | 'MERGED'
-  | 'CLOSED'
-  | 'PUSHED'
-  | 'NO_GO'
-  | 'CHECKS_FAILED'
-  | 'NOT_STARTED'
-  | 'STOPPED'
-  | 'DISCARDED';
-export type ContributeRunOutcomeFilter = 'PR' | 'NO_GO' | 'CHECKS_FAILED' | 'STOPPED' | 'NOT_STARTED';
-export type ContributeNoGoCategory =
-  | 'NEEDS_DESIGN'
-  | 'CANNOT_REPRODUCE'
-  | 'ALREADY_FIXED'
-  | 'BOT_HANDLED'
-  | 'TOO_BIG'
-  | 'OTHER'
-  | 'OUT_OF_BUDGET';
 
 export type ContributeRun = {
   attemptId: string;

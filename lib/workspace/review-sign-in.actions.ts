@@ -1,8 +1,8 @@
 'use server';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ApproveContributeOAuthAsReviewerDocument } from '@/lib/workspace/contribute.documents';
 import { type ContributeActionResult, REVIEW_SIGN_IN_REFUSALS, reviewSignInErrorOf } from '@/lib/workspace/errors';
+import { ApproveContributeOAuthAsReviewerDocument } from '@/lib/workspace/graphql/agent.generated';
 import { isSafeRedirect, REVIEW_PASSWORD_MAX, REVIEW_USERNAME_MAX, requestIdOf } from '@/lib/workspace/oauth-consent';
 
 /*

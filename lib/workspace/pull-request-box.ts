@@ -2,7 +2,7 @@ import { githubUrlOf } from './attempt-format';
 import { BLOCKED_WALKTHROUGH_WORDS, type WalkthroughSendBack } from './blocked-walkthrough';
 import { type BoxEnding, NOTHING_SENT, sentenceOf } from './pull-request-ending';
 import { onlyYouUrlOf, onlyYouWordsOf } from './pull-request-only-you';
-import type { PullRequestOutcome, PullRequestPage } from './pull-request-page.types';
+import type { PullRequestPage } from './pull-request-page.types';
 import {
   answeredRoundsOf,
   boxRoundOf,
@@ -13,6 +13,7 @@ import {
   startsRounds,
 } from './pull-request-rounds';
 import { count, dayAfter, listOf } from './pull-request-words';
+import type { PullRequestOutcome } from '@/types/generated/graphql';
 
 /** The words of the box on a pull request's page: its title, its text and its actions, in each state. */
 

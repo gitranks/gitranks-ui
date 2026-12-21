@@ -20,8 +20,9 @@ import {
   startStepsOpen,
   startYoursOf,
 } from './start-page';
-import type { ContributeAttemptState, ContributeMcpToken } from '@/lib/workspace/contribute.types';
+import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { startPath } from '@/lib/workspace/paths';
+import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 describe("the Start page's address", () => {
   it('names an issue by owner, repository and number, and nothing else', () => {

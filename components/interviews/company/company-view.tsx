@@ -40,7 +40,6 @@ import type {
   InterviewPlanRow,
   InterviewSource,
 } from '@/lib/interviews/types';
-import { cn } from '@/lib/utils';
 
 /** Parts of one line, with a dot between them that screen readers skip. */
 function Dotted({ parts }: Readonly<{ parts: readonly ReactNode[] }>) {

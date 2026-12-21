@@ -1,4 +1,5 @@
-import type { ContributeAgentRun, ContributeAgentRunPhase } from './contribute.types';
+import type { ContributeAgentRun } from './contribute.types';
+import type { ContributeAgentRunPhase } from '@/types/generated/graphql';
 
 /**
  * The steps an agent run walks, one list per kind of run and one name per step: the row's status and the screen

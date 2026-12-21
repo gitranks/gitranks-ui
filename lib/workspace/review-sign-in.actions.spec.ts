@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { approveContributeOAuthAsReviewer } = await import('./review-sign-in.actions');
-const { ApproveContributeOAuthAsReviewerDocument } = await import('@/lib/workspace/contribute.documents');
+const { ApproveContributeOAuthAsReviewerDocument } = await import('@/lib/workspace/graphql/agent.generated');
 
 const REQUEST_ID = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcde';
 const refusal = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));

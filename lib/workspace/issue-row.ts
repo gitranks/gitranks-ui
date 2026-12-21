@@ -4,9 +4,9 @@ import type { ContributeIssue, ContributeIssueRepoRules } from './contribute.typ
 import type { ContributeActionResult } from './errors';
 import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from './format';
 import { type ConnectedAgents, SKIP_FAILED_LINE, SKIP_STARTING_LINE } from './issue-row-menu';
-import type { ContributeIssueSize } from './issue-size.types';
 import type { MaskedIssue } from './masked-issue.types';
 import { startPath } from './paths';
+import type { ContributeIssueSize } from '@/types/generated/graphql';
 
 /**
  * One issue row, the same on both front tabs: what it shows of the issue, and what its Start does. A Contribute row

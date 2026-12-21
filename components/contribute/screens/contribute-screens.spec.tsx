@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ContributeConnectResult } from '@/types/generated/graphql';
+
 vi.mock('@/lib/learn/issues.actions', () => ({ setLearnIssuesEmailAction: vi.fn() }));
 
 vi.mock('next/navigation', () => ({
@@ -45,7 +47,7 @@ const { ConnectResult } = await import('@/components/workspace/agent/connect-res
 const { NOW, limits, mcpToken, settings, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { contributeNoticesOf } = await import('@/lib/workspace/contribute-state');
 
-import type { ContributeConnectResult, ContributeIssue, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeView } from '@/lib/workspace/contribute.types';
 
 const text = (html: string) =>
   html

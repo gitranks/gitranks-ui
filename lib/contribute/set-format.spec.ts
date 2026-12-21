@@ -13,7 +13,7 @@ import {
   viaGroupsOf,
 } from './set-format';
 import { fullReposSet, resolve, setRepo, stackSet } from '@/lib/workspace/__fixtures__/contribute-sets';
-import type { ContributeSetReason } from '@/lib/workspace/contribute.types';
+import type { ContributeSetReason } from '@/types/generated/graphql';
 
 const noSkips = { ignored: 0, duplicate: 0, unsupported: [], failed: [] };
 

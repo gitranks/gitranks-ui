@@ -1,8 +1,8 @@
 'use server';
 
 import { run } from './action-run';
-import { MarkContributeOnboardedDocument } from './contribute.documents';
 import type { ContributeActionResult } from './errors';
+import { MarkContributeOnboardedDocument } from './graphql/setup.generated';
 
 /**
  * Sets the Contribute sign once, as the session's user: true when it is set (now, or before), false when no agent of

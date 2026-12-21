@@ -1,4 +1,4 @@
-import type { ContributePrSignal, ContributePrSignalKind, ContributeReplyDraft } from './contribute.types';
+import type { ContributePrSignal, ContributeReplyDraft } from './contribute.types';
 import type { RepoOutReason } from './follow-up-format';
 import type { ActionId } from './hard-stop';
 import type { UserMove } from './next-step';
@@ -6,6 +6,7 @@ import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventi
 import type { NeedsYouKind } from './pr-moves.types';
 import type { RunTrouble } from './reply-trouble';
 import type { BounceWords } from './submit-bounce';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 export type SessionRef = 'first' | `run:${string}` | 'next' | 'proof';
 

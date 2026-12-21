@@ -1,6 +1,7 @@
 import type { ContributeActionResult } from './errors';
 import { BAN_TEXT } from './masked-issue';
-import type { IssueLooked, IssueLooksToday, IssueOutReason } from './masked-issue.types';
+import type { IssueLooked, IssueLooksToday } from './masked-issue.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**
  * The "⋯" on a Contribute row, the one control a row has: what it offers for an issue shown in full (Start, Fix it and

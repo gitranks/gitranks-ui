@@ -1,13 +1,8 @@
 import { BLOCKED_WALKTHROUGH_WORDS } from './blocked-walkthrough';
 import { relativeLabel } from './format';
-import type {
-  PullRequestBox,
-  PullRequestList,
-  PullRequestListGroup,
-  PullRequestListMark,
-  PullRequestListRow,
-} from './pull-request-page.types';
+import type { PullRequestList, PullRequestListRow } from './pull-request-page.types';
 import { onDayOf } from './pull-request-words';
+import type { PullRequestBox, PullRequestListGroup, PullRequestListMark } from '@/types/generated/graphql';
 
 /**
  * The words of the list of a person's pull requests, for Learn and Contribute: its groups, a row's line and button,

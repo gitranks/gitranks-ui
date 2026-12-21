@@ -28,17 +28,12 @@ import {
   startHeldIssue,
 } from '@/lib/workspace/masked-issue.actions';
 import type { IssueStartReads } from '@/lib/workspace/masked-issue.data';
-import type {
-  IssueLooked,
-  IssueLookOutcome,
-  IssueNumbers,
-  IssuePage,
-  IssuePageState,
-} from '@/lib/workspace/masked-issue.types';
+import type { IssueLooked, IssueNumbers, IssuePage } from '@/lib/workspace/masked-issue.types';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
 import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
 import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
+import type { IssueLookOutcome, IssuePageState } from '@/types/generated/graphql';
 
 /** The page a refused press turns to, when the API answers the outcome without a page. */
 const OUTCOME_STATES: Partial<Record<IssueLookOutcome, IssuePageState>> = {

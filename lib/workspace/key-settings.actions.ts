@@ -4,19 +4,10 @@ import { run } from '@/lib/workspace/action-run';
 import {
   ConnectClaudeKeyDocument,
   ConnectClaudeKeyWithLimitsDocument,
-  ContributeFeedComputedAtDocument,
-  DeleteContributeDataDocument,
-  NoteProviderInterestDocument,
-  RemoveLlmKeyDocument,
-  RevokeGithubGrantDocument,
   SetContributeEmailSettingsDocument,
   SetContributeSettingsDocument,
-  SetResolveHumansDocument,
-  WithdrawProviderInterestDocument,
 } from '@/lib/workspace/contribute.documents';
 import type {
-  ContributeClaudePlan,
-  ContributeComingSoonProvider,
   ContributeConnectKeyResult,
   ContributeConnectLimits,
   ContributeDeleteDataResult,
@@ -27,6 +18,15 @@ import type {
 } from '@/lib/workspace/contribute.types';
 import { emailSettingsInputOf } from '@/lib/workspace/email-settings';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
+import { ContributeFeedComputedAtDocument } from '@/lib/workspace/graphql/issues.generated';
+import { RemoveLlmKeyDocument, SetResolveHumansDocument } from '@/lib/workspace/graphql/overview.generated';
+import {
+  DeleteContributeDataDocument,
+  NoteProviderInterestDocument,
+  RevokeGithubGrantDocument,
+  WithdrawProviderInterestDocument,
+} from '@/lib/workspace/graphql/settings.generated';
+import type { ContributeClaudePlan, ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 export type ConnectKeyInput = {
   key: string;

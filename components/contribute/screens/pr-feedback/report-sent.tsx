@@ -12,13 +12,13 @@ import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { undoPrAction } from '@/lib/contribute/maintainers.actions';
 import { cn } from '@/lib/utils';
 import type {
-  ContributePrAction,
   ContributePrActionState,
   ContributePrCard,
   ContributePrFeedbackResult,
 } from '@/lib/workspace/contribute.types';
 import { prFeedbackErrorMessage } from '@/lib/workspace/errors';
 import { appliedActionText, maintainersSectionPath, prUrlOf, undoneActionText } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction } from '@/types/generated/graphql';
 
 const live = (actions: ContributePrActionState[]) => actions.filter(({ undoneAt }) => !undoneAt);
 

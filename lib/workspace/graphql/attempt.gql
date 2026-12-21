@@ -26,6 +26,7 @@ query ContributeAttemptRepoRules($id: ID!) {
     repoRules {
       manualOnly
       lines {
+        # What a repository's rule is about.
         kind
         text
         quote
@@ -72,6 +73,8 @@ query ContributeAttemptCheckNotes($id: ID!) {
     attemptId
     checkNotes {
       name
+      # Why a failing check of the open pull request's head calls nobody: a run's verdict on it (not from this pull
+      # request, the user's to clear, needs the base branch), a commit someone else pushed, or checks still running.
       kind
       why
       by
@@ -79,6 +82,7 @@ query ContributeAttemptCheckNotes($id: ID!) {
     }
     checkVerdicts {
       name
+      # Whose a failing check is, as a follow-up run judged it.
       whose
       why
     }
@@ -383,6 +387,8 @@ query ContributeAttemptRetry($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     retry {
+      # What `retryAttempt` does with a stop, once: `BOOST`, a check that ran out, again on twice its budget;
+      # `OVERRIDE`, a no-go that is a judgement, worked on anyway by a new run told the user overrode it.
       kind
       takenBy
     }

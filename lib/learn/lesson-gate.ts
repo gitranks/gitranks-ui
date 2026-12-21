@@ -4,8 +4,8 @@ import { learnAddressGateOf } from './address-gate';
 import type { LessonRoute } from './learn-path';
 import { learnFixAnswersPath, learnFixPath, learnLessonGonePath } from './paths';
 import { isContentSlug } from './route-parsers';
-import { fixAddressOf } from './walkthrough';
 import { LearnFixAddressBySlugDocument } from './walkthrough.documents';
+import { fixAddressOf } from './walkthrough-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*

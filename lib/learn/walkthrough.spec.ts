@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { octocatAnswers, walkthrough, walkthroughParts } from './__fixtures__/walkthrough';
+import { fixRefOf } from './fix-ref';
 import { learnFixMinePath } from './mine-paths';
 import {
   learnFixAnswersByAttemptPath,
@@ -10,21 +11,10 @@ import {
 } from './paths';
 import { isLearnFixRemovedPath, learnFixByAttemptOf, learnFixRouteOf } from './route-parsers';
 import { learnAnswersMetadata, learnWalkthroughJsonLd, learnWalkthroughMetadata } from './seo/walkthrough';
-import {
-  answeredDateOf,
-  callVerdictOf,
-  fixAddressOf,
-  fixMineOf,
-  fixRefOf,
-  pickedIdsOf,
-  playerQuestionOf,
-  rightWhyOf,
-  triesSummaryOf,
-  triesWordsOf,
-  walkthroughAnswersOf,
-  walkthroughBlockOf,
-  walkthroughOf,
-} from './walkthrough';
+import { answeredDateOf, rightWhyOf, triesSummaryOf, triesWordsOf } from './walkthrough-answers';
+import { walkthroughBlockOf } from './walkthrough-blocks';
+import { callVerdictOf, pickedIdsOf, playerQuestionOf } from './walkthrough-player';
+import { fixAddressOf, fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
 import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
 import { answerStartOf } from '@/lib/workspace/learn-answer';
 

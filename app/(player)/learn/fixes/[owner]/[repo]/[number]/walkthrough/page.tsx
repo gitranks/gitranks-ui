@@ -13,10 +13,12 @@ import {
 import { PublicWalkthroughPlayer } from '@/components/learn/walkthrough/walkthrough-player';
 import { LEARN_ISSUES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 import { LEARN_ISSUES_PATH, learnLessonRealWorldPath } from '@/lib/learn/paths';
 import { learnWalkthroughJsonLd, learnWalkthroughMetadata } from '@/lib/learn/seo/walkthrough';
-import { fixRefOf, playerQuestionOf, type Walkthrough } from '@/lib/learn/walkthrough';
 import { loadWalkthrough } from '@/lib/learn/walkthrough.data';
+import type { Walkthrough } from '@/lib/learn/walkthrough.types';
+import { playerQuestionOf } from '@/lib/learn/walkthrough-player';
 
 /**
  * A fix's public walkthrough, open to everyone and indexed: the same for everyone, read with no session and

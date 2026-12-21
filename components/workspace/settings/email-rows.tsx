@@ -4,9 +4,11 @@ import { Bell, SquareCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 
+import { SettingsGroup, SettingsList, SettingsRow } from './settings-rows';
 import { Button } from '@/components/ui/button';
 import { SegmentedRadios, useSettledPick } from '@/components/workspace/settings/radio-pills';
-import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { contributeErrorMessage } from '@/lib/workspace/errors';
+import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
 import {
   addressLineOf,
   browserTimeZone,
@@ -22,10 +24,8 @@ import {
   needsYouLineOf,
   rememberSentTimeZone,
   withoutEmailHint,
-} from '@/lib/workspace/email-settings';
-import { contributeErrorMessage } from '@/lib/workspace/errors';
-import type { ContributeEmailSettingsFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
-import { setContributeEmailSettings } from '@/lib/workspace/key-settings.actions';
+} from '@/lib/workspace/settings/email-settings';
+import { setContributeEmailSettings } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
 const CHOICES = (Object.keys(NEEDS_YOU_LABELS) as ContributeNeedsYouEmail[]).map((value) => ({

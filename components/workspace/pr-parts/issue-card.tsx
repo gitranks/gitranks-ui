@@ -1,9 +1,9 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 
-import { RefChips } from '@/components/workspace/ref-chips';
-import { lessonLeadOf } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
+import { lessonLeadOf } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 export type PullRequestIssueCardProps = {
   page: Pick<

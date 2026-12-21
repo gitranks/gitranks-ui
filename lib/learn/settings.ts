@@ -9,7 +9,7 @@ import { LEARN_DEFAULT_TIME_ZONE } from './my-progress';
 import { LEARN_SETUP_PATH } from './paths';
 import { SETUP_LEVELS, valuesOfRead } from './setup';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
-import { zoneCityOf } from '@/lib/workspace/email-settings';
+import { zoneCityOf } from '@/lib/workspace/settings/email-settings';
 import type { LearnEmailSettingsInput, LearnQueueCover } from '@/types/generated/graphql';
 
 /*

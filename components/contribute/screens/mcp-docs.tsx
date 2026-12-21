@@ -11,7 +11,7 @@ import { ToolsSection } from './mcp-docs/tools-section';
 import { Troubles } from './mcp-docs/troubles';
 import { DocLayout, DocSection, MorePages, PublicPageHead } from './public-pages';
 import { SetupClip } from '@/components/workspace/agent/setup-clip';
-import { CodeBlock } from '@/components/workspace/code-block';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
 import {
   AGENT_FIRST_PROMPT,
   MCP_DOC_CHECKS,

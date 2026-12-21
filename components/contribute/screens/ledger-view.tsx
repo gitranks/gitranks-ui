@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Pill } from '@/components/pill/pill';
-import { HEADING, PageTitle } from '@/components/workspace/primitives';
+import { HEADING, PageTitle } from '@/components/workspace/ui/primitives';
 import type {
   ContributeLedgerFieldsFragment,
   ContributeLedgerPreviewFieldsFragment,

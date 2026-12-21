@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
+import { ConfirmDialog } from '@/components/workspace/ui/confirm-dialog';
 
 /** The foot's buttons: quiet text, the height of the page's other buttons on a phone. */
 const FOOT_BUTTON = 'hover:underline disabled:opacity-50 max-sm:min-h-11';

@@ -15,10 +15,10 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => data);
-vi.mock('@/lib/workspace/pull-request.data', () => prData);
+vi.mock('@/lib/workspace/setup/setup.data', () => data);
+vi.mock('@/lib/workspace/pull-request/pull-request.data', () => prData);
 vi.mock('./list-view', () => ({ PullRequestListPageView: () => null }));
 
 const { PullRequestListPage } = await import('./list-page');

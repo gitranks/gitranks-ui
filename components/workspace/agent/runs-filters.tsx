@@ -8,7 +8,7 @@ import { useId, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DEFAULT_RANGE, RANGES, type RunsQuery, type RunsRange, runsHref } from '@/lib/workspace/runs';
+import { DEFAULT_RANGE, RANGES, type RunsQuery, type RunsRange, runsHref } from '@/lib/workspace/agent/runs';
 
 /** The "Any …" item: Radix takes no empty value. */
 const ANY = 'any';

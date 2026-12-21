@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({ lookAtIssue: vi.fn(), signInToSeeIssue: vi.fn(), skipMaskedIssue: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => actions);
 const email = vi.hoisted(() => ({ setLearnIssuesEmailAction: vi.fn() }));
 vi.mock('@/lib/learn/issues.actions', () => ({ ...email, readMoreLearnFixes: vi.fn() }));
 vi.mock('next/navigation', () => ({

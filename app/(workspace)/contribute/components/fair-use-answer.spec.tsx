@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({ answerFairUseNotice: vi.fn() }));
-vi.mock('@/lib/workspace/fair-use.actions', () => actions);
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => actions);
 
 const { FairUseAnswerScreen } = await import('./fair-use-answer');
 const { answeredNotice, blockNotice, fairUseNotice, warningNotice } = await import(

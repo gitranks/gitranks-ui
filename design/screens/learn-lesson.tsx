@@ -1,7 +1,7 @@
 import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
 import { LessonView, type LessonViewProps } from '@/components/learn/lesson/lesson-view';
-import { HeaderLine } from '@/components/workspace/header-line';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
 import {
   LESSON_NOW,
   loopAnswerWrong,

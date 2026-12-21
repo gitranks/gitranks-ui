@@ -7,18 +7,18 @@ import { useEffect, useId, useState, useTransition } from 'react';
 import { offOf, useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { holdFastChanges } from '@/lib/workspace/changes-bus';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
-import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/proof';
+import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/pull-request/proof';
 import {
   approveContributeProof,
   discardContributeProof,
   postContributeProofReply,
   retryContributeProof,
   sendBackContributeProof,
-} from '@/lib/workspace/proof.actions';
-import { startFollowUp } from '@/lib/workspace/replies.actions';
-import { pageBaseOf } from '@/lib/workspace/sessions';
+} from '@/lib/workspace/pull-request/proof.actions';
+import { startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
+import { pageBaseOf } from '@/lib/workspace/session/sessions';
+import { holdFastChanges } from '@/lib/workspace/shell/changes-bus';
 
 const BIG = 'min-h-11 px-4 font-semibold';
 

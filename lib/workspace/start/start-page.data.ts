@@ -7,8 +7,7 @@ import type { StartMode, StartPageIssueView, StartPageLimits, StartPageView } fr
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { RequestSource } from '@/lib/signed-fetch';
-import { effectiveSettingOf } from '@/lib/workspace/access-limits';
-import { loadOwnAgent } from '@/lib/workspace/agent.data';
+import { loadOwnAgent } from '@/lib/workspace/agent/agent.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import { ContributeOnboardingDocument } from '@/lib/workspace/graphql/setup.generated';
 import {
@@ -18,7 +17,8 @@ import {
   StartPageIssueDocument,
   StartPageLimitsDocument,
 } from '@/lib/workspace/graphql/start-page.generated';
-import { contributeMcpSignIn } from '@/lib/workspace/mcp-sign-in';
+import { contributeMcpSignIn } from '@/lib/workspace/mcp/mcp-sign-in';
+import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
 type Reader = { source: RequestSource; githubLogin: string };

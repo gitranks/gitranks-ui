@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { isSendKey, sendKeyNameOf } from '@/lib/workspace/pull-request-approve';
+import { isSendKey, sendKeyNameOf } from '@/lib/workspace/pull-request/pull-request-approve';
 
 /**
  * The one key that sends, on Approve and for a round: Ctrl + Enter, or ⌘ + Enter on a Mac, wherever the focus is.

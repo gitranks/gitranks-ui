@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
 import { PullRequestListRowView } from '@/components/workspace/pr-parts/pr-list';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import type { LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { rowLessonOf, rowsAfterSkip } from '@/lib/learn/issues-read';
 import { LEARN_PULL_REQUESTS_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { HOME_REAL_WORDS, homeFixesShownOf, moreFixesWordsOf, myFixPathOf } from '@/lib/learn/real-issues';
 import { cn } from '@/lib/utils';
-import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
-import type { LearnIssueLesson, PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/issue/masked-issue';
+import type { LearnIssueLesson, PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /*
  * Learn home's "Real issues": the person's fixes that have not ended, as their list of pull requests draws them, three

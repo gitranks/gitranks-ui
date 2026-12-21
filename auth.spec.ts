@@ -24,7 +24,7 @@ vi.mock('@/lib/auth/http-adapter', () => ({
   httpAdapter: () => store.adapter,
   githubSignedIn: store.githubSignedIn,
 }));
-vi.mock('@/lib/workspace/first-fetch', () => ({ askFirstFetch: vi.fn(async () => undefined) }));
+vi.mock('@/lib/workspace/setup/first-fetch', () => ({ askFirstFetch: vi.fn(async () => undefined) }));
 vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken: vi.fn(async () => null) }));
 
 await import('./auth');

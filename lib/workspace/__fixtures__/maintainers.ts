@@ -6,7 +6,7 @@ import type {
   ContributePrNotesFieldsFragment,
   ContributePrViewerFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import type { MaintainerRepo } from '@/lib/workspace/maintainers-format';
+import type { MaintainerRepo } from '@/lib/workspace/maintainers/maintainers-format';
 
 /** A repo the maintainers page lists for the signed-in visitor. */
 export const maintainerRepo = (patch: Partial<MaintainerRepo>): MaintainerRepo => ({

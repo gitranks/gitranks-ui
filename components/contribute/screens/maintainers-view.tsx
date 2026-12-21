@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
-import { BADGE_EXAMPLE_REPO, liveKeysOf } from '@/lib/workspace/maintainer-config';
+import { BADGE_EXAMPLE_REPO, liveKeysOf } from '@/lib/workspace/maintainers/maintainer-config';
 
 const STEPS = [
   { title: 'An issue you want fixed', text: 'Open, nobody assigned, no PR yet, and your docs allow AI help.' },

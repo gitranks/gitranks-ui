@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { FeedbackDialog, type FeedbackOpen } from './feedback-dialog';
-import { announceActivity } from '@/components/workspace/activity';
 import { RadioPills, useSettledPick } from '@/components/workspace/settings/radio-pills';
+import { announceActivity } from '@/components/workspace/shell/activity';
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { FALLBACKS, settlingOf, stackPendingOf } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';

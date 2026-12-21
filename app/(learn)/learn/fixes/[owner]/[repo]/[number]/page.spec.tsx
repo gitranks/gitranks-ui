@@ -18,7 +18,7 @@ const { timeline, page, notFound, redirect } = vi.hoisted(() => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ notFound, redirect }));
-vi.mock('@/lib/workspace/pr-timeline.data', () => ({
+vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({
   NO_PR: { owner: '_', repo: '_', number: '1' },
   publicPrTimeline: timeline,
 }));

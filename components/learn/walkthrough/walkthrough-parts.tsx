@@ -5,15 +5,15 @@ import type { ReactNode } from 'react';
 import { LessonBlock } from '@/components/course-kit/blocks/lesson-block';
 import type { PlayerCrumb } from '@/components/course-kit/player/player-strip';
 import { Button } from '@/components/ui/button';
-import { OpensGitHub, OpensNewTab } from '@/components/workspace/page-link';
+import { OpensGitHub, OpensNewTab } from '@/components/workspace/ui/page-link';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { hasLearnView } from '@/lib/learn/fix-page';
 import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
 import { questionsWordsOf } from '@/lib/learn/walkthrough-answers';
 import type { Walkthrough } from '@/lib/learn/walkthrough-read';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 import type { LessonBlock as Block } from '@/types/generated/graphql';
 
 /*

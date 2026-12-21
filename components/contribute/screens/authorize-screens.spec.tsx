@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({ approveContributeOAuth: vi.fn() }));
-vi.mock('@/lib/workspace/review-sign-in.actions', () => ({ approveContributeOAuthAsReviewer: vi.fn() }));
-vi.mock('@/lib/workspace/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({ approveContributeOAuth: vi.fn() }));
+vi.mock('@/lib/contribute/review-sign-in.actions', () => ({ approveContributeOAuthAsReviewer: vi.fn() }));
+vi.mock('@/lib/workspace/setup/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 
 const { AuthorizeScreen, authorizeStateFor, authorizeWithSetup } = await import('./authorize-view');
 const { AuthorizeNextStep } = await import('./authorize-next-step');

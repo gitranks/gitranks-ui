@@ -7,14 +7,17 @@ import { useRouter } from 'next/navigation';
 import { type FormEvent, type ReactNode, useId, useState, useTransition } from 'react';
 
 import { ConnectResult, STORED_RESULTS } from './connect-result';
+import { ISSUES_PATH, Matching } from './matching';
 import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ISSUES_PATH, Matching } from '@/components/workspace/matching';
-import { HEADING } from '@/components/workspace/primitives';
 import { LimitsManual } from '@/components/workspace/settings/limits-manual';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
+import { contributeErrorMessage } from '@/lib/workspace/errors';
+import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
+import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   appliedLimitsOf,
   connectLimitsOf,
@@ -25,11 +28,8 @@ import {
   PLAN_CHOICES,
   renewalLabelOf,
   type StoredLimits,
-} from '@/lib/workspace/connect-limits';
-import { contributeErrorMessage } from '@/lib/workspace/errors';
-import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
-import { connectClaudeKey } from '@/lib/workspace/key-settings.actions';
-import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+} from '@/lib/workspace/settings/connect-limits';
+import { connectClaudeKey } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeClaudePlan } from '@/types/generated/graphql';
 
 const CONSOLE_URL = 'https://platform.claude.com/settings/workspaces';

@@ -24,7 +24,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
-import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
+import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
 import type {
   IssueLooksTodayFieldsFragment,
   IssueNumbersFieldsFragment,
@@ -35,7 +35,7 @@ import {
   VISITOR_LOOKS_LINE,
   WHY_HIDDEN_CLOSING,
   WHY_HIDDEN_REASONS,
-} from '@/lib/workspace/masked-issue';
+} from '@/lib/workspace/issue/masked-issue';
 
 export const WHY_HIDDEN_TITLE = 'Why we hide issue details';
 

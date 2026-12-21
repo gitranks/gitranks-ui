@@ -6,7 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import type { LearnFixRowFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { mergedOnOf } from '@/lib/learn/issues-ends';
 import { learnFixPath } from '@/lib/learn/learn-links';

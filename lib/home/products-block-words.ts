@@ -7,7 +7,7 @@ import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { nothingDueOf } from '@/lib/learn/review';
 import { positiveIntOrNull } from '@/lib/parse/unknown';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
+import { needsYouRowWordsOf } from '@/lib/workspace/pull-request/pull-request-list';
 
 /*
  * The home page's block for Contribute and Learn: two cards of one size, each with the product's name, a title, one

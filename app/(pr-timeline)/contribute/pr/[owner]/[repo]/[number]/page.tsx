@@ -20,9 +20,9 @@ import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { parsePrLink } from '@/lib/workspace/pr-feedback';
-import { NO_PR, publicPrTimeline, publicPrTimelineHelped } from '@/lib/workspace/pr-timeline.data';
-import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { NO_PR, publicPrTimeline, publicPrTimelineHelped } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import { parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 // No PR is known at build time: generateStaticParams lists one no repository has, so every real page renders on
 // request as a whole page before the response starts, then is kept for its cache life. The proxy has asked the API

@@ -7,7 +7,7 @@ import type { SetWrite } from './set-section';
 import { Pill } from '@/components/pill/pill';
 import { StarCount } from '@/components/star-count/star-count';
 import { Button } from '@/components/ui/button';
-import { SubTitle } from '@/components/workspace/primitives';
+import { SubTitle } from '@/components/workspace/ui/primitives';
 import { ignoreContributeRepo, resolveContributeStack } from '@/lib/contribute/actions';
 import { reasonsText, statusOf } from '@/lib/contribute/set-format';
 import { setRepoEmptyLineOf } from '@/lib/contribute/set-issues-format';

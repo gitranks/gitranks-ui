@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cacheLife } from 'next/cache';
 
+import { PAGE_READ_TIMEOUT_MS, readPublicCard, TIMED_OUT, within } from './pr-card.data';
 import { currentMaintainerToken } from '@/lib/auth/light-sign-in';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { type PrFeedbackErrorCode, prFeedbackErrorOf } from '@/lib/workspace/errors';
@@ -12,11 +13,10 @@ import {
   type ContributePrCardFieldsFragment,
   type ContributePrViewerFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import { PAGE_READ_TIMEOUT_MS, readPublicCard, TIMED_OUT, within } from '@/lib/workspace/pr-card.data';
-import { type PrTarget, prRefText } from '@/lib/workspace/pr-feedback';
+import { type PrTarget, prRefText } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** The footer link's PR, read the way both sides' maintainers pages read it. */
-export { loadPrStrip } from '@/lib/workspace/pr-card.data';
+export { loadPrStrip } from './pr-card.data';
 
 /**
  * The maintainers page's numbers and the file's keys, as Contribute enforces them: the same for everyone, kept for

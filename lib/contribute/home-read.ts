@@ -1,13 +1,13 @@
 import type { ContributeTabTotalsQuery } from './graphql/contribute-tab.generated';
 import type { HomeAgentRead, HomeBoxesRead, HomeMergedRead, HomeNeedsYouRow } from './home-boxes';
+import { KEY_NOTICE_KINDS, type KeyNotice } from '@/lib/workspace/agent/notice-words';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { connectedKeyOf, contributeNoticesOf } from '@/lib/workspace/contribute-state';
 import { dayLabel } from '@/lib/workspace/format';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
-import { KEY_NOTICE_KINDS, type KeyNotice } from '@/lib/workspace/notice-words';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
-import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request-page.types';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PullRequestListWithMerged } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { connectedKeyOf, contributeNoticesOf } from '@/lib/workspace/setup/contribute-state';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 
 /*

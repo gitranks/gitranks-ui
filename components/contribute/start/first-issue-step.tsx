@@ -19,6 +19,7 @@ import { reportContributeStepOnce } from '@/components/contribute-click-tracker/
 import { Button } from '@/components/ui/button';
 import { FLOW_WAYS_OUT, FlowBookmark, FlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';
+import { markContributeOnboarded } from '@/lib/contribute/onboarding.actions';
 import {
   languagesLineOf,
   languagesLineText,
@@ -29,8 +30,7 @@ import {
 } from '@/lib/contribute/start-flow';
 import type { StartWays } from '@/lib/contribute/start-ways';
 import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
-import { readFeedComputedAt } from '@/lib/workspace/key-settings.actions';
-import { markContributeOnboarded } from '@/lib/workspace/onboarding.actions';
+import { readFeedComputedAt } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The one line under the head when the sign could not be set twice in a row. */

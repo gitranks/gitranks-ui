@@ -5,7 +5,7 @@ import type {
   LearnQueueIssueFieldsFragment,
 } from '@/lib/learn/graphql/issues.generated';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 
 /**
  * What the list shows:

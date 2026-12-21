@@ -1,11 +1,8 @@
 import Link from 'next/link';
 
-import { LearnPill } from '@/components/workspace/learn-pill';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { LearnPill } from '@/components/workspace/ui/learn-pill';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
-import { isSpent, usd } from '@/lib/workspace/format';
-import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
-import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 import {
   type ContributeRunsPage,
   dayRowLabel,
@@ -21,7 +18,10 @@ import {
   runReasonOf,
   runTitleOf,
   timeOfDay,
-} from '@/lib/workspace/runs';
+} from '@/lib/workspace/agent/runs';
+import { isSpent, usd } from '@/lib/workspace/format';
+import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
+import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 
 const TONES = {
   neutral: 'bg-muted text-foreground/80',

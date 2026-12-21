@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown: vi.fn(async () => true) }));
 vi.mock('@/lib/learn/learn.data', () => ({}));
-vi.mock('@/components/workspace/scroll-to-hash', () => ({ ScrollToHash: () => null }));
+vi.mock('@/components/workspace/ui/scroll-to-hash', () => ({ ScrollToHash: () => null }));
 vi.mock('@/components/header/header', () => ({ Header: () => null }));
 
 const { LaunchedTerms, TermsScreen } = await import('@/app/terms/terms');

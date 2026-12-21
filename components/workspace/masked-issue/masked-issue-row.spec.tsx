@@ -3,18 +3,18 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { IssueRow } from './issue-row';
 import { MaskedIssueRow } from './masked-issue-row';
-import { IssueRow } from '@/components/workspace/issue-row';
-import { IssueStartsProvider } from '@/components/workspace/start-control';
+import { IssueStartsProvider } from '@/components/workspace/start/start-control';
 import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { fullIssue, looksAtLimit, maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
-import { issueRowOfContribute } from '@/lib/workspace/issue-row';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import { issueRowOfContribute } from '@/lib/workspace/issue/issue-row';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
-vi.mock('@/lib/workspace/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({ lookAtIssue: vi.fn(), skipIssueOut: vi.fn() }));
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({ lookAtIssue: vi.fn(), skipIssueOut: vi.fn() }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -7,8 +7,8 @@ import { PullRequestListView } from '@/components/workspace/pr-parts/pr-list';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import { moreEndedAction } from '@/lib/workspace/pull-request.actions';
-import type { PullRequestList, PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import { moreEndedAction } from '@/lib/workspace/pull-request/pull-request.actions';
+import type { PullRequestList, PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** A row's page: the one the API gives (an earlier attempt's, when a later fix of the issue exists), else the issue's. */
 function rowHrefOf(row: PullRequestListRow): Route | null {

@@ -25,7 +25,7 @@ import {
   type PrFeedbackFieldErrors,
   REPORT_REASONS,
   reportErrorsOf,
-} from '@/lib/workspace/pr-feedback';
+} from '@/lib/workspace/pull-request/pr-feedback';
 import type { ContributePrAction, ContributeReportReason } from '@/types/generated/graphql';
 
 export type PrReportInitial = { reasons?: ContributeReportReason[]; details?: string; actions?: ContributePrAction[] };

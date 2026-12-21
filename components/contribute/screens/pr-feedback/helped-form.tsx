@@ -24,7 +24,7 @@ import {
   helpedErrorsOf,
   PR_FEEDBACK_DETAILS_MAX,
   type PrFeedbackFieldErrors,
-} from '@/lib/workspace/pr-feedback';
+} from '@/lib/workspace/pull-request/pr-feedback';
 import type { ContributeHelpedLike } from '@/types/generated/graphql';
 
 export type PrHelpedInitial = { likes?: ContributeHelpedLike[]; word?: string };

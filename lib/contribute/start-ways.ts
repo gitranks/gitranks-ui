@@ -1,9 +1,9 @@
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { claudeKeyOf, connectedKeyOf } from '@/lib/workspace/contribute-state';
-import { withFlowWayBack } from '@/lib/workspace/flow-way-back';
 import { hasContributeSign, type WorkspaceGate } from '@/lib/workspace/gate';
+import { withFlowWayBack } from '@/lib/workspace/getting-in/flow-way-back';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import { GETTING_IN_PATHS, KEY_REPLACE_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { claudeKeyOf, connectedKeyOf } from '@/lib/workspace/setup/contribute-state';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 
 /*

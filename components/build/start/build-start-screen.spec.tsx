@@ -21,7 +21,7 @@ vi.mock('next/link', () => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({
   createMcpToken: vi.fn(),
   revokeMcpToken: vi.fn(),
   readAgentConnected: vi.fn(),

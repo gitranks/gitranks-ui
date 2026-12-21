@@ -13,8 +13,8 @@ import {
   useState,
 } from 'react';
 
+import { IssueRowMenu, type RowMenuEntry } from './issue-row-menu';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
-import { IssueRowMenu, type RowMenuEntry } from '@/components/workspace/issue-row-menu';
 import type { MaskedIssueLesson } from '@/components/workspace/masked-issue/facts';
 import { MaskedIssueRow, type MaskedRowState } from '@/components/workspace/masked-issue/masked-issue-row';
 import { MaskedListFoot } from '@/components/workspace/masked-issue/why-hidden';
@@ -24,9 +24,9 @@ import type {
   IssueLooksTodayFieldsFragment,
   MaskedIssueFieldsFragment,
 } from '@/lib/workspace/graphql/issue-page.generated';
-import { clearHeldMark, type HeldMark, useHeldMark } from '@/lib/workspace/held-mark';
-import { skipOutcomeOf } from '@/lib/workspace/issue-row';
-import { HIDDEN_SKIP_REASONS, SKIPPED_ROW_LINE, seeNoteOf } from '@/lib/workspace/issue-row-menu';
+import { clearHeldMark, type HeldMark, useHeldMark } from '@/lib/workspace/issue/held-mark';
+import { skipOutcomeOf } from '@/lib/workspace/issue/issue-row';
+import { HIDDEN_SKIP_REASONS, SKIPPED_ROW_LINE, seeNoteOf } from '@/lib/workspace/issue/issue-row-menu';
 import {
   BAN_TEXT,
   type IssueLookFrom,
@@ -34,8 +34,13 @@ import {
   issuePageHrefOf,
   type MaskedListReads,
   NO_MASKED_READS,
-} from '@/lib/workspace/masked-issue';
-import { lookAtIssue, signInToSeeIssue, skipIssueOut, skipMaskedIssue } from '@/lib/workspace/masked-issue.actions';
+} from '@/lib/workspace/issue/masked-issue';
+import {
+  lookAtIssue,
+  signInToSeeIssue,
+  skipIssueOut,
+  skipMaskedIssue,
+} from '@/lib/workspace/issue/masked-issue.actions';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
 /** What a list's status line says when a press or a skip did not go through, or the issue left. */

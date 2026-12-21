@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { readFixMine } from './answers-view';
 import { FixStateView, githubPrActionOf } from './walkthrough-parts';
 import { hasSessionHint } from '@/lib/auth/session-hint';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**
  * A walkthrough the page cannot show: paused while reports on its questions are looked at, not public yet, or a read

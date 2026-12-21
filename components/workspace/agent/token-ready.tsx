@@ -4,7 +4,7 @@ import { CheckIcon } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { CodeBlock, CopyIcon } from '@/components/workspace/code-block';
+import { CodeBlock, CopyIcon } from '@/components/workspace/ui/code-block';
 import { cn } from '@/lib/utils';
 import { MCP_OS_NAMES, MCP_OSES, type McpClient, type McpOs } from '@/lib/workspace/mcp/clients';
 import {

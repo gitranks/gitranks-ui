@@ -14,8 +14,8 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({}));
-vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({}));
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => ({}));
 vi.mock('@/components/workspace/agent/agent-connect', () => ({
   AgentConnect: () => <div data-agent-connect="" />,
 }));
@@ -26,11 +26,11 @@ const data = vi.hoisted(() => ({
   loadIssueNumbers: vi.fn(),
   loadIssueStartReads: vi.fn(),
 }));
-vi.mock('@/lib/workspace/masked-issue.data', () => data);
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => data);
 const learnParts = vi.hoisted(() => ({ loadIssuePageLearn: vi.fn() }));
-vi.mock('@/lib/workspace/issue-page-learn.data', () => learnParts);
+vi.mock('@/lib/workspace/issue/issue-page-learn.data', () => learnParts);
 const keptRead = vi.hoisted(() => ({ loadIssuePageKept: vi.fn() }));
-vi.mock('@/lib/workspace/issue-page-kept.data', () => keptRead);
+vi.mock('@/lib/workspace/issue/issue-page-kept.data', () => keptRead);
 const learn = vi.hoisted(() => ({ loadLearnSetupOfMine: vi.fn(), loadUsesLearnSide: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learn);
 

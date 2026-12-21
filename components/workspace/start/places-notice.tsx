@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { WORKSPACE_ANCHORS } from '@/lib/workspace/paths';
-import type { PlacesPart, PlacesWords } from '@/lib/workspace/places-words';
+import type { PlacesPart, PlacesWords } from '@/lib/workspace/start/places-words';
 
 /**
  * One more place, saved from the notice itself: `saving` while the setting is sent, `saved` the limit it now holds,

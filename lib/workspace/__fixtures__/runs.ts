@@ -1,5 +1,5 @@
+import type { ContributeRunsPage } from '@/lib/workspace/agent/runs';
 import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
-import type { ContributeRunsPage } from '@/lib/workspace/runs';
 
 /** Runs as the API answers them: the owner's of 2026-10-30/31, cut to the shapes the page draws. */
 export const runOf = (fields: Partial<ContributeRunFieldsFragment> = {}): ContributeRunFieldsFragment => ({

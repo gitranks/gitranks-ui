@@ -18,8 +18,8 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => workspace);
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => workspace);
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => workspace);
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => workspace);
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/learn/actions', () => ({}));
 const reads = vi.hoisted(() => ({
@@ -33,9 +33,9 @@ const reads = vi.hoisted(() => ({
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
 vi.mock('@/lib/workspace/overview.data', () => reads);
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => reads);
-vi.mock('@/lib/workspace/settings.data', () => reads);
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => reads);
+vi.mock('@/lib/workspace/settings/settings.data', () => reads);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: reads.viewerLogin }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 const jar = vi.hoisted(() => ({ value: undefined as string | undefined }));

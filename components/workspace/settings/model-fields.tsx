@@ -1,7 +1,7 @@
 import { type DraftForm, Field, Fold, ModelSelect, selectClass } from './settings-fields';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EFFORTS, MODELS } from '@/lib/workspace/format';
-import { helperModelLabelOf, SAME_AS_MAIN, testModelLabelOf } from '@/lib/workspace/settings-draft';
+import { helperModelLabelOf, SAME_AS_MAIN, testModelLabelOf } from '@/lib/workspace/settings/settings-draft';
 import type { ContributeEffort, ContributeModel } from '@/types/generated/graphql';
 
 /** The Agent tab's model and effort, and the models for smaller tasks in a fold. */

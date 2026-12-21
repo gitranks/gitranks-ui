@@ -11,7 +11,7 @@ import { QuestionPart } from '@/components/course-kit/question/question-part';
 import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { lessonPlace } from '@/components/learn/player/places';
 import { Button } from '@/components/ui/button';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';

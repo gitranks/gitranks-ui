@@ -4,7 +4,14 @@ import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useContext, useMemo, useReducer, useState } from 'react';
 
-import { approveAttempt, discardAttempt, sendBackToAgent } from '@/lib/workspace/attempts.actions';
+import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
+import { approveAttempt, discardAttempt, sendBackToAgent } from '@/lib/workspace/pull-request/attempts.actions';
+import {
+  approveFollowUp,
+  type FollowUpReplyInput,
+  ignoreReviewThreads,
+  startFollowUp,
+} from '@/lib/workspace/pull-request/replies.actions';
 import {
   type ActionError,
   type ActionSource,
@@ -20,20 +27,13 @@ import {
   isOff,
   type PendingSource,
   type ReplyEdit,
-} from '@/lib/workspace/comment-actions';
-import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
-import { followUpErrorMessage } from '@/lib/workspace/follow-up-format';
-import { setResolveHumanThreads } from '@/lib/workspace/key-settings.actions';
-import {
-  approveFollowUp,
-  type FollowUpReplyInput,
-  ignoreReviewThreads,
-  startFollowUp,
-} from '@/lib/workspace/replies.actions';
-import { CONNECTION_FAILED_OF, runLong } from '@/lib/workspace/session-head-logic';
-import { pageBaseOf } from '@/lib/workspace/sessions';
+} from '@/lib/workspace/session/comment-actions';
+import { followUpErrorMessage } from '@/lib/workspace/session/follow-up-format';
+import { CONNECTION_FAILED_OF, runLong } from '@/lib/workspace/session/session-head-logic';
+import { pageBaseOf } from '@/lib/workspace/session/sessions';
+import { setResolveHumanThreads } from '@/lib/workspace/settings/key-settings.actions';
 
-export type { ActionError, ActionSource, ActionState, PendingSource } from '@/lib/workspace/comment-actions';
+export type { ActionError, ActionSource, ActionState, PendingSource } from '@/lib/workspace/session/comment-actions';
 
 /**
  * A session's actions, one client provider around its head (the move card) and its review comments: the comments'

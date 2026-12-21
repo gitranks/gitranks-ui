@@ -1,9 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { ContributeNoProfileRead } from '@/components/workspace/no-profile-panel';
-import { ContributeSettingUp } from '@/components/workspace/setting-up';
-import type { FlowPlace } from '@/lib/workspace/getting-in';
+import { ContributeNoProfileRead } from './no-profile-panel';
+import { ContributeSettingUp } from '@/components/workspace/setup/setting-up';
+import type { FlowPlace } from '@/lib/workspace/getting-in/getting-in';
 
 /**
  * The panels a step shows in its frame in place of itself: its side's setting-up panel, and the one for an account

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { Pill } from '@/components/pill/pill';
 import { buttonVariants } from '@/components/ui/button';
-import { HEADING } from '@/components/workspace/primitives';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import { FAQ_PATH, GETTING_IN_PATHS, MCP_DOCS_PATH, PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

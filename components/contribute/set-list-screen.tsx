@@ -3,7 +3,7 @@
 import { SetListEditor } from './set-list-editor';
 import { FallbackChoice, useSetWrite } from './set-section';
 import { StackTargets } from './stack-targets';
-import { Panel } from '@/components/workspace/primitives';
+import { Panel } from '@/components/workspace/ui/primitives';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ContributeSetListMode } from '@/types/generated/graphql';
 

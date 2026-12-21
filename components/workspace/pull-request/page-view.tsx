@@ -13,8 +13,10 @@ import { FixLinkLine, PullRequestCards } from '@/components/workspace/pr-parts/p
 import { SinceOpened } from '@/components/workspace/pr-parts/round-asks';
 import { RoundsList } from '@/components/workspace/pr-parts/rounds-list';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
-import { useGrantGithub } from '@/components/workspace/use-grant-github';
-import { PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
+import { useGrantGithub } from '@/components/workspace/setup/use-grant-github';
+import { attemptActionErrorMessage, type ContributeActionResult, retryErrorMessage } from '@/lib/workspace/errors';
+import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
+import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 import {
   discardAttempt,
   fixPullRequest,
@@ -22,25 +24,23 @@ import {
   sendBackToAgent,
   setPrTimeline,
   vetoAutopilot,
-} from '@/lib/workspace/attempts.actions';
-import type { WalkthroughSendBack } from '@/lib/workspace/blocked-walkthrough';
-import { attemptActionErrorMessage, type ContributeActionResult, retryErrorMessage } from '@/lib/workspace/errors';
-import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
-import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
-import { requestKeyOf } from '@/lib/workspace/one-comment';
-import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
+} from '@/lib/workspace/pull-request/attempts.actions';
+import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
 import {
   markCommentAsksAction,
   markRoundNotNeededAction,
   reopenRoundAction,
   sendRoundAction,
   setReplyAction,
-} from '@/lib/workspace/pull-request.actions';
-import type { BoxEnding } from '@/lib/workspace/pull-request-ending';
-import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
-import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/replies.actions';
-import { useFastChanges } from '@/lib/workspace/use-changes';
+} from '@/lib/workspace/pull-request/pull-request.actions';
+import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
+import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
+import { PR_TITLE_MAX } from '@/lib/workspace/session/attempt-format';
+import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/session/follow-up-format';
+import { requestKeyOf } from '@/lib/workspace/session/one-comment';
+import { useFastChanges } from '@/lib/workspace/shell/use-changes';
 import type { PullRequestBox as Box, PullRequestRef } from '@/types/generated/graphql';
 
 /** The boxes in which the agent or GitRanks works: the page moves on by itself then. */

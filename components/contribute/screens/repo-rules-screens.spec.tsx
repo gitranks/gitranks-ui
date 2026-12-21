@@ -9,32 +9,32 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({}));
 // The fold's opener runs in the browser alone: the block says which fold it opens.
-vi.mock('@/components/workspace/open-on-hash', () => ({
+vi.mock('@/components/workspace/ui/open-on-hash', () => ({
   OpenOnHash: ({ id }: { id: string }) => <i data-open-on-hash={id} />,
 }));
 vi.mock('@/lib/contribute/maintainers.actions', () => ({ setMaintainerConfig: vi.fn() }));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
-vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({ loadAttempt: vi.fn() }));
 
 const { ReposAskLessNote, RulesOpen } = await import('@/components/workspace/pull-request/repo-rules');
 const { IssueRepoRules } = await import('@/components/workspace/pull-request/issue-repo-rules');
 const { MaintainerRepoExtras } = await import('./maintainer-repo-extras');
-const { IssueRow } = await import('@/components/workspace/issue-row');
-const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
+const { IssueRow } = await import('@/components/workspace/masked-issue/issue-row');
+const { issueRowOfContribute } = await import('@/lib/workspace/issue/issue-row');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
 
 import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { allLiveFacts, maintainerFacts, maintainerRepo } from '@/lib/workspace/__fixtures__/maintainers';
 import { issueRules, maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
-import { settingsAfterSave } from '@/lib/workspace/repo-rules';
+import { settingsAfterSave } from '@/lib/workspace/maintainers/repo-rules';
 
 const text = (html: string) =>
   html

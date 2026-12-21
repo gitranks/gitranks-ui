@@ -10,8 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import {
   APPLY_NOTE_MAX,
   APPLY_TYPED_MAX,

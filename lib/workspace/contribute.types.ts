@@ -48,7 +48,7 @@ import type {
   ContributeSidesFieldsFragment,
   ContributeSignsQuery,
 } from './graphql/setup.generated';
-import type { ContributeConventionsFields } from './pr-conventions';
+import type { ContributeConventionsFields } from './pull-request/pr-conventions';
 import type {
   ContributeAttemptRunner,
   ContributeIssueStatusValue,

@@ -12,15 +12,15 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => ({}));
-vi.mock('@/lib/workspace/settings.data', () => ({}));
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings/settings.data', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/learn/actions', () => ({}));
@@ -32,7 +32,7 @@ vi.mock('@/lib/learn/learn.data', () => ({}));
 
 const { ConnectScreen } = await import('@/components/workspace/agent/connect-view');
 const { renewalDayOptionsOf } = await import('@/components/workspace/agent/key-connect');
-const { helperModelLabelOf, testModelLabelOf } = await import('@/lib/workspace/settings-draft');
+const { helperModelLabelOf, testModelLabelOf } = await import('@/lib/workspace/settings/settings-draft');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
 const { FormSettingsScreen, KeyScreen, LevelScreen } = await import(
@@ -42,10 +42,10 @@ const { GithubSettingsScreen, PullRequestsSettingsScreen } = await import(
   '@/app/(workspace)/my/settings/components/settings-pages'
 );
 const { PreferencesFields } = await import('@/components/contribute/preferences-fields');
-const { ContributeNotices } = await import('@/components/workspace/contribute-notices');
+const { ContributeNotices } = await import('@/components/workspace/agent/contribute-notices');
 const { ConnectResult } = await import('@/components/workspace/agent/connect-result');
 const { NOW, limits, mcpToken, settings, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
-const { contributeNoticesOf } = await import('@/lib/workspace/contribute-state');
+const { contributeNoticesOf } = await import('@/lib/workspace/setup/contribute-state');
 
 import type { ContributeIssue, ContributeView } from '@/lib/workspace/contribute.types';
 
@@ -382,7 +382,7 @@ describe('the Agent and Settings tabs', () => {
   });
 
   it('saves a page in one patch, or names the first field that is not a number', async () => {
-    const { moreLimitsSummaryOf, pagePatchOf } = await import('@/lib/workspace/settings-draft');
+    const { moreLimitsSummaryOf, pagePatchOf } = await import('@/lib/workspace/settings/settings-draft');
     const draft = {
       cycleCapUsd: '$200',
       weekCapUsd: '',
@@ -526,7 +526,7 @@ const _ISSUE: ContributeIssue = {
 
 describe('the heading scale', () => {
   it('gives the page title, a section and a part their own step, each above the text under it', async () => {
-    const { HEADING, PageTitle, PanelTitle, SubTitle } = await import('@/components/workspace/primitives');
+    const { HEADING, PageTitle, PanelTitle, SubTitle } = await import('@/components/workspace/ui/primitives');
     const html = renderToStaticMarkup(
       <>
         <PageTitle title="Issues for you" text="42 open issues" />
@@ -543,7 +543,7 @@ describe('the heading scale', () => {
   });
 
   it('heads Settings with section headings at the section step', async () => {
-    const { HEADING } = await import('@/components/workspace/primitives');
+    const { HEADING } = await import('@/components/workspace/ui/primitives');
 
     const settings = renderToStaticMarkup(<SettingsScreen view={views.active} />);
     expect(settings).toContain(`<h1 class="${HEADING.page}">Settings</h1>`);
@@ -624,7 +624,7 @@ describe('the access level', () => {
   });
 
   it('saves attempts and open PRs at a time as typed, and refuses one that is not a number', async () => {
-    const { pagePatchOf } = await import('@/lib/workspace/settings-draft');
+    const { pagePatchOf } = await import('@/lib/workspace/settings/settings-draft');
     const draft = {
       cycleCapUsd: '$200',
       weekCapUsd: '',

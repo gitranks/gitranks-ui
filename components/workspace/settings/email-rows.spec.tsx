@@ -18,11 +18,11 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND');
   },
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({ setContributeEmailSettings }));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({ setContributeEmailSettings }));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/setup.data', () => ({}));
-vi.mock('@/lib/workspace/settings.data', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings/settings.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -36,7 +36,7 @@ const { EmailRows } = await import('./email-rows');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { email: fixture, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { EMAIL_AUTOPILOT_NOTE, EMAIL_NO_ADDRESS, EMAIL_READ_FAILED, NEEDS_YOU_COVERS } = await import(
-  '@/lib/workspace/email-settings'
+  '@/lib/workspace/settings/email-settings'
 );
 
 import type { ComponentProps } from 'react';

@@ -5,13 +5,13 @@ import { type ReactNode, useId } from 'react';
 
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
-import { LearnPill } from '@/components/workspace/learn-pill';
-import { HEADING } from '@/components/workspace/primitives';
-import { RefChips } from '@/components/workspace/ref-chips';
 import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
+import { LearnPill } from '@/components/workspace/ui/learn-pill';
+import { HEADING } from '@/components/workspace/ui/primitives';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import { SIZES } from '@/lib/workspace/format';
 import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
@@ -27,7 +27,7 @@ import {
   startStepsOpen,
 } from '@/lib/workspace/start/start-page';
 import type { LearnStartConnection, StartMode, StartPageIssueView } from '@/lib/workspace/start/start-page.types';
-import { startRefusalOf } from '@/lib/workspace/start-refusals';
+import { startRefusalOf } from '@/lib/workspace/start/start-refusals';
 import type { ContributeIssueSize } from '@/types/generated/graphql';
 
 const card = 'flex flex-col gap-3.5 rounded-2xl bg-card p-4.5 sm:p-5.5';

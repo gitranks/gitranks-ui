@@ -1,7 +1,7 @@
 import type { Screen } from '../registry';
 import { Header } from '@/components/header/header';
 import { LessonGoneLearnerBox, LessonGoneView } from '@/components/learn/lesson/lesson-gone';
-import { HeaderLine } from '@/components/workspace/header-line';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { goneLearnerMine, pausedAddress, removedAddress } from '@/lib/learn/__fixtures__/lesson-gone';
 import type { LearnAddressFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { lessonGoneLearnerLineOf, lessonGoneStateOf, lessonGoneTextOf } from '@/lib/learn/lesson-gone';

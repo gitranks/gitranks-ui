@@ -76,17 +76,17 @@ vi.mock('@/graphql/helpers/fetch-countries', async () => {
   const { countries } = await import('@/components/ranking-table/__fixtures__/global-rankings');
   return { fetchCountries: async () => countries };
 });
-vi.mock('@/lib/workspace/key-settings.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/attempts.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/replies.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/mcp-oauth.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/proof.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/polling.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/issue-actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/settings/key-settings.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/pull-request/attempts.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/pull-request/replies.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/pull-request/proof.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/shell/polling.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/issue/issue-actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/start/start-page.actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/fair-use.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/setup.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/setup/setup.actions', async () => (await import('./inert')).inert());
 // Named: the apply page's lookup, send and cancel, never called on a board.
 vi.mock('@/app/unsung-heroes/apply/actions', () => ({
   resolveApplyPackage: async () => ({ status: 'NOT_FOUND', packages: [] }),
@@ -104,7 +104,7 @@ vi.mock('@/lib/learn/actions', async () =>
 vi.mock('@/lib/learn/learn.data', async () => (await import('./inert')).inert());
 // Issues' and the masked rows' actions: a board never calls them, and their modules reach the server's sign-in.
 vi.mock('@/lib/learn/issues.actions', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/masked-issue.actions', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/issue/masked-issue.actions', async () => (await import('./inert')).inert());
 // Named: the sign-in form checks the export exists, which `inert()`'s proxy does not answer.
 vi.mock('@/lib/contribute/maintainers.actions', () => ({
   signInAsMaintainer: async () => {},
@@ -126,14 +126,14 @@ vi.mock('@/lib/profile-share/share-card.data', async () => {
   };
 });
 vi.mock('@/lib/auth/viewer', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/setup.data', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/fair-use.data', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/agent.data', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/settings.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/setup/setup.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/fair-use/fair-use.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/agent/agent.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/settings/settings.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/overview.data', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/attempt.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/pull-request/attempt.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
-vi.mock('@/lib/workspace/runs.data', async () => (await import('./inert')).inert());
+vi.mock('@/lib/workspace/agent/runs.data', async () => (await import('./inert')).inert());
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({
   useReportPendingNavigation: () => {},
   LinkPendingStatus: () => null,

@@ -4,9 +4,9 @@ import { Cloud, SquareTerminal } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useSyncExternalStore } from 'react';
 
+import { RunSteps } from './run-steps';
 import { Pill } from '@/components/pill/pill';
-import { LiveDot } from '@/components/workspace/primitives';
-import { RunSteps } from '@/components/workspace/run-steps';
+import { LiveDot } from '@/components/workspace/ui/primitives';
 
 export { LiveDot };
 
@@ -26,12 +26,12 @@ import {
   runsTabMarkOf,
   runTitleOf,
   spendLabelOf,
-} from '@/lib/workspace/agent-runs';
-import { contributeActivitySnapshot, onContributeActivity } from '@/lib/workspace/changes-bus';
+} from '@/lib/workspace/agent/agent-runs';
 import type {
   ContributeActivityFieldsFragment,
   ContributeAgentRunFieldsFragment,
 } from '@/lib/workspace/graphql/activity.generated';
+import { contributeActivitySnapshot, onContributeActivity } from '@/lib/workspace/shell/changes-bus';
 
 /**
  * The work in progress as the page read it, or as the one poll read it since, whichever is newer: the page is a sibling

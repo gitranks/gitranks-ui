@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/workspace/masked-issue.actions', () => ({
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   lookAtIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
@@ -21,20 +21,20 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
-vi.mock('@/lib/workspace/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/setup/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 const data = vi.hoisted(() => ({
   loadContribute: vi.fn(),
   loadProviderInterests: vi.fn(async () => []),
   loadContributeSetupState: vi.fn(async (): Promise<string> => 'none'),
   viewerLogin: vi.fn(async (): Promise<string | null> => null),
 }));
-vi.mock('@/lib/workspace/agent.data', () => ({}));
-vi.mock('@/lib/workspace/attempt.data', () => ({}));
-vi.mock('@/lib/workspace/fair-use.data', () => ({}));
+vi.mock('@/lib/workspace/agent/agent.data', () => ({}));
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/fair-use/fair-use.data', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/settings.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => data);
+vi.mock('@/lib/workspace/settings/settings.data', () => data);
+vi.mock('@/lib/workspace/setup/setup.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ contributeOpen: vi.fn(async () => true) }));
 vi.mock('@/lib/workspace/preview-gate', () => gate);

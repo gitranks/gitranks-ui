@@ -12,9 +12,9 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 

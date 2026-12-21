@@ -4,8 +4,8 @@ import Link from 'next/link';
 
 import { Action, Box } from './learn-home-box';
 import { CourseStats } from '@/components/learn/courses/course-card';
-import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { Eyebrow, Text, Title } from '@/components/workspace/ui/home-box';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { kindLabelOf, type LearnHomeRead, SUGGESTED_REASON_WORDS, suggestedForOf } from '@/lib/learn/home';
 import { LEARN_COURSES_PATH, LEARN_SETUP_PATH } from '@/lib/learn/paths';

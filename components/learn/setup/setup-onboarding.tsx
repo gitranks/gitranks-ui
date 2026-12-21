@@ -5,7 +5,7 @@ import { type SetupNotice, SetupOption, setupNoticeWordsOf } from './setup-parts
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
-import { HEADING } from '@/components/workspace/primitives';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { LEARN_PREFERENCES_PATH } from '@/lib/learn/learn-links';
 import { HOW_LEARN_WORKS, ONBOARDING_STEPS, YOUR_LANGUAGES_TEXT } from '@/lib/learn/onboarding';

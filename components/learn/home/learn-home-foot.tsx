@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
 import { cn } from '@/lib/utils';

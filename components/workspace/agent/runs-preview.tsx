@@ -3,19 +3,19 @@ import type { ReactNode } from 'react';
 
 import { ABOVE_LINK, OutcomePill, RunCard, RunRefs, RunTitle } from './runs-list';
 import { RunsTiles } from './runs-tiles';
-import { HEADING } from '@/components/workspace/primitives';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
-import { dayLabel, isSpent, usd } from '@/lib/workspace/format';
-import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
-import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
-import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRunsPage,
   RUNS_PREVIEW_SIZE,
   runnerLabelOf,
   runReasonOf,
   timeOfDay,
-} from '@/lib/workspace/runs';
+} from '@/lib/workspace/agent/runs';
+import { dayLabel, isSpent, usd } from '@/lib/workspace/format';
+import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
+import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
+import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** "Hosted · Sonnet 5.5 · first attempt · Oct 31, 22:35": who ran it, which attempt, and when. */
 function MetaLine({ run }: { run: ContributeRunFieldsFragment }) {

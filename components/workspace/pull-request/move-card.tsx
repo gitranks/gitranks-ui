@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Eyebrow, HEADING } from '@/components/workspace/primitives';
+import { Eyebrow, HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import type { ContributeAttemptDetail, ContributePrSignal } from '@/lib/workspace/contribute.types';
-import { clearsAllOf } from '@/lib/workspace/follow-up-format';
+import { clearsAllOf } from '@/lib/workspace/session/follow-up-format';
 
 /**
  * The move card's border: violet when a GitRanks step is ready for the user, amber when only they can do it or GitHub

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { LearnAboutView } from '@/components/learn/front/learn-front';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { LEARN_ABOUT_METADATA } from '@/lib/learn/lesson-seo';
 
 /** One landing for search engines: this copy points at `/learn` and is not indexed. */

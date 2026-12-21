@@ -31,8 +31,8 @@ import { fixTitleOf } from '@/lib/learn/seo/fix';
 import { closedTimeline, learnTimeline, openTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import { fixBylineOf, fixChangeOf, fixStatePillOf } from '@/lib/workspace/pr-timeline-made';
-import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { fixBylineOf, fixChangeOf, fixStatePillOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 /**
  * The public page of a fix in its two views (step 16): "Learn from it" for a visitor, a learner half-way, one who is
@@ -47,7 +47,7 @@ const SOURCES = [
   'components/learn/fix/learn-from-it.tsx',
   'components/learn/fix/fix-learn-block.tsx',
   'lib/learn/fix-page.ts',
-  'lib/workspace/pr-timeline-made.ts',
+  'lib/workspace/pr-timeline/pr-timeline-made.ts',
 ];
 
 const LEARN_PATH = learnFixPath(FIX_PR);

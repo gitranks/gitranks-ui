@@ -9,16 +9,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { approveContributeOAuthAsReviewer } from '@/lib/contribute/review-sign-in.actions';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
-import { approveContributeOAuth } from '@/lib/workspace/mcp-oauth.actions';
+import { approveContributeOAuth } from '@/lib/workspace/mcp/mcp-oauth.actions';
 import {
   authorizeCancelHrefOf,
   authorizeHrefOf,
   isSafeRedirect,
   REVIEW_PASSWORD_MAX,
   REVIEW_USERNAME_MAX,
-} from '@/lib/workspace/oauth-consent';
-import { approveContributeOAuthAsReviewer } from '@/lib/workspace/review-sign-in.actions';
+} from '@/lib/workspace/mcp/oauth-consent';
 
 const ACTION = 'min-h-11 px-5 font-semibold';
 

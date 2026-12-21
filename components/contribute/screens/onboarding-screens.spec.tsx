@@ -40,13 +40,13 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('next-auth/react', () => ({ signIn, signOut: vi.fn(), useSession: () => ({ data: null }) }));
 vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
-vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
-vi.mock('@/lib/workspace/issue-actions', () => ({}));
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => ({}));
-vi.mock('@/lib/workspace/settings.data', () => data);
-vi.mock('@/lib/workspace/attempt.data', () => data);
+vi.mock('@/lib/workspace/setup/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings/settings.data', () => data);
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/contribute/contribute.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => ({}));
@@ -62,7 +62,7 @@ vi.mock('@/lib/learn/settings.actions', () => ({}));
 vi.mock('@/lib/learn/learn.data', () => ({ loadAttemptLesson: vi.fn(async () => null) }));
 
 const { Landing } = await import('./landing');
-const { SignInButton, SignInPanel, startSignIn } = await import('@/components/workspace/sign-in-dialog');
+const { SignInButton, SignInPanel, startSignIn } = await import('@/components/workspace/agent/sign-in-dialog');
 const { SettingsView } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { Dialog } = await import('@/components/ui/dialog');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');

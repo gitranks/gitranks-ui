@@ -13,14 +13,11 @@ import {
 } from './proof-actions';
 import { ProofPreview } from './proof-preview';
 import { Button } from '@/components/ui/button';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { agentLabelOf, githubUrlOf } from '@/lib/workspace/attempt-format';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { ContributeProofSessionFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS } from '@/lib/workspace/mcp/clients';
-import type { UserMove } from '@/lib/workspace/next-step';
-import { clipped } from '@/lib/workspace/pr-move-words';
 import {
   lastUsedTokenOf,
   PROOF_FILE_MB,
@@ -31,7 +28,10 @@ import {
   screenshotsOf,
   shortShaOf,
   sizeOf,
-} from '@/lib/workspace/proof';
+} from '@/lib/workspace/pull-request/proof';
+import { agentLabelOf, githubUrlOf } from '@/lib/workspace/session/attempt-format';
+import type { UserMove } from '@/lib/workspace/session/next-step';
+import { clipped } from '@/lib/workspace/session/pr-move-words';
 import type { ContributeProofPostStep } from '@/types/generated/graphql';
 
 /**

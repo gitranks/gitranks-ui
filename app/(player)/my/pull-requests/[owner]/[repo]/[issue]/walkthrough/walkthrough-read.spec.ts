@@ -18,8 +18,8 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('@/lib/workspace/overview.data', () => data);
-vi.mock('@/lib/workspace/setup.data', () => data);
-vi.mock('@/lib/workspace/attempt.data', () => data);
+vi.mock('@/lib/workspace/setup/setup.data', () => data);
+vi.mock('@/lib/workspace/pull-request/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const learnData = vi.hoisted(() => ({ loadAttemptLesson: vi.fn() }));
 vi.mock('@/lib/learn/learn.data', () => learnData);

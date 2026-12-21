@@ -15,11 +15,11 @@ const actions = vi.hoisted(() => ({
   extendIssueLook: vi.fn(),
   startHeldIssue: vi.fn(),
 }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => actions);
 const keptActions = vi.hoisted(() => ({ readIssueKept: vi.fn(async (): Promise<unknown> => null) }));
-vi.mock('@/lib/workspace/issue-page-kept.actions', () => keptActions);
+vi.mock('@/lib/workspace/issue/issue-page-kept.actions', () => keptActions);
 const fairUse = vi.hoisted(() => ({ appealFairUse: vi.fn() }));
-vi.mock('@/lib/workspace/fair-use.actions', () => fairUse);
+vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => fairUse);
 vi.mock('@/components/workspace/agent/agent-connect', () => ({
   AgentConnect: ({ onAdded }: { onAdded?: () => void }) => (
     <div data-agent-connect="">
@@ -30,10 +30,10 @@ vi.mock('@/components/workspace/agent/agent-connect', () => ({
   ),
 }));
 const changes = vi.hoisted(() => ({ useFastChanges: vi.fn(), useChanges: vi.fn() }));
-vi.mock('@/lib/workspace/use-changes', () => changes);
+vi.mock('@/lib/workspace/shell/use-changes', () => changes);
 
 const { IssuePageLive } = await import('./issue-page-live');
-const { clockOf } = await import('@/lib/workspace/masked-issue');
+const { clockOf } = await import('@/lib/workspace/issue/masked-issue');
 const { fullPage, issueNumbers, issuePage, MASKED_NOW } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

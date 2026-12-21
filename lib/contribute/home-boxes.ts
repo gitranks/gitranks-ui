@@ -1,13 +1,13 @@
 import { AGENT_PROMPT_ANCHOR, askAgentTitleOf } from '@/lib/contribute/agent-prompt';
 import { dayMonthOf } from '@/lib/contribute/landing-proof';
 import { pluralToLocale } from '@/lib/text/words';
+import { type KeyNotice, keyNoticeWordsOf } from '@/lib/workspace/agent/notice-words';
+import { isWorkingPhase, stepsOf } from '@/lib/workspace/agent/run-steps';
 import { usd } from '@/lib/workspace/format';
 import type { ContributeAgentRunFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
-import { type KeyNotice, keyNoticeWordsOf } from '@/lib/workspace/notice-words';
 import { KEY_REPLACE_PATH, pullRequestByAttemptPath, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
-import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
-import { isWorkingPhase, stepsOf } from '@/lib/workspace/run-steps';
+import { needsYouRowWordsOf } from '@/lib/workspace/pull-request/pull-request-list';
+import type { PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /*
  * Contribute home's three boxes: a pull request that needs the person, their agent, and what was merged.

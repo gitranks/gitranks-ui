@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { walkthroughTakeDownOf } from '@/components/learn/pull-request-gate';
-import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { PullRequestPageScreen } from '@/components/workspace/pull-request/page-screen';
-import { pullRequestMetadataOf } from '@/lib/workspace/pull-request-title';
+import { ContributeSessionSkeleton } from '@/components/workspace/ui/page-skeleton';
+import { pullRequestMetadataOf } from '@/lib/workspace/pull-request/pull-request-title';
 
 /** The tab names the repository and the issue, from the address. */
 export const generateMetadata = ({

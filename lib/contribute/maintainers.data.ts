@@ -7,7 +7,7 @@ import {
   MaintainerReposDocument,
   MaintainerReposWithRulesDocument,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import type { MaintainerRepo } from '@/lib/workspace/maintainers-format';
+import type { MaintainerRepo } from '@/lib/workspace/maintainers/maintainers-format';
 
 /** What the maintainers page shows below its explanation. */
 export type MaintainerReposView =

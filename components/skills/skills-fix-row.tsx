@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { SkillsFixFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { fixLessonOf, fixLinksOf, fixStateWordsOf, MADE_WORDS } from '@/lib/skills/skills-fixes';

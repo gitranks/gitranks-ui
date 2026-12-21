@@ -1,7 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
-import { prCardFacts, prUrlOf } from '@/lib/workspace/pr-feedback';
+import { prCardFacts, prUrlOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** The PR a note is about, as GitHub shows it: its title, `owner/repo#n`, who opened it and how. */
 export function PrCardFacts({ card, className }: { card: ContributePrCardFieldsFragment; className?: string }) {

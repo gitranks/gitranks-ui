@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { CodeBlock } from '@/components/workspace/code-block';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 import { MCP_DOCS_PATH } from '@/lib/workspace/paths';

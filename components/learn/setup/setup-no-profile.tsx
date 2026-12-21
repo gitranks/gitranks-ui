@@ -1,5 +1,5 @@
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
-import { ContributeNoProfileOf } from '@/components/workspace/setting-up';
+import { ContributeNoProfileOf } from '@/components/workspace/setup/setting-up';
 import { ONBOARDING_STEPS } from '@/lib/learn/onboarding';
 import type { ContributeSetupState } from '@/lib/workspace/contribute.types';
 

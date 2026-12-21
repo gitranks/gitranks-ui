@@ -4,7 +4,7 @@ import { fixKeyOf } from '@/lib/learn/fix-page';
 import { learnFixPath } from '@/lib/learn/learn-links';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 import type { PublicPrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 /**
  * The shown pull request pages, each at its last change and at its canonical address. A merged Learn fix

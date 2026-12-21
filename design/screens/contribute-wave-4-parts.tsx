@@ -42,7 +42,7 @@ export const CONTRIBUTE_HOME_BOX_SCREENS: Screen[] = [
     route: '/contribute',
     sources: [
       'app/(workspace)/contribute/components/home-boxes.tsx',
-      'components/workspace/home-box.tsx',
+      'components/workspace/ui/home-box.tsx',
       'lib/contribute/home-boxes.ts',
     ],
     states: [

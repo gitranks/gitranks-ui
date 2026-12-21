@@ -5,17 +5,17 @@ import type { ReactNode } from 'react';
 import { AuthorizeActions, AuthorizeCancel, AuthorizeReviewSignIn, AuthorizeSignIn } from './authorize-actions';
 import { AuthorizeDocsLine, AuthorizeNextStep } from './authorize-next-step';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ManagedSignOut } from '@/components/workspace/managed-sign-out';
+import { ManagedSignOut } from '@/components/workspace/setup/managed-sign-out';
 import {
   MANAGED_ACCOUNT_TITLE,
   managedAccountText,
   NO_PROFILE_TITLE,
   SETTING_UP_TITLE,
   SETUP_FAILED_TITLE,
-} from '@/components/workspace/setting-up';
-import { SettingUpAutoRefresh } from '@/components/workspace/setting-up-refresh';
-import { LearnSetupRefresh } from '@/components/workspace/setup-refresh';
-import { SetupRetry } from '@/components/workspace/setup-retry';
+} from '@/components/workspace/setup/setting-up';
+import { SettingUpAutoRefresh } from '@/components/workspace/setup/setting-up-refresh';
+import { LearnSetupRefresh } from '@/components/workspace/setup/setup-refresh';
+import { SetupRetry } from '@/components/workspace/setup/setup-retry';
 import { HOW_CONTRIBUTE_WORKS } from '@/lib/contribute/start-ways';
 import type { ContributeSetupState } from '@/lib/workspace/contribute.types';
 import type {
@@ -30,7 +30,7 @@ import {
   clientWhereTextOf,
   REVIEW_SIGN_IN_SHOWN,
   waitingLineOf,
-} from '@/lib/workspace/oauth-consent';
+} from '@/lib/workspace/mcp/oauth-consent';
 import { MCP_DOCS_PATH, settingsPathOf } from '@/lib/workspace/paths';
 
 /** What the consent page shows: one state per variant of the copy. */

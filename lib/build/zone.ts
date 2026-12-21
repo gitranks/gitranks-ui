@@ -4,7 +4,7 @@
  * works out in that zone, never disagree. Pure: the pages and their specs read the same rules.
  */
 
-import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
+import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/settings/email-settings';
 
 /** The zone the API counts a person's days in when they saved none: the same one Learn counts in. */
 export const BUILD_DEFAULT_TIME_ZONE = API_DEFAULT_TIME_ZONE;

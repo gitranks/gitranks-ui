@@ -5,7 +5,7 @@ import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 const actions = vi.hoisted(() => ({ noteProviderInterest: vi.fn(), withdrawProviderInterest: vi.fn() }));
 const { toast } = vi.hoisted(() => ({ toast: { error: vi.fn() } }));
-vi.mock('@/lib/workspace/key-settings.actions', () => actions);
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
 vi.mock('sonner', () => ({ toast }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 

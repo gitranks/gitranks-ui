@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { RunsView } from '@/components/workspace/agent/runs-view';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 export const metadata: Metadata = { title: 'Agent runs' };
 

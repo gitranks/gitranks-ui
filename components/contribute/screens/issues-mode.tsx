@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Eyebrow } from '@/components/workspace/primitives';
+import { Eyebrow } from '@/components/workspace/ui/primitives';
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { readingLibrariesOf, setReposOf, setSizeOf, stackPendingOf } from '@/lib/contribute/set-format';
 import { contributeSetErrorMessage } from '@/lib/workspace/errors';

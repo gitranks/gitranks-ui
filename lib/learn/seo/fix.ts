@@ -7,8 +7,8 @@ import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * The public page of a fix for search engines: "Learn from it" is the page they keep for a Learn fix ("How it was

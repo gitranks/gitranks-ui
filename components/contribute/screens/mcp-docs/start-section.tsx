@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { LINK, SiteText } from './site-text';
 import { DocSection } from '@/components/contribute/screens/public-pages';
-import { CodeBlock } from '@/components/workspace/code-block';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
 import { MCP_DOC_SAVES, MCP_DOC_SETUP_FIRST, MCP_TOKEN_ENV } from '@/lib/contribute/mcp-docs';
 import { USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
 import { START_AGENT_PATH } from '@/lib/workspace/paths';

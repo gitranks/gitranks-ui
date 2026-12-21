@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 /**
  * The fix's public page, for a pull request whose approval carried the choice: whether it shows, a link while it does,

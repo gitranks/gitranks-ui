@@ -9,7 +9,7 @@ import { QuestionsBlock } from '@/components/questions-block/questions-block';
 import { buttonVariants } from '@/components/ui/button';
 import { LandingBand } from '@/components/workspace/getting-in/landing-band';
 import { H2, MUTED_SECTION, WIDTH } from '@/components/workspace/getting-in/landing-parts';
-import { PHONE_LINK } from '@/components/workspace/phone-link';
+import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import type { LearnCourseCard } from '@/lib/learn/course';
 import type { LearnFixesFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import {

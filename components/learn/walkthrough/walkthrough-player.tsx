@@ -17,7 +17,7 @@ import { runWordsOf } from '@/lib/course-kit/player';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { isRightAnswer } from '@/lib/learn/lesson-page';
 import { finishWalkthroughAction } from '@/lib/learn/walkthrough.actions';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** The last question's button, everywhere a walkthrough is played. */
 export const FINISH_WALKTHROUGH = 'Finish the walkthrough';

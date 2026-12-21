@@ -10,7 +10,7 @@ import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { StepMark, stepBoxOf } from '@/components/workspace/masked-issue/issue-steps';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { cn } from '@/lib/utils';
-import { clockOf } from '@/lib/workspace/masked-issue';
+import { clockOf } from '@/lib/workspace/issue/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 

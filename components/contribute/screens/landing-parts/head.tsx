@@ -6,7 +6,7 @@ import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agen
 import { LANDING_HERO } from '@/lib/contribute/landing-copy';
 import type { LandingProofPr } from '@/lib/contribute/landing-proof';
 import { cn } from '@/lib/utils';
-import type { LandingStart } from '@/lib/workspace/getting-in';
+import type { LandingStart } from '@/lib/workspace/getting-in/getting-in';
 
 /**
  * The landing's head: the title, two sentences, the one button, and under it, as one group, the promise and the live

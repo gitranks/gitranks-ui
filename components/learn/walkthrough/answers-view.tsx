@@ -41,7 +41,7 @@ import {
 import type { FixMine, Walkthrough, WalkthroughAnswers } from '@/lib/learn/walkthrough-read';
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** The signed-in person's side of a fix from their route; both null signed out and on any failure. */
 export async function readFixMine(

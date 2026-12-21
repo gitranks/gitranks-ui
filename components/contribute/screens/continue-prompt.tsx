@@ -2,8 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 
-import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import {
   CONTINUE_ISSUE_PARAM,
   CONTINUE_ISSUE_PROMPT,

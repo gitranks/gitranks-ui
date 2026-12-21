@@ -11,7 +11,7 @@ import {
 } from './paths';
 import { type LearnProjectRoute, learnProjectCourseMarkdownRoute, projectOfRoute } from './project-paths';
 import { ATTEMPT_ID, GITHUB_LOGIN } from '@/lib/workspace/path-matchers';
-import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';
+import { type PrRef, parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** Where the proxy answers the landing's Markdown copy from, for `/learn.md`; null for any other path. */
 export const learnLandingMarkdownRouteOf = (pathname: string): string | null =>

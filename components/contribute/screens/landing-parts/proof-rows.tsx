@@ -5,7 +5,7 @@ import { H2, WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { type LandingProofPr, proofRowLineOf } from '@/lib/contribute/landing-proof';
 import { cn } from '@/lib/utils';
 import { LEDGER_PATH } from '@/lib/workspace/paths';
-import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
+import { prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 
 const CHIP =
   'inline-flex items-center rounded-full border border-transparent bg-muted px-2 py-0.5 text-xs font-medium text-foreground/80 hover:underline';

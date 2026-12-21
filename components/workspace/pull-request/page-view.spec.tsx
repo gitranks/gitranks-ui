@@ -18,17 +18,17 @@ const actions = vi.hoisted(() => ({
   vetoAutopilot: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/lib/workspace/attempts.actions', () => actions);
-vi.mock('@/lib/workspace/replies.actions', () => actions);
-vi.mock('@/lib/workspace/pull-request.actions', () => ({
+vi.mock('@/lib/workspace/pull-request/attempts.actions', () => actions);
+vi.mock('@/lib/workspace/pull-request/replies.actions', () => actions);
+vi.mock('@/lib/workspace/pull-request/pull-request.actions', () => ({
   markCommentAsksAction: vi.fn(),
   markRoundNotNeededAction: vi.fn(),
   reopenRoundAction: vi.fn(),
   sendRoundAction: vi.fn(),
   setReplyAction: vi.fn(),
 }));
-vi.mock('@/lib/workspace/use-changes', () => ({ useFastChanges: () => {} }));
-vi.mock('@/components/workspace/use-grant-github', () => ({
+vi.mock('@/lib/workspace/shell/use-changes', () => ({ useFastChanges: () => {} }));
+vi.mock('@/components/workspace/setup/use-grant-github', () => ({
   useGrantGithub: () => ({ grant: vi.fn(), pending: false }),
 }));
 

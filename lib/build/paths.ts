@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import { FROM_BUILD } from '@/lib/workspace/settings-bar';
+import { FROM_BUILD } from '@/lib/workspace/settings/settings-bar';
 import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /**

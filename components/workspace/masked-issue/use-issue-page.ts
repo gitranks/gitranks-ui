@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { type SetStateAction, useCallback, useRef, useState } from 'react';
 
 import type { IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import { clearHeldMark } from '@/lib/workspace/held-mark';
-import { readIssuePage } from '@/lib/workspace/masked-issue.actions';
+import { clearHeldMark } from '@/lib/workspace/issue/held-mark';
+import { readIssuePage } from '@/lib/workspace/issue/masked-issue.actions';
 
 /**
  * A read of the page: the page as shown after it, `null` when the read did not go through, `undefined` when a newer

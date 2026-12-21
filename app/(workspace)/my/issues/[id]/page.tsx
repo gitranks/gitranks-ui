@@ -4,15 +4,15 @@ import { Suspense } from 'react';
 
 import { IssueBuildDoor } from '@/components/build/doors-gate';
 import { IssuePageLive } from '@/components/workspace/masked-issue/issue-page-live';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { loadLearnSetupOfMine, loadUsesLearnSide } from '@/lib/learn/learn.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { loadIssuePageKept } from '@/lib/workspace/issue-page-kept.data';
-import { issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
-import { loadIssuePageLearn } from '@/lib/workspace/issue-page-learn.data';
-import { issuePageProductOf, issueSetupOf, issueStartSignsOf } from '@/lib/workspace/issue-page-signs';
-import { ISSUE_LOOK_PARAM, issuePageBackOf, maskIdOf, usesLearnOf } from '@/lib/workspace/masked-issue';
-import { loadIssueNumbers, loadIssuePage, loadIssueStartReads } from '@/lib/workspace/masked-issue.data';
+import { loadIssuePageKept } from '@/lib/workspace/issue/issue-page-kept.data';
+import { issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
+import { loadIssuePageLearn } from '@/lib/workspace/issue/issue-page-learn.data';
+import { issuePageProductOf, issueSetupOf, issueStartSignsOf } from '@/lib/workspace/issue/issue-page-signs';
+import { ISSUE_LOOK_PARAM, issuePageBackOf, maskIdOf, usesLearnOf } from '@/lib/workspace/issue/masked-issue';
+import { loadIssueNumbers, loadIssuePage, loadIssueStartReads } from '@/lib/workspace/issue/masked-issue.data';
 import { learnIssuesViewOf, searchParamsOf } from '@/lib/workspace/path-matchers';
 
 export const metadata: Metadata = { title: 'An issue', robots: { index: false, follow: false } };

@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
 
 import { FairUseAnswerScreen } from './fair-use-answer';
-import { WorkspaceSignIn } from '@/components/workspace/workspace-sign-in';
-import { loadFairUseNotice } from '@/lib/workspace/fair-use.data';
+import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in';
+import { loadFairUseNotice } from '@/lib/workspace/fair-use/fair-use.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { loadContributeEmailSettings } from '@/lib/workspace/settings.data';
+import { loadContributeEmailSettings } from '@/lib/workspace/settings/settings.data';
 
 /**
  * The answer page's reads: the message, and whether the user has an address it went to as well. Signed out (or with a

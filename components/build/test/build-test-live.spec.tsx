@@ -11,7 +11,7 @@ vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }
 // which these pages no longer draw (the zone is saved before their reads).
 const zoneRead = vi.hoisted(() => ({ value: 'UTC' as string | undefined }));
 vi.mock('@/lib/build/zone-live', () => ({ readBuildZone: async () => zoneRead.value, zoneSent: async () => {} }));
-vi.mock('@/components/workspace/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
+vi.mock('@/components/workspace/shell/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
 
 const { BuildTestLive } = await import('./build-test-live');
 const { readBuildTest, startBuildTestRun } = await import('@/lib/build/test-live');

@@ -26,17 +26,17 @@ const actions = vi.hoisted(() => ({
   revokeMcpToken: vi.fn(),
   readAgentConnected: vi.fn(async (_watch?: { onboarded?: boolean }) => ({ ok: true, data: false })),
 }));
-vi.mock('@/lib/workspace/key-settings.actions', () => actions);
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => actions);
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => actions);
 const tracker = vi.hoisted(() => ({ reportContributeConnect: vi.fn() }));
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
 const auth = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => auth);
 // The note that sends the browser's time zone, drawn as a mark.
-vi.mock('@/components/workspace/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
+vi.mock('@/components/workspace/shell/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
 
 const { BuildStartLive } = await import('./build-start-live');
-const { AGENT_POLL_MS } = await import('@/lib/workspace/agent-connect');
+const { AGENT_POLL_MS } = await import('@/lib/workspace/agent/agent-connect');
 const { BUILD_START_LATE_MS } = await import('@/lib/build/start');
 const { startConnected, startFresh, startProject, startProjects, startStarted } = await import(
   '@/lib/build/__fixtures__/start'

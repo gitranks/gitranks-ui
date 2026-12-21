@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { ApprovePageScreen } from '@/components/workspace/pull-request/approve-page';
+import { ContributeSessionSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 /** The person's own page: named plainly, never indexed (the layout's). */
 export const metadata: Metadata = { title: 'Approve and send' };

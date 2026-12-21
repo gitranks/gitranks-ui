@@ -7,8 +7,8 @@ import { learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLesson
 import { coursePath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
 import { pluralToLocaleOrS } from '@/lib/text/words';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { dayMonthOf } from '@/lib/workspace/pr-timeline-made';
+import { dayMonthOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 import type { LearnLessonMark } from '@/types/generated/graphql';
 
 /*

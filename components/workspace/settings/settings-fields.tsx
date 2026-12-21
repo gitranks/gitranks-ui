@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { MODELS } from '@/lib/workspace/format';
-import type { Draft } from '@/lib/workspace/settings-draft';
+import type { Draft } from '@/lib/workspace/settings/settings-draft';
 import type { ContributeModel } from '@/types/generated/graphql';
 
 export const inputClass = 'h-auto rounded-lg py-2.5 font-mono md:text-base';

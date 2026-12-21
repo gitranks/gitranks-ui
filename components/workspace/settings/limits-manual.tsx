@@ -9,7 +9,7 @@ import {
   type ManualLimitsDraft,
   manualLimitsOf,
   manualSummaryOf,
-} from '@/lib/workspace/connect-limits';
+} from '@/lib/workspace/settings/connect-limits';
 import type { ContributePace } from '@/types/generated/graphql';
 
 const inputClass = 'h-11 rounded-lg px-2.5 text-sm';

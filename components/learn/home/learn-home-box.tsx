@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 
-import { type ActionMarkers, Action as HomeAction, HomeBox } from '@/components/workspace/home-box';
+import { type ActionMarkers, Action as HomeAction, HomeBox } from '@/components/workspace/ui/home-box';
 import type { HomeFixState, HomeThirdBox } from '@/lib/learn/real-issues';
 
 /** Learn home's keys find a box's action by these marks (`useCoursePageKeys`): Enter's, and the review's R. */

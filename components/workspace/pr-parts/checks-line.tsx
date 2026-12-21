@@ -3,9 +3,9 @@
 import { useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import { githubUrlOf } from '@/lib/workspace/attempt-format';
-import { CHECK_CLASS_WORDS, type CheckChip, checkChipsOf } from '@/lib/workspace/pull-request-checks';
-import type { PullRequestChecks } from '@/lib/workspace/pull-request-page.types';
+import { CHECK_CLASS_WORDS, type CheckChip, checkChipsOf } from '@/lib/workspace/pull-request/pull-request-checks';
+import type { PullRequestChecks } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 
 const CHIP_CLASSES: Record<CheckChip['key'], string> = {
   pass: 'bg-positive/10 text-positive',

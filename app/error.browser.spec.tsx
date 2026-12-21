@@ -7,8 +7,8 @@ import ModalError from './@modal/error';
 import RootError from './error';
 
 vi.mock('@/components/header/header', () => ({ Header: () => <header data-header /> }));
-vi.mock('@/components/workspace/try-again', async (load) => ({
-  ...(await load<typeof import('@/components/workspace/try-again')>()),
+vi.mock('@/components/workspace/shell/try-again', async (load) => ({
+  ...(await load<typeof import('@/components/workspace/shell/try-again')>()),
   reportPageError: vi.fn(),
 }));
 

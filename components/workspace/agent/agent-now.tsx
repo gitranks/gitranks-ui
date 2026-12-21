@@ -1,8 +1,8 @@
 'use client';
 
 import { type LaneNote, LiveRunsLabel, RightNowLanes, useLiveActivity } from './agent-runs';
-import { HEADING } from '@/components/workspace/primitives';
-import { laneRunsOf, runsOf } from '@/lib/workspace/agent-runs';
+import { HEADING } from '@/components/workspace/ui/primitives';
+import { laneRunsOf, runsOf } from '@/lib/workspace/agent/agent-runs';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /**

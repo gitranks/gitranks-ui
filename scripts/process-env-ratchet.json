@@ -13,10 +13,10 @@
     "INTERNAL_JWT_SECRET",
     "URI_GITRANKS"
   ],
-  "lib/workspace/grant-availability.ts": [
+  "lib/workspace/grant/grant-availability.ts": [
     "*"
   ],
-  "lib/workspace/org-access.ts": [
+  "lib/workspace/grant/org-access.ts": [
     "AUTH_GITHUB_CONTRIBUTE_ID"
   ],
   "utils/reject-wrong-origin.ts": [

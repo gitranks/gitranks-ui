@@ -2,20 +2,20 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { Landing } from './landing';
-import { ContributeNoProfileOf, ContributeSettingUp } from '@/components/workspace/setting-up';
+import { ContributeNoProfileOf, ContributeSettingUp } from '@/components/workspace/setup/setting-up';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { loadAgentPage } from '@/lib/contribute/agent-page';
 import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agent-page.generated';
 import { type LandingProof, landingProofOf } from '@/lib/contribute/landing-proof';
 import { loadLandingLedgerOpen, loadLandingProof } from '@/lib/contribute/landing-proof.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { hasContributeSignIn } from '@/lib/workspace/contribute-state';
-import { contributeResumeOf, type LandingStart } from '@/lib/workspace/getting-in';
+import { contributeResumeOf, type LandingStart } from '@/lib/workspace/getting-in/getting-in';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 import { contributeOpen } from '@/lib/workspace/preview-gate';
-import { loadProviderInterests } from '@/lib/workspace/settings.data';
-import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import { loadProviderInterests } from '@/lib/workspace/settings/settings.data';
+import { hasContributeSignIn } from '@/lib/workspace/setup/contribute-state';
+import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
 /** A visitor's way in, the same for every visitor: the flow's first step (a bookmark may resume them further on). */
 export const VISITOR_START: LandingStart = { href: GETTING_IN_PATHS.contributeStart, signedIn: false };

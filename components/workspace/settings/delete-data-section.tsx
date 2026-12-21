@@ -15,9 +15,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { GITHUB_APPS_URL } from '@/components/workspace/agent/access-section';
-import { HEADING, Panel } from '@/components/workspace/primitives';
+import { HEADING, Panel } from '@/components/workspace/ui/primitives';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
-import { deleteContributeData } from '@/lib/workspace/key-settings.actions';
+import { deleteContributeData } from '@/lib/workspace/settings/key-settings.actions';
 
 /** The word the user types to confirm. */
 export const DELETE_CONFIRMATION = 'delete';

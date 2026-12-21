@@ -1,8 +1,8 @@
 import { HostedLevelPicker } from './hosted-level-picker';
+import { nextIssueLineOf } from '@/lib/workspace/agent/hosted-level';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { isPaused, settingsOf } from '@/lib/workspace/contribute-state';
 import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
-import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
+import { isPaused, settingsOf } from '@/lib/workspace/setup/contribute-state';
 
 /**
  * The hosted agent's control, on its own page: how much it does by itself, one of three levels, with when it starts its

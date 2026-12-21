@@ -7,12 +7,13 @@ import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition
 import { reportLearnEvent } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
-import { changesPollRunning } from '@/lib/workspace/changes-bus';
 import { type ContributeErrorCode, contributeErrorMessage } from '@/lib/workspace/errors';
 import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
-import { saveContributeSettings } from '@/lib/workspace/key-settings.actions';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
-import type { PlacesWords } from '@/lib/workspace/places-words';
+import { saveContributeSettings } from '@/lib/workspace/settings/key-settings.actions';
+import { changesPollRunning } from '@/lib/workspace/shell/changes-bus';
+import { useChanges, useFastChanges } from '@/lib/workspace/shell/use-changes';
+import type { PlacesWords } from '@/lib/workspace/start/places-words';
 import {
   learnStartFixOf,
   startClaimOf,
@@ -23,7 +24,6 @@ import {
 import { readStartPageAttempt, readStartPageIssue } from '@/lib/workspace/start/start-page.actions';
 import type { StartMode, StartPageView } from '@/lib/workspace/start/start-page.types';
 import { startShownWait } from '@/lib/workspace/start/start-watch';
-import { useChanges, useFastChanges } from '@/lib/workspace/use-changes';
 
 export type StartPageBodyProps = {
   /** The issue: `owner/name` and its number. */

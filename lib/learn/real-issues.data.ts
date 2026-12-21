@@ -21,10 +21,10 @@ import {
 } from './real-issues';
 import { isContentSlug } from './route-parsers';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { withBlockedWalkthrough } from '@/lib/workspace/blocked-walkthrough';
-import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
-import { loadBlockedWalkthroughs } from '@/lib/workspace/pull-request.data';
-import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import { loadMaskedListReads } from '@/lib/workspace/issue/masked-issue.data';
+import { withBlockedWalkthrough } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { loadBlockedWalkthroughs } from '@/lib/workspace/pull-request/pull-request.data';
+import type { PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /*
  * Real issues on Learn's pages, read apart from each page's own read. The merged fixes are the same for everyone and

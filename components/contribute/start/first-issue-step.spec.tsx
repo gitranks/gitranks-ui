@@ -7,10 +7,10 @@ const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.
 vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/contribute/start/issue' }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 const mark = vi.hoisted(() => ({ markContributeOnboarded: vi.fn() }));
-vi.mock('@/lib/workspace/onboarding.actions', () => mark);
+vi.mock('@/lib/contribute/onboarding.actions', () => mark);
 const actions = vi.hoisted(() => ({ readFeedComputedAt: vi.fn() }));
-vi.mock('@/lib/workspace/key-settings.actions', () => actions);
-vi.mock('@/lib/workspace/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
+vi.mock('@/lib/workspace/issue/issue-actions', () => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({ readStartPageAttempt: vi.fn() }));
 // The dialog has its own spec: here it is its trigger and a save that runs its two callbacks in order.
 vi.mock('@/components/contribute/languages-dialog', () => ({
@@ -43,8 +43,8 @@ const { FirstIssueStep, MARK_FAILED_LINE } = await import('./first-issue-step');
 const { StillRanking } = await import('@/components/contribute/screens/still-ranking');
 const { startWaysOf } = await import('@/lib/contribute/start-ways');
 const { REPICK_GIVE_UP_MS, REPICK_POLL_MS } = await import('@/lib/contribute/start-flow');
-const { StartControl } = await import('@/components/workspace/start-control');
-const { startControlOf } = await import('@/lib/workspace/issue-row');
+const { StartControl } = await import('@/components/workspace/start/start-control');
+const { startControlOf } = await import('@/lib/workspace/issue/issue-row');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
-import type { PullRequestProgress } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestProgress } from '@/lib/workspace/pull-request/pull-request-page.types';
 import {
   elapsedLabel,
   progressAgoOf,
@@ -15,8 +15,8 @@ import {
   progressStepOf,
   progressTimeNoteOf,
   spendShareOf,
-} from '@/lib/workspace/pull-request-progress';
-import { useChanges } from '@/lib/workspace/use-changes';
+} from '@/lib/workspace/pull-request/pull-request-progress';
+import { useChanges } from '@/lib/workspace/shell/use-changes';
 
 /** The clock: the page's time at first (as the server drew it), then the browser's, each second. */
 function useTicking(now: Date): Date {

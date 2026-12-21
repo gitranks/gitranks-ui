@@ -7,16 +7,16 @@ import {
   learnFixPath,
   learnLessonPath,
 } from '@/lib/learn/learn-links';
-import { githubUrlOf } from '@/lib/workspace/attempt-format';
 import {
   PICK_ISSUE_PATHS,
   pullRequestApprovePath,
   pullRequestWalkthroughPath,
   WORKSPACE_PATHS,
 } from '@/lib/workspace/paths';
-import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
-import { sitePathOf } from '@/lib/workspace/pull-request-read';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { sitePathOf } from '@/lib/workspace/pull-request/pull-request-read';
+import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 
 /**
  * The addresses a pull request's page gives its parts, from the page's read. `latest`: the issue's newest attempt

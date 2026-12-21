@@ -5,15 +5,19 @@ import { ApproveView } from './approve-view';
 import { gate, type PageParams, pageOf, pagePathOf, paramOf, type Query, Unavailable } from './page-read';
 import { PlayerStrip } from '@/components/course-kit/player/player-strip';
 import { LEARN_PULL_REQUESTS_PATH, learnLessonPath } from '@/lib/learn/learn-links';
-import { ownAgentChangesOf } from '@/lib/workspace/attempt-format';
-import { RESUME_PARAM } from '@/lib/workspace/grant-resume';
+import { RESUME_PARAM } from '@/lib/workspace/grant/grant-resume';
 import {
   pullRequestApprovePath,
   pullRequestPath,
   pullRequestWalkthroughPath,
   WORKSPACE_PATHS,
 } from '@/lib/workspace/paths';
-import { loadFlaggedFiles, loadPullRequestApproval, pullRequestRefOf } from '@/lib/workspace/pull-request.data';
+import {
+  loadFlaggedFiles,
+  loadPullRequestApproval,
+  pullRequestRefOf,
+} from '@/lib/workspace/pull-request/pull-request.data';
+import { ownAgentChangesOf } from '@/lib/workspace/session/attempt-format';
 
 /**
  * Approve and send, for the issue's newest fix: what the person sends and the change, and the one card. A fix that

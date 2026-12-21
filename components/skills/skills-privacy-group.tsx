@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';
 import { skillsPath } from '@/lib/skills/paths';
 import type { SkillsHiddenResult, SkillsMine } from '@/lib/skills/skills.types';
 import { PRIVACY_UNREAD_LINE, privacyRowOf } from '@/lib/skills/skills-privacy';

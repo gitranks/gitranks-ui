@@ -11,17 +11,17 @@ import {
 import { Header } from '@/components/header/header';
 import { AgentConnectView } from '@/components/workspace/agent/agent-connect-view';
 import { RunsScreen } from '@/components/workspace/agent/runs-view';
-import { LearnPill } from '@/components/workspace/learn-pill';
-import { LimitNotice } from '@/components/workspace/limit-notice';
-import { Pagination } from '@/components/workspace/pagination';
-import { RefChips } from '@/components/workspace/ref-chips';
-import { ShowMore } from '@/components/workspace/show-more';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
+import { LearnPill } from '@/components/workspace/ui/learn-pill';
+import { LimitNotice } from '@/components/workspace/ui/limit-notice';
+import { Pagination } from '@/components/workspace/ui/pagination';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
+import { ShowMore } from '@/components/workspace/ui/show-more';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { pageOf } from '@/lib/workspace/__fixtures__/runs';
+import { runsQueryOf } from '@/lib/workspace/agent/runs';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
-import { runsQueryOf } from '@/lib/workspace/runs';
 
 /** A made-up token of the real shape, as the connect page shows it once. */
 const SHOWN_TOKEN = 'gr_8Kq2vN4tXb7RwL1mZc9HpYe3Ud6SfA0jQg5Ko2Ti8Lm';
@@ -56,7 +56,7 @@ export const WORKSPACE_SCREENS: Screen[] = [
       'components/workspace/agent/runs-view.tsx',
       'components/workspace/agent/runs-list.tsx',
       'components/workspace/agent/runs-tiles.tsx',
-      'lib/workspace/runs.ts',
+      'lib/workspace/agent/runs.ts',
     ],
     states: [
       {
@@ -88,13 +88,13 @@ export const WORKSPACE_SCREENS: Screen[] = [
       'components/workspace/agent/connect-view.tsx',
       'components/workspace/agent/agent-connect.tsx',
       'components/workspace/agent/use-agent-connect.ts',
-      'lib/workspace/agent-connect-state.ts',
+      'lib/workspace/agent/agent-connect-state.ts',
       'components/workspace/agent/agent-connect-view.tsx',
       'components/workspace/agent/agent-picker.tsx',
       'components/workspace/agent/connect-token-step.tsx',
       'components/workspace/agent/connect-sign-in-step.tsx',
       'components/workspace/agent/connect-hello-step.tsx',
-      'lib/workspace/agent-connect.ts',
+      'lib/workspace/agent/agent-connect.ts',
     ],
     states: [
       {
@@ -213,10 +213,10 @@ export const WORKSPACE_SCREENS: Screen[] = [
     area: 'workspace',
     route: '/my/pull-requests',
     sources: [
-      'components/workspace/ref-chips.tsx',
-      'components/workspace/limit-notice.tsx',
-      'components/workspace/pagination.tsx',
-      'components/workspace/show-more.tsx',
+      'components/workspace/ui/ref-chips.tsx',
+      'components/workspace/ui/limit-notice.tsx',
+      'components/workspace/ui/pagination.tsx',
+      'components/workspace/ui/show-more.tsx',
     ],
     states: [
       {
@@ -251,7 +251,7 @@ export const WORKSPACE_SCREENS: Screen[] = [
       'components/workspace/settings/settings-form.tsx',
       'components/workspace/settings/pull-request-fields.tsx',
       'components/workspace/settings/settings-fields.tsx',
-      'lib/workspace/settings-draft.ts',
+      'lib/workspace/settings/settings-draft.ts',
     ],
     states: [
       {
@@ -303,7 +303,7 @@ export const WORKSPACE_SCREENS: Screen[] = [
       'components/workspace/settings/budget-fields.tsx',
       'components/workspace/settings/model-fields.tsx',
       'components/workspace/settings/settings-fields.tsx',
-      'lib/workspace/settings-draft.ts',
+      'lib/workspace/settings/settings-draft.ts',
     ],
     states: [
       {

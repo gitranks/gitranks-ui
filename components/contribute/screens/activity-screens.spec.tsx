@@ -7,11 +7,11 @@ vi.mock('next/navigation', () => ({
   usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/workspace/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
+vi.mock('@/lib/workspace/shell/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 
-const { ActivityBarView } = await import('@/components/workspace/activity');
-const { WorkspaceTabsNav } = await import('@/components/workspace/workspace-tabs-nav');
+const { ActivityBarView } = await import('@/components/workspace/shell/activity');
+const { WorkspaceTabsNav } = await import('@/components/workspace/shell/workspace-tabs-nav');
 
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 

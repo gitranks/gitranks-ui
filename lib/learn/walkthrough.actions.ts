@@ -15,8 +15,8 @@ import { fixRefInputOf } from '@/lib/learn/fix-ref';
 import { learnFixTag } from '@/lib/learn/tags';
 import { fixMineOf, walkthroughAnswersOf } from '@/lib/learn/walkthrough-read';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
-import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
+import { type PrRef, parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * A fix's walkthrough writes two things, always as the session's user and never one named in the arguments: another

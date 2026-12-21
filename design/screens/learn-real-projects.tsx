@@ -23,7 +23,7 @@ import type { LessonIssuesEmailState } from '@/lib/learn/lesson-issues-email';
 import { OPEN_NONE } from '@/lib/learn/real-projects';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
 import { looksToday } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 
 /**
  * A lesson in real projects, and a course's view with it, from fixtures: the top, the chips, the two groups

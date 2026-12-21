@@ -7,27 +7,32 @@ import { useEffect, useId, useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { type DiffFileMark, DiffViewer } from './diff-viewer';
 import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { type DiffFileMark, DiffViewer } from '@/components/workspace/diff-viewer';
 import { FlaggedNotice } from '@/components/workspace/pr-parts/flagged-notice';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
-import { PR_BODY_MAX, PR_TITLE_MAX, prBodyPreview } from '@/lib/workspace/attempt-format';
+import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import {
   changeWithoutOf,
   FLAGGED_KIND_LABELS,
   type FlaggedFiles,
   fileAnchorOf,
   flaggedStatusOf,
-} from '@/lib/workspace/flagged-files';
-import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
-import { type ApproveCardState, approveCardOf, titleHasPrefix, withPrefix } from '@/lib/workspace/pull-request-approve';
-import type { PullRequestApproval } from '@/lib/workspace/pull-request-page.types';
+} from '@/lib/workspace/pull-request/flagged-files';
+import {
+  type ApproveCardState,
+  approveCardOf,
+  titleHasPrefix,
+  withPrefix,
+} from '@/lib/workspace/pull-request/pull-request-approve';
+import type { PullRequestApproval } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { PR_BODY_MAX, PR_TITLE_MAX, prBodyPreview } from '@/lib/workspace/session/attempt-format';
 import type { LearnFixMade } from '@/types/generated/graphql';
 
 /** What the person sends: the title and the description they wrote, and the sign-off tick. */

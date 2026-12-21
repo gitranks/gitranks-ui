@@ -8,11 +8,21 @@ import { useId, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
-import { RefChips } from '@/components/workspace/ref-chips';
+import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import { WORKSPACE_ANCHORS } from '@/lib/workspace/paths';
-import { EMPTY_LIST, ENDED_PAGE, groupsOf, limitLineOf, rowWordsOf } from '@/lib/workspace/pull-request-list';
-import type { LearnIssueLesson, PullRequestList, PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import {
+  EMPTY_LIST,
+  ENDED_PAGE,
+  groupsOf,
+  limitLineOf,
+  rowWordsOf,
+} from '@/lib/workspace/pull-request/pull-request-list';
+import type {
+  LearnIssueLesson,
+  PullRequestList,
+  PullRequestListRow,
+} from '@/lib/workspace/pull-request/pull-request-page.types';
 import type { PullRequestListMark } from '@/types/generated/graphql';
 
 /** A row's mark: a violet dot, a ring around it while an agent works, a grey dot, a green check for a merge. */

@@ -11,7 +11,7 @@ import type {
   LearnMyProgressFieldsFragment,
 } from './graphql/my-progress.generated';
 import { LEARN_PROGRESS_PATH } from './paths';
-import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
+import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/settings/email-settings';
 
 /*
  * My progress: the two boxes (lessons by depth, the days something was done), and four views under them,

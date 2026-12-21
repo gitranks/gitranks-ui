@@ -1,10 +1,10 @@
 import type { Route } from 'next';
 
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { claudeKeyOf, isOnboarded } from '@/lib/workspace/contribute-state';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeAccess } from '@/lib/workspace/preview-gate';
+import { claudeKeyOf, isOnboarded } from '@/lib/workspace/setup/contribute-state';
 
 /**
  * Who the workspace is open to, and what they see: one answer for the tabs, the pages and the proxy.

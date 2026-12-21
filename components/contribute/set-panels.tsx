@@ -14,8 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Eyebrow } from '@/components/workspace/primitives';
-import { useHashOpen } from '@/components/workspace/use-hash-open';
+import { Eyebrow } from '@/components/workspace/ui/primitives';
+import { useHashOpen } from '@/components/workspace/ui/use-hash-open';
 import { unignoreContributeRepo } from '@/lib/contribute/actions';
 import { SOURCE_RULES, WORK_RULES } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';

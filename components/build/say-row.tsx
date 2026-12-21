@@ -1,4 +1,4 @@
-import { CopyButton } from '@/components/workspace/copy-button';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 
 /**
  * The sentence a person says in their agent, with Copy: a build moves in the agent, so this is its "button". The line

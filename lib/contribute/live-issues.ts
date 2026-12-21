@@ -1,7 +1,7 @@
 import type { ContributeIssue, ContributeIssuePage, LiveStatus } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
-import { isMaskKey } from '@/lib/workspace/masked-answer';
+import { isMaskKey } from '@/lib/workspace/issue/masked-answer';
 
 /** A page of the feed, as the Issues list reads it. */
 export const ISSUES_PAGE_SIZE = 10;

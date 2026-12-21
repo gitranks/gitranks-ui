@@ -29,7 +29,7 @@ import {
   prStages,
 } from '@/lib/workspace/__fixtures__/pull-request';
 import { pullRequestPath } from '@/lib/workspace/paths';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /**
  * The parts of a pull request's page, of Approve and of the list of pull requests, from fixtures: the parts those pages
@@ -187,7 +187,7 @@ export const WORKSPACE_PR_PART_SCREENS: Screen[] = [
       'components/workspace/pr-parts/closed-round.tsx',
       'components/workspace/pr-parts/checks-line.tsx',
       'components/workspace/pr-parts/foot-links.tsx',
-      'lib/workspace/pull-request-box.ts',
+      'lib/workspace/pull-request/pull-request-box.ts',
     ],
     states: [
       {
@@ -343,7 +343,7 @@ export const WORKSPACE_PR_PART_SCREENS: Screen[] = [
     area: 'workspace',
     route: `${PAGE_ROUTE}/approve`,
     exported: false,
-    sources: ['components/workspace/pr-parts/approve-screen.tsx', 'lib/workspace/pull-request-approve.ts'],
+    sources: ['components/workspace/pr-parts/approve-screen.tsx', 'lib/workspace/pull-request/pull-request-approve.ts'],
     states: [
       {
         id: 'send',
@@ -443,7 +443,7 @@ export const WORKSPACE_PR_PART_SCREENS: Screen[] = [
     area: 'workspace',
     route: '/my/pull-requests',
     exported: false,
-    sources: ['components/workspace/pr-parts/pr-list.tsx', 'lib/workspace/pull-request-list.ts'],
+    sources: ['components/workspace/pr-parts/pr-list.tsx', 'lib/workspace/pull-request/pull-request-list.ts'],
     states: [
       {
         id: 'contribute',

@@ -8,11 +8,11 @@ import { prApprovals, prFlaggedLockfile, prFlaggedPatch } from '@/lib/workspace/
 
 const { setLeftOut } = vi.hoisted(() => ({ setLeftOut: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
-vi.mock('@/components/workspace/use-grant-github', () => ({
+vi.mock('@/components/workspace/setup/use-grant-github', () => ({
   useGrantGithub: () => ({ grant: vi.fn(), pending: false }),
 }));
-vi.mock('@/lib/workspace/attempts.actions', () => ({ sendBackToAgent: vi.fn() }));
-vi.mock('@/lib/workspace/pull-request.actions', () => ({
+vi.mock('@/lib/workspace/pull-request/attempts.actions', () => ({ sendBackToAgent: vi.fn() }));
+vi.mock('@/lib/workspace/pull-request/pull-request.actions', () => ({
   sendPullRequestAction: vi.fn(),
   setAttemptFileLeftOutAction: setLeftOut,
 }));

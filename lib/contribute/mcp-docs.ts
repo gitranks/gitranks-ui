@@ -1,3 +1,4 @@
+import { VS_CODE_TOKEN_FILE, VS_CODE_TOKEN_LINES, VS_CODE_TOKEN_WHERE } from './own-agent-setups';
 import {
   AGENT_FIRST_PROMPT,
   CLAUDE_PLUGIN_INSTALL,
@@ -12,6 +13,7 @@ import {
   MCP_URL,
   type McpClient,
 } from '@/lib/workspace/mcp/clients';
+import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp/mcp-install-links';
 import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 import {
   MCP_TOKEN_ENV,
@@ -20,8 +22,6 @@ import {
   mcpClientSetupOf,
   mcpTokenSaveOf,
 } from '@/lib/workspace/mcp/token';
-import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp-install-links';
-import { VS_CODE_TOKEN_FILE, VS_CODE_TOKEN_LINES, VS_CODE_TOKEN_WHERE } from '@/lib/workspace/own-agent-setups';
 import { GETTING_IN_PATHS, settingsPathOf } from '@/lib/workspace/paths';
 
 /** What the docs put where a token goes: never a real one. The setup's own placeholder. */

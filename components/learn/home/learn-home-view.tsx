@@ -14,7 +14,7 @@ import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generat
 import { homeBoxesOf, isNewLearner, type LearnHomeRead } from '@/lib/learn/home';
 import { learnTodayIn } from '@/lib/learn/my-progress';
 import type { HomeReal } from '@/lib/learn/real-issues';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * Learn home: three boxes (the next lesson, the review, and real issues: the person's fix that needs them,

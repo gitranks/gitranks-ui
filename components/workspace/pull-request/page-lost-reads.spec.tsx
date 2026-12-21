@@ -18,25 +18,25 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/graphql/graphql-direct', () => api);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: async () => 'octocat' }));
-vi.mock('@/lib/workspace/attempts.actions', () => ({}));
-vi.mock('@/lib/workspace/replies.actions', () => ({}));
-vi.mock('@/lib/workspace/proof.actions', () => ({}));
-vi.mock('@/lib/workspace/pull-request.actions', () => ({}));
-vi.mock('@/lib/workspace/use-changes', () => ({ useFastChanges: () => {} }));
-vi.mock('@/components/workspace/use-grant-github', () => ({
+vi.mock('@/lib/workspace/pull-request/attempts.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/replies.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/proof.actions', () => ({}));
+vi.mock('@/lib/workspace/pull-request/pull-request.actions', () => ({}));
+vi.mock('@/lib/workspace/shell/use-changes', () => ({ useFastChanges: () => {} }));
+vi.mock('@/components/workspace/setup/use-grant-github', () => ({
   useGrantGithub: () => ({ grant: vi.fn(), pending: false }),
 }));
-vi.mock('@/lib/workspace/setup.data', () => ({ loadContributeSetupState: async () => 'none' }));
+vi.mock('@/lib/workspace/setup/setup.data', () => ({ loadContributeSetupState: async () => 'none' }));
 vi.mock('@/lib/workspace/overview.data', async () => ({
   loadContribute: async () => (await import('@/lib/workspace/__fixtures__/contribute-views')).views.active,
 }));
-vi.mock('@/lib/workspace/pull-request.data', async (original) => ({
-  ...(await original<typeof import('@/lib/workspace/pull-request.data')>()),
+vi.mock('@/lib/workspace/pull-request/pull-request.data', async (original) => ({
+  ...(await original<typeof import('@/lib/workspace/pull-request/pull-request.data')>()),
   ...pageData,
   loadTimelineSwitch: async () => null,
 }));
-vi.mock('@/lib/workspace/attempt.data', async (original) => ({
-  ...(await original<typeof import('@/lib/workspace/attempt.data')>()),
+vi.mock('@/lib/workspace/pull-request/attempt.data', async (original) => ({
+  ...(await original<typeof import('@/lib/workspace/pull-request/attempt.data')>()),
   loadIssueAttempt,
   loadRepliesWaiting: async () => undefined,
   loadPrNotes: async () => undefined,
@@ -51,7 +51,7 @@ const { nextForProof, nextForRun } = await import('@/lib/workspace/__fixtures__/
 const { prOnlyYouPage, prPage, prStages } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /**
  * The page while a read of its attempt is lost: it draws, says less, and offers no press the whole page does not have.

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { BuildStepLive } from '@/components/build/step/step-live';
-import { HeaderLine } from '@/components/workspace/header-line';
+import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { buildStepMetadata } from '@/lib/build/project-seo';
 import { loadBuildStepView } from '@/lib/build/step-view.data';
 

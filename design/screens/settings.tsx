@@ -8,8 +8,8 @@ import { LessonsToRepeatRow, TimeZoneRow } from '@/components/learn/settings/lea
 import { LearnPreferencesGroup } from '@/components/learn/settings/learn-preferences-group';
 import { ZoneChoices } from '@/components/learn/settings/zone-choices';
 import { EmailRows } from '@/components/workspace/settings/email-rows';
-import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
-import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
+import { SettingsGroup, SettingsList } from '@/components/workspace/settings/settings-rows';
+import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { BOARD_ZONES, learnEmail, learnIssuesEmail, learnLessonIssuesEmail } from '@/lib/learn/__fixtures__/settings';
 import { setupGuessed, setupSaved, setupWorking } from '@/lib/learn/__fixtures__/setup';
 import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
@@ -149,14 +149,14 @@ export const SETTINGS_SCREEN: Screen = {
   route: '/my/settings',
   sources: [
     'app/(workspace)/my/settings/components/settings-view.tsx',
-    'components/workspace/workspace-tabs-nav.tsx',
+    'components/workspace/shell/workspace-tabs-nav.tsx',
     'components/learn/settings/learn-preferences-group.tsx',
     'components/learn/settings/learn-email-rows.tsx',
     'components/learn/settings/zone-choices.tsx',
     'components/workspace/settings/email-rows.tsx',
     'lib/learn/settings.ts',
-    'lib/workspace/email-settings.ts',
-    'lib/workspace/settings-bar.ts',
+    'lib/workspace/settings/email-settings.ts',
+    'lib/workspace/settings/settings-bar.ts',
     'components/workspace/settings/delete-data-section.tsx',
   ],
   states: [

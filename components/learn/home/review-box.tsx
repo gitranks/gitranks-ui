@@ -1,7 +1,7 @@
 'use client';
 
 import { Action, Box } from './learn-home-box';
-import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
+import { Eyebrow, Text, Title } from '@/components/workspace/ui/home-box';
 import { dueLineOf, dueTitleOf, firstReviewTitleOf, type HomeReviewBox } from '@/lib/learn/home';
 import { LEARN_REVIEW_PATH } from '@/lib/learn/paths';
 

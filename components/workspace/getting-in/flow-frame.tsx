@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { type FlowStepNumber, FlowSteps, type FlowStrip } from './flow-steps';
-import { HEADING } from '@/components/workspace/primitives';
+import { HEADING } from '@/components/workspace/ui/primitives';
 
 /**
  * A step of the flows that start Contribute and Learn, under the site header: no workspace tabs, the line of steps,

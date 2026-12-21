@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({ connectClaudeKey: vi.fn() }));
-vi.mock('@/lib/workspace/key-settings.actions', () => actions);
+vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => ({
   reportContributeConnect: vi.fn(),
 }));

@@ -4,7 +4,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { ResumeLink } from '@/components/workspace/getting-in/resume-link';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import type { LandingStart } from '@/lib/workspace/getting-in';
+import type { LandingStart } from '@/lib/workspace/getting-in/getting-in';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /**

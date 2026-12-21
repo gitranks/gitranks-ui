@@ -3,7 +3,7 @@ import type { LearnMergedFixFieldsFragment, LearnMyFixFieldsFragment } from '../
 import type { HomeFixState, HomeReal, LessonRealMine } from '../real-issues';
 import { issueRows, learnFixes } from './issues';
 import { prLesson, prRow, prRowsLearn } from '@/lib/workspace/__fixtures__/pull-request';
-import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestListRow } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** Real issues where Learn's pages meet them, as the API answers them, for the specs and the catalogue. */
 

@@ -3,14 +3,14 @@
 import type { Route } from 'next';
 import { createContext, type ReactNode, useContext, useEffect } from 'react';
 
-import type { FlowSide } from '@/lib/workspace/getting-in';
+import type { FlowSide } from '@/lib/workspace/getting-in/getting-in';
 import {
   BOOKMARK_KEY,
   bookmarkOf,
   keptBookmarks,
   withBookmark,
   withoutBookmark,
-} from '@/lib/workspace/getting-in-bookmark';
+} from '@/lib/workspace/getting-in/getting-in-bookmark';
 
 /** Writes the record, or removes it for null; with storage off or blocked nothing is kept. */
 function store(record: string | null) {

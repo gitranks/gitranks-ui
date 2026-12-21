@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import { LEARN_HOME_PATH, learnLessonPath, repoSegments } from './learn-links';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /**
  * Every address of Learn's pages, built here and nowhere else, but for those the workspace links to (`learn-links.ts`).

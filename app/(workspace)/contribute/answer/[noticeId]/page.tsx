@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { FairUseAnswerView } from '@/app/(workspace)/contribute/components/fair-use-answer-view';
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 export const metadata: Metadata = { title: 'A message from GitRanks', robots: { index: false, follow: false } };
 

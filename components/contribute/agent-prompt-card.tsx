@@ -2,9 +2,9 @@
 
 import { useId } from 'react';
 
-import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
-import { HEADING } from '@/components/workspace/primitives';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import {
   AGENT_FIRST_PROMPT,
   AGENT_PROMPT_ANCHOR,

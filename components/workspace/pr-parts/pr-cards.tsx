@@ -1,12 +1,12 @@
 import type { Route } from 'next';
 
 import { RichText } from '@/components/course-kit/blocks/rich-text';
-import { CopyButton } from '@/components/workspace/copy-button';
-import { PageLink } from '@/components/workspace/page-link';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
+import { PageLink } from '@/components/workspace/ui/page-link';
 import { cn } from '@/lib/utils';
-import { type CardWords, changeCardOf, walkthroughCardOf } from '@/lib/workspace/pull-request-cards';
-import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestPage } from '@/lib/workspace/pull-request-page.types';
+import { type CardWords, changeCardOf, walkthroughCardOf } from '@/lib/workspace/pull-request/pull-request-cards';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /**
  * One card under the box: its name, its words, and its link, which keeps its place while it is not there yet. The link

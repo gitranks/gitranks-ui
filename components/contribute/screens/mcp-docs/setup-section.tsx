@@ -2,9 +2,9 @@ import { ChevronRight } from 'lucide-react';
 
 import { DocClient, MoreClient } from './client-setup';
 import { DocSection } from '@/components/contribute/screens/public-pages';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { InstallButton } from '@/components/workspace/install-button';
-import { OpenOnHash } from '@/components/workspace/open-on-hash';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { InstallButton } from '@/components/workspace/ui/install-button';
+import { OpenOnHash } from '@/components/workspace/ui/open-on-hash';
 import {
   CLAUDE_APP_DOC,
   MCP_DOC_CLIENTS,
@@ -13,7 +13,7 @@ import {
   MCP_URL,
   TOKEN_PLACEHOLDER,
 } from '@/lib/contribute/mcp-docs';
-import { MCP_INSTALL_LINKS } from '@/lib/workspace/mcp-install-links';
+import { MCP_INSTALL_LINKS } from '@/lib/workspace/mcp/mcp-install-links';
 
 /** The clients the docs list: the connect flow's, then claude.ai (which can only sign in), then VS Code. */
 const CLIENTS = [...MCP_DOC_CLIENTS.slice(0, -1), CLAUDE_APP_DOC, ...MCP_DOC_CLIENTS.slice(-1)];

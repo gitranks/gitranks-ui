@@ -3,7 +3,7 @@ import { Activity, act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
+import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
@@ -13,10 +13,10 @@ const actions = vi.hoisted(() => ({
   skipMaskedIssue: vi.fn(),
   skipIssueOut: vi.fn(),
 }));
-vi.mock('@/lib/workspace/masked-issue.actions', () => actions);
+vi.mock('@/lib/workspace/issue/masked-issue.actions', () => actions);
 
 const { MASKED_LIST_NOTICES, MaskedList, MaskedListRow } = await import('./masked-list');
-const { BAN_TEXT, TAKEN_NOTE, VISITOR_LOOKS_LINE } = await import('@/lib/workspace/masked-issue');
+const { BAN_TEXT, TAKEN_NOTE, VISITOR_LOOKS_LINE } = await import('@/lib/workspace/issue/masked-issue');
 const { issueNumbers, issuePage, looksAtLimit, looksToday, maskedIssue, maskedIssues } = await import(
   '@/lib/workspace/__fixtures__/masked-issue'
 );
@@ -491,7 +491,7 @@ describe('a list while the person holds an issue open', () => {
 
   it('follows the mark as the page writes and clears it, and ends it at its time', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-    const { clearHeldMark, writeHeldMark } = await import('@/lib/workspace/held-mark');
+    const { clearHeldMark, writeHeldMark } = await import('@/lib/workspace/issue/held-mark');
     await twoRows();
     expect(states()).toEqual(['masked', 'masked']);
     await act(async () => writeHeldMark({ id: 'r3n8p1vd', until: inMinutes(2) }));

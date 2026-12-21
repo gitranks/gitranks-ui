@@ -21,11 +21,11 @@ vi.mock('./agent-connect-view', () => ({
     return null;
   },
 }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => page);
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => page);
 vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => ({
   reportContributeConnect: page.report,
 }));
-vi.mock('@/components/workspace/use-onboarded-push', () => ({ useOnboardedPush: () => page.goTo }));
+vi.mock('@/components/workspace/getting-in/use-onboarded-push', () => ({ useOnboardedPush: () => page.goTo }));
 
 const { AgentConnect } = await import('./agent-connect');
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

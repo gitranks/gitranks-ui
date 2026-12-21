@@ -14,8 +14,8 @@ import type {
   ContributeMaintainerConfigFieldsFragment,
   ContributeMaintainerRulesFieldsFragment,
 } from '@/lib/workspace/graphql/maintainer.generated';
-import { CONFIG_FILE } from '@/lib/workspace/maintainer-config';
-import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers-format';
+import { CONFIG_FILE } from '@/lib/workspace/maintainers/maintainer-config';
+import { fullDayLabel, type MaintainerRepo } from '@/lib/workspace/maintainers/maintainers-format';
 import {
   type ConfigControl,
   configNoteOf,
@@ -27,7 +27,7 @@ import {
   type SaveOutcome,
   typedCommitOf,
   UNSET,
-} from '@/lib/workspace/repo-rules';
+} from '@/lib/workspace/maintainers/repo-rules';
 
 const H3 = 'text-sm font-semibold';
 const SMALL = 'text-xs text-muted-foreground';

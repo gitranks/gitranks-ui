@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { ChangesProvider } from '@/components/workspace/changes-provider';
-import { LearnDoor, LearnDoorDue } from '@/components/workspace/learn-door';
-import { FALLBACK_TABS, WorkspaceBarFallback } from '@/components/workspace/workspace-bar-fallback';
-import { WorkspaceTabsBar } from '@/components/workspace/workspace-tabs-nav';
+import { ChangesProvider } from '@/components/workspace/shell/changes-provider';
+import { LearnDoor, LearnDoorDue } from '@/components/workspace/shell/learn-door';
+import { FALLBACK_TABS, WorkspaceBarFallback } from '@/components/workspace/shell/workspace-bar-fallback';
+import { WorkspaceTabsBar } from '@/components/workspace/shell/workspace-tabs-nav';
 import type { WorkspaceTab } from '@/lib/workspace/gate';
 
 /**
@@ -42,11 +42,11 @@ export const WORKSPACE_BAR_DOOR_SCREENS: Screen[] = [
     area: 'workspace',
     route: '/my/pull-requests',
     sources: [
-      'components/workspace/workspace-tabs-nav.tsx',
-      'components/workspace/learn-door.tsx',
+      'components/workspace/shell/workspace-tabs-nav.tsx',
+      'components/workspace/shell/learn-door.tsx',
       'app/(workspace)/learn-door-count.tsx',
-      'components/workspace/workspace-bar-fallback.tsx',
-      'lib/workspace/workspace-bar-guess.ts',
+      'components/workspace/shell/workspace-bar-fallback.tsx',
+      'lib/workspace/shell/workspace-bar-guess.ts',
       'components/nav-tabs/bar-item.tsx',
     ],
     states: [

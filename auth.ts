@@ -5,8 +5,8 @@ import { createAuthCallbacks } from './lib/auth/auth-callbacks';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from './lib/auth/auth-providers';
 import { httpAdapter } from './lib/auth/http-adapter';
 import { currentSessionToken } from './lib/auth/session-token';
-import { askFirstFetch } from './lib/workspace/first-fetch';
-import { withContributeGrant } from './lib/workspace/grant-adapter';
+import { withContributeGrant } from './lib/workspace/grant/grant-adapter';
+import { askFirstFetch } from './lib/workspace/setup/first-fetch';
 
 // database but jwt ¯\_(ツ)_/¯
 // https://authjs.dev/guides/edge-compatibility#middleware

@@ -25,7 +25,7 @@ vi.mock('next/link', () => ({
 }));
 
 const { LearnDoorCount } = await import('./learn-door-count');
-const { LearnDoor } = await import('@/components/workspace/learn-door');
+const { LearnDoor } = await import('@/components/workspace/shell/learn-door');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

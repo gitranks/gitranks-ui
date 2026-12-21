@@ -26,7 +26,7 @@ import {
 } from './paths';
 import { issuesHrefOf, issuesViewOf } from '@/lib/learn/issues-view';
 import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
-import { issuePageCarriedOf } from '@/lib/workspace/masked-issue';
+import { issuePageCarriedOf } from '@/lib/workspace/issue/masked-issue';
 
 describe('the workspace addresses', () => {
   it('are under /my, but for the two front tabs and the Learn pages that keep theirs until their own are built', () => {

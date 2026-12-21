@@ -13,7 +13,7 @@ import {
   LANDING_WAYS_HEAD,
   prFooterTextOf,
 } from './landing-copy';
-import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
+import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
 import { AGENTS_DOC_PATH, FAQ_PATH, MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 const SITE = 'https://gitranks.com';

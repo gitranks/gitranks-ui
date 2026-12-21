@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { StartPageBody } from '@/components/workspace/start/start-page-body';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 import { signTargetOf } from '@/lib/workspace/gate';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
-import { loadStartPageWithMask } from '@/lib/workspace/masked-issue.data';
+import { loadStartPageWithMask } from '@/lib/workspace/issue/masked-issue.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { startPath } from '@/lib/workspace/paths';
 import { learnStartIssueOf, startBackOf, startModeOf } from '@/lib/workspace/start/start-page';

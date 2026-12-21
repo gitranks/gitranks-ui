@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { CARD, Dot, SMALL } from './section';
 import { MAINTAINER_SETTINGS_SHOWN } from '@/components/contribute/screens/maintainer-repo-extras';
 import { Card } from '@/components/ui/card';
-import { CopyButton } from '@/components/workspace/copy-button';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import {
   anyPageKey,
@@ -13,7 +13,7 @@ import {
   configExampleOf,
   contributeBadgeMarkdown,
   liveKeysOf,
-} from '@/lib/workspace/maintainer-config';
+} from '@/lib/workspace/maintainers/maintainer-config';
 
 /** A `.github/gitranks.yml` as it would be written, each comment above its key. */
 export function ConfigFile({ lines }: { lines: ConfigExampleLine[] }) {

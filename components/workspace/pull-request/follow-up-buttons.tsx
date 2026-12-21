@@ -6,8 +6,8 @@ import { useState, useTransition } from 'react';
 import { offOf, useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { handledErrorMessage, handledKindsOf } from '@/lib/workspace/follow-up-format';
-import { markNeedsYouHandled } from '@/lib/workspace/replies.actions';
+import { markNeedsYouHandled } from '@/lib/workspace/pull-request/replies.actions';
+import { handledErrorMessage, handledKindsOf } from '@/lib/workspace/session/follow-up-format';
 import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 const ErrorNote = ({ error }: { error: string | null }) =>

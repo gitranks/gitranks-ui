@@ -2,11 +2,10 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ownAgentOf } from './agent.data';
-import { settled } from './attempt-merge';
+import { ownAgentOf } from './agent/agent.data';
 import type { ContributeAutopilot, ContributeView } from './contribute.types';
-import { loadFairUseNotices } from './fair-use.data';
-import { isGrantAvailable } from './grant-availability';
+import { loadFairUseNotices } from './fair-use/fair-use.data';
+import { isGrantAvailable } from './grant/grant-availability';
 import {
   ContributeActivityDocument,
   type ContributeActivityFieldsFragment,
@@ -29,7 +28,8 @@ import {
   type ContributeSidesFieldsFragment,
   ContributeSignsDocument,
 } from './graphql/setup.generated';
-import { contributeMcpSignIn } from './mcp-sign-in';
+import { contributeMcpSignIn } from './mcp/mcp-sign-in';
+import { settled } from './pull-request/attempt-merge';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

@@ -5,18 +5,18 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { ConfirmDialog } from '@/components/workspace/confirm-dialog';
-import { Panel } from '@/components/workspace/primitives';
-import { useGrantGithub } from '@/components/workspace/use-grant-github';
+import { useGrantGithub } from '@/components/workspace/setup/use-grant-github';
+import { ConfirmDialog } from '@/components/workspace/ui/confirm-dialog';
+import { Panel } from '@/components/workspace/ui/primitives';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { dayLabel, maskedKey, relativeLabel, shortId } from '@/lib/workspace/format';
-import type { GrantRefusal } from '@/lib/workspace/grant-refusal';
+import type { GrantRefusal } from '@/lib/workspace/grant/grant-refusal';
+import { GITHUB_APPS_URL } from '@/lib/workspace/grant/org-access';
 import type { ContributeCredentialFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeGrantFieldsFragment } from '@/lib/workspace/graphql/settings.generated';
-import { removeClaudeKey, revokeGithubGrant } from '@/lib/workspace/key-settings.actions';
-import { GITHUB_APPS_URL } from '@/lib/workspace/org-access';
 import { GITHUB_ACCESS_PATH, KEY_REPLACE_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { grantSummaryOf, KEY_STATES } from '@/lib/workspace/settings-summary';
+import { removeClaudeKey, revokeGithubGrant } from '@/lib/workspace/settings/key-settings.actions';
+import { grantSummaryOf, KEY_STATES } from '@/lib/workspace/settings/settings-summary';
 
 export { GITHUB_APPS_URL };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { Header } from '@/components/header/header';
-import { SiteError } from '@/components/workspace/try-again';
+import { SiteError } from '@/components/workspace/shell/try-again';
 
 /**
  * A page that threw while it rendered, where no nearer `error.tsx` caught it (rankings, profiles, organizations,

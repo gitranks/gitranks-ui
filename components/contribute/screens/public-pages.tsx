@@ -2,7 +2,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Eyebrow } from '@/components/workspace/primitives';
+import { Eyebrow } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
 import {
   ABOUT_PATH,

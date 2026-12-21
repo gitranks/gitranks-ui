@@ -14,7 +14,7 @@ import {
   homeProducts,
   learnCards,
 } from '@/app/components/landing/__fixtures__/products-block';
-import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
+import { needsYouRowWordsOf } from '@/lib/workspace/pull-request/pull-request-list';
 
 const uses = { usesContribute: true, usesLearn: true, contribute: null, learn: null };
 

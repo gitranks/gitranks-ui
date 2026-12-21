@@ -20,7 +20,7 @@ vi.mock('./walkthrough-read', () => ({ lessonPageOf }));
 vi.mock('@/components/workspace/pull-request/page-read', () => ({ Unavailable: () => null }));
 vi.mock('@/components/learn/walkthrough/fixer-walkthrough', () => ({ FixerWalkthroughPlayer: () => null }));
 vi.mock('@/components/learn/walkthrough/fixer-waiting', () => ({ FixerWaiting: () => null }));
-vi.mock('@/components/workspace/page-skeleton', () => ({ ContributeSessionSkeleton: () => null }));
+vi.mock('@/components/workspace/ui/page-skeleton', () => ({ ContributeSessionSkeleton: () => null }));
 
 const { default: FixerWalkthroughPage } = await import('./page');
 const { fixerRun, fixerSteps } = await import('@/lib/learn/__fixtures__/walkthrough');

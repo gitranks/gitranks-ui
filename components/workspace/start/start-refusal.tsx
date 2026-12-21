@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { LimitNotice } from '@/components/workspace/limit-notice';
 import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/places-notice';
-import type { StartRefusalCopy } from '@/lib/workspace/start-refusals';
+import { LimitNotice } from '@/components/workspace/ui/limit-notice';
+import type { StartRefusalCopy } from '@/lib/workspace/start/start-refusals';
 
 const box =
   'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3';

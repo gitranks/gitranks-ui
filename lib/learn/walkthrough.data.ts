@@ -14,7 +14,7 @@ import type { FixMine, Walkthrough, WalkthroughAnswers } from './walkthrough-rea
 import { fixMineOf, walkthroughAnswersOf, walkthroughOf } from './walkthrough-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
-import type { PrRef } from '@/lib/workspace/pr-feedback';
+import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 
 /*
  * A fix's walkthrough and a person's answers in two layers. The public reads are the same for everyone: read with no

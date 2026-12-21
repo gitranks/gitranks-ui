@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { PrCardFacts } from '@/components/workspace/pull-request/pr-card';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import type { ContributePrCardFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
-import { prUrlOf, reportPathOf } from '@/lib/workspace/pr-feedback';
+import { prUrlOf, reportPathOf } from '@/lib/workspace/pull-request/pr-feedback';
 
 /** The page's foot: the question about the pull request the visitor came from, or the note alone. */
 export const FOOT_ID = 'feedback';

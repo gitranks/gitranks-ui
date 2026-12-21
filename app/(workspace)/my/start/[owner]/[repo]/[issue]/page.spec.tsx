@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
+vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
@@ -24,7 +24,7 @@ vi.mock('@/lib/workspace/gate.data', () => gate);
 const start = vi.hoisted(() => ({ loadStartPageView: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.data', () => start);
 const masks = vi.hoisted(() => ({ loadStartPageWithMask: vi.fn() }));
-vi.mock('@/lib/workspace/masked-issue.data', () => ({ loadStartPageWithMask: masks.loadStartPageWithMask }));
+vi.mock('@/lib/workspace/issue/masked-issue.data', () => ({ loadStartPageWithMask: masks.loadStartPageWithMask }));
 
 const { default: StartPage } = await import('./page');
 const { startPageViewOf } = await import('@/lib/workspace/start/__fixtures__/start-page');

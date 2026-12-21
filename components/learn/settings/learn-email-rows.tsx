@@ -10,7 +10,7 @@ import { noSubscribe, ZoneChoices } from './zone-choices';
 import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsRow } from '@/components/workspace/settings/settings-rows';
 import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
 import { setLearnIssuesEmailAction, setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
 import { LESSON_ISSUES_EMAIL_LINE } from '@/lib/learn/lesson-issues-email';
@@ -34,7 +34,7 @@ import {
   zonePickInputOf,
   zoneSourceOf,
 } from '@/lib/learn/settings';
-import { browserTimeZone } from '@/lib/workspace/email-settings';
+import { browserTimeZone } from '@/lib/workspace/settings/email-settings';
 
 /*
  * Learn's rows of Settings' Email group: "Lessons to repeat", "New issues for you", "Issues for my lessons"

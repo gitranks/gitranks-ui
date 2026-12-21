@@ -37,7 +37,7 @@ import { learnLessonPath } from '@/lib/learn/learn-links';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { coursePath, LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { fixKeyOf, fixLanguageWordsOf, realProjectsEndsOf, realProjectsWordsOf } from '@/lib/learn/real-projects';
-import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/issue/masked-issue';
 
 /*
  * A lesson in real projects, and a course's view with it: Issues at the lesson's or the course's own address.

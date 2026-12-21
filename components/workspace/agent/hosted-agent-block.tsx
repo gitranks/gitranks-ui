@@ -3,20 +3,25 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ComingSoon } from './coming-soon';
+import { ContributeNotices } from './contribute-notices';
 import { Pill } from '@/components/pill/pill';
 import { buttonVariants } from '@/components/ui/button';
-import { ClosedGroupLine } from '@/components/workspace/closed-group-line';
-import { ContributeNotices } from '@/components/workspace/contribute-notices';
-import { HEADING, Meter } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
-import { SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
+import { SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';
+import { ClosedGroupLine } from '@/components/workspace/ui/closed-group-line';
+import { HEADING, Meter } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
+import { nextIssueLineOf } from '@/lib/workspace/agent/hosted-level';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
-import { type ContributeNotice, claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/contribute-state';
 import type { ContributeScheduleCountsFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
-import { nextIssueLineOf } from '@/lib/workspace/hosted-level';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { budgetSummaryOf, keySummaryOf, levelSummaryOf, modelSummaryOf } from '@/lib/workspace/settings-summary';
+import {
+  budgetSummaryOf,
+  keySummaryOf,
+  levelSummaryOf,
+  modelSummaryOf,
+} from '@/lib/workspace/settings/settings-summary';
+import { type ContributeNotice, claudeKeyOf, isPaused, settingsOf } from '@/lib/workspace/setup/contribute-state';
 import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 /** What the hosted agent is, for someone without a key: where it runs, what it costs, and the way to start it. */

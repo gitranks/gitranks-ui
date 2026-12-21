@@ -12,7 +12,7 @@ import {
   mergedTimeline,
   unknownKindTimeline,
 } from '@/lib/workspace/__fixtures__/pr-timeline';
-import { madeRowsOf } from '@/lib/workspace/pr-timeline-made';
+import { madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
 
 describe('the PR timeline for search engines and agents', () => {
   it('titles and describes the page from its facts', () => {

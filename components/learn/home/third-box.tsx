@@ -2,7 +2,7 @@
 
 import { Action, Box } from './learn-home-box';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
-import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
+import { Eyebrow, Text, Title } from '@/components/workspace/ui/home-box';
 import type { LearnMergedFixFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import {

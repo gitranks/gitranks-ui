@@ -42,7 +42,7 @@ import { learnFactPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { FIX_A_REAL_ISSUE, FIX_ON_ITS_WAY_TAIL, fixOnItsWay } from '@/lib/learn/real-issues';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
-import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
+import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 import type { LearnDepth } from '@/types/generated/graphql';
 
 /** A signed-in person's side: the lesson's, and the depth of each lesson of the group (by slug). */

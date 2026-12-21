@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { PullRequestListPage } from '@/components/workspace/pull-request/list-page';
+import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton';
 
 export const metadata: Metadata = { title: 'Pull requests' };
 

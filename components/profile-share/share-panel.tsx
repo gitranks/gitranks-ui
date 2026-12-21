@@ -6,8 +6,8 @@ import { type ReactNode, useEffect, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CopyButton } from '@/components/workspace/copy-button';
 import { SegmentedRadios } from '@/components/workspace/settings/radio-pills';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
 import type { ShareCardOption } from '@/lib/profile-share/share-card';
 import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
 

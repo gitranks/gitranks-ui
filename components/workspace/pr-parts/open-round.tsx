@@ -4,15 +4,19 @@ import type { ReactNode } from 'react';
 import { RoundActions, type RoundPresses, WhyNotNeeded } from './round-actions';
 import { AskedList, AsksNothing } from './round-asks';
 import { PILL, PILL_DONE, PILL_OPEN } from './round-pill';
-import { PageLink } from '@/components/workspace/page-link';
 import { ChecksLine } from '@/components/workspace/pr-parts/checks-line';
 import { Fold, Replies } from '@/components/workspace/pr-parts/round-replies';
+import { PageLink } from '@/components/workspace/ui/page-link';
 import { upperFirst } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
-import type { PullRequestLinks } from '@/lib/workspace/pull-request-page';
-import type { PullRequestChecks, PullRequestPage, PullRequestRound } from '@/lib/workspace/pull-request-page.types';
-import { sentLineOf } from '@/lib/workspace/pull-request-round-lines';
-import { askedSummaryOf, isOpenRound, sendsOf, startsRounds } from '@/lib/workspace/pull-request-rounds';
+import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
+import type {
+  PullRequestChecks,
+  PullRequestPage,
+  PullRequestRound,
+} from '@/lib/workspace/pull-request/pull-request-page.types';
+import { sentLineOf } from '@/lib/workspace/pull-request/pull-request-round-lines';
+import { askedSummaryOf, isOpenRound, sendsOf, startsRounds } from '@/lib/workspace/pull-request/pull-request-rounds';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

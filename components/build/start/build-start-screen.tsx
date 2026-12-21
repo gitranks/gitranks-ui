@@ -6,10 +6,10 @@ import { type ReactNode, type Ref, useId } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
 import { Button } from '@/components/ui/button';
-import { CodeBlock } from '@/components/workspace/code-block';
-import { CopyButton } from '@/components/workspace/copy-button';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';
-import { HEADING } from '@/components/workspace/primitives';
+import { CodeBlock } from '@/components/workspace/ui/code-block';
+import { CopyButton } from '@/components/workspace/ui/copy-button';
+import { HEADING } from '@/components/workspace/ui/primitives';
 import type { BuildMine } from '@/lib/build/build-mine';
 import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH, BUILD_SETTINGS_PATH, buildProjectPath } from '@/lib/build/paths';

@@ -1,5 +1,3 @@
-'use client';
-
 import type { Ref } from 'react';
 
 import { RichText } from '@/components/workspace/blocks/rich-text';

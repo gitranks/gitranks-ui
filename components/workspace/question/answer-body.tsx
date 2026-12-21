@@ -1,5 +1,3 @@
-'use client';
-
 import { Indicator, MarkIcon, OPTION_MARK } from './option-mark';
 import { OrderList } from './order-list';
 import { type LearnAnswer, PICKER } from './use-learn-answer';

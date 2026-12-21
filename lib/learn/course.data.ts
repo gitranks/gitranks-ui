@@ -24,7 +24,8 @@ import type { LearnDepth } from './lesson-page';
 import { loadLearnCourseMine } from './lesson-page.data';
 import type { LearnProject } from './project-paths';
 import { isContentSlug } from './route-parsers';
-import { LEARN_COURSES_TAG, learnCourseTag } from './tags';
+import { learnCourseTag } from './tags';
+import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 

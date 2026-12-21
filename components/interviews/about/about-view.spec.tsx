@@ -28,7 +28,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 const hint = vi.hoisted(() => ({ present: false }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { AboutView } = await import('./about-view');
 const { INTERVIEWS_ABOUT_METADATA, INTERVIEWS_MINE_METADATA } = await import('@/lib/interviews/mine-about-seo');

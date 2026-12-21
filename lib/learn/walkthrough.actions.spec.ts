@@ -8,7 +8,7 @@ const { graphqlDirect, viewerLogin, revalidateTag } = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidateTag }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ viewerLogin }));
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const { finishWalkthroughAction, shareAnswersAction } = await import('./walkthrough.actions');
 const { PassLearnWalkthroughDocument, ShareLearnWalkthroughAnswersDocument } = await import('./walkthrough.documents');

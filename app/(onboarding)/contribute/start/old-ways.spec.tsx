@@ -20,6 +20,7 @@ const data = vi.hoisted(() => ({
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
 vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const gate = vi.hoisted(() => ({ loadWorkspaceGate: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => gate);
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeOpen: vi.fn(async () => true) }));

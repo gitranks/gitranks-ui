@@ -6,6 +6,7 @@ import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
 import { LearnHomeError, LearnHomeView } from '@/components/learn/home/learn-home-view';
 import { LearnLandingView } from '@/components/learn/landing/learn-landing-view';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { loadInterviewsMyHome } from '@/lib/interviews/my-home.data';
 import { loadLearnCourses } from '@/lib/learn/course.data';
@@ -20,7 +21,6 @@ import { learnLandingJsonLd } from '@/lib/learn/seo/landing';
 import type { LearnSetupRead } from '@/lib/learn/setup';
 import { loadLearnSetup as loadLearnSetupOf } from '@/lib/learn/setup.data';
 import { skillsPath } from '@/lib/skills/paths';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
 

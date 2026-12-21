@@ -1,5 +1,5 @@
-import { viewerEmail, viewerLogin } from './contribute.data';
 import { type ContributeActionResult, contributeErrorOf } from './errors';
+import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type DocumentNode from '@/types/typed-document-node';
 

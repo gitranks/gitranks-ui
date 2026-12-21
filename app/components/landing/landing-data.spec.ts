@@ -24,7 +24,9 @@ vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({ fetchPackageRanking
 const {
   LEADERBOARD_ROWS,
   fetchContributeForVisitors,
+  fetchFeaturedOrg,
   fetchHomeLearnCourses,
+  fetchLandingInsights,
   fetchLandingPackages,
   fetchLeaderboards,
   fetchTopRepos,
@@ -45,7 +47,7 @@ describe('fetchTopRepos', () => {
     await expect(fetchTopRepos()).resolves.toBe(rows);
     expect(graphqlDirect).toHaveBeenCalledWith(RepoRankingsDocument, { offset: 0 });
     expect(cacheLife).toHaveBeenCalledTimes(1);
-    expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 3_600 }));
+    expect(cacheLife).toHaveBeenCalledWith('hourly');
   });
 
   it('gives an empty list when there is no answer', async () => {
@@ -80,6 +82,15 @@ describe('fetchLeaderboards', () => {
   });
 });
 
+describe('the reads of the posts and of the featured organization', () => {
+  it('carry the tags of the pages they repeat, so an expiry reaches the home page too', async () => {
+    cacheTag.mockReset();
+    await fetchLandingInsights();
+    await fetchFeaturedOrg();
+    expect(cacheTag.mock.calls).toEqual([['insights'], ['org:vercel']]);
+  });
+});
+
 describe('fetchContributeForVisitors', () => {
   beforeEach(() => {
     graphqlDirect.mockReset();
@@ -90,7 +101,7 @@ describe('fetchContributeForVisitors', () => {
     graphqlDirect.mockResolvedValueOnce({ contributeOpen: true });
     await expect(fetchContributeForVisitors()).resolves.toBe(true);
     expect(graphqlDirect).toHaveBeenCalledWith(ContributeOpenDocument, undefined, { source: 'ssr' });
-    expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 900 }));
+    expect(cacheLife).toHaveBeenCalledWith('quarterHour');
     graphqlDirect.mockResolvedValueOnce({ contributeOpen: false });
     await expect(fetchContributeForVisitors()).resolves.toBe(false);
   });
@@ -159,7 +170,7 @@ describe('fetchLandingPackages', () => {
     // Go has no downloads: its boards open on dependents' stars.
     expect(got?.registries[2].boards.map(({ order }) => order)).toEqual(['dependents-stars', 'dependents']);
     expect(typeof got?.readAt).toBe('string');
-    expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 3_600 }));
+    expect(cacheLife).toHaveBeenCalledWith('hourly');
     expect(cacheLife).not.toHaveBeenCalledWith('minutes');
   });
 
@@ -235,7 +246,7 @@ describe('fetchHomeLearnCourses', () => {
     expect(graphqlDirect).toHaveBeenCalledWith(LearnCoursesDocument, {}, { source: 'ssr' });
     expect(cacheTag).toHaveBeenCalledWith('learn:courses');
     expect(cacheLife).toHaveBeenCalledTimes(1);
-    expect(cacheLife).toHaveBeenCalledWith(expect.objectContaining({ revalidate: 3_600 }));
+    expect(cacheLife).toHaveBeenCalledWith('hourly');
   });
 
   it('gives none, kept for minutes, when there are none or the read fails, never failing the page', async () => {

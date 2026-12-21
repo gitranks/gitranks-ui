@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { readFixMine } from './answers-view';
 import { FixStateView, githubPrActionOf } from './walkthrough-parts';
-import { hasSessionHint } from '@/lib/session-hint';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
 /**

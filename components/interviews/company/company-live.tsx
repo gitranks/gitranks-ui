@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 
 import { readInterviewsKeyWithin } from '../interviews-read';
 import { CompanyView } from './company-view';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { myPlansAtOf } from '@/lib/interviews/company';
 import { INTERVIEWS_MY_HOME_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewCompanyPage, InterviewPlanRow } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /**
  * A company's page as it lives in the browser. The page is the same for everyone; once it is up, a person with a

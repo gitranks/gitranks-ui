@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 
 import { BuildStartLive } from '@/components/build/start/build-start-live';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { isBuildProjectSlug } from '@/lib/build/paths';
 import { loadBuildProjects } from '@/lib/build/projects.data';
 import { BUILD_START_METADATA, projectOfAddress } from '@/lib/build/start';
 import { loadBuildStart } from '@/lib/build/start.data';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /**
  * The start flow, `/build/start` and `/build/start?project=<project>`: what "Connect your agent" opens. The site

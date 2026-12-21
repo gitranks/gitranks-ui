@@ -4,7 +4,7 @@ import { signIn, useSession } from 'next-auth/react';
 import { FaGithub } from 'react-icons/fa';
 
 import { Button } from '@/components/ui/button';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 
 /** The second hero action: sign in to see your own rank without typing. Hidden once signed in. */
 export const HeroSignIn = () => {

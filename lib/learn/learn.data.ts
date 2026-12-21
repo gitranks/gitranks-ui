@@ -6,8 +6,9 @@ import { LearnAttemptLessonDocument, LearnSideDocument } from './learn.documents
 import type { LearnAttemptLesson } from './learn.types';
 import type { LearnSetupRead } from './setup';
 import { loadLearnSetup as loadSetupOf } from './setup.data';
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { ContributeUnavailableError, viewerLogin } from '@/lib/workspace/contribute.data';
+import { ContributeUnavailableError } from '@/lib/workspace/contribute.data';
 import { contributeErrorOf } from '@/lib/workspace/errors';
 
 /**

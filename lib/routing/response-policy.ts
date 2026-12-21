@@ -1,10 +1,10 @@
 import { isAdminPath } from './proxy-rules';
+import { SESSION_HINT_CLEAR, SESSION_HINT_SET } from '@/lib/auth/session-hint';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from '@/lib/link-token/link-token';
 import { isProfileCardPath } from '@/lib/profile-share/paths';
 import type { ResponsePolicy } from '@/lib/proxy/respond';
 import type { PageHeaders } from '@/lib/proxy/rules';
 import type { SessionState } from '@/lib/proxy/session';
-import { SESSION_HINT_CLEAR, SESSION_HINT_SET } from '@/lib/session-hint';
 import { isSkillsCardPath, isSkillsMarkdownPath } from '@/lib/skills/paths';
 import { isSignInHerePath } from '@/lib/workspace/proxy-rules';
 

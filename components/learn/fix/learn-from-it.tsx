@@ -9,6 +9,7 @@ import { useEnter } from '@/components/learn/player/use-page-keys';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/workspace/kbd';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   type FixCardWords,
   type FixMarks,
@@ -19,7 +20,6 @@ import {
   walkthroughCardOf,
 } from '@/lib/learn/fix-page';
 import { learnFixMarksPath } from '@/lib/learn/mine-paths';
-import { hasSessionHint } from '@/lib/session-hint';
 import { cn } from '@/lib/utils';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 import { NO_MASKED_READS } from '@/lib/workspace/masked-issue';

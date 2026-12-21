@@ -1,11 +1,11 @@
 import { cacheLife } from 'next/cache';
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { fetchGlobalTiers } from '@/app/components/landing/landing-data';
 import { tierAt } from '@/app/components/landing/landing-ui';
 import type { RankCardData, RankCardEntry } from '@/app/components/landing/rank-card.types';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { GlobalRankByLoginDocument } from '@/types/generated/graphql';
 
@@ -18,7 +18,7 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' };
 /** One user's three global ranks with their tiers. Cached per login for 5 minutes. */
 const readRankCard = async (login: string): Promise<RankCardData | null> => {
   'use cache';
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
+  cacheLife('fiveMinutes');
 
   const [{ globalRankByLogin: rank }, tiers] = await Promise.all([
     graphqlDirect(GlobalRankByLoginDocument, { login }),

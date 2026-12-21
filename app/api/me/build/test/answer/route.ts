@@ -1,5 +1,5 @@
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { buildWrite } from '@/lib/build/build-route';
 import { answerBuildTest } from '@/lib/build/test.data';
 import { shownAnswerOf } from '@/lib/build/test-code.data';

@@ -5,10 +5,10 @@ import { useEffect, useState } from 'react';
 
 import { NextView } from './next-view';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { type NextScreen, nextScreenOf } from '@/lib/interviews/next';
 import { interviewNextMinePath, interviewPlanPath, isInterviewPartKey } from '@/lib/interviews/paths';
 import type { InterviewNext, InterviewPlanPage } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /** The part the address names (`?after=<course>/<group>`); null without one, or not of a part's shape. */
 export function afterOfAddress(search: string): string | null {

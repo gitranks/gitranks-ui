@@ -27,7 +27,7 @@ const { hint, signIn, session } = vi.hoisted(() => ({
     current: { data: { user: { githubLogin: 'octocat' } } as unknown, status: 'authenticated' },
   },
 }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 // The zone the person's days are counted in, as the API's route answers it; and the note that sends the browser's zone,
 // which these pages no longer draw (the zone is saved before their reads).
 const zoneRead = vi.hoisted(() => ({ value: 'UTC' as string | undefined }));

@@ -19,7 +19,7 @@
 
 1. The global rules, in order: old builder links, a package's scope spelled `%40`, addresses that can name nothing.
 2. The rules of the one section that owns the address, in order. A rule that answers `page` lets the next one run, and the headers those answers carry add up. The first other answer is the response, given before Auth.js runs.
-3. For a page, or a route shown as one (`cache: 'session'`): Auth.js for a visitor with a session cookie, then the response policy.
+3. For a page: Auth.js for a visitor with a session cookie, then the response policy. A route shown as a page (`cache: 'session'`) gets the policy alone, never Auth.js, which would turn the rewrite into an external one.
 
 ## Adding or changing an answer
 

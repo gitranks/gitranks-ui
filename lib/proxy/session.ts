@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 
-import { SESSION_COOKIE, SESSION_HINT_COOKIE } from '@/lib/session-hint';
+import { SESSION_COOKIE, SESSION_HINT_COOKIE } from '@/lib/auth/session-hint';
 
 /** What a request's cookies say of its session: one (valid or not), only the hint that there was one, or nothing. */
 export type SessionState = 'none' | 'hint-only' | 'cookie';

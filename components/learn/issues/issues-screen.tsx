@@ -18,7 +18,7 @@ import type { LessonIssuesEmailHandlers } from '@/components/learn/issues/lesson
 import { type FixesLayer, RealProjectsScreen } from '@/components/learn/issues/real-projects-screen';
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
 import type { IssuesList, IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
 import { type IssuesNames, issuesBackOf, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';

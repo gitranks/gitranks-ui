@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 
-import { Tab } from '@/components/tabs/tabs';
+import { Tab } from '@/components/nav-tabs/tabs';
 import { isSharedProfilePath } from '@/lib/profile-share/paths';
 
 /**

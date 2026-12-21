@@ -99,6 +99,14 @@ describe('repo pull route', () => {
       expect(signedFetch).not.toHaveBeenCalled();
     });
 
+    it('answers 401 to a session that carries an error, without calling the API', async () => {
+      signIn('token');
+      current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+
+      expect((await call(POST, 'octo-org', 'hello', 'POST')).status).toBe(401);
+      expect(signedFetch).not.toHaveBeenCalled();
+    });
+
     it.each([
       ['-octo', 'hello'],
       ['octo', 'hello world'],
@@ -182,6 +190,15 @@ describe('repo pull route', () => {
       pull: null,
       allowance: { daily: { available: true, nextAt: null }, token: { used: 0, limit: 20, nextAt: null } },
     };
+
+    it('reads the status without a login for a session that carries an error', async () => {
+      signIn('token');
+      current.session = { ...(current.session as unknown as Session), error: 'RefreshTokenError' };
+      upstream(200, { pull: null, allowance: null });
+
+      expect((await call(GET)).status).toBe(200);
+      expect(signedFetch.mock.calls[0][3]).toBeUndefined();
+    });
 
     it('reads the status without a login when signed out', async () => {
       upstream(200, { pull: null, allowance: null });

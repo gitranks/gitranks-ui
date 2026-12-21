@@ -1,14 +1,14 @@
 import { HomeBuilder } from './home-builder';
 import { HomeLanding } from './home-landing';
 import { BUILD_COLUMN } from '@/components/build/column';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import type { BuildHomeView } from '@/lib/build/home';
-import type { BuildProjectCard } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 export type HomeViewProps = {
   view: BuildHomeView;
   /** Every live project, in our order: the landing lists them. */
-  projects: readonly BuildProjectCard[];
+  projects: readonly BuildProjectCardFieldsFragment[];
   /** The browser's clock, once the person's side is read; none on the server. */
   now?: Date | null;
   /** The zone the person's days are counted in, once read: every date of the page is written in it. */

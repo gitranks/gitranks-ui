@@ -5,11 +5,13 @@ import { useEffect, useState } from 'react';
 
 import { ProjectView } from './project-view';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildProjectMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
+import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { HOME_READ_WAIT_MS } from '@/lib/build/home';
 import { buildProjectMinePath, buildTestMinePath } from '@/lib/build/paths';
 import type { ProjectSide } from '@/lib/build/project';
 import type { ProjectCourseRow } from '@/lib/build/project-courses';
-import type { BuildProjectMine, BuildProjectPage, BuildTest } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
 
 /** The person's side of a project from its route; null when there is none, and on any failure. */
@@ -31,7 +33,7 @@ export async function readProjectMine(slug: string): Promise<BuildProjectMine | 
  * gold test once open), so the box can say a run in progress or a failed test's score. None on any failure: the box
  * then offers the test as for a first try.
  */
-export async function readProjectTest(slug: string, mine: BuildProjectMine): Promise<BuildTest | null> {
+export async function readProjectTest(slug: string, mine: BuildProjectMine): Promise<BuildTestFieldsFragment | null> {
   const build = mine.builds[0];
   const kind =
     build?.state.kind === 'test_left'
@@ -44,7 +46,7 @@ export async function readProjectTest(slug: string, mine: BuildProjectMine): Pro
     const language = mine.builds.length > 1 ? build.language : null;
     const res = await fetch(buildTestMinePath(slug, kind, language, { plain: true }), { cache: 'no-store' });
     if (!res.ok) return null;
-    const { test } = (await res.json()) as { test?: BuildTest | null };
+    const { test } = (await res.json()) as { test?: BuildTestFieldsFragment | null };
     return test && test.kind === kind ? test : null;
   } catch {
     return null;
@@ -61,7 +63,7 @@ export function ProjectLive({
   project,
   courses,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   /** The Learn courses that help, with their lines and lessons. */
   courses?: readonly ProjectCourseRow[];
 }) {

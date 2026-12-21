@@ -11,10 +11,11 @@ import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { BuildActionResult } from '@/lib/build/build-action';
+import type { BuildMineList } from '@/lib/build/build-mine';
+import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { mineListOf, mineViewOf, withoutBuild } from '@/lib/build/mine';
 import { BUILD_MINE_MINE_PATH, BUILD_MINE_PATH, BUILD_REMOVE_MINE_PATH, buildTestMinePath } from '@/lib/build/paths';
 import { type TestStanding, testStandingOf } from '@/lib/build/test';
-import type { BuildMineList, BuildTest } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
 
 /** The person's builds from their route; null on any failure (signed out, or an API that does not know it). */
@@ -54,7 +55,7 @@ export async function readMineStandings(list: BuildMineList): Promise<Record<str
         cache: 'no-store',
       });
       if (!res.ok) return null;
-      const { test: read } = (await res.json()) as { test?: BuildTest | null };
+      const { test: read } = (await res.json()) as { test?: BuildTestFieldsFragment | null };
       return read && read.kind === test.kind ? testStandingOf(read) : null;
     } catch {
       return null;

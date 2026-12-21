@@ -1,9 +1,9 @@
 import { Check, Star } from 'lucide-react';
 import Link from 'next/link';
 
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildProjectPath } from '@/lib/build/paths';
 import { type BuildCardPlace, MARK_WORDS, placeWordsOf, projectFactsOf } from '@/lib/build/project-card';
-import type { BuildProjectCard } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -52,7 +52,7 @@ function PlaceWords({ place }: { place: BuildCardPlace }) {
 }
 
 export type ProjectCardProps = {
-  card: BuildProjectCard;
+  card: BuildProjectCardFieldsFragment;
   /**
    * The person's place in the project, on its own line above the facts. Left out: the card has no such line (a
    * visitor, and the lists of Home). Null: the line is there and empty (a project the person has not started), so
@@ -110,7 +110,7 @@ export function ProjectCards({
   hinted = false,
   className,
 }: {
-  cards: readonly BuildProjectCard[];
+  cards: readonly BuildProjectCardFieldsFragment[];
   /** The person's place in a project, by its slug; left out for a list with no such line. */
   placeOf?: (slug: string) => BuildCardPlace | null;
   hinted?: boolean;

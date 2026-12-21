@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { type BuildTestProject, TestResult } from './test-parts';
 import { useFocusOnShow } from './use-focus-on-show';
+import type { BuildMine } from '@/lib/build/build-mine';
 import { buildTestPath } from '@/lib/build/paths';
 import {
   answerGroupsOf,
@@ -13,7 +14,6 @@ import {
   scoreTitleOf,
   testBoxOf,
 } from '@/lib/build/test';
-import type { BuildMine } from '@/lib/build/types';
 
 /** The result: the score, what comes now, and the answers, with the person's build when it could be read. */
 export function ResultView({

@@ -3,9 +3,9 @@ import Link from 'next/link';
 
 import { ProjectCards } from '@/components/build/project-card';
 import { buttonVariants } from '@/components/ui/button';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_CODE_URL, HOME_PROJECTS_SHOWN } from '@/lib/build/home';
 import { BUILD_ABOUT_PATH, BUILD_PROJECTS_PATH, BUILD_START_PATH } from '@/lib/build/paths';
-import type { BuildProjectCard } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -110,7 +110,7 @@ function Intro({ agentConnected }: { agentConnected: boolean }) {
 }
 
 /** The projects: six at the most, then one link to all of them. Not shown when there are none. */
-export function LandingProjects({ projects }: { projects: readonly BuildProjectCard[] }) {
+export function LandingProjects({ projects }: { projects: readonly BuildProjectCardFieldsFragment[] }) {
   if (!projects.length) return null;
   const shown = projects.slice(0, HOME_PROJECTS_SHOWN);
   return (
@@ -143,7 +143,7 @@ export function HowBuildWorksFoot({ lead }: { lead?: string }) {
 }
 
 export type HomeLandingProps = {
-  projects: readonly BuildProjectCard[];
+  projects: readonly BuildProjectCardFieldsFragment[];
   /** Whether an agent of the person's connected: the main button is then "Pick a project". */
   agentConnected: boolean;
   /** "How Build works" itself: no link to it at the foot. */

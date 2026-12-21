@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { HomeView } from './home-view';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildHome, BuildMine, BuildStart } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
+import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { type BuildHomeSide, HOME_READ_WAIT_MS, hasBuildOf, homeViewOf } from '@/lib/build/home';
 import {
   BUILD_HOME_MINE_PATH,
@@ -11,7 +14,6 @@ import {
   buildStartMinePath,
   buildTestMinePath,
 } from '@/lib/build/paths';
-import type { BuildHome, BuildMine, BuildProjectCard, BuildStart, BuildTest } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
 
 /** One key of a JSON answer of one of the person's routes; null on any failure. */
@@ -44,7 +46,7 @@ export async function readHomeSide(): Promise<BuildHomeSide> {
   const waiting = home?.tests?.[0];
   if (waiting) {
     const path = buildTestMinePath(waiting.project.slug, waiting.kind, waiting.language, { plain: true });
-    side.test = await readKey<BuildTest>(path, 'test');
+    side.test = await readKey<BuildTestFieldsFragment>(path, 'test');
   }
   if (home && !hasBuildOf(side)) {
     side.agentConnected = (await readKey<BuildStart>(buildStartMinePath(), 'start'))?.agentConnected ?? null;
@@ -58,7 +60,7 @@ export async function readHomeSide(): Promise<BuildHomeSide> {
  * or the landing with "Pick a project" when an agent of theirs connected. While it reads, a browser with a session
  * keeps the page hidden in its place, so a builder never sees the landing first; a visitor asks for nothing.
  */
-export function HomeLive({ projects }: { projects: readonly BuildProjectCard[] }) {
+export function HomeLive({ projects }: { projects: readonly BuildProjectCardFieldsFragment[] }) {
   const [side, setSide] = useState<BuildHomeSide | null>(null);
   const [now, setNow] = useState<Date | null>(null);
   const [reading, setReading] = useState(true);

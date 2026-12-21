@@ -1,8 +1,13 @@
 import 'server-only';
 
 import type { BuildActionResult } from './build-action';
+import type {
+  BuildTestAnswerFieldsFragment,
+  BuildTestFieldsFragment,
+  BuildTestResultFieldsFragment,
+  BuildTestRunFieldsFragment,
+} from './graphql/test.generated';
 import type { BuildTestAnswerShown, BuildTestResultShown, BuildTestRunShown, BuildTestShown } from './test';
-import type { BuildTest, BuildTestAnswer, BuildTestResult, BuildTestRun } from './types';
 import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
 import { highlightCodes } from '@/lib/course-kit/highlight';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
@@ -27,19 +32,19 @@ async function highlightedOf(questions: readonly LearnQuestion[]): Promise<Recor
 }
 
 /** A run, each question that has code with it highlighted. */
-export async function shownRunOf(run: BuildTestRun): Promise<BuildTestRunShown> {
+export async function shownRunOf(run: BuildTestRunFieldsFragment): Promise<BuildTestRunShown> {
   const highlighted = await highlightedOf(run.questions);
   return highlighted ? { ...run, highlighted } : run;
 }
 
 /** A result, each answer whose question has code with it highlighted, so the result draws the code it asked about. */
-export async function shownResultOf(result: BuildTestResult): Promise<BuildTestResultShown> {
+export async function shownResultOf(result: BuildTestResultFieldsFragment): Promise<BuildTestResultShown> {
   const highlighted = await highlightedOf(result.items.map((item) => item.question));
   return highlighted ? { ...result, highlighted } : result;
 }
 
 /** A test as read, the code of its open run and of its last result highlighted. */
-export async function shownTestOf(test: BuildTest | null): Promise<BuildTestShown | null> {
+export async function shownTestOf(test: BuildTestFieldsFragment | null): Promise<BuildTestShown | null> {
   if (!test?.open && !test?.last) return test;
   const [open, last] = await Promise.all([
     test.open ? shownRunOf(test.open) : null,
@@ -50,7 +55,7 @@ export async function shownTestOf(test: BuildTest | null): Promise<BuildTestShow
 
 /** A started run as the start answered it, its code highlighted. */
 export async function shownStartOf(
-  started: BuildActionResult<BuildTestRun | null>,
+  started: BuildActionResult<BuildTestRunFieldsFragment | null>,
 ): Promise<BuildActionResult<BuildTestRunShown | null>> {
   if (!started.ok || !started.data) return started;
   return { ok: true, data: await shownRunOf(started.data) };
@@ -58,7 +63,7 @@ export async function shownStartOf(
 
 /** An answer as the API gave it; with the tenth, its result's code highlighted, as the result shows it at once. */
 export async function shownAnswerOf(
-  answered: BuildActionResult<BuildTestAnswer | null>,
+  answered: BuildActionResult<BuildTestAnswerFieldsFragment | null>,
 ): Promise<BuildActionResult<BuildTestAnswerShown | null>> {
   if (!answered.ok || !answered.data?.result) return answered;
   return { ok: true, data: { ...answered.data, result: await shownResultOf(answered.data.result) } };

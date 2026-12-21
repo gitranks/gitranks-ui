@@ -4,9 +4,9 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import type { BuildMine } from '@/lib/build/build-mine';
 import { startedWords } from '@/lib/build/home';
 import { dayOf, languageNameOf } from '@/lib/build/project';
-import type { BuildMine } from '@/lib/build/types';
 
 /** The box's frame: the title with a few words on its right, then what the state draws. */
 export function Box({

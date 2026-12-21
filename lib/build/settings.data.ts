@@ -1,15 +1,18 @@
 import 'server-only';
 
 import { type BuildActionResult, buildErrorOf, invalidBuildAction } from './build-action';
-import { BuildSettingsDocument, SaveBuildSettingsDocument } from './settings.documents';
-import type { BuildSettings } from './types';
+import {
+  BuildSettingsDocument,
+  type BuildSettingsFieldsFragment,
+  SaveBuildSettingsDocument,
+} from './graphql/settings.generated';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /**
  * The signed-in person's Build settings: null when they have no build yet, and on any
  * failure (Settings then shows no row). Never kept.
  */
-export async function loadBuildSettings(githubLogin: string): Promise<BuildSettings | null> {
+export async function loadBuildSettings(githubLogin: string): Promise<BuildSettingsFieldsFragment | null> {
   try {
     const { buildSettings } = await graphqlDirect(BuildSettingsDocument, undefined, { source: 'ssr', githubLogin });
     return buildSettings ?? null;
@@ -22,7 +25,7 @@ export async function loadBuildSettings(githubLogin: string): Promise<BuildSetti
 export async function saveBuildSettings(
   githubLogin: string,
   body: Record<string, unknown>,
-): Promise<BuildActionResult<BuildSettings>> {
+): Promise<BuildActionResult<BuildSettingsFieldsFragment>> {
   if (typeof body.reminders !== 'boolean') return invalidBuildAction();
   try {
     const { saveBuildSettings: saved } = await graphqlDirect(

@@ -14,13 +14,15 @@ import {
   sketchStep,
   smallStep,
 } from '@/lib/build/__fixtures__/step-cases';
+import type { BuildStepPageFieldsFragment } from '@/lib/build/graphql/step.generated';
 import { buildStepPath } from '@/lib/build/paths';
 import { highlightQuestionCodes, highlightStepCodes } from '@/lib/build/step-code';
-import type { BuildStepPage } from '@/lib/build/types';
 import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
 import { verdictOf } from '@/lib/course-kit/learn-question';
 
-type PageProps = Partial<Omit<BuildStepViewProps, 'page' | 'codes' | 'questionCodes'>> & { page?: BuildStepPage };
+type PageProps = Partial<Omit<BuildStepViewProps, 'page' | 'codes' | 'questionCodes'>> & {
+  page?: BuildStepPageFieldsFragment;
+};
 
 /** A step's page as its route draws it: the site's header and its line, then the page, its code highlighted. */
 async function Page({ page = listTheToolsStep, ...props }: PageProps) {
@@ -48,7 +50,7 @@ const wrongAnswer = answerAfter(listTheToolsQuestion, [
   { type: 'graded', verdict: verdictOf(listTheToolsQuestion, 0, null)! },
 ]);
 
-const pathOf = (page: BuildStepPage) => buildStepPath(page.project.slug, page.step.slug);
+const pathOf = (page: BuildStepPageFieldsFragment) => buildStepPath(page.project.slug, page.step.slug);
 const PATH = pathOf(listTheToolsStep);
 
 const SOURCES = [

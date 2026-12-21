@@ -30,12 +30,14 @@ import {
 } from '@/lib/build/__fixtures__/project-page';
 import { endTestOpen, goldTestReady, testRun } from '@/lib/build/__fixtures__/test';
 import { buildBarViewOf } from '@/lib/build/build-bar';
+import type { BuildProjectMine } from '@/lib/build/build-mine';
+import type { BuildBarFieldsFragment } from '@/lib/build/graphql/home.generated';
+import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { buildProjectPath } from '@/lib/build/paths';
 import type { ProjectSide } from '@/lib/build/project';
 import { courseRowsOf } from '@/lib/build/project-courses';
 import { buildShareUrlOf, githubWordsOf } from '@/lib/build/project-share';
 import { personCardOf } from '@/lib/build/share-card';
-import type { BuildBar as BuildBarRead, BuildProjectMine, BuildTest } from '@/lib/build/types';
 
 /*
  * A project's page (Build, page 2): a visitor, a build in progress, the test left, built, a small project, the box in
@@ -79,14 +81,14 @@ const SHARED = {
   gold: true,
 };
 
-const person = (mine: BuildProjectMine, test: BuildTest | null = null): ProjectSide => ({
+const person = (mine: BuildProjectMine, test: BuildTestFieldsFragment | null = null): ProjectSide => ({
   kind: 'person',
   mine,
   test,
 });
 
 /** The site's header, Build's bar, then the page. */
-function Page({ bar, ...props }: ProjectViewProps & { bar: BuildBarRead }) {
+function Page({ bar, ...props }: ProjectViewProps & { bar: BuildBarFieldsFragment }) {
   return (
     <>
       <Header />

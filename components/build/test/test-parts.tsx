@@ -12,6 +12,7 @@ import { AnswerPart } from '@/components/course-kit/question/answer-part';
 import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { ShareButton } from '@/components/share/share-button';
 import { Button } from '@/components/ui/button';
+import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from '@/lib/build/paths';
 import {
   type BuildTestAnswerRow,
@@ -22,12 +23,12 @@ import {
   testNoteOf,
   testRuleOf,
 } from '@/lib/build/test';
-import type { BuildTest, BuildTestKind } from '@/lib/build/types';
 import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 import { type PlayerResult, runWordsOf } from '@/lib/course-kit/player';
 import { cn } from '@/lib/utils';
+import type { BuildTestKind } from '@/types/generated/graphql';
 
 /*
  * The test's screens as the approved designs draw them, from plain data: the strip, one question, the result with what
@@ -130,7 +131,7 @@ export function TestQuestion({
   hints,
   project,
 }: {
-  test: Pick<BuildTest, 'kind' | 'need'>;
+  test: Pick<BuildTestFieldsFragment, 'kind' | 'need'>;
   question: LearnQuestion;
   answer: LearnAnswer;
   count: number;

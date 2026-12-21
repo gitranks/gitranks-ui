@@ -5,11 +5,12 @@ import { Fragment } from 'react';
 import { ProjectBox } from './project-box';
 import { ProjectSteps } from './project-steps';
 import { BUILD_COLUMN } from '@/components/build/column';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_PROJECTS_PATH, buildCoursePath, buildProjectMarkdownPath } from '@/lib/build/paths';
 import { boxBuildOf, needRowsOf, type ProjectSide, projectFactsOf, whatNextOf } from '@/lib/build/project';
 import { courseDoorLineOf, courseRowsOf, lessonsWordsOf, type ProjectCourseRow } from '@/lib/build/project-courses';
 import { buildBaseUrlOf } from '@/lib/build/step-page';
-import type { BuildMine, BuildProjectPage } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -27,7 +28,7 @@ const SECTION_TITLE = 'm-0 text-xl font-bold tracking-tight';
 const LIST = 'm-0 flex list-none flex-col overflow-hidden rounded-lg border bg-card p-0';
 
 /** What it is: the way back to all projects, the name, the line, and the facts. */
-function ProjectHead({ project }: { project: BuildProjectPage }) {
+function ProjectHead({ project }: { project: BuildProjectPageFieldsFragment }) {
   const facts = projectFactsOf(project);
   return (
     <div className="flex flex-col gap-2">
@@ -61,7 +62,7 @@ export function WhatNext({
   build,
   courses = courseRowsOf(project, []),
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   courses?: readonly ProjectCourseRow[];
 }) {
@@ -96,7 +97,7 @@ export function WhatNext({
 }
 
 /** What you will have: the project's own lines. */
-function WhatYouWillHave({ project }: { project: BuildProjectPage }) {
+function WhatYouWillHave({ project }: { project: BuildProjectPageFieldsFragment }) {
   const lines = project.about.filter((line) => line.trim());
   if (!lines.length) return null;
   return (
@@ -160,7 +161,7 @@ function BeforeYouStart({ courses }: { courses: readonly ProjectCourseRow[] }) {
 }
 
 /** What you need: the runtimes in one row, then everything else, each with why. */
-function WhatYouNeed({ project }: { project: BuildProjectPage }) {
+function WhatYouNeed({ project }: { project: BuildProjectPageFieldsFragment }) {
   const rows = needRowsOf(project);
   if (!rows.length) return null;
   return (
@@ -181,7 +182,7 @@ function WhatYouNeed({ project }: { project: BuildProjectPage }) {
 }
 
 export type ProjectViewProps = {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   side: ProjectSide;
   /** The optional parts drawn open from the start, by slug (the designs draw them so). */
   openParts?: readonly string[];

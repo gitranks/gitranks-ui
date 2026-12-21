@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { BuildStepView, type BuildStepViewProps } from './step-view';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildProjectMine } from '@/lib/build/build-mine';
+import type { BuildStepMineFieldsFragment } from '@/lib/build/graphql/step.generated';
 import { HOME_READ_WAIT_MS } from '@/lib/build/home';
 import { buildProjectMinePath, buildStepMinePath } from '@/lib/build/paths';
 import type { StepPersonal } from '@/lib/build/step-page';
-import type { BuildProjectMine, BuildStepMine } from '@/lib/build/types';
 
 /** One of the person's routes: its `mine`; none on any failure. */
 async function readMine<T>(path: string): Promise<T | null> {
@@ -26,7 +27,7 @@ async function readMine<T>(path: string): Promise<T | null> {
  */
 export async function readStepPersonal(project: string, step: string): Promise<StepPersonal | null> {
   const [stepMine, projectMine] = await Promise.all([
-    readMine<BuildStepMine>(buildStepMinePath(project, step)),
+    readMine<BuildStepMineFieldsFragment>(buildStepMinePath(project, step)),
     readMine<BuildProjectMine>(buildProjectMinePath(project)),
   ]);
   return stepMine ? { step: stepMine, project: projectMine } : null;

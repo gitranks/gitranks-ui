@@ -1,18 +1,14 @@
 import type { Route } from 'next';
 
+import { type BuildGold, type BuildMine, type BuildMineList, buildMinesOf } from './build-mine';
+import type { BuildWaitingTestFieldsFragment } from './graphql/home.generated';
+import type { BuildMineFieldsFragment } from './graphql/projects.generated';
+import { isBuildLanguage, isBuildTestKind } from './kinds';
 import { buildProjectPath, buildTestPath } from './paths';
 import { FAILED_TEST_ACTION, goingWordsOf, goOnLabelOf, rightWordsOf, type TestStanding } from './test';
-import {
-  type BuildGold,
-  type BuildMine,
-  type BuildMineList,
-  type BuildTestKind,
-  type BuildWaitingTest,
-  isBuildLanguage,
-  isBuildTestKind,
-} from './types';
 import { dayKeyIn, MONTH_WORDS } from './zone';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
+import type { BuildTestKind } from '@/types/generated/graphql';
 
 /*
  * My builds, as its page draws it: three lists, each shown only when it has something. The tests that wait first,
@@ -196,7 +192,7 @@ const projectOf = (build: { project: MineProject }): MineProject => ({
 
 /** The line under a test that waits. A run left in the middle, or a failed try, says so first. */
 function testTextOf(
-  test: BuildWaitingTest,
+  test: BuildWaitingTestFieldsFragment,
   builtAt: string | null,
   named: boolean,
   todayKey: string | null,
@@ -355,7 +351,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isProject = (value: unknown): value is MineProject =>
   isRecord(value) && typeof value.slug === 'string' && typeof value.name === 'string';
 
-function isWaitingTest(value: unknown): value is BuildWaitingTest {
+function isWaitingTest(value: unknown): value is BuildWaitingTestFieldsFragment {
   return (
     isRecord(value) &&
     typeof value.build === 'string' &&
@@ -365,64 +361,30 @@ function isWaitingTest(value: unknown): value is BuildWaitingTest {
   );
 }
 
-function isBuild(value: unknown): value is BuildMine {
+/** The step of an optional part a build is on; null for none or anything the page cannot read. */
+function partStepOf(value: unknown): BuildMineFieldsFragment['partStep'] {
+  if (!isRecord(value) || typeof value.part !== 'string' || typeof value.of !== 'number') return null;
+  const { part, step, of } = value;
+  if (!isRecord(step) || typeof step.number !== 'number') return null;
+  return { part, step: { slug: String(step.slug ?? ''), title: String(step.title ?? ''), number: step.number }, of };
+}
+
+/** Whether a value has what every row of a build reads; `buildMineOf` checks its state, `buildsOf` the rest. */
+function isBuild(value: unknown): value is BuildMineFieldsFragment {
   if (!isRecord(value) || typeof value.build !== 'string' || !isProject(value.project)) return false;
   if (!isBuildLanguage(value.language) || !isRecord(value.state) || typeof value.lastStepAt !== 'string') return false;
   return Array.isArray(value.stepsDone) && Array.isArray(value.partsBuilt);
 }
 
-/** The step of an optional part a build is on, as the wire sends it; null for none or anything it cannot read. */
-function partStepOf(value: unknown): BuildMine['partStep'] {
-  if (!isRecord(value) || typeof value.part !== 'string' || typeof value.of !== 'number') return null;
-  const step = value.step;
-  if (!isRecord(step) || typeof step.number !== 'number') return null;
-  return {
-    part: value.part,
-    step: { slug: String(step.slug ?? ''), title: String(step.title ?? ''), number: step.number },
-    of: value.of,
-  };
-}
-
-/** A state as the wire sends it: one object with every kind's fields, null where a kind has none. */
-function stateOf(value: Record<string, unknown>): BuildMine['state'] | null {
-  if (value.kind === 'test_left') return { kind: 'test_left' };
-  if (value.kind === 'in_progress') {
-    const step = value.step;
-    if (!isRecord(step) || typeof step.number !== 'number' || typeof value.of !== 'number') return null;
-    const ref = { slug: String(step.slug ?? ''), title: String(step.title ?? ''), number: step.number };
-    return { kind: 'in_progress', step: ref, of: value.of };
-  }
-  if (value.kind !== 'built' || typeof value.builtAt !== 'string' || typeof value.score !== 'number') return null;
-  const gold = isRecord(value.gold) ? value.gold : null;
-  const read: BuildGold | null =
-    gold?.kind === 'open'
-      ? { kind: 'open' }
-      : gold?.kind === 'opens_on' && typeof gold.date === 'string'
-        ? { kind: 'opens_on', date: gold.date }
-        : gold?.kind === 'earned' && typeof gold.at === 'string'
-          ? { kind: 'earned', at: gold.at }
-          : null;
-  return read ? { kind: 'built', builtAt: value.builtAt, score: value.score, gold: read } : null;
-}
-
-function buildsOf(value: unknown): BuildMine[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) => {
-    if (!isBuild(item)) return [];
-    const state = stateOf(item.state as Record<string, unknown>);
-    return state
-      ? [
-          {
-            ...item,
-            partStep: partStepOf(item.partStep),
-            partsOf: typeof item.partsOf === 'number' ? item.partsOf : 0,
-            answeredEveryStep: item.answeredEveryStep === true,
-            state,
-          },
-        ]
-      : [];
-  });
-}
+const buildsOf = (value: unknown[]): BuildMine[] =>
+  buildMinesOf(
+    value.filter(isBuild).map((item) => ({
+      ...item,
+      partStep: partStepOf(item.partStep),
+      partsOf: typeof item.partsOf === 'number' ? item.partsOf : 0,
+      answeredEveryStep: item.answeredEveryStep === true,
+    })),
+  );
 
 /** My builds as the route answers them (`{ mine }`): null when the answer is not a list the page can draw. */
 export function mineListOf(value: unknown): BuildMineList | null {

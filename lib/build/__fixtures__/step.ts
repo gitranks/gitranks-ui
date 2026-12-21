@@ -1,4 +1,4 @@
-import type { BuildStepPage } from '../types';
+import type { BuildStepPageFieldsFragment } from '../graphql/step.generated';
 import { mcpServerStep } from './project';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
@@ -156,7 +156,7 @@ export function send(message: unknown) {
 export const LIST_THE_TOOLS_TS_BEFORE = TS_BEFORE;
 
 /** "List the tools", whole, in both languages. */
-export const listTheToolsStep: BuildStepPage = {
+export const listTheToolsStep: BuildStepPageFieldsFragment = {
   project: { slug: 'mcp-server', name: 'Build an MCP server' },
   step: mcpServerStep(7),
   of: 16,
@@ -201,7 +201,7 @@ export const listTheToolsStep: BuildStepPage = {
 };
 
 /** The first step: nothing before it. */
-export const firstStep: BuildStepPage = {
+export const firstStep: BuildStepPageFieldsFragment = {
   ...listTheToolsStep,
   step: mcpServerStep(1),
   before: null,

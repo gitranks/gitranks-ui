@@ -2,18 +2,19 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import type { BuildProjectPageFieldsFragment } from './graphql/projects.generated';
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
 import { BUILD_PROJECTS_TAG, buildProjectTag, buildStepTag } from './paths';
 import { loadBuildProject } from './project.data';
 import { loadBuildStep } from './step.data';
 import { highlightQuestionCodes, highlightStepCodes } from './step-code';
 import type { BuildStepCodes } from './step-diff';
-import type { BuildProjectPage, BuildStepPage } from './types';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 
 /** Everything a step's page draws for everyone: the step, its project, and its code highlighted. */
 export type BuildStepViewData = {
-  page: BuildStepPage;
-  project: BuildProjectPage | null;
+  page: BuildStepPageFieldsFragment;
+  project: BuildProjectPageFieldsFragment | null;
   codes: BuildStepCodes;
   questionCodes: HighlightedCode[];
 };

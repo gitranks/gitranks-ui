@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { type BuildLanguage, isBuildLanguage } from './types';
+import { isBuildLanguage } from './kinds';
+import type { BuildLanguage } from '@/types/generated/graphql';
 
 /*
  * The language Build's pages show code in, kept in the browser: the one the person picked last, else the language of

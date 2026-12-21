@@ -1,4 +1,5 @@
-import type { BuildMine, BuildMineList, BuildWaitingTest } from '../types';
+import type { BuildMine, BuildMineList } from '../build-mine';
+import type { BuildWaitingTestFieldsFragment } from '../graphql/home.generated';
 import {
   buildInPart,
   buildInProgress,
@@ -116,7 +117,7 @@ export const mineBoardOnlyBuilt: BuildMineList = {
 export const mineBoardEmpty: BuildMineList = { tests: [], inProgress: [], built: [] };
 
 /** A project built in both languages, both gold tests open: the language tells the two tests apart. */
-const jsonGoldTs: BuildWaitingTest = {
+const jsonGoldTs: BuildWaitingTestFieldsFragment = {
   build: jsonParserBuiltTs.build,
   kind: 'gold',
   project: { slug: jsonParserBuiltTs.project.slug, name: jsonParserBuiltTs.project.name },

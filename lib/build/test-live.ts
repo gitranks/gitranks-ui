@@ -1,4 +1,5 @@
 import type { BuildActionError, BuildActionResult } from './build-action';
+import type { BuildProjectMine } from './build-mine';
 import {
   BUILD_TEST_ANSWER_MINE_PATH,
   BUILD_TEST_START_MINE_PATH,
@@ -6,8 +7,8 @@ import {
   buildTestMinePath,
 } from './paths';
 import type { BuildTestAnswerShown, BuildTestRunShown, BuildTestShown } from './test';
-import type { BuildLanguage, BuildProjectMine, BuildTestKind } from './types';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /*
  * What the test's page asks from the browser: the test (which writes nothing), the person's side of the project, a
@@ -49,7 +50,7 @@ export async function readBuildTest(
     const res = await fetch(buildTestMinePath(project, kind, language), { cache: 'no-store' });
     if (!res.ok) return null;
     const { test } = (await res.json()) as { test?: BuildTestShown | null };
-    if (!test || test.kind !== kind || (test.open !== null && !isRun(test.open))) return null;
+    if (!test || test.kind !== kind || (test.open != null && !isRun(test.open))) return null;
     return test.open ? { ...test, open: keylessRunOf(test.open) } : test;
   } catch {
     return null;

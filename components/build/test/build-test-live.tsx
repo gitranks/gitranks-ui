@@ -16,8 +16,8 @@ import {
   testBuildOf,
 } from '@/lib/build/test';
 import { readBuildProjectMine, readBuildTest, startBuildTestRun } from '@/lib/build/test-live';
-import type { BuildLanguage, BuildTestKind } from '@/lib/build/types';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
+import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /**
  * A build's test (the end test or the gold test) in the browser. The page is the person's own: once it is up, a person

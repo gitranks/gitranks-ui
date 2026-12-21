@@ -5,6 +5,7 @@ import { useId, useRef, useState, useTransition } from 'react';
 
 import { SettingsRow } from '@/components/workspace/settings-rows';
 import type { BuildActionResult } from '@/lib/build/build-action';
+import type { BuildSettingsFieldsFragment } from '@/lib/build/graphql/settings.generated';
 import { BUILD_SETTINGS_SAVE_MINE_PATH } from '@/lib/build/paths';
 import {
   BUILD_REMINDERS_LINE,
@@ -12,11 +13,10 @@ import {
   buildSettingsErrorOf,
   buildSettingsOf,
 } from '@/lib/build/settings';
-import type { BuildSettings } from '@/lib/build/types';
 import { EMAIL_NO_ADDRESS } from '@/lib/workspace/email-settings';
 
 /** Saves the reminders through Build's route: the settings as saved, or why not. */
-async function saveReminders(reminders: boolean): Promise<BuildActionResult<BuildSettings>> {
+async function saveReminders(reminders: boolean): Promise<BuildActionResult<BuildSettingsFieldsFragment>> {
   try {
     const res = await fetch(BUILD_SETTINGS_SAVE_MINE_PATH, {
       method: 'POST',

@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
-import type { BuildLanguage, BuildTestKind } from './types';
 import { FROM_BUILD } from '@/lib/workspace/settings-bar';
+import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /**
  * Every address of Build's pages, of the routes the browser reads a person's side from, and Build's cache tags, built

@@ -1,8 +1,8 @@
+import type { BuildProjectPageFieldsFragment, BuildStepRefFieldsFragment } from './graphql/projects.generated';
 import { BUILD_ABOUT_PATH, buildCoursePath, buildProjectPath, buildStartPath, buildStepPath } from './paths';
 import { BUILD_AGENTS, baseWordsOf, needRowsOf, projectFactsOf, startSentenceOf } from './project';
 import { lessonsWordsOf, type ProjectCourseRow } from './project-courses';
 import { buildBaseUrlOf } from './step-page';
-import type { BuildProjectPage, BuildStepRef } from './types';
 import { absoluteUrl } from '@/lib/seo/site';
 import { lineSentence, oneLineOrEmpty } from '@/lib/text/words';
 
@@ -19,11 +19,14 @@ const linkText = (text: string) => oneLineOrEmpty(text).replace(/[[\]\\]/g, '');
 const linkTo = (text: string, path: string) => `[${linkText(text)}](${absoluteUrl(path)})`;
 
 /** A list of steps, numbered as the page numbers them, each linked to its page. */
-const stepsListOf = (project: string, steps: readonly BuildStepRef[]) =>
+const stepsListOf = (project: string, steps: readonly BuildStepRefFieldsFragment[]) =>
   steps.map((step) => `${step.number}. ${linkTo(step.title, buildStepPath(project, step.slug))}`).join('\n');
 
 /** The page's Markdown copy. `courses`: the Learn courses that help, as the page draws them. */
-export function buildProjectMarkdownOf(project: BuildProjectPage, courses: readonly ProjectCourseRow[]): string {
+export function buildProjectMarkdownOf(
+  project: BuildProjectPageFieldsFragment,
+  courses: readonly ProjectCourseRow[],
+): string {
   const blocks: string[] = [`# ${oneLineOrEmpty(project.name)}`];
   if (oneLineOrEmpty(project.line)) blocks.push(lineSentence(project.line));
   const facts = projectFactsOf(project).map(oneLineOrEmpty).filter(Boolean);

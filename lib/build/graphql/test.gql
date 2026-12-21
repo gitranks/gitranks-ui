@@ -1,5 +1,7 @@
-# A test of a build: reading it (which writes nothing), starting a run, and answering one question.
+# A test of a build: reading it (which writes nothing), starting a run, and answering one question. `nextTryAt` is a
+# moment, as an ISO string.
 
+# A run of a test in progress: its questions without their keys, options in the run's order.
 fragment BuildTestRunFields on BuildTestRun {
   run
   questions {
@@ -8,39 +10,51 @@ fragment BuildTestRunFields on BuildTestRun {
   answered
 }
 
+# One question of a run that ended: the person's pick by its place in the run's order (null: "I don't know").
+fragment BuildTestItemFields on BuildTestItem {
+  question {
+    ...BuildQuestionFields
+  }
+  pick
+  step {
+    ...BuildStepRefFields
+  }
+}
+
+# A run that ended with a result. Each question carries its key and the reason of each option.
 fragment BuildTestResultFields on BuildTestResult {
   run
   right
   passed
   items {
-    question {
-      ...BuildQuestionFields
-    }
-    pick
-    step {
-      ...BuildStepRefFields
-    }
+    ...BuildTestItemFields
   }
+}
+
+# A test of one build, as reading it answers. `need`: how many right answers pass, 7 for the end test, 8 for the gold
+# test.
+fragment BuildTestFields on BuildTest {
+  kind
+  project {
+    slug
+    name
+  }
+  language
+  need
+  open {
+    ...BuildTestRunFields
+  }
+  last {
+    ...BuildTestResultFields
+  }
+  canStart
+  nextTryAt
 }
 
 # The person's test of a project's build: the open run, the last result, whether a run can start.
 query BuildTest($project: String!, $kind: String!, $language: String) {
   buildTest(project: $project, kind: $kind, language: $language) {
-    kind
-    project {
-      slug
-      name
-    }
-    language
-    need
-    open {
-      ...BuildTestRunFields
-    }
-    last {
-      ...BuildTestResultFields
-    }
-    canStart
-    nextTryAt
+    ...BuildTestFields
   }
 }
 
@@ -51,14 +65,19 @@ mutation StartBuildTest($project: String!, $kind: String!, $language: String) {
   }
 }
 
+# What an answer of a test gives back: the run, and with the tenth answer its result too.
+fragment BuildTestAnswerFields on BuildTestAnswer {
+  run {
+    ...BuildTestRunFields
+  }
+  result {
+    ...BuildTestResultFields
+  }
+}
+
 # One answer: the option's place in the run's order, or null for "I don't know". The tenth brings the result.
 mutation AnswerBuildTest($run: String!, $question: String!, $pick: Int) {
   answerBuildTest(run: $run, question: $question, pick: $pick) {
-    run {
-      ...BuildTestRunFields
-    }
-    result {
-      ...BuildTestResultFields
-    }
+    ...BuildTestAnswerFields
   }
 }

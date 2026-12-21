@@ -1,7 +1,8 @@
+import type { BuildCourseFactsFieldsFragment } from './graphql/doors.generated';
+import type { BuildProjectPageFieldsFragment } from './graphql/projects.generated';
 import { buildProjectPath } from './paths';
-import { type BuildCourseFacts, courseRowsOf } from './project-courses';
+import { courseRowsOf } from './project-courses';
 import { buildProjectMarkdownOf } from './project-markdown';
-import type { BuildProjectPage } from './types';
 
 /** A copy's headers: Markdown, kept a minute, never indexed (the page itself is). */
 const MARKDOWN_HEADERS = {
@@ -17,8 +18,8 @@ const MARKDOWN_HEADERS = {
  * Learn's list answers, their names alone otherwise.
  */
 export async function buildProjectMarkdownResponse(
-  project: () => Promise<BuildProjectPage | null>,
-  courseFacts: () => Promise<BuildCourseFacts[]>,
+  project: () => Promise<BuildProjectPageFieldsFragment | null>,
+  courseFacts: () => Promise<BuildCourseFactsFieldsFragment[]>,
 ): Promise<Response> {
   const found = await project().catch(() => null);
   if (!found) {

@@ -2,15 +2,20 @@
 # person's own. A union of the wire (a build's state, the gold test) is one object with a `kind` and the fields of every
 # kind, null where a kind has none.
 
+# Whether the person has a build, and how many tests wait for them (null, never 0, for none).
+fragment BuildBarFields on BuildBar {
+  hasBuild
+  tests
+}
+
 # Build's bar for the signed-in person; null signed out.
 query BuildBar {
   buildBar {
-    hasBuild
-    tests
+    ...BuildBarFields
   }
 }
 
-# A test that waits for the person.
+# A test that waits for the person: the end test of a build with the test left, or a gold test that opened.
 fragment BuildWaitingTestFields on BuildWaitingTest {
   build
   kind
@@ -21,33 +26,44 @@ fragment BuildWaitingTestFields on BuildWaitingTest {
   language
 }
 
+# The builds in progress (touched last first), the tests, what to build next.
+fragment BuildHomeFields on BuildHome {
+  builds {
+    ...BuildMineFields
+  }
+  tests {
+    ...BuildWaitingTestFields
+  }
+  next {
+    ...BuildProjectCardFields
+  }
+}
+
 # The builds in progress, the tests that wait and three projects to build next; null signed out.
 query BuildHome {
   buildHome {
-    builds {
-      ...BuildMineFields
-    }
-    tests {
-      ...BuildWaitingTestFields
-    }
-    next {
-      ...BuildProjectCardFields
-    }
+    ...BuildHomeFields
+  }
+}
+
+# The tests that wait, the builds in progress (touched last first), and the built ones (built last first, with the end
+# test's score, the marks and the gold test in their state).
+fragment BuildMineListFields on BuildMineList {
+  tests {
+    ...BuildWaitingTestFields
+  }
+  inProgress {
+    ...BuildMineFields
+  }
+  built {
+    ...BuildMineFields
   }
 }
 
 # The tests that wait, the builds in progress and the built ones; null signed out.
 query BuildMine {
   buildMine {
-    tests {
-      ...BuildWaitingTestFields
-    }
-    inProgress {
-      ...BuildMineFields
-    }
-    built {
-      ...BuildMineFields
-    }
+    ...BuildMineListFields
   }
 }
 

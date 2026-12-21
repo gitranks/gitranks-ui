@@ -1,5 +1,7 @@
+import type { BuildMine } from '../build-mine';
+import type { BuildWaitingTestFieldsFragment } from '../graphql/home.generated';
+import type { BuildProjectCardFieldsFragment } from '../graphql/projects.generated';
 import type { BuildHomeSide } from '../home';
-import type { BuildMine, BuildProjectCard, BuildWaitingTest } from '../types';
 import {
   buildGoldEarned,
   buildGoldOpen,
@@ -28,8 +30,8 @@ import { endTestFailed, endTestOpen } from './test';
  */
 
 const card = (
-  fields: Omit<BuildProjectCard, 'thing' | 'tags' | 'languages' | 'needs' | 'parts'>,
-): BuildProjectCard => ({
+  fields: Omit<BuildProjectCardFieldsFragment, 'thing' | 'tags' | 'languages' | 'needs' | 'parts'>,
+): BuildProjectCardFieldsFragment => ({
   thing: fields.name.replace(/^Build /, ''),
   tags: [],
   languages: ['typescript', 'python'],
@@ -103,7 +105,7 @@ export const testRunnerCard = card({
 });
 
 /** The long list: fourteen projects, in our order (which is not the order of the groups). */
-export const buildProjectsFourteen: BuildProjectCard[] = [
+export const buildProjectsFourteen: BuildProjectCardFieldsFragment[] = [
   mcpServerCard,
   codingAgentCard,
   interpreterCard,
@@ -121,9 +123,9 @@ export const buildProjectsFourteen: BuildProjectCard[] = [
 ];
 
 /** Three projects: an odd number, the last card alone on the left. */
-export const buildProjectsThree: BuildProjectCard[] = buildProjectsFew.slice(0, 3);
+export const buildProjectsThree: BuildProjectCardFieldsFragment[] = buildProjectsFew.slice(0, 3);
 
-const project = (from: BuildProjectCard) => ({ slug: from.slug, name: from.name, thing: from.thing });
+const project = (from: BuildProjectCardFieldsFragment) => ({ slug: from.slug, name: from.name, thing: from.thing });
 
 /** The web server, built with both marks: the gold test passed and every step's question answered. */
 export const webServerBuiltMarked: BuildMine = {
@@ -172,7 +174,7 @@ export const projectsMine: BuildMine[] = [
 ];
 
 /** The end test of the first project, waiting. */
-export const mcpServerEndTest: BuildWaitingTest = {
+export const mcpServerEndTest: BuildWaitingTestFieldsFragment = {
   build: buildTestLeft.build,
   kind: 'end',
   project: { slug: mcpServerCard.slug, name: mcpServerCard.name },
@@ -180,7 +182,7 @@ export const mcpServerEndTest: BuildWaitingTest = {
 };
 
 /** The gold test of the first project, open. */
-export const mcpServerGoldTest: BuildWaitingTest = {
+export const mcpServerGoldTest: BuildWaitingTestFieldsFragment = {
   build: buildGoldOpen.build,
   kind: 'gold',
   project: { slug: mcpServerCard.slug, name: mcpServerCard.name },
@@ -242,7 +244,7 @@ export const sideNothingWaits: BuildHomeSide = {
   agentConnected: null,
 };
 
-const builtOf = (from: BuildProjectCard, index: number): BuildMine => ({
+const builtOf = (from: BuildProjectCardFieldsFragment, index: number): BuildMine => ({
   ...webServerBuiltMarked,
   build: `b-all-${index}`,
   project: project(from),

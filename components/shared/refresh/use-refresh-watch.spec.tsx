@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from 'react';
+import { Activity, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -135,6 +135,31 @@ describe('useRefreshWatch', () => {
     expect(onReload).toHaveBeenCalledOnce();
     expect(watch).toMatchObject({ elapsed: 20 * SECOND, label: 'Reloading…' });
     expect(onTimeout).not.toHaveBeenCalled();
+  });
+
+  it('asks again on a page left and come back to, when the reload never came', async () => {
+    check.mockResolvedValue('reload');
+    const show = (mode: 'visible' | 'hidden') =>
+      act(async () =>
+        root.render(
+          <Activity mode={mode}>
+            <Probe />
+          </Activity>,
+        ),
+      );
+    await show('visible');
+    await run(() => watch.start(0));
+    await tick(30 * SECOND);
+    expect(onReload).toHaveBeenCalledOnce();
+
+    await show('hidden');
+    await tick(MINUTE);
+    expect(check).toHaveBeenCalledOnce();
+
+    // The count stood still on a check that was due, so it runs at once.
+    await show('visible');
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(onReload).toHaveBeenCalledTimes(2);
   });
 
   it('a check that throws keeps its label until the next one answers', async () => {

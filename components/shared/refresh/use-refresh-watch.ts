@@ -26,7 +26,7 @@ type WatchState = {
 type WatchAction =
   | { type: 'start'; elapsed: number }
   | { type: 'join'; elapsed: number }
-  | { type: 'relabel' | 'tick' | 'check' | 'stillRunning' | 'reload' | 'stop' };
+  | { type: 'relabel' | 'tick' | 'check' | 'stillRunning' | 'reload' | 'leave' | 'stop' };
 
 const IDLE: WatchState = { elapsed: null, reloading: false, attempt: 0, label: LABELS[0] };
 
@@ -48,6 +48,8 @@ function watchReducer(state: WatchState, action: WatchAction): WatchState {
     }
     case 'reload':
       return { ...state, reloading: true, label: 'Reloading…' };
+    case 'leave':
+      return state.reloading ? { ...state, reloading: false } : state;
     case 'stop':
       return { ...state, elapsed: null, reloading: false };
   }
@@ -142,6 +144,10 @@ export function useRefreshWatch({
     const timer = setTimeout(() => dispatch({ type: 'tick' }), TICK);
     return () => clearTimeout(timer);
   }, [elapsed, reloading]);
+
+  // The router keeps a page the visitor left, state and all. Back on one whose reload never came (the request before it
+  // failed), the count goes on, and the next check asks again.
+  useEffect(() => () => dispatch({ type: 'leave' }), []);
 
   return {
     elapsed,

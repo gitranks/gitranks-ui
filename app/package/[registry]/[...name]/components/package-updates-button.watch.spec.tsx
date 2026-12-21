@@ -18,13 +18,14 @@ globalThis.ResizeObserver ??= class {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { session, toast } = vi.hoisted(() => ({
+const { session, toast, sendGAEvent } = vi.hoisted(() => ({
+  sendGAEvent: vi.fn(),
   session: { current: { data: null, status: 'loading' } as { data: unknown; status: string } },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn: vi.fn() }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
+vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 
 const SIGNED_OUT = { data: null, status: 'unauthenticated' };
@@ -119,7 +120,7 @@ describe('waiting for a package’s refresh', () => {
     reload.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('location', { ...window.location, reload });
-    for (const fn of Object.values(toast)) fn.mockReset();
+    for (const fn of [...Object.values(toast), sendGAEvent]) fn.mockReset();
     sessionStorage.clear();
     session.current = SIGNED_IN;
     container = document.createElement('div');
@@ -250,6 +251,24 @@ describe('waiting for a package’s refresh', () => {
       pressed = answer;
       await refreshNow();
       expect(dialogTitle()).toBe(title);
+    });
+
+    it('counts the deal when it opens and when its button is pressed', async () => {
+      session.current = SIGNED_OUT;
+      await mount({ dailyUpdates: null });
+      await press('Refresh');
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'package_updates_dialog_open', { kind: 'deal' });
+      await press('Sign in with GitHub');
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'package_updates_dialog_cta', { kind: 'deal' });
+    });
+
+    it('gives the focus back to the button when a dialog closes', async () => {
+      await mount();
+      await press('Updates daily');
+      await press('Close');
+      await tick(SECOND);
+      expect(dialogTitle()).toBeNull();
+      expect(document.activeElement).toBe(theButton());
     });
 
     it('"I starred it" asks again', async () => {

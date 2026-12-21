@@ -16,14 +16,15 @@ globalThis.ResizeObserver ??= class {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { session, toast, signIn } = vi.hoisted(() => ({
+const { session, toast, signIn, sendGAEvent } = vi.hoisted(() => ({
+  sendGAEvent: vi.fn(),
   session: { current: { data: null, status: 'loading' } as { data: unknown; status: string } },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   signIn: vi.fn(),
 }));
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
+vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 
 const signedIn = (authMode: 'identity' | 'token') => ({
@@ -108,7 +109,7 @@ describe('waiting for a repository’s fetch', () => {
     reload.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('location', { ...window.location, reload });
-    for (const fn of [toast.success, toast.error, toast.info, signIn]) fn.mockReset();
+    for (const fn of [toast.success, toast.error, toast.info, signIn, sendGAEvent]) fn.mockReset();
     sessionStorage.clear();
     session.current = signedIn('identity');
     container = document.createElement('div');
@@ -266,6 +267,15 @@ describe('waiting for a repository’s fetch', () => {
       expect(reads()).toBe(2);
     });
 
+    it('goes on when another fetch than the one it waits for ended', async () => {
+      read = { body: { pull: pullOf('running', 'p9'), allowance: FREE } };
+      await mount();
+      read = { body: { pull: pullOf('done', 'p8'), allowance: FREE } };
+      await tick(20 * SECOND);
+      expect(reload).not.toHaveBeenCalled();
+      expect(label()).toBe('🚬 Still fetching');
+    });
+
     it('waits for none asked for 10 min ago or more', async () => {
       const old = pullOf('running', 'p9', iso(NOW - 10 * MINUTE));
       read = { body: { pull: old, allowance: FREE } };
@@ -306,6 +316,30 @@ describe('waiting for a repository’s fetch', () => {
       await press();
       expect(toast.success).not.toHaveBeenCalled();
       expect(label()).toBe('Fetching…');
+    });
+
+    it('running already, after a fetch of their own: any fetch’s end reloads, without a note', async () => {
+      session.current = signedIn('token');
+      await mount();
+      await press();
+      await tick(10 * MINUTE);
+      pressed = { body: { status: 'running' } };
+      await press();
+      read = { body: { pull: pullOf('done', 'p2'), allowance: FREE } };
+      await tick(20 * SECOND);
+      expect(reload).toHaveBeenCalledOnce();
+      expect(keptNote()).toBeUndefined();
+    });
+
+    it('started: today’s fetch is used from then on, though the status can’t be read', async () => {
+      await mount();
+      expect(label()).toBe('Refresh · 1 left');
+      read = 'offline';
+      await press();
+      await tick(10 * MINUTE);
+      expect(label()).toBe('Refresh');
+      await press();
+      expect(dialogTitle()).toBe('Easy, tiger 🐯');
     });
 
     it('refreshed at once: reloads with the note', async () => {
@@ -365,8 +399,20 @@ describe('waiting for a repository’s fetch', () => {
       await mount();
       await press();
       expect(dialogTitle()).toBe('Hi, I’m Vitalii 👋');
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_open', { kind: 'signIn' });
       await press('Sign in with GitHub');
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_cta', { kind: 'signIn' });
       expect(signIn).toHaveBeenCalledExactlyOnceWith(IDENTITY_PROVIDER);
+    });
+
+    it('gives the focus back to the button when a dialog closes', async () => {
+      pressed = { body: { status: 'used', nextAt: iso(NOW + HOUR) } };
+      await mount();
+      await press();
+      await press('I’ll wait');
+      await tick(SECOND);
+      expect(dialogTitle()).toBeNull();
+      expect(document.activeElement).toBe(theButton());
     });
 
     it('used today: the dialog without asking, whose button signs in with the visitor’s token', async () => {

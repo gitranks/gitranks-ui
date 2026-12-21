@@ -17,7 +17,8 @@ globalThis.ResizeObserver ??= class {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { session, toast, signIn, readStatus } = vi.hoisted(() => ({
+const { session, toast, signIn, readStatus, sendGAEvent } = vi.hoisted(() => ({
+  sendGAEvent: vi.fn(),
   session: { current: { data: null, status: 'loading' } as { data: unknown; status: string } },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   signIn: vi.fn(),
@@ -26,7 +27,7 @@ const { session, toast, signIn, readStatus } = vi.hoisted(() => ({
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ login: 'octo-dev' }), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
+vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/graphql/graphql-client', () => ({ graphqlClient: readStatus }));
 
@@ -102,7 +103,7 @@ describe('waiting for a profile’s fetch', () => {
     reload.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('location', { ...window.location, reload });
-    for (const fn of [toast.success, toast.error, toast.info, signIn]) fn.mockReset();
+    for (const fn of [toast.success, toast.error, toast.info, signIn, sendGAEvent]) fn.mockReset();
     sessionStorage.clear();
     session.current = TOKEN_USER;
     container = document.createElement('div');
@@ -415,6 +416,31 @@ describe('waiting for a profile’s fetch', () => {
       await press('Start daily updates');
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(text);
       expect(label()).toBe('Start daily updates');
+    });
+  });
+
+  describe('a dialog', () => {
+    beforeEach(() => {
+      session.current = SOMEONE;
+    });
+
+    it('is counted when it opens and when its button is pressed', async () => {
+      await mountProfile();
+      await press();
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'refresh_dialog_open', { kind: 'otherProfile' });
+      await press('Use my GitHub token');
+      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'refresh_dialog_cta', { kind: 'otherProfile' });
+      expect(sendGAEvent).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives the focus back to the button when it closes', async () => {
+      await mountProfile();
+      await press();
+      expect(document.activeElement).not.toBe(theButton());
+      await press('Maybe later');
+      await tick(SECOND);
+      expect(dialogTitle()).toBeNull();
+      expect(document.activeElement).toBe(theButton());
     });
   });
 

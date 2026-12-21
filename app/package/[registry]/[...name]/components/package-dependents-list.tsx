@@ -8,8 +8,8 @@ import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/depend
 import { DependentsTable } from '@/components/dependents/dependents-table';
 import { HideArchivedToggle } from '@/components/dependents/hide-archived-toggle';
 import { ShowMore } from '@/components/dependents/show-more';
-import type { PackageDependents } from '@/graphql/package-page';
 import type { RegistryId } from '@/lib/packages/registries';
+import type { PackageDependentsFieldsFragment } from '@/types/generated/graphql';
 
 /** The query of one read: its offset, archived rows left out. */
 export function dependentsRouteQuery(offset: number, hideArchived: boolean): string {
@@ -20,7 +20,7 @@ export function dependentsRouteQuery(offset: number, hideArchived: boolean): str
   return search ? `?${search}` : '';
 }
 
-type Shown = PackageDependents & {
+type Shown = PackageDependentsFieldsFragment & {
   hideArchived: boolean;
   /** Where the next read starts: one page size past the last read, whatever it held. */
   nextOffset: number;
@@ -35,7 +35,7 @@ type Shown = PackageDependents & {
  */
 export function shownAfter(
   before: Shown | null,
-  page: PackageDependents,
+  page: PackageDependentsFieldsFragment,
   offset: number,
   hideArchived: boolean,
 ): Shown {
@@ -56,7 +56,7 @@ const READ_FAILED = 'Could not load the repositories. Try again in a few minutes
 type PackageDependentsListProps = {
   registry: RegistryId;
   name: string;
-  initial: PackageDependents;
+  initial: PackageDependentsFieldsFragment;
   /** The section's title: "Used by 16 repositories with 100+ stars". */
   title: ReactNode;
   /** The line under it. */
@@ -93,7 +93,7 @@ export const PackageDependentsList: FC<PackageDependentsListProps> = ({
       const response = await fetch(
         `${packageApiPath(registry, name, 'dependents')}${dependentsRouteQuery(offset, hideArchived)}`,
       );
-      const body = response.ok ? ((await response.json()) as { page?: PackageDependents | null }) : null;
+      const body = response.ok ? ((await response.json()) as { page?: PackageDependentsFieldsFragment | null }) : null;
       if (id !== latest.current) return;
       if (!body?.page) {
         setError(READ_FAILED);

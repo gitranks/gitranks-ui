@@ -5,13 +5,13 @@ import { usedByCardLine } from '../../../utils/used-by-summary';
 import { MoreLink, ProfileCard, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
 import { OVERVIEW_DEPENDENTS } from '@/components/dependents/dependents.consts';
 import { DependentsTable } from '@/components/dependents/dependents-table';
-import type { RepoPackages, RepoUsedByItem } from '@/graphql/repo-packages';
+import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/graphql';
 
 type UsedByCardProps = {
   nameWithOwner: string;
-  packages: RepoPackages;
+  packages: RepoPackagesFieldsFragment;
   /** Its most-starred dependents. */
-  rows: readonly RepoUsedByItem[];
+  rows: readonly RepoUsedByItemFieldsFragment[];
 };
 
 /** The Overview's "Used by": how many repositories with 100+ stars use its packages, and the five most-starred. */

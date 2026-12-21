@@ -35,8 +35,7 @@ A field the schema does not have cannot be read yet. The snapshot is refreshed o
 The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-hero-read.ts` and `lib/unsung-hero/hero-usage.ts`. Convert a fragment's home before the domains that borrow it. A file over 500 lines cannot grow: split it first, in its own PR.
 
 1. Take the domain's files from `--list`. Check who imports each one: `git grep -n "<name>.documents"`, specs, fixtures and `design/` included.
-2. Write each operation in `lib/<domain>/graphql/<name>.gql`, one file per screen or flow. Keep the operation's name, variables, defaults and selection exactly as they are: a conversion changes no request, with the exception below. Group the comments with the operation (`#`).
-   - The exception: an operation written twice under one name, the second without the fields an older API lacked, asked when the first is refused (`SkillsPageBeforeBuildDocument` and the like in `lib/skills`). Names are unique, and a field now ships in the API before the page that reads it, so the second one goes, with the retry that asks it and its spec cases. The PR says so: it is a change of behaviour.
+2. Write each operation in `lib/<domain>/graphql/<name>.gql`, one file per screen or flow. Keep the operation's name, variables, defaults and selection exactly as they are: a conversion changes no request. Group the comments with the operation (`#`).
 3. Turn each field list held in a string constant (`const ISSUE = '…'`) that more than one place asks into a fragment on its schema type, spread where the constant was interpolated. One constant used on two schema types becomes two fragments; a list asked in one place is written there.
 4. Run `pnpm codegen`. Compare the old and new documents: with fragments inlined, the selections must match. A fragment changes the text sent and nothing else.
    A domain too large for one PR stops here first: its `*.documents.ts` keeps its exports, each one the generated document under the hand-written type its callers use (`doc<Hand, Variables>(attemptGql.ContributeAttemptDocument)`, as in `lib/workspace/contribute.documents.ts`), and stays on the list. The next PRs do the steps below for a part of it at a time.
@@ -49,7 +48,7 @@ The worked example is `lib/unsung-hero/graphql/` with `lib/unsung-hero/unsung-he
    - `Record<string, never>` variables: call `graphqlDirect(XDocument)` with none.
 7. Type specs and fixtures by the generated types (`const apiHero: UnsungHeroCurrentQuery['unsungHero'] = …`). A fixture that no longer fits held a shape the API does not answer: fix the fixture.
 8. Delete the `*.documents.ts` file (or the document in a `*.data.ts`) and the API types file, and remove their entries from `scripts/graphql-documents-ratchet.json`. A file on the knip or line list leaves it in the same PR when it no longer applies.
-9. Specs that mock or import the old documents file name the generated one. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. `lib/workspace/removed-fields.spec.ts` names a few files by path: when one of them converts, name another that is still on the list. It follows fragment spreads; a new spec that looks for a field must too.
+9. Specs that mock or import the old documents file name the generated one. A spec that reads a document's text with `print` sees fragment spreads: assert on the fields, not on the text. A new spec that looks for a field must follow the spreads.
 10. Run `pnpm lint`, `pnpm types` and `pnpm test`. Commit the `.gql` files, the generated files and the shorter list together.
 
 When the list is empty, delete it, its spec (`scripts/check-graphql-documents.spec.ts`) and the `check:graphql` line that runs it.

@@ -1,0 +1,17 @@
+# Build's row in Settings: the person's reminders, read and saved.
+
+# The person's Build settings: null when they have no build yet (no row is drawn for them).
+# `reminders` unset reads as true.
+query BuildSettings {
+  buildSettings {
+    reminders
+  }
+}
+
+# Turns Build's reminders on or off; answers the settings as saved. Refused with NOT_FOUND for a person with no build
+# yet.
+mutation SaveBuildSettings($input: BuildSettingsInput!) {
+  saveBuildSettings(input: $input) {
+    reminders
+  }
+}

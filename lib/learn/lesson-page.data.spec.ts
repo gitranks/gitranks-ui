@@ -1,3 +1,4 @@
+import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, cacheLife, cacheTag, highlightCodes } = vi.hoisted(() => ({
@@ -165,7 +166,7 @@ describe("a lesson's personal layer", () => {
     };
     graphqlDirect.mockResolvedValueOnce({ learnLessonMine: read });
     expect(await loadLearnLessonMine('sets', 'octocat')).toEqual(read);
-    expect(graphqlDirect.mock.calls[0][0].loc?.source.body).toContain(' language ');
+    expect(print(graphqlDirect.mock.calls[0][0])).toMatch(/^ +language$/m);
     expect(graphqlDirect.mock.calls[0][2]).toEqual({ source: 'ssr', githubLogin: 'octocat' });
     expect(cacheLife).not.toHaveBeenCalled();
     expect(cacheTag).not.toHaveBeenCalled();

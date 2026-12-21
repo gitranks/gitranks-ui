@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 import { Header } from '@/components/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
-import { LearnHomeError, LearnHomeView } from '@/components/learn/home/learn-home-view';
+import { LearnHomeError } from '@/components/learn/home/learn-home-error';
+import { LearnHomeView } from '@/components/learn/home/learn-home-view';
 import { LearnLandingView, type LearnLandingViewProps } from '@/components/learn/landing/learn-landing-view';
 import { courseCards } from '@/lib/learn/__fixtures__/course';
 import {

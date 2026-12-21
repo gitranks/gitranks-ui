@@ -11,7 +11,6 @@
   "components/learn/check/check-live.tsx": 610,
   "components/learn/home/learn-home-view.tsx": 525,
   "components/learn/settings/learn-email-rows.tsx": 520,
-  "components/package-follow/follow-dialog.tsx": 531,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,

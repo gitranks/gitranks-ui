@@ -158,14 +158,11 @@ describe('check-graphql: fresh output', () => {
     ]);
   });
 
-  it('fails a document no code names, and a listed one that is used or gone', () => {
+  it('fails a document no code names', () => {
     const written = { 'a.generated.ts': 'export const ADocument = {};\nexport const BDocument = {};\n' };
-    expect(unusedProblems(written, ['ask(ADocument)'], [])).toEqual([
+    expect(unusedProblems(written, ['ask(ADocument)'])).toEqual([
       'a.generated.ts: no code imports BDocument: delete its operation',
     ]);
-    expect(unusedProblems(written, ['ask(ADocument)'], ['BDocument'])).toEqual([]);
-    expect(unusedProblems(written, ['ask(ADocument)'], ['ADocument', 'BDocument'])).toEqual([
-      'ADocument: listed as unused but used or gone, remove it from UNUSED_TODAY',
-    ]);
+    expect(unusedProblems(written, ['ask(ADocument)', 'ask(BDocument)'])).toEqual([]);
   });
 });

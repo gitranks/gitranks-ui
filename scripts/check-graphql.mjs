@@ -134,25 +134,14 @@ export function operationProblems(files, schema) {
   return problems;
 }
 
-/** Generated documents no code imports. The list only shrinks: delete the operation, then its entry. */
-export const UNUSED_TODAY = ['ProfileIdByLoginDocument'];
-
-/** The problems of the documents codegen writes: one no source text names, and a listed one that is used or gone. */
-export function unusedProblems(written, sources, allowed = UNUSED_TODAY) {
+/** The problems of the documents codegen writes: one no source text names. */
+export function unusedProblems(written, sources) {
   const names = new Set(sources.flatMap((text) => text.match(/\b\w+Document\b/g) ?? []));
-  const unused = Object.entries(written).flatMap(([path, text]) =>
+  return Object.entries(written).flatMap(([path, text]) =>
     [...text.matchAll(/^export const (\w+Document) =/gm)]
       .filter(([, name]) => !names.has(name))
-      .map(([, name]) => ({ path, name })),
+      .map(([, name]) => `${path}: no code imports ${name}: delete its operation`),
   );
-  return [
-    ...unused
-      .filter(({ name }) => !allowed.includes(name))
-      .map(({ path, name }) => `${path}: no code imports ${name}: delete its operation`),
-    ...allowed
-      .filter((name) => !unused.some((found) => found.name === name))
-      .map((name) => `${name}: listed as unused but used or gone, remove it from UNUSED_TODAY`),
-  ];
 }
 
 /**

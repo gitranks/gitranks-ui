@@ -2,7 +2,7 @@ import type { FC } from 'react';
 
 import type { RankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardPosition, RankCardTotalProfilesRanked, RankCardTotalValue } from './rank-card-item';
-import { NOT_AVAILABLE } from '@/app/app.consts';
+import { NOT_AVAILABLE } from '@/lib/app-consts';
 
 // always 3 rows
 export const NotAvailableCardContent: FC<RankCardProps> = ({

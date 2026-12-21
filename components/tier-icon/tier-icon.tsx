@@ -1,6 +1,6 @@
 import type { FC, ReactElement } from 'react';
 
-import { TIER_NAMES } from '@/app/app.consts';
+import { TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 
 type TierIconProps = {

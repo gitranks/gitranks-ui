@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE_COLOR } from '@/app/app.consts';
+import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
 
 /** A language's colour, from the colours given (a profile's own languages), keyed by lower-case name; the site's grey for any other. */
 export const languageColorOf = (language: string | null, colors: Readonly<Record<string, string>> = {}): string =>

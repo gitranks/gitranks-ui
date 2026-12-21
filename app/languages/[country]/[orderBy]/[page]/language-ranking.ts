@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
-import { DEFAULT_LANGUAGE_COLOR } from '@/app/app.consts';
 import type { StatsPart } from '@/components/ranking-stats/ranking-stats.utils';
+import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
 import {
   biggestClimb,
   competitionRanks,

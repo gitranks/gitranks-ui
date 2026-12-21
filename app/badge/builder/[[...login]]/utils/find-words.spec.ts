@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findHeading, missingHref } from './find-step';
+import { findHeading, missingHref } from './find-words';
 import { findBadge } from '@/badge/v3/catalogue';
 
 describe('missingHref', () => {

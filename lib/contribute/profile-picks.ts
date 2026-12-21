@@ -1,4 +1,5 @@
 import type { ProfilePickFieldsFragment, ProfilePicksStatsFieldsFragment } from './graphql/profile-picks.generated';
+import { isProfileOwner } from '@/lib/profile/profile-owner';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 /**
@@ -26,7 +27,11 @@ export type OwnerIssue = {
   masked?: MaskedIssueFieldsFragment | null;
 };
 
-export const OWN_PROFILE_BLOCK_PATH = '/api/me/contribute/profile-block';
+const OWN_PROFILE_BLOCK_PATH = '/api/me/contribute/profile-block';
+
+/** Where the box asks, for the owner of `profile`; null, nothing asked, for anyone else or nobody. */
+export const ownProfileBlockUrl = (viewer: string | null | undefined, profile: string): string | null =>
+  isProfileOwner(viewer, profile) ? `${OWN_PROFILE_BLOCK_PATH}?login=${encodeURIComponent(profile.trim())}` : null;
 
 /**
  * A pick as the route hands it to the browser: a masked one keeps nothing that names its issue, whatever the API sent

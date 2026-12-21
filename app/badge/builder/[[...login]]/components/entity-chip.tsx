@@ -3,20 +3,10 @@
 import type { MouseEvent } from 'react';
 
 import { entityName } from '../utils/badge-options';
+import { kindLabelOf } from '../utils/builder-view';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { entityLabel } from '@/lib/badge/builder-state';
-import { REGISTRIES } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';
-
-const KIND_LABELS = {
-  user: 'developer',
-  org: 'organization',
-  repo: 'repository',
-} as const;
-
-/** "developer", "repository", "npm package": what an entity is, a package with its registry. */
-export const kindLabelOf = (facts: EntityFacts) =>
-  facts.kind === 'package' ? `${REGISTRIES[facts.registry].label} package` : KIND_LABELS[facts.kind];
 
 const githubAvatar = (owner: string) => `https://avatars.githubusercontent.com/${encodeURIComponent(owner)}?s=64`;
 
@@ -24,7 +14,7 @@ const githubAvatar = (owner: string) => `https://avatars.githubusercontent.com/$
  * The entity's avatar: its own, or the repository owner's; a package's is its repository's owner's, and it has none
  * without a repository.
  */
-export function avatarOf(facts: EntityFacts): string | null {
+function avatarOf(facts: EntityFacts): string | null {
   if (facts.kind === 'package') {
     const repository = facts.repo?.nameWithOwner ?? facts.repositoryName;
     return repository ? githubAvatar(repository.split('/')[0]) : null;

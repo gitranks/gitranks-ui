@@ -28,6 +28,9 @@ export type DailyUpdatesViewer = {
   newPicksLeftToday: number;
 };
 
+/** `idle` while not asked, `loading` while the read runs, `done` once it answered or failed. */
+export type ViewerRead = 'idle' | 'loading' | 'done';
+
 /** Why a star check gave no star. */
 export type DailyUpdatesStarRefusal =
   | { status: 'not_starred' }

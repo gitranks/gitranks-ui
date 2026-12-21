@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   badgeAlt,
   byChoices,
+  choiceLabelOf,
   extraChoices,
   languageChoices,
   offeredBadges,
@@ -243,5 +244,13 @@ describe('settleStyle', () => {
 
   it('gives up when nothing makes the badge available', () => {
     expect(settleStyle(userUnranked, rank, { scope: 'country' }, NOW)).toBeNull();
+  });
+});
+
+describe('choiceLabelOf', () => {
+  it('says a choice with its sample where it has one', () => {
+    expect(choiceLabelOf({ value: 'Go', name: 'Go', sample: '#12' })).toBe('Go (#12)');
+    expect(choiceLabelOf({ value: 'none', name: 'None' })).toBe('None');
+    expect(choiceLabelOf(undefined)).toBeUndefined();
   });
 });

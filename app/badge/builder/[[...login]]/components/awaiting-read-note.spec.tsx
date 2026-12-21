@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { AwaitingReadNote, awaitingReadCopy } from './awaiting-read-note';
+import { awaitingReadCopy } from '../utils/awaiting-read-copy';
+import { AwaitingReadNote } from './awaiting-read-note';
 import { orgBig, repoMid, userMid } from '@/badge/v3/fixtures';
 
 const render = (props: Partial<Parameters<typeof AwaitingReadNote>[0]> = {}) =>

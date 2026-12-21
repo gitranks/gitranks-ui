@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { findHeading, missingHref } from '../components/find-step';
 import { badgeAlt, entityName, offeredBadges } from './badge-options';
 import { builderView } from './builder-view';
+import { findHeading, missingHref } from './find-words';
 import { findBadge } from '@/badge/v3/catalogue';
 import { NOW, packageBig, packageNew } from '@/badge/v3/fixtures';
 import { BADGE_CHECK_COPY, badgeCheckViewOf, isBadgeCheckResult, readmeOf } from '@/lib/badge/badge-check';

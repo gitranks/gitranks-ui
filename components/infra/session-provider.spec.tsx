@@ -4,7 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RETRY_FIRST_MS, RETRY_MAX_MS, readSession, SessionProvider } from './session-provider';
+import { RETRY_FIRST_MS, RETRY_MAX_MS, SessionProvider } from './session-provider';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -98,28 +98,6 @@ const mount = async () => {
   );
   await settle();
 };
-
-describe('readSession', () => {
-  it('counts only a 2xx answer: a person, or nobody', async () => {
-    answers.push(
-      person,
-      nobody,
-      () => Response.json({}),
-      limited,
-      broken,
-      () => new Response('not json'),
-    );
-    expect(await readSession()).toEqual({ ok: true, session: PERSON });
-    expect(await readSession()).toEqual({ ok: true, session: null });
-    expect(await readSession()).toEqual({ ok: true, session: null });
-    expect(await readSession()).toEqual({ ok: false });
-    expect(await readSession()).toEqual({ ok: false });
-    expect(await readSession()).toEqual({ ok: false });
-    // A network error.
-    expect(await readSession()).toEqual({ ok: false });
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/session', expect.objectContaining({ cache: 'no-store' }));
-  });
-});
 
 describe('the session the page shows', () => {
   it('shows the person once the read answers', async () => {

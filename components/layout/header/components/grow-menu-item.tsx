@@ -70,7 +70,7 @@ const listed = (section: GrowSection, open: GrowOpen) => (section === 'interview
  * The section a path belongs to: Learn's, Build's, Contribute's or Interviews' own pages (never the workspace's under
  * `/my`).
  */
-export function growSectionOfPath(pathname: string): GrowSection | null {
+function growSectionOfPath(pathname: string): GrowSection | null {
   if (isBuildPath(pathname)) return 'build';
   if (isInterviewsPath(pathname)) return 'interviews';
   if (isLearnPath(pathname)) return 'learn';

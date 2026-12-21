@@ -9,7 +9,7 @@ import { CourseStats } from '@/components/learn/courses/course-card';
 import { CourseColumns } from '@/components/learn/home/course-columns';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
 import { HomeRealIssues } from '@/components/learn/home/home-real-issues';
-import { MyCourseCard } from '@/components/learn/my-progress/my-progress-parts';
+import { MyCourseCard } from '@/components/learn/my-progress/my-courses';
 import { Button } from '@/components/ui/button';
 import {
   type ActionMarkers,

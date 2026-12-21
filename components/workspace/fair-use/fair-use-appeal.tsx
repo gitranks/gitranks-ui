@@ -7,17 +7,15 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
-import type { ContributeActionResult, ContributeErrorCode } from '@/lib/workspace/errors';
+import type { ContributeErrorCode } from '@/lib/workspace/errors';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
+import type { FairUseAppealSent } from '@/lib/workspace/fair-use/send-appeal';
 import { dayLabel } from '@/lib/workspace/format';
 import type { FairUseAppealFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import { APPEAL_MAX, BAN_TEXT } from '@/lib/workspace/issue/masked-issue';
 
 const CARD = 'flex flex-col rounded-xl border bg-card text-card-foreground shadow-sm p-5 sm:p-6';
 const LINK = 'font-semibold text-link hover:underline';
-
-/** A send's answer: the request as saved (the one already open, when there is one), or why it was not sent. */
-export type FairUseAppealSent = ContributeActionResult<FairUseAppealFieldsFragment>;
 
 /**
  * Refusals that sending again will not change: the API refuses this one (an access that is not closed, a text it does

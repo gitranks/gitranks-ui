@@ -8,13 +8,13 @@ import { type FormEvent, type ReactNode, useId, useState, useTransition } from '
 
 import { ConnectResult, STORED_RESULTS } from './connect-result';
 import { ISSUES_PATH, Matching } from './matching';
-import { reportContributeConnect } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LimitsManual } from '@/components/workspace/settings/limits-manual';
 import { HEADING } from '@/components/workspace/ui/primitives';
 import { cn } from '@/lib/utils';
+import { reportContributeConnect } from '@/lib/workspace/click-report';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { ContributeConnectKeyResultFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -26,18 +26,13 @@ import {
   manualDraftOf,
   manualLimitsOf,
   PLAN_CHOICES,
-  renewalLabelOf,
+  renewalDayOptionsOf,
   type StoredLimits,
 } from '@/lib/workspace/settings/connect-limits';
 import { connectClaudeKey } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeClaudePlan } from '@/types/generated/graphql';
 
 const CONSOLE_URL = 'https://platform.claude.com/settings/workspaces';
-const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
-
-/** The reset day's items: every day of the month, today marked as our guess until a day is set. */
-export const renewalDayOptionsOf = (renewalDay: number | null | undefined, guessDay: number) =>
-  DAYS.map((day) => ({ value: String(day), label: renewalLabelOf(day, renewalDay ? null : guessDay) }));
 
 const card = 'flex flex-col rounded-2xl border bg-card p-4.5 sm:p-5.5';
 const cardTitle = HEADING.card;

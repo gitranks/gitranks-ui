@@ -5,7 +5,6 @@ import { useCallback, useEffect, useReducer, useRef, useTransition } from 'react
 import { flushSync } from 'react-dom';
 
 import type { AgentConnectViewProps } from './agent-connect-view';
-import { reportContributeConnect } from '@/components/infra/contribute-click-tracker';
 import { useOnboardedPush } from '@/components/workspace/getting-in/use-onboarded-push';
 import {
   AGENT_HINT_MS,
@@ -16,6 +15,7 @@ import {
   unusedTokenOf,
 } from '@/lib/workspace/agent/agent-connect';
 import { agentConnectReducer, agentConnectStart } from '@/lib/workspace/agent/agent-connect-state';
+import { reportContributeConnect } from '@/lib/workspace/click-report';
 import type { ContributeSource } from '@/lib/workspace/click-tracking';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';

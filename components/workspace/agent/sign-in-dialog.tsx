@@ -1,9 +1,7 @@
 'use client';
 
 import { CheckIcon } from 'lucide-react';
-import type { Route } from 'next';
 import Link from 'next/link';
-import { signIn } from 'next-auth/react';
 import { type ReactNode, useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
@@ -16,14 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import { SIGN_IN_ROUTE, startSignIn } from '@/lib/workspace/agent/start-sign-in';
 import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
-
-/** Where the sign-in brings the visitor back: Contribute's landing, where they asked for it. */
-export const SIGN_IN_ROUTE: Route = '/contribute';
-
-/** The identity sign-in (read-only profile and email), back to the landing. */
-export const startSignIn = () => signIn(IDENTITY_PROVIDER, { redirectTo: SIGN_IN_ROUTE });
 
 /** GitHub's own dark button, on the foreground token. */
 const CONTINUE_CLASS =

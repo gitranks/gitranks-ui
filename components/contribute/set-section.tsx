@@ -5,7 +5,6 @@ import { useState, useTransition } from 'react';
 
 import { FeedbackDialog, type FeedbackOpen } from './feedback-dialog';
 import { RadioPills, useSettledPick } from '@/components/workspace/settings/radio-pills';
-import { announceActivity } from '@/components/workspace/shell/activity';
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { FALLBACKS, settlingOf, stackPendingOf } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';
@@ -15,6 +14,7 @@ import {
   contributeSetErrorMessage,
 } from '@/lib/workspace/errors';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import { announceActivity } from '@/lib/workspace/shell/activity-format';
 import type { ContributeSetFallback, ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Runs a change to the set and shows its answer; resolves to the failure's message, or null. */

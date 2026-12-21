@@ -19,7 +19,7 @@ import { SETTINGS_PATHS } from '@/lib/workspace/paths';
 import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** The switch's steps, by the list it builds. */
-export const switchStepsOf = (target: ContributeSetListMode) => [
+const switchStepsOf = (target: ContributeSetListMode) => [
   target === 'STACK' ? 'Your stack' : 'Your repos',
   'When nothing is ready',
   'Review',

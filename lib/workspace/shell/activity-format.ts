@@ -90,3 +90,8 @@ export const WAIT_TEXT: Partial<Record<ContributeActivityItemFieldsFragment['kin
 
 /** The window event a page sends when the user starts something long: the bar reads at once and says so. */
 export const ACTIVITY_STARTED_EVENT = 'contribute:activity-started';
+
+/** Tells the poll the user just started something long: it reads at once, and the bar says they can leave the page. */
+export function announceActivity() {
+  window.dispatchEvent(new Event(ACTIVITY_STARTED_EVENT));
+}

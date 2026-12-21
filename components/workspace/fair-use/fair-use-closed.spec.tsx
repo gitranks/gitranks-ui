@@ -14,7 +14,8 @@ vi.mock('@/lib/workspace/fair-use/fair-use.actions', () => actions);
 
 const { FairUseBanners } = await import('./fair-use-banners');
 const { ContributeNotices } = await import('@/components/workspace/agent/contribute-notices');
-const { FairUseAppealLive, sendFairUseAppeal } = await import('./fair-use-appeal-live');
+const { FairUseAppealLive } = await import('./fair-use-appeal-live');
+const { sendFairUseAppeal } = await import('@/lib/workspace/fair-use/send-appeal');
 const { FairUseAnswerScreen } = await import('@/app/(workspace)/contribute/components/fair-use-answer');
 const { accessNoticesOf } = await import('@/lib/workspace/setup/contribute-state');
 const { accessClosed, accessClosedNotice, claimRatioWarning, fairUse, outsideFixNotice } = await import(

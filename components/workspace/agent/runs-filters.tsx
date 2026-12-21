@@ -20,7 +20,7 @@ const RUNNERS = [
 ] as const;
 
 /** The filters past the outcome chips, by the label each one's trigger says; the default dates are none. */
-export function activeRunFiltersOf(query: RunsQuery): string[] {
+function activeRunFiltersOf(query: RunsQuery): string[] {
   return [
     query.repo,
     query.runner ? RUNNERS.find(({ value }) => value === query.runner)?.label : undefined,

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useRef, useState, useTransition } from 'react';
 
 import { OtherIssuesDivider, SetIssuesHeading, SetOnlyEmpty } from '@/components/contribute/screens/issues-mode';
-import { LiveAnnouncer, LiveRowItem, liveOf, useLiveFeed } from '@/components/contribute/screens/live-issues';
+import { LiveAnnouncer, LiveRowItem, useLiveFeed } from '@/components/contribute/screens/live-issues';
 import { StillRanking } from '@/components/contribute/screens/still-ranking';
 import { Button } from '@/components/ui/button';
 import { IssueRow } from '@/components/workspace/masked-issue/issue-row';
@@ -14,7 +14,7 @@ import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/m
 import { IssueStartsProvider } from '@/components/workspace/start/start-control';
 import { LimitNotice } from '@/components/workspace/ui/limit-notice';
 import { ShowMore } from '@/components/workspace/ui/show-more';
-import { ISSUES_PAGE_SIZE } from '@/lib/contribute/live-issues';
+import { ISSUES_PAGE_SIZE, liveOf } from '@/lib/contribute/live-issues';
 import { tiersOf } from '@/lib/contribute/set-format';
 import type { OpenedIssueKey } from '@/lib/contribute/start-flow';
 import { CONTACT_EMAIL } from '@/lib/legal';

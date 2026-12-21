@@ -3,10 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
-import { offOf, useSessionActions } from './session-actions';
+import { useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { markNeedsYouHandled } from '@/lib/workspace/pull-request/replies.actions';
+import { offOf } from '@/lib/workspace/session/comment-actions';
 import { handledErrorMessage, handledKindsOf } from '@/lib/workspace/session/follow-up-format';
 import type { ContributePrSignalKind } from '@/types/generated/graphql';
 

@@ -1,6 +1,7 @@
 import type { ContributeIssue, ContributeIssuePage, LiveStatus } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import type { ContributeIssueStatusFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
+import type { IssueLive } from '@/lib/workspace/issue/issue-live';
 import { isMaskKey } from '@/lib/workspace/issue/masked-answer';
 
 /** A page of the feed, as the Issues list reads it. */
@@ -321,3 +322,12 @@ export function createLiveFeed(options: LiveFeedOptions): LiveFeed {
     },
   };
 }
+
+/** What a row knows of its issue as it is now, and what it tells the list. */
+export const liveOf = (feed: LiveFeed, row: LiveRow): IssueLive => ({
+  status: row.status,
+  attemptId: row.attemptId,
+  onTaken: () => feed.markTaken(row.issue.issueId),
+  onSkipped: () => feed.forget(row.issue.issueId),
+  onFold: () => feed.fold(row.issue.issueId),
+});

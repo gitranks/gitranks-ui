@@ -5,7 +5,7 @@ import {
   reportContributeStep,
   reportContributeStepOnce,
   reportLearnEvent,
-} from './contribute-click-tracker';
+} from './click-report';
 
 /** What the browser sent, read back from its beacons. */
 const sent = async (beacon: ReturnType<typeof vi.fn>) =>

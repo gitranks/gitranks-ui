@@ -22,7 +22,7 @@ vi.mock('./agent-connect-view', () => ({
   },
 }));
 vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => page);
-vi.mock('@/components/infra/contribute-click-tracker', () => ({
+vi.mock('@/lib/workspace/click-report', () => ({
   reportContributeConnect: page.report,
 }));
 vi.mock('@/components/workspace/getting-in/use-onboarded-push', () => ({ useOnboardedPush: () => page.goTo }));

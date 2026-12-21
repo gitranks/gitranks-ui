@@ -15,7 +15,6 @@ import {
 
 import { WhoDoesTheWork } from './who-does-the-work';
 import { LanguagesDialog } from '@/components/contribute/languages-dialog';
-import { reportContributeStepOnce } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { FLOW_WAYS_OUT, FlowBookmark, FlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame, FlowHead } from '@/components/workspace/getting-in/flow-frame';
@@ -29,6 +28,7 @@ import {
   startingLanguagesOf,
 } from '@/lib/contribute/start-flow';
 import type { StartWays } from '@/lib/contribute/start-ways';
+import { reportContributeStepOnce } from '@/lib/workspace/click-report';
 import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import { readFeedComputedAt } from '@/lib/workspace/settings/key-settings.actions';
 import type { ContributeLanguage } from '@/types/generated/graphql';

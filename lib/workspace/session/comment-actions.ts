@@ -370,6 +370,15 @@ export const isOff = (
   { pending, done }: { pending: PendingSource | null; done: PendingSource | null },
 ): boolean => !!state?.disabled || !!state?.busy || pending !== null || done !== null;
 
+/**
+ * `isOff` with the session's actions, as the provider (`useSessionActions`) gives them: null outside one, where nothing
+ * is pending.
+ */
+export const offOf = (
+  actions: { pending: PendingSource | null; done: PendingSource | null } | null,
+  state?: Pick<ActionState, 'disabled' | 'busy'> | null,
+) => isOff(state, { pending: actions?.pending ?? null, done: actions?.done ?? null });
+
 /** The actions the comments' long actions call: the server actions, or test doubles. */
 export type CommentCalls = {
   startFollowUp: (

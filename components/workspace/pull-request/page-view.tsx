@@ -47,7 +47,7 @@ import type { PullRequestBox as Box, PullRequestRef } from '@/types/generated/gr
 const WORKING: readonly Box[] = ['FIXING', 'WRITING_WALKTHROUGH', 'REWRITING_WALKTHROUGH', 'OPENING', 'ROUND_WORKING'];
 
 /** Whether the page asks for its read again by itself. */
-export const isWorking = (page: Pick<PullRequestPage, 'working' | 'box'>) => page.working || WORKING.includes(page.box);
+const isWorking = (page: Pick<PullRequestPage, 'working' | 'box'>) => page.working || WORKING.includes(page.box);
 
 /**
  * Today's calls the page keeps, by what they act on: each is left out (its button with it) when the page has nothing

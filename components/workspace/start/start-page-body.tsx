@@ -4,9 +4,9 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 
-import { reportLearnEvent } from '@/components/infra/contribute-click-tracker';
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { type StartPageCard, StartPageScreen } from '@/components/workspace/start/start-page-screen';
+import { reportLearnEvent } from '@/lib/workspace/click-report';
 import { type ContributeErrorCode, contributeErrorMessage } from '@/lib/workspace/errors';
 import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import type { McpClient } from '@/lib/workspace/mcp/clients';

@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
-import { reportContributeStep } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { StepMark, stepBoxOf } from '@/components/workspace/masked-issue/issue-steps';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { cn } from '@/lib/utils';
+import { reportContributeStep } from '@/lib/workspace/click-report';
 import { clockOf } from '@/lib/workspace/issue/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';

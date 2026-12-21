@@ -17,14 +17,10 @@ vi.mock('@/lib/workspace/pull-request/attempt.data', () => ({
   loadAttempts: vi.fn(),
   loadRepliesWaiting: vi.fn(),
 }));
-const {
-  AUTOPILOT_CONFIRM_LINES,
-  AUTOPILOT_LAUNCH_LINE,
-  AutopilotConfirmLines,
-  AutopilotHowItWorks,
-  AutopilotRecord,
-  autopilotErrorMessage,
-} = await import('@/components/workspace/agent/autopilot');
+const { AUTOPILOT_CONFIRM_LINES, AutopilotConfirmLines, AutopilotHowItWorks, AutopilotRecord } = await import(
+  '@/components/workspace/agent/autopilot'
+);
+const { AUTOPILOT_LAUNCH_LINE, autopilotErrorMessage } = await import('@/lib/workspace/agent/autopilot-errors');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { followUpErrorMessage, handledErrorMessage } = await import('@/lib/workspace/session/follow-up-format');
 

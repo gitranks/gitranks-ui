@@ -1,5 +1,3 @@
-'use client';
-
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -26,13 +24,27 @@ export function DraftInput({
   name,
   placeholder,
   helped = false,
+  held = null,
 }: {
   form: DraftForm;
   name: keyof Draft;
   placeholder?: string;
   /** Tied to a line of help beside it. */
   helped?: boolean;
+  /** Set for the account: shown in place of the draft's own, which is kept, and not edited. */
+  held?: number | null;
 }) {
+  if (held !== null) {
+    return (
+      <Input
+        id={field(name)}
+        readOnly
+        value={String(held)}
+        aria-describedby={`${field(name)}-hint`}
+        className={cn(inputClass, 'bg-muted text-muted-foreground')}
+      />
+    );
+  }
   return (
     <Input
       id={field(name)}

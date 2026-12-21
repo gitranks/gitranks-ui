@@ -1,12 +1,8 @@
-'use client';
-
-import { type DraftForm, DraftInput, Field, inputClass } from './settings-fields';
-import { Input } from '@/components/ui/input';
+import { type DraftForm, DraftInput, Field } from './settings-fields';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { HEADING } from '@/components/workspace/primitives';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { AttemptsAtATimeField } from '@/components/workspace/settings/attempts-field';
-import { cn } from '@/lib/utils';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import type { ContributeDcoMode, ContributeLimits } from '@/lib/workspace/contribute.types';
 import { DCO_CHOICES } from '@/lib/workspace/settings-draft';
@@ -57,23 +53,11 @@ export function PullRequestFields({ form, limits }: { form: DraftForm; limits?: 
           </span>
         )}
         <div id="open" className="scroll-mt-20">
-          {prsOverride === null ? (
-            <Field label="Open PRs at a time" htmlFor={field('openPrsAtATime')}>
-              <DraftInput form={form} name="openPrsAtATime" />
-            </Field>
-          ) : (
-            // A limit set for the account holds over the setting: shown, not edited. The setting is kept and
-            // saved as it is, and holds again once that limit is lifted. Its note is over both boxes.
-            <Field label="Open PRs at a time" htmlFor={field('openPrsAtATime')}>
-              <Input
-                id={field('openPrsAtATime')}
-                readOnly
-                value={String(prsOverride)}
-                aria-describedby={`${field('openPrsAtATime')}-hint`}
-                className={cn(inputClass, 'bg-muted text-muted-foreground')}
-              />
-            </Field>
-          )}
+          {/* A limit set for the account holds over the setting: shown, not edited. The setting is kept and saved as it
+              is, and holds again once that limit is lifted. Its note is over both boxes. */}
+          <Field label="Open PRs at a time" htmlFor={field('openPrsAtATime')}>
+            <DraftInput form={form} name="openPrsAtATime" held={prsOverride} />
+          </Field>
         </div>
         <AttemptsAtATimeField id={field('attemptsAtATime')}>
           <DraftInput form={form} name="attemptsAtATime" helped />

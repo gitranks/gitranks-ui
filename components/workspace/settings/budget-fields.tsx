@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 
 import { type DraftForm, DraftInput, Field, Fold, selectClass } from './settings-fields';

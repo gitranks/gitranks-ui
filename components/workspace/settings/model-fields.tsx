@@ -1,5 +1,3 @@
-'use client';
-
 import { type DraftForm, Field, Fold, ModelSelect, selectClass } from './settings-fields';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ContributeEffort, ContributeModel } from '@/lib/workspace/contribute.types';

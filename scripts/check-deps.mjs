@@ -26,6 +26,7 @@ export const LAYERS = [
 ];
 
 export const DOMAINS = [
+  'badge',
   'build',
   'contribute',
   'follow',

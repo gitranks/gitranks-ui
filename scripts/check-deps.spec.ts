@@ -102,6 +102,9 @@ describe('check-deps', () => {
     expect(crossesRoute('app/[slug]/page.tsx', 'app/[slug]/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/[...all]/page.tsx', 'app/[...all]/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/@modal/(.)a/page.tsx', 'app/@modal/(.)a/components/p.tsx')).toBe(false);
+    expect(crossesRoute('app/feed/(..)a/page.tsx', part)).toBe(false);
+    expect(crossesRoute('app/feed/b/(...)a/page.tsx', part)).toBe(false);
+    expect(crossesRoute('app/feed/(.)a/page.tsx', part)).toBe(true);
     // The parts of a group, or of `app/` itself, are for what stands under it.
     expect(crossesRoute('app/(g)/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(false);
     expect(crossesRoute('app/b/page.tsx', 'app/(g)/components/p.tsx')).toBe(true);
@@ -140,8 +143,15 @@ describe('check-deps', () => {
       'components/c.tsx': [],
       'lib/learn/__fixtures__/f.ts': [from('@/components/c')],
       'design/s.tsx': [from('@/lib/learn/__fixtures__/f')],
+      'utils/u.ts': [from('@/lib/learn/__fixtures__/f'), from('@/lib/t')],
+      'lib/t.d.ts': [],
     });
-    expect(findings).toEqual(['outside: lib/a.ts -> scripts/tool.ts', 'unresolved: lib/a.ts -> @/lib/gone']);
+    expect(findings).toEqual([
+      'layer: utils/u.ts -> lib/learn/__fixtures__/f.ts',
+      'layer: utils/u.ts -> lib/t.d.ts',
+      'outside: lib/a.ts -> scripts/tool.ts',
+      'unresolved: lib/a.ts -> @/lib/gone',
+    ]);
   });
 
   it('names a folder under lib that is on neither list', () => {

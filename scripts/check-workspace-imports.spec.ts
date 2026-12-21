@@ -319,22 +319,22 @@ describe('the workspace import rule', () => {
   });
 
   it('lets no shared component read Learn', () => {
-    expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/learn/learn-links')).toBe(true);
-    expect(crosses('components/workspace/agent/agent-connect.tsx', 'lib/learn/learn-links')).toBe(true);
+    expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/learn/check')).toBe(true);
+    expect(crosses('components/workspace/agent/agent-connect.tsx', 'lib/learn/check')).toBe(true);
     expect(crosses('components/workspace/pull-request/review-view.tsx', 'lib/contribute/overview')).toBe(true);
   });
 
   it('reads every kind of import line, from the file or from the root', () => {
     const source = `import 'server-only';
 import { a } from './paths';
-import type { B } from '@/lib/learn/learn-links';
+import type { B } from '@/lib/learn/check';
 import {
   c,
 } from '../contribute/set-format';
 export { d } from '@/lib/workspace/format';
 const e = await import('@/lib/learn/learn-path');`;
     expect(crossingsOf('lib/workspace/x.ts', source)).toEqual([
-      'lib/workspace/x.ts -> lib/learn/learn-links',
+      'lib/workspace/x.ts -> lib/learn/check',
       'lib/workspace/x.ts -> lib/contribute/set-format',
       'lib/workspace/x.ts -> lib/learn/learn-path',
     ]);
@@ -373,7 +373,7 @@ const e = await import('@/lib/learn/learn-path');`;
       ]) {
         expect(crosses(file, own)).toBe(true);
       }
-      for (const shared of ['lib/skills/paths', 'lib/learn/paths', 'lib/learn/learn-links', 'lib/workspace/format']) {
+      for (const shared of ['lib/skills/paths', 'lib/learn/paths', 'lib/learn/check', 'lib/workspace/format']) {
         expect(crosses(file, shared)).toBe(false);
       }
       expect(crosses(file, 'lib/utils')).toBe(false);

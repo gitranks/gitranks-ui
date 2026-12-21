@@ -1,3 +1,5 @@
+'use client';
+
 import type { Route } from 'next';
 import { useCallback, useEffect, useReducer, useRef, useTransition } from 'react';
 import { flushSync } from 'react-dom';

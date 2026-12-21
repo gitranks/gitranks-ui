@@ -396,11 +396,18 @@ describe('once the agent has called', () => {
     expect(state()).toMatchObject({ client: 'codex', connected: true });
   });
 
-  it('moves focus to step 3 when the wait was under an install button, and not after "added"', async () => {
+  it('moves focus to step 3 when the wait was under an install button', async () => {
     await draw({ signIn: true });
     await press('onInstall');
     await call();
     expect(state()).toMatchObject({ connected: true, focus: { target: 'hello', n: 1 } });
+  });
+
+  it('leaves focus alone after "added", which moved it there', async () => {
+    await makeAndAdd({});
+    const { focus } = state();
+    await call();
+    expect(state()).toMatchObject({ connected: true, focus });
   });
 
   it('starts over for another agent picked, focus on step 2, waiting for a call after it', async () => {

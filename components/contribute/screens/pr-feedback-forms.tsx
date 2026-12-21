@@ -3,12 +3,6 @@
 import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import {
-  sendPrHelped,
-  sendPrReport,
-  signInAsMaintainer,
-  undoPrAction,
-} from '@/app/(public)/contribute/maintainers/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
+import { sendPrHelped, sendPrReport, signInAsMaintainer, undoPrAction } from '@/lib/contribute/maintainers.actions';
 import { cn } from '@/lib/utils';
 import type {
   ContributeHelpedLike,

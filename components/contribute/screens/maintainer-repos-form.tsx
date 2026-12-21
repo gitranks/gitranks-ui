@@ -4,15 +4,11 @@ import { useState, useTransition } from 'react';
 
 import { MaintainerRepoActions } from './maintainer-repo-actions';
 import { MaintainerRepoExtras } from './maintainer-repo-extras';
-import {
-  optInMaintainerRepos,
-  optOutMaintainerRepos,
-  signInAsMaintainer,
-} from '@/app/(public)/contribute/maintainers/actions';
 import { Pill } from '@/components/pill/pill';
 import { StarCount } from '@/components/star-count/star-count';
 import { Button } from '@/components/ui/button';
 import { PanelTitle } from '@/components/workspace/primitives';
+import { optInMaintainerRepos, optOutMaintainerRepos, signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
 import type {
   ContributeConfigKey,
   ContributeMaintainerRepo,

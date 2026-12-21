@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useRef, useState, useTransition } from 'react';
 
-import { OtherIssuesDivider, SetIssuesHeading, SetOnlyEmpty } from '@/app/contribute/components/issues-mode';
-import { LiveAnnouncer, LiveRowItem, liveOf, useLiveFeed } from '@/app/contribute/components/live-issues';
-import { StillRanking } from '@/app/contribute/components/still-ranking';
+import { OtherIssuesDivider, SetIssuesHeading, SetOnlyEmpty } from '@/components/contribute/screens/issues-mode';
+import { LiveAnnouncer, LiveRowItem, liveOf, useLiveFeed } from '@/components/contribute/screens/live-issues';
+import { StillRanking } from '@/components/contribute/screens/still-ranking';
 import { Button } from '@/components/ui/button';
 import { IssueRow } from '@/components/workspace/issue-row';
 import { LimitNotice } from '@/components/workspace/limit-notice';

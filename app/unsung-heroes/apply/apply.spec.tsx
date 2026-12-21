@@ -7,7 +7,7 @@ import { applyRulesOf } from '@/lib/unsung-hero/apply-prompt';
 import type { ApplyViewFragment } from '@/lib/unsung-hero/graphql/apply.generated';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('./actions', () => ({
   resolveApplyPackage: vi.fn(),
   sendApplication: vi.fn(),

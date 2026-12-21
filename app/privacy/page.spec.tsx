@@ -9,7 +9,7 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
   },
 }));
 
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 const { contributeShown } = vi.hoisted(() => ({ contributeShown: vi.fn(async () => false) }));
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown }));
 

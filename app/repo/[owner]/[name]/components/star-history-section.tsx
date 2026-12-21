@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { getStarHistoryNoteParts } from '../utils/star-history';
 import StarHistoryChart from './star-history-chart';
 import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import { StarCount } from '@/components/star-count/star-count';
+import { StarCount } from '@/components/shared/star-count';
 import type { PageRepoQuery } from '@/types/generated/operations';
 
 type StarHistorySectionProps = {

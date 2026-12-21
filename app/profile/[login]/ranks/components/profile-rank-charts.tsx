@@ -1,12 +1,12 @@
 import type { FC } from 'react';
 
 import { GlobalRankTooltip, PersonaTooltip } from '../../components/tooltips';
+import { PersonaChart } from './persona-chart';
 import { ProfileChartCard, ProfileChartDataSlot, ProfileChartSlot } from './profile-chart-card';
-import { PersonaChart } from '@/components/persona-chart/persona-chart';
-import { RankChart } from '@/components/rank-chart/rank-chart';
+import { RankChart } from '@/components/rankings/rank-chart/rank-chart';
+import { tierTextClass } from '@/components/rankings/tier-chip';
+import { TierIcon } from '@/components/rankings/tier-icon';
 import { ProfileCardsGrid } from '@/components/shared/profile-card';
-import { tierTextClass } from '@/components/tier-chip/tier-chip';
-import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';
 import { getPersonaType } from '@/lib/profile/get-persona-type';
 import type { BestTierResult } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';

@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 
 import { getBurstRanges, getStarHistoryPoints, type RepoHistory, type StarHistoryPoint } from '../utils/star-history';
-import { StarCount } from '@/components/star-count/star-count';
+import { StarCount } from '@/components/shared/star-count';
 import type { RepoStarsCheck } from '@/types/generated/graphql';
 import { formatNumberShort } from '@/utils/format-number-short';
 

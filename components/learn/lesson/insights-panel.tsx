@@ -4,8 +4,8 @@ import { ChevronDown, ChevronUp, Lock } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 
 import { RichText } from '@/components/course-kit/blocks/rich-text';
-import { ShareButton } from '@/components/share/share-button';
 import { Kbd } from '@/components/shared/kbd';
+import { ShareButton } from '@/components/shared/share-button';
 import { CopyButton } from '@/components/workspace/ui/copy-button';
 import type { InsightId, InsightRow, LearnLesson } from '@/lib/learn/lesson-page';
 import { cn } from '@/lib/utils';

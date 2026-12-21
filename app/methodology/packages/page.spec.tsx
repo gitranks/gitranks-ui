@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import PackageMethodologyPage, { metadata } from './page';
 
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 
 describe('how package rankings work', () => {
   it('has its own title and canonical', () => {

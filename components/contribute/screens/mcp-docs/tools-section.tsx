@@ -1,5 +1,5 @@
 import { DocSection } from '@/components/contribute/screens/public-pages';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { MCP_DOC_TOOLS } from '@/lib/contribute/mcp-docs';
 
 /** The tools an agent sees, and which of them change something. */

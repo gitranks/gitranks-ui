@@ -5,7 +5,7 @@ import { SQUARE_CLASS } from '@/components/learn/course/course-marks';
 import { CourseColumns } from '@/components/learn/home/course-columns';
 import { FixCard } from '@/components/learn/issues/issues-parts';
 import { LearnSignInButton } from '@/components/learn/learn-sign-in';
-import { QuestionsBlock } from '@/components/questions-block/questions-block';
+import { QuestionsBlock } from '@/components/shared/questions-block';
 import { buttonVariants } from '@/components/ui/button';
 import { LandingBand } from '@/components/workspace/getting-in/landing-band';
 import { H2, MUTED_SECTION, WIDTH } from '@/components/workspace/getting-in/landing-parts';

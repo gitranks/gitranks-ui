@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { Header } from '@/components/header/header';
-import { Link } from '@/components/link/link';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Link } from '@/components/shared/link/link';
+import { Page } from '@/components/shared/page';
 import { Button } from '@/components/ui/button';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 

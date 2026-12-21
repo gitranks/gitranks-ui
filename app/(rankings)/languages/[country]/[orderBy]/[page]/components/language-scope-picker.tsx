@@ -5,9 +5,9 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import type { FC } from 'react';
 
-import { Flag } from '@/components/flag/flag';
-import { PickerPopover } from '@/components/summary-ranking/picker-popover';
-import { useViewerCountry } from '@/components/summary-ranking/use-viewer-country';
+import { PickerPopover } from '@/components/rankings/summary-ranking/picker-popover';
+import { useViewerCountry } from '@/components/rankings/summary-ranking/use-viewer-country';
+import { Flag } from '@/components/shared/flag';
 
 const WORLDWIDE = { value: 'global', label: 'Worldwide', flag: '🌍' };
 

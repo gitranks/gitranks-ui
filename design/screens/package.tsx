@@ -12,7 +12,7 @@ import {
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import type { PackageFacts } from '@/badge/v3/facts';
 import { packageBig } from '@/badge/v3/fixtures';
-import { packageDealOf } from '@/components/refresh-dialogs/refresh-messages';
+import { packageDealOf } from '@/components/shared/refresh/refresh-messages';
 import { outcomeView } from '@/lib/follow/follow-copy';
 import { packagePath } from '@/lib/packages/package-paths';
 import type { RegistryId } from '@/lib/packages/registries';

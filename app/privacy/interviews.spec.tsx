@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { legalDate } from '@/lib/legal';
 
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown: vi.fn(async () => false) }));
 
 // Whether Interviews is open to everyone: flipped here to draw both cases.

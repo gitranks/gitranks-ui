@@ -39,7 +39,7 @@ vi.mock('next/navigation', () => ({
   },
 }));
 vi.mock('next-auth/react', () => ({ signIn, signOut: vi.fn(), useSession: () => ({ data: null }) }));
-vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
+vi.mock('@/components/layout/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
 vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue/issue-actions', () => ({}));

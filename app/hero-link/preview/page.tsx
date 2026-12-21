@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { HeroPreviewView } from '../components/hero-link-views';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { linkPageMetadata } from '@/lib/link-token/link-page-metadata';
 import { heroPreviewPageState } from '@/lib/link-token/link-pages';

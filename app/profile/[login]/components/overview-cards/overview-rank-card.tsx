@@ -2,12 +2,12 @@ import type { FC, ReactNode } from 'react';
 
 import { GlobalRankTooltip, PersonaTooltip } from '../tooltips';
 import { RANK_NAME } from '@/badge/badge.consts';
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
-import { RankChart } from '@/components/rank-chart/rank-chart';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankChart } from '@/components/rankings/rank-chart/rank-chart';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { tierTextClass } from '@/components/rankings/tier-chip';
+import { TierIcon } from '@/components/rankings/tier-icon';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
-import { tierTextClass } from '@/components/tier-chip/tier-chip';
-import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';
 import { getPersonaType } from '@/lib/profile/get-persona-type';
 import { rankInfo } from '@/lib/profile/profile-summary';

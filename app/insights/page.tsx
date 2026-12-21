@@ -4,9 +4,9 @@ import type { Metadata } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { InsightsLoadMore } from './insights-load-more';
-import { Header } from '@/components/header/header';
 import { InsightPostCard } from '@/components/insight/insight-post-card';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Page } from '@/components/shared/page';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { insightsTag } from '@/lib/cache/tags';
 import { pageMetadata } from '@/lib/seo/page-metadata';

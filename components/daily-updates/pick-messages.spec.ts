@@ -25,7 +25,7 @@ import {
   REFRESH_TOASTS,
   STAR_STEP_REFRESH,
   WELCOME_BACK,
-} from '@/components/refresh-dialogs/refresh-messages';
+} from '@/components/shared/refresh/refresh-messages';
 
 describe('pick messages', () => {
   it('labels the button and its line as the design does', () => {

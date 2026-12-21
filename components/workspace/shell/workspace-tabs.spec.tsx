@@ -25,8 +25,8 @@ vi.mock('next/navigation', () => ({
   redirect: vi.fn(),
 }));
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'unauthenticated' }) }));
-vi.mock('@/components/signin-button/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
-vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
+vi.mock('@/components/layout/signin-button', () => ({ default: () => <span data-avatar-menu /> }));
+vi.mock('@/components/infra/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => ({}));
 vi.mock('@/lib/workspace/shell/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 vi.mock('@/lib/auth/viewer', () => ({}));
@@ -35,7 +35,7 @@ vi.mock('@/lib/workspace/overview.data', () => data);
 vi.mock('@/lib/workspace/gate.data', () => gate);
 
 const { WorkspaceTabsNav } = await import('./workspace-tabs-nav');
-const { revealSideways } = await import('@/components/nav-tabs/reveal-sideways');
+const { revealSideways } = await import('@/components/shared/nav-tabs/reveal-sideways');
 const { WorkspaceTabs } = await import('./workspace-tabs');
 const { HeaderLine } = await import('./header-line');
 const { default: WorkspaceLayout } = await import('@/app/(workspace)/layout');

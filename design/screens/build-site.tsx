@@ -4,9 +4,9 @@ import type { Screen } from '../registry';
 import { HOME_NOW, homeLearnCourses, homeProducts } from '@/app/components/landing/__fixtures__/products-block';
 import { ProductsBlockGrow } from '@/app/components/landing/products-block-grow';
 import type { BuildViewer } from '@/components/build/build-viewer';
-import { GrowList, GrowMenuItem, type GrowSection } from '@/components/header/components/grow-menu-item';
-import type { MenuSection } from '@/components/header/components/main-menu';
-import { Header } from '@/components/header/header';
+import { GrowList, GrowMenuItem, type GrowSection } from '@/components/layout/header/components/grow-menu-item';
+import type { MenuSection } from '@/components/layout/header/components/main-menu';
+import { Header } from '@/components/layout/header/header';
 import { NavigationMenu, NavigationMenuItem, NavigationMenuList } from '@/components/ui/navigation-menu';
 import {
   buildInPart,
@@ -99,8 +99,8 @@ const OpenPanel = ({ section, isNew }: { section: GrowSection | null; isNew: boo
 );
 
 const SOURCES = [
-  'components/header/components/main-menu.tsx',
-  'components/header/components/grow-menu-item.tsx',
+  'components/layout/header/components/main-menu.tsx',
+  'components/layout/header/components/grow-menu-item.tsx',
   'components/build/build-viewer.ts',
   'components/build/home-card-live.ts',
   'app/components/landing/products-block.tsx',

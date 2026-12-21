@@ -1,8 +1,8 @@
 import NextLink from 'next/link';
 import type { FC } from 'react';
 
-import { Pill } from '@/components/pill/pill';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { Pill } from '@/components/shared/pill';
 import { MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { packageRankingPath } from '@/lib/packages/package-paths';
 import { packageRankingFirstOrder, packageRankingPageOf } from '@/lib/packages/package-rankings';

@@ -12,7 +12,7 @@ import {
 } from '@/components/build/test/test-parts';
 import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
 import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { buildBuilt, buildGoldEarned, buildInProgress, buildTestLeft } from '@/lib/build/__fixtures__/builds';
 import { endTestOpen, endTestPassed, failedResult } from '@/lib/build/__fixtures__/test';
 import {

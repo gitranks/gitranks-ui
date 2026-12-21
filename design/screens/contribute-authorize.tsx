@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { AuthorizeScreen, type AuthorizeState } from '@/components/contribute/screens/authorize-view';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import type { ContributeOAuthRequestFieldsFragment } from '@/lib/workspace/graphql/agent.generated';
 
 /**

@@ -27,7 +27,7 @@ import { promotedBadges } from './promotion';
 import { badgeTiles } from './tiles';
 import type { EntityKind } from './types';
 import { UNSUNG_HERO_BADGE } from './unsung-hero-badge';
-import { BadgesCard } from '@/components/badges-card/badges-card';
+import { BadgesCard } from '@/components/badge/badges-card';
 
 // Avatars are never fetched here: every one draws as the grey disk.
 vi.mock('./avatars', () => ({

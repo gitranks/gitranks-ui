@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown: vi.fn() }));
 vi.mock('@/components/workspace/ui/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 
 const { FaqScreen } = await import('./faq');
 const { McpDocsScreen } = await import('./mcp-docs');

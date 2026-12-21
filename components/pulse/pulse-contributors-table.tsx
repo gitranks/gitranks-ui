@@ -13,7 +13,7 @@ import {
   tableStatus,
 } from './pulse-contributors-table.state';
 import { useHydrated } from './use-hydrated';
-import { ButtonGroup, ButtonGroupItem } from '@/components/button-group/button-group';
+import { ButtonGroup, ButtonGroupItem } from '@/components/shared/button-group';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { ContributorsQuery } from '@/lib/repo/pulse.types';

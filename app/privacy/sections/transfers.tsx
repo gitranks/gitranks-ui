@@ -1,5 +1,5 @@
 import { mail } from './mail';
-import { type LegalSection, P } from '@/components/legal/legal-page';
+import { type LegalSection, P } from '@/components/layout/legal-page';
 
 export const TRANSFERS: LegalSection = {
   id: 'transfers',

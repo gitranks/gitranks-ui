@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { LevelScreen } from '@/app/(workspace)/my/agent/components/agent-pages';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { Button } from '@/components/ui/button';
 import { AgentScreen } from '@/components/workspace/agent/agent-screen';
 import {

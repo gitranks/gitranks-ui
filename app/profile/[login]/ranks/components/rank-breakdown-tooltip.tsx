@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 
-import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
+import { AdaptiveTooltip } from '@/components/shared/adaptive-tooltip';
 
 export const RankBreakdownTooltip = () => {
   return (

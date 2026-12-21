@@ -27,7 +27,7 @@ vi.mock('next/link', () => ({
   ),
   useLinkStatus: () => ({ pending: false }),
 }));
-vi.mock('@/components/navigation-progress/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
+vi.mock('@/components/infra/navigation-progress', () => ({ useReportPendingNavigation: () => {} }));
 vi.mock('@/lib/workspace/shell/polling.actions', () => ({ readWorkspaceChanges: vi.fn(), readNeedsYouCount: vi.fn() }));
 const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));

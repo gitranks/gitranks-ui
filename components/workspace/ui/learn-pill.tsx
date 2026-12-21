@@ -1,4 +1,4 @@
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 
 /** "Learn": marks a Learn pull request wherever one shows. */
 export function LearnPill() {

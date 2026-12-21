@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { AgentGithubGroup, SettingsScreen } from '@/app/(workspace)/my/settings/components/settings-view';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { LessonsToRepeatRow, TimeZoneRow } from '@/components/learn/settings/learn-email-rows';
 import { LearnPreferencesGroup } from '@/components/learn/settings/learn-preferences-group';

@@ -7,7 +7,7 @@ import { CHART_HEIGHT, SeriesLegend } from './pulse-chart-parts';
 import { InflowKey, LinesInflowChart, LinesSnapshotChart } from './pulse-lines-charts';
 import { type LinesViewState, usePulseSeries } from './pulse-series-provider';
 import { useHydrated } from './use-hydrated';
-import { ButtonGroup, ButtonGroupItem } from '@/components/button-group/button-group';
+import { ButtonGroup, ButtonGroupItem } from '@/components/shared/button-group';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';

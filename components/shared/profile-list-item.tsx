@@ -1,6 +1,6 @@
 import type { ComponentType, FC, ReactNode } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 
 type ProfileListItemProps = {
   value?: ReactNode;

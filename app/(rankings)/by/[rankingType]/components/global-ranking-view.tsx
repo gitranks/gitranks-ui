@@ -1,13 +1,13 @@
 import type { FC, ReactNode } from 'react';
 
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Pagination } from '@/components/pagination/pagination';
-import { DeveloperRankingHeaderSection } from '@/components/ranking-header-section/ranking-header-section';
-import { RankingStats } from '@/components/ranking-stats/ranking-stats';
-import { buildRankingStats } from '@/components/ranking-stats/ranking-stats.utils';
-import { buildUserRankingItemList } from '@/components/ranking-table/ranking-item-list';
-import { RankingTable } from '@/components/ranking-table/ranking-table';
+import { JsonLd } from '@/components/infra/json-ld';
+import { DeveloperRankingHeaderSection } from '@/components/rankings/ranking-header-section';
+import { RankingStats } from '@/components/rankings/ranking-stats/ranking-stats';
+import { buildRankingStats } from '@/components/rankings/ranking-stats/ranking-stats.utils';
+import { buildUserRankingItemList } from '@/components/rankings/ranking-table/ranking-item-list';
+import { RankingTable } from '@/components/rankings/ranking-table/ranking-table';
+import { Pagination } from '@/components/shared/pagination';
 import type { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import type { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';

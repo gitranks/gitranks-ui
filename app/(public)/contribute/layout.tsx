@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 
 export const metadata: Metadata = {

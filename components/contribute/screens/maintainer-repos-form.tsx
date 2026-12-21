@@ -4,8 +4,8 @@ import { useState, useTransition } from 'react';
 
 import { MaintainerRepoActions } from './maintainer-repo-actions';
 import { MaintainerRepoExtras } from './maintainer-repo-extras';
-import { Pill } from '@/components/pill/pill';
-import { StarCount } from '@/components/star-count/star-count';
+import { Pill } from '@/components/shared/pill';
+import { StarCount } from '@/components/shared/star-count';
 import { Button } from '@/components/ui/button';
 import { PanelTitle } from '@/components/workspace/ui/primitives';
 import { optInMaintainerRepos, optOutMaintainerRepos, signInAsMaintainer } from '@/lib/contribute/maintainers.actions';

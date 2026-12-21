@@ -1,5 +1,5 @@
 import { mail } from './mail';
-import { A, type LegalSection, P } from '@/components/legal/legal-page';
+import { A, type LegalSection, P } from '@/components/layout/legal-page';
 import { OPERATOR_ADDRESS, OPERATOR_NAME } from '@/lib/legal';
 
 export const WHO: LegalSection = {

@@ -10,7 +10,7 @@ const actions = vi.hoisted(() => ({
   readAgentConnected: vi.fn(async () => ({ ok: true, data: false })),
 }));
 vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => actions);
-vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => ({
+vi.mock('@/components/infra/contribute-click-tracker', () => ({
   reportContributeConnect: vi.fn(),
 }));
 vi.mock('@/components/workspace/getting-in/use-onboarded-push', () => ({ useOnboardedPush: () => vi.fn() }));

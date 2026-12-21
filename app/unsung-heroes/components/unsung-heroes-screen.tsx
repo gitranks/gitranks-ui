@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 
-import { Header } from '@/components/header/header';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
+import { Header } from '@/components/layout/header/header';
 import { Button } from '@/components/ui/button';
 import { Figure, HeroThisWeek, PastHeroRow } from '@/components/unsung-hero/hero-parts';
 import {

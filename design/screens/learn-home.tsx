@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { LearnHomeError } from '@/components/learn/home/learn-home-error';
 import { LearnHomeView } from '@/components/learn/home/learn-home-view';

@@ -1,6 +1,6 @@
 import { type ReactNode, Suspense } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { LearnBarLive } from '@/components/learn/bar/learn-bar-live';
 

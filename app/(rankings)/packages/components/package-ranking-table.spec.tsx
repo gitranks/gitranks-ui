@@ -5,7 +5,7 @@ import { dependentsRanking, dependentsStarsRanking, downloadsRanking } from '../
 import { PackageRankingTable } from './package-ranking-table';
 import { PACKAGE_RANKINGS, packageRankingOf } from '@/lib/packages/package-rankings';
 
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children, href }: { children: React.ReactNode; href: string }) => (
     <tr data-href={href}>{children}</tr>
   ),

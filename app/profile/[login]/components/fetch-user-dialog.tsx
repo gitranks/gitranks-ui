@@ -9,8 +9,8 @@ import type { FC } from 'react';
 import type { FetchUserDialogState, ProfileRefresh } from '../hooks/use-profile-refresh';
 import { BadgeCheckStatus } from '@/components/badge/badge-check-status';
 import { useBadgeCheck } from '@/components/badge/use-badge-check';
-import { dealPageOf, keepDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
-import { RefreshDialog, type RefreshDialogAction } from '@/components/refresh-dialogs/refresh-dialog';
+import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
+import { RefreshDialog, type RefreshDialogAction } from '@/components/shared/refresh/refresh-dialog';
 import {
   REFRESH_MESSAGES,
   type RefreshDialogKind,
@@ -18,7 +18,7 @@ import {
   STAR_STEP_REFRESH,
   withLogin,
   withoutBadgeCheck,
-} from '@/components/refresh-dialogs/refresh-messages';
+} from '@/components/shared/refresh/refresh-messages';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { builderHref } from '@/lib/badge/builder-state';
 import { timeLeftUntil } from '@/utils/format-time-left';

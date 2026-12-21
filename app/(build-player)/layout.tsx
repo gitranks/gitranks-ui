@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 
 /**
  * Build's pages read from top to bottom (a step, the two tests): the site header and no bar. Each page draws its own

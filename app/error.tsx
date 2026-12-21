@@ -1,6 +1,6 @@
 'use client';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { SiteError } from '@/components/workspace/shell/try-again';
 
 /**

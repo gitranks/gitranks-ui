@@ -1,8 +1,8 @@
 import { type ReactNode, Suspense } from 'react';
 
-import { Header } from '@/components/header/header';
 import { InterviewsBar } from '@/components/interviews/bar/interviews-bar';
 import { InterviewsBarLive } from '@/components/interviews/bar/interviews-bar-live';
+import { Header } from '@/components/layout/header/header';
 import { VISITOR_INTERVIEWS_BAR } from '@/lib/interviews/interviews-bar';
 
 /**

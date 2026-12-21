@@ -8,7 +8,7 @@ import {
   previousWorldLanguages,
   worldLanguagePage,
   worldLanguages,
-} from '@/components/summary-ranking/__fixtures__/summary-rankings';
+} from '@/components/rankings/summary-ranking/__fixtures__/summary-rankings';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 
 const factsText = (ranking: ReturnType<typeof buildLanguageRanking>) =>

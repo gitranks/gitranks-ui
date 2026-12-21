@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 
 /** The steps are reached from the landings' one button; none is for search engines. */
 export const metadata: Metadata = { robots: { index: false, follow: false } };

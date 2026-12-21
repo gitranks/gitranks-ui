@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { CoursesLive } from '@/components/learn/courses/courses-live';
 import { coursesInterviewsOf } from '@/components/learn/interviews-gate/courses-interviews';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';

@@ -12,8 +12,8 @@ import {
   WHO_BUILDS_IT_MIN_STARS,
 } from '../utils/who-builds-it';
 import { TIER_BG, TierAvatar } from './tier-avatar';
+import { tierLabel } from '@/components/rankings/tier-chip';
 import { ProfileCard } from '@/components/shared/profile-card';
-import { tierLabel } from '@/components/tier-chip/tier-chip';
 import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { PageRepoQuery } from '@/types/generated/operations';

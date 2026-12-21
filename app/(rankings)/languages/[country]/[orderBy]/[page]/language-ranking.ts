@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { StatsPart } from '@/components/ranking-stats/ranking-stats.utils';
+import type { StatsPart } from '@/components/rankings/ranking-stats/ranking-stats.utils';
 import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import {

@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import type { Screen } from '../registry';
 import { MY_PROGRESS_SOURCES, ProgressFrame } from './learn-progress';
 import { SettingsScreen } from '@/app/(workspace)/my/settings/components/settings-view';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { DaysBoxView } from '@/components/learn/my-progress/days-box';
 import {

@@ -10,8 +10,8 @@ import {
 } from '../admin-copy';
 import { ConfirmPress } from './confirm-press';
 import { type PressAction, PressButton } from './press';
-import { Link } from '@/components/link/link';
-import { Pill } from '@/components/pill/pill';
+import { Link } from '@/components/shared/link/link';
+import { Pill } from '@/components/shared/pill';
 import { getRepoPath } from '@/lib/repo/repo-paths';
 import type { HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { cn } from '@/lib/utils';

@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { adminCaller, readAdminBoard } from './admin-api';
 import type { DownloadsMonths } from './admin-copy';
 import { AdminPanel } from './components/admin-panel';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';
 import { isDownloadsMonth } from '@/lib/packages/downloads-month';
 import { apiRegistryOf, REGISTRY_IDS, registryHasDownloads } from '@/lib/packages/registries';

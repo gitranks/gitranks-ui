@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { ActionButton, RefreshMessageBody } from '@/components/refresh-dialogs/refresh-dialog';
-import { fillTime, MAKER, type RefreshMessage } from '@/components/refresh-dialogs/refresh-messages';
+import { ActionButton, RefreshMessageBody } from '@/components/shared/refresh/refresh-dialog';
+import { fillTime, MAKER, type RefreshMessage } from '@/components/shared/refresh/refresh-messages';
 
 /**
  * A Refresh dialog drawn open over its page: a portal renders nothing on the server, so the board draws the dialog's

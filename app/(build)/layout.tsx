@@ -2,7 +2,7 @@ import { type ReactNode, Suspense } from 'react';
 
 import { BuildBar } from '@/components/build/bar/build-bar';
 import { BuildBarLive } from '@/components/build/bar/build-bar-live';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { VISITOR_BUILD_BAR } from '@/lib/build/build-bar';
 
 /**

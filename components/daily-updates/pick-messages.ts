@@ -3,7 +3,7 @@ import {
   REFRESH_MESSAGES,
   REFRESH_TOASTS,
   type RefreshMessage,
-} from '@/components/refresh-dialogs/refresh-messages';
+} from '@/components/shared/refresh/refresh-messages';
 import type { PickKind, PickRef } from '@/lib/daily-updates/daily-updates.types';
 import { anyRegistryPackageText, packageOfKey, REGISTRIES } from '@/lib/packages/registries';
 

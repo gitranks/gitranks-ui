@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+import { takeDealSignIn } from './deal-sign-in';
 import type { ViewerRead } from '@/components/daily-updates/use-daily-updates-viewer';
-import { takeDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
 
 /** Whether the visitor's state is known yet: still read, settled signed out, or settled. */
 type VisitorPhase = 'wait' | 'signed-out' | 'ready';

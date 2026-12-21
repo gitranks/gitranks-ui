@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getPercentageIcon } from '@/lib/profile/get-percentage-icon';

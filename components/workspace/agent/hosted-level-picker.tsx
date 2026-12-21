@@ -11,7 +11,7 @@ import {
   AutopilotHowLink,
   autopilotErrorMessage,
 } from './autopilot';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useSettledPick } from '@/components/workspace/settings/radio-pills';
 import { HEADING } from '@/components/workspace/ui/primitives';

@@ -3,7 +3,7 @@ import type { Screen } from '../registry';
 import { nebulaOrg } from '@/app/org/[login]/__fixtures__/org';
 import { OrgScreen } from '@/app/org/[login]/components/org-screen';
 import { orgBig } from '@/badge/v3/fixtures';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
 
 const badges = withBadgeFacts(orgBig);

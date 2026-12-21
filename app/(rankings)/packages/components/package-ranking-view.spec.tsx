@@ -5,8 +5,8 @@ import { downloadsRanking, packageRankingFacts } from '../__fixtures__/package-r
 import { PackageRankingFrame, PackageRankingScreen, registryTabOrderOf } from './package-ranking-view';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/packages' }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children }: { children: React.ReactNode }) => <tr>{children}</tr>,
 }));
 

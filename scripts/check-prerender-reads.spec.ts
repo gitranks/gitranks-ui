@@ -8,12 +8,12 @@ const problems = (source: string, file = 'lib/x/y.ts') => problemsOf(file, sourc
 describe('the prerender reads guard', () => {
   it('checks source under lib/, components/ and app/, not specs, tests, fixtures or other folders', () => {
     expect(isChecked('lib/workspace/preview-gate.ts')).toBe(true);
-    expect(isChecked('components/share/share-button.tsx')).toBe(true);
+    expect(isChecked('components/shared/share-button.tsx')).toBe(true);
     expect(isChecked('app/(learn)/learn/page.tsx')).toBe(true);
     expect(isChecked('app/llms.txt/route.ts')).toBe(true);
     expect(isChecked('lib/x/thing.mjs')).toBe(true);
     expect(isChecked('lib/workspace/preview-gate.spec.ts')).toBe(false);
-    expect(isChecked('components/share/share-button.spec.tsx')).toBe(false);
+    expect(isChecked('components/shared/share-button.spec.tsx')).toBe(false);
     expect(isChecked('lib/x/y.test.ts')).toBe(false);
     expect(isChecked('lib/workspace/__fixtures__/pull-request.ts')).toBe(false);
     expect(isChecked('components/pulse/pulse.fixtures.ts')).toBe(false);

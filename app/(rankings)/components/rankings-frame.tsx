@@ -1,7 +1,7 @@
 import type { FC, ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
-import { Page } from '@/components/page/page';
+import { Header } from '@/components/layout/header/header';
+import { Page } from '@/components/shared/page';
 
 /**
  * Every ranking's page: the site header, its Rankings entry marked, around the ranking's own title and rows. Each

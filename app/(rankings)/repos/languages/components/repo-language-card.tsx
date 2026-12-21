@@ -2,8 +2,8 @@ import { Package, Star } from 'lucide-react';
 import type { FC } from 'react';
 
 import { LanguageCardStat } from './language-card-stat';
-import { Link } from '@/components/link/link';
-import { RepoLink } from '@/components/repo-link/repo-link';
+import { RepoLink } from '@/components/rankings/repo-link';
+import { Link } from '@/components/shared/link/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getRepoLanguageRankingPath } from '@/lib/repo/repo-paths';
 import type { RepoLanguagesQuery } from '@/types/generated/operations';

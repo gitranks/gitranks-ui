@@ -87,7 +87,7 @@
       "LessonView"
     ]
   },
-  "components/rank-chart/rank-chart.consts.tsx": {
+  "components/rankings/rank-chart/rank-chart.consts.tsx": {
     "exports": [
       "GAP_VALUE"
     ]

@@ -23,8 +23,8 @@ import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/typ
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://gitranks.com';
 });
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
-vi.mock('@/components/ranking-table/clickable-row', () => ({
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children }: { children: React.ReactNode }) => <tr>{children}</tr>,
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/x', useRouter: () => ({ push: vi.fn() }) }));

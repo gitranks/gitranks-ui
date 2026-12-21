@@ -9,7 +9,7 @@ import NotFound from '../not-found';
 import { buildProfileTabSEO } from '../seo';
 import { UserContributionsList } from './components/user-contributions-list';
 import { UserRepositoriesList } from './components/user-repositories-list';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { fetchProfilePageRepositories } from '@/graphql/helpers/fetch-profile-page-repositories';
 import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';

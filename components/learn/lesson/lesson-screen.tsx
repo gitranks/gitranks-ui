@@ -1,7 +1,7 @@
 import { LessonLive } from './lesson-live';
 import type { SharedFixes } from './lesson-real-world';
 import { lessonPartsOf } from './lesson-view';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { LessonInterviewsNote, type ServedCourseInterviews } from '@/components/learn/interviews-gate/course-gate';
 import { lessonMistakeHref } from '@/lib/learn/learn-links';
 import type { LearnLessonPage } from '@/lib/learn/lesson-page.data';

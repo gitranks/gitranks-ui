@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 
 import { ArchivedChip } from './archived-chip';
-import { ClickableRow } from '@/components/ranking-table/clickable-row';
-import { RepoLink } from '@/components/repo-link/repo-link';
-import { StarCount } from '@/components/star-count/star-count';
+import { ClickableRow } from '@/components/rankings/ranking-table/clickable-row';
+import { RepoLink } from '@/components/rankings/repo-link';
+import { StarCount } from '@/components/shared/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getRepoPath } from '@/lib/repo/repo-paths';
 

@@ -6,8 +6,8 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-updates-viewer';
-import { dealPageOf } from '@/components/refresh-dialogs/deal-sign-in';
-import { REFRESH_LABELS, REFRESH_TOASTS, type RefreshDialogKind } from '@/components/refresh-dialogs/refresh-messages';
+import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
+import { REFRESH_LABELS, REFRESH_TOASTS, type RefreshDialogKind } from '@/components/shared/refresh/refresh-messages';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';

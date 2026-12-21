@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { type ReactNode, useSyncExternalStore } from 'react';
 
 import { RunSteps } from './run-steps';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { LiveDot } from '@/components/workspace/ui/primitives';
 
 export { LiveDot };

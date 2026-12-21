@@ -4,7 +4,7 @@ import { Check, Star } from 'lucide-react';
 import Link from 'next/link';
 
 import { ACTIONS_CLASS, BUTTON_CLASS, Meta, QUIET_CLASS, ROW_CLASS, TEXT_CLASS, TITLE_CLASS } from './mine-row-parts';
-import { ShareButton } from '@/components/share/share-button';
+import { ShareButton } from '@/components/shared/share-button';
 import { type MineBuiltRow, mineProjectHref } from '@/lib/build/mine';
 import { cn } from '@/lib/utils';
 

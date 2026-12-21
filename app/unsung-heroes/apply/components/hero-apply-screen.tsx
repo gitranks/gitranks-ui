@@ -4,7 +4,7 @@ import type { ApplyFormStart } from './apply-form';
 import { ApplyPanel } from './apply-panel';
 import { ApplyCard, ApplyContact } from './apply-parts';
 import { ApplySignIn } from './apply-sign-in';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   APPLY_HEADING,

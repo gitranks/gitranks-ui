@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
 import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
 import { formatNumberShort } from '@/utils/format-number-short';
 

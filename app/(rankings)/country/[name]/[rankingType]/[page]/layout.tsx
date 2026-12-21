@@ -5,7 +5,7 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
-import { DeveloperRankingHeaderSection } from '@/components/ranking-header-section/ranking-header-section';
+import { DeveloperRankingHeaderSection } from '@/components/rankings/ranking-header-section';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
 import { isRankingType } from '@/lib/rankings/is-ranking-type';

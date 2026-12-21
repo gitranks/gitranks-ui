@@ -22,7 +22,7 @@ vi.mock('@/graphql/helpers/fetch-package', () => ({
   isPackageSettling: (pkg: { state: string; refreshRunning?: boolean | null }) =>
     pkg.state === 'NOT_READ' || pkg.refreshRunning === true,
 }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 // The badges read their own data, as the images do: a spec of their own draws them.
 vi.mock('./components/package-badge-section', () => ({ PackageBadgeSection: () => null }));
 

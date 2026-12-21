@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react';
 import type { ReactNode } from 'react';
 
-import { Tab } from '@/components/nav-tabs/tabs';
+import { Tab } from '@/components/shared/nav-tabs/tabs';
 import { loginFromPath } from '@/lib/routing/login-from-path';
 
 /**

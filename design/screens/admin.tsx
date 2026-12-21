@@ -1,7 +1,7 @@
 import type { Screen, ScreenState } from '../registry';
 import { boardOf, boardWithApplications, SHORTLIST_WITH_SLOTS } from '@/app/admin/unsung-hero/__fixtures__/board';
 import { AdminBoard, type AdminTab } from '@/app/admin/unsung-hero/components/admin-board';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import type { HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const PATH = '/admin/unsung-hero';

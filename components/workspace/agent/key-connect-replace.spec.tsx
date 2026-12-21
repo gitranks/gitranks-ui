@@ -7,7 +7,7 @@ const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({ connectClaudeKey: vi.fn() }));
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
-vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => ({
+vi.mock('@/components/infra/contribute-click-tracker', () => ({
   reportContributeConnect: vi.fn(),
 }));
 

@@ -7,7 +7,7 @@ import { GithubPanel, SharePanel } from '@/components/build/project/project-shar
 import { ProjectParts } from '@/components/build/project/project-steps';
 import { ProjectView, type ProjectViewProps, WhatNext } from '@/components/build/project/project-view';
 import { BuildShareCard } from '@/components/build/share/build-cards';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { barBuilder, barNone } from '@/lib/build/__fixtures__/builds';
 import { mcpServerCourseFacts } from '@/lib/build/__fixtures__/courses';
 import {

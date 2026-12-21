@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FetchUserButtonForProfilePage } from './fetch-user-button';
-import { DailyUpdatesVisit } from '@/components/daily-updates-visit/daily-updates-visit';
+import { DailyUpdatesVisit } from '@/components/daily-updates/visit/daily-updates-visit';
 import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import type { DailyUpdatesFacts } from '@/lib/daily-updates/daily-updates-view';
 import { DailyUpdateReason } from '@/types/generated/graphql';

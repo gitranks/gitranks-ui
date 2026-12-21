@@ -86,7 +86,7 @@ describe('the workspace import rule', () => {
       'components/course-kit/blocks/visual-block',
       'components/workspace/fix-page/timeline-rail',
       'lib/course-kit/player',
-      'components/header/header',
+      'components/layout/header/header',
       'components/ui/button',
     ]) {
       expect(crosses(approve, shared)).toBe(false);
@@ -228,7 +228,7 @@ describe('the workspace import rule', () => {
   it('keeps Interviews to itself, the shared folders and the site-wide modules', () => {
     expect(crosses('components/interviews/company-logo.tsx', 'lib/interviews/company-logo')).toBe(false);
     expect(crosses('app/(interviews)/layout.tsx', 'components/interviews/bar/interviews-bar')).toBe(false);
-    expect(crosses('app/(interviews)/layout.tsx', 'components/header/header')).toBe(false);
+    expect(crosses('app/(interviews)/layout.tsx', 'components/layout/header/header')).toBe(false);
     expect(crosses('components/interviews/sources/wrong-form.tsx', 'components/ui/button')).toBe(false);
     expect(crosses('components/interviews/x.tsx', 'components/workspace/ui/show-more')).toBe(false);
     expect(crosses('lib/interviews/interviews-gate.ts', 'lib/workspace/paths')).toBe(false);
@@ -256,7 +256,7 @@ describe('the workspace import rule', () => {
       'components/contribute/screens/issues-mode.tsx',
       // Pages and parts no product owns.
       'app/page.tsx',
-      'components/header/components/main-menu.tsx',
+      'components/layout/header/components/main-menu.tsx',
       'lib/routing/site-nav.ts',
     ]) {
       expect(isChecked(page)).toBe(true);

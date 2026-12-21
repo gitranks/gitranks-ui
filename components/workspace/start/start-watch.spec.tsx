@@ -12,7 +12,7 @@ vi.mock('@/lib/workspace/start/start-page.actions', () => actions);
 const settings = vi.hoisted(() => ({ saveContributeSettings: vi.fn() }));
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => settings);
 const tracker = vi.hoisted(() => ({ reportLearnEvent: vi.fn(), reportContributeConnect: vi.fn() }));
-vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => tracker);
+vi.mock('@/components/infra/contribute-click-tracker', () => tracker);
 // Step 1's connect steps, as a button that says the agent has called.
 vi.mock('@/components/workspace/agent/agent-connect', () => ({
   AgentConnect: ({

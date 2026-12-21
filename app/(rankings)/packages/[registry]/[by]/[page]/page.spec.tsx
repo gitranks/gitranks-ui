@@ -19,7 +19,7 @@ vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({
   fetchPackageRankings: vi.fn(),
   fetchPackageRankingFacts: vi.fn(),
 }));
-vi.mock('@/components/header/header', () => ({ Header: () => null }));
+vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 
 type Params = { registry: string; by: string; page: string };
 const params = (overrides: Partial<Params> = {}) =>

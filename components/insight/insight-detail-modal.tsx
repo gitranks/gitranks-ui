@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 
 import { InsightDetailContent } from './insight-detail-content';
-import { AdaptiveModal } from '@/components/adaptive-modal/adaptive-modal';
+import { AdaptiveModal } from '@/components/shared/adaptive-modal';
 import type { InsightQuery } from '@/types/generated/operations';
 
 type InsightDetailModalProps = {

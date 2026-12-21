@@ -7,7 +7,7 @@ import { HelpedSent } from '@/components/contribute/screens/pr-feedback/helped-s
 import { ReportSent } from '@/components/contribute/screens/pr-feedback/report-sent';
 import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
 import { MorePages } from '@/components/contribute/screens/public-pages';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import type { PrReportRead } from '@/lib/contribute/pr-feedback.data';

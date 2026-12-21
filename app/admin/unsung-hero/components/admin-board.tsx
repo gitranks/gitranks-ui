@@ -7,7 +7,7 @@ import { OptOutsTable, PastTable } from './past';
 import type { PressAction } from './press';
 import { ShortlistTable, slotsByRepoOf } from './shortlist';
 import { WeekCards, WeeksTable } from './weeks';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 

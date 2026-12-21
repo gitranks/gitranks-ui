@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PACKAGE_REFRESH_TOASTS } from '../utils/package-refresh-messages';
 import { PackageUpdatesButton } from './package-updates-button';
-import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
+import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
 import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useReducer, useRef, useTransition } from 'react
 import { flushSync } from 'react-dom';
 
 import type { AgentConnectViewProps } from './agent-connect-view';
-import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeConnect } from '@/components/infra/contribute-click-tracker';
 import { useOnboardedPush } from '@/components/workspace/getting-in/use-onboarded-push';
 import {
   AGENT_HINT_MS,

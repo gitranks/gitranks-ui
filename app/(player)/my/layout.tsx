@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { type ReactNode, Suspense } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { MyGate } from '@/components/workspace/shell/my-gate';
 import { OriginHeader } from '@/components/workspace/shell/origin-header';
 

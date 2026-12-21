@@ -19,14 +19,12 @@ import {
 import { PackageRankingFrame, PackageRankingScreen } from '@/app/(rankings)/packages/components/package-ranking-view';
 import { repoRankingPage } from '@/app/(rankings)/repos/__fixtures__/repo-rankings';
 import { RepoRankingTable } from '@/app/(rankings)/repos/components/repo-ranking-table';
-import { Pagination } from '@/components/pagination/pagination';
 import {
   countries,
   globalRankings,
   leadingLanguages,
   rankedCounts,
-} from '@/components/ranking-table/__fixtures__/global-rankings';
-import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
+} from '@/components/rankings/ranking-table/__fixtures__/global-rankings';
 import {
   belgiumLanguagePage,
   belgiumLanguages,
@@ -37,7 +35,9 @@ import {
   previousWorldLanguages,
   worldLanguagePage,
   worldLanguages,
-} from '@/components/summary-ranking/__fixtures__/summary-rankings';
+} from '@/components/rankings/summary-ranking/__fixtures__/summary-rankings';
+import { Pagination } from '@/components/shared/pagination';
+import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { packageRankingPath } from '@/lib/packages/package-paths';
 import type { PackageRankingOrder } from '@/lib/packages/package-rankings';
@@ -78,7 +78,7 @@ const COUNTRY_SOURCES = [
   'app/(rankings)/countries/[orderBy]/[page]/country-ranking.ts',
   'app/(rankings)/countries/[orderBy]/[page]/components/country-ranking-screen.tsx',
   'app/(rankings)/countries/[orderBy]/[page]/components/country-ranking-tools.tsx',
-  'components/summary-ranking/share-bar.tsx',
+  'components/rankings/summary-ranking/share-bar.tsx',
 ];
 
 const LANGUAGE_SOURCES = [
@@ -86,7 +86,7 @@ const LANGUAGE_SOURCES = [
   'app/(rankings)/languages/[country]/[orderBy]/[page]/language-ranking.ts',
   'app/(rankings)/languages/[country]/[orderBy]/[page]/components/language-ranking-screen.tsx',
   'app/(rankings)/languages/[country]/[orderBy]/[page]/components/language-scope-picker.tsx',
-  'components/summary-ranking/share-bar.tsx',
+  'components/rankings/summary-ranking/share-bar.tsx',
 ];
 
 /**
@@ -132,9 +132,9 @@ export const RANKINGS_SCREENS: Screen[] = [
     route: '/by/[rankingType]/[page]',
     sources: [
       'app/(rankings)/by/[rankingType]/components/global-ranking-view.tsx',
-      'components/ranking-table/ranking-table.tsx',
-      'components/ranking-header-section/ranking-header-section.tsx',
-      'components/ranking-stats/ranking-stats.tsx',
+      'components/rankings/ranking-table/ranking-table.tsx',
+      'components/rankings/ranking-header-section.tsx',
+      'components/rankings/ranking-stats/ranking-stats.tsx',
     ],
     states: [
       {

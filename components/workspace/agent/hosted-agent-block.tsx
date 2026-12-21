@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { ComingSoon } from './coming-soon';
 import { ContributeNotices } from './contribute-notices';
-import { Pill } from '@/components/pill/pill';
+import { Pill } from '@/components/shared/pill';
 import { buttonVariants } from '@/components/ui/button';
 import { ReposAskLessNote } from '@/components/workspace/pull-request/repo-rules';
 import { SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';

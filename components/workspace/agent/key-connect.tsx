@@ -8,7 +8,7 @@ import { type FormEvent, type ReactNode, useId, useState, useTransition } from '
 
 import { ConnectResult, STORED_RESULTS } from './connect-result';
 import { ISSUES_PATH, Matching } from './matching';
-import { reportContributeConnect } from '@/components/contribute-click-tracker/contribute-click-tracker';
+import { reportContributeConnect } from '@/components/infra/contribute-click-tracker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';

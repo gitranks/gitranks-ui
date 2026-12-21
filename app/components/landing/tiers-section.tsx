@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 import { LandingSection } from './landing-ui';
-import { TierIcon } from '@/components/tier-icon/tier-icon';
+import { TierIcon } from '@/components/rankings/tier-icon';
 import { TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
 
 // Literal class names so Tailwind generates them.

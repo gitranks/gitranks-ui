@@ -7,8 +7,8 @@ import { FaGithub } from 'react-icons/fa';
 import { isRepoRanked } from '../seo';
 import { PullButton } from './pull-button';
 import { ArchivedChip } from '@/components/dependents/archived-chip';
-import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
-import { RepoTierChip } from '@/components/repo-tier-chip/repo-tier-chip';
+import { RepoTierChip } from '@/components/rankings/repo-tier-chip';
+import { ExternalIconButton } from '@/components/shared/external-icon-button';
 import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {
   ActionRow,
@@ -19,7 +19,7 @@ import {
   LeftColumnContainer,
   PageContainer,
 } from '@/components/shared/profile-page-backbone';
-import { StarCount, StarsNotCountedTag } from '@/components/star-count/star-count';
+import { StarCount, StarsNotCountedTag } from '@/components/shared/star-count';
 import { getRepoOwnerPath } from '@/lib/repo/repo-paths';
 import { avatarPath, repoOwnerAvatarAlt } from '@/lib/routing/avatar-path';
 import { hasStarsNotCounted } from '@/lib/stars-check';

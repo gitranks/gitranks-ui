@@ -58,8 +58,8 @@ vi.mock('@/app/components/landing/use-rank-card', async () => {
   return { useRankCard: () => ({ card: viewerRankCard, state: 'ready' }) };
 });
 // Signed in, the viewer's avatar; signed out, the real button.
-vi.mock('@/components/signin-button/signin-button', async (importOriginal) => {
-  const { default: SigninButton } = await importOriginal<typeof import('@/components/signin-button/signin-button')>();
+vi.mock('@/components/layout/signin-button', async (importOriginal) => {
+  const { default: SigninButton } = await importOriginal<typeof import('@/components/layout/signin-button')>();
   return {
     default: () =>
       (globalThis as DesignGlobals).__designSignedOut ? (
@@ -73,7 +73,7 @@ vi.mock('@/components/signin-button/signin-button', async (importOriginal) => {
 vi.mock('@/lib/graphql/graphql-direct', async () => (await import('./inert')).inert());
 vi.mock('@/lib/graphql/graphql-client', async () => (await import('./inert')).inert());
 vi.mock('@/graphql/helpers/fetch-countries', async () => {
-  const { countries } = await import('@/components/ranking-table/__fixtures__/global-rankings');
+  const { countries } = await import('@/components/rankings/ranking-table/__fixtures__/global-rankings');
   return { fetchCountries: async () => countries };
 });
 vi.mock('@/lib/workspace/settings/key-settings.actions', async () => (await import('./inert')).inert());
@@ -134,7 +134,7 @@ vi.mock('@/lib/workspace/overview.data', async () => (await import('./inert')).i
 vi.mock('@/lib/workspace/pull-request/attempt.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/contribute/contribute.data', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/agent/runs.data', async () => (await import('./inert')).inert());
-vi.mock('@/components/navigation-progress/navigation-progress', () => ({
+vi.mock('@/components/infra/navigation-progress', () => ({
   useReportPendingNavigation: () => {},
   LinkPendingStatus: () => null,
 }));

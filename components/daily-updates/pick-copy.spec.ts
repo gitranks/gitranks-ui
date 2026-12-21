@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fillName, PICK_DIALOGS, PICK_LINES, pickCopyOf } from './pick-messages';
 import { pickedOutcomeOf } from '@/app/repo/[owner]/[name]/utils/pull-messages';
-import { fillTime, REFRESH_MESSAGES } from '@/components/refresh-dialogs/refresh-messages';
+import { fillTime, REFRESH_MESSAGES } from '@/components/shared/refresh/refresh-messages';
 
 /** The lines that name what can be picked, by their place, `{name}` and `{time}` filled as the pages fill them. */
 const words = (kind: 'repo' | 'package') => {

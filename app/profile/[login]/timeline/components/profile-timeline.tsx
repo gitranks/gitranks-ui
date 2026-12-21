@@ -2,8 +2,8 @@ import { compareDesc, format, parseISO } from 'date-fns';
 import { ArrowRight } from 'lucide-react';
 import type { FC } from 'react';
 
+import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/app/profile/[login]/components/timeline';
 import { ProfileSection } from '@/components/shared/profile-card';
-import { Timeline, TimelineDescription, TimelineItem, TimelineTime } from '@/components/timeline/timeline';
 import { describeRemovedRepos } from '@/lib/profile/describe-removed-repos';
 import type {
   ChangeItemType,

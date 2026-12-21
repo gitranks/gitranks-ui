@@ -9,7 +9,7 @@ import { StillRanking } from '@/components/contribute/screens/still-ranking';
 import { FirstIssueStep, type MarkState } from '@/components/contribute/start/first-issue-step';
 import { OwnAgentStep } from '@/components/contribute/start/own-agent-step';
 import { WhoDoesTheWork } from '@/components/contribute/start/who-does-the-work';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { OnboardingNoProfile } from '@/components/learn/setup/setup-no-profile';
 import { OnboardingHow } from '@/components/learn/setup/setup-onboarding';

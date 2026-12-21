@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { UnfollowPanel } from './unfollow-panel';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LinkPageMain } from '@/components/shared/link-page';
 import { Skeleton } from '@/components/ui/skeleton';
 import { linkPageMetadata } from '@/lib/link-token/link-page-metadata';

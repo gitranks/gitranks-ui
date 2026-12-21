@@ -1,13 +1,13 @@
 import type { FC, ReactNode } from 'react';
 
 import { repoTierGoal } from '../utils/repo-tier';
-import { RankChart } from '@/components/rank-chart/rank-chart';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
-import { repoTierLabel } from '@/components/repo-tier-chip/repo-tier-chip';
-import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
+import { RankChart } from '@/components/rankings/rank-chart/rank-chart';
+import { RankDelta } from '@/components/rankings/rank-delta';
+import { repoTierLabel } from '@/components/rankings/repo-tier-chip';
+import { RepoTierIcon } from '@/components/rankings/repo-tier-icon/repo-tier-icon';
+import { tierTextClass } from '@/components/rankings/tier-chip';
 import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card';
-import { StarCount } from '@/components/star-count/star-count';
-import { tierTextClass } from '@/components/tier-chip/tier-chip';
+import { StarCount } from '@/components/shared/star-count';
 import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { getRankingPageOf, getRepoRankingPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';

@@ -193,8 +193,8 @@ export const LEARN_FRAME_SCREENS: Screen[] = [
     sources: [
       'components/learn/bar/learn-bar.tsx',
       'components/learn/bar/learn-bar-live.tsx',
-      'components/nav-tabs/tabs-bar.tsx',
-      'components/nav-tabs/bar-item.tsx',
+      'components/shared/nav-tabs/tabs-bar.tsx',
+      'components/shared/nav-tabs/bar-item.tsx',
       'lib/learn/learn-bar.ts',
       'app/(learn)/layout.tsx',
       'components/learn/setup/setup-parts.tsx',

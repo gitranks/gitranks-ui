@@ -3,9 +3,9 @@ import type { FC, ReactNode } from 'react';
 import { OverviewTab } from './overview-tab';
 import { OwnerTab } from './owner-tab';
 import { SkillsTab } from './skills-tab';
-import { Header } from '@/components/header/header';
-import { Tab } from '@/components/nav-tabs/tabs';
-import { TabsBar } from '@/components/nav-tabs/tabs-bar';
+import { Header } from '@/components/layout/header/header';
+import { Tab } from '@/components/shared/nav-tabs/tabs';
+import { TabsBar } from '@/components/shared/nav-tabs/tabs-bar';
 
 /**
  * A profile's header and tabs around the open tab's content, as its layout draws them. Skills and Privacy are decided in

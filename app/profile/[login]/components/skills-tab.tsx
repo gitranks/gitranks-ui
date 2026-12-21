@@ -4,8 +4,8 @@ import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
-import { Tab } from '@/components/nav-tabs/tabs';
-import { Pill } from '@/components/pill/pill';
+import { Tab } from '@/components/shared/nav-tabs/tabs';
+import { Pill } from '@/components/shared/pill';
 import { loginFromPath } from '@/lib/routing/login-from-path';
 import { SKILLS_SEEN_MINE_PATH, SKILLS_TAB_MINE_PATH, skillsPath } from '@/lib/skills/paths';
 import type { SkillsTabAnswer } from '@/lib/skills/skills.types';

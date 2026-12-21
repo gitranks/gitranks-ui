@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation';
 import type { FC } from 'react';
 
-import { ButtonGroup, LinkGroupItem } from '@/components/button-group/button-group';
+import { ButtonGroup, LinkGroupItem } from '@/components/shared/button-group';
 
 type ProfileRankingSwitcherProps = {
   countryName?: string | null;

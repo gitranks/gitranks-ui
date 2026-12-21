@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';

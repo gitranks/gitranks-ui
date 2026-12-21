@@ -3,9 +3,9 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { TABLET_SCROLL } from '@/components/nav-tabs/tabs-bar';
-import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { RankDelta } from '@/components/rankings/rank-delta';
 import { GithubAvatar } from '@/components/shared/github-avatar';
+import { TABLET_SCROLL } from '@/components/shared/nav-tabs/tabs-bar';
 import { buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';

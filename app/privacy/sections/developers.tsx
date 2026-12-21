@@ -1,4 +1,4 @@
-import { A, B, type LegalSection, List, P } from '@/components/legal/legal-page';
+import { A, B, type LegalSection, List, P } from '@/components/layout/legal-page';
 
 export const DEVELOPERS: LegalSection = {
   id: 'developers',

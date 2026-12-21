@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 
 /**
  * Learn's player pages (the review, the check): the site header with Learn marked, and no bar. Each page draws its own

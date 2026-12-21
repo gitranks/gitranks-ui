@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { RepoOverviewSections } from '../../../components/repo-overview-sections';
 import { buildRepoSEO } from '../../../seo';
 import { UsedByCard } from './used-by-card';
-import { JsonLd } from '@/components/json-ld/json-ld';
+import { JsonLd } from '@/components/infra/json-ld';
 import { LearnEntityCard } from '@/components/learn/entity/learn-entity-card';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';

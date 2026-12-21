@@ -14,8 +14,8 @@ const BUILD_FOLDERS = ['lib/build', 'components/build', 'app/(build)', 'app/(bui
 const THIS_FILE = 'lib/build/build-copy.spec.ts';
 /** Build's words outside its folders: the header's Grow menu and the home page's block with Build's card. */
 const BUILD_FILES = [
-  'components/header/components/grow-menu-item.tsx',
-  'components/header/components/main-menu.tsx',
+  'components/layout/header/components/grow-menu-item.tsx',
+  'components/layout/header/components/main-menu.tsx',
   'app/components/landing/products-block-grow.tsx',
   'app/components/landing/products-block.tsx',
   'app/components/landing/products-block-live.tsx',

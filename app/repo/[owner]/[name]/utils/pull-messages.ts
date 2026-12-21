@@ -8,7 +8,7 @@ import {
   REFRESH_TOASTS,
   type RefreshMessage,
   TOKEN_NOTE,
-} from '@/components/refresh-dialogs/refresh-messages';
+} from '@/components/shared/refresh/refresh-messages';
 import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 import { timeLeftUntil } from '@/utils/format-time-left';
 

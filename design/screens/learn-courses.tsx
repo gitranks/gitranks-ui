@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
 import { MY_PROGRESS_SOURCES, MyProgressPhone } from './learn-progress';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { CourseGoneView } from '@/components/learn/course/course-gone';
 import { CourseView, type CourseViewProps } from '@/components/learn/course/course-view';

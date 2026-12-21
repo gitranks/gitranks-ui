@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 

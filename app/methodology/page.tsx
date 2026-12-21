@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 
 import { MethodologySection as Section } from './components/methodology-section';
 import { RANK_NAME } from '@/badge/badge.consts';
-import { Header } from '@/components/header/header';
-import { Link } from '@/components/link/link';
-import { Page } from '@/components/page/page';
-import { tierTextClass } from '@/components/tier-chip/tier-chip';
-import { TierIcon } from '@/components/tier-icon/tier-icon';
+import { Header } from '@/components/layout/header/header';
+import { tierTextClass } from '@/components/rankings/tier-chip';
+import { TierIcon } from '@/components/rankings/tier-icon';
+import { Link } from '@/components/shared/link/link';
+import { Page } from '@/components/shared/page';
 import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { MIN_PROFILES_THRESHOLD, MIN_VALUE, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { PICKS_MAX, type PickCopy, type PickMessageKind } from './pick-messages';
 import type { DailyUpdatesViewerState } from './use-daily-updates-viewer';
-import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
+import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
 import type {
   DailyUpdatesPickResult,
   DailyUpdatesRemoveResult,

@@ -12,8 +12,8 @@ import {
 } from './pick-messages';
 import { PicksDialog } from './picks-dialog';
 import type { PicksState } from './use-picks';
-import { RefreshDialog } from '@/components/refresh-dialogs/refresh-dialog';
-import { fillTime, STAR_REPO_URL } from '@/components/refresh-dialogs/refresh-messages';
+import { RefreshDialog } from '@/components/shared/refresh/refresh-dialog';
+import { fillTime, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
 import { nextUpdateText } from '@/lib/daily-updates/daily-updates-view';
 import { timeLeftUntil } from '@/utils/format-time-left';
 

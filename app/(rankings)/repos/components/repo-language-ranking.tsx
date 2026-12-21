@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
 
 import { RepoRankingTable } from './repo-ranking-table';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { Pagination } from '@/components/pagination/pagination';
-import { buildRepoRankingItemList } from '@/components/ranking-table/ranking-item-list';
+import { JsonLd } from '@/components/infra/json-ld';
+import { buildRepoRankingItemList } from '@/components/rankings/ranking-table/ranking-item-list';
+import { Pagination } from '@/components/shared/pagination';
 import { fetchRepoRankings } from '@/graphql/helpers/fetch-repo-rankings';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { getRepoLanguageRankingPath } from '@/lib/repo/repo-paths';

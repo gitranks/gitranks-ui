@@ -4,8 +4,8 @@ import { useState, useTransition } from 'react';
 
 import type { FeedbackOpen } from './feedback-dialog';
 import type { SetWrite } from './set-section';
-import { Pill } from '@/components/pill/pill';
-import { StarCount } from '@/components/star-count/star-count';
+import { Pill } from '@/components/shared/pill';
+import { StarCount } from '@/components/shared/star-count';
 import { Button } from '@/components/ui/button';
 import { SubTitle } from '@/components/workspace/ui/primitives';
 import { ignoreContributeRepo, resolveContributeStack } from '@/lib/contribute/actions';

@@ -18,7 +18,7 @@ import { ReposSection } from './repos-section';
 import { SupportStrip } from './support-strip';
 import { TiersSection } from './tiers-section';
 import { UpdatesSection } from './updates-section';
-import { Header } from '@/components/header/header';
+import { Header } from '@/components/layout/header/header';
 import type {
   fetchFeaturedOrg,
   fetchGlobalTiers,

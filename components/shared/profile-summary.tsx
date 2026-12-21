@@ -1,6 +1,6 @@
 import { type FC, Fragment } from 'react';
 
-import { Link } from '@/components/link/link';
+import { Link } from '@/components/shared/link/link';
 import type { SummaryPart } from '@/lib/text/summary-part';
 
 /**

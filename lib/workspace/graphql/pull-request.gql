@@ -1,6 +1,13 @@
 # The pull request's page, Approve and the list of pull requests.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
+fragment IssueLessonFields on LearnIssueLesson {
+  slug
+  title
+  course
+  courseName
+}
+
 fragment PullRequestRoundAskFields on PullRequestRoundAsk {
   id
   kind
@@ -23,10 +30,7 @@ fragment PullRequestPageFields on PullRequestPage {
   number
   url
   lesson {
-    slug
-    title
-    course
-    courseName
+    ...IssueLessonFields
   }
   lessonConfirmed
   stages
@@ -146,10 +150,7 @@ query PullRequestApproval($ref: PullRequestRef!) {
     githubAllowed
     walkthroughPassed
     lessonLater {
-      slug
-      title
-      course
-      courseName
+      ...IssueLessonFields
     }
     change {
       summary
@@ -203,10 +204,7 @@ fragment PullRequestListRowFields on PullRequestListRow {
   agent
   costUsd
   lesson {
-    slug
-    title
-    course
-    courseName
+    ...IssueLessonFields
   }
   pageRemoved
   since

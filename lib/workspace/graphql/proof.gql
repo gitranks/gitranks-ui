@@ -63,44 +63,44 @@ query ContributeAttemptProof($id: ID!) {
   }
 }
 
+# What a press on a proof answers: the session and its new state.
+fragment ProofMoved on ContributeProofSession {
+  id
+  state
+}
+
 mutation ApproveContributeProof($id: ID!, $checked: Boolean!) {
   approveContributeProof(id: $id, checked: $checked) {
-    id
-    state
+    ...ProofMoved
   }
 }
 
 mutation SendBackContributeProof($id: ID!, $note: String!) {
   sendBackContributeProof(id: $id, note: $note) {
-    id
-    state
+    ...ProofMoved
   }
 }
 
 mutation DiscardContributeProof($id: ID!) {
   discardContributeProof(id: $id) {
-    id
-    state
+    ...ProofMoved
   }
 }
 
 mutation TakeBackContributeProof($id: ID!) {
   takeBackContributeProof(id: $id) {
-    id
-    state
+    ...ProofMoved
   }
 }
 
 mutation PostContributeProofReply($id: ID!, $text: String!) {
   postContributeProofReply(id: $id, text: $text) {
-    id
-    state
+    ...ProofMoved
   }
 }
 
 mutation RetryContributeProof($id: ID!) {
   retryContributeProof(id: $id) {
-    id
-    state
+    ...ProofMoved
   }
 }

@@ -3,6 +3,11 @@ query ContributeLedgerOpen {
   contributeLedgerOpen
 }
 
+fragment LedgerLatest on ContributeLedgerLatest {
+  repo
+  at
+}
+
 query ContributeLedger {
   contributeLedger {
     totals {
@@ -15,12 +20,10 @@ query ContributeLedger {
       people
       oldestOpenAt
       latestMerged {
-        repo
-        at
+        ...LedgerLatest
       }
       latestClosed {
-        repo
-        at
+        ...LedgerLatest
       }
     }
     weeks {

@@ -170,7 +170,7 @@ mutation SetResolveHumans($on: Boolean!) {
   }
 }
 
-# What the scheduler counts before it starts an attempt.
+# The person's open and queued attempts, as counted before a new one starts.
 query ContributeScheduleCounts {
   contribute {
     contributor {

@@ -19,7 +19,7 @@ import type {
   HeroScheduleInput,
 } from './admin.types';
 import { auth } from '@/auth';
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
 import { type RequestSource, signedFetch } from '@/lib/signed-fetch';
 import type DocumentNode from '@/types/typed-document-node';
 

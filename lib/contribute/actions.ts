@@ -1,11 +1,11 @@
 'use server';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { ISSUE_STATUS_IDS_MAX, ISSUES_PAGE_SIZE } from '@/lib/contribute/live-issues';
 import { keyedPageOf, nodeIdsOf } from '@/lib/contribute/masked-feed';
 import { ADD_INPUT_MAX, FEEDBACK_MAX } from '@/lib/contribute/set-format';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { accountEmailFor, run } from '@/lib/workspace/action-run';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import {
   AddToContributeSetDocument,
   ContributeIssueStatusDocument,

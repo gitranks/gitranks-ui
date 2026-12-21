@@ -1,5 +1,6 @@
 'use server';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import {
   AnswerLessonQuestionDocument,
@@ -9,7 +10,6 @@ import {
   StartLessonRunDocument,
 } from '@/lib/learn/learn.documents';
 import type { LessonAnswerResult, LessonRun, LessonWarmupAnswer } from '@/lib/learn/learn.types';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import type DocumentNode from '@/types/typed-document-node';
 

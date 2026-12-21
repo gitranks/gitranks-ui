@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { LessonSettingContext, type LessonSettingState } from '@/components/workspace/player/lesson-setting';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   type LessonInPlan,
   type LessonPlace,
@@ -12,7 +13,6 @@ import {
   planQueryOf,
 } from '@/lib/interviews/lesson-in-plan';
 import { interviewLessonMinePath, PLAN_QUERY } from '@/lib/interviews/paths';
-import { hasSessionHint } from '@/lib/session-hint';
 import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 
 /** The plan the address names (`?plan=<company>/<plan>`), read in the browser; null without one, or not of slugs. */

@@ -26,7 +26,7 @@ const { hint, signIn, session } = vi.hoisted(() => ({
     current: { data: { user: { githubLogin: 'octocat' } } as unknown, status: 'authenticated' },
   },
 }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 vi.mock('next-auth/react', () => ({ signIn, useSession: () => session.current }));
 
 const { InterviewsMineLive } = await import('./mine-live');

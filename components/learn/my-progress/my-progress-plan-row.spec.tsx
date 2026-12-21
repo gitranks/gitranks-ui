@@ -19,7 +19,7 @@ vi.mock('@/lib/workspace/masked-issue.actions', () => ({
 }));
 
 const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 
 const { MyProgressLive } = await import('./my-progress-live');

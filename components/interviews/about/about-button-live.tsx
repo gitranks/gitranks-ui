@@ -5,10 +5,10 @@ import { useEffect, useState } from 'react';
 
 import { readInterviewsKey } from '../interviews-read';
 import { INTERVIEWS_MAIN_BUTTON } from '../main-button';
+import { hasSessionHint } from '@/lib/auth/session-hint';
 import { aboutButtonOf } from '@/lib/interviews/about';
 import { INTERVIEWS_BAR_MINE_PATH } from '@/lib/interviews/paths';
 import type { InterviewsBar } from '@/lib/interviews/types';
-import { hasSessionHint } from '@/lib/session-hint';
 
 /**
  * The one button of How it works: "See the companies", turned in place into "Back to your plans" once the person's

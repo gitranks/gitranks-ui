@@ -8,7 +8,7 @@ import { AuthorizeNextStep } from './authorize-next-step';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { IDENTITY_PROVIDER } from '@/lib/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { approveContributeOAuth } from '@/lib/workspace/mcp-oauth.actions';
 import {

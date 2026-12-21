@@ -5,7 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useState } from 'react';
 
 import { reportContributeStep } from '@/components/contribute-click-tracker/contribute-click-tracker';
-import { CONTRIBUTE_PROVIDER } from '@/lib/auth-providers';
+import { CONTRIBUTE_PROVIDER } from '@/lib/auth/auth-providers';
 
 /**
  * Starts GitHub's consent for pull request access, counted as a step (`contribute_github_grant`); GitHub sends the user

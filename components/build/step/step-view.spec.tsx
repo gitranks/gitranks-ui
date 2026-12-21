@@ -22,7 +22,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 const hint = vi.hoisted(() => ({ present: false }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { BuildStepView } = await import('./step-view');
 const { BuildStepLive } = await import('./step-live');

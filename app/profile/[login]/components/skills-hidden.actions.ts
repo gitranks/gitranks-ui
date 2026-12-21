@@ -2,11 +2,11 @@
 
 import { revalidateTag } from 'next/cache';
 
+import { viewerLogin } from '@/lib/auth/viewer';
 import { skillsTag } from '@/lib/cache/tags';
 import { SKILLS_LOGINS_TAG } from '@/lib/skills/paths';
 import { setSkillsHidden } from '@/lib/skills/skills.data';
 import type { SkillsHiddenResult, SkillsMine } from '@/lib/skills/skills.types';
-import { viewerLogin } from '@/lib/workspace/contribute.data';
 
 /**
  * Hides the signed-in person's own Skills page, or shows it to everyone again: always the session's own page, never

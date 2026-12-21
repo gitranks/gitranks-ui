@@ -33,6 +33,7 @@ const reads = vi.hoisted(() => ({
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
 vi.mock('@/lib/workspace/contribute.data', () => reads);
+vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: reads.viewerLogin }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 const jar = vi.hoisted(() => ({ value: undefined as string | undefined }));
 vi.mock('next/headers', () => ({

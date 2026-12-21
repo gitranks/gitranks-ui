@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
-import { accountEmailOf } from '@/lib/account-email';
+import { accountEmailOf } from '@/lib/auth/account-email';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 
 /** The visitor's own state: never kept by a browser or the edge cache. */

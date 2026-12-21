@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import type { AuthRequest } from '@/app/api/profile/[login]/route';
 import { auth } from '@/auth';
+import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { markSkillsSeen } from '@/lib/skills/skills.data';
 import { SKILLS_SEEN_COOKIE, skillsSeenCookieOptions } from '@/lib/skills/skills-seen';
 

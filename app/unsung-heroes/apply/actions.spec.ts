@@ -11,7 +11,7 @@ const { currentSessionToken, signedFetch, graphqlDirect } = vi.hoisted(() => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
-vi.mock('@/lib/workspace/session-token', () => ({ currentSessionToken }));
+vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken }));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 

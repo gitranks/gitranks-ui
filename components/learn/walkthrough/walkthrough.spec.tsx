@@ -19,7 +19,7 @@ const { hint, built, push, refresh, finishWalkthroughAction, shareAnswersAction,
   },
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 vi.mock('@/lib/learn/walkthrough.actions', () => ({ finishWalkthroughAction, shareAnswersAction }));
 vi.mock('@/lib/learn/actions', () => run);
 vi.mock('@/lib/learn/built-pages', () => ({

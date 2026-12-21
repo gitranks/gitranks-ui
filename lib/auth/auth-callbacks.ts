@@ -1,12 +1,12 @@
 import type { NextAuthConfig } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 
-import { githubSignedIn } from './auth/http-adapter';
-import { dropExpiredMaintainerToken, lightSignInSession } from './auth/light-sign-in';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
-import { verifiedEmailOf } from './follow/verified-email';
-import { grantSignInAllowed } from './workspace/grant-adapter';
-import { currentSessionToken } from './workspace/session-token';
+import { githubSignedIn } from './http-adapter';
+import { dropExpiredMaintainerToken, lightSignInSession } from './light-sign-in';
+import { currentSessionToken } from './session-token';
+import { verifiedEmailOf } from '@/lib/follow/verified-email';
+import { grantSignInAllowed } from '@/lib/workspace/grant-adapter';
 
 /** The GitHub tokens a token sign-in's session held, left out: the sign-in store keeps them, the session none. */
 const withoutGithubTokens = (token: JWT): JWT => ({

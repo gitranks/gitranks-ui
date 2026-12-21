@@ -27,7 +27,7 @@ vi.mock('@/lib/learn/issues.actions', () => ({
 const { signIn } = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => ({ signIn }));
 const hint = vi.hoisted(() => ({ present: true }));
-vi.mock('@/lib/session-hint', () => ({ hasSessionHint: () => hint.present }));
+vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { IssuesLive } = await import('./issues-live');
 const { issuesNames, learnFixes, listNone, views } = await import('@/lib/learn/__fixtures__/issues');

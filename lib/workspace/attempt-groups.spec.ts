@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { answerOf } from './__fixtures__/attempt-api';
 import { attempts, detail, followUps, needsYou } from './__fixtures__/contribute-attempts';
-import { nextForProof } from './__fixtures__/needs-you';
 import { groupOf, withGroupsOf } from './attempt-groups';
 import type { ContributeAttemptDetail } from './contribute.types';
 import {
@@ -21,11 +20,9 @@ const read = (document: (typeof DOCUMENTS)[number], failing: string[] = [], atte
   );
 const fieldsOf = (document: (typeof DOCUMENTS)[number]) => Object.keys(read(document).attempt ?? {});
 
-/** The attempt as the page gets it from the three reads, each with its failing fields; `null`: that read is lost. */
-const merged = (attempt: ContributeAttemptDetail, failing: (string[] | null)[] = [[], [], []]) => {
-  const [replies, runs, terms] = DOCUMENTS.map((document, index) =>
-    failing[index] ? read(document, failing[index], attempt).attempt : undefined,
-  );
+/** The attempt as the page gets it from the three reads. */
+const merged = (attempt: ContributeAttemptDetail) => {
+  const [replies, runs, terms] = DOCUMENTS.map((document) => read(document, [], attempt).attempt);
   return withGroupsOf(attempt, replies, runs, terms);
 };
 
@@ -56,22 +53,48 @@ describe('a group that answered in part', () => {
   });
 
   it('takes with it what the page reads as one, and nothing else', () => {
-    const gone = (document: (typeof DOCUMENTS)[number], failing: string) => {
-      const left = new Set(Object.keys(read(document, [failing]).attempt ?? {}));
-      return fieldsOf(document).filter((field) => !left.has(field));
-    };
-    const runs = (failing: string) => gone(ContributeAttemptRunsDocument, failing);
-    const FOLLOW_UPS = ['needsYou', 'followUps', 'followUpOf', 'autosubmitAt', 'autopilot'];
-    expect(runs('needsYou')).toEqual(FOLLOW_UPS);
-    expect(runs('needsYou.signals')).toEqual(FOLLOW_UPS);
-    expect(runs('followUps.history')).toEqual(FOLLOW_UPS);
-    expect(runs('checkStatus')).toEqual(['checkStatus', 'reviewFeedback', 'round']);
-    expect(runs('goNoGo')).toEqual(['retry', 'goNoGo', 'brief']);
-    expect(runs('brief')).toEqual(['goNoGo', 'brief']);
-    expect(runs('checkLimit')).toEqual(['checkLimit']);
-    const terms = (failing: string) => gone(ContributeAttemptTermsDocument, failing);
-    expect(terms('learnGatePassed')).toEqual(['mode', 'learnActiveAt', 'learnGatePassed']);
-    expect(terms('proof')).toEqual(['proof']);
+    const together: Record<string, string[]> = {};
+    for (const document of DOCUMENTS) {
+      const all = fieldsOf(document);
+      for (const field of all) {
+        const { attempt } = read(document, [field]);
+        const gone = all.filter((other) => attempt && !(other in attempt));
+        if (gone.length > 1) together[field] = gone;
+      }
+    }
+    const each = (...fields: string[]) => Object.fromEntries(fields.map((field) => [field, fields]));
+    const sorted = (record: Record<string, string[]>) =>
+      Object.fromEntries(Object.entries(record).map(([field, fields]) => [field, [...fields].sort()]));
+    const { autopilot: _group, ...ask } = each('needsYou', 'followUps', 'followUpOf', 'autosubmitAt', 'autopilot');
+    const maker = each('runner', 'agent', 'changesRequested', 'leaseUntil', 'sendBacksLeft', 'openedBy');
+    const { runner: _runner, sendBacksLeft: _left, ...made } = maker;
+    const { prIssues: _issues, ...rules } = each('conventions', 'prIssues', 'prTitle', 'prBody', 'prFix');
+    const { prFooter: _footer, ...footer } = each('prFooter', 'prCoAuthored');
+    const { mode: _mode, ...lesson } = each('mode', 'learnActiveAt', 'learnGatePassed');
+    expect(sorted(together)).toEqual(
+      sorted({
+        ...ask,
+        ...each('checkStatus', 'reviewFeedback', 'round'),
+        ...each('checkNotes', 'checkVerdicts'),
+        retry: ['retry', 'goNoGo'],
+        goNoGo: ['retry', 'goNoGo', 'brief'],
+        brief: ['goNoGo', 'brief'],
+        ...made,
+        ...each('reviewReason', 'reviewAt'),
+        ...each('reviewReasonSource', 'newcomersLabel'),
+        ...footer,
+        ...rules,
+        ...each('prFooterTimeline', 'timeline'),
+        ...lesson,
+      }),
+    );
+  });
+
+  it('takes the whole field for a failure under it', () => {
+    const { attempt, unread } = read(ContributeAttemptRunsDocument, ['needsYou.signals', 'followUps.history']);
+    expect(unread).toEqual(['needsYou', 'followUps']);
+    expect(attempt).not.toHaveProperty('followUps');
+    expect(attempt).toHaveProperty('checkStatus');
   });
 
   it('is lost with no answer, another attempt’s, or an error that names no field of it', () => {
@@ -80,6 +103,7 @@ describe('a group that answered in part', () => {
     expect(groupOf(answered, 'A_2').attempt).toBeUndefined();
     expect(groupOf(undefined, 'A_1').attempt).toBeUndefined();
     expect(groupOf({ data: {}, errors: [] }, 'A_1').attempt).toBeUndefined();
+    expect(groupOf({ data: null, errors: [] }, 'A_1').attempt).toBeUndefined();
     for (const path of [undefined, [], ['contributeAttempt'], ['other', 'brief']]) {
       expect(groupOf({ ...answered, errors: [{ message: 'x', path }] }, 'A_1').attempt).toBeUndefined();
     }
@@ -116,24 +140,5 @@ describe('the review with its groups', () => {
     const half = withGroupsOf(attempts.review, undefined, { result: ran }, undefined).result;
     expect(half?.tests.map(({ notRun }) => notRun)).toEqual([null, true]);
     expect(half).not.toHaveProperty('prTitle');
-  });
-
-  it('leaves the proof out while it is not known whether a run is under way, or who made the change', () => {
-    const { review } = nextForProof;
-    expect(merged(review).proof?.session?.state).toBe('REVIEW');
-    expect(merged(review, [null, [], []]).proof).toBeDefined();
-    expect(merged(detail(), [[], [], []])).toMatchObject({ followUps: null, proof: null });
-    const { proof: _proof, followUps: _followUps, ...bare } = review;
-    for (const runs of [null, ['followUps'], ['needsYou']]) {
-      const terms = read(ContributeAttemptTermsDocument, [], review).attempt;
-      const known = runs ? read(ContributeAttemptRunsDocument, runs, review).attempt : undefined;
-      expect(withGroupsOf(bare as never, undefined, known, terms)).not.toHaveProperty('proof');
-    }
-    for (const field of ['openedBy', 'learnGatePassed']) {
-      const terms = read(ContributeAttemptTermsDocument, [field], review).attempt;
-      const known = read(ContributeAttemptRunsDocument, [], review).attempt;
-      expect(terms).toHaveProperty('proof');
-      expect(withGroupsOf(bare as never, undefined, known, terms)).not.toHaveProperty('proof');
-    }
   });
 });

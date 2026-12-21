@@ -238,6 +238,7 @@ const first = (patch: Partial<ContributeAttemptDetail>) =>
     replyDrafts: [],
     openedBy: 'SUBMIT',
     runner: 'MANAGED_AGENTS',
+    mode: 'FIX',
     prIssues: [],
     prFix: null,
     conventions: null,

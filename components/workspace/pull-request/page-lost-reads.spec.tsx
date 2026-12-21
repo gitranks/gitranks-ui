@@ -12,6 +12,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/my/pull-requests/acme/widgets/42',
   useSearchParams: () => new URLSearchParams(),
+  redirect: (to: string) => {
+    throw new Error(`NEXT_REDIRECT ${to}`);
+  },
 }));
 vi.mock('@/lib/graphql/graphql-direct', () => api);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: async () => 'octocat' }));
@@ -41,7 +44,7 @@ vi.mock('@/lib/workspace/attempt.data', async (original) => ({
 
 const { PullRequestPageScreen } = await import('./page-screen');
 const { answerOf } = await import('@/lib/workspace/__fixtures__/attempt-api');
-const { decisionAttempts, followUpAttempts, ownAgentAttempt } = await import(
+const { decisionAttempts, followUp, followUpAttempts, followUpOf, followUpRun, ownAgentAttempt } = await import(
   '@/lib/workspace/__fixtures__/contribute-attempts'
 );
 const { nextForProof, nextForRun } = await import('@/lib/workspace/__fixtures__/needs-you');
@@ -80,8 +83,8 @@ const FIRSTS: Record<string, ContributeAttemptDetail> = {
       ],
     },
   },
-  "a broken fix of the user's own agent": { ...nextForProof.fixBroken, runner: 'MCP', mode: 'LEARN' },
-  "a broken fix of the user's own agent, not Learn": { ...nextForProof.fixBroken, runner: 'MCP', mode: 'FIX' },
+  'a broken fix made with Learn': { ...nextForProof.fixBroken, mode: 'LEARN' },
+  "a broken fix of the user's own agent": { ...nextForProof.fixBroken, runner: 'MCP', mode: 'FIX' },
   "a change of the user's own agent": { ...ownAgentAttempt, mode: 'LEARN' },
 };
 const PAGES: PullRequestPage[] = [
@@ -99,22 +102,24 @@ async function draw(
   page: PullRequestPage,
   lost: string[] = [],
   failing: string[] = [],
+  run?: ContributeAttemptDetail,
 ) {
-  const answer = (document: DocumentNode) => {
+  const answer = (document: DocumentNode, { id }: { id: string }) => {
+    const attempt = id === run?.attemptId ? run : first;
     const [operation] = document.definitions;
     const name = 'name' in operation ? operation.name?.value : undefined;
     if (name && lost.includes(name)) throw new Error('GraphQL error! 502: Bad Gateway');
-    return answerOf(document, first, name === 'ContributeAttempt' ? [] : failing);
+    return answerOf(document, attempt, name === 'ContributeAttempt' ? [] : failing);
   };
-  api.graphqlDirectPartial.mockImplementation(async (document) => answer(document));
-  api.graphqlDirect.mockImplementation(async (document) => answer(document).data);
+  api.graphqlDirectPartial.mockImplementation(async (document, variables) => answer(document, variables));
+  api.graphqlDirect.mockImplementation(async (document, variables) => answer(document, variables).data);
   loadIssueAttempt.mockResolvedValue({ attemptId: first.attemptId, repo: 'acme/widgets', number: 42, earlier: [] });
   pageData.loadPullRequestPage.mockResolvedValue(page);
   pageData.loadBlockedWalkthroughs.mockResolvedValue(
     new Map([[first.attemptId, { reason: 'A question is unclear.' }]]),
   );
   const element = await PullRequestPageScreen({
-    params: Promise.resolve({ owner: 'acme', repo: 'widgets', issue: '42' }),
+    params: Promise.resolve({ owner: 'acme', repo: 'widgets', issue: '42', runId: run?.attemptId }),
     searchParams: Promise.resolve({}),
     takeDown: async () => null,
   });
@@ -168,6 +173,18 @@ describe("the pull request's page while a read of its attempt is lost", () => {
         expect(newOf((await draw(first, page, [], [field])).presses, whole.presses)).toEqual([]);
       }
     }
+  });
+
+  it("draws at a run's address, and moves only a run known to be another fix's", async () => {
+    const first = nextForRun;
+    const run = followUp({ followUpOf: { ...followUpOf, attemptId: first.attemptId }, round: followUpRun() });
+    const page = prStages.open;
+    for (const lost of [[], ...LOST]) expect((await draw(first, page, lost, [], run)).text).toContain(page.issueTitle);
+    expect((await draw(first, page, [], ['followUpOf'], run)).text).toContain(page.issueTitle);
+
+    const other = followUp({ followUpOf: { ...followUpOf, attemptId: 'A_OTHER' } });
+    await expect(draw(first, page, [], [], other)).rejects.toThrow('NEXT_REDIRECT');
+    await expect(draw(first, page, [RUNS], [], { ...other, kind: 'FIRST' })).rejects.toThrow('NEXT_REDIRECT');
   });
 
   it('takes the presses that need the lost read off the page', async () => {

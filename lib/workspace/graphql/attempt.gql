@@ -43,7 +43,7 @@ fragment ContributeSubmitErrorFields on ContributeSubmitError {
 }
 
 # A submission, from the approval on. `waitUntil` is set while it waits for the next day's pull requests. The steps'
-# clock (`ContributeSubmitClockFields`) is read in an operation of its own.
+# clock (`ContributeSubmitClockFields`) is read with the attempt's terms.
 fragment ContributeAttemptSubmitFields on ContributeAttemptSubmit {
   step
   waitUntil
@@ -164,7 +164,7 @@ query ContributeAttempt($id: ID!) {
 }
 
 # What the page adds to the review, in three reads beside it, so the page stays when one of them fails. A field that
-# fails alone goes with the fields `attempt-parts.ts` names beside it. One more field here costs every page that opens an
+# fails alone goes with the fields `attempt-groups.ts` names beside it. One more field here costs every page that opens an
 # attempt: none goes in without a look at what these reads cost.
 
 # The replies a run drafted, and how they go to GitHub.

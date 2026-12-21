@@ -29,7 +29,7 @@ const TOGETHER: readonly (readonly GroupField[])[] = [
   ['mode', 'learnActiveAt', 'learnGatePassed'],
 ];
 
-type GroupRead<T> = { data: { contributeAttempt?: T | null }; errors: readonly GraphQLFormattedError[] };
+type GroupRead<T> = { data: { contributeAttempt?: T | null } | null; errors: readonly GraphQLFormattedError[] };
 
 /** What a group answered for the attempt; `attempt` undefined when the group is lost. `unread`: the fields that failed. */
 export type Group<T> = { attempt?: Partial<Omit<T, 'attemptId'>>; unread: string[] };
@@ -43,7 +43,7 @@ const fieldOf = ({ path }: GraphQLFormattedError) =>
  * that does not say which field it is about.
  */
 export function groupOf<T extends { attemptId: string }>(read: GroupRead<T> | undefined, attemptId: string): Group<T> {
-  const answered = read?.data.contributeAttempt;
+  const answered = read?.data?.contributeAttempt;
   const failed = read?.errors.map(fieldOf) ?? [];
   if (answered?.attemptId !== attemptId || failed.includes(undefined)) return { unread: [] };
   const unread = [...new Set(failed.filter((field) => field !== undefined))];
@@ -59,8 +59,7 @@ export function groupOf<T extends { attemptId: string }>(read: GroupRead<T> | un
 
 /**
  * The review with the groups' fields. The submission's clock goes only on the step the review names: the two reads may
- * see two steps. The tests that could not run and the agent's title go on the review's result. The proof's card waits
- * while a run is under way, and offers a run of ours only on a change our agent made: with either not read, no proof.
+ * see two steps. The tests that could not run and the agent's title go on the review's result.
  */
 export function withGroupsOf(
   review: ContributeAttemptDetail,
@@ -71,7 +70,6 @@ export function withGroupsOf(
   const { result: ran, ...run } = runs ?? {};
   const { result: proposed, submit: timed, ...term } = terms ?? {};
   const attempt: ContributeAttemptDetail = { ...review, ...replies, ...run, ...term };
-  if ([run.followUps, term.runner, term.mode].includes(undefined)) delete attempt.proof;
   if (review.submit && timed?.step === review.submit.step) attempt.submit = { ...review.submit, ...timed };
   if (review.result && (ran || proposed)) {
     const notRun = new Map(ran?.tests.map((test) => [test.command, test.notRun]));

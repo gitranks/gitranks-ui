@@ -15,6 +15,7 @@ const { loadAttempt, loadAttempts, loadIssueAttempt, loadRepliesWaiting } = awai
 const { readySince } = await import('./move-cards');
 const { answerOf } = await import('./__fixtures__/attempt-api');
 const { detail, followUps, needsYou, ownAgentAttempt } = await import('./__fixtures__/contribute-attempts');
+const { nextForProof } = await import('./__fixtures__/needs-you');
 const {
   ContributeAttemptDocument,
   ContributeAttemptRepliesDocument,
@@ -120,6 +121,15 @@ describe('loadAttempt', () => {
       expect(read).toHaveProperty(kept);
       expect(warn.mock.calls).toEqual([[`Attempt read lost: ${name}`]]);
     }
+  });
+
+  it('keeps the proof without the runs: the connect page needs its ask alone', async () => {
+    const asked = { ...FIRST, proof: nextForProof.connected.proof };
+    graphqlDirectPartial.mockImplementation(async (document) => {
+      if (document === ContributeAttemptRunsDocument) throw new Error('GraphQL error! 502: Bad Gateway');
+      return answerOf(document, asked);
+    });
+    expect((await loadAttempt('A_1'))?.proof?.ask).toEqual(asked.proof?.ask);
   });
 
   it('is the review alone when the three are lost', async () => {

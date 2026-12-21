@@ -1,5 +1,6 @@
-import { callDailyUpdates, callerOf, json, notSignedIn } from '../api-call';
+import { callDailyUpdates, callerOf } from '../api-call';
 import { auth } from '@/auth';
+import { noStoreJson, signedOut } from '@/lib/api/respond';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
 import type { DailyUpdatesVisitResult } from '@/types/daily-updates.types';
 
@@ -7,9 +8,9 @@ import type { DailyUpdatesVisitResult } from '@/types/daily-updates.types';
 export const POST = auth(async function POST(req: AuthRequest) {
   const viewer = callerOf(req);
   if (!viewer) {
-    return notSignedIn();
+    return signedOut();
   }
 
   const answer = await callDailyUpdates<DailyUpdatesVisitResult>(viewer, '/daily-updates/visit', 'POST');
-  return answer.ok ? json(answer.body) : json({ message: 'The visit was not counted' }, answer.status);
+  return answer.ok ? noStoreJson(answer.body) : noStoreJson({ message: 'The visit was not counted' }, answer.status);
 });

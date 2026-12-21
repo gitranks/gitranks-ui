@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnSign } from '@/lib/learn/learn-sign.data';
 import { loadLearnLessonMine } from '@/lib/learn/lesson-page.data';
 import { MAIN_LANGUAGE_QUERY } from '@/lib/learn/mine-paths';
@@ -17,14 +16,11 @@ import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { slug } = (await params) as { slug: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const [mine, learnOnboarded] = viewer
     ? await Promise.all([loadLearnLessonMine(slug, viewer), loadLearnSign(viewer)])
     : [null, null];
   const askMain = req.nextUrl.searchParams.get(MAIN_LANGUAGE_QUERY) === '1';
   const mainLanguage = viewer && mine && askMain ? await loadLearnMainLanguage(viewer) : null;
-  return NextResponse.json(
-    { mine, mainLanguage, learnOnboarded },
-    { headers: { 'Cache-Control': 'private, no-store' } },
-  );
+  return noStoreJson({ mine, mainLanguage, learnOnboarded });
 });

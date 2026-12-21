@@ -38,6 +38,7 @@ Each list only shrinks: an entry that no longer applies fails until it is remove
 
 | File | Topic |
 | --- | --- |
+| `references/auth.md` | who is signed in (a page, a route handler, the proxy), the answers route handlers share |
 | `references/layers.md` | the layer order, what each top-level folder may import, error and loading boundaries |
 | `references/graphql.md` | GraphQL operations, their generated types, how to convert a domain step by step |
 | `references/splitting.md` | the 500-line limit, how to split a file, move PRs and their checks |

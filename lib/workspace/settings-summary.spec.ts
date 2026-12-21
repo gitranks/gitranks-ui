@@ -11,10 +11,10 @@ import {
   openPrsSummaryOf,
   prSizeSummaryOf,
 } from './settings-summary';
-import { resolve, smallReposSet, stackSet } from '@/lib/contribute/__fixtures__/contribute-sets';
-import { contributor, limits, mcpToken, NOW, settings, views } from '@/lib/contribute/__fixtures__/contribute-views';
 import { stackPendingOf } from '@/lib/contribute/set-format';
 import { keptListOf, listSummaryOf, preferencesSummaryOf, waitingLibrariesOf } from '@/lib/contribute/work-summary';
+import { resolve, smallReposSet, stackSet } from '@/lib/workspace/__fixtures__/contribute-sets';
+import { contributor, limits, mcpToken, NOW, settings, views } from '@/lib/workspace/__fixtures__/contribute-views';
 
 describe('the Settings summary', () => {
   it('says the languages in short, naming three and counting the rest, and no kinds or size', () => {

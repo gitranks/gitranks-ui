@@ -18,8 +18,8 @@ import {
   typedCommitOf,
   UNSET,
 } from './repo-rules';
-import { allLiveFacts } from '@/lib/contribute/__fixtures__/maintainers';
-import { issueRules } from '@/lib/contribute/__fixtures__/repo-rules';
+import { allLiveFacts } from '@/lib/workspace/__fixtures__/maintainers';
+import { issueRules } from '@/lib/workspace/__fixtures__/repo-rules';
 
 const key = (patch: Partial<ContributeConfigKey> & { key: string }): ContributeConfigKey => ({
   kind: 'onOff',

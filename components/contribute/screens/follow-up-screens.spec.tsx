@@ -11,8 +11,8 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/contribute/actions', () => ({}));
 // A marker where the page reads itself again, so the static markup shows it.
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({
   loadAttempt: vi.fn(),
   loadAttempts: vi.fn(),
   loadRepliesWaiting: vi.fn(),
@@ -25,7 +25,7 @@ const {
   AutopilotRecord,
   autopilotErrorMessage,
 } = await import('@/components/workspace/autopilot');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { followUpErrorMessage, handledErrorMessage } = await import('@/lib/workspace/follow-up-format');
 
 import type { ContributeView } from '@/lib/workspace/contribute.types';

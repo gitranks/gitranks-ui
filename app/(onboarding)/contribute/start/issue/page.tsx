@@ -22,7 +22,6 @@ import {
 import { loadFlowProfileLanguages } from '@/lib/contribute/start-flow.data';
 import { startWaysOf, startWaysReadOf } from '@/lib/contribute/start-ways';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import { loadContribute, loadScheduleCounts } from '@/lib/workspace/contribute.data';
 import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isSuspended } from '@/lib/workspace/contribute-state';
 import { flowWayBackOf } from '@/lib/workspace/flow-way-back';
@@ -32,6 +31,7 @@ import { limitReachedOf } from '@/lib/workspace/limit-words';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { loadMaskedListReads } from '@/lib/workspace/masked-issue.data';
 import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
+import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 

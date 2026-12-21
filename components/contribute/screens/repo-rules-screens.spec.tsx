@@ -20,11 +20,8 @@ vi.mock('@/components/workspace/open-on-hash', () => ({
   OpenOnHash: ({ id }: { id: string }) => <i data-open-on-hash={id} />,
 }));
 vi.mock('@/lib/contribute/maintainers.actions', () => ({ setMaintainerConfig: vi.fn() }));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadIssues: vi.fn(),
-  loadAttempt: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
 
 const { ReposAskLessNote, RulesOpen } = await import('@/components/workspace/pull-request/repo-rules');
 const { IssueRepoRules } = await import('@/components/workspace/pull-request/issue-repo-rules');
@@ -33,10 +30,10 @@ const { IssueRow } = await import('@/components/workspace/issue-row');
 const { issueRowOfContribute } = await import('@/lib/workspace/issue-row');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
 
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
-import { allLiveFacts, maintainerFacts, maintainerRepo } from '@/lib/contribute/__fixtures__/maintainers';
-import { issueRules, maintainerConfig, maintainerRules } from '@/lib/contribute/__fixtures__/repo-rules';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import { allLiveFacts, maintainerFacts, maintainerRepo } from '@/lib/workspace/__fixtures__/maintainers';
+import { issueRules, maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
 import { settingsAfterSave } from '@/lib/workspace/repo-rules';
 
 const text = (html: string) =>

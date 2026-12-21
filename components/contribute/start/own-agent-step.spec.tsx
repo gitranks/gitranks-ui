@@ -16,7 +16,7 @@ vi.mock('@/components/contribute-click-tracker/contribute-click-tracker', () => 
 
 const { OwnAgentStep } = await import('./own-agent-step');
 const { AgentConnect } = await import('@/components/workspace/agent/agent-connect');
-const { mcpToken } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { mcpToken } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

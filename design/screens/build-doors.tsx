@@ -21,7 +21,7 @@ import {
   doorsTwo,
 } from '@/lib/build/__fixtures__/doors';
 import type { BuildDoors } from '@/lib/build/types';
-import { email, settingsViews } from '@/lib/contribute/__fixtures__/contribute-views';
+import { email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /*
  * The doors into Build on Learn's and Contribute's pages, for a signed-in person, and Build's row in Settings.

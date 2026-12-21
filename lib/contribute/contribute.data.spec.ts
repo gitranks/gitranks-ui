@@ -7,8 +7,9 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const { viewerLogin } = vi.hoisted(() => ({ viewerLogin: vi.fn(async (): Promise<string | null> => 'octocat') }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
-const { loadContributeTab } = await import('./contribute.data');
+const { loadContributeTab, loadIssues } = await import('./contribute.data');
 const { ContributeTabTotalsDocument } = await import('./contribute-tab.documents');
+const { ContributeIssuesMaskedDocument } = await import('@/lib/workspace/contribute.documents');
 
 const answer = (totals: unknown) => graphqlDirect.mockImplementation(async () => totals);
 
@@ -51,5 +52,36 @@ describe("Contribute home's totals", () => {
   it('reads none merged as a count, not a failure', async () => {
     answer({ contributeContributions: { totals: { merged: 0, reposHelped: 0 } } });
     expect(await loadContributeTab()).toEqual({ merged: 0, reposHelped: 0 });
+  });
+});
+
+describe("loadIssues: the repos' rules with the feed", () => {
+  beforeEach(() => {
+    graphqlDirect.mockReset();
+    viewerLogin.mockResolvedValue('octocat');
+  });
+
+  const PAGE = { items: [], next: null, total: 0, computedAt: null };
+
+  it('reads the feed with each masked form, a row without a node id keyed by its mask id', async () => {
+    const items = [
+      { issueId: 'I_1', masked: null },
+      { issueId: null, masked: { id: 'q7k2m9xa', title: 'Tags show twice' } },
+    ];
+    graphqlDirect.mockResolvedValue({ contributeIssues: { ...PAGE, items } });
+    expect((await loadIssues({}))?.items.map(({ issueId }) => issueId)).toEqual(['I_1', 'mask:q7k2m9xa']);
+    expect(graphqlDirect.mock.calls.map(([document]) => document)).toEqual([ContributeIssuesMaskedDocument]);
+  });
+
+  it('is undefined on an outage, or an API that does not know a field it asks, asked once', async () => {
+    graphqlDirect.mockRejectedValue(new Error('GraphQL error! 502: Bad Gateway'));
+    expect(await loadIssues({})).toBeUndefined();
+    expect(graphqlDirect).toHaveBeenCalledTimes(1);
+    graphqlDirect.mockReset();
+    graphqlDirect.mockRejectedValue(
+      new Error('[{"message":"Cannot query field \\"masked\\" on type \\"ContributeIssue\\"."}]'),
+    );
+    expect(await loadIssues({})).toBeUndefined();
+    expect(graphqlDirect).toHaveBeenCalledTimes(1);
   });
 });

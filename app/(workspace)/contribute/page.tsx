@@ -14,12 +14,14 @@ import {
 } from '@/components/contribute/screens/landing-view';
 import { LANDING_HERO, LANDING_SEARCH_TITLE } from '@/lib/contribute/landing-copy';
 import { pageMetadata } from '@/lib/seo/page-metadata';
-import { loadAttempts, loadContribute, loadProviderInterests } from '@/lib/workspace/contribute.data';
+import { loadAttempts } from '@/lib/workspace/attempt.data';
 import { contributeHomeOf } from '@/lib/workspace/contribute-state';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { connectedLandingOf, hasAnyAttempt } from '@/lib/workspace/getting-in';
 import { issuePageCarriedOf } from '@/lib/workspace/masked-issue';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { AGENTS_DOC_PATH, GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { loadProviderInterests } from '@/lib/workspace/settings.data';
 
 const SEO = pageMetadata({
   title: { absolute: LANDING_SEARCH_TITLE },

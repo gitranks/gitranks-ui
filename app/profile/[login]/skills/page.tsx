@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<'/profile/[login]/s
   return skillsMetadataOf(skills.value, { name: user.name });
 }
 
-/** A failed read is an error, never "no Skills page"; while the site is built it is a "not found" kept for minutes. */
+/** A failed read is an error, never "no Skills page"; while the site is built it is a "not found", which is never served. */
 const failedRead = (login: string) => {
   if (process.env.NEXT_PHASE === 'phase-production-build') {
     cacheLife('minutes');

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { ContributeAttemptDetail } from './contribute.types';
 import { type ActionId, hardStopOf } from './hard-stop';
-import { detail } from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { prNotes } from '@/lib/contribute/__fixtures__/maintainers';
+import { detail } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { prNotes } from '@/lib/workspace/__fixtures__/maintainers';
 
 const ALL: ActionId[] = [
   'start_run',

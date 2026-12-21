@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { activityOf, runOf } from './__fixtures__/agent-runs';
-import { contributor, key, mcpToken, NOW, settings, views } from './__fixtures__/contribute-views';
 import {
   atWordsOf,
   homeAgentReadOf,
@@ -10,6 +8,8 @@ import {
   homeNeedsYouOf,
   ownAgentNameOf,
 } from './home-read';
+import { activityOf, runOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import { contributor, key, mcpToken, NOW, settings, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { prList, prRow } from '@/lib/workspace/__fixtures__/pull-request';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { connectedKeyOf } from '@/lib/workspace/contribute-state';

@@ -23,7 +23,7 @@ vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 const { GET } = (await import('./route')) as unknown as {
   GET: (req: NextRequest, context: Context) => Promise<Response>;
 };
-const { LearnLessonMineDocument } = await import('@/lib/learn/lesson-page.documents');
+const { LearnLessonMineDocument } = await import('@/lib/learn/graphql/lesson-page.generated');
 const { LearnSetupMainLanguageDocument } = await import('@/lib/learn/review.documents');
 const { ContributeSignsDocument } = await import('@/lib/workspace/graphql/setup.generated');
 

@@ -8,7 +8,7 @@ import { useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { type CheckSide, checkVisitorTextOf, type KnownGroup } from '@/lib/learn/check';
-import type { LearnCourse } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { checkPath, coursePath, learnKnownPath } from '@/lib/learn/paths';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
@@ -29,7 +29,7 @@ export function CheckStill({
   onReload,
 }: {
   personal: Personal;
-  course: LearnCourse;
+  course: LearnCourseFieldsFragment;
   mode: CheckMode;
   onReload: () => void;
 }) {

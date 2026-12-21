@@ -1,6 +1,10 @@
 import type { MetadataRoute } from 'next';
 
-import type { LearnCourseCard, LearnLessonFixesListed, LearnLessonListItem } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
+import type {
+  LearnLessonFixesListedFieldsFragment,
+  LearnLessonListItemFieldsFragment,
+} from '@/lib/learn/graphql/course.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import { LEARN_PATH } from '@/lib/learn/learn-path';
 import { LEARN_COURSES_PATH, learnCourseRealWorldPath, learnLessonRealWorldPath } from '@/lib/learn/paths';
@@ -10,7 +14,7 @@ import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 /** Learn's courses and their lessons, as the sitemap lists them. */
 export type LearnSitemapContent = {
   courses: readonly Pick<LearnCourseCard, 'slug' | 'project'>[];
-  lessons: readonly Pick<LearnLessonListItem, 'slug' | 'course' | 'paused' | 'changedAt'>[];
+  lessons: readonly Pick<LearnLessonListItemFieldsFragment, 'slug' | 'course' | 'paused' | 'changedAt'>[];
 };
 
 /** `lastModified` at the latest of some times, as written; nothing for none. */
@@ -27,7 +31,7 @@ function changedAt(times: readonly string[]): { lastModified?: string } {
 function realProjectsEntriesOf(
   courses: LearnSitemapContent['courses'],
   live: LearnSitemapContent['lessons'],
-  listed: readonly LearnLessonFixesListed[] | null,
+  listed: readonly LearnLessonFixesListedFieldsFragment[] | null,
 ): MetadataRoute.Sitemap {
   const lessons = new Set(live.map((lesson) => lesson.slug));
   const fixed = (listed ?? []).filter(
@@ -54,7 +58,7 @@ export function learnSitemapEntries({
   listed = null,
 }: {
   content?: LearnSitemapContent | null;
-  listed?: readonly LearnLessonFixesListed[] | null;
+  listed?: readonly LearnLessonFixesListedFieldsFragment[] | null;
 } = {}): MetadataRoute.Sitemap {
   const ours = content ?? { courses: [], lessons: [] };
   const live = ours.lessons.filter((lesson) => !lesson.paused);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LearnCourseMine } from './course.types';
 import { courseBoxesOf } from './course-boxes';
 import {
   type CourseCompanyOwn,
@@ -10,6 +9,7 @@ import {
   companyPlansButtonOf,
   courseGroupInterviewsOf,
 } from './course-interviews';
+import type { LearnCourseMineFieldsFragment } from './graphql/lesson-page.generated';
 import { interviewSkillsCourse, northwindCourse } from '@/components/learn/interviews-gate/__fixtures__/course';
 import { freshMine } from '@/lib/learn/__fixtures__/course';
 
@@ -22,7 +22,7 @@ const own: CourseCompanyOwn = {
 };
 
 /** A learner of Northwind's course, nothing learned, the first lesson next. */
-const northwindMine: LearnCourseMine = {
+const northwindMine: LearnCourseMineFieldsFragment = {
   ...freshMine,
   slug: northwindCourse.slug,
   next: { slug: 'how-northwind-hires-1', title: 'The steps from the first call to the offer' },

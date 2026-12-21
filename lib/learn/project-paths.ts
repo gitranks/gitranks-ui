@@ -51,7 +51,7 @@ export function learnProjectIssuesPath(project: LearnProject, { fixed = false }:
 }
 
 /** A course as a link names it: its slug, and its project when it is a project course. */
-export type CourseRef = { slug: string; project?: { repo: string | null; org: string | null } | null };
+export type CourseRef = { slug: string; project?: { repo?: string | null; org?: string | null } | null };
 
 /** The project a project course is about, as the paths take it; null for any other course. */
 export function courseProjectOf(course: CourseRef): LearnProject | null {

@@ -9,7 +9,7 @@ import { CheckStill, type Personal } from './check-still';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { keptKnownOf, knownGroupsOfCourse, knownGroupsOfResult, type LearnCheckGroup } from '@/lib/learn/check';
 import { readCheckSide, readKnownSide } from '@/lib/learn/check-live';
-import type { LearnCourse } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 
@@ -19,7 +19,7 @@ import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
  * asks each group's question once with no right or wrong, then the result proposes what they know; nothing is marked
  * until they save it. A course that offers no check, or stops offering it during the run, says so.
  */
-export function CheckLive({ course, mode }: { course: LearnCourse; mode: CheckMode }) {
+export function CheckLive({ course, mode }: { course: LearnCourseFieldsFragment; mode: CheckMode }) {
   useLearnSetupGuess();
   const offered = mode === 'known' || course.checkOffered;
   const [personal, setPersonal] = useState<Personal>({ kind: offered ? 'pending' : 'missing' });

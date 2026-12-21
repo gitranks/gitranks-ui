@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import { CourseHeader } from './course-header';
 import { algorithmsCourse, djangoCourse, goCourse, kubernetesCourse } from '@/lib/learn/__fixtures__/course';
-import type { LearnCourse, LearnCourseNumbers } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 
-function draw(course: LearnCourse, projectIssues: number | null = null) {
+function draw(course: LearnCourseFieldsFragment, projectIssues: number | null = null) {
   const host = document.createElement('div');
   host.innerHTML = renderToStaticMarkup(
     <CourseHeader course={course} language="python" onLanguage={() => {}} projectIssues={projectIssues} />,
@@ -16,7 +16,13 @@ function draw(course: LearnCourse, projectIssues: number | null = null) {
   return host.querySelector('header') as HTMLElement;
 }
 
-const withNumbers = (course: LearnCourse, numbers: LearnCourseNumbers): LearnCourse => ({ ...course, numbers });
+const withNumbers = (
+  course: LearnCourseFieldsFragment,
+  numbers: LearnCourseFieldsFragment['numbers'],
+): LearnCourseFieldsFragment => ({
+  ...course,
+  numbers,
+});
 
 /** A part as it reads: its words, with a space where a part of it ends (as the row's gaps draw one). */
 const wordsOf = (part: Node): string => {
@@ -39,9 +45,9 @@ const orderOf = (head: Element) =>
     return 'about';
   });
 
-const full: LearnCourseNumbers = { learners: 1240, goodShare: 94, issuesFixed: 212 };
-const none: LearnCourseNumbers = { learners: null, goodShare: null, issuesFixed: null };
-const fewer: LearnCourseNumbers = { learners: 9, goodShare: 94, issuesFixed: 4 };
+const full: LearnCourseFieldsFragment['numbers'] = { learners: 1240, goodShare: 94, issuesFixed: 212 };
+const none: LearnCourseFieldsFragment['numbers'] = { learners: null, goodShare: null, issuesFixed: null };
+const fewer: LearnCourseFieldsFragment['numbers'] = { learners: 9, goodShare: 94, issuesFixed: 4 };
 
 describe("a course's head: a topic course", () => {
   it('reads the name, what it is about, then one row: the kind, lessons and groups, learners, fixes, the language', () => {

@@ -1,16 +1,18 @@
+import type { LearnCourseCard } from '@/lib/learn/course';
 import 'server-only';
 
 import { CourseShareCard, LearnShareCard } from './course-cards';
 import { LESSON_CARD_HEADERS } from './lesson-card-response';
-import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
 import { type CourseShareState, courseNotServedResponse, courseUnavailableResponse } from '@/lib/learn/course-share';
 import { courseCardVersionOf, coursesCardFiguresOf, coursesCardVersionOf } from '@/lib/learn/course-share-card';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { LEARN_COURSES_CARD_PATH, learnCourseCardPath } from '@/lib/learn/paths';
 import { courseCardHrefOf } from '@/lib/learn/project-paths';
 import { drawSocialCard } from '@/lib/social-card/social-card';
 
 /** A course's picture drawn as a PNG. */
-export const drawCourseCard = (course: LearnCourse) => drawSocialCard(<CourseShareCard course={course} />);
+export const drawCourseCard = (course: LearnCourseFieldsFragment) =>
+  drawSocialCard(<CourseShareCard course={course} />);
 
 /** The picture of all courses drawn as a PNG. */
 export const drawCoursesCard = (courses: readonly LearnCourseCard[]) =>
@@ -45,7 +47,7 @@ export async function courseCardResponse(
   _slug: string,
   search: string,
   state: () => Promise<CourseShareState>,
-  draw: (course: LearnCourse) => Promise<Uint8Array<ArrayBuffer>> = drawCourseCard,
+  draw: (course: LearnCourseFieldsFragment) => Promise<Uint8Array<ArrayBuffer>> = drawCourseCard,
 ): Promise<Response> {
   let found: CourseShareState;
   try {

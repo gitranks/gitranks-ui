@@ -1,6 +1,7 @@
 import type { InterviewsForCoursesFieldsFragment } from '@/lib/interviews/graphql/public.generated';
-import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 
 /*
  * Interviews on the list of all courses: the public answer for Learn's Courses page turned into what Learn's list
@@ -11,7 +12,7 @@ import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 export const COURSES_INTERVIEWS_MINE_PATH = '/api/me/learn/interviews';
 
 /** A course as the list's card shows it, from the course whole. */
-export const courseCardOf = (course: LearnCourseCard | LearnCourse): LearnCourseCard => ({
+export const courseCardOf = (course: LearnCourseCard | LearnCourseFieldsFragment): LearnCourseCard => ({
   slug: course.slug,
   name: course.name,
   kind: course.kind,

@@ -1,8 +1,8 @@
 import { DEPTH_SQUARE_CLASS } from '@/components/learn/lesson/lesson-strip-end';
 import { LEVEL_WORDS } from '@/lib/learn/course';
 import { type CourseSquare, type CourseSquareKind, SQUARE_WORDS, squareHintOf } from '@/lib/learn/course-squares';
-import type { LearnLessonLevel } from '@/lib/learn/lesson-page';
 import { cn } from '@/lib/utils';
+import type { LearnLessonLevel } from '@/types/generated/graphql';
 
 /*
  * The marks of a course's page: a lesson's square by its state, the legend of the squares, and the card a

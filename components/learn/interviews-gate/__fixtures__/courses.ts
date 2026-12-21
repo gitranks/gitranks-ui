@@ -4,7 +4,7 @@ import type {
   InterviewCompanyRefFieldsFragment,
   InterviewsForCoursesFieldsFragment,
 } from '@/lib/interviews/graphql/public.generated';
-import type { LearnCourseCard } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 
 /*

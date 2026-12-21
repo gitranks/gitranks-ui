@@ -1,6 +1,6 @@
-import type { LearnCourse, LearnCourseMine } from './course.types';
+import type { LearnCourseFieldsFragment } from './graphql/course.generated';
+import type { LearnCourseMineFieldsFragment, LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
-import type { LearnLessonLink } from './lesson-page';
 import { isContentSlug } from './route-parsers';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LearnPicked, LearnQuestion } from '@/lib/course-kit/learn-question';
@@ -15,24 +15,28 @@ import type { LearnPicked, LearnQuestion } from '@/lib/course-kit/learn-question
 export type LearnCheckOutcome = 'RIGHT' | 'WRONG' | 'DONT_KNOW' | 'NOT_ANSWERED';
 
 /** One question of the check: the group it stands for, the question without its key, and whether it is answered. */
-export type LearnCheckQuestion = { group: LearnLessonLink; question: LearnQuestion; answered: boolean };
+export type LearnCheckQuestion = { group: LearnLessonLinkFieldsFragment; question: LearnQuestion; answered: boolean };
 
 /** A lesson on the result: whether the answers propose it as known, and whether it is learned already. */
 export type LearnCheckLesson = { slug: string; title: string; proposed: boolean; learned: boolean };
 
 /** A group on the result: how its question went, and its lessons in order. */
-export type LearnCheckGroup = { group: LearnLessonLink; outcome: LearnCheckOutcome; lessons: LearnCheckLesson[] };
+export type LearnCheckGroup = {
+  group: LearnLessonLinkFieldsFragment;
+  outcome: LearnCheckOutcome;
+  lessons: LearnCheckLesson[];
+};
 
 /** A run of the check: its questions, and once it ended, the result. */
 export type LearnCheck = {
   id: string;
-  course: LearnLessonLink;
+  course: LearnLessonLinkFieldsFragment;
   questions: LearnCheckQuestion[];
   result: LearnCheckGroup[] | null;
 };
 
 /** What saving the marks answered: where the person starts (none when nothing is left) and how many are marked. */
-export type LearnKnownSaved = { start: LearnLessonLink | null; known: number };
+export type LearnKnownSaved = { start: LearnLessonLinkFieldsFragment | null; known: number };
 
 /** A question as the page draws it: with its code highlighted on the server. */
 export type CheckQuestionShown = LearnCheckQuestion & { highlighted: HighlightedCode[] };
@@ -62,8 +66,8 @@ export const knownGroupsOfResult = (result: readonly LearnCheckGroup[]): KnownGr
  * paused lesson is left out: it cannot be started, so it is neither marked nor where anyone starts.
  */
 export function knownGroupsOfCourse(
-  course: Pick<LearnCourse, 'groups'>,
-  mine: Pick<LearnCourseMine, 'lessons'>,
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  mine: Pick<LearnCourseMineFieldsFragment, 'lessons'>,
 ): KnownGroup[] {
   const marks = new Map(mine.lessons.map((lesson) => [lesson.slug, lesson]));
   return course.groups
@@ -88,8 +92,8 @@ export function knownGroupsOfCourse(
  * sent as they are: a save never removes a mark the person could not see, and one that changes nothing changes nothing.
  */
 export function keptKnownOf(
-  course: Pick<LearnCourse, 'groups'>,
-  mine: Pick<LearnCourseMine, 'lessons'>,
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  mine: Pick<LearnCourseMineFieldsFragment, 'lessons'>,
   shown: readonly KnownGroup[],
 ): string[] {
   const marks = new Map(mine.lessons.map((lesson) => [lesson.slug, lesson]));
@@ -176,7 +180,10 @@ export const knownSlugsOf = (groups: readonly KnownGroup[], ticked: ReadonlySet<
   );
 
 /** Where the person starts: the first lesson, in course order, neither learned nor ticked. None when all are. */
-export function startOf(groups: readonly KnownGroup[], ticked: ReadonlySet<string>): LearnLessonLink | null {
+export function startOf(
+  groups: readonly KnownGroup[],
+  ticked: ReadonlySet<string>,
+): LearnLessonLinkFieldsFragment | null {
   for (const group of groups) {
     for (const lesson of group.lessons) {
       if (!lesson.learned && !ticked.has(lesson.slug)) return { slug: lesson.slug, title: lesson.title };
@@ -264,7 +271,7 @@ export function knownTitleOf({ known, total }: { known: number; total: number })
 
 /** The card's line on where the person starts: the lesson's name apart, so the page sets it in bold. */
 export function startWordsOf(
-  start: LearnLessonLink | null,
+  start: LearnLessonLinkFieldsFragment | null,
   { known, learned }: { known: number; learned: number },
 ): { before: string; name: string; after: string } | null {
   if (!start) return null;

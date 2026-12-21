@@ -1,4 +1,5 @@
-import type { LearnCourseCard, LearnCourseMineCard } from '../course.types';
+import type { LearnCourseCard } from '../course';
+import type { LearnCourseMineCardFieldsFragment } from '../graphql/course.generated';
 import { addLearnDays, type LearnDay, type LearnHistory, type LearnMyProgress } from '../my-progress';
 import { type MyFixRow, type MyWalkthroughRow, withDayFixes } from '../my-progress-fixes';
 import { courseCards } from './course';
@@ -16,7 +17,10 @@ const link = (title: string) => ({
   title,
 });
 
-const mineCard = (slug: string, patch: Partial<LearnCourseMineCard>): LearnCourseMineCard => ({
+const mineCard = (
+  slug: string,
+  patch: Partial<LearnCourseMineCardFieldsFragment>,
+): LearnCourseMineCardFieldsFragment => ({
   course: cardOf(slug),
   learned: 0,
   practised: 0,
@@ -29,7 +33,7 @@ const mineCard = (slug: string, patch: Partial<LearnCourseMineCard>): LearnCours
 });
 
 /** My progress's three courses: one under way with the check taken, one language, one finished. */
-export const progressCourses: LearnCourseMineCard[] = [
+export const progressCourses: LearnCourseMineCardFieldsFragment[] = [
   mineCard('algorithms', {
     learned: 23,
     practised: 6,

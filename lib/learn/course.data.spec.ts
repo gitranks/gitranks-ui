@@ -18,8 +18,10 @@ const {
   loadLearnLessonsFixesListed,
   loadLearnLevel,
 } = await import('./course.data');
-const { LearnCourseDocument, LearnCoursesMineDocument, LearnSetupLevelDocument } = await import('./course.documents');
-const { LearnCourseMineDocument } = await import('./lesson-page.documents');
+const { LearnCourseDocument, LearnCoursesMineDocument, LearnSetupLevelDocument } = await import(
+  './graphql/course.generated'
+);
+const { LearnCourseMineDocument } = await import('./graphql/lesson-page.generated');
 const { algorithmsCourse, courseCards, coursesMine, lessonList, progressMine } = await import('./__fixtures__/course');
 
 const apiError = (code: string) => new Error(JSON.stringify([{ message: 'no', extensions: { code } }]));

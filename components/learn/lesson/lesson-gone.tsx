@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { DEPTH_SQUARE_CLASS } from './lesson-strip-end';
 import { Button } from '@/components/ui/button';
+import type { LearnAddressFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import type { LessonGoneState, LessonGoneText } from '@/lib/learn/lesson-gone';
 import { coursePath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,7 @@ export function LessonGoneView({
 }: {
   state: LessonGoneState;
   text: LessonGoneText;
-  course: { slug: string; title: string } | null;
+  course: LearnAddressFieldsFragment['course'];
   learner?: ReactNode;
 }) {
   return (

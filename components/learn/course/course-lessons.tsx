@@ -10,7 +10,6 @@ import { GroupRepo } from './project-course-parts';
 import { GroupAskedAt } from '@/components/learn/interviews-gate/course-gate';
 import { Kbd } from '@/components/shared/kbd';
 import { countWords, LEVEL_WORDS } from '@/lib/learn/course';
-import type { LearnCourseLessonMine } from '@/lib/learn/course.types';
 import {
   type CourseInterviews,
   type CourseInterviewsGroup,
@@ -32,8 +31,12 @@ import {
   SQUARE_WORDS,
   squareLabelOf,
 } from '@/lib/learn/course-squares';
+import type {
+  LearnCourseGroupFieldsFragment,
+  LearnGroupLessonFieldsFragment,
+} from '@/lib/learn/graphql/course.generated';
+import type { LearnCourseLessonMineFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
-import type { LearnCourseGroup, LearnGroupLesson } from '@/lib/learn/lesson-page';
 import { cn } from '@/lib/utils';
 
 /*
@@ -189,7 +192,7 @@ function LessonRow({
   learner,
   query,
 }: {
-  lesson: LearnGroupLesson;
+  lesson: LearnGroupLessonFieldsFragment;
   place: number;
   square: CourseSquare;
   learner: boolean;
@@ -258,8 +261,8 @@ export function CourseList({
   interviews = null,
 }: {
   found: CourseSearchGroup[];
-  squareOf: (lesson: LearnGroupLesson) => CourseSquare;
-  mine: Map<string, LearnCourseLessonMine>;
+  squareOf: (lesson: LearnGroupLessonFieldsFragment) => CourseSquare;
+  mine: Map<string, LearnCourseLessonMineFieldsFragment>;
   learner: boolean;
   query: string;
   filter: CourseFilter;
@@ -355,10 +358,10 @@ export function CourseSquares({
   openCard = null,
   interviews = null,
 }: {
-  groups: LearnCourseGroup[];
-  squareOf: (lesson: LearnGroupLesson) => CourseSquare;
-  mine: Map<string, LearnCourseLessonMine>;
-  visible: (lesson: LearnGroupLesson) => boolean;
+  groups: LearnCourseGroupFieldsFragment[];
+  squareOf: (lesson: LearnGroupLessonFieldsFragment) => CourseSquare;
+  mine: Map<string, LearnCourseLessonMineFieldsFragment>;
+  visible: (lesson: LearnGroupLessonFieldsFragment) => boolean;
   /** A square whose card shows open, as a board draws it. */
   openCard?: string | null;
   /** What Interviews shows on the course: "Asked at" on each group whose topic candidates report, as the list does. */

@@ -32,7 +32,7 @@ const {
   fetchTopRepos,
 } = await import('./landing-data');
 const { ContributeOpenDocument } = await import('@/lib/workspace/graphql/setup.generated');
-const { LearnCoursesDocument } = await import('@/lib/learn/course.documents');
+const { LearnCoursesDocument } = await import('@/lib/learn/graphql/course.generated');
 
 describe('fetchTopRepos', () => {
   beforeEach(() => {

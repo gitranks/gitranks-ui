@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 
-import type { LearnCourse } from '@/lib/learn/course.types';
 import {
   type CardFigure,
   COURSES_CARD_ADDRESS,
@@ -10,6 +9,7 @@ import {
   courseCardTitleSize,
   LEARN_CARD_HEADLINE,
 } from '@/lib/learn/course-share-card';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { CARD_COLORS, Figure, Frame } from '@/lib/social-card/card-parts';
 
 /*
@@ -50,7 +50,7 @@ function Foot({ figures, address }: Readonly<{ figures: readonly CardFigure[]; a
 export function CourseShareCard({
   course,
 }: Readonly<{
-  course: Pick<LearnCourse, 'slug' | 'name' | 'kind' | 'languages' | 'lessons' | 'numbers' | 'project'>;
+  course: Pick<LearnCourseFieldsFragment, 'slug' | 'name' | 'kind' | 'languages' | 'lessons' | 'numbers' | 'project'>;
 }>): ReactElement {
   return (
     <Frame eyebrow="Course" brand="start">

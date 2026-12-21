@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 
 import { countWords } from './course';
-import type { LearnCourseMineCard } from './course.types';
-import type { LearnLessonLink } from './lesson-page';
+import type { LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
+import type { LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
 import { LEARN_PROGRESS_PATH } from './paths';
 import { API_DEFAULT_TIME_ZONE } from '@/lib/workspace/email-settings';
@@ -23,9 +23,9 @@ export type LearnDay = {
   lessons: number;
   reviews: number;
   /** The lessons learned that day that a page still shows; `lessons` counts the others too. */
-  learned: LearnLessonLink[];
+  learned: LearnLessonLinkFieldsFragment[];
   /** The lessons repeated in a review that day that a page still shows. */
-  repeated: LearnLessonLink[];
+  repeated: LearnLessonLinkFieldsFragment[];
 } & Partial<LearnDayFixes>;
 
 /** My progress as the API answers it. `learned` counts every depth; `known`, the lessons marked and not learned. */
@@ -38,7 +38,7 @@ export type LearnMyProgress = {
   days: LearnDay[];
   /** Every day with something done, ever. */
   activeDays: number;
-  courses: LearnCourseMineCard[];
+  courses: LearnCourseMineCardFieldsFragment[];
 };
 
 /** A page of History: twenty days at most, newest first, and whether earlier ones wait. */
@@ -342,9 +342,9 @@ export function daysLineWords(line: DaysLine): { before: string; after: string }
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** "3 courses started, 1 of them finished"; "1 course started"; none without a course. */
-export function coursesLineOf(courses: readonly Pick<LearnCourseMineCard, 'finishedAt'>[]) {
+export function coursesLineOf(courses: readonly Pick<LearnCourseMineCardFieldsFragment, 'finishedAt'>[]) {
   if (!courses.length) return null;
-  const finished = courses.filter((course) => course.finishedAt !== null).length;
+  const finished = courses.filter((course) => course.finishedAt != null).length;
   return { started: courses.length, finished: finished > 0 ? finished : null };
 }
 
@@ -367,7 +367,14 @@ export const historyBeforeOf = (day: string | null) => (day ? addLearnDays(day, 
  * fix of the person's that was merged; or a walkthrough passed.
  */
 export type HistoryEntry =
-  | { kind: 'review' | 'lessons'; key: string; label: string; count: number; words: string; links: LearnLessonLink[] }
+  | {
+      kind: 'review' | 'lessons';
+      key: string;
+      label: string;
+      count: number;
+      words: string;
+      links: LearnLessonLinkFieldsFragment[];
+    }
   | { kind: 'fix'; key: string; label: string; fix: LearnDayFix }
   | { kind: 'walkthrough'; key: string; label: string; walkthrough: LearnDayWalkthrough };
 

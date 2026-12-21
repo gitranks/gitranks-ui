@@ -5,7 +5,8 @@ import { LessonFooter, type LessonFooterLinks, LessonNeighbours } from './lesson
 import { type LessonCalls, type LessonDrawn, LessonPlayer, type LessonViewer } from './lesson-player';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
-import { type LearnGroupLesson, type LearnLesson, lessonPlaceOf, lessonPlayerKeyOf } from '@/lib/learn/lesson-page';
+import type { LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import { type LearnLesson, lessonPlaceOf, lessonPlayerKeyOf } from '@/lib/learn/lesson-page';
 import type { LessonReal } from '@/lib/learn/real-issues';
 
 export type { HighlightedExample } from './lesson-article';
@@ -20,7 +21,7 @@ export type LessonViewProps = {
   /** The question's own code, highlighted, when it shows code. */
   questionCodes?: readonly HighlightedCode[];
   /** The lessons of the lesson's group, in order. */
-  group: readonly LearnGroupLesson[];
+  group: readonly LearnGroupLessonFieldsFragment[];
   /** The signed-in person's side; null for a visitor. */
   viewer: LessonViewer | null;
   mainLanguage?: string | null;

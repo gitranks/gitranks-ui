@@ -42,8 +42,10 @@ describe('/api/daily-refresh', () => {
     ['with a session that carries an error', { ...SESSION, error: 'RefreshTokenError' }],
   ])('answers 401 and calls nothing %s', async (_, session) => {
     current.session = session;
-    expect((await get()).status).toBe(401);
-    expect((await start({ login: 'octocat' })).status).toBe(401);
+    for (const response of [await get(), await start({ login: 'octocat' })]) {
+      expect(response.status).toBe(401);
+      expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+    }
     expect(signedFetch).not.toHaveBeenCalled();
     expect(revalidateTag).not.toHaveBeenCalled();
   });

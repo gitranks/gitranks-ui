@@ -1,21 +1,18 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { PROFILE_ISSUES_MAX } from '@/lib/contribute/profile-issues';
 import { type OwnProfileBlockAnswer, profilePickOf } from '@/lib/contribute/profile-picks';
 import { OwnProfilePicksMaskedDocument } from '@/lib/contribute/profile-picks.data';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { isProfileOwner } from '@/utils/profile-owner';
 
-const NO_STORE = { 'Cache-Control': 'private, no-store' };
-
 /**
  * What the signed-in owner's own profile shows them (`?login=`): the top of their own list once they are a
  * contributor, else their picks. `none` for anyone else, without asking the API, and on any failure.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const login = req.nextUrl.searchParams.get('login');
   let answer: OwnProfileBlockAnswer = { kind: 'none' };
 
@@ -35,5 +32,5 @@ export const GET = auth(async function GET(req: AuthRequest) {
     }
   }
 
-  return NextResponse.json(answer, { headers: NO_STORE });
+  return noStoreJson(answer);
 });

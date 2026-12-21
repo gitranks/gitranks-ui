@@ -1,7 +1,7 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadInterviewsBar } from '@/lib/interviews/interviews-bar.data';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 
 /**
  * Interviews' bar for the signed-in person, read in the browser after the page is up: `{ bar }`, null signed out
@@ -9,6 +9,6 @@ import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/int
  * changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   return interviewsReadResponse('bar', viewer ? await loadInterviewsBar(viewer) : null);
 });

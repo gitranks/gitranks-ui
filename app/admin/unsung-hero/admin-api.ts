@@ -4,6 +4,7 @@ import { print } from 'graphql';
 
 import { auth } from '@/auth';
 import { accountEmailOf } from '@/lib/auth/account-email';
+import { viewerOf } from '@/lib/auth/route-viewer';
 import { type RequestSource, signedFetch } from '@/lib/signed-fetch';
 import {
   UnsungHeroAdminDocument,
@@ -48,7 +49,7 @@ export function adminFailureOf(errors: GraphqlError[]): AdminFailure {
 /** The signed-in viewer, as the session holds them; empty when nobody is signed in or the session broke. */
 export async function adminCaller(): Promise<AdminCaller> {
   const session = await auth();
-  const githubLogin = session?.user?.githubLogin && !session.error ? session.user.githubLogin : undefined;
+  const githubLogin = viewerOf({ auth: session });
   if (!githubLogin) return {};
   const accountEmail = accountEmailOf(session?.user?.email);
   return accountEmail ? { githubLogin, accountEmail } : { githubLogin };

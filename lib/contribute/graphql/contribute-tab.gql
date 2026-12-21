@@ -1,0 +1,9 @@
+# Contribute home's "Merged" box: the totals of every pull request sent through GitRanks.
+query ContributeTabTotals {
+  contributeContributions(first: 1) {
+    totals {
+      merged
+      reposHelped
+    }
+  }
+}

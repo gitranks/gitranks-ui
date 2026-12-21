@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { signedOut } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import { isGithubLogin } from '@/utils/profile-refresh';
@@ -22,7 +23,7 @@ const passOn = async (response: Response) => {
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   const { login } = await params;
@@ -40,7 +41,7 @@ export const GET = auth(async function GET(req: AuthRequest, { params }) {
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
   const githubLogin = viewerOf(req);
   if (!githubLogin) {
-    return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
+    return signedOut();
   }
 
   const { login } = await params;

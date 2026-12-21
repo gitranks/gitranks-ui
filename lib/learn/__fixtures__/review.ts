@@ -1,4 +1,4 @@
-import type { LearnLessonLink } from '../lesson-page';
+import type { LearnLessonLinkFieldsFragment } from '../graphql/lesson-page.generated';
 import type { LearnReviewAnswered, ReviewDone, ReviewItemShown, ReviewNext, ReviewSide } from '../review';
 import { hasDuplicateCodes, reviewQuestion, reviewQuestionKeyed } from './player';
 
@@ -7,18 +7,21 @@ import { hasDuplicateCodes, reviewQuestion, reviewQuestionKeyed } from './player
  * as the design catalogue draws it, and where the person goes next.
  */
 
-export const algorithms: LearnLessonLink = { slug: 'algorithms', title: 'Algorithms and data structures' };
-const sql: LearnLessonLink = { slug: 'sql', title: 'SQL' };
+export const algorithms: LearnLessonLinkFieldsFragment = {
+  slug: 'algorithms',
+  title: 'Algorithms and data structures',
+};
+const sql: LearnLessonLinkFieldsFragment = { slug: 'sql', title: 'SQL' };
 
-const hashSets: LearnLessonLink = { slug: 'hash-sets', title: 'Hash sets: is it there?' };
-const twoPointers: LearnLessonLink = { slug: 'two-pointers', title: 'Two pointers' };
-const bigO: LearnLessonLink = { slug: 'big-o-of-two-loops', title: 'Big-O of two loops' };
-const joins: LearnLessonLink = { slug: 'inner-joins', title: 'Inner joins' };
-const stacks: LearnLessonLink = { slug: 'stacks', title: 'Stacks' };
-const indexes: LearnLessonLink = { slug: 'indexes', title: 'Indexes' };
+const hashSets: LearnLessonLinkFieldsFragment = { slug: 'hash-sets', title: 'Hash sets: is it there?' };
+const twoPointers: LearnLessonLinkFieldsFragment = { slug: 'two-pointers', title: 'Two pointers' };
+const bigO: LearnLessonLinkFieldsFragment = { slug: 'big-o-of-two-loops', title: 'Big-O of two loops' };
+const joins: LearnLessonLinkFieldsFragment = { slug: 'inner-joins', title: 'Inner joins' };
+const stacks: LearnLessonLinkFieldsFragment = { slug: 'stacks', title: 'Stacks' };
+const indexes: LearnLessonLinkFieldsFragment = { slug: 'indexes', title: 'Indexes' };
 
 /** One item of today's set, as the route answers it: the question without its key, the code highlighted. */
-export const reviewItem = (id: string, course: LearnLessonLink = algorithms): ReviewItemShown => ({
+export const reviewItem = (id: string, course: LearnLessonLinkFieldsFragment = algorithms): ReviewItemShown => ({
   id,
   course,
   question: { ...reviewQuestion, id: `${reviewQuestion.id}-${id}` },

@@ -1,4 +1,4 @@
-import type { LearnCourseCard } from './course.types';
+import type { LearnCourseCard } from './course';
 
 /*
  * The line that names Learn's live courses, on Learn's landing and on the home page's Learn card. Pure, with no

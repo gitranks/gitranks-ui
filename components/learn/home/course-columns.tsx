@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { CourseStats } from '@/components/learn/courses/course-card';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
-import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course.types';
+import type { CourseSection, CourseSectionKind, LearnCourseCard } from '@/lib/learn/course';
 import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
 import { moreCoursesWordsOf } from '@/lib/learn/home';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';

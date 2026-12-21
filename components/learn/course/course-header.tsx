@@ -13,14 +13,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/course-kit/learn-question';
+import type { CountPart } from '@/lib/learn/course';
 import { COURSE_KIND_LABELS, courseLessonsFactOf, learnersOf } from '@/lib/learn/course';
-import type { CountPart, LearnCourse, LearnCourseMine } from '@/lib/learn/course.types';
 import {
   type CourseInterviews,
   companyCourseLessonsFactOf,
   companyCourseNoticeOf,
 } from '@/lib/learn/course-interviews';
 import { courseProgressLineOf } from '@/lib/learn/course-squares';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LearnCourseMineFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { checkPath, LEARN_COURSES_PATH, learnKnownPath } from '@/lib/learn/paths';
 import { courseFixesCountOf, courseFixesPathOf } from '@/lib/learn/real-issues';
 
@@ -82,7 +84,7 @@ function LanguagePicker({
  * its own. A project course has none here: its line names its project. A company's course has no code, so no language.
  */
 function examplesLanguageOf(
-  course: LearnCourse,
+  course: LearnCourseFieldsFragment,
   language: string | null,
   onLanguage: (language: string) => void,
 ): ReactNode {
@@ -110,7 +112,13 @@ function examplesLanguageOf(
  * as known, or the offer to mark some). Nothing while they have none. It stands with the lessons' filters, which a
  * learner's side brings too, so the head above never changes when the side arrives.
  */
-export function CourseProgressLine({ course, mine }: { course: LearnCourse; mine: LearnCourseMine | null }) {
+export function CourseProgressLine({
+  course,
+  mine,
+}: {
+  course: LearnCourseFieldsFragment;
+  mine: LearnCourseMineFieldsFragment | null;
+}) {
   const progress = mine ? courseProgressLineOf(mine, course) : null;
   if (!mine || !progress) return null;
   return (
@@ -145,7 +153,7 @@ export function CourseHeader({
   interviews = null,
   Door,
 }: {
-  course: LearnCourse;
+  course: LearnCourseFieldsFragment;
   language: string | null;
   onLanguage: (language: string) => void;
   /** A project course's open issues to fix: its line of facts links them, while there are some. */

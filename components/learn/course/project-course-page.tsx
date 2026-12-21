@@ -1,3 +1,4 @@
+import type { LearnCourseCard } from '@/lib/learn/course';
 import 'server-only';
 
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import type { ComponentType } from 'react';
 
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { loadLearnProjectCourse, loadLearnProjectOpenIssues } from '@/lib/learn/course.data';
-import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { type LearnProjectRoute, projectOfRoute } from '@/lib/learn/project-paths';
 import { LEARN_MISSING_METADATA, learnCourseJsonLd, learnCourseMetadata } from '@/lib/learn/seo/course';
 
@@ -26,7 +27,7 @@ export async function projectCourseMetadata(route: LearnProjectRoute | null): Pr
 
 /** How the route draws a project's course in the browser: a course's page, with what the route puts in it. */
 type DrawnCourse = ComponentType<{
-  course: LearnCourse;
+  course: LearnCourseFieldsFragment;
   others: readonly LearnCourseCard[];
   projectIssues: number | null;
 }>;

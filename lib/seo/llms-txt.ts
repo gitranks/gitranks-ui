@@ -2,7 +2,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
 import { agentSetupLineOf } from '@/lib/contribute/mcp-docs';
 import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { interviewsLlmsLinesOf } from '@/lib/interviews/llms-lines';
-import type { LearnCourseCard } from '@/lib/learn/course.types';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import { isProjectCourse, PROJECT_SECTION } from '@/lib/learn/courses-sections';
 import { LEARN_MAINTAINERS_PATH, LEARN_PATH } from '@/lib/learn/learn-path';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH } from '@/lib/learn/paths';

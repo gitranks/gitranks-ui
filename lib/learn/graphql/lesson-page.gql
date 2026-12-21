@@ -1,72 +1,113 @@
 # A lesson's page: the lesson and its course's groups as everyone reads them, what its address answers, and the
 # signed-in person's side of the lesson and of its course; their answer and their rating.
 
+# A link to a lesson, a course or a group.
 fragment LearnLessonLinkFields on LearnLessonLink {
   slug
   title
 }
 
+# Where a quote of a project's code comes from: the repository (`owner/name`), the file at a full commit, its first and
+# last line there, and the day it was quoted (`YYYY-MM-DD`).
+fragment LearnCodeSourceFields on LearnCodeSource {
+  repo
+  path
+  commit
+  firstLine
+  lastLine
+  at
+}
+
+# One example of a lesson. A project course's example may quote the project's own code instead: then `source` says where
+# from, and its one code is the quoted lines.
+fragment LearnExampleFields on LearnExample {
+  name
+  codes {
+    language
+    code
+  }
+  source {
+    ...LearnCodeSourceFields
+  }
+}
+
+# A lesson, whole, key included. `body`: Markdown, where a line of its own `[[example: name]]` or `[[visual: name]]`
+# places one. `examples`: by name (`main` is the lesson's own), in each language of its course. `visuals`: the visuals
+# the body can place, by name. `question`: the lesson's own, with its key (the page grades it). `say`: the answer to give
+# in an interview. `deeper`: a prompt for the person's own agent. `fact`: "Did you know?", with its own short title, the
+# text, where it comes from and a link to it. `fixesMerged`: the merged fixes in real projects that used it, counted each
+# night, null under 3.
+fragment LearnLessonFields on LearnLesson {
+  slug
+  title
+  level
+  body
+  course {
+    ...LearnLessonLinkFields
+  }
+  group {
+    ...LearnLessonLinkFields
+  }
+  examples {
+    ...LearnExampleFields
+  }
+  visuals
+  question {
+    id
+    type
+    prompt
+    example
+    visual
+    content
+    codes {
+      language
+      code
+    }
+  }
+  say
+  fact {
+    title
+    text
+    source
+    url
+  }
+  deeper
+  buildsOn {
+    ...LearnLessonLinkFields
+  }
+  previous {
+    ...LearnLessonLinkFields
+  }
+  next {
+    ...LearnLessonLinkFields
+  }
+  changedAt
+  publishedAt
+  fixesMerged
+}
+
 # A lesson, whole, key included: the same for everyone. Null when it is not live, or not one of ours.
 query LearnLesson($slug: String!) {
   learnLesson(slug: $slug) {
+    ...LearnLessonFields
+  }
+}
+
+# A course's groups and their lessons, in order, without what only the course's own page says of a group; and a project
+# course's name.
+fragment LearnCourseOutlineFields on LearnCourse {
+  slug
+  groups {
     slug
-    title
-    level
-    body
-    course {
-      ...LearnLessonLinkFields
+    name
+    lessons {
+      ...LearnGroupLessonFields
     }
-    group {
-      ...LearnLessonLinkFields
-    }
-    examples {
-      name
-      codes {
-        language
-        code
-      }
-      source {
-        repo
-        path
-        commit
-        firstLine
-        lastLine
-        at
-      }
-    }
-    visuals
-    question {
-      id
-      type
-      prompt
-      example
-      visual
-      content
-      codes {
-        language
-        code
-      }
-    }
-    say
-    fact {
-      title
-      text
-      source
-      url
-    }
-    deeper
-    buildsOn {
-      ...LearnLessonLinkFields
-    }
-    previous {
-      ...LearnLessonLinkFields
-    }
-    next {
-      ...LearnLessonLinkFields
-    }
-    changedAt
-    publishedAt
-    fixesMerged
+  }
+  project {
+    name
+    repo
+    org
   }
 }
 
@@ -74,39 +115,37 @@ query LearnLesson($slug: String!) {
 # a quote of its code names.
 query LearnCourseGroups($slug: String!) {
   learnCourse(slug: $slug) {
-    slug
-    groups {
-      slug
-      name
-      lessons {
-        slug
-        title
-        level
-        paused
-      }
-    }
-    project {
-      name
-      repo
-      org
-    }
+    ...LearnCourseOutlineFields
   }
+}
+
+# An address's state, with the title and the course it had, for the page that says it is paused or removed. `movedTo`:
+# where a moved one is. `path`: the page's own address when it is not the one asked for (a project course asked for by
+# its slug). `project`: the page is a project course's or one of its lessons'. A missing one is a draft, or was never
+# there.
+fragment LearnAddressFields on LearnAddress {
+  state
+  movedTo
+  title
+  course {
+    ...LearnLessonLinkFields
+  }
+  path
+  project
 }
 
 # What a lesson's or a course's address answers.
 query LearnAddress($kind: String!, $slug: String!) {
   learnAddress(kind: $kind, slug: $slug) {
-    state
-    movedTo
-    title
-    course {
-      ...LearnLessonLinkFields
-    }
-    path
-    project
+    ...LearnAddressFields
   }
 }
 
+# The person's side of a lesson: how deep, when it is next asked, their answer and their rating. `depth`: not yet, learned
+# in the lesson, practised in a review, or mastered. `known`: marked as known without answering, never counted or shown
+# as learned. `picked`: the right answer they gave, as it was sent. `language`: the language of the code it was given in,
+# when the page knows it: it is graded in that language (the page's language otherwise). `feedbackGood`: "Good", "Not
+# good", or not rated.
 fragment LearnLessonMineFields on LearnLessonMine {
   depth
   known
@@ -126,33 +165,45 @@ query LearnLessonMine($slug: String!) {
   }
 }
 
+# A lesson of the learner's side of a course: its depth, for the squares.
+fragment LearnCourseLessonMineFields on LearnCourseLessonMine {
+  slug
+  depth
+  known
+  due
+}
+
+# The learner's side of a course. `started`: the person's own course, one they started in Learn; a lesson learned inside
+# an interview plan does not start it, so a course touched only through a plan is not their own though it has lessons
+# learned. `learned` counts every depth; `known`, the lessons marked and not learned.
+fragment LearnCourseMineFields on LearnCourseMine {
+  slug
+  started
+  learned
+  practised
+  mastered
+  known
+  due
+  lessons {
+    ...LearnCourseLessonMineFields
+  }
+  next {
+    ...LearnLessonLinkFields
+  }
+  check {
+    state
+    left
+  }
+  finishedAt
+  feedbackGood
+}
+
 # The signed-in person's side of a course, whole: their figures, each lesson's depth, their next lesson, their check
 # and their rating. A lesson's page reads its lessons' depths; a course's page all of it. Null when Learn is not open
 # to them.
 query LearnCourseMine($slug: String!) {
   learnCourseMine(slug: $slug) {
-    slug
-    started
-    learned
-    practised
-    mastered
-    known
-    due
-    lessons {
-      slug
-      depth
-      known
-      due
-    }
-    next {
-      ...LearnLessonLinkFields
-    }
-    check {
-      state
-      left
-    }
-    finishedAt
-    feedbackGood
+    ...LearnCourseMineFields
   }
 }
 

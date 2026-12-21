@@ -1,5 +1,5 @@
 import type { CheckSide, LearnCheckGroup, LearnCheckOutcome } from '../check';
-import type { LearnCourseMine } from '../course.types';
+import type { LearnCourseMineFieldsFragment } from '../graphql/lesson-page.generated';
 import { algorithmsCourse } from './course';
 import { hasDuplicateCodes } from './player';
 import { checkQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
@@ -66,7 +66,7 @@ export const checkEnded = (result: LearnCheckGroup[] = checkResult): CheckSide =
  * "What you know" later: Big-O and arrays marked as known, and in "Hash maps and sets" three lessons learned since,
  * the other six marked.
  */
-export const knownSinceMine: Pick<LearnCourseMine, 'lessons'> = {
+export const knownSinceMine: Pick<LearnCourseMineFieldsFragment, 'lessons'> = {
   lessons: algorithmsCourse.groups.slice(0, 3).flatMap((group, at) =>
     group.lessons.map((lesson, index) => {
       const learned = at === 2 && index < 3;

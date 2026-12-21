@@ -10,13 +10,13 @@ import {
   courseBarOf,
   courseCardStandingOf,
 } from '@/lib/learn/course';
-import type { LearnCourseMineCard } from '@/lib/learn/course.types';
+import type { LearnCourseMineCardFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
 import { coursesLineOf, finishedWordsOf } from '@/lib/learn/my-progress';
 import { coursePath, learnReviewPath } from '@/lib/learn/paths';
 
 /** "3 courses started, 1 of them finished". */
-export function CoursesLine({ courses }: { courses: readonly LearnCourseMineCard[] }) {
+export function CoursesLine({ courses }: { courses: readonly LearnCourseMineCardFieldsFragment[] }) {
   const line = coursesLineOf(courses);
   if (!line) return null;
   return (
@@ -32,7 +32,7 @@ export function CoursesLine({ courses }: { courses: readonly LearnCourseMineCard
 }
 
 /** A started course: its kind and how far, its name, its bar and depths, what is due, then its next lesson or "Finished". */
-export function MyCourseCard({ mine, today }: { mine: LearnCourseMineCard; today: string }) {
+export function MyCourseCard({ mine, today }: { mine: LearnCourseMineCardFieldsFragment; today: string }) {
   const { course } = mine;
   // No "0 of 86 learned": a course with lessons marked as known only says so in its legend.
   const standing = mine.learned > 0 ? courseCardStandingOf(mine, course.lessons) : null;
@@ -116,7 +116,13 @@ export function MyCourseCard({ mine, today }: { mine: LearnCourseMineCard; today
 }
 
 /** The view Courses: a card for each course started, in the order they were started. */
-export function CoursesList({ courses, today }: { courses: readonly LearnCourseMineCard[]; today: string }) {
+export function CoursesList({
+  courses,
+  today,
+}: {
+  courses: readonly LearnCourseMineCardFieldsFragment[];
+  today: string;
+}) {
   if (!courses.length) return null;
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3" data-my-courses="">

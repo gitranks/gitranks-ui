@@ -10,8 +10,8 @@ import type { LearnAnswer } from '@/components/course-kit/question/use-learn-ans
 import { reviewPlace } from '@/components/learn/player/places';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { coursePath } from '@/lib/learn/paths';
 import {
   type LearnReviewAnswered,
@@ -34,7 +34,7 @@ import { cn } from '@/lib/utils';
  */
 
 /** The strip's way back: Learn, the course when the review was opened from one, the review. */
-export const reviewCrumbsOf = (course: LearnLessonLink | null): PlayerCrumb[] => [
+export const reviewCrumbsOf = (course: LearnLessonLinkFieldsFragment | null): PlayerCrumb[] => [
   { label: 'Learn', href: LEARN_HOME_PATH },
   ...(course ? [{ label: course.title, href: coursePath(course.slug) }] : []),
   { label: 'Review' },
@@ -46,7 +46,7 @@ export function ReviewFrame({
   end,
   children,
 }: {
-  course: LearnLessonLink | null;
+  course: LearnLessonLinkFieldsFragment | null;
   end?: ReactNode;
   children: ReactNode;
 }) {

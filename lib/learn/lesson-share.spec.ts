@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { regexLesson, setLesson } from './__fixtures__/lesson-page';
-import type { LearnAddress } from './address.types';
+import type { LearnAddressFieldsFragment } from './graphql/lesson-page.generated';
 import { lessonNotServedResponse, lessonShareStateOf, lessonUnavailableResponse } from './lesson-share';
 import {
   factCardTextOf,
@@ -18,7 +18,10 @@ import {
   lessonCardVersionOf,
 } from './lesson-share-card';
 
-const reads = (lesson: typeof setLesson | null, address: Pick<LearnAddress, 'state' | 'movedTo'> | null) => ({
+const reads = (
+  lesson: typeof setLesson | null,
+  address: Pick<LearnAddressFieldsFragment, 'state' | 'movedTo'> | null,
+) => ({
   lesson: vi.fn(async () => lesson),
   address: vi.fn(async () => address),
 });
@@ -31,7 +34,7 @@ describe("a lesson's state, for its copy and its pictures", () => {
   });
 
   it("otherwise follows its address, as the page's gate does", async () => {
-    const cases: [Pick<LearnAddress, 'state' | 'movedTo'> | null, unknown][] = [
+    const cases: [Pick<LearnAddressFieldsFragment, 'state' | 'movedTo'> | null, unknown][] = [
       [{ state: 'PAUSED', movedTo: null }, { kind: 'paused' }],
       [{ state: 'REMOVED', movedTo: null }, { kind: 'removed' }],
       [

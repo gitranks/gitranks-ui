@@ -10,6 +10,8 @@ import { LessonSettingContext } from '@/components/course-kit/player/lesson-sett
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LearnCourseLessonMineFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import {
   ANSWER_KEPT_NOTE,
   dropKeptAnswer,
@@ -21,8 +23,6 @@ import { learnLessonPath } from '@/lib/learn/learn-links';
 import { learnSignFrom } from '@/lib/learn/learn-sign';
 import {
   isLastOfGroup,
-  type LearnDepth,
-  type LearnGroupLesson,
   type LearnLesson,
   type LearnLessonMine,
   lessonPlaceOf,
@@ -30,13 +30,13 @@ import {
   mineOutsideSettingOf,
 } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction, sendLearnFeedbackAction } from '@/lib/learn/lesson-page.actions';
-import type { LearnCourseLessonMine } from '@/lib/learn/lesson-page.documents';
 import { learnCourseMinePath, learnLessonRealMinePath, learnLessonSidePath } from '@/lib/learn/mine-paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { fixesOf, type LessonRealMine, lessonRealOf, realRowsOf } from '@/lib/learn/real-issues';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /** A JSON answer of one of the person's routes; null on any failure. */
 async function readJson<T>(path: string): Promise<T | null> {
@@ -66,7 +66,9 @@ export async function readLessonViewer(lesson: { slug: string; course: { slug: s
     readJson<{ mine?: LearnLessonMine | null; mainLanguage?: unknown; learnOnboarded?: unknown }>(
       learnLessonSidePath(lesson.slug),
     ),
-    readJson<{ course?: { lessons?: LearnCourseLessonMine[] } | null }>(learnCourseMinePath(lesson.course.slug)),
+    readJson<{ course?: { lessons?: LearnCourseLessonMineFieldsFragment[] } | null }>(
+      learnCourseMinePath(lesson.course.slug),
+    ),
   ]);
   const main = lessonAnswer?.mainLanguage;
   const mainLanguage = typeof main === 'string' && main ? main : null;
@@ -159,7 +161,7 @@ export function LessonLive({
   fixes = null,
 }: {
   lesson: LearnLesson;
-  group: readonly LearnGroupLesson[];
+  group: readonly LearnGroupLessonFieldsFragment[];
   questionCodes?: readonly HighlightedCode[];
   mainLanguage?: string | null;
   article: ReactNode;

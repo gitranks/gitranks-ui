@@ -23,11 +23,19 @@ import {
   reviewReply,
   reviewSideEmpty,
 } from '@/lib/learn/__fixtures__/review';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import type { LearnReviewChange } from '@/lib/learn/review';
 
 /** The review's page under its strip, at a point of its run (no squares before the set is read). */
-function Review({ course, run, children }: { course: LearnLessonLink | null; run?: PlayerRun; children: ReactNode }) {
+function Review({
+  course,
+  run,
+  children,
+}: {
+  course: LearnLessonLinkFieldsFragment | null;
+  run?: PlayerRun;
+  children: ReactNode;
+}) {
   return (
     <ReviewFrame
       course={course}
@@ -61,7 +69,7 @@ const ANSWERED: {
   change: LearnReviewChange;
   forgot: boolean;
   last: boolean;
-  course: LearnLessonLink | null;
+  course: LearnLessonLinkFieldsFragment | null;
 }[] = [
   {
     title: 'Right: Practised now, the lesson named above the card',

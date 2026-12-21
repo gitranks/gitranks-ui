@@ -1,4 +1,4 @@
-import type { LearnAddress } from './address.types';
+import type { LearnAddressFieldsFragment } from './graphql/lesson-page.generated';
 import type { LearnLessonMine } from './lesson-page';
 
 /*
@@ -13,13 +13,13 @@ export type LessonGoneState = 'PAUSED' | 'REMOVED';
 export type LessonGoneText = { eyebrow: string; title: string; lead: string };
 
 /** The state of an address the page is drawn for; null for any other (the page is then not there). */
-export const lessonGoneStateOf = (address: Pick<LearnAddress, 'state'> | null): LessonGoneState | null =>
+export const lessonGoneStateOf = (address: Pick<LearnAddressFieldsFragment, 'state'> | null): LessonGoneState | null =>
   address?.state === 'PAUSED' || address?.state === 'REMOVED' ? address.state : null;
 
 /** The page's words. With no title or no course known, the sentence names what it knows and nothing else. */
 export function lessonGoneTextOf(
   state: LessonGoneState,
-  { title, course }: Pick<LearnAddress, 'title' | 'course'>,
+  { title, course }: Pick<LearnAddressFieldsFragment, 'title' | 'course'>,
 ): LessonGoneText {
   const named = title ? `“${title}”` : null;
   const eyebrow = 'GitRanks Learn · A lesson';

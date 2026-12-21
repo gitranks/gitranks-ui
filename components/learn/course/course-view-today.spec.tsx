@@ -16,7 +16,7 @@ import {
   otherCourses,
   progressMine,
 } from '@/lib/learn/__fixtures__/course';
-import type { LearnCourse } from '@/lib/learn/course.types';
+import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 
 /*
  * A course's page without Interviews' part, as a visitor and a learner get it while Interviews is closed: the stored
@@ -27,7 +27,7 @@ import type { LearnCourse } from '@/lib/learn/course.types';
 const calls = { onSignIn: () => {}, onRate: async () => true };
 
 /** Interview skills whole: no languages, no check, two groups. */
-const interviewSkillsCourse: LearnCourse = {
+const interviewSkillsCourse: LearnCourseFieldsFragment = {
   ...interviewSkillsCard,
   about: 'How to think aloud, ask before you code and test by hand, in any interview.',
   groups: algorithmsCourse.groups.slice(0, 2),

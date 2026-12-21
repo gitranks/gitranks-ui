@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 
-import type { LearnCourseProject } from './course.types';
+import type { LearnCourseProjectFieldsFragment } from './graphql/course.generated';
+import type { LearnCodeSourceFieldsFragment } from './graphql/lesson-page.generated';
 import { issuesCountTextOf } from './issues-chips';
-import type { LearnCodeSource } from './lesson-page';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
@@ -13,7 +13,7 @@ import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
  */
 
 /** A course's project as the API sends it; null when it is not one (a topic or a language course has none). */
-export function learnCourseProjectOf(value: unknown): LearnCourseProject | null {
+export function learnCourseProjectOf(value: unknown): LearnCourseProjectFieldsFragment | null {
   const raw = recordOrNull(value);
   const name = nonBlankText(raw?.name);
   const repo = nonBlankText(raw?.repo);
@@ -46,15 +46,15 @@ export function projectDayWordsOf(day: string): string | null {
 }
 
 /** "Python": the project's main language, as the line of facts and the list of courses name it; null for none. */
-export const projectLanguageOf = (project: Pick<LearnCourseProject, 'language'>): string | null =>
+export const projectLanguageOf = (project: Pick<LearnCourseProjectFieldsFragment, 'language'>): string | null =>
   project.language ? languageNameOf(project.language) : null;
 
 /** "django/django on GitHub", "kubernetes on GitHub": the first link of the line of facts. */
-export const projectGithubLabelOf = (project: Pick<LearnCourseProject, 'repo' | 'org'>) =>
+export const projectGithubLabelOf = (project: Pick<LearnCourseProjectFieldsFragment, 'repo' | 'org'>) =>
   `${project.repo ?? project.org} on GitHub`;
 
 /** The project's page on GitRanks: its repository's page or its organisation's. */
-export function projectGitranksPathOf(project: Pick<LearnCourseProject, 'repo' | 'org'>): Route {
+export function projectGitranksPathOf(project: Pick<LearnCourseProjectFieldsFragment, 'repo' | 'org'>): Route {
   if (project.repo) {
     const [owner = '', name = ''] = project.repo.split('/');
     return `/repo/${encodeURIComponent(owner)}/${encodeURIComponent(name)}` as Route;
@@ -63,7 +63,8 @@ export function projectGitranksPathOf(project: Pick<LearnCourseProject, 'repo' |
 }
 
 /** "Django on GitRanks": the second link of the line of facts, shown only when GitRanks has a page for the project. */
-export const projectGitranksLabelOf = (project: Pick<LearnCourseProject, 'name'>) => `${project.name} on GitRanks`;
+export const projectGitranksLabelOf = (project: Pick<LearnCourseProjectFieldsFragment, 'name'>) =>
+  `${project.name} on GitRanks`;
 
 /** "9 open issues to fix", "1 open issue to fix", "1,000+ open issues to fix"; null for none (no zero is shown). */
 export function projectOpenIssuesWordsOf(count: number | null | undefined): string | null {
@@ -76,7 +77,7 @@ export function projectOpenIssuesWordsOf(count: number | null | undefined): stri
  * Who wrote the course: "Written by GitRanks from the project's docs and code. Not an official Django course. Last
  * checked against the code on 12 Nov 2026." The last sentence is left out without a day.
  */
-export function projectAuthorLineOf(project: Pick<LearnCourseProject, 'name' | 'checkedAt'>): string {
+export function projectAuthorLineOf(project: Pick<LearnCourseProjectFieldsFragment, 'name' | 'checkedAt'>): string {
   const checked = projectDayWordsOf(project.checkedAt);
   return [
     'Written by GitRanks from the project’s docs and code.',
@@ -95,14 +96,16 @@ const listOf = (names: readonly string[]) =>
  * Which repositories an organisation's course covers: "It covers the repository ui." or "It covers 3 repositories:
  * ui, core and docs."; null for a repository's course, and for none named.
  */
-export function projectCoversLineOf(project: Pick<LearnCourseProject, 'org' | 'repo' | 'covers'>): string | null {
+export function projectCoversLineOf(
+  project: Pick<LearnCourseProjectFieldsFragment, 'org' | 'repo' | 'covers'>,
+): string | null {
   if (project.repo || !project.covers.length) return null;
   if (project.covers.length === 1) return `It covers the repository ${project.covers[0]}.`;
   return `It covers ${project.covers.length} repositories: ${listOf(project.covers)}.`;
 }
 
 /** The foot's line for maintainers, a link to the page for them. */
-export const projectMaintainerLineOf = (project: Pick<LearnCourseProject, 'name'>) =>
+export const projectMaintainerLineOf = (project: Pick<LearnCourseProjectFieldsFragment, 'name'>) =>
   `Do you maintain ${project.name}? Tell us what to correct, or ask us to take this course down`;
 
 /** The foot's line on who wrote the course. */
@@ -113,7 +116,9 @@ export const PROJECT_WRITTEN_BY = 'Written by GitRanks, not by the project';
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** The quoted lines at their exact version on GitHub: `…/blob/<commit>/<path>#L<first>-L<last>`. */
-export function quoteUrlOf(source: Pick<LearnCodeSource, 'repo' | 'commit' | 'path' | 'firstLine' | 'lastLine'>) {
+export function quoteUrlOf(
+  source: Pick<LearnCodeSourceFieldsFragment, 'repo' | 'commit' | 'path' | 'firstLine' | 'lastLine'>,
+) {
   const path = source.path.split('/').map(encodeURIComponent).join('/');
   const lines =
     source.firstLine === source.lastLine ? `L${source.firstLine}` : `L${source.firstLine}-L${source.lastLine}`;
@@ -121,7 +126,7 @@ export function quoteUrlOf(source: Pick<LearnCodeSource, 'repo' | 'commit' | 'pa
 }
 
 /** "django/core/handlers/base.py, lines 138 to 144", or "…, line 12" for one. */
-export const quoteFileWordsOf = (source: Pick<LearnCodeSource, 'path' | 'firstLine' | 'lastLine'>) =>
+export const quoteFileWordsOf = (source: Pick<LearnCodeSourceFieldsFragment, 'path' | 'firstLine' | 'lastLine'>) =>
   source.firstLine === source.lastLine
     ? `${source.path}, line ${source.firstLine}`
     : `${source.path}, lines ${source.firstLine} to ${source.lastLine}`;
@@ -131,7 +136,10 @@ export const quoteFileWordsOf = (source: Pick<LearnCodeSource, 'path' | 'firstLi
  * so it still matches the lesson after the project changes the file." The project is named by its repository when
  * its name is not known, and the day is left out without one.
  */
-export function quoteLineOf(source: Pick<LearnCodeSource, 'repo' | 'at'>, project: string | null): string {
+export function quoteLineOf(
+  source: Pick<LearnCodeSourceFieldsFragment, 'repo' | 'at'>,
+  project: string | null,
+): string {
   const day = projectDayWordsOf(source.at);
   return `${possessiveOf(project ?? source.repo)} own code${day ? `, as it was on ${day}` : ''}. The link opens this exact version on GitHub, so it still matches the lesson after the project changes the file.`;
 }

@@ -1,13 +1,6 @@
+import type { LearnExampleFieldsFragment, LearnLessonLinkFieldsFragment } from './graphql/lesson-page.generated';
 import { learnLessonPath } from './learn-links';
-import {
-  bodyPartsOf,
-  checkedDateOf,
-  type LearnExample,
-  type LearnLesson,
-  type LearnLessonLevel,
-  type LearnLessonLink,
-  visualsOf,
-} from './lesson-page';
+import { bodyPartsOf, checkedDateOf, type LearnLesson, visualsOf } from './lesson-page';
 import { learnLessonMarkdownPath } from './paths';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from './project-course';
 import { courseHrefOf } from './project-paths';
@@ -24,6 +17,7 @@ import {
 import { recordOrEmpty } from '@/lib/parse/unknown';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
+import type { LearnLessonLevel } from '@/types/generated/graphql';
 
 /*
  * A lesson's Markdown copy, for agents: everything the lesson's public answer holds, the question's key included, in
@@ -43,7 +37,7 @@ function fenced(code: string, language: string): string {
  * An example in each language of the course, each under its language's name; a quote of a project's code as the file
  * and its lines linked to that exact version, the code, and the line on the pinned version.
  */
-function exampleOf(example: LearnExample, project: string | null): string {
+function exampleOf(example: LearnExampleFieldsFragment, project: string | null): string {
   const { source } = example;
   if (source) {
     const [code] = example.codes;
@@ -58,7 +52,7 @@ function exampleOf(example: LearnExample, project: string | null): string {
     .join('\n\n');
 }
 
-const linkOf = (link: LearnLessonLink, path: string) => `[${oneLine(link.title)}](${absoluteUrl(path)})`;
+const linkOf = (link: LearnLessonLinkFieldsFragment, path: string) => `[${oneLine(link.title)}](${absoluteUrl(path)})`;
 
 /** The question as the page asks it: its kind, its words, its code in each language, and what to pick from. */
 function questionOf(question: LearnQuestion): string[] {

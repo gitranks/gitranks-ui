@@ -21,8 +21,8 @@ import {
   toggledLessonOf,
 } from '@/lib/learn/check';
 import { saveLearnKnownAction } from '@/lib/learn/check.actions';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { learnLessonPath } from '@/lib/learn/learn-links';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { coursePath, LEARN_COURSES_PATH } from '@/lib/learn/paths';
 
 /**
@@ -38,7 +38,7 @@ export function CheckSheet({
   onReload,
 }: {
   mode: CheckMode;
-  course: LearnLessonLink;
+  course: LearnLessonLinkFieldsFragment;
   groups: KnownGroup[];
   /** Marks the sheet does not show (paused lessons'), saved as they are. */
   kept: readonly string[];
@@ -59,7 +59,7 @@ export function CheckSheet({
 
   /** Saves `known`, then goes where `then` says, from what the save answered. */
   const save = useCallback(
-    async (known: string[], then: (saved: LearnLessonLink | null) => string) => {
+    async (known: string[], then: (saved: LearnLessonLinkFieldsFragment | null) => string) => {
       setSaving(true);
       setFailed(false);
       const saved = await saveLearnKnownAction({ course: course.slug, known, check });
@@ -73,10 +73,11 @@ export function CheckSheet({
   );
 
   const known = [...knownSlugsOf(groups, ticked), ...kept];
-  const lessonOr = (fallback: LearnLessonLink | null) => (saved: LearnLessonLink | null) => {
-    const at = saved ?? fallback;
-    return at ? learnLessonPath(at.slug) : coursePath(course.slug);
-  };
+  const lessonOr =
+    (fallback: LearnLessonLinkFieldsFragment | null) => (saved: LearnLessonLinkFieldsFragment | null) => {
+      const at = saved ?? fallback;
+      return at ? learnLessonPath(at.slug) : coursePath(course.slug);
+    };
   const acts: Record<SheetDoes, () => void> = {
     save: () => save(known, () => coursePath(course.slug)),
     'save-and-pick': () => save(known, () => LEARN_COURSES_PATH),

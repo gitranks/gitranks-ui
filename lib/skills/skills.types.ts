@@ -1,7 +1,6 @@
-import type { LearnCourseCard, LearnCourseKind } from '@/lib/learn/course.types';
-import type { LearnDepth, LearnLessonLevel } from '@/lib/learn/lesson-page';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import type { LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
-import type { LearnFixMade } from '@/types/generated/graphql';
+import type { LearnCourseKind, LearnDepth, LearnFixMade, LearnLessonLevel } from '@/types/generated/graphql';
 
 /**
  * A person's Skills page as the GitRanks GraphQL API answers it: what they proved with GitRanks Contribute, GitRanks

@@ -6,8 +6,8 @@ import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helper
 import { insightsTag, LEARN_COURSES_TAG, orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listedCoursesOf } from '@/lib/learn/course';
-import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
+import { LearnCoursesDocument } from '@/lib/learn/graphql/course.generated';
 import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/graphql/setup.generated';

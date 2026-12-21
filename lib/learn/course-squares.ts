@@ -1,6 +1,15 @@
+import type { CountPart } from './course';
 import { countWords, lessonsWords } from './course';
-import type { CountPart, LearnCourse, LearnCourseLessonMine, LearnCourseMine } from './course.types';
-import type { LearnCourseGroup, LearnDepth, LearnGroupLesson } from './lesson-page';
+import type {
+  LearnCourseFieldsFragment,
+  LearnCourseGroupFieldsFragment,
+  LearnGroupLessonFieldsFragment,
+} from './graphql/course.generated';
+import type {
+  LearnCourseLessonMineFieldsFragment,
+  LearnCourseMineFieldsFragment,
+} from './graphql/lesson-page.generated';
+import type { LearnDepth } from '@/types/generated/graphql';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* A lesson's square                                                                                                  */
@@ -26,7 +35,7 @@ const SQUARE_OF_DEPTH: Record<LearnDepth, CourseSquareKind> = {
 };
 
 /** A learner's side of a course by lesson. */
-export const mineBySlugOf = (mine: Pick<LearnCourseMine, 'lessons'> | null) =>
+export const mineBySlugOf = (mine: Pick<LearnCourseMineFieldsFragment, 'lessons'> | null) =>
   new Map((mine?.lessons ?? []).map((lesson) => [lesson.slug, lesson]));
 
 /**
@@ -35,8 +44,8 @@ export const mineBySlugOf = (mine: Pick<LearnCourseMine, 'lessons'> | null) =>
  * started. Due only once learned and live.
  */
 export function courseSquareOf(
-  lesson: Pick<LearnGroupLesson, 'slug' | 'paused'>,
-  mine: LearnCourseLessonMine | undefined,
+  lesson: Pick<LearnGroupLessonFieldsFragment, 'slug' | 'paused'>,
+  mine: LearnCourseLessonMineFieldsFragment | undefined,
   next: string | null,
 ): CourseSquare {
   const depth = mine?.depth ?? 'NONE';
@@ -95,7 +104,10 @@ export function squareHintOf(square: CourseSquare): string | null {
  * How a learner stands in a group: learned at any depth and marked as known, paused lessons too (progress on them is
  * kept); done when every lesson that is not paused is learned.
  */
-export function groupStandingOf(group: LearnCourseGroup, mine: Map<string, LearnCourseLessonMine>) {
+export function groupStandingOf(
+  group: LearnCourseGroupFieldsFragment,
+  mine: Map<string, LearnCourseLessonMineFieldsFragment>,
+) {
   let learned = 0;
   let known = 0;
   for (const lesson of group.lessons) {
@@ -131,10 +143,10 @@ export const groupSquaresCountOf = (standing: ReturnType<typeof groupStandingOf>
  * paused before they reached it never stamps it). The boxes and the line under the title both ask this.
  */
 export function courseFinishedOf(
-  course: Pick<LearnCourse, 'groups'>,
-  mine: Pick<LearnCourseMine, 'finishedAt' | 'lessons'>,
+  course: Pick<LearnCourseFieldsFragment, 'groups'>,
+  mine: Pick<LearnCourseMineFieldsFragment, 'finishedAt' | 'lessons'>,
 ): boolean {
-  if (mine.finishedAt !== null) return true;
+  if (mine.finishedAt != null) return true;
   const own = mineBySlugOf(mine);
   const live = course.groups.flatMap((group) => group.lessons).filter((lesson) => !lesson.paused);
   return live.length > 0 && live.every((lesson) => (own.get(lesson.slug)?.depth ?? 'NONE') !== 'NONE');
@@ -146,8 +158,8 @@ export function courseFinishedOf(
  * nothing is learned or marked: the course's own count line stays.
  */
 export function courseProgressLineOf(
-  mine: Pick<LearnCourseMine, 'learned' | 'practised' | 'mastered' | 'known' | 'finishedAt' | 'lessons'>,
-  course: Pick<LearnCourse, 'groups' | 'lessons' | 'checkOffered'>,
+  mine: Pick<LearnCourseMineFieldsFragment, 'learned' | 'practised' | 'mastered' | 'known' | 'finishedAt' | 'lessons'>,
+  course: Pick<LearnCourseFieldsFragment, 'groups' | 'lessons' | 'checkOffered'>,
 ): { parts: CountPart[]; check: string | null } | null {
   if (mine.learned <= 0 && mine.known <= 0) return null;
   const parts: CountPart[] = [];

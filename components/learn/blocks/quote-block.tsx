@@ -1,6 +1,6 @@
 import { CodeBox } from '@/components/course-kit/blocks/code-lines';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
-import type { LearnCodeSource } from '@/lib/learn/lesson-page';
+import type { LearnCodeSourceFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { quoteFileWordsOf, quoteLineOf, quoteUrlOf } from '@/lib/learn/project-course';
 
 /**
@@ -14,7 +14,7 @@ export function QuoteBlock({
   project,
 }: {
   code: HighlightedCode;
-  source: LearnCodeSource;
+  source: LearnCodeSourceFieldsFragment;
   /** The project's name, when the page knows it; its repository otherwise. */
   project: string | null;
 }) {

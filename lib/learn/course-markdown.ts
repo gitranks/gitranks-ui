@@ -1,3 +1,4 @@
+import type { LearnCourseCard } from './course';
 import {
   COURSE_KIND_LABELS,
   courseLessonsFactOf,
@@ -8,9 +9,9 @@ import {
   learnersWords,
   lessonsWords,
 } from './course';
-import type { LearnCourse, LearnCourseCard } from './course.types';
 import { courseCardSubOf } from './course-share-card';
 import { courseSectionsOf } from './courses-sections';
+import type { LearnCourseFieldsFragment } from './graphql/course.generated';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, learnLessonMarkdownPath } from './paths';
 import {
   PROJECT_WRITTEN_BY,
@@ -50,7 +51,7 @@ function learnersLineOf(course: Pick<LearnCourseCard, 'numbers'>): string | null
 }
 
 /** A course's kind and languages, as its head says them: "Topic course, with examples in Python, Go." */
-function kindLineOf(course: Pick<LearnCourse, 'kind' | 'languages'>): string {
+function kindLineOf(course: Pick<LearnCourseFieldsFragment, 'kind' | 'languages'>): string {
   if (course.kind !== 'TOPIC') return `${courseCardSubOf(course)}.`;
   if (isOneOfTopicLanguages(course.languages)) {
     return `${COURSE_KIND_LABELS.TOPIC}, with each example in ${course.languages.map(languageNameOf).join(' or ')}.`;
@@ -65,7 +66,7 @@ function kindLineOf(course: Pick<LearnCourse, 'kind' | 'languages'>): string {
  * A project course's lines: its project's links (on GitHub, on GitRanks when it has a page there, its open issues
  * while it has some), who wrote it and when it was last checked against the code, and what an organisation's covers.
  */
-function projectLinesOf(course: LearnCourse, openIssues: number | null): string | null {
+function projectLinesOf(course: LearnCourseFieldsFragment, openIssues: number | null): string | null {
   const { project } = course;
   const narrowed = courseProjectOf(course);
   if (!project || !narrowed) return null;
@@ -88,7 +89,7 @@ function projectLinesOf(course: LearnCourse, openIssues: number | null): string 
  * of their own (`openIssues`).
  */
 export function learnCourseMarkdownOf(
-  course: LearnCourse,
+  course: LearnCourseFieldsFragment,
   { openIssues = null }: { openIssues?: number | null } = {},
 ): string {
   const sections = [

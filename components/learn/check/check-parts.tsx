@@ -25,8 +25,8 @@ import {
   outcomePillOf,
   startWordsOf,
 } from '@/lib/learn/check';
+import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
-import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { coursePath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
 
@@ -40,7 +40,7 @@ import { cn } from '@/lib/utils';
 export type CheckMode = 'check' | 'known';
 
 /** The strip's way back: Learn, the course, then the check or "What you know". */
-export const checkCrumbsOf = (course: LearnLessonLink, mode: CheckMode): PlayerCrumb[] => [
+export const checkCrumbsOf = (course: LearnLessonLinkFieldsFragment, mode: CheckMode): PlayerCrumb[] => [
   { label: 'Learn', href: LEARN_HOME_PATH },
   { label: course.title, href: coursePath(course.slug) },
   { label: mode === 'known' ? 'What you know' : 'Check' },
@@ -60,7 +60,7 @@ export function CheckFrame({
   wide = false,
   children,
 }: {
-  course: LearnLessonLink;
+  course: LearnLessonLinkFieldsFragment;
   mode: CheckMode;
   end?: ReactNode;
   wide?: boolean;
@@ -325,7 +325,7 @@ export function KnownCard({
 }: {
   mode: CheckMode;
   counts: { known: number; total: number; learned: number };
-  start: LearnLessonLink | null;
+  start: LearnLessonLinkFieldsFragment | null;
   hand: string | null;
   primary: CardAction;
   secondary?: CardAction | null;

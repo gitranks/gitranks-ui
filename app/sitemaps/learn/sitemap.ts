@@ -4,7 +4,7 @@ import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
 
 import { loadLearnCourses, loadLearnLessons, loadLearnLessonsFixesListed } from '@/lib/learn/course.data';
-import type { LearnLessonFixesListed } from '@/lib/learn/course.types';
+import type { LearnLessonFixesListedFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { type LearnSitemapContent, learnSitemapEntries } from '@/lib/sitemap/learn-sitemap';
 
 /** The courses and their lessons; null when either cannot be read. */
@@ -18,7 +18,7 @@ async function readContent(): Promise<LearnSitemapContent | null> {
 }
 
 /** Which lessons have a listed merged fix; null when it cannot be read, and then no view in real projects is listed. */
-async function readListed(): Promise<LearnLessonFixesListed[] | null> {
+async function readListed(): Promise<LearnLessonFixesListedFieldsFragment[] | null> {
   try {
     return await loadLearnLessonsFixesListed();
   } catch {

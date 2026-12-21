@@ -1,6 +1,6 @@
-import type { LearnAddress } from './address.types';
 import { learnAddressGateFrom } from './address-gate';
-import type { LearnCourse } from './course.types';
+import type { LearnCourseFieldsFragment } from './graphql/course.generated';
+import type { LearnAddressFieldsFragment } from './graphql/lesson-page.generated';
 import { PAUSED_RETRY_AFTER } from './lesson-share';
 import type { LearnProjectRoute } from './project-paths';
 import { isContentSlug } from './route-parsers';
@@ -13,7 +13,7 @@ import { isContentSlug } from './route-parsers';
 
 /** A course as its copy and its picture find it. */
 export type CourseShareState =
-  | { kind: 'live'; course: LearnCourse }
+  | { kind: 'live'; course: LearnCourseFieldsFragment }
   | { kind: 'paused' }
   | { kind: 'removed' }
   | { kind: 'moved'; slug: string }
@@ -26,8 +26,8 @@ export type CourseShareState =
 export async function courseShareStateOf(
   slug: string,
   read: {
-    course: (slug: string) => Promise<LearnCourse | null>;
-    address: (slug: string) => Promise<Pick<LearnAddress, 'state' | 'movedTo'> | null>;
+    course: (slug: string) => Promise<LearnCourseFieldsFragment | null>;
+    address: (slug: string) => Promise<Pick<LearnAddressFieldsFragment, 'state' | 'movedTo'> | null>;
   },
 ): Promise<CourseShareState> {
   if (!isContentSlug(slug)) return { kind: 'missing' };
@@ -42,7 +42,7 @@ export async function courseShareStateOf(
     case 'removed':
       return { kind: 'removed' };
     case 'moved':
-      return { kind: 'moved', slug: address.movedTo as string };
+      return { kind: 'moved', slug: gate.slug };
     default:
       // Live by its address, yet not readable as live: a moment between two deploys. Not found for now.
       return { kind: 'missing' };
@@ -56,8 +56,8 @@ export async function courseShareStateOf(
 export async function projectCourseShareStateOf(
   route: LearnProjectRoute,
   read: {
-    course: (route: LearnProjectRoute) => Promise<LearnCourse | null>;
-    address: (route: LearnProjectRoute) => Promise<Pick<LearnAddress, 'state' | 'movedTo'> | null>;
+    course: (route: LearnProjectRoute) => Promise<LearnCourseFieldsFragment | null>;
+    address: (route: LearnProjectRoute) => Promise<Pick<LearnAddressFieldsFragment, 'state' | 'movedTo'> | null>;
   },
 ): Promise<CourseShareState> {
   const course = await read.course(route);

@@ -12,8 +12,8 @@ import { CourseLegend } from './course-marks';
 import { ProjectFoot } from './project-course-parts';
 import { useCoursePageKeys } from './use-course-keys';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
+import type { LearnCourseCard } from '@/lib/learn/course';
 import { countWords, footCoursesOf, lessonsWords } from '@/lib/learn/course';
-import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
 import { type CoursePerson, courseBoxesOf } from '@/lib/learn/course-boxes';
 import { type CourseCompanyOwn, type CourseInterviews, companyPlansBoxesOf } from '@/lib/learn/course-interviews';
 import {
@@ -24,7 +24,8 @@ import {
   searchQueryOf,
 } from '@/lib/learn/course-search';
 import { courseSquareOf, mineBySlugOf } from '@/lib/learn/course-squares';
-import type { LearnGroupLesson } from '@/lib/learn/lesson-page';
+import type { LearnCourseFieldsFragment, LearnGroupLessonFieldsFragment } from '@/lib/learn/graphql/course.generated';
+import type { LearnCourseMineFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/project-paths';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
@@ -62,9 +63,9 @@ function pickView(view: CourseLessonsView) {
 
 /** Everything a course's page draws from: plain data and the page's calls. */
 export type CourseViewProps = {
-  course: LearnCourse;
+  course: LearnCourseFieldsFragment;
   /** The signed-in person's side; null for a visitor. */
-  mine: LearnCourseMine | null;
+  mine: LearnCourseMineFieldsFragment | null;
   /** The other courses, named in the footer. */
   others: readonly LearnCourseCard[];
   calls: CourseBoxCalls;
@@ -126,7 +127,7 @@ export function CourseView({
   const own = useMemo(() => mineBySlugOf(mine), [mine]);
   const next = mine?.next?.slug ?? null;
   const squareOf = useCallback(
-    (lesson: LearnGroupLesson) => courseSquareOf(lesson, own.get(lesson.slug), next),
+    (lesson: LearnGroupLessonFieldsFragment) => courseSquareOf(lesson, own.get(lesson.slug), next),
     [own, next],
   );
   const q = searchQueryOf(query);
@@ -134,7 +135,8 @@ export function CourseView({
   const foundLessons = useMemo(() => found.flatMap((group) => group.lessons), [found]);
   const counts = filterCountsOf(foundLessons, squareOf);
   const foundSlugs = useMemo(() => new Set(foundLessons.map((lesson) => lesson.slug)), [foundLessons]);
-  const visible = (lesson: LearnGroupLesson) => foundSlugs.has(lesson.slug) && passesFilter(squareOf(lesson), filter);
+  const visible = (lesson: LearnGroupLessonFieldsFragment) =>
+    foundSlugs.has(lesson.slug) && passesFilter(squareOf(lesson), filter);
   // A company's own course has its plans where other courses have the check.
   const boxes = companyPlansBoxesOf(courseBoxesOf(course, mine, { checkFirst, person, openIssues }), interviews?.own);
   // "Fix a real issue" on a project course leads to the Issues of its project.

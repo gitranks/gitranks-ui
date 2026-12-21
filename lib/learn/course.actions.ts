@@ -1,8 +1,8 @@
 'use server';
 
+import { SendLearnCourseFeedbackDocument } from './graphql/course.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { SendLearnCourseFeedbackDocument } from '@/lib/learn/course.documents';
 import { isContentSlug } from '@/lib/learn/route-parsers';
 import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 

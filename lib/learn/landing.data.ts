@@ -1,7 +1,7 @@
+import type { LearnCourseCard } from './course';
 import 'server-only';
 
 import { loadLearnCourse } from './course.data';
-import type { LearnCourseCard } from './course.types';
 import { type TryLesson, tryCoursesOf, tryLessonOf } from './landing';
 import { loadLearnLessonPage } from './lesson-page.data';
 

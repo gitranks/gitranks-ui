@@ -1,5 +1,6 @@
+import type { LearnCourseCard } from './course';
 import { countWords, learnersOf } from './course';
-import type { LearnCourse, LearnCourseCard } from './course.types';
+import type { LearnCourseFieldsFragment } from './graphql/course.generated';
 import { LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
 import { type CourseRef, courseCardHrefOf, courseHrefOf } from './project-paths';
 import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/course-kit/learn-question';
@@ -15,7 +16,7 @@ export type CardFigure = { value: string; label: string };
 
 /** What a course's picture reads. */
 type CardCourse = Pick<
-  LearnCourse,
+  LearnCourseFieldsFragment,
   'slug' | 'name' | 'kind' | 'languages' | 'lessons' | 'numbers' | 'changedAt' | 'project'
 >;
 
@@ -23,7 +24,7 @@ type CardCourse = Pick<
  * The line under a course's name: a topic course with its languages, the language of a language course, or a
  * project course's kind with the project's language.
  */
-export function courseCardSubOf(course: Pick<LearnCourse, 'kind' | 'languages'>): string {
+export function courseCardSubOf(course: Pick<LearnCourseFieldsFragment, 'kind' | 'languages'>): string {
   const [first] = course.languages;
   if (course.kind === 'REPOSITORY' || course.kind === 'ORG') {
     const kind = course.kind === 'REPOSITORY' ? 'A repository course' : 'An org course';
@@ -44,13 +45,13 @@ export function courseCardSubOf(course: Pick<LearnCourse, 'kind' | 'languages'>)
 const ISSUES_FIXED_SHOWN_FROM = 5;
 
 /** The merged fixes that used a lesson of the course, when worth showing: from 5. */
-export function issuesFixedOf(numbers: Pick<LearnCourse['numbers'], 'issuesFixed'>): number | null {
+export function issuesFixedOf(numbers: Pick<LearnCourseFieldsFragment['numbers'], 'issuesFixed'>): number | null {
   const fixed = numbers.issuesFixed;
   return typeof fixed === 'number' && Number.isInteger(fixed) && fixed >= ISSUES_FIXED_SHOWN_FROM ? fixed : null;
 }
 
 /** A course's figures: its lessons, its learners from 10, and the real issues fixed with it from 5. None is a zero. */
-export function courseCardFiguresOf(course: Pick<LearnCourse, 'lessons' | 'numbers'>): CardFigure[] {
+export function courseCardFiguresOf(course: Pick<LearnCourseFieldsFragment, 'lessons' | 'numbers'>): CardFigure[] {
   const figures: CardFigure[] = [];
   if (course.lessons > 0) {
     figures.push({ value: countWords(course.lessons), label: course.lessons === 1 ? 'lesson' : 'lessons' });
@@ -103,7 +104,7 @@ export const COURSES_CARD_ADDRESS = `gitranks.com${LEARN_COURSES_PATH}`;
 export const courseCardTitleSize = (name: string) => (name.length > 48 ? 46 : name.length > 32 ? 54 : 62);
 
 /** A course's preview description: how many lessons, and what each is. */
-export const courseShareDescriptionOf = (course: Pick<LearnCourse, 'lessons'>) =>
+export const courseShareDescriptionOf = (course: Pick<LearnCourseFieldsFragment, 'lessons'>) =>
   course.lessons < 1
     ? 'Short lessons, each with one question.'
     : course.lessons === 1

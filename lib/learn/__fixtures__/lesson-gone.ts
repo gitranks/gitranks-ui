@@ -1,8 +1,8 @@
+import type { LearnAddressFieldsFragment } from '../graphql/lesson-page.generated';
 import type { LearnLessonMine } from '../lesson-page';
-import type { LearnAddress } from '@/lib/learn/address.types';
 
 /** A paused lesson's address, as the boards name it. */
-export const pausedAddress: LearnAddress = {
+export const pausedAddress: LearnAddressFieldsFragment = {
   state: 'PAUSED',
   movedTo: null,
   title: 'Find duplicates in one pass with a set',
@@ -10,7 +10,7 @@ export const pausedAddress: LearnAddress = {
 };
 
 /** The same lesson, removed. */
-export const removedAddress: LearnAddress = { ...pausedAddress, state: 'REMOVED' };
+export const removedAddress: LearnAddressFieldsFragment = { ...pausedAddress, state: 'REMOVED' };
 
 /** A learner who learned it on 14 Nov. */
 export const goneLearnerMine: Pick<LearnLessonMine, 'depth' | 'known' | 'learnedAt'> = {

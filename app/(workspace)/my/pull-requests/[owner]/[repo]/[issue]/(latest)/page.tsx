@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { walkthroughTakeDownOf } from '@/components/learn/pull-request-gate';
 import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
 import { PullRequestPageScreen } from '@/components/workspace/pull-request/page-screen';
 import { pullRequestMetadataOf } from '@/lib/workspace/pull-request-title';
@@ -17,7 +18,7 @@ export default function PullRequestPage({
 }: PageProps<'/my/pull-requests/[owner]/[repo]/[issue]'>) {
   return (
     <Suspense fallback={<ContributeSessionSkeleton />}>
-      <PullRequestPageScreen params={params} searchParams={searchParams} />
+      <PullRequestPageScreen params={params} searchParams={searchParams} takeDown={walkthroughTakeDownOf} />
     </Suspense>
   );
 }

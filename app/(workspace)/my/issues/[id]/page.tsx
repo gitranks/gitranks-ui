@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { IssueBuildDoor } from '@/components/build/doors-gate';
 import { IssuePageLive } from '@/components/workspace/masked-issue/issue-page-live';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
 import { loadLearnSetupOfMine, loadUsesLearnSide } from '@/lib/learn/learn.data';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { loadIssuePageKept } from '@/lib/workspace/issue-page-kept.data';
+import { issueLessonLineOf } from '@/lib/workspace/issue-page-learn';
 import { loadIssuePageLearn } from '@/lib/workspace/issue-page-learn.data';
 import { issuePageProductOf, issueSetupOf, issueStartSignsOf } from '@/lib/workspace/issue-page-signs';
 import { ISSUE_LOOK_PARAM, issuePageBackOf, maskIdOf, usesLearnOf } from '@/lib/workspace/masked-issue';
@@ -73,6 +75,7 @@ async function IssueView({ params, searchParams }: Pick<Params, 'params' | 'sear
     keptRead,
   ]);
   if (load.kind === 'not-found') notFound();
+  const lesson = issueLessonLineOf(learn);
   const { justFix, walkthrough } = issueStartSignsOf(gate.signs, usesLearn);
   return (
     <IssuePageLive
@@ -91,6 +94,7 @@ async function IssueView({ params, searchParams }: Pick<Params, 'params' | 'sear
       setup={issueSetupOf(from, gate.signs)}
       returning={search[ISSUE_LOOK_PARAM] === '1'}
       learn={learn}
+      buildDoor={lesson ? <IssueBuildDoor lesson={lesson} /> : null}
       kept={kept}
     />
   );

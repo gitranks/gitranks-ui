@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import { coursesInterviewsOf } from '@/components/interviews/learn-gate/courses-interviews';
+import { coursesInterviewsOf } from '@/components/learn/interviews-gate/courses-interviews';
 import { noStoreJson } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { interviewsOpenWithin } from '@/lib/interviews/interviews-gate';

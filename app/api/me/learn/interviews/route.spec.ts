@@ -26,7 +26,7 @@ type Route = (req: NextRequest, ctx?: unknown) => Promise<Response>;
 const { GET } = (await import('./route')) as unknown as { GET: Route };
 const { forCourses } = await import('@/lib/interviews/__fixtures__/learn');
 const { coursesInterviews, interviewSkillsCard, northwindCourseCard } = await import(
-  '@/components/interviews/learn-gate/__fixtures__/courses'
+  '@/components/learn/interviews-gate/__fixtures__/courses'
 );
 const { algorithmsCourse } = await import('@/lib/learn/__fixtures__/course');
 

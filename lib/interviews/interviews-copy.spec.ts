@@ -13,12 +13,13 @@ const ROOT = process.cwd();
 const INTERVIEWS_FOLDERS = [
   'lib/interviews',
   'components/interviews',
+  'components/learn/interviews-gate',
   'app/(interviews)',
   'app/(interviews-player)',
   'app/api/me/interviews',
 ];
 const THIS_FILE = 'lib/interviews/interviews-copy.spec.ts';
-/** Interviews' words outside its folders: the header's Grow menu, its sitemap, and its parts on Learn's pages. */
+/** Interviews' words outside its folders: the header's Grow menu, its sitemap, and what Learn's own files say of it. */
 const INTERVIEWS_FILES = [
   'components/header/components/grow-menu-item.tsx',
   'components/header/components/main-menu.tsx',
@@ -52,6 +53,7 @@ describe("Interviews' copy", () => {
     expect(files.length).toBeGreaterThan(20);
     expect(files).toContain('lib/interviews/__fixtures__/companies.ts');
     expect(files).toContain('components/interviews/sources/wrong-form.tsx');
+    expect(files).toContain('components/learn/interviews-gate/plan-row.tsx');
   });
 
   it.each(files)('%s holds no long dash and no en dash', (file) => {

@@ -21,10 +21,10 @@ import {
   type KnownGroup,
   type KnownLesson,
   knownTitleOf,
-  type LearnCheckGroup,
   outcomePillOf,
   startWordsOf,
 } from '@/lib/learn/check';
+import type { LearnCheckGroupFieldsFragment } from '@/lib/learn/graphql/check.generated';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { coursePath } from '@/lib/learn/paths';
@@ -47,7 +47,7 @@ export const checkCrumbsOf = (course: LearnLessonLinkFieldsFragment, mode: Check
 ];
 
 /** The result's strip end: a square for each group, answered or not, and how many were answered. */
-export function checkResultEndOf(result: readonly LearnCheckGroup[]) {
+export function checkResultEndOf(result: readonly LearnCheckGroupFieldsFragment[]) {
   const squares: PlayerSquare[] = result.map((group) => (group.outcome === 'NOT_ANSWERED' ? 'waiting' : 'answered'));
   return <PlayerRunEnd squares={squares} words={checkResultWordsOf(result.map((group) => group.outcome))} />;
 }

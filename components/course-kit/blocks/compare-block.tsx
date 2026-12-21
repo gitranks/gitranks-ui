@@ -2,16 +2,16 @@ import type { ReactNode } from 'react';
 
 import { CodeExcerpt } from './code-excerpt';
 import { Diagram } from './diagram';
-import type { LessonBlock as Block, LessonCompareSide } from '@/lib/course-kit/blocks/block.types';
 import type { DiagramOptions } from '@/lib/course-kit/blocks/diagram-layout';
 import { lineDiffOf } from '@/lib/course-kit/blocks/line-diff';
+import type { LessonBlock as Block, LessonCompareSide } from '@/types/generated/graphql';
 
 const PANE_HEAD = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 
 /** A side's diagram is drawn narrower than a diagram of its own, at most two layers across, so it reads at half width. */
 const SIDE_DIAGRAM: DiagramOptions = { width: 360, maxColumns: 2 };
 
-const linesOf = (side: LessonCompareSide | null) => (side?.excerpt ?? '').split('\n');
+const linesOf = (side: LessonCompareSide | null | undefined) => (side?.excerpt ?? '').split('\n');
 
 function Pane({ side, name, children }: { side: 'before' | 'after'; name: string; children: ReactNode }) {
   return (
@@ -39,20 +39,20 @@ export function CompareBlock({ block, id, label }: { block: Block; id: string; l
         key="before"
         repo={block.repo}
         commit={block.commit}
-        path={before?.path ?? null}
-        fromLine={before?.fromLine ?? null}
-        toLine={before?.toLine ?? null}
-        excerpt={before?.excerpt ?? null}
+        path={before?.path}
+        fromLine={before?.fromLine}
+        toLine={before?.toLine}
+        excerpt={before?.excerpt}
         changes={{ kind: 'del', lines: removed }}
       />,
       <CodeExcerpt
         key="after"
         repo={null}
         commit={null}
-        path={after?.path ?? null}
-        fromLine={after?.fromLine ?? null}
-        toLine={after?.toLine ?? null}
-        excerpt={after?.excerpt ?? null}
+        path={after?.path}
+        fromLine={after?.fromLine}
+        toLine={after?.toLine}
+        excerpt={after?.excerpt}
         changes={{ kind: 'add', lines: added }}
       />,
     ];

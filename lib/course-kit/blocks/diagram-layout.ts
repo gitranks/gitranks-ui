@@ -1,4 +1,4 @@
-import type { LessonDiagramEdge, LessonDiagramNode, LessonDiagramTone } from '@/lib/course-kit/blocks/block.types';
+import type { LessonDiagramEdge, LessonDiagramNode, LessonDiagramTone } from '@/types/generated/graphql';
 
 /**
  * A lesson's diagram, laid out here: the lesson sends boxes and arrows (nodes and edges), never coordinates. Boxes go in

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { cleanDiagram, DIAGRAM_WIDTH, type DiagramBox, layoutDiagram } from './diagram-layout';
-import type { LessonDiagramEdge, LessonDiagramNode } from '@/lib/course-kit/blocks/block.types';
+import type { LessonDiagramEdge, LessonDiagramNode } from '@/types/generated/graphql';
 
 const node = (id: string, extra: Partial<LessonDiagramNode> = {}): LessonDiagramNode => ({
   id,

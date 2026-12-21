@@ -1,21 +1,44 @@
 # The review: today's set, where to go once it is done, and an answer. Every one is the signed-in person's own.
 
+# One lesson of today's set: an opaque id, its course, and its question without the key.
+fragment LearnReviewItemFields on LearnReviewItem {
+  id
+  course {
+    ...LearnLessonLinkFields
+  }
+  question {
+    ...LearnQuestionFields
+  }
+}
+
+# Today's set: ten lessons at most, how many more wait, and with nothing due when the next review is.
+fragment LearnReviewFields on LearnReview {
+  items {
+    ...LearnReviewItemFields
+  }
+  more
+  nextReviewAt
+  nextReviewLessons
+}
+
 # Today's set, for every course or one: questions without their key. Null when Learn is not open to the person.
 query LearnReview($course: String) {
   learnReview(course: $course) {
-    items {
-      id
-      course {
-        ...LearnLessonLinkFields
-      }
-      question {
-        ...LearnQuestionFields
-      }
-    }
-    more
-    nextReviewAt
-    nextReviewLessons
+    ...LearnReviewFields
   }
+}
+
+# The API's verdict on a review's answer: the question with its key, the lesson it was, and what changed: Practised now,
+# Mastered now, or back tomorrow at the same depth.
+fragment LearnReviewAnsweredFields on LearnReviewAnswered {
+  right
+  question {
+    ...LearnQuestionFields
+  }
+  lesson {
+    ...LearnLessonLinkFields
+  }
+  change
 }
 
 # A pick, or "I don't remember", for one item: the verdict with the key, the lesson, and what changed.
@@ -26,14 +49,7 @@ mutation AnswerLearnReview($item: String!, $picked: JSON, $forgot: Boolean, $lan
     forgot: $forgot
     language: $language
   ) {
-    right
-    question {
-      ...LearnQuestionFields
-    }
-    lesson {
-      ...LearnLessonLinkFields
-    }
-    change
+    ...LearnReviewAnsweredFields
   }
 }
 

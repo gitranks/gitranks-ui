@@ -11,10 +11,10 @@ import { reviewPlace } from '@/components/learn/player/places';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import type { LearnLessonLinkFieldsFragment } from '@/lib/learn/graphql/lesson-page.generated';
+import type { LearnReviewAnsweredFieldsFragment } from '@/lib/learn/graphql/review.generated';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { coursePath } from '@/lib/learn/paths';
 import {
-  type LearnReviewAnswered,
   nothingDueOf,
   type ReviewDone,
   type ReviewItemShown,
@@ -208,7 +208,13 @@ function DepthDots({ depth }: { depth: 1 | 2 | 3 }) {
  * Under the card: what changed for the lesson once answered, in the same place for every outcome. It is on the page,
  * empty and out of the flow, from the card's first draw, so a screen reader reads the words when they come.
  */
-export function ReviewChangeLine({ reply, forgot }: { reply: LearnReviewAnswered | null; forgot: boolean }) {
+export function ReviewChangeLine({
+  reply,
+  forgot,
+}: {
+  reply: LearnReviewAnsweredFieldsFragment | null;
+  forgot: boolean;
+}) {
   const line = reply ? reviewChangeLineOf(reply.change, forgot) : null;
   return (
     <p
@@ -228,7 +234,7 @@ export function ReviewChangeLine({ reply, forgot }: { reply: LearnReviewAnswered
 }
 
 /** Above the card: the course before the answer; the lesson, its course and the way to it once answered. */
-function ReviewCardHead({ item, reply }: { item: ReviewItemShown; reply: LearnReviewAnswered | null }) {
+function ReviewCardHead({ item, reply }: { item: ReviewItemShown; reply: LearnReviewAnsweredFieldsFragment | null }) {
   if (!reply) {
     return (
       <p className="m-0 flex min-h-7 items-center text-sm text-muted-foreground">A lesson from {item.course.title}</p>
@@ -264,7 +270,7 @@ export function ReviewCard({
   item: ReviewItemShown;
   answer: LearnAnswer;
   last: boolean;
-  reply: LearnReviewAnswered | null;
+  reply: LearnReviewAnsweredFieldsFragment | null;
   forgot: boolean;
   hints?: boolean;
 }) {

@@ -17,7 +17,10 @@ import { Box } from '@/components/workspace/status-box';
 import { type PlayerResult, type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { answerLessonQuestion, answerWarmup, markStepShown, startLessonRun } from '@/lib/learn/actions';
-import type { LessonRun, LessonRunQuestion } from '@/lib/learn/learn.types';
+import type {
+  LessonRunFieldsFragment,
+  LessonRunQuestionFieldsFragment,
+} from '@/lib/learn/graphql/lesson-run.generated';
 import { callVerdictOf, pickedIdsOf, playerQuestionOf } from '@/lib/learn/walkthrough-player';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 
@@ -26,14 +29,18 @@ export const FIXER_SMALL_PRINT =
   'Only you can see this walkthrough now. It becomes public when your pull request opens.';
 
 /** Whether a step of the run is answered (right, known before, or passed by a report). */
-const isDone = (run: LessonRun, stepId: string) =>
+const isDone = (run: LessonRunFieldsFragment, stepId: string) =>
   (run.steps.find((step) => step.stepId === stepId)?.state ?? 'OPEN') !== 'OPEN';
 
 /**
  * Where the fixer's run stands as the strip draws it: the parts answered so far (in order, the way a run passes
  * them), and the one on screen.
  */
-export function fixerRunOf(stepIds: readonly string[], run: LessonRun | null, shownStep: string | null): PlayerRun {
+export function fixerRunOf(
+  stepIds: readonly string[],
+  run: LessonRunFieldsFragment | null,
+  shownStep: string | null,
+): PlayerRun {
   const done = run ? stepIds.findIndex((id) => !isDone(run, id)) : 0;
   const answered = done < 0 ? stepIds.length : done;
   const results: PlayerResult[] = Array.from({ length: answered }, () => 'right');
@@ -42,7 +49,7 @@ export function fixerRunOf(stepIds: readonly string[], run: LessonRun | null, sh
 }
 
 /** The warm-up of a run of version 2, which the walkthrough does not show: every question answered "I don't know". */
-const skippedWarmupOf = (run: LessonRun) =>
+const skippedWarmupOf = (run: LessonRunFieldsFragment) =>
   run.warmup.map((question) => ({ questionId: question.id, picked: [], dontKnow: true }));
 
 /**
@@ -70,16 +77,16 @@ export function FixerWalkthroughPlayer({
   stepIds: readonly string[];
   /** Each part drawn, in the same order. */
   articles: readonly ReactNode[];
-  run: LessonRun | null;
+  run?: LessonRunFieldsFragment | null;
   finish: Route;
   /** The pull request's page, where a blocked walkthrough is sent back: never Approve, whatever `finish` is. */
   pullRequest: Route;
   hints?: boolean;
 }) {
   const router = useRouter();
-  const [run, setRun] = useState<LessonRun | null>(firstRun);
+  const [run, setRun] = useState<LessonRunFieldsFragment | null>(firstRun ?? null);
   // The question just answered right, kept on screen until the person goes on.
-  const [held, setHeld] = useState<LessonRunQuestion | null>(null);
+  const [held, setHeld] = useState<LessonRunQuestionFieldsFragment | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opening, setOpening] = useState(0);
 
@@ -225,7 +232,7 @@ export function WalkthroughFinished({ count, finish }: { count: number; finish: 
 }
 
 /** "Not quite" and why, over a question the call asked in place of the one picked wrong. */
-function Hint({ asked }: { asked: LessonRunQuestion }) {
+function Hint({ asked }: { asked: LessonRunQuestionFieldsFragment }) {
   const why = [...new Set(asked.hint.map((line) => line.why.trim()).filter(Boolean))].join(' ');
   if (!why) return null;
   return (
@@ -249,13 +256,13 @@ function FixerQuestion({
   onDone,
 }: {
   runId: string;
-  asked: LessonRunQuestion;
+  asked: LessonRunQuestionFieldsFragment;
   answered: number;
   count: number;
   passed: boolean;
   hints?: boolean;
-  onRight: (run: LessonRun) => void;
-  onOther: (run: LessonRun) => void;
+  onRight: (run: LessonRunFieldsFragment) => void;
+  onOther: (run: LessonRunFieldsFragment) => void;
   onDone: () => void;
 }) {
   const live = useKeyHints();

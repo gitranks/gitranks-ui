@@ -12,13 +12,12 @@ import {
   codeOf,
   type LearnPicked,
   type LearnQuestion,
-  type LearnQuestionType,
   linesOf,
   optionsOf,
   rightOf,
   rightWhyOf,
 } from '@/lib/course-kit/learn-question';
-import type { BuildTestKind } from '@/types/generated/graphql';
+import type { BuildTestKind, LearnQuestionType } from '@/types/generated/graphql';
 
 /*
  * The two tests of a build, and their result, in words and rules that need no screen: which view the page shows, the

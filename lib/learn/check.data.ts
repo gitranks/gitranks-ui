@@ -1,7 +1,7 @@
 import 'server-only';
 
-import type { CheckSide, LearnCheck } from './check';
-import { LearnCheckDocument } from './check.documents';
+import type { CheckSide } from './check';
+import { LearnCheckDocument, type LearnCheckFieldsFragment } from './graphql/check.generated';
 import { learnErrorOf } from './learn-action';
 import { isContentSlug } from './route-parsers';
 import { plainCodeOf } from '@/lib/course-kit/code-tokens';
@@ -22,7 +22,7 @@ export async function loadLearnCheckSide(
   course: string,
 ): Promise<{ check: CheckSide | null; missing: boolean }> {
   if (!isContentSlug(course)) return { check: null, missing: true };
-  let check: LearnCheck | null;
+  let check: LearnCheckFieldsFragment | null | undefined;
   try {
     ({ learnCheck: check } = await graphqlDirect(LearnCheckDocument, { course }, { source: 'ssr', githubLogin }));
   } catch (error) {

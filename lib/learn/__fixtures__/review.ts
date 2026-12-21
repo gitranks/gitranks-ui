@@ -1,5 +1,6 @@
 import type { LearnLessonLinkFieldsFragment } from '../graphql/lesson-page.generated';
-import type { LearnReviewAnswered, ReviewDone, ReviewItemShown, ReviewNext, ReviewSide } from '../review';
+import type { LearnReviewAnsweredFieldsFragment } from '../graphql/review.generated';
+import type { ReviewDone, ReviewItemShown, ReviewNext, ReviewSide } from '../review';
 import { hasDuplicateCodes, reviewQuestion, reviewQuestionKeyed } from './player';
 
 /*
@@ -66,7 +67,10 @@ export const reviewSideEmpty = (now: Date): ReviewSide => ({
 });
 
 /** The call's reply to an answer: the key, the lesson it was, and what changed. */
-export const reviewReply = (change: LearnReviewAnswered['change'], right = change !== 'BACK_TOMORROW') => ({
+export const reviewReply = (
+  change: LearnReviewAnsweredFieldsFragment['change'],
+  right = change !== 'BACK_TOMORROW',
+) => ({
   right,
   question: reviewQuestionKeyed,
   lesson: hashSets,

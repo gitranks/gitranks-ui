@@ -1,5 +1,5 @@
-import type { LessonBlock, LessonDiagramTone } from '@/lib/course-kit/blocks/block.types';
 import { recordOrNull, stringOrNull } from '@/lib/parse/unknown';
+import type { LessonBlock, LessonDiagramTone } from '@/types/generated/graphql';
 
 /** A whole number, zero or more; null for anything else. */
 export const countOf = (value: unknown): number | null =>

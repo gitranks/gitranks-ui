@@ -1,18 +1,20 @@
 import type {
-  LearnAttemptLesson,
+  LearnAttemptLessonFieldsFragment,
+  LessonHeadFieldsFragment,
+  LessonQuestionFieldsFragment,
+  LessonRunFieldsFragment,
+  LessonStepFieldsFragment,
+  LessonWhyFieldsFragment,
+} from '../graphql/lesson-run.generated';
+import type {
   LearnStage,
   LessonBlock,
   LessonCompareSide,
   LessonDiagramEdge,
   LessonDiagramNode,
   LessonDiffLine,
-  LessonHead,
-  LessonQuestion,
-  LessonRun,
-  LessonStep,
   LessonStepResult,
-  LessonWhy,
-} from '../learn.types';
+} from '@/types/generated/graphql';
 
 /** A block with every field unset: each block type sets its own. */
 const EMPTY_BLOCK: LessonBlock = {
@@ -163,7 +165,7 @@ export const code = (path: string, fromLine: number, excerpt: string): LessonBlo
 });
 
 /** The lesson on the driftwood fix: five steps, as the boards draw them. */
-export const STEPS: LessonStep[] = [
+export const STEPS: LessonStepFieldsFragment[] = [
   {
     id: 's1',
     parts: ['before'],
@@ -297,7 +299,7 @@ export const STEPS: LessonStep[] = [
 ];
 
 /** Step 2 told with the lesson's newer visuals: a labelled arrow, a call sequence, a table and two before-and-afters. */
-export const VISUALS_STEP: LessonStep = {
+export const VISUALS_STEP: LessonStepFieldsFragment = {
   id: 's2',
   parts: ['cause'],
   title: 'Two spellings of one route got two cache entries',
@@ -387,7 +389,9 @@ export const VISUALS_STEP: LessonStep = {
 };
 
 /** The lesson with step 2 told in the newer visuals. */
-export const VISUAL_STEPS: LessonStep[] = STEPS.map((step) => (step.id === VISUALS_STEP.id ? VISUALS_STEP : step));
+export const VISUAL_STEPS: LessonStepFieldsFragment[] = STEPS.map((step) =>
+  step.id === VISUALS_STEP.id ? VISUALS_STEP : step,
+);
 
 const option = (id: string, value: string) => ({ id, text: value });
 
@@ -396,8 +400,8 @@ export const question = (
   stepId: string,
   prompt: string,
   options: [string, string][],
-  extra: Partial<LessonQuestion> = {},
-): LessonQuestion => ({
+  extra: Partial<LessonQuestionFieldsFragment> = {},
+): LessonQuestionFieldsFragment => ({
   id,
   stepId,
   role: 'STEP',
@@ -407,7 +411,7 @@ export const question = (
   ...extra,
 });
 
-export const WARMUP: LessonQuestion[] = [
+export const WARMUP: LessonQuestionFieldsFragment[] = [
   question(
     'w1',
     's1',
@@ -461,7 +465,7 @@ export const BEFORE_QUESTION = question('q1a', 's1', 'What did a navigation betw
 ]);
 
 /** The why of a wrong pick on step 2's first question: the hint. */
-export const CAUSE_HINT: LessonWhy[] = [
+export const CAUSE_HINT: LessonWhyFieldsFragment[] = [
   {
     optionId: 'q2a1',
     correct: false,
@@ -469,7 +473,7 @@ export const CAUSE_HINT: LessonWhy[] = [
   },
 ];
 
-export const HEAD: LessonHead = {
+export const HEAD: LessonHeadFieldsFragment = {
   slug: 'route-cache-miss-8f3k',
   title: 'Why nested layouts rebuilt on every navigation',
   kind: 'fix',
@@ -493,7 +497,7 @@ export const HEAD: LessonHead = {
 const results = (states: LessonStepResult['state'][], tries: number[] = []): LessonStepResult[] =>
   STEPS.map((step, index) => ({ stepId: step.id, state: states[index] ?? 'OPEN', tries: tries[index] ?? 0 }));
 
-export const run = (patch: Partial<LessonRun> = {}): LessonRun => ({
+export const run = (patch: Partial<LessonRunFieldsFragment> = {}): LessonRunFieldsFragment => ({
   id: 'RUN_1',
   version: 1,
   steps: results([]),
@@ -550,7 +554,10 @@ export const runs = {
   }),
 };
 
-export const lesson = (stage: LearnStage, patch: Partial<LearnAttemptLesson> = {}): LearnAttemptLesson => {
+export const lesson = (
+  stage: LearnStage,
+  patch: Partial<LearnAttemptLessonFieldsFragment> = {},
+): LearnAttemptLessonFieldsFragment => {
   const working = stage === 'AGENT_WORKING' || stage === 'AGENT_REWRITING';
   return {
     attemptId: 'A_1',

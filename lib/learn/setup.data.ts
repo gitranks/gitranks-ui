@@ -1,7 +1,7 @@
 import 'server-only';
 
+import { LearnSetupMainLanguageDocument } from './graphql/review.generated';
 import { isLanguageKey } from './lesson-answer-input';
-import { LearnSetupMainLanguageDocument } from './review.documents';
 import { type LearnSetupRead, setupReadOf } from './setup';
 import { LearnSetupOfMineDocument } from './setup.documents';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

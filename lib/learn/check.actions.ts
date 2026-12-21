@@ -1,13 +1,13 @@
 'use server';
 
+import { type CheckAnswerInput, checkAnswerInputOf, knownSaveInputOf } from './check';
 import {
-  type CheckAnswerInput,
-  checkAnswerInputOf,
-  knownSaveInputOf,
-  type LearnCheck,
-  type LearnKnownSaved,
-} from './check';
-import { AnswerLearnCheckDocument, SaveLearnKnownDocument, StopLearnCheckDocument } from './check.documents';
+  AnswerLearnCheckDocument,
+  type LearnCheckFieldsFragment,
+  type LearnKnownSavedFieldsFragment,
+  SaveLearnKnownDocument,
+  StopLearnCheckDocument,
+} from './graphql/check.generated';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { isContentSlug } from './route-parsers';
 import { viewerLogin } from '@/lib/auth/viewer';
@@ -43,7 +43,9 @@ export async function answerLearnCheckAction(input: {
 }
 
 /** "Stop and see the result": ends the run; its result comes back with it. */
-export async function stopLearnCheckAction(course: string): Promise<LearnActionResult<LearnCheck | null>> {
+export async function stopLearnCheckAction(
+  course: string,
+): Promise<LearnActionResult<LearnCheckFieldsFragment | null>> {
   if (typeof course !== 'string' || !isContentSlug(course)) return invalidAnswer();
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
@@ -63,7 +65,7 @@ export async function saveLearnKnownAction(input: {
   course: string;
   known: string[];
   check: string | null;
-}): Promise<LearnActionResult<LearnKnownSaved | null>> {
+}): Promise<LearnActionResult<LearnKnownSavedFieldsFragment | null>> {
   const marks = knownSaveInputOf(input ?? {});
   if (!marks) return invalidAnswer();
   const githubLogin = await viewerLogin();

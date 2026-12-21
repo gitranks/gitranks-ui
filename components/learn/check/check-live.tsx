@@ -7,8 +7,9 @@ import { CheckRun } from './check-run';
 import { CheckSheet } from './check-sheet';
 import { CheckStill, type Personal } from './check-still';
 import { hasSessionHint } from '@/lib/auth/session-hint';
-import { keptKnownOf, knownGroupsOfCourse, knownGroupsOfResult, type LearnCheckGroup } from '@/lib/learn/check';
+import { keptKnownOf, knownGroupsOfCourse, knownGroupsOfResult } from '@/lib/learn/check';
 import { readCheckSide, readKnownSide } from '@/lib/learn/check-live';
+import type { LearnCheckFieldsFragment, LearnCheckGroupFieldsFragment } from '@/lib/learn/graphql/check.generated';
 import type { LearnCourseFieldsFragment } from '@/lib/learn/graphql/course.generated';
 import { MainLanguageContext } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
@@ -23,7 +24,7 @@ export function CheckLive({ course, mode }: { course: LearnCourseFieldsFragment;
   useLearnSetupGuess();
   const offered = mode === 'known' || course.checkOffered;
   const [personal, setPersonal] = useState<Personal>({ kind: offered ? 'pending' : 'missing' });
-  const [result, setResult] = useState<readonly LearnCheckGroup[] | null>(null);
+  const [result, setResult] = useState<readonly LearnCheckGroupFieldsFragment[] | null>(null);
   const sittings = useRef(0);
   const { slug } = course;
   const link = useMemo(() => ({ slug: course.slug, title: course.name }), [course.slug, course.name]);
@@ -33,7 +34,7 @@ export function CheckLive({ course, mode }: { course: LearnCourseFieldsFragment;
    * save sends as they are. Without those marks nothing is drawn: a save would remove them.
    */
   const resultSheetOf = useCallback(
-    async (check: string, groups: LearnCheckGroup[], sitting: number): Promise<Personal> => {
+    async (check: string, groups: LearnCheckGroupFieldsFragment[], sitting: number): Promise<Personal> => {
       const mine = await readKnownSide(slug);
       if (!mine) return { kind: 'failed' };
       const sheet = knownGroupsOfResult(groups);
@@ -85,7 +86,7 @@ export function CheckLive({ course, mode }: { course: LearnCourseFieldsFragment;
 
   /** The run ended: its result, as "Stop and see the result" answers it, with the person's marks it does not show. */
   const showResult = useCallback(
-    async (check: { id: string; result: LearnCheckGroup[] | null }) => {
+    async (check: Pick<LearnCheckFieldsFragment, 'id' | 'result'>) => {
       if (!check.result) return;
       sittings.current += 1;
       setPersonal(await resultSheetOf(check.id, check.result, sittings.current));

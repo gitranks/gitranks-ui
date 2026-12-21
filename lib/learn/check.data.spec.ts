@@ -11,7 +11,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/course-kit/highlight', () => ({ highlightCodes }));
 
 const { loadLearnCheckSide } = await import('./check.data');
-const { LearnCheckDocument } = await import('./check.documents');
+const { LearnCheckDocument } = await import('./graphql/check.generated');
 const { checkEnded, checkRunOf } = await import('./__fixtures__/check');
 
 /** The run as the API answers it: no highlighted code. */

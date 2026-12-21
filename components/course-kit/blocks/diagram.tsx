@@ -1,10 +1,10 @@
-import type { LessonDiagramEdge, LessonDiagramNode, LessonDiagramTone } from '@/lib/course-kit/blocks/block.types';
 import {
   type DiagramArrow,
   type DiagramBox,
   type DiagramOptions,
   layoutDiagram,
 } from '@/lib/course-kit/blocks/diagram-layout';
+import type { LessonDiagramEdge, LessonDiagramNode, LessonDiagramTone } from '@/types/generated/graphql';
 
 /** Each tone's box and text, in the design system's colours. */
 const TONES: Record<LessonDiagramTone, { fill: string; stroke: string; text: string }> = {

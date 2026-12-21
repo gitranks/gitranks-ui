@@ -2,7 +2,7 @@ import type { ContributeContribution, ContributePrSignal, ContributeReplyWaiting
 import type { ContributePrConventionIssue } from './pr-conventions';
 import { timeOrInfinity } from '@/lib/text/time';
 
-/** The words and small reads the moves on an open pull request are built from. Pure. */
+/** The words and small reads a contribution's moves share: its pull request's rows, its next step, its sessions. Pure. */
 
 /** Text set in brackets inside a sentence: without its own closing full stop. */
 export const bracketed = (text: string) => text.trim().replace(/[.!?…]+$/, '');

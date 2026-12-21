@@ -1,15 +1,10 @@
 import 'server-only';
 
-import * as startFlowGql from './graphql/start-flow.generated';
+import { ContributeFlowLanguagesDocument } from './graphql/start-flow.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { LANGUAGES } from '@/lib/workspace/format';
 import type { ContributeLanguage } from '@/types/generated/graphql';
-import type DocumentNode from '@/types/typed-document-node';
-
-export const ContributeFlowLanguagesDocument = startFlowGql.ContributeFlowLanguagesDocument as unknown as DocumentNode<{
-  contributeProfileLanguages: ContributeLanguage[] | null;
-}>;
 
 /**
  * The profile's languages, for the second step's line of languages and the dialog's start when nothing is saved: read

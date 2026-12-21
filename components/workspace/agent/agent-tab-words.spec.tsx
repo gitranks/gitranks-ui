@@ -40,7 +40,10 @@ const { usd } = await import('@/lib/workspace/format');
 const { contributor, settings, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { agentTabViews } = await import('@/lib/workspace/__fixtures__/contribute-views');
 
-import type { ContributeRun, ContributeRunsTotals } from '@/lib/workspace/runs';
+import type {
+  ContributeRunFieldsFragment,
+  ContributeRunsTotalsFieldsFragment,
+} from '@/lib/workspace/graphql/runs.generated';
 
 const text = (html: string) =>
   html
@@ -51,7 +54,7 @@ const text = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const NO_TOTALS: ContributeRunsTotals = {
+const NO_TOTALS: ContributeRunsTotalsFieldsFragment = {
   runs: 0,
   started: 0,
   costUsd: 0,
@@ -121,7 +124,7 @@ describe('the run tiles say nothing in words, never as a zero or a dash', () => 
 
 describe("a run's cost split", () => {
   const runOf = (goNoGoUsd: number, workUsd: number) =>
-    ({ costUsd: goNoGoUsd + workUsd, goNoGoUsd, workUsd }) as unknown as ContributeRun;
+    ({ costUsd: goNoGoUsd + workUsd, goNoGoUsd, workUsd }) as unknown as ContributeRunFieldsFragment;
 
   it('names only the parts that cost something', () => {
     expect(costSplitOf(runOf(0.12, 0.4))).toBe('Go/no-go $0.12 · work $0.40');
@@ -135,7 +138,7 @@ describe("a run's cost split", () => {
 
 describe("a run's reason", () => {
   it('says someone took the issue, never "claimed"', () => {
-    const run = { outcome: 'STOPPED', reason: 'claimed_in_comments' } as unknown as ContributeRun;
+    const run = { outcome: 'STOPPED', reason: 'claimed_in_comments' } as unknown as ContributeRunFieldsFragment;
     expect(runReasonOf(run)).not.toMatch(/claim/i);
   });
 });

@@ -6,7 +6,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin }));
 
 const data = await import('./pull-request.data');
-const documents = await import('./pull-request.documents');
+const documents = await import('./graphql/pull-request.generated');
 
 const REF = data.pullRequestRefOf('acme/widgets', 42, 'A_1');
 const unknownField = () => new Error(JSON.stringify([{ message: 'Cannot query field "since" on type "X".' }]));

@@ -5,7 +5,7 @@ import { Landing } from './landing';
 import { ContributeNoProfileOf, ContributeSettingUp } from '@/components/workspace/setting-up';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { loadAgentPage } from '@/lib/contribute/agent-page';
-import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
+import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agent-page.generated';
 import { type LandingProof, landingProofOf } from '@/lib/contribute/landing-proof';
 import { loadLandingLedgerOpen, loadLandingProof } from '@/lib/contribute/landing-proof.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
@@ -28,7 +28,7 @@ export const signedInStartOf = (view: ContributeView): LandingStart =>
   hasContributeSignIn(view) ? { member: true } : { href: contributeResumeOf(view), signedIn: true };
 
 /** What the landing draws from live reads: the numbers line, the proof, and whether the public ledger is open. */
-export type LandingLive = { stats: AgentPageStats | null; proof: LandingProof; ledgerOpen: boolean };
+export type LandingLive = { stats: AgentPageStatsFieldsFragment | null; proof: LandingProof; ledgerOpen: boolean };
 
 /**
  * The landing's live reads, started beside the view's read so neither waits for the other: the numbers line and the

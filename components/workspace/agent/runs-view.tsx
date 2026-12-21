@@ -18,12 +18,12 @@ import { contributeNoticesOf, isContributePageOpen } from '@/lib/workspace/contr
 import { plural } from '@/lib/workspace/format';
 import { closedPageTargetOf } from '@/lib/workspace/gate';
 import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
+import type { ContributeRunsTotalsFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
 import { loadContribute, loadContributeActivity } from '@/lib/workspace/overview.data';
 import { searchParamsOf } from '@/lib/workspace/path-matchers';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
   type ContributeRunsPage,
-  type ContributeRunsTotals,
   isFiltered,
   NO_GO_CATEGORIES,
   OUTCOME_FILTERS,
@@ -83,7 +83,7 @@ function NoGoBreakdown({
   query,
   learner,
 }: {
-  totals: ContributeRunsTotals;
+  totals: ContributeRunsTotalsFieldsFragment;
   query: RunsQuery;
   /** No no-go rate for a learner. */
   learner: boolean;

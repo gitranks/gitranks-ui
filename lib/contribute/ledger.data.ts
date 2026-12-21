@@ -2,8 +2,7 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ContributeLedgerDocument } from './ledger.documents';
-import type { ContributeLedger } from './ledger.types';
+import { ContributeLedgerDocument, type ContributeLedgerFieldsFragment } from './graphql/ledger.generated';
 import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -12,7 +11,7 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * `CONTRIBUTE_LEDGER` is unset, anyone off its list while it lists people. Asked as the signed-in viewer when there is
  * one (the list needs the login), signed out otherwise. Read once per request: the page and its metadata share it.
  */
-export const loadLedger = cache(async (): Promise<ContributeLedger | null> => {
+export const loadLedger = cache(async (): Promise<ContributeLedgerFieldsFragment | null> => {
   const githubLogin = await viewerLogin();
   // The list takes emails too (as the preview's), so a signed-in read carries the viewer's.
   const accountEmail = githubLogin ? await viewerEmail() : undefined;
@@ -21,5 +20,5 @@ export const loadLedger = cache(async (): Promise<ContributeLedger | null> => {
     ...(githubLogin ? { githubLogin } : {}),
     ...(accountEmail ? { accountEmail } : {}),
   });
-  return contributeLedger;
+  return contributeLedger ?? null;
 });

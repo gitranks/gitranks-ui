@@ -1,6 +1,6 @@
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { absoluteUrl } from '@/lib/seo/site';
-import type { PrTimeline } from '@/lib/workspace/pr-timeline.types';
+import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
 import { madeRowsOf } from '@/lib/workspace/pr-timeline-made';
 import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 import {
@@ -12,7 +12,10 @@ import {
   timeOf,
 } from '@/lib/workspace/pr-timeline-words';
 
-const prOf = (timeline: PrTimeline) => ({ nameWithOwner: timeline.nameWithOwner, number: timeline.number });
+const prOf = (timeline: PrTimelineFieldsFragment) => ({
+  nameWithOwner: timeline.nameWithOwner,
+  number: timeline.number,
+});
 
 /** How the pull request was made: with GitRanks Learn, or with GitRanks Contribute. */
 export type PrTimelineMade = 'LEARN' | 'CONTRIBUTE';
@@ -22,11 +25,11 @@ const productOf = (made: PrTimelineMade) =>
   made === 'LEARN' ? { name: 'GitRanks Learn', path: '/learn' } : { name: 'GitRanks Contribute', path: '/contribute' };
 
 /** "<title> · owner/repo#n": the page's title, the search result's line. */
-export const prTimelineTitleOf = (timeline: PrTimeline) =>
+export const prTimelineTitleOf = (timeline: PrTimelineFieldsFragment) =>
   `${timeline.title ?? `Pull request #${timeline.number}`} · ${timeline.nameWithOwner}#${timeline.number}`;
 
 /** One sentence of facts, then what the page is. */
-export function prTimelineDescriptionOf(timeline: PrTimeline): string {
+export function prTimelineDescriptionOf(timeline: PrTimelineFieldsFragment): string {
   const who = timeline.contributorLogin ? ` by ${timeline.contributorLogin}` : '';
   return (
     `Opened ${fullDateOf(timeline.openedAt)}${who} with ${timeline.agentPhrase}. ${stateWordOf(timeline.state)}. ` +
@@ -39,7 +42,7 @@ export function prTimelineDescriptionOf(timeline: PrTimeline): string {
  * rows the page lists (with `questions`, the walkthrough's row counts them).
  */
 export function prTimelineJsonLdOf(
-  timeline: PrTimeline,
+  timeline: PrTimelineFieldsFragment,
   { made = 'CONTRIBUTE', questions = null }: { made?: PrTimelineMade; questions?: number | null } = {},
 ): unknown[] {
   const url = absoluteUrl(prTimelinePath(prOf(timeline)));
@@ -102,7 +105,7 @@ const plain = (text: string) => text.replace(/([\\`*_[\]<>#|])/g, '\\$1');
  * before the links, so one copy covers both views of the fix.
  */
 export function prTimelineMarkdownOf(
-  timeline: PrTimeline,
+  timeline: PrTimelineFieldsFragment,
   { learn = null, made = 'CONTRIBUTE' }: { learn?: readonly string[] | null; made?: PrTimelineMade } = {},
 ): string {
   const product = productOf(made).name;

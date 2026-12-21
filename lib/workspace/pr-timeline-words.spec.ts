@@ -8,7 +8,7 @@ import {
   ownAgentTimeline,
   unknownKindTimeline,
 } from './__fixtures__/pr-timeline';
-import type { PrTimelineMilestone } from './pr-timeline.types';
+import type { PrTimelineMilestoneFieldsFragment } from './graphql/pr-timeline.generated';
 import {
   dayHeadingOf,
   durationOf,
@@ -19,8 +19,8 @@ import {
   timeOf,
 } from './pr-timeline-words';
 
-const rowOf = (kind: PrTimelineMilestone['kind'], timeline = mergedTimeline) =>
-  timeline.milestones.find((row) => row.kind === kind) as PrTimelineMilestone;
+const rowOf = (kind: PrTimelineMilestoneFieldsFragment['kind'], timeline = mergedTimeline) =>
+  timeline.milestones.find((row) => row.kind === kind) as PrTimelineMilestoneFieldsFragment;
 
 describe('milestoneWordsOf', () => {
   it('words each kind from its fields; the agent’s text only on agent rows', () => {
@@ -63,7 +63,7 @@ describe('milestoneWordsOf', () => {
   it('words a kind it does not know as a plain row: the title and the actor, no text or numbers', () => {
     const row = unknownKindTimeline.milestones.find((each) => (each.kind as string) === 'TRANSLATED');
     expect(row).toBeDefined();
-    expect(milestoneWordsOf(row as PrTimelineMilestone, unknownKindTimeline)).toEqual({
+    expect(milestoneWordsOf(row as PrTimelineMilestoneFieldsFragment, unknownKindTimeline)).toEqual({
       title: PLAIN_ROW_TITLE,
       actor: 'Agent',
       agent: true,
@@ -71,7 +71,10 @@ describe('milestoneWordsOf', () => {
       pills: [],
     });
     // An actor it does not know either: no badge.
-    const stranger = { ...(row as PrTimelineMilestone), by: 'ROBOT' as PrTimelineMilestone['by'] };
+    const stranger = {
+      ...(row as PrTimelineMilestoneFieldsFragment),
+      by: 'ROBOT' as PrTimelineMilestoneFieldsFragment['by'],
+    };
     expect(milestoneWordsOf(stranger, unknownKindTimeline)).toMatchObject({ actor: null, agent: false });
   });
 

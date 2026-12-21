@@ -11,12 +11,6 @@
   "lib/build/start.documents.ts",
   "lib/build/step.documents.ts",
   "lib/build/test.documents.ts",
-  "lib/contribute/agent-page.ts",
-  "lib/contribute/contribute-tab.documents.ts",
-  "lib/contribute/landing-proof.data.ts",
-  "lib/contribute/ledger.documents.ts",
-  "lib/contribute/profile-picks.data.ts",
-  "lib/contribute/start-flow.data.ts",
   "lib/interviews/interviews.documents.ts",
   "lib/interviews/lesson-in-plan.data.ts",
   "lib/interviews/mine.documents.ts",
@@ -40,8 +34,5 @@
   "lib/learn/setup.documents.ts",
   "lib/learn/walkthrough.documents.ts",
   "lib/skills/skills-overview.data.ts",
-  "lib/skills/skills.documents.ts",
-  "lib/workspace/pr-timeline.documents.ts",
-  "lib/workspace/pull-request.documents.ts",
-  "lib/workspace/runs.documents.ts"
+  "lib/skills/skills.documents.ts"
 ]

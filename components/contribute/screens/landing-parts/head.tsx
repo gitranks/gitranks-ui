@@ -1,7 +1,8 @@
 import { LandingProofCard } from './proof-card';
 import { LandingStartButton } from './start-button';
 import { WIDTH } from '@/components/workspace/getting-in/landing-parts';
-import { type AgentPageStats, agentPageStatsLineOf } from '@/lib/contribute/agent-page.types';
+import { agentPageStatsLineOf } from '@/lib/contribute/agent-page.types';
+import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agent-page.generated';
 import { LANDING_HERO } from '@/lib/contribute/landing-copy';
 import type { LandingProofPr } from '@/lib/contribute/landing-proof';
 import { cn } from '@/lib/utils';
@@ -18,7 +19,7 @@ export function LandingHead({
   card,
 }: {
   start: LandingStart;
-  stats: AgentPageStats | null;
+  stats: AgentPageStatsFieldsFragment | null;
   card: LandingProofPr | null;
 }) {
   return (

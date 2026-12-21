@@ -105,6 +105,7 @@ export const prRoundOne: PullRequestRound = {
   sentAt: at(21, 10),
   since: [],
   notNeeded: null,
+  closedBy: null,
   prompt: null,
 };
 
@@ -119,6 +120,7 @@ export const prRound = (patch: Partial<PullRequestRound> = {}): PullRequestRound
   sentAt: null,
   since: [],
   notNeeded: null,
+  closedBy: null,
   prompt: 'Do round 2 of https://github.com/harbor-kit/relay/pull/58 with GitRanks',
   ...patch,
 });
@@ -205,6 +207,7 @@ export const prPage = (patch: Partial<PullRequestPage> = {}): PullRequestPage =>
   attemptId: 'att_431',
   made: 'LEARN',
   hosted: false,
+  agent: null,
   repo: 'harbor-kit/relay',
   issueNumber: 431,
   issueTitle: 'The retry list grows without limit when a webhook keeps failing',
@@ -219,14 +222,19 @@ export const prPage = (patch: Partial<PullRequestPage> = {}): PullRequestPage =>
   box: 'WALKTHROUGH',
   round: null,
   openingStep: null,
+  autoSend: false,
+  stoppedAtLimit: false,
   onlyYou: [],
   change: CHANGE,
   walkthrough: { questions: 4, answered: 0, passedAt: null, readers: null, shared: false },
   rounds: [],
+  since: [],
   checks: null,
   rules: 'Start the title with fix:, feat: or docs:. Sign off every commit. Keep a pull request to one change.',
   lessonToAsk: true,
   outcome: null,
+  waysOn: null,
+  progress: null,
   ...patch,
 });
 
@@ -530,6 +538,8 @@ export const prApproval = (patch: Partial<PullRequestApproval> = {}): PullReques
   walkthroughPassed: true,
   lessonLater: prLesson,
   change: CHANGE,
+  files: [],
+  filesTotal: 0,
   ...patch,
 });
 

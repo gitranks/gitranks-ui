@@ -16,7 +16,7 @@ import {
   ownAgentTimeline,
   stoppedTimeline,
 } from '@/lib/workspace/__fixtures__/pr-timeline';
-import type { PrTimeline } from '@/lib/workspace/pr-timeline.types';
+import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
 
 /** The ledger as its page draws it: the site header and its line, no Contribute tabs. */
 const ledgerPage = (view: typeof ledger) => (
@@ -28,7 +28,7 @@ const ledgerPage = (view: typeof ledger) => (
 );
 
 /** A pull request's public timeline as its page draws it: the site header, no Contribute tabs. */
-const prTimelinePage = (timeline: PrTimeline) => (
+const prTimelinePage = (timeline: PrTimelineFieldsFragment) => (
   <>
     <Header section="contribute" />
     <MadePage

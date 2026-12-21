@@ -10,85 +10,22 @@ import {
   type Tone,
 } from './attempt-format';
 import { EFFORTS, isSpent, MODELS } from './format';
-import type { ContributeAgentFieldsFragment } from './graphql/agent.generated';
+import type { ContributeRunFieldsFragment, ContributeRunsQuery } from './graphql/runs.generated';
 import { WORKSPACE_PATHS } from './paths';
 import type {
   ContributeAttemptCheckName,
-  ContributeAttemptEndReason,
-  ContributeAttemptKind,
   ContributeAttemptRunner,
-  ContributeAttemptState,
   ContributeEffort,
-  ContributeModel,
   ContributeNoGoCategory,
   ContributeRunOutcome,
   ContributeRunOutcomeFilter,
+  ContributeRunsFilter,
 } from '@/types/generated/graphql';
 
 /** The Runs page: every run the user's agents made, newest first, a page at a time, with totals over the filter. */
 
-export type ContributeRun = {
-  attemptId: string;
-  nameWithOwner: string | null;
-  number: number;
-  title: string | null;
-  kind: ContributeAttemptKind;
-  followUpOf: { attemptId: string; number: number } | null;
-  followUps: number;
-  runner: ContributeAttemptRunner;
-  model: ContributeModel | null;
-  effort: ContributeEffort | null;
-  agent: ContributeAgentFieldsFragment | null;
-  queuedBy: string;
-  state: ContributeAttemptState;
-  outcome: ContributeRunOutcome;
-  endReason: ContributeAttemptEndReason | null;
-  endDetail: string | null;
-  noGoCategory: ContributeNoGoCategory | null;
-  pullRequest: { number: number; url: string | null } | null;
-  costUsd: number;
-  goNoGoUsd: number;
-  workUsd: number;
-  createdAt: string;
-  startedAt: string | null;
-  finishedAt: string | null;
-  /** The run's side (a follow-up's is its first attempt's); null or left out from an older API. */
-  mode?: 'FIX' | 'LEARN' | null;
-};
-
-export type ContributeRunsTotals = {
-  runs: number;
-  started: number;
-  costUsd: number;
-  prs: number;
-  merged: number;
-  closed: number;
-  noGo: number;
-  noGoCostUsd: number;
-  noGoByCategory: { category: ContributeNoGoCategory; count: number }[];
-  /** The Learn runs that wrote a lesson, and of those the ones the user passed; null from an older API. */
-  lessons?: number | null;
-  lessonsPassed?: number | null;
-};
-
-export type ContributeRunsPage = {
-  items: ContributeRun[];
-  nextCursor: string | null;
-  totals: ContributeRunsTotals;
-  outcomeCounts: { outcome: ContributeRunOutcomeFilter | 'ALL'; count: number }[];
-  repos: string[];
-  days: ContributeRunsDay[];
-};
-
-export type ContributeRunsDay = { day: string; runs: number; costUsd: number; prs: number };
-
-export type ContributeRunsFilter = {
-  outcome?: ContributeRunOutcomeFilter;
-  category?: ContributeNoGoCategory;
-  repo?: string;
-  runner?: ContributeAttemptRunner;
-  from?: string;
-};
+/** A page of the runs, as the API answers it. */
+export type ContributeRunsPage = NonNullable<ContributeRunsQuery['contributeRuns']>;
 
 /** The history's rows a page (decision 6: history lists page by 20, the page in the address). */
 export const RUNS_PAGE_SIZE = 20;
@@ -227,13 +164,14 @@ export function runsFilterOf(query: RunsQuery, now: Date): ContributeRunsFilter 
 }
 
 /** `owner/name#12`, or `#12` while the repo is not known. */
-export const issueRefOf = (run: Pick<ContributeRun, 'nameWithOwner' | 'number'>) =>
+export const issueRefOf = (run: Pick<ContributeRunFieldsFragment, 'nameWithOwner' | 'number'>) =>
   `${run.nameWithOwner ?? ''}#${run.number}`;
 
-export const runTitleOf = (run: Pick<ContributeRun, 'title' | 'number'>) => run.title?.trim() || `Issue #${run.number}`;
+export const runTitleOf = (run: Pick<ContributeRunFieldsFragment, 'title' | 'number'>) =>
+  run.title?.trim() || `Issue #${run.number}`;
 
 /** `Hosted · Sonnet 5.5`, or `Your own agent · Claude Code` by the name it gave. */
-export function runnerLabelOf(run: Pick<ContributeRun, 'runner' | 'model' | 'agent'>): string {
+export function runnerLabelOf(run: Pick<ContributeRunFieldsFragment, 'runner' | 'model' | 'agent'>): string {
   if (run.runner === 'MCP') {
     const name = run.agent ? AGENT_NAMES[run.agent.name] : undefined;
     return name ? `Your own agent · ${name}` : 'Your own agent';
@@ -245,7 +183,7 @@ export function runnerLabelOf(run: Pick<ContributeRun, 'runner' | 'model' | 'age
 export const effortLabelOf = (effort: ContributeEffort | null) => (effort ? EFFORTS[effort].toLowerCase() : '');
 
 /** `1m 02s`, `45s`; '' for a run that has not started or not finished. */
-export function durationLabel(startedAt: string | null, finishedAt: string | null): string {
+export function durationLabel(startedAt: string | null | undefined, finishedAt: string | null | undefined): string {
   if (!startedAt || !finishedAt) return '';
   const seconds = Math.max(0, Math.round((Date.parse(finishedAt) - Date.parse(startedAt)) / 1000));
   if (!Number.isFinite(seconds)) return '';
@@ -295,7 +233,7 @@ export const NOT_STARTED: Record<string, string> = {
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
 /** The run's line under its outcome: the PR, the no-go's reason, the check that failed, or why it ended. */
-export function runReasonOf(run: ContributeRun): string {
+export function runReasonOf(run: ContributeRunFieldsFragment): string {
   const number = run.pullRequest?.number ?? run.followUpOf?.number;
   const pr = number ? `PR #${number}` : 'The PR';
   switch (run.outcome) {
@@ -337,7 +275,7 @@ export function runReasonOf(run: ContributeRun): string {
 }
 
 /** Whether the run was on Learn's side: a Learn pull request, a lesson's run. */
-export const isLearnRun = (run: Pick<ContributeRun, 'mode'>) => run.mode === 'LEARN';
+export const isLearnRun = (run: Pick<ContributeRunFieldsFragment, 'mode'>) => run.mode === 'LEARN';
 
 /** A run's start day, `2026-10-31` (UTC, as the API counts days). */
 export const dayKeyOf = (iso: string) => iso.slice(0, 10);
@@ -355,14 +293,16 @@ export function dayRowLabel(day: string, now: Date): string {
 export const timeOfDay = (iso: string) => iso.slice(11, 16);
 
 /** One line of the list: a run, or runs that never started on one issue back to back, folded into one. */
-export type RunLine = { kind: 'run'; run: ContributeRun } | { kind: 'folded'; runs: ContributeRun[] };
+export type RunLine =
+  | { kind: 'run'; run: ContributeRunFieldsFragment }
+  | { kind: 'folded'; runs: ContributeRunFieldsFragment[] };
 export type RunDay = { day: string; lines: RunLine[] };
 
 /**
  * The runs by UTC day, newest first, with back-to-back runs that never started on the same issue folded into one line
  * (the scheduler's retries: no session, no cost).
  */
-export function runDaysOf(runs: ContributeRun[]): RunDay[] {
+export function runDaysOf(runs: ContributeRunFieldsFragment[]): RunDay[] {
   const days: RunDay[] = [];
   for (const run of runs) {
     const day = dayKeyOf(run.createdAt);
@@ -385,7 +325,10 @@ export function runDaysOf(runs: ContributeRun[]): RunDay[] {
  * `25 runs · $2.28 · 4 PRs`: a day row's sums, over every run of the day the filter matches. `usd` null leaves the
  * money out (a learner's own agent spends nothing through us).
  */
-export function daySumLabel(day: ContributeRunsDay | undefined, usd: ((amount: number) => string) | null): string {
+export function daySumLabel(
+  day: ContributeRunsPage['days'][number] | undefined,
+  usd: ((amount: number) => string) | null,
+): string {
   if (!day) return '';
   const parts = [
     `${day.runs} run${day.runs === 1 ? '' : 's'}`,

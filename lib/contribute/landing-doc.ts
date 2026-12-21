@@ -1,5 +1,6 @@
-import { type AgentPageStats, agentPageStatsLineOf } from './agent-page.types';
+import { agentPageStatsLineOf } from './agent-page.types';
 import { LANDING_QUESTIONS } from './faq';
+import type { AgentPageStatsFieldsFragment } from './graphql/agent-page.generated';
 import {
   LANDING_BAND_TEXT,
   LANDING_DEFAULTS,
@@ -18,7 +19,7 @@ import { AGENTS_DOC_PATH, FAQ_PATH, MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_P
 const SITE = 'https://gitranks.com';
 
 /** The day's numbers line; null when they are not there or can't be drawn. */
-function statsLineOf(stats: AgentPageStats | null | undefined): string | null {
+function statsLineOf(stats: AgentPageStatsFieldsFragment | null | undefined): string | null {
   try {
     // No issue ready: no zero count, the line is left out, as on the page.
     return stats?.readyIssues ? agentPageStatsLineOf(stats) : null;
@@ -33,7 +34,7 @@ function statsLineOf(stats: AgentPageStats | null | undefined): string | null {
  * The same words as the page (`landing-copy.ts`, the landing's questions in `faq.ts`); the day's numbers when read.
  * The proof (the newest merged pull requests) is live data and stays out.
  */
-export function contributeLandingDocOf(stats: AgentPageStats | null | undefined): string {
+export function contributeLandingDocOf(stats: AgentPageStatsFieldsFragment | null | undefined): string {
   const statsLine = statsLineOf(stats);
   const lines = [
     '# GitRanks Contribute',

@@ -10,9 +10,9 @@ fragment SkillsFigureFields on SkillsFigure {
 }
 
 # The numbers box, as every read of a person's numbers asks it: the tab's row (`figures`), the block's and the card's
-# (`blockFigures`), when the person started (`since`), the languages of their fixes, how many fixes and courses the tab
-# lists, and the products that made the listed fixes. `kind` is which kind of person the page is about, read from what it
-# shows; `BUILDER`: only built projects.
+# (`blockFigures`), when the person started (`since`), the languages of their fixes, how many fixes and courses the
+# tab lists, and the products that made the listed fixes. `kind` is which kind of person the page is about, read from
+# what it shows; `BUILDER`: only built projects.
 fragment SkillsNumbersFields on SkillsNumbers {
   kind
   figures {
@@ -92,8 +92,8 @@ fragment SkillsGroupFields on SkillsGroup {
   }
 }
 
-# One course card: the counts by depth, when it was finished, the groups started and the names of the others. A project's
-# courses are of the kinds `REPOSITORY` and `ORG`.
+# One course card: the counts by depth, when it was finished, the groups started and the names of the others. A
+# project's courses are of the kinds `REPOSITORY` and `ORG`.
 fragment SkillsCourseFields on SkillsCourse {
   course {
     slug
@@ -135,8 +135,8 @@ fragment SkillsPageFields on SkillsPage {
   indexable
 }
 
-# The owner's own view of their page, whatever its state: where it stands for everyone else and for them, the page, which products they use (`usesBuild`:
-# they have a build), and the tab's "New" mark, until the first visit.
+# The owner's own view of their page, whatever its state: where it stands for everyone else and for them, the page,
+# which products they use (`usesBuild`: they have a build), and the tab's "New" mark, until the first visit.
 fragment SkillsMineFields on SkillsMine {
   state
   page {

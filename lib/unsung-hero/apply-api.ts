@@ -1,4 +1,3 @@
-import type { HeroApplySendInput } from '@/types/generated/graphql';
 import 'server-only';
 
 import { print } from 'graphql';
@@ -19,6 +18,7 @@ import { currentSessionToken } from '@/lib/auth/session-token';
 import { isVerifiedAccountEmail } from '@/lib/follow/verified-email';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { signedFetch } from '@/lib/signed-fetch';
+import type { HeroApplySendInput } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /**

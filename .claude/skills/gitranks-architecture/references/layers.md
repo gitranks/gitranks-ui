@@ -11,9 +11,10 @@ A folder imports only from its own layer or a lower one.
 | 0 | `types/` |
 
 - `badge/` and `graphql/` are layer 2 because `lib` imports both.
-- Files that break the order today (non-spec files), which new code does not add to: in `utils/`, 7 import `lib/` and one `graphql/`.
+- `scripts/check-deps.mjs` holds the order, in `pnpm lint`. The imports that still break it, all from `utils/`, are on `scripts/deps-ratchet.json`; the list only shrinks. A new folder under `lib/` joins `DOMAINS` (and the list in `SKILL.md`) or `INFRASTRUCTURE` in the script.
+- No import cycles, type-only ones included: what two files both read goes to a file that imports neither (`contribution-moves.types.ts`).
 - Outside the layers: tooling (`next.config.ts`, `codegen.ts`, `vitest.config.mts`, `scripts/`, `guides/`) and every spec and fixture file. Specs may import upward.
-- `app/**/components` is private to its route. A component a second route needs moves to `components/<domain>` or `components/shared`.
+- `app/**/components` is private to its route. The guard takes the first folder of the address as the route, so a page may use the parts of another page under the same folder. A component a second route needs moves to `components/<domain>` or `components/shared`.
 - Infrastructure folders under `lib/` (`api`, `auth`, `cache`, `graphql`, `proxy`, `routing`, `seo`, `sitemap`, `social-card`, …) import no domain, except the three aggregators (`sitemap`, `seo`, `routing`), which may import each domain's paths, reads and proxy rules. Exceptions today: in `lib/auth/`, `light-sign-in.ts` imports the workspace paths and `auth-callbacks.ts` its grant adapter (both allowed by `scripts/check-workspace-imports.mjs`), `auth-callbacks.ts` also `lib/follow`, and `sign-out.ts` `lib/unsung-hero`. New code adds no others.
 - Product folders (`workspace`, `learn`, `build`, `interviews`, `skills`, `contribute`) cross only where `scripts/check-workspace-imports.mjs` allows.
 

@@ -10,14 +10,14 @@ const { loadPrStrip, publicTimelinePathOf } = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
+vi.mock('@/lib/contribute/maintainers.actions', () => ({
   signInAsMaintainer: vi.fn(),
   optOutMaintainerRepos: vi.fn(),
   optInMaintainerRepos: vi.fn(),
 }));
 vi.mock('@/components/workspace/scroll-to-hash', () => ({ ScrollToHash: () => <span data-scroll-to-hash /> }));
-vi.mock('@/app/contribute/components/launched-more-pages', () => ({ LaunchedMorePages: () => null }));
-vi.mock('@/app/contribute/components/contribute-badge-preview', () => ({ ContributeBadgePreview: () => null }));
+vi.mock('@/components/contribute/screens/launched-more-pages', () => ({ LaunchedMorePages: () => null }));
+vi.mock('@/components/contribute/screens/contribute-badge-preview', () => ({ ContributeBadgePreview: () => null }));
 vi.mock('@/lib/contribute/maintainers.data', () => ({ loadMaintainerRepos: vi.fn() }));
 vi.mock('@/lib/contribute/pr-feedback.data', () => ({
   loadMaintainerFacts: vi.fn(async () => maintainerFacts()),

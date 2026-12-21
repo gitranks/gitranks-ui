@@ -4,14 +4,14 @@ import { Suspense } from 'react';
 
 import { ContributeTabSkeleton } from '@/app/(workspace)/contribute/components/contribute-tab-skeleton';
 import { ContributeTab } from '@/app/(workspace)/contribute/components/contribute-tab-view';
-import { Landing } from '@/app/contribute/components/landing';
+import { Landing } from '@/components/contribute/screens/landing';
 import {
   landingLiveOf,
   noViewPanelOf,
   signedInStartOf,
   startLandingReads,
   VISITOR_START,
-} from '@/app/contribute/components/landing-view';
+} from '@/components/contribute/screens/landing-view';
 import { LANDING_HERO, LANDING_SEARCH_TITLE } from '@/lib/contribute/landing-copy';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { loadAttempts, loadContribute, loadProviderInterests } from '@/lib/workspace/contribute.data';

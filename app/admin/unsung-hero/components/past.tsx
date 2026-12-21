@@ -1,4 +1,3 @@
-import type { HeroOptOut, HeroSlot } from '../admin.types';
 import {
   cancelReasonText,
   day,
@@ -13,8 +12,9 @@ import {
 } from '../admin-copy';
 import type { PressAction } from './press';
 import { MailLineText, SlotActions, SlotName, SlotStatus } from './slot-parts';
+import type { HeroBoardFragment, HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
-function Why({ slot }: Readonly<{ slot: HeroSlot }>) {
+function Why({ slot }: Readonly<{ slot: HeroSlotFragment }>) {
   if (slot.status === 'CANCELLED')
     return <p className="text-xs text-muted-foreground">{cancelReasonText(slot.cancelledReason)}</p>;
   if (slot.status === 'OPTED_OUT' && slot.optedOutAt) {
@@ -28,7 +28,7 @@ export function PastTable({
   past,
   action,
   pending,
-}: Readonly<{ past: HeroSlot[]; action?: PressAction; pending?: boolean }>) {
+}: Readonly<{ past: HeroSlotFragment[]; action?: PressAction; pending?: boolean }>) {
   if (!past.length) return <p className="p-4 text-sm text-muted-foreground">No past heroes yet.</p>;
   return (
     <div className="relative overflow-x-auto rounded-xl border bg-card shadow-sm dark:shadow-none">
@@ -107,7 +107,7 @@ export function PastTable({
 }
 
 /** Maintainers who opted out: never asked again, whatever the repository. */
-export function OptOutsTable({ optOuts }: Readonly<{ optOuts: HeroOptOut[] }>) {
+export function OptOutsTable({ optOuts }: Readonly<{ optOuts: HeroBoardFragment['optOuts'][number][] }>) {
   if (!optOuts.length) return <p className="p-4 text-sm text-muted-foreground">Nobody has opted out.</p>;
   return (
     <div className="relative overflow-x-auto rounded-xl border bg-card shadow-sm dark:shadow-none">

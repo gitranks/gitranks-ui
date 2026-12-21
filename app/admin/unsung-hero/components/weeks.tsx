@@ -1,8 +1,8 @@
-import type { HeroBoard, HeroSlot } from '../admin.types';
 import { day, full, gained, headsUpLine, recapLine, usageCell, usageOfRow, weekShort } from '../admin-copy';
 import type { PressAction } from './press';
 import { MailLineText, SlotActions, SlotName, SlotStatus } from './slot-parts';
 import { Pill } from '@/components/pill/pill';
+import type { HeroBoardFragment, HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 
 const EYEBROW = 'text-xs font-semibold tracking-wider text-muted-foreground uppercase';
 
@@ -15,9 +15,9 @@ function WeekCard({ title, children }: Readonly<{ title: string; children: React
   );
 }
 
-function SlotSummary({ slot }: Readonly<{ slot: HeroSlot }>) {
+function SlotSummary({ slot }: Readonly<{ slot: HeroSlotFragment }>) {
   const stars =
-    slot.status === 'LIVE' && slot.starsAtStart !== null && slot.starsNow !== null
+    slot.status === 'LIVE' && typeof slot.starsAtStart === 'number' && typeof slot.starsNow === 'number'
       ? `${gained(slot.starsNow - slot.starsAtStart)} stars since Monday`
       : null;
   return (
@@ -34,7 +34,7 @@ function SlotSummary({ slot }: Readonly<{ slot: HeroSlot }>) {
 }
 
 /** The Live and Next cards: this week's hero, and next week's slot or the call to schedule one. */
-export function WeekCards({ board }: Readonly<{ board: HeroBoard }>) {
+export function WeekCards({ board }: Readonly<{ board: HeroBoardFragment }>) {
   const next = board.upcoming.find((slot) => slot.week === board.nextWeek.week);
   return (
     <div className="flex flex-wrap gap-4">
@@ -71,7 +71,7 @@ export function WeeksTable({
   board,
   action,
   pending,
-}: Readonly<{ board: HeroBoard; action?: PressAction; pending?: boolean }>) {
+}: Readonly<{ board: HeroBoardFragment; action?: PressAction; pending?: boolean }>) {
   const slots = [...board.live, ...board.upcoming];
   return (
     <section className="flex flex-col rounded-xl border bg-card shadow-sm dark:shadow-none">
@@ -129,12 +129,14 @@ export function WeeksTable({
                   </td>
                   <td className="px-2 py-3 text-right font-mono tabular-nums">{usageCell(usageOfRow(slot.facts))}</td>
                   <td className="px-2 py-3 text-right font-mono tabular-nums">
-                    {slot.starsAtStart === null ? '—' : full(slot.starsAtStart)}
-                    {slot.status === 'LIVE' && slot.starsNow !== null && slot.starsAtStart !== null && (
-                      <span className="block text-xs text-positive-strong">
-                        {gained(slot.starsNow - slot.starsAtStart)}
-                      </span>
-                    )}
+                    {full(slot.starsAtStart)}
+                    {slot.status === 'LIVE' &&
+                      typeof slot.starsNow === 'number' &&
+                      typeof slot.starsAtStart === 'number' && (
+                        <span className="block text-xs text-positive-strong">
+                          {gained(slot.starsNow - slot.starsAtStart)}
+                        </span>
+                      )}
                   </td>
                   <td className="px-4 py-3">
                     <SlotActions slot={slot} action={action} pending={pending} />

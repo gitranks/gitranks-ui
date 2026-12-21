@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { LedgerScreen } from '@/app/contribute/components/ledger-view';
+import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
 import { loadLedger } from '@/lib/contribute/ledger.data';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { LEDGER_PATH } from '@/lib/workspace/paths';

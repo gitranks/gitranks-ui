@@ -1,6 +1,10 @@
 import type { WallOrder } from './types';
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
-import { type DownloadsMonth, packageKeyOf, type RegistryId } from '@/lib/packages/registries';
+import { packageKeyOf, type RegistryId } from '@/lib/packages/registries';
+import type { DownloadsMonth } from '@/types/generated/graphql';
+
+/** How many of the most-starred dependents a badge reads: the chart draws eight. */
+export const BADGE_DEPENDENTS = 8;
 
 /** What a badge knows about its entity: the API's answer, flattened. */
 

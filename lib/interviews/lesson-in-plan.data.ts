@@ -1,23 +1,18 @@
 import 'server-only';
 
+import * as mineGql from './graphql/mine.generated';
 import { doc } from './interviews.documents';
 import { type LessonInPlan, type LessonPlace, lessonInPlanOf, type PlanAddress } from './lesson-in-plan';
 import { loadInterviewPlan } from './plan.data';
 import { loadInterviewPlanMine } from './plan-mine.data';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
-/*
- * A lesson opened from a plan, for the signed-in person: asked for that person alone, never kept.
- */
-
-/** Whether the person's lesson is held: learned in a plan, in a course they have not started, and not repeated. */
 export const LessonHeldDocument = doc<{ learnLessonMine: { held: boolean } | null }, { slug: string }>(
-  'query LessonHeld($slug: String!) { learnLessonMine(slug: $slug) { held } }',
+  mineGql.LessonHeldDocument,
 );
 
-/** Whether the person started a course. */
 export const CourseStartedDocument = doc<{ learnCourseMine: { started: boolean } | null }, { slug: string }>(
-  'query CourseStarted($slug: String!) { learnCourseMine(slug: $slug) { started } }',
+  mineGql.CourseStartedDocument,
 );
 
 /**

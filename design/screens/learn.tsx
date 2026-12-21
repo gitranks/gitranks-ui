@@ -10,7 +10,7 @@ export const LEARN_SCREENS: Screen[] = [
     sources: [
       'app/(learn)/learn/page.tsx',
       'app/(public)/learn/about/page.tsx',
-      'app/learn/components/learn-front.tsx',
+      'components/learn/front/learn-front.tsx',
       'components/learn/home/learn-home-view.tsx',
       'components/learn/home/lesson-box.tsx',
       'components/learn/home/review-box.tsx',

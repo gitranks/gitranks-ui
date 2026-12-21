@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
-import { REPO_TIER_NAMES } from '@/app/app.consts';
 import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
 import { tierChipClass, tierStrongTextClass } from '@/components/tier-chip/tier-chip';
+import { REPO_TIER_NAMES } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 import type { Tier } from '@/types/generated/graphql';
 

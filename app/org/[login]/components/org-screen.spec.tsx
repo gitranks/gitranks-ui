@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { nebulaOrg } from '../__fixtures__/org';
 import { OrgScreen } from './org-screen';
-import { MIN_VALUE } from '@/app/app.consts';
 import { orgBig } from '@/badge/v3/fixtures';
+import { MIN_VALUE } from '@/lib/app-consts';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
 import type { LearnEntityCard } from '@/lib/learn/entity-card';
 

@@ -1,0 +1,255 @@
+# Interviews' public reads: the same for everyone, asked with no viewer, and kept for hours. A union of the wire (an
+# item: lessons or a project) is one object with a `type` and the fields of every type, null where a type has none.
+
+# A company as every page names it.
+fragment InterviewCompanyRefFields on InterviewCompanyRef {
+  slug
+  name
+  logo
+}
+
+# A position.
+fragment InterviewPositionFields on InterviewNamed {
+  slug
+  name
+}
+
+# A plan as a card or a row shows it.
+fragment InterviewPlanCardFields on InterviewPlanCard {
+  company {
+    ...InterviewCompanyRefFields
+  }
+  slug
+  name
+  position {
+    ...InterviewPositionFields
+  }
+  levels
+  levelNames
+  roundCount
+  lessons
+  projects
+}
+
+# Interviews home: every listed company with its plans, the positions that have a plan, the top five.
+query InterviewsHome {
+  interviewsHome {
+    companies {
+      company {
+        ...InterviewCompanyRefFields
+      }
+      otherNames
+      positions {
+        ...InterviewPositionFields
+      }
+      plans {
+        ...InterviewPlanCardFields
+      }
+    }
+    positions {
+      ...InterviewPositionFields
+    }
+    top {
+      ...InterviewCompanyRefFields
+    }
+  }
+}
+
+# A fact.
+fragment InterviewFactFields on InterviewFact {
+  key
+  name
+  value
+  note
+  basis
+  sources
+}
+
+# One source of the facts.
+fragment InterviewSourceFields on InterviewSource {
+  id
+  url
+  site
+  title
+  kind
+  published
+  readAt
+  says
+  how
+}
+
+# A company's page; null when the company is not listed.
+query InterviewCompany($company: String!) {
+  interviewCompany(company: $company) {
+    company {
+      ...InterviewCompanyRefFields
+    }
+    line
+    checkedAt
+    positions {
+      position {
+        ...InterviewPositionFields
+      }
+      plans {
+        ...InterviewPlanCardFields
+      }
+    }
+    leftOut
+    process {
+      ...InterviewFactFields
+    }
+    values {
+      ...InterviewFactFields
+    }
+    official {
+      ...InterviewSourceFields
+    }
+    sources {
+      ...InterviewSourceFields
+    }
+    course {
+      slug
+      name
+      lessons
+    }
+    githubOrg
+    courses
+    timeline {
+      ...InterviewFactFields
+    }
+    disagreements {
+      count
+      example
+    }
+  }
+}
+
+# A plan's page; null when the plan is not listed.
+query InterviewPlan($company: String!, $plan: String!) {
+  interviewPlan(company: $company, plan: $plan) {
+    company {
+      ...InterviewCompanyRefFields
+    }
+    slug
+    name
+    position {
+      ...InterviewPositionFields
+    }
+    levels
+    levelNames
+    roundCount
+    lessons
+    projects
+    line
+    checkedAt
+    rounds {
+      number
+      kind
+      title
+      count
+      minutes
+      ai
+      checks
+      format
+      notes
+      basis
+      sources
+      thin
+      thinReason
+      key
+      items {
+        type
+        key
+        course {
+          slug
+          name
+        }
+        group {
+          slug
+          name
+        }
+        lessons
+        first
+        project {
+          slug
+          name
+        }
+        steps
+      }
+    }
+    after {
+      key
+      name
+      value
+      note
+      basis
+      sources
+      thin
+      thinReason
+    }
+    timeline {
+      ...InterviewFactFields
+    }
+    sources {
+      ...InterviewSourceFields
+    }
+    others {
+      ...InterviewPlanCardFields
+    }
+  }
+}
+
+# What Learn's Courses page shows of Interviews.
+query InterviewsForCourses {
+  interviewsForCourses {
+    top {
+      ...InterviewCompanyRefFields
+    }
+    companies {
+      company {
+        ...InterviewCompanyRefFields
+      }
+      otherNames
+      courses {
+        slug
+        rounds
+        everyRound
+        lessons
+      }
+    }
+    section {
+      slug
+      name
+      lessons
+      company {
+        ...InterviewCompanyRefFields
+      }
+    }
+  }
+}
+
+# What one Learn course's pages show of Interviews.
+query InterviewsForCourse($course: String!) {
+  interviewsForCourse(course: $course) {
+    companies {
+      ...InterviewCompanyRefFields
+    }
+    groups {
+      group
+      topic
+      companies {
+        ...InterviewCompanyRefFields
+      }
+      basis
+    }
+    own {
+      company {
+        ...InterviewCompanyRefFields
+      }
+      checkedAt
+      plans {
+        ...InterviewPlanCardFields
+      }
+    }
+  }
+}

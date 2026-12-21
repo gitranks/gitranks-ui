@@ -1,0 +1,31 @@
+# Interviews' switch, bar, logo and address.
+
+# Whether Interviews is open to the signed-in person.
+query InterviewsOpen {
+  interviewsOpen
+}
+
+# Whether Interviews is open to everyone: asked with no viewer.
+query InterviewsOpenToEveryone {
+  interviewsOpenToEveryone
+}
+
+# Interviews' bar for the signed-in person; null when Interviews is not open to them.
+query InterviewsBar {
+  interviewsBar {
+    mine
+  }
+}
+
+# One logo file of a company, by size (64, 128, 256), as base64 PNG; null with no logo. The same for everyone.
+query InterviewLogo($company: String!, $size: Int!) {
+  interviewLogo(company: $company, size: $size)
+}
+
+# Where a company's address (no plan) or a plan's stands. The same for everyone.
+query InterviewAddress($company: String!, $plan: String) {
+  interviewAddress(company: $company, plan: $plan) {
+    state
+    to
+  }
+}

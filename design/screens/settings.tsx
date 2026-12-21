@@ -4,8 +4,9 @@ import type { Screen } from '../registry';
 import { AgentGithubGroup, SettingsScreen } from '@/app/(workspace)/my/settings/components/settings-view';
 import { Header } from '@/components/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
-import { LessonsToRepeatRow, TimeZoneRow, ZoneChoices } from '@/components/learn/settings/learn-email-rows';
+import { LessonsToRepeatRow, TimeZoneRow } from '@/components/learn/settings/learn-email-rows';
 import { LearnPreferencesGroup } from '@/components/learn/settings/learn-preferences-group';
+import { ZoneChoices } from '@/components/learn/settings/zone-choices';
 import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings-rows';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
@@ -149,6 +150,7 @@ export const SETTINGS_SCREEN: Screen = {
     'components/workspace/workspace-tabs-nav.tsx',
     'components/learn/settings/learn-preferences-group.tsx',
     'components/learn/settings/learn-email-rows.tsx',
+    'components/learn/settings/zone-choices.tsx',
     'components/workspace/settings/email-rows.tsx',
     'lib/learn/settings.ts',
     'lib/workspace/email-settings.ts',

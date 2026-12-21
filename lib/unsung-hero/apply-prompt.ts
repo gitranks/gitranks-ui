@@ -1,4 +1,4 @@
-import type { ApplyRegistry } from './apply.types';
+import type { ApplyRegistryFragment } from './graphql/apply.generated';
 import { REGISTRIES, registryRowOfApi } from '@/lib/packages/registries';
 
 /** One rule of the slot, as the apply page and the agent's prompt both state it. */
@@ -32,7 +32,7 @@ const publishesNoDownloads = (id: string) => {
  * The rules for these registries: "Heavily used" says how a registry with no download counts is read, naming only
  * such registries as are listed.
  */
-export function applyRulesOf(registries: readonly ApplyRegistry[]): ApplyRule[] {
+export function applyRulesOf(registries: readonly ApplyRegistryFragment[]): ApplyRule[] {
   const uncounted = registries.filter(({ id }) => publishesNoDownloads(id));
   const [first, ...rest] = APPLY_RULES;
   if (!uncounted.length) return [first, ...rest];
@@ -42,7 +42,7 @@ export function applyRulesOf(registries: readonly ApplyRegistry[]): ApplyRule[] 
 }
 
 /** The registries as a list in words: "npm, PyPI and crates.io". */
-export function registryNamesOf(registries: readonly ApplyRegistry[]): string {
+export function registryNamesOf(registries: readonly ApplyRegistryFragment[]): string {
   const labels = registries.map(({ label }) => label);
   return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : (labels[0] ?? '');
 }
@@ -51,7 +51,10 @@ export function registryNamesOf(registries: readonly ApplyRegistry[]): string {
  * A registry as written, from the API's list; for one the list does not hold (a registry heroes do not come from yet,
  * NuGet), the table's label, and the API's own name for one the table has no row for either.
  */
-export function registryLabelOf(registries: readonly ApplyRegistry[], id: string | null | undefined): string | null {
+export function registryLabelOf(
+  registries: readonly ApplyRegistryFragment[],
+  id: string | null | undefined,
+): string | null {
   if (!id) return null;
   const row = registryRowOfApi(id);
   return registries.find((registry) => registry.id === id)?.label ?? (row ? REGISTRIES[row].label : id);
@@ -72,7 +75,7 @@ export type PromptPackage = {
  * The prompt to paste into a coding agent: the package, the rules, and what to do: check each rule from public data,
  * suggest fixes, change nothing without asking.
  */
-export function applyPromptOf(pkg: PromptPackage, registries: readonly ApplyRegistry[]): string {
+export function applyPromptOf(pkg: PromptPackage, registries: readonly ApplyRegistryFragment[]): string {
   const registry = registryLabelOf(registries, pkg.registry);
   const name = pkg.displayName || pkg.name;
   const what = registry ? `the ${registry} package ${name}` : `the package ${name}`;

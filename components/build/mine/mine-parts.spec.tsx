@@ -21,7 +21,7 @@ vi.mock('next/link', () => ({
   useLinkStatus: () => ({ pending: false }),
 }));
 
-const { MineBody } = await import('./mine-parts');
+const { MineBody } = await import('./mine-body');
 const fixtures = await import('@/lib/build/__fixtures__/mine');
 const { mineViewOf } = await import('@/lib/build/mine');
 type List = Parameters<typeof mineViewOf>[0];

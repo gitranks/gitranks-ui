@@ -1,11 +1,8 @@
 'use client';
 
+import { BookMarked, Building, CodeXml, MapPin, Package, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { FaRegBuilding, FaRegUser } from 'react-icons/fa';
-import { FaCode } from 'react-icons/fa6';
-import { GoPackage, GoRepo } from 'react-icons/go';
-import { GrLocation } from 'react-icons/gr';
 
 import { GrowMenuItem, type GrowSection } from './grow-menu-item';
 import { ListItem } from './menu-list-item';
@@ -69,22 +66,22 @@ export function MainMenu({
         >
           <ul className="w-52 max-sm:w-full">
             <ListItem href="/by/stars/1">
-              <FaRegUser /> Developer Rankings
+              <UserRound /> Developer Rankings
             </ListItem>
             <ListItem href="/languages/global/score/1">
-              <FaCode /> Language Rankings
+              <CodeXml /> Language Rankings
             </ListItem>
             <ListItem href="/countries/stars/1">
-              <GrLocation /> Country Rankings
+              <MapPin /> Country Rankings
             </ListItem>
             <ListItem href="/orgs/1">
-              <FaRegBuilding /> Org Rankings
+              <Building /> Org Rankings
             </ListItem>
             <ListItem href="/repos/1">
-              <GoRepo /> Repository Rankings
+              <BookMarked /> Repository Rankings
             </ListItem>
             <ListItem href={packageRankingPath('downloads')}>
-              <GoPackage /> Package Rankings
+              <Package /> Package Rankings
             </ListItem>
           </ul>
         </NavigationMenuContent>

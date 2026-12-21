@@ -7,9 +7,9 @@ import { RepoTierCard } from './repo-tier-card';
 import { StarHistorySection } from './star-history-section';
 import { StarsBestSection } from './stars-best-section';
 import { WhoBuildsItCard } from './who-builds-it-card';
-import { REPO_MIN_RANK_STARS } from '@/app/app.consts';
 import { ProfileCard, ProfileCardsGrid } from '@/app/profile/[login]/components/profile-card';
 import { ProfileSummary } from '@/app/profile/[login]/components/profile-summary';
+import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
 import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/graphql';
 import { getRankingPageOf, getRepoLanguageRankingPath, getRepoRankingPath } from '@/utils/repo-paths';
 

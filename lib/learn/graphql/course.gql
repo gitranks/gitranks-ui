@@ -1,0 +1,160 @@
+# All courses and a course: the courses, the lessons and a course as everyone reads them; the signed-in person's side of
+# all courses and their level; their rating of a course. A course's own side is `LearnCourseMine`, which a lesson's page
+# shares.
+
+# A project course's project, as its card and its page name it.
+fragment LearnCourseProjectFields on LearnCourseProject {
+  name
+  repo
+  org
+  language
+  githubUrl
+  onGitranks
+  covers
+  checkedAt
+}
+
+# A course's card: a project course's carries its project; a course of the section Interviews, its section.
+fragment LearnCourseCardFields on LearnCourseCard {
+  slug
+  name
+  kind
+  covers
+  languages
+  lessons
+  numbers {
+    learners
+    goodShare
+  }
+  project {
+    ...LearnCourseProjectFields
+  }
+  section
+}
+
+# Every live course, in the order the list shows them: the same for everyone.
+query LearnCourses {
+  learnCourses {
+    ...LearnCourseCardFields
+  }
+}
+
+# Every live lesson of every course, paused ones included, for the search of all courses.
+query LearnLessons {
+  learnLessons {
+    slug
+    title
+    level
+    course {
+      ...LearnLessonLinkFields
+    }
+    group {
+      ...LearnLessonLinkFields
+    }
+    paused
+    changedAt
+  }
+}
+
+# Which live lessons have a listed merged fix, for the sitemap alone: its own read, so the list of courses never asks for
+# it and keeps its own time.
+query LearnLessonsFixesListed {
+  learnLessons {
+    slug
+    course {
+      slug
+    }
+    paused
+    fixesListed
+  }
+}
+
+# A course whole, as everyone reads it: its groups name their repository and the group about contributing.
+fragment LearnCourseFields on LearnCourse {
+  slug
+  name
+  kind
+  covers
+  languages
+  lessons
+  numbers {
+    learners
+    goodShare
+  }
+  project {
+    ...LearnCourseProjectFields
+  }
+  section
+  numbers {
+    issuesFixed
+  }
+  about
+  groups {
+    slug
+    name
+    repo
+    contributing
+    lessons {
+      slug
+      title
+      level
+      paused
+    }
+  }
+  next {
+    ...LearnCourseCardFields
+  }
+  checkOffered
+  changedAt
+}
+
+# A course whole: the same for everyone. Null when it is not live, or not one of ours.
+query LearnCourse($slug: String!) {
+  learnCourse(slug: $slug) {
+    ...LearnCourseFields
+  }
+}
+
+# A project course by its project, exactly one of a repository and an organisation: whole, the same for everyone.
+query LearnProjectCourse($repo: String, $org: String) {
+  learnProjectCourse(repo: $repo, org: $org) {
+    ...LearnCourseFields
+  }
+}
+
+# A project course's open issues to fix, alone: they change through the day, the course does not.
+query LearnProjectOpenIssues($repo: String, $org: String) {
+  learnProjectCourse(repo: $repo, org: $org) {
+    openIssues
+  }
+}
+
+# The signed-in person's courses; null when Learn is not open to them.
+query LearnCoursesMine {
+  learnCoursesMine {
+    course {
+      ...LearnCourseCardFields
+    }
+    learned
+    practised
+    mastered
+    known
+    due
+    next {
+      ...LearnLessonLinkFields
+    }
+    finishedAt
+  }
+}
+
+# The signed-in person's level, from their setup or our guess of it; null when Learn is not open to them.
+query LearnSetupLevel {
+  learnSetupOfMine {
+    level
+  }
+}
+
+# "Good" or "Not good" on a course the person finished.
+mutation SendLearnCourseFeedback($course: String!, $good: Boolean!) {
+  sendLearnFeedback(course: $course, good: $good)
+}

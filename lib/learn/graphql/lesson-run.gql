@@ -1,0 +1,210 @@
+# Whether the API counts the viewer as using Learn: the side their Skills page reads.
+query LearnSide {
+  skillsMine {
+    usesLearn
+  }
+}
+
+fragment LessonCompareSideFields on LessonCompareSide {
+  nodes {
+    id
+    label
+    sub
+    tone
+    mono
+  }
+  edges {
+    from
+    to
+    label
+    reply
+    tone
+  }
+  path
+  fromLine
+  toLine
+  excerpt
+}
+
+# A question as a taker sees it: never its key.
+fragment LessonQuestionFields on LessonQuestion {
+  id
+  stepId
+  role
+  type
+  prompt
+  options {
+    id
+    text
+  }
+}
+
+fragment LessonWhyFields on LessonWhy {
+  optionId
+  correct
+  why
+}
+
+fragment LessonRunFields on LessonRun {
+  id
+  version
+  steps {
+    stepId
+    state
+    tries
+  }
+  warmup {
+    ...LessonQuestionFields
+  }
+  current {
+    question {
+      ...LessonQuestionFields
+    }
+    label
+    hint {
+      ...LessonWhyFields
+    }
+  }
+  blocked
+  liked {
+    questionId
+    liked
+  }
+  worthIt
+  resultPublic
+  startedAt
+  passedAt
+  summary {
+    knewBefore
+    learned
+    minutes
+  }
+}
+
+query LearnAttemptLesson($attemptId: ID!) {
+  learnAttemptLesson(attemptId: $attemptId) {
+    attemptId
+    stage
+    head {
+      slug
+      title
+      kind
+      version
+      author {
+        login
+        agentName
+        agentFamily
+      }
+      subject {
+        type
+        repo
+        issue
+        issueTitle
+        pr
+        prUrl
+      }
+      language
+      publishedAt
+      passes
+      writtenFor
+      topics
+      writtenForGoal {
+        kind
+        value
+        level
+      }
+    }
+    steps {
+      id
+      parts
+      title
+      blocks {
+        type
+        text
+        nodes {
+          id
+          label
+          sub
+          tone
+          mono
+        }
+        edges {
+          from
+          to
+          label
+          reply
+          tone
+        }
+        caption
+        layout
+        file
+        lines {
+          kind
+          text
+        }
+        mark
+        repo
+        commit
+        path
+        fromLine
+        toLine
+        excerpt
+        compareOf
+        before {
+          ...LessonCompareSideFields
+        }
+        after {
+          ...LessonCompareSideFields
+        }
+        columns
+        rows
+        ring
+      }
+    }
+    run {
+      ...LessonRunFields
+    }
+    shareUrl
+    resultUrl
+    counts {
+      opens
+      passes
+      reactionsYes
+      reactionsNo
+      reported
+    }
+    visibility
+  }
+}
+
+mutation StartLessonRun($attemptId: ID!) {
+  startLessonRun(attemptId: $attemptId) {
+    ...LessonRunFields
+  }
+}
+
+mutation AnswerWarmup($runId: ID!, $answers: [LessonWarmupAnswer!]!) {
+  answerWarmup(runId: $runId, answers: $answers) {
+    ...LessonRunFields
+  }
+}
+
+mutation MarkStepShown($runId: ID!, $stepId: ID!) {
+  markStepShown(runId: $runId, stepId: $stepId)
+}
+
+mutation AnswerLessonQuestion($runId: ID!, $questionId: ID!, $picked: [ID!]!) {
+  answerLessonQuestion(runId: $runId, questionId: $questionId, picked: $picked) {
+    correct
+    why {
+      ...LessonWhyFields
+    }
+    run {
+      ...LessonRunFields
+    }
+  }
+}
+
+mutation RemoveLesson($slug: String!) {
+  removeLesson(slug: $slug)
+}

@@ -1,0 +1,129 @@
+# A fix's walkthrough: the public walkthrough with its key, a person's answers, the fixer's own answers, the person's
+# side of a fix, where a fix's address leads, and the two calls (a pass, the sharing switch). Each is its own operation,
+# apart from every page's other reads: an API that does not know one yet fails that read alone.
+
+fragment LearnWalkthroughFields on LearnWalkthrough {
+  repo
+  issueNumber
+  number
+  title
+  language
+  fixer
+  version
+  lesson {
+    ...IssueLessonFields
+  }
+  parts {
+    id
+    heading
+    blocks
+    question {
+      id
+      multi
+      prompt
+      options {
+        id
+        text
+        right
+        why
+      }
+    }
+  }
+}
+
+# A fix's walkthrough with its key, the same for everyone; null when its page is not up.
+query LearnWalkthrough($ref: LearnFixRef!) {
+  learnWalkthrough(ref: $ref) {
+    ...LearnWalkthroughFields
+  }
+}
+
+fragment LearnWalkthroughAnswersFields on LearnWalkthroughAnswers {
+  login
+  passedAt
+  shared
+  readers
+  walkthrough {
+    ...LearnWalkthroughFields
+  }
+  answers {
+    question
+    tries
+  }
+}
+
+# A person's answers, the same for everyone; only `shared: false` while the fixer keeps theirs private.
+query LearnWalkthroughAnswers($ref: LearnFixRef!, $login: String!) {
+  learnWalkthroughAnswers(ref: $ref, login: $login) {
+    ...LearnWalkthroughAnswersFields
+  }
+}
+
+# The fixer's own answers, shared or not; null for anyone else.
+query LearnMyWalkthroughAnswers($ref: LearnFixRef!) {
+  learnMyWalkthroughAnswers(ref: $ref) {
+    ...LearnWalkthroughAnswersFields
+  }
+}
+
+# The person's side of a fix: whether they made it, its walkthrough held, their pass, the first similar issue.
+query LearnFixMine($ref: LearnFixRef!) {
+  learnFixMine(ref: $ref) {
+    fixer
+    walkthroughHeld
+    passedAt
+    similar {
+      issue {
+        issue {
+          id
+        }
+      }
+    }
+  }
+}
+
+# Where a fix's address leads, by its pull request (with a login for an answers page).
+query LearnFixAddress($ref: LearnFixRef!, $login: String) {
+  learnFixAddress(ref: $ref, login: $login) {
+    state
+    owner
+    repo
+    number
+    login
+  }
+}
+
+# Where a walkthrough's old address now is, by its slug: with a login, that person's answers on the fix's page (an old
+# result page); without, the fix's page.
+query LearnFixAddressBySlug($slug: String!, $login: String) {
+  learnFixAddress(slug: $slug, login: $login) {
+    state
+    owner
+    repo
+    number
+    login
+  }
+}
+
+# Where the fixer's answers are, by the attempt that made the fix.
+query LearnFixAddressByAttempt($attempt: ID!) {
+  learnFixAddress(attempt: $attempt) {
+    state
+    owner
+    repo
+    number
+    login
+  }
+}
+
+# A signed-in person finished another person's walkthrough: once per version; false for the fixer.
+mutation PassLearnWalkthrough($ref: LearnFixRef!, $version: Int!) {
+  passLearnWalkthrough(ref: $ref, version: $version)
+}
+
+# The fixer shares their answers or keeps them private, and gets them back.
+mutation ShareLearnWalkthroughAnswers($ref: LearnFixRef!, $shared: Boolean!) {
+  shareLearnWalkthroughAnswers(ref: $ref, shared: $shared) {
+    ...LearnWalkthroughAnswersFields
+  }
+}

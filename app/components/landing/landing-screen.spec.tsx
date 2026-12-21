@@ -8,20 +8,20 @@ const stub =
   );
 
 vi.mock('@/components/header/header', () => ({ Header: stub('header') }));
-vi.mock('./landing-sections', () => ({
-  BadgesSection: stub('badges'),
+vi.mock('./container', () => ({
   Container: ({ children }: { children: unknown }) => <div data-part="container">{children as never}</div>,
-  FaqSection: stub('faq'),
-  Hero: stub('hero'),
-  InsightsSection: stub('insights'),
-  InsightTicker: stub('ticker'),
-  LeaderboardSection: stub('leaderboard'),
-  OrganizationsSection: stub('orgs'),
-  PlacesSection: stub('places'),
-  SupportStrip: stub('support'),
-  TiersSection: stub('tiers'),
-  UpdatesSection: stub('updates'),
 }));
+vi.mock('./badges-section', () => ({ BadgesSection: stub('badges') }));
+vi.mock('./faq-section', () => ({ FaqSection: stub('faq') }));
+vi.mock('./hero', () => ({ Hero: stub('hero') }));
+vi.mock('./insights-section', () => ({ InsightsSection: stub('insights') }));
+vi.mock('./insight-ticker', () => ({ InsightTicker: stub('ticker') }));
+vi.mock('./leaderboard-section', () => ({ LeaderboardSection: stub('leaderboard') }));
+vi.mock('./organizations-section', () => ({ OrganizationsSection: stub('orgs') }));
+vi.mock('./places-section', () => ({ PlacesSection: stub('places') }));
+vi.mock('./support-strip', () => ({ SupportStrip: stub('support') }));
+vi.mock('./tiers-section', () => ({ TiersSection: stub('tiers') }));
+vi.mock('./updates-section', () => ({ UpdatesSection: stub('updates') }));
 vi.mock('./packages-section', () => ({ PackagesSection: stub('packages') }));
 vi.mock('./repos-section', () => ({ ReposSection: stub('repos') }));
 vi.mock('./products-block-live', () => ({ ProductsBlockLive: stub('products-block') }));

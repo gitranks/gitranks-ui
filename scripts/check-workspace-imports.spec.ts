@@ -18,7 +18,8 @@ describe('the workspace import rule', () => {
   it('names the folders, and leaves the site-wide modules free', () => {
     expect(zoneOf('lib/workspace/paths.ts')).toBe('lib/workspace');
     expect(zoneOf('components/workspace/pull-request/review-view.tsx')).toBe('components/workspace/pull-request');
-    expect(zoneOf('app/contribute/components/landing.tsx')).toBe('app/contribute');
+    expect(zoneOf('components/contribute/screens/landing.tsx')).toBe('app/contribute');
+    expect(zoneOf('components/learn/front/learn-front.tsx')).toBe('app/learn');
     expect(zoneOf('app/(workspace)/learn/page.tsx')).toBe('app/learn');
     expect(zoneOf('app/(onboarding)/contribute/start/page.tsx')).toBe('app/contribute');
     expect(zoneOf('app/(onboarding)/learn/start/page.tsx')).toBe('app/learn');
@@ -71,10 +72,10 @@ describe('the workspace import rule', () => {
     for (const own of [
       'lib/learn/learn.data',
       'components/learn/lesson-flow',
-      'app/learn/components/lesson-view',
+      'components/learn/front/lesson-view',
       'lib/contribute/set-format',
       'components/contribute/mode-switch',
-      'app/contribute/components/pr-timeline-view',
+      'components/contribute/screens/pr-timeline-view',
     ]) {
       expect(crosses(approve, own)).toBe(true);
       expect(crosses('app/(workspace)/my/settings/page.tsx', own)).toBe(true);
@@ -103,7 +104,7 @@ describe('the workspace import rule', () => {
       'components/workspace/timeline-rail',
     ]) {
       expect(crosses('components/learn/review/review-parts.tsx', shared)).toBe(false);
-      expect(crosses('app/contribute/components/pr-timeline-view.tsx', shared)).toBe(false);
+      expect(crosses('components/contribute/screens/pr-timeline-view.tsx', shared)).toBe(false);
       expect(crosses('app/(learn)/learn/fixes/page.tsx', shared)).toBe(false);
     }
     for (const file of [
@@ -146,10 +147,13 @@ describe('the workspace import rule', () => {
     expect(crosses('components/contribute/mode-cards.tsx', 'components/learn/lesson-flow')).toBe(true);
     expect(crosses('components/learn/lesson-flow.tsx', 'lib/learn/actions')).toBe(false);
     expect(crosses('components/learn/lesson-flow.tsx', 'components/contribute/mode-cards')).toBe(true);
-    expect(crosses('app/contribute/components/landing.tsx', 'lib/learn/learn-path')).toBe(true);
-    expect(crosses('app/contribute/components/landing.tsx', 'components/workspace/primitives')).toBe(false);
-    expect(crosses('app/learn/components/learn-home.tsx', 'app/contribute/components/landing')).toBe(true);
-    expect(crosses('app/learn/components/learn-home.tsx', 'components/workspace/primitives')).toBe(false);
+    expect(crosses('components/contribute/screens/landing.tsx', 'lib/learn/learn-path')).toBe(true);
+    expect(crosses('components/contribute/screens/landing.tsx', 'components/workspace/primitives')).toBe(false);
+    expect(crosses('components/learn/front/learn-home.tsx', 'components/contribute/screens/landing')).toBe(true);
+    expect(crosses('components/learn/front/learn-home.tsx', 'components/workspace/primitives')).toBe(false);
+    // A product's parts do not draw its pages' screens.
+    expect(crosses('components/contribute/mode-cards.tsx', 'components/contribute/screens/landing')).toBe(true);
+    expect(crosses('components/learn/lesson-flow.tsx', 'components/learn/front/learn-front')).toBe(true);
   });
 
   it("names Interviews' folders and routes", () => {
@@ -295,7 +299,7 @@ const e = await import('@/lib/learn/learn-path');`;
     expect(crosses(parts, 'components/workspace/primitives')).toBe(false);
     expect(crosses(parts, 'components/skills/numbers-box')).toBe(false);
     expect(crosses(parts, 'components/contribute/mode-cards')).toBe(true);
-    expect(crosses(parts, 'app/learn/components/learn-home')).toBe(true);
+    expect(crosses(parts, 'components/learn/front/learn-home')).toBe(true);
     expect(crosses(parts, 'app/profile/[login]/components/overview-page')).toBe(false);
     // The library reads no component; the page may draw any part but Contribute's and Learn's pages.
     expect(crosses('lib/skills/skills-share-card.ts', 'components/skills/numbers-box')).toBe(true);
@@ -303,8 +307,8 @@ const e = await import('@/lib/learn/learn-path');`;
     expect(crosses(page, 'components/learn/course/squares')).toBe(false);
     expect(crosses(page, 'components/skills/numbers-box')).toBe(false);
     expect(crosses(page, 'components/contribute/mode-cards')).toBe(true);
-    expect(crosses(page, 'app/contribute/components/landing')).toBe(true);
-    expect(crosses(page, 'app/learn/components/learn-home')).toBe(true);
+    expect(crosses(page, 'components/contribute/screens/landing')).toBe(true);
+    expect(crosses(page, 'components/learn/front/learn-home')).toBe(true);
     expect(crosses(page, 'app/profile/[login]/components/overview-page')).toBe(false);
     expect(crossingsOf(page, `import { hide } from '../../../../lib/learn/settings.actions';`)).toEqual([
       `${page} -> lib/learn/settings.actions`,
@@ -363,7 +367,9 @@ const e = await import('@/lib/learn/learn-path');`;
     expect(crosses('components/learn/entity/learn-entity-card.tsx', 'components/learn/course/squares')).toBe(false);
     expect(crosses('components/learn/entity/learn-entity-card.tsx', 'lib/contribute/overview')).toBe(true);
     expect(crosses('components/learn/entity/learn-entity-card.tsx', 'components/skills/numbers-box')).toBe(true);
-    expect(crosses('app/contribute/components/landing.tsx', 'components/learn/entity/learn-entity-card')).toBe(true);
+    expect(crosses('components/contribute/screens/landing.tsx', 'components/learn/entity/learn-entity-card')).toBe(
+      true,
+    );
     // Learn's own code still uses its server actions.
     expect(crosses('components/learn/lesson-flow.tsx', 'lib/learn/actions')).toBe(false);
   });

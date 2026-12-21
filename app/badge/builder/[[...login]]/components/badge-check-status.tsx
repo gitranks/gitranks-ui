@@ -1,5 +1,3 @@
-'use client';
-
 import { Check } from 'lucide-react';
 
 import { BADGE_CHECK_COPY, badgeCheckViewOf } from '../utils/badge-check';

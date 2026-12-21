@@ -2,9 +2,7 @@ import { Fragment } from 'react';
 
 import { Kbd } from '@/components/workspace/kbd';
 import { cn } from '@/lib/utils';
-
-/** One group of the line of keys: its keys, then what they do. */
-export type KeyLineItem = { keys: string[]; does: string };
+import type { KeyLineItem } from '@/lib/workspace/answer-part';
 
 /**
  * The line of keys under a question: each group's keys, then what they do. It keeps its height without hints, so the

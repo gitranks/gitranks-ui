@@ -1,5 +1,3 @@
-'use client';
-
 import { ChevronUp } from 'lucide-react';
 import type { ReactNode } from 'react';
 

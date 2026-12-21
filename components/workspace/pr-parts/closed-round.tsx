@@ -1,5 +1,3 @@
-'use client';
-
 import { ChevronDown } from 'lucide-react';
 
 import { PILL, PILL_DONE, PILL_OPEN } from './round-pill';

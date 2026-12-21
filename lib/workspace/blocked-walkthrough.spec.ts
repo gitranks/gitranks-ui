@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { PR_NOW, prList, prPage, prRow } from './__fixtures__/pull-request';
 import { blockedReasonLineOf, blockedWalkthroughsOf, withBlockedWalkthroughs } from './blocked-walkthrough';
+import { boxOf } from './pull-request-box';
 import { needsYouRowWordsOf, rowWordsOf } from './pull-request-list';
-import { boxOf } from './pull-request-page';
 
 const items = (...list: unknown[]) => ({ items: list });
 

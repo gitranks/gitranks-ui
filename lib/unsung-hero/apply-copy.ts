@@ -1,6 +1,7 @@
-import type { ApplicationStatus, ApplyPackage, ApplyRefusal, HeroApplication } from './apply.types';
+import type { ApplyPackageFragment, HeroApplicationFragment } from './graphql/apply.generated';
 import { heroUsageOf } from './hero-usage';
 import { heroWeekLabel } from './unsung-hero';
+import type { HeroApplicationStatus, HeroApplyRefusal } from '@/types/generated/graphql';
 
 // The apply page's words, numbers and dates. Every date is UTC: weeks start Monday 00:00 UTC.
 
@@ -10,6 +11,10 @@ export const APPLY_TYPED_MAX = 300;
 
 /** How long a nomination waits after the last key before it is looked up. */
 export const RESOLVE_DEBOUNCE_MS = 400;
+
+/** The statuses an application is still open in: one open application per account. */
+export const isOpenApplication = (application: Pick<HeroApplicationFragment, 'status'> | null | undefined): boolean =>
+  !!application && application.status !== 'NOT_PICKED' && application.status !== 'FEATURED';
 
 export const APPLY_TITLE = 'Apply for Unsung hero';
 export const APPLY_DESCRIPTION =
@@ -48,7 +53,9 @@ const WEEKDAY_DATE = new Intl.DateTimeFormat('en-US', {
 export const sentDate = (at: string): string => SENT.format(new Date(at));
 
 /** How much a package is used, short: `2.4M a week`, `4.5M a month`, `used by 1,920`; null when unknown. */
-export function usageShort(pkg: Pick<ApplyPackage, 'downloads' | 'downloadsPer' | 'dependents'>): string | null {
+export function usageShort(
+  pkg: Pick<ApplyPackageFragment, 'downloads' | 'downloadsPer' | 'dependents'>,
+): string | null {
   const usage = heroUsageOf({ downloads: pkg.downloads, downloadsPer: pkg.downloadsPer, dependents: pkg.dependents });
   if (usage.downloads !== null && usage.downloadsPer)
     return `${COMPACT.format(usage.downloads)} a ${usage.downloadsPer}`;
@@ -56,17 +63,19 @@ export function usageShort(pkg: Pick<ApplyPackage, 'downloads' | 'downloadsPer' 
 }
 
 /** The package's name as its registry spells it. */
-export const packageNameOf = (pkg: Pick<ApplyPackage, 'name' | 'displayName'>): string => pkg.displayName || pkg.name;
+export const packageNameOf = (pkg: Pick<ApplyPackageFragment, 'name' | 'displayName'>): string =>
+  pkg.displayName || pkg.name;
 
 /** A package's key in a list: its registry and name. */
-export const packageKey = (pkg: Pick<ApplyPackage, 'registry' | 'name'>): string => `${pkg.registry}/${pkg.name}`;
+export const packageKey = (pkg: Pick<ApplyPackageFragment, 'registry' | 'name'>): string =>
+  `${pkg.registry}/${pkg.name}`;
 
 /** What an application is for: the package's name, or the nomination as typed. */
-export const applicationNameOf = (application: Pick<HeroApplication, 'package' | 'typed'>): string =>
+export const applicationNameOf = (application: Pick<HeroApplicationFragment, 'package' | 'typed'>): string =>
   application.package ? packageNameOf(application.package) : (application.typed ?? 'your package');
 
 /** The status's pill: its words and tone. */
-export function statusPillOf(application: HeroApplication): {
+export function statusPillOf(application: HeroApplicationFragment): {
   text: string;
   tone: 'neutral' | 'violet' | 'green' | 'amber';
 } {
@@ -90,11 +99,11 @@ export function statusPillOf(application: HeroApplication): {
  * The status card's title and text. `emailed`: the session's email is one GitHub verified, the only kind we write to
  * when we schedule it; without one, the page alone says so.
  */
-export function statusCopyOf(application: HeroApplication, emailed = false): { title: string; text: string } {
+export function statusCopyOf(application: HeroApplicationFragment, emailed = false): { title: string; text: string } {
   const name = applicationNameOf(application);
   const week = application.week ? heroWeekLabel(application.week) : 'its week';
   const monday = application.week ? WEEKDAY_DATE.format(new Date(application.week.startsAt)) : 'Monday';
-  const copy: Record<ApplicationStatus, { title: string; text: string }> = {
+  const copy: Record<HeroApplicationStatus, { title: string; text: string }> = {
     IN_REVIEW: {
       title: 'We have your application',
       text: `We check every application and read your note. We pick one hero a week, so it may take a while, and we may not pick it. ${emailed ? 'When we schedule it, this page says so and we email you.' : 'When we schedule it, this page says so.'}`,
@@ -131,7 +140,7 @@ export const cancelCopyOf = (name: string) => ({
 });
 
 /** Why a send or a cancel did not go through, and what to do. */
-export const REFUSAL_TEXT: Record<ApplyRefusal, string> = {
+export const REFUSAL_TEXT: Record<HeroApplyRefusal, string> = {
   SIGN_IN: 'We could not tell who you are. Sign in again; if you just joined GitRanks, try again in a few minutes.',
   OPEN_APPLICATION: 'You already have an open application. Reload the page to see it.',
   PACKAGE_TAKEN: 'Someone has already applied for this package. We will look at it.',
@@ -142,4 +151,4 @@ export const REFUSAL_TEXT: Record<ApplyRefusal, string> = {
 };
 
 export const refusalTextOf = (refusal: string | null): string =>
-  (refusal && REFUSAL_TEXT[refusal as ApplyRefusal]) || REFUSAL_TEXT.UNAVAILABLE;
+  (refusal && REFUSAL_TEXT[refusal as HeroApplyRefusal]) || REFUSAL_TEXT.UNAVAILABLE;

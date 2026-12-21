@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { Header } from '@/components/header/header';
+import { orgTag } from '@/lib/cache/tags';
 
 // Renders as one piece, like the profile layout: no Suspense boundary (it would move the page into
 // a hidden segment after the footer). One organization is listed in generateStaticParams, so any
@@ -16,7 +17,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<'/org/
   'use cache';
   const { login } = await params;
   cacheLife('hours');
-  cacheTag(`org:${login}`);
+  cacheTag(orgTag(login));
 
   return (
     <>

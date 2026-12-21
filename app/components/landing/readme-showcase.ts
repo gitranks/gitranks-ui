@@ -1,6 +1,5 @@
 import { cacheLife } from 'next/cache';
 
-import { HOURLY } from './landing-data';
 import { type ReadmeContent, readmeContent } from './readme-badges';
 import { fetchShowcaseNames, loadShowcase } from '@/app/badge/gallery/gallery-showcase';
 import type { GithubEntityKind } from '@/badge/v3/types';
@@ -23,7 +22,7 @@ export async function fetchReadmeShowcase(): Promise<ReadmeShowcase> {
   const contents = showcases.map(({ facts }) => (facts ? readmeContent(facts, 'find', now) : null));
 
   if (namesOk && showcases.every(({ ok }) => ok) && contents.every((content) => content && !content.pending)) {
-    cacheLife(HOURLY);
+    cacheLife('hourly');
   } else {
     cacheLife('minutes');
   }

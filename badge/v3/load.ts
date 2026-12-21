@@ -21,6 +21,7 @@ import {
 import { readsSoon } from './pending';
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
 import { BADGE_DEPENDENTS, BadgePackageDocument, type BadgePackageQuery } from '@/graphql/badge-package';
+import { orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId, registryOfApi } from '@/lib/packages/registries';
@@ -336,8 +337,7 @@ export function toRepoUnsungHero(data: BadgeRepoUnsungHeroQuery | null | undefin
 
 /**
  * The repository's latest week as Unsung hero; `null` when it never was one, or when the week could not be read (then
- * kept for minutes only). Kept apart from the rest of its badge data, under the heroes' cache tag too, which every
- * change of a hero's week, and the feature's opening, expires.
+ * kept for minutes only). Read apart from its other badge data: the heroes' tag expires on any change of a hero's week.
  */
 async function readRepoUnsungHero(owner: string, name: string): Promise<RepoUnsungHeroFacts | null> {
   'use cache';
@@ -382,7 +382,7 @@ export async function loadBadgeUser(login: string): Promise<UserFacts | null> {
 /** An organization's badge data, kept for an hour; `null` when the organization is unknown. */
 export async function loadBadgeOrg(login: string): Promise<OrgFacts | null> {
   'use cache';
-  cacheTag(`org:${login}`);
+  cacheTag(orgTag(login));
   cacheLife('hours');
   return toOrgFacts(await graphqlDirect(BadgeOrgDocument, { login }, { source: 'badge' }), login);
 }
@@ -408,7 +408,7 @@ export async function loadBadgeRepoCard(owner: string, name: string): Promise<Re
 /** An organization's Badges card data (see `keepFor`); `null` when the organization is unknown. */
 export async function loadBadgeOrgCard(login: string): Promise<OrgFacts | null> {
   'use cache';
-  cacheTag(`org:${login}`);
+  cacheTag(orgTag(login));
   const facts = toOrgCardFacts(await graphqlDirect(BadgeOrgCardDocument, { login }, { source: 'badge' }), login);
   keepFor(facts);
   return facts;

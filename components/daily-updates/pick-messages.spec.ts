@@ -10,9 +10,13 @@ import {
   PICK_TOASTS,
   PICKS_MAX,
   pickCopyOf,
-  pickedOutcomeOf,
 } from './pick-messages';
-import { DAILY_UPDATES_NOTES, PULL_MESSAGES, PULL_TOASTS } from './pull-messages';
+import {
+  DAILY_UPDATES_NOTES,
+  PULL_MESSAGES,
+  PULL_TOASTS,
+  pickedOutcomeOf,
+} from '@/app/repo/[owner]/[name]/utils/pull-messages';
 import {
   DAILY_UPDATES_LINES,
   fillTime,

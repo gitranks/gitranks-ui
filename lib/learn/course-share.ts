@@ -42,7 +42,7 @@ export async function courseShareStateOf(
     case 'removed':
       return { kind: 'removed' };
     case 'moved':
-      return { kind: 'moved', slug: address.movedTo as string };
+      return { kind: 'moved', slug: gate.slug };
     default:
       // Live by its address, yet not readable as live: a moment between two deploys. Not found for now.
       return { kind: 'missing' };

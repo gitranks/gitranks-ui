@@ -155,7 +155,7 @@ export async function cruiseFiles(files, root) {
     { extensions: ['.ts', '.tsx', '.mts', '.mjs', '.js', '.json', '.css'] },
     { tsConfig: extractTSConfig(join(root, 'tsconfig.json')) },
   );
-  return output;
+  return /** @type {import('dependency-cruiser').ICruiseResult} */ (output);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

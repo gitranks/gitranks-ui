@@ -3,12 +3,14 @@ import type {
   ContributeAttemptDetail,
   ContributeContribution,
   ContributeNeedsYou,
-  ContributeProof,
-  ContributeProofAsk,
-  ContributeProofResult,
-  ContributeProofSession,
   ContributePrSignal,
 } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeProofAskFieldsFragment,
+  ContributeProofFieldsFragment,
+  ContributeProofResultFieldsFragment,
+  ContributeProofSessionFieldsFragment,
+} from '@/lib/workspace/graphql/proof.generated';
 
 /** Signals as the reads raise them, at an hour each before `NOW` (12:00). */
 export const signal = (
@@ -421,7 +423,7 @@ export const nextForCheckYours = first({
 // ─── Proof from the user's own agent ─────────────────────────────────────────────────────────────────────────────────
 
 /** ClawSweeper's ask on openclaw#190186, as the API reads it. */
-export const proofAsk = (patch: Partial<ContributeProofAsk> = {}): ContributeProofAsk => ({
+export const proofAsk = (patch: Partial<ContributeProofAskFieldsFragment> = {}): ContributeProofAskFieldsFragment => ({
   bot: 'clawsweeper',
   title: 'Add real behavior proof',
   detail:
@@ -453,7 +455,9 @@ const PROVED_MARKDOWN = `Live proof on the PR head \`89cc1af0\`, captured by the
 ![Control UI: the busy-state Stop notice](proof:2)`;
 
 /** What the agent sent back: the proof, by default. */
-export const proofResult = (patch: Partial<ContributeProofResult> = {}): ContributeProofResult => ({
+export const proofResult = (
+  patch: Partial<ContributeProofResultFieldsFragment> = {},
+): ContributeProofResultFieldsFragment => ({
   outcome: 'PROVED',
   summary:
     'Reproduced the lock on a live Gateway and stopped the recovered run; the typed reply came back, Stop applied once.',
@@ -484,7 +488,9 @@ export const proofResult = (patch: Partial<ContributeProofResult> = {}): Contrib
 });
 
 /** A proof the user's agent holds, by default; picked up 6 minutes before `NOW`. */
-export const proofSession = (patch: Partial<ContributeProofSession> = {}): ContributeProofSession => ({
+export const proofSession = (
+  patch: Partial<ContributeProofSessionFieldsFragment> = {},
+): ContributeProofSessionFieldsFragment => ({
   id: 'PF_1',
   state: 'RUNNING',
   agent: { name: 'CLAUDE_CODE', model: null },
@@ -504,7 +510,10 @@ const CANNOT_REPLY =
   'Thanks for the review. I tried to capture the live proof on the PR head (89cc1af0) and couldn\'t reach the contended write: with a real exclusive lock held from a second process, sessions.abort answers {"ok":true,"status":"no-active-run"} before it reaches the persistence write. So on current main the injected-error regression is the only proof that reaches this path. Could a maintainer decide whether that is enough here?';
 
 /** The openclaw pull request whose bot asks for proof, the proof as given. */
-const withProof = (proof: ContributeProof, extra: ContributePrSignal[] = []): ContributeAttemptDetail => ({
+const withProof = (
+  proof: ContributeProofFieldsFragment,
+  extra: ContributePrSignal[] = [],
+): ContributeAttemptDetail => ({
   ...nextForYou,
   needsYou: needs(
     signal('BOT_BLOCKED', {

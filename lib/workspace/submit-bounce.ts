@@ -1,5 +1,5 @@
 import { timeLabel } from './attempt-format';
-import type { ContributeSubmitError } from './contribute.types';
+import type { ContributeSubmitErrorFieldsFragment } from './graphql/attempt.generated';
 import { clipped } from './pr-move-words';
 
 /**
@@ -41,7 +41,7 @@ export const firstSentence = (note: string | null | undefined): string => {
 };
 
 /** What a first attempt's card says after a submit that came back for approval, by the reason it came back. */
-export function bounceOf(error: ContributeSubmitError, step: string | null | undefined): BounceWords {
+export function bounceOf(error: ContributeSubmitErrorFieldsFragment, step: string | null | undefined): BounceWords {
   const reason = error.reason.trim().toLowerCase();
   const why = firstSentence(error.note) || 'The last step did not go through.';
   const base = { why, tryAgain: true, secondary: null, more: null } as const;
@@ -100,7 +100,7 @@ export function bounceOf(error: ContributeSubmitError, step: string | null | und
 export function settledStepsOf(submit: {
   step: string;
   steps?: { step: string; doneAt: string | null }[] | null;
-  lastError: ContributeSubmitError | null;
+  lastError: ContributeSubmitErrorFieldsFragment | null;
 }): string {
   const order = ['FORK', 'SYNC', 'PUSH', 'PULL_REQUEST'];
   const words: Record<string, string> = { FORK: 'Fork', SYNC: 'Sync', PUSH: 'Push', PULL_REQUEST: 'Open PR' };

@@ -11,7 +11,7 @@ const actions = {
   ...(await import('./attempts.actions')),
 };
 const { ApproveAttemptDocument, DiscardAttemptDocument, FixContributePullRequestDocument } = await import(
-  '@/lib/workspace/contribute.documents'
+  '@/lib/workspace/graphql/attempt.generated'
 );
 
 describe('approveAttempt and discardAttempt', () => {

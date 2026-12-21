@@ -1,103 +1,32 @@
+import type {
+  ContributeAttemptPrFixesFieldsFragment,
+  ContributePrFixFieldsFragment,
+  ContributeRepoConventionsFieldsFragment,
+} from './graphql/attempt.generated';
+
 /**
  * What a repo asks of a pull request, as the API reads it from the repo's config, checks and merged PRs, and the
  * checks the PR form runs on the title as the user types. The title check matches the API's own, so a title the form
  * lets through is never refused at Submit.
  */
 
-export type ContributeTitleRule = {
-  /** A bot or a workflow checks it: a title that fails it fails a check on the PR, and Submit is refused. */
-  hard: boolean;
-  source: string;
-  types: string[] | null;
-  scopes: string[] | null;
-  requireScope: boolean;
-  /** The repo's own title pattern, shown and never run (group 1 the type, 2 the scope); null: `type(scope): summary`. */
-  pattern: string | null;
-};
-
-export type ContributeRepoConventions = {
-  title: ContributeTitleRule | null;
-  titleExamples: string[];
-  template: { path: string; aiAsks: string[] } | null;
-  changelog: { kind: 'FILE' | 'CHANGESETS' | 'FRAGMENTS'; path: string; required: boolean; source: string } | null;
-  /**
-   * An agreement to sign: a CLA, or a DCO signed like one. `signComment`: the comment that signs it, word for word,
-   * posted on the PR by its author; `signUrl` then links the document to read. Both absent from an older API.
-   */
-  cla: {
-    check: string;
-    signUrl: string | null;
-    agreement?: 'CLA' | 'DCO' | null;
-    signComment?: string | null;
-  } | null;
-  dco: boolean;
-  generated: string[];
-  notes: string[];
-  /** The repo's rules for AI agents: a prefix every title carries (`[AI]`), its template left for the human, 🤖. */
-  titlePrefix?: string | null;
-  templateByHuman?: boolean | null;
-  agentMarker?: string | null;
-};
-
-export type ContributePrIssueKind = 'TITLE' | 'CHANGELOG' | 'TEMPLATE' | 'CLA';
-
-/**
- * What the user fills on GitHub: the text to paste under `label` (a template's heading; `value` null: nothing drafted,
- * `note` says what to write), or a checklist line to tick or leave (`tick`). `note`: what to check first, or why.
- */
-type ContributePrIssueField = {
-  label: string;
-  value: string | null;
-  note: string | null;
-  tick?: boolean | null;
-};
-
-export type ContributePrConventionIssue = {
-  kind: ContributePrIssueKind;
-  check: string | null;
-  message: string;
-  /** TITLE: the title the fix sets; CHANGELOG: the line it writes; CLA: where to sign; null: no one-click fix. */
-  suggestion: string | null;
-  /** Why the user sees it: what the repo asks, and why neither the agent nor GitRanks does it. Absent from an older API. */
-  why?: string | null;
-  /** What to do, in order. */
-  steps?: string[] | null;
-  /** What to fill on GitHub, section by section (a template the repo leaves to the user). */
-  fields?: ContributePrIssueField[] | null;
-  /** The repo's file that asks it. */
-  source?: { label: string; url: string } | null;
-};
-
-/** A fix sent to the open PR: `SIGN_OFF` rewrites our commits with the user's DCO sign-off (a force-push). */
-export type ContributePrFix = {
-  kind: 'LINK' | 'CHANGELOG' | 'TITLE' | 'BODY' | 'SIGN_OFF';
-  state: 'SENDING' | 'DONE' | 'FAILED';
-  note: string | null;
-  at: string;
-};
-
-/** The fixes the API makes on an open pull request; `CO_AUTHOR` adds the co-author line the project asks for. */
-export const PR_FIX_KINDS = ['TITLE', 'BODY', 'CHANGELOG', 'SIGN_OFF', 'CO_AUTHOR'] as const;
-export type ContributePrFixKind = (typeof PR_FIX_KINDS)[number];
+/** The repo's rule for a title. */
+export type ContributeTitleRule = NonNullable<ContributeRepoConventionsFieldsFragment['title']>;
 
 /** What each fix does, in a few words. */
-export const PR_FIX_WORDS: Record<ContributePrFix['kind'], string> = {
+export const PR_FIX_WORDS: Record<ContributePrFixFieldsFragment['kind'], string> = {
   LINK: 'Linking the changelog line to the pull request',
   CHANGELOG: 'Fixing the changelog line',
   TITLE: 'Retitling the pull request',
   BODY: 'Updating the description',
   SIGN_OFF: 'Signing off the commits',
+  CO_AUTHOR: 'Adding the co-author line',
 };
 
-/** The fields the attempt carries for them; each absent while the API does not answer it. */
+/** The fields the attempt carries for them, read on their own. */
 export type ContributeConventionsFields = {
-  conventions?: ContributeRepoConventions | null;
-  prIssues?: ContributePrConventionIssue[];
-  prTitle?: string | null;
-  /** The PR's description as a fix last set it (without the footer); null while none did. */
-  prBody?: string | null;
-  prFix?: ContributePrFix | null;
-};
+  conventions?: ContributeRepoConventionsFieldsFragment | null;
+} & Partial<Omit<ContributeAttemptPrFixesFieldsFragment, '__typename'>>;
 
 /** `type(scope)!: subject`; the scope may be empty (`docs(): …`). */
 const CONVENTIONAL = /^([A-Za-z][\w-]*)(?:\(([^()\r\n]*)\))?!?: \S.*$/;

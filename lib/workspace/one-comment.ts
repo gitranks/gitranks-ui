@@ -1,5 +1,9 @@
-import type { RepliesPlanRead, ReplyPlanRow } from './contribute.documents';
-import type { ContributeAttemptDetail, ContributeReplyBatch, ContributeReplyDraft } from './contribute.types';
+import type { ContributeAttemptDetail, ContributeReplyDraft } from './contribute.types';
+import type {
+  ContributeAttemptOneCommentFirstQuery,
+  ContributeAttemptRepliesPlanQuery,
+  ContributeReplyBatchFieldsFragment,
+} from './graphql/follow-ups.generated';
 
 /**
  * A run's thread replies posted together as one comment on the pull request (2026-11-14): what the page reads of the
@@ -21,9 +25,9 @@ export function firstSentenceOf(note: string | null | undefined): string {
 const has = <T extends object>(row: T, key: keyof T) => row[key] !== undefined;
 
 /** Each draft with its plan fields, matched by id; a field the read does not answer is left as it was. */
-export function withReplyPlansOf<T extends { draftId: string }>(
+export function withReplyPlansOf<T extends { draftId: string }, Plan extends { draftId: string }>(
   drafts: T[],
-  rows: readonly ReplyPlanRow[] | null | undefined,
+  rows: readonly Plan[] | null | undefined,
 ): T[] {
   if (!rows?.length) return drafts;
   const plans = new Map(rows.map(({ draftId, ...plan }) => [draftId, plan]));
@@ -34,6 +38,12 @@ export function withReplyPlansOf<T extends { draftId: string }>(
     return { ...draft, ...known };
   });
 }
+
+/** What either of the plan's two reads answers. */
+type RepliesPlanRead = Partial<
+  Omit<NonNullable<ContributeAttemptRepliesPlanQuery['contributeAttempt']>, 'replyDrafts'> &
+    Omit<NonNullable<ContributeAttemptOneCommentFirstQuery['contributeAttempt']>, 'replyDrafts'>
+> & { attemptId: string; replyDrafts?: { draftId: string }[] };
 
 /** The run's replies plan over its detail; another attempt's read, or one the API does not answer, leaves it. */
 export function withRepliesPlanOf(
@@ -98,7 +108,7 @@ const COPY_AFTER: ReadonlySet<string> = new Set([
 /** What a failed comment offers: Try again (by its `retry`), GitHub access first, and its replies to copy. */
 export type BatchOffer = { tryAgain: boolean; grantFirst: boolean; copy: boolean };
 
-export function batchOfferOf(batch: Pick<ContributeReplyBatch, 'retry' | 'lastError'>): BatchOffer {
+export function batchOfferOf(batch: Pick<ContributeReplyBatchFieldsFragment, 'retry' | 'lastError'>): BatchOffer {
   const reason = batch.lastError?.reason?.trim().toLowerCase() ?? '';
   const tryAgain = batch.retry === 'RESEND' || batch.retry === 'REBUILD';
   return {
@@ -111,7 +121,7 @@ export function batchOfferOf(batch: Pick<ContributeReplyBatch, 'retry' | 'lastEr
 
 /** A failed comment the run's page serves, with its replies still failed in it. */
 export type FailedBatch = {
-  batch: ContributeReplyBatch;
+  batch: ContributeReplyBatchFieldsFragment;
   drafts: ContributeReplyDraft[];
   offer: BatchOffer;
   /** Its note's first sentence, said on the card; the rest goes behind Why. */

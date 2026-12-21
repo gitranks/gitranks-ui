@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import type { ContributeMcpToken, ContributeProof, ContributeProofBrief, ContributeView } from './contribute.types';
+import type { ContributeMcpToken, ContributeProofBrief, ContributeView } from './contribute.types';
+import type { ContributeProofFieldsFragment } from './graphql/proof.generated';
 import { WORKSPACE_PATHS } from './paths';
 import type { ContributeProofState } from '@/types/generated/graphql';
 
@@ -64,7 +65,7 @@ const recent = (at: string | null | undefined, now: Date) => {
  * was posted: the bot read it and asks again, so a new proof may start.
  */
 export function proofStageOf(
-  proof: ContributeProofBrief | ContributeProof | null | undefined,
+  proof: ContributeProofBrief | ContributeProofFieldsFragment | null | undefined,
   connected: boolean,
   now: Date,
 ): ProofStage | null {
@@ -132,7 +133,7 @@ export const lastUsedTokenOf = (tokens: ContributeMcpToken[] | undefined): Contr
     .sort((a, b) => (timeOf(b.lastUsedAt) ?? 0) - (timeOf(a.lastUsedAt) ?? 0))[0];
 
 /** The one line the user gives their agent: it reads the full brief from GitRanks. */
-export const proofPromptOf = (nameWithOwner: string | null, prNumber: number): string =>
+export const proofPromptOf = (nameWithOwner: string | null | undefined, prNumber: number): string =>
   `Prove ${nameWithOwner ? `${nameWithOwner}#${prNumber}` : `pull request #${prNumber}`} for GitRanks`;
 
 /** The branch in the user's fork the screenshots go to. */

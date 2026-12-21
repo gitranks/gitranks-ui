@@ -5,28 +5,25 @@ import { revalidateTag } from 'next/cache';
 import type { ContributePrNoteFieldsFragment } from './graphql/maintainer.generated';
 import { run } from '@/lib/workspace/action-run';
 import { PR_BODY_MAX, PR_TITLE_MAX } from '@/lib/workspace/attempt-format';
+import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
+import type { ContributeActionResult } from '@/lib/workspace/errors';
+import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
+import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
 import {
   ApproveAttemptDocument,
   ApproveAttemptWithTimelineDocument,
   DiscardAttemptDocument,
   FixContributePullRequestDocument,
+  type FixContributePullRequestMutation,
   RetryAttemptDocument,
+  SetPrTimelineDocument,
   VetoAutopilotDocument,
-} from '@/lib/workspace/contribute.documents';
-import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
-import type { ContributeActionResult } from '@/lib/workspace/errors';
-import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
-import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
-import { SetPrTimelineDocument } from '@/lib/workspace/graphql/attempt.generated';
+} from '@/lib/workspace/graphql/attempt.generated';
 import { HideContributePrNoteDocument } from '@/lib/workspace/graphql/maintainer.generated';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
-import {
-  type ContributeConventionsFields,
-  type ContributePrFixKind,
-  PR_FIX_KINDS,
-} from '@/lib/workspace/pr-conventions';
 import { objectIdOf, parsePrLink } from '@/lib/workspace/pr-feedback';
 import { prTimelineAttemptTagOf, prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
+import { ContributePrFixKind } from '@/types/generated/graphql';
 
 export type ApproveAttemptInput = {
   id: string;
@@ -116,15 +113,16 @@ export async function vetoAutopilot(attemptId: string): Promise<ContributeAction
 /**
  * A one-click fix to the user's open pull request, on their GitHub access: TITLE retitles it, BODY sets its
  * description (the footer kept), CHANGELOG fixes its changelog line in a commit on its branch, SIGN_OFF rewrites our
- * commits with the user's DCO sign-off (the same code, a force-push).
+ * commits with the user's DCO sign-off (the same code, a force-push), CO_AUTHOR adds the co-author line the project asks
+ * for.
  */
 export async function fixPullRequest(input: {
   attemptId: string;
   kind: ContributePrFixKind;
   title?: string;
   body?: string;
-}): Promise<ContributeActionResult<Required<ContributeConventionsFields>>> {
-  const kind = PR_FIX_KINDS.includes(input.kind) ? input.kind : null;
+}): Promise<ContributeActionResult<FixContributePullRequestMutation['fixContributePullRequest']>> {
+  const kind = Object.values(ContributePrFixKind).includes(input.kind) ? input.kind : null;
   if (!kind) return { ok: false, error: 'INVALID', message: 'That fix is not one we make.' };
   const title = kind === 'TITLE' ? String(input.title ?? '').trim() : undefined;
   if (kind === 'TITLE' && (!title || title.length > PR_TITLE_MAX)) {

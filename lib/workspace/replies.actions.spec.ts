@@ -14,16 +14,16 @@ const actions = {
 const {
   ApproveAttemptDocument,
   ApproveFollowUpDocument,
-  ApproveRepliesAsOneCommentDocument,
-  ApproveReplyDocument,
-  DismissReplyDocument,
   RetryAttemptDocument,
   StartFollowUpDocument,
   StartFollowUpOnDocument,
   MarkNeedsYouHandledDocument,
   MarkNeedsYouHandledKindsDocument,
   VetoAutopilotDocument,
-} = await import('@/lib/workspace/contribute.documents');
+} = await import('@/lib/workspace/graphql/attempt.generated');
+const { ApproveRepliesAsOneCommentDocument, ApproveReplyDocument, DismissReplyDocument } = await import(
+  '@/lib/workspace/graphql/follow-ups.generated'
+);
 const { IgnoreReviewThreadsDocument } = await import('@/lib/workspace/graphql/follow-ups.generated');
 
 describe('the follow-up actions', () => {

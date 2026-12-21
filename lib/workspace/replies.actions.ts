@@ -1,28 +1,26 @@
 'use server';
 
 import { run } from '@/lib/workspace/action-run';
+import type { ContributeAttempt, ContributeReplyDraft } from '@/lib/workspace/contribute.types';
+import type { ContributeActionResult } from '@/lib/workspace/errors';
+import { FOLLOW_UP_THREADS_MAX } from '@/lib/workspace/follow-up-flow';
+import { FOLLOW_UP_NOTE_MAX, PR_SIGNAL_KINDS } from '@/lib/workspace/follow-up-format';
 import {
   ApproveFollowUpDocument,
-  ApproveRepliesAsOneCommentDocument,
-  ApproveReplyDocument,
-  DismissReplyDocument,
   MarkNeedsYouHandledDocument,
   MarkNeedsYouHandledKindsDocument,
   StartFollowUpDocument,
   StartFollowUpOnDocument,
-} from '@/lib/workspace/contribute.documents';
-import type {
-  ContributeAttempt,
-  ContributeRepliesOneComment,
-  ContributeReplyDraft,
-  ContributeReplyUserDismissReason,
-} from '@/lib/workspace/contribute.types';
-import type { ContributeActionResult } from '@/lib/workspace/errors';
-import { FOLLOW_UP_THREADS_MAX } from '@/lib/workspace/follow-up-flow';
-import { FOLLOW_UP_NOTE_MAX, PR_SIGNAL_KINDS } from '@/lib/workspace/follow-up-format';
-import { IgnoreReviewThreadsDocument } from '@/lib/workspace/graphql/follow-ups.generated';
+} from '@/lib/workspace/graphql/attempt.generated';
+import {
+  ApproveRepliesAsOneCommentDocument,
+  type ApproveRepliesAsOneCommentMutation,
+  ApproveReplyDocument,
+  DismissReplyDocument,
+  IgnoreReviewThreadsDocument,
+} from '@/lib/workspace/graphql/follow-ups.generated';
 import { isRequestKey, ONE_COMMENT_DRAFTS_MAX } from '@/lib/workspace/one-comment';
-import type { ContributePrSignalKind } from '@/types/generated/graphql';
+import type { ContributePrSignalKind, ContributeReplyUserDismissReason } from '@/types/generated/graphql';
 
 /**
  * Starts a follow-up run on the user's open pull request (its node id): new commits and drafted replies, for review.
@@ -159,7 +157,7 @@ export async function approveRepliesAsOneComment(
   attemptId: string,
   target: { draftIds: string[] } | { batchId: string },
   requestId: string,
-): Promise<ContributeActionResult<ContributeRepliesOneComment>> {
+): Promise<ContributeActionResult<ApproveRepliesAsOneCommentMutation['approveRepliesAsOneComment']>> {
   const key = String(requestId ?? '');
   const draftIds =
     target && 'draftIds' in target && Array.isArray(target.draftIds) ? target.draftIds.map(String) : null;

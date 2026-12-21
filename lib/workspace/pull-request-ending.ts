@@ -1,6 +1,8 @@
 import { checkLimitOf, detailText, endReasonLabelOf, endReasonTextOf, noGoReasonOf } from './attempt-format';
-import type { ContributeAttempt, ContributeAttemptCheckName, ContributeAttemptEvent } from './contribute.types';
+import type { ContributeAttempt } from './contribute.types';
+import type { ContributeAttemptEventFieldsFragment } from './graphql/attempt.generated';
 import { FAILED_CHECKS, NOT_STARTED } from './runs';
+import type { ContributeAttemptCheckName } from '@/types/generated/graphql';
 
 /**
  * How the fix's first attempt ended, or why its last send came back to the review, from the attempt's own read
@@ -14,7 +16,7 @@ export type BoxEnding = { kind: 'expired' | 'submit_failed' | 'bounced' | 'no_go
 /** The attempt's fields `endingOf` reads; `events` its moves, oldest first, when read. */
 type EndingFields = Pick<ContributeAttempt, 'state' | 'endReason' | 'endDetail' | 'kind' | 'submit' | 'checkLimit'> & {
   runner?: ContributeAttempt['runner'] | null;
-  events?: readonly Pick<ContributeAttemptEvent, 'state' | 'detail'>[];
+  events?: readonly Pick<ContributeAttemptEventFieldsFragment, 'state' | 'detail'>[];
 };
 
 /**

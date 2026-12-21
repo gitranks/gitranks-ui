@@ -1,10 +1,12 @@
 import type { Route } from 'next';
 
-import type { ContributeAttempt, ContributeAttemptCheckName, ContributeCheckLimitView } from './contribute.types';
+import type { ContributeAttempt } from './contribute.types';
 import type { ContributeAgentFieldsFragment } from './graphql/agent.generated';
+import type { ContributeCheckLimitFieldsFragment } from './graphql/attempt.generated';
 import { movedAnchorOf, SETTINGS_PATHS } from './paths';
 import type {
   ContributeAgentName,
+  ContributeAttemptCheckName,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptRunner,
@@ -177,7 +179,7 @@ export const CLAIM_REFUSED: Record<string, { why: string; line: string; move: En
 
 /** The gate's refusal an attempt ended with, or undefined. */
 export const claimRefusedOf = (attempt: {
-  endReason: ContributeAttemptEndReason | null | undefined;
+  endReason?: ContributeAttemptEndReason | null;
   endDetail?: string | null;
 }) =>
   attempt.endReason === 'CANCELLED' && attempt.endDetail
@@ -219,7 +221,7 @@ const RAN_OUT = /^No verdict(?::| before) .*the check's (?:(\$[\d.]+) budget|(\d
  */
 export function checkLimitOf(
   attempt: Pick<ContributeAttempt, 'endReason' | 'endDetail' | 'checkLimit'>,
-): ContributeCheckLimitView | null {
+): ContributeCheckLimitFieldsFragment | null {
   if (attempt.checkLimit !== undefined) return attempt.checkLimit;
   if (attempt.endReason !== 'NO_GO' || !attempt.endDetail) return null;
   const decided = DECIDED_AT_LIMIT.exec(attempt.endDetail);
@@ -242,7 +244,7 @@ export function ranOutCapOf(endDetail: string | null | undefined): { amount: str
 export const noGoReasonOf = (detail: string): string => detail.replace(DECIDED_AT_LIMIT, '');
 
 /** The note under a no-go decided at the check's limit. */
-export const limitNoteOf = ({ limit }: ContributeCheckLimitView): string =>
+export const limitNoteOf = ({ limit }: ContributeCheckLimitFieldsFragment): string =>
   limit === 'time'
     ? "Decided at the check's time limit, when the agent was told to wrap up."
     : "Decided at the check's budget limit, when the agent was told to wrap up.";
@@ -263,7 +265,7 @@ const reviewWaitOf = (attempt: ReviewWaitFields): string =>
  */
 export function endReasonLabelOf(
   attempt: ReviewWaitFields & {
-    endReason: ContributeAttemptEndReason | null | undefined;
+    endReason?: ContributeAttemptEndReason | null;
     endDetail?: string | null;
   },
 ): string | null {
@@ -309,6 +311,7 @@ export const agentLabelOf = (agent: ContributeAgentFieldsFragment | null | undef
 /** Each of our checks, as it reads when it passed. */
 export const CHECK_LABELS: Record<ContributeAttemptCheckName, string> = {
   PATCH_PARSED: 'The patch reads as a valid change',
+  PATCH_APPLIES: 'The patch applies to the pull request',
   NOT_EMPTY: 'The change is not empty',
   MAX_CHANGED_LINES: 'Within your limit of changed lines',
   MAX_FILES: 'Within your limit of files',

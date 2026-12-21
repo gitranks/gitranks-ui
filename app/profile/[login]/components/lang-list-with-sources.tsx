@@ -118,7 +118,10 @@ export const LangListWithSources: FC<LangListWithSourcesProps> = ({ languages, l
     return (
       <Popover>
         <PopoverTrigger asChild>
-          <span className="underline decoration-dotted underline-offset-4 cursor-pointer">{lang.name}</span>
+          {/* A button, so it can be reached and opened from the keyboard. */}
+          <button type="button" className="underline decoration-dotted underline-offset-4 cursor-pointer">
+            {lang.name}
+          </button>
         </PopoverTrigger>
         <PopoverContent className="w-max">
           <PopoverHeader>

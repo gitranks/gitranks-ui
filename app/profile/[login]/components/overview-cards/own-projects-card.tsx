@@ -2,10 +2,10 @@ import type { FC } from 'react';
 
 import { LangListWithSources } from '../lang-list-with-sources';
 import { ProfileCard, ProfileCardHeader } from '../profile-card';
+import { RankedShare } from './ranked-share';
 import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
 import { type StarsNotCountedTotal, StarTotalCount } from '@/components/star-count/star-count';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
-import { formatNumberShort } from '@/utils/format-number-short';
 
 type OwnProjectsCardProps = {
   login: string;
@@ -32,21 +32,6 @@ export const OwnProjectsCard: FC<OwnProjectsCardProps> = ({
   userRank,
   notRead,
 }) => {
-  const getTopRankedMessage = () => {
-    if (!totalRankedUsers || !userRank) {
-      return null;
-    }
-
-    const percentage = Math.max((userRank / totalRankedUsers) * 100, 0.1);
-
-    return (
-      <div className="text-sm">
-        {percentage > 50 ? 'Bottom' : 'Top'} {formatNumberShort(percentage > 50 ? 100 - percentage : percentage)}% of
-        ranked profiles
-      </div>
-    );
-  };
-
   const getCardContent = () => {
     if (!repoCount) {
       return (
@@ -73,7 +58,7 @@ export const OwnProjectsCard: FC<OwnProjectsCardProps> = ({
             {repoCount === 1 ? 'repository' : 'repositories'}
           </span>
         </div>
-        {getTopRankedMessage()}
+        <RankedShare rank={userRank} total={totalRankedUsers} />
         {!!languages?.length && (
           <div className="flex flex-wrap gap-x-2 gap-y-1 text-sm leading-tight">
             <span className="text-muted-foreground">Languages:</span>

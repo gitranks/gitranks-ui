@@ -18,9 +18,7 @@ import {
 
 /**
  * The moves an open pull request's next step and proof hold (2026-11-13), on their cards, in Needs you's order
- * (`candidatesOf`): the next run, a comment in the conversation, the checks only the user can clear, an agreement, the
- * rules, the sign-off, what a bot or a run left the user, a stopped run, the repo out of Contribute, silence, the
- * proof. Pure: `contributionMovesOf` puts them among the others.
+ * (`candidatesOf`). Pure: `contributionMovesOf` puts them among the others.
  */
 
 /** The cards, each placed by its `slot`; of two in one slot, the first here leads. */

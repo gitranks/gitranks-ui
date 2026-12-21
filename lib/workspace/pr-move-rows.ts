@@ -134,8 +134,8 @@ export const checkRow: Row = ({ first, noRun, run, onGithub, toNext, handled }) 
   };
 };
 
-/** Held back by the run's plan (the not-posted row says them), or waiting for its first reply (no row): not to approve. */
 export const repliesRow: Row = ({ drafts, runs, number }) => {
+  // Held back by the run's plan (the not-posted row says them), or waiting for its first reply (no row): not to approve.
   const waiting = drafts.filter(isToApprove);
   if (!waiting.length) return null;
   const by = runs.find(({ attemptId }) => attemptId === waiting[0].attemptId)?.round?.round;

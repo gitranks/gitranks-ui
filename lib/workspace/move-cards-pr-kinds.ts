@@ -1,9 +1,9 @@
-import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
-import type { Move, MoveKind, NoRun, RuleItem, SessionRef } from './contribution-moves';
+import type { ContributeAttemptDetail, ContributePrSignalKind, ContributeView } from './contribute.types';
+import type { Move, MoveKind, NoRun, RuleItem } from './contribution-moves';
 import type { ActionId } from './hard-stop';
 import { addressTitleOf, PILLS, PROOF_TITLES, ruleItemTitleOf } from './move-card-words';
 import { contributionOf, type NextStep, nextStepOf, type UserMove } from './next-step';
-import type { ContributePrFix } from './pr-conventions';
+import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { candidatesOf, FIXED_BY } from './pr-moves';
 import type { Candidate, NeedsYouKind } from './pr-moves.types';
 import { agentConnectedOf, type ProofStage } from './proof';
@@ -39,7 +39,7 @@ export type PrCardsInput = {
 export type PrCard = { slot: number; move: Move };
 
 /** The pull request as the cards read it: Needs you's rows, the next step, and where each row stands. */
-export type CardRead = PrCardsInput & {
+type CardRead = PrCardsInput & {
   ownAgent: boolean;
   candidates: Candidate[];
   step: NextStep;
@@ -79,13 +79,13 @@ export function readCardsOf(input: PrCardsInput): CardRead | null {
 }
 
 /** What every card of the next step shares. */
-const NEXT = { session: 'next' as SessionRef, chip: 'Next step' };
+const NEXT: Pick<Move, 'session' | 'chip'> = { session: 'next', chip: 'Next step' };
 
 /** The user's own move of a kind, as the next step holds it. */
 const userMoveOf = <K extends UserMove['kind']>({ step }: CardRead, kind: K) =>
   step.user.find((move): move is Extract<UserMove, { kind: K }> => move.kind === kind);
 
-const signalled = ({ first }: CardRead, kind: string) =>
+const signalled = ({ first }: CardRead, kind: ContributePrSignalKind) =>
   (first.needsYou?.signals ?? []).some((signal) => signal.kind === kind);
 
 /** The next run's title where a run may start. */
@@ -123,11 +123,13 @@ function githubTitleOf(lead: MoveKind, { first }: CardRead): string {
 const failingOf = (first: ContributeAttemptDetail) =>
   first.needsYou?.signals.find(({ kind }) => kind === 'CHECK_FAILED')?.detail?.trim() || 'A check';
 
-/** Where the next run stands: at its first reason; comments alone before the checks, a recommended run alone after. */
+/**
+ * Where the next run stands: at its first reason. Comments alone, and a run recommended alone, have no row of their own
+ * (and no failing check beside them, which would lead): they come just before the replies.
+ */
 function runSlotOf(lead: MoveKind, { slotOf, replySlot }: CardRead): number {
-  const check = slotOf('check');
-  if (lead === 'threads') return (check >= 0 ? check : replySlot) - 0.25;
-  if (lead === 'run-recommended') return (check >= 0 ? check : replySlot - 0.5) + 0.1;
+  if (lead === 'threads') return replySlot - 0.25;
+  if (lead === 'run-recommended') return replySlot - 0.4;
   return slotOf(lead as NeedsYouKind);
 }
 
@@ -231,7 +233,8 @@ export const agreementCard: Card = (read) => {
 
 /** The rules broken: the title, the description, the changelog, a CLA rule with no CLA signal. */
 function ruleItemsOf(read: CardRead): RuleItem[] {
-  const issueOf = (kind: string) => read.first.prIssues?.find((issue) => issue.kind === kind) ?? null;
+  const issueOf = (kind: ContributePrConventionIssue['kind']) =>
+    read.first.prIssues?.find((issue) => issue.kind === kind) ?? null;
   const title = issueOf('TITLE');
   const template = issueOf('TEMPLATE');
   const changelog = issueOf('CHANGELOG');

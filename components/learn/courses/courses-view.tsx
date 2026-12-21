@@ -21,12 +21,12 @@ import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '
 import { coursesSearchOf, foundWordsOf, LESSONS_SHOWN_FIRST, markedTextOf } from '@/lib/learn/course-search';
 import { type CourseSquareKind, SQUARE_WORDS } from '@/lib/learn/course-squares';
 import {
-  type CoursesInterviews,
   courseCompanyUsesOf,
   coursesWithInterviewsOf,
   interviewsSectionShownOf,
   sectionCompaniesOf,
 } from '@/lib/learn/courses-interviews';
+import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 import { COURSE_SECTION_IDS } from '@/lib/learn/courses-sections';
 import type { LearnDepth } from '@/lib/learn/lesson-page';
 import { coursesSearchPath, LEARN_COURSES_MARKDOWN_PATH, learnLessonPath } from '@/lib/learn/paths';

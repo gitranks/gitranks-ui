@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { type AgentPage, type AgentPageIssue, agentPageStatsLineOf } from './agent-page.types';
+import type { AgentPage, AgentPageIssue } from './agent-page.types';
+import { agentPageStatsLineOf } from './agent-page.types';
 import { agentsDocOf, LEARN_DOC_LINKS } from './agents-doc';
 import { FAQ_GROUPS, fullIssuesADayOf } from './faq';
 import {

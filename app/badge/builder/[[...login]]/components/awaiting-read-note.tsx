@@ -1,7 +1,6 @@
 'use client';
 
-import { ExternalLink, RefreshCw } from 'lucide-react';
-import { ClipLoader } from 'react-spinners';
+import { ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 
 import { entityName } from '../utils/badge-options';
 import { entityPageUrl } from '../utils/snippets';
@@ -78,7 +77,11 @@ export function AwaitingReadNote({ facts, checking, stillUnread, onCheck }: Read
           }}
           className="aria-disabled:cursor-wait aria-disabled:opacity-70"
         >
-          {checking ? <ClipLoader size={14} color="currentColor" /> : <RefreshCw aria-hidden="true" />}
+          {checking ? (
+            <Loader2 className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
+          ) : (
+            <RefreshCw aria-hidden="true" />
+          )}
           {checking ? 'Checking…' : 'Check again'}
         </Button>
         {stillUnread && !checking && <p className="text-xs text-muted-foreground">Checked just now: not read yet.</p>}

@@ -25,6 +25,10 @@ import {
 } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
+import type {
+  IssueLooksTodayFieldsFragment,
+  IssueNumbersFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import {
   looksLineOf,
   numbersLineOf,
@@ -32,14 +36,13 @@ import {
   WHY_HIDDEN_CLOSING,
   WHY_HIDDEN_REASONS,
 } from '@/lib/workspace/masked-issue';
-import type { IssueLooksToday, IssueNumbers } from '@/lib/workspace/masked-issue.types';
 
 export const WHY_HIDDEN_TITLE = 'Why we hide issue details';
 
 const REASON_ICONS = { cost: Coins, promise: Handshake, fair: Scale } as const;
 
 /** The window's words: our numbers first, then why, then what seeing an issue costs, then the Terms. */
-export function WhyHiddenBody({ numbers }: { numbers: Pick<IssueNumbers, 'read' | 'kept'> | null }) {
+export function WhyHiddenBody({ numbers }: { numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null }) {
   return (
     <div className="flex flex-col gap-4 text-sm" data-why-hidden="">
       <p className="m-0">{numbersLineOf(numbers)}</p>
@@ -90,7 +93,7 @@ export function WhyHiddenDialog({
   numbers,
   defaultOpen = false,
 }: {
-  numbers: Pick<IssueNumbers, 'read' | 'kept'> | null;
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -152,7 +155,7 @@ export function LooksLine({
   visitor = false,
   className,
 }: {
-  looks: IssueLooksToday | null;
+  looks: IssueLooksTodayFieldsFragment | null;
   visitor?: boolean;
   className?: string;
 }) {
@@ -194,10 +197,10 @@ export function MaskedListFoot({
   className,
 }: {
   /** The day's full issues; null while not known. */
-  looks: IssueLooksToday | null;
+  looks: IssueLooksTodayFieldsFragment | null;
   /** A visitor, who is not signed in. */
   visitor?: boolean;
-  numbers: Pick<IssueNumbers, 'read' | 'kept'> | null;
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   /** The list's status: what a row last said about itself ("Someone else is looking at this one right now."). */
   status?: string;
   className?: string;

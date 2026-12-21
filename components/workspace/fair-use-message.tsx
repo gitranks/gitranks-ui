@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
 
-import type { ContributeFairUseNotice } from '@/lib/workspace/contribute.types';
 import { fairUseAnswerPathOf, fairUseMessagePartsOf } from '@/lib/workspace/fair-use';
+import type { ContributeFairUseNoticeFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 
 const LINK = 'font-semibold text-link hover:underline';
 
@@ -14,7 +14,7 @@ export function FairUseMessage({
   notice,
   answerLinks = true,
 }: {
-  notice: Pick<ContributeFairUseNotice, 'id' | 'text' | 'vars'>;
+  notice: Pick<ContributeFairUseNoticeFieldsFragment, 'id' | 'text' | 'vars'>;
   answerLinks?: boolean;
 }) {
   return (

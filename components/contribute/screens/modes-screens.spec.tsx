@@ -64,7 +64,7 @@ const IssuesScreen = ({
 const { FeedbackForm } = await import('@/components/contribute/feedback-dialog');
 const { Dialog } = await import('@/components/ui/dialog');
 const { ContributeIssuesMaskedDocument, IssuesForProfileDocument } = await import(
-  '@/lib/workspace/contribute.documents'
+  '@/lib/workspace/graphql/issues.generated'
 );
 const { NOW, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { fullReposSet, resolve, smallReposSet, stackSet } = await import('@/lib/workspace/__fixtures__/contribute-sets');

@@ -1,5 +1,5 @@
 import { plural } from '@/lib/workspace/format';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
 /** The pool's public numbers. */
 export type AgentPageStats = {
@@ -24,7 +24,7 @@ export type AgentPageIssue = {
   size: string | null;
   why: string[] | null;
   testCommand: boolean;
-  masked?: MaskedIssue | null;
+  masked?: MaskedIssueFieldsFragment | null;
 };
 
 /** What the page for AI agents shows: the numbers and the day's sample. */

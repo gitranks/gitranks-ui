@@ -1,5 +1,5 @@
-import type { ContributeIssueRepoRules } from './contribute.types';
 import { type MaintainerConfigErrorCode, maintainerConfigErrorMessage } from './errors';
+import type { ContributeIssueRepoRulesFieldsFragment } from './graphql/issues.generated';
 import type {
   ContributeConfigKeyFieldsFragment,
   ContributeMaintainerConfigFieldsFragment,
@@ -23,7 +23,7 @@ const AUTOPILOT_KINDS: readonly ContributeRepoRuleKind[] = ['AUTOPILOT', 'NO_AUT
  * The closed issue card's line after "This repo's rules": `autopilot off` where a person submits every PR, then how
  * many rules more (`2 more`), or how many there are (`3 rules`). Empty for a repo with none.
  */
-export function rulesSummaryOf(rules: ContributeIssueRepoRules): string[] {
+export function rulesSummaryOf(rules: ContributeIssueRepoRulesFieldsFragment): string[] {
   const autopilot = rules.manualOnly ? rules.lines.filter(({ kind }) => AUTOPILOT_KINDS.includes(kind)).length : 0;
   const rest = rules.lines.length - autopilot;
   if (!rules.manualOnly) return rest ? [pluralRaw(rest, 'rule', 'rules')] : [];

@@ -2,8 +2,20 @@
 
 import { run } from './action-run';
 import type { ContributeActionResult } from './errors';
+import {
+  ExtendIssueLookDocument,
+  type IssueLookedFieldsFragment,
+  IssuePageDocument,
+  type IssuePageFieldsFragment,
+  LookAtIssueDocument,
+  type MaskedIssueFieldsFragment,
+  SaveIssueOutNoteDocument,
+  SetIssueOutReasonDocument,
+  SkipIssueOutDocument,
+  SkipMaskedIssueDocument,
+  StartMaskedIssueDocument,
+} from './graphql/issue-page.generated';
 import { markIssueLook, takeIssueLookMark } from './issue-look-mark';
-import type { IssueStart } from './issue-start';
 import {
   type IssueLookFrom,
   type IssuePageFrom,
@@ -13,18 +25,8 @@ import {
   OUT_NOTE_MAX,
   SKIP_REASONS,
 } from './masked-issue';
-import {
-  ExtendIssueLookDocument,
-  IssuePageDocument,
-  LookAtIssueDocument,
-  SaveIssueOutNoteDocument,
-  SetIssueOutReasonDocument,
-  SkipIssueOutDocument,
-  SkipMaskedIssueDocument,
-  StartMaskedIssueDocument,
-} from './masked-issue.documents';
-import type { IssueLooked, IssuePage, MaskedIssue } from './masked-issue.types';
 import { learnSetupHrefOf } from './path-matchers';
+import type { IssueStart } from './start-refusals';
 import { signIn } from '@/auth';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { IssueOutReason } from '@/types/generated/graphql';
@@ -38,17 +40,20 @@ const fromOf = (value: unknown): IssuePageFrom => (value === 'learn' ? 'learn' :
 const lookFromOf = (value: unknown): IssueLookFrom => (value === 'profile' ? 'profile' : fromOf(value));
 
 /** The page again: after a press elsewhere, and while it waits for the agent to start. */
-export async function readIssuePage(id: string): Promise<ContributeActionResult<IssuePage | null>> {
+export async function readIssuePage(id: string): Promise<ContributeActionResult<IssuePageFieldsFragment | null>> {
   const maskId = maskIdOf(id);
   if (!maskId) return invalid();
-  return run(IssuePageDocument, { id: maskId }, (data) => data.issuePage);
+  return run(IssuePageDocument, { id: maskId }, (data) => data.issuePage ?? null);
 }
 
 /**
  * "See the full issue", on the page of one issue or in a list (`from`: where it was pressed, which the API counts it
  * under): holds it for 15 minutes and shows it in full, or says why not. Counts toward the day.
  */
-export async function lookAtIssue(id: string, from: IssueLookFrom): Promise<ContributeActionResult<IssueLooked>> {
+export async function lookAtIssue(
+  id: string,
+  from: IssueLookFrom,
+): Promise<ContributeActionResult<IssueLookedFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId) return invalid();
   return run(
@@ -67,7 +72,7 @@ export async function lookOnReturn(
   id: string,
   from: IssuePageFrom,
   masked = true,
-): Promise<ContributeActionResult<IssueLooked> | null> {
+): Promise<ContributeActionResult<IssueLookedFieldsFragment> | null> {
   const maskId = maskIdOf(id);
   if (!maskId) return null;
   if (!(await takeIssueLookMark(maskId)) || masked !== true) return null;
@@ -113,7 +118,7 @@ const OUT_REASONS: readonly IssueOutReason[] = [
 export async function skipIssueOut(
   id: string,
   reason: IssueOutReason | null,
-): Promise<ContributeActionResult<IssuePage>> {
+): Promise<ContributeActionResult<IssuePageFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId || (reason !== null && !OUT_REASONS.includes(reason))) return invalid();
   return run(SkipIssueOutDocument, { id: maskId, reason }, (data) => data.skipIssueOut);
@@ -124,21 +129,24 @@ export async function setIssueOutReason(
   id: string,
   reason: IssueOutReason,
   on: boolean,
-): Promise<ContributeActionResult<IssuePage>> {
+): Promise<ContributeActionResult<IssuePageFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId || !OUT_REASONS.includes(reason) || typeof on !== 'boolean') return invalid();
   return run(SetIssueOutReasonDocument, { id: maskId, reason, on }, (data) => data.setIssueOutReason);
 }
 
 /** The note of a skip or a give-back, up to 1,000 characters. */
-export async function saveIssueOutNote(id: string, note: string): Promise<ContributeActionResult<IssuePage>> {
+export async function saveIssueOutNote(
+  id: string,
+  note: string,
+): Promise<ContributeActionResult<IssuePageFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId || typeof note !== 'string' || note.length > OUT_NOTE_MAX) return invalid();
   return run(SaveIssueOutNoteDocument, { id: maskId, note }, (data) => data.saveIssueOutNote);
 }
 
 /** Holds the issue 30 minutes from now, once: the prompt copied, or "I added it" pressed. */
-export async function extendIssueLook(id: string): Promise<ContributeActionResult<IssuePage>> {
+export async function extendIssueLook(id: string): Promise<ContributeActionResult<IssuePageFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId) return invalid();
   return run(ExtendIssueLookDocument, { id: maskId }, (data) => data.extendIssueLook);
@@ -166,13 +174,13 @@ export async function skipMaskedIssue(
   from: IssueLookFrom,
   reason: IssueOutReason | null,
   shown: string[] = [],
-): Promise<ContributeActionResult<MaskedIssue | null>> {
+): Promise<ContributeActionResult<MaskedIssueFieldsFragment | null>> {
   const maskId = maskIdOf(id);
   if (!maskId || (reason !== null && !SKIPPED_REASONS.includes(reason)) || !Array.isArray(shown)) return invalid();
   const others = shown.flatMap((each) => maskIdOf(each) ?? []).slice(0, SHOWN_MAX);
   return run(
     SkipMaskedIssueDocument,
     { id: maskId, surface: issueSurfaceOf(lookFromOf(from)), reason, shown: others },
-    (data) => data.skipMaskedIssue,
+    (data) => data.skipMaskedIssue ?? null,
   );
 }

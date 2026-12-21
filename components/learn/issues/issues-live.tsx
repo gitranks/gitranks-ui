@@ -18,8 +18,8 @@ import { learnSignFrom } from '@/lib/learn/learn-sign';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { readPassedFixes } from '@/lib/learn/real-projects';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /**
  * The person's read of Issues, as their route answers it; on a view of one lesson, `sign` is the Learn sign (null when
@@ -142,10 +142,10 @@ export function IssuesLive({
 
   // The skips of the view on the screen, in order, each with the next issue the API chose for it; and the reads the
   // skips make, numbered, so one that lands after a later one is dropped.
-  const skips = useRef<{ key: string; next: Map<string, MaskedIssue> }>({ key, next: new Map() });
+  const skips = useRef<{ key: string; next: Map<string, MaskedIssueFieldsFragment> }>({ key, next: new Map() });
   const skipReads = useRef({ asked: 0, applied: 0 });
 
-  const onSkipped = useCallback((id: string, next: MaskedIssue) => {
+  const onSkipped = useCallback((id: string, next: MaskedIssueFieldsFragment) => {
     const forKey = keyRef.current;
     if (skips.current.key !== forKey) skips.current = { key: forKey, next: new Map() };
     const skipped = skips.current.next;

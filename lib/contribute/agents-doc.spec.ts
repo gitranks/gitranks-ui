@@ -12,10 +12,10 @@ import {
 } from './mcp-docs';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH } from '@/lib/learn/paths';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import { MCP_INSTALL_LINKS } from '@/lib/workspace/mcp-install-links';
 
-const MASKED: MaskedIssue = {
+const MASKED: MaskedIssueFieldsFragment = {
   id: 'apovix9emb',
   title: 'Connection setup stalls when the remote peer is a lite agent',
   language: 'Rust',

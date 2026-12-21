@@ -1,7 +1,7 @@
 import type { LessonIssuesEmailHandlers } from '@/components/learn/issues/lesson-issues-email';
 import type { IssuesList, IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /**
  * What the list shows:
@@ -30,7 +30,7 @@ export type IssuesLayer =
 /** The presses a signed-in person's list answers; each optional, so a board draws the list without them. */
 export type IssuesHandlers = {
   /** A skip answered: the next issue the API chose, for the list to read again around. */
-  onSkipped?: (id: string, next: MaskedIssue) => void;
+  onSkipped?: (id: string, next: MaskedIssueFieldsFragment) => void;
   /** A row left the list (taken by someone else, or no longer open). */
   onLeave?: (id: string) => void;
   onRetry?: () => void;

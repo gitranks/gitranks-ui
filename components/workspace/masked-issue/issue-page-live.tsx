@@ -10,6 +10,11 @@ import { type IssuePageNotice, IssuePageScreen } from '@/components/workspace/ma
 import { useIssuePage } from '@/components/workspace/masked-issue/use-issue-page';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { isLookExtended, markExtendedLook } from '@/lib/workspace/extended-look';
+import type {
+  IssueLookedFieldsFragment,
+  IssueNumbersFieldsFragment,
+  IssuePageFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import { clearHeldMark, readHeldMark, writeHeldMark } from '@/lib/workspace/held-mark';
 import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue-page-kept';
 import { readIssueKept } from '@/lib/workspace/issue-page-kept.actions';
@@ -28,7 +33,6 @@ import {
   startHeldIssue,
 } from '@/lib/workspace/masked-issue.actions';
 import type { IssueStartReads } from '@/lib/workspace/masked-issue.data';
-import type { IssueLooked, IssueNumbers, IssuePage } from '@/lib/workspace/masked-issue.types';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/read-mark';
 import { issueStartRefusalOf } from '@/lib/workspace/start-refusals';
@@ -60,12 +64,12 @@ export type IssuePageLiveProps = {
   /** The issue's mask id. */
   id: string;
   /** The page as the server read it. */
-  page: IssuePage;
+  page: IssuePageFieldsFragment;
   from: IssuePageFrom;
   back: { href: Route; label: string };
   /** From Learn: the query of the Issues view the person came from, kept in the address for the way back. */
   view?: string | null;
-  numbers: IssueNumbers | null;
+  numbers: IssueNumbersFieldsFragment | null;
   /** When the server rendered the page: the hold's clock starts there. */
   openedAt: string;
   /** The hosted agent is set up (a Claude key stored). */
@@ -175,7 +179,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
    * says so in place of its plain words.
    */
   const onLooked = useCallback(
-    async (result: ContributeActionResult<IssueLooked>) => {
+    async (result: ContributeActionResult<IssueLookedFieldsFragment>) => {
       if (!result.ok) {
         setNotice({ text: ISSUE_PAGE_NOTICES.look });
         return;
@@ -409,7 +413,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const read = useCallback(() => {
     if (readAt) return;
     const at = new Date().toISOString();
-    markIssueRead({ id, at, until: page.state === 'FULL' ? page.until : null });
+    markIssueRead({ id, at, until: page.state === 'FULL' ? (page.until ?? null) : null });
     setReadAt(at);
   }, [id, readAt, page.state, page.until]);
 
@@ -442,7 +446,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         ownName,
         alsoLearn: props.walkthrough ?? props.alsoLearn,
         justFix: props.justFix ?? true,
-        heldUntil: extended && page.state === 'FULL' ? page.until : null,
+        heldUntil: extended && page.state === 'FULL' ? (page.until ?? null) : null,
         waitingPrs: props.start.waitingPrs,
         connect: (
           <AgentConnect

@@ -10,14 +10,14 @@ import { cn } from '@/lib/utils';
 import type { ContributeActionResult, ContributeErrorCode } from '@/lib/workspace/errors';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use';
 import { dayLabel } from '@/lib/workspace/format';
+import type { FairUseAppealFieldsFragment } from '@/lib/workspace/graphql/fair-use.generated';
 import { APPEAL_MAX, BAN_TEXT } from '@/lib/workspace/masked-issue';
-import type { FairUseAppeal } from '@/lib/workspace/masked-issue.types';
 
 const CARD = 'flex flex-col rounded-xl border bg-card text-card-foreground shadow-sm p-5 sm:p-6';
 const LINK = 'font-semibold text-link hover:underline';
 
 /** A send's answer: the request as saved (the one already open, when there is one), or why it was not sent. */
-export type FairUseAppealSent = ContributeActionResult<FairUseAppeal>;
+export type FairUseAppealSent = ContributeActionResult<FairUseAppealFieldsFragment>;
 
 /**
  * Refusals that sending again will not change: the API refuses this one (an access that is not closed, a text it does
@@ -39,7 +39,7 @@ const mailLink = (
 
 export type FairUseAppealFormProps = {
   /** The person's last request, if any: one open at a time. */
-  appeal: FairUseAppeal | null;
+  appeal: FairUseAppealFieldsFragment | null;
   /** Sends the request; answers it as saved, or why it was not sent. */
   onSend?: (text: string) => Promise<FairUseAppealSent>;
   /** Text typed and not sent yet (the catalogue's state). */

@@ -2,9 +2,10 @@
 
 import { learnStartNumberOf, learnStartRepoOf } from './start-page';
 import { startPageAttemptOf, startPageViewOf } from './start-page.data';
-import type { StartMode, StartPageAttempt, StartPageIssueView } from './start-page.types';
+import type { StartMode, StartPageIssueView } from './start-page.types';
 import { viewerLogin } from '@/lib/auth/viewer';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
+import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 
 const invalid = (): ContributeActionResult<never> => ({ ok: false, error: 'INVALID' });
 
@@ -29,7 +30,7 @@ export async function readStartPageIssue(
 export async function readStartPageAttempt(
   repo: string,
   number: number,
-): Promise<ContributeActionResult<StartPageAttempt | null>> {
+): Promise<ContributeActionResult<StartPageAttemptFieldsFragment | null>> {
   const name = learnStartRepoOf(repo);
   const value = learnStartNumberOf(number);
   if (!name || !value) return invalid();

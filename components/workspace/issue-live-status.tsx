@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type RefObject, useLayoutEffect } from 'react';
 
-import type { ContributeIssueStatusValue as LiveStatus } from '@/lib/workspace/contribute.types';
+import type { LiveStatus } from '@/lib/contribute/live-issues';
 import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 
 /** What a list row knows of its issue as it is now, and what it tells the list. */

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { IssueStart } from './issue-start';
 import { startViewOf, startViews } from './start/__fixtures__/start-page';
-import { ISSUE_START_FAILED, issueStartRefusalOf, startRefusalOf } from './start-refusals';
+import { ISSUE_START_FAILED, type IssueStart, issueStartRefusalOf, startRefusalOf } from './start-refusals';
 
 const BACK = { href: '/contribute#issues' as const, label: 'Issues for you' };
 const words = (view = startViews.open) => startRefusalOf(view, BACK);

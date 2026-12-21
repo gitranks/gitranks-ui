@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { RepoTierIcon } from '@/components/repo-tier-icon/repo-tier-icon';
 import { tierStrongTextClass } from '@/components/tier-chip/tier-chip';
 import { cn } from '@/lib/utils';
+import type { IssueHintFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import {
   hintsShownOf,
   hintTextOf,
@@ -16,7 +17,6 @@ import {
   projectTierNameOf,
   SIZE_WORDS,
 } from '@/lib/workspace/masked-issue';
-import type { IssueHint, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 const KIND_ICONS: Record<IssueKind, LucideIcon> = {
   bug: Bug,
@@ -48,7 +48,7 @@ export function MaskedIssueFacts({
   colors,
   className,
 }: {
-  issue: Pick<MaskedIssue, 'language' | 'size' | 'kind' | 'projectTier'>;
+  issue: Pick<MaskedIssueFieldsFragment, 'language' | 'size' | 'kind' | 'projectTier'>;
   /** The viewer's own language colours, by lower-case name, over GitHub's. */
   colors?: Readonly<Record<string, string>>;
   className?: string;
@@ -101,7 +101,7 @@ export function MaskedIssueFacts({
 }
 
 /** Up to two good signs, each with a small green check; nothing when there are none. */
-export function IssueHints({ hints, extra = [] }: { hints: readonly IssueHint[]; extra?: string[] }) {
+export function IssueHints({ hints, extra = [] }: { hints: readonly IssueHintFieldsFragment[]; extra?: string[] }) {
   const lines = [...hintsShownOf(hints).map(hintTextOf), ...extra];
   if (!lines.length) return null;
   return (

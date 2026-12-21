@@ -1,5 +1,5 @@
-import { REPO_MIN_RANK_STARS } from '@/app/app.consts';
 import type { SummaryPart } from '@/app/profile/[login]/utils/profile-summary';
+import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
 import type { PageRepoQuery } from '@/types/generated/graphql';
 import { getRepoLanguageRankingPath, getRepoOwnerPath, getRepoRankingPath } from '@/utils/repo-paths';
 

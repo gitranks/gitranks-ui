@@ -3,7 +3,7 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AnswerPart, type AnswerPartPlace } from './answer-part';
+import { AnswerPart } from './answer-part';
 import { QuestionPart } from './question-part';
 import { type LearnAnswerOptions, useLearnAnswer } from './use-learn-answer';
 import {
@@ -14,6 +14,7 @@ import {
   pickLineQuestion,
   pickOneQuestion,
 } from '@/lib/workspace/__fixtures__/learn-question';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import type { LearnQuestion } from '@/lib/workspace/learn-question';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

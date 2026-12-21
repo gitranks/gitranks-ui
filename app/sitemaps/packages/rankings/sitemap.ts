@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
 import { packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { fetchPackageRankingFacts } from '@/graphql/helpers/fetch-package-rankings';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { apiRegistryOf, REGISTRY_IDS, type RegistryId } from '@/lib/packages/registries';
 import { SITEMAP_PAGE_DEPTH } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry, sitemapPagePriority } from '@/lib/sitemap/sitemap-url';

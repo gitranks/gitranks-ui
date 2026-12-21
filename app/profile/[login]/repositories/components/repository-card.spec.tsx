@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RepositoryCard } from './repository-card';
-import { REPO_PAGE_MIN_STARS } from '@/app/app.consts';
+import { REPO_PAGE_MIN_STARS } from '@/lib/app-consts';
 import type { Repository } from '@/types/generated/graphql';
 
 const repository = (stargazerCount: number, extra: Partial<Repository> = {}) =>

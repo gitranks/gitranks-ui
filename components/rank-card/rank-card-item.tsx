@@ -9,7 +9,7 @@ import type {
   RankCardTotalProfilesRankedProps,
   RankCardTotalValueProps,
 } from './rank-card.types';
-import { RANK_DESCRIPTIONS } from '@/app/app.consts';
+import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
 import { cn } from '@/lib/utils';
 import { UserRankProp } from '@/types/ranking.types';
 import { formatNumberShort } from '@/utils/format-number-short';

@@ -1,6 +1,6 @@
-import { availabilityOf, type BadgeDefinition } from './catalogue';
+import { availabilityOf } from './catalogue';
+import type { BadgeDefinition, BadgeParams } from './catalogue.types';
 import { awaitsRead, type EntityFacts } from './facts';
-import type { BadgeParams } from './params';
 import { shieldContent } from './shields';
 
 /**

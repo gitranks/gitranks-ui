@@ -18,7 +18,7 @@ vi.mock('@/auth', () => ({
 }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn() }));
-vi.mock('@/app/components/landing/landing-data', () => ({ fetchGlobalTiers }));
+vi.mock('@/lib/home/landing-data', () => ({ fetchGlobalTiers }));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 

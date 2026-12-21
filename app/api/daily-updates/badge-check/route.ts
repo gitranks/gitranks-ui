@@ -1,10 +1,10 @@
 import type { NextRequest } from 'next/server';
 
-import { isBadgeCheckResult } from '@/app/badge/builder/[[...login]]/utils/badge-check';
-import { packageRefOf } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { noStoreJson } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { sessionTokenOf } from '@/lib/auth/session-token';
+import { isBadgeCheckResult } from '@/lib/badge/badge-check';
+import { packageRefOf } from '@/lib/badge/builder-state';
 import { isRepoName } from '@/lib/routing/ranking-routes';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { BadgeCheckKind, BadgeCheckResult } from '@/types/daily-updates.types';

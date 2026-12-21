@@ -7,7 +7,7 @@ import {
   LOCKUP_WORDMARK_PATH,
   MARK_STAR_PATH,
   MARK_VIEW_BOX,
-} from './logo.consts';
+} from '@/lib/logo.consts';
 import { cn } from '@/lib/utils';
 
 /**

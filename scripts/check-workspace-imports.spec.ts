@@ -126,16 +126,42 @@ describe('the workspace import rule', () => {
       'lib/learn/check.ts',
       'lib/build/test.ts',
       'lib/interviews/plan.ts',
+      'lib/contribute/overview.ts',
       'lib/workspace/paths.ts',
     ]) {
       expect(crosses(file, 'lib/course-kit/learn-question')).toBe(false);
+      // Its drawn part is for the folders that draw.
+      expect(crosses(file, 'components/course-kit/question/answer-part')).toBe(true);
     }
-    expect(crosses('components/build/test/test-parts.tsx', 'components/course-kit/question/answer-part')).toBe(false);
+    for (const file of [
+      'components/build/test/test-parts.tsx',
+      'components/contribute/mode-cards.tsx',
+      'components/interviews/company-logo.tsx',
+      'components/learn/lesson-flow.tsx',
+      'components/skills/skill-row.tsx',
+      'components/workspace/primitives.tsx',
+      'components/workspace/pull-request/review-view.tsx',
+      'app/(interviews)/layout.tsx',
+      'app/(build)/layout.tsx',
+    ]) {
+      expect(crosses(file, 'components/course-kit/question/answer-part')).toBe(false);
+    }
+    // The gates into Build and Interviews stay light; the logic draws nothing.
+    for (const file of [
+      'components/build/doors-gate.tsx',
+      'components/interviews/learn-gate/courses-gate.tsx',
+      'lib/course-kit/player.ts',
+    ]) {
+      expect(crosses(file, 'components/course-kit/question/answer-part')).toBe(true);
+    }
     expect(crosses('components/course-kit/question/answer-part.tsx', 'lib/course-kit/learn-question')).toBe(false);
     for (const product of [
       'lib/workspace/paths',
       'lib/learn/paths',
       'lib/build/paths',
+      'lib/interviews/paths',
+      'lib/contribute/overview',
+      'lib/skills/skills',
       'components/workspace/primitives',
     ]) {
       expect(crosses('lib/course-kit/player.ts', product)).toBe(true);

@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 
-import { formatFull, GithubAvatar } from './landing-ui';
 import { Flag } from '@/components/flag/flag';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { RankingKey } from '@/lib/rankings/rank-card.types';
 import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import { cn } from '@/lib/utils';
+import { formatFull } from '@/utils/format-compact';
 
 export type LeaderboardRow = {
   position: number;

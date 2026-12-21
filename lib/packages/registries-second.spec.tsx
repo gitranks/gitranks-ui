@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { parsePackageSearch } from '@/app/badge/builder/[[...login]]/utils/builder-state';
 import { PackageRankingFrame } from '@/app/packages/components/package-ranking-view';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
 import { filterOptionsOf, followOf } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
 import { availabilityOf, findBadge } from '@/badge/v3/catalogue';
 import { packageBig } from '@/badge/v3/fixtures';
 import { resolveParams } from '@/badge/v3/params';
+import { parsePackageSearch } from '@/lib/badge/builder-state';
 import { parsePackageParams } from '@/lib/packages/package-params';
 import { packageCacheTag, packageMarkdownRewriteOf } from '@/lib/packages/package-paths';
 import { packageRankingFirstOrder, packageRankingOrdersOf } from '@/lib/packages/package-rankings';

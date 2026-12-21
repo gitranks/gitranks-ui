@@ -2,14 +2,14 @@ import { cacheLife } from 'next/cache';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchShowcaseNames, loadShowcase } from './gallery-showcase';
-import { fetchLeaderboards, fetchTopOrgs, fetchTopRepos } from '@/app/components/landing/landing-data';
 import { orgBig, repoBig, userBig } from '@/badge/v3/fixtures';
 import { loadBadgeOrg } from '@/badge/v3/load-org';
 import { loadBadgeRepo } from '@/badge/v3/load-repo';
 import { loadBadgeUser } from '@/badge/v3/load-user';
+import { fetchLeaderboards, fetchTopOrgs, fetchTopRepos } from '@/lib/home/landing-data';
 
 vi.mock('next/cache', () => ({ cacheLife: vi.fn() }));
-vi.mock('@/app/components/landing/landing-data', () => ({
+vi.mock('@/lib/home/landing-data', () => ({
   fetchLeaderboards: vi.fn(),
   fetchTopRepos: vi.fn(),
   fetchTopOrgs: vi.fn(),

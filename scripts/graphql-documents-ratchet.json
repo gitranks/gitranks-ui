@@ -1,5 +1,4 @@
 [
-  "badge/v3/load-repo.ts",
   "lib/learn/check.documents.ts",
   "lib/learn/course.documents.ts",
   "lib/learn/entity-card.documents.ts",

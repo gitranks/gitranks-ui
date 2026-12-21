@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { setRepoEmptyLineOf } from './set-issues-format';
-import type { ContributeSetRepoIssues } from '@/lib/workspace/contribute.types';
+import type { ContributeSetRepoIssuesFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 
-const active = (issues: ContributeSetRepoIssues | null) => ({ status: 'ACTIVE' as const, issues });
+const active = (issues: ContributeSetRepoIssuesFieldsFragment | null) => ({ status: 'ACTIVE' as const, issues });
 
 describe('setRepoEmptyLineOf', () => {
   it('says why an active repo gives no issues, the three biggest kinds first', () => {

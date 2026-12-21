@@ -19,8 +19,8 @@ const { WorkspaceTabsNav } = await import('./workspace-tabs-nav');
 const { changesPollRunning } = await import('@/lib/workspace/changes-bus');
 
 import type { Audience } from '@/lib/workspace/audience';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
 import type { WorkspaceTab } from '@/lib/workspace/gate';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { lastBarInCookies, type ProductBar, settingsBarOf } from '@/lib/workspace/settings-bar';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -30,7 +30,7 @@ const LEARN = <nav data-bar="learn" />;
 const BUILD = <nav data-bar="build" />;
 
 /** Work on Settings: the stack being read, so the work's bar shows there. */
-const READING: ContributeActivity = {
+const READING: ContributeActivityFieldsFragment = {
   items: [
     {
       kind: 'STACK_RESOLVE',

@@ -1,18 +1,20 @@
 import { liveTargetsOf, modeSummaryOf, readingLibrariesOf, stackPendingOf } from './set-format';
-import type { ContributePreferences, ContributeSet, ContributeSetListMode } from '@/lib/workspace/contribute.types';
+import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { LANGUAGES, plural } from '@/lib/workspace/format';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** Languages named before "+N". */
 const LANGUAGES_SHOWN = 3;
 
-const fallbackOf = (set: ContributeSet, mode: ContributeSetListMode) =>
+const fallbackOf = (set: ContributeSetFieldsFragment, mode: ContributeSetListMode) =>
   mode === 'STACK' ? set.stack.fallback : set.repos.fallback;
 
 /**
  * A stack with sources and no library to work on: while they are worked out, the agent works on all issues; once none
  * was found, it follows "when nothing is ready". Null once a library is read, or with no sources.
  */
-export function waitingLibrariesOf(set: ContributeSet, now: Date): string | null {
+export function waitingLibrariesOf(set: ContributeSetFieldsFragment, now: Date): string | null {
   if (stackPendingOf(set, now)) {
     const reading = readingLibrariesOf(set);
     return reading
@@ -26,7 +28,7 @@ export function waitingLibrariesOf(set: ContributeSet, now: Date): string | null
 }
 
 /** The current list's row: its size, what is still read, and what happens when it has nothing ready. */
-export function listSummaryOf(set: ContributeSet, now: Date): string {
+export function listSummaryOf(set: ContributeSetFieldsFragment, now: Date): string {
   if (set.mode === 'ALL') return modeSummaryOf(set, 'ALL');
   const only = fallbackOf(set, set.mode) === 'SET_ONLY';
   if (set.mode === 'STACK' && stackPendingOf(set, now)) {
@@ -50,7 +52,7 @@ export function listSummaryOf(set: ContributeSet, now: Date): string {
 }
 
 /** What a switch away from the current mode keeps: its list, when it has one. */
-export function keptListOf(set: ContributeSet): string | null {
+export function keptListOf(set: ContributeSetFieldsFragment): string | null {
   if (set.mode === 'STACK' && set.stack.count) {
     return `Your stack (${plural(set.stack.count, 'repo')}) stays saved: switch back any time.`;
   }

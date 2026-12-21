@@ -4,7 +4,7 @@ import { CARD, Dot, SMALL } from './section';
 import { MAINTAINER_SETTINGS_SHOWN } from '@/components/contribute/screens/maintainer-repo-extras';
 import { Card } from '@/components/ui/card';
 import { CopyButton } from '@/components/workspace/copy-button';
-import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
+import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 import {
   anyPageKey,
   CONFIG_FILE,
@@ -59,7 +59,7 @@ export function BadgeCard({
   repo,
   markdown,
 }: {
-  facts: ContributeMaintainerFacts | null;
+  facts: ContributeMaintainerFactsFieldsFragment | null;
   badge: ReactNode;
   repo: string;
   markdown?: ReactNode;
@@ -84,7 +84,7 @@ export function BadgeCard({
   );
 }
 
-export function ConfigCard({ facts }: { facts: ContributeMaintainerFacts | null }) {
+export function ConfigCard({ facts }: { facts: ContributeMaintainerFactsFieldsFragment | null }) {
   const live = liveKeysOf(facts);
   const abilities = configAbilitiesOf(live);
   const lines = live.length ? configExampleOf(live) : [{ key: 'contribute', value: 'off' }];

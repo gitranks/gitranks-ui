@@ -1,3 +1,4 @@
+import type { ContributeActivityFieldsFragment, ContributeChangesFieldsFragment } from './graphql/activity.generated';
 import type { MaskedAnswer } from './masked-answer';
 import type { MaskedIssue } from './masked-issue.types';
 import type {
@@ -8,18 +9,13 @@ import type {
 } from './pr-conventions';
 import type {
   ContributeAccessLevel,
-  ContributeActivityKind,
-  ContributeActivityRepoStage,
-  ContributeActivityTab,
   ContributeAgentName,
-  ContributeAgentRunPhase,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptMode,
   ContributeAttemptRunner,
   ContributeAttemptState,
   ContributeAttemptVerdict,
-  ContributeChangeArea,
   ContributeCheckNoteKind,
   ContributeCheckStatus,
   ContributeChecksState,
@@ -30,27 +26,21 @@ import type {
   ContributeEffort,
   ContributeFairUseNoticeKind,
   ContributeFairUseRule,
-  ContributeHelpedLike,
   ContributeHostedLevel,
   ContributeIssueKind,
   ContributeIssueSize,
   ContributeKeyState,
   ContributeLanguage,
   ContributeLiveProvider,
-  ContributeMaintainerConfigSource,
   ContributeModel,
   ContributeNeedsYouEmail,
   ContributeOnboardedVia,
   ContributeOnboardingStep,
   ContributeOpenedBy,
-  ContributeOptOutRefusal,
   ContributePace,
-  ContributePrAction,
-  ContributePrFeedbackKind,
   ContributeProofOutcome,
   ContributeProofPostStep,
   ContributeProofState,
-  ContributePrRole,
   ContributePrSignalKind,
   ContributePrState,
   ContributeReplyBatchRetry,
@@ -58,19 +48,13 @@ import type {
   ContributeReplyDismissReason,
   ContributeReplyPostAs,
   ContributeReplyState,
-  ContributeRepoPermission,
   ContributeRepoRuleKind,
   ContributeResolveState,
   ContributeRetryKind,
   ContributeReviewDecision,
   ContributeRiskLevel,
-  ContributeSetFallback,
   ContributeSetMode,
   ContributeSetReason,
-  ContributeSetRepoStatus,
-  ContributeSetRepoViaKind,
-  ContributeSetSkipKind,
-  ContributeStackResolveState,
   ContributeSubmitStep,
   ContributeThreadOutcome,
   ContributorStatus,
@@ -993,134 +977,6 @@ export type ContributeContributions = {
   totals: { open: number; merged: number; closed: number; costUsd: number };
 };
 
-/** A public repository the visitor administers or maintains, and whether it is out of Contribute. */
-export type ContributeMaintainerRepo = {
-  /** The repository's GitHub node id: what an opt-out takes. */
-  repoId: string;
-  nameWithOwner: string;
-  permission: ContributeRepoPermission;
-  stars: number;
-  isArchived: boolean;
-  optedOut: boolean;
-  optedOutAt: string | null;
-  /** Contributors a report took no more GitRanks PRs from in it, each undoable; absent from an older API. */
-  blockedContributors?: ContributeBlockedContributor[];
-  /** Its PRs a report stopped GitRanks work on, each undoable; absent from an older API. */
-  stoppedPrs?: ContributeStoppedPr[];
-  /** Every `.github/gitranks.yml` key and its value here; absent from an older API. */
-  config?: ContributeMaintainerConfigValue[];
-  /** Its rules as GitRanks follows them, with who set each on the page; null when not known, absent from an older API. */
-  rules?: ContributeMaintainerRepoRules | null;
-};
-
-/** A contributor a maintainer's report took no more GitRanks PRs from in a repo. */
-export type ContributeBlockedContributor = {
-  /** Null once they deleted their Contribute data. */
-  login: string | null;
-  since: string;
-  /** The maintainer who did it. */
-  by: string;
-  /** The report: what Undo takes. */
-  feedbackId: string;
-};
-
-/** A PR a maintainer's report stopped GitRanks work on. */
-export type ContributeStoppedPr = { number: number; since: string; by: string; feedbackId: string };
-
-export type ContributeMaintainerRepos = {
-  /** The GitHub account the sign-in belongs to. */
-  login: string;
-  /** Most stars first. */
-  repos: ContributeMaintainerRepo[];
-  /** GitHub held more repositories than were read (the most-starred ones). */
-  truncated: boolean;
-};
-
-/** One repository asked to be opted out or back in, in the order asked. */
-export type ContributeOptOutResult = {
-  repoId: string;
-  /** Null when the id names no repository the account can see. */
-  nameWithOwner: string | null;
-  optedOut: boolean;
-  optedOutAt: string | null;
-  /** Null when it was changed. */
-  reason: ContributeOptOutRefusal | null;
-};
-
-/** The modes with a list of their own. */
-export type ContributeSetListMode = Exclude<ContributeSetMode, 'ALL'>;
-
-export type ContributeActivityRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  stage: ContributeActivityRepoStage;
-};
-
-/** One piece of work in progress. */
-export type ContributeActivityItem = {
-  kind: ContributeActivityKind;
-  tabs: ContributeActivityTab[];
-  /** One plain line, e.g. "Reading issues from 14 of 20 repos". */
-  label: string;
-  /** Null when it cannot be counted. */
-  done: number | null;
-  total: number | null;
-  startedAt: string;
-  /** When it should be done (an estimate); null when no time can be promised. */
-  expectedAt: string | null;
-  repos: ContributeActivityRepo[];
-};
-
-/** One of the user's agent runs: live, or settled in the last 10 minutes. */
-export type ContributeAgentRun = {
-  attemptId: string;
-  nameWithOwner: string | null;
-  /** The issue. */
-  number: number;
-  title: string | null;
-  kind: ContributeAttemptKind;
-  runner: ContributeAttemptRunner;
-  state: ContributeAttemptState;
-  phase: ContributeAgentRunPhase;
-  /** The run's side (a follow-up's is its first attempt's); null from an API that does not say it yet. */
-  mode?: ContributeAttemptMode | null;
-  /** One plain line, e.g. "Running checks", "Queued, 2nd in line". */
-  label: string;
-  /** An agent works on it now; false while it waits (queued, the autopilot's hour) or settled. */
-  active: boolean;
-  queuedAt: string;
-  /** Null while queued. */
-  startedAt: string | null;
-  /** Null while live. */
-  settledAt: string | null;
-  /** From the start (the queueing while queued) to the settle, or to the read. */
-  elapsedSeconds: number;
-  /** A hosted run's spend so far and its cap; null for the user's own agent. */
-  spendUsd: number | null;
-  budgetUsd: number | null;
-  latestEvent: ContributeAttemptEvent | null;
-  /** 1 for the next queued attempt to start. */
-  queuePosition: number | null;
-  /** The user's own agent: its last call. */
-  lastCallAt: string | null;
-  /** WAITING_FOR_YOU: when autopilot submits. */
-  autosubmitAt: string | null;
-  endReason: ContributeAttemptEndReason | null;
-  prUrl: string | null;
-};
-
-/** The user's work in progress; no items when nothing runs. */
-export type ContributeActivity = { items: ContributeActivityItem[]; runs: ContributeAgentRun[]; readAt: string };
-
-/** What moved for the user since a version (`contributeChanges`). */
-export type ContributeChanges = {
-  /** Opaque: sent back as `since`. */
-  version: string;
-  /** A long read may be running: the poll goes faster and reads the bar too. */
-  activity: boolean;
-  changed: ContributeChangeArea[];
-};
-
 /** Which sides the user uses; neither: connected and nothing else yet (both are assumed then). */
 export type ContributeSides = { contribute: boolean; learn: boolean };
 
@@ -1129,104 +985,9 @@ export type ContributeSides = { contribute: boolean; learn: boolean };
  * was read too (each left out when it was not; null when the API did not answer it).
  */
 export type ContributeChangesRead = {
-  changes: ContributeChanges;
-  activity?: ContributeActivity | null;
+  changes: ContributeChangesFieldsFragment;
+  activity?: ContributeActivityFieldsFragment | null;
   needsYou?: number | null;
-};
-
-/** How a repo got on a list: "@me", a user or org (its login), or on its own. */
-export type ContributeSetRepoVia = { kind: ContributeSetRepoViaKind; login: string | null };
-
-export type ContributeSetRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  stars: number;
-  /** Null: a language not supported yet. */
-  language: ContributeLanguage | null;
-  via: ContributeSetRepoVia;
-  addedAt: string;
-  status: ContributeSetRepoStatus;
-  /** Why it did not pass; empty otherwise. */
-  reasons: ContributeSetReason[];
-  /** An active, read repo with no issue ready: why it shows none. Null or absent otherwise. */
-  issues?: ContributeSetRepoIssues | null;
-};
-
-/** A repo with no issue ready: its open issues, those still being sorted, the rest by kind (most first). */
-export type ContributeSetRepoIssues = {
-  open: number;
-  waiting: number;
-  skipped: { kind: ContributeSetSkipKind; count: number }[];
-};
-
-/** A library the user's stack uses. */
-export type ContributeStackTarget = ContributeSetRepo & {
-  /** How many of the user's repos use it. */
-  usage: number;
-  /** Up to 5 of its package names those repos depend on. */
-  packages: string[];
-};
-
-/** A library that did not pass the rules. */
-export type ContributeStackFailedRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  usage: number;
-  reasons: ContributeSetReason[];
-};
-
-/** The libraries worked out from the user's repos, the last time. */
-export type ContributeStackResolve = {
-  state: ContributeStackResolveState;
-  startedAt: string;
-  endedAt: string | null;
-  /** The ones that passed, most used first; then the ones in a language not supported yet. */
-  targets: ContributeStackTarget[];
-  failed: ContributeStackFailedRepo[];
-  /** Packages with no GitHub repo. */
-  unlinked: number;
-  /** Packages read. */
-  packages: number;
-};
-
-export type ContributeSetStack = {
-  sources: ContributeSetRepo[];
-  /** The repos that count toward the cap. */
-  count: number;
-  fallback: ContributeSetFallback;
-  /** Null before the libraries were first worked out. */
-  resolve: ContributeStackResolve | null;
-};
-
-export type ContributeSetRepos = {
-  repos: ContributeSetRepo[];
-  /** The repos that count toward the cap. */
-  count: number;
-  fallback: ContributeSetFallback;
-};
-
-export type ContributeIgnoredRepo = { repositoryId: string; nameWithOwner: string; at: string };
-
-export type ContributeSetLimits = {
-  sources: number;
-  repos: number;
-  targets: number;
-  ignore: number;
-  addsPerDay: number;
-  resolvesPerDay: number;
-  feedbackPerDay: number;
-  feedbackMaxChars: number;
-};
-
-/** What the user works on: the mode, each mode's list and fallback, and the ignored repos. */
-export type ContributeSet = {
-  mode: ContributeSetMode;
-  stack: ContributeSetStack;
-  repos: ContributeSetRepos;
-  ignore: ContributeIgnoredRepo[];
-  /** Grows with every change. */
-  version: number;
-  limits: ContributeSetLimits;
 };
 
 /** The Email rows of Settings, Contribute's and Learn's alike. */
@@ -1245,24 +1006,6 @@ export type ContributeEmailSettingsInput = {
   needsYou?: ContributeNeedsYouEmail;
   ended?: boolean;
   timeZone?: string;
-};
-
-/** What one add did, and the set after it. */
-export type ContributeSetAddResult = {
-  added: ContributeSetRepo[];
-  /** Passed the rules: the ones added and the ones that did not fit. */
-  passed: number;
-  /** Repos read: a user's or org's most-starred ones, or 1 for a repo. */
-  considered: number;
-  /** The list filled up before every passing repo fit. */
-  full: boolean;
-  skipped: {
-    ignored: number;
-    duplicate: number;
-    unsupported: ContributeSetRepo[];
-    failed: { reason: ContributeSetReason; count: number }[];
-  };
-  set: ContributeSet;
 };
 
 /** Where the feedback dialog was opened, sent with the message. */
@@ -1369,7 +1112,7 @@ export type ContributeRuleSource = { label: string; url: string };
 export type ContributeIssueRepoRule = {
   kind: ContributeRepoRuleKind;
   text: string;
-  source: ContributeRuleSource | null;
+  source?: ContributeRuleSource | null;
 };
 
 export type ContributeIssueRepoRules = {
@@ -1380,7 +1123,7 @@ export type ContributeIssueRepoRules = {
 };
 
 /** One of a repository's rules, with its own words for it (null when it wrote none). */
-export type ContributeRepoRule = ContributeIssueRepoRule & { quote: string | null };
+export type ContributeRepoRule = ContributeIssueRepoRule & { quote?: string | null };
 
 /** The size limits an attempt runs under in a repository: the smaller of the user's and the repo's. */
 type ContributeRepoRuleCaps = {
@@ -1397,135 +1140,4 @@ export type ContributeRepoRules = {
   /** Null when not known. */
   caps: ContributeRepoRuleCaps | null;
   manualOnly: boolean;
-};
-
-/** One of the repository's rules for its maintainers: who set it on the page (null when it was not set there). */
-export type ContributeMaintainerRepoRule = ContributeRepoRule & { setBy: string | null };
-
-export type ContributeMaintainerRepoRules = { lines: ContributeMaintainerRepoRule[]; manualOnly: boolean };
-
-/** One `.github/gitranks.yml` key as it stands for a repository the visitor maintains. */
-export type ContributeMaintainerConfigValue = {
-  key: string;
-  /** In the file's words (allowed, 3, pro…); null when neither the file nor the page sets it. */
-  value: string | null;
-  source: ContributeMaintainerConfigSource | null;
-  /** The maintainer who set it on the page; shown on "Your repos" alone. */
-  setBy: string | null;
-  /** The file's value for the key that was not read (outside its values); null when there is none. */
-  ignoredRaw: string | null;
-  /** When the file was last read (ISO); null before the first read. */
-  fileReadAt: string | null;
-};
-
-/** A repository's keys and rules after a change on the page. */
-export type ContributeMaintainerRepoConfig = {
-  repoId: string;
-  config: ContributeMaintainerConfigValue[];
-  rules: ContributeMaintainerRepoRules | null;
-};
-
-// ─── The maintainers page: its facts, and the notes on a PR ("Report this PR", "This PR helped") ─────────────────────
-
-/** A `.github/gitranks.yml` key; the page shows the `live` ones alone, and never how many there are. */
-export type ContributeConfigKey = {
-  key: string;
-  /** onOff, yesNo, allowedOff, int, tier or contact. */
-  kind: string;
-  /** Its values in words. */
-  values: string;
-  meaning: string;
-  live: boolean;
-  /** Settable on the page too, not only in the file. */
-  page: boolean;
-  min: number | null;
-  max: number | null;
-};
-
-/** The maintainers page's numbers, as Contribute enforces them. */
-export type ContributeMaintainerFacts = {
-  prsPerMonth: number;
-  monthDays: number;
-  /** Misses that take Contribute out of a repo: a pull request with no answer for `silentDays`, or closed as wrong. */
-  missesMax: number;
-  silentDays: number;
-  /** The days misses count over, and how long the repo stays out after `missesMax` of them. */
-  outDays: number;
-  attemptsPerRepo: number;
-  /** The badge's priority; null until it applies. */
-  badgeBoost: number | null;
-  configKeys: ContributeConfigKey[];
-};
-
-/** One of our PRs, as the PR on GitHub shows it. */
-export type ContributePrCard = {
-  /** Its first attempt: what a note takes. */
-  attemptId: string;
-  repositoryId: string;
-  nameWithOwner: string;
-  number: number;
-  title: string | null;
-  openedAt: string;
-  contributorLogin: string | null;
-  /** False: opened by the contributor's autopilot, unreviewed. */
-  reviewed: boolean;
-  /** Who made the change, as the PR's footer says it. */
-  agentPhrase: string;
-  /** The signed-in visitor is its contributor. */
-  isAuthor: boolean;
-  /**
-   * A GitRanks Learn pull request's lesson: `slug` while its page is open to everyone, null while it is not public.
-   * Null for any other pull request.
-   */
-  learn: { slug: string | null } | null;
-};
-
-/** The signed-in visitor in the PR's repo. */
-export type ContributePrViewer = {
-  /** Null when GitHub could not be asked (`roleConfirmed` false). */
-  login: string | null;
-  role: ContributePrRole;
-  /** False: GitHub could not be asked, so the role is USER and nothing applies by itself. */
-  roleConfirmed: boolean;
-  /** The repo's organization, when it may hide a maintainer's role (third-party app restrictions). */
-  restrictedOrg: string | null;
-  replyTo: string | null;
-};
-
-export type ContributePrCardView = { card: ContributePrCard; viewer: ContributePrViewer | null };
-
-export type ContributePrActionState = { kind: ContributePrAction; appliedAt: string; undoneAt: string | null };
-
-/** A note sent: its number and what it applied. */
-export type ContributePrFeedbackResult = {
-  feedbackId: string;
-  kind: ContributePrFeedbackKind;
-  number: number;
-  /** R-0042, H-0007. */
-  label: string;
-  /** Appended to the visitor's earlier note on the PR. */
-  added: boolean;
-  role: ContributePrRole;
-  actions: ContributePrActionState[];
-};
-
-export type ContributePrUndoResult = { feedbackId: string; actions: ContributePrActionState[] };
-
-/** A "this PR helped" note, as the PR's contributor sees it. */
-export type ContributePrNote = {
-  feedbackId: string;
-  login: string;
-  role: ContributePrRole;
-  likes: ContributeHelpedLike[];
-  /** A maintainer's or collaborator's word; never a user's. */
-  word: string | null;
-  at: string;
-  hidden: boolean;
-};
-
-/** The maintainers' say on the viewer's PR. */
-export type ContributePrNotes = {
-  stopped: { login: string; at: string } | null;
-  /** Newest first, hidden ones too. */
-  notes: ContributePrNote[];
 };

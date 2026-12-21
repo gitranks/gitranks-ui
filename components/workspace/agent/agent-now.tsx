@@ -3,7 +3,7 @@
 import { type LaneNote, LiveRunsLabel, RightNowLanes, useLiveActivity } from './agent-runs';
 import { HEADING } from '@/components/workspace/primitives';
 import { laneRunsOf, runsOf } from '@/lib/workspace/agent-runs';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /**
  * The Agent tab's "Right now": the runs an agent works on, a lane for each agent that has one, and the runs that ended
@@ -14,7 +14,7 @@ export function AgentNow({
   activity,
   notes,
 }: {
-  activity: ContributeActivity | null | undefined;
+  activity: ContributeActivityFieldsFragment | null | undefined;
   /** Each lane header's words, as the page read them: the model and the cycle's spend, the connections and the last call. */
   notes: { hosted?: LaneNote; own?: LaneNote };
 }) {

@@ -7,16 +7,9 @@ import { ADD_INPUT_MAX, FEEDBACK_MAX } from '@/lib/contribute/set-format';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { accountEmailFor, run } from '@/lib/workspace/action-run';
 import {
-  AddToContributeSetDocument,
   ContributeIssueStatusDocument,
   ContributeIssuesMaskedDocument,
-  IgnoreContributeRepoDocument,
-  RemoveFromContributeSetDocument,
-  ResolveContributeStackDocument,
-  SetContributeFallbackDocument,
-  SetContributeModeDocument,
   SetPreferencesDocument,
-  UnignoreContributeRepoDocument,
 } from '@/lib/workspace/contribute.documents';
 import type {
   ContributeFeedbackContext,
@@ -25,9 +18,6 @@ import type {
   ContributeIssuesFilter,
   ContributePreferences,
   ContributePreferencesInput,
-  ContributeSet,
-  ContributeSetAddResult,
-  ContributeSetListMode,
 } from '@/lib/workspace/contribute.types';
 import {
   type ContributeActionResult,
@@ -36,10 +26,22 @@ import {
 } from '@/lib/workspace/errors';
 import { KINDS, LANGUAGES, SIZES } from '@/lib/workspace/format';
 import { SendContributeFeedbackDocument } from '@/lib/workspace/graphql/activity.generated';
+import {
+  AddToContributeSetDocument,
+  type ContributeSetAddResultFieldsFragment,
+  type ContributeSetFieldsFragment,
+  IgnoreContributeRepoDocument,
+  RemoveFromContributeSetDocument,
+  ResolveContributeStackDocument,
+  SetContributeFallbackDocument,
+  SetContributeModeDocument,
+  UnignoreContributeRepoDocument,
+} from '@/lib/workspace/graphql/set.generated';
 import type {
   ContributeFeedbackTopic,
   ContributeSetFallback,
   ContributeSetList,
+  ContributeSetListMode,
   ContributeSetMode,
   ContributeSetReason,
 } from '@/types/generated/graphql';
@@ -152,7 +154,9 @@ const oneOf = <T extends string>(values: readonly T[], value: unknown): value is
 const invalid = (message: string) => ({ ok: false as const, error: 'INVALID' as const, message });
 
 /** Switches where the user's issues come from; each mode keeps its own list. */
-export async function setContributeMode(mode: ContributeSetMode): Promise<ContributeSetActionResult<ContributeSet>> {
+export async function setContributeMode(
+  mode: ContributeSetMode,
+): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   if (!oneOf(MODES, mode)) return invalid('Pick one of the three modes.');
   return runSet(SetContributeModeDocument, { mode }, (data) => data.setContributeMode);
 }
@@ -161,7 +165,7 @@ export async function setContributeMode(mode: ContributeSetMode): Promise<Contri
 export async function setContributeFallback(
   mode: ContributeSetListMode,
   fallback: ContributeSetFallback,
-): Promise<ContributeSetActionResult<ContributeSet>> {
+): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   if (!oneOf(LIST_MODES, mode) || !oneOf(FALLBACKS, fallback)) return invalid('Pick one of the two choices.');
   return runSet(SetContributeFallbackDocument, { mode, fallback }, (data) => data.setContributeFallback);
 }
@@ -170,7 +174,7 @@ export async function setContributeFallback(
 export async function addToContributeSet(
   list: ContributeSetList,
   input: string,
-): Promise<ContributeSetActionResult<ContributeSetAddResult>> {
+): Promise<ContributeSetActionResult<ContributeSetAddResultFieldsFragment>> {
   const trimmed = String(input ?? '').trim();
   if (!oneOf(LISTS, list)) return invalid('Pick a list to add to.');
   if (!trimmed) return invalid('Enter a repo (owner/name), a GitHub link, a user or an org.');
@@ -182,14 +186,16 @@ export async function addToContributeSet(
 export async function removeFromContributeSet(
   list: ContributeSetList,
   repositoryIds: string[],
-): Promise<ContributeSetActionResult<ContributeSet>> {
+): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   const ids = (Array.isArray(repositoryIds) ? repositoryIds : []).map(String).filter(Boolean);
   if (!oneOf(LISTS, list) || !ids.length) return invalid('Pick a repo to remove.');
   return runSet(RemoveFromContributeSetDocument, { list, repositoryIds: ids }, (data) => data.removeFromContributeSet);
 }
 
 /** Takes a repo off every list and onto the ignored repos: nothing brings it back. */
-export async function ignoreContributeRepo(repositoryId: string): Promise<ContributeSetActionResult<ContributeSet>> {
+export async function ignoreContributeRepo(
+  repositoryId: string,
+): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   return runSet(
     IgnoreContributeRepoDocument,
     { repositoryId: String(repositoryId) },
@@ -198,7 +204,9 @@ export async function ignoreContributeRepo(repositoryId: string): Promise<Contri
 }
 
 /** Takes a repo off the ignored repos. */
-export async function unignoreContributeRepo(repositoryId: string): Promise<ContributeSetActionResult<ContributeSet>> {
+export async function unignoreContributeRepo(
+  repositoryId: string,
+): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   return runSet(
     UnignoreContributeRepoDocument,
     { repositoryId: String(repositoryId) },
@@ -207,7 +215,7 @@ export async function unignoreContributeRepo(repositoryId: string): Promise<Cont
 }
 
 /** Works out the libraries of the user's stack again. */
-export async function resolveContributeStack(): Promise<ContributeSetActionResult<ContributeSet>> {
+export async function resolveContributeStack(): Promise<ContributeSetActionResult<ContributeSetFieldsFragment>> {
   return runSet(ResolveContributeStackDocument, undefined, (data) => data.resolveContributeStack);
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ContributeConfigKey } from './contribute.types';
+import type { ContributeConfigKeyFieldsFragment } from './graphql/maintainer.generated';
 import {
   type ConfigControl,
   type ConfigSaveResult,
@@ -21,7 +21,9 @@ import {
 import { allLiveFacts } from '@/lib/workspace/__fixtures__/maintainers';
 import { issueRules } from '@/lib/workspace/__fixtures__/repo-rules';
 
-const key = (patch: Partial<ContributeConfigKey> & { key: string }): ContributeConfigKey => ({
+const key = (
+  patch: Partial<ContributeConfigKeyFieldsFragment> & { key: string },
+): ContributeConfigKeyFieldsFragment => ({
   kind: 'onOff',
   values: 'on | off',
   meaning: 'What it does',

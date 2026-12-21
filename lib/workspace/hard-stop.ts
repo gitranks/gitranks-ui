@@ -1,5 +1,6 @@
-import type { ContributeAttemptDetail, ContributePrNotes } from './contribute.types';
+import type { ContributeAttemptDetail } from './contribute.types';
 import { repoSaidNoOf } from './follow-up-format';
+import type { ContributePrNotesFieldsFragment } from './graphql/maintainer.generated';
 
 /** Every control on a contribution's page that writes to its pull request or starts work on it. */
 export type ActionId =
@@ -55,7 +56,7 @@ export function hardStopOf({
   prNotes,
 }: {
   first?: ContributeAttemptDetail;
-  prNotes?: ContributePrNotes;
+  prNotes?: ContributePrNotesFieldsFragment;
 }): HardStop | null {
   if (prNotes?.stopped) return MAINTAINER_STOPPED;
   if (repoSaidNoOf(first?.needsYou?.signals)) return REPO_SAID_NO;

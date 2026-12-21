@@ -9,21 +9,21 @@ import { StarCount } from '@/components/star-count/star-count';
 import { Button } from '@/components/ui/button';
 import { PanelTitle } from '@/components/workspace/primitives';
 import { optInMaintainerRepos, optOutMaintainerRepos, signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
-import type {
-  ContributeConfigKey,
-  ContributeMaintainerRepo,
-  ContributeOptOutResult,
-} from '@/lib/workspace/contribute.types';
 import { type MaintainerErrorCode, maintainerErrorMessage } from '@/lib/workspace/errors';
+import type {
+  ContributeConfigKeyFieldsFragment,
+  ContributeOptOutResultFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 import {
   fullDayLabel,
+  type MaintainerRepo,
   type OptOutChange,
   optOutResultText,
   roleWordOf,
   withOptOutResults,
 } from '@/lib/workspace/maintainers-format';
 
-type Outcome = { change: OptOutChange; results: ContributeOptOutResult[] };
+type Outcome = { change: OptOutChange; results: ContributeOptOutResultFieldsFragment[] };
 
 /** The visitor's repositories to opt out or back in, and what the last change did. */
 export function MaintainerReposForm({
@@ -38,12 +38,12 @@ export function MaintainerReposForm({
   title: string;
   text: string;
   login: string;
-  repos: ContributeMaintainerRepo[];
+  repos: MaintainerRepo[];
   truncated: boolean;
   /** Where a member of an organization asks it to approve the sign-in's app on GitHub. */
   orgAccessUrl: string;
   /** Every `.github/gitranks.yml` key, as the page's facts list them: each repo's settings come from the live ones. */
-  configKeys?: ContributeConfigKey[];
+  configKeys?: ContributeConfigKeyFieldsFragment[];
 }) {
   const [repos, setRepos] = useState(listed);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -160,15 +160,7 @@ export function MaintainerReposForm({
   );
 }
 
-function RepoRow({
-  repo,
-  checked,
-  onToggle,
-}: {
-  repo: ContributeMaintainerRepo;
-  checked: boolean;
-  onToggle: () => void;
-}) {
+function RepoRow({ repo, checked, onToggle }: { repo: MaintainerRepo; checked: boolean; onToggle: () => void }) {
   const id = `repo-${repo.repoId}`;
   return (
     <label
@@ -199,7 +191,7 @@ export function OptOutResults({
   change,
   results,
   repos,
-}: Outcome & { repos: Pick<ContributeMaintainerRepo, 'repoId' | 'nameWithOwner'>[] }) {
+}: Outcome & { repos: Pick<MaintainerRepo, 'repoId' | 'nameWithOwner'>[] }) {
   const names = new Map(repos.map(({ repoId, nameWithOwner }) => [repoId, nameWithOwner]));
   const changed = results.filter(({ reason }) => !reason).length;
   return (

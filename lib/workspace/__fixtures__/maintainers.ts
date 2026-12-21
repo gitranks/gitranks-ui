@@ -1,15 +1,15 @@
 import type {
-  ContributeConfigKey,
-  ContributeMaintainerFacts,
-  ContributeMaintainerRepo,
-  ContributePrCard,
-  ContributePrFeedbackResult,
-  ContributePrNotes,
-  ContributePrViewer,
-} from '@/lib/workspace/contribute.types';
+  ContributeConfigKeyFieldsFragment,
+  ContributeMaintainerFactsFieldsFragment,
+  ContributePrCardFieldsFragment,
+  ContributePrFeedbackResultFieldsFragment,
+  ContributePrNotesFieldsFragment,
+  ContributePrViewerFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
+import type { MaintainerRepo } from '@/lib/workspace/maintainers-format';
 
 /** A repo the maintainers page lists for the signed-in visitor. */
-export const maintainerRepo = (patch: Partial<ContributeMaintainerRepo>): ContributeMaintainerRepo => ({
+export const maintainerRepo = (patch: Partial<MaintainerRepo>): MaintainerRepo => ({
   repoId: 'R_1',
   nameWithOwner: 'driftwood-js/driftwood',
   permission: 'ADMIN',
@@ -22,7 +22,9 @@ export const maintainerRepo = (patch: Partial<ContributeMaintainerRepo>): Contri
   ...patch,
 });
 
-const key = (patch: Partial<ContributeConfigKey> & { key: string }): ContributeConfigKey => ({
+const key = (
+  patch: Partial<ContributeConfigKeyFieldsFragment> & { key: string },
+): ContributeConfigKeyFieldsFragment => ({
   kind: 'onOff',
   values: 'on | off',
   meaning: 'What it does',
@@ -34,7 +36,9 @@ const key = (patch: Partial<ContributeConfigKey> & { key: string }): ContributeC
 });
 
 /** The page's facts as the API answers them today: only `contribute` and `learn` enforced. */
-export const maintainerFacts = (patch: Partial<ContributeMaintainerFacts> = {}): ContributeMaintainerFacts => ({
+export const maintainerFacts = (
+  patch: Partial<ContributeMaintainerFactsFieldsFragment> = {},
+): ContributeMaintainerFactsFieldsFragment => ({
   prsPerMonth: 4,
   monthDays: 30,
   missesMax: 2,
@@ -95,13 +99,13 @@ export const maintainerFacts = (patch: Partial<ContributeMaintainerFacts> = {}):
 });
 
 /** Every key enforced: the page's example and table as they will read. */
-export const allLiveFacts = (): ContributeMaintainerFacts => {
+export const allLiveFacts = (): ContributeMaintainerFactsFieldsFragment => {
   const facts = maintainerFacts();
   return { ...facts, configKeys: facts.configKeys.map((item) => ({ ...item, live: true })) };
 };
 
 /** One of our PRs, as its footer link names it. */
-export const prCard = (patch: Partial<ContributePrCard> = {}): ContributePrCard => ({
+export const prCard = (patch: Partial<ContributePrCardFieldsFragment> = {}): ContributePrCardFieldsFragment => ({
   attemptId: '6650a1b2c3d4e5f6a7b8c9d0',
   repositoryId: 'R_1',
   nameWithOwner: 'driftwood-js/driftwood',
@@ -117,7 +121,7 @@ export const prCard = (patch: Partial<ContributePrCard> = {}): ContributePrCard 
 });
 
 /** The signed-in visitor in the PR's repo. */
-export const prViewer = (patch: Partial<ContributePrViewer> = {}): ContributePrViewer => ({
+export const prViewer = (patch: Partial<ContributePrViewerFieldsFragment> = {}): ContributePrViewerFieldsFragment => ({
   login: 'sam-w',
   role: 'MAINTAINER',
   roleConfirmed: true,
@@ -127,7 +131,9 @@ export const prViewer = (patch: Partial<ContributePrViewer> = {}): ContributePrV
 });
 
 /** A report sent, with what it applied. */
-export const prReportSent = (patch: Partial<ContributePrFeedbackResult> = {}): ContributePrFeedbackResult => ({
+export const prReportSent = (
+  patch: Partial<ContributePrFeedbackResultFieldsFragment> = {},
+): ContributePrFeedbackResultFieldsFragment => ({
   feedbackId: '6650a1b2c3d4e5f6a7b8c9e1',
   kind: 'REPORT',
   number: 42,
@@ -139,7 +145,7 @@ export const prReportSent = (patch: Partial<ContributePrFeedbackResult> = {}): C
 });
 
 /** The maintainers' say on the contributor's PR. */
-export const prNotes = (patch: Partial<ContributePrNotes> = {}): ContributePrNotes => ({
+export const prNotes = (patch: Partial<ContributePrNotesFieldsFragment> = {}): ContributePrNotesFieldsFragment => ({
   stopped: null,
   notes: [
     {

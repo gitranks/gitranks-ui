@@ -1,11 +1,9 @@
 import type {
-  ContributeActivity,
   ContributeAttempt,
   ContributeAttemptDetail,
   ContributeAttemptFollowUpFields,
   ContributeAttemptSubmit,
   ContributeAutopilot,
-  ContributeChanges,
   ContributeCheckLimitView,
   ContributeCheckStatusView,
   ContributeClaimStep,
@@ -22,25 +20,16 @@ import type {
   ContributeIssueStatus,
   ContributeIssuesFilter,
   ContributeLimits,
-  ContributeMaintainerFacts,
-  ContributeMaintainerRepoConfig,
-  ContributeMaintainerRepos,
   ContributeMcpToken,
   ContributeMcpTokenCreated,
   ContributeNeedsYou,
   ContributeOAuthClientWhere,
   ContributeOAuthRequest,
-  ContributeOptOutResult,
   ContributeOwnAgentFields,
   ContributePaths,
-  ContributePrCardView,
   ContributePreferences,
   ContributePreferencesInput,
-  ContributePrFeedbackResult,
-  ContributePrNote,
-  ContributePrNotes,
   ContributeProof,
-  ContributePrUndoResult,
   ContributeRepliesOneComment,
   ContributeRepliesPlanFields,
   ContributeReplyDraft,
@@ -51,37 +40,25 @@ import type {
   ContributeRepoRules,
   ContributeRetry,
   ContributeReviewFeedback,
-  ContributeSet,
-  ContributeSetAddResult,
-  ContributeSetListMode,
   ContributeSettings,
   ContributeSettingsInput,
   ContributeSides,
   Contributor,
 } from './contribute.types';
-import * as activityGql from './graphql/activity.generated';
 import * as agentGql from './graphql/agent.generated';
 import * as attemptGql from './graphql/attempt.generated';
 import * as followUpsGql from './graphql/follow-ups.generated';
 import * as issuesGql from './graphql/issues.generated';
-import * as maintainerGql from './graphql/maintainer.generated';
 import * as overviewGql from './graphql/overview.generated';
 import * as proofGql from './graphql/proof.generated';
-import * as setGql from './graphql/set.generated';
 import * as settingsGql from './graphql/settings.generated';
 import * as setupGql from './graphql/setup.generated';
 import type { ContributeConventionsFields, ContributePrFixKind } from './pr-conventions';
 import type {
   ContributeAttemptMode,
   ContributeAttemptState,
-  ContributeHelpedLike,
   ContributeOnboardedVia,
-  ContributePrAction,
   ContributePrSignalKind,
-  ContributeReportReason,
-  ContributeSetFallback,
-  ContributeSetList,
-  ContributeSetMode,
 } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -444,90 +421,12 @@ export const IssuesForProfileDocument = doc<{ issuesForProfile: ContributeIssue[
   issuesGql.IssuesForProfileDocument,
 );
 
-export const MaintainerReposDocument = doc<{ maintainerRepos: ContributeMaintainerRepos }, { token: string }>(
-  maintainerGql.MaintainerReposDocument,
-);
-
-export const MaintainerReposWithRulesDocument = doc<{ maintainerRepos: ContributeMaintainerRepos }, { token: string }>(
-  maintainerGql.MaintainerReposWithRulesDocument,
-);
-
-export const SetContributeMaintainerConfigDocument = doc<
-  { setContributeMaintainerConfig: ContributeMaintainerRepoConfig },
-  { token: string; repoId: string; key: string; value: string | null }
->(maintainerGql.SetContributeMaintainerConfigDocument);
-
-export const OptOutReposDocument = doc<{ optOutRepos: ContributeOptOutResult[] }, { token: string; repoIds: string[] }>(
-  maintainerGql.OptOutReposDocument,
-);
-
-export const OptInReposDocument = doc<{ optInRepos: ContributeOptOutResult[] }, { token: string; repoIds: string[] }>(
-  maintainerGql.OptInReposDocument,
-);
-
-export const ContributeMaintainerFactsDocument = doc<{ contributeMaintainerFacts: ContributeMaintainerFacts }>(
-  maintainerGql.ContributeMaintainerFactsDocument,
-);
-
-export const ContributePrCardDocument = doc<
-  { contributePrCard: ContributePrCardView },
-  { from?: string; pr?: string; token?: string }
->(maintainerGql.ContributePrCardDocument);
-
-export const ReportContributePrDocument = doc<
-  { reportContributePr: ContributePrFeedbackResult },
-  {
-    token: string;
-    from: string;
-    reasons: ContributeReportReason[];
-    details: string | null;
-    replyTo: string | null;
-    actions: ContributePrAction[];
-  }
->(maintainerGql.ReportContributePrDocument);
-
-export const ContributePrHelpedDocument = doc<
-  { contributePrHelped: ContributePrFeedbackResult },
-  {
-    token: string;
-    from: string;
-    likes: ContributeHelpedLike[];
-    word: string | null;
-    mayQuote: boolean;
-    replyTo: string | null;
-  }
->(maintainerGql.ContributePrHelpedDocument);
-
-export const UndoContributePrActionDocument = doc<
-  { undoContributePrAction: ContributePrUndoResult },
-  { token: string; feedbackId: string; repoId: string; kind: ContributePrAction }
->(maintainerGql.UndoContributePrActionDocument);
-
-export const ContributePrNotesDocument = doc<{ contributePrNotes: ContributePrNotes | null }, { attemptId: string }>(
-  maintainerGql.ContributePrNotesDocument,
-);
-
-export const HideContributePrNoteDocument = doc<
-  { hideContributePrNote: ContributePrNote },
-  { feedbackId: string; hidden: boolean }
->(maintainerGql.HideContributePrNoteDocument);
-
 export const ContributeRepliesWaitingDocument = doc<{ contributeRepliesWaiting: ContributeReplyWaiting[] | null }>(
   followUpsGql.ContributeRepliesWaitingDocument,
 );
 
 export const ContributeRepliesWaitingPlanDocument = doc<{ contributeRepliesWaiting: ReplyPlanRow[] | null }>(
   followUpsGql.ContributeRepliesWaitingPlanDocument,
-);
-
-export const ContributeSetDocument = doc<{ contributeSet: ContributeSet | null }>(setGql.ContributeSetDocument);
-
-export const ContributeActivityDocument = doc<{ contributeActivity: ContributeActivity | null }>(
-  activityGql.ContributeActivityDocument,
-);
-
-export const ContributeChangesDocument = doc<{ contributeChanges: ContributeChanges | null }, { since: string | null }>(
-  activityGql.ContributeChangesDocument,
 );
 
 export const ContributeAttemptRefDocument = doc<
@@ -560,37 +459,6 @@ export const ContributeAttemptByIssueDocument = doc<
 
 export const ContributeSidesDocument = doc<{ contribute: { sides: ContributeSides | null } | null }>(
   setupGql.ContributeSidesDocument,
-);
-
-export const SetContributeModeDocument = doc<{ setContributeMode: ContributeSet }, { mode: ContributeSetMode }>(
-  setGql.SetContributeModeDocument,
-);
-
-export const SetContributeFallbackDocument = doc<
-  { setContributeFallback: ContributeSet },
-  { mode: ContributeSetListMode; fallback: ContributeSetFallback }
->(setGql.SetContributeFallbackDocument);
-
-export const AddToContributeSetDocument = doc<
-  { addToContributeSet: ContributeSetAddResult },
-  { list: ContributeSetList; input: string }
->(setGql.AddToContributeSetDocument);
-
-export const RemoveFromContributeSetDocument = doc<
-  { removeFromContributeSet: ContributeSet },
-  { list: ContributeSetList; repositoryIds: string[] }
->(setGql.RemoveFromContributeSetDocument);
-
-export const IgnoreContributeRepoDocument = doc<{ ignoreContributeRepo: ContributeSet }, { repositoryId: string }>(
-  setGql.IgnoreContributeRepoDocument,
-);
-
-export const UnignoreContributeRepoDocument = doc<{ unignoreContributeRepo: ContributeSet }, { repositoryId: string }>(
-  setGql.UnignoreContributeRepoDocument,
-);
-
-export const ResolveContributeStackDocument = doc<{ resolveContributeStack: ContributeSet }>(
-  setGql.ResolveContributeStackDocument,
 );
 
 export const ContributeAttemptProofDocument = doc<

@@ -1,8 +1,8 @@
 import type { Route } from 'next';
 
-import type { ContributeSetListMode } from './contribute.types';
 import { OLD_LEARN_REDIRECTS } from './old-addresses';
 import { GETTING_IN_PATHS, LEARN_ISSUES } from './paths';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /** A page's `searchParams` as the query the browser sent, every value of a repeated key kept. */
 export function searchParamsOf(params: Record<string, string | string[] | undefined> | undefined): URLSearchParams {

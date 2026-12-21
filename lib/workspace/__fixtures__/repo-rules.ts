@@ -1,10 +1,12 @@
 import type {
   ContributeIssueRepoRules,
-  ContributeMaintainerConfigValue,
-  ContributeMaintainerRepoRules,
   ContributeRepoRules,
   ContributeRuleSource,
 } from '@/lib/workspace/contribute.types';
+import type {
+  ContributeMaintainerConfigFieldsFragment,
+  ContributeMaintainerRulesFieldsFragment,
+} from '@/lib/workspace/graphql/maintainer.generated';
 
 const REPO = 'driftwood-js/driftwood';
 const file = (path: string): ContributeRuleSource => ({
@@ -17,7 +19,9 @@ const PAGE: ContributeRuleSource = {
 };
 
 /** A repo's rules as "Your repos" shows them: quotes, sources, and who set the page value. */
-export const maintainerRules = (patch: Partial<ContributeMaintainerRepoRules> = {}): ContributeMaintainerRepoRules => ({
+export const maintainerRules = (
+  patch: Partial<ContributeMaintainerRulesFieldsFragment> = {},
+): ContributeMaintainerRulesFieldsFragment => ({
   manualOnly: true,
   lines: [
     {
@@ -87,7 +91,10 @@ export const issueRules = (patch: Partial<ContributeIssueRepoRules> = {}): Contr
   ...patch,
 });
 
-const value = (key: string, patch: Partial<ContributeMaintainerConfigValue> = {}): ContributeMaintainerConfigValue => ({
+const value = (
+  key: string,
+  patch: Partial<ContributeMaintainerConfigFieldsFragment> = {},
+): ContributeMaintainerConfigFieldsFragment => ({
   key,
   value: null,
   source: null,
@@ -98,7 +105,7 @@ const value = (key: string, patch: Partial<ContributeMaintainerConfigValue> = {}
 });
 
 /** Every key of the repo: lines from the file, files and the contact set here, a file value we skipped. */
-export const maintainerConfig = (): ContributeMaintainerConfigValue[] => [
+export const maintainerConfig = (): ContributeMaintainerConfigFieldsFragment[] => [
   value('contribute'),
   value('autopilot'),
   value('beginner_issues'),

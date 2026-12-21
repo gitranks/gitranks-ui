@@ -12,8 +12,11 @@ import { ignoreContributeRepo, resolveContributeStack } from '@/lib/contribute/a
 import { reasonsText, statusOf } from '@/lib/contribute/set-format';
 import { setRepoEmptyLineOf } from '@/lib/contribute/set-issues-format';
 import { cn } from '@/lib/utils';
-import type { ContributeSet, ContributeStackTarget } from '@/lib/workspace/contribute.types';
 import { plural, relativeLabel } from '@/lib/workspace/format';
+import type {
+  ContributeSetFieldsFragment,
+  ContributeStackTargetFieldsFragment,
+} from '@/lib/workspace/graphql/set.generated';
 
 /** Libraries shown before "Show all". */
 const TARGET_ROWS = 10;
@@ -27,7 +30,7 @@ export function StackTargets({
   onFeedback,
   now,
 }: {
-  set: ContributeSet;
+  set: ContributeSetFieldsFragment;
   write: SetWrite;
   onFeedback: (open: FeedbackOpen) => void;
   now?: Date;
@@ -146,7 +149,7 @@ export function StackTargets({
 }
 
 /** Where working out the libraries stands, with Refresh, or Try again after a failure. */
-function ResolveState({ set, write, now }: { set: ContributeSet; write: SetWrite; now?: Date }) {
+function ResolveState({ set, write, now }: { set: ContributeSetFieldsFragment; write: SetWrite; now?: Date }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const resolve = set.stack.resolve;
@@ -195,7 +198,7 @@ function TargetRow({
   ignoreCap,
   write,
 }: {
-  target: ContributeStackTarget;
+  target: ContributeStackTargetFieldsFragment;
   rank: number;
   ignoreFull: boolean;
   ignoreCap: number;

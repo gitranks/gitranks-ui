@@ -3,17 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { END_REASONS, ranOutCapOf } from './attempt-format';
 import type { ContributeSubmitError } from './contribute.types';
 import { contributionMovesOf } from './contribution-moves';
-import {
-  bounceOf,
-  firstStatusOf,
-  NOT_BACK_LINE,
-  nextStatusOf,
-  noRunWhyOf,
-  roundLeadOf,
-  runStatusOf,
-  settledStepsOf,
-  stopReasonOf,
-} from './session-status';
+import { nextStatusOf, noRunWhyOf, roundLeadOf, runStatusOf } from './run-status';
+import { firstStatusOf, NOT_BACK_LINE, stopReasonOf } from './session-status';
+import { bounceOf, settledStepsOf } from './submit-bounce';
 import {
   attempts,
   decisionAttempts,

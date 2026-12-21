@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FactsState } from '../hooks/use-entity-facts';
-import { parseBuilderQuery, pickTarget } from './builder-state';
 import { builderView, showsReadNote } from './builder-view';
 import { findBadge } from '@/badge/v3/catalogue';
 import { orgBig, repoBig, repoMid, userMid } from '@/badge/v3/fixtures';
+import type { FactsState } from '@/components/badge/use-entity-facts';
+import { parseBuilderQuery, pickTarget } from '@/lib/badge/builder-state';
 
 const state = (query: string) => parseBuilderQuery(new URLSearchParams(query));
 const found: FactsState = { status: 'found', facts: repoMid };

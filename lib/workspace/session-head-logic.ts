@@ -1,6 +1,6 @@
 import type { PendingSource } from './comment-actions';
 import type { ContributeAttemptDetail } from './contribute.types';
-import type { Move, MoveKind } from './contribution-moves';
+import type { Move, MoveKind } from './contribution-moves.types';
 import { attemptActionErrorMessage, type ContributeActionResult } from './errors';
 import type { ActionId } from './hard-stop';
 import { nextRoundOpen } from './sessions';

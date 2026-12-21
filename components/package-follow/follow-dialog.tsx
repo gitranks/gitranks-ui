@@ -1,45 +1,30 @@
 'use client';
 
-import { Bell, Check, ExternalLink, Mail, MessageCircle, Send } from 'lucide-react';
 import { signIn } from 'next-auth/react';
-import { type ReactNode, useEffect, useId, useState } from 'react';
-import { SiGithub } from 'react-icons/si';
+import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import type { FollowLoaded } from './follow-dialog.types';
+import { FollowDialogBody } from './follow-dialog-body';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
-import {
-  FOLLOW_CHANNELS,
-  type FollowChannel,
-  type FollowChannelOption,
-  type FollowChannelsView,
-  type FollowEvents,
-  type FollowFailure,
-  type FollowPackage,
-  type FollowRow,
+import type {
+  FollowChannel,
+  FollowChannelsView,
+  FollowEvents,
+  FollowPackage,
+  FollowRow,
 } from '@/lib/follow/follow.types';
 import { fetchFollowChannels, fetchFollowState, postFollowChange, postFollowStart } from '@/lib/follow/follow-client';
 import {
   CHANNEL_LABELS,
-  channelHint,
-  EMAIL_SIGN_IN_NOTE,
-  EMAIL_SIGN_IN_TEXT,
-  EMAIL_UNVERIFIED_HINT,
-  EMAIL_UNVERIFIED_TEXT,
-  eventSwitches,
   FOLLOW_DIALOG_LEAD,
-  FOLLOW_DIALOG_NOTE,
-  FOLLOW_DIALOG_NOTE_NO_SETTINGS,
   type FollowNote,
   type FollowOutcomeView,
   failureView,
-  GITHUB_EMAIL_SETTINGS,
   outcomeView,
 } from '@/lib/follow/follow-copy';
 import { followReturnPathOf } from '@/lib/follow/follow-return';
 import { activeFollowsOf, followsAll, sameEvents, startingEvents, withChanged } from '@/lib/follow/follow-state';
-import { LINK_PAGES } from '@/lib/link-token/link-token';
 
 export type FollowDialogProps = {
   open: boolean;
@@ -52,17 +37,6 @@ export type FollowDialogProps = {
   follows: FollowRow[];
   onFollowsChange: (follows: FollowRow[]) => void;
 };
-
-const CHANNEL_ICONS: Record<FollowChannel, ReactNode> = {
-  email: <Mail aria-hidden className="size-4" />,
-  telegram: <Send aria-hidden className="size-4" />,
-  whatsapp: <MessageCircle aria-hidden className="size-4" />,
-};
-
-/** Where Settings in the small print goes: the email settings page. */
-const SETTINGS_PATH = LINK_PAGES.settings;
-
-export type FollowLoaded = { ok: true; data: FollowChannelsView } | { ok: false; failure: FollowFailure } | null;
 
 /**
  * The channels a press of Follow starts on by default: email at a signed-in viewer's verified address, and a chat the
@@ -252,280 +226,5 @@ export function FollowDialog({
         />
       </DialogContent>
     </Dialog>
-  );
-}
-
-export type FollowDialogBodyProps = {
-  close: () => void;
-  outcome: FollowOutcomeView | null;
-  onBack: () => void;
-  loaded: FollowLoaded;
-  /** One package: the first switch says how many of its dependents have 1,000+ stars. */
-  oneNumbers: boolean;
-  events: FollowEvents;
-  onEvents: (events: FollowEvents) => void;
-  signedIn: boolean;
-  selected: ReadonlySet<FollowChannel>;
-  followed: (channel: FollowChannel) => boolean;
-  /** A visitor pressed Connect on Email: the row is open with why and the sign-in. */
-  emailOpen: boolean;
-  onEmailOpen: (open: boolean) => void;
-  sending: boolean;
-  canSubmit: boolean;
-  /** Nothing new to follow, only the switches of existing follows changed: the button says Save. */
-  saveOnly: boolean;
-  rowProblem: string | null;
-  onToggle: (channel: FollowChannel, on: boolean) => void;
-  onUnfollow: (channel: FollowChannel) => void;
-  onSubmit: () => void;
-  onSignIn: () => Promise<unknown>;
-};
-
-/** What the dialog shows under its title: the form, or what a press became. Drawn from its props alone. */
-export function FollowDialogBody(props: Readonly<FollowDialogBodyProps>) {
-  const { close, outcome, onBack, loaded, oneNumbers, events, onEvents, sending, canSubmit, saveOnly } = props;
-  if (outcome) {
-    return (
-      <OutcomeBody
-        outcome={outcome}
-        onBack={onBack}
-        onClose={close}
-        backable={outcome.notes.some((note) => note.tone === 'problem')}
-      />
-    );
-  }
-
-  const options = loaded?.ok ? loaded.data.channels.filter((option) => option.open) : [];
-  const primaryLabel = saveOnly ? 'Save' : 'Follow';
-  return (
-    <>
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-          What to send
-        </legend>
-        {eventSwitches(oneNumbers && loaded?.ok ? loaded.data : null).map((item) => (
-          // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox inside is the control.
-          <label key={item.name} className="flex items-start gap-3 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={events[item.name]}
-              onCheckedChange={(checked) => onEvents({ ...events, [item.name]: checked === true })}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">{item.title}</span>
-              <span className="text-xs text-muted-foreground">{item.text}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Where</legend>
-        {loaded === null && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {loaded && !loaded.ok && (
-          <p className="text-sm text-muted-foreground">{failureView(loaded.failure).notes[0].text}</p>
-        )}
-        {loaded?.ok && options.length === 0 && (
-          <p className="text-sm text-muted-foreground">No channel takes follows right now. Try again later.</p>
-        )}
-        {loaded?.ok &&
-          FOLLOW_CHANNELS.flatMap((channel) => options.filter((option) => option.channel === channel)).map((option) => (
-            <ChannelRow key={option.channel} option={option} verifiedEmail={loaded.data.verifiedEmail} {...props} />
-          ))}
-        {props.rowProblem && <p className="text-sm text-destructive">{props.rowProblem}</p>}
-      </fieldset>
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={close}>
-          Cancel
-        </Button>
-        <Button type="button" onClick={props.onSubmit} disabled={!canSubmit}>
-          <Bell aria-hidden />
-          {sending ? `${primaryLabel}…` : primaryLabel}
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {loaded?.ok && loaded.data.settingsLink ? (
-          <>
-            {FOLLOW_DIALOG_NOTE.split('Settings')[0]}
-            <a href={SETTINGS_PATH} className="underline underline-offset-2">
-              Settings
-            </a>
-            {FOLLOW_DIALOG_NOTE.split('Settings')[1]}
-          </>
-        ) : (
-          FOLLOW_DIALOG_NOTE_NO_SETTINGS
-        )}
-      </p>
-    </>
-  );
-}
-
-type ChannelRowProps = Readonly<FollowDialogBodyProps & { option: FollowChannelOption; verifiedEmail: string | null }>;
-
-/** One channel: its name and state, and On, Connect or Unfollow; the Email row also says why when it needs more. */
-function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps) {
-  const { channel } = option;
-  const label = CHANNEL_LABELS[channel];
-  const selected = props.selected.has(channel);
-  const followed = props.followed(channel);
-  const disabled = props.sending;
-  const [signingIn, setSigningIn] = useState(false);
-  const moreId = useId();
-  const signInButton = (text: string, variant: 'default' | 'outline') => (
-    <Button
-      type="button"
-      size="sm"
-      variant={variant}
-      disabled={signingIn}
-      onClick={() => {
-        setSigningIn(true);
-        props.onSignIn().catch(() => setSigningIn(false));
-      }}
-    >
-      <SiGithub aria-hidden />
-      {text}
-    </Button>
-  );
-
-  let hint = channelHint(option, followed, verifiedEmail);
-  let control: ReactNode;
-  let more: ReactNode = null;
-
-  const connect = (pressed: boolean, onPress: () => void) => (
-    <Button type="button" variant="outline" size="sm" aria-pressed={pressed} disabled={disabled} onClick={onPress}>
-      {pressed && <Check aria-hidden />}
-      Connect
-    </Button>
-  );
-  const onBox = (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox inside is the control.
-    <label className="flex items-center gap-2 text-sm">
-      <Checkbox
-        checked={selected}
-        disabled={disabled}
-        onCheckedChange={(checked) => props.onToggle(channel, checked === true)}
-        aria-label={`${label}: on`}
-      />
-      On
-    </label>
-  );
-
-  if (followed) {
-    control = (
-      <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => props.onUnfollow(channel)}>
-        Unfollow
-      </Button>
-    );
-  } else if (channel === 'email' && !props.signedIn) {
-    // A visitor: the same Connect as the chats, which opens the row in place with why email asks for a sign-in. It
-    // opens a part of the row, it connects nothing: `aria-expanded`, no check.
-    control = (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-expanded={props.emailOpen}
-        aria-controls={moreId}
-        disabled={disabled}
-        onClick={() => props.onEmailOpen(!props.emailOpen)}
-      >
-        Connect
-      </Button>
-    );
-    if (props.emailOpen) {
-      hint = 'Needs a GitHub sign-in';
-      more = (
-        <div id={moreId} className="flex flex-col gap-3 border-t pt-3">
-          <p className="text-sm">{EMAIL_SIGN_IN_TEXT}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            {signInButton('Sign in with GitHub', 'default')}
-            <span className="text-xs text-muted-foreground">{EMAIL_SIGN_IN_NOTE}</span>
-          </div>
-        </div>
-      );
-    }
-  } else if (channel === 'email' && !verifiedEmail) {
-    // Signed in, but the sign-in carried no verified email (none on GitHub, a sign-in from before we read it, or
-    // GitHub slow to answer): signing in again reads it again.
-    hint = EMAIL_UNVERIFIED_HINT;
-    control = signInButton('Sign in again', 'outline');
-    more = (
-      <div className="flex flex-col gap-3 border-t pt-3">
-        <p className="text-sm text-muted-foreground">{EMAIL_UNVERIFIED_TEXT}</p>
-        <Button asChild variant="link" size="sm" className="self-start px-0">
-          <a href={GITHUB_EMAIL_SETTINGS} target="_blank" rel="noopener noreferrer">
-            GitHub email settings
-            <ExternalLink aria-hidden />
-          </a>
-        </Button>
-      </div>
-    );
-  } else if (channel !== 'email' && !option.linked) {
-    if (selected) hint = `You finish in ${label} after Follow`;
-    control = connect(selected, () => props.onToggle(channel, !selected));
-  } else {
-    control = onBox;
-  }
-
-  return (
-    <div className="flex flex-col gap-3 rounded-md border p-3" data-channel={channel}>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="text-muted-foreground">{CHANNEL_ICONS[channel]}</span>
-          <div className="flex min-w-0 flex-col">
-            <span className="text-sm font-medium">{label}</span>
-            {hint && <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}
-          </div>
-        </div>
-        {control}
-      </div>
-      {more}
-    </div>
-  );
-}
-
-/** What a press became: one line per channel, a chat's link to open, and Close (or Back, after a refusal). */
-function OutcomeBody({
-  outcome,
-  onBack,
-  onClose,
-  backable,
-}: {
-  outcome: FollowOutcomeView;
-  onBack: () => void;
-  onClose: () => void;
-  backable: boolean;
-}) {
-  return (
-    <>
-      <ul className="flex flex-col gap-3">
-        {outcome.notes.map((note) => (
-          <li key={`${note.channel}-${note.text}`} className="flex flex-col gap-2 rounded-md border p-3 text-sm">
-            <span className="flex items-start gap-3">
-              {note.channel && <span className="mt-0.5 text-muted-foreground">{CHANNEL_ICONS[note.channel]}</span>}
-              <span className={note.tone === 'problem' ? 'text-destructive' : undefined}>{note.text}</span>
-            </span>
-            {note.link && (
-              <Button asChild variant="outline" size="sm" className="self-start">
-                <a href={note.link.href} target="_blank" rel="noopener noreferrer">
-                  {note.link.label}
-                </a>
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {backable && (
-          <Button type="button" variant="ghost" onClick={onBack}>
-            Back
-          </Button>
-        )}
-        <Button type="button" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-    </>
   );
 }

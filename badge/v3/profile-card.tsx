@@ -2,10 +2,10 @@ import { fetchAvatar } from './avatars';
 import { Avatar, CardFrame, Num } from './card-frame';
 import { dot, Stat } from './card-parts';
 import { isUserRankedIn, rankPropOf, userLanguageOf, userRanksIn } from './catalogue';
+import type { BadgeParams } from './catalogue.types';
 import type { Drawing } from './drawing';
 import type { UserFacts } from './facts';
 import { formatCompact, formatFull, topShare } from './format';
-import type { BadgeParams } from './params';
 import type { By } from './types';
 
 export async function userProfileCard(user: UserFacts, params: BadgeParams): Promise<Drawing | null> {

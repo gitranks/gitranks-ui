@@ -1,5 +1,5 @@
-import type { LearnAddress } from '../address-gate';
 import type { LearnLessonMine } from '../lesson-page';
+import type { LearnAddress } from '@/lib/learn/address.types';
 
 /** A paused lesson's address, as the boards name it. */
 export const pausedAddress: LearnAddress = {

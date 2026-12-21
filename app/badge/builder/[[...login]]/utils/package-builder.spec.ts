@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { findHeading, missingHref } from '../components/find-step';
-import { BADGE_CHECK_COPY, badgeCheckViewOf, isBadgeCheckResult, readmeOf } from './badge-check';
 import { badgeAlt, entityName, offeredBadges } from './badge-options';
+import { builderView } from './builder-view';
+import { findBadge } from '@/badge/v3/catalogue';
+import { NOW, packageBig, packageNew } from '@/badge/v3/fixtures';
+import { BADGE_CHECK_COPY, badgeCheckViewOf, isBadgeCheckResult, readmeOf } from '@/lib/badge/badge-check';
 import {
   anyPackageRefOf,
   builderHref,
@@ -13,11 +16,8 @@ import {
   parsePackageSearch,
   searchLookups,
   stepOf,
-} from './builder-state';
-import { builderView } from './builder-view';
-import { badgeLinkUrl, badgePath, entityPageUrl } from './snippets';
-import { findBadge } from '@/badge/v3/catalogue';
-import { NOW, packageBig, packageNew } from '@/badge/v3/fixtures';
+} from '@/lib/badge/builder-state';
+import { badgeLinkUrl, badgePath, entityPageUrl } from '@/lib/badge/snippets';
 
 const ORIGIN = 'https://gitranks.com';
 

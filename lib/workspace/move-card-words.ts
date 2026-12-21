@@ -1,4 +1,4 @@
-import type { MoveKind, RuleItem } from './contribution-moves';
+import type { MoveKind, RuleItem } from './contribution-moves.types';
 import type { ProofStage } from './proof';
 import { pluralRawOrS } from '@/lib/text/words';
 

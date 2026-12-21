@@ -13,9 +13,6 @@ RUN corepack enable && corepack prepare pnpm@10 --activate
 RUN pnpm i --frozen-lockfile
 
 FROM base AS builder
-ARG URI_GITRANKS
-ENV URI_GITRANKS=$URI_GITRANKS
-
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -27,10 +24,12 @@ RUN corepack enable && corepack prepare pnpm@10 --activate
 # fails the build outright rather than letting it succeed with empty values.
 # The signing key and its id are given as the files' paths, never their values: the
 # schema check, the first step of `pnpm build`, reads them, and nothing after it does.
-RUN --mount=type=secret,id=internal_jwt_secret,required=true \
+RUN --mount=type=secret,id=uri_gitranks,required=true \
+    --mount=type=secret,id=internal_jwt_secret,required=true \
     --mount=type=secret,id=cf_build_bypass_token,required=true \
     --mount=type=secret,id=jwt_signing_key,required=true \
     --mount=type=secret,id=jwt_signing_kid,required=true \
+    URI_GITRANKS="$(cat /run/secrets/uri_gitranks)" \
     INTERNAL_JWT_SECRET="$(cat /run/secrets/internal_jwt_secret)" \
     CF_BUILD_BYPASS_TOKEN="$(cat /run/secrets/cf_build_bypass_token)" \
     JWT_SIGNING_KEY_FILE=/run/secrets/jwt_signing_key \

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { FollowDialogBody, type FollowDialogBodyProps } from '@/components/package-follow/follow-dialog';
+import type { FollowDialogBodyProps } from '@/components/package-follow/follow-dialog.types';
+import { FollowDialogBody } from '@/components/package-follow/follow-dialog-body';
 import type { FollowChannel, FollowChannelsView } from '@/lib/follow/follow.types';
 import { FOLLOW_DIALOG_LEAD, type FollowOutcomeView } from '@/lib/follow/follow-copy';
 

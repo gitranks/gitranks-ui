@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { ContributeAttemptDetail, ContributeView } from '@/lib/workspace/contribute.types';
-import type { ContributionMoves, Move } from '@/lib/workspace/contribution-moves';
+import type { ContributionMoves } from '@/lib/workspace/contribution-moves';
+import type { Move } from '@/lib/workspace/contribution-moves.types';
 import type { ActionId } from '@/lib/workspace/hard-stop';
 import type { OrgAccess } from '@/lib/workspace/org-access';
 

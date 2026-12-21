@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { graphqlDirect, current } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
@@ -20,6 +20,7 @@ vi.mock('@/lib/learn/issues.data', () => ({ fixesCached: vi.fn() }));
 vi.mock('server-only', () => ({}));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
+const { readMyFixes } = await import('@/components/learn/my-progress/my-progress-live');
 const { myFixes } = await import('@/lib/learn/__fixtures__/my-progress');
 const { LearnMyFixesDocument, LearnProgressIssuesDocument } = await import('@/lib/learn/graphql/my-progress.generated');
 
@@ -101,5 +102,26 @@ describe('the route of "Your fixes"', () => {
       answers(fixes);
       expect(await (await get()).json()).toEqual({ fixes: null, end: NO_END, signedOut: false });
     }
+  });
+});
+
+describe("the route's answer in the browser's reader", () => {
+  beforeEach(() => {
+    signIn();
+    vi.stubGlobal('fetch', vi.fn(get));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps every fix, and with none the issues that fit and the email', async () => {
+    answers(async () => ({ learnMyFixes: myFixes }));
+    expect(await readMyFixes()).toEqual({ fixes: myFixes, end: NO_END });
+    answers(
+      async () => ({ learnMyFixes: [] }),
+      async () => ({
+        learnHome: { thirdBox: { openIssues: 12 }, issues: { emailOn: true, emailTo: 'a@example.com' } },
+      }),
+    );
+    const end = { openIssues: 12, email: { emailOn: true, emailTo: 'a@example.com' } };
+    expect(await readMyFixes()).toEqual({ fixes: [], end });
   });
 });

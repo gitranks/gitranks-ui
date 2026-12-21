@@ -3,7 +3,8 @@ import Link from 'next/link';
 
 import { CourseMark } from '@/components/learn/course/course-marks';
 import { LEVEL_WORDS } from '@/lib/learn/course';
-import { coursePath, learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
+import { coursePath } from '@/lib/learn/paths';
 import type { SkillsCourse, SkillsGroup, SkillsLesson } from '@/lib/skills/skills.types';
 import {
   COURSE_KIND_WORDS,

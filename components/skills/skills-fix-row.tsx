@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
-import { learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { SkillsFix } from '@/lib/skills/skills.types';
 import { fixLessonOf, fixLinksOf, fixStateWordsOf, MADE_WORDS } from '@/lib/skills/skills-fixes';
 import { cn } from '@/lib/utils';

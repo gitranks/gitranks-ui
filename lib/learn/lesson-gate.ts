@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
 import { learnAddressGateOf } from './address-gate';
+import { learnFixAnswersPath, learnFixPath } from './learn-links';
 import type { LessonRoute } from './learn-path';
-import { learnFixAnswersPath, learnFixPath, learnLessonGonePath } from './paths';
+import { learnLessonGonePath } from './paths';
 import { isContentSlug } from './route-parsers';
 import { LearnFixAddressBySlugDocument } from './walkthrough.documents';
 import { fixAddressOf } from './walkthrough-read';

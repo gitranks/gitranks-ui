@@ -7,8 +7,8 @@ import { useLiveActivity } from '@/components/workspace/agent/agent-runs';
 import { Action, type ActionMarkers, Eyebrow, HomeBox, Text, Title } from '@/components/workspace/home-box';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { type HomeBoxes, type HomeBoxesRead, type HomeBoxWords, homeBoxesOf } from '@/lib/contribute/home-boxes';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { ContributeActivity } from '@/lib/workspace/contribute.types';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** Contribute home's keys find the lit box's button by this mark. */
 const HOME_KEYS: ActionMarkers = { enter: 'data-home-enter' };

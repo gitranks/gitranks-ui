@@ -2,8 +2,8 @@ import { countWords, learnersOf } from './course';
 import type { LearnCourse, LearnCourseCard } from './course.types';
 import { LEARN_COURSES_CARD_PATH, LEARN_COURSES_PATH } from './paths';
 import { type CourseRef, courseCardHrefOf, courseHrefOf } from './project-paths';
+import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/course-kit/learn-question';
 import { hashOf } from '@/lib/social-card/version-hash';
-import { isOneOfTopicLanguages, languageNameOf, languageNamesOf } from '@/lib/workspace/learn-question';
 
 /*
  * The share pictures of a course and of all courses: where each lives, and what each says. Pure and free of

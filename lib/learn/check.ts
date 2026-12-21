@@ -2,8 +2,8 @@ import type { LearnCourse, LearnCourseMine } from './course.types';
 import { isLanguageKey, pickedOf } from './lesson-answer-input';
 import type { LearnLessonLink } from './lesson-page';
 import { isContentSlug } from './route-parsers';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnPicked, LearnQuestion } from '@/lib/workspace/learn-question';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnPicked, LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * The check of a course and "What you know": one question for each group, no right or wrong until the end,

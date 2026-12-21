@@ -9,12 +9,12 @@ import { ThirdBox } from './third-box';
 import { LearnPlanRowLive, type ServedLearnPlans } from '@/components/interviews/learn-gate/plan-row';
 import { useCoursePageKeys } from '@/components/learn/course/use-course-keys';
 import { HomeRealIssues } from '@/components/learn/home/home-real-issues';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { homeBoxesOf, isNewLearner, type LearnHomeRead } from '@/lib/learn/home';
 import { learnTodayIn } from '@/lib/learn/my-progress';
 import type { HomeReal } from '@/lib/learn/real-issues';
 import type { LearnSetupRead } from '@/lib/learn/setup';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /*
  * Learn home: three boxes (the next lesson, the review, and real issues: the person's fix that needs them,

@@ -2,8 +2,9 @@ import type { Route } from 'next';
 
 import type { IssuesList } from './issues.types';
 import { type IssuesAt, type IssuesShow, type IssuesView, isOwnView, issuesHrefOf } from './issues-view';
-import { coursePath, LEARN_ISSUES_PATH, LEARN_SETUP_PATH, learnLessonPath } from './paths';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { LEARN_ISSUES_PATH, learnLessonPath } from './learn-links';
+import { coursePath, LEARN_SETUP_PATH } from './paths';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Chips                                                                                                              */

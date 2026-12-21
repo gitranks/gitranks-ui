@@ -9,7 +9,7 @@ import type {
   BuildTestRun,
 } from './types';
 import { dayKeyIn, daysFromTo, dayWordsIn, timeWordsIn } from './zone';
-import { type HighlightedCode, plainCodeOf } from '@/lib/workspace/code-tokens';
+import { type HighlightedCode, plainCodeOf } from '@/lib/course-kit/code-tokens';
 import {
   codeOf,
   type LearnPicked,
@@ -19,7 +19,7 @@ import {
   optionsOf,
   rightOf,
   rightWhyOf,
-} from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/learn-question';
 
 /*
  * The two tests of a build, and their result, in words and rules that need no screen: which view the page shows, the

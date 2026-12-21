@@ -1,13 +1,9 @@
 import type { MetadataRoute } from 'next';
 
 import type { LearnCourseCard, LearnLessonFixesListed, LearnLessonListItem } from '@/lib/learn/course.types';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { LEARN_PATH } from '@/lib/learn/learn-path';
-import {
-  LEARN_COURSES_PATH,
-  learnCourseRealWorldPath,
-  learnLessonPath,
-  learnLessonRealWorldPath,
-} from '@/lib/learn/paths';
+import { LEARN_COURSES_PATH, learnCourseRealWorldPath, learnLessonRealWorldPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 

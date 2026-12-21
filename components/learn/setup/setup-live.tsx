@@ -10,11 +10,12 @@ import { SetupFailed, type SetupNotice, SetupView, SetupVisitor } from './setup-
 import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { keptAnswerFor, readKeptAnswer } from '@/lib/learn/kept-answer';
 import type { LearnActionResult } from '@/lib/learn/learn-action';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_SETUP_MINE_PATH } from '@/lib/learn/mine-paths';
 import { lessonSlugOfBack, onboardingLineOf, onboardingSaveOf, onboardingTicksOf } from '@/lib/learn/onboarding';
-import { LEARN_HOME_PATH } from '@/lib/learn/paths';
 import {
   type LearnSetupRead,
   missingOf,
@@ -32,7 +33,6 @@ import {
 import { saveLearnSetupAction, startLearnSetupGuessAction } from '@/lib/learn/setup.actions';
 import { readPicked } from '@/lib/learn/use-example-language';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** How often the setup is read again while our guess runs, and how many times at most. */
 export const SETUP_POLL_MS = 2000;

@@ -14,12 +14,14 @@ import {
   ReviewPending,
   ReviewVisitor,
 } from './review-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
+import { usePlayer } from '@/components/course-kit/player/use-player';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-keys';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
-import { usePlayer } from '@/components/workspace/player/use-player';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { runWordsOf } from '@/lib/course-kit/player';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import { learnReviewMinePath } from '@/lib/learn/mine-paths';
 import { learnReviewPath } from '@/lib/learn/paths';
@@ -28,8 +30,6 @@ import { answerLearnReviewAction } from '@/lib/learn/review.actions';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-import { runWordsOf } from '@/lib/workspace/player';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /**
  * The person's review from its route: `'signed-out'` when the session is gone or needs a new sign-in; null when there

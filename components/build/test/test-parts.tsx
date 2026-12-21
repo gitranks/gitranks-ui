@@ -5,13 +5,13 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, type Ref, useId, useState } from 'react';
 
+import { CodeBox } from '@/components/course-kit/blocks/code-lines';
+import { LiveStatus } from '@/components/course-kit/player/live-status';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { ShareButton } from '@/components/share/share-button';
 import { Button } from '@/components/ui/button';
-import { CodeBox } from '@/components/workspace/blocks/code-lines';
-import { LiveStatus } from '@/components/workspace/player/live-status';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { BUILD_HOME_PATH, buildProjectPath, buildStepPath } from '@/lib/build/paths';
 import {
   type BuildTestAnswerRow,
@@ -23,11 +23,11 @@ import {
   testRuleOf,
 } from '@/lib/build/test';
 import type { BuildTest, BuildTestKind } from '@/lib/build/types';
+import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import { type PlayerResult, runWordsOf } from '@/lib/course-kit/player';
 import { cn } from '@/lib/utils';
-import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import { type PlayerResult, runWordsOf } from '@/lib/workspace/player';
 
 /*
  * The test's screens as the approved designs draw them, from plain data: the strip, one question, the result with what

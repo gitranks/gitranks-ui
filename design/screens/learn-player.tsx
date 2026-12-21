@@ -4,12 +4,14 @@ import type { Screen } from '../registry';
 import { CHECK_CARD_STATE } from './learn-player-check';
 import { answerOf, checkRun, endRun, reviewRun } from './learn-player-parts';
 import { REVIEW_ANSWERED_STATE, REVIEW_CARD_STATE } from './learn-player-review';
+import { VisualBlock } from '@/components/course-kit/blocks/visual-block';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
 import { ExampleBlock } from '@/components/learn/blocks/example-block';
 import { lessonPlace } from '@/components/learn/player/places';
-import { VisualBlock } from '@/components/workspace/blocks/visual-block';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { QuestionPart } from '@/components/workspace/question/question-part';
+import { pickLineQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
+import { runWordsOf, squaresOf } from '@/lib/course-kit/player';
 import {
   compareVisual,
   diagramVisual,
@@ -17,8 +19,6 @@ import {
   nestedLoopCodes,
   tableVisual,
 } from '@/lib/learn/__fixtures__/player';
-import { pickLineQuestion } from '@/lib/workspace/__fixtures__/learn-question';
-import { runWordsOf, squaresOf } from '@/lib/workspace/player';
 
 const LEARN: PlayerCrumb = { label: 'Learn', href: '/learn' };
 const COURSE: PlayerCrumb = { label: 'Algorithms' };
@@ -40,19 +40,19 @@ export const LEARN_PLAYER_SCREEN: Screen = {
   area: 'learn',
   route: '/learn/review',
   sources: [
-    'components/workspace/player/player-strip.tsx',
+    'components/course-kit/player/player-strip.tsx',
     'components/learn/player/places.ts',
-    'components/workspace/player/use-player.ts',
+    'components/course-kit/player/use-player.ts',
     'components/learn/review/review-parts.tsx',
     'components/learn/check/check-parts.tsx',
     'lib/learn/check.ts',
     'lib/learn/review.ts',
     'components/learn/blocks/example-block.tsx',
-    'components/workspace/blocks/code-lines.tsx',
-    'components/workspace/blocks/visual-block.tsx',
-    'lib/workspace/player.ts',
-    'lib/workspace/highlight.ts',
-    'lib/workspace/blocks/learn-visual.ts',
+    'components/course-kit/blocks/code-lines.tsx',
+    'components/course-kit/blocks/visual-block.tsx',
+    'lib/course-kit/player.ts',
+    'lib/course-kit/highlight.ts',
+    'lib/course-kit/blocks/learn-visual.ts',
   ],
   states: [
     {

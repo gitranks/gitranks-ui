@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 
 import type { IssuesList, IssuesListPublic, IssuesRow, LearnIssueLesson, LearnIssueWhy } from './issues.types';
-import { learnLessonPath } from './paths';
+import { learnLessonPath } from './learn-links';
 import type { FullIssue, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 
 /* ------------------------------------------------------------------------------------------------------------------ */

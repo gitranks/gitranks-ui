@@ -7,7 +7,7 @@ import {
 } from './paths';
 import type { BuildTestAnswerShown, BuildTestRunShown, BuildTestShown } from './test';
 import type { BuildLanguage, BuildProjectMine, BuildTestKind } from './types';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * What the test's page asks from the browser: the test (which writes nothing), the person's side of the project, a

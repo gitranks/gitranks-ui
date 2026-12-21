@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fromLearn, LEARN_PULL_REQUESTS_PATH, LEARN_SETTINGS_PATH } from './learn-links';
+import { fromLearn, LEARN_PULL_REQUESTS_PATH, LEARN_SETTINGS_PATH, learnFixPath, learnLessonPath } from './learn-links';
 import {
   LEARN_COURSES_MINE_PATH,
   learnCheckMinePath,
@@ -17,12 +17,10 @@ import {
   learnCourseGonePath,
   learnCourseRealWorldPath,
   learnFactCardPath,
-  learnFixPath,
   learnKnownPath,
   learnLessonCardPath,
   learnLessonGonePath,
   learnLessonMarkdownPath,
-  learnLessonPath,
   learnLessonRealWorldPath,
   learnReviewPath,
   markdownPathOf,

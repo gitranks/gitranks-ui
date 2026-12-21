@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import type { IssuesEmailCover, IssuesList } from './issues.types';
 import { hasScope, type IssuesAt, type IssuesView, issuesHrefOf } from './issues-view';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Empty ends                                                                                                         */

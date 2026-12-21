@@ -3,13 +3,13 @@ import { act, use } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { LessonSettingState } from '@/components/workspace/player/lesson-setting';
+import type { LessonSettingState } from '@/components/course-kit/player/lesson-setting';
 
 const { hint } = vi.hoisted(() => ({ hint: { present: true } }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { LessonInPlanProvider, planOfAddress } = await import('./lesson-in-plan');
-const { LessonSettingContext } = await import('@/components/workspace/player/lesson-setting');
+const { LessonSettingContext } = await import('@/components/course-kit/player/lesson-setting');
 const { graphsInPlan, graphsTitles } = await import('@/lib/interviews/__fixtures__/lesson-in-plan');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

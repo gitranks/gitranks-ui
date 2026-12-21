@@ -26,6 +26,7 @@ query ContributeActivity {
       runner
       state
       # Where an agent run is; READY, DONE and STOPPED are settled (shown for 10 minutes, then gone).
+      # WRITING_LESSON is a Learn run: the agent writes the lesson after its work.
       phase
       mode
       label

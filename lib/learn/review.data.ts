@@ -4,9 +4,9 @@ import type { ReviewNext, ReviewSide } from './review';
 import { LearnCourseNextDocument, LearnHomeNextDocument, LearnReviewDocument } from './review.documents';
 import { isContentSlug } from './route-parsers';
 import { loadLearnMainLanguage } from './setup.data';
+import { plainCodeOf } from '@/lib/course-kit/code-tokens';
+import { highlightCodes } from '@/lib/course-kit/highlight';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { plainCodeOf } from '@/lib/workspace/code-tokens';
-import { highlightCodes } from '@/lib/workspace/highlight';
 
 /*
  * The signed-in person's review, read for them alone and never kept: today's set with each question's code highlighted

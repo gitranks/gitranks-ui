@@ -10,9 +10,9 @@ import {
   TestQuestion,
   TestResult,
 } from '@/components/build/test/test-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { Header } from '@/components/header/header';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { buildBuilt, buildGoldEarned, buildInProgress, buildTestLeft } from '@/lib/build/__fixtures__/builds';
 import { endTestOpen, endTestPassed, failedResult } from '@/lib/build/__fixtures__/test';
 import {
@@ -38,10 +38,10 @@ import {
   testBoxOf,
 } from '@/lib/build/test';
 import type { BuildMine, BuildTest, BuildTestResult } from '@/lib/build/types';
-import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
-import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
+import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
+import { canSendOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
 
 const noop = () => {};
 

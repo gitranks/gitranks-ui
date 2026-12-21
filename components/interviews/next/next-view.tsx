@@ -8,8 +8,8 @@ import { useEffect } from 'react';
 
 import { NextStrip } from './next-strip';
 import { RoundsGlance } from './rounds-glance';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
 import type { NextScreen, NextThing } from '@/lib/interviews/next';
 import type { InterviewPlanPage } from '@/lib/interviews/types';
 

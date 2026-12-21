@@ -6,8 +6,8 @@ import { CodeLines, CodeRow } from './step-file';
 import { Dialog, DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SidePanel } from '@/components/ui/side-panel';
 import { buildFileUrlOf } from '@/lib/build/step-page';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import { linesOf } from '@/lib/workspace/learn-question';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import { linesOf } from '@/lib/course-kit/learn-question';
 
 /*
  * The whole file of a changed file, after the step, in a panel beside the page: its path, what it shows, "Open on

@@ -8,10 +8,11 @@ import {
   learnCoursesCardUrlOf,
 } from '../course-share-card';
 import { learnShareTitleOf } from '../lesson-share-card';
-import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH, LEARN_HOME_PATH, learnLessonPath } from '../paths';
+import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH } from '../paths';
 import { courseHrefOf, courseMarkdownHrefOf } from '../project-paths';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import type { LearnAddress } from '@/lib/learn/address.types';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';

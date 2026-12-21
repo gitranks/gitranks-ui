@@ -115,6 +115,7 @@ mutation SetContributeFallback($mode: ContributeSetListMode!, $fallback: Contrib
   }
 }
 
+# `list` is one the user edits: the stack's sources, or the repos.
 mutation AddToContributeSet($list: ContributeSetList!, $input: String!) {
   addToContributeSet(list: $list, input: $input) {
     added {

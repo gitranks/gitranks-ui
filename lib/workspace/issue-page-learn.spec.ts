@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { issueLessonLineOf, issuePageLearnOf, startedLineOf } from './issue-page-learn';
 import { issueLessonPath } from './paths';
-import { learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 
 const NOW = new Date('2026-10-28T12:00:00.000Z');
 const LESSON = { slug: 'a-queue', title: 'A queue: first in, first out' };

@@ -2,9 +2,9 @@ import 'server-only';
 
 import { type BuildFileCode, type BuildStepCodes, beforeCodeOf, parseDiff } from './step-diff';
 import type { BuildStepPage } from './types';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import { highlightCodes } from '@/lib/workspace/highlight';
-import type { LearnCode } from '@/lib/workspace/learn-question';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import { highlightCodes } from '@/lib/course-kit/highlight';
+import type { LearnCode } from '@/lib/course-kit/learn-question';
 
 /*
  * A step's code, highlighted on the server, so the page sends colours and no highlighter: for each changed file, the

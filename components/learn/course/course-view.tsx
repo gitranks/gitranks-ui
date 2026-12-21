@@ -10,6 +10,7 @@ import { type CourseLessonsView, CourseList, CourseSquares, CourseToolbar } from
 import { CourseLegend } from './course-marks';
 import { ProjectFoot } from './project-course-parts';
 import { useCoursePageKeys } from './use-course-keys';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { countWords, footCoursesOf, lessonsWords } from '@/lib/learn/course';
 import type { LearnCourse, LearnCourseCard, LearnCourseMine } from '@/lib/learn/course.types';
 import { type CoursePerson, courseBoxesOf } from '@/lib/learn/course-boxes';
@@ -26,7 +27,6 @@ import type { LearnGroupLesson } from '@/lib/learn/lesson-page';
 import { LEARN_COURSES_PATH } from '@/lib/learn/paths';
 import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from '@/lib/learn/project-paths';
 import { useExampleLanguage } from '@/lib/learn/use-example-language';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** The view a learner last picked, kept in this browser for every course. */
 export const COURSE_VIEW_KEY = 'gitranks:learn:course-view:v1';

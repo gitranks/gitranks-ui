@@ -4,8 +4,8 @@ import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 
 import { ExampleCards, type ExampleRank } from './example-cards';
-import { UnsungHeroCard } from './unsung-hero-card';
 import { YourRankCard } from './your-rank-card';
+import { UnsungHeroCard } from '@/components/unsung-hero/unsung-hero-card';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
 
 /**

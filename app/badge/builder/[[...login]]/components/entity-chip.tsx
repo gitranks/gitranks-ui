@@ -3,8 +3,8 @@
 import type { MouseEvent } from 'react';
 
 import { entityName } from '../utils/badge-options';
-import { entityLabel } from '../utils/builder-state';
 import type { EntityFacts } from '@/badge/v3/facts';
+import { entityLabel } from '@/lib/badge/builder-state';
 import { REGISTRIES } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';
 

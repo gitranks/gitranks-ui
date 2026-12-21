@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { contributeCards, HOME_NOW, homeProducts, learnCards } from './__fixtures__/products-block';
 import { HOME_CONTRIBUTE_STATES, HOME_LEARN_STATES, homeProductsOf } from './products-block-read';
 import { contributeCardOf, HOME_PROMOS, learnCardOf } from './products-block-words';
+import {
+  contributeCards,
+  HOME_NOW,
+  homeProducts,
+  learnCards,
+} from '@/app/components/landing/__fixtures__/products-block';
 
 const both = { usesContribute: true, usesLearn: true };
 

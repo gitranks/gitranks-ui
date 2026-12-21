@@ -4,7 +4,8 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { prefixIds } from './auto-svg';
-import { type BadgeDefinition, badgesOf } from './catalogue';
+import { badgesOf } from './catalogue';
+import type { BadgeDefinition } from './catalogue.types';
 import type { EntityFacts } from './facts';
 import { NOW, orgBig, repoHero, repoMid, userBig } from './fixtures';
 import { resolveParams } from './params';

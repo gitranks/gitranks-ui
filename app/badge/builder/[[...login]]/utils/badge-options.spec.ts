@@ -14,8 +14,6 @@ import {
   settleStyle,
   valueChoices,
 } from './badge-options';
-import { styleQuery } from './builder-state';
-import { badgeImageUrl, badgeLinkUrl, snippetOf } from './snippets';
 import { badgesOf, findBadge } from '@/badge/v3/catalogue';
 import {
   NOW,
@@ -33,6 +31,8 @@ import {
 } from '@/badge/v3/fixtures';
 import { resolveParams } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';
+import { styleQuery } from '@/lib/badge/builder-state';
+import { badgeImageUrl, badgeLinkUrl, snippetOf } from '@/lib/badge/snippets';
 
 const badge = (kind: 'user' | 'org' | 'repo' | 'package', id: string) => findBadge(kind, id)!;
 const ids = (entity: Parameters<typeof offeredBadges>[0]) => offeredBadges(entity, NOW).map(({ badge }) => badge.id);

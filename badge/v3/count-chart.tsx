@@ -1,11 +1,11 @@
 import { CardFrame, Line, Num } from './card-frame';
 import { COUNT_CHART_MIN_POINTS, countSeries, rankPropOf } from './catalogue';
+import type { BadgeParams } from './catalogue.types';
 import { type AxisLabel, Plot } from './chart-plot';
 import type { Drawing } from './drawing';
 import type { UserFacts } from './facts';
 import { formatCompact } from './format';
 import { monthKeysOf, monthLabelOf } from './month';
-import type { BadgeParams } from './params';
 import { toneColor } from './schemes';
 import type { By } from './types';
 

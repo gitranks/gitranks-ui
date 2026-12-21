@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCompact, tierAt } from './landing-ui';
-import { tierLabel } from '@/components/tier-chip/tier-chip';
+import { tierAt } from './tier-at';
 
 const TIERS = [
   { tier: 7, level: 5, minRank: 1, maxRank: 10, minValue: 1000 },
@@ -20,20 +19,5 @@ describe('tierAt', () => {
     expect(tierAt(TIERS, 1001)).toBeNull();
     expect(tierAt(TIERS, null)).toBeNull();
     expect(tierAt(null, 3)).toBeNull();
-  });
-});
-
-describe('tierLabel', () => {
-  it('names the tier and its level', () => {
-    expect(tierLabel({ tier: 7, level: 5 })).toBe('Legend 5');
-    expect(tierLabel({ tier: 1, level: 3 })).toBe('Rookie 3');
-  });
-});
-
-describe('formatCompact', () => {
-  it('keeps one decimal by default and two when precise', () => {
-    expect(formatCompact(1_669_787)).toBe('1.7M');
-    expect(formatCompact(1_669_787, true)).toBe('1.67M');
-    expect(formatCompact(null)).toBe('');
   });
 });

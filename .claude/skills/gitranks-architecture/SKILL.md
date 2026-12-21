@@ -5,12 +5,12 @@ description: 'Where code goes in gitranks-ui and the guards that keep it there: 
 
 # gitranks-ui architecture
 
-The placement rule decides where new code goes; the reference files say the rest, one topic each. Much of today's code predates the rule (most of `components/` is one folder per component); it moves in its own PRs, never inside a logic change.
+The placement rule decides where new code goes; the reference files say the rest, one topic each. Code that breaks the rule moves in its own PRs, never inside a logic change.
 
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
-- `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
+- `components/ui` holds the stock shadcn primitives (DESIGN.md names what of ours sits beside them). `components/shared` holds the site's own primitives and the composites more than one domain uses. `components/<domain>` holds one domain's components, or one feature's that several routes draw (`dependents`, `insight`, `package-follow`, `pulse`). `components/layout` holds the header, the footer and the sign-in button, `components/infra` what a page mounts without drawing it (providers, JSON-LD, analytics).
 - `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `badge`, `build`, `contribute`, `daily-updates`, `follow`, `home`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { SKILLS_LOGINS_TAG, skillsTag } from './paths';
+import { SKILLS_LOGINS_TAG } from './paths';
 import {
   MarkSkillsSeenDocument,
   SetSkillsHiddenBeforeBuildDocument,
@@ -17,6 +17,7 @@ import {
   SkillsTabDocument,
 } from './skills.documents';
 import type { SkillsBrief, SkillsFixes, SkillsMine, SkillsPage, SkillsState } from './skills.types';
+import { skillsTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -72,11 +73,11 @@ const mineWithBuildOf = (mine: SkillsMine): SkillsMine => ({
   usesBuild: mine.usesBuild ?? false,
 });
 
-/**
- * Fifteen minutes fresh, as the API keeps its own answers. An answer of no page is read again after a minute
- * (`'minutes'`): a page that comes into being (a builder's, once Build opens to everyone) shows soon, not a day later.
+/*
+ * The public reads are fifteen minutes fresh, as the API keeps its own answers. An answer of no page is read again
+ * after a minute (`'minutes'`): a page that comes into being (a builder's, once Build opens to everyone) shows soon,
+ * not a day later.
  */
-const SKILLS_LIFE = { stale: 300, revalidate: 900, expire: 86_400 };
 
 /** A public read: its answer (null when there is no public page), or `failed` when the API could not be read. */
 export type SkillsRead<T> = { value: T | null; failed: boolean };
@@ -94,7 +95,7 @@ export async function loadSkillsPage(login: string): Promise<SkillsRead<SkillsPa
         source: 'ssr',
       },
     );
-    if (skillsPage) cacheLife(SKILLS_LIFE);
+    if (skillsPage) cacheLife('quarterHour');
     else cacheLife('minutes');
     return { value: skillsPage ? withBuiltOf(skillsPage) : null, failed: false };
   } catch {
@@ -109,7 +110,7 @@ export async function loadSkillsBrief(login: string): Promise<SkillsRead<SkillsB
   cacheTag(skillsTag(login));
   try {
     const { skillsBrief } = await graphqlDirect(SkillsBriefDocument, { login }, { source: 'client' });
-    if (skillsBrief) cacheLife(SKILLS_LIFE);
+    if (skillsBrief) cacheLife('quarterHour');
     else cacheLife('minutes');
     return { value: skillsBrief ?? null, failed: false };
   } catch {
@@ -124,7 +125,7 @@ export async function loadSkillsFixes(login: string, after: string): Promise<Ski
   cacheTag(skillsTag(login));
   try {
     const { skillsFixes } = await graphqlDirect(SkillsFixesDocument, { login, after }, { source: 'client' });
-    cacheLife(SKILLS_LIFE);
+    cacheLife('quarterHour');
     return { value: skillsFixes ?? null, failed: false };
   } catch {
     cacheLife('minutes');

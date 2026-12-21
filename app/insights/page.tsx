@@ -8,6 +8,7 @@ import { Header } from '@/components/header/header';
 import { InsightPostCard } from '@/components/insight/insight-post-card';
 import { Page } from '@/components/page/page';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
+import { insightsTag } from '@/lib/cache/tags';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
 const PAGE_SIZE = 20;
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function InsightsPage() {
   cacheLife('minutes');
-  cacheTag(`insights`);
+  cacheTag(insightsTag);
 
   const { insights = [] } = await fetchInsightsServer({ skip: 0, limit: PAGE_SIZE });
 

@@ -9,8 +9,8 @@ import {
   skillsMarkdownPath,
   skillsPath,
   skillsProfilePath,
-  skillsTag,
 } from './paths';
+import { skillsTag } from '@/lib/cache/tags';
 
 describe("a Skills page's addresses", () => {
   it("lives under the person's profile, with its picture and its Markdown copy", () => {

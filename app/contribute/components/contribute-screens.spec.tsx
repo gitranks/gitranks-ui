@@ -26,7 +26,7 @@ vi.mock('@/lib/learn/learn.data', () => ({}));
 
 const { ConnectScreen } = await import('@/components/workspace/agent/connect-view');
 const { renewalDayOptionsOf } = await import('@/components/workspace/agent/key-connect');
-const { helperModelLabelOf, testModelLabelOf } = await import('@/components/workspace/settings/settings-form');
+const { helperModelLabelOf, testModelLabelOf } = await import('@/lib/workspace/settings-draft');
 const { SettingsScreen } = await import('@/app/(workspace)/my/settings/components/settings-view');
 const { AgentScreen } = await import('@/components/workspace/agent/agent-screen');
 const { FormSettingsScreen, KeyScreen, LevelScreen } = await import(
@@ -376,7 +376,7 @@ describe('the Agent and Settings tabs', () => {
   });
 
   it('saves a page in one patch, or names the first field that is not a number', async () => {
-    const { moreLimitsSummaryOf, pagePatchOf } = await import('@/components/workspace/settings/settings-form');
+    const { moreLimitsSummaryOf, pagePatchOf } = await import('@/lib/workspace/settings-draft');
     const draft = {
       cycleCapUsd: '$200',
       weekCapUsd: '',
@@ -618,7 +618,7 @@ describe('the access level', () => {
   });
 
   it('saves attempts and open PRs at a time as typed, and refuses one that is not a number', async () => {
-    const { pagePatchOf } = await import('@/components/workspace/settings/settings-form');
+    const { pagePatchOf } = await import('@/lib/workspace/settings-draft');
     const draft = {
       cycleCapUsd: '$200',
       weekCapUsd: '',

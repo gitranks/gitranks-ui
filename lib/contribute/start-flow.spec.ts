@@ -10,7 +10,7 @@ import {
   withoutOpenedIssue,
   withoutOpenedKey,
 } from './start-flow';
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { fullIssue, maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
 
 const OWN = { own: true, hosted: false };

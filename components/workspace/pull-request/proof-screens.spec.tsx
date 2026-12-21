@@ -14,15 +14,13 @@ vi.mock('@/lib/workspace/attempts.actions', () => ({}));
 vi.mock('@/lib/workspace/replies.actions', () => ({}));
 vi.mock('@/lib/workspace/mcp-oauth.actions', () => ({}));
 vi.mock('@/lib/workspace/proof.actions', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadAttempt: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/attempt.data', () => ({ loadAttempt: vi.fn() }));
 const { ProofPreview } = await import('./proof-preview');
 const { ProofSection } = await import('./proof-section');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
-const { NOW, mcpToken, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { nextForProof, proofResult, proofSession, proofAsk } = await import('@/lib/contribute/__fixtures__/needs-you');
+const { NOW, mcpToken, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { nextForProof, proofResult, proofSession, proofAsk } = await import('@/lib/workspace/__fixtures__/needs-you');
 
 import type { ContributeAttemptDetail, ContributeView } from '@/lib/workspace/contribute.types';
 

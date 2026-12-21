@@ -7,19 +7,19 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { WALKTHROUGH_GRID, WALKTHROUGH_MAIN } from './walkthrough-parts';
 import { AnsweredLine, FINISH_WALKTHROUGH, WalkthroughArticles } from './walkthrough-player';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { lessonPlace } from '@/components/learn/player/places';
 import { Button } from '@/components/ui/button';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
 import { HEADING } from '@/components/workspace/primitives';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { Box } from '@/components/workspace/status-box';
+import { type PlayerResult, type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { answerLessonQuestion, answerWarmup, markStepShown, startLessonRun } from '@/lib/learn/actions';
 import type { LessonRun, LessonRunQuestion } from '@/lib/learn/learn.types';
 import { callVerdictOf, pickedIdsOf, playerQuestionOf } from '@/lib/learn/walkthrough-player';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
-import { type PlayerResult, type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** The line under the fixer's title: whose the walkthrough is until the pull request opens. */
 export const FIXER_SMALL_PRINT =

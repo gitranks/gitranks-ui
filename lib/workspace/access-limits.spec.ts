@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { effectiveSettingOf, openPrsOverrideOf } from './access-limits';
 import { attemptsSummaryOf, budgetSummaryOf, openPrsSummaryOf } from './settings-summary';
-import { limits, settings } from '@/lib/contribute/__fixtures__/contribute-views';
+import { limits, settings } from '@/lib/workspace/__fixtures__/contribute-views';
 
 describe('the access level on the settings', () => {
   it('holds the setting as set at the standard level, while suspended, or while the limits are not answered', () => {

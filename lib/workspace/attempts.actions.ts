@@ -11,13 +11,13 @@ import {
   FixContributePullRequestDocument,
   HideContributePrNoteDocument,
   RetryAttemptDocument,
-  SendBackToAgentDocument,
-  SetPrTimelineDocument,
   VetoAutopilotDocument,
 } from '@/lib/workspace/contribute.documents';
 import type { ContributeAttempt, ContributePrNote } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import { FOLLOW_UP_NOTE_MAX } from '@/lib/workspace/follow-up-format';
+import { SendBackToAgentDocument } from '@/lib/workspace/graphql/agent.generated';
+import { SetPrTimelineDocument } from '@/lib/workspace/graphql/attempt.generated';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
 import {
   type ContributeConventionsFields,

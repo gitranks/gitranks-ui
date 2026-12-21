@@ -14,7 +14,7 @@ const { loadWorkspaceGate, loadContributeSetupState, notFound, redirect } = vi.h
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ notFound, redirect }));
 vi.mock('@/lib/workspace/gate.data', () => ({ loadWorkspaceGate }));
-vi.mock('@/lib/workspace/contribute.data', () => ({ loadContributeSetupState }));
+vi.mock('@/lib/workspace/setup.data', () => ({ loadContributeSetupState }));
 vi.mock('@/components/workspace/workspace-sign-in', () => ({ WorkspaceSignIn: () => null }));
 
 const { MyGate, MyGateRead } = await import('./my-gate');

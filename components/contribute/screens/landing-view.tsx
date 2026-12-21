@@ -8,12 +8,14 @@ import { loadAgentPage } from '@/lib/contribute/agent-page';
 import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
 import { type LandingProof, landingProofOf } from '@/lib/contribute/landing-proof';
 import { loadLandingLedgerOpen, loadLandingProof } from '@/lib/contribute/landing-proof.data';
-import { loadContribute, loadContributeSetupState, loadProviderInterests } from '@/lib/workspace/contribute.data';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { hasContributeSignIn } from '@/lib/workspace/contribute-state';
 import { contributeResumeOf, type LandingStart } from '@/lib/workspace/getting-in';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
 import { contributeOpen } from '@/lib/workspace/preview-gate';
+import { loadProviderInterests } from '@/lib/workspace/settings.data';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /** A visitor's way in, the same for every visitor: the flow's first step (a bookmark may resume them further on). */
 export const VISITOR_START: LandingStart = { href: GETTING_IN_PATHS.contributeStart, signedIn: false };

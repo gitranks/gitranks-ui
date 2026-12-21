@@ -44,6 +44,7 @@ mutation RevokeGithubGrant {
 
 fragment ContributeEmailSettingsFields on ContributeEmailSettings {
   to
+  # When something needs the user: one email 30 minutes after it started waiting, one summary a day, or none.
   needsYou
   ended
   timeZone

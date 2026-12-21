@@ -5,24 +5,25 @@ import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+import { CodeBox } from '@/components/course-kit/blocks/code-lines';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { lessonPlace } from '@/components/learn/player/places';
 import { Button } from '@/components/ui/button';
-import { CodeBox } from '@/components/workspace/blocks/code-lines';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { QuestionPart } from '@/components/workspace/question/question-part';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { type LandingViewer, type TryLesson, tryLanguagesLineOf } from '@/lib/learn/landing';
+import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { isRightAnswer, type LearnLessonMine, storedAnswerOf } from '@/lib/learn/lesson-page';
 import { answerLearnLessonAction } from '@/lib/learn/lesson-page.actions';
 import { learnLessonMinePath } from '@/lib/learn/mine-paths';
 import { shortDayWords } from '@/lib/learn/my-progress';
-import { coursePath, LEARN_HOME_PATH, LEARN_SETUP_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { coursePath, LEARN_SETUP_PATH } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /*
  * The lesson at the top of the landing: a real lesson, answered right there. A visitor's answer is graded here

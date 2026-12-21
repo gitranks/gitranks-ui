@@ -2,8 +2,9 @@ import type { Route } from 'next';
 
 import { LearnFixViewGateDocument } from './fix-page.documents';
 import { fixRefInputOf } from './fix-ref';
+import { learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath } from './learn-links';
 import { LEARN_MAINTAINERS_PATH } from './learn-path';
-import { learnFixAnswersPath, learnFixPath, learnFixRemovedPath, learnFixWalkthroughPath } from './paths';
+import { learnFixRemovedPath } from './paths';
 import type { LearnFixRoute } from './route-parsers';
 import { LearnFixAddressByAttemptDocument, LearnFixAddressDocument } from './walkthrough.documents';
 import type { FixAddress } from './walkthrough.types';

@@ -1,12 +1,6 @@
-import type {
-  ContributeDcoMode,
-  ContributeEffort,
-  ContributeModel,
-  ContributePace,
-  ContributeSettings,
-  ContributeSettingsInput,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeSettings, ContributeSettingsInput } from '@/lib/workspace/contribute.types';
 import { MODELS, ordinalDay, parseAmount } from '@/lib/workspace/format';
+import type { ContributeDcoMode, ContributeEffort, ContributeModel, ContributePace } from '@/types/generated/graphql';
 
 /** A settings page as its form holds it: the draft, the patch each page saves, and the words of its folds. Pure. */
 

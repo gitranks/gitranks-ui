@@ -1,4 +1,5 @@
-import type { ContributeEmailSettingsInput, ContributeNeedsYouEmail } from '@/lib/workspace/contribute.types';
+import type { ContributeEmailSettingsInput } from '@/lib/workspace/contribute.types';
+import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
 /**
  * The three choices of "When a pull request needs you", in the control's order, with their names. "Immediately" keeps

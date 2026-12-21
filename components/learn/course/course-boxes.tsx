@@ -7,8 +7,8 @@ import { type ReactNode, useState } from 'react';
 
 import { CourseMark } from './course-marks';
 import { GoFurtherDoor } from '@/components/build/doors-gate';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
 import { countWords, lessonsWords } from '@/lib/learn/course';
 import {
   type CourseBoxes,
@@ -19,13 +19,8 @@ import {
   toRepeatWords,
 } from '@/lib/learn/course-boxes';
 import { companyPlansButtonOf } from '@/lib/learn/course-interviews';
-import {
-  checkPath,
-  LEARN_REVIEW_PATH,
-  learnCourseRealWorldPath,
-  learnKnownPath,
-  learnLessonPath,
-} from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
+import { checkPath, LEARN_REVIEW_PATH, learnCourseRealWorldPath, learnKnownPath } from '@/lib/learn/paths';
 import { courseHrefOf } from '@/lib/learn/project-paths';
 import { courseIssuesBoxWordsOf } from '@/lib/learn/real-issues';
 import { cn } from '@/lib/utils';

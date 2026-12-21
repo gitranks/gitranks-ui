@@ -1,6 +1,7 @@
-import type { ContributeFollowUps, ContributePrSignal, ContributePrSignalKind } from './contribute.types';
+import type { ContributeFollowUps, ContributePrSignal } from './contribute.types';
 import { type ContributeErrorCode, contributeErrorMessage } from './errors';
 import { dayLabel } from './format';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /** What the last read of the pull request found, in plain words. */
 export const SIGNALS: Record<ContributePrSignalKind, string> = {

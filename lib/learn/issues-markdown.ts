@@ -10,8 +10,8 @@ import {
   issuesLanguageOf,
   issuesViewOf,
 } from './issues-view';
+import { learnFixPath } from './learn-links';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
-import { learnFixPath } from './paths';
 import { fixesCountLineOf, fixLanguageWordsOf, realProjectsTitleOf, realProjectsWordsOf } from './real-projects';
 import { absoluteUrl } from '@/lib/seo/site';
 import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, SIZE_WORDS } from '@/lib/workspace/masked-issue';

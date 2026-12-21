@@ -13,10 +13,10 @@ import { LandingBand } from '@/components/workspace/getting-in/landing-band';
 import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
 import { LANDING_BAND_TEXT } from '@/lib/contribute/landing-copy';
 import type { LandingProof } from '@/lib/contribute/landing-proof';
-import type { ContributeComingSoonProvider } from '@/lib/workspace/contribute.types';
 import type { LandingViewer } from '@/lib/workspace/contribute-state';
 import type { LandingStart } from '@/lib/workspace/getting-in';
 import { MAINTAINERS_PATH } from '@/lib/workspace/paths';
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 /**
  * Contribute's landing, top to bottom: the head with one real pull request beside it, the two ways, what is coming, the

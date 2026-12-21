@@ -9,8 +9,8 @@ import {
   detail,
   followUp,
   stopped,
-} from '@/lib/contribute/__fixtures__/contribute-attempts';
-import { NOW } from '@/lib/contribute/__fixtures__/contribute-views';
+} from '@/lib/workspace/__fixtures__/contribute-attempts';
+import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
 
 const AT = '2026-10-28T09:15:00.000Z';
 const go = (reason = 'Reproduced it.'): ContributeGoNoGo => ({ verdict: 'go', reason, decidedAtLimit: null, at: AT });

@@ -24,11 +24,9 @@ vi.mock('@/lib/contribute/actions', () => ({}));
 vi.mock('@/lib/workspace/issue-actions', () => ({}));
 vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
 vi.mock('@/lib/auth/viewer', () => ({}));
-vi.mock('@/lib/workspace/contribute.data', () => ({
-  loadContribute: vi.fn(),
-  loadContributeSet: vi.fn(),
-  loadIssues: vi.fn(),
-}));
+vi.mock('@/lib/workspace/overview.data', () => ({ loadContribute: vi.fn() }));
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/settings.data', () => ({ loadContributeSet: vi.fn() }));
 vi.mock('@/lib/contribute/contribute.data', () => ({ loadIssues: vi.fn() }));
 vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/learn/actions', () => ({}));
@@ -68,10 +66,8 @@ const { Dialog } = await import('@/components/ui/dialog');
 const { ContributeIssuesMaskedDocument, IssuesForProfileDocument } = await import(
   '@/lib/workspace/contribute.documents'
 );
-const { NOW, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { fullReposSet, resolve, smallReposSet, stackSet } = await import(
-  '@/lib/contribute/__fixtures__/contribute-sets'
-);
+const { NOW, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { fullReposSet, resolve, smallReposSet, stackSet } = await import('@/lib/workspace/__fixtures__/contribute-sets');
 
 import type { ContributeIssue, ContributeSet } from '@/lib/workspace/contribute.types';
 

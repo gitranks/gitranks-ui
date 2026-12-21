@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { ContributeHostedLevel } from '@/types/generated/graphql';
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
 }));
@@ -8,10 +10,10 @@ vi.mock('@/lib/workspace/key-settings.actions', () => ({}));
 
 const { HostedAgentControl } = await import('./hosted-agent-control');
 const { agentTabViews, contributor, NOW, settings, views } = await import(
-  '@/lib/contribute/__fixtures__/contribute-views'
+  '@/lib/workspace/__fixtures__/contribute-views'
 );
 
-import type { ContributeAutopilot, ContributeHostedLevel, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeAutopilot, ContributeView } from '@/lib/workspace/contribute.types';
 
 const text = (html: string) =>
   html

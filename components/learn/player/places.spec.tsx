@@ -4,12 +4,12 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { checkPlace, lessonPlace, reviewPlace } from './places';
-import { QuestionPart } from '@/components/workspace/question/question-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
+import { answerAfter, pickLineQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
+import { answerStartOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
+import { verdictOf } from '@/lib/course-kit/learn-question';
 import { nestedLoopCodes } from '@/lib/learn/__fixtures__/player';
-import { answerAfter, pickLineQuestion } from '@/lib/workspace/__fixtures__/learn-question';
-import { answerStartOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
-import { verdictOf } from '@/lib/workspace/learn-question';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

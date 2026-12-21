@@ -23,8 +23,9 @@ import {
   landingTextOf,
   type TryLesson,
 } from '@/lib/learn/landing';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { LEARN_COURSES_PATH, LEARN_HOME_PATH, LEARN_LANDING_MARKDOWN_PATH, LEARN_SETUP_PATH } from '@/lib/learn/paths';
+import { LEARN_COURSES_PATH, LEARN_LANDING_MARKDOWN_PATH, LEARN_SETUP_PATH } from '@/lib/learn/paths';
 import { ALL_FIXES_PATH, landingFixesLineOf, landingFixesOf } from '@/lib/learn/real-issues';
 import { cn } from '@/lib/utils';
 

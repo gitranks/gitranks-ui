@@ -10,8 +10,8 @@ import type { CourseSquare } from './course-squares';
 import type { CourseCompanyUse } from './courses-interviews.types';
 import { courseSectionsOf } from './courses-sections';
 import type { LearnCourseGroup, LearnGroupLesson } from './lesson-page';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 import { escapeRegExp } from '@/lib/text/words';
-import { languageNameOf } from '@/lib/workspace/learn-question';
 
 /** The words a search finds a kind of course by. */
 const KIND_WORDS: Record<LearnCourseKind, string> = {

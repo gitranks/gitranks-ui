@@ -5,19 +5,19 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { partHeadingIdOf, WALKTHROUGH_GRID, WALKTHROUGH_MAIN } from './walkthrough-parts';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { usePlayer } from '@/components/course-kit/player/use-player';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { lessonPlace } from '@/components/learn/player/places';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { usePlayer } from '@/components/workspace/player/use-player';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import { runWordsOf } from '@/lib/course-kit/player';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { isRightAnswer } from '@/lib/learn/lesson-page';
 import { finishWalkthroughAction } from '@/lib/learn/walkthrough.actions';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import { runWordsOf } from '@/lib/workspace/player';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
 
 /** The last question's button, everywhere a walkthrough is played. */
 export const FINISH_WALKTHROUGH = 'Finish the walkthrough';

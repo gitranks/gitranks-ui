@@ -1,5 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
-import { isValidElement } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -35,7 +34,10 @@ const data = vi.hoisted(() => ({
   loadProfileLanguages: vi.fn(async () => ['Rust']),
   viewerLogin: vi.fn(async () => 'octocat'),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/setup.data', () => ({}));
+vi.mock('@/lib/workspace/attempt.data', () => ({}));
+vi.mock('@/lib/workspace/overview.data', () => data);
+vi.mock('@/lib/workspace/settings.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 const place = vi.hoisted(() => ({ loadContributeFlowPlace: vi.fn(), loadOpenedIssue: vi.fn() }));
 vi.mock('@/lib/workspace/getting-in.data', () => place);
@@ -50,8 +52,8 @@ const { default: AgentPage } = await import('./agent/page');
 const { default: OwnAgentPage } = await import('./agent/own/page');
 const { default: KeyPage } = await import('./agent/key/page');
 const { default: IssuePage } = await import('./issue/page');
-const { views, agentTabViews } = await import('@/lib/contribute/__fixtures__/contribute-views');
-const { issue } = await import('@/lib/contribute/__fixtures__/contribute-overview');
+const { views, agentTabViews } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { issue } = await import('@/lib/workspace/__fixtures__/contribute-overview');
 const { fullPage, issuePage, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 const text = (html: string) =>

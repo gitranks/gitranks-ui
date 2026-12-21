@@ -8,10 +8,11 @@ import { FlowBookmark } from '@/components/workspace/getting-in/flow-bookmark';
 import { FlowFrame } from '@/components/workspace/getting-in/flow-frame';
 import { CONTRIBUTE_FLOW_PANELS, flowPanelOf } from '@/components/workspace/getting-in/flow-place';
 import { ContributePageSkeleton } from '@/components/workspace/page-skeleton';
-import { loadContribute, loadProfileLanguages } from '@/lib/workspace/contribute.data';
 import { flowWayBackOf, withFlowWayBack } from '@/lib/workspace/flow-way-back';
 import { loadContributeFlowPlace } from '@/lib/workspace/getting-in.data';
+import { loadContribute } from '@/lib/workspace/overview.data';
 import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
+import { loadProfileLanguages } from '@/lib/workspace/settings.data';
 
 export const metadata: Metadata = { title: KEY_TITLE };
 

@@ -6,15 +6,16 @@ import { issuesCountTextOf } from './issues-chips';
 import { mergedOnOf } from './issues-ends';
 import { issuesRowOf } from './issues-read';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
-import { fromLearn } from './learn-links';
-import { LEARN_ISSUES_PATH, learnLessonRealWorldPath } from './paths';
+import { fromLearn, LEARN_ISSUES_PATH } from './learn-links';
+import { learnLessonRealWorldPath } from './paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { BLOCKED_WALKTHROUGH_WORDS } from '@/lib/workspace/blocked-walkthrough';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 import { pullRequestPath } from '@/lib/workspace/paths';
 import { needsYouRowWordsOf } from '@/lib/workspace/pull-request-list';
-import type { PullRequestBox, PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
+import type { PullRequestListRow } from '@/lib/workspace/pull-request-page.types';
 import { pullRequestRowOf } from '@/lib/workspace/pull-request-read';
+import type { PullRequestBox } from '@/types/generated/graphql';
 
 /*
  * Real issues where Learn's pages meet them: "In the real world" under a lesson, the third box and the "Real issues"

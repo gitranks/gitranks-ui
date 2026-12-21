@@ -5,7 +5,7 @@ const graphqlDirect = vi.fn();
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { askFirstFetch } = await import('./first-fetch');
-const { ContributeFirstFetchDocument } = await import('./contribute.documents');
+const { ContributeFirstFetchDocument } = await import('./graphql/setup.generated');
 
 describe('the first read asked on sign-in', () => {
   afterEach(() => {

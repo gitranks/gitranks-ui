@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
+
 const actions = vi.hoisted(() => ({ noteProviderInterest: vi.fn(), withdrawProviderInterest: vi.fn() }));
 const { toast } = vi.hoisted(() => ({ toast: { error: vi.fn() } }));
 vi.mock('@/lib/workspace/key-settings.actions', () => actions);
@@ -9,8 +11,6 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 
 const { ComingSoon, PROVIDER_ICONS, comingSoonStatusOf, flipInterest, withInterest } = await import('./coming-soon');
 const { COMING_SOON } = await import('@/lib/workspace/format');
-
-import type { ContributeComingSoonProvider } from '@/lib/workspace/contribute.types';
 
 const text = (html: string) =>
   html

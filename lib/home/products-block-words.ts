@@ -3,7 +3,7 @@ import type { Route } from 'next';
 import type { HomeProductsQuery } from '@/lib/home/graphql/home-products.generated';
 import { toRepeatWords } from '@/lib/learn/course-boxes';
 import { type CourseInLine, landingCoursesLineOf } from '@/lib/learn/courses-line';
-import { LEARN_HOME_PATH } from '@/lib/learn/paths';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { nothingDueOf } from '@/lib/learn/review';
 import { positiveIntOrNull } from '@/lib/parse/unknown';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';

@@ -10,11 +10,11 @@ import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SignInButton } from '@/components/workspace/sign-in-dialog';
 import { cn } from '@/lib/utils';
-import type { ContributeComingSoonProvider } from '@/lib/workspace/contribute.types';
 import type { LandingViewer } from '@/lib/workspace/contribute-state';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { COMING_SOON } from '@/lib/workspace/format';
 import { noteProviderInterest, withdrawProviderInterest } from '@/lib/workspace/key-settings.actions';
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 type Noted = ReadonlySet<ContributeComingSoonProvider>;
 

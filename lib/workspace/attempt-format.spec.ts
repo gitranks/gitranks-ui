@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { editableBodyOf, endMoveOf, endReasonLabelOf, ownAgentChangesOf } from './attempt-format';
-import type { ContributeAttemptEndReason } from './contribute.types';
+import type { ContributeAttemptEndReason } from '@/types/generated/graphql';
 
 const FOOTER =
   '<sub>Made with [GitRanks Contribute](https://gitranks.com) and Codex (GPT) · Reviewed and submitted by @octocat</sub>';

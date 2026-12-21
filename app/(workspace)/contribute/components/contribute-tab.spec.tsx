@@ -20,11 +20,11 @@ vi.mock('@/lib/workspace/start/start-page.actions', () => ({}));
 vi.mock('@/lib/workspace/fair-use.actions', () => ({}));
 
 const { ContributeTabScreen, pickedLineOf } = await import('./contribute-tab');
-const { issuePage } = await import('@/lib/contribute/__fixtures__/contribute-overview');
-const { activityOf } = await import('@/lib/contribute/__fixtures__/agent-runs');
-const { NOW, limits, views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { issuePage } = await import('@/lib/workspace/__fixtures__/contribute-overview');
+const { activityOf } = await import('@/lib/workspace/__fixtures__/agent-runs');
+const { NOW, limits, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { blockNotice, fairUse, fairUseBlocked, fairUseNotice, noFairUse, rulesBanner } = await import(
-  '@/lib/contribute/__fixtures__/fair-use'
+  '@/lib/workspace/__fixtures__/fair-use'
 );
 const { agentRead, homeRead, needsYouRow } = await import('@/lib/contribute/__fixtures__/wave-4-parts');
 const { looksToday } = await import('@/lib/workspace/__fixtures__/masked-issue');

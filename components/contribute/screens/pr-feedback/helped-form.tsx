@@ -13,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { sendPrHelped } from '@/lib/contribute/maintainers.actions';
 import type {
-  ContributeHelpedLike,
   ContributePrCard,
   ContributePrFeedbackResult,
   ContributePrViewer,
@@ -26,6 +25,7 @@ import {
   PR_FEEDBACK_DETAILS_MAX,
   type PrFeedbackFieldErrors,
 } from '@/lib/workspace/pr-feedback';
+import type { ContributeHelpedLike } from '@/types/generated/graphql';
 
 export type PrHelpedInitial = { likes?: ContributeHelpedLike[]; word?: string };
 

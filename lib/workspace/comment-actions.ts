@@ -1,14 +1,10 @@
-import type {
-  ContributeAttemptState,
-  ContributeCheckStatus,
-  ContributeFeedbackThread,
-  ContributeReplyDraft,
-} from './contribute.types';
+import type { ContributeFeedbackThread, ContributeReplyDraft } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { FOLLOW_UP_THREADS_MAX } from './follow-up-flow';
 import { followUpApprovalTitle } from './follow-up-format';
 import type { ActionId } from './hard-stop';
 import { isNoReply } from './one-comment';
+import type { ContributeAttemptState, ContributeCheckStatus } from '@/types/generated/graphql';
 
 /**
  * The comments' part of a session's actions: the next step's choices (Address or Ignore per waiting thread), a run's

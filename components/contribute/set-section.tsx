@@ -9,12 +9,13 @@ import { RadioPills, useSettledPick } from '@/components/workspace/settings/radi
 import { setContributeFallback } from '@/lib/contribute/actions';
 import { FALLBACKS, settlingOf, stackPendingOf } from '@/lib/contribute/set-format';
 import { cn } from '@/lib/utils';
-import type { ContributeSet, ContributeSetFallback, ContributeSetListMode } from '@/lib/workspace/contribute.types';
+import type { ContributeSet, ContributeSetListMode } from '@/lib/workspace/contribute.types';
 import {
   type ContributeSetAction,
   type ContributeSetActionResult,
   contributeSetErrorMessage,
 } from '@/lib/workspace/errors';
+import type { ContributeSetFallback } from '@/types/generated/graphql';
 
 /** Runs a change to the set and shows its answer; resolves to the failure's message, or null. */
 export type SetWrite = (

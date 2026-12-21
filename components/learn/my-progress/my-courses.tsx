@@ -11,8 +11,9 @@ import {
   courseCardStandingOf,
 } from '@/lib/learn/course';
 import type { LearnCourseMineCard } from '@/lib/learn/course.types';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { coursesLineOf, finishedWordsOf } from '@/lib/learn/my-progress';
-import { coursePath, learnLessonPath, learnReviewPath } from '@/lib/learn/paths';
+import { coursePath, learnReviewPath } from '@/lib/learn/paths';
 
 /** "3 courses started, 1 of them finished". */
 export function CoursesLine({ courses }: { courses: readonly LearnCourseMineCard[] }) {

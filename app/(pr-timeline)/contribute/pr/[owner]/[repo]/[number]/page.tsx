@@ -14,8 +14,8 @@ import { fixLearnBlockOf, hasLearnView, isLearnCanonical, type LearnFixPage } fr
 import { loadFixPage } from '@/lib/learn/fix-page.data';
 import { loadFixCard } from '@/lib/learn/fix-share.data';
 import { fixPreviewOf } from '@/lib/learn/fix-share-card';
+import { learnFixPath } from '@/lib/learn/learn-links';
 import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path';
-import { learnFixPath } from '@/lib/learn/paths';
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { parsePrLink } from '@/lib/workspace/pr-feedback';

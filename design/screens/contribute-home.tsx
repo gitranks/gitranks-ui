@@ -2,9 +2,16 @@ import type { Screen } from '../registry';
 import { frame } from './contribute-frames';
 import { type ContributeTabData, ContributeTabScreen } from '@/app/(workspace)/contribute/components/contribute-tab';
 import { FairUseAnswerScreen } from '@/app/(workspace)/contribute/components/fair-use-answer';
-import { activityOf, runOf } from '@/lib/contribute/__fixtures__/agent-runs';
-import { issue } from '@/lib/contribute/__fixtures__/contribute-overview';
-import { mcpToken, NOW, views } from '@/lib/contribute/__fixtures__/contribute-views';
+import {
+  agentRead,
+  homeRead,
+  mergedRead,
+  NEWEST_MERGED,
+  needsYouRow,
+} from '@/lib/contribute/__fixtures__/wave-4-parts';
+import { activityOf, runOf } from '@/lib/workspace/__fixtures__/agent-runs';
+import { issue } from '@/lib/workspace/__fixtures__/contribute-overview';
+import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   answeredNotice,
   blockNotice,
@@ -13,14 +20,7 @@ import {
   fairUseNotice,
   rulesBanner,
   warningNotice,
-} from '@/lib/contribute/__fixtures__/fair-use';
-import {
-  agentRead,
-  homeRead,
-  mergedRead,
-  NEWEST_MERGED,
-  needsYouRow,
-} from '@/lib/contribute/__fixtures__/wave-4-parts';
+} from '@/lib/workspace/__fixtures__/fair-use';
 import { issueNumbers, looksToday, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
 import type {
   ContributeActivity,

@@ -1,7 +1,8 @@
-import type { ContributeIssuePage, ContributeLanguage } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
 import type { FlowConnected } from '@/lib/workspace/getting-in';
 import type { IssuePage } from '@/lib/workspace/masked-issue.types';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /*
  * The second step of Contribute's flow, "Pick your first issue", as words: the head's sentence by what is connected

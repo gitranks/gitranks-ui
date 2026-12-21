@@ -25,7 +25,7 @@ import {
   WORKSPACE_PATHS,
 } from './paths';
 import { issuesHrefOf, issuesViewOf } from '@/lib/learn/issues-view';
-import { LEARN_ISSUES_PATH } from '@/lib/learn/paths';
+import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import { issuePageCarriedOf } from '@/lib/workspace/masked-issue';
 
 describe('the workspace addresses', () => {

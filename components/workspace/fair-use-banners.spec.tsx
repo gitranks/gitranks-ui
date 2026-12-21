@@ -10,9 +10,9 @@ vi.mock('@/lib/workspace/fair-use.actions', () => actions);
 const { FairUseBanners } = await import('./fair-use-banners');
 const { ContributeNotices } = await import('./contribute-notices');
 const { accessNoticesOf } = await import('@/lib/workspace/contribute-state');
-const { views } = await import('@/lib/contribute/__fixtures__/contribute-views');
+const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { blockNotice, fairUse, fairUseBlocked, fairUseNotice, noFairUse, rulesBanner, viewingNotice } = await import(
-  '@/lib/contribute/__fixtures__/fair-use'
+  '@/lib/workspace/__fixtures__/fair-use'
 );
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

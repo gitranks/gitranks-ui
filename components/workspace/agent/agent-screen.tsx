@@ -9,12 +9,7 @@ import { PageTitle } from '@/components/workspace/primitives';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { isSettled } from '@/lib/workspace/agent-runs';
 import { audienceOf } from '@/lib/workspace/audience';
-import type {
-  ContributeActivity,
-  ContributeComingSoonProvider,
-  ContributeScheduleCounts,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeActivity, ContributeScheduleCounts, ContributeView } from '@/lib/workspace/contribute.types';
 import {
   type ContributeNotice,
   claudeKeyOf,
@@ -31,6 +26,7 @@ import { MCP_CLIENT_NAMES } from '@/lib/workspace/mcp/clients';
 import type { ContributeRunsPage } from '@/lib/workspace/runs';
 import { modelSummaryOf } from '@/lib/workspace/settings-summary';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
+import type { ContributeComingSoonProvider } from '@/types/generated/graphql';
 
 /** The key's trouble: shown above the hosted block, where it is fixed. */
 const KEY_NOTICES: readonly ContributeNotice['kind'][] = ['key-invalid', 'exhausted', 'limit-reached'];

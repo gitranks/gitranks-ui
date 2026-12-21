@@ -5,7 +5,7 @@ import { Header } from '@/components/header/header';
 import { AgentConnectView, type AgentConnectViewProps } from '@/components/workspace/agent/agent-connect-view';
 import { StartPageScreen, type StartPageScreenProps } from '@/components/workspace/start/start-page-screen';
 import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
-import { NOW } from '@/lib/contribute/__fixtures__/contribute-views';
+import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
   fixAttemptOf,
   START_PATH,

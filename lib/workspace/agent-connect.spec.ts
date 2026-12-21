@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { agentConnectedOf, replaceToken, unusedTokenOf } from './agent-connect';
-import { mcpToken } from '@/lib/contribute/__fixtures__/contribute-views';
+import { mcpToken } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /** A made-up token of the real shape: `gr_` and 43 base62 characters. */
 const TOKEN = 'gr_3Fh7Lk2Qw9Zx4Cv8Bn1Mt6Ry0Pu5Ja2Sd7Gf4Hk9LeW';

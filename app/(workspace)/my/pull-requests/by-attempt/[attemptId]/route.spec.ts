@@ -5,7 +5,7 @@ const data = vi.hoisted(() => ({
   loadAttemptRef: vi.fn(),
   loadIssueAttempt: vi.fn(),
 }));
-vi.mock('@/lib/workspace/contribute.data', () => data);
+vi.mock('@/lib/workspace/attempt.data', () => data);
 vi.mock('@/lib/auth/viewer', () => ({ viewerLogin: data.viewerLogin }));
 vi.mock('@/lib/seo/site', () => ({ SITE_URL: 'https://gitranks.com' }));
 

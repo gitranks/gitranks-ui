@@ -1,5 +1,5 @@
 import { ContributeNoProfileOf, type SetupProduct } from './setting-up';
-import { loadContributeSetupState } from '@/lib/workspace/contribute.data';
+import { loadContributeSetupState } from '@/lib/workspace/setup.data';
 
 /**
  * The panel for a signed-in account with no Contribute view (`ContributeNoProfileOf`), its setup's state read now: the

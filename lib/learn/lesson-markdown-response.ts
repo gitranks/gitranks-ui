@@ -1,6 +1,7 @@
+import { learnLessonPath } from './learn-links';
 import { learnLessonMarkdownOf } from './lesson-markdown';
 import { type LessonShareState, lessonNotServedResponse, lessonUnavailableResponse } from './lesson-share';
-import { learnLessonMarkdownPath, learnLessonPath } from './paths';
+import { learnLessonMarkdownPath } from './paths';
 
 /**
  * How a lesson's copy is kept: a minute, in a browser or a shared cache, so a paused or removed lesson stops being

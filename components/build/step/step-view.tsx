@@ -10,7 +10,7 @@ import { StepPlan } from './step-plan';
 import { StepQuestion } from './step-question';
 import { StepStrip } from './step-strip';
 import { type WholeFile, WholeFileDrawn, WholeFilePanel } from './whole-file-panel';
-import { RichText } from '@/components/workspace/blocks/rich-text';
+import { RichText } from '@/components/course-kit/blocks/rich-text';
 import { buildStepPath } from '@/lib/build/paths';
 import { addedLinesOf, type BuildStepCodes } from '@/lib/build/step-diff';
 import {
@@ -37,9 +37,9 @@ import {
 } from '@/lib/build/step-page';
 import type { BuildLanguage, BuildProjectPage, BuildStepPage, BuildStepRef } from '@/lib/build/types';
 import { useBuildLanguage } from '@/lib/build/use-build-language';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { cn } from '@/lib/utils';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnAnswerState } from '@/lib/workspace/learn-answer';
 
 /*
  * A step's page, one reading column, the same order for everyone: the title and the row with the sentence to say;

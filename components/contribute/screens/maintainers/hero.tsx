@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { ContributeMaintainerFacts } from '@/lib/workspace/contribute.types';
 
-/** The page's sections, in order, as "On this page" lists them. */
+/** The page's sections, in order, as "On this page" lists them; the ids are the sections' in `MaintainersScreen`. */
 export const MAINTAINER_SECTIONS = [
   { id: 'how-it-works', title: 'How it works' },
   { id: 'checks', title: 'Checks and limits' },

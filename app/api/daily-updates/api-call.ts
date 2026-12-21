@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { accountEmailOf } from '@/lib/auth/account-email';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 
 /** The visitor's own state: never kept by a browser or the edge cache. */
@@ -16,10 +16,10 @@ export type DailyUpdatesCaller = { githubLogin: string; accountEmail?: string };
 
 /**
  * The signed-in visitor, from the session; the API takes them from the signed call, never from a body. `undefined`
- * without a login.
+ * without a login, and for a session that needs a new sign-in.
  */
-export const viewerOf = (req: AuthRequest): DailyUpdatesCaller | undefined => {
-  const githubLogin = req.auth?.user.githubLogin;
+export const callerOf = (req: AuthRequest): DailyUpdatesCaller | undefined => {
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
     return undefined;
   }

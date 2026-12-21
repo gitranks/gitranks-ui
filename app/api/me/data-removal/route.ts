@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
 import { profileCacheTag } from '@/utils/profile-refresh';
@@ -11,11 +11,9 @@ import { profileCacheTag } from '@/utils/profile-refresh';
 /** A user id as the sign-in store makes them. */
 const USER_ID = /^[a-f\d]{24}$/i;
 
-const signedInLogin = (req: AuthRequest) => req.auth?.user.githubLogin;
-
 /** Whether the signed-in user's data was removed. Only ever about the user who asks. */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const githubLogin = signedInLogin(req);
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
     return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
   }
@@ -34,7 +32,7 @@ export const GET = auth(async function GET(req: AuthRequest) {
  * signs out.
  */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const githubLogin = signedInLogin(req);
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
     return NextResponse.json({ message: 'Not authenticated' }, { status: 401 });
   }

@@ -11,7 +11,7 @@ import { auth } from '@/auth';
 import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchPackage, fetchPackageDependents, PACKAGE_UNAVAILABLE } from '@/graphql/helpers/fetch-package';
 import { accountEmailOf } from '@/lib/auth/account-email';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { packageMarkdownOf, packageMarkdownPath } from '@/lib/packages/package-markdown';
 import { packageCacheTag } from '@/lib/packages/package-paths';
 import { REGISTRIES, type RegistryId } from '@/lib/packages/registries';
@@ -184,7 +184,7 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
   if (target?.action !== 'refresh') {
     return notFound();
   }
-  const githubLogin = req.auth?.user.githubLogin;
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
     return answer({ message: 'Not authenticated' }, 401);
   }

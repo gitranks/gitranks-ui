@@ -93,6 +93,30 @@ describe('check-deps', () => {
     ]);
   });
 
+  it('keeps the course kernel free of domains, and the workspace of products but for the addresses of Learn', async () => {
+    const findings = await findingsIn({
+      'lib/learn/learn-links.ts': [],
+      'lib/learn/paths.ts': [],
+      'lib/repo/a.ts': [],
+      'components/build/door.tsx': [],
+      'lib/course-kit/player.ts': [from('@/lib/learn/paths')],
+      'components/course-kit/player.tsx': [from('@/lib/course-kit/player'), from('@/lib/repo/a')],
+      'components/workspace/a.tsx': [
+        from('@/components/course-kit/player'),
+        from('@/components/build/door'),
+        from('@/lib/learn/learn-links'),
+        from('@/lib/learn/paths'),
+        from('@/lib/repo/a'),
+      ],
+    });
+    expect(findings).toEqual([
+      'course-kit: components/course-kit/player.tsx -> lib/repo/a.ts',
+      'infrastructure: lib/course-kit/player.ts -> lib/learn/paths.ts',
+      'workspace: components/workspace/a.tsx -> components/build/door.tsx',
+      'workspace: components/workspace/a.tsx -> lib/learn/paths.ts',
+    ]);
+  });
+
   it('refuses a cycle of any length and names it once', async () => {
     const findings = await findingsIn({
       'lib/learn/b.ts': [from('./c')],

@@ -6,6 +6,8 @@
 //   `design/` draws every screen, so it may.
 // - Infrastructure: a folder under `lib/` that is not a domain imports no domain, except the three that list every
 //   domain's pages (`AGGREGATORS`) and the sign-in files in `AUTH_EXCEPTIONS`. A new domain joins `DOMAINS`.
+// - The course kernel (`lib/course-kit`, `components/course-kit`) imports no domain, and the workspace no product
+//   (`PRODUCTS`) but Learn's addresses, `lib/learn/learn-links.ts`: both are what the products build on.
 // - No cycles, of any length.
 //
 // `scripts/deps-ratchet.json` lists what 'utils/' still imports from above it, by file. The list only shrinks: an
@@ -53,6 +55,9 @@ const AUTH_EXCEPTIONS = [
   ['^lib/auth/sign-out\\.ts$', '^lib/unsung-hero/'],
 ];
 
+/** The domains that are products of their own, over the shared workspace and the course kernel. */
+const PRODUCTS = ['build', 'contribute', 'interviews', 'learn', 'skills'];
+
 const domain = `^lib/(?:${DOMAINS.join('|')})/`;
 /** A page's route folder, straight under `app/` or inside a route group or a slot: there is at most one of those. */
 const ROUTES = ['^app/([^(@/][^/]*)/', '^app/[(@][^/]+/([^/]+)/'];
@@ -85,6 +90,19 @@ export const RULES = {
         pathNot: [domain, `^lib/(?:${AGGREGATORS.join('|')})/`, ...AUTH_EXCEPTIONS.map(([path]) => path)],
       },
       to: { path: domain },
+    },
+    // The kernel's logic is a shared folder under `lib/`, so the rule above holds it.
+    {
+      name: 'course-kit',
+      severity: 'error',
+      from: { path: '^components/course-kit/' },
+      to: { path: `^(?:lib|components)/(?:${DOMAINS.join('|')})/` },
+    },
+    {
+      name: 'workspace',
+      severity: 'error',
+      from: { path: '^(?:lib|components)/workspace/' },
+      to: { path: `^(?:lib|components)/(?:${PRODUCTS.join('|')})/`, pathNot: '^lib/learn/learn-links\\.ts$' },
     },
     { name: 'cycle', severity: 'error', from: {}, to: { circular: true } },
   ],

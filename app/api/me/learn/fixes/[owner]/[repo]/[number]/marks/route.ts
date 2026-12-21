@@ -2,7 +2,7 @@ import { auth } from '@/auth';
 import { noStoreJson } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadFixMarks, NO_FIX_MARKS } from '@/lib/learn/fix-page.data';
-import { fixRefOf } from '@/lib/learn/walkthrough';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 
 /**
  * The signed-in person's marks on a fix's page, read in the browser once "Learn from it" is up: `{ marks, reads }`

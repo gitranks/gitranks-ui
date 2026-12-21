@@ -1,8 +1,9 @@
 import { auth } from '@/auth';
 import { noStoreJson } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
-import { fixRefOf, sameLogin } from '@/lib/learn/walkthrough';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 import { loadFixMine } from '@/lib/learn/walkthrough.data';
+import { sameLogin } from '@/lib/learn/walkthrough-answers';
 
 const NONE = { mine: null, answers: null };
 

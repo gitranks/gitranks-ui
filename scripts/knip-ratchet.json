@@ -181,11 +181,6 @@
       "forgetZoneTried"
     ]
   },
-  "lib/contribute/profile-issues.ts": {
-    "exports": [
-      "profileIssuesUrl"
-    ]
-  },
   "lib/course-kit/use-key-hints.ts": {
     "exports": [
       "resetKeyHints"

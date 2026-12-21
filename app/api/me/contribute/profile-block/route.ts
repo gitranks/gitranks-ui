@@ -2,10 +2,12 @@ import { auth } from '@/auth';
 import { noStoreJson } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { OwnProfilePicksMaskedDocument } from '@/lib/contribute/graphql/profile-picks.generated';
-import { PROFILE_ISSUES_MAX } from '@/lib/contribute/profile-issues';
 import { type OwnProfileBlockAnswer, profilePickOf } from '@/lib/contribute/profile-picks';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { isProfileOwner } from '@/utils/profile-owner';
+
+/** The block shows this many issues. */
+const PROFILE_ISSUES_MAX = 3;
 
 /**
  * What the signed-in owner's own profile shows them (`?login=`): the top of their own list once they are a

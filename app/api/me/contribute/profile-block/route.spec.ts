@@ -25,8 +25,8 @@ const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue'
 const get = (login?: string) =>
   GET(new NextRequest(`https://gitranks.com/api/me/contribute/profile-block${login ? `?login=${login}` : ''}`));
 
-const signIn = (githubLogin: string) => {
-  current.session = { user: { githubLogin }, expires: '2099-01-01T00:00:00.000Z' };
+const signIn = (githubLogin: string, error?: 'RefreshTokenError') => {
+  current.session = { user: { githubLogin }, expires: '2099-01-01T00:00:00.000Z', ...(error ? { error } : {}) };
 };
 
 const pick = (n: number) => ({ repo: 'o/r', number: n, fit: 'language' });
@@ -44,6 +44,10 @@ describe("the owner's profile block route", () => {
     const response = await get('octocat');
     expect(await response.json()).toEqual({ kind: 'none' });
     expect(response.headers.get('cache-control')).toBe('private, no-store');
+    signIn('octocat');
+    expect(await (await get()).json()).toEqual({ kind: 'none' });
+    signIn('octocat', 'RefreshTokenError');
+    expect(await (await get('octocat')).json()).toEqual({ kind: 'none' });
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 

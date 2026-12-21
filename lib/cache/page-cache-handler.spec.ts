@@ -58,7 +58,7 @@ const setClocks = (ms: number) => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('page cache handler', () => {
-  it('keeps the pages of a developer, an organization, a repository, a package or a post in memory only', () => {
+  it('keeps the pages of a developer, an organization, a repository, a package, a post or a timeline in memory only', () => {
     for (const pathname of [
       '/profile/torvalds',
       '/profile/torvalds/ranks',
@@ -68,6 +68,7 @@ describe('page cache handler', () => {
       '/insights/6650f0c2a1b2c3d4e5f60718',
       '/package/npm/react',
       '/package/npm/@types/node',
+      '/contribute/pr/acme/rocket/7',
     ]) {
       expect(isMemoryOnly(`${ROUTE}${pathname}`)).toBe(true);
     }
@@ -80,8 +81,6 @@ describe('page cache handler', () => {
       '/repository/x',
       '/packages/npm/downloads/1',
       '/methodology/packages',
-      '/profile/[login]',
-      '/package/npm/[...name]',
     ]) {
       expect(isMemoryOnly(`${ROUTE}${pathname}`)).toBe(false);
     }
@@ -91,7 +90,11 @@ describe('page cache handler', () => {
   it('writes such a page nowhere on disk but serves it from memory', async () => {
     await handler.set(`${ROUTE}/profile/octo-dev`, page('profile:octo-dev'), setCtx);
 
+    // A name in brackets, which a request can hold, is written nowhere either.
+    await handler.set(`${ROUTE}/profile/[octo]`, page(''), setCtx);
+
     expect(onDisk('/profile/octo-dev')).toBe(false);
+    expect(onDisk('/profile/[octo]')).toBe(false);
     expect((await handler.get(`${ROUTE}/profile/octo-dev`, APP_PAGE))?.value.html).toBe('<html>page</html>');
   });
 

@@ -15,7 +15,7 @@ import { firstPage, fivePackages, onePackage } from '@/components/dependents/dep
 import { downloadsHistoryOf, monthPeriodOf, yearOfDownloads } from '@/lib/packages/package-downloads';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
 import { buildUsedByQuestions, buildUsedBySummary, usedByCardLine } from '@/lib/packages/used-by-summary';
-import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/operations';
 
 // What a PyPI project's pages say about its downloads: by calendar month, as every registry's, each figure with its
 // month and the block's note line with the next update.

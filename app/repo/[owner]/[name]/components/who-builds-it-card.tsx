@@ -15,7 +15,7 @@ import { TIER_BG, TierAvatar } from './tier-avatar';
 import { ProfileCard } from '@/components/shared/profile-card';
 import { tierLabel } from '@/components/tier-chip/tier-chip';
 import { cn } from '@/lib/utils';
-import type { PageRepoQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery } from '@/types/generated/operations';
 import { getRepoPath } from '@/utils/repo-paths';
 
 type Repo = NonNullable<PageRepoQuery['repo']>;

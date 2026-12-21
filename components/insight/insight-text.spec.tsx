@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import InsightText from './insight-text';
-import { type InsightsQuery, SegmentType } from '@/types/generated/graphql';
+import { SegmentType } from '@/types/generated/graphql';
+import type { InsightsQuery } from '@/types/generated/operations';
 
 type Insight = Pick<InsightsQuery['insights'][number], 'segments' | 'entities'>;
 

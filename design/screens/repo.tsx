@@ -25,7 +25,8 @@ import {
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
 import type { DailyUpdatesViewer } from '@/types/daily-updates.types';
-import { DailyUpdateReason, type RepoPackagesFieldsFragment } from '@/types/generated/graphql';
+import { DailyUpdateReason } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment } from '@/types/generated/operations';
 
 const badges = withBadgeFacts(repoBig);
 const youngBadges = withBadgeFacts(youngRepoFacts);

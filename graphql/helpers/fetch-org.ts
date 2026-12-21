@@ -2,7 +2,7 @@ import { cacheTag } from 'next/cache';
 
 import { orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { PageOrgDocument } from '@/types/generated/graphql';
+import { PageOrgDocument } from '@/types/generated/operations';
 
 export const fetchOrg = async (login: string) => {
   'use cache';

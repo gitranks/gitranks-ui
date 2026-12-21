@@ -9,7 +9,8 @@ import { JsonLd } from '@/components/json-ld/json-ld';
 import { LanguageRankCard } from '@/components/rank-card/language-rank-card';
 import { ProfileCardsGrid } from '@/components/shared/profile-card';
 import type { ShareCard } from '@/lib/profile-share/share-card';
-import type { PageProfileLanguagesQuery, UserLanguage } from '@/types/generated/graphql';
+import type { UserLanguage } from '@/types/generated/graphql';
+import type { PageProfileLanguagesQuery } from '@/types/generated/operations';
 
 type OverviewPageProps = {
   user: PageProfileLanguagesQuery['user'];

@@ -18,7 +18,7 @@ import type {
   PackageDownloadsFieldsFragment,
   PackagePageFieldsFragment,
   PackageRanksFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { PACKAGE_METHODOLOGY_PATH, packagePath, packageRankingPath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';
 

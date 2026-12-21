@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
 import { avatarSrc } from '@/components/pulse/pulse.utils';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 
 export type OrgPulseSharedOrgRow = NonNullable<
   NonNullable<PageOrgQuery['organization']>['pulse']

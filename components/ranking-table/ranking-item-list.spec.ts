@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildPackageRankingItemList, buildRepoRankingItemList } from './ranking-item-list';
 import { downloadsRanking } from '@/app/packages/__fixtures__/package-rankings';
-import type { RepoRankingsQuery } from '@/types/generated/graphql';
+import type { RepoRankingsQuery } from '@/types/generated/operations';
 
 type Rows = RepoRankingsQuery['repoRankings'];
 

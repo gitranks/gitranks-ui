@@ -10,7 +10,7 @@ import {
   type PackageDependentsFieldsFragment,
   PackagePageDocument,
   type PackagePageFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 /** The API's error code for package data it could not read just now (never an answer that there is none). */
 const PACKAGES_UNAVAILABLE_CODE = 'PACKAGES_UNAVAILABLE';

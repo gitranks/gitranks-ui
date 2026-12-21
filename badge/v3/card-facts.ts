@@ -1,7 +1,7 @@
 import type { EntityFacts, OrgFacts, PulseFacts, RepoFacts, UserFacts, UserRanks, UserTierLists } from './facts';
 import { promotedBadges } from './promotion';
 import { badgeTiles } from './tiles';
-import type { BadgeOrgCardQuery, BadgeRepoCardQuery, BadgeUserCardQuery } from '@/types/generated/graphql';
+import type { BadgeOrgCardQuery, BadgeRepoCardQuery, BadgeUserCardQuery } from '@/types/generated/operations';
 
 /**
  * A page's Badges card reads a narrow document per entity: only the facts its promoted badges (spec §3.9) and their alt

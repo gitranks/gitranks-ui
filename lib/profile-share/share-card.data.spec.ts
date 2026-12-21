@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ProfileShareCardDocument } from '@/types/generated/graphql';
+import { ProfileShareCardDocument } from '@/types/generated/operations';
 
 const { graphqlDirect, cacheLife, cacheTag } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),

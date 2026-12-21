@@ -15,7 +15,7 @@ import { packageBig } from '@/badge/v3/fixtures';
 import { packageDealOf } from '@/components/refresh-dialogs/refresh-messages';
 import { outcomeView } from '@/lib/follow/follow-copy';
 import type { RegistryId } from '@/lib/packages/registries';
-import type { PackagePageFieldsFragment } from '@/types/generated/graphql';
+import type { PackagePageFieldsFragment } from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 
 /** A read package's badge data, from its page's: what its Badges card shows tells the page's own story. */

@@ -3,7 +3,7 @@ import type {
   RepoPackagesFieldsFragment,
   RepoUsedByFieldsFragment,
   RepoUsedByItemFieldsFragment,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 /** A package `nebula/ui` publishes, with its downloads in November 2026. */
 const pkg = (name: string, dependents: number, downloads: number): RepoPackageFieldsFragment => ({

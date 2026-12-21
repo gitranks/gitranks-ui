@@ -7,7 +7,7 @@ import { cacheLife } from 'next/cache';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listProfileImageUrls } from '@/lib/sitemap/badge-images';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
-import { ProfilesForSitemapDocument } from '@/types/generated/graphql';
+import { ProfilesForSitemapDocument } from '@/types/generated/operations';
 
 /**
  * Unchunked on purpose: `profilesForSitemap` returns at most 1000 logins per

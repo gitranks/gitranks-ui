@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { repoRow as row } from './__fixtures__/landing';
 import { ReposSection, risingRepos } from './repos-section';
-import type { RepoRankingsQuery } from '@/types/generated/graphql';
+import type { RepoRankingsQuery } from '@/types/generated/operations';
 
 type Row = RepoRankingsQuery['repoRankings'][number];
 

@@ -1,15 +1,13 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
 import {
-  type OrgActivityGroupBy,
-  type OrgPulseContributorSort,
-  type OrgPulsePeriod,
   RepoPulseContributorsDocument,
   RepoPulseFactsDocument,
   type RepoPulseFactsQuery,
   RepoPulseSeriesDocument,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 import { PULSE_MAX_ROWS } from '@/utils/repo-pulse';
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 
 import type { FollowDialogBodyProps, FollowDialogProps, FollowLoaded } from './follow-dialog.types';

@@ -472,7 +472,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
       ],
       "session": "proof",
       "slot": 0,
-      "title": "Prove the fix on your machine",
+      "title": "Run the proof prompt in your agent",
       "tone": "amber",
     },
   ],
@@ -527,7 +527,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
               "session": null,
             },
             "round": 2,
-            "stage": "not-connected",
+            "stage": "connected",
             "waits": true,
           },
           "kindLine": "Proof needed",
@@ -535,7 +535,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
             "proof",
           ],
           "session": "proof",
-          "title": "Prove the fix on your machine",
+          "title": "Run the proof prompt in your agent",
           "tone": "amber",
         },
         "slot": 0,
@@ -559,7 +559,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
       ],
       "session": "proof",
       "slot": 0,
-      "title": "Prove the fix on your machine",
+      "title": "Run the proof prompt in your agent",
       "tone": "amber",
     },
   ],
@@ -579,7 +579,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
       ],
       "session": "proof",
       "slot": 0,
-      "title": "Prove the fix on your machine",
+      "title": "Run the proof prompt in your agent",
       "tone": "amber",
     },
   ],
@@ -608,7 +608,7 @@ exports[`the cards of an open pull request > holds the proof: connected 1`] = `
         "session": null,
       },
       "round": 2,
-      "stage": "not-connected",
+      "stage": "connected",
       "waits": true,
     },
   ],
@@ -1570,6 +1570,199 @@ exports[`the cards of an open pull request > holds the proof: review 1`] = `
 }
 `;
 
+exports[`the cards of an open pull request > holds the proof: unreadable 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "The proof can't be shown",
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": {
+                "agent": {
+                  "model": null,
+                  "name": "CLAUDE_CODE",
+                },
+                "checkError": null,
+                "endedReason": null,
+                "id": "PF_1",
+                "leaseUntil": "2026-10-28T13:54:00.000Z",
+                "post": null,
+                "result": null,
+                "round": 1,
+                "sendBack": null,
+                "startedAt": "2026-10-28T11:54:00.000Z",
+                "state": "REVIEW",
+                "stateAt": "2026-10-28T11:54:00.000Z",
+              },
+            },
+            "round": 2,
+            "stage": "unreadable",
+            "waits": true,
+          },
+          "kindLine": "Check the proof",
+          "kinds": [
+            "proof-review",
+          ],
+          "session": "proof",
+          "title": "The proof can't be shown",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "The proof can't be shown",
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "The proof can't be shown",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": {
+          "agent": {
+            "model": null,
+            "name": "CLAUDE_CODE",
+          },
+          "checkError": null,
+          "endedReason": null,
+          "id": "PF_1",
+          "leaseUntil": "2026-10-28T13:54:00.000Z",
+          "post": null,
+          "result": null,
+          "round": 1,
+          "sendBack": null,
+          "startedAt": "2026-10-28T11:54:00.000Z",
+          "state": "REVIEW",
+          "stateAt": "2026-10-28T11:54:00.000Z",
+        },
+      },
+      "round": 2,
+      "stage": "unreadable",
+      "waits": true,
+    },
+  ],
+}
+`;
+
 exports[`the cards of an open pull request > holds the proof: working 1`] = `
 {
   "blocked": [],
@@ -1669,6 +1862,21 @@ exports[`the cards of an open pull request > lays out a comment in the conversat
       "tone": "amber",
     },
   ],
+  "ownAgentOnGithub": [
+    {
+      "actions": [],
+      "card": "conversation",
+      "chip": "Next step",
+      "kindLine": "Conversation comment",
+      "kinds": [
+        "conversation",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Read the new comment on the pull request",
+      "tone": "amber",
+    },
+  ],
 }
 `;
 
@@ -1731,6 +1939,21 @@ exports[`the cards of an open pull request > lays out checks only the user can c
     "replySlot": -0.5,
   },
   "ownAgent": [
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+  "ownAgentOnGithub": [
     {
       "actions": [],
       "card": "check-yours",
@@ -1846,6 +2069,22 @@ exports[`the cards of an open pull request > lays out review comments and change
       "tone": "violet",
     },
   ],
+  "ownAgentOnGithub": [
+    {
+      "actions": [],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Changes requested",
+      "kinds": [
+        "changes",
+        "check",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Make the requested changes on GitHub",
+      "tone": "amber",
+    },
+  ],
 }
 `;
 
@@ -1907,6 +2146,21 @@ exports[`the cards of an open pull request > lays out silence in full 1`] = `
     "replySlot": -0.5,
   },
   "ownAgent": [
+    {
+      "actions": [],
+      "card": "silent",
+      "chip": "Next step",
+      "kindLine": "No answer in 30 days",
+      "kinds": [
+        "silent",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "No answer in 30 days",
+      "tone": "amber",
+    },
+  ],
+  "ownAgentOnGithub": [
     {
       "actions": [],
       "card": "silent",
@@ -2002,6 +2256,21 @@ exports[`the cards of an open pull request > lays out the agreement in full 1`] 
       "tone": "amber",
     },
   ],
+  "ownAgentOnGithub": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "Agreement to sign",
+      "kinds": [
+        "agreement",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the DCO with a comment",
+      "tone": "amber",
+    },
+  ],
 }
 `;
 
@@ -2063,6 +2332,21 @@ exports[`the cards of an open pull request > lays out the repo out in full 1`] =
     "replySlot": -0.5,
   },
   "ownAgent": [
+    {
+      "actions": [],
+      "card": "repo-out",
+      "chip": "Next step",
+      "kindLine": "Repo out of Contribute",
+      "kinds": [
+        "repo-out",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "The repo left Contribute",
+      "tone": "amber",
+    },
+  ],
+  "ownAgentOnGithub": [
     {
       "actions": [],
       "card": "repo-out",
@@ -2144,6 +2428,23 @@ exports[`the cards of an open pull request > lays out the sign-off in full 1`] =
     "replySlot": -0.5,
   },
   "ownAgent": [
+    {
+      "actions": [
+        "sign_off",
+      ],
+      "card": "dco",
+      "chip": "Next step",
+      "kindLine": "Sign-off missing",
+      "kinds": [
+        "dco",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign off the commits",
+      "tone": "amber",
+    },
+  ],
+  "ownAgentOnGithub": [
     {
       "actions": [
         "sign_off",
@@ -2254,10 +2555,26 @@ exports[`the cards of an open pull request > lays out what a bot and a run left 
       "tone": "amber",
     },
   ],
+  "ownAgentOnGithub": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+        "run-found",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
 }
 `;
 
-exports[`the cards of an open pull request > lists the rules on one card, a fix that failed first 1`] = `
+exports[`the cards of an open pull request > lists the rules on one card, a fix that failed in its rule’s place 1`] = `
 {
   "BODY failed": {
     "cards": [
@@ -2906,7 +3223,7 @@ exports[`the cards of an open pull request > lists the rules on one card, a fix 
     ],
     "replySlot": -0.5,
   },
-  "claAfterTitle": [
+  "claBeforeTitle": [
     {
       "actions": [],
       "card": "agreement",

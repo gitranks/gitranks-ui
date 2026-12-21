@@ -103,6 +103,31 @@ exports[`the rows of an open pull request > asks for the agreement by a comment,
       "tone": "amber",
     },
   ],
+  "pageNoLink": [
+    {
+      "action": {
+        "aria": "Sign the CLA for PR #1419 (opens in a new tab)",
+        "external": "https://cla.example/kelp",
+        "label": "Sign the CLA ↗",
+      },
+      "at": 1793181600000,
+      "kind": "cla",
+      "move": "The repo merges code only from people who signed its CLA (its check: license/cla), and only you can sign it. Sign it on its page; this clears once the check passes.",
+      "pill": "CLA to sign",
+      "secondary": {
+        "handled": {
+          "all": true,
+          "kinds": [
+            "CLA",
+          ],
+          "prId": "PR_8",
+          "prNumber": 1419,
+        },
+        "label": "I signed it",
+      },
+      "tone": "amber",
+    },
+  ],
   "pullRequest": [
     {
       "action": {

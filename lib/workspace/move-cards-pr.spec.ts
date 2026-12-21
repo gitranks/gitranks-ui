@@ -16,6 +16,8 @@ import {
   nextForRun,
   nextForSilent,
   nextForYou,
+  proofAsk,
+  proofSession,
   signal,
 } from '@/lib/contribute/__fixtures__/needs-you';
 
@@ -91,6 +93,7 @@ describe('the cards of an open pull request', () => {
       ours: cardsOf(first),
       github: heads(first, github),
       ownAgent: heads(first, ownAgent),
+      ownAgentOnGithub: heads(first, { ...github, ...ownAgent }),
       blocked: heads(first, everythingBlocked),
     }).toMatchSnapshot();
   });
@@ -140,13 +143,13 @@ describe('the cards of an open pull request', () => {
     }).toMatchSnapshot();
   });
 
-  it('lists the rules on one card, a fix that failed first', () => {
+  it('lists the rules on one card, a fix that failed in its rule’s place', () => {
     const issues = [issue('TITLE'), issue('TEMPLATE'), issue('CHANGELOG'), issue('CLA')];
     const broken = { ...quiet, prIssues: issues };
     expect({
       ...Object.fromEntries(issues.map((one) => [one.kind, cardsOf({ ...quiet, prIssues: [one] })])),
       signalAlone: cardsOf(waiting([signal('TITLE')])),
-      claAfterTitle: heads(waiting([signal('CLA')], { prIssues: issues })),
+      claBeforeTitle: heads(waiting([signal('CLA')], { prIssues: issues })),
       claBesideSignal: heads(waiting([signal('CLA'), signal('SILENT')], { prIssues: [issue('CLA')] })),
       all: cardsOf(broken),
       sending: cardsOf({ ...broken, prFix: fix('TITLE', 'SENDING') }).cards[0].move.data,
@@ -162,20 +165,27 @@ describe('the cards of an open pull request', () => {
     }).toMatchSnapshot();
   });
 
-  it.each(Object.entries(nextForProof))('holds the proof: %s', (stage, first: ContributeAttemptDetail) => {
-    const connected = { ...views.active, mcpTokens: stage === 'notConnected' ? [] : [mcpToken()] };
-    const of = (patch: Partial<ContributeAttemptDetail>, input: Partial<Input> = {}) =>
-      heads({ ...first, ...patch }, { view: connected, ...input });
-    const later = signal('BOT_BLOCKED', { at: '2026-10-28T11:59:00.000Z', detail: 'clawsweeper: Rename the flag' });
-    expect({
-      full: cardsOf(first, { view: connected }),
-      handled: of({ needsYou: null }),
-      later: of({ needsYou: { since: later.at, signals: [later] } }),
-      byHand: of({ openedBy: 'HAND' }),
-      blocked: of({}, everythingBlocked),
-      ownAgent: cardsOf(first, { view: connected, ...ownAgent }).cards.map(({ move }) => move.data),
-    }).toMatchSnapshot();
-  });
+  const session = proofSession({ state: 'REVIEW', result: null });
+  const unreadable = { ...nextForProof.review, proof: { ask: proofAsk(), session } };
+  it.each(Object.entries({ ...nextForProof, unreadable }) as [string, ContributeAttemptDetail][])(
+    'holds the proof: %s',
+    (stage, first) => {
+      const lastUsedAt = stage === 'notConnected' ? null : '2026-10-28T11:05:00.000Z';
+      const ownAgent = { paths: { hosted: true, mcp: true }, tokens: [mcpToken({ lastUsedAt })] };
+      const connected = { ...views.active, ownAgent };
+      const of = (patch: Partial<ContributeAttemptDetail>, input: Partial<Input> = {}) =>
+        heads({ ...first, ...patch }, { view: connected, ...input });
+      const later = signal('BOT_BLOCKED', { at: '2026-10-28T11:59:00.000Z', detail: 'clawsweeper: Rename the flag' });
+      expect({
+        full: cardsOf(first, { view: connected }),
+        handled: of({ needsYou: null }),
+        later: of({ needsYou: { since: later.at, signals: [later] } }),
+        byHand: of({ openedBy: 'HAND' }),
+        blocked: of({}, everythingBlocked),
+        ownAgent: cardsOf(first, { view: connected, ownAgent: true }).cards.map(({ move }) => move.data),
+      }).toMatchSnapshot();
+    },
+  );
 
   it('drops a proof’s card only for its own action', () => {
     const dropped = (action: ActionId) =>

@@ -92,6 +92,24 @@ describe('the rows of an open pull request', () => {
     }).toMatchSnapshot();
   });
 
+  it('dates the replies by the first one drafted, and by the first one that failed to post', () => {
+    const at = (hour: string) => `2026-10-28T${hour}:00:00.000Z`;
+    const drafts = ['11', '09', '10'].map((hour) => replyWaiting({ draftId: hour, createdAt: at(hour) }));
+    expect(rows({}, { drafts })[0].at).toBe(Date.parse(at('09')));
+    const lastError = { reason: 'thread_gone', note: 'Refused.', at: at('11') };
+    const failed = ['11', '09', '10'].map((hour) =>
+      replyWaiting({ draftId: hour, state: 'FAILED', lastError, updatedAt: at(hour) }),
+    );
+    expect(rows({}, { drafts: failed })[0]).toMatchObject({ kind: 'reply-failed', at: Date.parse(at('09')) });
+  });
+
+  it('reads the first of two signals of a kind', () => {
+    const two = needs(signal('CHECK_FAILED', { detail: 'lint' }), signal('CHECK_FAILED', { detail: 'test' }));
+    expect(rows({ needsYou: two }).map(({ move }) => move)).toEqual([
+      'lint fails on your pull request. Start run 2 to fix it.',
+    ]);
+  });
+
   it('tells replies that did not post', () => {
     const draft = replyWaiting({
       state: 'FAILED',
@@ -117,6 +135,7 @@ describe('the rows of an open pull request', () => {
       commentNoLink: rowsOf('CLA', null, { conventions: { cla: signed }, ...noLink }),
       page: rowsOf('CLA', null, { conventions: { cla } }),
       pullRequest: rowsOf('CLA', 'cla-bot'),
+      pageNoLink: rowsOf('CLA', null, { conventions: { cla }, ...noLink }),
       nowhere: rowsOf('CLA', null, noLink),
       unsafe: rowsOf('CLA', null, { conventions: { cla: { ...cla, signUrl: 'http://cla.example' } }, ...noLink }),
     }).toMatchSnapshot();

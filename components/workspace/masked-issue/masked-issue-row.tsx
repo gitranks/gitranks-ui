@@ -22,7 +22,8 @@ import {
   starsTextOf,
   TAKEN_NOTE,
 } from '@/lib/workspace/masked-issue';
-import type { FullIssue, IssueLooksToday, IssueOutReason, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { FullIssue, IssueLooksToday, MaskedIssue } from '@/lib/workspace/masked-issue.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**
  * Where a masked row stands:

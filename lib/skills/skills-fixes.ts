@@ -5,7 +5,8 @@ import { dayWordsOf, type LinePart } from './skills-figures';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { learnFixPath } from '@/lib/learn/learn-links';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
-import type { LearnFixMade, LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
+import type { LearnIssueLesson } from '@/lib/workspace/pull-request-page.types';
+import type { LearnFixMade } from '@/types/generated/graphql';
 
 /*
  * "Fixes in real projects": where a fix's links lead, the words of its state and its lesson, and the line under the

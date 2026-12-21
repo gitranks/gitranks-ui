@@ -1,9 +1,5 @@
-import type {
-  ContributeActivity,
-  ContributeActivityItem,
-  ContributeActivityRepoStage,
-  ContributeActivityTab,
-} from './contribute.types';
+import type { ContributeActivity, ContributeActivityItem } from './contribute.types';
+import type { ContributeActivityRepoStage, ContributeActivityTab } from '@/types/generated/graphql';
 
 /**
  * The activity tabs a path shows: the Contribute tab, which holds the issues too, and Settings; none for a page with no

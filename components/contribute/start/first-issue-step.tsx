@@ -28,9 +28,10 @@ import {
   startingLanguagesOf,
 } from '@/lib/contribute/start-flow';
 import type { StartWays } from '@/lib/contribute/start-ways';
-import type { ContributeLanguage, ContributePreferences } from '@/lib/workspace/contribute.types';
+import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { readFeedComputedAt } from '@/lib/workspace/key-settings.actions';
 import { markContributeOnboarded } from '@/lib/workspace/onboarding.actions';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The one line under the head when the sign could not be set twice in a row. */
 export const MARK_FAILED_LINE = 'We could not finish setting up. Try again in a moment.';

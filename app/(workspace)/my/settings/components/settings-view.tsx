@@ -37,12 +37,7 @@ import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import { audienceOf } from '@/lib/workspace/audience';
-import type {
-  ContributeEmailSettings,
-  ContributeNeedsYouEmail,
-  ContributeSet,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeEmailSettings, ContributeSet, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { emailHintOf } from '@/lib/workspace/email-settings';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
@@ -61,6 +56,7 @@ import {
   prSizeSummaryOf,
 } from '@/lib/workspace/settings-summary';
 import { loadContributeSetupState } from '@/lib/workspace/setup.data';
+import type { ContributeNeedsYouEmail } from '@/types/generated/graphql';
 
 /** Reads the user for a Settings page: a 404 to someone Contribute is not open to, Contribute's home before signing up. */
 export async function loadSettingsView(): Promise<ContributeView> {

@@ -1,4 +1,4 @@
-import type { ContributeAttemptState } from './contribute.types';
+import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 /** A hosted start of one issue the person chose (`startContributeIssue`), as the API answers it. */
 

@@ -2,17 +2,19 @@ import type { Route } from 'next';
 
 import type {
   ContributeAgent,
-  ContributeAgentName,
   ContributeAttempt,
   ContributeAttemptCheckName,
+  ContributeCheckLimitView,
+} from './contribute.types';
+import { movedAnchorOf, SETTINGS_PATHS } from './paths';
+import type {
+  ContributeAgentName,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptRunner,
   ContributeAttemptState,
-  ContributeCheckLimitView,
   ContributeRiskLevel,
-} from './contribute.types';
-import { movedAnchorOf, SETTINGS_PATHS } from './paths';
+} from '@/types/generated/graphql';
 
 export type Tone = 'neutral' | 'green' | 'violet' | 'amber' | 'red';
 

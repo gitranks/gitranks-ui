@@ -7,6 +7,7 @@ query MaintainerRepos($token: String!) {
     repos {
       repoId
       nameWithOwner
+      # What a GitHub token may do in a repository; the maintainers page lists only `ADMIN` and `MAINTAIN`.
       permission
       stars
       isArchived
@@ -31,6 +32,7 @@ query MaintainerRepos($token: String!) {
 fragment ContributeMaintainerConfigFields on ContributeMaintainerConfigValue {
   key
   value
+  # Who set a key's value: the repo's `.github/gitranks.yml` (which wins), or a maintainer on the page.
   source
   setBy
   ignoredRaw
@@ -109,6 +111,7 @@ fragment ContributeOptOutResultFields on ContributeOptOutResult {
   nameWithOwner
   optedOut
   optedOutAt
+  # Why a repository asked to be opted out or back in was left as it was.
   reason
 }
 
@@ -165,6 +168,7 @@ query ContributePrCard($from: ID, $pr: String, $token: String) {
     }
     viewer {
       login
+      # The writer's role in the PR's repo, as GitHub answered for their account.
       role
       roleConfirmed
       restrictedOrg
@@ -181,6 +185,7 @@ fragment ContributePrFeedbackResultFields on ContributePrFeedbackResult {
   added
   role
   actions {
+    # What a maintainer's report may do at once, each undoable.
     kind
     appliedAt
     undoneAt

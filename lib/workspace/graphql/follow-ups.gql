@@ -7,6 +7,15 @@ query ContributeAttemptsFollowUps($state: ContributeAttemptState, $first: Int) {
     needsYou {
       since
       signals {
+        # What the last read of an open pull request found: changes requested, a new comment, a check newly failing, a
+        # CLA to sign, a review bot's comment blocking the merge, a DCO sign-off missing on our commits. And a
+        # follow-up run that ended with nothing pushed (`RUN_ENDED`). Each leaves once its cause is gone, or once the
+        # user marks it handled (`RUN_ENDED`: by those alone, or by the next run's start). GitRanks' own: no word from
+        # anyone for 30 days, so it closes the pull request on the day `detail` names unless the user marks it handled
+        # (`SILENT`); the repo left Contribute, why in `detail` (`REPO_OUT`). The user's own to act on, with no run
+        # for them: failing checks only they can clear, as a run judged them (`CHECK_YOURS`), and a new comment in the
+        # pull request's conversation (`CONVERSATION`; `COMMENT` is a review thread on the code). The API may answer a
+        # kind this UI does not know yet.
         kind
         at
         detail
@@ -59,6 +68,8 @@ fragment ContributeReplyDraftFields on ContributeReplyDraft {
   }
   canPostAsComment
   asComment
+  # Why a reply was dismissed: by the user (posted by hand, not needed), its thread was resolved on GitHub, or the run
+  # found its thread asks nothing (`NO_REPLY`: listed on the run, never to approve).
   dismissedReason
   dismissedAt
   createdAt
@@ -113,10 +124,12 @@ fragment ContributeReplyBatchFields on ContributeReplyBatch {
     note
     at
   }
+  # What a failed one comment's Try again does: send the same comment again, or build one of the replies still failed.
   retry
 }
 
 fragment ContributeReplyPlanFields on ContributeReplyDraft {
+  # How a reply goes or went: in its review thread, as its own comment, or in one comment with its run's others.
   postAs
   batchId
   waitsForProbe
@@ -207,6 +220,7 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     checkStatus {
+      # Our checks in one word: a failing test, tests that could not run, or a rail that blocks the push.
       status
       note
     }
@@ -241,6 +255,8 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
     }
     replyDrafts {
       draftId
+      # What a follow-up did about a review thread. `NO_REPLY`: its last word asks nothing of the user, so no reply
+      # was drafted; its reason says why.
       outcome
       reason
       bot

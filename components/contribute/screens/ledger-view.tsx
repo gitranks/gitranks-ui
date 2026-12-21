@@ -9,13 +9,13 @@ import type {
   ContributeLedgerPreview,
   ContributeLedgerRepo,
   ContributeLedgerSaidNo,
-  ContributeLedgerState,
   ContributeLedgerTotals,
   ContributeLedgerWeek,
 } from '@/lib/contribute/ledger.types';
 import { pluralToLocale } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import { dayLabel } from '@/lib/workspace/format';
+import type { ContributeLedgerState } from '@/types/generated/graphql';
 
 /**
  * The Contribute ledger (ledger design 2026-11-03 §4): every pull request Contribute users opened in other people's

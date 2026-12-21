@@ -1,5 +1,6 @@
-import type { ContributeSetRepo, ContributeSetSkipKind } from '@/lib/workspace/contribute.types';
+import type { ContributeSetRepo } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type { ContributeSetSkipKind } from '@/types/generated/graphql';
 
 /** How many kinds the line names; the rest are summed as "other". */
 const KINDS_SHOWN = 3;

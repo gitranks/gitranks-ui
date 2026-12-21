@@ -17,6 +17,9 @@ query ContributeAttemptProof($id: ID!) {
       }
       session {
         id
+        # A proof's states: waiting for an agent, held by one (`RUNNING`, `UPLOADING` its screenshots, `CHECKING`
+        # them), back for the user (`REVIEW`), being posted, posted, or ended (`FAILED` waits for a retry; `DISCARDED`
+        # is over).
         state
         agent {
           name
@@ -28,6 +31,8 @@ query ContributeAttemptProof($id: ID!) {
         stateAt
         checkError
         result {
+          # What the agent came back with: the proof, why it could not capture it, or that the fix itself does not
+          # work.
           outcome
           summary
           section {

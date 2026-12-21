@@ -1,6 +1,7 @@
 import type { Route } from 'next';
 
-import type { PullRequestBox, PullRequestPage, PullRequestStage } from './pull-request-page.types';
+import type { PullRequestPage } from './pull-request-page.types';
+import type { PullRequestBox, PullRequestStage } from '@/types/generated/graphql';
 
 /**
  * The words of a pull request's page, for Learn and Contribute: the strip and the lesson's lead here, and beside this

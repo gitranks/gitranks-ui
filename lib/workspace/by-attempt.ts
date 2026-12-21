@@ -1,8 +1,9 @@
 import type { Route } from 'next';
 
-import type { ContributeAttempt, ContributeAttemptMode } from './contribute.types';
+import type { ContributeAttempt } from './contribute.types';
 import { RESUME_PARAM } from './grant-resume';
 import { pullRequestApprovePath, pullRequestPath, pullRequestWalkthroughPath } from './paths';
+import type { ContributeAttemptMode } from '@/types/generated/graphql';
 
 /** What the address by attempt needs to know of the attempt it names: its issue, its kind and side, its first. */
 export type ByAttemptRead = Pick<ContributeAttempt, 'attemptId' | 'kind' | 'mode' | 'nameWithOwner' | 'number'> & {

@@ -24,10 +24,11 @@ import { type StartWaysRead, startWaysOf } from '@/lib/contribute/start-ways';
 import { issuePage } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { maskedIssue } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { ContributeIssuePage, ContributeLanguage, ContributeSetupState } from '@/lib/workspace/contribute.types';
+import type { ContributeIssuePage, ContributeSetupState } from '@/lib/workspace/contribute.types';
 import type { FlowConnected } from '@/lib/workspace/getting-in';
 import { issuePageHrefOf } from '@/lib/workspace/masked-issue';
 import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /**
  * The flow that starts Contribute, as its pages draw it: the site header (its Contribute marked by the path), no

@@ -1,9 +1,9 @@
 'use server';
 
 import { run } from './action-run';
-import { RetryContributeSetupDocument } from './contribute.documents';
 import type { ContributeSetupState } from './contribute.types';
 import type { ContributeActionResult } from './errors';
+import { RetryContributeSetupDocument } from './graphql/setup.generated';
 import { setupStateOf } from './setup-state';
 
 /**

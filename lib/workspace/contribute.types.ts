@@ -1,4 +1,3 @@
-import type { ContributeIssueSize } from './issue-size.types';
 import type { MaskedAnswer } from './masked-answer';
 import type { MaskedIssue } from './masked-issue.types';
 import type {
@@ -7,29 +6,77 @@ import type {
   ContributePrFix,
   ContributeRepoConventions,
 } from './pr-conventions';
+import type {
+  ContributeAccessLevel,
+  ContributeActivityKind,
+  ContributeActivityRepoStage,
+  ContributeActivityTab,
+  ContributeAgentName,
+  ContributeAgentRunPhase,
+  ContributeAttemptEndReason,
+  ContributeAttemptKind,
+  ContributeAttemptMode,
+  ContributeAttemptRunner,
+  ContributeAttemptState,
+  ContributeAttemptVerdict,
+  ContributeChangeArea,
+  ContributeCheckNoteKind,
+  ContributeCheckStatus,
+  ContributeChecksState,
+  ContributeCheckVerdictWhose,
+  ContributeClaudePlan,
+  ContributeConnectResult,
+  ContributeDcoMode,
+  ContributeEffort,
+  ContributeFairUseNoticeKind,
+  ContributeFairUseRule,
+  ContributeHelpedLike,
+  ContributeHostedLevel,
+  ContributeIssueKind,
+  ContributeIssueSize,
+  ContributeKeyState,
+  ContributeLanguage,
+  ContributeLiveProvider,
+  ContributeMaintainerConfigSource,
+  ContributeModel,
+  ContributeNeedsYouEmail,
+  ContributeOnboardedVia,
+  ContributeOnboardingStep,
+  ContributeOpenedBy,
+  ContributeOptOutRefusal,
+  ContributePace,
+  ContributePrAction,
+  ContributePrFeedbackKind,
+  ContributeProofOutcome,
+  ContributeProofPostStep,
+  ContributeProofState,
+  ContributePrRole,
+  ContributePrSignalKind,
+  ContributePrState,
+  ContributeReplyBatchRetry,
+  ContributeReplyBatchState,
+  ContributeReplyDismissReason,
+  ContributeReplyPostAs,
+  ContributeReplyState,
+  ContributeRepoPermission,
+  ContributeRepoRuleKind,
+  ContributeResolveState,
+  ContributeRetryKind,
+  ContributeReviewDecision,
+  ContributeRiskLevel,
+  ContributeSetFallback,
+  ContributeSetMode,
+  ContributeSetReason,
+  ContributeSetRepoStatus,
+  ContributeSetRepoViaKind,
+  ContributeSetSkipKind,
+  ContributeStackResolveState,
+  ContributeSubmitStep,
+  ContributeThreadOutcome,
+  ContributorStatus,
+} from '@/types/generated/graphql';
 
 /** GitRanks Contribute as the GitRanks GraphQL API answers it. */
-
-export type ContributeAttemptMode = 'FIX' | 'LEARN';
-export type ContributeLiveProvider = 'ANTHROPIC';
-export type ContributeKeyState = 'VALID' | 'INVALID' | 'EXHAUSTED' | 'LIMIT_REACHED';
-/** How the issues the hosted agent starts by itself are spread; whether it starts any is its level. */
-export type ContributePace = 'EVEN' | 'FAST';
-/**
- * How much the hosted agent does by itself: you start each issue (`MANUAL`), it also starts the next one by itself
- * (`NEXT`), and it also submits the pull requests of its own changes (`AUTOPILOT`).
- */
-export type ContributeHostedLevel = 'MANUAL' | 'NEXT' | 'AUTOPILOT';
-export type ContributeModel = 'CLAUDE_SONNET_5_5' | 'CLAUDE_OPUS_5_5' | 'CLAUDE_HAIKU_5_5';
-export type ContributeEffort = 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH' | 'MAX';
-export type ContributeDcoMode = 'ASK' | 'STANDING';
-export type ContributeLanguage = 'JS_TS' | 'PYTHON' | 'GO' | 'RUST' | 'JAVA' | 'PHP' | 'RUBY';
-export type ContributeIssueKind = 'BUG' | 'FEATURE' | 'DOCS' | 'TESTS' | 'REFACTOR' | 'PERFORMANCE';
-export type ContributorStatus = 'ONBOARDING' | 'ACTIVE' | 'PAUSED';
-export type ContributeClaudePlan = 'MAX_5X' | 'MAX_20X' | 'TEAM_STANDARD' | 'TEAM_PREMIUM' | 'CREDITS';
-export type ContributeOnboardingStep = 'KEY' | 'PREFERENCES' | 'DONE';
-/** The way that onboarded the user: a Claude key we run the agent on, or the first call of their own agent. */
-export type ContributeOnboardedVia = 'HOSTED' | 'MCP';
 
 /**
  * Where a signed-in account's GitRanks setup stands: `none` (nothing to set up: the profile is there), `setting-up`
@@ -38,27 +85,6 @@ export type ContributeOnboardedVia = 'HOSTED' | 'MCP';
  * GitHub account: neither Contribute nor Learn can work with it).
  */
 export type ContributeSetupState = 'none' | 'setting-up' | 'failed' | 'removed' | 'managed';
-export type ContributeConnectResult =
-  | 'CONNECTED'
-  | 'EXHAUSTED'
-  | 'LIMIT_REACHED'
-  | 'INVALID'
-  | 'MANAGED_AGENTS_UNAVAILABLE'
-  | 'RATE_LIMITED'
-  | 'UNAVAILABLE'
-  | 'REFUSED';
-export type ContributeComingSoonProvider =
-  | 'OPENAI'
-  | 'CHATGPT'
-  | 'COPILOT'
-  | 'COPILOT_AGENT'
-  | 'JULES'
-  | 'CURSOR'
-  | 'XAI'
-  | 'OPENROUTER'
-  | 'GEMINI'
-  | 'MISTRAL'
-  | 'DEEPSEEK';
 
 export type ContributeCredential = {
   provider: ContributeLiveProvider;
@@ -182,12 +208,6 @@ export type Contributor = {
   limits?: ContributeLimits;
 };
 
-/**
- * The account's access level: the settings as chosen (`STANDARD`), smaller limits for now (`REDUCED`), or nothing new
- * starts (`SUSPENDED`).
- */
-export type ContributeAccessLevel = 'STANDARD' | 'REDUCED' | 'SUSPENDED';
-
 /** Why the account is suspended: a fair-use rule blocked it. */
 export type ContributeAccessReason = 'FAIR_USE';
 
@@ -284,32 +304,6 @@ export type ContributeIssuePage = {
   total: number;
   computedAt: string | null;
 };
-
-/**
- * Contribute's fair-use rules: an issue taken on GitRanks and fixed by a pull request opened outside it
- * (`OUTSIDE_FIX`), and many issues taken with few pull requests through GitRanks (`CLAIM_RATIO`); the earlier rules,
- * pull requests opened outside GitRanks (`OUTSIDE_PR`) and issues viewed with none worked on (`VIEWING`), for the
- * messages they wrote.
- */
-export type ContributeFairUseRule = 'OUTSIDE_PR' | 'VIEWING' | 'OUTSIDE_FIX' | 'CLAIM_RATIO';
-
-/**
- * Which message a fair-use notice is: its rule and its step. The two rules of today: `INFO` an email, `WARNING` 5 full
- * issues a day, `BAN` access closed. The earlier ones: 1 a note, 2 the list cut, 3 the block.
- */
-export type ContributeFairUseNoticeKind =
-  | 'OUTSIDE_PR_1'
-  | 'OUTSIDE_PR_2'
-  | 'OUTSIDE_PR_3'
-  | 'VIEWING_1'
-  | 'VIEWING_2'
-  | 'VIEWING_3'
-  | 'OUTSIDE_FIX_INFO'
-  | 'OUTSIDE_FIX_WARNING'
-  | 'OUTSIDE_FIX_BAN'
-  | 'CLAIM_RATIO_INFO'
-  | 'CLAIM_RATIO_WARNING'
-  | 'CLAIM_RATIO_BAN';
 
 /** A pull request a fair-use notice names: `owner/name#number` and its page on GitHub. */
 export type ContributeFairUsePr = { name: string; url: string };
@@ -419,20 +413,8 @@ export type ContributeOAuthRequest = {
 /** A token just created: the token itself is shown this once. */
 export type ContributeMcpTokenCreated = { token: string; mcpToken: ContributeMcpToken };
 
-export type ContributeAttemptRunner = 'MANAGED_AGENTS' | 'MCP';
-export type ContributeAgentName =
-  | 'CLAUDE_CODE'
-  | 'CODEX'
-  | 'CURSOR'
-  | 'GEMINI_CLI'
-  | 'COPILOT'
-  | 'AIDER'
-  | 'CLINE'
-  | 'ANTIGRAVITY'
-  | 'OTHER';
 /** The agent as it reported itself; the model is shown as reported. */
 export type ContributeAgent = { name: ContributeAgentName; model: string | null };
-export type ContributeOpenedBy = 'SUBMIT' | 'HAND';
 
 /** What an attempt made by the user's own agent adds; read on its own, so an API without it leaves the rest. */
 export type ContributeOwnAgentFields = {
@@ -444,45 +426,6 @@ export type ContributeOwnAgentFields = {
   openedBy: ContributeOpenedBy | null;
 };
 
-export type ContributeAttemptKind = 'FIRST' | 'FOLLOW_UP';
-export type ContributeAttemptState =
-  | 'QUEUED'
-  | 'CLAIMING'
-  | 'RUNNING'
-  | 'CHECKS'
-  | 'REVIEW'
-  | 'PENDING_AUTOSUBMIT'
-  | 'SUBMITTING'
-  | 'PR_OPEN'
-  | 'FOLLOW_UP'
-  | 'MERGED'
-  | 'CLOSED'
-  | 'STOPPED'
-  | 'DISCARDED'
-  | 'DONE';
-export type ContributeAttemptEndReason =
-  | 'CLAIM_LOST'
-  | 'NO_GO'
-  | 'BUDGET'
-  | 'TIMEOUT'
-  | 'FAILED'
-  | 'CHECKS_FAILED'
-  | 'KEY_INVALID'
-  | 'EXHAUSTED'
-  | 'LIMIT_REACHED'
-  | 'CANCELLED'
-  | 'USER'
-  | 'REVIEW_EXPIRED'
-  | 'SUBMIT_FAILED'
-  | 'RELEASED'
-  | 'MCP_IDLE'
-  | 'MCP_EXPIRED';
-type ContributeSubmitStep = 'QUEUED' | 'WAITING_CAP' | 'FORK' | 'SYNC' | 'PUSH' | 'PULL_REQUEST' | 'BODY';
-type ContributePrState = 'OPEN' | 'MERGED' | 'CLOSED';
-type ContributeReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED' | 'REVIEW_REQUIRED';
-type ContributeChecksState = 'SUCCESS' | 'FAILURE' | 'ERROR' | 'PENDING' | 'EXPECTED';
-export type ContributeAttemptVerdict = 'DONE' | 'PARTIAL' | 'NO_GO';
-export type ContributeRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
 export type ContributeAttemptCheckName =
   | 'PATCH_PARSED'
   | 'NOT_EMPTY'
@@ -534,30 +477,6 @@ export type ContributeAttemptPullRequest = {
   checks: ContributeChecksState | null;
   syncedAt: string | null;
 };
-
-/**
- * What the last read of an open pull request found: changes requested, a new comment, a check newly failing, a CLA
- * to sign, a review bot's comment blocking the merge, a DCO sign-off missing on our commits. And a follow-up run that
- * ended with nothing pushed (`RUN_ENDED`). Each leaves once its cause is gone, or once the user marks it handled
- * (`RUN_ENDED`: by those alone, or by the next run's start). GitRanks' own: no word from anyone for 30 days, so it
- * closes the pull request on the day `detail` names unless the user marks it handled (`SILENT`); the repo left
- * Contribute, why in `detail` (`REPO_OUT`). The user's own to act on, with no run for them: failing checks only they
- * can clear, as a run judged them (`CHECK_YOURS`), and a new comment in the pull request's conversation
- * (`CONVERSATION`; `COMMENT` is a review thread on the code). The API may answer a kind this UI does not know yet.
- */
-export type ContributePrSignalKind =
-  | 'CHANGES_REQUESTED'
-  | 'COMMENT'
-  | 'CHECK_FAILED'
-  | 'CLA'
-  | 'TITLE'
-  | 'BOT_BLOCKED'
-  | 'RUN_ENDED'
-  | 'DCO'
-  | 'SILENT'
-  | 'REPO_OUT'
-  | 'CHECK_YOURS'
-  | 'CONVERSATION';
 
 /**
  * How a run that pushed nothing ended: the agent's no-go (or the user's own agent giving it back with what is theirs to
@@ -637,8 +556,6 @@ export type ContributeFollowUpRound = {
   at: string;
 };
 
-/** Our checks in one word: a failing test, tests that could not run, or a rail that blocks the push. */
-export type ContributeCheckStatus = 'PASSED' | 'FAILED' | 'NOT_RUN' | 'BLOCKED';
 export type ContributeCheckStatusView = { status: ContributeCheckStatus; note: string };
 
 /** A review thread waiting for an answer on the pull request. Its author and text are untrusted. */
@@ -658,13 +575,6 @@ export type ContributeFeedbackThread = {
   ignored: boolean;
 };
 export type ContributeReviewFeedback = { threads: ContributeFeedbackThread[]; readAt: string | null };
-
-/**
- * What a follow-up did about a review thread. `NO_REPLY`: its last word asks nothing of the user, so no reply was
- * drafted; its reason says why.
- */
-export type ContributeThreadOutcome = 'FIXED' | 'SKIPPED' | 'NEEDS_YOU' | 'NO_REPLY';
-export type ContributeResolveState = 'NONE' | 'RESOLVING' | 'RESOLVED' | 'FAILED';
 
 /** The fields of the follow-up flow (2026-10-31), asked on their own: an API without them leaves the rest. */
 export type ContributeFollowUpFlowFields = {
@@ -821,12 +731,6 @@ export type ContributeGoNoGo = {
   release?: string | null;
 };
 
-/**
- * What `retryAttempt` does with a stop, once: `BOOST`, a check that ran out, again on twice its budget; `OVERRIDE`, a
- * no-go that is a judgement, worked on anyway by a new run told the user overrode it.
- */
-type ContributeRetryKind = 'BOOST' | 'OVERRIDE';
-
 export type ContributeRetry = {
   kind: ContributeRetryKind;
   /** An override of a taken no-go: who may be working on it, at most 3 logins; [] when not known. */
@@ -905,12 +809,6 @@ export type ContributeAttemptDetail = ContributeAttempt & {
   ContributeConventionsFields;
 
 /**
- * Why a failing check of the open pull request's head calls nobody: a run's verdict on it (not from this pull request,
- * the user's to clear, needs the base branch), a commit someone else pushed, or checks still running.
- */
-export type ContributeCheckNoteKind = 'NOT_PR' | 'CONTRIBUTOR' | 'BASE' | 'SOMEONE_ELSE' | 'SETTLING';
-
-/**
  * A failing check no signal names, and why. `why` and `round`: a run's verdict, its reason in one sentence and the
  * run's number; `by`: the login of who pushed the commit it started failing on. Each null otherwise. `name` and `why`
  * are untrusted plain text.
@@ -922,9 +820,6 @@ type ContributeCheckNote = {
   by: string | null;
   round: number | null;
 };
-
-/** Whose a failing check is, as a follow-up run judged it. */
-export type ContributeCheckVerdictWhose = 'PR' | 'NOT_PR' | 'CONTRIBUTOR' | 'BASE';
 
 /** A run's verdict on one failing check of the pull request, with its reason in one sentence. Untrusted plain text. */
 type ContributeCheckVerdict = { name: string; whose: ContributeCheckVerdictWhose; why: string };
@@ -942,13 +837,6 @@ export type ContributeReplyTarget = {
   excerpt: string;
 };
 
-type ContributeReplyState = 'DRAFT' | 'POSTING' | 'POSTED' | 'FAILED' | 'DISMISSED';
-
-/**
- * Why a reply was dismissed: by the user (posted by hand, not needed), its thread was resolved on GitHub, or the run
- * found its thread asks nothing (`NO_REPLY`: listed on the run, never to approve).
- */
-export type ContributeReplyDismissReason = 'POSTED_BY_HAND' | 'NOT_NEEDED' | 'THREAD_RESOLVED' | 'NO_REPLY';
 /** The reasons the user gives when dismissing a reply: never the two the API alone gives. */
 export type ContributeReplyUserDismissReason = Exclude<ContributeReplyDismissReason, 'THREAD_RESOLVED' | 'NO_REPLY'>;
 
@@ -987,12 +875,6 @@ export type ContributeReplyDraft = {
 } & Partial<ContributeReplyDraftFlow> &
   Partial<ContributeReplyPlanFields>;
 
-/** How a reply goes or went: in its review thread, as its own comment, or in one comment with its run's others. */
-export type ContributeReplyPostAs = 'THREAD' | 'COMMENT' | 'ONE_COMMENT';
-
-/** What a failed one comment's Try again does: send the same comment again, or build one of the replies still failed. */
-export type ContributeReplyBatchRetry = 'RESEND' | 'REBUILD';
-
 /** Why the run's plan gave a reply approved with the push back to the user. `note` is the API's words. */
 export type ContributeReplyHeldBack = { reason: string; note: string; at: string };
 
@@ -1020,8 +902,6 @@ export type ContributeReplyPlanFields = {
 
 /** Why a reply went as a comment in place of its thread (a string the API may add to). */
 export type ContributeReplyCommentReason = 'org_restricted' | (string & {});
-
-export type ContributeReplyBatchState = 'POSTING' | 'POSTED' | 'FAILED';
 
 /** A run's replies posted as one comment on the pull request (one part of it, when split). */
 export type ContributeReplyBatch = {
@@ -1113,9 +993,6 @@ export type ContributeContributions = {
   totals: { open: number; merged: number; closed: number; costUsd: number };
 };
 
-/** What a GitHub token may do in a repository; the maintainers page lists only `ADMIN` and `MAINTAIN`. */
-export type ContributeRepoPermission = 'ADMIN' | 'MAINTAIN' | 'WRITE' | 'TRIAGE' | 'READ';
-
 /** A public repository the visitor administers or maintains, and whether it is out of Contribute. */
 export type ContributeMaintainerRepo = {
   /** The repository's GitHub node id: what an opt-out takes. */
@@ -1159,9 +1036,6 @@ export type ContributeMaintainerRepos = {
   truncated: boolean;
 };
 
-/** Why a repository asked to be opted out or back in was left as it was. */
-export type ContributeOptOutRefusal = 'NOT_MAINTAINER' | 'UNKNOWN_REPO';
-
 /** One repository asked to be opted out or back in, in the order asked. */
 export type ContributeOptOutResult = {
   repoId: string;
@@ -1173,45 +1047,8 @@ export type ContributeOptOutResult = {
   reason: ContributeOptOutRefusal | null;
 };
 
-/** Where the user's issues come from: every project we pick, the libraries their repos use, or their own list. */
-export type ContributeSetMode = 'ALL' | 'STACK' | 'REPOS';
 /** The modes with a list of their own. */
 export type ContributeSetListMode = Exclude<ContributeSetMode, 'ALL'>;
-/** The lists the user edits: the repos whose dependencies make their stack, or the repos they support. */
-export type ContributeSetList = 'SOURCES' | 'REPOS';
-/** When a list has nothing ready: wait for new issues, or work on all issues meanwhile. */
-export type ContributeSetFallback = 'SET_ONLY' | 'THEN_ALL';
-export type ContributeSetRepoStatus = 'CHECKING' | 'ACTIVE' | 'FAILED' | 'UNSUPPORTED';
-export type ContributeSetRepoViaKind = 'ME' | 'OWNER' | 'REPO';
-/** Why a repo did not pass the rules, in the order the page lists them. */
-export type ContributeSetReason =
-  | 'PRIVATE'
-  | 'DELETED'
-  | 'FORK'
-  | 'ARCHIVED'
-  | 'ISSUES_DISABLED'
-  | 'PUSHED'
-  | 'NO_PERSON_ACTIVITY'
-  | 'LICENSE'
-  | 'LANGUAGE'
-  | 'OUTSIDE_MERGES'
-  | 'OPTED_OUT'
-  | 'CLOSED_NO_AI'
-  | 'HOSTILE_CLOSE'
-  | 'AI_BAN'
-  | 'CONTRIBUTE_OFF'
-  | 'OUTSIDE_PRS_CLOSED'
-  | 'GATED_CONTRIBUTORS'
-  | 'NO_MANIFEST';
-export type ContributeStackResolveState = 'RESOLVING' | 'READY' | 'FAILED';
-export type ContributeFeedbackTopic = 'GATES' | 'MODES' | 'OTHER';
-
-/** Work the API is doing for the user that takes a while: worked out libraries, new repos read, a wait. */
-export type ContributeActivityKind = 'STACK_RESOLVE' | 'FIRST_READS' | 'FIRST_READS_WAITING' | 'READS_PAUSED';
-/** A Contribute tab an activity shows on. */
-export type ContributeActivityTab = 'OVERVIEW' | 'ISSUES' | 'SETTINGS';
-/** Where one repo is: its rules read first, queued, its issues read, then sorted, or waiting. */
-export type ContributeActivityRepoStage = 'CHECKING' | 'QUEUED' | 'READING' | 'SORTING' | 'READ' | 'WAITING' | 'PAUSED';
 
 export type ContributeActivityRepo = {
   repositoryId: string;
@@ -1233,22 +1070,6 @@ export type ContributeActivityItem = {
   expectedAt: string | null;
   repos: ContributeActivityRepo[];
 };
-
-/** The user's work in progress; no items when nothing runs. */
-/** Where an agent run is; READY, DONE and STOPPED are settled (shown for 10 minutes, then gone). */
-export type ContributeAgentRunPhase =
-  | 'QUEUED'
-  | 'CHECKING_ISSUE'
-  | 'WORKING'
-  /** A Learn run: the agent writes the lesson after its work. */
-  | 'WRITING_LESSON'
-  | 'ADDRESSING_REVIEW'
-  | 'RUNNING_CHECKS'
-  | 'WAITING_FOR_YOU'
-  | 'SUBMITTING'
-  | 'READY'
-  | 'DONE'
-  | 'STOPPED';
 
 /** One of the user's agent runs: live, or settled in the last 10 minutes. */
 export type ContributeAgentRun = {
@@ -1288,13 +1109,8 @@ export type ContributeAgentRun = {
   prUrl: string | null;
 };
 
+/** The user's work in progress; no items when nothing runs. */
 export type ContributeActivity = { items: ContributeActivityItem[]; runs: ContributeAgentRun[]; readAt: string };
-
-/**
- * What a change touched: an attempt, the issues computed for the user, an issue's availability, the list, settings, the
- * fair-use notices.
- */
-export type ContributeChangeArea = 'ATTEMPTS' | 'FEED' | 'ISSUES' | 'SET' | 'SETTINGS' | 'ACTIVITY' | 'FAIR_USE';
 
 /** What moved for the user since a version (`contributeChanges`). */
 export type ContributeChanges = {
@@ -1304,9 +1120,6 @@ export type ContributeChanges = {
   activity: boolean;
   changed: ContributeChangeArea[];
 };
-
-/** How many things wait on the user, and whether every list behind the count was read (`contributeNeedsYou`). */
-export type ContributeNeedsYouCount = { count: number; complete: boolean };
 
 /** Which sides the user uses; neither: connected and nothing else yet (both are assumed then). */
 export type ContributeSides = { contribute: boolean; learn: boolean };
@@ -1338,17 +1151,6 @@ export type ContributeSetRepo = {
   /** An active, read repo with no issue ready: why it shows none. Null or absent otherwise. */
   issues?: ContributeSetRepoIssues | null;
 };
-
-/** Why an open issue did not pass our checks. */
-export type ContributeSetSkipKind =
-  | 'FIXED'
-  | 'DUPLICATE'
-  | 'TAKEN'
-  | 'DECLINED'
-  | 'NO_GO_AHEAD'
-  | 'UNCLEAR'
-  | 'OLD'
-  | 'NOT_AGENT_WORK';
 
 /** A repo with no issue ready: its open issues, those still being sorted, the rest by kind (most first). */
 export type ContributeSetRepoIssues = {
@@ -1427,9 +1229,6 @@ export type ContributeSet = {
   limits: ContributeSetLimits;
 };
 
-/** When something needs the user: one email 30 minutes after it started waiting, one summary a day, or none. */
-export type ContributeNeedsYouEmail = 'AFTER_30_MINUTES' | 'ONCE_A_DAY' | 'OFF';
-
 /** The Email rows of Settings, Contribute's and Learn's alike. */
 export type ContributeEmailSettings = {
   /** The address the emails go to, masked ("o•••@example.com"); null when none is known, so none is sent. */
@@ -1475,24 +1274,7 @@ export type ContributeFeedbackContext = {
 
 // ─── Proof from the user's own agent ─────────────────────────────────────────────────────────────────────────────────
 
-/**
- * A proof's states: waiting for an agent, held by one (`RUNNING`, `UPLOADING` its screenshots, `CHECKING` them), back
- * for the user (`REVIEW`), being posted, posted, or ended (`FAILED` waits for a retry; `DISCARDED` is over).
- */
-export type ContributeProofState =
-  | 'WAITING'
-  | 'RUNNING'
-  | 'UPLOADING'
-  | 'CHECKING'
-  | 'REVIEW'
-  | 'POSTING'
-  | 'FAILED'
-  | 'POSTED'
-  | 'DISCARDED';
-/** What the agent came back with: the proof, why it could not capture it, or that the fix itself does not work. */
-export type ContributeProofOutcome = 'PROVED' | 'CANNOT_PROVE' | 'FIX_BROKEN';
 export type ContributeProofEndedReason = 'DISCARDED' | 'ASK_CLEARED' | 'PR_CLOSED' | 'SUPERSEDED' | 'FIX_BROKEN';
-export type ContributeProofPostStep = 'FILES' | 'BODY' | 'COMMENT';
 
 /**
  * What a review bot asks for: its open checklist item (`title`, `detail`), when this ask was first seen, the head it
@@ -1580,22 +1362,6 @@ export type ContributeProofBrief = {
 
 // ─── A repository's rules for AI contributions (the attempt, the issue cards, "Your repos") ─────────────────────────
 
-/** What a repository's rule is about. */
-export type ContributeRepoRuleKind =
-  | 'BAN'
-  | 'APPROVED_CONTRIBUTORS_ONLY'
-  | 'AUTOPILOT'
-  | 'NO_AUTONOMOUS'
-  | 'NO_BULK'
-  | 'NO_GFI'
-  | 'FIRST_TIMERS'
-  | 'COORDINATE_FIRST'
-  | 'ISSUE_GATE'
-  | 'HUMAN_WORDS'
-  | 'DISCLOSURE'
-  | 'CAPS'
-  | 'CONTRIBUTOR_BAR';
-
 /** Where a rule comes from: the repository's file on GitHub, or the GitRanks maintainers page. */
 export type ContributeRuleSource = { label: string; url: string };
 
@@ -1637,9 +1403,6 @@ export type ContributeRepoRules = {
 export type ContributeMaintainerRepoRule = ContributeRepoRule & { setBy: string | null };
 
 export type ContributeMaintainerRepoRules = { lines: ContributeMaintainerRepoRule[]; manualOnly: boolean };
-
-/** Who set a key's value: the repo's `.github/gitranks.yml` (which wins), or a maintainer on the page. */
-export type ContributeMaintainerConfigSource = 'FILE' | 'PAGE';
 
 /** One `.github/gitranks.yml` key as it stands for a repository the visitor maintains. */
 export type ContributeMaintainerConfigValue = {
@@ -1693,24 +1456,6 @@ export type ContributeMaintainerFacts = {
   badgeBoost: number | null;
   configKeys: ContributeConfigKey[];
 };
-
-export type ContributePrFeedbackKind = 'REPORT' | 'HELPED';
-export type ContributeReportReason =
-  | 'IGNORES_CONTRIBUTING'
-  | 'LOW_QUALITY'
-  | 'UNRESPONSIVE'
-  | 'SPAM_OR_DUPLICATE'
-  | 'OTHER';
-export type ContributeHelpedLike =
-  | 'SOLVED_WELL'
-  | 'FOLLOWED_RULES'
-  | 'SMALL_AND_CLEAR'
-  | 'GOOD_TESTS'
-  | 'ANSWERED_REVIEW';
-/** What a maintainer's report may do at once, each undoable. */
-export type ContributePrAction = 'STOP_PR' | 'BLOCK_CONTRIBUTOR' | 'REPO_OFF';
-/** The writer's role in the PR's repo, as GitHub answered for their account. */
-export type ContributePrRole = 'MAINTAINER' | 'COLLABORATOR' | 'USER';
 
 /** One of our PRs, as the PR on GitHub shows it. */
 export type ContributePrCard = {

@@ -2,8 +2,9 @@ import { Check, TriangleAlert } from 'lucide-react';
 
 import { Eyebrow } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
-import type { ContributeConnectKeyResult, ContributeConnectResult } from '@/lib/workspace/contribute.types';
+import type { ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { dayLabel, maskedKey, shortId } from '@/lib/workspace/format';
+import type { ContributeConnectResult } from '@/types/generated/graphql';
 
 /** The results that stored the key; every other one stored nothing. */
 export const STORED_RESULTS: ReadonlySet<ContributeConnectResult> = new Set([

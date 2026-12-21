@@ -1,6 +1,8 @@
 'use server';
 
 import { run } from '@/lib/workspace/action-run';
+import type { ContributeProofSession } from '@/lib/workspace/contribute.types';
+import type { ContributeActionResult } from '@/lib/workspace/errors';
 import {
   ApproveContributeProofDocument,
   DiscardContributeProofDocument,
@@ -8,9 +10,7 @@ import {
   RetryContributeProofDocument,
   SendBackContributeProofDocument,
   TakeBackContributeProofDocument,
-} from '@/lib/workspace/contribute.documents';
-import type { ContributeProofSession } from '@/lib/workspace/contribute.types';
-import type { ContributeActionResult } from '@/lib/workspace/errors';
+} from '@/lib/workspace/graphql/proof.generated';
 import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/proof';
 
 /** A proof as an action answers it: its id and state. */

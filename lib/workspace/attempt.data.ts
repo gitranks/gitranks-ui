@@ -50,7 +50,6 @@ import {
 import type {
   ContributeAttempt,
   ContributeAttemptDetail,
-  ContributeAttemptState,
   ContributePrNotes,
   ContributeReplyWaiting,
 } from './contribute.types';
@@ -60,6 +59,7 @@ import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
+import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 /** The longest address part (an issue, an attempt id) a log line keeps: it comes from the page's URL. */
 const ADDRESS_LENGTH = 120;

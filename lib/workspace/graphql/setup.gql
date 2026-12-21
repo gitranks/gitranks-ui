@@ -37,6 +37,7 @@ query ContributeOnboarding {
   contribute {
     contributor {
       onboardedAt
+      # The way that onboarded the user: a Claude key we run the agent on, or the first call of their own agent.
       onboardedVia
     }
   }

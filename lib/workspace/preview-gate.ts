@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 
-import { ContributeOpenDocument, ContributePreviewDocument } from './contribute.documents';
+import { ContributeOpenDocument, ContributePreviewDocument } from './graphql/setup.generated';
 import { setupStateOf } from './setup-state';
 import { sessionTokenOf } from '@/lib/auth/session-token';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

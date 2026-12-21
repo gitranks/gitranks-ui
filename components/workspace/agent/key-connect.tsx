@@ -26,10 +26,11 @@ import {
   renewalLabelOf,
   type StoredLimits,
 } from '@/lib/workspace/connect-limits';
-import type { ContributeClaudePlan, ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
+import type { ContributeConnectKeyResult } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { connectClaudeKey } from '@/lib/workspace/key-settings.actions';
 import { KEY_SAVED_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import type { ContributeClaudePlan } from '@/types/generated/graphql';
 
 const CONSOLE_URL = 'https://platform.claude.com/settings/workspaces';
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);

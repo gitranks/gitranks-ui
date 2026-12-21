@@ -13,11 +13,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { PrCard } from '@/components/workspace/pull-request/pr-card';
 import { sendPrReport } from '@/lib/contribute/maintainers.actions';
 import type {
-  ContributePrAction,
   ContributePrCard,
   ContributePrFeedbackResult,
   ContributePrViewer,
-  ContributeReportReason,
 } from '@/lib/workspace/contribute.types';
 import type { PrFeedbackErrorCode } from '@/lib/workspace/errors';
 import {
@@ -28,6 +26,7 @@ import {
   REPORT_REASONS,
   reportErrorsOf,
 } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction, ContributeReportReason } from '@/types/generated/graphql';
 
 export type PrReportInitial = { reasons?: ContributeReportReason[]; details?: string; actions?: ContributePrAction[] };
 

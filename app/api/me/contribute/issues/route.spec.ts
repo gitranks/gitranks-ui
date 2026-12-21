@@ -27,7 +27,15 @@ const signIn = (githubLogin: string, error?: string) => {
   current.session = { user: { githubLogin }, error, expires: '2099-01-01T00:00:00.000Z' };
 };
 
-const issue = (n: number) => ({ issueId: `I_${n}`, nameWithOwner: 'fern-lang/fern', number: n });
+const issue = (n: number) => ({
+  issueId: `I_${n}`,
+  repositoryId: 'R_1',
+  nameWithOwner: 'fern-lang/fern',
+  number: n,
+  url: `https://github.com/fern-lang/fern/issues/${n}`,
+  labels: ['bug'],
+  why: 'In a project you know',
+});
 
 describe('the profile block route', () => {
   beforeEach(() => {

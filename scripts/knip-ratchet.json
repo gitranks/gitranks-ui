@@ -308,8 +308,6 @@
   },
   "lib/workspace/contribution-moves.ts": {
     "exports": [
-      "addressTitleOf",
-      "ruleItemTitleOf",
       "runFlowOf",
       "runRoundOf"
     ],

@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 import { githubUrlOf } from '@/lib/workspace/attempt-format';
-import { CHECK_CLASS_WORDS, type CheckChip, checkChipsOf } from '@/lib/workspace/pull-request-page';
+import { CHECK_CLASS_WORDS, type CheckChip, checkChipsOf } from '@/lib/workspace/pull-request-checks';
 import type { PullRequestChecks } from '@/lib/workspace/pull-request-page.types';
 
 const CHIP_CLASSES: Record<CheckChip['key'], string> = {

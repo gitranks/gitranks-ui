@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 import { loadInterviewNext } from '@/lib/interviews/next.data';
 
 /**
@@ -11,6 +11,6 @@ import { loadInterviewNext } from '@/lib/interviews/next.data';
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { company, plan } = (await params) as { company: string; plan: string };
   const after = req.nextUrl.searchParams.get('after') ?? '';
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   return interviewsReadResponse('next', viewer ? await loadInterviewNext(viewer, company, plan, after) : null);
 });

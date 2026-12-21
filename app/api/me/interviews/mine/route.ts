@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 import { loadInterviewsMine } from '@/lib/interviews/mine.data';
 
 /**
@@ -9,6 +9,6 @@ import { loadInterviewsMine } from '@/lib/interviews/mine.data';
  * kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   return interviewsReadResponse('mine', viewer ? await loadInterviewsMine(viewer) : null);
 });

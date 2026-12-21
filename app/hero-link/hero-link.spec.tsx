@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cookieJar } from '@/lib/link-token/__fixtures__/cookie-jar';
 import { HERO_TOKEN, heroLinkOf } from '@/lib/link-token/__fixtures__/hero-links';
-import type { ApiHeroLink, ApiHeroLinkAnswer } from '@/lib/link-token/hero-links.documents';
+import type {
+  UnsungHeroLinkFieldsFragment,
+  UnsungHeroOptOutMutation,
+} from '@/lib/link-token/graphql/hero-links.generated';
 import { type HeroLinkState, heroStateOf } from '@/lib/link-token/hero-pages';
 import { LINK_PAGE_HEADERS } from '@/lib/link-token/link-token';
 
@@ -44,14 +47,16 @@ const sent = () =>
     return { operation: operation.operation, name: operation.name?.value, variables };
   });
 
-const linkState = (overrides: Partial<ApiHeroLink> = {}) =>
+type HeroAnswer = UnsungHeroOptOutMutation['unsungHeroOptOut'];
+
+const linkState = (overrides: Partial<UnsungHeroLinkFieldsFragment> = {}) =>
   heroStateOf(heroLinkOf(overrides)) as Extract<HeroLinkState, { kind: 'link' }>;
 const form = (change: string) => {
   const data = new FormData();
   data.set('change', change);
   return data;
 };
-const answers = (name: 'unsungHeroOptOut' | 'unsungHeroOptOutUndo', answer: ApiHeroLinkAnswer) =>
+const answers = (name: 'unsungHeroOptOut' | 'unsungHeroOptOutUndo', answer: HeroAnswer) =>
   graphqlDirect.mockResolvedValue({ [name]: answer });
 
 beforeEach(() => {
@@ -179,7 +184,7 @@ describe('Opt out and Undo, the opt-out page’s buttons', () => {
   });
 
   it('every other answer the press can get', async () => {
-    const cases: [ApiHeroLinkAnswer, HeroLinkState['kind'], string | undefined][] = [
+    const cases: [HeroAnswer, HeroLinkState['kind'], string | undefined][] = [
       [{ result: 'ALREADY_OPTED_OUT', link: optedOut }, 'link', 'already'],
       [{ result: 'NOT_POSSIBLE', link: heroLinkOf({ state: 'CANCELLED', canOptOut: false }) }, 'link', undefined],
       [{ result: 'UNDONE', link: heroLinkOf({ state: 'OPTED_OUT' }) }, 'link', 'undone'],
@@ -359,7 +364,7 @@ describe('the previews of a week', () => {
 
 describe('no maintainer address, anywhere', () => {
   it('is never asked for, and never passed on when an answer holds one', async () => {
-    const documents = await import('@/lib/link-token/hero-links.documents');
+    const documents = await import('@/lib/link-token/graphql/hero-links.generated');
     for (const document of [
       documents.UnsungHeroLinkDocument,
       documents.UnsungHeroOptOutDocument,

@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { learnTodayIn } from '@/lib/learn/my-progress';
 import { loadLearnMyProgress, loadLearnTimeZone } from '@/lib/learn/my-progress.data';
 
@@ -13,10 +12,9 @@ import { loadLearnMyProgress, loadLearnTimeZone } from '@/lib/learn/my-progress.
  * page asks to sign in rather than to try again. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
-  if (!viewer) return NextResponse.json({ progress: null, today: null, signedOut: true }, { headers });
+  const viewer = viewerOf(req);
+  if (!viewer) return noStoreJson({ progress: null, today: null, signedOut: true });
   const [progress, zone] = await Promise.all([loadLearnMyProgress(viewer), loadLearnTimeZone(viewer)]);
   const today = progress && zone ? learnTodayIn(new Date(), zone.timeZone) : null;
-  return NextResponse.json({ progress, today, signedOut: false }, { headers });
+  return noStoreJson({ progress, today, signedOut: false });
 });

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ContributeAttemptDetail, ContributeReplyWaiting, ContributeView } from './contribute.types';
-import { addressTitleOf, contributionMovesOf, type MovesInput } from './contribution-moves';
+import { contributionMovesOf, type MovesInput } from './contribution-moves';
+import { addressTitleOf } from './move-card-words';
 import { contributionOf } from './next-step';
 import { candidatesOf } from './pr-moves';
 import {

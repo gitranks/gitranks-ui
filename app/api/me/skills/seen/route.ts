@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson, signedOut } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { markSkillsSeen } from '@/lib/skills/skills.data';
 import { SKILLS_SEEN_COOKIE, skillsSeenCookieOptions } from '@/lib/skills/skills-seen';
 
@@ -10,11 +9,10 @@ import { SKILLS_SEEN_COOKIE, skillsSeenCookieOptions } from '@/lib/skills/skills
  * row and never makes one; this browser keeps it in a cookie for everyone, so someone with no row loses the mark too.
  */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const headers = { 'Cache-Control': 'private, no-store' };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
-  if (!viewer) return NextResponse.json({ message: 'Not authenticated' }, { status: 401, headers });
+  const viewer = viewerOf(req);
+  if (!viewer) return signedOut();
   const marked = await markSkillsSeen(viewer);
-  const response = NextResponse.json({ marked }, { headers });
+  const response = noStoreJson({ marked });
   response.cookies.set(SKILLS_SEEN_COOKIE, '1', skillsSeenCookieOptions(process.env.NODE_ENV === 'production'));
   return response;
 });

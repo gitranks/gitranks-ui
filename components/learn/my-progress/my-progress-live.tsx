@@ -3,6 +3,10 @@
 import { signIn } from 'next-auth/react';
 import { type Ref, useCallback, useEffect, useRef, useState } from 'react';
 
+import { DaysBoxView } from './days-box';
+import { HistoryFailed, HistoryList, type HistoryMore, HistoryPending } from './history';
+import { LessonsBoxView } from './lessons-box';
+import { CoursesLine, CoursesList } from './my-courses';
 import {
   FixesLine,
   FixesList,
@@ -13,22 +17,9 @@ import {
   WalkthroughsLine,
   WalkthroughsList,
 } from './my-progress-fixes';
-import {
-  CoursesLine,
-  CoursesList,
-  DaysBoxView,
-  HistoryFailed,
-  HistoryList,
-  type HistoryMore,
-  HistoryPending,
-  LessonsBoxView,
-  MY_PROGRESS_MAIN_CLASS,
-  ProgressEmpty,
-  ProgressFailed,
-  ProgressPending,
-  ProgressVisitor,
-  ViewHead,
-} from './my-progress-parts';
+import { MY_PROGRESS_MAIN_CLASS } from './progress-frame';
+import { ProgressEmpty, ProgressFailed, ProgressPending, ProgressVisitor } from './progress-messages';
+import { ViewHead } from './view-head';
 import { LearnPlanRowView, useLearnPlanRowRead } from '@/components/interviews/learn-gate/plan-row';
 import { useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';

@@ -23,6 +23,15 @@ export type AgentConnectVariant = {
   late: { ms: number; title: (name: string) => string; text: (client: McpClient, check: string) => string };
 };
 
+/** Where step 2 stands: no token yet, the token shown with its setup, or the setup done. */
+export type AgentStage = 'none' | 'token' | 'added';
+
+/** The token's status line, step 2's heading, or step 3's. */
+export type AgentFocus = { target: 'token' | 'connect' | 'hello'; n: number };
+
+/** The proof the page was reached for: its contribution, its prompt and its pull request's number. */
+export type AgentConnectProof = { attemptId: string; prompt: string; prNumber: number };
+
 /**
  * The live token a user who left mid-setup comes back to: the newest one their agent has not used (an agent that signed
  * in is not one). Making a new one replaces it.

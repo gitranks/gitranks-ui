@@ -1,0 +1,127 @@
+# Who holds the places of attempts at a time, and the limit.
+fragment ContributePlacesFields on ContributePlaces {
+  holders {
+    id
+    repo
+    number
+    agent
+    agentName
+  }
+  limit
+  most
+}
+
+fragment StartPageAttemptFields on StartPageAttempt {
+  id
+  mode
+  state
+}
+
+# The Start page's answer for an issue.
+fragment StartPageIssueFields on StartPageIssue {
+  repo
+  number
+  issue {
+    issueId
+    url
+    repo
+    number
+    title
+    language
+    size
+    why
+  }
+  refusal
+  limit
+  places {
+    ...ContributePlacesFields
+  }
+  attempt {
+    ...StartPageAttemptFields
+  }
+}
+
+# The Start page's answer for an old address with the issue's mask, for the viewer: the mask is null when they named its
+# project or hold it. The page reads the issue's answer once, with its mask.
+query StartPageMask($repo: String!, $number: Int!, $mode: ContributeAttemptMode) {
+  startPageIssue(repo: $repo, number: $number, mode: $mode) {
+    ...StartPageIssueFields
+    masked {
+      id
+    }
+  }
+}
+
+# Whether the viewer can start the issue now in the page's mode, and the issue as the lists show it. Claims nothing.
+query StartPageIssue($repo: String!, $number: Int!, $mode: ContributeAttemptMode) {
+  startPageIssue(repo: $repo, number: $number, mode: $mode) {
+    ...StartPageIssueFields
+  }
+}
+
+# The viewer's newest live attempt on the issue, any mode; null while there is none. No GitHub read, no reveal.
+query StartPageAttempt($repo: String!, $number: Int!) {
+  startPageAttempt(repo: $repo, number: $number) {
+    ...StartPageAttemptFields
+  }
+}
+
+# The viewer's own lesson in progress, for the link of `OWN_IN_PROGRESS`.
+query StartPageCurrent {
+  myLearnAttempts {
+    current {
+      attemptId
+      repo
+      issueNumber
+      title
+    }
+  }
+}
+
+# The limits a `LIMIT_REACHED` names: the settings, the account's limits, and what the open pull request limit counts.
+query StartPageLimits {
+  contribute {
+    contributor {
+      settings {
+        attemptsAtATime
+        openPrsAtATime
+      }
+      limits {
+        level
+        reason
+        attemptsAtATime
+        openPrsAtATime
+        openPrsEffective
+        openPrsOverride
+        claimsPerDay
+      }
+      scheduleCounts {
+        prBound
+      }
+    }
+  }
+}
+
+# Start one issue on the hosted agent now: the run it started, the viewer's run already on it, or why not.
+mutation StartContributeIssue($issueId: ID!) {
+  startContributeIssue(issueId: $issueId) {
+    attempt {
+      id
+      repo
+      number
+      state
+    }
+    started
+    refusal
+    value
+    holder {
+      id
+      repo
+      number
+    }
+    places {
+      ...ContributePlacesFields
+    }
+    until
+  }
+}

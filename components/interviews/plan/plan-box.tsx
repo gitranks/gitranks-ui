@@ -20,7 +20,8 @@ import {
   startedTodayOf,
   startedWordsOf,
 } from '@/lib/interviews/plan';
-import { INTERVIEW_STOP_REASONS, type InterviewPlanPage, type InterviewStopReason } from '@/lib/interviews/types';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
+import { INTERVIEW_STOP_REASONS, type InterviewStopReason } from '@/lib/interviews/stop-reasons';
 import { cn } from '@/lib/utils';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 

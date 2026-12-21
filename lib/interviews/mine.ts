@@ -1,7 +1,8 @@
 import type { Route } from 'next';
 
+import type { InterviewPlanRowFieldsFragment, InterviewsMineFieldsFragment } from './graphql/mine.generated';
+import type { InterviewCompanyRefFieldsFragment } from './graphql/public.generated';
 import { interviewPlanPath, isProjectKey } from './paths';
-import type { InterviewCompanyRef, InterviewPlanRow, InterviewsMine } from './types';
 import { timeOrMinusInfinity } from '@/lib/text/time';
 
 /*
@@ -17,7 +18,7 @@ export type MineMark = 'done' | 'current' | 'to_come';
 export type MineRowView = {
   /** The plan's address, which also keys the row. */
   href: Route;
-  company: InterviewCompanyRef;
+  company: InterviewCompanyRefFieldsFragment;
   /** "Northwind · Senior software engineer". */
   title: string;
   /** The parts of the line under the name, joined with a dot. */
@@ -34,7 +35,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 /** Whether a row from the API has what its row draws: a company and a plan with their slugs and names, and rounds. */
-function isPlanRow(value: unknown): value is InterviewPlanRow {
+function isPlanRow(value: unknown): value is InterviewPlanRowFieldsFragment {
   if (!isObject(value) || !isObject(value.plan) || !Array.isArray(value.rounds)) return false;
   const { plan } = value;
   return (
@@ -47,7 +48,7 @@ function isPlanRow(value: unknown): value is InterviewPlanRow {
 }
 
 /** The person's plans from their route's answer: null for an answer that is not one, and a malformed row left out. */
-export function interviewsMineOf(value: unknown): InterviewsMine | null {
+export function interviewsMineOf(value: unknown): InterviewsMineFieldsFragment | null {
   if (!isObject(value) || !Array.isArray(value.inProgress) || !Array.isArray(value.finished)) return null;
   return {
     inProgress: value.inProgress.filter(isPlanRow),
@@ -56,17 +57,21 @@ export function interviewsMineOf(value: unknown): InterviewsMine | null {
 }
 
 /** Whether the person has no plan to list: no plan in progress and none finished. */
-export const isEmptyMine = (mine: InterviewsMine): boolean => !mine.inProgress.length && !mine.finished.length;
+export const isEmptyMine = (mine: InterviewsMineFieldsFragment): boolean =>
+  !mine.inProgress.length && !mine.finished.length;
 
 /** Newest first, by `at`; rows with the same time keep the API's order. */
-const newestFirst = (rows: readonly InterviewPlanRow[], at: (row: InterviewPlanRow) => string | null) =>
+const newestFirst = (
+  rows: readonly InterviewPlanRowFieldsFragment[],
+  at: (row: InterviewPlanRowFieldsFragment) => string | null,
+) =>
   rows
     .map((row, index) => ({ row, index, time: timeOrMinusInfinity(at(row)) }))
     .sort((a, b) => b.time - a.time || a.index - b.index)
     .map(({ row }) => row);
 
 /** How many rounds a plan has: its marks, or the plan's own count when the row has none. */
-const roundsIn = (row: InterviewPlanRow): number => row.rounds.length || row.plan.roundCount || 0;
+const roundsIn = (row: InterviewPlanRowFieldsFragment): number => row.rounds.length || row.plan.roundCount || 0;
 
 const lessonsWords = (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`;
 
@@ -75,7 +80,7 @@ const lessonsWords = (count: number) => `${count} ${count === 1 ? 'lesson' : 'le
  * it), then what comes next ("Next: Graphs, 11 lessons"; a project by its name, "Next: Build a rate limiter, a
  * project", as the row on Learn home says it). A part the API does not know is left out.
  */
-export function progressLineOf(row: InterviewPlanRow): string[] {
+export function progressLineOf(row: InterviewPlanRowFieldsFragment): string[] {
   const rounds = roundsIn(row);
   const line: string[] = [];
   if (rounds > 0 && row.justDone && row.justDone > 0) line.push(`Round ${row.justDone} of ${rounds} is done`);
@@ -99,7 +104,7 @@ export function progressLineOf(row: InterviewPlanRow): string[] {
  * item of its own has no state: behind the round the person is on it reads as passed, as the plan's line is solid
  * behind them, and ahead of it as one to come.
  */
-export function marksOf(row: InterviewPlanRow): MineMark[] {
+export function marksOf(row: InterviewPlanRowFieldsFragment): MineMark[] {
   return row.rounds.map((round, index) => {
     const number = index + 1;
     if (round.state === 'done') return 'done';
@@ -130,7 +135,7 @@ function dayPartsOf(value: string, timeZone?: string): { year: number; month: nu
 }
 
 /** The day a plan was finished, as its row says it: "12 Nov", with the year when it is not this year's. */
-export function finishedDayOf(finishedAt: string | null, now: Date, timeZone?: string): string | null {
+export function finishedDayOf(finishedAt: string | null | undefined, now: Date, timeZone?: string): string | null {
   const day = finishedAt ? dayPartsOf(finishedAt, timeZone) : null;
   const today = dayPartsOf(now.toISOString(), timeZone);
   if (!day || !today) return null;
@@ -139,7 +144,7 @@ export function finishedDayOf(finishedAt: string | null, now: Date, timeZone?: s
 }
 
 /** The line of a finished plan: "All 5 rounds done", then "finished 12 Nov". */
-export function finishedLineOf(row: InterviewPlanRow, now: Date, timeZone?: string): string[] {
+export function finishedLineOf(row: InterviewPlanRowFieldsFragment, now: Date, timeZone?: string): string[] {
   const rounds = roundsIn(row);
   const line: string[] = [];
   if (rounds === 1) line.push('1 round done');
@@ -149,15 +154,15 @@ export function finishedLineOf(row: InterviewPlanRow, now: Date, timeZone?: stri
   return line;
 }
 
-const titleOf = (row: InterviewPlanRow) => `${row.plan.company.name} · ${row.plan.name}`;
-const hrefOf = (row: InterviewPlanRow) => interviewPlanPath(row.plan.company.slug, row.plan.slug);
+const titleOf = (row: InterviewPlanRowFieldsFragment) => `${row.plan.company.name} · ${row.plan.name}`;
+const hrefOf = (row: InterviewPlanRowFieldsFragment) => interviewPlanPath(row.plan.company.slug, row.plan.slug);
 
 /**
  * My interviews as its page draws it: the plans in progress, worked on last first, each with its line and marks;
  * then the finished ones, finished last first, each with its day. Each list is in this order whatever order the API
  * answered in.
  */
-export function mineViewOf(mine: InterviewsMine, now: Date, timeZone?: string): MineView {
+export function mineViewOf(mine: InterviewsMineFieldsFragment, now: Date, timeZone?: string): MineView {
   return {
     inProgress: newestFirst(mine.inProgress, (row) => row.workedAt).map((row) => ({
       href: hrefOf(row),

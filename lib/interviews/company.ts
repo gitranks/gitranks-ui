@@ -1,5 +1,10 @@
+import type { InterviewPlanRowFieldsFragment } from './graphql/mine.generated';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewFactFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+} from './graphql/public.generated';
 import { dayWordsOf, processFactWordsOf, statedByCompany } from './sources';
-import type { InterviewCompanyPage, InterviewFact, InterviewPlanCard, InterviewPlanRow } from './types';
 
 /*
  * The words of a company's page, as the approved designs write them: the line under the title, each plan's row by
@@ -42,18 +47,20 @@ const inSentence = (words: string): string =>
  * A plan's level, as its row says it: "All levels" for a position's one plan (its slug is the position's), else the
  * level words joined ("Senior", "Mid level and senior").
  */
-export function planLevelWordsOf(plan: Pick<InterviewPlanCard, 'slug' | 'position' | 'levels'>): string {
+export function planLevelWordsOf(plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position' | 'levels'>): string {
   if (plan.slug === plan.position.slug || !plan.levels.length) return 'All levels';
   const words = plan.levels.map((level) => LEVEL_WORDS[level] ?? level);
   return joinedWithAnd([words[0], ...words.slice(1).map(inSentence)]);
 }
 
 /** The company's own names for a plan's levels ("L4 and L5"); null when the sources give none. */
-export const planLevelNamesOf = (plan: Pick<InterviewPlanCard, 'levelNames'>): string | null =>
+export const planLevelNamesOf = (plan: Pick<InterviewPlanCardFieldsFragment, 'levelNames'>): string | null =>
   plan.levelNames.length ? joinedWithAnd(plan.levelNames) : null;
 
 /** A plan's size, as its row says it: "5 rounds", "111 lessons", "3 projects", with no count of nothing. */
-export function planSizeOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'lessons' | 'projects'>): string[] {
+export function planSizeOf(
+  plan: Pick<InterviewPlanCardFieldsFragment, 'roundCount' | 'lessons' | 'projects'>,
+): string[] {
   return [
     plan.roundCount > 0 ? countWordsOf(plan.roundCount, 'round') : null,
     plan.lessons > 0 ? countWordsOf(plan.lessons, 'lesson') : null,
@@ -62,11 +69,12 @@ export function planSizeOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'lessons
 }
 
 /** Every plan of the page, by position and then by level. */
-export const planCardsOf = (page: Pick<InterviewCompanyPage, 'positions'>): InterviewPlanCard[] =>
-  page.positions.flatMap((one) => one.plans);
+export const planCardsOf = (
+  page: Pick<InterviewCompanyPageFieldsFragment, 'positions'>,
+): InterviewPlanCardFieldsFragment[] => page.positions.flatMap((one) => one.plans);
 
 /** The line under the title: "6 plans", "3 positions", "last checked 26 Nov 2026". */
-export function companyCountsOf(page: Pick<InterviewCompanyPage, 'positions' | 'checkedAt'>): string[] {
+export function companyCountsOf(page: Pick<InterviewCompanyPageFieldsFragment, 'positions' | 'checkedAt'>): string[] {
   const plans = planCardsOf(page).length;
   const positions = page.positions.filter((one) => one.plans.length > 0).length;
   const checked = dayWordsOf(page.checkedAt);
@@ -102,7 +110,9 @@ export function leftOutWordsOf(positions: readonly string[]): string | null {
  * named by them, with no names of the company's own for them; 'All levels' says it already), and which positions have
  * no plan and why. Null with neither.
  */
-export function plansNoteOf(page: Pick<InterviewCompanyPage, 'company' | 'positions' | 'leftOut'>): string | null {
+export function plansNoteOf(
+  page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'positions' | 'leftOut'>,
+): string | null {
   const shared = planCardsOf(page).filter(
     (plan) => plan.slug !== plan.position.slug && plan.levels.length > 1 && !plan.levelNames.length,
   );
@@ -121,7 +131,9 @@ export function plansNoteOf(page: Pick<InterviewCompanyPage, 'company' | 'positi
 }
 
 /** A fact's words under its heading: its value, then its note, as one text. */
-export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string | null {
+export function factWordsOf(
+  fact: Pick<InterviewFactFieldsFragment, 'value' | 'note'> & { key?: string },
+): string | null {
   const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
   if (process) return process;
   const value = fact.value?.trim();
@@ -134,7 +146,10 @@ export function factWordsOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?
  * The line under "What <Company> looks for": how many of its values candidates report, and how many the company
  * states itself ("The four things candidates say Google looks for, and one thing Google states itself.").
  */
-export function valuesLineOf(values: readonly Pick<InterviewFact, 'basis'>[], company: string): string | null {
+export function valuesLineOf(
+  values: readonly Pick<InterviewFactFieldsFragment, 'basis'>[],
+  company: string,
+): string | null {
   const stated = values.filter((value) => statedByCompany(value.basis)).length;
   const reported = values.length - stated;
   const reportedWords =
@@ -153,7 +168,9 @@ export function valuesLineOf(values: readonly Pick<InterviewFact, 'basis'>[], co
 }
 
 /** The line on what the sources disagree on: "Sources disagree on 11 points, for example ..."; null with none. */
-export function disagreementsWordsOf(disagreements: InterviewCompanyPage['disagreements']): string | null {
+export function disagreementsWordsOf(
+  disagreements: InterviewCompanyPageFieldsFragment['disagreements'],
+): string | null {
   if (!disagreements || !(disagreements.count >= 1)) return null;
   const example = disagreements.example?.trim().replace(/[.!?]+$/, '');
   if (!example) return null;
@@ -164,7 +181,7 @@ export function disagreementsWordsOf(disagreements: InterviewCompanyPage['disagr
 
 /** The door to the company's own course: "A course of 14 lessons on how Google hires and what it looks for". */
 export function courseLineOf(
-  course: NonNullable<InterviewCompanyPage['course']>,
+  course: NonNullable<InterviewCompanyPageFieldsFragment['course']>,
   company: string,
   values: boolean,
 ): string {
@@ -186,11 +203,11 @@ export const factsFromWordsOf = (sources: number): string =>
  * The person's plans in progress at this company, the one worked on last first, from their read of
  * `/api/me/interviews/home`. Anything that is not such a read is none.
  */
-export function myPlansAtOf(home: unknown, company: string): InterviewPlanRow[] {
+export function myPlansAtOf(home: unknown, company: string): InterviewPlanRowFieldsFragment[] {
   const plans = (home as { plans?: unknown } | null | undefined)?.plans;
   if (!Array.isArray(plans)) return [];
   return plans.filter(
-    (row): row is InterviewPlanRow =>
+    (row): row is InterviewPlanRowFieldsFragment =>
       !!row &&
       typeof row === 'object' &&
       row.state === 'in_progress' &&
@@ -209,11 +226,11 @@ export type RoundMark = 'done' | 'here' | 'ahead';
  * The plan's rounds as marks, in order: the round "You are here" points to, then every round passed (out of order
  * too: nothing is locked), and the rest still to come.
  */
-export const roundMarksOf = (row: Pick<InterviewPlanRow, 'rounds' | 'here'>): RoundMark[] =>
+export const roundMarksOf = (row: Pick<InterviewPlanRowFieldsFragment, 'rounds' | 'here'>): RoundMark[] =>
   row.rounds.map((round, index) => (index + 1 === row.here ? 'here' : round.state === 'done' ? 'done' : 'ahead'));
 
 /** Where the person stands in a plan, as its mark says it: "round 3 of 5"; null when the read gives no round. */
-export function roundOfWordsOf(row: Pick<InterviewPlanRow, 'here' | 'plan'>): string | null {
+export function roundOfWordsOf(row: Pick<InterviewPlanRowFieldsFragment, 'here' | 'plan'>): string | null {
   const of = row.plan.roundCount;
   return typeof row.here === 'number' && row.here > 0 && of >= row.here ? `round ${row.here} of ${of}` : null;
 }

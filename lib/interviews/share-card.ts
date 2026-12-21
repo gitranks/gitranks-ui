@@ -1,4 +1,9 @@
 import { planCardsOf } from './company';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+  InterviewsHomeFieldsFragment,
+} from './graphql/public.generated';
 import { lowerFirst } from './home-search';
 import {
   INTERVIEWS_HOME_CARD_PATH,
@@ -7,13 +12,7 @@ import {
   interviewCompanyPath,
   interviewPlanCardPath,
 } from './paths';
-import type {
-  InterviewCompanyPage,
-  InterviewCompanyRef,
-  InterviewPlanPage,
-  InterviewRound,
-  InterviewsHome,
-} from './types';
+import type { InterviewPlanPage, InterviewRound } from './plan-page';
 import { clipText } from '@/lib/seo/clip-text';
 import { hashOf } from '@/lib/social-card/version-hash';
 import { pluralRaw } from '@/lib/text/words';
@@ -40,7 +39,7 @@ export const CARD_TOP_COMPANIES = 5;
 export const cardNoticeOf = (company: string): string => `Not an official ${company} page`;
 
 /** A company picture's name: "Northwind interviews". */
-export const companyCardTitleOf = (company: Pick<InterviewCompanyRef, 'name'>): string =>
+export const companyCardTitleOf = (company: Pick<InterviewCompanyRefFieldsFragment, 'name'>): string =>
   `${company.name.trim()} interviews`;
 
 /** A plan picture's name: "Northwind · Senior software engineer". */
@@ -60,7 +59,7 @@ export const cardTitleSizeOf = (title: string, kind: 'company' | 'plan'): number
   kind === 'company' && title.length <= CARD_TITLE_LARGE_MAX ? 62 : 50;
 
 /** A company picture's line: "6 plans for 3 positions"; null with no plan. */
-export function companyCardLineOf(page: Pick<InterviewCompanyPage, 'positions'>): string | null {
+export function companyCardLineOf(page: Pick<InterviewCompanyPageFieldsFragment, 'positions'>): string | null {
   const plans = planCardsOf(page).length;
   const positions = page.positions.filter((one) => one.plans.length > 0).length;
   if (plans < 1 || positions < 1) return null;
@@ -97,7 +96,7 @@ export function planCardLineOf(plan: Pick<InterviewPlanPage, 'rounds'>): string 
 }
 
 /** The companies whose logos Interviews' picture shows: the top five, in order. */
-export const cardTopOf = (home: Pick<InterviewsHome, 'top'>): InterviewCompanyRef[] =>
+export const cardTopOf = (home: Pick<InterviewsHomeFieldsFragment, 'top'>): InterviewCompanyRefFieldsFragment[] =>
   home.top.filter((company) => company?.slug && company.name?.trim()).slice(0, CARD_TOP_COMPANIES);
 
 /** The address printed at the foot of each picture: the page, without the scheme. A plan's is cut after the company. */
@@ -109,7 +108,7 @@ export const planCardAddressOf = (company: string): string => `${companyCardAddr
 export const cardAddressSizeOf = (address: string): number => (address.length > 40 ? 20 : 24);
 
 /** Interviews picture's version: a hash of what it draws. A change to anything it shows is a new address. */
-export const interviewsCardVersionOf = (home: Pick<InterviewsHome, 'top'>): string =>
+export const interviewsCardVersionOf = (home: Pick<InterviewsHomeFieldsFragment, 'top'>): string =>
   hashOf(
     [
       'interviews',
@@ -120,7 +119,7 @@ export const interviewsCardVersionOf = (home: Pick<InterviewsHome, 'top'>): stri
   );
 
 /** A company picture's version. */
-export const companyCardVersionOf = (page: Pick<InterviewCompanyPage, 'company' | 'positions'>): string =>
+export const companyCardVersionOf = (page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'positions'>): string =>
   hashOf(
     [
       'company',
@@ -145,9 +144,9 @@ export const planCardVersionOf = (plan: Pick<InterviewPlanPage, 'company' | 'slu
   );
 
 /** Each picture under its one current address. */
-export const interviewsCardUrlOf = (home: Pick<InterviewsHome, 'top'>): string =>
+export const interviewsCardUrlOf = (home: Pick<InterviewsHomeFieldsFragment, 'top'>): string =>
   `${INTERVIEWS_HOME_CARD_PATH}?v=${interviewsCardVersionOf(home)}`;
-export const companyCardUrlOf = (page: Pick<InterviewCompanyPage, 'company' | 'positions'>): string =>
+export const companyCardUrlOf = (page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'positions'>): string =>
   `${interviewCompanyCardPath(page.company.slug)}?v=${companyCardVersionOf(page)}`;
 export const planCardUrlOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug' | 'name' | 'rounds'>): string =>
   `${interviewPlanCardPath(plan.company.slug, plan.slug)}?v=${planCardVersionOf(plan)}`;

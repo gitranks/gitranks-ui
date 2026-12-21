@@ -1,4 +1,4 @@
-import type { InterviewsForCourses } from '@/lib/interviews/types';
+import type { InterviewsForCoursesFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';
 
@@ -29,13 +29,13 @@ export const courseCardOf = (course: LearnCourseCard | LearnCourse): LearnCourse
  * the list is then as it is today.
  */
 export function coursesInterviewsOf(
-  answer: InterviewsForCourses,
+  answer: InterviewsForCoursesFieldsFragment,
   cards: readonly LearnCourseCard[],
 ): CoursesInterviews | null {
   const cardOf = new Map(cards.map((card) => [card.slug, card]));
   const section = answer.section.flatMap(({ slug, company }) => {
     const card = cardOf.get(slug);
-    return card ? [{ course: courseCardOf(card), company }] : [];
+    return card ? [{ course: courseCardOf(card), company: company ?? null }] : [];
   });
   const companies = answer.companies.filter((entry) => entry.courses.length > 0);
   if (!answer.top.length && !companies.length && !section.length) return null;

@@ -1,6 +1,11 @@
 import type { ReactElement } from 'react';
 
 import { companyLetterOf } from '@/lib/interviews/company-logo';
+import type {
+  InterviewCompanyPageFieldsFragment,
+  InterviewCompanyRefFieldsFragment,
+} from '@/lib/interviews/graphql/public.generated';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import {
   CARD_TOP_COMPANIES,
   COMPANY_CARD_EYEBROW,
@@ -20,7 +25,6 @@ import {
   planCardLineOf,
   planCardTitleOf,
 } from '@/lib/interviews/share-card';
-import type { InterviewCompanyPage, InterviewCompanyRef, InterviewPlanPage } from '@/lib/interviews/types';
 import { CARD_COLORS, Frame } from '@/lib/social-card/card-parts';
 
 /*
@@ -39,7 +43,11 @@ export function CardLogo({
   company,
   logo,
   size,
-}: Readonly<{ company: Pick<InterviewCompanyRef, 'name'>; logo: string | null; size: 64 | 96 }>): ReactElement {
+}: Readonly<{
+  company: Pick<InterviewCompanyRefFieldsFragment, 'name'>;
+  logo: string | null;
+  size: 64 | 96;
+}>): ReactElement {
   const radius = size === 96 ? 18 : 12;
   const square = {
     display: 'flex',
@@ -165,7 +173,10 @@ function Middle({
 export function InterviewsShareCard({
   top,
   logos,
-}: Readonly<{ top: readonly InterviewCompanyRef[]; logos: ReadonlyMap<string, string | null> }>): ReactElement {
+}: Readonly<{
+  top: readonly InterviewCompanyRefFieldsFragment[];
+  logos: ReadonlyMap<string, string | null>;
+}>): ReactElement {
   const shown = top.slice(0, CARD_TOP_COMPANIES);
   return (
     <Frame eyebrow={INTERVIEWS_CARD_EYEBROW} brand="start">
@@ -187,7 +198,10 @@ export function InterviewsShareCard({
 export function CompanyShareCard({
   page,
   logo,
-}: Readonly<{ page: Pick<InterviewCompanyPage, 'company' | 'positions'>; logo: string | null }>): ReactElement {
+}: Readonly<{
+  page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'positions'>;
+  logo: string | null;
+}>): ReactElement {
   const title = cardTitleTextOf(companyCardTitleOf(page.company));
   return (
     <Frame eyebrow={COMPANY_CARD_EYEBROW} brand="start">

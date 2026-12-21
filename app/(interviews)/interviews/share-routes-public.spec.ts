@@ -17,9 +17,9 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { InterviewsHomeDocument, InterviewCompanyDocument, InterviewPlanDocument } = await import(
-  '@/lib/interviews/public.documents'
+  '@/lib/interviews/graphql/public.generated'
 );
-const { InterviewLogoDocument } = await import('@/lib/interviews/interviews.documents');
+const { InterviewLogoDocument } = await import('@/lib/interviews/graphql/interviews.generated');
 
 /** The API, as the public reads find it. */
 graphqlDirect.mockImplementation(async (document: unknown) => {

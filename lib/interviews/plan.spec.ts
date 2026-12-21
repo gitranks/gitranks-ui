@@ -12,6 +12,7 @@ import {
 } from './__fixtures__/mine';
 import { seniorJumped, seniorStartedToday } from './__fixtures__/plan-mine';
 import { graphs, hashMaps, northwindSeniorPlan, tallgrassSrePlan } from './__fixtures__/plans';
+import type { InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
 import {
   boxMarksOf,
   daysWordsOf,
@@ -24,6 +25,7 @@ import {
   minutesWordsOf,
   planBoxOf,
   planFactsOf,
+  planLessonHrefOf,
   planNoticeOf,
   planSizeWordsOf,
   roundCountWordsOf,
@@ -35,8 +37,8 @@ import {
   startedWordsOf,
   thinWordsOf,
 } from './plan';
+import type { InterviewPlanPage } from './plan-page';
 import { roundLineOf } from './round-line';
-import type { InterviewPlanMine, InterviewPlanPage } from './types';
 
 const points = (marks: ReturnType<typeof roundLineOf>) => marks.map((mark) => mark.point);
 
@@ -95,10 +97,10 @@ describe('the round sizes', () => {
 
 describe('"You are here", only on a plan in progress', () => {
   // Reads that carry a round "You are here" for a plan not in progress: the page draws none for them.
-  const notStarted: InterviewPlanMine = { ...seniorNotStarted, here: 1 };
-  const stopped: InterviewPlanMine = { ...seniorStopped, here: 2 };
+  const notStarted: InterviewPlanMineFieldsFragment = { ...seniorNotStarted, here: 1 };
+  const stopped: InterviewPlanMineFieldsFragment = { ...seniorStopped, here: 2 };
   // A finished plan whose round 3 gained a lesson after it was finished.
-  const finished: InterviewPlanMine = { ...seniorFinished, here: 3, rounds: seniorJumped.rounds };
+  const finished: InterviewPlanMineFieldsFragment = { ...seniorFinished, here: 3, rounds: seniorJumped.rounds };
 
   it('opens no round, rings no mark and sees no jump for a plan not started, stopped or finished', () => {
     for (const mine of [notStarted, stopped, finished]) {
@@ -240,6 +242,13 @@ describe("the plan's head", () => {
 });
 
 describe('the box "what to do now"', () => {
+  it('opens the lesson inside the plan, and the plan itself when the lesson is not known', () => {
+    expect(planLessonHrefOf(senior, 'graphs-1')).toBe(
+      '/learn/lessons/graphs-1?plan=northwind/senior-software-engineer',
+    );
+    expect(planLessonHrefOf(senior, null)).toBe('/interviews/northwind/senior-software-engineer');
+  });
+
   it('asks a visitor to sign in, and a session with no read to start', () => {
     expect(planBoxOf(senior, null, { session: false })).toEqual({ kind: 'visitor' });
     expect(planBoxOf(senior, seniorInProgress, { session: false })).toEqual({ kind: 'visitor' });

@@ -9,8 +9,8 @@ import { RoundPointMark } from '@/components/interviews/plan/round-line';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { NextScreen, RoundPanel } from '@/lib/interviews/next';
+import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import type { RoundSegment } from '@/lib/interviews/round-line';
-import type { InterviewPlanPage } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /*

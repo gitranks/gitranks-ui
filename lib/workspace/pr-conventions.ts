@@ -3,7 +3,6 @@ import type {
   ContributePrFixFieldsFragment,
   ContributeRepoConventionsFieldsFragment,
 } from './graphql/attempt.generated';
-import { ContributePrFixKind } from '@/types/generated/graphql';
 
 /**
  * What a repo asks of a pull request, as the API reads it from the repo's config, checks and merged PRs, and the
@@ -13,9 +12,6 @@ import { ContributePrFixKind } from '@/types/generated/graphql';
 
 /** The repo's rule for a title. */
 export type ContributeTitleRule = NonNullable<ContributeRepoConventionsFieldsFragment['title']>;
-
-/** The fixes the API makes on an open pull request; `CO_AUTHOR` adds the co-author line the project asks for. */
-export const PR_FIX_KINDS = Object.values(ContributePrFixKind);
 
 /** What each fix does, in a few words. */
 export const PR_FIX_WORDS: Record<ContributePrFixFieldsFragment['kind'], string> = {

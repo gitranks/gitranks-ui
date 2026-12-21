@@ -1,6 +1,7 @@
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
+import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { INTERVIEWS_START_MINE_PATH, INTERVIEWS_STOP_MINE_PATH, interviewPlanMinePath } from '@/lib/interviews/paths';
-import type { InterviewPlanMine, InterviewStopReason } from '@/lib/interviews/types';
+import type { InterviewStopReason } from '@/lib/interviews/stop-reasons';
 
 /*
  * The plan's page in the browser: the person's read of the plan, and starting and stopping it. None throws.
@@ -9,9 +10,9 @@ import type { InterviewPlanMine, InterviewStopReason } from '@/lib/interviews/ty
 const STATES: ReadonlySet<string> = new Set(['none', 'in_progress', 'stopped', 'finished']);
 
 /** A whole read of the person's plan, or null: a part of one would mark the page wrong. */
-export function planMineOf(value: unknown): InterviewPlanMine | null {
+export function planMineOf(value: unknown): InterviewPlanMineFieldsFragment | null {
   if (!value || typeof value !== 'object') return null;
-  const mine = value as InterviewPlanMine;
+  const mine = value as InterviewPlanMineFieldsFragment;
   if (typeof mine.state !== 'string' || !STATES.has(mine.state) || !Array.isArray(mine.rounds)) return null;
   if (!mine.rounds.every((round) => round && typeof round.number === 'number' && Array.isArray(round.items))) {
     return null;
@@ -27,12 +28,15 @@ export function planMineOf(value: unknown): InterviewPlanMine | null {
 }
 
 /** The person's plan; null on any failure or past the wait. */
-export async function readPlanMine(company: string, plan: string): Promise<InterviewPlanMine | null> {
+export async function readPlanMine(company: string, plan: string): Promise<InterviewPlanMineFieldsFragment | null> {
   return planMineOf(await readInterviewsKeyWithin(interviewPlanMinePath(company, plan), 'mine'));
 }
 
 /** How a start or a stop ended: the plan for the person, a session that is gone, or anything else. */
-export type PlanSent = { kind: 'ok'; mine: InterviewPlanMine } | { kind: 'signed_out' } | { kind: 'failed' };
+export type PlanSent =
+  | { kind: 'ok'; mine: InterviewPlanMineFieldsFragment }
+  | { kind: 'signed_out' }
+  | { kind: 'failed' };
 
 async function send(path: string, body: Record<string, unknown>): Promise<PlanSent> {
   try {

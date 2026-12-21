@@ -1,4 +1,5 @@
-import type { InterviewPlanMine, InterviewRoundState } from './types';
+import type { InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
+import type { InterviewRoundState } from '@/types/generated/graphql';
 
 /*
  * The rounds of a plan on one line, as every page that draws it reads it: a point for each round and the line between
@@ -24,7 +25,7 @@ export type RoundLineMark = { number: number; point: RoundPoint; above: RoundSeg
 export type RoundOnLine = { number: number; items: readonly unknown[] };
 
 /** The person's state of each round by number; none for someone with no plan. */
-const statesOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null): Map<number, InterviewRoundState> =>
+const statesOf = (mine: Pick<InterviewPlanMineFieldsFragment, 'rounds'> | null): Map<number, InterviewRoundState> =>
   new Map((mine?.rounds ?? []).map((round) => [round.number, round.state]));
 
 /**
@@ -47,8 +48,8 @@ function passedOf(
  * The round "You are here" points to: only on a plan in progress. A plan not started, stopped or finished has none,
  * whatever the read says.
  */
-export const hereOf = (mine: Pick<InterviewPlanMine, 'state' | 'here'> | null): number | null =>
-  mine?.state === 'in_progress' ? mine.here : null;
+export const hereOf = (mine: Pick<InterviewPlanMineFieldsFragment, 'state' | 'here'> | null): number | null =>
+  mine?.state === 'in_progress' ? (mine.here ?? null) : null;
 
 /** A round's point, from its state and the round "You are here" points to. */
 export function roundPointOf(number: number, state: InterviewRoundState | undefined, here: number | null): RoundPoint {
@@ -64,7 +65,7 @@ export function roundPointOf(number: number, state: InterviewRoundState | undefi
  */
 export function roundLineOf(
   rounds: readonly RoundOnLine[],
-  mine: Pick<InterviewPlanMine, 'rounds' | 'state' | 'here'> | null,
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds' | 'state' | 'here'> | null,
   { after }: { after: boolean },
 ): RoundLineMark[] {
   const states = statesOf(mine);

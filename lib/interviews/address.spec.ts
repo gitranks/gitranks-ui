@@ -11,7 +11,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { movedPathOf } = await import('./address');
 const { loadInterviewAddress } = await import('./address.data');
-const { InterviewAddressDocument } = await import('./interviews.documents');
+const { InterviewAddressDocument } = await import('./graphql/interviews.generated');
 
 beforeEach(() => {
   graphqlDirect.mockReset();

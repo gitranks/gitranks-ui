@@ -21,10 +21,9 @@ import {
 } from '@/lib/workspace/graphql/attempt.generated';
 import { HideContributePrNoteDocument } from '@/lib/workspace/graphql/maintainer.generated';
 import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
-import { PR_FIX_KINDS } from '@/lib/workspace/pr-conventions';
 import { objectIdOf, parsePrLink } from '@/lib/workspace/pr-feedback';
 import { prTimelineAttemptTagOf, prTimelineTagOf } from '@/lib/workspace/pr-timeline-path';
-import type { ContributePrFixKind } from '@/types/generated/graphql';
+import { ContributePrFixKind } from '@/types/generated/graphql';
 
 export type ApproveAttemptInput = {
   id: string;
@@ -114,7 +113,8 @@ export async function vetoAutopilot(attemptId: string): Promise<ContributeAction
 /**
  * A one-click fix to the user's open pull request, on their GitHub access: TITLE retitles it, BODY sets its
  * description (the footer kept), CHANGELOG fixes its changelog line in a commit on its branch, SIGN_OFF rewrites our
- * commits with the user's DCO sign-off (the same code, a force-push).
+ * commits with the user's DCO sign-off (the same code, a force-push), CO_AUTHOR adds the co-author line the project asks
+ * for.
  */
 export async function fixPullRequest(input: {
   attemptId: string;
@@ -122,7 +122,7 @@ export async function fixPullRequest(input: {
   title?: string;
   body?: string;
 }): Promise<ContributeActionResult<FixContributePullRequestMutation['fixContributePullRequest']>> {
-  const kind = PR_FIX_KINDS.includes(input.kind) ? input.kind : null;
+  const kind = Object.values(ContributePrFixKind).includes(input.kind) ? input.kind : null;
   if (!kind) return { ok: false, error: 'INVALID', message: 'That fix is not one we make.' };
   const title = kind === 'TITLE' ? String(input.title ?? '').trim() : undefined;
   if (kind === 'TITLE' && (!title || title.length > PR_TITLE_MAX)) {

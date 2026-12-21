@@ -1,4 +1,4 @@
-import type { InterviewItem, InterviewPlanPage, InterviewRound } from '../types';
+import type { InterviewItem, InterviewPlanPage, InterviewRound } from '../plan-page';
 import {
   CHECKED_AT,
   northwindEngineeringManagerCard,

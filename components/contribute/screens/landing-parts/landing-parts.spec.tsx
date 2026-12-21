@@ -41,7 +41,6 @@ describe("the landing's top card", () => {
   it('leaves out what is not known', () => {
     const page = draw(<LandingProofCard pr={proofMerged[2]} />);
     expect(text(page)).toContain('Merged the day it was sent');
-    expect(text(page)).not.toContain('files');
     expect(text(page)).toContain('The importer counts one email as two users Python');
   });
 

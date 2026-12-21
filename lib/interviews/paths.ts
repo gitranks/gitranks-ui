@@ -53,7 +53,7 @@ export const isProjectKey = (key: string | null | undefined): key is string => !
 export const rowNextPathOf = (
   company: string,
   plan: string,
-  next: { item: string; lesson: string | null } | null,
+  next: { item: string; lesson?: string | null } | null,
 ): Route =>
   projectPathOfKey(next?.item) ??
   (next?.lesson ? interviewLessonPath(next.lesson, company, plan) : interviewPlanPath(company, plan));

@@ -9,9 +9,9 @@ import { CompanyLogo } from '@/components/interviews/company-logo';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { InterviewsMyHomeFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { type LearnPlanRow, learnPlanRowOf } from '@/lib/interviews/learn-course';
 import { INTERVIEWS_MY_HOME_MINE_PATH } from '@/lib/interviews/paths';
-import type { InterviewsMyHome } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
  */
 
 /** The person's plans in progress, as a page serves them once Interviews is open to everyone. */
-export type ServedLearnPlans = InterviewsMyHome | null;
+export type ServedLearnPlans = InterviewsMyHomeFieldsFragment | null;
 
 /**
  * The row as this browser knows it: from the served plans once Interviews is open to everyone (`served` given), else
@@ -54,7 +54,7 @@ export function useLearnPlanRowRead(served?: ServedLearnPlans): { row: LearnPlan
         return;
       }
       const home = await readInterviewsKeyWithin(INTERVIEWS_MY_HOME_MINE_PATH, 'home');
-      if (live) setRead({ row: learnPlanRowOf(home as InterviewsMyHome | null), settled: true });
+      if (live) setRead({ row: learnPlanRowOf(home as InterviewsMyHomeFieldsFragment | null), settled: true });
     });
     return () => {
       live = false;

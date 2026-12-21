@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { PlanRows, RoundMarks, TEXT_LINK } from './home-parts';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { buttonVariants } from '@/components/ui/button';
+import type { InterviewPlanRowFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { planBoxOf, planRowNameOf, roundOfLine } from '@/lib/interviews/home';
 import { INTERVIEWS_ABOUT_PATH, INTERVIEWS_RESEARCH_PATH, interviewPlanPath } from '@/lib/interviews/paths';
-import type { InterviewPlanRow } from '@/lib/interviews/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -17,7 +17,7 @@ const MAIN_BUTTON = cn(buttonVariants({ size: 'lg' }), 'font-semibold');
 const SECOND_BUTTON = cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'font-semibold');
 
 /** The box of the plan to go on with: its name and round, the rounds as marks, the next thing and its one button. */
-export function PlanBox({ row }: Readonly<{ row: InterviewPlanRow }>) {
+export function PlanBox({ row }: Readonly<{ row: InterviewPlanRowFieldsFragment }>) {
   const box = planBoxOf(row);
   return (
     <section
@@ -73,7 +73,7 @@ export function PlanBox({ row }: Readonly<{ row: InterviewPlanRow }>) {
 }
 
 /** The person's other plans in progress, one row each. Not shown with one plan. */
-export function OtherPlans({ rows }: Readonly<{ rows: readonly InterviewPlanRow[] }>) {
+export function OtherPlans({ rows }: Readonly<{ rows: readonly InterviewPlanRowFieldsFragment[] }>) {
   if (!rows.length) return null;
   return (
     <section className="flex flex-col gap-4" aria-labelledby="interviews-other-plans-title">

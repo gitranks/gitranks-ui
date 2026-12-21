@@ -20,7 +20,7 @@ vi.mock('server-only', () => ({}));
 
 type Route = (req: NextRequest, ctx?: unknown) => Promise<Response>;
 const { GET: mine } = (await import('./route')) as unknown as { GET: Route };
-const { InterviewsMineDocument } = await import('@/lib/interviews/mine.documents');
+const { InterviewsMineDocument } = await import('@/lib/interviews/graphql/mine.generated');
 const { mineFull } = await import('@/lib/interviews/__fixtures__/mine');
 
 const get = () => new NextRequest('https://gitranks.com/api/me/interviews/mine');

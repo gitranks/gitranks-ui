@@ -1,7 +1,7 @@
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
 import { agentSetupLineOf } from '@/lib/contribute/mcp-docs';
+import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { interviewsLlmsLinesOf } from '@/lib/interviews/llms-lines';
-import type { InterviewsHome } from '@/lib/interviews/types';
 import type { LearnCourseCard } from '@/lib/learn/course.types';
 import { isProjectCourse, PROJECT_SECTION } from '@/lib/learn/courses-sections';
 import { LEARN_MAINTAINERS_PATH, LEARN_PATH } from '@/lib/learn/learn-path';
@@ -54,7 +54,7 @@ export function llmsTxtOf({
   contribute: boolean;
   learnCourses?: readonly (Pick<LearnCourseCard, 'slug' | 'name' | 'covers'> &
     Partial<Pick<LearnCourseCard, 'kind' | 'project'>>)[];
-  interviews?: Pick<InterviewsHome, 'companies'> | null;
+  interviews?: Pick<InterviewsHomeFieldsFragment, 'companies'> | null;
 }): string {
   const url = (path: string) => `${SITE_URL}${path}`;
   const courseLine = (course: (typeof learnCourses)[number]) =>

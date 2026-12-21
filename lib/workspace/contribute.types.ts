@@ -262,7 +262,8 @@ export type ContributeReplyDraft = Omit<ContributeReplyDraftFieldsFragment, '__t
 
 /**
  * A reply draft the user can approve now, with its pull request. `inReview`: its follow-up is itself waiting for the
- * user (in review, or about to be submitted by autopilot), so the draft is part of that review.
+ * user (in review, or about to be submitted by autopilot), so the draft is part of that review. The list's reads answer
+ * the plan's fields alone; the flow's are here too, so a helper takes a reply of either kind.
  */
 export type ContributeReplyWaiting = Omit<
   NonNullable<ContributeRepliesWaitingQuery['contributeRepliesWaiting']>[number],

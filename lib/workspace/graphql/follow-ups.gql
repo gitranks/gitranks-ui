@@ -39,6 +39,8 @@ fragment ContributeFollowUpOfFields on ContributeFollowUpOf {
   prId
   number
   url
+  # How it started: by autopilot (`autopilot`), by the user while something waited (`recommended`), or by the user alone
+  # (`own`).
   trigger
   # The user's note to its agent.
   reason
@@ -243,7 +245,10 @@ mutation ApproveRepliesAsOneComment($attemptId: ID!, $requestId: String!, $draft
 fragment ContributeFollowUpRoundFields on ContributeFollowUpRound {
   round
   attemptId
+  # Who started it: the user (`user`), or autopilot on a maintainer's cue (`autopilot`).
   by
+  # How it started: by autopilot (`autopilot`), by the user while something waited (`recommended`), or by the user alone
+  # (`own`).
   trigger
   # The user's note to its agent.
   reason

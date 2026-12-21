@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CompanyLogo } from '@/components/interviews/company-logo';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { interviewsOpenForDocument } from '@/components/interviews/interviews-viewer';
+import type { InterviewsForCourseFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import {
   askedAtHrefOf,
@@ -16,7 +17,6 @@ import {
   topicSentenceOf,
 } from '@/lib/interviews/learn-course';
 import { interviewCompanyPath, interviewsForCourseMinePath } from '@/lib/interviews/paths';
-import type { InterviewsForCourse } from '@/lib/interviews/types';
 import type { CourseInterviews, CourseInterviewsGroup } from '@/lib/learn/course-interviews';
 import type { CoursesCompany } from '@/lib/learn/courses-interviews.types';
 
@@ -28,7 +28,7 @@ import type { CoursesCompany } from '@/lib/learn/courses-interviews.types';
  */
 
 /** What the API answers for one course, as a page serves it once Interviews is open to everyone. */
-export type ServedCourseInterviews = InterviewsForCourse | null;
+export type ServedCourseInterviews = InterviewsForCourseFieldsFragment | null;
 
 /**
  * What a course's pages show of Interviews, as this browser knows it: the served answer once Interviews is open to
@@ -45,7 +45,7 @@ export function useCourseInterviews(course: string, served?: ServedCourseIntervi
     void interviewsOpenForDocument().then(async (open) => {
       if (!open || !live) return;
       const answer = await readInterviewsKeyWithin(interviewsForCourseMinePath(course), 'course');
-      if (live) setRead({ course, interviews: courseInterviewsOf(answer as InterviewsForCourse | null) });
+      if (live) setRead({ course, interviews: courseInterviewsOf(answer as InterviewsForCourseFieldsFragment | null) });
     });
     return () => {
       live = false;

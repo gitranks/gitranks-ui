@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { InterviewsOpenDocument } from './interviews.documents';
+import { InterviewsOpenDocument } from './graphql/interviews.generated';
 import { interviewsOpenToEveryone } from './interviews-everyone';
 import { sessionTokenOf } from '@/lib/auth/session-token';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';

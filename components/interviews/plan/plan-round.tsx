@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
 import { earlierRoundWordsOf, emptyRoundNoteOf, NO_LESSONS_OF_ITS_OWN } from '@/lib/interviews/empty-round';
+import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
 import { interviewLessonPath, interviewProjectPath, interviewRoundAnchor } from '@/lib/interviews/paths';
 import {
   buildLineOf,
@@ -21,7 +22,7 @@ import {
   roundProgressWordsOf,
   roundSizeWordsOf,
 } from '@/lib/interviews/plan';
-import type { InterviewItem, InterviewPlanMine, InterviewPlanPage, InterviewRound } from '@/lib/interviews/types';
+import type { InterviewItem, InterviewPlanPage, InterviewRound } from '@/lib/interviews/plan-page';
 import { cn } from '@/lib/utils';
 
 /*
@@ -118,7 +119,7 @@ export type PlanRoundProps = {
   plan: InterviewPlanPage;
   round: InterviewRound;
   size: RoundSize;
-  mine: InterviewPlanMine | null;
+  mine: InterviewPlanMineFieldsFragment | null;
 };
 
 /** A round of the plan, in the size the person's place gives it; a closed or finished round opens in place. */

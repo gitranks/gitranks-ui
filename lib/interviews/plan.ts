@@ -1,20 +1,16 @@
 import type { Route } from 'next';
 
-import { interviewLessonPath, interviewProjectPath, isProjectKey } from './paths';
+import type { InterviewItemMineFieldsFragment, InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
+import type {
+  InterviewFactFieldsFragment,
+  InterviewPlanCardFieldsFragment,
+  InterviewSourceFieldsFragment,
+} from './graphql/public.generated';
+import { interviewLessonPath, interviewPlanPath, interviewProjectPath, isProjectKey } from './paths';
+import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
 import { hereOf } from './round-line';
 import { dayWordsOf, processFactWordsOf } from './sources';
-import type {
-  InterviewAi,
-  InterviewFact,
-  InterviewItem,
-  InterviewItemMine,
-  InterviewPlanCard,
-  InterviewPlanMine,
-  InterviewPlanPage,
-  InterviewRound,
-  InterviewSource,
-  InterviewThinReason,
-} from './types';
+import type { InterviewAi, InterviewThinReason } from '@/types/generated/graphql';
 
 /*
  * A plan's page, as the approved designs draw it: the words of its facts, the size each round is drawn at, and the
@@ -24,7 +20,7 @@ import type {
 /* The words of a plan's facts. */
 
 /** A range as the research writes it, `"2-3"` or `"45"`: its two ends, the same number twice for one value. */
-function rangeOf(value: string | null): [number, number] | null {
+function rangeOf(value: string | null | undefined): [number, number] | null {
   // The content writes a count from zero as "Up to 1" (never with a zero): the same as "0-1".
   const upTo = value ? /^\s*up to\s+(\d+)\s*$/i.exec(value) : null;
   if (upTo) return [0, Number(upTo[1])];
@@ -36,7 +32,7 @@ function rangeOf(value: string | null): [number, number] | null {
 }
 
 /** "1 round", "2 or 3 rounds", "1 to 3 rounds", and "Up to 1 round" for a count from zero (never a zero). */
-export function roundCountWordsOf(count: string | null): string | null {
+export function roundCountWordsOf(count: string | null | undefined): string | null {
   const range = rangeOf(count);
   if (!range) return null;
   const [low, high] = range;
@@ -48,7 +44,7 @@ export function roundCountWordsOf(count: string | null): string | null {
 }
 
 /** "45 minutes", "45 to 60 minutes", with "each" when there may be more than one round. */
-export function minutesWordsOf(minutes: string | null, count: string | null): string | null {
+export function minutesWordsOf(minutes: string | null | undefined, count: string | null | undefined): string | null {
   const range = rangeOf(minutes);
   if (!range || range[1] === 0) return null;
   const [low, high] = range;
@@ -71,7 +67,7 @@ const AI_WORDS: Record<InterviewAi, string> = {
   expected: 'Expected: you work with AI help in this round.',
 };
 
-export const aiWordsOf = (ai: InterviewAi | null): string | null => (ai ? (AI_WORDS[ai] ?? null) : null);
+export const aiWordsOf = (ai: InterviewAi | null | undefined): string | null => (ai ? (AI_WORDS[ai] ?? null) : null);
 
 /** A count with its noun: "1 lesson", "65 lessons"; null for none, so a zero is never drawn. */
 export function countWordsOf(count: number, one: string, many: string): string | null {
@@ -79,11 +75,13 @@ export function countWordsOf(count: number, one: string, many: string): string |
 }
 
 /** The plan is for every level of its position: its sources do not tell the levels apart. */
-export const forAllLevels = (plan: Pick<InterviewPlanCard, 'slug' | 'position'>): boolean =>
+export const forAllLevels = (plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position'>): boolean =>
   plan.slug === plan.position.slug;
 
 /** "Level N3", "Levels N2 and N3", "All levels"; null when the company names no level. */
-export function levelWordsOf(plan: Pick<InterviewPlanCard, 'slug' | 'position' | 'levelNames'>): string | null {
+export function levelWordsOf(
+  plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position' | 'levelNames'>,
+): string | null {
   if (forAllLevels(plan)) return 'All levels';
   const names = plan.levelNames.filter((name) => name.trim());
   if (!names.length) return null;
@@ -97,14 +95,14 @@ export function andList(names: readonly string[]): string {
 }
 
 /** "65 lessons", "65 lessons and 3 projects"; null with neither. */
-export function planLessonsWordsOf(plan: Pick<InterviewPlanCard, 'lessons' | 'projects'>): string | null {
+export function planLessonsWordsOf(plan: Pick<InterviewPlanCardFieldsFragment, 'lessons' | 'projects'>): string | null {
   const parts = [countWordsOf(plan.lessons, 'lesson', 'lessons'), countWordsOf(plan.projects, 'project', 'projects')];
   const words = parts.filter((part): part is string => !!part);
   return words.length ? words.join(' and ') : null;
 }
 
 /** How long the whole process takes, as the head says it: "4 to 8 weeks from the first call to the offer". */
-export const timelineWordsOf = (timeline: InterviewFact | null): string | null =>
+export const timelineWordsOf = (timeline: InterviewFactFieldsFragment | null | undefined): string | null =>
   timeline?.value?.trim() ? `${timeline.value.trim()} from the first call to the offer` : null;
 
 /** The facts under a plan's name: its level, its rounds, its lessons, and how long it takes. */
@@ -130,7 +128,9 @@ export function planNoticeOf(plan: InterviewPlanPage): string {
 }
 
 /** "5 rounds · 65 lessons", the box's words on its right. */
-export function planSizeWordsOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'lessons' | 'projects'>): string {
+export function planSizeWordsOf(
+  plan: Pick<InterviewPlanCardFieldsFragment, 'roundCount' | 'lessons' | 'projects'>,
+): string {
   return [
     countWordsOf(plan.roundCount, 'round', 'rounds'),
     countWordsOf(plan.lessons, 'lesson', 'lessons'),
@@ -141,7 +141,7 @@ export function planSizeWordsOf(plan: Pick<InterviewPlanCard, 'roundCount' | 'le
 }
 
 /** A fact as one line: its value and its note, each a sentence. */
-export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?: string }): string {
+export function factTextOf(fact: Pick<InterviewFactFieldsFragment, 'value' | 'note'> & { key?: string }): string {
   const process = fact.key ? processFactWordsOf({ key: fact.key, value: fact.value, note: fact.note }) : null;
   if (process) return process;
   return [fact.value, fact.note]
@@ -152,7 +152,7 @@ export function factTextOf(fact: Pick<InterviewFact, 'value' | 'note'> & { key?:
 }
 
 /** What a source is, counted, as the line on a thin round says it. */
-const KIND_COUNT_WORDS: Record<InterviewSource['kind'], [string, string]> = {
+const KIND_COUNT_WORDS: Record<InterviewSourceFieldsFragment['kind'], [string, string]> = {
   official: ['page of the company', 'pages of the company'],
   handbook: ['handbook', 'handbooks'],
   candidate_report: ['report', 'reports'],
@@ -177,7 +177,7 @@ export const THIN_REASON_WORDS: Record<InterviewThinReason, string> = {
  */
 export function thinWordsOf(
   round: Pick<InterviewRound, 'sources'> & { thinReason?: InterviewThinReason | null },
-  sources: readonly InterviewSource[],
+  sources: readonly InterviewSourceFieldsFragment[],
 ): string {
   // A reason this page does not know falls back to the line written from the sources.
   const reason =
@@ -186,7 +186,7 @@ export function thinWordsOf(
       : undefined;
   if (reason) return reason;
   const byId = new Map(sources.map((source) => [source.id, source]));
-  const counts = new Map<InterviewSource['kind'], number>();
+  const counts = new Map<InterviewSourceFieldsFragment['kind'], number>();
   for (const id of new Set(round.sources)) {
     const kind = byId.get(id)?.kind;
     if (kind) counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -201,19 +201,24 @@ export function thinWordsOf(
 /* Where the person stands. */
 
 /** An item's lessons for the person, by the item's key. */
-export const itemsMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null): Map<string, InterviewItemMine> =>
+export const itemsMineOf = (
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds'> | null,
+): Map<string, InterviewItemMineFieldsFragment> =>
   new Map((mine?.rounds ?? []).flatMap((round) => round.items.map((item) => [item.key, item] as const)));
 
 /** The person's round by its number. */
-export const roundMineOf = (mine: Pick<InterviewPlanMine, 'rounds'> | null, number: number) =>
+export const roundMineOf = (mine: Pick<InterviewPlanMineFieldsFragment, 'rounds'> | null, number: number) =>
   mine?.rounds.find((round) => round.number === number) ?? null;
 
 /** The person's items of lessons, a project's left out: a project is built, not learned, and holds no lessons. */
-export const lessonItemsMineOf = <T extends Pick<InterviewItemMine, 'key'>>(items: readonly T[]): T[] =>
+export const lessonItemsMineOf = <T extends Pick<InterviewItemMineFieldsFragment, 'key'>>(items: readonly T[]): T[] =>
   items.filter((item) => !isProjectKey(item.key));
 
 /** How many lessons the person learned of a plan, or of some of its rounds. */
-export function lessonsLearnedOf(mine: Pick<InterviewPlanMine, 'rounds'> | null, numbers?: readonly number[]): number {
+export function lessonsLearnedOf(
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds'> | null,
+  numbers?: readonly number[],
+): number {
   return (mine?.rounds ?? [])
     .filter((round) => !numbers || numbers.includes(round.number))
     .reduce((sum, round) => sum + lessonItemsMineOf(round.items).reduce((items, item) => items + item.done, 0), 0);
@@ -232,7 +237,7 @@ export type RoundSize = 'facts' | 'row' | 'open' | 'closed';
 
 export function roundSizeOf(
   round: Pick<InterviewRound, 'number' | 'items'>,
-  mine: Pick<InterviewPlanMine, 'rounds' | 'state' | 'here'> | null,
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds' | 'state' | 'here'> | null,
 ): RoundSize {
   if (!round.items.length) return 'facts';
   if (roundMineOf(mine, round.number)?.state === 'done') return 'row';
@@ -246,7 +251,7 @@ export type ItemStanding =
   | { kind: 'started'; words: string }
   | { kind: 'done'; words: string | null };
 
-export function itemStandingOf(item: InterviewItem, mine: InterviewItemMine | undefined): ItemStanding {
+export function itemStandingOf(item: InterviewItem, mine: InterviewItemMineFieldsFragment | undefined): ItemStanding {
   // A project is built or not: one of the person's builds of it is Built. Before that, its size in steps.
   if (item.type === 'project') {
     return mine && mine.of > 0 && mine.done >= mine.of
@@ -285,7 +290,7 @@ export const buildLineOf = (round: Pick<InterviewRound, 'items'>): string =>
 /** A round's progress on its head, once started out of order: "8 of 16 lessons learned". */
 export function roundProgressWordsOf(
   round: InterviewRound,
-  mine: Pick<InterviewPlanMine, 'rounds'> | null,
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds'> | null,
 ): string | null {
   const own = roundMineOf(mine, round.number);
   if (own?.state !== 'started') return null;
@@ -296,7 +301,9 @@ export function roundProgressWordsOf(
 }
 
 /** Whether the person went ahead of "You are here": a later round started or done. */
-export function jumpedAheadOf(mine: Pick<InterviewPlanMine, 'rounds' | 'state' | 'here'> | null): boolean {
+export function jumpedAheadOf(
+  mine: Pick<InterviewPlanMineFieldsFragment, 'rounds' | 'state' | 'here'> | null,
+): boolean {
   const here = hereOf(mine);
   return (
     here !== null &&
@@ -318,11 +325,15 @@ export type BoxNext = {
   lessons: number;
 };
 
+/** Where a lesson of the plan opens: inside the plan; the plan's page when the lesson is not known. */
+export const planLessonHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, lesson: string | null): Route =>
+  lesson ? interviewLessonPath(lesson, plan.company.slug, plan.slug) : interviewPlanPath(plan.company.slug, plan.slug);
+
 /** Where the next thing opens: its lesson inside the plan, or a project's page in Build. */
 export const boxNextHrefOf = (plan: Pick<InterviewPlanPage, 'company' | 'slug'>, next: BoxNext): Route =>
   next.item.type === 'project'
     ? interviewProjectPath(next.item.project.slug)
-    : interviewLessonPath(next.lesson ?? next.item.first, plan.company.slug, plan.slug);
+    : planLessonHrefOf(plan, next.lesson ?? next.item.first);
 
 /**
  * The box's state. `visitor`: no session (sign in to start). `start`: signed in, the plan not started or stopped
@@ -346,7 +357,7 @@ export type PlanBox =
   | { kind: 'stopped'; stoppedAt: string | null; learned: number };
 
 /** The next thing the person's read names, looked up in the plan. */
-export function boxNextOf(plan: InterviewPlanPage, mine: InterviewPlanMine): BoxNext | null {
+export function boxNextOf(plan: InterviewPlanPage, mine: InterviewPlanMineFieldsFragment): BoxNext | null {
   if (!mine.next) return null;
   const round = plan.rounds.find((one) => one.key === mine.next?.round);
   const item = round?.items.find((one) => one.key === mine.next?.item);
@@ -368,33 +379,33 @@ export function boxNextOf(plan: InterviewPlanPage, mine: InterviewPlanMine): Box
  */
 export function planBoxOf(
   plan: InterviewPlanPage,
-  mine: InterviewPlanMine | null,
+  mine: InterviewPlanMineFieldsFragment | null,
   { session, stoppedNow = false }: { session: boolean; stoppedNow?: boolean },
 ): PlanBox {
   if (!session) return { kind: 'visitor' };
   if (!mine) return { kind: 'start', learnedBefore: 0 };
   const learned = lessonsLearnedOf(mine);
-  if (mine.state === 'stopped' && stoppedNow) return { kind: 'stopped', stoppedAt: mine.stoppedAt, learned };
+  if (mine.state === 'stopped' && stoppedNow) return { kind: 'stopped', stoppedAt: mine.stoppedAt ?? null, learned };
   if (mine.state === 'finished') {
     return {
       kind: 'finished',
-      startedAt: mine.startedAt,
-      finishedAt: mine.finishedAt,
+      startedAt: mine.startedAt ?? null,
+      finishedAt: mine.finishedAt ?? null,
       learned,
       reviewDue: mine.reviewDue,
     };
   }
-  if (mine.state !== 'in_progress' || mine.here === null) {
+  if (mine.state !== 'in_progress' || mine.here == null) {
     return { kind: 'start', learnedBefore: mine.state === 'none' ? mine.learnedBefore : learned };
   }
   const next = boxNextOf(plan, mine);
-  const done = mine.justDone === null ? null : plan.rounds.find((round) => round.number === mine.justDone);
+  const done = mine.justDone == null ? null : plan.rounds.find((round) => round.number === mine.justDone);
   if (done) return { kind: 'round', done, here: mine.here, next };
   return {
     kind: 'progress',
     here: mine.here,
     next,
-    startedAt: mine.startedAt,
+    startedAt: mine.startedAt ?? null,
     learned,
     learnedBefore: mine.learnedBefore,
   };
@@ -403,7 +414,7 @@ export function planBoxOf(
 /** Each round as the box's marks: done, the round "You are here" points to, or ahead. */
 export type BoxMark = 'done' | 'here' | 'ahead';
 
-export function boxMarksOf(plan: InterviewPlanPage, mine: InterviewPlanMine | null): BoxMark[] {
+export function boxMarksOf(plan: InterviewPlanPage, mine: InterviewPlanMineFieldsFragment | null): BoxMark[] {
   return plan.rounds.map((round) => {
     const own = roundMineOf(mine, round.number);
     if (own?.state === 'done' || (mine?.state === 'finished' && round.items.length)) return 'done';
@@ -418,7 +429,7 @@ const dayKeyOf = (date: Date, zone?: string) =>
   new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone }).format(date);
 
 /** "24 Nov"; null for a value that is not a time. */
-export function shortDayOf(iso: string | null, zone?: string): string | null {
+export function shortDayOf(iso: string | null | undefined, zone?: string): string | null {
   if (!iso) return null;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;

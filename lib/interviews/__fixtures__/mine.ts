@@ -1,17 +1,16 @@
+import type { InterviewsBarFieldsFragment } from '../graphql/interviews.generated';
 import type {
-  InterviewItem,
-  InterviewItemMine,
-  InterviewNext,
-  InterviewPlanMine,
-  InterviewPlanPage,
-  InterviewPlanRow,
-  InterviewRoundState,
-  InterviewsBar,
-  InterviewsMine,
-  InterviewsMyHome,
-} from '../types';
+  InterviewItemMineFieldsFragment,
+  InterviewNextFieldsFragment,
+  InterviewPlanMineFieldsFragment,
+  InterviewPlanRowFieldsFragment,
+  InterviewsMineFieldsFragment,
+  InterviewsMyHomeFieldsFragment,
+} from '../graphql/mine.generated';
+import type { InterviewItem, InterviewPlanPage } from '../plan-page';
 import { northwindMidSoftwareEngineerCard, northwindSeniorSoftwareEngineerCard, tallgrassSreCard } from './companies';
 import { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } from './plans';
+import type { InterviewRoundState } from '@/types/generated/graphql';
 
 /*
  * A made-up person on the two plans, in each state the designs draw: not started (with lessons learned before),
@@ -19,11 +18,11 @@ import { northwindSeniorPlan, northwindWithProject, tallgrassSrePlan } from './p
  */
 
 /** An item for the person, with its first `done` lessons learned. */
-const itemMine = (item: InterviewItem, done: number): InterviewItemMine => {
+const itemMine = (item: InterviewItem, done: number): InterviewItemMineFieldsFragment => {
   // A project is built or not: one of the person's builds of it is Built.
   if (item.type !== 'lessons') return { key: item.key, done: Math.min(done, 1), of: 1, next: null, lessons: [] };
   const slugs = [
-    item.first,
+    item.first ?? `${item.group.slug}-1`,
     ...Array.from({ length: item.lessons - 1 }, (_, index) => `${item.group.slug}-${index + 2}`),
   ];
   return {
@@ -36,7 +35,7 @@ const itemMine = (item: InterviewItem, done: number): InterviewItemMine => {
 };
 
 /** A round's state from its items, as the person's read works it out. */
-const stateOf = (items: InterviewItemMine[]): InterviewRoundState => {
+const stateOf = (items: InterviewItemMineFieldsFragment[]): InterviewRoundState => {
   if (!items.length) return 'none';
   if (items.every((item) => item.done === item.of)) return 'done';
   return items.some((item) => item.done > 0) ? 'started' : 'to_come';
@@ -55,7 +54,9 @@ const allOf = (plan: InterviewPlanPage) =>
     plan.rounds.flatMap((one) => one.items.map((item) => [item.key, item.type === 'lessons' ? item.lessons : 1])),
   );
 
-const mine = (fields: Partial<InterviewPlanMine> & Pick<InterviewPlanMine, 'state' | 'rounds'>): InterviewPlanMine => ({
+const mine = (
+  fields: Partial<InterviewPlanMineFieldsFragment> & Pick<InterviewPlanMineFieldsFragment, 'state' | 'rounds'>,
+): InterviewPlanMineFieldsFragment => ({
   startedAt: null,
   finishedAt: null,
   stoppedAt: null,
@@ -118,7 +119,7 @@ export const seniorFinished = mine({
 });
 
 /** Every round done, and a lesson of the plan due in Learn's review. */
-export const seniorFinishedReviewDue: InterviewPlanMine = { ...seniorFinished, reviewDue: true };
+export const seniorFinishedReviewDue: InterviewPlanMineFieldsFragment = { ...seniorFinished, reviewDue: true };
 
 /** Stopped after the first round: what was learned stays learned. */
 export const seniorStopped = mine({
@@ -142,11 +143,11 @@ export const tallgrassStarted = mine({
 });
 
 /** The person's bar with a plan in progress or finished, and without. */
-export const barMine: InterviewsBar = { mine: true };
-export const barNone: InterviewsBar = { mine: false };
+export const barMine: InterviewsBarFieldsFragment = { mine: true };
+export const barNone: InterviewsBarFieldsFragment = { mine: false };
 
 /** The senior plan as a row, in progress in round 3. */
-export const seniorRow: InterviewPlanRow = {
+export const seniorRow: InterviewPlanRowFieldsFragment = {
   plan: northwindSeniorSoftwareEngineerCard,
   state: 'in_progress',
   finishedAt: null,
@@ -165,7 +166,7 @@ export const seniorRow: InterviewPlanRow = {
 };
 
 /** Tallgrass's plan as a row, just started. */
-export const tallgrassRow: InterviewPlanRow = {
+export const tallgrassRow: InterviewPlanRowFieldsFragment = {
   plan: tallgrassSreCard,
   state: 'in_progress',
   finishedAt: null,
@@ -184,7 +185,7 @@ export const tallgrassRow: InterviewPlanRow = {
 };
 
 /** Northwind's mid level plan, finished. */
-export const midFinishedRow: InterviewPlanRow = {
+export const midFinishedRow: InterviewPlanRowFieldsFragment = {
   plan: northwindMidSoftwareEngineerCard,
   state: 'finished',
   finishedAt: '2026-10-30T17:00:00.000Z',
@@ -196,19 +197,22 @@ export const midFinishedRow: InterviewPlanRow = {
 };
 
 /** The person's plans in progress, the one worked on last first. */
-export const myHomeTwo: InterviewsMyHome = { plans: [seniorRow, tallgrassRow] };
+export const myHomeTwo: InterviewsMyHomeFieldsFragment = { plans: [seniorRow, tallgrassRow] };
 /** One plan in progress. */
-export const myHomeOne: InterviewsMyHome = { plans: [seniorRow] };
+export const myHomeOne: InterviewsMyHomeFieldsFragment = { plans: [seniorRow] };
 /** No plan in progress. */
-export const myHomeNone: InterviewsMyHome = { plans: [] };
+export const myHomeNone: InterviewsMyHomeFieldsFragment = { plans: [] };
 
 /** My interviews: two plans in progress and one finished. */
-export const mineFull: InterviewsMine = { inProgress: [seniorRow, tallgrassRow], finished: [midFinishedRow] };
+export const mineFull: InterviewsMineFieldsFragment = {
+  inProgress: [seniorRow, tallgrassRow],
+  finished: [midFinishedRow],
+};
 /** My interviews with only a finished plan. */
-export const mineFinishedOnly: InterviewsMine = { inProgress: [], finished: [midFinishedRow] };
+export const mineFinishedOnly: InterviewsMineFieldsFragment = { inProgress: [], finished: [midFinishedRow] };
 
 /** The connecting screen after Graphs: the next part of the same round comes. */
-export const nextAfterPart: InterviewNext = {
+export const nextAfterPart: InterviewNextFieldsFragment = {
   done: { kind: 'part', name: 'Graphs', lessons: 11 },
   mine: mine({
     ...seniorInProgress,
@@ -222,13 +226,13 @@ export const nextAfterPart: InterviewNext = {
 };
 
 /** The connecting screen after the last part of round 3. */
-export const nextAfterRound: InterviewNext = {
+export const nextAfterRound: InterviewNextFieldsFragment = {
   done: { kind: 'round', name: coding.title, lessons: 28 },
   mine: seniorRoundDone,
 };
 
 /** The connecting screen after the last part of the plan. */
-export const nextAfterPlan: InterviewNext = {
+export const nextAfterPlan: InterviewNextFieldsFragment = {
   done: { kind: 'plan', name: northwindSeniorPlan.name, lessons: northwindSeniorPlan.lessons },
   mine: seniorFinished,
 };
@@ -249,7 +253,7 @@ export const seniorNextProject = mine({
 });
 
 /** The same plan as a row: the next thing is a project. */
-export const projectRow: InterviewPlanRow = {
+export const projectRow: InterviewPlanRowFieldsFragment = {
   ...seniorRow,
   plan: { ...seniorRow.plan, projects: 1 },
   here: 4,

@@ -15,7 +15,6 @@
   "components/learn/check/check-live.tsx": 610,
   "components/learn/home/learn-home-view.tsx": 525,
   "components/learn/my-progress/my-progress-parts.tsx": 797,
-  "components/learn/settings/learn-email-rows.tsx": 520,
   "components/package-follow/follow-dialog.tsx": 531,
   "components/workspace/agent/agent-connect.tsx": 1203,
   "components/workspace/pr-parts/rounds-list.tsx": 615,

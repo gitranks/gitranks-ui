@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixWalkthroughPath, learnLessonPath } from '../paths';
-import type { Walkthrough } from '../walkthrough';
+import type { Walkthrough } from '../walkthrough.types';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';

@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../components/repo-language-ranking';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
-import { parsePageParam } from '@/utils/parse-page-param';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block and a page past the last

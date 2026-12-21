@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PackageUpdatesButton } from './package-updates-button';
-import type { DailyUpdatesPick, DailyUpdatesViewer } from '@/types/daily-updates.types';
+import type { DailyUpdatesPick, DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 
 // Radix measures a tooltip's trigger when it opens (on focus, as after a dialog closes); jsdom has no ResizeObserver.

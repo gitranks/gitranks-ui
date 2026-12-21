@@ -17,8 +17,8 @@ import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import type { HeroApplicationRowFragment, HeroBoardFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /**
  * An application as the Schedule dialog takes it: its repository, package, numbers, labels and the live check kept on

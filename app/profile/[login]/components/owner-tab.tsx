@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import type { ReactNode } from 'react';
 
 import { Tab } from '@/components/nav-tabs/tabs';
-import { loginFromPath } from '@/utils/login-from-path';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 
 /**
  * A tab only the signed-in owner of the profile sees. The layout is cached for everyone, so the session is read here,

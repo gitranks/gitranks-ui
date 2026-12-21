@@ -12,11 +12,11 @@ import { StarCount } from '@/components/star-count/star-count';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { Badge } from '@/components/ui/badge';
 import { REPO_PAGE_MIN_STARS } from '@/lib/app-consts';
+import { getRepoName } from '@/lib/profile/repositories';
+import { getRankingPageOf, getRepoPath, getRepoRankingPath, isRankListed } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { Repository } from '@/types/generated/graphql';
 import { distanceToNow } from '@/utils/distance-to-now';
-import { getRankingPageOf, getRepoPath, getRepoRankingPath, isRankListed } from '@/utils/repo-paths';
-import { getRepoName } from '@/utils/repositories';
 
 type RepositoryCardProps = {
   repository?: Repository | null;

@@ -1,4 +1,4 @@
-import type { PageProfileOverviewQuery } from './generated/operations';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 
 export type SocialAccountChangeItem = NonNullable<PageProfileOverviewQuery['user']>['socialAccounts'];
 export type OrganizationChangeItem = { name?: string; login?: string };

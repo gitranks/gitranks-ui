@@ -3,10 +3,10 @@ import 'server-only';
 import { ProfileShareCard } from './profile-share-card';
 import { fetchAvatar } from '@/badge/v3/avatars';
 import { LESSON_CARD_HEADERS } from '@/components/learn/share/lesson-card-response';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { type ShareCard, shareCardOf, shareCardUrlOf } from '@/lib/profile-share/share-card';
 import type { ShareCardRead } from '@/lib/profile-share/share-card.data';
 import { drawSocialCard } from '@/lib/social-card/social-card';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 /** Every answer that is not the picture itself is kept nowhere, so a page shown again has its picture at once. */
 const NOT_KEPT = { 'Cache-Control': 'private, no-store' } as const;

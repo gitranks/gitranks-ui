@@ -10,9 +10,9 @@ import {
   ownIssueOf,
   ownMatchOf,
 } from '@/lib/contribute/profile-picks';
+import { isProfileOwner } from '@/lib/profile/profile-owner';
 import { skillsProfileMinePath } from '@/lib/skills/paths';
 import { NO_SKILLS_PROFILE, ownerBoxCaseOf, type SkillsProfileAnswer } from '@/lib/skills/skills-overview';
-import { isProfileOwner } from '@/utils/profile-owner';
 
 /** One JSON read; null on any failure (the box is left out, never an error). */
 async function read<T>(url: string): Promise<T | null> {

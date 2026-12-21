@@ -6,10 +6,10 @@ import { useEffect, useState } from 'react';
 
 import { Tab } from '@/components/nav-tabs/tabs';
 import { Pill } from '@/components/pill/pill';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 import { SKILLS_SEEN_MINE_PATH, SKILLS_TAB_MINE_PATH, skillsPath } from '@/lib/skills/paths';
 import type { SkillsTabAnswer } from '@/lib/skills/skills.types';
 import { readSkillsBrief } from '@/lib/skills/skills-brief-read';
-import { loginFromPath } from '@/utils/login-from-path';
 
 /** Whether a path is the Skills tab of `login`, in any spelling of the login. */
 export const isSkillsTabPath = (pathname: string, login: string) =>

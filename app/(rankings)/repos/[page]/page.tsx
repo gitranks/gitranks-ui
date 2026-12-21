@@ -9,10 +9,10 @@ import { Pagination } from '@/components/pagination/pagination';
 import { buildRepoRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import { fetchRepoRankings } from '@/graphql/helpers/fetch-repo-rankings';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
+import { getRepoRankingPath } from '@/lib/repo/repo-paths';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { pageSuffix } from '@/lib/seo/page-metadata';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { getRepoRankingPath } from '@/utils/repo-paths';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

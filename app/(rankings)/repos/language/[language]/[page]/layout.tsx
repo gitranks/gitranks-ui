@@ -8,8 +8,8 @@ import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../../
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { resolveRepoLanguageName } from '@/utils/resolve-route-names';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
+import { resolveRepoLanguageName } from '@/lib/routing/resolve-route-names';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block and an unknown language

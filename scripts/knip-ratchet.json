@@ -265,6 +265,16 @@
       "packageRankingTitle"
     ]
   },
+  "lib/rankings/calculate-tiers/calculate-tiers.ts": {
+    "exports": [
+      "getTierName"
+    ]
+  },
+  "lib/rankings/get-rank-prop-by-ranking-type.ts": {
+    "exports": [
+      "getRankPropByType"
+    ]
+  },
   "lib/rankings/summary-ranking.ts": {
     "exports": [
       "positionsByName"
@@ -410,16 +420,6 @@
   "lib/workspace/start/limit-words.ts": {
     "exports": [
       "limitLineOf"
-    ]
-  },
-  "utils/calculate-tiers/calculate-tiers.ts": {
-    "exports": [
-      "getTierName"
-    ]
-  },
-  "utils/get-rank-prop-by-ranking-type.ts": {
-    "exports": [
-      "getRankPropByType"
     ]
   }
 }

@@ -6,10 +6,10 @@ import { formatCompact, formatFull, topShare } from '@/badge/v3/format';
 import { userTierOf } from '@/badge/v3/shields';
 import type { By, Scope } from '@/badge/v3/types';
 import { MIN_PROFILES_THRESHOLD, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { hashOf } from '@/lib/social-card/version-hash';
-import { UserRankProp } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
 
 /*
  * The picture a posted link to a profile shows: the person's strongest fact, large, then the next one, then their

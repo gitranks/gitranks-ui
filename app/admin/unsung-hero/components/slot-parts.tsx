@@ -12,9 +12,9 @@ import { ConfirmPress } from './confirm-press';
 import { type PressAction, PressButton } from './press';
 import { Link } from '@/components/link/link';
 import { Pill } from '@/components/pill/pill';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import type { HeroSlotFragment } from '@/lib/unsung-hero/graphql/admin-board.generated';
 import { cn } from '@/lib/utils';
-import { getRepoPath } from '@/utils/repo-paths';
 
 /** A slot's repository, linked to its page here, with its package. */
 export function SlotName({ slot }: Readonly<{ slot: HeroSlotFragment }>) {

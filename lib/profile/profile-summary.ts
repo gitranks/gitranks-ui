@@ -1,11 +1,11 @@
 import type { Route } from 'next';
 
 import { RANK_NAME } from '@/badge/badge.consts';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { getTypeByRankProp } from '@/lib/rankings/get-rank-prop-by-ranking-type';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { SummaryPart } from '@/lib/text/summary-part';
-import { UserRankProp } from '@/types/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { getTypeByRankProp } from '@/utils/get-rank-prop-by-ranking-type';
 
 export type Ranks = {
   s?: number | null;

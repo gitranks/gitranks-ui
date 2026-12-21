@@ -3,11 +3,11 @@ import type { Route } from 'next';
 import NextLink from 'next/link';
 import type { FC } from 'react';
 
+import { packagePath } from '@/lib/packages/package-paths';
 import { REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
 import { registryOfRepoPackage } from '@/lib/packages/repo-package-registry';
 import { repoPackageDownloadsOf } from '@/lib/packages/used-by-summary';
 import type { RepoPackageFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 /** A card, as `ProfileCard` draws one, that is a link as a whole. */
 const CARD =

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next';
 
+import { PACKAGE_METHODOLOGY_PATH } from '@/lib/packages/package-paths';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 import { UNSUNG_HEROES_PATH } from '@/lib/unsung-hero/unsung-hero';
-import { PACKAGE_METHODOLOGY_PATH } from '@/utils/package-paths';
 
 /** The static sitemap's lines for the package pages: the Unsung heroes archive and how package rankings work. */
 export function packageStaticSitemapEntries(): MetadataRoute.Sitemap {

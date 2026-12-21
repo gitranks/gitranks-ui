@@ -1,4 +1,4 @@
-import { RankingTypeClient } from '@/types/ranking.types';
+import { RankingTypeClient } from './ranking.types';
 
 const RANKING_SET = new Set<string>(Object.values(RankingTypeClient));
 

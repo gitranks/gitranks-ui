@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { buildPackageRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { monthLong } from '@/lib/packages/downloads-month';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import {
   DEPENDENT_MIN_STARS,
   downloadsMonthText,
@@ -17,7 +18,6 @@ import { clipText } from '@/lib/seo/clip-text';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import type { QuestionItem } from '@/lib/seo/question-item';
 import { absoluteUrl } from '@/lib/seo/site';
-import { packageRankingPath } from '@/utils/package-paths';
 
 /** The one link preview image of the package rankings, all three. */
 export const PACKAGE_RANKINGS_IMAGE = '/social/package-rankings.png';

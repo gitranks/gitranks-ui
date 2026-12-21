@@ -8,12 +8,12 @@ import {
   shareCardLinkOf,
   shareCardUrlOf,
 } from '@/lib/profile-share/share-card';
+import { avatarPath, userAvatarAlt } from '@/lib/routing/avatar-path';
 import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PageProfileLanguagesQuery, PageProfileOverviewQuery } from '@/types/generated/operations';
-import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 import { formatNumberShort } from '@/utils/format-number-short';
 import { formatOrdinal } from '@/utils/format-ordinal';

@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { getRepoCacheTag } from '@/lib/repo/repo-paths';
+import { PULSE_MAX_ROWS } from '@/lib/repo/repo-pulse';
 import type { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
 import {
   RepoPulseContributorsDocument,
@@ -8,8 +10,6 @@ import {
   type RepoPulseFactsQuery,
   RepoPulseSeriesDocument,
 } from '@/types/generated/operations';
-import { getRepoCacheTag } from '@/utils/repo-paths';
-import { PULSE_MAX_ROWS } from '@/utils/repo-pulse';
 
 // The cached reads take owner and name lowercased, so every spelling of a repository shares one entry.
 

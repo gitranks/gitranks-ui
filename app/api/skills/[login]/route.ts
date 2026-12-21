@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { loadSkillsBrief } from '@/lib/skills/skills.data';
 import type { SkillsBriefAnswer } from '@/lib/skills/skills.types';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 /** The same answer for everyone, kept a minute in the browser; the read itself is kept fifteen minutes. */
 const KEPT = { 'Cache-Control': 'public, max-age=60' };

@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { rejectWrongOrigin } from '@/lib/api/reject-wrong-origin';
 import { NO_STORE, noStoreJson } from '@/lib/api/respond';
 import { followCallerOf } from '@/lib/follow/follow-route';
 import { heroHitOf } from '@/lib/unsung-hero/unsung-hero';
 import { sendHeroHit } from '@/lib/unsung-hero/unsung-hero-hit';
-import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';
 
 /** A hit is two short fields; anything larger is not one. */
 const BODY_MAX = 1_000;

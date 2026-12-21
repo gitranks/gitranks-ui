@@ -5,6 +5,9 @@
     "AUTH_GITHUB_CONTRIBUTE_ID",
     "AUTH_GITHUB_CONTRIBUTE_SECRET"
   ],
+  "lib/api/reject-wrong-origin.ts": [
+    "NEXT_PUBLIC_URI"
+  ],
   "lib/auth/session-token.ts": [
     "AUTH_SECRET"
   ],
@@ -18,8 +21,5 @@
   ],
   "lib/workspace/grant/org-access.ts": [
     "AUTH_GITHUB_CONTRIBUTE_ID"
-  ],
-  "utils/reject-wrong-origin.ts": [
-    "NEXT_PUBLIC_URI"
   ]
 }

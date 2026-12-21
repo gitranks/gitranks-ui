@@ -5,6 +5,7 @@ import type { RepoFacts } from './facts';
 import { keepFor, numberRecord, toPulse, toRankGoal, toWalls } from './load-parts';
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { getRepoCacheTag } from '@/lib/repo/repo-paths';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
 import {
   BadgeRepoCardDocument,
@@ -13,7 +14,6 @@ import {
   BadgeRepoUnsungHeroDocument,
   type BadgeRepoUnsungHeroQuery,
 } from '@/types/generated/operations';
-import { getRepoCacheTag } from '@/utils/repo-paths';
 
 type RepoData = BadgeRepoQuery;
 

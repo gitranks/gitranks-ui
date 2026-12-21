@@ -1,5 +1,5 @@
+import { parsePageParam } from './parse-page-param';
 import { isRegistryId, REGISTRY_IDS, registryHasDownloads } from '@/lib/packages/registries';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 /**
  * Deepest page each ranking can serve. The ranking tables show 100 rows a page, and the rankings

@@ -6,8 +6,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { buildProfileTabSEO } from '../seo';
 import { RanksPage } from './components/ranks-page';
 import { fetchProfilePageRanks } from '@/graphql/helpers/fetch-profile-page-ranks';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/ranks'>): Promise<Metadata> {
   const { login } = await params;

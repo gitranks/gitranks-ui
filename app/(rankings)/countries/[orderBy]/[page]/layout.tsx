@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { isCountrySummaryOrder } from './utils/is-country-summary-order';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { RANK_NAME } from '@/badge/badge.consts';
+import type { UserRankProp } from '@/lib/rankings/ranking.types';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
 import { CountrySummaryOrder } from '@/types/generated/graphql';
-import type { UserRankProp } from '@/types/ranking.types';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block. The page says the same.

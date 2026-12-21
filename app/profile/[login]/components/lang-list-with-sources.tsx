@@ -3,12 +3,12 @@ import type { FC } from 'react';
 import { Link } from '@/components/link/link';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { getPercentageIcon } from '@/lib/profile/get-percentage-icon';
+import { hasLinesChanged } from '@/lib/profile/has-lines-changed';
+import { getRepoName, getRepoUrl } from '@/lib/profile/repositories';
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
-import { getPercentageIcon } from '@/utils/get-percentage-icon';
-import { hasLinesChanged } from '@/utils/has-lines-changed';
-import { getRepoName, getRepoUrl } from '@/utils/repositories';
 
 export type RepoSource = {
   name: string;

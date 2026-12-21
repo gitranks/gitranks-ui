@@ -7,12 +7,12 @@ import { notFound } from 'next/navigation';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { DeveloperRankingHeaderSection } from '@/components/ranking-header-section/ranking-header-section';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
+import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
+import { isRankingType } from '@/lib/rankings/is-ranking-type';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
+import { resolveCountryName } from '@/lib/routing/resolve-route-names';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
-import { RankingTypeClient } from '@/types/ranking.types';
-import { getRankingTitle } from '@/utils/get-ranking-title';
-import { isRankingType } from '@/utils/is-ranking-type';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { resolveCountryName } from '@/utils/resolve-route-names';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block. The page says the same.

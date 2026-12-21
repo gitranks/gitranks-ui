@@ -5,7 +5,7 @@ import { ClickableRow } from '@/components/ranking-table/clickable-row';
 import { RepoLink } from '@/components/repo-link/repo-link';
 import { StarCount } from '@/components/star-count/star-count';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getRepoPath } from '@/utils/repo-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 /** A repository that depends on a package. */
 export type DependentRow = {

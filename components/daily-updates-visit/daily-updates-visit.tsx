@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { stampVisit, visitedToday } from './visit-stamp';
 import { trackVisit } from '@/components/daily-updates/visit-sync';
 import { WELCOME_BACK } from '@/components/refresh-dialogs/refresh-messages';
-import type { DailyUpdatesVisitResult } from '@/types/daily-updates.types';
+import type { DailyUpdatesVisitResult } from '@/lib/daily-updates/daily-updates.types';
 
 /** One "Welcome back" at a time, with no timeout and a close button. */
 export const WELCOME_BACK_TOAST = { id: 'daily-updates-welcome-back', duration: Infinity, closeButton: true } as const;

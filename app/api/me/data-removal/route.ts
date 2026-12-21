@@ -5,9 +5,9 @@ import { auth } from '@/auth';
 import { signedOut } from '@/lib/api/respond';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import type { DataRemovalResult, DataRemovalStatus } from '@/lib/profile/data-removal.types';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
-import type { DataRemovalResult, DataRemovalStatus } from '@/types/data-removal.types';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 /** A user id as the sign-in store makes them. */
 const USER_ID = /^[a-f\d]{24}$/i;

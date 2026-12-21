@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart } from 'recharts';
 
 import { LEVELS_PER_TIER } from '../rank-chart/rank-chart.consts';
+import { PersonaType } from '@/lib/profile/persona.types';
 import type { Tier } from '@/types/generated/graphql';
-import { PersonaType } from '@/types/persona.types';
 
 export interface PersonaChartProps {
   sTier?: Tier;

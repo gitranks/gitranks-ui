@@ -1,9 +1,9 @@
 import type { FC, ReactNode } from 'react';
 
+import type { ProfileTierType } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
+import type { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import type { Tier, UserLanguage } from '@/types/generated/graphql';
-import type { UserRankProp } from '@/types/ranking.types';
-import type { ProfileTierType } from '@/utils/calculate-tiers/calculate-tiers.types';
 
 export type RankCardProps = {
   tiers?: Tier[];

@@ -8,10 +8,10 @@ import { LanguageRankingHeader } from './components/language-ranking-header';
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
+import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/lib/routing/resolve-route-names';
 import { pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/utils/resolve-route-names';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block. The page says the same.

@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import {
   SITEMAP_LANGUAGE_COUNTRY_LIMIT,
   SITEMAP_LANGUAGE_LIMIT,
   SITEMAP_PAGE_DEPTH,
 } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry, sitemapPagePriority } from '@/lib/sitemap/sitemap-url';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pagesToParse = SITEMAP_PAGE_DEPTH.languages;

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import type { BadgeCheckResult, DailyUpdatesViewer } from '@/types/daily-updates.types';
+import type { BadgeCheckResult, DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 
 /** The product areas, one page each on the designs canvas, in this order. */
 export const AREAS = {

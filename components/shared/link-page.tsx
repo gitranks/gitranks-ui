@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { Link } from '@/components/link/link';
 import type { FollowPackage } from '@/lib/link-token/follow-pages';
 import { type LinkTrouble, packageLabelOf } from '@/lib/link-token/follow-pages';
+import { packagePath } from '@/lib/packages/package-paths';
 import { DEFAULT_REGISTRY, isRegistryId } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';
-import { packagePath } from '@/utils/package-paths';
 
 /** The card a link's page draws its one panel in. */
 export function LinkCard({ children, className }: Readonly<{ children: ReactNode; className?: string }>) {

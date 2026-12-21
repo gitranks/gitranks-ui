@@ -8,7 +8,7 @@ import { PROMOTION } from '@/badge/v3/promotion';
 import { fetchRepo } from '@/graphql/helpers/fetch-repo';
 import { fetchRepoPackages, UNAVAILABLE } from '@/graphql/helpers/fetch-repo-packages';
 import { fetchRepoPulseFacts } from '@/graphql/helpers/fetch-repo-pulse';
-import { getRepoCacheTag, parseRepoParams } from '@/utils/repo-paths';
+import { getRepoCacheTag, parseRepoParams } from '@/lib/repo/repo-paths';
 
 /** From here a repository's promoted set has badges that need no rank. */
 const REPO_BIG_PROMOTION_STARS = PROMOTION.repo.at(-1)?.from ?? 1_000;

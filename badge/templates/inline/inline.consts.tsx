@@ -1,4 +1,4 @@
-import { BadgeMeta, BadgeType } from '@/types/badge.types';
+import { BadgeMeta, BadgeType } from '@/badge/badge-options.types';
 
 export const INLINE_BADGE_HEIGHT = 20;
 export const BORDER_RADIUS = 3;

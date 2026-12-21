@@ -23,9 +23,9 @@ import {
   PageContainer,
 } from '@/components/shared/profile-page-backbone';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { avatarPath, userAvatarAlt } from '@/lib/routing/avatar-path';
 import { cn } from '@/lib/utils';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
-import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
 import { distanceToNow } from '@/utils/distance-to-now';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 

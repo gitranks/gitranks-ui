@@ -6,7 +6,7 @@ import { PRIVATE_NO_STORE } from '@/lib/api/respond';
 import { DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
 import { packageKeyOf } from '@/lib/packages/registries';
 import { repoPackageKeyOf } from '@/lib/packages/repo-package-registry';
-import { parseRepoParams } from '@/utils/repo-paths';
+import { parseRepoParams } from '@/lib/repo/repo-paths';
 
 /** As the repository's other reads: the browser five minutes, a shared cache an hour. */
 const PUBLIC = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';

@@ -1,8 +1,8 @@
 import { GLOBAL_SCOPE } from './global-scope';
+import { matchRouteName } from './match-route-name';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
-import { matchRouteName } from '@/utils/match-route-name';
 
 /** The `global` pseudo-country used by the language routes. */
 export { GLOBAL_SCOPE };

@@ -14,9 +14,9 @@ import {
 import { TIER_BG, TierAvatar } from './tier-avatar';
 import { ProfileCard } from '@/components/shared/profile-card';
 import { tierLabel } from '@/components/tier-chip/tier-chip';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { cn } from '@/lib/utils';
 import type { PageRepoQuery } from '@/types/generated/operations';
-import { getRepoPath } from '@/utils/repo-paths';
 
 type Repo = NonNullable<PageRepoQuery['repo']>;
 type Siblings = NonNullable<Repo['siblings']>;

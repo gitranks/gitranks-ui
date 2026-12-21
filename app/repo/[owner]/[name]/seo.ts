@@ -3,15 +3,15 @@ import type { Metadata } from 'next';
 import { formatFull } from '@/badge/v3/format';
 import { hasRankCard, socialCardPath } from '@/badge/v3/links';
 import { REPO_INDEX_MIN_STARS, REPO_MIN_RANK_STARS } from '@/lib/app-consts';
+import { getRepoOwnerPath, getRepoPath } from '@/lib/repo/repo-paths';
+import { avatarPath, repoOwnerAvatarAlt } from '@/lib/routing/avatar-path';
 import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import type { PageRepoQuery } from '@/types/generated/operations';
-import { avatarPath, repoOwnerAvatarAlt } from '@/utils/avatar-path';
 import { formatNumberShort } from '@/utils/format-number-short';
 import { formatOrdinal } from '@/utils/format-ordinal';
-import { getRepoOwnerPath, getRepoPath } from '@/utils/repo-paths';
 
 type Repo = Pick<
   NonNullable<PageRepoQuery['repo']>,

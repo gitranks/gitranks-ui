@@ -9,9 +9,9 @@ import { SkillsScreen } from '../components/skills-screen';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
 import { skillsTag } from '@/lib/cache/tags';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { skillsJsonLdOf, skillsMetadataOf, skillsTitleOf } from '@/lib/skills/seo';
 import { loadSkillsPage } from '@/lib/skills/skills.data';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/skills'>): Promise<Metadata> {
   const { login } = await params;

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { packagePath } from './package-paths';
 import { packageSearchesOf, parsePackageSearch } from '@/lib/badge/builder-state';
 import { parsePackageParams } from '@/lib/packages/package-params';
 import { packageCacheTag } from '@/lib/packages/package-paths';
@@ -13,7 +14,6 @@ import {
 } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { isImpossibleEntityPath } from '@/lib/routing/entity-routes';
-import { packagePath } from '@/utils/package-paths';
 
 // Every row of the table listed, whatever the site lists today.
 vi.mock('@/lib/packages/registries', async (importOriginal) => {

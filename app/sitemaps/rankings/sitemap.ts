@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next';
 
 import { fetchRepoLanguages } from '@/graphql/helpers/fetch-repo-languages';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
+import { getRepoLanguageRankingPath, getRepoRankingPath } from '@/lib/repo/repo-paths';
 import { SITEMAP_PAGE_DEPTH, SITEMAP_RANKING_TYPES, SITEMAP_REPO_LANGUAGE_LIMIT } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry, sitemapPagePriority } from '@/lib/sitemap/sitemap-url';
-import { getRepoLanguageRankingPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 const pagesOf = (depth: number) => Array.from({ length: depth }, (_, i) => i + 1);
 

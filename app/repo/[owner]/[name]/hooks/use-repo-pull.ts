@@ -18,7 +18,7 @@ import {
 import type { PickCopy } from '@/components/daily-updates/pick-messages';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
-import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/types/repo-pull.types';
+import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 
 type RepoPullOptions = {
   owner: string;

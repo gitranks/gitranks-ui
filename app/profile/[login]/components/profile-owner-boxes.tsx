@@ -5,13 +5,13 @@ import type { FC, ReactNode } from 'react';
 import { OWNER_BLOCK_SHOWN, OwnerIssueRows } from './profile-contribute-block';
 import { buttonVariants } from '@/components/ui/button';
 import type { OwnerIssue } from '@/lib/contribute/profile-picks';
+import { languageColorOf } from '@/lib/languages/language-colors';
 import { LEARN_ISSUES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import type { LearnQueueTopRow } from '@/lib/learn/learn-queue-top';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { ABOUT_PATH } from '@/lib/workspace/paths';
-import { languageColorOf } from '@/utils/language-colors';
 
 /*
  * The owner's box on their own profile for someone who does not contribute: issues picked for someone who uses

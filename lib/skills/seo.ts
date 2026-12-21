@@ -6,9 +6,9 @@ import type { SkillsPage } from './skills.types';
 import { countOf, listWords, shownFigures } from './skills-figures';
 import { skillsCardAltOf, skillsCardOf, skillsCardUrlOf } from './skills-share-card';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
+import { avatarPath, userAvatarAlt } from '@/lib/routing/avatar-path';
 import { type PreviewImage, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
-import { avatarPath, userAvatarAlt } from '@/utils/avatar-path';
 
 /*
  * A Skills page for search engines and posted links: its title, its description, whether it may be indexed, and its

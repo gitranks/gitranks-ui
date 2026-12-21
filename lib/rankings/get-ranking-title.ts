@@ -1,5 +1,5 @@
+import { RankingTypeClient } from './ranking.types';
 import { RANK_DESCRIPTIONS } from '@/lib/app-consts';
-import { RankingTypeClient } from '@/types/ranking.types';
 
 export function getRankingTitle(rankingType: RankingTypeClient, countryName?: string) {
   let title: string;

@@ -1,8 +1,8 @@
+import type { DailyUpdatesViewer, PickKind, PickRef } from './daily-updates.types';
+import type { RefreshMode } from './refresh-mode';
 import { isRegistryId, type PackageRef, packageDisplayNameOf, packageKeyOf } from '@/lib/packages/registries';
-import type { DailyUpdatesViewer, PickKind, PickRef } from '@/types/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 import { formatTimeLeft } from '@/utils/format-time-left';
-import type { RefreshMode } from '@/utils/refresh-mode';
 
 /**
  * A profile's or a repository's daily updates, as the page's data has them: why it updates every day and when next.

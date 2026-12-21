@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react';
 
 import { OwnerBoxView, useOwnerReads } from './profile-contribute';
 import { SkillsBlock } from '@/components/skills/skills-block';
+import { isProfileOwner } from '@/lib/profile/profile-owner';
+import { loginFromPath } from '@/lib/routing/login-from-path';
 import type { SkillsBriefAnswer } from '@/lib/skills/skills.types';
 import { readSkillsBrief } from '@/lib/skills/skills-brief-read';
 import { overviewBlockOf } from '@/lib/skills/skills-overview';
-import { loginFromPath } from '@/utils/login-from-path';
-import { isProfileOwner } from '@/utils/profile-owner';
 
 /**
  * The overview's Skills block, and above it the box only the profile's owner sees, both read in the browser after the

@@ -11,12 +11,12 @@ import { REFRESH_LABELS, REFRESH_TOASTS, type RefreshDialogKind } from '@/compon
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
+import type { DailyRefreshResult, DailyRefreshStatus } from '@/lib/daily-updates/daily-refresh.types';
+import type { DailyUpdatesStartResult } from '@/lib/daily-updates/daily-updates.types';
+import { refreshModeOf } from '@/lib/daily-updates/refresh-mode';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
-import type { DailyRefreshResult, DailyRefreshStatus } from '@/types/daily-refresh.types';
-import type { DailyUpdatesStartResult } from '@/types/daily-updates.types';
 import type { UserFetchingStatus } from '@/types/generated/graphql';
 import { ProfileFetchingStatusDocument } from '@/types/generated/operations';
-import { refreshModeOf } from '@/utils/refresh-mode';
 
 /**
  * The dialog on screen; `until` fills its `{time}`. `retry` is what "I starred it" presses again: today's refresh, or

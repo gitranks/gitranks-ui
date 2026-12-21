@@ -13,8 +13,8 @@ import {
   type ViewerFacts,
   withoutPickReason,
 } from './daily-updates-view';
+import type { RefreshMode } from './refresh-mode';
 import { DailyUpdateReason } from '@/types/generated/graphql';
-import type { RefreshMode } from '@/utils/refresh-mode';
 
 const { Owner, Badge, Pick } = DailyUpdateReason;
 const NOW = Date.parse('2026-11-15T12:00:00Z');

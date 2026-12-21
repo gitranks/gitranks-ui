@@ -1,7 +1,7 @@
+import type { ThemeType } from './theme.types';
+import type { ProfileTierType } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
+import type { RankingType } from '@/lib/rankings/ranking.types';
 import type { Tier } from '@/types/generated/graphql';
-import type { RankingType } from '@/types/ranking.types';
-import type { ThemeType } from '@/types/theme.types';
-import type { ProfileTierType } from '@/utils/calculate-tiers/calculate-tiers.types';
 
 /**
  * @deprecated This enum will be removed in a future version

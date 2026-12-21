@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PICK_DIALOGS } from './pick-messages';
 import { PicksDialog } from './picks-dialog';
-import type { PickRef } from '@/types/daily-updates.types';
+import type { PickRef } from '@/lib/daily-updates/daily-updates.types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

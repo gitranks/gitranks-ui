@@ -16,9 +16,9 @@ import { useHydrated } from './use-hydrated';
 import { ButtonGroup, ButtonGroupItem } from '@/components/button-group/button-group';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { ContributorsQuery } from '@/lib/repo/pulse.types';
 import { cn } from '@/lib/utils';
 import { OrgPulseContributorSort, type OrgPulsePeriod } from '@/types/generated/graphql';
-import type { ContributorsQuery } from '@/types/pulse.types';
 
 const ALL_LABELS = '__all';
 const AVATAR_SIZE = 24;

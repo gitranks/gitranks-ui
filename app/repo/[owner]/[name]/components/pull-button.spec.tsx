@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PullButton } from './pull-button';
+import type { DailyUpdatesFacts } from '@/lib/daily-updates/daily-updates-view';
 import { DailyUpdateReason } from '@/types/generated/graphql';
-import type { DailyUpdatesFacts } from '@/utils/daily-updates-view';
 
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'loading' }), signIn: vi.fn() }));
 

@@ -1,12 +1,12 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { rejectNotAllowedGraphqlOperations } from '@/lib/api/reject-not-allowed-graphql-operations';
+import { rejectWrongOrigin } from '@/lib/api/reject-wrong-origin';
 import { ORIGINAL_USER_AGENT_HEADER } from '@/lib/app-consts';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { viewerOf } from '@/lib/auth/route-viewer';
 import { request } from '@/lib/graphql/request';
-import { rejectNotAllowedGraphqlOperations } from '@/utils/reject-not-allowed-graphql-operations';
-import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';
 
 export async function POST(req: NextRequest) {
   if (rejectWrongOrigin(req)) {

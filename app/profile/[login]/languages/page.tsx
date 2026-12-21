@@ -6,8 +6,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { buildProfileTabSEO } from '../seo';
 import { LanguagesPage } from './components/languages-page';
 import { fetchProfilePageLanguages } from '@/graphql/helpers/fetch-profile-page-languages';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/languages'>): Promise<Metadata> {
   const { login } = await params;

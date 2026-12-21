@@ -11,11 +11,11 @@ import { RankingTable } from '@/components/ranking-table/ranking-table';
 import type { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import type { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
+import { getRankingConfigByType } from '@/lib/rankings/get-ranking-config-by-type';
+import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
+import type { RankingTypeClient } from '@/lib/rankings/ranking.types';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import type { CountryQuery, GlobalRankingsQuery } from '@/types/generated/operations';
-import type { RankingTypeClient } from '@/types/ranking.types';
-import { getRankingConfigByType } from '@/utils/get-ranking-config-by-type';
-import { getRankingTitle } from '@/utils/get-ranking-title';
 
 /** A global ranking's header, title and ranking switch around a page of it, as its layout draws them. */
 export const GlobalRankingFrame: FC<{ rankingType: RankingTypeClient; children: ReactNode }> = ({

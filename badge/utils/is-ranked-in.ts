@@ -1,6 +1,6 @@
 import { MIN_RANK_SCORE } from '@/badge/badge.consts';
-import { BadgeContext } from '@/types/badge.types';
-import { UserRankProp } from '@/types/ranking.types';
+import { BadgeContext } from '@/badge/badge-options.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 export type RankingScores = Partial<Record<UserRankProp, number | null>>;
 

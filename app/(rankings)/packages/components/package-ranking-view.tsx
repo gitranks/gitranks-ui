@@ -18,6 +18,7 @@ import { buildPackageRankingStats } from '@/components/ranking-stats/ranking-sta
 import type { PackageRankingFactsData, PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
+import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/lib/packages/package-paths';
 import {
   DEPENDENT_MIN_STARS,
   formatPackageDate,
@@ -30,7 +31,6 @@ import {
   packageRankingOrdersOf,
 } from '@/lib/packages/package-rankings';
 import { REGISTRIES, REGISTRY_IDS, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
-import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/utils/package-paths';
 
 type PackageRankingProps = {
   /** The registry's name in URLs, `npm`, and as written, `npm`. */

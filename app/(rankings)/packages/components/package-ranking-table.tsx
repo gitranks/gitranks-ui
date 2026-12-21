@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
 import { ProfileAvatar } from '@/components/user-card/components/profile-avatar';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import { packagePath } from '@/lib/packages/package-paths';
 import {
   formatPackageChange,
   formatPackageChangeShort,
@@ -14,8 +15,7 @@ import {
 } from '@/lib/packages/package-rankings';
 import { DEFAULT_REGISTRY, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 type PackageRankingTableProps = {
   ranking: Pick<PackageRanking, 'metric' | 'metricNote' | 'change'>;

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DeveloperRankingHeaderSection, RankingHeaderSection } from './ranking-header-section';
-import { RankingTypeClient } from '@/types/ranking.types';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), useSession: () => ({ data: null }) }));
 

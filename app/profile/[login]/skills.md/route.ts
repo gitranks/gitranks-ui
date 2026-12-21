@@ -1,9 +1,9 @@
 import { connection } from 'next/server';
 
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { skillsPath } from '@/lib/skills/paths';
 import { loadSkillsPage } from '@/lib/skills/skills.data';
 import { skillsMarkdownOf } from '@/lib/skills/skills-markdown';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 const NOT_KEPT = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' };
 

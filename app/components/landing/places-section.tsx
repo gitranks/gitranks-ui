@@ -3,9 +3,9 @@ import type { FC } from 'react';
 
 import { LandingSection } from './landing-ui';
 import { Flag } from '@/components/flag/flag';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import type { CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/operations';
 import { formatCompact } from '@/utils/format-compact';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
 
 type CountryRow = CountrySummaryQuery['countrySummary'][number];
 type LanguageRow = LanguageSummaryQuery['languageSummary'][number];

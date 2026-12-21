@@ -18,8 +18,8 @@ import {
   stepCardOf,
   stepCardVersionOf,
 } from '@/lib/build/share-card';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { drawSocialCard } from '@/lib/social-card/social-card';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 /*
  * The answers of Build's pictures. Each is drawn under exactly its current query (`?v=<version>`, and `?by=<login>&v=`

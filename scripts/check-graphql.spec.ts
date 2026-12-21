@@ -22,7 +22,7 @@ describe('check-graphql: documents written by hand', () => {
       'lib/a/__fixtures__/a.ts',
       'types/generated/graphql.ts',
       'lib/a/graphql/a.generated.ts',
-      'utils/reject-not-allowed-graphql-operations.ts',
+      'lib/api/reject-not-allowed-graphql-operations.ts',
       'lib/a/graphql/a.gql',
     ]) {
       expect(isChecked(path), path).toBe(false);

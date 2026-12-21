@@ -2,10 +2,10 @@ import 'server-only';
 
 import { SkillsShareCard } from './skills-share-card';
 import { LESSON_CARD_HEADERS } from '@/components/learn/share/lesson-card-response';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import type { SkillsCardRead } from '@/lib/skills/skills-card.data';
 import { type SkillsCard, skillsCardOf, skillsCardUrlOf, skillsCardVersionOf } from '@/lib/skills/skills-share-card';
 import { drawSocialCard } from '@/lib/social-card/social-card';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 /** Every answer that is not the picture itself is kept nowhere, so a page shown again has its picture at once. */
 const NOT_KEPT = { 'Cache-Control': 'private, no-store' } as const;

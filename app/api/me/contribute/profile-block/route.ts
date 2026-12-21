@@ -4,7 +4,7 @@ import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { OwnProfilePicksMaskedDocument } from '@/lib/contribute/graphql/profile-picks.generated';
 import { type OwnProfileBlockAnswer, profilePickOf } from '@/lib/contribute/profile-picks';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { isProfileOwner } from '@/utils/profile-owner';
+import { isProfileOwner } from '@/lib/profile/profile-owner';
 
 /** The block shows this many issues. */
 const PROFILE_ISSUES_MAX = 3;

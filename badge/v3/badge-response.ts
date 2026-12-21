@@ -7,8 +7,8 @@ import { renderBadge } from './render';
 import type { EntityKind, ImageFormat } from './types';
 import { parseDecodedPackageParams } from '@/lib/packages/package-params';
 import { canonicalNameOf } from '@/lib/packages/registries';
-import { isGithubLogin } from '@/utils/profile-refresh';
-import { parseRepoParams } from '@/utils/repo-paths';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
+import { parseRepoParams } from '@/lib/repo/repo-paths';
 
 /**
  * Cache rules of the v3 badge URLs (spec §5.3, §5.4). A long-kept answer tells browsers and image proxies to keep it

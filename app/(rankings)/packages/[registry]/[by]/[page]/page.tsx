@@ -9,8 +9,8 @@ import { buildPackageRankingMetadata } from '../../../seo';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { isPackageRankingOrderOf, PACKAGE_RANKINGS, packageRankingRegistryOf } from '@/lib/packages/package-rankings';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

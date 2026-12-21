@@ -1,11 +1,11 @@
 import { startOfMonth } from 'date-fns';
 import type { MetadataRoute } from 'next';
 
+import { packagePath } from '@/lib/packages/package-paths';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { fetchPackagesForSitemap } from '@/lib/sitemap/package-sitemap-data';
 import { packageSitemapPartOf, SITEMAP_PACKAGE_PARTS_MAX } from '@/lib/sitemap/sitemap.consts';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
-import { packagePath } from '@/utils/package-paths';
 
 /**
  * Every part a package-page sitemap can have: `SITEMAP_PACKAGE_PARTS_MAX` per registry, each registry its own run of

@@ -19,9 +19,9 @@ import type { UserFacts } from '@/badge/v3/facts';
 import { userBig, userUnranked } from '@/badge/v3/fixtures';
 import { REFRESH_MESSAGES } from '@/components/refresh-dialogs/refresh-messages';
 import { SkillsBlock } from '@/components/skills/skills-block';
+import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { learnerNumbers } from '@/lib/skills/__fixtures__/skills';
 import { maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
-import type { DailyUpdatesViewer } from '@/types/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 
 /** The profile's languages, as the overview passes them to the owner's box. */

@@ -8,9 +8,9 @@ import { ProfileCardsGrid } from '@/components/shared/profile-card';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';
+import { getPersonaType } from '@/lib/profile/get-persona-type';
+import type { BestTierResult } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
 import type { Tier } from '@/types/generated/graphql';
-import type { BestTierResult } from '@/utils/calculate-tiers/calculate-tiers.types';
-import { getPersonaType } from '@/utils/get-persona-type';
 
 type ProfileChartsProps = {
   rankChartTitle: string;

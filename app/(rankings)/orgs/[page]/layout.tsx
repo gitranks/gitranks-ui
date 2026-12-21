@@ -6,8 +6,8 @@ import { notFound } from 'next/navigation';
 
 import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { RANK_NAME } from '@/badge/badge.consts';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then
 // cached; there is no fallback shell, so the route is allowed to block. The page says the same.

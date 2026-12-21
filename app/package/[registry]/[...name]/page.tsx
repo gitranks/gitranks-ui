@@ -8,9 +8,8 @@ import { PackageScreen } from './components/package-screen';
 import { buildPackageSEO } from './seo';
 import { fetchPackage, isPackageSettling, PACKAGE_UNAVAILABLE } from '@/graphql/helpers/fetch-package';
 import { parsePackageParams } from '@/lib/packages/package-params';
-import { packageCacheTag } from '@/lib/packages/package-paths';
+import { packageCacheTag, packagePath } from '@/lib/packages/package-paths';
 import { canonicalNameOf, REGISTRIES, REGISTRY_IDS, segmentsOfName } from '@/lib/packages/registries';
-import { packagePath } from '@/utils/package-paths';
 
 // Renders as one piece, like a repository's page; cached data keeps the render cheap. One package a registry is listed
 // in generateStaticParams, so any other renders on request as a whole page before the response starts: there is no

@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { ProfileFrame } from './components/profile-frame';
-import { profileCacheTag } from '@/utils/profile-refresh';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 
 // Every profile renders as one piece, with no Suspense boundary or loading.tsx: React streams a
 // large finished boundary into a hidden segment after the footer, so the profile would be missing

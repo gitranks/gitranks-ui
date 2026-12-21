@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { recentPullState, repoPullPath } from './repo-pull';
-import type { RepoPullState } from '@/types/repo-pull.types';
+import type { RepoPullState } from './repo-pull.types';
 
 const NOW = Date.parse('2026-10-26T10:00:00.000Z');
 

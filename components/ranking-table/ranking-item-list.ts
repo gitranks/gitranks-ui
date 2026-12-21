@@ -1,4 +1,7 @@
+import { packagePath } from '@/lib/packages/package-paths';
 import { DEFAULT_REGISTRY, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
+import { getRankingConfigByType } from '@/lib/rankings/get-ranking-config-by-type';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 import { buildRankingItemList } from '@/lib/seo/json-ld';
 import type {
   CountryRankingsQuery,
@@ -7,9 +10,6 @@ import type {
   PackageRankingsQuery,
   RepoRankingsQuery,
 } from '@/types/generated/operations';
-import { getRankingConfigByType } from '@/utils/get-ranking-config-by-type';
-import { packagePath } from '@/utils/package-paths';
-import { getRepoPath } from '@/utils/repo-paths';
 
 type UserRows = GlobalRankingsQuery['globalRankings'] | CountryRankingsQuery['countryRankings'];
 

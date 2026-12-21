@@ -23,11 +23,11 @@ import { JsonLd } from '@/components/json-ld/json-ld';
 import { MoreLink, ProfileSection } from '@/components/shared/profile-card';
 import { ProfileSummary } from '@/components/shared/profile-summary';
 import type { ProfileOverviewExtras } from '@/graphql/helpers/fetch-profile-overview-extras';
+import { languageColorsOf } from '@/lib/languages/language-colors';
 import { buildProfileSummary } from '@/lib/profile/profile-summary';
 import type { ShareCard } from '@/lib/profile-share/share-card';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { countryInSentence } from '@/utils/country-in-sentence';
-import { languageColorsOf } from '@/utils/language-colors';
 
 type OverviewPageProps = {
   user: PageProfileOverviewQuery['user'];

@@ -6,7 +6,7 @@ import {
   buildRankingStats,
   type StatsPart,
 } from './ranking-stats.utils';
-import { RankingTypeClient } from '@/types/ranking.types';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 
 const text = (parts: StatsPart[]) => parts.map((part) => (typeof part === 'string' ? part : part.text)).join('');
 const links = (parts: StatsPart[]) => parts.flatMap((part) => (typeof part === 'string' ? [] : [part.href]));

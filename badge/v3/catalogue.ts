@@ -15,7 +15,7 @@ import { UNSUNG_HERO_BADGE } from './unsung-hero-badge';
 import { isRankedIn } from '@/badge/utils/is-ranked-in';
 import { downloadsPerStar, yearOfDownloads, yearOverYearChange } from '@/lib/packages/package-downloads';
 import { registryHasDownloads } from '@/lib/packages/registries';
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 const shield = (
   entity: EntityKind,

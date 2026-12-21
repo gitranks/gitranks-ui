@@ -1,5 +1,5 @@
 import { RANK_NAME } from '../badge.consts';
-import { RankingType } from '@/types/ranking.types';
+import { RankingType } from '@/lib/rankings/ranking.types';
 
 export const getTitleByRankingType = (rankingType: RankingType) => {
   switch (rankingType) {

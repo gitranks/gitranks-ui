@@ -15,6 +15,7 @@ import { ProfileSummary } from '@/components/shared/profile-summary';
 import { Button } from '@/components/ui/button';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { dependentsReadText } from '@/lib/packages/downloads-month';
+import { packagePath } from '@/lib/packages/package-paths';
 import { DEFAULT_REGISTRY, downloadsUnitOf, REGISTRIES, REGISTRY_IDS, spelledNameOf } from '@/lib/packages/registries';
 import { registryOfRepoPackage, repoPackageRefOf, spansRegistries } from '@/lib/packages/repo-package-registry';
 import {
@@ -25,7 +26,6 @@ import {
   noDependentsTitle,
 } from '@/lib/packages/used-by-summary';
 import type { RepoPackagesFieldsFragment, RepoUsedByFieldsFragment } from '@/types/generated/operations';
-import { packagePath } from '@/utils/package-paths';
 
 type UsedByScreenProps = {
   nameWithOwner: string;

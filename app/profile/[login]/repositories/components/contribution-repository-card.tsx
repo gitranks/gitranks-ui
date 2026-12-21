@@ -3,10 +3,10 @@ import { type FC, useMemo } from 'react';
 
 import { RepositoryCard } from './repository-card';
 import { Badge } from '@/components/ui/badge';
+import { hasLinesChanged } from '@/lib/profile/has-lines-changed';
+import { getContributionPrsUrl } from '@/lib/profile/repositories';
 import type { Repository } from '@/types/generated/graphql';
-import { hasLinesChanged } from '@/utils/has-lines-changed';
 import { pluralize } from '@/utils/pluralize';
-import { getContributionPrsUrl } from '@/utils/repositories';
 
 type RepositoryCardProps = {
   repository?: Repository | null;

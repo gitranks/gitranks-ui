@@ -10,9 +10,9 @@ import { fetchCountryLanguageSummaries } from '@/graphql/helpers/fetch-country-l
 import { fetchLanguageSummaries } from '@/graphql/helpers/fetch-language-summary';
 import { fetchLanguageSummaryRanks } from '@/graphql/helpers/fetch-summary-ranks';
 import { previousSnapshotDate } from '@/lib/rankings/summary-ranking';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
-import { parsePageParam } from '@/utils/parse-page-param';
-import { GLOBAL_SCOPE, resolveCountryScope } from '@/utils/resolve-route-names';
+import { GLOBAL_SCOPE, resolveCountryScope } from '@/lib/routing/resolve-route-names';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

@@ -6,8 +6,8 @@ import { Pagination } from '@/components/pagination/pagination';
 import { buildRepoRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import { fetchRepoRankings } from '@/graphql/helpers/fetch-repo-rankings';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
+import { getRepoLanguageRankingPath } from '@/lib/repo/repo-paths';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
-import { getRepoLanguageRankingPath } from '@/utils/repo-paths';
 
 /** `null` is the ranking of repositories without a language. */
 type Language = string | null;

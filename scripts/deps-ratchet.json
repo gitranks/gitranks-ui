@@ -1,13 +1,1 @@
-[
-  "layer: utils/calculate-tiers/calculate-tiers.ts -> lib/app-consts.ts",
-  "layer: utils/daily-updates-view.ts -> lib/packages/registries.ts",
-  "layer: utils/get-ranking-title.ts -> lib/app-consts.ts",
-  "layer: utils/language-colors.ts -> lib/app-consts.ts",
-  "layer: utils/package-paths.ts -> lib/packages/registries.ts",
-  "layer: utils/repo-paths.ts -> lib/app-consts.ts",
-  "layer: utils/repo-paths.ts -> lib/routing/ranking-routes.ts",
-  "layer: utils/repo-pulse.ts -> lib/app-consts.ts",
-  "layer: utils/resolve-route-names.ts -> graphql/helpers/fetch-countries.ts",
-  "layer: utils/resolve-route-names.ts -> graphql/helpers/fetch-repo-languages.ts",
-  "layer: utils/resolve-route-names.ts -> graphql/helpers/top-languages.ts"
-]
+[]

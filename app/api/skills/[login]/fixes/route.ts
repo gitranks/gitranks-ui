@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 import { loadSkillsFixes } from '@/lib/skills/skills.data';
 import type { SkillsFixesAnswer } from '@/lib/skills/skills.types';
-import { isGithubLogin } from '@/utils/profile-refresh';
 
 const KEPT = { 'Cache-Control': 'public, max-age=60' };
 const NO_STORE = { 'Cache-Control': 'no-store' };

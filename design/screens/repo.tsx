@@ -23,8 +23,8 @@ import {
   threePackages,
 } from '@/components/dependents/dependents.fixtures';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
+import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { entityCards } from '@/lib/learn/__fixtures__/entity-card';
-import type { DailyUpdatesViewer } from '@/types/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 import type { RepoPackagesFieldsFragment } from '@/types/generated/operations';
 

@@ -11,8 +11,8 @@ import { UserContributionsList } from './components/user-contributions-list';
 import { UserRepositoriesList } from './components/user-repositories-list';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { fetchProfilePageRepositories } from '@/graphql/helpers/fetch-profile-page-repositories';
+import { profileCacheTag } from '@/lib/profile/profile-refresh';
 import { loadShareCard } from '@/lib/profile-share/share-card.data';
-import { profileCacheTag } from '@/utils/profile-refresh';
 
 export async function generateMetadata({ params }: PageProps<'/profile/[login]/repositories'>): Promise<Metadata> {
   const { login } = await params;

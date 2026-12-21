@@ -2,6 +2,7 @@ import type { Route } from 'next';
 
 import type { StatsPart } from '@/components/ranking-stats/ranking-stats.utils';
 import { DEFAULT_LANGUAGE_COLOR } from '@/lib/app-consts';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import {
   biggestClimb,
   competitionRanks,
@@ -12,13 +13,12 @@ import {
   snapshotMonth,
   totalOf,
 } from '@/lib/rankings/summary-ranking';
+import { GLOBAL_SCOPE } from '@/lib/routing/global-scope';
 import { LanguageSummaryOrder } from '@/types/generated/graphql';
 import type { CountryLanguageSummaryQuery, LanguageSummaryQuery } from '@/types/generated/operations';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { formatBytes } from '@/utils/format-bytes';
 import { formatSummaryDate } from '@/utils/format-summary-date';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { GLOBAL_SCOPE } from '@/utils/global-scope';
 
 export const LANGUAGES_PER_PAGE = 100;
 

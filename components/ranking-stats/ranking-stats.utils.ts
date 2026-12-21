@@ -1,12 +1,12 @@
 import type { Route } from 'next';
 
 import { MIN_VALUE } from '@/lib/app-consts';
+import { packagePath } from '@/lib/packages/package-paths';
 import { type RegistryId, spelledNameOf } from '@/lib/packages/registries';
-import { RankingTypeClient } from '@/types/ranking.types';
+import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { formatSummaryDate } from '@/utils/format-summary-date';
-import { getLanguageRankingPath } from '@/utils/get-language-ranking-path';
-import { packagePath } from '@/utils/package-paths';
 
 /** Text, or a link. */
 export type StatsPart = string | { text: string; href: Route };

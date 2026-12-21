@@ -39,12 +39,12 @@ import {
   worldLanguages,
 } from '@/components/summary-ranking/__fixtures__/summary-rankings';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 import type { PackageRankingOrder } from '@/lib/packages/package-rankings';
 import { REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
+import { RankingTypeClient } from '@/lib/rankings/ranking.types';
+import { getRepoRankingPath } from '@/lib/repo/repo-paths';
 import { CountrySummaryOrder, LanguageSummaryOrder } from '@/types/generated/graphql';
-import { RankingTypeClient } from '@/types/ranking.types';
-import { packageRankingPath } from '@/utils/package-paths';
-import { getRepoRankingPath } from '@/utils/repo-paths';
 
 const countryRanking = () => {
   const order = CountrySummaryOrder.Stars;

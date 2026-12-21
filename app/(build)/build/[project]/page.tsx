@@ -7,7 +7,7 @@ import { courseRowsOf } from '@/lib/build/project-courses';
 import { BUILD_PROJECT_MISSING_METADATA, buildProjectMetadata } from '@/lib/build/project-seo';
 import { loadBuildCourseFacts, loadSharedBuilt } from '@/lib/build/share.data';
 import { builtRowFor } from '@/lib/build/share-card';
-import { isGithubLogin } from '@/utils/profile-refresh';
+import { isGithubLogin } from '@/lib/profile/profile-refresh';
 
 /**
  * A project's page: the same for everyone, read from the cached project under its tag; the person's side is read

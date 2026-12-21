@@ -16,7 +16,7 @@ import {
   NavigationMenuLink,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
-import { packageRankingPath } from '@/utils/package-paths';
+import { packageRankingPath } from '@/lib/packages/package-paths';
 
 export type MenuSection = 'rankings' | 'badges' | 'contribute' | 'learn' | 'build' | 'interviews';
 

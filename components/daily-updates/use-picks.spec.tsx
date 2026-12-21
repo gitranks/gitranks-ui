@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pickCopyOf } from './pick-messages';
 import { type PicksState, usePicks } from './use-picks';
 import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
-import type { DailyUpdatesPick, DailyUpdatesViewer, PickRef } from '@/types/daily-updates.types';
+import type { DailyUpdatesPick, DailyUpdatesViewer, PickRef } from '@/lib/daily-updates/daily-updates.types';
 
 const TOASTS = pickCopyOf('repo').toasts;
 

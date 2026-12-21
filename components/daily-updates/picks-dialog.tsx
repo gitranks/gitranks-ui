@@ -12,8 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { PickRef } from '@/types/daily-updates.types';
-import { pickDisplayName } from '@/utils/daily-updates-view';
+import type { PickRef } from '@/lib/daily-updates/daily-updates.types';
+import { pickDisplayName } from '@/lib/daily-updates/daily-updates-view';
 
 type PicksDialogProps = {
   open: boolean;

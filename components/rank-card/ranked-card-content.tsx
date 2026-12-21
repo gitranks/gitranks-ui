@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { RankDelta } from '../rank-delta/rank-delta';
 import type { RankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardPosition, RankCardTotalValue } from './rank-card-item';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
 
 export const RankedCardContent: FC<RankCardProps> = ({
   tierData,

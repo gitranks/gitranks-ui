@@ -4,9 +4,9 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { signedOut } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import type { DailyRefreshResult, DailyRefreshStatus } from '@/lib/daily-updates/daily-refresh.types';
+import { isGithubLogin, profileCacheTag } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
-import type { DailyRefreshResult, DailyRefreshStatus } from '@/types/daily-refresh.types';
-import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
 
 /** Whether the signed-in user's refresh of the day is still unused. */
 export const GET = auth(async function GET(req: AuthRequest) {

@@ -1,5 +1,5 @@
+import type { RepoPullState } from './repo-pull.types';
 import type { AuthMode } from '@/types/auth-mode.types';
-import type { RepoPullState } from '@/types/repo-pull.types';
 
 /** How long after a fetch finished a status read may expire the cached page; it covers a slow fetch. */
 export const PULL_EXPIRY_WINDOW = 2 * 60 * 60 * 1_000;

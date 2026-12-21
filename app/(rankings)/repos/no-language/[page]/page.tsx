@@ -4,8 +4,8 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { RepoLanguageRanking } from '../../components/repo-language-ranking';
+import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
-import { parsePageParam } from '@/utils/parse-page-param';
 
 // Allowed to block for unlisted params, like the layout.
 export const instant = false;

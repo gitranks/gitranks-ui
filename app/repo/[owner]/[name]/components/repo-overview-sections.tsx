@@ -10,8 +10,8 @@ import { WhoBuildsItCard } from './who-builds-it-card';
 import { ProfileCard, ProfileCardsGrid } from '@/components/shared/profile-card';
 import { ProfileSummary } from '@/components/shared/profile-summary';
 import { REPO_MIN_RANK_STARS } from '@/lib/app-consts';
+import { getRankingPageOf, getRepoLanguageRankingPath, getRepoRankingPath } from '@/lib/repo/repo-paths';
 import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/operations';
-import { getRankingPageOf, getRepoLanguageRankingPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type RepoOverviewSectionsProps = {
   repo: NonNullable<PageRepoQuery['repo']>;

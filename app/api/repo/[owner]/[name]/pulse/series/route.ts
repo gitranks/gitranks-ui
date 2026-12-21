@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { fetchRepoPulseSeries } from '@/graphql/helpers/fetch-repo-pulse';
-import { parseRepoParams } from '@/utils/repo-paths';
-import { PULSE_CACHE_CONTROL, parseRepoPulseSeriesParams } from '@/utils/repo-pulse';
+import { parseRepoParams } from '@/lib/repo/repo-paths';
+import { PULSE_CACHE_CONTROL, parseRepoPulseSeriesParams } from '@/lib/repo/repo-pulse';
 
 const fail = (message: string, status: number) =>
   NextResponse.json({ message }, { status, headers: { 'Cache-Control': 'no-store' } });

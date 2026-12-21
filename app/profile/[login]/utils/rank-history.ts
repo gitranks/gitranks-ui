@@ -1,5 +1,5 @@
 import { type Ranks, rankInfo } from '@/lib/profile/profile-summary';
-import { UserRankProp } from '@/types/ranking.types';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 type Snapshot = Partial<Record<UserRankProp, number>>;
 

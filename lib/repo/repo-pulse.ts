@@ -1,6 +1,6 @@
+import type { ContributorsQuery } from './pulse.types';
 import { CONTRIBUTORS_PAGE_SIZE } from '@/lib/app-consts';
 import { OrgActivityGroupBy, OrgPulseContributorSort, OrgPulsePeriod } from '@/types/generated/graphql';
-import type { ContributorsQuery } from '@/types/pulse.types';
 
 /** The API holds at most this many rows a period and sort, so no page reaches past it. */
 export const PULSE_MAX_ROWS = 100;

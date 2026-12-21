@@ -7,6 +7,7 @@ import type { PulseFactsData } from '@/components/pulse/pulse.utils';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { spelledNameOf } from '@/lib/packages/registries';
 import { downloadsFigureOf, formatCount } from '@/lib/packages/used-by-summary';
+import { getRepoPath, getRepoRankingPath } from '@/lib/repo/repo-paths';
 import { repoTabPath } from '@/lib/repo/repo-tabs';
 import { clipText } from '@/lib/seo/clip-text';
 import { buildRankingItemList, type EntityImages } from '@/lib/seo/json-ld';
@@ -14,7 +15,6 @@ import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
 import { pluralToLocale } from '@/lib/text/words';
 import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/operations';
-import { getRepoPath, getRepoRankingPath } from '@/utils/repo-paths';
 
 type Repo = Parameters<typeof repoImagesOf>[0];
 

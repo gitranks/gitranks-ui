@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { RepoTierAvatarBadge } from '@/components/repo-tier-chip/repo-tier-chip';
 import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
 import { ProfileAvatar } from '@/components/user-card/components/profile-avatar';
-import { getRepoPath } from '@/utils/repo-paths';
+import { getRepoPath } from '@/lib/repo/repo-paths';
 
 type RepoLinkProps = {
   nameWithOwner: string;

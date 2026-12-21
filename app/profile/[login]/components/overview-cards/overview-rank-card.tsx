@@ -9,14 +9,14 @@ import { Eyebrow, MoreLink, ProfileCard } from '@/components/shared/profile-card
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';
+import { getPersonaType } from '@/lib/profile/get-persona-type';
 import { rankInfo } from '@/lib/profile/profile-summary';
+import { calculateTiers } from '@/lib/rankings/calculate-tiers/calculate-tiers';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { cn } from '@/lib/utils';
 import type { RankTier } from '@/types/generated/graphql';
 import type { PageProfileOverviewQuery } from '@/types/generated/operations';
-import { UserRankProp } from '@/types/ranking.types';
-import { calculateTiers } from '@/utils/calculate-tiers/calculate-tiers';
 import { shortenCountryName } from '@/utils/country-name-shortener';
-import { getPersonaType } from '@/utils/get-persona-type';
 
 type User = NonNullable<PageProfileOverviewQuery['user']>;
 

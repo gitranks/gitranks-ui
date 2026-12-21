@@ -12,12 +12,12 @@ import {
 import { badgeDataLoader } from '@/badge/badge.loader';
 import type { BadgeFetchedData } from '@/badge/badge.types';
 import type { BadgeV2Params, BadgeV2ServiceProps } from '@/badge/badge.zod';
+import { BadgeMeta, BadgeType } from '@/badge/badge-options.types';
 import { getSatoriConfig } from '@/badge/utils/get-satori-config';
 import { TIER_NAMES } from '@/lib/app-consts';
-import { BadgeMeta, BadgeType } from '@/types/badge.types';
-import { UserRankProp } from '@/types/ranking.types';
-import { getNextTierThreshold } from '@/utils/get-next-tier-threshold';
-import { getPercentileRank } from '@/utils/get-percentile-rank';
+import { getNextTierThreshold } from '@/lib/rankings/get-next-tier-threshold';
+import { getPercentileRank } from '@/lib/rankings/get-percentile-rank';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 const getBadgeLabel = (params: BadgeV2Params) => {
   return params.label;

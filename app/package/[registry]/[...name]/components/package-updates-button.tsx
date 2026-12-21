@@ -22,14 +22,14 @@ import { useDealFollowUp, visitorPhaseOf } from '@/components/shared/refresh/use
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
-import type { RegistryId } from '@/lib/packages/registries';
-import type { PickRefreshStatus } from '@/types/daily-updates.types';
+import type { PickRefreshStatus } from '@/lib/daily-updates/daily-updates.types';
 import {
   type DailyUpdatesFacts,
   packagePickOf,
   pickableUpdatesViewOf,
   withoutPickReason,
-} from '@/utils/daily-updates-view';
+} from '@/lib/daily-updates/daily-updates-view';
+import type { RegistryId } from '@/lib/packages/registries';
 import { timeLeftUntil } from '@/utils/format-time-left';
 
 type PackageUpdatesButtonProps = {

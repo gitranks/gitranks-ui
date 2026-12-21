@@ -1,4 +1,4 @@
-import { PersonaType } from '@/types/persona.types';
+import { PersonaType } from './persona.types';
 
 const PERSONA_PRIORITY = ['s', 'c', 'f'] as const;
 

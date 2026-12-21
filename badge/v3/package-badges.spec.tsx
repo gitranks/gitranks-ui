@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { BadgeLoaders } from './badge-request.types';
+import { BADGE_CACHE_HEADERS, getBadgeResponse, parsePackageRef } from './badge-response';
 import { availabilityOf, availableBadges, badgesOf } from './catalogue';
 import type { EntityFacts, PackageFacts } from './facts';
 import { getEntityFactsResponse } from './facts-route';
@@ -11,7 +13,6 @@ import { toPackageFacts } from './load-package';
 import { resolveParams } from './params';
 import { promotedBadges } from './promotion';
 import { renderBadge } from './render';
-import { BADGE_CACHE_HEADERS, type BadgeLoaders, getBadgeResponse, parsePackageRef } from './route';
 import { shieldContent } from './shields';
 import { badgeAlt, badgeTiles } from './tiles';
 import { BadgesCard } from '@/components/badges-card/badges-card';

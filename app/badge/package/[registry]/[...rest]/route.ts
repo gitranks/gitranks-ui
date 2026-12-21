@@ -1,11 +1,11 @@
 import type { NextRequest } from 'next/server';
 
 import { badgeSeenReporterFor } from '@/badge/badge-seen-reporter';
+import { getBadgeResponse, parsePackageRef } from '@/badge/v3/badge-response';
 import { loadBadgeOrg } from '@/badge/v3/load-org';
 import { loadBadgePackage } from '@/badge/v3/load-package';
 import { loadBadgeRepo } from '@/badge/v3/load-repo';
 import { loadBadgeUser } from '@/badge/v3/load-user';
-import { getBadgeResponse, parsePackageRef } from '@/badge/v3/route';
 
 /**
  * A package's badge: `/badge/package/<registry>/<name>/<badge>.svg|png`, `<name>` in the segments the registry's

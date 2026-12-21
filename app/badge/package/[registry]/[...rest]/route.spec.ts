@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { BADGE_CACHE_HEADERS } from '@/badge/v3/badge-response';
 import { packageBig, packageNew, packagePypi } from '@/badge/v3/fixtures';
-import { BADGE_CACHE_HEADERS } from '@/badge/v3/route';
 
 const { loadBadgePackage, after } = vi.hoisted(() => ({
   loadBadgePackage: vi.fn(),

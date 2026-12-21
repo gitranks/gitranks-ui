@@ -1,9 +1,10 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { BadgeLoaders } from './badge-request.types';
+import { BADGE_CACHE_HEADERS, getBadgeResponse, parseBadgeFile, parseEntityRef } from './badge-response';
 import type { EntityFacts } from './facts';
 import { NOW, orgBig, repoBig, repoMid, repoUnranked, userMid } from './fixtures';
-import { BADGE_CACHE_HEADERS, type BadgeLoaders, getBadgeResponse, parseBadgeFile, parseEntityRef } from './route';
 
 const loaders = {
   user: vi.fn<BadgeLoaders['user']>(),

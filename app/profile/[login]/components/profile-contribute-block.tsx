@@ -22,7 +22,7 @@ export type OwnerBlockState = 'not_connected' | 'connected';
 export const OWNER_BLOCK_SHOWN = 3;
 
 /** A row's key: its mask id when its details are hidden (an API that hides them may send no repository). */
-export const ownerIssueKeyOf = (issue: OwnerIssue): string =>
+const ownerIssueKeyOf = (issue: OwnerIssue): string =>
   issue.masked?.id ? maskKeyOf(issue.masked.id) : `${issue.repo}#${issue.number}`;
 
 /** The row a skip's next issue takes: its masked form alone. */

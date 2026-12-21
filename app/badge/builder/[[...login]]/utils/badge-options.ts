@@ -137,6 +137,10 @@ export const CONTRIBUTOR_NAMES: Record<ContributorKey, string> = {
 
 export type Choice<T extends string> = { value: T; name: string; sample?: string };
 
+/** A choice as its item says it: the name, and what it would show where there is a sample. */
+export const choiceLabelOf = (choice: Choice<string> | undefined) =>
+  choice?.sample ? `${choice.name} (${choice.sample})` : choice?.name;
+
 /** The shield's extras that have something to show with these params, each with what it would say. */
 export function extraChoices(
   entity: EntityFacts,

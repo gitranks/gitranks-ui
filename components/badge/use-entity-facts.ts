@@ -4,13 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { type EntityFacts, packageBadgeName } from '@/badge/v3/facts';
 import type { EntityKind } from '@/badge/v3/types';
-
-export type FactsState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'found'; facts: EntityFacts }
-  | { status: 'missing' }
-  | { status: 'error' };
+import { type FactsState, type Held, nextFactsState } from '@/lib/badge/facts-state';
 
 const requests = new Map<string, Promise<EntityFacts | null>>();
 
@@ -80,23 +74,6 @@ export async function recheckEntityFacts(kind: EntityKind, name: string): Promis
   // Only a nudge: the facts are asked whatever it answers.
   await status?.catch(() => null);
   return fetchEntityFacts(kind, name, { fresh: true });
-}
-
-type Held = FactsState & { key?: string; entity?: string | null };
-
-/**
- * The state after an answer: the answer, except that facts found for the same entity stay when a later ask misses or
- * fails, so a failed check never takes the visitor back to step 1.
- */
-export function nextFactsState(previous: Held, next: Held): Held {
-  if (
-    previous.status === 'found' &&
-    previous.entity === next.entity &&
-    (next.status === 'missing' || next.status === 'error')
-  ) {
-    return { ...previous, key: next.key };
-  }
-  return next;
 }
 
 /**

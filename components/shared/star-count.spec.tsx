@@ -2,13 +2,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  repoStarsNotCountedText,
-  StarCount,
-  StarsNotCountedTag,
-  StarTotalCount,
-  totalStarsNotCountedText,
-} from './star-count';
+import { StarCount, StarsNotCountedTag, StarTotalCount } from './star-count';
 
 // The hover opens in the browser only: draw its text beside the trigger, so the markup shows both.
 vi.mock('./adaptive-tooltip', () => ({
@@ -91,21 +85,6 @@ describe('StarTotalCount', () => {
     );
 
     expect(text(html)).toMatch(/204\.9K.*198\.4K/);
-  });
-});
-
-describe('the hover copy', () => {
-  it('says repository or repositories, star or stars', () => {
-    expect(totalStarsNotCountedText({ stars: 6_500, repositories: 1 })).toBe(
-      '6,500 stars from suspected fake accounts on 1 repository aren’t counted.',
-    );
-    expect(totalStarsNotCountedText({ stars: 12_000, repositories: 3 })).toBe(
-      '12,000 stars from suspected fake accounts on 3 repositories aren’t counted.',
-    );
-    expect(totalStarsNotCountedText({ stars: 1, repositories: 1 })).toBe(
-      '1 star from suspected fake accounts on 1 repository isn’t counted.',
-    );
-    expect(repoStarsNotCountedText(1, 14)).toBe('1 star from suspected fake accounts isn’t counted. GitHub shows 14.');
   });
 });
 

@@ -12,7 +12,7 @@ import type { RegistryId } from '@/lib/packages/registries';
 import type { PackageDependentsFieldsFragment } from '@/types/generated/operations';
 
 /** The query of one read: its offset, archived rows left out. */
-export function dependentsRouteQuery(offset: number, hideArchived: boolean): string {
+function dependentsRouteQuery(offset: number, hideArchived: boolean): string {
   const query = new URLSearchParams();
   if (offset > 0) query.set('offset', String(offset));
   if (hideArchived) query.set('archived', '0');
@@ -33,7 +33,7 @@ type Shown = PackageDependentsFieldsFragment & {
  * but still counted), so the next read starts a page size on; a short page is the last one, and a row already shown is
  * not added again.
  */
-export function shownAfter(
+function shownAfter(
   before: Shown | null,
   page: PackageDependentsFieldsFragment,
   offset: number,

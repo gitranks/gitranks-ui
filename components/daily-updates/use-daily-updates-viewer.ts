@@ -3,10 +3,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
 
 import { onDailyUpdatesRestart, visitUnderWay } from './visit-sync';
-import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
-
-/** `idle` while not asked, `loading` while the read runs, `done` once it answered or failed. */
-export type ViewerRead = 'idle' | 'loading' | 'done';
+import type { DailyUpdatesViewer, ViewerRead } from '@/lib/daily-updates/daily-updates.types';
 
 export type DailyUpdatesViewerState = {
   /** The visitor's own daily updates; `null` until read, when not asked, and when the read failed. */

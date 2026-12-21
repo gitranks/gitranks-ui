@@ -1,4 +1,3 @@
-import { parse } from 'graphql';
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { toRepoCardFacts } from './card-facts';
@@ -7,8 +6,13 @@ import { keepFor, numberRecord, toPulse, toRankGoal, toWalls } from './load-part
 import type { RepoUnsungHeroFacts } from './unsung-hero-badge';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
-import { BadgeRepoCardDocument, BadgeRepoDocument, type BadgeRepoQuery } from '@/types/generated/graphql';
-import type DocumentNode from '@/types/typed-document-node';
+import {
+  BadgeRepoCardDocument,
+  BadgeRepoDocument,
+  type BadgeRepoQuery,
+  BadgeRepoUnsungHeroDocument,
+  type BadgeRepoUnsungHeroQuery,
+} from '@/types/generated/graphql';
 import { getRepoCacheTag } from '@/utils/repo-paths';
 
 type RepoData = BadgeRepoQuery;
@@ -81,24 +85,6 @@ export function toRepoFacts({ repo, repoRankTiers, repoLanguages }: RepoData): R
     contributorsWall: toWalls(repo),
   };
 }
-
-type BadgeRepoUnsungHeroQuery = { repo?: { unsungHero?: { week: string; startsAt: string } | null } | null };
-
-/**
- * The repository's latest week as Unsung hero, for its badge. Written out here rather than in a `.gql` file: the field
- * is newer than the generated schema, and asked on its own so its failure loses only that badge. The API answers
- * `null` for a repository that never was a hero.
- */
-const BadgeRepoUnsungHeroDocument = parse(`
-  query BadgeRepoUnsungHero($owner: String!, $name: String!) {
-    repo(owner: $owner, name: $name) {
-      unsungHero {
-        week
-        startsAt
-      }
-    }
-  }
-`) as DocumentNode<BadgeRepoUnsungHeroQuery, { owner: string; name: string }>;
 
 /** The week from the API's answer; `null` without one, or with a start that is not a date. */
 export function toRepoUnsungHero(data: BadgeRepoUnsungHeroQuery | null | undefined): RepoUnsungHeroFacts | null {

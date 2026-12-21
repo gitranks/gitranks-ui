@@ -14,64 +14,86 @@ fragment BuildQuestionFields on LearnQuestion {
   }
 }
 
+# One language's side of a step: what changed, with the diff, and every file of the project after it. `commit`: the
+# step's commit in the public repository of the projects' code.
+fragment BuildStepLanguageFields on BuildStepLanguage {
+  language
+  note
+  commit
+  changed {
+    path
+    status
+    diff
+  }
+  files {
+    path
+    text
+  }
+}
+
+# A step's page. `of`: how many steps the step's list has (the base's, or its part's). `part`: the part the step is in;
+# null for the base. Its question carries its key and reasons.
+fragment BuildStepPageFields on BuildStepPage {
+  project {
+    slug
+    name
+  }
+  step {
+    ...BuildStepRefFields
+  }
+  of
+  part {
+    slug
+    name
+  }
+  say
+  more
+  play
+  sketch
+  question {
+    ...BuildQuestionFields
+  }
+  languages {
+    ...BuildStepLanguageFields
+  }
+  before {
+    ...BuildStepRefFields
+  }
+  after {
+    ...BuildStepRefFields
+  }
+}
+
 # A live step, whole, in both languages: the same for everyone. Null when it is not live.
 query BuildStep($project: String!, $step: String!) {
   buildStep(project: $project, step: $step) {
-    project {
-      slug
-      name
-    }
-    step {
-      ...BuildStepRefFields
-    }
-    of
-    part {
-      slug
-      name
-    }
-    say
-    more
-    play
-    sketch
-    question {
-      ...BuildQuestionFields
-    }
-    languages {
-      language
-      note
-      commit
-      changed {
-        path
-        status
-        diff
-      }
-      files {
-        path
-        text
-      }
-    }
-    before {
-      ...BuildStepRefFields
-    }
-    after {
-      ...BuildStepRefFields
-    }
+    ...BuildStepPageFields
   }
+}
+
+# Whether an address is there: live, removed, or never there (a draft project included).
+fragment BuildAddressFields on BuildAddress {
+  state
 }
 
 # Whether a project (no `step`) or a step is live, removed or missing.
 query BuildAddress($project: String!, $step: String) {
   buildAddress(project: $project, step: $step) {
-    state
+    ...BuildAddressFields
+  }
+}
+
+# A step added before the person's place is done.
+fragment BuildStepMineFields on BuildStepMine {
+  builds {
+    language
+    status
   }
 }
 
 # Where one step stands for each of the person's builds of its project; null signed out.
 query BuildStepMine($project: String!, $step: String!) {
   buildStepMine(project: $project, step: $step) {
-    builds {
-      language
-      status
-    }
+    ...BuildStepMineFields
   }
 }

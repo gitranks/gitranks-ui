@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { mcpServerProject } from './__fixtures__/project';
 import { listTheToolsStep } from './__fixtures__/step';
+import type { BuildSharedRowFieldsFragment } from './graphql/doors.generated';
 import { buildProjectMetadata } from './project-seo';
 import { buildShareUrlOf, githubWordsOf, thingNameOf } from './project-share';
 import { BUILD_HOME_METADATA } from './seo';
 import {
   BUILD_HOME_CARD_URL,
-  type BuildSharedRow,
   builtRowFor,
   HOME_CARD,
   personCardOf,
@@ -24,7 +24,7 @@ vi.hoisted(() => {
 });
 
 /** The first project as octocat's public Skills page lists it, repeated after a week. */
-const built: BuildSharedRow = {
+const built: BuildSharedRowFieldsFragment = {
   project: 'mcp-server',
   thing: 'an MCP server',
   languages: ['typescript'],

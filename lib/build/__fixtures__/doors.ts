@@ -1,4 +1,5 @@
-import type { BuildDoors, BuildMine, BuildProjectCard } from '../types';
+import type { BuildDoors, BuildMine } from '../build-mine';
+import type { BuildProjectCardFieldsFragment } from '../graphql/projects.generated';
 import { keyValueDatabaseInProgress, keyValueDatabaseTestLeft } from './builds';
 import { gitCard, interpreterCard, jsonParserCard, keyValueDatabaseCard } from './projects';
 
@@ -8,7 +9,7 @@ import { gitCard, interpreterCard, jsonParserCard, keyValueDatabaseCard } from '
  */
 
 /** A search engine, the third thing the course's line names on the board with many projects. */
-export const searchEngineCard: BuildProjectCard = {
+export const searchEngineCard: BuildProjectCardFieldsFragment = {
   ...keyValueDatabaseCard,
   slug: 'search-engine',
   name: 'Build a search engine',

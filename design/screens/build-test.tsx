@@ -26,6 +26,8 @@ import {
   goldTestPassed,
   testRunLast,
 } from '@/lib/build/__fixtures__/test-pages';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildTestFieldsFragment, BuildTestResultFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { buildTestPath } from '@/lib/build/paths';
 import {
   answerGroupsOf,
@@ -37,7 +39,6 @@ import {
   scoreTitleOf,
   testBoxOf,
 } from '@/lib/build/test';
-import type { BuildMine, BuildTest, BuildTestResult } from '@/lib/build/types';
 import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
 import { canSendOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
 import type { LearnQuestion } from '@/lib/course-kit/learn-question';
@@ -88,7 +89,7 @@ function Question({
   actions?: LearnAnswerAction[];
   hints?: boolean;
 }) {
-  const run: BuildTestRunShown | null = test.open ?? endTestOpen.open;
+  const run: BuildTestRunShown | null | undefined = test.open ?? endTestOpen.open;
   if (!run) throw new Error('A question needs a run');
   const question = run.questions[at];
   const position = runAt(at, run.questions.length);
@@ -124,7 +125,7 @@ function Result({
   header = true,
   now = NOW,
 }: {
-  test: BuildTest;
+  test: BuildTestFieldsFragment;
   result: BuildTestResultShown;
   build: BuildMine | null;
   header?: boolean;
@@ -191,7 +192,7 @@ const SOURCES = [
   'lib/build/test.ts',
 ];
 
-const passed = endTestPassed.last as BuildTestResult;
+const passed = endTestPassed.last as BuildTestResultFieldsFragment;
 
 /** The test and the gold test: a question, a question with code, passed, failed, the other cases, the phone. */
 export const BUILD_TEST_SCREENS: Screen[] = [
@@ -243,7 +244,7 @@ export const BUILD_TEST_SCREENS: Screen[] = [
             <Case title="1 · The gold test, passed">
               <Result
                 test={goldTestPassed}
-                result={goldTestPassed.last as BuildTestResult}
+                result={goldTestPassed.last as BuildTestResultFieldsFragment}
                 build={buildGoldEarned}
                 header={false}
               />
@@ -251,7 +252,7 @@ export const BUILD_TEST_SCREENS: Screen[] = [
             <Case title="2 · The gold test, not passed: the next try opens tomorrow">
               <Result
                 test={goldTestFailed}
-                result={goldTestFailed.last as BuildTestResult}
+                result={goldTestFailed.last as BuildTestResultFieldsFragment}
                 build={buildBuilt}
                 header={false}
                 now={GOLD_DAY}
@@ -269,7 +270,7 @@ export const BUILD_TEST_SCREENS: Screen[] = [
             <Case title="6 · Every answer right: no list to look at again">
               <Result
                 test={endTestAllRight}
-                result={endTestAllRight.last as BuildTestResult}
+                result={endTestAllRight.last as BuildTestResultFieldsFragment}
                 build={buildBuilt}
                 header={false}
               />

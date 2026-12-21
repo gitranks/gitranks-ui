@@ -5,14 +5,15 @@ import { useEffect, useState } from 'react';
 import { HomeLanding } from './home-landing';
 import { readKey } from './home-live';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildStart } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildStartMinePath } from '@/lib/build/paths';
-import type { BuildProjectCard, BuildStart } from '@/lib/build/types';
 
 /**
  * "How Build works" as it lives in the browser: the landing for everyone, whose main button turns in place into "Pick
  * a project" once the person's agent is known to have connected, as on Home. A visitor asks for nothing.
  */
-export function AboutLive({ projects }: { projects: readonly BuildProjectCard[] }) {
+export function AboutLive({ projects }: { projects: readonly BuildProjectCardFieldsFragment[] }) {
   const [agentConnected, setAgentConnected] = useState(false);
 
   useEffect(() => {

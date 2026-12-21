@@ -42,7 +42,7 @@ export function StepStrip({
   squares,
 }: {
   project: { slug: string; name: string };
-  part: { slug: string; name: string } | null;
+  part?: { slug: string; name: string } | null;
   /** "Step 7 of 16". */
   place: string;
   squares: readonly StripSquare[];

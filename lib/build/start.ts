@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 
+import type { BuildMine, BuildStart } from './build-mine';
 import { durationWordsOf } from './duration';
-import type { BuildLevel, BuildMine, BuildProjectCard, BuildStart } from './types';
+import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
 import type { AgentConnectVariant } from '@/lib/workspace/agent-connect';
 
@@ -76,16 +77,18 @@ export const sayIntroOf = (agent: string | null) =>
   `Say this in ${agent ?? 'your agent'}. It asks which language and which folder, checks that the language runs on your machine, and starts with step 1.`;
 
 /** The sentence that starts a project in the agent: "Teach me how to build an MCP server with GitRanks". */
-export const buildSayOf = (project: Pick<BuildProjectCard, 'thing'>) =>
+export const buildSayOf = (project: Pick<BuildProjectCardFieldsFragment, 'thing'>) =>
   `Teach me how to build ${project.thing} with GitRanks`;
 
 /** The way back to a project the flow was opened from. */
-export const backToProjectOf = (project: Pick<BuildProjectCard, 'name'>) => `Back to ${project.name}`;
+export const backToProjectOf = (project: Pick<BuildProjectCardFieldsFragment, 'name'>) => `Back to ${project.name}`;
 
-const LEVEL_WORDS: Record<BuildLevel, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+const LEVEL_WORDS: Record<number, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 
 /** A project's row under its line: "Easy · 16 steps · about an hour and a half". A count of nothing is left out. */
-export function projectRowMetaOf(project: Pick<BuildProjectCard, 'level' | 'baseSteps' | 'minutes'>): string {
+export function projectRowMetaOf(
+  project: Pick<BuildProjectCardFieldsFragment, 'level' | 'baseSteps' | 'minutes'>,
+): string {
   return [
     LEVEL_WORDS[project.level],
     project.baseSteps > 0 ? `${project.baseSteps} ${project.baseSteps === 1 ? 'step' : 'steps'}` : null,
@@ -138,5 +141,5 @@ export function mergeBuildStart(held: BuildStart | null, read: BuildStart | null
 }
 
 /** The project the address names, among the live ones; none when it names no live project. */
-export const projectOfAddress = (projects: readonly BuildProjectCard[], slug: string | null) =>
+export const projectOfAddress = (projects: readonly BuildProjectCardFieldsFragment[], slug: string | null) =>
   slug ? (projects.find((project) => project.slug === slug) ?? null) : null;

@@ -21,9 +21,9 @@ import {
   mineMcpInProgress,
 } from '@/lib/build/__fixtures__/mine';
 import type { BuildBarView } from '@/lib/build/build-bar';
+import type { BuildMineList } from '@/lib/build/build-mine';
 import { mineViewOf } from '@/lib/build/mine';
 import type { TestStanding } from '@/lib/build/test';
-import type { BuildMineList } from '@/lib/build/types';
 
 /*
  * My builds (Build's page 8), as its route draws it once the person's builds are in, from fixtures and on the boards'

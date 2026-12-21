@@ -26,6 +26,7 @@ import {
   testResultOf,
   testRunCode,
 } from './__fixtures__/test-pages';
+import type { BuildTestFieldsFragment, BuildTestResultFieldsFragment } from './graphql/test.generated';
 import {
   answerGroupsOf,
   answerRowsOf,
@@ -47,12 +48,11 @@ import {
   testRuleOf,
   testStandingOf,
 } from './test';
-import type { BuildTestResult } from './types';
 import { plainCodeOf } from '@/lib/course-kit/code-tokens';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 const PROJECT = { name: 'Build an MCP server' };
-const resultOf = (test: { last: BuildTestResult | null }) => test.last as BuildTestResult;
+const resultOf = (test: Pick<BuildTestFieldsFragment, 'last'>) => test.last as BuildTestResultFieldsFragment;
 
 describe('which view a test shows', () => {
   it('opens a run in progress on its next question', () => {
@@ -164,7 +164,7 @@ describe('the answers', () => {
   });
 
   it('name an option by its place in the run’s order', () => {
-    const result: BuildTestResult = {
+    const result: BuildTestResultFieldsFragment = {
       run: 'r',
       right: 0,
       passed: false,

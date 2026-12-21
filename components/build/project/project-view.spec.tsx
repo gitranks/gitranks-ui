@@ -25,8 +25,8 @@ const { mcpServerProject, smallProject } = await import('@/lib/build/__fixtures_
 const fixtures = await import('@/lib/build/__fixtures__/project-page');
 const { endTestOpen, goldTestReady, testRun } = await import('@/lib/build/__fixtures__/test');
 type Side = import('@/lib/build/project').ProjectSide;
-type Mine = import('@/lib/build/types').BuildProjectMine;
-type Test = import('@/lib/build/types').BuildTest;
+type Mine = import('@/lib/build/build-mine').BuildProjectMine;
+type Test = import('@/lib/build/graphql/test.generated').BuildTestFieldsFragment;
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { ProjectsView } from './projects-view';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_PROJECTS_MINE_PATH } from '@/lib/build/paths';
-import type { BuildMine, BuildProjectCard } from '@/lib/build/types';
 
 /** The person's builds of every project they touched; null signed out, or on any failure. */
 export async function readProjectsSide(): Promise<BuildMine[] | null> {
@@ -24,7 +25,7 @@ export async function readProjectsSide(): Promise<BuildMine[] | null> {
  * once it is up, a browser with a session reads the person's builds in one read, and their place shows on each card
  * in a line kept for it from the first paint. A visitor asks for nothing.
  */
-export function ProjectsLive({ projects }: { projects: readonly BuildProjectCard[] }) {
+export function ProjectsLive({ projects }: { projects: readonly BuildProjectCardFieldsFragment[] }) {
   const [mine, setMine] = useState<BuildMine[] | null>(null);
 
   useEffect(() => {

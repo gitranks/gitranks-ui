@@ -16,8 +16,8 @@ import {
   webServerGoldTest,
 } from '@/lib/build/__fixtures__/builds';
 import { sideNothingWaits } from '@/lib/build/__fixtures__/home';
+import type { BuildHome } from '@/lib/build/build-mine';
 import type { BuildCardSide } from '@/lib/build/home-card';
-import type { BuildHome } from '@/lib/build/types';
 import type { HomeProducts } from '@/lib/home/products-block-words';
 
 /*

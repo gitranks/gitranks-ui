@@ -2,6 +2,8 @@ import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import { Actions, Box, Main, movedAsideOf, Quiet, TextLink, Words } from './project-box-parts';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { languageNameOf, nextPartOf, partHrefOf, partsBuiltOf } from '@/lib/build/project';
 import {
   FAILED_TEST_ACTION,
@@ -11,14 +13,13 @@ import {
   rightWordsOf,
   type TestStanding,
 } from '@/lib/build/test';
-import type { BuildMine, BuildProjectPage } from '@/lib/build/types';
 
 /** The questions of a test, and how long it takes. */
 const TEST_QUESTIONS = 10;
 const TEST_TIME = 'About 3 minutes';
 
 /** The line under the test's button: the optional parts, which can come first. None when every part is built. */
-function KeepBuildingLine({ project, build }: { project: BuildProjectPage; build: BuildMine }) {
+function KeepBuildingLine({ project, build }: { project: BuildProjectPageFieldsFragment; build: BuildMine }) {
   const part = nextPartOf(project, build);
   const href = part ? partHrefOf(project, part, build) : null;
   if (!part || !href) return null;
@@ -57,7 +58,7 @@ export function TestLeftBox({
   zone,
   tail,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine;
   /** Where the test stands: a run in progress, or a failed try; none for a test not started. */
   standing: TestStanding | null;

@@ -1,8 +1,8 @@
 import { Actions, Box, Main, Quiet, TextLink, Words } from './project-box-parts';
 import { ProjectSay } from './project-say';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { BUILD_ABOUT_PATH, buildStartPath } from '@/lib/build/paths';
 import { BUILD_AGENTS, type ProjectSide, startSentenceOf } from '@/lib/build/project';
-import type { BuildProjectPage } from '@/lib/build/types';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /**
@@ -10,7 +10,7 @@ import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
  * side is known it is the visitor's box, so a visitor's page is whole from the first paint; a browser with a session
  * keeps the box hidden in its place until the side is read (the page's `reading`).
  */
-export function StartBox({ project, side }: { project: BuildProjectPage; side: ProjectSide }) {
+export function StartBox({ project, side }: { project: BuildProjectPageFieldsFragment; side: ProjectSide }) {
   const title = 'Build it with your own agent';
   const start = startSentenceOf(project);
   if (side.kind === 'person' && side.mine.agentConnected) {

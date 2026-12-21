@@ -1,13 +1,6 @@
-import type {
-  BuildBar,
-  BuildHome,
-  BuildMine,
-  BuildMineList,
-  BuildProjectMine,
-  BuildStart,
-  BuildStepMine,
-  BuildWaitingTest,
-} from '../types';
+import type { BuildHome, BuildMine, BuildMineList, BuildProjectMine, BuildStart } from '../build-mine';
+import type { BuildBarFieldsFragment, BuildWaitingTestFieldsFragment } from '../graphql/home.generated';
+import type { BuildStepMineFieldsFragment } from '../graphql/step.generated';
 import { mcpServerBase, mcpServerStep } from './project';
 import { codingAgentCard, interpreterCard, jsonParserCard, keyValueDatabaseCard, webServerCard } from './projects';
 
@@ -204,7 +197,7 @@ export const projectMineTwo: BuildProjectMine = {
 export const projectMineNone: BuildProjectMine = { builds: [], agentConnected: false, say: SAY };
 
 /** Step 7 for the person with two builds: done in TypeScript, still to come in Python. */
-export const stepMineTwo: BuildStepMine = {
+export const stepMineTwo: BuildStepMineFieldsFragment = {
   builds: [
     { language: 'typescript', status: 'done' },
     { language: 'python', status: 'to_come' },
@@ -212,10 +205,10 @@ export const stepMineTwo: BuildStepMine = {
 };
 
 /** Step 9 for the person with one build: the current one. */
-export const stepMineCurrent: BuildStepMine = { builds: [{ language: 'typescript', status: 'current' }] };
+export const stepMineCurrent: BuildStepMineFieldsFragment = { builds: [{ language: 'typescript', status: 'current' }] };
 
 /** The end test of the key-value database, waiting. */
-export const keyValueDatabaseEndTest: BuildWaitingTest = {
+export const keyValueDatabaseEndTest: BuildWaitingTestFieldsFragment = {
   build: keyValueDatabaseTestLeft.build,
   kind: 'end',
   project: { slug: keyValueDatabaseCard.slug, name: keyValueDatabaseCard.name },
@@ -223,7 +216,7 @@ export const keyValueDatabaseEndTest: BuildWaitingTest = {
 };
 
 /** The gold test of the web server, open. */
-export const webServerGoldTest: BuildWaitingTest = {
+export const webServerGoldTest: BuildWaitingTestFieldsFragment = {
   build: webServerBuilt.build,
   kind: 'gold',
   project: { slug: webServerCard.slug, name: webServerCard.name },
@@ -255,13 +248,13 @@ export const mineFull: BuildMineList = {
 export const mineOne: BuildMineList = { tests: [], inProgress: [buildInProgress], built: [] };
 
 /** Build's bar: a visitor or a person with no build. */
-export const barNone: BuildBar = { hasBuild: false, tests: null };
+export const barNone: BuildBarFieldsFragment = { hasBuild: false, tests: null };
 
 /** Build's bar: a person with a build and no test waiting. */
-export const barBuilder: BuildBar = { hasBuild: true, tests: null };
+export const barBuilder: BuildBarFieldsFragment = { hasBuild: true, tests: null };
 
 /** Build's bar: a person with two tests waiting. */
-export const barTwoTests: BuildBar = { hasBuild: true, tests: 2 };
+export const barTwoTests: BuildBarFieldsFragment = { hasBuild: true, tests: 2 };
 
 /** The start flow before anything: no agent connected, no build. */
 export const startFresh: BuildStart = { agentConnected: false, build: null };

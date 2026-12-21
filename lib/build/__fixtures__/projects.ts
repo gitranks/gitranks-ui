@@ -1,4 +1,4 @@
-import type { BuildProjectCard } from '../types';
+import type { BuildProjectCardFieldsFragment } from '../graphql/projects.generated';
 
 /*
  * The projects as the approved designs show them: the five cards of the list at the start, and the sixth of the board
@@ -8,13 +8,16 @@ import type { BuildProjectCard } from '../types';
 /** The day the boards are drawn on: "today" in every fixture. */
 export const BUILD_FIXTURE_NOW = '2026-11-26T12:00:00.000Z';
 
-const card = (fields: Omit<BuildProjectCard, 'tags' | 'languages' | 'needs'> & Partial<BuildProjectCard>) =>
+/** A card's fields: a project's page has them too, under a type name of its own. */
+type Card = Omit<BuildProjectCardFieldsFragment, '__typename'>;
+
+const card = (fields: Omit<Card, 'tags' | 'languages' | 'needs'> & Partial<Card>) =>
   ({
     tags: [],
     languages: ['typescript', 'python'],
     needs: ['Node 22 or newer, or Python 3.12 or newer', 'An agent with a shell'],
     ...fields,
-  }) satisfies BuildProjectCard;
+  }) satisfies Card;
 
 /** The first project, as a card. */
 export const mcpServerCard = card({
@@ -104,7 +107,7 @@ export const jsonParserCard = card({
 });
 
 /** The list at the start: five projects, in our order. */
-export const buildProjectsFew: BuildProjectCard[] = [
+export const buildProjectsFew: BuildProjectCardFieldsFragment[] = [
   mcpServerCard,
   codingAgentCard,
   interpreterCard,
@@ -113,4 +116,4 @@ export const buildProjectsFew: BuildProjectCard[] = [
 ];
 
 /** More projects than Home lists (six at the most). */
-export const buildProjectsMany: BuildProjectCard[] = [...buildProjectsFew, gitCard, jsonParserCard];
+export const buildProjectsMany: BuildProjectCardFieldsFragment[] = [...buildProjectsFew, gitCard, jsonParserCard];

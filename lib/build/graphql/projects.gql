@@ -1,7 +1,9 @@
 # The list of projects and a project's page, the same for everyone; and the signed-in person's builds of them, with the
 # start flow's state, read again while the page waits for the agent and for the build.
 
-# A project as a card shows it.
+# A project as a card shows it, on Home and on Projects. `thing`: how Skills and the doors name what was built ("an MCP
+# server"). `level`: 1 is easy, 3 is hard. `subject`: for the groups of the list. `minutes`: the base, start to end.
+# `needs`: what a person needs, one short line each.
 fragment BuildProjectCardFields on BuildProjectCard {
   slug
   name
@@ -24,14 +26,16 @@ query BuildProjects {
   }
 }
 
-# A step as a link names it.
+# A step as a link names it. `number` counts through the base, then through each part from 1.
 fragment BuildStepRefFields on BuildStepRef {
   slug
   title
   number
 }
 
-# One build of the person's.
+# One build: one person, one project, one language. `state` is one object with the fields of every kind, null where a
+# kind has none; `lib/build/build-mine.ts` builds the page's state of it. A part in progress is told beside it
+# (`partStep`). `stepsDone` and `partsBuilt`: the slugs of the steps passed and of the parts built.
 fragment BuildMineFields on BuildMine {
   build
   project {
@@ -75,68 +79,96 @@ query BuildProjectsMine {
   }
 }
 
+# One thing a project needs, as its page lists it: a language's runtime with its lowest version and the command that
+# prints it (`language` set), or anything else (`language` null), each with why.
+fragment BuildNeedFields on BuildNeed {
+  language
+  name
+  version
+  command
+  why
+}
+
+# An optional part of a project: its steps, after the whole base.
+fragment BuildPartFields on BuildPart {
+  slug
+  name
+  line
+  steps {
+    ...BuildStepRefFields
+  }
+}
+
+# A project's page: a card's fields and the rest. `playground`: where the person talks to the thing they build.
+# `courses`: Learn courses that help; one Learn does not list is left out.
+fragment BuildProjectPageFields on BuildProjectPage {
+  slug
+  name
+  thing
+  line
+  level
+  subject
+  tags
+  languages
+  minutes
+  baseSteps
+  parts
+  needs
+  about
+  playground
+  needsFull {
+    ...BuildNeedFields
+  }
+  base {
+    ...BuildStepRefFields
+  }
+  partsFull {
+    ...BuildPartFields
+  }
+  courses {
+    slug
+    name
+  }
+  next {
+    ...BuildProjectCardFields
+  }
+}
+
 # A live project, whole: the same for everyone. Null when it is not live.
 query BuildProject($slug: String!) {
   buildProject(slug: $slug) {
-    slug
-    name
-    thing
-    line
-    level
-    subject
-    tags
-    languages
-    minutes
-    baseSteps
-    parts
-    needs
-    about
-    playground
-    needsFull {
-      language
-      name
-      version
-      command
-      why
-    }
-    base {
-      ...BuildStepRefFields
-    }
-    partsFull {
-      slug
-      name
-      line
-      steps {
-        ...BuildStepRefFields
-      }
-    }
-    courses {
-      slug
-      name
-    }
-    next {
-      ...BuildProjectCardFields
-    }
+    ...BuildProjectPageFields
   }
+}
+
+# The person's side of one project: their builds of it, the one touched last first; whether an agent of theirs ever
+# connected to GitRanks; and the sentence to say in the agent.
+fragment BuildProjectMineFields on BuildProjectMine {
+  builds {
+    ...BuildMineFields
+  }
+  agentConnected
+  say
 }
 
 # The signed-in person's builds of one project; null signed out.
 query BuildProjectMine($slug: String!) {
   buildProjectMine(slug: $slug) {
-    builds {
-      ...BuildMineFields
-    }
-    agentConnected
-    say
+    ...BuildProjectMineFields
+  }
+}
+
+# The start flow's state: whether an agent of the person's connected, and their build of the project once started.
+fragment BuildStartFields on BuildStart {
+  agentConnected
+  build {
+    ...BuildMineFields
   }
 }
 
 # Whether an agent connected, and the person's build of the project once started; null signed out.
 query BuildStart($project: String) {
   buildStart(project: $project) {
-    agentConnected
-    build {
-      ...BuildMineFields
-    }
+    ...BuildStartFields
   }
 }

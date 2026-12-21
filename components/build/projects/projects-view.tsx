@@ -6,14 +6,15 @@ import { useMemo, useRef, useState } from 'react';
 import { BUILD_COLUMN } from '@/components/build/column';
 import { HowBuildWorksFoot } from '@/components/build/home/home-landing';
 import { ProjectCards } from '@/components/build/project-card';
+import type { BuildMine } from '@/lib/build/build-mine';
+import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { cardPlacesOf } from '@/lib/build/project-card';
 import { isGroupedList, projectsCountOf, projectsSearchOf } from '@/lib/build/projects';
-import type { BuildMine, BuildProjectCard } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 export type ProjectsViewProps = {
   /** Every live project, in our order: the same for everyone. */
-  projects: readonly BuildProjectCard[];
+  projects: readonly BuildProjectCardFieldsFragment[];
   /** Every build of the signed-in person's; null for a visitor, and until read. */
   mine: readonly BuildMine[] | null;
   /** For the catalogue: a search already typed. */

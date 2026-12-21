@@ -1,7 +1,10 @@
 import { formatDistanceStrict } from 'date-fns';
 
+import type { BuildHome, BuildMine } from './build-mine';
+import type { BuildWaitingTestFieldsFragment } from './graphql/home.generated';
+import type { BuildProjectCardFieldsFragment, BuildStepRefFieldsFragment } from './graphql/projects.generated';
+import type { BuildTestFieldsFragment } from './graphql/test.generated';
 import { type TestStanding, testStandingOf } from './test';
-import type { BuildHome, BuildMine, BuildProjectCard, BuildStepRef, BuildTest, BuildWaitingTest } from './types';
 import { dayWordsIn } from './zone';
 
 /*
@@ -28,7 +31,7 @@ export type BuildHomeSide = {
   /** Whether an agent of theirs ever connected; read only for a person with no build. */
   agentConnected: boolean | null;
   /** The test that waits first, as read: a run in progress or a failed try changes what the box says. */
-  test?: BuildTest | null;
+  test?: BuildTestFieldsFragment | null;
   /** The zone the person's days are counted in: every date of the page is written in it. */
   zone?: string;
 };
@@ -39,9 +42,9 @@ export type BuildHomeBox =
    * A test waits: the end test, or a gold test that opened (with the day the project was built, when known), and where
    * it stands when it was read (a run in progress, a failed try; none for a test not started).
    */
-  | { kind: 'test'; test: BuildWaitingTest; builtAt: string | null; standing: TestStanding | null }
+  | { kind: 'test'; test: BuildWaitingTestFieldsFragment; builtAt: string | null; standing: TestStanding | null }
   /** The build to go on with: the one touched last, on a step of the base or of an optional part (`part`). */
-  | { kind: 'build'; build: BuildMine; step: BuildStepRef; of: number; part: boolean }
+  | { kind: 'build'; build: BuildMine; step: BuildStepRefFieldsFragment; of: number; part: boolean }
   /** Nothing waits and nothing is in progress: the projects left to build, how many (null: some, the number not known). */
   | { kind: 'pick'; left: number | null }
   /** Every project is built. */
@@ -50,13 +53,13 @@ export type BuildHomeBox =
 /** Home, as it draws. */
 export type BuildHomeView =
   | { kind: 'landing'; agentConnected: boolean }
-  | { kind: 'home'; box: BuildHomeBox; others: BuildMine[]; next: BuildProjectCard[] };
+  | { kind: 'home'; box: BuildHomeBox; others: BuildMine[]; next: BuildProjectCardFieldsFragment[] };
 
 /** A visitor's page: the landing with "Connect your agent". */
 export const VISITOR_HOME: BuildHomeView = { kind: 'landing', agentConnected: false };
 
 /** Where a build stands: a step of the base, or of an optional part (`part`), and of how many. */
-export type BuildPlace = { step: BuildStepRef; of: number; part: boolean };
+export type BuildPlace = { step: BuildStepRefFieldsFragment; of: number; part: boolean };
 
 /** The step a build is on, and of how many: the base's step, or a part's after the base. None with the test left. */
 export function stepOfBuild(build: BuildMine): BuildPlace | null {
@@ -98,7 +101,11 @@ export function hasBuildOf(side: BuildHomeSide): boolean {
  * How many projects the person has not touched, of the public list. When the list is not known (its read failed), the
  * API's next projects say only whether some are left, not how many (it names three at the most): null for some.
  */
-function leftOf(side: BuildHomeSide, home: BuildHome, projects: readonly BuildProjectCard[]): number | null {
+function leftOf(
+  side: BuildHomeSide,
+  home: BuildHome,
+  projects: readonly BuildProjectCardFieldsFragment[],
+): number | null {
   if (!projects.length) return home.next.length ? null : 0;
   const touched = new Set([...home.builds, ...(side.builds ?? [])].map((build) => build.project.slug));
   return projects.filter((card) => !touched.has(card.slug)).length;
@@ -109,7 +116,10 @@ function leftOf(side: BuildHomeSide, home: BuildHome, projects: readonly BuildPr
  * read), else their home. A test comes first in the box, then the build touched last; the other builds
  * in progress follow, one row each.
  */
-export function homeViewOf(side: BuildHomeSide | null, projects: readonly BuildProjectCard[]): BuildHomeView {
+export function homeViewOf(
+  side: BuildHomeSide | null,
+  projects: readonly BuildProjectCardFieldsFragment[],
+): BuildHomeView {
   if (!side?.home || !hasBuildOf(side)) {
     return { kind: 'landing', agentConnected: side?.agentConnected === true };
   }

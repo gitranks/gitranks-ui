@@ -1,7 +1,7 @@
 import 'server-only';
 
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
 import { type BuildFileCode, type BuildStepCodes, beforeCodeOf, parseDiff } from './step-diff';
-import type { BuildStepPage } from './types';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import { highlightCodes } from '@/lib/course-kit/highlight';
 import type { LearnCode } from '@/lib/course-kit/learn-question';
@@ -34,7 +34,7 @@ export function codeLanguageOfPath(path: string): string {
  * file), and the lines of the file before that its diff shows. Unknown languages, and a highlighter that cannot start,
  * give plain code.
  */
-export async function highlightStepCodes(page: BuildStepPage): Promise<BuildStepCodes> {
+export async function highlightStepCodes(page: BuildStepPageFieldsFragment): Promise<BuildStepCodes> {
   const codes: LearnCode[] = [];
   const slots: { language: string; path: string; after: number | null; before: number | null }[] = [];
   for (const side of page.languages) {
@@ -59,5 +59,5 @@ export async function highlightStepCodes(page: BuildStepPage): Promise<BuildStep
 }
 
 /** The question's code in each language, highlighted: what a `predict-output` question shows. */
-export const highlightQuestionCodes = (page: BuildStepPage): Promise<HighlightedCode[]> =>
+export const highlightQuestionCodes = (page: BuildStepPageFieldsFragment): Promise<HighlightedCode[]> =>
   page.question.codes.length ? highlightCodes(page.question.codes) : Promise.resolve([]);

@@ -1,7 +1,8 @@
 import type { Route } from 'next';
 
+import type { BuildDoors, BuildMine } from './build-mine';
+import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
 import { BUILD_PROJECTS_PATH, buildProjectPath, buildTestPath } from './paths';
-import type { BuildDoors, BuildMine, BuildProjectCard } from './types';
 
 /*
  * The doors into Build on Learn's and Contribute's pages: a line under a course's numbers, a row in "Go further" when
@@ -97,11 +98,11 @@ export function furtherProjectRowOf(doors: BuildDoors | null): FurtherRow | null
 }
 
 /** "A project · 14 steps". */
-const projectLineOf = (project: BuildProjectCard) =>
+const projectLineOf = (project: BuildProjectCardFieldsFragment) =>
   `A project · ${project.baseSteps} ${project.baseSteps === 1 ? 'step' : 'steps'}`;
 
 /** The project an issue's line offers: the first of the course's projects the person has not built. */
-function issueProjectOf(doors: BuildDoors): BuildProjectCard | null {
+function issueProjectOf(doors: BuildDoors): BuildProjectCardFieldsFragment | null {
   return (
     doors.projects.find((project) => !buildsOf(doors, project.slug).some((build) => build.state.kind === 'built')) ??
     null

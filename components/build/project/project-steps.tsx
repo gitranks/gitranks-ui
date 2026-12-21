@@ -4,6 +4,12 @@ import { Check, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
+import type { BuildMine } from '@/lib/build/build-mine';
+import type {
+  BuildPartFieldsFragment,
+  BuildProjectPageFieldsFragment,
+  BuildStepRefFieldsFragment,
+} from '@/lib/build/graphql/projects.generated';
 import { buildStepPath } from '@/lib/build/paths';
 import {
   baseWordsOf,
@@ -13,7 +19,6 @@ import {
   stepMarksOf,
   stepsWordsOf,
 } from '@/lib/build/project';
-import type { BuildMine, BuildPart, BuildProjectPage, BuildStepRef } from '@/lib/build/types';
 import { cn } from '@/lib/utils';
 
 /*
@@ -31,7 +36,7 @@ function StepRow({
   inPart,
 }: {
   project: string;
-  step: BuildStepRef;
+  step: BuildStepRefFieldsFragment;
   mark: StepMark | undefined;
   first: boolean;
   inPart: boolean;
@@ -70,7 +75,7 @@ function PartRow({
   opened,
 }: {
   project: string;
-  part: BuildPart;
+  part: BuildPartFieldsFragment;
   standing: PartStanding;
   marks: ReadonlyMap<string, StepMark>;
   first: boolean;
@@ -128,7 +133,7 @@ function PartRow({
 }
 
 type StepsProps = {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   build: BuildMine | null;
   /** The parts drawn open from the start, by slug. */
   openParts?: readonly string[];

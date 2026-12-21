@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { BUILD_READ_WAIT_MS, readBuildKey } from './build-viewer';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { BuildHome, BuildMine } from '@/lib/build/build-mine';
 import type { BuildCardSide } from '@/lib/build/home-card';
 import { BUILD_HOME_MINE_PATH, BUILD_PROJECTS_MINE_PATH } from '@/lib/build/paths';
-import type { BuildHome, BuildMine } from '@/lib/build/types';
 
 /** The person's side of Build's card as read: each null when not read, or the read failed. */
 export type BuildCardReads = Pick<BuildCardSide, 'home' | 'builds'>;

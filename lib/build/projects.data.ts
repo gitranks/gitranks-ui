@@ -2,9 +2,13 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import { type BuildMine, buildMinesOf } from './build-mine';
+import {
+  type BuildProjectCardFieldsFragment,
+  BuildProjectsDocument,
+  BuildProjectsMineDocument,
+} from './graphql/projects.generated';
 import { BUILD_PROJECTS_TAG } from './paths';
-import { BuildProjectsDocument, BuildProjectsMineDocument } from './projects.documents';
-import type { BuildMine, BuildProjectCard } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -16,10 +20,10 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  */
 
 /** Every live project, in our order. Hours when there are some; minutes for none or a failed read. */
-export async function loadBuildProjects(): Promise<BuildProjectCard[]> {
+export async function loadBuildProjects(): Promise<BuildProjectCardFieldsFragment[]> {
   'use cache';
   cacheTag(BUILD_PROJECTS_TAG);
-  let projects: BuildProjectCard[] = [];
+  let projects: BuildProjectCardFieldsFragment[] = [];
   try {
     ({ buildProjects: projects } = await graphqlDirect(BuildProjectsDocument, {}, { source: 'ssr' }));
   } catch {
@@ -37,7 +41,7 @@ export async function loadBuildProjects(): Promise<BuildProjectCard[]> {
 export async function loadBuildProjectsMine(githubLogin: string): Promise<BuildMine[] | null> {
   try {
     const { buildProjectsMine } = await graphqlDirect(BuildProjectsMineDocument, {}, { source: 'ssr', githubLogin });
-    return buildProjectsMine ?? null;
+    return buildProjectsMine ? buildMinesOf(buildProjectsMine) : null;
   } catch {
     return null;
   }

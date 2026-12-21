@@ -21,8 +21,8 @@ import { EmailRows } from '@/components/workspace/settings/email-rows';
 import { SettingsAnchors } from '@/components/workspace/settings/settings-anchors';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings-rows';
 import { viewerLogin } from '@/lib/auth/viewer';
+import type { BuildSettingsFieldsFragment } from '@/lib/build/graphql/settings.generated';
 import { loadBuildSettings } from '@/lib/build/settings.data';
-import type { BuildSettings } from '@/lib/build/types';
 import { modeTitleOf } from '@/lib/contribute/set-format';
 import { preferencesSummaryOf } from '@/lib/contribute/work-summary';
 import type { LearnEmailSettings, LearnIssuesEmailSetting, LearnLessonIssuesSetting } from '@/lib/learn/settings';
@@ -89,7 +89,7 @@ async function loadPrivacyGroup(): Promise<ReactNode> {
  * Build's row, "Build reminders", for a person with a build (the API answers none to anyone else). None signed out,
  * and on any failure.
  */
-async function loadBuildRow(): Promise<BuildSettings | null> {
+async function loadBuildRow(): Promise<BuildSettingsFieldsFragment | null> {
   const githubLogin = await viewerLogin();
   return githubLogin ? loadBuildSettings(githubLogin) : null;
 }
@@ -339,7 +339,7 @@ export function SettingsScreen({
   /** "Issues for my lessons": its row is drawn only when this read answered. */
   learnLessonIssuesEmail?: LearnLessonIssuesSetting | null;
   /** Build's settings: its row is drawn only for a person with a build, once Build's emails are built. */
-  buildSettings?: BuildSettings | null;
+  buildSettings?: BuildSettingsFieldsFragment | null;
   /** Opened from Build's bar (`?from=build`): Build's row comes first in Email. */
   fromBuild?: boolean;
   /** The pull requests that count against the limit now. */

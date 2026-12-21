@@ -1,20 +1,17 @@
 import type { Route } from 'next';
 
+import type { BuildGold, BuildMine, BuildProjectMine } from './build-mine';
 import { durationWordsOf } from './duration';
+import type {
+  BuildPartFieldsFragment,
+  BuildProjectPageFieldsFragment,
+  BuildStepRefFieldsFragment,
+} from './graphql/projects.generated';
+import type { BuildTestFieldsFragment } from './graphql/test.generated';
 import { buildCoursePath, buildProjectPath, buildStepPath } from './paths';
 import { type TestStanding, testStandingOf } from './test';
-import type {
-  BuildGold,
-  BuildLanguage,
-  BuildLevel,
-  BuildMine,
-  BuildPart,
-  BuildProjectMine,
-  BuildProjectPage,
-  BuildStepRef,
-  BuildTest,
-} from './types';
 import { dayKeyIn, daysFromTo, dayWordsIn } from './zone';
+import type { BuildLanguage } from '@/types/generated/graphql';
 
 /*
  * A project's page, as the approved designs draw it: the words of its facts, where the person stands on each step and
@@ -22,10 +19,10 @@ import { dayKeyIn, daysFromTo, dayWordsIn } from './zone';
  */
 
 /** How a project's level reads. */
-const LEVEL_WORDS: Record<BuildLevel, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+const LEVEL_WORDS: Record<number, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 
 /** A project's level in a word: Easy, Medium or Hard. */
-export const levelWordOf = (level: BuildLevel): string => LEVEL_WORDS[level] ?? 'Easy';
+export const levelWordOf = (level: number): string => LEVEL_WORDS[level] ?? 'Easy';
 
 /** The languages' names as a person reads them. */
 const LANGUAGE_NAMES: Record<BuildLanguage, string> = { typescript: 'TypeScript', python: 'Python' };
@@ -46,13 +43,13 @@ export const languagesWordsOf = (languages: readonly BuildLanguage[]): string =>
 export const stepsWordsOf = (count: number): string => `${count} ${count === 1 ? 'step' : 'steps'}`;
 
 /** The base's length and time: "16 steps, about an hour and a half". */
-export function baseWordsOf(project: Pick<BuildProjectPage, 'baseSteps' | 'minutes'>): string {
+export function baseWordsOf(project: Pick<BuildProjectPageFieldsFragment, 'baseSteps' | 'minutes'>): string {
   const time = durationWordsOf(project.minutes);
   return time ? `${stepsWordsOf(project.baseSteps)}, ${time}` : stepsWordsOf(project.baseSteps);
 }
 
 /** The facts under a project's name: its level, its base's length and time, its languages. */
-export function projectFactsOf(project: BuildProjectPage): string[] {
+export function projectFactsOf(project: BuildProjectPageFieldsFragment): string[] {
   return [levelWordOf(project.level), baseWordsOf(project), languagesWordsOf(project.languages)].filter(Boolean);
 }
 
@@ -60,7 +57,7 @@ export function projectFactsOf(project: BuildProjectPage): string[] {
 export const BUILD_AGENTS = 'Claude Code, Codex, Cursor, Gemini CLI or VS Code';
 
 /** What a person with no build says in their agent to start the project. */
-export const startSentenceOf = (project: Pick<BuildProjectPage, 'thing'>): string =>
+export const startSentenceOf = (project: Pick<BuildProjectPageFieldsFragment, 'thing'>): string =>
   `Teach me how to build ${project.thing} with GitRanks`;
 
 /**
@@ -87,7 +84,7 @@ export type ProjectSide =
       kind: 'person';
       mine: BuildProjectMine;
       /** The test that waits for the build the page is about (the end test, or a gold test that is open), when read. */
-      test: BuildTest | null;
+      test: BuildTestFieldsFragment | null;
       /** The zone the person's days are counted in: every date of the box is written in it. */
       zone?: string;
     };
@@ -113,13 +110,15 @@ export function stepMarksOf(build: BuildMine | null): Map<string, StepMark> {
 export type ProgressSquare = 'done' | 'current' | 'todo';
 
 /** A list of steps as squares, from the marks. */
-export const squaresOf = (steps: readonly BuildStepRef[], marks: ReadonlyMap<string, StepMark>): ProgressSquare[] =>
-  steps.map((step) => marks.get(step.slug) ?? 'todo');
+export const squaresOf = (
+  steps: readonly BuildStepRefFieldsFragment[],
+  marks: ReadonlyMap<string, StepMark>,
+): ProgressSquare[] => steps.map((step) => marks.get(step.slug) ?? 'todo');
 
 /** Where a part stands for a build: built, or how many of its steps are passed (none drawn as nothing). */
 export type PartStanding = { built: boolean; done: number | null };
 
-export function partStandingOf(part: BuildPart, build: BuildMine | null): PartStanding {
+export function partStandingOf(part: BuildPartFieldsFragment, build: BuildMine | null): PartStanding {
   if (!build) return { built: false, done: null };
   if (build.partsBuilt.includes(part.slug)) return { built: true, done: null };
   const done = part.steps.filter((step) => build.stepsDone.includes(step.slug)).length;
@@ -127,7 +126,10 @@ export function partStandingOf(part: BuildPart, build: BuildMine | null): PartSt
 }
 
 /** The part a build goes on with: the one in progress, else the first one not built. None when every part is built. */
-export function nextPartOf(project: BuildProjectPage, build: BuildMine | null): BuildPart | null {
+export function nextPartOf(
+  project: BuildProjectPageFieldsFragment,
+  build: BuildMine | null,
+): BuildPartFieldsFragment | null {
   const parts = project.partsFull;
   if (build?.partStep) {
     const current = parts.find((part) => part.slug === build.partStep?.part);
@@ -137,20 +139,24 @@ export function nextPartOf(project: BuildProjectPage, build: BuildMine | null): 
 }
 
 /** Where a part's link leads: its first step the build has not passed, else its first step. */
-export function partHrefOf(project: { slug: string }, part: BuildPart, build: BuildMine | null): Route | null {
+export function partHrefOf(
+  project: { slug: string },
+  part: BuildPartFieldsFragment,
+  build: BuildMine | null,
+): Route | null {
   const step = part.steps.find((each) => !build?.stepsDone.includes(each.slug)) ?? part.steps[0];
   return step ? buildStepPath(project.slug, step.slug) : null;
 }
 
 /** How many parts a build has built, of how many. */
-export function partsBuiltOf(project: BuildProjectPage, build: BuildMine): { built: number; of: number } {
+export function partsBuiltOf(project: BuildProjectPageFieldsFragment, build: BuildMine): { built: number; of: number } {
   const of = project.partsFull.length;
   const built = project.partsFull.filter((part) => build.partsBuilt.includes(part.slug)).length;
   return { built, of };
 }
 
 /** The name of a part by its slug; none when the project has no such part today. */
-export const partNameOf = (project: BuildProjectPage, slug: string): string | null =>
+export const partNameOf = (project: BuildProjectPageFieldsFragment, slug: string): string | null =>
   project.partsFull.find((part) => part.slug === slug)?.name ?? null;
 
 /** A build's place in one short phrase, for the line that names a person's other build: "step 4 of 16". */
@@ -204,7 +210,7 @@ export type WhatNextDoor = { label: string; title: string; line: string; href: R
  * The doors of a built project: its next optional part, the next project, a Learn course. A door with nothing behind
  * it is not drawn, so a project may have one door, or none.
  */
-export function whatNextOf(project: BuildProjectPage, build: BuildMine): WhatNextDoor[] {
+export function whatNextOf(project: BuildProjectPageFieldsFragment, build: BuildMine): WhatNextDoor[] {
   const doors: WhatNextDoor[] = [];
   const part = nextPartOf(project, build);
   const partHref = part ? partHrefOf(project, part, build) : null;
@@ -258,13 +264,13 @@ export const RUNTIME_CHECKED = 'Your agent checks this before the first step.';
  * The rows of "What you need": the languages' runtimes in one row ("Node 22 or newer, or Python 3.12 or newer"), then
  * everything else, each with why.
  */
-export function needRowsOf(project: BuildProjectPage): NeedRow[] {
+export function needRowsOf(project: BuildProjectPageFieldsFragment): NeedRow[] {
   const runtimes = project.needsFull
-    .filter((need) => need.language !== null)
+    .filter((need) => need.language)
     .map((need) => (need.version ? `${need.name} ${need.version} or newer` : need.name));
   const rows: NeedRow[] = runtimes.length ? [{ name: runtimes.join(', or '), why: RUNTIME_CHECKED }] : [];
   for (const need of project.needsFull) {
-    if (need.language === null) rows.push({ name: need.name, why: need.why });
+    if (!need.language) rows.push({ name: need.name, why: need.why ?? null });
   }
   return rows;
 }

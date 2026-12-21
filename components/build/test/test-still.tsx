@@ -6,6 +6,7 @@ import { BackToProject, type BuildTestProject, TestMessage } from './test-parts'
 import { useFocusOnShow } from './use-focus-on-show';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { BuildMine } from '@/lib/build/build-mine';
 import { buildTestPath } from '@/lib/build/paths';
 import {
   type BuildTestResultShown,
@@ -15,7 +16,7 @@ import {
   NO_BUILD_WORDS,
   TEST_NAMES,
 } from '@/lib/build/test';
-import type { BuildLanguage, BuildMine, BuildTestKind } from '@/lib/build/types';
+import type { BuildLanguage, BuildTestKind } from '@/types/generated/graphql';
 
 /** Where the page stands: not known yet, a visitor, a read or a start that failed, no test now, a run, or a result. */
 export type Personal =

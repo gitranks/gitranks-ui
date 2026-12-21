@@ -28,8 +28,8 @@ export type LearnQuestion = {
   id: string;
   type: LearnQuestionType;
   prompt: string;
-  example: string | null;
-  visual: unknown;
+  example?: string | null;
+  visual?: unknown;
   content: unknown;
   codes: LearnCode[];
 };

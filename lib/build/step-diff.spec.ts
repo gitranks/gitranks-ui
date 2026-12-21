@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { listTheToolsStep } from './__fixtures__/step';
 import { bigStep, longDiffStep, removedFileStep, smallStep } from './__fixtures__/step-cases';
+import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
 import {
   addedLinesOf,
   beforeCodeOf,
@@ -14,10 +15,9 @@ import {
   tokensOfLine,
   unchangedWordsOf,
 } from './step-diff';
-import type { BuildStepPage } from './types';
 
 /** A file of a step's first language: its diff read, and its whole text after the step. */
-function fileOf(page: BuildStepPage, path: string, language = 0) {
+function fileOf(page: BuildStepPageFieldsFragment, path: string, language = 0) {
   const side = page.languages[language];
   const changed = side.changed.find((file) => file.path === path);
   if (!changed) throw new Error(`no ${path}`);

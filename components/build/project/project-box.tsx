@@ -3,9 +3,9 @@ import { InProgressBox } from './project-box-in-progress';
 import { OtherBuild } from './project-box-other';
 import { StartBox } from './project-box-start';
 import { TestLeftBox } from './project-box-test';
+import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildTestPath } from '@/lib/build/paths';
 import { boxTestOf, type ProjectSide } from '@/lib/build/project';
-import type { BuildProjectPage } from '@/lib/build/types';
 
 /*
  * The box "what to do now", under a project's name. One frame in every state: a title, a few words, the action, one
@@ -23,7 +23,7 @@ export function ProjectBox({
   side,
   login = null,
 }: {
-  project: BuildProjectPage;
+  project: BuildProjectPageFieldsFragment;
   side: ProjectSide;
   login?: string | null;
 }) {

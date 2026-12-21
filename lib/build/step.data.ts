@@ -2,9 +2,15 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
+import {
+  BuildAddressDocument,
+  type BuildAddressFieldsFragment,
+  BuildStepDocument,
+  BuildStepMineDocument,
+  type BuildStepMineFieldsFragment,
+  type BuildStepPageFieldsFragment,
+} from './graphql/step.generated';
 import { buildProjectTag, buildStepTag, isBuildProjectSlug, isBuildStepSlug } from './paths';
-import { BuildAddressDocument, BuildStepDocument, BuildStepMineDocument } from './step.documents';
-import type { BuildAddress, BuildStepMine, BuildStepPage } from './types';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -16,22 +22,23 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  * A live step, whole, in both languages; null when the slugs are not one, and on a failed read. Kept for hours under
  * the step's tag and its project's (its place and the steps around it); a null only for minutes.
  */
-export async function loadBuildStep(project: string, step: string): Promise<BuildStepPage | null> {
+export async function loadBuildStep(project: string, step: string): Promise<BuildStepPageFieldsFragment | null> {
   'use cache';
   cacheTag(buildStepTag(project, step), buildProjectTag(project));
   if (!isBuildProjectSlug(project) || !isBuildStepSlug(step)) {
     cacheLife('hours');
     return null;
   }
-  let page: BuildStepPage | null = null;
+  let page: BuildStepPageFieldsFragment | null = null;
   try {
-    ({ buildStep: page } = await graphqlDirect(BuildStepDocument, { project, step }, { source: 'ssr' }));
+    const { buildStep } = await graphqlDirect(BuildStepDocument, { project, step }, { source: 'ssr' });
+    page = buildStep ?? null;
   } catch {
     page = null;
   }
   if (page) cacheLife('hours');
   else cacheLife('minutes');
-  return page ?? null;
+  return page;
 }
 
 /**
@@ -39,7 +46,10 @@ export async function loadBuildStep(project: string, step: string): Promise<Buil
  * have; null when the read failed, so the page answers as it can. Kept for minutes under the project's tag, and the
  * step's.
  */
-export async function loadBuildAddress(project: string, step: string | null = null): Promise<BuildAddress | null> {
+export async function loadBuildAddress(
+  project: string,
+  step: string | null = null,
+): Promise<BuildAddressFieldsFragment | null> {
   'use cache';
   cacheLife('minutes');
   cacheTag(buildProjectTag(project), ...(step ? [buildStepTag(project, step)] : []));
@@ -57,7 +67,7 @@ export async function loadBuildStepMine(
   project: string,
   step: string,
   githubLogin: string,
-): Promise<BuildStepMine | null> {
+): Promise<BuildStepMineFieldsFragment | null> {
   if (!isBuildProjectSlug(project) || !isBuildStepSlug(step)) return null;
   try {
     const { buildStepMine } = await graphqlDirect(

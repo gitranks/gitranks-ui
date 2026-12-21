@@ -1,4 +1,10 @@
-import type { BuildMine, BuildPart, BuildProjectMine, BuildProjectPage, BuildStepRef, BuildTest } from '../types';
+import type { BuildMine, BuildProjectMine } from '../build-mine';
+import type {
+  BuildPartFieldsFragment,
+  BuildProjectPageFieldsFragment,
+  BuildStepRefFieldsFragment,
+} from '../graphql/projects.generated';
+import type { BuildTestFieldsFragment } from '../graphql/test.generated';
 import {
   buildBuilt,
   buildGoldEarned,
@@ -17,11 +23,11 @@ import { failedResult } from './test';
  * the small project, and the person's side of the project in each state of the box.
  */
 
-const refs = (steps: [slug: string, title: string][]): BuildStepRef[] =>
+const refs = (steps: [slug: string, title: string][]): BuildStepRefFieldsFragment[] =>
   steps.map(([slug, title], index) => ({ slug, title, number: index + 1 }));
 
 /** The optional part on reading data. */
-export const resourcesPart: BuildPart = {
+export const resourcesPart: BuildPartFieldsFragment = {
   slug: 'resources',
   name: 'Resources: data your agent can read',
   line: 'Files and records the agent can ask for by address.',
@@ -35,7 +41,7 @@ export const resourcesPart: BuildPart = {
 };
 
 /** The optional part on HTTP, with the steps the boards name. */
-export const httpPart: BuildPart = {
+export const httpPart: BuildPartFieldsFragment = {
   slug: 'http',
   name: 'Serve it over HTTP',
   line: 'One server for many people, not one process for each.',
@@ -51,7 +57,7 @@ export const httpPart: BuildPart = {
 };
 
 /** The optional part on sign-in. */
-export const signInPart: BuildPart = {
+export const signInPart: BuildPartFieldsFragment = {
   slug: 'sign-in',
   name: 'Sign-in for an HTTP server',
   line: 'Who is calling, and what they may do.',
@@ -66,7 +72,7 @@ export const signInPart: BuildPart = {
 };
 
 /** The optional part on publishing. */
-export const publishPart: BuildPart = {
+export const publishPart: BuildPartFieldsFragment = {
   slug: 'publish',
   name: 'Publish it so others can run it',
   line: 'A package, a config line to paste, and a listing.',
@@ -80,14 +86,14 @@ export const publishPart: BuildPart = {
 };
 
 /** The first project as the boards draw it: 16 base steps and five optional parts. */
-export const mcpServerFiveParts: BuildProjectPage = {
+export const mcpServerFiveParts: BuildProjectPageFieldsFragment = {
   ...mcpServerProject,
   parts: 5,
   partsFull: [mcpServerSdkPart, resourcesPart, httpPart, signInPart, publishPart],
 };
 
 /** The small project: the JSON parser, 12 steps, no optional part, no course. */
-export const jsonParserProject: BuildProjectPage = {
+export const jsonParserProject: BuildProjectPageFieldsFragment = {
   ...smallProject,
   ...jsonParserCard,
   line: 'Turn text into data, one character at a time, and say clearly where the text is wrong.',
@@ -157,7 +163,7 @@ export const builtGoldFailedToday: BuildMine = {
 };
 
 /** The end test after a failed try, 6 of 10: it can be taken again at once. */
-export const endTestFailedNow: BuildTest = {
+export const endTestFailedNow: BuildTestFieldsFragment = {
   kind: 'end',
   project: { slug: 'mcp-server', name: 'Build an MCP server' },
   language: 'typescript',

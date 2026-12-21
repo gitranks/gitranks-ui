@@ -2,6 +2,12 @@ import type { ContributeActionResult } from './errors';
 import { BAN_TEXT } from './masked-issue';
 import type { IssueLooked, IssueLooksToday, IssueOutReason } from './masked-issue.types';
 
+/**
+ * The "⋯" on a Contribute row, the one control a row has: what it offers for an issue shown in full (Start, Fix it and
+ * teach me, Skip) and for a hidden one (See the full issue, Skip), the reasons Skip opens, and what a press made before
+ * a start answers.
+ */
+
 /** The agents connected now, as the workspace's gate reads them. */
 export type ConnectedAgents = { hosted: boolean; own: boolean };
 

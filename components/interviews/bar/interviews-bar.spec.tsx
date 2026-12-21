@@ -30,7 +30,7 @@ const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
 const { InterviewsBar } = await import('./interviews-bar');
-const { askInterviewsBarAgain, InterviewsBarLive } = await import('./interviews-bar-live');
+const { InterviewsBarLive } = await import('./interviews-bar-live');
 const { MINE_INTERVIEWS_BAR, VISITOR_INTERVIEWS_BAR } = await import('@/lib/interviews/interviews-bar');
 const { barMine, barNone } = await import('@/lib/interviews/__fixtures__/mine');
 
@@ -73,7 +73,7 @@ describe("Interviews' bar", () => {
     expect(current()).toBeNull();
   });
 
-  it("reads the person's bar in the browser, again on a move to another page and when a page asks", async () => {
+  it("reads the person's bar in the browser, and again on a move to another page", async () => {
     const fetch = vi.fn(async () => Response.json({ bar: barMine }));
     vi.stubGlobal('fetch', fetch);
     path.current = '/interviews/northwind';
@@ -88,7 +88,8 @@ describe("Interviews' bar", () => {
     expect(current()).toBe('My interviews');
 
     fetch.mockImplementation(async () => Response.json({ bar: barNone }));
-    await act(async () => askInterviewsBarAgain());
+    path.current = '/interviews';
+    await act(async () => root.render(<InterviewsBarLive />));
     expect(fetch).toHaveBeenCalledTimes(3);
     expect(tabs()).toEqual(['Companies', 'How it works']);
   });

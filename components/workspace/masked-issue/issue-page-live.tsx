@@ -2,7 +2,7 @@
 
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AgentConnect } from '@/components/workspace/agent/agent-connect';
 import { sendFairUseAppeal } from '@/components/workspace/fair-use-appeal-live';
@@ -97,6 +97,8 @@ export type IssuePageLiveProps = {
    * left out, the page draws none of them.
    */
   learn?: IssuePageLearn | null;
+  /** Build's line for the lesson, which the route fills: the workspace imports nothing of Build. */
+  buildDoor?: ReactNode;
   /**
    * From Contribute: the issue is kept for learners from the person, read on its own. The page then offers no press and
    * no start, and says so (with the way to it in Learn for a person who uses Learn). Null or left out: today's page.
@@ -425,6 +427,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       page={page}
       from={from}
       lesson={issueLessonLineOf(learn)}
+      buildDoor={props.buildDoor}
       learnOnly={learn?.learnOnly ?? false}
       started={learn?.started ?? null}
       kept={keptHere}

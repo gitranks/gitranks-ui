@@ -127,6 +127,13 @@ describe("an old Start page address's answer, with its mask", () => {
     expect(await loadStartPageWithMask(REF, 'fix')).toEqual({ answer: { ok: true, data: START }, maskId: null });
   });
 
+  it("takes the repo and the number from the page's address when the answer leaves them out", async () => {
+    answer({ StartPageMask: { startPageIssue: { ...START, repo: null, number: null, masked: { id: 'q7k2m9xa' } } } });
+    expect(await loadStartPageWithMask(REF, 'fix')).toMatchObject({
+      answer: { ok: true, data: { repo: REF.repo, number: REF.issue } },
+    });
+  });
+
   it('is not read for a viewer signed out: the page reads its answer itself', async () => {
     contribute.viewerLogin.mockResolvedValueOnce(null);
     expect(await loadStartPageWithMask(REF, 'fix')).toBeNull();

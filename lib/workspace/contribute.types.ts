@@ -132,7 +132,7 @@ export type ContributeIssuePage = Omit<
 > & { items: ContributeIssue[] };
 
 /** A pull request a fair-use notice names: `owner/name#number` and its page on GitHub. */
-export type ContributeFairUsePr = { name: string; url: string };
+export type ContributeFairUsePr = NonNullable<ContributeFairUseNoticeFieldsFragment['vars']['prs']>[number];
 
 /**
  * What the Contribute pages render from. `grant` comes from a field the API may not answer yet: `undefined` is "not
@@ -297,11 +297,6 @@ export type ContributeContribution = {
   conventions?: Pick<ContributeRepoConventionsFieldsFragment, 'cla'> | null;
   /** A review bot's ask for proof and the proof under way, as the lists read them; `undefined` while not answered. */
   proof?: ContributeProofBrief | null;
-};
-
-export type ContributeContributions = {
-  items: ContributeContribution[];
-  totals: { open: number; merged: number; closed: number; costUsd: number };
 };
 
 /**

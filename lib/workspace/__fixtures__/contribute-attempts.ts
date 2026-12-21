@@ -1,7 +1,6 @@
 import type {
   ContributeAttempt,
   ContributeAttemptDetail,
-  ContributeContributions,
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeNeedsYou,
@@ -274,60 +273,6 @@ export const repoConventions = (
   notes: [],
   ...patch,
 });
-
-export const contributions: ContributeContributions = {
-  items: [
-    {
-      attemptId: 'A_9',
-      issueId: 'I_9',
-      repositoryId: 'R_9',
-      nameWithOwner: 'fern-lang/fern',
-      issueNumber: 2481,
-      title: 'Keep trailing comments when formatting match arms',
-      pullRequest: pullRequest({
-        number: 2490,
-        url: 'https://github.com/fern-lang/fern/pull/2490',
-        state: 'MERGED',
-        openedAt: '2026-10-20T10:00:00.000Z',
-        mergedAt: '2026-10-26T10:00:00.000Z',
-        reviewDecision: 'APPROVED',
-      }),
-      costUsd: 1.84,
-    },
-    {
-      attemptId: 'A_8',
-      issueId: 'I_8',
-      repositoryId: 'R_8',
-      nameWithOwner: 'kelp-db/kelp',
-      issueNumber: 1400,
-      title: 'Add a --json flag to kelp status',
-      pullRequest: pullRequest({
-        number: 1419,
-        url: 'https://github.com/kelp-db/kelp/pull/1419',
-        reviewDecision: 'CHANGES_REQUESTED',
-      }),
-      costUsd: 3.12,
-    },
-    {
-      attemptId: 'A_7',
-      issueId: 'I_7',
-      repositoryId: 'R_7',
-      nameWithOwner: null,
-      issueNumber: 91,
-      title: null,
-      pullRequest: pullRequest({
-        number: 92,
-        url: 'https://github.com/tern-lang/tern-fmt/pull/92',
-        state: 'CLOSED',
-        openedAt: '2026-10-10T10:00:00.000Z',
-        closedAt: '2026-10-19T10:00:00.000Z',
-        reviewDecision: null,
-      }),
-      costUsd: 2.9,
-    },
-  ],
-  totals: { open: 1, merged: 1, closed: 1, costUsd: 7.86 },
-};
 
 /** What the last read of an open pull request found: changes requested, then a comment, then a failing check. */
 export const needsYou = (patch: Partial<ContributeNeedsYou> = {}): ContributeNeedsYou => ({

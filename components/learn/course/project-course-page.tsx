@@ -2,10 +2,11 @@ import 'server-only';
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import type { ComponentType } from 'react';
 
 import { JsonLd } from '@/components/json-ld/json-ld';
-import { CourseLive } from '@/components/learn/course/course-live';
 import { loadLearnProjectCourse, loadLearnProjectOpenIssues } from '@/lib/learn/course.data';
+import type { LearnCourse, LearnCourseCard } from '@/lib/learn/course.types';
 import { type LearnProjectRoute, projectOfRoute } from '@/lib/learn/project-paths';
 import { LEARN_MISSING_METADATA, learnCourseJsonLd, learnCourseMetadata } from '@/lib/learn/seo/course';
 
@@ -23,8 +24,15 @@ export async function projectCourseMetadata(route: LearnProjectRoute | null): Pr
   return course ? learnCourseMetadata(course) : LEARN_MISSING_METADATA;
 }
 
+/** How the route draws a project's course in the browser: a course's page, with what the route puts in it. */
+type DrawnCourse = ComponentType<{
+  course: LearnCourse;
+  others: readonly LearnCourseCard[];
+  projectIssues: number | null;
+}>;
+
 /** The page: the course with its project's parts and its open issues (its foot names no other course). */
-export async function ProjectCoursePage({ route }: { route: LearnProjectRoute | null }) {
+export async function ProjectCoursePage({ route, Course }: { route: LearnProjectRoute | null; Course: DrawnCourse }) {
   if (!route) notFound();
   const project = projectOfRoute(route);
   // The open issues are read apart and show none when they cannot be read.
@@ -36,7 +44,7 @@ export async function ProjectCoursePage({ route }: { route: LearnProjectRoute | 
   return (
     <>
       <JsonLd payloads={learnCourseJsonLd(course)} />
-      <CourseLive course={course} others={[]} projectIssues={openIssues} />
+      <Course course={course} others={[]} projectIssues={openIssues} />
     </>
   );
 }

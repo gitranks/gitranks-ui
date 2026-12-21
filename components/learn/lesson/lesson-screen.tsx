@@ -1,8 +1,8 @@
 import { LessonLive } from './lesson-live';
 import type { SharedFixes } from './lesson-real-world';
 import { lessonPartsOf } from './lesson-view';
-import { LessonInterviewsNote, type ServedCourseInterviews } from '@/components/interviews/learn-gate/course-gate';
 import { JsonLd } from '@/components/json-ld/json-ld';
+import { LessonInterviewsNote, type ServedCourseInterviews } from '@/components/learn/interviews-gate/course-gate';
 import { lessonMistakeHref } from '@/lib/learn/learn-links';
 import type { LearnLessonPage } from '@/lib/learn/lesson-page.data';
 import { learnLessonMarkdownPath } from '@/lib/learn/paths';

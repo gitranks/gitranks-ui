@@ -5,8 +5,8 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 
+import type { CourseDoors } from './course-doors';
 import { CourseMark } from './course-marks';
-import { GoFurtherDoor } from '@/components/build/doors-gate';
 import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { countWords, lessonsWords } from '@/lib/learn/course';
@@ -361,6 +361,7 @@ function LastBox({
   hints,
   slug,
   issuesHref,
+  Further,
   onSignIn,
 }: {
   box: CourseLastBox;
@@ -370,6 +371,7 @@ function LastBox({
   slug: string;
   /** Where "Fix a real issue" leads. */
   issuesHref: Route;
+  Further?: CourseDoors['Further'];
   onSignIn: () => void;
 }) {
   switch (box.kind) {
@@ -401,51 +403,50 @@ function LastBox({
           </Action>
         </Box>
       );
-    case 'further':
+    case 'further': {
+      const parts = {
+        next: box.next ? { name: box.next.name, href: courseHrefOf(box.next), lessons: box.next.lessons } : null,
+        issues: box.issues ? { open: box.issues, href: issuesHref } : null,
+      };
+      const today = (
+        <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm">
+          {box.next ? (
+            <li className="flex flex-col">
+              <Link href={courseHrefOf(box.next)} className="font-semibold text-link hover:underline">
+                Next course: {box.next.name}
+              </Link>
+              <span className="text-xs text-muted-foreground">{lessonsWords(box.next.lessons)}</span>
+            </li>
+          ) : null}
+          {box.issues ? (
+            <li className="flex flex-col" data-further-issues="">
+              <Link href={issuesHref} className="font-semibold text-link hover:underline">
+                Fix a real issue
+              </Link>
+              <span className="text-xs text-muted-foreground">{courseIssuesBoxWordsOf(box.issues).title}.</span>
+            </li>
+          ) : null}
+          <li className="flex flex-col">
+            <a
+              href="https://roleford.com"
+              rel="noreferrer"
+              target="_blank"
+              className="inline-flex items-center gap-1 font-semibold text-link hover:underline"
+            >
+              Looking for a job?
+              <ExternalLink className="size-[13px]" aria-hidden="true" />
+            </a>
+            <span className="text-xs text-muted-foreground">Roleford finds roles that match what you know.</span>
+          </li>
+        </ul>
+      );
       return (
         <Box lit={lit}>
           <Eyebrow>Go further</Eyebrow>
-          <GoFurtherDoor
-            course={slug}
-            parts={{
-              next: box.next ? { name: box.next.name, href: courseHrefOf(box.next), lessons: box.next.lessons } : null,
-              issues: box.issues ? { open: box.issues, href: issuesHref } : null,
-            }}
-            today={
-              <ul className="m-0 flex list-none flex-col gap-3 p-0 text-sm">
-                {box.next ? (
-                  <li className="flex flex-col">
-                    <Link href={courseHrefOf(box.next)} className="font-semibold text-link hover:underline">
-                      Next course: {box.next.name}
-                    </Link>
-                    <span className="text-xs text-muted-foreground">{lessonsWords(box.next.lessons)}</span>
-                  </li>
-                ) : null}
-                {box.issues ? (
-                  <li className="flex flex-col" data-further-issues="">
-                    <Link href={issuesHref} className="font-semibold text-link hover:underline">
-                      Fix a real issue
-                    </Link>
-                    <span className="text-xs text-muted-foreground">{courseIssuesBoxWordsOf(box.issues).title}.</span>
-                  </li>
-                ) : null}
-                <li className="flex flex-col">
-                  <a
-                    href="https://roleford.com"
-                    rel="noreferrer"
-                    target="_blank"
-                    className="inline-flex items-center gap-1 font-semibold text-link hover:underline"
-                  >
-                    Looking for a job?
-                    <ExternalLink className="size-[13px]" aria-hidden="true" />
-                  </a>
-                  <span className="text-xs text-muted-foreground">Roleford finds roles that match what you know.</span>
-                </li>
-              </ul>
-            }
-          />
+          {Further ? <Further course={slug} parts={parts} today={today} /> : today}
         </Box>
       );
+    }
   }
 }
 
@@ -456,6 +457,7 @@ export function CourseBoxesRow({
   hints,
   calls,
   issuesHref,
+  Further,
 }: {
   boxes: CourseBoxes;
   slug: string;
@@ -463,6 +465,8 @@ export function CourseBoxesRow({
   calls: CourseBoxCalls;
   /** Where "Fix a real issue" leads: the course's own view of Issues, or the Issues of a project course's project. */
   issuesHref?: Route;
+  /** The rows of "Go further" once the course is finished, from the route. */
+  Further?: CourseDoors['Further'];
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-3" data-course-boxes="">
@@ -480,6 +484,7 @@ export function CourseBoxesRow({
         hints={hints}
         slug={slug}
         issuesHref={issuesHref ?? learnCourseRealWorldPath(slug)}
+        Further={Further}
         onSignIn={calls.onSignIn}
       />
     </div>

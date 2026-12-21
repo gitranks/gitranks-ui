@@ -184,6 +184,14 @@ describe('after the press', () => {
     expect(onSkip).toHaveBeenCalledOnce();
   });
 
+  it("draws the route's line into Build last, only while the issue can be started", async () => {
+    const buildDoor = <p data-door="" />;
+    await screen(fullPage(), { buildDoor });
+    expect(container.querySelector('[data-door]')).not.toBeNull();
+    await screen(issuePage(), { buildDoor });
+    expect(container.querySelector('[data-door]')).toBeNull();
+  });
+
   it('counts the minutes down, and asks once what the issue is when the hold is over, making no state up', async () => {
     const onHoldOver = vi.fn();
     await screen(fullPage(), { onHoldOver });

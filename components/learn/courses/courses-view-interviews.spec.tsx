@@ -9,7 +9,7 @@ import {
   coursesInterviews,
   hundredCompanies,
   twoCompaniesNoSection,
-} from '@/components/interviews/learn-gate/__fixtures__/courses';
+} from '@/components/learn/interviews-gate/__fixtures__/courses';
 import { courseCards, coursesMine, kubernetesCourse, lessonList } from '@/lib/learn/__fixtures__/course';
 
 /*

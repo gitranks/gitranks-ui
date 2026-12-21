@@ -25,7 +25,11 @@ export const GET = auth(async function GET(req: AuthRequest) {
         { login: viewer },
         { source: 'client', githubLogin: viewer },
       );
-      issues = (issuesForProfile ?? []).slice(0, PROFILE_ISSUES_MAX).map(namedIssueOf);
+      // A row the API leaves unnamed (a masked issue) has nothing to show here.
+      issues = (issuesForProfile ?? [])
+        .filter(({ issueId, nameWithOwner }) => issueId && nameWithOwner)
+        .slice(0, PROFILE_ISSUES_MAX)
+        .map(namedIssueOf);
     } catch {
       issues = [];
     }

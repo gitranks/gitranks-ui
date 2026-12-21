@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { CourseWithBuild } from '../../../components/course-with-build';
 import { ProjectCoursePage, projectCourseMetadata } from '@/components/learn/course/project-course-page';
 import { learnProjectRouteOfSegments } from '@/lib/learn/route-parsers';
 
@@ -21,5 +22,5 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function RepoCoursePage({ params }: { params: Params }) {
-  return <ProjectCoursePage route={await routeOf(params)} />;
+  return <ProjectCoursePage route={await routeOf(params)} Course={CourseWithBuild} />;
 }

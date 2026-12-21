@@ -3,8 +3,9 @@
 import { signIn } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
+import type { CourseDoors } from './course-doors';
 import { CourseView } from './course-view';
-import { type ServedCourseInterviews, useCourseInterviews } from '@/components/interviews/learn-gate/course-gate';
+import { type ServedCourseInterviews, useCourseInterviews } from '@/components/learn/interviews-gate/course-gate';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { sendLearnCourseFeedbackAction } from '@/lib/learn/course.actions';
@@ -76,6 +77,7 @@ export function CourseLive({
   others,
   projectIssues = null,
   interviews: served,
+  doors,
 }: {
   course: LearnCourse;
   others: readonly LearnCourseCard[];
@@ -83,6 +85,8 @@ export function CourseLive({
   projectIssues?: number | null;
   /** What Interviews shows on the course, served once Interviews is open to everyone; else read in the browser. */
   interviews?: ServedCourseInterviews;
+  /** What another section draws on the page, from the route. */
+  doors?: CourseDoors;
 }) {
   const [personal, setPersonal] = useState<Personal>({ kind: 'pending' });
   const [openIssues, setOpenIssues] = useState<number | null>(null);
@@ -120,6 +124,7 @@ export function CourseLive({
       openIssues={side ? openIssues : null}
       projectIssues={projectIssues}
       interviews={interviews}
+      doors={doors}
       calls={{
         onSignIn: () => {
           signIn(IDENTITY_PROVIDER, { redirectTo: learnSetupHrefOf(courseHrefOf(course)) }).catch(() => {});

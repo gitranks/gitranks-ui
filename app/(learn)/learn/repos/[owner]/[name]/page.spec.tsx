@@ -12,17 +12,17 @@ const { loadLearnProjectCourse, loadLearnProjectOpenIssues, notFound } = vi.hois
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ notFound }));
 vi.mock('@/lib/learn/course.data', () => ({ loadLearnProjectCourse, loadLearnProjectOpenIssues }));
-vi.mock('@/components/learn/course/course-live', () => ({ CourseLive: () => null }));
+vi.mock('../../../components/course-with-build', () => ({ CourseWithBuild: () => null }));
 
 const { default: RepoCoursePage, generateMetadata, instant } = await import('./page');
 const { default: ProjectCourseNotFound } = await import('./not-found');
-const { CourseLive } = await import('@/components/learn/course/course-live');
+const { CourseWithBuild } = await import('../../../components/course-with-build');
 const { djangoCourse } = await import('@/lib/learn/__fixtures__/course');
 
 const props = (owner: string, name: string) =>
   ({ params: Promise.resolve({ owner, name }) }) as unknown as PageProps<'/learn/repos/[owner]/[name]'>;
 const liveOf = (page: ReactElement) =>
-  (page.props as { children: ReactElement[] }).children.find((child) => child.type === CourseLive);
+  (page.props as { children: ReactElement[] }).children.find((child) => child.type === CourseWithBuild);
 
 /** The route's page is the shared page for its project: drawn here as React would. */
 const drawn = async (page: Promise<ReactElement> | ReactElement) => {

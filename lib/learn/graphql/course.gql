@@ -17,10 +17,11 @@ fragment LearnCourseProjectFields on LearnCourseProject {
   checkedAt
 }
 
-# A course's card: a project course's carries its project; a course of the section Interviews, its section. `kind`: a
-# topic course works in any language; a language course is about one (or JavaScript and TypeScript together); a project
-# course is about one repository or one organisation, written by GitRanks from the project's docs and code; a company
-# course is about one company's interviews. Its numbers are each null until worth showing.
+# A course's card: a project course's carries its project; a course of the section Interviews (a company course,
+# Interview skills), its section. `kind`: a topic course works in any language; a language course is about one (or
+# JavaScript and TypeScript together); a project course is about one repository or one organisation, written by
+# GitRanks from the project's docs and code; a company course is about one company's interviews. Its numbers are each
+# null until worth showing.
 fragment LearnCourseCardFields on LearnCourseCard {
   slug
   name

@@ -34,8 +34,9 @@ fragment LearnExampleFields on LearnExample {
 # A lesson, whole, key included. `body`: Markdown, where a line of its own `[[example: name]]` or `[[visual: name]]`
 # places one. `examples`: by name (`main` is the lesson's own), in each language of its course. `visuals`: the visuals
 # the body can place, by name. `question`: the lesson's own, with its key (the page grades it). `say`: the answer to give
-# in an interview. `deeper`: a prompt for the person's own agent. `fixesMerged`: the merged fixes in real projects that
-# used it, counted each night, null under 3.
+# in an interview. `deeper`: a prompt for the person's own agent. `fact`: "Did you know?", with its own short title, the
+# text, where it comes from and a link to it. `fixesMerged`: the merged fixes in real projects that used it, counted each
+# night, null under 3.
 fragment LearnLessonFields on LearnLesson {
   slug
   title
@@ -140,10 +141,11 @@ query LearnAddress($kind: String!, $slug: String!) {
   }
 }
 
-# The person's side of a lesson: how deep, when it is next asked, their answer and their rating. `known`: marked as known
-# without answering, never counted or shown as learned. `picked`: the right answer they gave, as it was sent.
-# `language`: the language of the code it was given in, when the page knows it: it is graded in that language (the page's
-# language otherwise). `feedbackGood`: "Good", "Not good", or not rated.
+# The person's side of a lesson: how deep, when it is next asked, their answer and their rating. `depth`: not yet, learned
+# in the lesson, practised in a review, or mastered. `known`: marked as known without answering, never counted or shown
+# as learned. `picked`: the right answer they gave, as it was sent. `language`: the language of the code it was given in,
+# when the page knows it: it is graded in that language (the page's language otherwise). `feedbackGood`: "Good", "Not
+# good", or not rated.
 fragment LearnLessonMineFields on LearnLessonMine {
   depth
   known

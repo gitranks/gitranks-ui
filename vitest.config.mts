@@ -9,4 +9,6 @@ export default defineConfig({
       '@': fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]$/, ''),
     },
   },
+  // Some specs load hundreds of modules, which takes longer than the default 5 s on a busy machine.
+  test: { testTimeout: 20_000 },
 });

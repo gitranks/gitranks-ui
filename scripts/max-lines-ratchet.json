@@ -3,10 +3,7 @@
   "app/contribute/components/maintainers-view.tsx": 819,
   "app/contribute/components/mcp-docs.tsx": 672,
   "app/contribute/components/pr-feedback-forms.tsx": 756,
-  "app/package/[registry]/[...name]/components/package-updates-button.tsx": 518,
   "app/privacy/page.tsx": 662,
-  "app/profile/[login]/components/fetch-user-button.tsx": 653,
-  "app/repo/[owner]/[name]/components/pull-button.tsx": 568,
   "badge/v3/cards.tsx": 850,
   "badge/v3/load.ts": 524,
   "components/build/mine/mine-parts.tsx": 539,
@@ -14,10 +11,8 @@
   "components/build/test/build-test-live.tsx": 534,
   "components/learn/check/check-live.tsx": 610,
   "components/learn/home/learn-home-view.tsx": 525,
-  "components/learn/my-progress/my-progress-parts.tsx": 797,
   "components/learn/settings/learn-email-rows.tsx": 520,
   "components/package-follow/follow-dialog.tsx": 531,
-  "components/workspace/pr-parts/rounds-list.tsx": 615,
   "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
@@ -25,6 +20,5 @@
   "lib/profile-share/share-card.ts": 510,
   "lib/workspace/contribute.data.ts": 906,
   "lib/workspace/contribute.documents.ts": 761,
-  "lib/workspace/contribute.types.ts": 1786,
-  "lib/workspace/pull-request-page.ts": 838
+  "lib/workspace/contribute.types.ts": 1786
 }

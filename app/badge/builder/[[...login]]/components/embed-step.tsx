@@ -7,7 +7,7 @@ import { type MouseEvent, type RefObject, useEffect, useId, useRef, useState } f
 import { badgeAlt, entityName, paramsOf } from '../utils/badge-options';
 import { BadgeImage, usePageTheme } from './badge-image';
 import { DailyUpdatesCard } from './daily-updates-card';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { UNSUNG_HERO_BADGE } from '@/badge/v3/unsung-hero-badge';
 import { Button } from '@/components/ui/button';

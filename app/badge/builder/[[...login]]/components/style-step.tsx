@@ -21,7 +21,8 @@ import {
   valueChoices,
 } from '../utils/badge-options';
 import { BadgeImage } from './badge-image';
-import { type BadgeDefinition, findBadge } from '@/badge/v3/catalogue';
+import { findBadge } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { LABEL_MAX_LENGTH } from '@/badge/v3/params';
 import { shieldContent } from '@/badge/v3/shields';

@@ -7,11 +7,10 @@ import { FaqSection } from './faq-section';
 import { Hero } from './hero';
 import { InsightTicker } from './insight-ticker';
 import { InsightsSection } from './insights-section';
-import { formatCompact, tierAt } from './landing-ui';
 import { LeaderboardSection } from './leaderboard-section';
 import type { Leaderboard } from './leaderboard-tabs';
 import { OrganizationsSection } from './organizations-section';
-import { type LandingPackages, PackagesSection } from './packages-section';
+import { PackagesSection } from './packages-section';
 import { PlacesSection } from './places-section';
 import { ProductsBlockLive } from './products-block-live';
 import type { ReadmeShowcase } from './readme-showcase';
@@ -28,9 +27,12 @@ import type {
   fetchTopOrgs,
   fetchTopRepos,
 } from '@/lib/home/landing-data';
+import type { LandingPackages } from '@/lib/home/landing-packages';
 import type { CourseInLine } from '@/lib/learn/courses-line';
+import { tierAt } from '@/lib/rankings/tier-at';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
 import type { CountryQuery, CountrySummaryQuery, LanguageSummaryQuery } from '@/types/generated/graphql';
+import { formatCompact } from '@/utils/format-compact';
 
 const EXAMPLE_COUNT = 3;
 

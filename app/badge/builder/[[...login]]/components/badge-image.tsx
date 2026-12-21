@@ -3,7 +3,7 @@
 import { useTheme } from 'next-themes';
 
 import { entityName, paramsOf } from '../utils/badge-options';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts } from '@/badge/v3/facts';
 import { pendingQuery } from '@/badge/v3/pending';
 import type { Theme } from '@/badge/v3/types';

@@ -27,3 +27,10 @@ export const BadgeV2ZodSchema = z.object({
     .regex(/^#([0-9A-F]{3}|[0-9A-F]{6})$/i)
     .optional(),
 });
+
+export type BadgeV2Params = z.infer<typeof BadgeV2ZodSchema>;
+
+export type BadgeV2ServiceProps = {
+  login: string;
+  params: BadgeV2Params;
+};

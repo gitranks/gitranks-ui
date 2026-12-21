@@ -1,5 +1,5 @@
 import { entityName } from './badge-options';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import { awaitsRead, type EntityFacts } from '@/badge/v3/facts';
 import { awaitsReadFor } from '@/badge/v3/pending';
 import type { EntityKind } from '@/badge/v3/types';

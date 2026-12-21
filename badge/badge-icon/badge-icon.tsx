@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 
+import { Follower, PullRequest, Star } from '../icons';
 import type { BadgeIconProps } from './badge-icon.types';
-import { Follower, PullRequest, Star } from '@/components/icons';
 import { RankingType } from '@/types/ranking.types';
 
 const getIconByRankingType = (rankingType: RankingType) => {

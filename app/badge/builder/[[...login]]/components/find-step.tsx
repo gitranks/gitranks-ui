@@ -6,7 +6,7 @@ import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { entityName } from '../utils/badge-options';
 import { FORMAT_NAMES } from '../utils/builder-view';
 import { EntityAvatar, kindLabelOf } from './entity-chip';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityFacts, PackageFacts } from '@/badge/v3/facts';
 import { formatCompact } from '@/badge/v3/format';
 import type { EntityKind } from '@/badge/v3/types';

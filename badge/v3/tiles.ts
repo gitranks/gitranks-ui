@@ -1,8 +1,9 @@
-import { availabilityOf, type BadgeDefinition, countSeries, findBadge, isUserRankedIn, rankPropOf } from './catalogue';
+import { availabilityOf, countSeries, findBadge, isUserRankedIn, rankPropOf } from './catalogue';
+import type { BadgeDefinition, BadgeParams } from './catalogue.types';
 import { type EntityFacts, type PackageFacts, wallOf } from './facts';
 import { formatCompact, formatFull } from './format';
 import { type BadgeEntityPath, badgeImagePath } from './links';
-import { type BadgeParams, BadgeParamsError, resolveParams } from './params';
+import { BadgeParamsError, resolveParams } from './params';
 import { pendingQuery } from './pending';
 import { shieldContent } from './shields';
 import type { BadgeFormat, By, Segment, Theme } from './types';

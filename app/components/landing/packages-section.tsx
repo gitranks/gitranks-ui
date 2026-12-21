@@ -3,13 +3,14 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { formatCompact, formatFull, GithubAvatar } from './landing-ui';
 import { TABLET_SCROLL } from '@/components/nav-tabs/tabs-bar';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { buttonVariants } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { FOLLOW_CARD_TITLE } from '@/lib/follow/follow-copy';
+import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from '@/lib/home/landing-packages';
 import { dependentsReadText, downloadsNextUpdateText, monthName } from '@/lib/packages/downloads-month';
 import {
   DEPENDENT_MIN_STARS,
@@ -21,33 +22,8 @@ import {
 import { REGISTRIES, type RegistryId, registryLabelList, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { cn } from '@/lib/utils';
+import { formatCompact, formatFull } from '@/utils/format-compact';
 import { packagePath, packageRankingPath } from '@/utils/package-paths';
-
-/** One ranking's first rows, as the home page shows them. */
-export type PackageBoard = { order: PackageRankingOrder; rows: PackageRankRows };
-
-/** One registry's boards on the home page: each of its rankings' top rows, how many it ranks, its numbers' dates. */
-export type LandingRegistry = {
-  registry: RegistryId;
-  /** Its rankings in the menu's order; a registry without downloads has no downloads board. */
-  boards: PackageBoard[];
-  /** How many packages it ranks; null when it could not be read. */
-  ranked: number | null;
-  /** The dates of its numbers, as its ranking facts give them. */
-  dates: PackageRankingDates | null;
-};
-
-/** What the home page's package block reads: every listed registry's boards, and when they were read. */
-export type LandingPackages = {
-  /** In the registry table's order; a registry with no board to show is left out. */
-  registries: LandingRegistry[];
-  /** When the block was read (ISO): a next update whose date has passed then is in progress. */
-  readAt: string;
-  /** The registry the card opens on; the first by default. */
-  open?: RegistryId;
-};
-
-export const LANDING_PACKAGE_ROWS = 5;
 
 const PACKAGES_PATH = '/packages' as Route;
 const ACTION_CLASS = cn(buttonVariants({ size: 'lg' }), 'min-h-11 px-5 text-base font-semibold max-sm:w-full');

@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { formatCompact, formatFull, GithubAvatar, LandingSection } from './landing-ui';
+import { LandingSection } from './landing-ui';
 import { Flag } from '@/components/flag/flag';
 import { seriesColor } from '@/components/pulse/pulse.utils';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { StarTotalCount } from '@/components/star-count/star-count';
 import { FEATURED_ORG } from '@/lib/home/landing-data';
 import type { OrgRankingsQuery, PageOrgQuery } from '@/types/generated/graphql';
+import { formatCompact, formatFull } from '@/utils/format-compact';
 
 type OrgRow = OrgRankingsQuery['orgRankings'][number];
 type FeaturedOrg = NonNullable<PageOrgQuery['organization']>;

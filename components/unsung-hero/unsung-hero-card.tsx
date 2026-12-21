@@ -5,7 +5,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { FC } from 'react';
 
-import { formatCompact, formatFull, GithubAvatar } from '@/app/components/landing/landing-ui';
+import { GithubAvatar } from '@/components/shared/github-avatar';
 import { Button } from '@/components/ui/button';
 import { heroUsageFigure } from '@/lib/unsung-hero/hero-usage';
 import {
@@ -15,6 +15,7 @@ import {
   type UnsungHero,
 } from '@/lib/unsung-hero/unsung-hero';
 import { reportHeroHit } from '@/lib/unsung-hero/use-unsung-hero';
+import { formatCompact, formatFull } from '@/utils/format-compact';
 import { getRepoPath } from '@/utils/repo-paths';
 
 /** The card's two sentences, as written: no other wording asks for a star. */

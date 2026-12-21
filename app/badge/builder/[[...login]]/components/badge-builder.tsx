@@ -12,7 +12,7 @@ import { EmbedStep } from './embed-step';
 import { FindStep } from './find-step';
 import { StepsBar } from './steps-bar';
 import { StyleStep } from './style-step';
-import type { BadgeDefinition } from '@/badge/v3/catalogue';
+import type { BadgeDefinition } from '@/badge/v3/catalogue.types';
 import type { EntityKind } from '@/badge/v3/types';
 import { recheckEntityFacts, seedEntityFacts, useEntityFacts } from '@/components/badge/use-entity-facts';
 import { Skeleton } from '@/components/ui/skeleton';

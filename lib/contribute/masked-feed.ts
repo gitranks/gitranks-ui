@@ -28,7 +28,7 @@ export function keyedIssueOf(issue: ContributeFeedIssueFieldsFragment): Contribu
 }
 
 /** A named issue: the API answers every field that names it, so none is empty; a masked one goes through `keyedIssueOf`. */
-export const namedIssueOf = <T extends ContributeIssueFieldsFragment>(issue: T) => ({
+const namedIssueOf = <T extends ContributeIssueFieldsFragment>(issue: T) => ({
   ...issue,
   issueId: issue.issueId ?? '',
   repositoryId: issue.repositoryId ?? '',

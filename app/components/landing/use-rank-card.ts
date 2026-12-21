@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import type { RankCardData } from './rank-card.types';
+import type { RankCardData } from '@/lib/rankings/rank-card.types';
 
 export type RankCardState = 'loading' | 'ready' | 'unranked' | 'missing';
 

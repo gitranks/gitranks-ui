@@ -3,19 +3,19 @@
 import { type FC, type ReactNode, useRef, useState } from 'react';
 
 import { PackageFilter, type PackageFilterOption } from './package-filter';
-import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
+import { DependentsTable } from '@/components/dependents/dependents-table';
+import { HideArchivedToggle } from '@/components/dependents/hide-archived-toggle';
+import { ShowMore } from '@/components/dependents/show-more';
+import { FollowSlot, type FollowSlotProps } from '@/components/package-follow/follow-slot';
+import { ProfileCard } from '@/components/shared/profile-card';
+import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
+import { DEFAULT_REGISTRY, type PackageRef, REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
 import {
   registryOfRepoPackage,
   repoPackageKeyOf,
   repoPackageRefOf,
   spansRegistries,
-} from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
-import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
-import { DependentsTable } from '@/components/dependents/dependents-table';
-import { HideArchivedToggle } from '@/components/dependents/hide-archived-toggle';
-import { ShowMore } from '@/components/dependents/show-more';
-import { FollowSlot, type FollowSlotProps } from '@/components/package-follow/follow-slot';
-import { DEFAULT_REGISTRY, type PackageRef, REGISTRIES, spelledNameOf } from '@/lib/packages/registries';
+} from '@/lib/packages/repo-package-registry';
 import type {
   RepoPackageFieldsFragment,
   RepoUsedByFieldsFragment,

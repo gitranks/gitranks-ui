@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { type FC, useMemo, useState } from 'react';
 
 import { GithubAvatar } from './landing-ui';
-import type { RankCardData, RankCardEntry, RankingKey } from './rank-card.types';
 import { RANKING_LABELS, RankFacts } from './rank-facts';
 import { useRankCard } from './use-rank-card';
 import { useEntityFacts } from '@/app/badge/builder/[[...login]]/hooks/use-entity-facts';
@@ -16,6 +15,7 @@ import type { By } from '@/badge/v3/types';
 import { BadgeImages } from '@/components/badge-tiles/badge-tiles';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { RankCardData, RankCardEntry, RankingKey } from '@/lib/rankings/rank-card.types';
 import { cn } from '@/lib/utils';
 
 /** The ranking with the best tier, then the best position: what the card opens on. */

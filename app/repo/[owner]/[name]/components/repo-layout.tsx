@@ -6,7 +6,10 @@ import { FaGithub } from 'react-icons/fa';
 
 import { isRepoRanked } from '../seo';
 import { PullButton } from './pull-button';
-import { ProfileListItem } from '@/app/profile/[login]/components/profile-list-item';
+import { ArchivedChip } from '@/components/dependents/archived-chip';
+import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
+import { RepoTierChip } from '@/components/repo-tier-chip/repo-tier-chip';
+import { ProfileListItem } from '@/components/shared/profile-list-item';
 import {
   ActionRow,
   ActionsContainer,
@@ -15,10 +18,7 @@ import {
   DetailsContainer,
   LeftColumnContainer,
   PageContainer,
-} from '@/app/profile/[login]/components/profile-page-backbone';
-import { ArchivedChip } from '@/components/dependents/archived-chip';
-import { ExternalIconButton } from '@/components/external-icon-button/external-icon-button';
-import { RepoTierChip } from '@/components/repo-tier-chip/repo-tier-chip';
+} from '@/components/shared/profile-page-backbone';
 import { StarCount, StarsNotCountedTag } from '@/components/star-count/star-count';
 import { hasStarsNotCounted } from '@/lib/stars-check';
 import type { PageRepoQuery } from '@/types/generated/graphql';

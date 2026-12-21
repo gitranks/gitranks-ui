@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
 import { MethodologySection as Section } from '../components/methodology-section';
-import { DEPENDENT_MIN_STARS, PACKAGE_RANKING_ORDER_LIST, PACKAGE_RANKINGS } from '@/app/packages/package-rankings';
 import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
 import { Page } from '@/components/page/page';
 import { Pill } from '@/components/pill/pill';
+import { DEPENDENT_MIN_STARS, PACKAGE_RANKING_ORDER_LIST, PACKAGE_RANKINGS } from '@/lib/packages/package-rankings';
 import {
   DOWNLOADS_PENDING,
   downloadsUnitOf,

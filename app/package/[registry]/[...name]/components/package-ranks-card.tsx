@@ -1,12 +1,12 @@
 import NextLink from 'next/link';
 import type { FC } from 'react';
 
-import { packageRankingFirstOrder, packageRankingPageOf } from '@/app/packages/package-rankings';
-import { MoreLink, ProfileCard } from '@/app/profile/[login]/components/profile-card';
-import { formatCount } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { Pill } from '@/components/pill/pill';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
+import { MoreLink, ProfileCard } from '@/components/shared/profile-card';
+import { packageRankingFirstOrder, packageRankingPageOf } from '@/lib/packages/package-rankings';
 import { DEFAULT_REGISTRY, REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
+import { formatCount } from '@/lib/packages/used-by-summary';
 import type { PackagePageFieldsFragment, PackageRankFieldsFragment } from '@/types/generated/graphql';
 import { packageRankingPath } from '@/utils/package-paths';
 

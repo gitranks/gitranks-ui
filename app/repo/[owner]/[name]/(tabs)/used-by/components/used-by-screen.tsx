@@ -4,30 +4,26 @@ import NextLink from 'next/link';
 import type { FC } from 'react';
 
 import { PACKAGES_UNAVAILABLE_TEXT } from '../../../tab-seo';
+import { PackageCard } from './package-card';
+import { PackagesTable } from './packages-table';
+import { UsedByList } from './used-by-list';
+import { JsonLd } from '@/components/json-ld/json-ld';
+import { FollowSlot } from '@/components/package-follow/follow-slot';
+import { QuestionsBlock } from '@/components/questions-block/questions-block';
+import { ProfileCard } from '@/components/shared/profile-card';
+import { ProfileSummary } from '@/components/shared/profile-summary';
+import { Button } from '@/components/ui/button';
+import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
+import { dependentsReadText } from '@/lib/packages/downloads-month';
+import { DEFAULT_REGISTRY, downloadsUnitOf, REGISTRIES, REGISTRY_IDS, spelledNameOf } from '@/lib/packages/registries';
+import { registryOfRepoPackage, repoPackageRefOf, spansRegistries } from '@/lib/packages/repo-package-registry';
 import {
   buildUsedByQuestions,
   buildUsedBySummary,
   listText,
   noDependentsNote,
   noDependentsTitle,
-} from '../../../utils/used-by-summary';
-import { PackageCard } from './package-card';
-import { PackagesTable } from './packages-table';
-import { UsedByList } from './used-by-list';
-import { ProfileCard } from '@/app/profile/[login]/components/profile-card';
-import { ProfileSummary } from '@/app/profile/[login]/components/profile-summary';
-import {
-  registryOfRepoPackage,
-  repoPackageRefOf,
-  spansRegistries,
-} from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
-import { JsonLd } from '@/components/json-ld/json-ld';
-import { FollowSlot } from '@/components/package-follow/follow-slot';
-import { QuestionsBlock } from '@/components/questions-block/questions-block';
-import { Button } from '@/components/ui/button';
-import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import { dependentsReadText } from '@/lib/packages/downloads-month';
-import { DEFAULT_REGISTRY, downloadsUnitOf, REGISTRIES, REGISTRY_IDS, spelledNameOf } from '@/lib/packages/registries';
+} from '@/lib/packages/used-by-summary';
 import type { RepoPackagesFieldsFragment, RepoUsedByFieldsFragment } from '@/types/generated/graphql';
 import { packagePath } from '@/utils/package-paths';
 

@@ -1,15 +1,15 @@
 import type { FC } from 'react';
 
 import { FetchUserButtonForNotFoundPage } from './components/fetch-user-button';
-import { ProfileLoginFromUrl } from './components/profile-login-from-url';
+import RandomMonsterAvatar from '@/components/monster-avatar/monster-avatar';
+import { ProfileLoginFromUrl } from '@/components/shared/profile-login-from-url';
 import {
   AvatarAndNameContainer,
   AvatarContainer,
   LeftColumnContainer,
   NameContainer,
   PageContainer,
-} from './components/profile-page-backbone';
-import RandomMonsterAvatar from '@/components/monster-avatar/monster-avatar';
+} from '@/components/shared/profile-page-backbone';
 import type { UserFetchingStatus } from '@/types/generated/graphql';
 
 type NotFoundProps = {

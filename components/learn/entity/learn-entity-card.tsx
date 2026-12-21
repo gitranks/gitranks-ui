@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ProfileCard, ProfileCardHeader } from '@/app/profile/[login]/components/profile-card';
+import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import {
   type EntityRow,
   entityHeadOf,

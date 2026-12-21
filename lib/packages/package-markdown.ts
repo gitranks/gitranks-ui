@@ -1,7 +1,6 @@
-import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/app/packages/package-rankings';
-import { formatCount, formatDay } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { monthBefore, monthLong } from '@/lib/packages/downloads-month';
+import { DEPENDENT_MIN_STARS, packageRankingOf } from '@/lib/packages/package-rankings';
 import {
   DEFAULT_REGISTRY,
   isDownloadsPending,
@@ -11,6 +10,7 @@ import {
   registryOf,
   spelledNameOf,
 } from '@/lib/packages/registries';
+import { formatCount, formatDay } from '@/lib/packages/used-by-summary';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine, pluralToLocale } from '@/lib/text/words';

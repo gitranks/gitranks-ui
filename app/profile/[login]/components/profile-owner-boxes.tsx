@@ -2,8 +2,9 @@ import { ArrowRight, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import type { FC, ReactNode } from 'react';
 
-import { OWNER_BLOCK_SHOWN, type OwnerIssue, OwnerIssueRows } from './profile-contribute-block';
+import { OWNER_BLOCK_SHOWN, OwnerIssueRows } from './profile-contribute-block';
 import { buttonVariants } from '@/components/ui/button';
+import type { OwnerIssue } from '@/lib/contribute/profile-picks';
 import { LEARN_ISSUES_PAGE_BUILT } from '@/lib/learn/built-pages';
 import type { LearnQueueTopRow } from '@/lib/learn/learn-queue-top';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH } from '@/lib/learn/paths';

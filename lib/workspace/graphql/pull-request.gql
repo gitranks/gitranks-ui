@@ -56,7 +56,8 @@ fragment PullRequestRoundFields on PullRequestRound {
   }
   # Why the person marked a round as not needed.
   notNeeded
-  # Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more").
+  # Who closed a round that is not needed: the person ("You marked it"), or GitRanks ("Not needed any more"); null in
+  # any other state.
   closedBy
   # The prompt for the person's own agent, while the round waits.
   prompt

@@ -402,7 +402,7 @@ export function PullRequestPageView({
         }}
       />
       <SinceOpened
-        since={page.since ?? []}
+        since={page.since}
         onAsks={(comment) => onPage(() => markCommentAsksAction(refInput, comment))}
       />
       {takeDown}

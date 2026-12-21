@@ -538,8 +538,13 @@ export const prApproval = (patch: Partial<PullRequestApproval> = {}): PullReques
   walkthroughPassed: true,
   lessonLater: prLesson,
   change: CHANGE,
-  files: [],
-  filesTotal: 0,
+  files: [
+    { path: 'src/retry/retry-list.ts', added: 41, removed: 9 },
+    { path: 'src/retry/options.ts', added: 8, removed: 1 },
+    { path: 'test/retry-list.spec.ts', added: 34, removed: 2 },
+    { path: 'docs/retry.md', added: 3, removed: 0 },
+  ],
+  filesTotal: 4,
   ...patch,
 });
 

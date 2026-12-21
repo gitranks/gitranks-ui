@@ -69,7 +69,10 @@ export type PullRequestApproval = Omit<
   filesTotal: number;
 };
 
-/** A row of the list. A row without `path` is on its issue's page. */
+/**
+ * A row of the list. The reader leaves out a `path` and a `stoppedAtLimit` the API did not send: a row without `path` is
+ * on its issue's page.
+ */
 export type PullRequestListRow = Omit<Read<PullRequestListRowFieldsFragment>, 'lesson' | 'stoppedAtLimit' | 'path'> & {
   lesson: LearnIssueLesson | null;
   stoppedAtLimit?: boolean;

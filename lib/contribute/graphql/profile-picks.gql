@@ -38,6 +38,7 @@ query OwnProfilePicksMasked($login: String!) {
     items {
       ...ProfilePickFields
     }
+    # Null when the API could not read them.
     stats {
       ...ProfilePicksStatsFields
     }

@@ -4,7 +4,7 @@ import type { ContributeIssueSize } from './contribute.types';
 import type { IssueHint, IssueLooksToday, IssueNumbers, IssueOutReason } from './masked-issue.types';
 import { ISSUE_VIEW_PARAM, learnIssuesPathOf, learnIssuesViewOf } from './path-matchers';
 import { PICK_ISSUE_PATHS } from './paths';
-import { REPO_TIER_NAMES, TIER_NAMES } from '@/app/app.consts';
+import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 import { languageColorOf } from '@/utils/language-colors';
 
 /**

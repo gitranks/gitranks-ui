@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { IssueStart } from './issue-start';
 import { hostedStartOutcomeOf } from './start-action';
+import type { IssueStart } from './start-refusals';
 
 const REF = { repo: 'acme/widgets', issue: 42 };
 const answer = (patch: Partial<IssueStart>): IssueStart => ({

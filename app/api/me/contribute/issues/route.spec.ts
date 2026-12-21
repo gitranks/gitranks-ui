@@ -18,7 +18,7 @@ vi.mock('@/auth', () => ({
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
-const { IssuesForProfileDocument } = await import('@/lib/workspace/contribute.documents');
+const { IssuesForProfileDocument } = await import('@/lib/workspace/graphql/issues.generated');
 
 const get = (login?: string) =>
   GET(new NextRequest(`https://gitranks.com/api/me/contribute/issues${login ? `?login=${login}` : ''}`));
@@ -27,7 +27,15 @@ const signIn = (githubLogin: string, error?: string) => {
   current.session = { user: { githubLogin }, error, expires: '2099-01-01T00:00:00.000Z' };
 };
 
-const issue = (n: number) => ({ issueId: `I_${n}`, nameWithOwner: 'fern-lang/fern', number: n });
+const issue = (n: number) => ({
+  issueId: `I_${n}`,
+  repositoryId: 'R_1',
+  nameWithOwner: 'fern-lang/fern',
+  number: n,
+  url: `https://github.com/fern-lang/fern/issues/${n}`,
+  labels: ['bug'],
+  why: 'In a project you know',
+});
 
 describe('the profile block route', () => {
   beforeEach(() => {
@@ -62,6 +70,14 @@ describe('the profile block route', () => {
       { login: 'OctoCat' },
       { source: 'client', githubLogin: 'OctoCat' },
     );
+  });
+
+  it('leaves out an issue the API does not name', async () => {
+    signIn('octocat');
+    const masked = { ...issue(1), issueId: null, nameWithOwner: null, number: null, url: null };
+    graphqlDirect.mockResolvedValueOnce({ issuesForProfile: [masked, issue(2)] });
+
+    expect(await (await get('octocat')).json()).toEqual({ issues: [issue(2)] });
   });
 
   it('answers no issues when the API fails, so the profile shows no block', async () => {

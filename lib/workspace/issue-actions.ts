@@ -3,8 +3,8 @@
 import { run } from './action-run';
 import type { ContributeActionResult } from './errors';
 import { SkipIssueDocument } from './graphql/issues.generated';
-import type { IssueStart } from './issue-start';
-import { StartContributeIssueDocument } from './issue-start.documents';
+import { StartContributeIssueDocument } from './graphql/start-page.generated';
+import type { IssueStart } from './start-refusals';
 
 /** What an issue row does: skip the issue for good, or start it on the hosted agent now. */
 

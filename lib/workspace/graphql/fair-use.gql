@@ -1,3 +1,5 @@
+# A message from GitRanks about how the user uses Contribute, as the API words it: `text` is the whole message, filled
+# (its pull requests by name; "tell us here" and "answer here" mean its answer page).
 fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
   id
   # Which message a fair-use notice is: its rule and its step. The two rules of today: `INFO` an email, `WARNING` 5
@@ -8,6 +10,7 @@ fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
   # pull requests opened outside GitRanks (`OUTSIDE_PR`) and issues viewed with none worked on (`VIEWING`), for the
   # messages they wrote.
   rule
+  # 1 a note (or an email), 2 the list cut (or 5 full issues a day), 3 the block (or access closed).
   phase
   text
   vars {
@@ -18,12 +21,14 @@ fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
     n
     k
   }
+  # The answers to pick from; none for steps 2 and 3.
   choices {
     id
     label
   }
   createdAt
   dismissedAt
+  # The user's answer; a second one replaces the first.
   answer {
     choice
     text
@@ -31,20 +36,28 @@ fragment ContributeFairUseNoticeFields on ContributeFairUseNotice {
   }
 }
 
+# What the top of Contribute shows about fair use.
+fragment ContributeFairUseNoticesFields on ContributeFairUseNotices {
+  # The Terms banner, until the user closes it: its words, the link's words and where it goes.
+  rulesBanner {
+    text
+    linkText
+    path
+  }
+  # The open notices (neither closed nor answered), newest first.
+  notices {
+    ...ContributeFairUseNoticeFields
+  }
+  # The block's notice while the account is blocked by a rule, closed or not.
+  block {
+    ...ContributeFairUseNoticeFields
+  }
+}
+
 # What the top of Contribute shows about fair use: the Terms banner, the open messages, the block.
 query ContributeFairUseNotices {
   contributeFairUseNotices {
-    rulesBanner {
-      text
-      linkText
-      path
-    }
-    notices {
-      ...ContributeFairUseNoticeFields
-    }
-    block {
-      ...ContributeFairUseNoticeFields
-    }
+    ...ContributeFairUseNoticesFields
   }
 }
 
@@ -67,11 +80,16 @@ mutation AnswerContributeNotice($noticeId: ID!, $choice: String, $text: String!)
   }
 }
 
+# A request to look again at a closed access, and whether it was answered.
+fragment FairUseAppealFields on FairUseAppeal {
+  at
+  answeredAt
+}
+
 # A request to look again at a closed access, with one text: when it was sent and when we answered it. One open at a
 # time: while one is open, the API answers it as it is.
 mutation AppealFairUse($text: String!) {
   appealFairUse(text: $text) {
-    at
-    answeredAt
+    ...FairUseAppealFields
   }
 }

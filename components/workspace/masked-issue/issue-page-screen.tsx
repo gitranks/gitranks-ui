@@ -32,6 +32,11 @@ import {
 import { ReadStep } from '@/components/workspace/masked-issue/issue-steps';
 import { useEnterKey } from '@/components/workspace/masked-issue/use-enter-key';
 import { MaskedListFoot } from '@/components/workspace/masked-issue/why-hidden';
+import type {
+  IssueNumbersFieldsFragment,
+  IssuePageFieldsFragment,
+  MaskedIssueFieldsFragment,
+} from '@/lib/workspace/graphql/issue-page.generated';
 import { type IssueKeptForLearners, keptLineOf, keptNowOf, keptOpensLineOf } from '@/lib/workspace/issue-page-kept';
 import type { IssueStarted } from '@/lib/workspace/issue-page-learn';
 import {
@@ -42,7 +47,6 @@ import {
   type IssueStrip,
   minutesLeftOf,
 } from '@/lib/workspace/masked-issue';
-import type { IssueNumbers, IssuePage, MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import type { StartRefusalAction } from '@/lib/workspace/start-refusals';
 import type { IssuePageState } from '@/types/generated/graphql';
 
@@ -70,13 +74,13 @@ function useHoldClock(start: Date, until: string | null, started = false, keptUn
 }
 
 export type IssuePageScreenProps = {
-  page: IssuePage;
+  page: IssuePageFieldsFragment;
   /** Where the person came from: Learn's words and form, or Contribute's. */
   from: 'learn' | 'contribute';
   /** "← Issues", to the list the issue is on. */
   back: { href: Route; label: string };
   /** The numbers of a night, for the window. */
-  numbers: Pick<IssueNumbers, 'read' | 'kept'> | null;
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   /** A visitor: the press needs a sign-in. */
   visitor?: boolean;
   /** The clock of the first render; the hold's minutes count down from it. */
@@ -159,7 +163,7 @@ function MaskedCard({
   lesson,
   colors,
 }: {
-  masked: MaskedIssue;
+  masked: MaskedIssueFieldsFragment;
   lesson: MaskedIssueLesson | null;
   colors?: Readonly<Record<string, string>>;
 }) {
@@ -234,7 +238,7 @@ function Strip({ strip }: { strip: IssueStrip }) {
  */
 export function IssuePageScreen(props: IssuePageScreenProps) {
   const { page, from, back, numbers, visitor = false, timeZone, lesson = null, colors, pressing = false } = props;
-  const until = page.state === 'FULL' ? page.until : null;
+  const until = page.state === 'FULL' ? (page.until ?? null) : null;
   // From Contribute, an issue kept for learners until a time to come: the clock moves so the press comes back then.
   const keptUntil = from === 'contribute' ? (props.kept?.until ?? null) : null;
   const now = useHoldClock(props.now, until, page.state === 'STARTED' && Boolean(props.started), keptUntil);
@@ -244,7 +248,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
   const state: IssuePageState = over && !props.onHoldOver ? 'EXPIRED' : page.state;
   const skipped = props.skipped ?? null;
   const masked = page.masked;
-  const full = IN_FULL.has(state) || skipped === 'full' ? page.full : null;
+  const full = IN_FULL.has(state) || skipped === 'full' ? (page.full ?? null) : null;
   const holdOver = useRef(props.onHoldOver);
   holdOver.current = props.onHoldOver;
   useEffect(() => {
@@ -340,11 +344,11 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
               )}
             </div>
             <span className="text-sm text-muted-foreground" data-press-line="">
-              {beforePressLineOf(page.holding, page.looks)}
+              {beforePressLineOf(page.holding ?? null, page.looks ?? null)}
             </span>
           </div>
         )}
-        <MaskedListFoot looks={page.looks} visitor={visitor} numbers={numbers} className="border-t pt-4" />
+        <MaskedListFoot looks={page.looks ?? null} visitor={visitor} numbers={numbers} className="border-t pt-4" />
       </>
     );
   } else if (full) {
@@ -367,7 +371,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
           </div>
         )}
         <ReadStep
-          masked={masked}
+          masked={masked ?? null}
           full={full}
           lesson={lesson}
           colors={colors}

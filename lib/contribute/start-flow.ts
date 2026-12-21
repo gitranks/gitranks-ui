@@ -1,7 +1,7 @@
 import type { ContributeIssuePage } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
 import type { FlowConnected } from '@/lib/workspace/getting-in';
-import type { IssuePage } from '@/lib/workspace/masked-issue.types';
+import type { IssuePageFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /*
@@ -85,7 +85,9 @@ export function repickedOf(before: string | null, now: string | null): boolean {
 export type OpenedIssueKey = { id: string; repo: string | null; number: number | null };
 
 /** The key of the opened issue; null without one. */
-export function openedIssueKeyOf(opened: Pick<IssuePage, 'masked' | 'full'> | null | undefined): OpenedIssueKey | null {
+export function openedIssueKeyOf(
+  opened: Pick<IssuePageFieldsFragment, 'masked' | 'full'> | null | undefined,
+): OpenedIssueKey | null {
   if (!opened?.masked) return null;
   return { id: opened.masked.id, repo: opened.full?.repo ?? null, number: opened.full?.number ?? null };
 }
@@ -113,7 +115,7 @@ export function withoutOpenedKey<Page extends ContributeIssuePage | null | undef
  */
 export function withoutOpenedIssue<Page extends ContributeIssuePage | null | undefined>(
   page: Page,
-  opened: Pick<IssuePage, 'masked' | 'full'> | null,
+  opened: Pick<IssuePageFieldsFragment, 'masked' | 'full'> | null,
 ): Page {
   return withoutOpenedKey(page, openedIssueKeyOf(opened));
 }

@@ -11,9 +11,9 @@ import { useStableRows } from '@/components/workspace/use-stable-rows';
 import type { OwnerIssue } from '@/lib/contribute/profile-picks';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import { maskKeyOf } from '@/lib/workspace/masked-answer';
 import type { IssuePageFrom } from '@/lib/workspace/masked-issue';
-import type { MaskedIssue } from '@/lib/workspace/masked-issue.types';
 import { START_AGENT_PATH } from '@/lib/workspace/paths';
 
 /** The owner before they connect (picked from the pool for their languages), or after (their own list's top). */
@@ -26,7 +26,7 @@ export const ownerIssueKeyOf = (issue: OwnerIssue): string =>
   issue.masked?.id ? maskKeyOf(issue.masked.id) : `${issue.repo}#${issue.number}`;
 
 /** The row a skip's next issue takes: its masked form alone. */
-const ownerIssueOfMasked = (masked: MaskedIssue): OwnerIssue => ({
+const ownerIssueOfMasked = (masked: MaskedIssueFieldsFragment): OwnerIssue => ({
   repo: '',
   number: 0,
   url: '',

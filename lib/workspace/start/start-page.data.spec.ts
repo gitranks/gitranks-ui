@@ -52,6 +52,14 @@ describe("the Start page's reads", () => {
     expect(graphqlDirect.mock.calls[1][1]).toEqual({ repo: REPO, number: 934, mode: 'LEARN' });
   });
 
+  it("takes the repo and the number from the page's address when the answer leaves them out", async () => {
+    graphqlDirect.mockResolvedValueOnce({ startPageIssue: { ...startViews.open.start, repo: null, number: null } });
+    expect(await startPageViewOf(READER, REPO, 934, 'fix')).toMatchObject({
+      ok: true,
+      data: { start: { repo: REPO, number: 934 } },
+    });
+  });
+
   it('reads the lesson in progress for OWN_IN_PROGRESS, and leaves it null when that read fails', async () => {
     const current = startViews.ownInProgress.current;
     answer({

@@ -1,23 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
-import type { PlaceHolder, Places } from './issue-start';
+import type {
+  ContributePlaceHolderFieldsFragment,
+  ContributePlacesFieldsFragment,
+} from './graphql/start-page.generated';
 import { placesRowOf, placesTextOf, placesWordsOf } from './places-words';
 
-const hosted = (id: string, repo: string, number: number): PlaceHolder => ({
+const hosted = (id: string, repo: string, number: number): ContributePlaceHolderFieldsFragment => ({
   id,
   repo,
   number,
   agent: 'HOSTED',
   agentName: null,
 });
-const own = (id: string, repo: string, number: number, agentName: string | null): PlaceHolder => ({
+const own = (
+  id: string,
+  repo: string,
+  number: number,
+  agentName: string | null,
+): ContributePlaceHolderFieldsFragment => ({
   id,
   repo,
   number,
   agent: 'OWN',
   agentName,
 });
-const sentence = (places: Places) => {
+const sentence = (places: ContributePlacesFieldsFragment) => {
   const words = placesWordsOf(places);
   return words ? `${placesTextOf(words.lead)} ${placesTextOf(words.rest)}` : null;
 };

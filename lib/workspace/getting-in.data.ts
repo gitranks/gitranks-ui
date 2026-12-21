@@ -11,8 +11,8 @@ import {
   flowConnectedOf,
   hasAnyAttempt,
 } from './getting-in';
+import type { IssuePageFieldsFragment } from './graphql/issue-page.generated';
 import { loadIssuePage } from './masked-issue.data';
-import type { IssuePage } from './masked-issue.types';
 import { loadContribute } from './overview.data';
 import { contributeOpen } from './preview-gate';
 
@@ -42,7 +42,7 @@ export async function loadContributeFlowPlace(
  * (held, or seen before and free to start). Null with no way back, for a visitor (the issue's page is not open to one), for an issue taken, given back or
  * started since, and when it cannot be read: the step is then drawn without it, never as an error.
  */
-export async function loadOpenedIssue(issue: string | null): Promise<IssuePage | null> {
+export async function loadOpenedIssue(issue: string | null): Promise<IssuePageFieldsFragment | null> {
   if (!issue) return null;
   const load = await loadIssuePage(issue).catch(() => null);
   if (load?.kind !== 'page' || !load.page.masked) return null;

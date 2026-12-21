@@ -1,16 +1,17 @@
 import 'server-only';
 
 import { loadOwnAgent } from './agent.data';
-import type { ContributeActionResult } from './errors';
-import { contributeErrorOf } from './errors';
-import type { MaskedListReads } from './masked-issue';
+import { type ContributeActionResult, contributeErrorOf } from './errors';
 import {
   IssueLooksTodayDocument,
+  type IssueLooksTodayFieldsFragment,
   IssueNumbersDocument,
+  type IssueNumbersFieldsFragment,
   IssuePageDocument,
-  StartPageMaskDocument,
-} from './masked-issue.documents';
-import type { IssueLooksToday, IssueNumbers, IssuePage } from './masked-issue.types';
+  type IssuePageFieldsFragment,
+} from './graphql/issue-page.generated';
+import { StartPageMaskDocument } from './graphql/start-page.generated';
+import type { MaskedListReads } from './masked-issue';
 import { contributeMcpSignIn } from './mcp-sign-in';
 import { learnStartConnectionOf } from './start/start-page';
 import { limitsOf, startPageOnboarded } from './start/start-page.data';
@@ -20,7 +21,7 @@ import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /** The page of one issue, or none: an id no issue has, or a viewer it is not open to. */
-export type IssuePageLoad = { kind: 'page'; page: IssuePage } | { kind: 'not-found' };
+export type IssuePageLoad = { kind: 'page'; page: IssuePageFieldsFragment } | { kind: 'not-found' };
 
 /** The page of one issue for the viewer, by its mask id. An outage is the page's error, never a 404. */
 export async function loadIssuePage(id: string): Promise<IssuePageLoad> {
@@ -37,7 +38,7 @@ export async function loadIssuePage(id: string): Promise<IssuePageLoad> {
 }
 
 /** The numbers of a night, public; null when they cannot be read (the window then says it without them). */
-export async function loadIssueNumbers(): Promise<IssueNumbers | null> {
+export async function loadIssueNumbers(): Promise<IssueNumbersFieldsFragment | null> {
   try {
     const { issueNumbers } = await graphqlDirect(IssueNumbersDocument, undefined, { source: 'ssr', revalidate: 300 });
     return issueNumbers ?? null;
@@ -67,7 +68,8 @@ export async function loadStartPageWithMask(
       { source: 'ssr', githubLogin },
     );
     const { masked, ...start } = startPageIssue;
-    return { answer: { ok: true, data: start }, maskId: masked?.id ?? null };
+    const data = { ...start, repo: start.repo ?? ref.repo, number: start.number ?? ref.issue };
+    return { answer: { ok: true, data }, maskId: masked?.id ?? null };
   } catch (failure) {
     const error = contributeErrorOf(failure);
     if (error.error === 'NOT_FOUND' || error.error === 'SIGNED_OUT' || error.error === 'INVALID') {
@@ -81,7 +83,7 @@ export async function loadStartPageWithMask(
  * The viewer's full issues today: a read of its own, as the viewer. Null signed out, and whenever it cannot be read: the
  * lists then show no looks line.
  */
-export async function loadIssueLooksToday(): Promise<IssueLooksToday | null> {
+export async function loadIssueLooksToday(): Promise<IssueLooksTodayFieldsFragment | null> {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return null;
   try {

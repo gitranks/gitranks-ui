@@ -1,8 +1,8 @@
 import { cacheTag } from 'next/cache';
 
-import { ARCHIVE_UNAVAILABLE } from '../archive';
 import { drawArchiveCard } from '../archive-card';
 import { fetchUnsungHeroes } from '../archive-read';
+import { ARCHIVE_UNAVAILABLE } from '@/lib/unsung-hero/archive';
 import { UNSUNG_HERO_CACHE_TAG } from '@/lib/unsung-hero/unsung-hero';
 
 /** The card drawn once per change of the archive and kept under its tag, as the page is. */

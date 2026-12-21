@@ -5,24 +5,16 @@ import { pypiMonths, spelledPackage } from '@/app/package/[registry]/[...name]/_
 import { PackageDownloadsCard } from '@/app/package/[registry]/[...name]/components/package-downloads-card';
 import { PackageScreen } from '@/app/package/[registry]/[...name]/components/package-screen';
 import { buildPackageSEO } from '@/app/package/[registry]/[...name]/seo';
-import {
-  downloadsHistoryOf,
-  monthPeriodOf,
-  yearOfDownloads,
-} from '@/app/package/[registry]/[...name]/utils/package-downloads';
 import { buildPackageSummary } from '@/app/package/[registry]/[...name]/utils/package-summary';
 import { UsedByCard } from '@/app/repo/[owner]/[name]/(tabs)/overview/components/used-by-card';
 import { PackageCard } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/package-card';
 import { PackagesTable } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/packages-table';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { buildUsedBySEO } from '@/app/repo/[owner]/[name]/tab-seo';
-import {
-  buildUsedByQuestions,
-  buildUsedBySummary,
-  usedByCardLine,
-} from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { firstPage, fivePackages, onePackage } from '@/components/dependents/dependents.fixtures';
+import { downloadsHistoryOf, monthPeriodOf, yearOfDownloads } from '@/lib/packages/package-downloads';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
+import { buildUsedByQuestions, buildUsedBySummary, usedByCardLine } from '@/lib/packages/used-by-summary';
 import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
 
 // What a PyPI project's pages say about its downloads: by calendar month, as every registry's, each figure with its

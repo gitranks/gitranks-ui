@@ -2,17 +2,6 @@ import { Info } from 'lucide-react';
 import type { Route } from 'next';
 import type { FC, ReactNode } from 'react';
 
-import {
-  DEPENDENT_MIN_STARS,
-  formatPackageDate,
-  PACKAGE_RANKINGS,
-  type PackageRankingDates,
-  type PackageRankingOrder,
-  packageRankingFirstOrder,
-  packageRankingNoteParts,
-  packageRankingOf,
-  packageRankingOrdersOf,
-} from '../package-rankings';
 import { buildPackageRankingJsonLd, buildPackageRankingQuestions } from '../seo';
 import { GoToPackageField } from './go-to-package-field';
 import { PackageRankingTable } from './package-ranking-table';
@@ -30,6 +19,17 @@ import { buildPackageRankingStats } from '@/components/ranking-stats/ranking-sta
 import type { PackageRankingFactsData, PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
+import {
+  DEPENDENT_MIN_STARS,
+  formatPackageDate,
+  PACKAGE_RANKINGS,
+  type PackageRankingDates,
+  type PackageRankingOrder,
+  packageRankingFirstOrder,
+  packageRankingNoteParts,
+  packageRankingOf,
+  packageRankingOrdersOf,
+} from '@/lib/packages/package-rankings';
 import { REGISTRIES, REGISTRY_IDS, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { PACKAGE_METHODOLOGY_PATH, packageRankingPath } from '@/utils/package-paths';
 

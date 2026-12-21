@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { type FC, useEffect, useState } from 'react';
 
 import { GithubAvatar } from './landing-ui';
-import type { RankCardData, RankingKey } from './rank-card.types';
 import { RANKING_LABELS, RankFacts } from './rank-facts';
 import { Flag } from '@/components/flag/flag';
+import type { RankCardData, RankingKey } from '@/lib/rankings/rank-card.types';
 import { cn } from '@/lib/utils';
 
 const EXAMPLE_INTERVAL_MS = 6000;

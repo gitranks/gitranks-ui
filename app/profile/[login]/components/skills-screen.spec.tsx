@@ -19,7 +19,7 @@ vi.mock('next/image', () => ({
   default: (props: { alt: string; onError?: () => void }) => <img alt={props.alt} onError={props.onError} />,
 }));
 vi.mock('sonner', () => ({ toast: { error: toastError } }));
-vi.mock('./skills-hidden.actions', () => ({ setSkillsHiddenAction }));
+vi.mock('@/lib/profile/skills-hidden.actions', () => ({ setSkillsHiddenAction }));
 
 const { SkillsScreen } = await import('./skills-screen');
 const { SkillsLoginColumn, SkillsMissingScreen } = await import('./skills-missing-screen');

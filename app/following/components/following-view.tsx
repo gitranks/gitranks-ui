@@ -1,4 +1,4 @@
-import { LinkCard, LinkHead, LinkTroubleCard, PackageName } from '@/app/follow/components/link-page';
+import { LinkCard, LinkHead, LinkTroubleCard, PackageName } from '@/components/shared/link-page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {

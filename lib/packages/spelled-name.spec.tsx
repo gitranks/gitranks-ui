@@ -13,16 +13,16 @@ import {
   withSpelledUses,
 } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-list';
 import { buildUsedBySEO } from '@/app/repo/[owner]/[name]/tab-seo';
+import { dependentRows, fivePackages, onePackage, threePackages } from '@/components/dependents/dependents.fixtures';
+import type { FollowSlotProps } from '@/components/package-follow/follow-slot';
+import { packageMarkdownOf } from '@/lib/packages/package-markdown';
+import { spelledNameOf } from '@/lib/packages/registries';
 import {
   buildUsedByQuestions,
   buildUsedBySummary,
   noDependentsTitle,
   usedByCardLine,
-} from '@/app/repo/[owner]/[name]/utils/used-by-summary';
-import { dependentRows, fivePackages, onePackage, threePackages } from '@/components/dependents/dependents.fixtures';
-import type { FollowSlotProps } from '@/components/package-follow/follow-slot';
-import { packageMarkdownOf } from '@/lib/packages/package-markdown';
-import { spelledNameOf } from '@/lib/packages/registries';
+} from '@/lib/packages/used-by-summary';
 import type { RepoPackageFieldsFragment, RepoPackagesFieldsFragment } from '@/types/generated/graphql';
 
 vi.mock('@/components/header/header', () => ({ Header: () => null }));

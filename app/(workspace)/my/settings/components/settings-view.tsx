@@ -4,7 +4,6 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { setSkillsHiddenAction } from '@/app/profile/[login]/components/skills-hidden.actions';
 import { BuildRemindersRow } from '@/components/build/settings/build-reminders-row';
 import {
   LearnEmailFailedRow,
@@ -34,6 +33,7 @@ import {
   loadLearnSetupForSettings,
 } from '@/lib/learn/settings.data';
 import type { LearnSetupRead } from '@/lib/learn/setup';
+import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import { audienceOf } from '@/lib/workspace/audience';

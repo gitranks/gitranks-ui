@@ -5,7 +5,7 @@ import { type BadgeEntityPath, badgeNamePath } from './links';
 import { BadgeParamsError, resolveParams } from './params';
 import { renderBadge } from './render';
 import type { EntityKind, ImageFormat } from './types';
-import { parseDecodedPackageParams } from '@/app/package/[registry]/[...name]/utils/package-params';
+import { parseDecodedPackageParams } from '@/lib/packages/package-params';
 import { canonicalNameOf } from '@/lib/packages/registries';
 import { isGithubLogin } from '@/utils/profile-refresh';
 import { parseRepoParams } from '@/utils/repo-paths';

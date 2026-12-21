@@ -2,10 +2,10 @@ import { InfoIcon } from 'lucide-react';
 import type { FC } from 'react';
 
 import { LangListWithSources } from '../lang-list-with-sources';
-import { ProfileCard, ProfileCardHeader } from '../profile-card';
 import { RankedShare } from './ranked-share';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
+import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 import { formatNumberShort } from '@/utils/format-number-short';
 

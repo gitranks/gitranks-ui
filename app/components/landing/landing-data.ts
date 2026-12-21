@@ -1,7 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 
 import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from './packages-section';
-import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
 import { insightsTag, LEARN_COURSES_TAG, orgTag } from '@/lib/cache/tags';
@@ -9,6 +8,7 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
 import type { CourseInLine } from '@/lib/learn/courses-line';
+import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/lib/packages/package-rankings';
 import { apiRegistryOf, REGISTRY_IDS } from '@/lib/packages/registries';
 import { ContributeOpenDocument } from '@/lib/workspace/contribute.documents';
 import {

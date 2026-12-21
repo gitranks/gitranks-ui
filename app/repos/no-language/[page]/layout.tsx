@@ -5,9 +5,9 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { repoLanguageRankingMetadata, repoLanguageRankingTitle } from '../../components/repo-language-ranking';
-import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '../../components/repo-ranking-header';
 import { Header } from '@/components/header/header';
 import { Page } from '@/components/page/page';
+import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import { parsePageParam } from '@/utils/parse-page-param';
 
 // Params not listed in generateStaticParams render on request as a whole page, which is then

@@ -1,8 +1,8 @@
 import type { FC } from 'react';
 
 import type { RankHistory, RankHistoryCell } from '../utils/rank-history';
-import { ProfileSection } from './profile-card';
 import { RANK_NAME } from '@/badge/badge.consts';
+import { ProfileSection } from '@/components/shared/profile-card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { UserRankProp } from '@/types/ranking.types';
 

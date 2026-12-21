@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
-import { ProfileCardsGrid } from '../../components/profile-card';
 import { GlobalRankTooltip, PersonaTooltip } from '../../components/tooltips';
 import { ProfileChartCard, ProfileChartDataSlot, ProfileChartSlot } from './profile-chart-card';
 import { PersonaChart } from '@/components/persona-chart/persona-chart';
 import { RankChart } from '@/components/rank-chart/rank-chart';
+import { ProfileCardsGrid } from '@/components/shared/profile-card';
 import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { TIER_NAMES } from '@/lib/app-consts';

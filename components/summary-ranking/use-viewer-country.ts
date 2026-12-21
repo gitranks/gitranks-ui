@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
-import type { RankCardData } from '@/app/components/landing/rank-card.types';
+import type { RankCardData } from '@/lib/rankings/rank-card.types';
 
 /**
  * The signed-in viewer's country, from their rank card (the browser keeps it 5 minutes). Null when signed out,

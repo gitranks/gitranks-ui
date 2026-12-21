@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { viewerRankCard } from './__fixtures__/landing';
-import type { RankCardData } from './rank-card.types';
 import type { RankCardState } from './use-rank-card';
+import type { RankCardData } from '@/lib/rankings/rank-card.types';
 
 const { rankCard } = vi.hoisted(() => ({
   rankCard: { card: null as RankCardData | null, state: 'loading' as RankCardState },

@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import type { StarsNotCountedTotal } from '@/components/star-count/star-count';
+import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import type { Tier, UserLanguage } from '@/types/generated/graphql';
 import type { UserRankProp } from '@/types/ranking.types';
 import type { ProfileTierType } from '@/utils/calculate-tiers/calculate-tiers.types';

@@ -2,12 +2,12 @@
 
 import { type FC, type ReactNode, useRef, useState } from 'react';
 
-import { packageApiPath } from '../utils/package-params';
-import { ProfileCard, ProfileSection } from '@/app/profile/[login]/components/profile-card';
-import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { DependentsTable } from '@/components/dependents/dependents-table';
 import { HideArchivedToggle } from '@/components/dependents/hide-archived-toggle';
 import { ShowMore } from '@/components/dependents/show-more';
+import { ProfileCard, ProfileSection } from '@/components/shared/profile-card';
+import { DEPENDENTS_MAX_OFFSET, DEPENDENTS_PAGE_SIZE } from '@/lib/packages/dependents.consts';
+import { packageApiPath } from '@/lib/packages/package-params';
 import type { RegistryId } from '@/lib/packages/registries';
 import type { PackageDependentsFieldsFragment } from '@/types/generated/graphql';
 

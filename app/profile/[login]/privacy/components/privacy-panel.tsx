@@ -5,7 +5,6 @@ import { signIn, signOut, useSession } from 'next-auth/react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { PRIVACY_COPY as COPY } from './privacy-copy';
 import { Link } from '@/components/link/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { CONTACT_EMAIL } from '@/lib/legal';
+import { PRIVACY_COPY as COPY } from '@/lib/profile/privacy-copy';
 import { forgetHeroApplication } from '@/lib/unsung-hero/hero-application-cookie';
 import type { DataRemovalStatus } from '@/types/data-removal.types';
 import { loginFromPath } from '@/utils/login-from-path';

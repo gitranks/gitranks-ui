@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react';
 
-import { ProfileCardsGrid } from '../profile-card';
+import { ProfileCardsGrid } from '@/components/shared/profile-card';
 
 type OverviewCardsContainerProps = {
   children: ReactNode;

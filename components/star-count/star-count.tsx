@@ -4,15 +4,12 @@ import type { FC, MouseEvent, ReactNode } from 'react';
 
 import { AdaptiveTooltip } from '../adaptive-tooltip/adaptive-tooltip';
 import { Badge } from '../ui/badge';
-import { hasStarsNotCounted, type StarsCheck } from '@/lib/stars-check';
+import { hasStarsNotCounted, type StarsCheck, type StarsNotCountedTotal } from '@/lib/stars-check';
 import { cn } from '@/lib/utils';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 /** `full` in tables and headers (`1,101,747`), `compact` in cards (`1.1M`), as DESIGN.md has it. */
 export type StarCountFormat = 'full' | 'compact';
-
-/** The stars of a developer's or an organization's repositories that don't count. */
-export type StarsNotCountedTotal = { stars: number; repositories: number };
 
 const FULL = new Intl.NumberFormat('en-US');
 

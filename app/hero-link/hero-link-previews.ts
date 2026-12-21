@@ -1,5 +1,5 @@
-import type { ArchiveHero } from '@/app/unsung-heroes/archive';
 import type { HeroLink } from '@/lib/link-token/hero-pages';
+import type { ArchiveHero } from '@/lib/unsung-hero/archive';
 import type { UnsungHero } from '@/lib/unsung-hero/unsung-hero';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

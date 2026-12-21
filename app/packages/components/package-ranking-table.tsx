@@ -1,17 +1,17 @@
 import type { FC } from 'react';
 
-import {
-  formatPackageChange,
-  formatPackageChangeShort,
-  formatPackageCount,
-  type PackageRanking,
-} from '../package-rankings';
 import { RankDelta } from '@/components/rank-delta/rank-delta';
 import { ClickableRow } from '@/components/ranking-table/clickable-row';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { LinkWithStopPropagation } from '@/components/user-card/components/link-with-stop-propagation';
 import { ProfileAvatar } from '@/components/user-card/components/profile-avatar';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import {
+  formatPackageChange,
+  formatPackageChangeShort,
+  formatPackageCount,
+  type PackageRanking,
+} from '@/lib/packages/package-rankings';
 import { DEFAULT_REGISTRY, type RegistryId, spelledNameOf } from '@/lib/packages/registries';
 import { REGISTRY_ICONS } from '@/lib/packages/registry-icons';
 import { packagePath } from '@/utils/package-paths';

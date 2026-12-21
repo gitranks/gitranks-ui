@@ -13,9 +13,7 @@ import {
   packageRankingFactsNoDownloads,
 } from '@/app/packages/__fixtures__/package-rankings';
 import { PackageRankingFrame, PackageRankingScreen } from '@/app/packages/components/package-ranking-view';
-import type { PackageRankingOrder } from '@/app/packages/package-rankings';
 import { repoRankingPage } from '@/app/repos/__fixtures__/repo-rankings';
-import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/app/repos/components/repo-ranking-header';
 import { RepoRankingTable } from '@/app/repos/components/repo-ranking-table';
 import { Header } from '@/components/header/header';
 import { Page } from '@/components/page/page';
@@ -26,6 +24,7 @@ import {
   leadingLanguages,
   rankedCounts,
 } from '@/components/ranking-table/__fixtures__/global-rankings';
+import { REPO_LANGUAGES_LINK, RepoRankingHeader } from '@/components/shared/repo-ranking-header';
 import {
   belgiumLanguagePage,
   belgiumLanguages,
@@ -38,6 +37,7 @@ import {
   worldLanguages,
 } from '@/components/summary-ranking/__fixtures__/summary-rankings';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
+import type { PackageRankingOrder } from '@/lib/packages/package-rankings';
 import { REGISTRIES, type RegistryId, registryHasDownloads } from '@/lib/packages/registries';
 import { CountrySummaryOrder, LanguageSummaryOrder } from '@/types/generated/graphql';
 import { RankingTypeClient } from '@/types/ranking.types';

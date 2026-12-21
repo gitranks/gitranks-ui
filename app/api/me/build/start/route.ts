@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { buildReadResponse, buildViewerOf } from '@/lib/build/build-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { buildReadResponse } from '@/lib/build/build-route';
 import { loadBuildStart } from '@/lib/build/start.data';
 
 /**
@@ -9,7 +9,7 @@ import { loadBuildStart } from '@/lib/build/start.data';
  * API), and on any failure. Never kept.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = buildViewerOf(req);
+  const viewer = viewerOf(req);
   const project = req.nextUrl.searchParams.get('project') || null;
   return buildReadResponse('start', viewer ? await loadBuildStart(viewer, project) : null);
 });

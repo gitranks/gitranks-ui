@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
-import { interviewsReadResponse, interviewsViewerOf } from '@/lib/interviews/interviews-route';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
+import { interviewsReadResponse } from '@/lib/interviews/interviews-route';
 import { loadInterviewsMyHome } from '@/lib/interviews/my-home.data';
 
 /**
@@ -9,6 +9,6 @@ import { loadInterviewsMyHome } from '@/lib/interviews/my-home.data';
  * failure. Never kept: a lesson learned changes it.
  */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = interviewsViewerOf(req);
+  const viewer = viewerOf(req);
   return interviewsReadResponse('home', viewer ? await loadInterviewsMyHome(viewer) : null);
 });

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { NO_STORE } from '@/lib/api/respond';
 import { signedFetch } from '@/lib/signed-fetch';
 
 /** The sign-in session's cookie, as the proxy tests for it: read here without the session itself, which sets cookies. */
@@ -21,7 +22,7 @@ const FIELDS = [
   'referrerHost',
 ] as const;
 
-const done = () => new NextResponse(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } });
+const done = () => new NextResponse(null, { status: 204, headers: NO_STORE });
 
 /**
  * A step into Contribute, reported by the page (`ContributeClickTracker`), or something of Learn's shown or clicked

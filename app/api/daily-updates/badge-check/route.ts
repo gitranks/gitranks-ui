@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server';
 
-import { json } from '../api-call';
 import { isBadgeCheckResult } from '@/app/badge/builder/[[...login]]/utils/badge-check';
 import { packageRefOf } from '@/app/badge/builder/[[...login]]/utils/builder-state';
+import { noStoreJson } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { sessionTokenOf } from '@/lib/auth/session-token';
 import { isRepoName } from '@/lib/routing/ranking-routes';
@@ -52,7 +52,7 @@ function entityOf(text: string): { kind: BadgeCheckKind; name: string } | null {
  * The signed-in visitor, when there is one: their login, and their email when the session holds a valid one. The API
  * shows a package only to those it lets see packages, and decides it by them; a check needs no sign-in otherwise.
  */
-async function viewerOf(req: NextRequest): Promise<[githubLogin?: string, accountEmail?: string]> {
+async function visitorOf(req: NextRequest): Promise<[githubLogin?: string, accountEmail?: string]> {
   const token = await sessionTokenOf(req);
   if (!token?.githubLogin || token.error) return [];
   const accountEmail = accountEmailOf(token.email);
@@ -70,11 +70,11 @@ export async function POST(req: NextRequest) {
   const text = Number(req.headers.get('content-length')) > MAX_BODY ? '' : await req.text().catch(() => '');
   const entity = text.length <= MAX_BODY ? entityOf(text) : null;
   if (!entity) {
-    return json({ message: 'Bad request' }, 400);
+    return noStoreJson({ message: 'Bad request' }, 400);
   }
 
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '';
-  const viewer = await viewerOf(req);
+  const viewer = await visitorOf(req);
 
   try {
     const response = await signedFetch(
@@ -90,11 +90,11 @@ export async function POST(req: NextRequest) {
       ...viewer,
     );
     if (!response.ok) {
-      return json(UNAVAILABLE);
+      return noStoreJson(UNAVAILABLE);
     }
     const answer: unknown = await response.json();
-    return json(isBadgeCheckResult(answer) ? answer : UNAVAILABLE);
+    return noStoreJson(isBadgeCheckResult(answer) ? answer : UNAVAILABLE);
   } catch {
-    return json(UNAVAILABLE);
+    return noStoreJson(UNAVAILABLE);
   }
 }

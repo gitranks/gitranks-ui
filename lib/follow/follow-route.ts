@@ -1,18 +1,17 @@
 import 'server-only';
 
-import { type NextRequest, NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
 
 import type { FollowFailure } from './follow.types';
 import type { FollowAnswer, FollowCaller } from './follow-api';
 import { isVerifiedAccountEmail } from './verified-email';
+import { noStoreJson } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { sessionTokenOf } from '@/lib/auth/session-token';
 import { rejectWrongOrigin } from '@/utils/reject-wrong-origin';
 
 // What every follow route shares: the origin check, who asks, the body, and the answer. Every answer is per viewer and is
 // never kept by any cache.
-
-const NO_STORE = 'private, no-store';
 
 /** The longest network address passed on, as the API takes it. */
 const ADDRESS_MAX = 64;
@@ -28,14 +27,11 @@ const STATUS: Record<FollowFailure, number> = {
   failed: 502,
 };
 
-export const followJson = (body: unknown, status = 200) =>
-  NextResponse.json(body, { status, headers: { 'Cache-Control': NO_STORE } });
-
-export const followFailure = (failure: FollowFailure) => followJson({ error: failure }, STATUS[failure]);
+export const followFailure = (failure: FollowFailure) => noStoreJson({ error: failure }, STATUS[failure]);
 
 /** The API's answer as the browser gets it: the data, or `{ error }` with its status. */
 export const followAnswer = <T>(answer: FollowAnswer<T>, wrap: (data: T) => unknown) =>
-  answer.ok ? followJson(wrap(answer.data)) : followFailure(answer.failure);
+  answer.ok ? noStoreJson(wrap(answer.data)) : followFailure(answer.failure);
 
 /**
  * Who asks: the signed-in viewer's login and email from the session (with whether GitHub marked that email verified at
@@ -59,7 +55,7 @@ export async function followCallerOf(req: { headers: Headers }): Promise<FollowC
 
 /** The refusal a request gets before anything is asked, or null to go on: a change sent from another site. */
 export function followRefusalOf(req: NextRequest, { change }: { change: boolean }) {
-  if (change && rejectWrongOrigin(req)) return followJson({ error: 'forbidden' }, 403);
+  if (change && rejectWrongOrigin(req)) return noStoreJson({ error: 'forbidden' }, 403);
   return null;
 }
 

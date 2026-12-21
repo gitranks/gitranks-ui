@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Link } from '@/components/link/link';
-import type { FollowPackage } from '@/lib/link-token/follow-links.types';
+import type { FollowPackage } from '@/lib/link-token/follow-pages';
 import { type LinkTrouble, packageLabelOf } from '@/lib/link-token/follow-pages';
 import { DEFAULT_REGISTRY, isRegistryId } from '@/lib/packages/registries';
 import { cn } from '@/lib/utils';

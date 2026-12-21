@@ -2,6 +2,10 @@ import 'server-only';
 
 import { print } from 'graphql';
 
+import { auth } from '@/auth';
+import { accountEmailOf } from '@/lib/auth/account-email';
+import { viewerOf } from '@/lib/auth/route-viewer';
+import { type RequestSource, signedFetch } from '@/lib/signed-fetch';
 import {
   UnsungHeroAdminDocument,
   UnsungHeroApplicationNotPickedDocument,
@@ -10,18 +14,8 @@ import {
   UnsungHeroMarkNotifiedDocument,
   UnsungHeroScheduleDocument,
   UnsungHeroSkipDocument,
-} from './admin.documents';
-import type {
-  HeroActionResult,
-  HeroApplicationActionResult,
-  HeroBoard,
-  HeroLiveCheckResult,
-  HeroScheduleInput,
-} from './admin.types';
-import { auth } from '@/auth';
-import { accountEmailOf } from '@/lib/auth/account-email';
-import { viewerOf } from '@/lib/auth/route-viewer';
-import { type RequestSource, signedFetch } from '@/lib/signed-fetch';
+} from '@/lib/unsung-hero/graphql/admin-board.generated';
+import type { UnsungHeroScheduleInput } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /** Who asks: the signed-in viewer's login and email, read from the session on the server, never from the browser. */
@@ -101,7 +95,7 @@ async function one<TData, TVariables extends Record<string, unknown>, TField>(
   document: DocumentNode<TData, TVariables>,
   variables: TVariables,
   caller: AdminCaller,
-  pick: (data: TData) => TField | null,
+  pick: (data: TData) => TField | null | undefined,
   source: RequestSource = 'client',
 ): Promise<AdminAnswer<TField>> {
   const answer = await ask(document, variables, caller, source);
@@ -111,10 +105,10 @@ async function one<TData, TVariables extends Record<string, unknown>, TField>(
 }
 
 /** The board: the page's render reads it as `ssr`, a press's answer as `client`. */
-export const readAdminBoard = (caller: AdminCaller, source: RequestSource = 'ssr'): Promise<AdminAnswer<HeroBoard>> =>
-  one(UnsungHeroAdminDocument, {} as Record<string, never>, caller, (data) => data.unsungHeroAdmin, source);
+export const readAdminBoard = (caller: AdminCaller, source: RequestSource = 'ssr') =>
+  one(UnsungHeroAdminDocument, {}, caller, (data) => data.unsungHeroAdmin, source);
 
-export const skipCandidate = (caller: AdminCaller, repoGithubId: string): Promise<AdminAnswer<HeroActionResult>> =>
+export const skipCandidate = (caller: AdminCaller, repoGithubId: string) =>
   one(UnsungHeroSkipDocument, { repoGithubId }, caller, (data) => data.unsungHeroSkip);
 
 /** A live check of a shortlist row, or of an application (`applicationId`), which keeps the check. */
@@ -123,7 +117,7 @@ export const liveCheckCandidate = (
   repoGithubId: string,
   packageName: string | null,
   applicationId: string | null = null,
-): Promise<AdminAnswer<HeroLiveCheckResult>> =>
+) =>
   one(
     UnsungHeroLiveCheckDocument,
     { repoGithubId, packageName, ...(applicationId ? { applicationId } : {}) },
@@ -131,17 +125,14 @@ export const liveCheckCandidate = (
     (data) => data.unsungHeroLiveCheck,
   );
 
-export const scheduleSlot = (caller: AdminCaller, input: HeroScheduleInput): Promise<AdminAnswer<HeroActionResult>> =>
+export const scheduleSlot = (caller: AdminCaller, input: UnsungHeroScheduleInput) =>
   one(UnsungHeroScheduleDocument, { input }, caller, (data) => data.unsungHeroSchedule);
 
-export const cancelSlot = (caller: AdminCaller, id: string): Promise<AdminAnswer<HeroActionResult>> =>
+export const cancelSlot = (caller: AdminCaller, id: string) =>
   one(UnsungHeroCancelDocument, { id }, caller, (data) => data.unsungHeroCancel);
 
-export const markSlotNotified = (caller: AdminCaller, id: string): Promise<AdminAnswer<HeroActionResult>> =>
+export const markSlotNotified = (caller: AdminCaller, id: string) =>
   one(UnsungHeroMarkNotifiedDocument, { id }, caller, (data) => data.unsungHeroMarkNotified);
 
-export const markApplicationNotPicked = (
-  caller: AdminCaller,
-  id: string,
-): Promise<AdminAnswer<HeroApplicationActionResult>> =>
+export const markApplicationNotPicked = (caller: AdminCaller, id: string) =>
   one(UnsungHeroApplicationNotPickedDocument, { id }, caller, (data) => data.unsungHeroApplicationNotPicked);

@@ -1,0 +1,25 @@
+# The home block's two cards for a signed-in person; `uses…` says which cards are theirs. `at` is the next review's time.
+query HomeProducts {
+  homeProducts {
+    usesContribute
+    usesLearn
+    contribute {
+      state
+      count
+      repo
+      box
+      round
+    }
+    learn {
+      state
+      count
+      lesson {
+        slug
+        title
+      }
+      course
+      group
+      at
+    }
+  }
+}

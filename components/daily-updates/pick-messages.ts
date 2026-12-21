@@ -1,4 +1,3 @@
-import type { PullOutcome } from './pull-messages';
 import {
   REFRESH_LABELS,
   REFRESH_MESSAGES,
@@ -142,19 +141,4 @@ export function pickCopyOf(kind: PickKind): PickCopy {
     onDailyTitle: fillEntity(ON_DAILY_DIALOG.title, kind),
     toasts,
   };
-}
-
-/**
- * What a refresh right after a pick leads to: a refresh that runs says so with the pick, one that ends reloads the page
- * as always. Any refusal (today's fetch used, not ready, an error) is no failure of the pick, which stands: it is on
- * daily updates and its first update comes soon. `null`: no refresh was asked.
- */
-export function pickedOutcomeOf(outcome: PullOutcome | null, toasts: PickCopy['toasts']): PullOutcome {
-  if (outcome?.kind === 'poll') {
-    return { kind: 'poll', toast: toasts.pickedRefreshing };
-  }
-  if (outcome?.kind === 'reload') {
-    return outcome;
-  }
-  return { kind: 'toast', tone: 'success', text: toasts.pickedNoRefresh };
 }

@@ -432,6 +432,7 @@ query ContributeAttemptTimeline($id: ID!) {
 
 # The go/no-go check's limit a no-go was decided at (`decided`), or reached with no verdict.
 fragment ContributeCheckLimitFields on ContributeCheckLimit {
+  # `budget` or `time`.
   limit
   decided
 }
@@ -477,9 +478,10 @@ query ContributeAttemptDecisions($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     goNoGo {
+      # `go` or `no_go`.
       verdict
       reason
-      # budget or time when the agent wrote it on being told to wrap up at the check's cap; null otherwise.
+      # `budget` or `time` when the agent wrote it on being told to wrap up at the check's cap; null otherwise.
       decidedAtLimit
       at
     }

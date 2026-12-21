@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { ScreenState } from '../registry';
 import { answerOf, checkRun, Frame, noop } from './learn-player-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
 import {
   CheckFrame,
   CheckMessage,
@@ -14,7 +15,8 @@ import {
   KnownSheet,
 } from '@/components/learn/check/check-parts';
 import { Button } from '@/components/ui/button';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
+import { checkQuestion } from '@/lib/course-kit/__fixtures__/learn-question';
+import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
 import {
   checkResult,
   checkResultAll,
@@ -38,8 +40,6 @@ import {
   startOf,
   tickedFirstOf,
 } from '@/lib/learn/check';
-import { checkQuestion } from '@/lib/workspace/__fixtures__/learn-question';
-import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
 
 const CHECK_COURSE = { slug: algorithmsCourse.slug, title: algorithmsCourse.name };
 

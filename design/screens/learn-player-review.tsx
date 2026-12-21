@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { ScreenState } from '../registry';
 import { answerOf, endRun, Frame, noop, reviewRun } from './learn-player-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
 import {
   ReviewCard,
   ReviewEmpty,
@@ -11,7 +12,7 @@ import {
   ReviewPending,
   ReviewVisitor,
 } from '@/components/learn/review/review-parts';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
+import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/course-kit/player';
 import { reviewQuestion, reviewQuestionKeyed } from '@/lib/learn/__fixtures__/player';
 import {
   algorithms,
@@ -24,7 +25,6 @@ import {
 } from '@/lib/learn/__fixtures__/review';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
 import type { LearnReviewChange } from '@/lib/learn/review';
-import { type PlayerRun, runWordsOf, squaresOf } from '@/lib/workspace/player';
 
 /** The review's page under its strip, at a point of its run (no squares before the set is read). */
 function Review({ course, run, children }: { course: LearnLessonLink | null; run?: PlayerRun; children: ReactNode }) {

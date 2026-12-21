@@ -26,6 +26,6 @@
 
 A few handlers send a plain `no-store` (the repository fetch, the pulse, Skills' public reads): that is their own header, not this one. Build's and Interviews' routes under `/api/me` go through `lib/personal/route.ts`, which is built on both files; the others call them directly.
 
-To a request with a session cookie `proxy.ts` sends its own `private, no-cache` in place of the handler's header (not for the rank card, an email link's page or an admin page). The handler's header is what a request without one gets, so it still has to be right.
+To a request with a session cookie the proxy sends its own `private, no-cache` in place of the handler's header, except for the addresses with a line of their own in `lib/routing/response-policy.ts` (the rank card). The handler's header is what a request without one gets, so it still has to be right.
 
 Browser reads stay route handlers and writes stay what they are: a page that read the session itself could not be cached.

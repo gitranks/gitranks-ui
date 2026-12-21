@@ -1,4 +1,4 @@
-import type { ContributeHomeTotals } from './contribute-tab.documents';
+import type { ContributeTabTotalsQuery } from './graphql/contribute-tab.generated';
 import type { HomeAgentRead, HomeBoxesRead, HomeMergedRead, HomeNeedsYouRow } from './home-boxes';
 import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { connectedKeyOf, contributeNoticesOf } from '@/lib/workspace/contribute-state';
@@ -14,6 +14,9 @@ import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
  * Contribute home's reads, put together as its three boxes read them (`homeBoxesOf`): the list of the person's pull
  * requests, the totals, the agents' runs, what is connected and the first day. Pure, so every case has a spec.
  */
+
+/** The person's pull requests through GitRanks, both products: how many were merged, and in how many projects. */
+export type ContributeHomeTotals = NonNullable<ContributeTabTotalsQuery['contributeContributions']>['totals'];
 
 /** "14:00 UTC" today, "Nov 26, 14:00 UTC" on another day: a time as the workspace writes the day's limits. */
 export function atWordsOf(iso: string, now: Date): string {

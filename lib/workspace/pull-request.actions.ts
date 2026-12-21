@@ -7,16 +7,15 @@ import {
   MarkPullRequestCommentAsksDocument,
   MarkPullRequestRoundNotNeededDocument,
   PullRequestListDocument,
-  type PullRequestRefInput,
   ReopenPullRequestRoundDocument,
   SendPullRequestDocument,
   SendPullRequestRoundDocument,
   SetAttemptFileLeftOutDocument,
   SetPullRequestReplyDocument,
-} from './pull-request.documents';
+} from './graphql/pull-request.generated';
 import type { PullRequestList, PullRequestPage } from './pull-request-page.types';
 import { pullRequestListOf, pullRequestPageOf } from './pull-request-read';
-import type { PullRequestRoundNotNeeded } from '@/types/generated/graphql';
+import type { PullRequestRef, PullRequestRoundNotNeeded } from '@/types/generated/graphql';
 
 /*
  * The calls of a pull request's page, Approve and the list, always as the session's user. Each call that changes the
@@ -47,8 +46,8 @@ const refused = (
 });
 
 /** A fix the browser names: only a well-formed one. */
-function refOf(value: unknown): PullRequestRefInput | null {
-  const ref = value && typeof value === 'object' ? (value as Partial<PullRequestRefInput>) : null;
+function refOf(value: unknown): PullRequestRef | null {
+  const ref = value && typeof value === 'object' ? (value as Partial<PullRequestRef>) : null;
   if (!ref || typeof ref.owner !== 'string' || typeof ref.repo !== 'string') return null;
   if (!NAME.test(ref.owner) || !NAME.test(ref.repo)) return null;
   const issue = ref.issue;
@@ -117,8 +116,9 @@ export async function setReplyAction(
 export async function markRoundNotNeededAction(ref: unknown, round: unknown, reason: unknown): Promise<PageResult> {
   const input = refOf(ref);
   const n = roundOf(round);
-  if (!input || !n || !REASONS.includes(reason as PullRequestRoundNotNeeded)) return refused();
-  return run(MarkPullRequestRoundNotNeededDocument, { ref: input, round: n, reason: reason as string }, (data) =>
+  const why = REASONS.find((each) => each === reason);
+  if (!input || !n || !why) return refused();
+  return run(MarkPullRequestRoundNotNeededDocument, { ref: input, round: n, reason: why }, (data) =>
     pullRequestPageOf(data.markPullRequestRoundNotNeeded),
   );
 }

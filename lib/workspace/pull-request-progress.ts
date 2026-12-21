@@ -1,41 +1,13 @@
 import { EFFORTS, MODELS, relativeLabel, timeLeftLabel, usd } from './format';
+import type { PullRequestProgress } from './pull-request-page.types';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
+import type { PullRequestProgressStep } from '@/types/generated/graphql';
 
 /*
  * The run under way on a pull request's page: what the API tells of it, read tolerantly, and its words. While an agent
  * works the box shows where the run is, how long it has been at it, what a hosted run spent of the person's limit, and
  * what the agent is doing now.
  */
-
-export type PullRequestProgressStep = 'QUEUED' | 'CHECKING_ISSUE' | 'DECIDING' | 'WORKING' | 'CHECKING_CHANGE';
-
-export type PullRequestProgress = {
-  /** The run's steps, in order; `QUEUED` is before the first and never among them. */
-  steps: PullRequestProgressStep[];
-  step: PullRequestProgressStep;
-  startedAt: string;
-  /** Hosted: spent so far, and the person's limit of one run. */
-  spentUsd: number | null;
-  limitUsd: number | null;
-  /** Hosted: what deciding cost, once it decided. */
-  decidingUsd: number | null;
-  /** Hosted, while deciding: the most it may spend, and by when it must have decided. */
-  decidingLimitUsd: number | null;
-  decidingStopsAt: string | null;
-  /** Hosted: when the run stops whatever it is doing. */
-  stopsAt: string | null;
-  model: string | null;
-  effort: string | null;
-  /** What the agent is doing now: one line, and when it was read. */
-  doing: { text: string; at: string } | null;
-  /** Hosted: why it decided it can fix the issue, in its own words. */
-  plan: string | null;
-  /** The person's own agent: its last call, and until when it holds the issue. */
-  lastCallAt: string | null;
-  holdsUntil: string | null;
-  /** What happened so far, oldest first. */
-  events: { kind: string; at: string }[];
-};
 
 const STEPS: readonly PullRequestProgressStep[] = [
   'QUEUED',

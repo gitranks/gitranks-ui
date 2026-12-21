@@ -4,14 +4,14 @@ import type { ReactNode } from 'react';
 import { Pill } from '@/components/pill/pill';
 import { HEADING, PageTitle } from '@/components/workspace/primitives';
 import type {
-  ContributeLedger,
-  ContributeLedgerPr,
-  ContributeLedgerPreview,
-  ContributeLedgerRepo,
-  ContributeLedgerSaidNo,
-  ContributeLedgerTotals,
-  ContributeLedgerWeek,
-} from '@/lib/contribute/ledger.types';
+  ContributeLedgerFieldsFragment,
+  ContributeLedgerPreviewFieldsFragment,
+  ContributeLedgerPrFieldsFragment,
+  ContributeLedgerRepoFieldsFragment,
+  ContributeLedgerSaidNoFieldsFragment,
+  ContributeLedgerTotalsFieldsFragment,
+  ContributeLedgerWeekFieldsFragment,
+} from '@/lib/contribute/graphql/ledger.generated';
 import { pluralToLocale } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import { dayLabel } from '@/lib/workspace/format';
@@ -34,7 +34,7 @@ const STATE: Record<ContributeLedgerState, { label: string; tone: 'violet' | 're
 
 const count = (n: number) => n.toLocaleString('en-US');
 
-export function LedgerScreen({ ledger }: { ledger: ContributeLedger }) {
+export function LedgerScreen({ ledger }: { ledger: ContributeLedgerFieldsFragment }) {
   const { totals } = ledger;
   return (
     <main className={MAIN}>
@@ -66,7 +66,7 @@ export function LedgerScreen({ ledger }: { ledger: ContributeLedger }) {
   );
 }
 
-function PreviewBanner({ preview }: { preview: ContributeLedgerPreview }) {
+function PreviewBanner({ preview }: { preview: ContributeLedgerPreviewFieldsFragment }) {
   const bars = [
     { label: 'Pull requests', now: preview.prs, goal: preview.goalPrs },
     { label: 'Merged', now: preview.merged, goal: preview.goalMerged },
@@ -136,11 +136,11 @@ function Tile({
 const countOrNone = (n: number) => (n ? count(n) : null);
 
 /** A pull request's latest end: "latest: owner/repo, Nov 3"; nothing when it is not known. */
-const latestOf = (latest: ContributeLedgerTotals['latestMerged']) =>
+const latestOf = (latest: ContributeLedgerTotalsFieldsFragment['latestMerged']) =>
   latest ? `latest: ${latest.repo}, ${dayLabel(latest.at)}` : null;
 
 /** The merge rate's line: "1 of 2 decided"; in words while none is merged or none is decided. */
-function mergeRateLineOf(totals: ContributeLedgerTotals): string {
+function mergeRateLineOf(totals: ContributeLedgerTotalsFieldsFragment): string {
   const decided = totals.merged + totals.closed;
   if (!decided) return 'None decided yet';
   if (!totals.merged) return `None merged yet, ${count(totals.closed)} closed`;
@@ -148,7 +148,7 @@ function mergeRateLineOf(totals: ContributeLedgerTotals): string {
 }
 
 /** The five totals, once a pull request was opened. On a phone the first spans the row, so none is left alone. */
-function Totals({ totals }: { totals: ContributeLedgerTotals }) {
+function Totals({ totals }: { totals: ContributeLedgerTotalsFieldsFragment }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <Tile
@@ -179,7 +179,7 @@ function Totals({ totals }: { totals: ContributeLedgerTotals }) {
       <Tile
         name="merge-rate"
         label="Merge rate"
-        value={totals.merged && totals.mergeRate !== null ? `${Math.round(totals.mergeRate * 100)}%` : null}
+        value={totals.merged && typeof totals.mergeRate === 'number' ? `${Math.round(totals.mergeRate * 100)}%` : null}
         text={mergeRateLineOf(totals)}
       />
     </div>
@@ -193,7 +193,7 @@ const SERIES: { key: 'merged' | 'closed' | 'open'; label: string; className: str
 ];
 
 /** PRs opened per week, a stacked bar each, drawn on the server (no chart library here), with the numbers as a table. */
-function WeeksChart({ weeks }: { weeks: ContributeLedgerWeek[] }) {
+function WeeksChart({ weeks }: { weeks: ContributeLedgerWeekFieldsFragment[] }) {
   const height = 150;
   const most = Math.max(1, ...weeks.map((week) => week.merged + week.closed + week.open));
   const slot = 100 / Math.max(1, weeks.length);
@@ -280,7 +280,7 @@ function Num({ value }: { value: number }) {
   );
 }
 
-function ReposTable({ repos, total }: { repos: ContributeLedgerRepo[]; total: number }) {
+function ReposTable({ repos, total }: { repos: ContributeLedgerRepoFieldsFragment[]; total: number }) {
   return (
     <section data-ledger="repos" className={CARD}>
       <h2 className={`${HEADING.card} border-b px-5 py-3.5`}>
@@ -332,7 +332,7 @@ function ReposTable({ repos, total }: { repos: ContributeLedgerRepo[]; total: nu
   );
 }
 
-function RecentTable({ recent }: { recent: ContributeLedgerPr[] }) {
+function RecentTable({ recent }: { recent: ContributeLedgerPrFieldsFragment[] }) {
   return (
     <section data-ledger="recent" className={CARD}>
       <h2 className={`${HEADING.card} border-b px-5 py-3.5`}>Recent pull requests</h2>
@@ -395,7 +395,7 @@ export function reasonSpanOf(at: number, n: number): string {
   return cn(phone, wide);
 }
 
-function SaidNo({ saidNo }: { saidNo: ContributeLedgerSaidNo }) {
+function SaidNo({ saidNo }: { saidNo: ContributeLedgerSaidNoFieldsFragment }) {
   // Each reason with a count; none at zero.
   const reasons = [
     {

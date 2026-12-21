@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AgentPage, AgentPageIssue } from './agent-page.types';
-import { agentPageStatsLineOf } from './agent-page.types';
+import { type AgentPage, agentPageStatsLineOf } from './agent-page.types';
 import { agentsDocOf, LEARN_DOC_LINKS } from './agents-doc';
 import { FAQ_GROUPS, fullIssuesADayOf } from './faq';
+import type { AgentPageIssueFieldsFragment } from './graphql/agent-page.generated';
 import {
   CHATGPT_PLUGIN_PAGE,
   MCP_DOC_CLIENTS,
@@ -28,7 +28,7 @@ const MASKED: MaskedIssueFieldsFragment = {
 };
 
 /** A sample row as the API sends it now: masked, every field that names its issue null. */
-const MASKED_ROW: AgentPageIssue = {
+const MASKED_ROW: AgentPageIssueFieldsFragment = {
   repo: null,
   number: null,
   url: null,
@@ -43,7 +43,7 @@ const MASKED_ROW: AgentPageIssue = {
 };
 
 /** A row as the API sent it before issues were masked: it names its issue. */
-const NAMED_ROW: AgentPageIssue = {
+const NAMED_ROW: AgentPageIssueFieldsFragment = {
   repo: 'o/r',
   number: 7,
   url: 'https://github.com/o/r/issues/7',

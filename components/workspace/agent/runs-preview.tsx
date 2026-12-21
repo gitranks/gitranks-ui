@@ -6,10 +6,10 @@ import { RunsTiles } from './runs-tiles';
 import { HEADING } from '@/components/workspace/primitives';
 import { cn } from '@/lib/utils';
 import { dayLabel, isSpent, usd } from '@/lib/workspace/format';
+import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
 import { AGENT_FIRST_PROMPT } from '@/lib/workspace/mcp/clients';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import {
-  type ContributeRun,
   type ContributeRunsPage,
   RUNS_PREVIEW_SIZE,
   runnerLabelOf,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/workspace/runs';
 
 /** "Hosted · Sonnet 5.5 · first attempt · Oct 31, 22:35": who ran it, which attempt, and when. */
-function MetaLine({ run }: { run: ContributeRun }) {
+function MetaLine({ run }: { run: ContributeRunFieldsFragment }) {
   return (
     <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
       <span className="text-foreground">{runnerLabelOf(run)}</span>
@@ -37,9 +37,9 @@ function MetaLine({ run }: { run: ContributeRun }) {
 }
 
 /** Its cost; none shown when it spent nothing (a run of the user's own agent spends nothing through us). */
-const costOf = (run: ContributeRun) => (isSpent(run.costUsd) ? usd(run.costUsd) : null);
+const costOf = (run: ContributeRunFieldsFragment) => (isSpent(run.costUsd) ? usd(run.costUsd) : null);
 
-function PreviewRow({ run, cost }: { run: ContributeRun; cost: boolean }) {
+function PreviewRow({ run, cost }: { run: ContributeRunFieldsFragment; cost: boolean }) {
   const reason = runReasonOf(run);
   return (
     <tr data-run={run.attemptId} className="relative border-t hover:bg-muted/50">

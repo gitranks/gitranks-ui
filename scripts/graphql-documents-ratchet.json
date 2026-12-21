@@ -1,11 +1,4 @@
 [
-  "badge/v3/load-repo.ts",
-  "lib/contribute/agent-page.ts",
-  "lib/contribute/contribute-tab.documents.ts",
-  "lib/contribute/landing-proof.data.ts",
-  "lib/contribute/ledger.documents.ts",
-  "lib/contribute/profile-picks.data.ts",
-  "lib/contribute/start-flow.data.ts",
   "lib/learn/check.documents.ts",
   "lib/learn/course.documents.ts",
   "lib/learn/entity-card.documents.ts",
@@ -25,8 +18,5 @@
   "lib/learn/setup.documents.ts",
   "lib/learn/walkthrough.documents.ts",
   "lib/skills/skills-overview.data.ts",
-  "lib/skills/skills.documents.ts",
-  "lib/workspace/pr-timeline.documents.ts",
-  "lib/workspace/pull-request.documents.ts",
-  "lib/workspace/runs.documents.ts"
+  "lib/skills/skills.documents.ts"
 ]

@@ -4,10 +4,10 @@ import { LearnPill } from '@/components/workspace/learn-pill';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { cn } from '@/lib/utils';
 import { isSpent, usd } from '@/lib/workspace/format';
+import type { ContributeRunFieldsFragment } from '@/lib/workspace/graphql/runs.generated';
 import { pullRequestByAttemptPath } from '@/lib/workspace/paths';
 import {
-  type ContributeRun,
-  type ContributeRunsDay,
+  type ContributeRunsPage,
   dayRowLabel,
   daySumLabel,
   durationLabel,
@@ -33,7 +33,7 @@ const TONES = {
 } as const;
 
 /** The outcome, with a no-go's category and its colour on the bar. */
-export function OutcomePill({ run }: { run: Pick<ContributeRun, 'outcome' | 'noGoCategory'> }) {
+export function OutcomePill({ run }: { run: Pick<ContributeRunFieldsFragment, 'outcome' | 'noGoCategory'> }) {
   const { label, tone } = outcomeOf(run.outcome);
   const category = run.outcome === 'NO_GO' && run.noGoCategory ? NO_GO_CATEGORIES[run.noGoCategory] : undefined;
   return (
@@ -60,7 +60,7 @@ export const ABOVE_LINK = 'relative z-10';
  * The reference line of a run (decision 5): the repo, `Issue #N ↗`, `PR #N ↗` when one opened (a follow-up's is its
  * pull request's), then the Learn pill for a Learn run, and `×2` for retries folded into one line.
  */
-export function RunRefs({ run, folded = 0 }: { run: ContributeRun; folded?: number }) {
+export function RunRefs({ run, folded = 0 }: { run: ContributeRunFieldsFragment; folded?: number }) {
   const pr = run.pullRequest ?? (run.followUpOf ? { number: run.followUpOf.number } : null);
   return (
     <RefChips repo={run.nameWithOwner} issue={run.number} pr={pr} className={ABOVE_LINK}>
@@ -71,7 +71,7 @@ export function RunRefs({ run, folded = 0 }: { run: ContributeRun; folded?: numb
 }
 
 /** Under the runner: a first attempt (with its follow-ups), or the follow-up on its PR. */
-export function KindLine({ run }: { run: ContributeRun }) {
+export function KindLine({ run }: { run: ContributeRunFieldsFragment }) {
   if (run.kind === 'FOLLOW_UP') {
     return (
       <span className="text-brand-soft-foreground">
@@ -93,7 +93,7 @@ export function KindLine({ run }: { run: ContributeRun }) {
 }
 
 /** "Go/no-go $0.12 · work $0.40": the parts that cost something; a no-go run's work part, spending nothing, left out. */
-export const costSplitOf = (run: ContributeRun) =>
+export const costSplitOf = (run: ContributeRunFieldsFragment) =>
   isSpent(run.costUsd)
     ? [
         isSpent(run.goNoGoUsd) ? `Go/no-go ${usd(run.goNoGoUsd)}` : '',
@@ -109,7 +109,7 @@ export function RunTitle({
   quiet = false,
   className,
 }: {
-  run: ContributeRun;
+  run: ContributeRunFieldsFragment;
   quiet?: boolean;
   className?: string;
 }) {
@@ -258,8 +258,8 @@ export function RunsList({
   cost = true,
   now,
 }: {
-  runs: ContributeRun[];
-  days: ContributeRunsDay[];
+  runs: ContributeRunFieldsFragment[];
+  days: ContributeRunsPage['days'][number][];
   cost?: boolean;
   now: Date;
 }) {

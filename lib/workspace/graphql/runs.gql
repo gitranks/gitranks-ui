@@ -1,59 +1,69 @@
+fragment ContributeRunFields on ContributeRun {
+  attemptId
+  nameWithOwner
+  number
+  title
+  kind
+  followUpOf {
+    attemptId
+    number
+  }
+  followUps
+  runner
+  model
+  effort
+  agent {
+    name
+    model
+  }
+  queuedBy
+  state
+  outcome
+  endReason
+  endDetail
+  noGoCategory
+  pullRequest {
+    number
+    url
+  }
+  costUsd
+  goNoGoUsd
+  workUsd
+  createdAt
+  startedAt
+  finishedAt
+  # The run's side (a follow-up's is its first attempt's).
+  mode
+}
+
+fragment ContributeRunsTotalsFields on ContributeRunsTotals {
+  runs
+  started
+  costUsd
+  prs
+  merged
+  closed
+  noGo
+  noGoCostUsd
+  noGoByCategory {
+    category
+    count
+  }
+  # The Learn runs that wrote a lesson, and of those the ones the user passed.
+  lessons
+  lessonsPassed
+}
+
 # A numbered page of the user's runs (`offset` runs skipped), with the totals, chips, repos and days of the filter. The
 # totals carry the learner's lessons.
 query ContributeRuns($filter: ContributeRunsFilter, $offset: Int, $first: Int) {
   contributeRuns(filter: $filter, offset: $offset, first: $first) {
     items {
-      attemptId
-      nameWithOwner
-      number
-      title
-      kind
-      followUpOf {
-        attemptId
-        number
-      }
-      followUps
-      runner
-      model
-      effort
-      agent {
-        name
-        model
-      }
-      queuedBy
-      state
-      outcome
-      endReason
-      endDetail
-      noGoCategory
-      pullRequest {
-        number
-        url
-      }
-      costUsd
-      goNoGoUsd
-      workUsd
-      createdAt
-      startedAt
-      finishedAt
-      mode
+      ...ContributeRunFields
     }
     nextCursor
     totals {
-      runs
-      started
-      costUsd
-      prs
-      merged
-      closed
-      noGo
-      noGoCostUsd
-      noGoByCategory {
-        category
-        count
-      }
-      lessons
-      lessonsPassed
+      ...ContributeRunsTotalsFields
     }
     outcomeCounts {
       outcome

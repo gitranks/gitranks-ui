@@ -11,8 +11,7 @@ import {
   PullRequestListDocument,
   PullRequestListMergedDocument,
   PullRequestPageDocument,
-  type PullRequestRefInput,
-} from './pull-request.documents';
+} from './graphql/pull-request.generated';
 import type {
   PullRequestApproval,
   PullRequestList,
@@ -23,6 +22,7 @@ import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullReques
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
+import type { PullRequestRef } from '@/types/generated/graphql';
 
 /*
  * The person's own reads of a pull request's page, Approve and their list: never kept, each asked as the session's
@@ -38,13 +38,13 @@ const PAGE_READ_MS = 8000;
 const PART_READ_MS = 2500;
 
 /** A fix of the person's by its issue and first attempt, as the API takes it. */
-export function pullRequestRefOf(repo: string, issue: number, attempt: string | null): PullRequestRefInput {
+export function pullRequestRefOf(repo: string, issue: number, attempt: string | null): PullRequestRef {
   const [owner = '', name = ''] = repo.split('/');
   return { owner, repo: name, issue, attempt };
 }
 
 /** The fix as a log line names it: the repo, the issue and the attempt (public names, nothing of the person). */
-const fixOf = (ref: PullRequestRefInput) =>
+const fixOf = (ref: PullRequestRef) =>
   logTextOf(`${ref.owner}/${ref.repo}#${ref.issue}${ref.attempt ? ` (${ref.attempt})` : ''}`, FIX_LENGTH);
 /** The longest fix a log line names. */
 const FIX_LENGTH = 200;
@@ -55,7 +55,7 @@ const as = async (limitMs = PAGE_READ_MS) => {
 };
 
 /** The page of one fix of the person's; null when it is not theirs. */
-export async function loadPullRequestPage(ref: PullRequestRefInput): Promise<PullRequestPage | null | undefined> {
+export async function loadPullRequestPage(ref: PullRequestRef): Promise<PullRequestPage | null | undefined> {
   const options = await as();
   if (!options) return undefined;
   try {
@@ -71,9 +71,7 @@ export async function loadPullRequestPage(ref: PullRequestRefInput): Promise<Pul
 }
 
 /** What Approve needs; null when the fix is not theirs or does not wait for its approval. */
-export async function loadPullRequestApproval(
-  ref: PullRequestRefInput,
-): Promise<PullRequestApproval | null | undefined> {
+export async function loadPullRequestApproval(ref: PullRequestRef): Promise<PullRequestApproval | null | undefined> {
   const options = await as();
   if (!options) return undefined;
   try {
@@ -110,9 +108,7 @@ export async function loadPullRequestListWithMerged(): Promise<PullRequestListWi
   try {
     const { pullRequestList } = await graphqlDirect(PullRequestListMergedDocument, undefined, options);
     const list = pullRequestListOf(pullRequestList);
-    return list
-      ? { ...list, merged: pullRequestsMergedOf((pullRequestList as { merged?: unknown }).merged) }
-      : undefined;
+    return list ? { ...list, merged: pullRequestsMergedOf(pullRequestList?.merged) } : undefined;
   } catch {
     return undefined;
   }
@@ -128,9 +124,7 @@ export async function loadTimelineSwitch(attemptId: string): Promise<{ shown: bo
   if (!options) return null;
   try {
     const { contributeAttempt } = await graphqlDirect(AttemptTimelineHideableDocument, { id: attemptId }, options);
-    const timeline = (
-      contributeAttempt as { timeline?: { eligible?: unknown; shown?: unknown; hideable?: unknown } | null } | null
-    )?.timeline;
+    const timeline = contributeAttempt?.timeline;
     if (timeline?.eligible !== true || timeline.hideable !== true) return null;
     return { shown: timeline.shown === true };
   } catch {
@@ -148,8 +142,7 @@ export async function loadFlaggedFiles(attemptId: string): Promise<FlaggedFiles 
   if (!options) return null;
   try {
     const { contributeAttempt } = await graphqlDirect(AttemptFlaggedFilesDocument, { id: attemptId }, options);
-    const read = contributeAttempt as { attemptId?: unknown } | null;
-    return read?.attemptId === attemptId ? flaggedFilesOf(read) : null;
+    return contributeAttempt?.attemptId === attemptId ? flaggedFilesOf(contributeAttempt) : null;
   } catch {
     return null;
   }
@@ -162,7 +155,7 @@ export async function loadFlaggedFiles(attemptId: string): Promise<FlaggedFiles 
  * as their own reads say).
  */
 export async function loadBlockedWalkthroughs(): Promise<BlockedWalkthroughs | null> {
-  const read = async (document: typeof NeedsYouKindsDocument) => {
+  const read = async (document: typeof NeedsYouKindsDocument | typeof BlockedWalkthroughReasonsDocument) => {
     const options = await as(PART_READ_MS);
     if (!options) return undefined;
     return graphqlDirect(document, undefined, options).then(

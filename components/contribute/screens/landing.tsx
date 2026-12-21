@@ -10,7 +10,7 @@ import { LandingSteps } from './landing-parts/steps';
 import { LandingWays } from './landing-parts/ways';
 import { ComingSoon } from '@/components/workspace/agent/coming-soon';
 import { LandingBand } from '@/components/workspace/getting-in/landing-band';
-import type { AgentPageStats } from '@/lib/contribute/agent-page.types';
+import type { AgentPageStatsFieldsFragment } from '@/lib/contribute/graphql/agent-page.generated';
 import { LANDING_BAND_TEXT } from '@/lib/contribute/landing-copy';
 import type { LandingProof } from '@/lib/contribute/landing-proof';
 import type { LandingViewer } from '@/lib/workspace/contribute-state';
@@ -40,7 +40,7 @@ export function Landing({
   preview?: boolean;
   noted?: readonly ContributeComingSoonProvider[];
   /** The pool's public numbers, a line under the head's button; left out when unread or when nothing is ready. */
-  stats?: AgentPageStats | null;
+  stats?: AgentPageStatsFieldsFragment | null;
   proof?: LandingProof;
   ledgerOpen?: boolean;
 }) {

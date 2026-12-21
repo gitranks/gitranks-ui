@@ -95,8 +95,8 @@ export type Contributor = Omit<ContributorFieldsFragment, 'autopilot'> & {
 type NamingField = 'issueId' | 'repositoryId' | 'nameWithOwner' | 'number' | 'url' | 'labels' | 'why';
 
 /**
- * An issue as the lists hold it (`keyedIssueOf`): its naming fields filled, empty on a masked row. The fields the feed
- * alone asks are left out elsewhere.
+ * An issue as the lists hold it (`keyedIssueOf`): its naming fields filled, empty on a masked row. The fields
+ * `ContributeFeedIssueFields` adds are optional.
  */
 export type ContributeIssue = Omit<ContributeIssueFieldsFragment, NamingField> & {
   [Field in NamingField]: NonNullable<ContributeIssueFieldsFragment[Field]>;

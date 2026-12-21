@@ -4,18 +4,12 @@ import { connection } from 'next/server';
 import { cache } from 'react';
 
 import { ContributeNewestMergedDocument } from './graphql/landing-proof.generated';
-import { type ContributeMergedPrRead, type LandingProofPr, landingProofPrsOf } from './landing-proof';
+import { type LandingProofPr, landingProofPrsOf } from './landing-proof';
 import { contributeLedgerOpen } from './ledger-gate';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import type DocumentNode from '@/types/typed-document-node';
 
 /** How long the landing waits for its proof and for the ledger's answer: a slower one draws the page without it. */
 export const LANDING_PROOF_TIMEOUT_MS = 1_500;
-
-const NewestMergedDocument = ContributeNewestMergedDocument as unknown as DocumentNode<
-  { contributeNewestMerged: ContributeMergedPrRead[] | null },
-  Record<string, never>
->;
 
 /**
  * The landing's proof, or null when the read failed or took longer than `LANDING_PROOF_TIMEOUT_MS`: the landing then
@@ -25,7 +19,7 @@ const NewestMergedDocument = ContributeNewestMergedDocument as unknown as Docume
 export const loadLandingProof = cache(async (): Promise<LandingProofPr[] | null> => {
   await connection();
   try {
-    const { contributeNewestMerged } = await graphqlDirect(NewestMergedDocument, undefined, {
+    const { contributeNewestMerged } = await graphqlDirect(ContributeNewestMergedDocument, undefined, {
       source: 'ssr',
       signal: AbortSignal.timeout(LANDING_PROOF_TIMEOUT_MS),
     });

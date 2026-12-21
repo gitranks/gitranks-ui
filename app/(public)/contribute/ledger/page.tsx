@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description =
     `${opened.toLocaleString('en-US')} pull requests opened with GitRanks Contribute in other people’s repositories, ` +
     `${merged.toLocaleString('en-US')} merged` +
-    (mergeRate === null ? '' : `, a ${Math.round(mergeRate * 100)}% merge rate`) +
+    (typeof mergeRate === 'number' ? `, a ${Math.round(mergeRate * 100)}% merge rate` : '') +
     '. Every one listed with how it ended, closed ones included.';
   return { ...pageMetadata({ title: TITLE, description, path: LEDGER_PATH }), robots: { index: true, follow: true } };
 }

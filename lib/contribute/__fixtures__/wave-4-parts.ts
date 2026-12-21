@@ -61,7 +61,7 @@ export const proofMerged: LandingProofPr[] = [
       kind: null,
       language: 'PYTHON',
     },
-    change: null,
+    change: { files: 1, added: 6, removed: 1 },
   }),
   prOf({ number: 905, title: 'Document the page size option', mergedAt: '2026-10-19T12:00:00Z' }),
 ];

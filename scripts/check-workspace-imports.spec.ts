@@ -195,7 +195,7 @@ describe('the workspace import rule', () => {
     expect(crosses('lib/learn/actions.ts', 'lib/auth/light-sign-in')).toBe(false);
     expect(crosses('lib/auth/light-sign-in.ts', 'lib/workspace/paths')).toBe(false);
     expect(crosses('lib/auth/light-sign-in.ts', 'lib/learn/learn-path')).toBe(true);
-    expect(crosses('lib/auth/light-sign-in.ts', 'lib/contribute/profile-issues')).toBe(true);
+    expect(crosses('lib/auth/light-sign-in.ts', 'lib/contribute/profile-picks')).toBe(true);
   });
 
   it('keeps the two sides apart, both ways', () => {

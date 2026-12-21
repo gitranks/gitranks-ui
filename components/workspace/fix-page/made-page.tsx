@@ -3,12 +3,15 @@ import type { ReactNode } from 'react';
 
 import { FixFoot, FixIssueCard, FixPageFrame } from './fix-frame';
 import { HowItWasMade } from './how-it-was-made';
-import type { PrTimeline, PrTimelineHelped } from '@/lib/workspace/pr-timeline.types';
+import type {
+  PrTimelineFieldsFragment,
+  PrTimelineHelpedFieldsFragment,
+} from '@/lib/workspace/graphql/pr-timeline.generated';
 import { fixBylineOf, fixStatePillOf, madeRowsOf } from '@/lib/workspace/pr-timeline-made';
 import { prTimelineFallbackPath, prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline-path';
 
 export type MadePageProps = {
-  timeline: PrTimeline;
+  timeline: PrTimelineFieldsFragment;
   made: 'LEARN' | 'CONTRIBUTE';
   /** The row with the way back and the two views; none for a Contribute pull request. */
   row?: ReactNode;
@@ -18,7 +21,7 @@ export type MadePageProps = {
   questions?: number | null;
   /** A Learn fix's part above the list. */
   learn?: ReactNode;
-  helped: PrTimelineHelped | null;
+  helped: PrTimelineHelpedFieldsFragment | null;
   /** "What a GitRanks … pull request is", for maintainers. */
   aboutPr: { text: string; href: Route };
   /** "How … works", in the foot. */

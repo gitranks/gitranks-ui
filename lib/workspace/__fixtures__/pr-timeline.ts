@@ -1,8 +1,11 @@
-import type { PrTimeline, PrTimelineMilestone } from '../pr-timeline.types';
+import type {
+  PrTimelineFieldsFragment,
+  PrTimelineMilestoneFieldsFragment,
+} from '@/lib/workspace/graphql/pr-timeline.generated';
 
 const row = (
-  over: Partial<PrTimelineMilestone> & Pick<PrTimelineMilestone, 'kind' | 'at' | 'by'>,
-): PrTimelineMilestone => ({
+  over: Partial<PrTimelineMilestoneFieldsFragment> & Pick<PrTimelineMilestoneFieldsFragment, 'kind' | 'at' | 'by'>,
+): PrTimelineMilestoneFieldsFragment => ({
   login: null,
   text: null,
   overridden: null,
@@ -22,7 +25,7 @@ const row = (
   ...over,
 });
 
-const MADE: PrTimelineMilestone[] = [
+const MADE: PrTimelineMilestoneFieldsFragment[] = [
   row({ kind: 'PICKED', at: '2026-10-24T09:12:00.000Z', by: 'GITRANKS', number: 871 }),
   row({
     kind: 'CHECKED',
@@ -47,7 +50,7 @@ const MADE: PrTimelineMilestone[] = [
   row({ kind: 'OPENED', at: '2026-10-24T11:31:00.000Z', by: 'GITRANKS', number: 1419 }),
 ];
 
-const REVIEW: PrTimelineMilestone[] = [
+const REVIEW: PrTimelineMilestoneFieldsFragment[] = [
   row({
     kind: 'REVIEWED',
     at: '2026-10-25T08:02:00.000Z',
@@ -77,7 +80,7 @@ const REVIEW: PrTimelineMilestone[] = [
 ];
 
 /** Merged after one review round, as the approved design draws it. */
-export const mergedTimeline: PrTimeline = {
+export const mergedTimeline: PrTimelineFieldsFragment = {
   attemptId: '6728f0c2a1b2c3d4e5f60718',
   nameWithOwner: 'driftwood-js/driftwood',
   number: 1419,
@@ -101,7 +104,7 @@ export const mergedTimeline: PrTimeline = {
 };
 
 /** Open, waiting for a maintainer. */
-export const openTimeline: PrTimeline = {
+export const openTimeline: PrTimelineFieldsFragment = {
   ...mergedTimeline,
   state: 'OPEN',
   mergedAt: null,
@@ -112,7 +115,7 @@ export const openTimeline: PrTimeline = {
 };
 
 /** Closed by a maintainer without a merge. */
-export const closedTimeline: PrTimeline = {
+export const closedTimeline: PrTimelineFieldsFragment = {
   ...openTimeline,
   state: 'CLOSED',
   closedAt: '2026-10-30T16:00:00.000Z',
@@ -120,14 +123,14 @@ export const closedTimeline: PrTimeline = {
 };
 
 /** A maintainer stopped GitRanks work on it. */
-export const stoppedTimeline: PrTimeline = {
+export const stoppedTimeline: PrTimelineFieldsFragment = {
   ...openTimeline,
   stopped: true,
   milestones: [...MADE, row({ kind: 'STOPPED', at: '2026-10-25T09:00:00.000Z', by: 'MAINTAINER' })],
 };
 
 /** The contributor's own agent: claimed, worked, passed our checks on its third try. */
-export const ownAgentTimeline: PrTimeline = {
+export const ownAgentTimeline: PrTimelineFieldsFragment = {
   ...openTimeline,
   agentPhrase: 'Codex (GPT)',
   ownAgent: true,
@@ -151,7 +154,7 @@ export const ownAgentTimeline: PrTimeline = {
 };
 
 /** Opened by autopilot, not reviewed by a person; some of our checks failed. */
-export const autopilotTimeline: PrTimeline = {
+export const autopilotTimeline: PrTimelineFieldsFragment = {
   ...openTimeline,
   reviewed: false,
   milestones: MADE.map((each) =>
@@ -167,12 +170,12 @@ export const autopilotTimeline: PrTimeline = {
  * A row of a kind this page does not know yet (the API may add one before the page learns it), with the agent's own
  * text, before the merge: the kind is cast, as the API's answer is not checked against the list.
  */
-export const unknownKindTimeline: PrTimeline = {
+export const unknownKindTimeline: PrTimelineFieldsFragment = {
   ...mergedTimeline,
   milestones: [
     ...mergedTimeline.milestones.slice(0, -1),
     row({
-      kind: 'TRANSLATED' as PrTimelineMilestone['kind'],
+      kind: 'TRANSLATED' as PrTimelineMilestoneFieldsFragment['kind'],
       at: '2026-10-26T14:40:00.000Z',
       by: 'AGENT',
       text: 'Wrote the description in another language.',
@@ -183,7 +186,7 @@ export const unknownKindTimeline: PrTimeline = {
 };
 
 /** A pull request made with Learn, merged: the fixer passed the walkthrough between the checks and the approval. */
-export const learnTimeline: PrTimeline = {
+export const learnTimeline: PrTimelineFieldsFragment = {
   ...mergedTimeline,
   milestones: [
     ...MADE.slice(0, 4),

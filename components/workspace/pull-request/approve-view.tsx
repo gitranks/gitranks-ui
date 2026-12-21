@@ -15,7 +15,7 @@ import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/wo
 import { RESUME_PARAM, savePendingApproval, tabStoreOf, takePendingApproval } from '@/lib/workspace/grant-resume';
 import { requestKeyOf } from '@/lib/workspace/one-comment';
 import { sendPullRequestAction, setAttemptFileLeftOutAction } from '@/lib/workspace/pull-request.actions';
-import type { PullRequestRefInput } from '@/lib/workspace/pull-request.documents';
+import type { PullRequestRef } from '@/types/generated/graphql';
 
 /**
  * Approve and send, with its calls: the send (after GitHub's permission when it is not there yet: what the person
@@ -31,7 +31,7 @@ export function ApproveView({
   sendBack,
   ...screen
 }: Omit<ApproveScreenProps, 'state' | 'onSend' | 'onSendBack' | 'onLeaveOut' | 'leaving' | 'leaveOutError'> & {
-  refInput: PullRequestRefInput;
+  refInput: PullRequestRef;
   attemptId: string;
   /** The pull request's page, where a send or a send-back leads. */
   page: Route;

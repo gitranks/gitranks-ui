@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { type ContributeRunsFilter, type ContributeRunsPage, RUNS_PAGE_SIZE } from './runs';
-import { ContributeRunsDocument } from './runs.documents';
+import { ContributeRunsDocument } from './graphql/runs.generated';
+import { type ContributeRunsPage, RUNS_PAGE_SIZE } from './runs';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { ContributeRunsFilter } from '@/types/generated/graphql';
 
 /**
  * A page of the user's runs under the filter: the history's `page` (20 a page), or the Agent tab's preview with

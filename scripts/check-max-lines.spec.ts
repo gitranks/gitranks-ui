@@ -11,6 +11,7 @@ describe('check-max-lines', () => {
     expect(isCounted('lib/__fixtures__/a.ts')).toBe(false);
     expect(isCounted('components/pulse/pulse.fixtures.ts')).toBe(false);
     expect(isCounted('types/generated/graphql.ts')).toBe(false);
+    expect(isCounted('lib/a/graphql/a.generated.ts')).toBe(false);
     expect(isCounted('README.md')).toBe(false);
   });
 

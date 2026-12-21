@@ -1,3 +1,5 @@
+import type { UnsungHeroDownloadsPer } from '@/types/generated/graphql';
+
 // Applying for the Unsung hero slot, as the API answers it. Enum values come in upper case; dates as ISO strings.
 
 /** A registry we feature packages of, as the API names it (`NPM`, `PYPI`) and as it is written (`npm`, `PyPI`). */
@@ -14,7 +16,7 @@ export type ApplyPackage = {
   displayName: string | null;
   repository: string | null;
   downloads: number | null;
-  downloadsPer: string | null;
+  downloadsPer: UnsungHeroDownloadsPer | null;
   dependents: number | null;
 };
 

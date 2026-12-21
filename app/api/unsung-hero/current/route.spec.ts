@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { UnsungHeroCurrentQuery } from '@/lib/unsung-hero/graphql/unsung-hero-current.generated';
+
 const { graphqlDirect, cacheTag, cacheLife } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
   cacheTag: vi.fn(),
@@ -15,7 +17,7 @@ vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { GET } = await import('./route');
 
-const apiHero = {
+const apiHero: UnsungHeroCurrentQuery['unsungHero'] = {
   week: '2026-W47',
   startsAt: '2026-11-16T00:00:00.000Z',
   endsAt: '2026-11-23T00:00:00.000Z',

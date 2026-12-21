@@ -42,6 +42,7 @@ describe('check-graphql: documents written by hand', () => {
     ['an operation on the next line', 'doc<Q>(`\n  mutation Stop {\n    stop\n  }`)'],
     ['a shorthand of a query', 'send(`query { a }`)'],
     ['a fragment', "const A = 'fragment A on B { c }';"],
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the text of a source file
     ['an operation after a comment or an interpolation', 'const A = `${CARD}\n# c\nquery Zz { nope }`;'],
     ['an operation with a directive', 'send(`query A @live { a }`)'],
     [
@@ -69,6 +70,7 @@ describe('check-graphql: documents written by hand', () => {
   });
 
   it('names every operation written, built when the file loads or not', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the text of a source file
     const text = "doc('query A { a }'); const later = () => doc(`${F}\n mutation B($a: Int) { b(a: $a) }`);";
     expect(operationsWritten(text)).toEqual(['A', 'B']);
   });

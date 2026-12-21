@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import { MethodologySection as Section } from './components/methodology-section';
-import { MIN_PROFILES_THRESHOLD, MIN_VALUE, TIER_FRACTIONS, TIER_NAMES } from '@/app/app.consts';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { Header } from '@/components/header/header';
 import { Link } from '@/components/link/link';
@@ -11,6 +10,7 @@ import { tierTextClass } from '@/components/tier-chip/tier-chip';
 import { TierIcon } from '@/components/tier-icon/tier-icon';
 import { fetchCountrySummaries } from '@/graphql/helpers/fetch-country-summaries';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
+import { MIN_PROFILES_THRESHOLD, MIN_VALUE, TIER_FRACTIONS, TIER_NAMES } from '@/lib/app-consts';
 import { registryLabelList } from '@/lib/packages/registries';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';

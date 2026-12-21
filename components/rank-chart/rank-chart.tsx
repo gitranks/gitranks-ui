@@ -20,7 +20,7 @@ import {
 } from './rank-chart.consts';
 import type { ChartItemType, RankChartProps } from './rank-chart.types';
 import { toXY } from './rank-chart.utils';
-import { TIER_NAMES } from '@/app/app.consts';
+import { TIER_NAMES } from '@/lib/app-consts';
 
 const PIE_DATA = TIER_NAMES?.reduce<ChartItemType[]>((acc, _, index) => {
   return [

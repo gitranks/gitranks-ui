@@ -4,10 +4,10 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { GlobalRankingScreen } from '../components/global-ranking-view';
-import { ITEMS_PER_PAGE } from '@/app/app.consts';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchLanguageFacts } from '@/graphql/helpers/fetch-language-facts';
 import { fetchRankedCounts } from '@/graphql/helpers/fetch-ranked-counts';
+import { ITEMS_PER_PAGE } from '@/lib/app-consts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { GlobalRankingsDocument, LanguageSummaryOrder } from '@/types/generated/graphql';

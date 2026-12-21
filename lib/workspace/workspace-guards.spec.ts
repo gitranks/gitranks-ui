@@ -90,7 +90,7 @@ describe('the workspace has one poll', () => {
     'components/workspace/pr-parts/pr-progress.tsx': "a clock for a run's time",
     'components/workspace/setting-up-refresh.tsx': 'the setting-up reload, bounded',
     'components/workspace/matching.tsx': 'the matching moment, bounded',
-    'components/workspace/agent/agent-connect.tsx': "the wait for the agent's first call, bounded",
+    'components/workspace/agent/use-agent-connect.ts': "the wait for the agent's first call, bounded",
     'app/contribute/components/still-ranking.tsx': 'the first picks being ranked, bounded',
     'components/contribute/start/first-issue-step.tsx': 'the list picked again after a save, bounded',
   };

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { type RequestSource, signedFetch } from '../signed-fetch';
-import { ORIGINAL_USER_AGENT_HEADER } from '@/app/app.consts';
+import { ORIGINAL_USER_AGENT_HEADER } from '@/lib/app-consts';
 
 /** During `next build` only: a gateway answer or a network error is asked again this many times. */
 export const BUILD_RETRIES = 3;

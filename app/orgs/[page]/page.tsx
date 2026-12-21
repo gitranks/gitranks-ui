@@ -4,12 +4,12 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { OrgRankingTable } from '../components/org-ranking-table';
-import { ITEMS_PER_PAGE, MAX_PAGES } from '@/app/app.consts';
 import { RANK_NAME } from '@/badge/badge.consts';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Pagination } from '@/components/pagination/pagination';
 import { buildOrgRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
+import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { pageSuffix } from '@/lib/seo/page-metadata';

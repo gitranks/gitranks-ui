@@ -9,9 +9,9 @@ const PAGE: RouteState = { kind: 'page' };
 const MISSING: RouteState = { kind: 'missing' };
 
 describe('routeStateOf', () => {
-  it('is the page for an address no section claims, whatever their rules would say', async () => {
+  it('is the page for an address no section owns, whatever their rules would say', async () => {
     const rules = [rule({ name: 'all', methods: ALL, match: () => true, after: () => MISSING })];
-    const section: Section = { name: 'a', claims: under('/a'), rules };
+    const section: Section = { name: 'a', owns: under('/a'), rules };
     expect(await routeStateOf(request('/b'), [], [section])).toEqual({ kind: 'page', headers: {} });
     expect(await routeStateOf(request('/a'), [], [section])).toEqual(MISSING);
   });
@@ -20,7 +20,7 @@ describe('routeStateOf', () => {
     const ask = vi.fn(async () => PAGE);
     const section: Section = {
       name: 'a',
-      claims: () => true,
+      owns: () => true,
       rules: [rule({ name: 'gate', methods: ALL, match: () => true, ask })],
     };
     const global = markdownCopy('copy', ({ pathname }) => (pathname === '/a.md' ? '/a/copy.md' : null));
@@ -41,7 +41,7 @@ describe('routeStateOf', () => {
       rule({ name: 'two', methods: ALL, match: () => true, ask: async () => page('two') }),
       rule({ name: 'none', methods: ALL, match: () => null, after: () => MISSING }),
     ];
-    const section: Section = { name: 'a', claims: () => true, rules };
+    const section: Section = { name: 'a', owns: () => true, rules };
     expect(await routeStateOf(request('/a'), [], [section])).toEqual(page('two', { Vary: 'Accept' }));
   });
 });

@@ -7,7 +7,7 @@
 | The rule and answer types, `rule`, `markdownCopy`, the evaluator `routeStateOf` | `lib/proxy/rules.ts` |
 | `respond` (the only place that builds a rewrite or a redirect), `withPolicy` | `lib/proxy/respond.ts` |
 | What a request's cookies say of a session | `lib/proxy/session.ts` |
-| A domain's section: the addresses it claims and its rules | `lib/<domain>/proxy-rules.ts` |
+| A domain's section: the addresses it owns and its rules | `lib/<domain>/proxy-rules.ts` |
 | The global rules, and the section of the pages of no product (repositories, profiles, admin) | `lib/routing/proxy-rules.ts` |
 | The list of sections | `lib/routing/proxy-sections.ts` |
 | `Cache-Control` and the session hint of a page that is let through, one line per kind of page | `lib/routing/response-policy.ts` |
@@ -18,7 +18,7 @@
 ## How a request is answered
 
 1. The global rules, in order: old builder links, a package's scope spelled `%40`, addresses that can name nothing.
-2. The rules of the one section that claims the address, in order. A rule that answers `page` lets the next one run, and the headers those answers carry add up. The first other answer is the response, given before Auth.js runs.
+2. The rules of the one section that owns the address, in order. A rule that answers `page` lets the next one run, and the headers those answers carry add up. The first other answer is the response, given before Auth.js runs.
 3. For a page, or a route shown as one (`cache: 'session'`): Auth.js for a visitor with a session cookie, then the response policy.
 
 ## Adding or changing an answer
@@ -27,6 +27,6 @@
 - A gate whose page streams belongs here, not in the page: `notFound()` after the shell is sent is a 200.
 - An address of a rule's shape that can name nothing answers `{ invalid: … }` from `match`, so nothing is asked.
 - `missing` and `moved` are `private, no-store`. Set `store: true` only when the answer is the same for everyone.
-- `claims` is the domain's own path predicate, in every spelling it accepts. No address is claimed by two sections: `lib/routing/proxy-sections.spec.ts` checks it over the golden corpus.
+- `owns` is the domain's own path predicate, in every spelling it accepts. No address is owned by two sections: `lib/routing/proxy-sections.spec.ts` checks it over the golden corpus.
 - A page with its own `Cache-Control` is a line in `lib/routing/response-policy.ts`.
 - `proxy.golden.spec.ts` pins the whole answer of each row in `__fixtures__/proxy-golden.ts`. A new rule adds rows; an existing row changes only with a change in behaviour that is meant, named in the PR.

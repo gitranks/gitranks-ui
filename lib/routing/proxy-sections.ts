@@ -7,7 +7,7 @@ import { packagesSection } from '@/lib/packages/proxy-rules';
 import type { Section } from '@/lib/proxy/rules';
 import { workspaceSection } from '@/lib/workspace/proxy-rules';
 
-/** Every section. No address is claimed by two (`proxy-sections.spec.ts` checks it), so their order says nothing. */
+/** Every section. No address is owned by two (`proxy-sections.spec.ts` checks it), so their order says nothing. */
 export const SECTIONS: readonly Section[] = [
   interviewsSection,
   buildSection,

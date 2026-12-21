@@ -8,7 +8,7 @@ export const INTERVIEWS_NOINDEX = 'noindex, nofollow';
 /** Interviews' addresses, its logos, pictures and Markdown copies included. */
 export const interviewsSection: Section = {
   name: 'interviews',
-  claims: ({ pathname }) => isInterviewsPath(pathname),
+  owns: ({ pathname }) => isInterviewsPath(pathname),
   rules: [
     // Interviews is open only to the people the API names, until it is open to everyone: every address of it is a real
     // 404, never kept by a shared cache, to anyone it is not open to. It fails closed. Open to the signed-in person

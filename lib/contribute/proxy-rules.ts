@@ -42,7 +42,7 @@ const saysInPlace = (pathname: string) => isLandingPath(pathname) || isContribut
 /** Contribute's addresses, but for a fair-use message's answer page, which is asked about as the pages under `/my` are. */
 export const contributeSection: Section = {
   name: 'contribute',
-  claims: ({ pathname }) =>
+  owns: ({ pathname }) =>
     (isContributePath(pathname) && !isFairUseAnswerPath(pathname)) || pathname === CONTRIBUTE_LANDING_MARKDOWN_PATH,
   rules: [
     markdownCopy("the landing's Markdown copy", ({ pathname }) =>

@@ -39,7 +39,7 @@ export const isSignInHerePath = (pathname: string): boolean => isMyPath(pathname
  */
 export const workspaceSection: Section = {
   name: 'workspace',
-  claims: ({ pathname }) => isSignInHerePath(pathname),
+  owns: ({ pathname }) => isSignInHerePath(pathname),
   rules: [
     // A route that only redirects, so it has no page of its own to ask on.
     rule({

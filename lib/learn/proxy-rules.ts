@@ -61,7 +61,7 @@ const NOT_FOUND: Invalid = { invalid: { kind: 'missing' } };
  */
 export const learnSection: Section = {
   name: 'learn',
-  claims: ({ pathname }) => isLearnPath(pathname) || learnLandingMarkdownRouteOf(pathname) !== null,
+  owns: ({ pathname }) => isLearnPath(pathname) || learnLandingMarkdownRouteOf(pathname) !== null,
   rules: [
     markdownCopy("a lesson's Markdown copy", ({ pathname }) => learnLessonMarkdownRouteOf(pathname)),
     markdownCopy("a course's Markdown copy, and that of all courses", ({ pathname }) =>

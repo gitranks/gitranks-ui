@@ -98,15 +98,15 @@ export const rule = <Target>({ name, methods, match, ask, after }: RouteRule<Tar
 export const markdownCopy = (name: string, routeOf: (url: URL) => string | null): Rule =>
   rule<string>({ name, methods: ALL, match: routeOf, after: (path) => ({ kind: 'show', path, cache: 'route' }) });
 
-/** One domain's rules, and the addresses they are about: no address is claimed by two sections. */
-export type Section = { name: string; claims(url: URL): boolean; rules: readonly Rule[] };
+/** One domain's rules, and the addresses they are about: no address is owned by two sections. */
+export type Section = { name: string; owns(url: URL): boolean; rules: readonly Rule[] };
 
 const answerOfRules = (rules: readonly Rule[], request: NextRequest) =>
   firstAnswerOf(rules.map((one) => () => one.answer(request)));
 
 /**
- * What a request's address answers: the global rules first, then the rules of the one section that claims it, each in
- * its order. An address no section claims is a page.
+ * What a request's address answers: the global rules first, then the rules of the one section that owns it, each in
+ * its order. An address no section owns is a page.
  */
 export async function routeStateOf(
   request: NextRequest,
@@ -115,6 +115,6 @@ export async function routeStateOf(
 ): Promise<RouteState> {
   const state = await answerOfRules(globalRules, request);
   if (state.kind !== 'page') return state;
-  const section = sections.find(({ claims }) => claims(request.nextUrl));
+  const section = sections.find(({ owns }) => owns(request.nextUrl));
   return section ? answerOfRules(section.rules, request) : state;
 }

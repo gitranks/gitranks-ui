@@ -84,7 +84,7 @@ export const isAdminPath = (pathname: string): boolean => /^\/admin(?:\/|$)/.tes
 /** The pages of no product: a repository's, a profile's and the admin ones. */
 export const siteSection: Section = {
   name: 'site',
-  claims: (url) => drawnAtOf(url) !== null || isAdminPath(url.pathname),
+  owns: (url) => drawnAtOf(url) !== null || isAdminPath(url.pathname),
   rules: [
     rule({
       name: "a repository's tabbed Overview, and a profile with its chosen picture in the preview",

@@ -25,17 +25,17 @@ const URLS = [
   ),
 ].map((path) => new URL(`https://gitranks.com${path}`));
 
-const claimantsOf = (url: URL) => SECTIONS.filter(({ claims }) => claims(url)).map(({ name }) => name);
+const ownersOf = (url: URL) => SECTIONS.filter(({ owns }) => owns(url)).map(({ name }) => name);
 
 describe("the proxy's sections", () => {
-  it('claim no address twice, in any spelling, over the whole golden corpus', () => {
-    const twice = URLS.map((url) => [url.href, claimantsOf(url)] as const).filter(([, names]) => names.length > 1);
+  it('own no address twice, in any spelling, over the whole golden corpus', () => {
+    const twice = URLS.map((url) => [url.href, ownersOf(url)] as const).filter(([, names]) => names.length > 1);
     expect(twice).toEqual([]);
   });
 
-  it('each claim some of it', () => {
-    const claimed = new Set(URLS.flatMap(claimantsOf));
-    expect([...claimed].sort()).toEqual(SECTIONS.map(({ name }) => name).sort());
+  it('each own some of it', () => {
+    const owned = new Set(URLS.flatMap(ownersOf));
+    expect([...owned].sort()).toEqual(SECTIONS.map(({ name }) => name).sort());
   });
 
   it.each([
@@ -49,6 +49,6 @@ describe("the proxy's sections", () => {
     ['/package/npm/react', []],
     ['/', []],
   ])('%s is of %j', (path, names) => {
-    expect(claimantsOf(new URL(`https://gitranks.com${path}`))).toEqual(names);
+    expect(ownersOf(new URL(`https://gitranks.com${path}`))).toEqual(names);
   });
 });

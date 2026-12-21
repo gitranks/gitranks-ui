@@ -34,7 +34,7 @@ const isNotHereYet = (failure: unknown) => contributeErrorOf(failure).error === 
  * anything else, which nothing keeps.
  */
 
-/** A fix's walkthrough with its key, kept for minutes; null when it is not up or not of its shape. */
+/** A fix's walkthrough with its key, kept for minutes; null when it is not up, or a question of it cannot be asked. */
 async function walkthroughCached(owner: string, repo: string, number: number): Promise<Walkthrough | null> {
   'use cache';
   const pr = { nameWithOwner: `${owner}/${repo}`, number };
@@ -53,7 +53,7 @@ async function walkthroughCached(owner: string, repo: string, number: number): P
   }
 }
 
-/** A person's answers, kept for minutes; null for a person with none, or a read not of their shape. */
+/** A person's answers, kept for minutes; null for a person with none. */
 async function answersCached(owner: string, repo: string, number: number, login: string) {
   'use cache';
   const pr = { nameWithOwner: `${owner}/${repo}`, number };

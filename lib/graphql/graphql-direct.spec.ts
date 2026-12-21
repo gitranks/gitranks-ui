@@ -12,7 +12,10 @@ const { graphqlDirect, graphqlDirectPartial } = await import('./graphql-direct')
 type Read = { hero: { name: string; stars?: number | null } | null };
 const HERO = parse('query Hero($id: ID!) { hero(id: $id) { name stars } }') as DocumentNode<Read, { id: string }>;
 
-const FAILED = [{ message: 'down', path: ['hero', 'stars'], extensions: { code: 'SERVICE_UNAVAILABLE' } }];
+const FAILED = [
+  { message: 'down', path: ['hero', 'stars'], extensions: { code: 'SERVICE_UNAVAILABLE' } },
+  { message: 'slow', path: ['hero', 'forks'], extensions: { code: 'TIMEOUT' } },
+];
 
 const answer = (body: unknown) => signedFetch.mockResolvedValueOnce(new Response(JSON.stringify(body)));
 
@@ -54,7 +57,13 @@ describe('graphqlDirectPartial', () => {
     expect(await graphqlDirectPartial(HERO, { id: '1' })).toEqual({ data: { hero: null }, errors: missing });
   });
 
-  it('throws when there is no data at all', async () => {
+  it('keeps a parent that a failed non-null field nulled, its path a start of the error’s', async () => {
+    const unnamed = [{ message: 'down', path: ['hero', 'name'] }];
+    answer({ data: { hero: null }, errors: unnamed });
+    expect(await graphqlDirectPartial(HERO, { id: '1' })).toEqual({ data: { hero: null }, errors: unnamed });
+  });
+
+  it('throws when the errors left no data', async () => {
     answer({ data: null, errors: FAILED });
     await expect(graphqlDirectPartial(HERO, { id: '1' })).rejects.toThrow(JSON.stringify(FAILED));
     signedFetch.mockRejectedValueOnce(new TypeError('fetch failed'));
@@ -62,13 +71,16 @@ describe('graphqlDirectPartial', () => {
   });
 
   it('sends the document, its variables and the reader as graphqlDirect does', async () => {
-    const params = { source: 'ssr' as const, githubLogin: 'octocat' };
+    const { signal } = new AbortController();
+    const params = { source: 'ssr' as const, githubLogin: 'octocat', revalidate: 60, signal };
     answer({ data: { hero: null } });
     await graphqlDirectPartial(HERO, { id: '1' }, params);
     answer({ data: { hero: null } });
     await graphqlDirect(HERO, { id: '1' }, params);
     const [partial, whole] = signedFetch.mock.calls;
     expect(partial).toEqual(whole);
+    expect(partial[1]).toMatchObject({ next: { revalidate: 60 } });
+    expect(partial[1].signal).toBe(signal);
     expect(JSON.parse(partial[1].body)).toMatchObject({ variables: { id: '1' } });
     expect(partial.slice(2)).toEqual(['ssr', 'octocat', undefined]);
   });

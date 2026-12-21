@@ -61,7 +61,7 @@ type RequestOptions = {
 };
 
 /** GraphQL errors as one thrown error: callers read the array back from its message. */
-export const errorOf = (errors: readonly unknown[]) => new Error(JSON.stringify(errors));
+export const errorOf = (errors: unknown) => new Error(JSON.stringify(errors));
 
 /** `requestPartial`, with any error in the answer thrown and its data dropped. */
 export async function request(
@@ -75,8 +75,8 @@ export async function request(
 }
 
 /**
- * The answer's data together with its errors (none: an empty list). An answer with errors and no data at all holds
- * nothing to keep, so it is thrown, as is a query the API refuses and a failed request.
+ * A 200's data together with its errors (none: an empty list). An answer with errors and no data at all holds nothing
+ * to keep, so it is thrown, as is a query the API refuses and a failed request.
  */
 export async function requestPartial(
   query: string,
@@ -116,7 +116,8 @@ export async function requestPartial(
   }
 
   const { data, errors } = await response.json();
-  if (errors && !data) throw errorOf(errors);
+  const partial = data && Array.isArray(errors) && errors.length > 0;
+  if (errors && !partial) throw errorOf(errors);
   return { data, errors: errors ?? [], status: response.status };
 }
 

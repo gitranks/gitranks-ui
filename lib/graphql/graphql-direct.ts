@@ -26,9 +26,9 @@ export const graphqlDirect = async <TData, TVariables extends Record<string, unk
 
 /**
  * The operation's data together with its errors, for a read whose parts may fail alone. A field that failed is null in
- * the data, or, where the schema does not let it be null, its nearest parent that may be; its error's `path` names it,
- * which tells it from a field that is null by itself. Throws as `graphqlDirect` does when there is no data at all: a
- * failed request, a query the API refuses.
+ * the data, or, where the schema does not let it be null, its nearest parent that may be. So a null at an error's `path`
+ * or at a start of it was not read; any other null is the answer. Throws as `graphqlDirect` does when the errors left no
+ * data: a failed request, a query the API refuses, a failed root field that may not be null.
  */
 export const graphqlDirectPartial = async <TData, TVariables extends Record<string, unknown>>(
   document: DocumentNode<TData, TVariables>,

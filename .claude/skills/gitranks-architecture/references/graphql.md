@@ -21,7 +21,8 @@ An operation is a `.gql` file, checked against the committed schema (`types/gene
 ## Reading
 
 - `graphqlDirect(XDocument, variables, options)` answers the data and throws on any error in the answer. Use it unless a part of the read may fail alone.
-- `graphqlDirectPartial` answers `{ data, errors }`. Only a field the schema lets be null can fail alone: a failed non-null field nulls its nearest parent that may be null, up to the whole root field. A null whose `path` is in `errors` is "not read", not "none": the caller tells the two apart.
+- `graphqlDirectPartial` answers `{ data, errors }`. Only a field the schema lets be null can fail alone: a failed non-null field nulls its nearest parent that may be null, and a failed root field that is non-null loses the whole answer, which is thrown. Do not join such a root field with others.
+- A null at an error's `path`, or at a start of it (`hero` for `hero.name`), is "not read", not "none": the caller tells the two apart. A cached read (`'use cache'`) that came with errors is not kept for its full lifetime.
 
 ## Commands
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { RealFixes, RealProjectsEnd, RealProjectsGroup, RealProjectsTop } from './real-projects';
 import { learnFixes } from '@/lib/learn/__fixtures__/issues';
 import { passedFixes, tenOfMany } from '@/lib/learn/__fixtures__/real-projects';
-import { learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import { FIXED_NONE, fixLanguageWordsOf, OPEN_NONE } from '@/lib/learn/real-projects';
 
 const draw = (node: React.ReactElement) => {

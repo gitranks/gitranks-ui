@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import type { LearnFixPage } from '../fix-page';
-import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '../paths';
+import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';

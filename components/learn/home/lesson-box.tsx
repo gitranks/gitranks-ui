@@ -3,7 +3,8 @@
 import { Action, Box } from './learn-home-box';
 import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
 import { type HomeLessonBox, nextCourseLineOf } from '@/lib/learn/home';
-import { coursePath, LEARN_COURSES_PATH, learnLessonPath } from '@/lib/learn/paths';
+import { learnLessonPath } from '@/lib/learn/learn-links';
+import { coursePath, LEARN_COURSES_PATH } from '@/lib/learn/paths';
 
 export function LessonBox({ box, lit, hints }: { box: HomeLessonBox; lit: boolean; hints: boolean }) {
   switch (box.kind) {

@@ -23,10 +23,10 @@ import {
 import { isContentSlug } from './route-parsers';
 import { learnCourseTag, learnLessonTag } from './tags';
 import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import { highlightCodes } from '@/lib/course-kit/highlight';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { contributeErrorOf } from '@/lib/workspace/errors';
-import { highlightCodes } from '@/lib/workspace/highlight';
 
 /*
  * A lesson's page in two layers. The public one is the same for everyone and read with no session: cached for hours

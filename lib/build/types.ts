@@ -1,4 +1,4 @@
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * What the API answers about Build, field for field: the public reads (the projects, a project, a step) and the

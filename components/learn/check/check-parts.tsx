@@ -3,14 +3,15 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, type Ref, useId } from 'react';
 
+import { LiveStatus } from '@/components/course-kit/player/live-status';
+import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/course-kit/player/player-strip';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { checkPlace } from '@/components/learn/player/places';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
 import { TriStateCheckbox } from '@/components/ui/checkbox';
-import { Kbd } from '@/components/workspace/kbd';
-import { LiveStatus } from '@/components/workspace/player/live-status';
-import { type PlayerCrumb, PlayerRunEnd, PlayerStrip } from '@/components/workspace/player/player-strip';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import type { PlayerSquare } from '@/lib/course-kit/player';
 import {
   type CheckQuestionShown,
   checkResultWordsOf,
@@ -24,10 +25,10 @@ import {
   outcomePillOf,
   startWordsOf,
 } from '@/lib/learn/check';
+import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import { coursePath, LEARN_HOME_PATH } from '@/lib/learn/paths';
+import { coursePath } from '@/lib/learn/paths';
 import { cn } from '@/lib/utils';
-import type { PlayerSquare } from '@/lib/workspace/player';
 
 /*
  * The check's screens as the design catalogue draws them, from plain data: the strip, one question, the result with its

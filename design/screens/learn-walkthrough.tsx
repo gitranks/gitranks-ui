@@ -30,7 +30,7 @@ import {
   walkthroughQuestions,
 } from '@/lib/learn/__fixtures__/walkthrough';
 import type { LessonRun } from '@/lib/learn/learn.types';
-import { LEARN_ISSUES_PATH, learnFixWalkthroughPath } from '@/lib/learn/paths';
+import { LEARN_ISSUES_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import type { Walkthrough } from '@/lib/learn/walkthrough.types';
 import { pullRequestPath } from '@/lib/workspace/paths';
 

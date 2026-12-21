@@ -1,6 +1,6 @@
 import type { BuildStepPage } from '../types';
 import { mcpServerStep } from './project';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * Step 7 of the first project, "List the tools", as the approved designs show it, in both languages: one file

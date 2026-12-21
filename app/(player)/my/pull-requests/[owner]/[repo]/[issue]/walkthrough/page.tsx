@@ -2,16 +2,15 @@ import type { Metadata, Route } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { type PlayerCrumb, PlayerStrip } from '@/components/course-kit/player/player-strip';
 import { FixerWaiting } from '@/components/learn/walkthrough/fixer-waiting';
 import { FixerWalkthroughPlayer } from '@/components/learn/walkthrough/fixer-walkthrough';
 import { WalkthroughHead, WalkthroughPartArticle } from '@/components/learn/walkthrough/walkthrough-parts';
 import { ContributeSessionSkeleton } from '@/components/workspace/page-skeleton';
-import { type PlayerCrumb, PlayerStrip } from '@/components/workspace/player/player-strip';
 import { lessonPageOf, type PageParams, Unavailable } from '@/components/workspace/pull-request/page-read';
 import { LEARN_APPROVE_PAGE_BUILT } from '@/lib/learn/built-pages';
 import type { LearnAttemptLesson } from '@/lib/learn/learn.types';
-import { LEARN_PULL_REQUESTS_PATH } from '@/lib/learn/learn-links';
-import { learnFixWalkthroughPath } from '@/lib/learn/paths';
+import { LEARN_PULL_REQUESTS_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import { pullRequestApprovePath } from '@/lib/workspace/paths';
 
 /** The person's own page: named plainly, never indexed (the layout's). */

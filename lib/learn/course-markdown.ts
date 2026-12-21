@@ -22,9 +22,9 @@ import {
   projectOpenIssuesWordsOf,
 } from './project-course';
 import { courseHrefOf, courseMarkdownHrefOf, courseProjectOf, learnProjectIssuesPath } from './project-paths';
+import { isOneOfTopicLanguages, languageNameOf } from '@/lib/course-kit/learn-question';
 import { absoluteUrl } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
-import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
 
 /*
  * The Markdown copies of a course and of all courses, for agents: what the pages show everyone, in their order, each

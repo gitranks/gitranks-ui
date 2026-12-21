@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
-import { answerAfter } from '@/lib/workspace/__fixtures__/learn-question';
-import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
-import type { PlayerRun } from '@/lib/workspace/player';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
+import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
+import { canSendOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
+import type { PlayerRun } from '@/lib/course-kit/player';
 
 export const noop = () => {};
 

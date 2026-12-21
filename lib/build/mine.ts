@@ -12,7 +12,7 @@ import {
   isBuildTestKind,
 } from './types';
 import { dayKeyIn, MONTH_WORDS } from './zone';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /*
  * My builds, as its page draws it: three lists, each shown only when it has something. The tests that wait first,

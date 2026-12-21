@@ -1,18 +1,15 @@
 import type { Route } from 'next';
 
+import { LEARN_HOME_PATH, learnLessonPath, repoSegments } from './learn-links';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
 /**
- * Every address of Learn's pages, built here and nowhere else. Today's pages keep theirs in `learn-path.ts` until they
- * are replaced.
+ * Every address of Learn's pages, built here and nowhere else, but for those the workspace links to (`learn-links.ts`).
+ * Today's pages keep theirs in `learn-path.ts` until they are replaced.
  */
 
-/** Learn home for a learner; the landing for everyone else. */
-export const LEARN_HOME_PATH = '/learn' as Route;
 /** All courses. */
 export const LEARN_COURSES_PATH = '/learn/courses' as Route;
-/** The issues a learner can take. */
-export const LEARN_ISSUES_PATH = '/learn/issues' as Route;
 /** The signed-in person's own progress. */
 export const LEARN_PROGRESS_PATH = '/learn/progress' as Route;
 /** Set up Learn. */
@@ -30,9 +27,6 @@ export const checkPath = (course: string) => `/learn/check/${encodeURIComponent(
 /** The review of one course, opened from its page; of every course without one. */
 export const learnReviewPath = (course: string | null) =>
   (course ? `${LEARN_REVIEW_PATH}?course=${encodeURIComponent(course)}` : LEARN_REVIEW_PATH) as Route;
-/** A lesson's page. */
-export const learnLessonPath = (slug: string) => `/learn/lessons/${encodeURIComponent(slug)}` as Route;
-
 /** A lesson's view of Issues, at its own address. */
 export const learnLessonRealWorldPath = (slug: string) => `${learnLessonPath(slug)}/real-world` as Route;
 /** A course's view of Issues, at its own address. */
@@ -91,23 +85,6 @@ export const LEARN_COURSES_CARD_PATH = `${LEARN_COURSES_PATH}/card.png`;
  */
 export const learnCourseMarkdownRoute = (slug: string) => `/api/learn/courses/${encodeURIComponent(slug)}/course.md`;
 export const LEARN_COURSES_MARKDOWN_ROUTE = '/api/learn/courses/all.md';
-
-/** A repository's `owner/name` as two address segments, each encoded. */
-export const repoSegments = ({ owner, name }: { owner: string; name: string }) =>
-  `${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
-
-/** A fix made with Learn, its "Learn from it" view: `/learn/fixes/<owner>/<repo>/<number>`. */
-export function learnFixPath({ nameWithOwner, number }: PrRef): Route {
-  const [owner = '', name = ''] = nameWithOwner.split('/');
-  return `/learn/fixes/${repoSegments({ owner, name })}/${number}` as Route;
-}
-
-/** A fix's walkthrough, public once its pull request is open: `/learn/fixes/<owner>/<repo>/<number>/walkthrough`. */
-export const learnFixWalkthroughPath = (pr: PrRef) => `${learnFixPath(pr)}/walkthrough` as Route;
-
-/** A person's answers to a fix's walkthrough: `…/walkthrough/by/<login>`. */
-export const learnFixAnswersPath = (pr: PrRef, login: string) =>
-  `${learnFixWalkthroughPath(pr)}/by/${encodeURIComponent(login)}` as Route;
 
 /**
  * The fixer's answers by the attempt that made the fix, the link a Learn pull request's footer gives (it is written

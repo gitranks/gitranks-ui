@@ -3,8 +3,8 @@
 import { Eye } from 'lucide-react';
 import { useId } from 'react';
 
+import { Counts } from '@/components/shared/diff-lines';
 import { Button } from '@/components/ui/button';
-import { Counts } from '@/components/workspace/diff-viewer';
 import {
   FLAGGED_KIND_LABELS,
   type FlaggedFiles,

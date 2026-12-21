@@ -3,8 +3,8 @@ import type { BuildProjectMine, BuildTestItem, BuildTestResult } from '../types'
 import { buildBuilt, buildGoldEarned, buildGoldOpen, buildInProgress, buildTestLeft } from './builds';
 import { mcpServerStep } from './project';
 import { testQuestionsKeyed, testQuestionsKeyless, testRun } from './test';
-import { plainCodeOf } from '@/lib/workspace/code-tokens';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import { plainCodeOf } from '@/lib/course-kit/code-tokens';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * The states of the two tests' pages as the approved designs draw them, beside the frame's fixtures: a question with

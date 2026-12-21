@@ -1,7 +1,7 @@
 import { prTimelineMarkdownOf } from '@/lib/contribute/pr-timeline-seo';
 import { fixMarkdownOf, isLearnCanonical } from '@/lib/learn/fix-page';
 import { loadFixPage } from '@/lib/learn/fix-page.data';
-import { learnFixPath } from '@/lib/learn/paths';
+import { learnFixPath } from '@/lib/learn/learn-links';
 import { absoluteUrl } from '@/lib/seo/site';
 import { parsePrLink } from '@/lib/workspace/pr-feedback';
 import { publicPrTimeline } from '@/lib/workspace/pr-timeline.data';

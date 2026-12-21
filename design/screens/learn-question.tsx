@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { AnswerPart, type AnswerPartPlace } from '@/components/workspace/question/answer-part';
+import { AnswerPart } from '@/components/workspace/question/answer-part';
 import { QuestionPart } from '@/components/workspace/question/question-part';
 import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import {
@@ -14,6 +14,7 @@ import {
   pickLineQuestion,
   pickOneQuestion,
 } from '@/lib/workspace/__fixtures__/learn-question';
+import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
 import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
 import { codeOf, type LearnQuestion, verdictOf } from '@/lib/workspace/learn-question';
 

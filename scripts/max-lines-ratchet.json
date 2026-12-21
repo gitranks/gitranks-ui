@@ -20,7 +20,6 @@
   "components/workspace/agent/agent-connect.tsx": 1203,
   "components/workspace/pr-parts/rounds-list.tsx": 615,
   "components/workspace/pull-request/page-view.tsx": 580,
-  "components/workspace/question/answer-part.tsx": 651,
   "components/workspace/settings/settings-form.tsx": 624,
   "design/screens/contribute.tsx": 944,
   "design/screens/learn-player.tsx": 606,

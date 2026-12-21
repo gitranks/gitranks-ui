@@ -1,0 +1,4476 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the cards of an open pull request > drops a proof’s card only for its own action 1`] = `
+{
+  "discard_run": [
+    "working",
+    "posted",
+  ],
+  "edit_description": [
+    "working",
+    "posted",
+  ],
+  "fix_changelog": [
+    "working",
+    "posted",
+  ],
+  "fix_link": [
+    "working",
+    "posted",
+  ],
+  "post_proof": [
+    "working",
+    "review",
+    "posted",
+  ],
+  "post_reply": [
+    "working",
+    "posted",
+  ],
+  "proof_fix": [
+    "working",
+    "fixBroken",
+    "posted",
+  ],
+  "proof_reply": [
+    "working",
+    "cannot",
+    "posted",
+  ],
+  "push": [
+    "working",
+    "posted",
+  ],
+  "resolve_threads": [
+    "working",
+    "posted",
+  ],
+  "retitle": [
+    "working",
+    "posted",
+  ],
+  "retry": [
+    "working",
+    "posted",
+  ],
+  "retry_proof": [
+    "working",
+    "failed",
+    "posted",
+  ],
+  "sign_off": [
+    "working",
+    "posted",
+  ],
+  "start_run": [
+    "working",
+    "posted",
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > gives every reason its place when all wait at once 1`] = `
+{
+  "cards": [
+    [
+      0,
+      "next-run",
+      "changes",
+      "comment",
+      "check",
+      "other",
+    ],
+    [
+      3,
+      "conversation",
+      "conversation",
+    ],
+    [
+      4,
+      "check-yours",
+      "check-yours",
+    ],
+    [
+      5,
+      "agreement",
+      "cla",
+    ],
+    [
+      6,
+      "rules",
+      "title",
+      "description",
+      "changelog",
+    ],
+    [
+      9,
+      "found",
+      "bot",
+      "run-found",
+    ],
+    [
+      12,
+      "dco",
+      "dco",
+    ],
+    [
+      13,
+      "repo-out",
+      "repo-out",
+    ],
+    [
+      14,
+      "silent",
+      "silent",
+    ],
+  ],
+  "replySlot": 2.5,
+}
+`;
+
+exports[`the cards of an open pull request > gives review comments alone, and a recommended run alone, a card only while a run may start 1`] = `
+{
+  "github": [
+    [],
+    [],
+  ],
+  "recommended": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Recommended",
+      "kinds": [
+        "run-recommended",
+      ],
+      "session": "next",
+      "slot": -0.9,
+      "title": "Start run 2",
+      "tone": "violet",
+    },
+  ],
+  "recommendedBeforeYours": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Recommended",
+      "kinds": [
+        "run-recommended",
+      ],
+      "session": "next",
+      "slot": -0.9,
+      "title": "Start run 2",
+      "tone": "violet",
+    },
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+  "threads": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Review comments",
+      "kinds": [
+        "threads",
+      ],
+      "session": "next",
+      "slot": -0.75,
+      "title": "Address 1 comment from ana",
+      "tone": "violet",
+    },
+  ],
+  "threadsAfterCheck": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Check failing",
+      "kinds": [
+        "check",
+        "threads",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Start run 2 on the failing check",
+      "tone": "violet",
+    },
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 1,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+  "threadsBeforeYours": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Review comments",
+      "kinds": [
+        "threads",
+      ],
+      "session": "next",
+      "slot": -0.75,
+      "title": "Address 1 comment from ana",
+      "tone": "violet",
+    },
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: cannot 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": {
+                "agent": {
+                  "model": null,
+                  "name": "CLAUDE_CODE",
+                },
+                "checkError": null,
+                "endedReason": null,
+                "id": "PF_1",
+                "leaseUntil": "2026-10-28T13:54:00.000Z",
+                "post": null,
+                "result": {
+                  "files": [],
+                  "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                  "note": null,
+                  "outcome": "CANNOT_PROVE",
+                  "redactions": [],
+                  "reply": "Thanks for the review. I tried to capture the live proof on the PR head (89cc1af0) and couldn't reach the contended write: with a real exclusive lock held from a second process, sessions.abort answers {"ok":true,"status":"no-active-run"} before it reaches the persistence write. So on current main the injected-error regression is the only proof that reaches this path. Could a maintainer decide whether that is enough here?",
+                  "section": null,
+                  "summary": "A real lock never reaches the code this PR changes on current main: Stop answers no-active-run first. The proof clawsweeper asks for can't be made, by anyone.",
+                },
+                "round": 1,
+                "sendBack": null,
+                "startedAt": "2026-10-28T11:54:00.000Z",
+                "state": "REVIEW",
+                "stateAt": "2026-10-28T11:40:00.000Z",
+              },
+            },
+            "round": 2,
+            "stage": "cannot",
+            "waits": true,
+          },
+          "kindLine": "Check the proof",
+          "kinds": [
+            "proof-review",
+          ],
+          "session": "proof",
+          "title": "Your agent couldn't capture the proof",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Your agent couldn't capture the proof",
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Your agent couldn't capture the proof",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": {
+          "agent": {
+            "model": null,
+            "name": "CLAUDE_CODE",
+          },
+          "checkError": null,
+          "endedReason": null,
+          "id": "PF_1",
+          "leaseUntil": "2026-10-28T13:54:00.000Z",
+          "post": null,
+          "result": {
+            "files": [],
+            "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+            "note": null,
+            "outcome": "CANNOT_PROVE",
+            "redactions": [],
+            "reply": "Thanks for the review. I tried to capture the live proof on the PR head (89cc1af0) and couldn't reach the contended write: with a real exclusive lock held from a second process, sessions.abort answers {"ok":true,"status":"no-active-run"} before it reaches the persistence write. So on current main the injected-error regression is the only proof that reaches this path. Could a maintainer decide whether that is enough here?",
+            "section": null,
+            "summary": "A real lock never reaches the code this PR changes on current main: Stop answers no-active-run first. The proof clawsweeper asks for can't be made, by anyone.",
+          },
+          "round": 1,
+          "sendBack": null,
+          "startedAt": "2026-10-28T11:54:00.000Z",
+          "state": "REVIEW",
+          "stateAt": "2026-10-28T11:40:00.000Z",
+        },
+      },
+      "round": 2,
+      "stage": "cannot",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: connected 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": null,
+            },
+            "round": 2,
+            "stage": "not-connected",
+            "waits": true,
+          },
+          "kindLine": "Proof needed",
+          "kinds": [
+            "proof",
+          ],
+          "session": "proof",
+          "title": "Prove the fix on your machine",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": null,
+      },
+      "round": 2,
+      "stage": "not-connected",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: failed 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": {
+                "agent": {
+                  "model": null,
+                  "name": "CLAUDE_CODE",
+                },
+                "checkError": null,
+                "endedReason": null,
+                "id": "PF_1",
+                "leaseUntil": "2026-10-28T13:54:00.000Z",
+                "post": {
+                  "bodyAt": null,
+                  "commentUrl": null,
+                  "commitSha": "3f2a9c1e",
+                  "error": "The description is longer than GitHub takes (body_too_long).",
+                  "step": "BODY",
+                },
+                "result": {
+                  "files": [
+                    {
+                      "bytes": 421888,
+                      "caption": "Terminal: the lock held, Stop sent",
+                      "height": 900,
+                      "name": "lock-held.png",
+                      "slot": 1,
+                      "width": 1600,
+                    },
+                    {
+                      "bytes": 704512,
+                      "caption": "Control UI: the busy-state Stop notice",
+                      "height": 900,
+                      "name": "stop-notice.png",
+                      "slot": 2,
+                      "width": 1440,
+                    },
+                  ],
+                  "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                  "note": null,
+                  "outcome": "PROVED",
+                  "redactions": [
+                    "2 IP addresses",
+                    "1 API key",
+                  ],
+                  "reply": null,
+                  "section": {
+                    "heading": "## Evidence",
+                    "markdown": "Live proof on the PR head \`89cc1af0\`, captured by the contributor's own coding agent on their machine (macOS 15, Node 24.22):
+
+- Started an isolated Gateway on a free port with a real model and an embedded run; restarted it so the run was recovered.
+- From a second process, held \`BEGIN EXCLUSIVE\` on the session database for 12 s.
+- Sent Stop through \`sessions.abort\`: the reply was \`UNAVAILABLE\`, \`errorKind: state_contention\`; Stop applied once, no replay.
+- Same steps on \`main\`: the raw \`database is locked\` error escaped.
+
+<details><summary>Gateway log, redacted · 42 lines</summary>
+
+\`\`\`
+[gateway] listening on 127.0.0.1:[port]
+[run] recovered embedded run contention-embedded-run
+[rpc] sessions.abort → UNAVAILABLE {"errorKind":"state_contention"}
+\`\`\`
+
+</details>
+
+![Terminal: the lock held, Stop sent](proof:1)
+![Control UI: the busy-state Stop notice](proof:2)",
+                  },
+                  "summary": "Reproduced the lock on a live Gateway and stopped the recovered run; the typed reply came back, Stop applied once.",
+                },
+                "round": 1,
+                "sendBack": null,
+                "startedAt": "2026-10-28T11:54:00.000Z",
+                "state": "FAILED",
+                "stateAt": "2026-10-28T11:50:00.000Z",
+              },
+            },
+            "round": 2,
+            "stage": "failed",
+            "waits": true,
+          },
+          "kindLine": "Posting failed",
+          "kinds": [
+            "proof-failed",
+          ],
+          "session": "proof",
+          "title": "Posting the proof failed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Posting failed",
+      "kinds": [
+        "proof-failed",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Posting the proof failed",
+      "tone": "red",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Posting failed",
+      "kinds": [
+        "proof-failed",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Posting the proof failed",
+      "tone": "red",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": {
+          "agent": {
+            "model": null,
+            "name": "CLAUDE_CODE",
+          },
+          "checkError": null,
+          "endedReason": null,
+          "id": "PF_1",
+          "leaseUntil": "2026-10-28T13:54:00.000Z",
+          "post": {
+            "bodyAt": null,
+            "commentUrl": null,
+            "commitSha": "3f2a9c1e",
+            "error": "The description is longer than GitHub takes (body_too_long).",
+            "step": "BODY",
+          },
+          "result": {
+            "files": [
+              {
+                "bytes": 421888,
+                "caption": "Terminal: the lock held, Stop sent",
+                "height": 900,
+                "name": "lock-held.png",
+                "slot": 1,
+                "width": 1600,
+              },
+              {
+                "bytes": 704512,
+                "caption": "Control UI: the busy-state Stop notice",
+                "height": 900,
+                "name": "stop-notice.png",
+                "slot": 2,
+                "width": 1440,
+              },
+            ],
+            "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+            "note": null,
+            "outcome": "PROVED",
+            "redactions": [
+              "2 IP addresses",
+              "1 API key",
+            ],
+            "reply": null,
+            "section": {
+              "heading": "## Evidence",
+              "markdown": "Live proof on the PR head \`89cc1af0\`, captured by the contributor's own coding agent on their machine (macOS 15, Node 24.22):
+
+- Started an isolated Gateway on a free port with a real model and an embedded run; restarted it so the run was recovered.
+- From a second process, held \`BEGIN EXCLUSIVE\` on the session database for 12 s.
+- Sent Stop through \`sessions.abort\`: the reply was \`UNAVAILABLE\`, \`errorKind: state_contention\`; Stop applied once, no replay.
+- Same steps on \`main\`: the raw \`database is locked\` error escaped.
+
+<details><summary>Gateway log, redacted · 42 lines</summary>
+
+\`\`\`
+[gateway] listening on 127.0.0.1:[port]
+[run] recovered embedded run contention-embedded-run
+[rpc] sessions.abort → UNAVAILABLE {"errorKind":"state_contention"}
+\`\`\`
+
+</details>
+
+![Terminal: the lock held, Stop sent](proof:1)
+![Control UI: the busy-state Stop notice](proof:2)",
+            },
+            "summary": "Reproduced the lock on a live Gateway and stopped the recovered run; the typed reply came back, Stop applied once.",
+          },
+          "round": 1,
+          "sendBack": null,
+          "startedAt": "2026-10-28T11:54:00.000Z",
+          "state": "FAILED",
+          "stateAt": "2026-10-28T11:50:00.000Z",
+        },
+      },
+      "round": 2,
+      "stage": "failed",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: fixBroken 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": {
+                "agent": {
+                  "model": null,
+                  "name": "CLAUDE_CODE",
+                },
+                "checkError": null,
+                "endedReason": null,
+                "id": "PF_1",
+                "leaseUntil": "2026-10-28T13:54:00.000Z",
+                "post": null,
+                "result": {
+                  "files": [],
+                  "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                  "note": "On 89cc1af0, with BEGIN EXCLUSIVE held from a second process, sessions.abort returns UNAVAILABLE but the recovered run replays the typed message once the lock is released. Make the abort path drop the queued message when it answers state_contention.",
+                  "outcome": "FIX_BROKEN",
+                  "redactions": [],
+                  "reply": null,
+                  "section": null,
+                  "summary": "With the lock held, Stop still replays the typed message on the PR head.",
+                },
+                "round": 1,
+                "sendBack": null,
+                "startedAt": "2026-10-28T11:54:00.000Z",
+                "state": "REVIEW",
+                "stateAt": "2026-10-28T11:40:00.000Z",
+              },
+            },
+            "round": 2,
+            "stage": "fix-broken",
+            "waits": true,
+          },
+          "kindLine": "Check the proof",
+          "kinds": [
+            "proof-review",
+          ],
+          "session": "proof",
+          "title": "Your agent found the fix doesn't work",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Your agent found the fix doesn't work",
+      "tone": "red",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Your agent found the fix doesn't work",
+      "tone": "red",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": {
+          "agent": {
+            "model": null,
+            "name": "CLAUDE_CODE",
+          },
+          "checkError": null,
+          "endedReason": null,
+          "id": "PF_1",
+          "leaseUntil": "2026-10-28T13:54:00.000Z",
+          "post": null,
+          "result": {
+            "files": [],
+            "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+            "note": "On 89cc1af0, with BEGIN EXCLUSIVE held from a second process, sessions.abort returns UNAVAILABLE but the recovered run replays the typed message once the lock is released. Make the abort path drop the queued message when it answers state_contention.",
+            "outcome": "FIX_BROKEN",
+            "redactions": [],
+            "reply": null,
+            "section": null,
+            "summary": "With the lock held, Stop still replays the typed message on the PR head.",
+          },
+          "round": 1,
+          "sendBack": null,
+          "startedAt": "2026-10-28T11:54:00.000Z",
+          "state": "REVIEW",
+          "stateAt": "2026-10-28T11:40:00.000Z",
+        },
+      },
+      "round": 2,
+      "stage": "fix-broken",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: notConnected 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": null,
+            },
+            "round": 2,
+            "stage": "not-connected",
+            "waits": true,
+          },
+          "kindLine": "Proof needed",
+          "kinds": [
+            "proof",
+          ],
+          "session": "proof",
+          "title": "Prove the fix on your machine",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Proof needed",
+      "kinds": [
+        "proof",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Prove the fix on your machine",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": null,
+      },
+      "round": 2,
+      "stage": "not-connected",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: posted 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [],
+    "replySlot": -0.5,
+  },
+  "handled": [],
+  "later": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: review 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "post_proof",
+            "retry_proof",
+            "proof_reply",
+            "proof_fix",
+          ],
+          "card": "proof",
+          "chip": "Proof",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "proof",
+            "kind": "proof",
+            "kinds": [
+              "BOT_BLOCKED",
+            ],
+            "mayStart": true,
+            "proof": {
+              "ask": {
+                "at": "2026-10-28T04:00:00.000Z",
+                "bot": "clawsweeper",
+                "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+                "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                "reReview": "@clawsweeper re-review",
+                "title": "Add real behavior proof",
+              },
+              "session": {
+                "agent": {
+                  "model": null,
+                  "name": "CLAUDE_CODE",
+                },
+                "checkError": null,
+                "endedReason": null,
+                "id": "PF_1",
+                "leaseUntil": "2026-10-28T13:54:00.000Z",
+                "post": null,
+                "result": {
+                  "files": [
+                    {
+                      "bytes": 421888,
+                      "caption": "Terminal: the lock held, Stop sent",
+                      "height": 900,
+                      "name": "lock-held.png",
+                      "slot": 1,
+                      "width": 1600,
+                    },
+                    {
+                      "bytes": 704512,
+                      "caption": "Control UI: the busy-state Stop notice",
+                      "height": 900,
+                      "name": "stop-notice.png",
+                      "slot": 2,
+                      "width": 1440,
+                    },
+                  ],
+                  "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+                  "note": null,
+                  "outcome": "PROVED",
+                  "redactions": [
+                    "2 IP addresses",
+                    "1 API key",
+                  ],
+                  "reply": null,
+                  "section": {
+                    "heading": "## Evidence",
+                    "markdown": "Live proof on the PR head \`89cc1af0\`, captured by the contributor's own coding agent on their machine (macOS 15, Node 24.22):
+
+- Started an isolated Gateway on a free port with a real model and an embedded run; restarted it so the run was recovered.
+- From a second process, held \`BEGIN EXCLUSIVE\` on the session database for 12 s.
+- Sent Stop through \`sessions.abort\`: the reply was \`UNAVAILABLE\`, \`errorKind: state_contention\`; Stop applied once, no replay.
+- Same steps on \`main\`: the raw \`database is locked\` error escaped.
+
+<details><summary>Gateway log, redacted · 42 lines</summary>
+
+\`\`\`
+[gateway] listening on 127.0.0.1:[port]
+[run] recovered embedded run contention-embedded-run
+[rpc] sessions.abort → UNAVAILABLE {"errorKind":"state_contention"}
+\`\`\`
+
+</details>
+
+![Terminal: the lock held, Stop sent](proof:1)
+![Control UI: the busy-state Stop notice](proof:2)",
+                  },
+                  "summary": "Reproduced the lock on a live Gateway and stopped the recovered run; the typed reply came back, Stop applied once.",
+                },
+                "round": 1,
+                "sendBack": null,
+                "startedAt": "2026-10-28T11:54:00.000Z",
+                "state": "REVIEW",
+                "stateAt": "2026-10-28T11:46:00.000Z",
+              },
+            },
+            "round": 2,
+            "stage": "review",
+            "waits": true,
+          },
+          "kindLine": "Check the proof",
+          "kinds": [
+            "proof-review",
+          ],
+          "session": "proof",
+          "title": "Check the proof, then post it",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "handled": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Check the proof, then post it",
+      "tone": "amber",
+    },
+  ],
+  "later": [
+    {
+      "actions": [
+        "post_proof",
+        "retry_proof",
+        "proof_reply",
+        "proof_fix",
+      ],
+      "card": "proof",
+      "chip": "Proof",
+      "kindLine": "Check the proof",
+      "kinds": [
+        "proof-review",
+      ],
+      "session": "proof",
+      "slot": 0,
+      "title": "Check the proof, then post it",
+      "tone": "amber",
+    },
+  ],
+  "ownAgent": [
+    {
+      "bot": {
+        "at": "2026-10-28T04:00:00.000Z",
+        "by": "clawsweeper",
+        "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+      },
+      "card": "proof",
+      "kind": "proof",
+      "kinds": [
+        "BOT_BLOCKED",
+      ],
+      "mayStart": false,
+      "proof": {
+        "ask": {
+          "at": "2026-10-28T04:00:00.000Z",
+          "bot": "clawsweeper",
+          "detail": "redacted terminal output, logs, or a recording of a live Gateway hitting real SQLite contention while stopping a recovered embedded run, with IPs, API keys, phone numbers and non-public endpoints removed.",
+          "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+          "reReview": "@clawsweeper re-review",
+          "title": "Add real behavior proof",
+        },
+        "session": {
+          "agent": {
+            "model": null,
+            "name": "CLAUDE_CODE",
+          },
+          "checkError": null,
+          "endedReason": null,
+          "id": "PF_1",
+          "leaseUntil": "2026-10-28T13:54:00.000Z",
+          "post": null,
+          "result": {
+            "files": [
+              {
+                "bytes": 421888,
+                "caption": "Terminal: the lock held, Stop sent",
+                "height": 900,
+                "name": "lock-held.png",
+                "slot": 1,
+                "width": 1600,
+              },
+              {
+                "bytes": 704512,
+                "caption": "Control UI: the busy-state Stop notice",
+                "height": 900,
+                "name": "stop-notice.png",
+                "slot": 2,
+                "width": 1440,
+              },
+            ],
+            "headSha": "89cc1af0d2b5e7a14f3c9e8b1d6a2c4f5e7b9d01",
+            "note": null,
+            "outcome": "PROVED",
+            "redactions": [
+              "2 IP addresses",
+              "1 API key",
+            ],
+            "reply": null,
+            "section": {
+              "heading": "## Evidence",
+              "markdown": "Live proof on the PR head \`89cc1af0\`, captured by the contributor's own coding agent on their machine (macOS 15, Node 24.22):
+
+- Started an isolated Gateway on a free port with a real model and an embedded run; restarted it so the run was recovered.
+- From a second process, held \`BEGIN EXCLUSIVE\` on the session database for 12 s.
+- Sent Stop through \`sessions.abort\`: the reply was \`UNAVAILABLE\`, \`errorKind: state_contention\`; Stop applied once, no replay.
+- Same steps on \`main\`: the raw \`database is locked\` error escaped.
+
+<details><summary>Gateway log, redacted · 42 lines</summary>
+
+\`\`\`
+[gateway] listening on 127.0.0.1:[port]
+[run] recovered embedded run contention-embedded-run
+[rpc] sessions.abort → UNAVAILABLE {"errorKind":"state_contention"}
+\`\`\`
+
+</details>
+
+![Terminal: the lock held, Stop sent](proof:1)
+![Control UI: the busy-state Stop notice](proof:2)",
+            },
+            "summary": "Reproduced the lock on a live Gateway and stopped the recovered run; the typed reply came back, Stop applied once.",
+          },
+          "round": 1,
+          "sendBack": null,
+          "startedAt": "2026-10-28T11:54:00.000Z",
+          "state": "REVIEW",
+          "stateAt": "2026-10-28T11:46:00.000Z",
+        },
+      },
+      "round": 2,
+      "stage": "review",
+      "waits": true,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > holds the proof: working 1`] = `
+{
+  "blocked": [],
+  "byHand": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "full": {
+    "cards": [],
+    "replySlot": -0.5,
+  },
+  "handled": [],
+  "later": [],
+  "ownAgent": [],
+}
+`;
+
+exports[`the cards of an open pull request > lays out a comment in the conversation in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "conversation",
+      "chip": "Next step",
+      "kindLine": "Conversation comment",
+      "kinds": [
+        "conversation",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Read the new comment on the pull request",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "conversation",
+      "chip": "Next step",
+      "kindLine": "Conversation comment",
+      "kinds": [
+        "conversation",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Read the new comment on the pull request",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "conversation",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T09:30:00.000Z",
+            "card": "conversation",
+          },
+          "kindLine": "Conversation comment",
+          "kinds": [
+            "conversation",
+          ],
+          "session": "next",
+          "title": "Read the new comment on the pull request",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "conversation",
+      "chip": "Next step",
+      "kindLine": "Conversation comment",
+      "kinds": [
+        "conversation",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Read the new comment on the pull request",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out checks only the user can clear in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "check-yours",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T10:20:00.000Z",
+            "card": "check-yours",
+            "detail": "deploy-preview: a maintainer must approve the preview for a fork, ask in the pull request; e2e (merge): bring the base branch into yours, it fails only on the merge",
+            "round": 2,
+          },
+          "kindLine": "Check only you can clear",
+          "kinds": [
+            "check-yours",
+          ],
+          "session": "next",
+          "title": "Clear the failing checks yourself",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "check-yours",
+      "chip": "Next step",
+      "kindLine": "Check only you can clear",
+      "kinds": [
+        "check-yours",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Clear the failing checks yourself",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out review comments and changes in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [
+        "start_run",
+      ],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Changes requested",
+      "kinds": [
+        "changes",
+        "check",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Address 2 comments from ana-kelp",
+      "tone": "violet",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Changes requested",
+      "kinds": [
+        "changes",
+        "check",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Make the requested changes on GitHub",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "next-run",
+          "chip": "Next step",
+          "data": {
+            "card": "next-run",
+            "kinds": [
+              "CHANGES_REQUESTED",
+              "CHECK_FAILED",
+            ],
+            "noRun": null,
+            "note": "Fix the failing checks (lint, test (ubuntu)) and address the 2 review comments from @ana-kelp.",
+            "round": 2,
+            "signals": [
+              {
+                "at": "2026-10-28T08:00:00.000Z",
+                "detail": null,
+                "kind": "CHANGES_REQUESTED",
+              },
+              {
+                "at": "2026-10-28T09:00:00.000Z",
+                "detail": "lint, test (ubuntu)",
+                "kind": "CHECK_FAILED",
+              },
+            ],
+            "threads": 2,
+          },
+          "kindLine": "Changes requested",
+          "kinds": [
+            "changes",
+            "check",
+          ],
+          "session": "next",
+          "title": "Address 2 comments from ana-kelp",
+          "tone": "violet",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": 1.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "next-run",
+      "chip": "Next step",
+      "kindLine": "Changes requested",
+      "kinds": [
+        "changes",
+        "check",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Ask your agent to make the change",
+      "tone": "violet",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out silence in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "silent",
+      "chip": "Next step",
+      "kindLine": "No answer in 30 days",
+      "kinds": [
+        "silent",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "No answer in 30 days",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "silent",
+      "chip": "Next step",
+      "kindLine": "No answer in 30 days",
+      "kinds": [
+        "silent",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "No answer in 30 days",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "silent",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T06:00:00.000Z",
+            "card": "silent",
+            "closesOn": "2026-11-12",
+          },
+          "kindLine": "No answer in 30 days",
+          "kinds": [
+            "silent",
+          ],
+          "session": "next",
+          "title": "No answer in 30 days",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "silent",
+      "chip": "Next step",
+      "kindLine": "No answer in 30 days",
+      "kinds": [
+        "silent",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "No answer in 30 days",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out the agreement in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "Agreement to sign",
+      "kinds": [
+        "agreement",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the DCO with a comment",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "Agreement to sign",
+      "kinds": [
+        "agreement",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the DCO with a comment",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "agreement",
+          "chip": "Next step",
+          "data": {
+            "agreement": "DCO",
+            "card": "agreement",
+            "check": "DCO",
+            "kind": "agreement",
+            "kinds": [
+              "CLA",
+            ],
+            "signComment": "I have read the DCO Document and I hereby sign the DCO",
+            "signUrl": "https://github.com/lantern-ui/lantern/blob/main/.github/DCO.md",
+          },
+          "kindLine": "Agreement to sign",
+          "kinds": [
+            "agreement",
+          ],
+          "session": "next",
+          "title": "Sign the DCO with a comment",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "Agreement to sign",
+      "kinds": [
+        "agreement",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the DCO with a comment",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out the repo out in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "repo-out",
+      "chip": "Next step",
+      "kindLine": "Repo out of Contribute",
+      "kinds": [
+        "repo-out",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "The repo left Contribute",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "repo-out",
+      "chip": "Next step",
+      "kindLine": "Repo out of Contribute",
+      "kinds": [
+        "repo-out",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "The repo left Contribute",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "repo-out",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T07:00:00.000Z",
+            "card": "repo-out",
+            "reason": "hostile_close",
+          },
+          "kindLine": "Repo out of Contribute",
+          "kinds": [
+            "repo-out",
+          ],
+          "session": "next",
+          "title": "The repo left Contribute",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "repo-out",
+      "chip": "Next step",
+      "kindLine": "Repo out of Contribute",
+      "kinds": [
+        "repo-out",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "The repo left Contribute",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out the sign-off in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [
+        "sign_off",
+      ],
+      "card": "dco",
+      "chip": "Next step",
+      "kindLine": "Sign-off missing",
+      "kinds": [
+        "dco",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign off the commits",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [
+        "sign_off",
+      ],
+      "card": "dco",
+      "chip": "Next step",
+      "kindLine": "Sign-off missing",
+      "kinds": [
+        "dco",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign off the commits",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "sign_off",
+          ],
+          "card": "dco",
+          "chip": "Next step",
+          "data": {
+            "card": "dco",
+            "fix": null,
+            "variant": "ours",
+          },
+          "kindLine": "Sign-off missing",
+          "kinds": [
+            "dco",
+          ],
+          "session": "next",
+          "title": "Sign off the commits",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [
+        "sign_off",
+      ],
+      "card": "dco",
+      "chip": "Next step",
+      "kindLine": "Sign-off missing",
+      "kinds": [
+        "dco",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign off the commits",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lays out what a bot and a run left in full 1`] = `
+{
+  "blocked": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+        "run-found",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "github": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+        "run-found",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+  "ours": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": {
+              "at": "2026-10-28T04:00:00.000Z",
+              "by": "clawsweeper",
+              "verdict": "Blocked before merge — 1 item remains: Add real behavior proof",
+            },
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "BOT_BLOCKED",
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:52:00.000Z",
+              "costUsd": 0.31,
+              "detail": "Add real behavior proof to the PR description: redacted terminal output, logs or a recording of a stopped run",
+              "outcome": "no_go",
+              "round": 1,
+            },
+          },
+          "kindLine": "Bot blocks merge",
+          "kinds": [
+            "bot",
+            "run-found",
+          ],
+          "session": "next",
+          "title": "Do what clawsweeper asks",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": [
+    {
+      "actions": [],
+      "card": "found",
+      "chip": "Next step",
+      "kindLine": "Bot blocks merge",
+      "kinds": [
+        "bot",
+        "run-found",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Do what clawsweeper asks",
+      "tone": "amber",
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > lists the rules on one card, a fix that failed first 1`] = `
+{
+  "BODY failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "BODY",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": true,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+            "fix-failed",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "BODY failed, the title broken": [
+    {
+      "actions": [
+        "retitle",
+        "edit_description",
+        "fix_changelog",
+        "fix_link",
+      ],
+      "card": "rules",
+      "chip": "Next step",
+      "kindLine": "Title rule",
+      "kinds": [
+        "title",
+        "fix-failed",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Retitle the pull request",
+      "tone": "red",
+    },
+  ],
+  "CHANGELOG": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+            ],
+          },
+          "kindLine": "Changelog rule",
+          "kinds": [
+            "changelog",
+          ],
+          "session": "next",
+          "title": "Fix the changelog line",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "CHANGELOG failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "CHANGELOG",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": true,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+            "fix-failed",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "CLA": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "CLA to sign",
+          "kinds": [
+            "cla",
+          ],
+          "session": "next",
+          "title": "Sign the CLA",
+          "tone": "amber",
+        },
+        "slot": -0.19999999999999998,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "LINK failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "LINK",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": true,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+            "fix-failed",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "SIGN_OFF failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "TEMPLATE": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+            ],
+          },
+          "kindLine": "Description rule",
+          "kinds": [
+            "description",
+          ],
+          "session": "next",
+          "title": "Fix the description",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "TITLE": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+          ],
+          "session": "next",
+          "title": "Retitle the pull request",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "TITLE failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "TITLE",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "items": [
+              {
+                "failed": true,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "A fix failed",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+            "fix-failed",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "all": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TITLE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "title",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "TEMPLATE",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "description",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CHANGELOG",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "changelog",
+              },
+              {
+                "failed": false,
+                "issue": {
+                  "check": "the-check",
+                  "kind": "CLA",
+                  "message": "Use the repo’s form",
+                  "suggestion": null,
+                },
+                "kind": "cla",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+            "description",
+            "changelog",
+          ],
+          "session": "next",
+          "title": "The pull request breaks 4 of the repo's rules",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "claAfterTitle": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "CLA to sign",
+      "kinds": [
+        "cla",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the CLA",
+      "tone": "amber",
+    },
+    {
+      "actions": [
+        "retitle",
+        "edit_description",
+        "fix_changelog",
+        "fix_link",
+      ],
+      "card": "rules",
+      "chip": "Next step",
+      "kindLine": "Title rule",
+      "kinds": [
+        "title",
+        "description",
+        "changelog",
+      ],
+      "session": "next",
+      "slot": 1,
+      "title": "The pull request breaks 3 of the repo's rules",
+      "tone": "amber",
+    },
+  ],
+  "claBesideSignal": [
+    {
+      "actions": [],
+      "card": "agreement",
+      "chip": "Next step",
+      "kindLine": "CLA to sign",
+      "kinds": [
+        "cla",
+      ],
+      "session": "next",
+      "slot": 0,
+      "title": "Sign the CLA",
+      "tone": "amber",
+    },
+    {
+      "actions": [],
+      "card": "silent",
+      "chip": "Next step",
+      "kindLine": "No answer in 30 days",
+      "kinds": [
+        "silent",
+      ],
+      "session": "next",
+      "slot": 1,
+      "title": "No answer in 30 days",
+      "tone": "amber",
+    },
+  ],
+  "done": {
+    "card": "rules",
+    "fix": null,
+    "items": [
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TITLE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "title",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TEMPLATE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "description",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CHANGELOG",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "changelog",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CLA",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "cla",
+      },
+    ],
+  },
+  "sending": {
+    "card": "rules",
+    "fix": {
+      "at": "2026-10-28T11:00:00.000Z",
+      "kind": "TITLE",
+      "note": "The branch moved",
+      "state": "SENDING",
+    },
+    "items": [
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TITLE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "title",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TEMPLATE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "description",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CHANGELOG",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "changelog",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CLA",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "cla",
+      },
+    ],
+  },
+  "signalAlone": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "retitle",
+            "edit_description",
+            "fix_changelog",
+            "fix_link",
+          ],
+          "card": "rules",
+          "chip": "Next step",
+          "data": {
+            "card": "rules",
+            "fix": null,
+            "items": [
+              {
+                "failed": false,
+                "issue": null,
+                "kind": "title",
+              },
+            ],
+          },
+          "kindLine": "Title rule",
+          "kinds": [
+            "title",
+          ],
+          "session": "next",
+          "title": "Retitle the pull request",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "signingOff": {
+    "card": "rules",
+    "fix": null,
+    "items": [
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TITLE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "title",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "TEMPLATE",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "description",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CHANGELOG",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "changelog",
+      },
+      {
+        "failed": false,
+        "issue": {
+          "check": "the-check",
+          "kind": "CLA",
+          "message": "Use the repo’s form",
+          "suggestion": null,
+        },
+        "kind": "cla",
+      },
+    ],
+  },
+}
+`;
+
+exports[`the cards of an open pull request > reads out why the repo left 1`] = `
+[
+  {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "repo-out",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T10:00:00.000Z",
+            "card": "repo-out",
+            "reason": "pr_misses",
+          },
+          "kindLine": "Repo out of Contribute",
+          "kinds": [
+            "repo-out",
+          ],
+          "session": "next",
+          "title": "Close or keep the pull request open",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "repo-out",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T10:00:00.000Z",
+            "card": "repo-out",
+            "reason": "closed_no_ai",
+          },
+          "kindLine": "Repo out of Contribute",
+          "kinds": [
+            "repo-out",
+          ],
+          "session": "next",
+          "title": "The repo left Contribute",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "repo-out",
+          "chip": "Next step",
+          "data": {
+            "at": "2026-10-28T10:00:00.000Z",
+            "card": "repo-out",
+            "reason": null,
+          },
+          "kindLine": "Repo out of Contribute",
+          "kinds": [
+            "repo-out",
+          ],
+          "session": "next",
+          "title": "The repo left Contribute",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+]
+`;
+
+exports[`the cards of an open pull request > signs off for the user, or shows how by hand 1`] = `
+{
+  "blocked": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "sign_off",
+          ],
+          "card": "dco",
+          "chip": "Next step",
+          "data": {
+            "card": "dco",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "SIGN_OFF",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "variant": "by-hand",
+          },
+          "kindLine": "Sign-off missing",
+          "kinds": [
+            "dco",
+          ],
+          "session": "next",
+          "title": "Sign off the commits",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "byHand": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "sign_off",
+          ],
+          "card": "dco",
+          "chip": "Next step",
+          "data": {
+            "card": "dco",
+            "fix": null,
+            "variant": "by-hand",
+          },
+          "kindLine": "Sign-off missing",
+          "kinds": [
+            "dco",
+          ],
+          "session": "next",
+          "title": "Sign off your commits",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "failed": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "sign_off",
+          ],
+          "card": "dco",
+          "chip": "Next step",
+          "data": {
+            "card": "dco",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "SIGN_OFF",
+              "note": "The branch moved",
+              "state": "FAILED",
+            },
+            "variant": "failed",
+          },
+          "kindLine": "A fix failed",
+          "kinds": [
+            "dco",
+            "fix-failed",
+          ],
+          "session": "next",
+          "title": "Sign off the commits",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "onItsWay": {
+    "cards": [],
+    "replySlot": -0.5,
+  },
+  "sent": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "sign_off",
+          ],
+          "card": "dco",
+          "chip": "Next step",
+          "data": {
+            "card": "dco",
+            "fix": {
+              "at": "2026-10-28T11:00:00.000Z",
+              "kind": "SIGN_OFF",
+              "note": "The branch moved",
+              "state": "DONE",
+            },
+            "variant": "sent",
+          },
+          "kindLine": "Sign-off missing",
+          "kinds": [
+            "dco",
+          ],
+          "session": "next",
+          "title": "Sign off the commits",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > signs the agreement by a comment, or on its page 1`] = `
+{
+  "page": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "agreement",
+          "chip": "Next step",
+          "data": {
+            "agreement": "DCO",
+            "card": "agreement",
+            "check": "DCO",
+            "kind": "agreement",
+            "kinds": [
+              "CLA",
+            ],
+            "signComment": null,
+            "signUrl": "https://github.com/lantern-ui/lantern/blob/main/.github/DCO.md",
+          },
+          "kindLine": "DCO to sign",
+          "kinds": [
+            "cla",
+          ],
+          "session": "next",
+          "title": "Sign the DCO",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "unread": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "agreement",
+          "chip": "Next step",
+          "data": {
+            "agreement": "CLA",
+            "card": "agreement",
+            "check": null,
+            "kind": "agreement",
+            "kinds": [
+              "CLA",
+            ],
+            "signComment": null,
+            "signUrl": null,
+          },
+          "kindLine": "CLA to sign",
+          "kinds": [
+            "cla",
+          ],
+          "session": "next",
+          "title": "Sign the CLA",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > tells a run that ended: NO_GO 1`] = `
+{
+  "github": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "numbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "stopped": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "unnumbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": null,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What the last run left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > tells a run that ended: PUSH_FAILED 1`] = `
+{
+  "github": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "hand",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "push_failed",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 not pushed",
+          "kinds": [
+            "push-failed",
+          ],
+          "session": "next",
+          "title": "Run 3's commits weren't pushed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "numbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": null,
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "push_failed",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 not pushed",
+          "kinds": [
+            "push-failed",
+          ],
+          "session": "next",
+          "title": "Run 3's commits weren't pushed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "own-agent",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "push_failed",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 not pushed",
+          "kinds": [
+            "push-failed",
+          ],
+          "session": "next",
+          "title": "Run 3's commits weren't pushed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "stopped": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "stopped",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "push_failed",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 not pushed",
+          "kinds": [
+            "push-failed",
+          ],
+          "session": "next",
+          "title": "Run 3's commits weren't pushed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "unnumbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": null,
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "push_failed",
+              "round": null,
+            },
+          },
+          "kindLine": "Push failed",
+          "kinds": [
+            "push-failed",
+          ],
+          "session": "next",
+          "title": "The last run's commits weren't pushed",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > tells a run that ended: STOPPED 1`] = `
+{
+  "github": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "hand",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "stopped",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 stopped",
+          "kinds": [
+            "run-stopped",
+          ],
+          "session": "next",
+          "title": "Run 3 stopped",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "numbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": null,
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "stopped",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 stopped",
+          "kinds": [
+            "run-stopped",
+          ],
+          "session": "next",
+          "title": "Run 3 stopped",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "own-agent",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "stopped",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 stopped",
+          "kinds": [
+            "run-stopped",
+          ],
+          "session": "next",
+          "title": "Run 3 stopped",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "stopped": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": "stopped",
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "stopped",
+              "round": 3,
+            },
+          },
+          "kindLine": "Run 3 stopped",
+          "kinds": [
+            "run-stopped",
+          ],
+          "session": "next",
+          "title": "Run 3 stopped",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "unnumbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [
+            "start_run",
+          ],
+          "card": "stopped",
+          "chip": "Next step",
+          "data": {
+            "card": "stopped",
+            "kind": "stopped",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "noRun": null,
+            "round": 2,
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "stopped",
+              "round": null,
+            },
+          },
+          "kindLine": "Run stopped",
+          "kinds": [
+            "run-stopped",
+          ],
+          "session": "next",
+          "title": "The last run stopped",
+          "tone": "red",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > tells a run that ended: null 1`] = `
+{
+  "github": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "numbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "ownAgent": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "stopped": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": 3,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What run 3 left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+  "unnumbered": {
+    "cards": [
+      {
+        "move": {
+          "actions": [],
+          "card": "found",
+          "chip": "Next step",
+          "data": {
+            "bot": null,
+            "card": "found",
+            "kind": "found",
+            "kinds": [
+              "RUN_ENDED",
+            ],
+            "run": {
+              "at": "2026-10-28T10:00:00.000Z",
+              "costUsd": null,
+              "detail": "It ran out of time",
+              "outcome": "no_go",
+              "round": null,
+            },
+          },
+          "kindLine": "Only you can do this",
+          "kinds": [
+            "run-found",
+          ],
+          "session": "next",
+          "title": "What the last run left for you",
+          "tone": "amber",
+        },
+        "slot": 0,
+      },
+    ],
+    "replySlot": -0.5,
+  },
+}
+`;
+
+exports[`the cards of an open pull request > titles the next run on CHANGES_REQUESTED 1`] = `
+{
+  "alone": [
+    {
+      "kinds": [
+        "changes",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the requested changes",
+      "tone": "violet",
+    },
+  ],
+  "discussed": [
+    {
+      "kinds": [
+        "changes",
+      ],
+      "slot": 0,
+      "title": "Address 2 comments from ana and mo",
+      "tone": "violet",
+    },
+  ],
+  "github": [
+    {
+      "kinds": [
+        "changes",
+      ],
+      "slot": 0,
+      "title": "Make the requested changes on GitHub",
+      "tone": "amber",
+    },
+  ],
+  "named": [
+    {
+      "kinds": [
+        "changes",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the requested changes",
+      "tone": "violet",
+    },
+  ],
+  "ownAgent": [
+    {
+      "kinds": [
+        "changes",
+      ],
+      "slot": 0,
+      "title": "Ask your agent to make the change",
+      "tone": "violet",
+    },
+  ],
+  "stopped": [
+    {
+      "card": "next-run",
+      "kinds": [
+        "CHANGES_REQUESTED",
+      ],
+      "noRun": "stopped",
+      "note": "Address the requested changes.",
+      "round": 2,
+      "signals": [
+        {
+          "at": "2026-10-28T10:00:00.000Z",
+          "detail": null,
+          "kind": "CHANGES_REQUESTED",
+        },
+      ],
+      "threads": 0,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > titles the next run on CHECK_FAILED 1`] = `
+{
+  "alone": [
+    {
+      "kinds": [
+        "check",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the failing check",
+      "tone": "violet",
+    },
+  ],
+  "discussed": [
+    {
+      "kinds": [
+        "check",
+        "threads",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the failing check",
+      "tone": "violet",
+    },
+  ],
+  "github": [
+    {
+      "kinds": [
+        "check",
+      ],
+      "slot": 0,
+      "title": "Fix lint, test on your branch",
+      "tone": "amber",
+    },
+  ],
+  "named": [
+    {
+      "kinds": [
+        "check",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the failing checks",
+      "tone": "violet",
+    },
+  ],
+  "ownAgent": [
+    {
+      "kinds": [
+        "check",
+      ],
+      "slot": 0,
+      "title": "Ask your agent to make the change",
+      "tone": "violet",
+    },
+  ],
+  "stopped": [
+    {
+      "card": "next-run",
+      "kinds": [
+        "CHECK_FAILED",
+      ],
+      "noRun": "stopped",
+      "note": "",
+      "round": 2,
+      "signals": [
+        {
+          "at": "2026-10-28T10:00:00.000Z",
+          "detail": null,
+          "kind": "CHECK_FAILED",
+        },
+      ],
+      "threads": 0,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > titles the next run on COMMENT 1`] = `
+{
+  "alone": [
+    {
+      "kinds": [
+        "comment",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the new comment",
+      "tone": "violet",
+    },
+  ],
+  "discussed": [
+    {
+      "kinds": [
+        "comment",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the new comment",
+      "tone": "violet",
+    },
+  ],
+  "github": [
+    {
+      "kinds": [
+        "comment",
+      ],
+      "slot": 0,
+      "title": "Reply to the new comment on GitHub",
+      "tone": "amber",
+    },
+  ],
+  "named": [
+    {
+      "kinds": [
+        "comment",
+      ],
+      "slot": 0,
+      "title": "Start run 2 on the new comment",
+      "tone": "violet",
+    },
+  ],
+  "ownAgent": [
+    {
+      "kinds": [
+        "comment",
+      ],
+      "slot": 0,
+      "title": "Ask your agent to make the change",
+      "tone": "violet",
+    },
+  ],
+  "stopped": [
+    {
+      "card": "next-run",
+      "kinds": [
+        "COMMENT",
+      ],
+      "noRun": "stopped",
+      "note": "Answer the new comment on the pull request.",
+      "round": 2,
+      "signals": [
+        {
+          "at": "2026-10-28T10:00:00.000Z",
+          "detail": null,
+          "kind": "COMMENT",
+        },
+      ],
+      "threads": 0,
+    },
+  ],
+}
+`;
+
+exports[`the cards of an open pull request > titles the next run on SOMETHING_NEW 1`] = `
+{
+  "alone": [
+    {
+      "kinds": [
+        "other",
+      ],
+      "slot": 0,
+      "title": "Start run 2 to look at it",
+      "tone": "violet",
+    },
+  ],
+  "discussed": [
+    {
+      "kinds": [
+        "other",
+        "threads",
+      ],
+      "slot": 0,
+      "title": "Start run 2 to look at it",
+      "tone": "violet",
+    },
+  ],
+  "github": [
+    {
+      "kinds": [
+        "other",
+      ],
+      "slot": 0,
+      "title": "See what changed on GitHub",
+      "tone": "amber",
+    },
+  ],
+  "named": [
+    {
+      "kinds": [
+        "other",
+      ],
+      "slot": 0,
+      "title": "Start run 2 to look at it",
+      "tone": "violet",
+    },
+  ],
+  "ownAgent": [
+    {
+      "kinds": [
+        "other",
+      ],
+      "slot": 0,
+      "title": "Ask your agent to make the change",
+      "tone": "violet",
+    },
+  ],
+  "stopped": [
+    {
+      "card": "next-run",
+      "kinds": [
+        "SOMETHING_NEW",
+      ],
+      "noRun": "stopped",
+      "note": "",
+      "round": 2,
+      "signals": [
+        {
+          "at": "2026-10-28T10:00:00.000Z",
+          "detail": null,
+          "kind": "SOMETHING_NEW",
+        },
+      ],
+      "threads": 0,
+    },
+  ],
+}
+`;

@@ -37,8 +37,8 @@
 // | lib/skills/ (Skills, shared by every    | itself, Learn's read-only parts (lib/learn/), Build's (lib/build/),     |
 // |   product)                              |   lib/workspace/; never a server action                                 |
 // | components/skills/                      | itself, lib/skills/, Learn's read-only parts (lib/learn/ and            |
-// |                                         |   components/learn/, not its front/), Build's (lib/build/),             |
-// |                                         |   components/workspace/,                                                |
+// |                                         |   components/learn/, not its front/ or interviews-gate/), Build's       |
+// |                                         |   (lib/build/), components/workspace/,                                  |
 // |                                         |   lib/workspace/; never a server action                                 |
 // | The Skills page (app/profile/[login]/   | anything but Contribute's own (lib/contribute/, components/contribute/, |
 // |   skills/)                              |   its pages), Learn's pages and any server action                       |
@@ -61,8 +61,8 @@
 // |   parts of Interviews on Learn's pages) |   Learn's types alone (`import type` from lib/learn/)                   |
 //
 // Build is a section of its own: nothing of Learn's or Contribute's. What it needs from Learn moved to the shared folders.
-// Interviews is one too, apart from Build as well. Its parts on Learn's pages are a folder of Learn's, the one that
-// imports Interviews.
+// Interviews is one too, apart from Build as well. Its parts on Learn's pages are a folder of Learn's: beside it
+// only Learn's routes, and their screens in front/, may import Interviews.
 //
 // Learn's own parts include components/learn/entity/, the Learn card on a project's page. A server action module is
 // one whose file starts with the `'use server'` directive, or one of Learn's modules named `actions` or
@@ -168,8 +168,8 @@ const MAY_IMPORT = {
   'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/interviews': ['lib/interviews', 'lib/workspace'],
   'components/interviews': ['components/interviews', 'lib/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
-  // The parts of Interviews on Learn's pages: the one folder of Learn's that imports Interviews. Of the rest of Learn it
-  // reads types alone (`TYPES_ONLY`).
+  // The parts of Interviews on Learn's pages: the one folder of Learn's parts that may import Interviews. Of the rest of
+  // Learn it reads types alone (`TYPES_ONLY`).
   'components/learn/interviews-gate': [
     'components/learn/interviews-gate',
     'components/interviews',

@@ -282,6 +282,7 @@ describe('the workspace import rule', () => {
     expect(crosses('lib/learn/course.ts', 'components/learn/interviews-gate/courses-interviews')).toBe(true);
     expect(crosses('components/contribute/mode-cards.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
     expect(crosses('app/(workspace)/my/start/page.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
+    expect(crosses('components/skills/skill-row.tsx', 'components/learn/interviews-gate/plan-row')).toBe(true);
     // The parts read Interviews and Learn's types; the rest of Interviews never reads Learn.
     expect(crosses('components/learn/interviews-gate/courses-gate.tsx', 'components/interviews/company-logo')).toBe(
       false,

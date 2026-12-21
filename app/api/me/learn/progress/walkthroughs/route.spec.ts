@@ -21,7 +21,7 @@ vi.mock('@/lib/learn/issues.data', () => ({ fixesCached }));
 vi.mock('server-only', () => ({}));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
-const { readMyWalkthroughs } = await import('@/components/learn/my-progress/my-progress-live');
+const { readMyWalkthroughs } = await import('@/lib/learn/my-progress-read');
 const { fixKeyOf, readPassedFixes } = await import('@/lib/learn/real-projects');
 const { myWalkthroughs } = await import('@/lib/learn/__fixtures__/my-progress');
 

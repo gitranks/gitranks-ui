@@ -15,7 +15,8 @@ const { hint } = vi.hoisted(() => ({ hint: { present: false } }));
 // The session's hint cookie, as the browser holds it.
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
-const { CoursesLive, readCourseDepths, readCoursesSide } = await import('./courses-live');
+const { CoursesLive } = await import('./courses-live');
+const { readCourseDepths, readCoursesSide } = await import('@/lib/learn/courses-read');
 const { courseCards, coursesMine, lessonDepths, lessonList } = await import('@/lib/learn/__fixtures__/course');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

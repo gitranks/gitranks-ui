@@ -9,7 +9,7 @@ vi.mock('@/lib/workspace/issue/masked-issue.actions', () => ({
   skipMaskedIssue: vi.fn(),
 }));
 
-import { type MyFixesRead, type MyWalkthroughsRead, ProgressBody, type ViewList } from './my-progress-live';
+import { ProgressBody, type ViewList } from './my-progress-live';
 import {
   historyWithFixes,
   myFixes,
@@ -19,6 +19,7 @@ import {
   PROGRESS_TODAY,
 } from '@/lib/learn/__fixtures__/my-progress';
 import type { LearnMyProgress, MyProgressView } from '@/lib/learn/my-progress';
+import type { MyFixesRead, MyWalkthroughsRead } from '@/lib/learn/my-progress-read';
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 const NO_END = { openIssues: null, email: null };

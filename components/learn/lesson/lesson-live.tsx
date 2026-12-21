@@ -61,7 +61,7 @@ export type LessonViewerRead = {
  * it, their setup's main language and the Learn sign, which come with the lesson's side (null when it has none, or
  * they were not read).
  */
-export async function readLessonViewer(lesson: { slug: string; course: { slug: string } }): Promise<LessonViewerRead> {
+async function readLessonViewer(lesson: { slug: string; course: { slug: string } }): Promise<LessonViewerRead> {
   const [lessonAnswer, courseAnswer] = await Promise.all([
     readJson<{ mine?: LearnLessonMine | null; mainLanguage?: unknown; learnOnboarded?: unknown }>(
       learnLessonSidePath(lesson.slug),
@@ -85,7 +85,7 @@ export async function readLessonViewer(lesson: { slug: string; course: { slug: s
  * while their side shows the lesson unanswered and the question is the same. The record is removed before the save,
  * so it is made once, and whenever it is out of date. Answers the person's side as the save left it, else as read.
  */
-export async function replayKeptAnswer(
+async function replayKeptAnswer(
   lesson: { slug: string; question: string },
   read: Pick<LessonViewerRead, 'viewer' | 'onboarded'>,
 ): Promise<LessonViewer | null> {
@@ -117,7 +117,7 @@ export async function replayKeptAnswer(
  * What "In the real world" adds for the signed-in person, from their route; null when none of it is answered (signed
  * out, Learn not open to them, an API that does not know it yet, a failure).
  */
-export async function readLessonRealMine(slug: string): Promise<LessonRealMine | null> {
+async function readLessonRealMine(slug: string): Promise<LessonRealMine | null> {
   const answer = await readJson<LessonRealMine>(learnLessonRealMinePath(slug));
   return answer?.real || answer?.rows ? answer : null;
 }

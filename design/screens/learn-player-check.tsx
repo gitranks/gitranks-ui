@@ -9,7 +9,7 @@ import {
   type CheckMode,
   CheckPending,
   CheckQuestionCard,
-  checkResultEndOf,
+  CheckResultEnd,
   KnownCard,
   KnownList,
   KnownSheet,
@@ -97,7 +97,7 @@ function Sheet({
   const groups = knownGroupsOfResult(result);
   const ticked = new Set([...tickedFirstOf(groups), ...tick].filter((slug) => !untick.includes(slug)));
   return (
-    <CheckFrame course={CHECK_COURSE} mode="check" wide end={checkResultEndOf(result)}>
+    <CheckFrame course={CHECK_COURSE} mode="check" wide end={<CheckResultEnd result={result} />}>
       <KnownSheet
         state="result"
         title={checkTitleOf(groups)}

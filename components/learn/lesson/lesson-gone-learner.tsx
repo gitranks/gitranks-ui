@@ -10,7 +10,7 @@ import { learnLessonMinePath } from '@/lib/learn/mine-paths';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 
 /** The person's side of a lesson from their route; null for a visitor, a person Learn is not open to, or a failure. */
-export async function readLessonMine(slug: string): Promise<LearnLessonMine | null> {
+async function readLessonMine(slug: string): Promise<LearnLessonMine | null> {
   try {
     const res = await fetch(learnLessonMinePath(slug), { cache: 'no-store' });
     if (!res.ok) return null;

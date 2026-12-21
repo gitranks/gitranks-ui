@@ -22,12 +22,12 @@ import { Button } from '@/components/ui/button';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
+import { readFixMine } from '@/lib/learn/fix-mine-read';
 import type {
   LearnWalkthroughAnswerFieldsFragment,
   LearnWalkthroughQuestionFieldsFragment,
 } from '@/lib/learn/graphql/walkthrough.generated';
 import { learnFixWalkthroughPath } from '@/lib/learn/learn-links';
-import { learnFixMinePath } from '@/lib/learn/mine-paths';
 import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
 import {
   answeredDateOf,
@@ -42,21 +42,6 @@ import type { FixMine, Walkthrough, WalkthroughAnswers } from '@/lib/learn/walkt
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
-
-/** The signed-in person's side of a fix from their route; both null signed out and on any failure. */
-export async function readFixMine(
-  pr: PrRef,
-  { answersOf }: { answersOf?: string } = {},
-): Promise<{ mine: FixMine | null; answers: WalkthroughAnswers | null }> {
-  try {
-    const res = await fetch(learnFixMinePath(pr, { answersOf }), { cache: 'no-store' });
-    if (!res.ok) return { mine: null, answers: null };
-    const read = (await res.json()) as { mine?: FixMine | null; answers?: WalkthroughAnswers | null };
-    return { mine: read.mine ?? null, answers: read.answers ?? null };
-  } catch {
-    return { mine: null, answers: null };
-  }
-}
 
 /** A question answered, as everyone reads it: the right answer marked, its reason, and how many tries it took. */
 export function AnsweredQuestion({

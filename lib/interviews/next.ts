@@ -10,6 +10,7 @@ import {
   interviewPlanPath,
   interviewProjectPath,
   interviewRoundPath,
+  isInterviewPartKey,
   isProjectKey,
 } from './paths';
 import {
@@ -380,4 +381,10 @@ export function nextScreenOf(plan: InterviewPlanPage, next: InterviewNextFieldsF
     next: nextThingOf(plan, next),
     back: interviewPlanPath(plan.company.slug, plan.slug),
   };
+}
+
+/** The part the address names (`?after=<course>/<group>`); null without one, or not of a part's shape. */
+export function afterOfAddress(search: string): string | null {
+  const after = new URLSearchParams(search).get('after');
+  return isInterviewPartKey(after) ? after : null;
 }

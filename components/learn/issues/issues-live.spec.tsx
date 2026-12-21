@@ -16,7 +16,8 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 const hint = vi.hoisted(() => ({ present: true }));
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
-const { ADDRESS_READ_GAP_MS, IssuesLive, readIssuesMine } = await import('./issues-live');
+const { ADDRESS_READ_GAP_MS, IssuesLive } = await import('./issues-live');
+const { readIssuesMine } = await import('@/lib/learn/issues-mine-read');
 const { ISSUES_VIEW } = await import('@/lib/learn/issues-view');
 const { learnFixes, listNone, personalList, views, visitorRows } = await import('@/lib/learn/__fixtures__/issues');
 

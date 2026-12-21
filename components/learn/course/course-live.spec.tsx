@@ -21,7 +21,8 @@ vi.mock('@/lib/learn/course.actions', () => ({ sendLearnCourseFeedbackAction }))
 // The session's hint cookie, as the browser holds it.
 vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }));
 
-const { CourseLive, readCourseSide } = await import('./course-live');
+const { CourseLive } = await import('./course-live');
+const { readCourseSide } = await import('@/lib/learn/course-read');
 const { algorithmsCourse, doneMine, freshMine, otherCourses, progressMine } = await import(
   '@/lib/learn/__fixtures__/course'
 );

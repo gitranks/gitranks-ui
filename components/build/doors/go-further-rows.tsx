@@ -21,7 +21,7 @@ export const MAX_FURTHER_ROWS = 3;
 type Row = FurtherRow & { mark: DoorMark; external?: boolean };
 
 /** The rows of "Go further" with Build's: the job row takes a place only when one of the three has nothing behind it. */
-export function furtherRowsOf(parts: GoFurtherParts, project: FurtherRow | null): Row[] {
+function furtherRowsOf(parts: GoFurtherParts, project: FurtherRow | null): Row[] {
   const rows: Row[] = [];
   if (parts.next) {
     rows.push({

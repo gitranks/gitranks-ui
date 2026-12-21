@@ -12,46 +12,13 @@ import type { LearnQueueFieldsFragment } from '@/lib/learn/graphql/issues.genera
 import { setLearnIssuesEmailAction } from '@/lib/learn/issues.actions';
 import type { IssuesNames } from '@/lib/learn/issues-chips';
 import { emailCoverOf, issuesEmailStateOf, issuesEndOf } from '@/lib/learn/issues-ends';
+import { type IssuesMine, readIssuesMine } from '@/lib/learn/issues-mine-read';
 import { bareRowOf, rowsAfterSkip } from '@/lib/learn/issues-read';
 import { type IssuesAt, type IssuesView, isOwnView, issuesMinePathOf } from '@/lib/learn/issues-view';
-import { learnSignFrom } from '@/lib/learn/learn-sign';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
 import { readPassedFixes } from '@/lib/learn/real-projects';
 import { learnSettingsErrorOf } from '@/lib/learn/settings';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
-import type { MaskedListReads } from '@/lib/workspace/issue/masked-issue';
-
-/**
- * The person's read of Issues, as their route answers it; on a view of one lesson, `sign` is the Learn sign (null when
- * not known, and on every other view).
- */
-export type IssuesMine =
-  | { state: 'ok'; list: LearnQueueFieldsFragment; reads: MaskedListReads | null; sign: boolean | null }
-  | { state: 'unavailable' }
-  | { state: 'managed' }
-  | { state: 'failed' }
-  | { state: 'signed-out' };
-
-/** The person's five for a view from their route; `failed` on any failure. */
-export async function readIssuesMine(view: IssuesView): Promise<IssuesMine> {
-  try {
-    const res = await fetch(issuesMinePathOf(view), { cache: 'no-store' });
-    if (!res.ok) return { state: 'failed' };
-    const answer = (await res.json()) as {
-      state?: unknown;
-      list?: LearnQueueFieldsFragment | null;
-      reads?: MaskedListReads | null;
-      learnOnboarded?: unknown;
-    };
-    if (answer.state === 'signed-out' || answer.state === 'unavailable' || answer.state === 'managed')
-      return { state: answer.state };
-    const { list, reads = null } = answer;
-    if (answer.state !== 'ok' || !list) return { state: answer.state === 'ok' ? 'unavailable' : 'failed' };
-    return { state: 'ok', list, reads, sign: learnSignFrom(answer.learnOnboarded) };
-  } catch {
-    return { state: 'failed' };
-  }
-}
 
 /** "Email me issues for my lessons" covers the lesson while there is no address: its box says it needs one. */
 const lessonWaitsForAddress = (list: LearnQueueFieldsFragment): boolean =>

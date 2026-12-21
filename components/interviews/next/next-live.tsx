@@ -7,18 +7,12 @@ import { NextView } from './next-view';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { InterviewNextFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
-import { type NextScreen, nextScreenOf } from '@/lib/interviews/next';
-import { interviewNextMinePath, interviewPlanPath, isInterviewPartKey } from '@/lib/interviews/paths';
+import { afterOfAddress, type NextScreen, nextScreenOf } from '@/lib/interviews/next';
+import { interviewNextMinePath, interviewPlanPath } from '@/lib/interviews/paths';
 import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 
-/** The part the address names (`?after=<course>/<group>`); null without one, or not of a part's shape. */
-export function afterOfAddress(search: string): string | null {
-  const after = new URLSearchParams(search).get('after');
-  return isInterviewPartKey(after) ? after : null;
-}
-
 /** The person's connecting screen, from their route; null when there is none, on any failure, or past the wait. */
-export async function readInterviewNext(
+async function readInterviewNext(
   company: string,
   plan: string,
   after: string,

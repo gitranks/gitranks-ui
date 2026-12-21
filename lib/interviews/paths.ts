@@ -86,6 +86,9 @@ export const INTERVIEWS_START_MINE_PATH = '/api/me/interviews/start';
 export const INTERVIEWS_STOP_MINE_PATH = '/api/me/interviews/stop';
 /** The query a plan's address carries after a visitor signs in to start it: the page then starts the plan. */
 export const PLAN_START_QUERY = 'start';
+/** The plan's address with the query that starts it once the person is back from signing in. */
+export const planStartAddressOf = (company: string, plan: string) =>
+  `${interviewPlanPath(company, plan)}?${PLAN_START_QUERY}=1`;
 
 /*
  * Cache tags. The public pages are kept for hours under them, and the API expires them when the content changes.

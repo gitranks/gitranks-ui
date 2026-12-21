@@ -59,7 +59,7 @@ const {
   webServerBuilt,
   webServerGoldTest,
 } = await import('@/lib/build/__fixtures__/builds');
-const { readBuildMine } = await import('@/components/build/mine/mine-live');
+const { readBuildMine } = await import('@/lib/build/mine-read');
 
 const URL_BASE = 'https://gitranks.com';
 const signedIn = () => {

@@ -6,12 +6,7 @@ import { SettingsScreen } from '@/app/(workspace)/my/settings/components/setting
 import { Header } from '@/components/layout/header/header';
 import { LearnBar } from '@/components/learn/bar/learn-bar';
 import { DaysBoxView } from '@/components/learn/my-progress/days-box';
-import {
-  type MyFixesRead,
-  type MyWalkthroughsRead,
-  ProgressBody,
-  type ViewList,
-} from '@/components/learn/my-progress/my-progress-live';
+import { ProgressBody, type ViewList } from '@/components/learn/my-progress/my-progress-live';
 import { NewIssuesRow } from '@/components/learn/settings/learn-email-rows';
 import { SettingsGroup, SettingsList } from '@/components/workspace/settings/settings-rows';
 import {
@@ -27,6 +22,7 @@ import { setupSaved } from '@/lib/learn/__fixtures__/setup';
 import type { LearnBarState } from '@/lib/learn/learn-bar';
 import { calendarOf, daysLineOf, type MyProgressView } from '@/lib/learn/my-progress';
 import type { NoFixEnd } from '@/lib/learn/my-progress-fixes';
+import type { MyFixesRead, MyWalkthroughsRead } from '@/lib/learn/my-progress-read';
 import { email, settingsViews } from '@/lib/workspace/__fixtures__/contribute-views';
 
 /*

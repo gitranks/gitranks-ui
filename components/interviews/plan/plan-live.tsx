@@ -9,7 +9,7 @@ import { INTERVIEWS_READ_WAIT_MS } from '@/components/interviews/interviews-read
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
-import { interviewPlanPath, PLAN_START_QUERY } from '@/lib/interviews/paths';
+import { PLAN_START_QUERY, planStartAddressOf } from '@/lib/interviews/paths';
 import { planBoxOf } from '@/lib/interviews/plan';
 import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import type { InterviewStopReason } from '@/lib/interviews/stop-reasons';
@@ -19,10 +19,6 @@ type Side =
   | { kind: 'pending' }
   | { kind: 'visitor' }
   | { kind: 'session'; mine: InterviewPlanMineFieldsFragment | null };
-
-/** The plan's address with the query that starts it once the person is back from signing in. */
-export const planStartAddressOf = (company: string, plan: string) =>
-  `${interviewPlanPath(company, plan)}?${PLAN_START_QUERY}=1`;
 
 /** Whether the address asks to start the plan, and the address without that query. */
 function startAsked(): { asked: boolean; clean: string } {

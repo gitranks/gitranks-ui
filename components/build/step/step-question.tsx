@@ -20,7 +20,7 @@ export const STEP_QUESTION_NOTE = 'Pick one, then check. A wrong pick only shows
 export const STEP_QUESTION_PRACTICE = 'Practice: nothing is saved here. In your build, your agent asks this.';
 
 /** The card's place: a verdict shows, "Check", then "Answered"; the code of a `predict-output` question in the card. */
-export const STEP_QUESTION_PLACE: AnswerPartPlace = {
+const STEP_QUESTION_PLACE: AnswerPartPlace = {
   verdict: true,
   labels: { check: 'Check', done: 'Answered' },
   note: () => STEP_QUESTION_NOTE,

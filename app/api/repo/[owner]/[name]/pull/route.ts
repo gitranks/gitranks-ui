@@ -2,7 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
 import type { RepoPullResult, RepoPullState, RepoPullStatus } from '@/types/repo-pull.types';
 import { ExpiredRefreshStates } from '@/utils/profile-refresh';
@@ -52,7 +52,7 @@ export const GET = auth(async function GET(req: AuthRequest, { params }) {
 
   const query = new URLSearchParams({ owner: repo.owner, name: repo.name });
   const read = await readUpstream<RepoPullStatus>(() =>
-    signedFetch(`/repo/pull/status?${query}`, {}, 'client', req.auth?.user.githubLogin),
+    signedFetch(`/repo/pull/status?${query}`, {}, 'client', viewerOf(req)),
   );
 
   if (!read.ok) {
@@ -74,7 +74,7 @@ export const GET = auth(async function GET(req: AuthRequest, { params }) {
 
 /** Starts a fetch of the repository's star history for the signed-in visitor. */
 export const POST = auth(async function POST(req: AuthRequest, { params }) {
-  const githubLogin = req.auth?.user.githubLogin;
+  const githubLogin = viewerOf(req);
   if (!githubLogin) {
     return json({ message: 'Not authenticated' }, 401);
   }

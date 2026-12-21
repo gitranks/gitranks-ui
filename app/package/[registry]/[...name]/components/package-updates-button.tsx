@@ -10,7 +10,8 @@ import { toast } from 'sonner';
 import { packageApiPath } from '../utils/package-params';
 import type { PackageRefreshResult, PackageRefreshStatus } from '../utils/package-refresh.types';
 import { PACKAGE_DAILY_NOTES, PACKAGE_REFRESH_LABELS, PACKAGE_REFRESH_TOASTS } from '../utils/package-refresh-messages';
-import { PicksDialog } from '@/app/repo/[owner]/[name]/components/picks-dialog';
+import { ButtonHint } from '@/components/button-hint/button-hint';
+import { useDailyUpdatesText } from '@/components/daily-updates/daily-updates-line';
 import {
   fillName,
   ON_DAILY_DIALOG,
@@ -19,10 +20,8 @@ import {
   PICKS_MAX,
   type PicksDialogCopy,
   pickCopyOf,
-} from '@/app/repo/[owner]/[name]/utils/pick-messages';
-import { reloadWithPullNote, showKeptPullNote } from '@/app/repo/[owner]/[name]/utils/pull-note';
-import { ButtonHint } from '@/components/button-hint/button-hint';
-import { useDailyUpdatesText } from '@/components/daily-updates/daily-updates-line';
+} from '@/components/daily-updates/pick-messages';
+import { PicksDialog } from '@/components/daily-updates/picks-dialog';
 import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-updates-viewer';
 import { usePicks } from '@/components/daily-updates/use-picks';
 import { dealPageOf, keepDealSignIn, takeDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
@@ -34,6 +33,7 @@ import {
   REFRESH_TOASTS,
   STAR_REPO_URL,
 } from '@/components/refresh-dialogs/refresh-messages';
+import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { RegistryId } from '@/lib/packages/registries';

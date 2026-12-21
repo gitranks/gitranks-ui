@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
 import { cn } from '@/lib/utils';
 import { GIVE_BACK_REASONS, notForMeLineOf, OUT_NOTE_MAX, SKIP_REASONS } from '@/lib/workspace/masked-issue';
-import type { IssueOutReason } from '@/lib/workspace/masked-issue.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 
 /**
  * "Not for me": one row under the form, with its two lines and "Skip this issue". One press skips the issue, with

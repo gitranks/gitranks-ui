@@ -1,15 +1,13 @@
 import { ENDS } from './pull-request-page';
+import type { PullRequestPage, PullRequestRound, PullRequestRoundAsk } from './pull-request-page.types';
+import { count, listOf } from './pull-request-words';
+import { upperFirst } from '@/lib/text/words';
 import type {
   PullRequestBox,
-  PullRequestPage,
-  PullRequestRound,
-  PullRequestRoundAsk,
   PullRequestRoundCloser,
   PullRequestRoundNotNeeded,
   PullRequestRoundState,
-} from './pull-request-page.types';
-import { count, listOf } from './pull-request-words';
-import { upperFirst } from '@/lib/text/words';
+} from '@/types/generated/graphql';
 
 /** The words of a pull request's rounds: what each was asked, what it sends, its mark, and which one the box is about. */
 

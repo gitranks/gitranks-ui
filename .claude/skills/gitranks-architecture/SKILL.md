@@ -1,6 +1,6 @@
 ---
 name: gitranks-architecture
-description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
+description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-deps, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
 ---
 
 # gitranks-ui architecture
@@ -27,7 +27,7 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | --- | --- |
 | `scripts/check-max-lines.mjs` | a source file over 500 lines (specs, fixtures, snapshots and generated types aside); the files over it today are on `scripts/max-lines-ratchet.json` with a ceiling |
 | `scripts/check-knip.mjs` | an unused file or dependency; an unused export or type not on `scripts/knip-ratchet.json` |
-| `scripts/check-deps.mjs` | an import from a higher layer, a route's `components/` imported from another route, a shared folder under `lib/` or the course kernel importing a domain, the workspace importing a product (Learn's `learn-links` aside), an import cycle of any length (production files, type-only imports too); what `utils/` still imports from above it is on `scripts/deps-ratchet.json` |
+| `scripts/check-deps.mjs` | an import from a higher layer or of a file outside the layers, a route's `components/` imported from another route (the route is the first folder of the address), a shared folder under `lib/` or the course kernel importing a domain, the workspace importing a product (Learn's `learn-links` aside), an import cycle of any length, an import that does not resolve, a folder under `lib/` the script does not know (production files, type-only imports too); what `utils/` still imports from above it is on `scripts/deps-ratchet.json` |
 | `scripts/check-graphql.mjs` | generated GraphQL output that is not what `pnpm codegen` writes, a `.gql` file no output reads, a document written by hand; the files that still build one are on `scripts/graphql-documents-ratchet.json` |
 | `scripts/check-workspace-imports.mjs` | an import across the product folders that its `ALLOWED` list does not name |
 | `scripts/check-prerender-reads.mjs` | a read of the clock or of chance during prerender |

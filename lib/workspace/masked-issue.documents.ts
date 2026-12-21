@@ -1,15 +1,9 @@
 import * as issuePageGql from './graphql/issue-page.generated';
 import * as startPageGql from './graphql/start-page.generated';
 import type { IssueStart } from './issue-start';
-import type {
-  IssueLooked,
-  IssueLooksToday,
-  IssueNumbers,
-  IssueOutReason,
-  IssuePage,
-  MaskedIssue,
-} from './masked-issue.types';
+import type { IssueLooked, IssueLooksToday, IssueNumbers, IssuePage, MaskedIssue } from './masked-issue.types';
 import type { StartPageIssue } from './start/start-page.types';
+import type { IssueOutReason } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
 /** The page of one issue and a look at it. */

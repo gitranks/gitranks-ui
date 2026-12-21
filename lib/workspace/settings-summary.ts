@@ -3,7 +3,6 @@ import type {
   ContributeAutopilot,
   ContributeCredential,
   ContributeGrant,
-  ContributeHostedLevel,
   ContributeLimits,
   ContributeSettings,
   ContributeSpend,
@@ -11,6 +10,7 @@ import type {
 } from './contribute.types';
 import { dayLabel, EFFORTS, isSpent, MODELS, maskedKey, ordinalDay, plural, usd } from './format';
 import { HOSTED_LEVELS } from './hosted-level';
+import type { ContributeHostedLevel } from '@/types/generated/graphql';
 
 /** What we say of the Claude key's state, after its last 4. */
 export const KEY_STATES: Record<ContributeCredential['state'], string> = {

@@ -6,7 +6,7 @@ vi.mock('@/auth', () => ({ auth }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { loadContributeSetup, loadContributeSetupState } = await import('./setup.data');
-const { ContributeSetupDocument, ContributeSetupStateDocument } = await import('./contribute.documents');
+const { ContributeSetupDocument, ContributeSetupStateDocument } = await import('./graphql/setup.generated');
 const { setupStateOf } = await import('./setup-state');
 
 /** Answers the state with `state` and the older yes or no with `setup`; an Error rejects that read. */

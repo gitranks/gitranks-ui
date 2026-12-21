@@ -1,7 +1,8 @@
 import { activitySignatureOf, isRunning } from './activity-format';
 import { anyActive, isSettled, runsOf } from './agent-runs';
-import type { ContributeActivity, ContributeChangeArea, ContributeChangesRead } from './contribute.types';
+import type { ContributeActivity, ContributeChangesRead } from './contribute.types';
 import type { ContributeActionResult } from './errors';
+import type { ContributeChangeArea } from '@/types/generated/graphql';
 
 /**
  * The workspace's one poll: a cheap read of what moved for the user since the version the page holds

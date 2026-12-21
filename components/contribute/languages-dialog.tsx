@@ -14,9 +14,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { savePreferences } from '@/lib/contribute/actions';
-import type { ContributeLanguage, ContributePreferences } from '@/lib/workspace/contribute.types';
+import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import { plural } from '@/lib/workspace/format';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /** The dialog's words: one dialog, in Settings and on the flow's first issue. */
 export const LANGUAGES_DIALOG = {

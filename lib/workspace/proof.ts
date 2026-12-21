@@ -1,13 +1,8 @@
 import type { Route } from 'next';
 
-import type {
-  ContributeMcpToken,
-  ContributeProof,
-  ContributeProofBrief,
-  ContributeProofState,
-  ContributeView,
-} from './contribute.types';
+import type { ContributeMcpToken, ContributeProof, ContributeProofBrief, ContributeView } from './contribute.types';
 import { WORKSPACE_PATHS } from './paths';
+import type { ContributeProofState } from '@/types/generated/graphql';
 
 /**
  * Proof from the user's own agent (2026-11-03): a review bot asks for proof of the fix that only the user's machine can

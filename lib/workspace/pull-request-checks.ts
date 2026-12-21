@@ -1,4 +1,5 @@
-import type { PullRequestCheckClass, PullRequestChecks } from './pull-request-page.types';
+import type { PullRequestChecks } from './pull-request-page.types';
+import type { PullRequestCheckClass } from '@/types/generated/graphql';
 
 export const CHECK_CLASS_WORDS: Record<PullRequestCheckClass, string> = {
   AGENT_CAN_FIX: 'Your agent can fix',

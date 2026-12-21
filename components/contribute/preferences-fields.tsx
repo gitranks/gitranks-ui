@@ -1,8 +1,9 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import type { ContributeLanguage, ContributePreferences } from '@/lib/workspace/contribute.types';
+import type { ContributePreferences } from '@/lib/workspace/contribute.types';
 import { LANGUAGES } from '@/lib/workspace/format';
+import type { ContributeLanguage } from '@/types/generated/graphql';
 
 /**
  * What Settings saves: the languages alone. Kinds of issue and a largest size are no choice; one saved earlier stays

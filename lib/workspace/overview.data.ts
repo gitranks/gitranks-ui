@@ -12,11 +12,9 @@ import {
   ContributeGrantDocument,
   ContributeLimitsDocument,
   ContributeMcpConnectionsDocument,
-  ContributeNeedsYouCountDocument,
   ContributeOnboardingDocument,
   ContributeOverviewDocument,
   ContributeOwnAgentDocument,
-  ContributeScheduleCountsDocument,
   ContributeSidesDocument,
   ContributeSignsDocument,
 } from './contribute.documents';
@@ -24,18 +22,20 @@ import type {
   ContributeActivity,
   ContributeAutopilot,
   ContributeLimits,
-  ContributeOnboardedVia,
   ContributeScheduleCounts,
   ContributeSides,
   ContributeView,
 } from './contribute.types';
 import { loadFairUseNotices } from './fair-use.data';
 import { isGrantAvailable } from './grant-availability';
+import { ContributeNeedsYouCountDocument } from './graphql/activity.generated';
+import { ContributeScheduleCountsDocument } from './graphql/overview.generated';
 import { contributeMcpSignIn } from './mcp-sign-in';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { readFaultOf } from '@/lib/graphql/read-fault';
+import type { ContributeOnboardedVia } from '@/types/generated/graphql';
 
 /** The autopilot record with the newer fields the API answered; those it did not are left out. */
 const autopilotOf = (

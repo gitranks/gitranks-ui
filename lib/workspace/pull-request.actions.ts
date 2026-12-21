@@ -14,8 +14,9 @@ import {
   SetAttemptFileLeftOutDocument,
   SetPullRequestReplyDocument,
 } from './pull-request.documents';
-import type { PullRequestList, PullRequestPage, PullRequestRoundNotNeeded } from './pull-request-page.types';
+import type { PullRequestList, PullRequestPage } from './pull-request-page.types';
 import { pullRequestListOf, pullRequestPageOf } from './pull-request-read';
+import type { PullRequestRoundNotNeeded } from '@/types/generated/graphql';
 
 /*
  * The calls of a pull request's page, Approve and the list, always as the session's user. Each call that changes the

@@ -3,8 +3,8 @@
 import { Check } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import type { ContributeKeyState } from '@/lib/workspace/contribute.types';
 import { KEY_SAVED_PARAM } from '@/lib/workspace/paths';
+import type { ContributeKeyState } from '@/types/generated/graphql';
 
 /**
  * The line on the key page right after a new key is saved over the old one. The Save button is gone with its form, so

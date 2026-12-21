@@ -1,9 +1,5 @@
-import type {
-  ContributeAttemptDetail,
-  ContributeFollowUpRound,
-  ContributeReplyDraft,
-  ContributeThreadOutcome,
-} from './contribute.types';
+import type { ContributeAttemptDetail, ContributeFollowUpRound, ContributeReplyDraft } from './contribute.types';
+import type { ContributeThreadOutcome } from '@/types/generated/graphql';
 
 /**
  * The follow-up flow (2026-10-31): the review threads waiting on a pull request, the agent's run as four steps, what

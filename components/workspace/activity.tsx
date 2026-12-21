@@ -17,11 +17,8 @@ import {
   summaryOf,
   WAIT_TEXT,
 } from '@/lib/workspace/activity-format';
-import type {
-  ContributeActivity,
-  ContributeActivityItem,
-  ContributeActivityTab,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeActivity, ContributeActivityItem } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityTab } from '@/types/generated/graphql';
 
 /** The repos an item lists before "Show N more". */
 const REPOS_SHOWN = 8;

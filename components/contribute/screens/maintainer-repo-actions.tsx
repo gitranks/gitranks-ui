@@ -7,12 +7,12 @@ import { undoPrAction } from '@/lib/contribute/maintainers.actions';
 import type {
   ContributeBlockedContributor,
   ContributeMaintainerRepo,
-  ContributePrAction,
   ContributeStoppedPr,
 } from '@/lib/workspace/contribute.types';
 import { type PrFeedbackErrorCode, prFeedbackErrorMessage } from '@/lib/workspace/errors';
 import { fullDayLabel } from '@/lib/workspace/maintainers-format';
 import { prUrlOf } from '@/lib/workspace/pr-feedback';
+import type { ContributePrAction } from '@/types/generated/graphql';
 
 type Row = { key: string; feedbackId: string; kind: ContributePrAction; label: string; since: string; by: string };
 

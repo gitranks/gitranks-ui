@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type {
-  ContributeAttemptDetail,
-  ContributeContribution,
-  ContributePrSignal,
-  ContributePrSignalKind,
-} from './contribute.types';
+import type { ContributeAttemptDetail, ContributeContribution, ContributePrSignal } from './contribute.types';
 import { contributionOf } from './next-step';
 import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { candidatesOf } from './pr-moves';
@@ -14,6 +9,7 @@ import { followUp, followUpRun, followUps } from '@/lib/workspace/__fixtures__/c
 import { replyWaiting } from '@/lib/workspace/__fixtures__/contribute-overview';
 import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
 import { nextForProof, openPr, signal } from '@/lib/workspace/__fixtures__/needs-you';
+import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
  * Every row an open pull request can hold, in full: kind, pill, sentence, button and time, for each reason and each

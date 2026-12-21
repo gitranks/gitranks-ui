@@ -1,11 +1,12 @@
 import type { Route } from 'next';
 
 import type { LearnStartConnection, StartMode, StartPageAttempt, StartPageIssueView } from './start-page.types';
-import type { ContributeAttemptState, ContributeMcpToken } from '@/lib/workspace/contribute.types';
+import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS_WITH_VS_CODE, type McpClient } from '@/lib/workspace/mcp/clients';
 import { isSignedInAgent } from '@/lib/workspace/oauth-consent';
 import { PICK_ISSUE_PATHS, pullRequestPath } from '@/lib/workspace/paths';
+import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 /**
  * The Start page for one issue, `/my/start/<owner>/<repo>/<issue>`: the address it names, the agent that is connected,

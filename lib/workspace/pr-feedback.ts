@@ -1,14 +1,14 @@
 import type { Route } from 'next';
 
+import type { ContributePrCard } from './contribute.types';
+import { fullDayLabel } from './maintainers-format';
+import { MAINTAINERS_PATH, MAINTAINERS_REPORT_PATH } from './paths';
 import type {
   ContributeHelpedLike,
   ContributePrAction,
-  ContributePrCard,
   ContributePrRole,
   ContributeReportReason,
-} from './contribute.types';
-import { fullDayLabel } from './maintainers-format';
-import { MAINTAINERS_PATH, MAINTAINERS_REPORT_PATH } from './paths';
+} from '@/types/generated/graphql';
 
 /** A pull request as GitHub names it: `owner/name` and its number. */
 export type PrRef = { nameWithOwner: string; number: number };

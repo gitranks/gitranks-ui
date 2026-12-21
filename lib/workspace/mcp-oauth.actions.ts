@@ -4,14 +4,14 @@ import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { run } from '@/lib/workspace/action-run';
 import { agentConnectedOf } from '@/lib/workspace/agent-connect';
+import { CreateMcpTokenDocument } from '@/lib/workspace/contribute.documents';
+import type { ContributeMcpTokenCreated } from '@/lib/workspace/contribute.types';
+import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
 import {
   ApproveContributeOAuthDocument,
   ContributeAgentConnectedDocument,
-  CreateMcpTokenDocument,
   RevokeMcpTokenDocument,
-} from '@/lib/workspace/contribute.documents';
-import type { ContributeMcpTokenCreated } from '@/lib/workspace/contribute.types';
-import { type ContributeActionResult, contributeErrorOf } from '@/lib/workspace/errors';
+} from '@/lib/workspace/graphql/agent.generated';
 import { MCP_TOKEN_NAME_MAX } from '@/lib/workspace/mcp/token';
 import { isSafeRedirect, requestIdOf } from '@/lib/workspace/oauth-consent';
 

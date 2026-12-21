@@ -101,6 +101,7 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 
 - `components/ui/*` stay stock shadcn: restyle through tokens and call-site classes; pull new variants with
   `npx shadcn add`.
+  Ours beside them: `side-panel` and the checkbox's `TriStateCheckbox`, so that Radix stays in this folder.
 - GitRanks components (`TierChip`, `RankDelta`, `RankCard`, `RankingTable`, `Meter`, the shared `Pill` in
   `components/pill` with its `small` size for the mark beside a menu item, …) compose those primitives. Reuse before
   adding: search `components/` and the area's `components/` folder first.

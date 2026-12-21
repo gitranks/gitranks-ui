@@ -5,12 +5,12 @@ import type { ReactNode } from 'react';
 
 import { MAINTAINER_SETTINGS_SHOWN } from './maintainer-repo-extras';
 import { MaintainerReposForm } from './maintainer-repos-form';
-import { signInAsMaintainer } from '@/app/(public)/contribute/maintainers/actions';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CopyButton } from '@/components/workspace/copy-button';
 import { PrCardFacts } from '@/components/workspace/pull-request/pr-card';
+import { signInAsMaintainer } from '@/lib/contribute/maintainers.actions';
 import type { MaintainerReposView } from '@/lib/contribute/maintainers.data';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { pluralRaw } from '@/lib/text/words';

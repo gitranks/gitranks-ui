@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { AuthorizeScreen, type AuthorizeState } from '@/app/contribute/components/authorize-view';
+import { AuthorizeScreen, type AuthorizeState } from '@/components/contribute/screens/authorize-view';
 import { Header } from '@/components/header/header';
 import type { ContributeOAuthRequest } from '@/lib/workspace/contribute.types';
 
@@ -42,9 +42,9 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
     exported: false,
     sources: [
       'app/(public)/contribute/authorize/page.tsx',
-      'app/contribute/components/authorize-view.tsx',
-      'app/contribute/components/authorize-actions.tsx',
-      'app/contribute/components/authorize-next-step.tsx',
+      'components/contribute/screens/authorize-view.tsx',
+      'components/contribute/screens/authorize-actions.tsx',
+      'components/contribute/screens/authorize-next-step.tsx',
       'lib/workspace/oauth-consent.ts',
     ],
     states: [

@@ -3,7 +3,9 @@
 import { signIn, useSession } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
 
-import { MINE_MAIN_CLASS, MineBody, MineHead, MineMessage, MinePending, type RemoveOutcome } from './mine-parts';
+import { MineBody, type RemoveOutcome } from './mine-body';
+import { MINE_MAIN_CLASS, MineHead } from './mine-head';
+import { MineMessage, MinePending } from './mine-messages';
 import { askBuildBarAgain } from '@/components/build/bar/build-bar-live';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';

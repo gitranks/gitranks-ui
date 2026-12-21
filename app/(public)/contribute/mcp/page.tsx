@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { McpDocsScreen } from '@/app/contribute/components/mcp-docs';
+import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import { AGENTS_DOC_PATH, MCP_DOCS_PATH } from '@/lib/workspace/paths';
 

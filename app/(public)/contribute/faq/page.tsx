@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { FaqScreen } from '@/app/contribute/components/faq';
+import { FaqScreen } from '@/components/contribute/screens/faq';
 
 export const metadata: Metadata = {
   title: 'Questions',

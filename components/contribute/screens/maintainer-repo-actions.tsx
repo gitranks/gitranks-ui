@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from 'react';
 
-import { undoPrAction } from '@/app/(public)/contribute/maintainers/actions';
 import { Button } from '@/components/ui/button';
+import { undoPrAction } from '@/lib/contribute/maintainers.actions';
 import type {
   ContributeBlockedContributor,
   ContributeMaintainerRepo,

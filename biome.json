@@ -43,7 +43,15 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "!components/ui", "!types/generated"]
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "!components/ui",
+      "!types/generated",
+      "!**/*.generated.ts"
+    ]
   },
   "assist": {
     "enabled": true,

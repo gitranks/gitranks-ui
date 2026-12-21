@@ -35,6 +35,17 @@ describe('/api/daily-updates/visit', () => {
     expect(signedFetch).not.toHaveBeenCalled();
   });
 
+  it('answers 401 and calls nothing for a session that carries an error', async () => {
+    current.session = {
+      user: { githubLogin: 'octo-dev' },
+      expires: '2099-01-01T00:00:00.000Z',
+      error: 'RefreshTokenError',
+    };
+
+    expect((await visit()).status).toBe(401);
+    expect(signedFetch).not.toHaveBeenCalled();
+  });
+
   it('passes the answer through, signed for the visitor, with no body', async () => {
     current.session = { user: { githubLogin: 'octo-dev' }, expires: '2099-01-01T00:00:00.000Z' };
     const answer = { state: 'on', until: '2026-11-22T10:00:00.000Z', restarted: true, retry: false };

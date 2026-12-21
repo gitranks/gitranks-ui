@@ -1,6 +1,6 @@
 import { revalidateTag } from 'next/cache';
 
-import { bodyOf, callDailyUpdates, json, notSignedIn, tooLarge, viewerOf } from './api-call';
+import { bodyOf, callDailyUpdates, callerOf, json, notSignedIn, tooLarge } from './api-call';
 import { auth } from '@/auth';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
 import type { DailyUpdatesStartResult, DailyUpdatesViewer } from '@/types/daily-updates.types';
@@ -8,7 +8,7 @@ import { isGithubLogin, profileCacheTag } from '@/utils/profile-refresh';
 
 /** The signed-in visitor's daily updates: whether they are open to them, on, and their picks. */
 export const GET = auth(async function GET(req: AuthRequest) {
-  const viewer = viewerOf(req);
+  const viewer = callerOf(req);
   if (!viewer) {
     return notSignedIn();
   }
@@ -19,7 +19,7 @@ export const GET = auth(async function GET(req: AuthRequest) {
 
 /** Starts daily updates of the visitor's own profile: the API checks the star and refreshes it when it can. */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const viewer = viewerOf(req);
+  const viewer = callerOf(req);
   if (!viewer) {
     return notSignedIn();
   }

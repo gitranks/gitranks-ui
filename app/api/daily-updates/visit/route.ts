@@ -1,11 +1,11 @@
-import { callDailyUpdates, json, notSignedIn, viewerOf } from '../api-call';
+import { callDailyUpdates, callerOf, json, notSignedIn } from '../api-call';
 import { auth } from '@/auth';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
 import type { DailyUpdatesVisitResult } from '@/types/daily-updates.types';
 
 /** A signed-in visit: it keeps the visitor's daily updates on for 7 more days, or starts them again. */
 export const POST = auth(async function POST(req: AuthRequest) {
-  const viewer = viewerOf(req);
+  const viewer = callerOf(req);
   if (!viewer) {
     return notSignedIn();
   }

@@ -6,16 +6,16 @@ const { signedFetch } = vi.hoisted(() => ({ signedFetch: vi.fn() }));
 
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
 
-const { callDailyUpdates, viewerOf } = await import('./api-call');
+const { callDailyUpdates, callerOf } = await import('./api-call');
 
 const requestOf = (user: Record<string, unknown> | null) =>
   ({
     auth: user ? ({ user, expires: '2099-01-01T00:00:00.000Z' } as unknown as Session) : null,
   }) as NextRequest & { auth: Session | null };
 
-describe('viewerOf', () => {
+describe('callerOf', () => {
   it('is the login, with the session’s email beside it when it is a valid one', () => {
-    expect(viewerOf(requestOf({ githubLogin: 'octo-dev', email: ' Octo@Example.com ' }))).toEqual({
+    expect(callerOf(requestOf({ githubLogin: 'octo-dev', email: ' Octo@Example.com ' }))).toEqual({
       githubLogin: 'octo-dev',
       accountEmail: 'Octo@Example.com',
     });
@@ -23,13 +23,19 @@ describe('viewerOf', () => {
 
   it('leaves out an email that is missing or is no address', () => {
     for (const email of [undefined, null, '', 'not an address', 42]) {
-      expect(viewerOf(requestOf({ githubLogin: 'octo-dev', email }))).toEqual({ githubLogin: 'octo-dev' });
+      expect(callerOf(requestOf({ githubLogin: 'octo-dev', email }))).toEqual({ githubLogin: 'octo-dev' });
     }
   });
 
   it('is nobody without a login', () => {
-    expect(viewerOf(requestOf(null))).toBeUndefined();
-    expect(viewerOf(requestOf({ email: 'octo@example.com' }))).toBeUndefined();
+    expect(callerOf(requestOf(null))).toBeUndefined();
+    expect(callerOf(requestOf({ email: 'octo@example.com' }))).toBeUndefined();
+  });
+
+  it('is nobody for a session that carries an error', () => {
+    const req = requestOf({ githubLogin: 'octo-dev', email: 'octo@example.com' });
+    req.auth = { ...(req.auth as Session), error: 'RefreshTokenError' };
+    expect(callerOf(req)).toBeUndefined();
   });
 });
 

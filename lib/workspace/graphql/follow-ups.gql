@@ -1,56 +1,90 @@
 # Follow-up rounds and the replies to review comments.
 # An API that does not know a field one of these reads fails that operation alone, and the rest of the page stays.
 
+fragment ContributePrSignalFields on ContributePrSignal {
+  # What the last read of an open pull request found: changes requested, a new comment, a check newly failing, a
+  # CLA to sign, a review bot's comment blocking the merge, a DCO sign-off missing on our commits. And a
+  # follow-up run that ended with nothing pushed (`RUN_ENDED`). Each leaves once its cause is gone, or once the
+  # user marks it handled (`RUN_ENDED`: by those alone, or by the next run's start). GitRanks' own: no word from
+  # anyone for 30 days, so it closes the pull request on the day `detail` names unless the user marks it handled
+  # (`SILENT`); the repo left Contribute, why in `detail` (`REPO_OUT`). The user's own to act on, with no run
+  # for them: failing checks only they can clear, as a run judged them (`CHECK_YOURS`), and a new comment in the
+  # pull request's conversation (`CONVERSATION`; `COMMENT` is a review thread on the code). The API may answer a
+  # kind this UI does not know yet.
+  kind
+  at
+  # For a failing check: the failing checks' names; for a CLA or a DCO: its check's; for a bot's block: the bot and
+  # its verdict; for a run that ended: what it left for the user, or why it stopped; for `SILENT`: the ISO day
+  # GitRanks closes the pull request; for `REPO_OUT`: why the repo left (`closed_no_ai`, `hostile_close`,
+  # `pr_misses`); for `CHECK_YOURS`: each check with what to do about it (`<check>: <what to do>`, joined with `; `).
+  # Untrusted plain text.
+  detail
+}
+
+# A pull request's follow-up runs: no cap on the user's own. Autopilot starts at most `autopilotMax` of them, and none
+# once the user started one. `recommended`: open, none under way, and something a run can act on waits.
+fragment ContributeFollowUpsFields on ContributeFollowUps {
+  used
+  autopilotRuns
+  autopilotMax
+  manualRuns
+  recommended
+  # The follow-up under way.
+  currentAttemptId
+}
+
+# The pull request a follow-up works on, and the first attempt that opened it.
+fragment ContributeFollowUpOfFields on ContributeFollowUpOf {
+  attemptId
+  prId
+  number
+  url
+  # How it started: by autopilot (`autopilot`), by the user while something waited (`recommended`), or by the user alone
+  # (`own`).
+  trigger
+  # The user's note to its agent.
+  reason
+}
+
 query ContributeAttemptsFollowUps($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
+    # A first attempt's open pull request needs the user: what happened on it since they last acted on it, newest last;
+    # null when it does not.
     needsYou {
       since
       signals {
-        # What the last read of an open pull request found: changes requested, a new comment, a check newly failing, a
-        # CLA to sign, a review bot's comment blocking the merge, a DCO sign-off missing on our commits. And a
-        # follow-up run that ended with nothing pushed (`RUN_ENDED`). Each leaves once its cause is gone, or once the
-        # user marks it handled (`RUN_ENDED`: by those alone, or by the next run's start). GitRanks' own: no word from
-        # anyone for 30 days, so it closes the pull request on the day `detail` names unless the user marks it handled
-        # (`SILENT`); the repo left Contribute, why in `detail` (`REPO_OUT`). The user's own to act on, with no run
-        # for them: failing checks only they can clear, as a run judged them (`CHECK_YOURS`), and a new comment in the
-        # pull request's conversation (`CONVERSATION`; `COMMENT` is a review thread on the code). The API may answer a
-        # kind this UI does not know yet.
-        kind
-        at
-        detail
+        ...ContributePrSignalFields
       }
     }
+    # A first attempt with a pull request: its rounds.
     followUps {
-      used
-      autopilotRuns
-      autopilotMax
-      manualRuns
-      recommended
-      currentAttemptId
+      ...ContributeFollowUpsFields
     }
+    # A follow-up: the pull request it works on.
     followUpOf {
-      attemptId
-      prId
-      number
-      url
-      trigger
-      reason
+      ...ContributeFollowUpOfFields
     }
+    # While waiting for autopilot: when it submits unless the user stops it.
     autosubmitAt
+    # Submitted (or to be) by autopilot, not approved by the user.
     autopilot
   }
 }
 
+# A reply a follow-up drafted; posted on GitHub only once the user approves it. Its text is untrusted.
 fragment ContributeReplyDraftFields on ContributeReplyDraft {
   draftId
   prId
+  # The follow-up that drafted it.
   attemptId
+  # Null: a top-level comment on the pull request.
   comment {
     commentId
     author
     path
     line
+    # The comment's first 300 characters.
     excerpt
   }
   text
@@ -58,15 +92,20 @@ fragment ContributeReplyDraftFields on ContributeReplyDraft {
   state
   posted
   postedAt
+  # The posted comment on GitHub.
   url
+  # What it answers on GitHub: the review comment, or the pull request's conversation.
   commentUrl
+  # What an approval would post now (the repo's mark, the prefix with its commit), or once sent what was sent; null
+  # while that cannot be known (its commits are not on the pull request yet).
   body
+  # Why the last post failed.
   lastError {
-    reason
-    note
-    at
+    ...ContributeSubmitErrorFields
   }
+  # GitHub refused it in its review thread: it may be posted as a comment on the pull request instead.
   canPostAsComment
+  # Posted (or posting) as a comment on the pull request in place of its review thread.
   asComment
   # Why a reply was dismissed: by the user (posted by hand, not needed), its thread was resolved on GitHub, or the run
   # found its thread asks nothing (`NO_REPLY`: listed on the run, never to approve).
@@ -82,47 +121,36 @@ query ContributeAttemptFollowUps($id: ID!) {
     needsYou {
       since
       signals {
-        kind
-        at
-        detail
+        ...ContributePrSignalFields
       }
     }
     followUps {
-      used
-      autopilotRuns
-      autopilotMax
-      manualRuns
-      recommended
-      currentAttemptId
+      ...ContributeFollowUpsFields
     }
     followUpOf {
-      attemptId
-      prId
-      number
-      url
-      trigger
-      reason
+      ...ContributeFollowUpOfFields
     }
     autosubmitAt
     autopilot
+    # The pull request's reply drafts (a follow-up: the ones it wrote).
     replyDrafts {
       ...ContributeReplyDraftFields
     }
   }
 }
 
+# A run's replies posted as one comment on the pull request (one part of it, when split).
 fragment ContributeReplyBatchFields on ContributeReplyBatch {
   batchId
   part
   parts
   draftIds
   state
+  # The posted comment on GitHub.
   url
   postedAt
   lastError {
-    reason
-    note
-    at
+    ...ContributeSubmitErrorFields
   }
   # What a failed one comment's Try again does: send the same comment again, or build one of the replies still failed.
   retry
@@ -131,31 +159,42 @@ fragment ContributeReplyBatchFields on ContributeReplyBatch {
 fragment ContributeReplyPlanFields on ContributeReplyDraft {
   # How a reply goes or went: in its review thread, as its own comment, or in one comment with its run's others.
   postAs
+  # The one comment it went (or goes) in; null otherwise.
   batchId
+  # Approved with the push, held until the run's first reply answers in its thread.
   waitsForProbe
+  # It may go into a new one comment now.
   canGoInOneComment
   heldBack {
     reason
     note
     at
   }
+  # A failed one comment's member: what that comment's Try again does; null otherwise.
   batchRetry
 }
 
 query ContributeAttemptRepliesPlan($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # The repo's organization refuses GitRanks' review-thread replies, since its first refusal; null when it does not,
+    # or a personal account.
     threadRepliesBlocked {
       org
       since
       lastRefusedAt
     }
+    # A run's approval tries one reply in its thread first.
     probeFirst
+    # A run: what "Post them as one comment" would post now, the replies and the comment's text in parts; null when no
+    # reply can go.
     oneComment {
       draftIds
       bodies
     }
+    # A run: every thread reply not posted, as the one comment's text in parts, for Copy all.
     copyBodies
+    # A run: its one comments, oldest first.
     replyBatches {
       ...ContributeReplyBatchFields
     }
@@ -171,9 +210,13 @@ query ContributeAttemptRepliesPlan($id: ID!) {
 query ContributeAttemptOneCommentFirst($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
+    # A run's approval posts its thread replies as one comment at once, with no thread send: the organization refused
+    # GitRanks' thread replies lately.
     oneCommentFirst
     replyDrafts {
       draftId
+      # Why it went (or goes) as a comment in place of its thread: `org_restricted`, the organization does not let
+      # GitRanks reply in review threads. An info, not a failure; null otherwise.
       commentReason
     }
   }
@@ -198,15 +241,21 @@ mutation ApproveRepliesAsOneComment($attemptId: ID!, $requestId: String!, $draft
   }
 }
 
+# One follow-up run as the pull request lines it up: "Run 1 pushed 46de700 · 5 fixed · 2 replied".
 fragment ContributeFollowUpRoundFields on ContributeFollowUpRound {
   round
   attemptId
+  # Who started it: the user (`user`), or autopilot on a maintainer's cue (`autopilot`).
   by
+  # How it started: by autopilot (`autopilot`), by the user while something waited (`recommended`), or by the user alone
+  # (`own`).
   trigger
+  # The user's note to its agent.
   reason
   costUsd
   state
   endReason
+  # The pull request's head after the round's push.
   pushedSha
   fixed
   skipped
@@ -216,33 +265,68 @@ fragment ContributeFollowUpRoundFields on ContributeFollowUpRound {
   at
 }
 
+fragment ContributeCheckStatusFields on ContributeCheckStatusView {
+  # Our checks in one word: a failing test, tests that could not run, or a rail that blocks the push.
+  status
+  note
+}
+
+# A review thread waiting for an answer on the pull request. Its author and text are untrusted.
+fragment ContributeFeedbackThreadFields on ContributeFeedbackThread {
+  threadId
+  # Its first comment's node id: what a follow-up is told to address.
+  commentId
+  author
+  bot
+  path
+  line
+  # The comment as one plain line.
+  excerpt
+  url
+  createdAt
+  # Ignored in an earlier round.
+  ignored
+}
+
+fragment ContributeReviewFeedbackFields on ContributeReviewFeedback {
+  threads {
+    ...ContributeFeedbackThreadFields
+  }
+  readAt
+}
+
+fragment ContributeReplyDraftFlowFields on ContributeReplyDraft {
+  # What a follow-up did about a review thread. `NO_REPLY`: its last word asks nothing of the user, so no reply was
+  # drafted; its reason says why.
+  outcome
+  # The agent's reason: a skip's, or the question for the user. Untrusted.
+  reason
+  bot
+  # Posted before the text: "Fixed in <sha>: ", "Not changed: " (with "<commit>" before the push).
+  prefix
+  # Approved to post with the push.
+  send
+  # Its thread is resolved after the reply posts.
+  resolve
+  resolveState
+}
+
 query ContributeAttemptFollowUpFlow($id: ID!) {
   contributeAttempt(id: $id) {
     attemptId
     checkStatus {
-      # Our checks in one word: a failing test, tests that could not run, or a rail that blocks the push.
-      status
-      note
+      ...ContributeCheckStatusFields
     }
+    # A first attempt's open pull request: the threads waiting for an answer, between rounds.
     reviewFeedback {
-      threads {
-        threadId
-        commentId
-        author
-        bot
-        path
-        line
-        excerpt
-        url
-        createdAt
-        ignored
-      }
-      readAt
+      ...ContributeReviewFeedbackFields
     }
+    # A follow-up: its round.
     round {
       ...ContributeFollowUpRoundFields
     }
     followUps {
+      # Each run so far, oldest first.
       history {
         ...ContributeFollowUpRoundFields
       }
@@ -250,20 +334,13 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
     result {
       tests {
         command
+        # It could not run at all (dependencies, a toolchain).
         notRun
       }
     }
     replyDrafts {
       draftId
-      # What a follow-up did about a review thread. `NO_REPLY`: its last word asks nothing of the user, so no reply
-      # was drafted; its reason says why.
-      outcome
-      reason
-      bot
-      prefix
-      send
-      resolve
-      resolveState
+      ...ContributeReplyDraftFlowFields
     }
   }
 }
@@ -271,16 +348,28 @@ query ContributeAttemptFollowUpFlow($id: ID!) {
 query ContributeAttemptsMoves($state: ContributeAttemptState, $first: Int) {
   contributeAttempts(state: $state, first: $first) {
     attemptId
+    # A follow-up in a list: its round (what it fixed and drafted), our checks in a word, and the step it is on
+    # (`reading`, `fixing`, `checks`).
     round {
       ...ContributeFollowUpRoundFields
+      # The replies it drafted, posted or not; asked in the lists' own read.
       drafted
     }
     checkStatus {
-      status
-      note
+      ...ContributeCheckStatusFields
     }
     followUpStep
   }
+}
+
+# The run of a signal. A run that ended (`RUN_ENDED`): the run, its number and how it ended. `CHECK_YOURS`: the run that
+# judged the checks, and its number.
+fragment ContributePrSignalRunFields on ContributePrSignal {
+  attemptId
+  round
+  # How a run that pushed nothing ended: the agent's no-go (or the user's own agent giving it back with what is theirs
+  # to do), a stop (a failure, a limit, a check that blocked it), or its approved commits failing to push.
+  outcome
 }
 
 query ContributeAttemptMoves($id: ID!) {
@@ -289,15 +378,13 @@ query ContributeAttemptMoves($id: ID!) {
     needsYou {
       since
       signals {
-        kind
-        at
-        detail
-        attemptId
-        round
-        outcome
+        ...ContributePrSignalFields
+        ...ContributePrSignalRunFields
       }
     }
     followUps {
+      # When the last run ended: until the pull request is read again after it (`pullRequest.syncedAt`), what waits on
+      # it is from before the run.
       lastEndedAt
     }
   }
@@ -325,6 +412,7 @@ query ContributeRepliesWaiting {
     draftId
     prId
     attemptId
+    # The review comment a reply answers: the first comment of its thread.
     comment {
       commentId
       author
@@ -341,9 +429,7 @@ query ContributeRepliesWaiting {
     commentUrl
     body
     lastError {
-      reason
-      note
-      at
+      ...ContributeSubmitErrorFields
     }
     canPostAsComment
     asComment
@@ -365,6 +451,7 @@ query ContributeRepliesWaitingPlan {
     batchId
     waitsForProbe
     canGoInOneComment
+    # Why the run's plan gave a reply approved with the push back to the user. `note` is the API's words.
     heldBack {
       reason
       note

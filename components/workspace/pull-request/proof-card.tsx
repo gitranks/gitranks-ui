@@ -15,8 +15,9 @@ import { ProofPreview } from './proof-preview';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/workspace/code-block';
 import { agentLabelOf, githubUrlOf } from '@/lib/workspace/attempt-format';
-import type { ContributeAttemptDetail, ContributeProofSession } from '@/lib/workspace/contribute.types';
+import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
+import type { ContributeProofSessionFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS } from '@/lib/workspace/mcp/clients';
 import type { UserMove } from '@/lib/workspace/next-step';
 import { clipped } from '@/lib/workspace/pr-move-words';
@@ -124,7 +125,7 @@ function WhatWePost({
   prNumber,
 }: {
   move: ProofMove;
-  session: ContributeProofSession;
+  session: ContributeProofSessionFieldsFragment;
   prNumber: number;
 }) {
   const files = session.result?.files ?? [];
@@ -158,9 +159,9 @@ function WhatWePost({
   );
 }
 
-const agentOf = (session: ContributeProofSession | null) => agentLabelOf(session?.agent) ?? 'Your agent';
+const agentOf = (session: ContributeProofSessionFieldsFragment | null) => agentLabelOf(session?.agent) ?? 'Your agent';
 
-const agentWhen = (session: ContributeProofSession, now: Date) =>
+const agentWhen = (session: ContributeProofSessionFieldsFragment, now: Date) =>
   [agentOf(session), relativeLabel(session.stateAt, now)].filter(Boolean).join(' · ');
 
 /** "Add it on GitHub yourself ↗" and "I've done it": the proof by hand, the block marked handled here. */

@@ -1,6 +1,6 @@
-import type { CheckNotesRead, FollowUpFlowRead, NeedsYouMovesRow } from './contribute.documents';
 import type { ContributeAttemptDetail, ContributeFollowUps, ContributeNeedsYou } from './contribute.types';
-import type { ContributeConventionsFields } from '@/lib/workspace/pr-conventions';
+import type { ContributeAttemptCheckNotesQuery, ContributeAttemptConventionsQuery } from './graphql/attempt.generated';
+import type { ContributeAttemptFollowUpFlowQuery, ContributeAttemptMovesQuery } from './graphql/follow-ups.generated';
 
 export const settled = <T>(result: PromiseSettledResult<T>): T | undefined =>
   result.status === 'fulfilled' ? result.value : undefined;
@@ -24,7 +24,7 @@ export const byAttemptId = <T extends { attemptId: string }>(rows: T[] | null | 
  */
 export function withCheckNotesOf(
   attempt: ContributeAttemptDetail,
-  read: CheckNotesRead | null | undefined,
+  read: ContributeAttemptCheckNotesQuery['contributeAttempt'],
 ): ContributeAttemptDetail {
   if (!read || read.attemptId !== attempt.attemptId) return attempt;
   return {
@@ -40,7 +40,7 @@ export function withCheckNotesOf(
  */
 export function withMovesOf<T extends { needsYou?: ContributeNeedsYou | null; followUps?: ContributeFollowUps | null }>(
   row: T,
-  moves: NeedsYouMovesRow | undefined,
+  moves: ContributeAttemptMovesQuery['contributeAttempt'],
 ): T {
   if (!moves) return row;
   const lastEndedAt = moves.followUps?.lastEndedAt;
@@ -57,7 +57,7 @@ export function withMovesOf<T extends { needsYou?: ContributeNeedsYou | null; fo
  */
 export function withConventionsOf(
   attempt: ContributeAttemptDetail,
-  read: (Required<ContributeConventionsFields> & { result: { prTitle: string | null } | null }) | undefined,
+  read: ContributeAttemptConventionsQuery['contributeAttempt'],
 ): ContributeAttemptDetail {
   if (!read) return attempt;
   const { conventions, prIssues, prTitle, prBody, prFix, result } = read;
@@ -75,7 +75,7 @@ export function withConventionsOf(
  */
 export function withFollowUpFlow(
   attempt: ContributeAttemptDetail,
-  flow: FollowUpFlowRead | undefined,
+  flow: ContributeAttemptFollowUpFlowQuery['contributeAttempt'],
 ): ContributeAttemptDetail {
   if (!flow) return attempt;
   const drafts = new Map((flow.replyDrafts ?? []).map(({ draftId, ...fields }) => [draftId, fields]));

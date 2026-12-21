@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { END_REASONS, ranOutCapOf } from './attempt-format';
-import type { ContributeSubmitError } from './contribute.types';
 import { contributionMovesOf } from './contribution-moves';
 import { nextStatusOf, noRunWhyOf, roundLeadOf, runStatusOf } from './run-status';
 import { firstStatusOf, NOT_BACK_LINE, stopReasonOf } from './session-status';
@@ -19,10 +18,11 @@ import {
   stopped,
 } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
+import type { ContributeSubmitErrorFieldsFragment } from '@/lib/workspace/graphql/attempt.generated';
 import type { ContributeAttemptEndReason } from '@/types/generated/graphql';
 
 const first = (patch: Parameters<typeof detail>[0]) => firstStatusOf(detail(patch), { now: NOW });
-const error = (reason: string, note = 'GitHub said no. Try later.'): ContributeSubmitError => ({
+const error = (reason: string, note = 'GitHub said no. Try later.'): ContributeSubmitErrorFieldsFragment => ({
   reason,
   note,
   at: '2026-10-28T11:30:00.000Z',

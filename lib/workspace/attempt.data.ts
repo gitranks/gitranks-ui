@@ -12,6 +12,9 @@ import {
   withMovesOf,
 } from './attempt-merge';
 import type { ByAttemptRead, IssueAttemptRef } from './by-attempt';
+import type { ContributeAttempt, ContributeAttemptDetail, ContributeReplyWaiting } from './contribute.types';
+import { contributeErrorOf } from './errors';
+import { ContributeAttemptOwnAgentDocument, ContributeAttemptsOwnAgentDocument } from './graphql/agent.generated';
 import {
   ContributeAttemptBodyUpdateDocument,
   ContributeAttemptByIssueDocument,
@@ -23,32 +26,31 @@ import {
   ContributeAttemptDecisionsDocument,
   ContributeAttemptDisclosureDocument,
   ContributeAttemptDocument,
-  ContributeAttemptFollowUpFlowDocument,
-  ContributeAttemptFollowUpsDocument,
   ContributeAttemptHoldDocument,
   ContributeAttemptLearnDocument,
-  ContributeAttemptMovesDocument,
-  ContributeAttemptOneCommentFirstDocument,
-  ContributeAttemptOwnAgentDocument,
-  ContributeAttemptProofDocument,
   ContributeAttemptRefDocument,
-  ContributeAttemptRepliesPlanDocument,
   ContributeAttemptRepoRulesDocument,
   ContributeAttemptRetryDocument,
   ContributeAttemptReviewReasonDocument,
   ContributeAttemptSubmitClockDocument,
   ContributeAttemptsDocument,
-  ContributeAttemptsFollowUpsDocument,
   ContributeAttemptsLearnDocument,
-  ContributeAttemptsMovesDocument,
-  ContributeAttemptsOwnAgentDocument,
+  type ContributeAttemptsQuery,
   ContributeAttemptTimelineDocument,
+} from './graphql/attempt.generated';
+import {
+  ContributeAttemptFollowUpFlowDocument,
+  ContributeAttemptFollowUpsDocument,
+  ContributeAttemptMovesDocument,
+  ContributeAttemptOneCommentFirstDocument,
+  ContributeAttemptRepliesPlanDocument,
+  ContributeAttemptsFollowUpsDocument,
+  ContributeAttemptsMovesDocument,
   ContributeRepliesWaitingDocument,
   ContributeRepliesWaitingPlanDocument,
-} from './contribute.documents';
-import type { ContributeAttempt, ContributeAttemptDetail, ContributeReplyWaiting } from './contribute.types';
-import { contributeErrorOf } from './errors';
+} from './graphql/follow-ups.generated';
 import { ContributePrNotesDocument, type ContributePrNotesFieldsFragment } from './graphql/maintainer.generated';
+import { ContributeAttemptProofDocument } from './graphql/proof.generated';
 import { withRepliesPlanOf, withReplyPlansOf } from './one-comment';
 import { ContributeUnavailableError } from './unavailable';
 import { viewerLogin } from '@/lib/auth/viewer';
@@ -124,18 +126,18 @@ export async function loadAttempts(
   );
 }
 
-type AttemptRows = { contributeAttempts: ({ attemptId: string } & object)[] | null };
+type AttemptRows = { contributeAttempts?: ({ attemptId: string } & object)[] | null };
 
 /** The attempts of the first read, with the fields of the others merged in; `undefined` when the first failed. */
 function attemptsOf([main, ...extras]: [
-  PromiseSettledResult<{ contributeAttempts: ContributeAttempt[] | null }>,
+  PromiseSettledResult<ContributeAttemptsQuery>,
   ...PromiseSettledResult<AttemptRows>[],
 ]): ContributeAttempt[] | undefined {
   const attempts = settled(main)?.contributeAttempts;
   if (!attempts) return undefined;
   const rows = extras.map((extra) => byAttemptId(settled(extra)?.contributeAttempts));
   return attempts.map((attempt) =>
-    rows.reduce((merged, row) => withFields(merged, row.get(attempt.attemptId)), attempt),
+    rows.reduce<ContributeAttempt>((merged, row) => withFields(merged, row.get(attempt.attemptId)), attempt),
   );
 }
 

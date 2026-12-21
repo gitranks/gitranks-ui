@@ -17,10 +17,11 @@ import {
   timeLabel,
   toneLabelOf,
 } from './attempt-format';
-import type { ContributeAttemptDetail, ContributeAttemptPullRequest } from './contribute.types';
+import type { ContributeAttemptDetail } from './contribute.types';
 import { shownByDecisions } from './decisions';
 import { followUpStepOf } from './follow-up-flow';
 import { relativeLabel, timeLeftLabel, usd } from './format';
+import type { ContributeAttemptPullRequestFieldsFragment } from './graphql/attempt.generated';
 import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from './paths';
 import { pageAtOf, sessionPath } from './sessions';
 
@@ -65,7 +66,7 @@ export const pill = (label: string, tone: Tone): StatusLead => ({ kind: 'pill', 
 
 /** A pull request opened in the last few minutes: its line still shows the steps that opened it. */
 const JUST_OPENED_MS = 10 * 60_000;
-export const justOpened = (pullRequest: ContributeAttemptPullRequest | null | undefined, now?: Date) => {
+export const justOpened = (pullRequest: ContributeAttemptPullRequestFieldsFragment | null | undefined, now?: Date) => {
   const opened = pullRequest ? Date.parse(pullRequest.openedAt) : Number.NaN;
   return !Number.isNaN(opened) && (now ?? new Date()).getTime() - opened < JUST_OPENED_MS;
 };

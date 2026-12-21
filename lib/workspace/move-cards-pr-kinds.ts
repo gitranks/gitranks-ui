@@ -1,9 +1,9 @@
 import type { ContributeAttemptDetail, ContributeView } from './contribute.types';
 import type { Move, MoveKind, NoRun, RuleItem } from './contribution-moves.types';
+import type { ContributePrFixFieldsFragment, ContributePrIssueFieldsFragment } from './graphql/attempt.generated';
 import type { ActionId } from './hard-stop';
 import { addressTitleOf, PILLS, PROOF_TITLES, ruleItemTitleOf } from './move-card-words';
 import { contributionOf, type NextStep, nextStepOf, type UserMove } from './next-step';
-import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { candidatesOf, FIXED_BY } from './pr-moves';
 import type { Candidate, NeedsYouKind } from './pr-moves.types';
 import { agentConnectedOf, type ProofStage } from './proof';
@@ -49,7 +49,7 @@ type CardRead = PrCardsInput & {
   slotOf: (kind: NeedsYouKind) => number;
   /** Where the reply moves go: after the run's reasons Needs you lists first. */
   replySlot: number;
-  fix: ContributePrFix | null;
+  fix: ContributePrFixFieldsFragment | null;
   /** The kind the failed fix stands for. */
   fixedKind: NeedsYouKind | undefined;
 };
@@ -234,7 +234,7 @@ export const agreementCard: Card = (read) => {
 
 /** The rules broken: the title, the description, the changelog, a CLA rule with no CLA signal. */
 function ruleItemsOf(read: CardRead): RuleItem[] {
-  const issueOf = (kind: ContributePrConventionIssue['kind']) =>
+  const issueOf = (kind: ContributePrIssueFieldsFragment['kind']) =>
     read.first.prIssues?.find((issue) => issue.kind === kind) ?? null;
   const title = issueOf('TITLE');
   const template = issueOf('TEMPLATE');

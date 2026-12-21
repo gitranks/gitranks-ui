@@ -1,12 +1,9 @@
-import type {
-  ContributeAttemptDetail,
-  ContributeContribution,
-  ContributeFeedbackThread,
-  ContributeProof,
-  ContributePrSignal,
-} from './contribute.types';
+import type { ContributeAttemptDetail, ContributeContribution, ContributePrSignal } from './contribute.types';
 import { type RepoOutReason, repoOutReasonOf, repoSaidNoOf, USERS_SIGNALS } from './follow-up-format';
-import { type ContributePrConventionIssue, type ContributePrFix, httpsOnly } from './pr-conventions';
+import type { ContributePrFixFieldsFragment, ContributePrIssueFieldsFragment } from './graphql/attempt.generated';
+import type { ContributeFeedbackThreadFieldsFragment } from './graphql/follow-ups.generated';
+import type { ContributeProofFieldsFragment } from './graphql/proof.generated';
+import { httpsOnly } from './pr-conventions';
 import { botVerdictOf, bracketed, pushDetailOf, runOutcomeOf } from './pr-move-words';
 import { type ProofStage, proofStageOf, proofTellsBlock, proofWaits } from './proof';
 import { nextRoundOpen, nextRoundRecommended, nextRunNumberOf, waitingThreadsOf } from './sessions';
@@ -53,7 +50,7 @@ export type UserMove =
       kind: 'proof';
       kinds: ContributePrSignalKind[];
       stage: ProofStage;
-      proof: ContributeProof;
+      proof: ContributeProofFieldsFragment;
       bot: { by: string | null; verdict: string; at: string } | null;
       waits: boolean;
     }
@@ -84,7 +81,7 @@ export type NextRun = {
   recommended: boolean;
   /** What waits that a run acts on: the reads' signals and the review threads. */
   signals: ContributePrSignal[];
-  threads: ContributeFeedbackThread[];
+  threads: ContributeFeedbackThreadFieldsFragment[];
   /** The kinds of `signals`, for "mark it as handled". */
   kinds: ContributePrSignalKind[];
   /** The note GitRanks fills in from what waits; '' when nothing does. */
@@ -96,9 +93,9 @@ export type NextStep = {
   /** The user's own moves, in Needs you's order. */
   user: UserMove[];
   /** The repo's rules card: what the PR fails of them (an agreement left to its own card), or a fix on its way. */
-  rules: { issues: ContributePrConventionIssue[]; fix: ContributePrFix | null } | null;
+  rules: { issues: ContributePrIssueFieldsFragment[]; fix: ContributePrFixFieldsFragment | null } | null;
   /** The DCO sign-off card: a sign-off missing, or one sent. */
-  dco: { missing: boolean; fix: ContributePrFix | null; canPush: boolean } | null;
+  dco: { missing: boolean; fix: ContributePrFixFieldsFragment | null; canPush: boolean } | null;
 };
 
 const capitalized = (text: string) => (text ? `${text[0].toUpperCase()}${text.slice(1)}` : text);
@@ -122,7 +119,10 @@ const checksOf = (signals: ContributePrSignal[]) => [
  * The note GitRanks fills in for the next run from what waits: "Fix the failing checks (lint, test) and address the 3
  * review comments from @ana." Logins as GitHub writes them; the check names are the repo's. '' when nothing waits.
  */
-export function defaultNoteOf(signals: ContributePrSignal[], threads: ContributeFeedbackThread[]): string {
+export function defaultNoteOf(
+  signals: ContributePrSignal[],
+  threads: ContributeFeedbackThreadFieldsFragment[],
+): string {
   const kinds = new Set(signals.map(({ kind }) => kind));
   const checks = checksOf(signals);
   const authors = [...new Set(threads.map(({ author }) => author).filter((author): author is string => !!author))];

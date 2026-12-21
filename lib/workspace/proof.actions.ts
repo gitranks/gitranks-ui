@@ -1,10 +1,10 @@
 'use server';
 
 import { run } from '@/lib/workspace/action-run';
-import type { ContributeProofSession } from '@/lib/workspace/contribute.types';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
 import {
   ApproveContributeProofDocument,
+  type ContributeProofSessionFieldsFragment,
   DiscardContributeProofDocument,
   PostContributeProofReplyDocument,
   RetryContributeProofDocument,
@@ -14,7 +14,7 @@ import {
 import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/proof';
 
 /** A proof as an action answers it: its id and state. */
-type ProofMoved = Pick<ContributeProofSession, 'id' | 'state'>;
+type ProofMoved = Pick<ContributeProofSessionFieldsFragment, 'id' | 'state'>;
 const proofMoved = (session: ProofMoved): ProofMoved => ({ id: session.id, state: session.state });
 
 /**

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { ContributeAttemptDetail, ContributePrSignal } from './contribute.types';
 import { ACTION_IDS, type ActionId } from './hard-stop';
 import { prCardsOf } from './move-cards-pr';
-import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import { feedbackThread, followUps } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import {
@@ -20,6 +19,10 @@ import {
   proofSession,
   signal,
 } from '@/lib/workspace/__fixtures__/needs-you';
+import type {
+  ContributePrFixFieldsFragment,
+  ContributePrIssueFieldsFragment,
+} from '@/lib/workspace/graphql/attempt.generated';
 import type { ContributePrSignalKind } from '@/types/generated/graphql';
 
 /**
@@ -58,13 +61,16 @@ const threadsBy = (...authors: string[]): Partial<ContributeAttemptDetail> => ({
     readAt: '2026-10-28T11:45:00.000Z',
   },
 });
-const issue = (kind: ContributePrConventionIssue['kind']): ContributePrConventionIssue => ({
+const issue = (kind: ContributePrIssueFieldsFragment['kind']): ContributePrIssueFieldsFragment => ({
   kind,
   check: 'the-check',
   message: 'Use the repo’s form',
   suggestion: null,
 });
-const fix = (kind: ContributePrFix['kind'], state: ContributePrFix['state']): ContributePrFix => ({
+const fix = (
+  kind: ContributePrFixFieldsFragment['kind'],
+  state: ContributePrFixFieldsFragment['state'],
+): ContributePrFixFieldsFragment => ({
   kind,
   state,
   note: 'The branch moved',
@@ -216,7 +222,10 @@ describe('the cards of an open pull request', () => {
   });
 
   it('signs off for the user, or shows how by hand', () => {
-    const signOff = (state: ContributePrFix['state']) => ({ ...nextForDco, prFix: fix('SIGN_OFF', state) });
+    const signOff = (state: ContributePrFixFieldsFragment['state']) => ({
+      ...nextForDco,
+      prFix: fix('SIGN_OFF', state),
+    });
     expect({
       sent: cardsOf(signOff('DONE')),
       failed: cardsOf(signOff('FAILED')),

@@ -32,7 +32,8 @@ vi.mock('@/lib/build/zone-live', () => ({
 }));
 vi.mock('@/components/workspace/shell/time-zone-note', () => ({ TimeZoneNote: () => <span data-time-zone-note="" /> }));
 
-const { HomeLive, readHomeSide } = await import('./home-live');
+const { HomeLive } = await import('./home-live');
+const { readHomeSide } = await import('@/lib/build/home-read');
 const { AboutLive } = await import('./about-live');
 const { HOME_READ_WAIT_MS } = await import('@/lib/build/home');
 const { sideBuilder, sideNoBuild, sideTestWaits } = await import('@/lib/build/__fixtures__/home');

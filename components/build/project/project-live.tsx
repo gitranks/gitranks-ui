@@ -9,31 +9,18 @@ import type { BuildProjectMine } from '@/lib/build/build-mine';
 import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import type { BuildTestFieldsFragment } from '@/lib/build/graphql/test.generated';
 import { HOME_READ_WAIT_MS } from '@/lib/build/home';
-import { buildProjectMinePath, buildTestMinePath } from '@/lib/build/paths';
+import { buildTestMinePath } from '@/lib/build/paths';
 import type { ProjectSide } from '@/lib/build/project';
 import type { ProjectCourseRow } from '@/lib/build/project-courses';
+import { readProjectMine } from '@/lib/build/project-read';
 import { readBuildZone, zoneSent } from '@/lib/build/zone-live';
-
-/** The person's side of a project from its route; null when there is none, and on any failure. */
-export async function readProjectMine(slug: string): Promise<BuildProjectMine | null> {
-  try {
-    const res = await fetch(buildProjectMinePath(slug), { cache: 'no-store' });
-    if (!res.ok) return null;
-    const { mine } = (await res.json()) as { mine?: BuildProjectMine | null };
-    // Only a whole side is drawn: a part of one would mark the page wrong.
-    if (!mine || !Array.isArray(mine.builds) || typeof mine.agentConnected !== 'boolean') return null;
-    return { ...mine, say: typeof mine.say === 'string' ? mine.say : '' };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The test that waits for the build the page is about, read only when one waits (the end test with the test left, the
  * gold test once open), so the box can say a run in progress or a failed test's score. None on any failure: the box
  * then offers the test as for a first try.
  */
-export async function readProjectTest(slug: string, mine: BuildProjectMine): Promise<BuildTestFieldsFragment | null> {
+async function readProjectTest(slug: string, mine: BuildProjectMine): Promise<BuildTestFieldsFragment | null> {
   const build = mine.builds[0];
   const kind =
     build?.state.kind === 'test_left'

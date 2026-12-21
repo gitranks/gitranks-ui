@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { CheckFrame, type CheckMode, checkResultEndOf } from './check-parts';
+import { CheckFrame, type CheckMode, CheckResultEnd } from './check-parts';
 import { CheckRun } from './check-run';
 import { CheckSheet } from './check-sheet';
 import { CheckStill, type Personal } from './check-still';
@@ -115,7 +115,7 @@ export function CheckLive({ course, mode }: { course: LearnCourseFieldsFragment;
         course={link}
         mode={mode}
         wide
-        end={result && mode === 'check' ? checkResultEndOf(result) : undefined}
+        end={result && mode === 'check' ? <CheckResultEnd result={result} /> : undefined}
       >
         <CheckSheet
           key={personal.sitting}

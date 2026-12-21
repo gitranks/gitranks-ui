@@ -103,7 +103,7 @@ const LINE_MARK: Record<LineMark, string> = {
   right: 'bg-positive/10 text-positive shadow-[inset_3px_0_0_var(--positive)]',
 };
 
-export function lineMarkOf(state: LearnAnswerState, line: number, rightLine: number | null): LineMark {
+function lineMarkOf(state: LearnAnswerState, line: number, rightLine: number | null): LineMark {
   if (state.struck.includes(line)) return 'wrong';
   if (state.phase === 'done') {
     if (line === rightLine) return 'right';

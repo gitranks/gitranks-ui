@@ -9,6 +9,7 @@ import {
   isInterviewCompanySlug,
   isInterviewPlanSlug,
   isInterviewSlug,
+  PLAN_QUERY,
 } from './paths';
 import { itemsMineOf } from './plan';
 import type { InterviewPlanPage } from './plan-page';
@@ -32,6 +33,11 @@ export function planQueryOf(value: string | null | undefined): PlanAddress | nul
   if (parts.length !== 2) return null;
   const [company, plan] = parts;
   return isInterviewCompanySlug(company) && isInterviewPlanSlug(plan) ? { company, plan } : null;
+}
+
+/** The plan the address names (`?plan=<company>/<plan>`), read in the browser; null without one, or not of slugs. */
+export function planOfAddress(search: string): PlanAddress | null {
+  return planQueryOf(new URLSearchParams(search).get(PLAN_QUERY));
 }
 
 /** The lesson as its page knows it: its slug, and the slugs of its course and group. */

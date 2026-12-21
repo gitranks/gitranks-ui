@@ -40,7 +40,7 @@ import type { BuildTestKind } from '@/types/generated/graphql';
 export type BuildTestProject = { slug: string; name: string };
 
 /** The strip's way back: Build, the project, then the test. */
-export const testCrumbsOf = (project: BuildTestProject, kind: BuildTestKind): PlayerCrumb[] => [
+const testCrumbsOf = (project: BuildTestProject, kind: BuildTestKind): PlayerCrumb[] => [
   { label: 'Build', href: BUILD_HOME_PATH },
   { label: project.name, href: buildProjectPath(project.slug) },
   { label: TEST_NAMES[kind] },
@@ -109,7 +109,7 @@ export function TestNotice({ text }: { text: string }) {
 }
 
 /** Where a test asks: no verdict until the result; "I don't know" is picked like an option; the last one finishes. */
-export function testPlace(last: boolean): AnswerPartPlace {
+function testPlace(last: boolean): AnswerPartPlace {
   const label = testNextLabelOf(last);
   return {
     verdict: false,

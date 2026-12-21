@@ -16,6 +16,7 @@ import { mcpServerProject, mcpServerStep } from './__fixtures__/project';
 import { listTheToolsStep } from './__fixtures__/step';
 import { bigStep, partStep, smallStep } from './__fixtures__/step-cases';
 import type { BuildStepPageFieldsFragment } from './graphql/step.generated';
+import { shownLanguageOf } from './shown-language';
 import {
   agentRowOf,
   buildFileUrlOf,
@@ -43,7 +44,6 @@ import {
   stripSquaresOf,
   stripStepsOf,
 } from './step-page';
-import { shownLanguageOf } from './use-build-language';
 
 const step9 = { ...listTheToolsStep, step: mcpServerStep(9) };
 const two: StepPersonal = { step: stepMineTwo, project: projectMineTwo };

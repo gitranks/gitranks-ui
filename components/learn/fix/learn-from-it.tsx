@@ -35,7 +35,7 @@ import type { PrRef } from '@/lib/workspace/pull-request/pr-feedback';
 export type FixMarksRead = { marks: FixMarks | null; reads: MaskedListReads | null };
 
 /** The person's marks as their route answers them; none on any failure. */
-export async function readFixMarks(pr: PrRef): Promise<FixMarksRead> {
+async function readFixMarks(pr: PrRef): Promise<FixMarksRead> {
   try {
     const res = await fetch(learnFixMarksPath(pr), { cache: 'no-store' });
     if (!res.ok) return { marks: null, reads: null };

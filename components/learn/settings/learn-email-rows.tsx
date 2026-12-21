@@ -6,7 +6,7 @@ import { useId, useMemo, useRef, useState, useSyncExternalStore, useTransition }
 
 import { RowValue } from './email-row-value';
 import { saveLearnEmail, sendDeviceZone } from './save-learn-email';
-import { noSubscribe, ZoneChoices } from './zone-choices';
+import { ZoneChoices } from './zone-choices';
 import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -14,6 +14,7 @@ import { SettingsRow } from '@/components/workspace/settings/settings-rows';
 import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
 import { setLearnIssuesEmailAction, setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
 import { LESSON_ISSUES_EMAIL_LINE } from '@/lib/learn/lesson-issues-email';
+import { noSubscribe } from '@/lib/learn/no-subscribe';
 import {
   allZonesOf,
   DEVICE_ZONE_NOT_SAVED,

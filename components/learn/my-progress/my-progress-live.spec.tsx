@@ -17,7 +17,8 @@ vi.mock('next-auth/react', () => ({ signIn }));
 // Interviews is closed to this person: its row asks nothing here (`my-progress-plan-row.spec.tsx` draws it).
 vi.mock('@/components/interviews/interviews-viewer', () => ({ interviewsOpenForDocument: async () => false }));
 
-const { MyProgressLive, readHistory, readMyProgress } = await import('./my-progress-live');
+const { MyProgressLive } = await import('./my-progress-live');
+const { readHistory, readMyProgress } = await import('@/lib/learn/my-progress-read');
 const { historyEarlier, historyFirst, myFixes, myProgress, myProgressEmpty, myProgressFirstDay, myWalkthroughs } =
   await import('@/lib/learn/__fixtures__/my-progress');
 const { learnDayOfDate } = await import('@/lib/learn/my-progress');

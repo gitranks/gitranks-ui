@@ -72,11 +72,6 @@
       "DailyUpdatesLine"
     ]
   },
-  "components/interviews/bar/interviews-bar-live.tsx": {
-    "exports": [
-      "askInterviewsBarAgain"
-    ]
-  },
   "components/interviews/interviews-viewer.ts": {
     "exports": [
       "resetInterviewsViewer"

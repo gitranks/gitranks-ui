@@ -25,7 +25,8 @@ vi.mock('@/lib/auth/session-hint', () => ({ hasSessionHint: () => hint.present }
 const { signIn } = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined) }));
 vi.mock('next-auth/react', () => ({ signIn }));
 
-const { PlanLive, planStartAddressOf } = await import('./plan-live');
+const { PlanLive } = await import('./plan-live');
+const { planStartAddressOf } = await import('@/lib/interviews/paths');
 const { planMineOf } = await import('./plan-send');
 const { IDENTITY_PROVIDER } = await import('@/lib/auth/auth-providers');
 const { northwindSeniorPlan } = await import('@/lib/interviews/__fixtures__/plans');

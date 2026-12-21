@@ -11,14 +11,9 @@ import {
   type LessonPlace,
   lessonSettingOf,
   type PlanAddress,
-  planQueryOf,
+  planOfAddress,
 } from '@/lib/interviews/lesson-in-plan';
-import { interviewLessonMinePath, PLAN_QUERY } from '@/lib/interviews/paths';
-
-/** The plan the address names (`?plan=<company>/<plan>`), read in the browser; null without one, or not of slugs. */
-export function planOfAddress(search: string): PlanAddress | null {
-  return planQueryOf(new URLSearchParams(search).get(PLAN_QUERY));
-}
+import { interviewLessonMinePath } from '@/lib/interviews/paths';
 
 /**
  * How long the lesson's place in the plan is waited for. A right answer waits for it, and one sent without the plan
@@ -27,7 +22,7 @@ export function planOfAddress(search: string): PlanAddress | null {
 export const LESSON_IN_PLAN_WAIT_MS = 15_000;
 
 /** The lesson inside the person's plan, from their route; null when it is not, and on any failure or past the wait. */
-export async function readLessonInPlan(address: PlanAddress, lesson: LessonPlace): Promise<LessonInPlan | null> {
+async function readLessonInPlan(address: PlanAddress, lesson: LessonPlace): Promise<LessonInPlan | null> {
   const answer = await readInterviewsKeyWithin(
     interviewLessonMinePath(address, lesson),
     'lesson',

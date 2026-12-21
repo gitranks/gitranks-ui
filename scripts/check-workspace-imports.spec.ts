@@ -246,7 +246,18 @@ describe('the workspace import rule', () => {
 
   it("lets the routes of Learn's pages and an issue's page draw Build's doors, through the gate alone, which holds no Build words", () => {
     expect(zoneOf('components/build/doors-gate.tsx')).toBe('components/build/doors-gate');
-    expect(zoneOf('components/build/doors/course-build-line.tsx')).toBe('components/build');
+    expect(zoneOf('components/build/doors/course-build-line.tsx')).toBe('components/build/doors');
+    for (const page of [
+      'app/(learn)/learn/components/course-with-build.tsx',
+      'app/(workspace)/my/issues/[id]/page.tsx',
+      'app/(workspace)/contribute/page.tsx',
+      'app/profile/[login]/skills/page.tsx',
+    ]) {
+      expect(crosses(page, 'components/build/doors/issue-build-line')).toBe(true);
+    }
+    expect(crosses('app/(build)/build/page.tsx', 'components/build/doors/door-marks')).toBe(false);
+    expect(crosses('components/build/project-card.tsx', 'components/build/doors/door-marks')).toBe(false);
+    expect(crosses('components/build/doors/course-build-line.tsx', 'lib/build/paths')).toBe(false);
     expect(crosses('app/(learn)/learn/components/course-with-build.tsx', 'components/build/doors-gate')).toBe(false);
     expect(crosses('components/learn/course/course-header.tsx', 'components/build/doors-gate')).toBe(true);
     expect(crosses('app/(workspace)/my/issues/[id]/page.tsx', 'components/build/doors-gate')).toBe(false);

@@ -185,8 +185,15 @@ describe('check-deps', () => {
       'lib/learn/paths.ts': [],
       'lib/repo/a.ts': [],
       'components/build/door.tsx': [],
+      'components/profile-link/a.tsx': [],
+      'components/shared/kbd.tsx': [],
       'lib/course-kit/player.ts': [from('@/lib/learn/paths')],
-      'components/course-kit/player.tsx': [from('@/lib/course-kit/player'), from('@/lib/repo/a')],
+      'components/course-kit/player.tsx': [
+        from('@/lib/course-kit/player'),
+        from('@/lib/repo/a'),
+        from('@/components/profile-link/a'),
+        from('@/components/shared/kbd'),
+      ],
       'components/workspace/a.tsx': [
         from('@/components/course-kit/player'),
         from('@/components/build/door'),
@@ -196,6 +203,7 @@ describe('check-deps', () => {
       ],
     });
     expect(findings).toEqual([
+      'course-kit: components/course-kit/player.tsx -> components/profile-link/a.tsx',
       'course-kit: components/course-kit/player.tsx -> lib/repo/a.ts',
       'infrastructure: lib/course-kit/player.ts -> lib/learn/paths.ts',
       'workspace: components/workspace/a.tsx -> components/build/door.tsx',

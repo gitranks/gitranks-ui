@@ -48,9 +48,9 @@
 // | Build's routes (the groups (build) and  | themselves, lib/build/, components/build/, components/workspace/ (not   |
 // |   (build-player), app/api/me/build/,    |   its pull-request/ folder), lib/workspace/                             |
 // |   the start flow app/(onboarding)/build)|                                                                         |
-// | components/build/doors-gate (the doors  | itself, components/build/, lib/workspace/; the rest of Build's code is  |
-// |   into Build on Learn's pages and an    |   fetched with import() only for a signed-in person                     |
-// |   issue's page)                         |                                                                         |
+// | components/build/doors-gate (the doors  | itself, components/build/doors/, lib/workspace/; it fetches that code   |
+// |   into Build on Learn's pages and an    |   with import() only for a signed-in person, so no other section's      |
+// |   issue's page)                         |   page may import components/build/doors/                               |
 // | lib/interviews/ (Interviews)            | itself, lib/workspace/                                                  |
 // | components/interviews/                  | itself, lib/interviews/, components/workspace/ (not its pull-request/   |
 // |                                         |   folder), lib/workspace/                                               |
@@ -109,6 +109,7 @@ export function zoneOf(path) {
   if (INTERVIEWS_ROUTES.some((dir) => path.startsWith(dir))) return 'app/interviews';
   if (path.startsWith('lib/build/')) return 'lib/build';
   if (path.startsWith('components/build/doors-gate')) return 'components/build/doors-gate';
+  if (path.startsWith('components/build/doors/')) return 'components/build/doors';
   if (path.startsWith('components/build/')) return 'components/build';
   if (BUILD_ROUTES.some((dir) => path.startsWith(dir))) return 'app/build';
   if (path.startsWith('lib/skills/')) return 'lib/skills';
@@ -157,11 +158,13 @@ const MAY_IMPORT = {
   'lib/contribute': ['lib/contribute', 'lib/workspace'],
   'lib/learn': ['lib/learn', 'lib/workspace'],
   'lib/build': ['lib/build', 'lib/workspace'],
-  'components/build': ['components/build', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'components/build': ['components/build', 'components/build/doors', 'components/build/doors-gate', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The doors into Build on Learn's pages and an issue's page: the one part of Build their routes draw there. It fetches
   // the rest of Build's code with `import()` only for a signed-in person.
-  'components/build/doors-gate': ['components/build/doors-gate', 'components/build', 'lib/workspace'],
-  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'components/build/doors-gate': ['components/build/doors-gate', 'components/build/doors', 'lib/workspace'],
+  // What the gate fetches: a route that drew one itself would give its code to every visitor.
+  'components/build/doors': ['components/build/doors', 'components/build', 'lib/build', 'components/course-kit', 'components/workspace', 'lib/workspace'],
+  'app/build': ['app/build', 'lib/build', 'components/build', 'components/build/doors', 'components/build/doors-gate', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   'lib/interviews': ['lib/interviews', 'lib/workspace'],
   'components/interviews': ['components/interviews', 'lib/interviews', 'components/course-kit', 'components/workspace', 'lib/workspace'],
   // The parts of Interviews on Learn's pages: the one folder of Interviews Learn's components import, and the one of
@@ -201,10 +204,10 @@ const TYPES_ONLY = {
 };
 
 const MAY_NOT_IMPORT = {
-  'app/contribute': ['lib/learn', 'components/learn', 'app/learn'],
-  'app/learn': ['lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/shared': ['lib/learn', 'components/learn', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
-  'app/skills': ['lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
+  'app/contribute': ['components/build/doors', 'lib/learn', 'components/learn', 'app/learn'],
+  'app/learn': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/shared': ['components/build/doors', 'lib/learn', 'components/learn', 'app/learn', 'lib/contribute', 'components/contribute', 'app/contribute'],
+  'app/skills': ['components/build/doors', 'lib/contribute', 'components/contribute', 'app/contribute', 'app/learn'],
 };
 
 /** The single modules a folder may import from a folder it may not. */

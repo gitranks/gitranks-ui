@@ -8,8 +8,9 @@
 // - Infrastructure: a folder under `lib/` that is not a domain imports no domain, except the three that list every
 //   domain's pages (`AGGREGATORS`) and the sign-in files in `AUTH_EXCEPTIONS`. A new folder joins `DOMAINS` or
 //   `INFRASTRUCTURE`.
-// - The course kernel (`lib/course-kit`, `components/course-kit`) imports no domain, and the workspace no product
-//   (`PRODUCTS`) but Learn's addresses, `lib/learn/learn-links.ts`: both are what the products build on.
+// - The course kernel (`lib/course-kit`, `components/course-kit`) imports no domain, and of `components/` only the
+//   primitives and the shared parts. The workspace imports no product (`PRODUCTS`) but Learn's addresses,
+//   `lib/learn/learn-links.ts`. The products build on both.
 // - No cycles, of any length.
 // - Every import of a file of the repo resolves: one that does not could hide any of the above.
 //
@@ -115,7 +116,7 @@ export const RULES = {
       name: 'course-kit',
       severity: 'error',
       from: { path: '^components/course-kit/' },
-      to: { path: `^(?:lib|components)/(?:${DOMAINS.join('|')})/` },
+      to: { path: `${domain}|^components/`, pathNot: '^components/(?:course-kit|shared|ui)/' },
     },
     {
       name: 'workspace',

@@ -137,9 +137,15 @@ export function operationProblems(files, schema) {
   if (problems.length) return problems;
   for (const group of Object.values(documents)) {
     if (!group.length) continue;
-    for (const error of validate(schema, concatAST(group), undefined, { maxErrors: 1000 })) {
+    const whole = concatAST(group);
+    for (const error of validate(schema, whole, undefined, { maxErrors: 1000 })) {
       const at = error.nodes?.[0]?.loc;
-      problems.push(`${at ? `${at.source.name}:${at.startToken.line}` : 'operations'}: ${error.message}`);
+      // The operation or the fragment it is in, whose name a reader looks for.
+      const within = whole.definitions.find(
+        ({ loc }) => at && loc.source === at.source && loc.start <= at.start && at.end <= loc.end,
+      );
+      const where = at ? `${at.source.name}:${at.startToken.line}${within?.name ? `, ${within.name.value}` : ''}` : 'operations';
+      problems.push(`${where}: ${error.message}`);
     }
   }
   return problems;

@@ -5,23 +5,21 @@ import { CONTRIBUTE_HOME_BOX_SCREENS } from './contribute-wave-4-parts';
 import { CONTRIBUTE_FLOW_SCREENS } from './getting-in';
 import { type ContributeTabData, ContributeTabScreen } from '@/app/(workspace)/contribute/components/contribute-tab';
 import { FairUseAnswerScreen } from '@/app/(workspace)/contribute/components/fair-use-answer';
-import { ContinueScreen } from '@/app/contribute/components/continue-view';
-import { ContributeBadgePreview } from '@/app/contribute/components/contribute-badge-preview';
-import { FaqScreen } from '@/app/contribute/components/faq';
-import { Landing } from '@/app/contribute/components/landing';
-import { LandingHead } from '@/app/contribute/components/landing-parts/head';
-import { LedgerScreen } from '@/app/contribute/components/ledger-view';
-import {
-  MaintainerReposPanel,
-  MaintainersFoot,
-  MaintainersScreen,
-  PrStrip,
-} from '@/app/contribute/components/maintainers-view';
-import { McpDocsScreen } from '@/app/contribute/components/mcp-docs';
-import { HelpedSent, ReportSent } from '@/app/contribute/components/pr-feedback-forms';
-import { PrFeedbackScreen } from '@/app/contribute/components/pr-feedback-view';
-import { MorePages } from '@/app/contribute/components/public-pages';
 import { TermsScreen } from '@/app/terms/terms';
+import { ContinueScreen } from '@/components/contribute/screens/continue-view';
+import { ContributeBadgePreview } from '@/components/contribute/screens/contribute-badge-preview';
+import { FaqScreen } from '@/components/contribute/screens/faq';
+import { Landing } from '@/components/contribute/screens/landing';
+import { LandingHead } from '@/components/contribute/screens/landing-parts/head';
+import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
+import { MaintainersFoot, PrStrip } from '@/components/contribute/screens/maintainers/foot';
+import { MaintainerReposPanel } from '@/components/contribute/screens/maintainers/your-repos';
+import { MaintainersScreen } from '@/components/contribute/screens/maintainers-view';
+import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
+import { HelpedSent } from '@/components/contribute/screens/pr-feedback/helped-sent';
+import { ReportSent } from '@/components/contribute/screens/pr-feedback/report-sent';
+import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
+import { MorePages } from '@/components/contribute/screens/public-pages';
 import { Header } from '@/components/header/header';
 import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
 import { HeaderLine } from '@/components/workspace/header-line';
@@ -291,19 +289,19 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     area: 'contribute',
     route: '/contribute',
     sources: [
-      'app/contribute/components/landing.tsx',
-      'app/contribute/components/landing-parts/head.tsx',
-      'app/contribute/components/landing-parts/proof-card.tsx',
-      'app/contribute/components/landing-parts/proof-rows.tsx',
-      'app/contribute/components/landing-parts/ways.tsx',
-      'app/contribute/components/landing-parts/way-box.tsx',
-      'app/contribute/components/landing-parts/steps.tsx',
-      'app/contribute/components/landing-parts/defaults.tsx',
-      'app/contribute/components/landing-parts/pr-footer.tsx',
-      'app/contribute/components/landing-parts/questions.tsx',
-      'app/contribute/components/landing-parts/foot.tsx',
-      'app/contribute/components/landing-parts/start-button.tsx',
-      'app/contribute/components/landing-view.tsx',
+      'components/contribute/screens/landing.tsx',
+      'components/contribute/screens/landing-parts/head.tsx',
+      'components/contribute/screens/landing-parts/proof-card.tsx',
+      'components/contribute/screens/landing-parts/proof-rows.tsx',
+      'components/contribute/screens/landing-parts/ways.tsx',
+      'components/contribute/screens/landing-parts/way-box.tsx',
+      'components/contribute/screens/landing-parts/steps.tsx',
+      'components/contribute/screens/landing-parts/defaults.tsx',
+      'components/contribute/screens/landing-parts/pr-footer.tsx',
+      'components/contribute/screens/landing-parts/questions.tsx',
+      'components/contribute/screens/landing-parts/foot.tsx',
+      'components/contribute/screens/landing-parts/start-button.tsx',
+      'components/contribute/screens/landing-view.tsx',
       'app/(public)/contribute/about/page.tsx',
       'components/workspace/getting-in/landing-band.tsx',
       'components/workspace/getting-in/resume-link.tsx',
@@ -524,9 +522,10 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     route: '/contribute/maintainers',
     sources: [
       'app/(public)/contribute/maintainers/page.tsx',
-      'app/contribute/components/maintainers-view.tsx',
-      'app/contribute/components/maintainer-repos-form.tsx',
-      'app/contribute/components/maintainer-repo-settings.tsx',
+      'components/contribute/screens/maintainers-view.tsx',
+      'components/contribute/screens/maintainers/',
+      'components/contribute/screens/maintainer-repos-form.tsx',
+      'components/contribute/screens/maintainer-repo-settings.tsx',
     ],
     states: [
       {
@@ -647,8 +646,8 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     route: '/contribute/maintainers/report',
     sources: [
       'app/(public)/contribute/maintainers/report/page.tsx',
-      'app/contribute/components/pr-feedback-view.tsx',
-      'app/contribute/components/pr-feedback-forms.tsx',
+      'components/contribute/screens/pr-feedback-view.tsx',
+      'components/contribute/screens/pr-feedback/',
       'lib/workspace/pr-feedback.ts',
     ],
     states: [
@@ -821,7 +820,7 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     title: 'Contribute ledger',
     area: 'contribute',
     route: '/contribute/ledger',
-    sources: ['app/(public)/contribute/ledger/page.tsx', 'app/contribute/components/ledger-view.tsx'],
+    sources: ['app/(public)/contribute/ledger/page.tsx', 'components/contribute/screens/ledger-view.tsx'],
     states: [
       {
         id: 'preview',
@@ -855,8 +854,9 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     route: '/contribute/mcp',
     sources: [
       'app/(public)/contribute/mcp/page.tsx',
-      'app/contribute/components/mcp-docs.tsx',
-      'app/contribute/components/public-pages.tsx',
+      'components/contribute/screens/mcp-docs.tsx',
+      'components/contribute/screens/mcp-docs/',
+      'components/contribute/screens/public-pages.tsx',
       'lib/contribute/mcp-docs.ts',
     ],
     states: [
@@ -877,8 +877,8 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     route: '/contribute/faq',
     sources: [
       'app/(public)/contribute/faq/page.tsx',
-      'app/contribute/components/faq.tsx',
-      'app/contribute/components/public-pages.tsx',
+      'components/contribute/screens/faq.tsx',
+      'components/contribute/screens/public-pages.tsx',
       'lib/contribute/faq.ts',
       'lib/contribute/mcp-docs.ts',
     ],
@@ -900,8 +900,8 @@ export const CONTRIBUTE_SCREENS: Screen[] = [
     route: '/contribute/continue',
     sources: [
       'app/(public)/contribute/continue/page.tsx',
-      'app/contribute/components/continue-view.tsx',
-      'app/contribute/components/public-pages.tsx',
+      'components/contribute/screens/continue-view.tsx',
+      'components/contribute/screens/public-pages.tsx',
       'lib/contribute/continue-page.ts',
     ],
     states: [

@@ -1,10 +1,9 @@
 'use client';
 
-import { Search } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ClipLoader } from 'react-spinners';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -100,7 +99,7 @@ export const SearchProfile = () => {
         className="h-10 min-w-0"
       />
       <Button type="submit" size="lg" disabled={loading} className="min-w-36">
-        {loading ? <ClipLoader loading={loading} size={16} color="currentColor" /> : <Search className="size-4" />}
+        {loading ? <Loader2 className="size-4 motion-safe:animate-spin" /> : <Search className="size-4" />}
         Search
       </Button>
     </form>

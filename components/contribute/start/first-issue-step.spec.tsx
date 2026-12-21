@@ -40,7 +40,7 @@ vi.mock('@/components/contribute/languages-dialog', () => ({
 }));
 
 const { FirstIssueStep, MARK_FAILED_LINE } = await import('./first-issue-step');
-const { StillRanking } = await import('@/app/contribute/components/still-ranking');
+const { StillRanking } = await import('@/components/contribute/screens/still-ranking');
 const { startWaysOf } = await import('@/lib/contribute/start-ways');
 const { REPICK_GIVE_UP_MS, REPICK_POLL_MS } = await import('@/lib/contribute/start-flow');
 const { StartControl } = await import('@/components/workspace/start-control');

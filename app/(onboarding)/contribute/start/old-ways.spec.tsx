@@ -32,7 +32,7 @@ vi.mock('@/lib/contribute/landing-proof.data', () => ({
 vi.mock('@/app/(workspace)/contribute/components/contribute-tab-view', () => ({
   ContributeTab: () => <div data-tab="" />,
 }));
-vi.mock('@/app/contribute/components/landing', () => ({ Landing: () => <div data-landing="" /> }));
+vi.mock('@/components/contribute/screens/landing', () => ({ Landing: () => <div data-landing="" /> }));
 vi.mock('@/components/workspace/agent/connect-view', () => ({
   OwnAgentConnectView: () => <div data-connect="" />,
 }));

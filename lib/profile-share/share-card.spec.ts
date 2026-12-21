@@ -21,28 +21,30 @@ import {
 } from './__fixtures__/share-card';
 import {
   isProgrammingLanguage,
-  SHARE_CARD_INNER_WIDTH,
-  SHARE_CARD_SAFE_WIDTH,
   type ShareCard,
   type ShareCardFacts,
   type ShareCardNumbers,
   shareCardAltOf,
   shareCardCountText,
   shareCardFactText,
-  shareCardFiguresOf,
-  shareCardFiguresWidthOf,
-  shareCardIdentityOf,
   shareCardLeadText,
   shareCardLinkOf,
   shareCardOf,
   shareCardOptionsOf,
-  shareCardSecondOf,
   shareCardUrlOf,
   shareCardVersionOf,
-  shareCardWordsSize,
-  textWidthOf,
 } from './share-card';
 import { toShareCardFacts } from './share-card.data';
+import {
+  SHARE_CARD_INNER_WIDTH,
+  SHARE_CARD_SAFE_WIDTH,
+  shareCardFiguresOf,
+  shareCardFiguresWidthOf,
+  shareCardIdentityOf,
+  shareCardSecondOf,
+  shareCardWordsSize,
+  textWidthOf,
+} from './share-card-layout';
 import type { TierTable } from '@/badge/v3/facts';
 import { StarsReviewStatus } from '@/types/generated/graphql';
 

@@ -1,0 +1,42 @@
+# What the doors into Build and its share parts read: the projects that name a course, the course of an issue's lesson, a
+# person's built projects as their public Skills page lists them (a person's build is shared only when it is there), and
+# each Learn course's line and lessons, for the courses a project names.
+
+# The projects that name a Learn course, in our order: the same for everyone.
+query BuildCourseProjects($course: String!) {
+  buildCourseProjects(course: $course) {
+    ...BuildProjectCardFields
+  }
+}
+
+# The course a lesson belongs to: the same for everyone.
+query BuildLessonCourse($slug: String!) {
+  learnLesson(slug: $slug) {
+    course {
+      slug
+    }
+  }
+}
+
+# A person's public Built rows; `skillsPage` is null when their page is not public.
+query BuildSharedBuilt($login: String!) {
+  skillsPage(login: $login) {
+    built {
+      project
+      thing
+      languages
+      steps
+      builtAt
+      gold
+    }
+  }
+}
+
+# Every live Learn course's line and lessons.
+query BuildCourseFacts {
+  learnCourses {
+    slug
+    covers
+    lessons
+  }
+}

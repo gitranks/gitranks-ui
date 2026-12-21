@@ -22,9 +22,8 @@ import {
   usedByCardLine,
 } from '@/app/repo/[owner]/[name]/utils/used-by-summary';
 import { firstPage, fivePackages, onePackage } from '@/components/dependents/dependents.fixtures';
-import type { PackagePage } from '@/graphql/package-page';
-import type { RepoPackage } from '@/graphql/repo-packages';
 import { packageMarkdownOf } from '@/lib/packages/package-markdown';
+import type { PackagePageFieldsFragment, RepoPackageFieldsFragment } from '@/types/generated/graphql';
 
 // What a PyPI project's pages say about its downloads: by calendar month, as every registry's, each figure with its
 // month and the block's note line with the next update.
@@ -139,7 +138,11 @@ describe("a PyPI project's downloads, by calendar month", () => {
       /^zope\.interface is a PyPI package downloaded 4,500,000 times in November 2026\. 16 repositories/,
     );
 
-    const unused = { ...pypi, dependentsCount: 0, dependents: { total: 0, archived: 0, items: [] } } as PackagePage;
+    const unused = {
+      ...pypi,
+      dependentsCount: 0,
+      dependents: { total: 0, archived: 0, items: [] },
+    } as PackagePageFieldsFragment;
     const none = text(
       renderToStaticMarkup(<PackageScreen now={NOW} registry="pypi" name="zope-interface" pkg={unused} />),
     );
@@ -165,7 +168,7 @@ describe("a PyPI project's downloads, by calendar month", () => {
 });
 
 describe("a repository's PyPI packages on its Used by tab", () => {
-  const zope: RepoPackage = {
+  const zope: RepoPackageFieldsFragment = {
     registry: 'PYPI',
     name: 'zope-interface',
     dependents: 40,

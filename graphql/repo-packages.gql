@@ -1,0 +1,75 @@
+# One package a repository publishes. `name` is the one its address is built from, `displayName` as the registry writes it
+# (null where it is `name`); `dependents`: distinct repositories with 100+ stars that depend on it directly; `downloadsMonth`:
+# the newest calendar month counted (`2026-11`), null before its first month is read.
+fragment RepoPackageFields on RepoPackage {
+  registry
+  name
+  displayName
+  dependents
+  downloadsMonth {
+    month
+    count
+  }
+}
+
+# What a repository publishes: the top packages by dependents (50 at most), and the sums over all of them. `downloadsMonth`
+# adds up the newest month among them: a package still on an older month is left out.
+fragment RepoPackagesFields on RepoPackages {
+  total
+  items {
+    ...RepoPackageFields
+  }
+  dependents
+  dependentsArchived
+  downloadsMonth {
+    month
+    count
+  }
+  downloadsNextAt
+  dependentsReadAt
+  nextDependentsReadAt
+  downloadsReadAt
+}
+
+# A repository that uses one or more of another repository's packages, and the names of those.
+fragment RepoUsedByItemFields on RepoUsedByItem {
+  nameWithOwner
+  ownerAvatarUrl
+  stars
+  archived
+  uses
+}
+
+# One page of the repositories that use a repository's packages, most-starred first. `total`: every row the filter keeps.
+fragment RepoUsedByFields on RepoUsedBy {
+  total
+  archived
+  items {
+    ...RepoUsedByItemFields
+  }
+}
+
+# Null when the repository publishes no package.
+query RepoPackages($owner: String!, $name: String!) {
+  repo(owner: $owner, name: $name) {
+    packages {
+      ...RepoPackagesFields
+    }
+  }
+}
+
+# Null when the repository publishes no package. `package` is one of the repository's, any other name answers an empty page;
+# `registry` is the one it is on, npm when none is given.
+query RepoUsedBy($owner: String!, $name: String!, $offset: Int = 0, $limit: Int = 25, $package: String, $registry: PackageRegistry, $hideArchived: Boolean = false) {
+  repo(owner: $owner, name: $name) {
+    usedBy(
+      offset: $offset
+      limit: $limit
+      package: $package
+      registry: $registry
+      hideArchived: $hideArchived
+    ) {
+      ...RepoUsedByFields
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { PrFeedbackScreen } from '@/app/contribute/components/pr-feedback-view';
+import { PrFeedbackScreen } from '@/components/contribute/screens/pr-feedback-view';
 import { loadPrReport } from '@/lib/contribute/pr-feedback.data';
 import { githubIdentityClientId } from '@/lib/env';
 import { orgAccessOf } from '@/lib/workspace/org-access';

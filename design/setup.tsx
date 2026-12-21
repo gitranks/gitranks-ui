@@ -106,7 +106,7 @@ vi.mock('@/lib/learn/learn.data', async () => (await import('./inert')).inert())
 vi.mock('@/lib/learn/issues.actions', async () => (await import('./inert')).inert());
 vi.mock('@/lib/workspace/masked-issue.actions', async () => (await import('./inert')).inert());
 // Named: the sign-in form checks the export exists, which `inert()`'s proxy does not answer.
-vi.mock('@/app/(public)/contribute/maintainers/actions', () => ({
+vi.mock('@/lib/contribute/maintainers.actions', () => ({
   signInAsMaintainer: async () => {},
   optOutMaintainerRepos: async () => {},
   optInMaintainerRepos: async () => {},
@@ -157,8 +157,8 @@ vi.mock('@/lib/unsung-hero/use-unsung-hero', async (importOriginal) => ({
   useUnsungHero: () => null,
 }));
 // A package page's Badges card reads its facts on the server: the fixtures the badge images are drawn from.
-vi.mock('@/badge/v3/load', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@/badge/v3/load')>();
+vi.mock('@/badge/v3/load-package', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/badge/v3/load-package')>();
   const { findBadgeFacts } = await import('./images');
   return {
     ...real,

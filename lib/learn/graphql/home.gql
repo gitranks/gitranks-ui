@@ -1,0 +1,51 @@
+query LearnHome {
+  learnHome {
+    highlight
+    next {
+      ...LearnLessonLinkFields
+    }
+    nextCourse {
+      ...LearnLessonLinkFields
+    }
+    due
+    repeatedToday
+    learnedToday
+    nextReviewAt
+    nextReviewLessons
+    courses {
+      course {
+        ...LearnCourseCardFields
+      }
+      learned
+      practised
+      mastered
+      known
+      due
+      next {
+        ...LearnLessonLinkFields
+      }
+      finishedAt
+    }
+    learned
+    practised
+    mastered
+    otherCourses {
+      ...LearnCourseCardFields
+    }
+    suggested {
+      course {
+        ...LearnCourseCardFields
+      }
+      reason
+    }
+  }
+}
+
+query LearnBar {
+  learnBar {
+    setup
+    due
+    pullRequests
+    pullRequestsNeedYou
+  }
+}

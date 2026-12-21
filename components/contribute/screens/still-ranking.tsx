@@ -3,8 +3,11 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { RANKING_REFRESH_FOR_SECONDS, RANKING_REFRESH_SECONDS, rankingTickOf } from '@/lib/contribute/still-ranking';
+import { RANKING_REFRESH_FOR_SECONDS, rankingTickOf } from '@/lib/contribute/still-ranking';
 import { changesPollRunning, holdFastChanges } from '@/lib/workspace/shell/changes-bus';
+
+/** How often the wait looks again while the first picks are ranked. */
+export const RANKING_REFRESH_SECONDS = 5;
 
 /**
  * The first picks are computed after the key is connected. While they are, Contribute's poll goes fast (5 then 10 s),

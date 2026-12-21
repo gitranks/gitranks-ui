@@ -1,8 +1,7 @@
 /**
- * How often the wait looks again while the first picks are ranked, and for how long before it stops: ten minutes, well
- * past the few minutes the words promise, so "this page fills in by itself" holds while the person leaves it open.
+ * For how long the wait looks again while the first picks are ranked, before it stops: ten minutes, well past the few
+ * minutes the words promise, so "this page fills in by itself" holds while the person leaves it open.
  */
-export const RANKING_REFRESH_SECONDS = 5;
 const RANKING_WAIT_MINUTES = 10;
 export const RANKING_REFRESH_FOR_SECONDS = RANKING_WAIT_MINUTES * 60;
 

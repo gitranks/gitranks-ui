@@ -10,7 +10,8 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('@/lib/workspace/settings/key-settings.actions', () => actions);
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+const toast = vi.hoisted(() => ({ error: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }));
 
 const { HostedAgentControl } = await import('./hosted-agent-control');
@@ -107,5 +108,14 @@ describe('the compact "Notify me"', () => {
     await act(async () => toggle?.click());
     expect(list?.querySelector('[role="status"]')?.textContent).toContain("You're on the list for Gemini.");
     expect(trigger?.textContent).toBe('On the waiting list →');
+  });
+
+  it('says in a toast why a press did not go through', async () => {
+    actions.noteProviderInterest.mockResolvedValue({ ok: false, error: 'FAILED' });
+    act(() => root.render(<ComingSoon viewer="signed-in" noted={[]} />));
+    const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Notify me when Gemini opens"]');
+    await act(async () => toggle?.click());
+    expect(toast.error.mock.calls).toEqual([['Something went wrong. Try again in a minute.']]);
+    expect(toggle?.getAttribute('aria-pressed')).toBe('false');
   });
 });

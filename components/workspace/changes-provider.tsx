@@ -19,7 +19,7 @@ import {
   createChangesSession,
   startChangesPolling,
 } from '@/lib/workspace/changes-poll';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { readNeedsYouCount, readWorkspaceChanges } from '@/lib/workspace/polling.actions';
 
 /** A move to another page asks for the count again, at most this often: a layout is not read again on the way. */
@@ -42,7 +42,7 @@ export function ChangesProvider({
   children,
 }: {
   version: string | null;
-  activity: ContributeActivity | null;
+  activity: ContributeActivityFieldsFragment | null;
   needsYou?: number | null;
   /**
    * A poll for a page without the tabs (`WorkspaceLive`): it starts only when no other poll runs in the tab, and gives

@@ -1,6 +1,6 @@
 import type { Route } from 'next';
 
-import type { ContributeSetListMode } from './contribute.types';
+import type { ContributeSetListMode } from '@/types/generated/graphql';
 
 /**
  * The pages of the signed-in workspace, Contribute's and Learn's: the front tab `/contribute`, Learn's home `/learn`

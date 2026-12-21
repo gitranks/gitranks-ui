@@ -2,8 +2,9 @@ import 'server-only';
 
 import { cache } from 'react';
 
-import { ContributeEmailSettingsDocument, ContributeSetDocument } from './contribute.documents';
-import type { ContributeEmailSettings, ContributeSet } from './contribute.types';
+import { ContributeEmailSettingsDocument } from './contribute.documents';
+import type { ContributeEmailSettings } from './contribute.types';
+import { ContributeSetDocument, type ContributeSetFieldsFragment } from './graphql/set.generated';
 import { ContributeProfileLanguagesDocument, ContributeProviderInterestsDocument } from './graphql/settings.generated';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -50,7 +51,7 @@ export async function loadProviderInterests(): Promise<ContributeComingSoonProvi
  * What the signed-in user works on: the mode, the lists and the ignored repos. Null when signed out (nothing is asked
  * then) or the API hides them; `undefined` when the API does not answer. Read once per request.
  */
-export const loadContributeSet = cache(async (): Promise<ContributeSet | null | undefined> => {
+export const loadContributeSet = cache(async (): Promise<ContributeSetFieldsFragment | null | undefined> => {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return null;
 

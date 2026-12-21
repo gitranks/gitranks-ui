@@ -20,7 +20,7 @@ import { WorkspaceTabsNav } from '@/components/workspace/workspace-tabs-nav';
 import { activityOf } from '@/lib/workspace/__fixtures__/agent-runs';
 import { mcpToken, NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { pageOf } from '@/lib/workspace/__fixtures__/runs';
-import type { ContributeActivity } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import { runsQueryOf } from '@/lib/workspace/runs';
 
 /** A made-up token of the real shape, as the connect page shows it once. */
@@ -30,7 +30,11 @@ const SHOWN_TOKEN = 'gr_8Kq2vN4tXb7RwL1mZc9HpYe3Ud6SfA0jQg5Ko2Ti8Lm';
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 
 /** The page as the workspace's layout frames it: the site header (it marks itself by the path), then the tabs. */
-const frame = (children: ReactNode, activity: ContributeActivity = activityOf(), needsYou: number | null = 2) => (
+const frame = (
+  children: ReactNode,
+  activity: ContributeActivityFieldsFragment = activityOf(),
+  needsYou: number | null = 2,
+) => (
   <>
     <Header />
     <WorkspaceTabsNav tabs={TABS} activity={activity} needsYou={needsYou} />

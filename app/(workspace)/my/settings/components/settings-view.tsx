@@ -37,10 +37,11 @@ import { setSkillsHiddenAction } from '@/lib/profile/skills-hidden.actions';
 import { loadSkillsMine } from '@/lib/skills/skills.data';
 import { openPrsOverrideOf } from '@/lib/workspace/access-limits';
 import { audienceOf } from '@/lib/workspace/audience';
-import type { ContributeEmailSettings, ContributeSet, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeEmailSettings, ContributeView } from '@/lib/workspace/contribute.types';
 import { claudeKeyOf, isContributePageOpen } from '@/lib/workspace/contribute-state';
 import { emailHintOf } from '@/lib/workspace/email-settings';
 import { grantRefusalOf } from '@/lib/workspace/grant-refusal';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { autopilotOnOf } from '@/lib/workspace/hosted-level';
 import { loadContribute, loadScheduleCounts } from '@/lib/workspace/overview.data';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -152,7 +153,11 @@ export async function SettingsView({
 }
 
 /** What the user works on, in a line: the mode with a list, then the filters. */
-function workValueOf(set: ContributeSet | null | undefined, view: ContributeView, setFailed: boolean): string {
+function workValueOf(
+  set: ContributeSetFieldsFragment | null | undefined,
+  view: ContributeView,
+  setFailed: boolean,
+): string {
   if (setFailed) return "Your lists didn't load. Reload the page to try again; everything else here works as usual.";
   const filters = preferencesSummaryOf(view.contributor?.preferences ?? null);
   return set && set.mode !== 'ALL' ? `${modeTitleOf(set.mode)} · ${filters}` : filters;
@@ -164,7 +169,7 @@ function ContributePreferencesGroup({
   setFailed,
 }: {
   view: ContributeView;
-  set: ContributeSet | null | undefined;
+  set: ContributeSetFieldsFragment | null | undefined;
   setFailed: boolean;
 }) {
   return (
@@ -311,7 +316,7 @@ export function SettingsScreen({
   /** The bar the page shows, whose product's groups come first. */
   bar?: ProductBar;
   /** What the user works on; null when the API hides it, `undefined` when it did not load. */
-  set?: ContributeSet | null;
+  set?: ContributeSetFieldsFragment | null;
   /** What the user works on did not load. */
   setFailed?: boolean;
   /** The Email rows; null when the API hides them. */

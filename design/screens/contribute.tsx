@@ -67,12 +67,8 @@ import {
   stoppedTimeline,
 } from '@/lib/workspace/__fixtures__/pr-timeline';
 import { maintainerConfig, maintainerRules } from '@/lib/workspace/__fixtures__/repo-rules';
-import type {
-  ContributeActivity,
-  ContributeFairUseNotice,
-  ContributeIssuePage,
-  ContributeView,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeFairUseNotice, ContributeIssuePage, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 import type {
   ContributeMaintainerFactsFieldsFragment,
   ContributePrCardFieldsFragment,
@@ -86,7 +82,11 @@ import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 
 /** The page as the workspace's layout frames it: the site header (it marks itself by the path), then the tabs. */
-const frame = (children: ReactNode, activity: ContributeActivity = activityOf(), needsYou: number | null = 2) => (
+const frame = (
+  children: ReactNode,
+  activity: ContributeActivityFieldsFragment = activityOf(),
+  needsYou: number | null = 2,
+) => (
   <>
     <Header />
     <WorkspaceTabsNav tabs={TABS} activity={activity} needsYou={needsYou} />
@@ -132,7 +132,7 @@ const ownRun = runOf({
 });
 
 /** Contribute home as its page reads it: both ways connected, the issues for the person, nothing paused. */
-const home = (patch: Partial<ContributeTabData> = {}, activity: ContributeActivity = activityOf()) =>
+const home = (patch: Partial<ContributeTabData> = {}, activity: ContributeActivityFieldsFragment = activityOf()) =>
   frame(
     <ContributeTabScreen
       view={both}

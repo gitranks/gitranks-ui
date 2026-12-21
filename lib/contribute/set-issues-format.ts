@@ -1,5 +1,5 @@
-import type { ContributeSetRepo } from '@/lib/workspace/contribute.types';
 import { plural } from '@/lib/workspace/format';
+import type { ContributeSetRepoFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import type { ContributeSetSkipKind } from '@/types/generated/graphql';
 
 /** How many kinds the line names; the rest are summed as "other". */
@@ -26,7 +26,7 @@ const kindText = (kind: ContributeSetSkipKind, count: number) =>
  * checks: 9 too short or unclear, 3 no maintainer go-ahead, 2 already fixed or have a PR". Null when the API sent
  * nothing (the repo has issues ready, or is not read yet).
  */
-export function setRepoEmptyLineOf(repo: Pick<ContributeSetRepo, 'status' | 'issues'>): string | null {
+export function setRepoEmptyLineOf(repo: Pick<ContributeSetRepoFieldsFragment, 'status' | 'issues'>): string | null {
   const issues = repo.status === 'ACTIVE' ? repo.issues : null;
   if (!issues) return null;
   if (issues.open === 0) return 'No open issues right now';

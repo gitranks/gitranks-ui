@@ -10,9 +10,9 @@ import {
   summaryOf,
   WAIT_TEXT,
 } from './activity-format';
-import type { ContributeActivityItem } from './contribute.types';
+import type { ContributeActivityItemFieldsFragment } from './graphql/activity.generated';
 
-const item = (over: Partial<ContributeActivityItem> = {}): ContributeActivityItem => ({
+const item = (over: Partial<ContributeActivityItemFieldsFragment> = {}): ContributeActivityItemFieldsFragment => ({
   kind: 'FIRST_READS',
   tabs: ['ISSUES', 'SETTINGS'],
   label: 'Reading issues from 2 of 3 repos',

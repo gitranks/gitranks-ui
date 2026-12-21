@@ -20,12 +20,8 @@ import type { OpenedIssueKey } from '@/lib/contribute/start-flow';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 import type { ContributeSource } from '@/lib/workspace/click-tracking';
-import type {
-  ContributeIssue,
-  ContributeIssuePage,
-  ContributeIssuesFilter,
-  ContributeSet,
-} from '@/lib/workspace/contribute.types';
+import type { ContributeIssue, ContributeIssuePage, ContributeIssuesFilter } from '@/lib/workspace/contribute.types';
+import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
 import { type ConnectedAgents, issueRowOfContribute } from '@/lib/workspace/issue-row';
 import type { LimitCounts } from '@/lib/workspace/limit-words';
 import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
@@ -67,7 +63,7 @@ export type ContributeIssueListProps = {
   /** At the open pull request limit: its notice over the rows, which have no Start. */
   limit?: LimitCounts | null;
   /** What the person works on: their list's issues apart from the others, and why a list-only mode is empty. */
-  set?: ContributeSet | null;
+  set?: ContributeSetFieldsFragment | null;
   languages?: ContributeLanguage[];
   /** For a refused hosted Start's words. */
   facts?: IssueStartFacts;
@@ -167,7 +163,8 @@ export function ContributeIssueList({
 }
 
 /** The user's mode works on its own list alone, and waits when it has nothing ready. */
-const setOnly = (set: ContributeSet) => (set.mode === 'STACK' ? set.stack.fallback : set.repos.fallback) === 'SET_ONLY';
+const setOnly = (set: ContributeSetFieldsFragment) =>
+  (set.mode === 'STACK' ? set.stack.fallback : set.repos.fallback) === 'SET_ONLY';
 
 function LiveRows({
   page,
@@ -186,7 +183,7 @@ function LiveRows({
   noneTitle?: string;
   page: ContributeIssuePage | null;
   limit: LimitCounts | null;
-  set?: ContributeSet | null;
+  set?: ContributeSetFieldsFragment | null;
   facts?: IssueStartFacts;
   source?: ContributeSource;
   onLimitReached: () => void;
@@ -259,7 +256,9 @@ function LiveRows({
   let empty: ReactNode = null;
   if (!snapshot.rows.length && !snapshot.next) {
     if (set && set.mode !== 'ALL' && setOnly(set)) {
-      empty = <SetOnlyEmpty set={set as ContributeSet & { mode: 'STACK' | 'REPOS' }} languages={languages} />;
+      empty = (
+        <SetOnlyEmpty set={set as ContributeSetFieldsFragment & { mode: 'STACK' | 'REPOS' }} languages={languages} />
+      );
     } else if (!noneTitle) {
       empty = (
         <ListNote name="none" title={NONE_FITS.title}>

@@ -1,3 +1,4 @@
+import type { ContributeActivityFieldsFragment, ContributeChangesFieldsFragment } from './graphql/activity.generated';
 import type { MaskedAnswer } from './masked-answer';
 import type { MaskedIssue } from './masked-issue.types';
 import type {
@@ -8,18 +9,13 @@ import type {
 } from './pr-conventions';
 import type {
   ContributeAccessLevel,
-  ContributeActivityKind,
-  ContributeActivityRepoStage,
-  ContributeActivityTab,
   ContributeAgentName,
-  ContributeAgentRunPhase,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptMode,
   ContributeAttemptRunner,
   ContributeAttemptState,
   ContributeAttemptVerdict,
-  ContributeChangeArea,
   ContributeCheckNoteKind,
   ContributeCheckStatus,
   ContributeChecksState,
@@ -57,13 +53,8 @@ import type {
   ContributeRetryKind,
   ContributeReviewDecision,
   ContributeRiskLevel,
-  ContributeSetFallback,
   ContributeSetMode,
   ContributeSetReason,
-  ContributeSetRepoStatus,
-  ContributeSetRepoViaKind,
-  ContributeSetSkipKind,
-  ContributeStackResolveState,
   ContributeSubmitStep,
   ContributeThreadOutcome,
   ContributorStatus,
@@ -986,80 +977,6 @@ export type ContributeContributions = {
   totals: { open: number; merged: number; closed: number; costUsd: number };
 };
 
-/** The modes with a list of their own. */
-export type ContributeSetListMode = Exclude<ContributeSetMode, 'ALL'>;
-
-export type ContributeActivityRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  stage: ContributeActivityRepoStage;
-};
-
-/** One piece of work in progress. */
-export type ContributeActivityItem = {
-  kind: ContributeActivityKind;
-  tabs: ContributeActivityTab[];
-  /** One plain line, e.g. "Reading issues from 14 of 20 repos". */
-  label: string;
-  /** Null when it cannot be counted. */
-  done: number | null;
-  total: number | null;
-  startedAt: string;
-  /** When it should be done (an estimate); null when no time can be promised. */
-  expectedAt: string | null;
-  repos: ContributeActivityRepo[];
-};
-
-/** One of the user's agent runs: live, or settled in the last 10 minutes. */
-export type ContributeAgentRun = {
-  attemptId: string;
-  nameWithOwner: string | null;
-  /** The issue. */
-  number: number;
-  title: string | null;
-  kind: ContributeAttemptKind;
-  runner: ContributeAttemptRunner;
-  state: ContributeAttemptState;
-  phase: ContributeAgentRunPhase;
-  /** The run's side (a follow-up's is its first attempt's); null from an API that does not say it yet. */
-  mode?: ContributeAttemptMode | null;
-  /** One plain line, e.g. "Running checks", "Queued, 2nd in line". */
-  label: string;
-  /** An agent works on it now; false while it waits (queued, the autopilot's hour) or settled. */
-  active: boolean;
-  queuedAt: string;
-  /** Null while queued. */
-  startedAt: string | null;
-  /** Null while live. */
-  settledAt: string | null;
-  /** From the start (the queueing while queued) to the settle, or to the read. */
-  elapsedSeconds: number;
-  /** A hosted run's spend so far and its cap; null for the user's own agent. */
-  spendUsd: number | null;
-  budgetUsd: number | null;
-  latestEvent: ContributeAttemptEvent | null;
-  /** 1 for the next queued attempt to start. */
-  queuePosition: number | null;
-  /** The user's own agent: its last call. */
-  lastCallAt: string | null;
-  /** WAITING_FOR_YOU: when autopilot submits. */
-  autosubmitAt: string | null;
-  endReason: ContributeAttemptEndReason | null;
-  prUrl: string | null;
-};
-
-/** The user's work in progress; no items when nothing runs. */
-export type ContributeActivity = { items: ContributeActivityItem[]; runs: ContributeAgentRun[]; readAt: string };
-
-/** What moved for the user since a version (`contributeChanges`). */
-export type ContributeChanges = {
-  /** Opaque: sent back as `since`. */
-  version: string;
-  /** A long read may be running: the poll goes faster and reads the bar too. */
-  activity: boolean;
-  changed: ContributeChangeArea[];
-};
-
 /** Which sides the user uses; neither: connected and nothing else yet (both are assumed then). */
 export type ContributeSides = { contribute: boolean; learn: boolean };
 
@@ -1068,104 +985,9 @@ export type ContributeSides = { contribute: boolean; learn: boolean };
  * was read too (each left out when it was not; null when the API did not answer it).
  */
 export type ContributeChangesRead = {
-  changes: ContributeChanges;
-  activity?: ContributeActivity | null;
+  changes: ContributeChangesFieldsFragment;
+  activity?: ContributeActivityFieldsFragment | null;
   needsYou?: number | null;
-};
-
-/** How a repo got on a list: "@me", a user or org (its login), or on its own. */
-export type ContributeSetRepoVia = { kind: ContributeSetRepoViaKind; login: string | null };
-
-export type ContributeSetRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  stars: number;
-  /** Null: a language not supported yet. */
-  language: ContributeLanguage | null;
-  via: ContributeSetRepoVia;
-  addedAt: string;
-  status: ContributeSetRepoStatus;
-  /** Why it did not pass; empty otherwise. */
-  reasons: ContributeSetReason[];
-  /** An active, read repo with no issue ready: why it shows none. Null or absent otherwise. */
-  issues?: ContributeSetRepoIssues | null;
-};
-
-/** A repo with no issue ready: its open issues, those still being sorted, the rest by kind (most first). */
-export type ContributeSetRepoIssues = {
-  open: number;
-  waiting: number;
-  skipped: { kind: ContributeSetSkipKind; count: number }[];
-};
-
-/** A library the user's stack uses. */
-export type ContributeStackTarget = ContributeSetRepo & {
-  /** How many of the user's repos use it. */
-  usage: number;
-  /** Up to 5 of its package names those repos depend on. */
-  packages: string[];
-};
-
-/** A library that did not pass the rules. */
-export type ContributeStackFailedRepo = {
-  repositoryId: string;
-  nameWithOwner: string;
-  usage: number;
-  reasons: ContributeSetReason[];
-};
-
-/** The libraries worked out from the user's repos, the last time. */
-export type ContributeStackResolve = {
-  state: ContributeStackResolveState;
-  startedAt: string;
-  endedAt: string | null;
-  /** The ones that passed, most used first; then the ones in a language not supported yet. */
-  targets: ContributeStackTarget[];
-  failed: ContributeStackFailedRepo[];
-  /** Packages with no GitHub repo. */
-  unlinked: number;
-  /** Packages read. */
-  packages: number;
-};
-
-export type ContributeSetStack = {
-  sources: ContributeSetRepo[];
-  /** The repos that count toward the cap. */
-  count: number;
-  fallback: ContributeSetFallback;
-  /** Null before the libraries were first worked out. */
-  resolve: ContributeStackResolve | null;
-};
-
-export type ContributeSetRepos = {
-  repos: ContributeSetRepo[];
-  /** The repos that count toward the cap. */
-  count: number;
-  fallback: ContributeSetFallback;
-};
-
-export type ContributeIgnoredRepo = { repositoryId: string; nameWithOwner: string; at: string };
-
-export type ContributeSetLimits = {
-  sources: number;
-  repos: number;
-  targets: number;
-  ignore: number;
-  addsPerDay: number;
-  resolvesPerDay: number;
-  feedbackPerDay: number;
-  feedbackMaxChars: number;
-};
-
-/** What the user works on: the mode, each mode's list and fallback, and the ignored repos. */
-export type ContributeSet = {
-  mode: ContributeSetMode;
-  stack: ContributeSetStack;
-  repos: ContributeSetRepos;
-  ignore: ContributeIgnoredRepo[];
-  /** Grows with every change. */
-  version: number;
-  limits: ContributeSetLimits;
 };
 
 /** The Email rows of Settings, Contribute's and Learn's alike. */
@@ -1184,24 +1006,6 @@ export type ContributeEmailSettingsInput = {
   needsYou?: ContributeNeedsYouEmail;
   ended?: boolean;
   timeZone?: string;
-};
-
-/** What one add did, and the set after it. */
-export type ContributeSetAddResult = {
-  added: ContributeSetRepo[];
-  /** Passed the rules: the ones added and the ones that did not fit. */
-  passed: number;
-  /** Repos read: a user's or org's most-starred ones, or 1 for a repo. */
-  considered: number;
-  /** The list filled up before every passing repo fit. */
-  full: boolean;
-  skipped: {
-    ignored: number;
-    duplicate: number;
-    unsupported: ContributeSetRepo[];
-    failed: { reason: ContributeSetReason; count: number }[];
-  };
-  set: ContributeSet;
 };
 
 /** Where the feedback dialog was opened, sent with the message. */

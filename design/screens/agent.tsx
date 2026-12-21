@@ -26,7 +26,8 @@ import {
   views,
 } from '@/lib/workspace/__fixtures__/contribute-views';
 import { learnerPageOf, OWN_LEARN, pageOf, previewPageOf } from '@/lib/workspace/__fixtures__/runs';
-import type { ContributeActivity, ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeView } from '@/lib/workspace/contribute.types';
+import type { ContributeActivityFieldsFragment } from '@/lib/workspace/graphql/activity.generated';
 
 /*
  * The Agent tab and the page of the hosted agent's level: what the agents do now, what they did, then how each is set
@@ -117,7 +118,11 @@ const BUSY = activityOf(
 const TABS = ['contribute', 'pull-requests', 'agent', 'settings'] as const;
 
 /** The page as the workspace's layout frames it: the site header, then the tabs. */
-const frame = (children: ReactNode, activity: ContributeActivity = activityOf(), needsYou: number | null = 2) => (
+const frame = (
+  children: ReactNode,
+  activity: ContributeActivityFieldsFragment = activityOf(),
+  needsYou: number | null = 2,
+) => (
   <>
     <Header />
     <WorkspaceTabsNav tabs={TABS} activity={activity} needsYou={needsYou} />

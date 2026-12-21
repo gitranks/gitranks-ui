@@ -1,11 +1,9 @@
 import type {
-  ContributeActivity,
   ContributeAttempt,
   ContributeAttemptDetail,
   ContributeAttemptFollowUpFields,
   ContributeAttemptSubmit,
   ContributeAutopilot,
-  ContributeChanges,
   ContributeCheckLimitView,
   ContributeCheckStatusView,
   ContributeClaimStep,
@@ -42,22 +40,17 @@ import type {
   ContributeRepoRules,
   ContributeRetry,
   ContributeReviewFeedback,
-  ContributeSet,
-  ContributeSetAddResult,
-  ContributeSetListMode,
   ContributeSettings,
   ContributeSettingsInput,
   ContributeSides,
   Contributor,
 } from './contribute.types';
-import * as activityGql from './graphql/activity.generated';
 import * as agentGql from './graphql/agent.generated';
 import * as attemptGql from './graphql/attempt.generated';
 import * as followUpsGql from './graphql/follow-ups.generated';
 import * as issuesGql from './graphql/issues.generated';
 import * as overviewGql from './graphql/overview.generated';
 import * as proofGql from './graphql/proof.generated';
-import * as setGql from './graphql/set.generated';
 import * as settingsGql from './graphql/settings.generated';
 import * as setupGql from './graphql/setup.generated';
 import type { ContributeConventionsFields, ContributePrFixKind } from './pr-conventions';
@@ -66,9 +59,6 @@ import type {
   ContributeAttemptState,
   ContributeOnboardedVia,
   ContributePrSignalKind,
-  ContributeSetFallback,
-  ContributeSetList,
-  ContributeSetMode,
 } from '@/types/generated/graphql';
 import type DocumentNode from '@/types/typed-document-node';
 
@@ -439,16 +429,6 @@ export const ContributeRepliesWaitingPlanDocument = doc<{ contributeRepliesWaiti
   followUpsGql.ContributeRepliesWaitingPlanDocument,
 );
 
-export const ContributeSetDocument = doc<{ contributeSet: ContributeSet | null }>(setGql.ContributeSetDocument);
-
-export const ContributeActivityDocument = doc<{ contributeActivity: ContributeActivity | null }>(
-  activityGql.ContributeActivityDocument,
-);
-
-export const ContributeChangesDocument = doc<{ contributeChanges: ContributeChanges | null }, { since: string | null }>(
-  activityGql.ContributeChangesDocument,
-);
-
 export const ContributeAttemptRefDocument = doc<
   {
     contributeAttempt: {
@@ -479,37 +459,6 @@ export const ContributeAttemptByIssueDocument = doc<
 
 export const ContributeSidesDocument = doc<{ contribute: { sides: ContributeSides | null } | null }>(
   setupGql.ContributeSidesDocument,
-);
-
-export const SetContributeModeDocument = doc<{ setContributeMode: ContributeSet }, { mode: ContributeSetMode }>(
-  setGql.SetContributeModeDocument,
-);
-
-export const SetContributeFallbackDocument = doc<
-  { setContributeFallback: ContributeSet },
-  { mode: ContributeSetListMode; fallback: ContributeSetFallback }
->(setGql.SetContributeFallbackDocument);
-
-export const AddToContributeSetDocument = doc<
-  { addToContributeSet: ContributeSetAddResult },
-  { list: ContributeSetList; input: string }
->(setGql.AddToContributeSetDocument);
-
-export const RemoveFromContributeSetDocument = doc<
-  { removeFromContributeSet: ContributeSet },
-  { list: ContributeSetList; repositoryIds: string[] }
->(setGql.RemoveFromContributeSetDocument);
-
-export const IgnoreContributeRepoDocument = doc<{ ignoreContributeRepo: ContributeSet }, { repositoryId: string }>(
-  setGql.IgnoreContributeRepoDocument,
-);
-
-export const UnignoreContributeRepoDocument = doc<{ unignoreContributeRepo: ContributeSet }, { repositoryId: string }>(
-  setGql.UnignoreContributeRepoDocument,
-);
-
-export const ResolveContributeStackDocument = doc<{ resolveContributeStack: ContributeSet }>(
-  setGql.ResolveContributeStackDocument,
 );
 
 export const ContributeAttemptProofDocument = doc<

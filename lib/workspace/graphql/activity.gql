@@ -1,64 +1,100 @@
+# One piece of work in progress.
+fragment ContributeActivityItemFields on ContributeActivityItem {
+  # Work the API is doing for the user that takes a while: worked out libraries, new repos read, a wait.
+  kind
+  # A Contribute tab an activity shows on.
+  tabs
+  # One plain line, e.g. "Reading issues from 14 of 20 repos".
+  label
+  # Null when it cannot be counted.
+  done
+  total
+  startedAt
+  # When it should be done (an estimate); null when no time can be promised.
+  expectedAt
+  repos {
+    repositoryId
+    nameWithOwner
+    # Where one repo is: its rules read first, queued, its issues read, then sorted, or waiting.
+    stage
+  }
+}
+
+# One of the user's agent runs: live, or settled in the last 10 minutes.
+fragment ContributeAgentRunFields on ContributeAgentRun {
+  attemptId
+  nameWithOwner
+  # The issue.
+  number
+  title
+  kind
+  runner
+  state
+  # Where an agent run is; READY, DONE and STOPPED are settled (shown for 10 minutes, then gone).
+  phase
+  # The run's side (a follow-up's is its first attempt's); null from an API that does not say it yet.
+  mode
+  # One plain line, e.g. "Running checks", "Queued, 2nd in line".
+  label
+  # An agent works on it now; false while it waits (queued, the autopilot's hour) or settled.
+  active
+  queuedAt
+  # Null while queued.
+  startedAt
+  # Null while live.
+  settledAt
+  # From the start (the queueing while queued) to the settle, or to the read.
+  elapsedSeconds
+  # A hosted run's spend so far and its cap; null for the user's own agent.
+  spendUsd
+  budgetUsd
+  latestEvent {
+    state
+    detail
+    at
+  }
+  # 1 for the next queued attempt to start.
+  queuePosition
+  # The user's own agent: its last call.
+  lastCallAt
+  # WAITING_FOR_YOU: when autopilot submits.
+  autosubmitAt
+  endReason
+  prUrl
+}
+
+# The user's work in progress; no items when nothing runs.
+fragment ContributeActivityFields on ContributeActivity {
+  items {
+    ...ContributeActivityItemFields
+  }
+  runs {
+    ...ContributeAgentRunFields
+  }
+  readAt
+}
+
 query ContributeActivity {
   contributeActivity {
-    items {
-      # Work the API is doing for the user that takes a while: worked out libraries, new repos read, a wait.
-      kind
-      # A Contribute tab an activity shows on.
-      tabs
-      label
-      done
-      total
-      startedAt
-      expectedAt
-      repos {
-        repositoryId
-        nameWithOwner
-        # Where one repo is: its rules read first, queued, its issues read, then sorted, or waiting.
-        stage
-      }
-    }
-    runs {
-      attemptId
-      nameWithOwner
-      number
-      title
-      kind
-      runner
-      state
-      # Where an agent run is; READY, DONE and STOPPED are settled (shown for 10 minutes, then gone).
-      phase
-      mode
-      label
-      active
-      queuedAt
-      startedAt
-      settledAt
-      elapsedSeconds
-      spendUsd
-      budgetUsd
-      latestEvent {
-        state
-        detail
-        at
-      }
-      queuePosition
-      lastCallAt
-      autosubmitAt
-      endReason
-      prUrl
-    }
-    readAt
+    ...ContributeActivityFields
   }
+}
+
+# What moved for the user since a version (`contributeChanges`).
+fragment ContributeChangesFields on ContributeChanges {
+  # Opaque: sent back as `since`.
+  version
+  # A long read may be running: the poll goes faster and reads the bar too.
+  activity
+  # What a change touched: an attempt, the issues computed for the user, an issue's availability, the list,
+  # settings, the fair-use notices.
+  changed
 }
 
 # What moved for the user since `since`: one cheap read; null when the API hides it.
 query ContributeChanges($since: String) {
   contributeChanges(since: $since) {
-    version
-    activity
-    # What a change touched: an attempt, the issues computed for the user, an issue's availability, the list,
-    # settings, the fair-use notices.
-    changed
+    ...ContributeChangesFields
   }
 }
 

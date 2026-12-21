@@ -1,0 +1,111 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { cruiseFiles, findingsOf, isScanned, problemsOf } from './check-deps.mjs';
+
+/** The findings of a small tree of its own: each file's imports, one line each. */
+async function findingsIn(tree: Record<string, string[]>) {
+  const root = mkdtempSync(join(tmpdir(), 'check-deps-'));
+  try {
+    writeFileSync(join(root, 'tsconfig.json'), '{ "compilerOptions": { "paths": { "@/*": ["./*"] } } }');
+    for (const [file, imports] of Object.entries(tree)) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), `${imports.join('\n')}\nexport type A = 1;\n`);
+    }
+    return findingsOf((await cruiseFiles(Object.keys(tree), root)).summary.violations);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const from = (path: string) => `import type { A } from '${path}';`;
+
+describe('check-deps', () => {
+  it('scans production files of the layers', () => {
+    expect(isScanned('lib/learn/paths.ts')).toBe(true);
+    expect(isScanned('proxy.ts')).toBe(true);
+    expect(isScanned('auth.config.ts')).toBe(true);
+    expect(isScanned('lib/learn/paths.spec.ts')).toBe(false);
+    expect(isScanned('lib/learn/__fixtures__/a.ts')).toBe(false);
+    expect(isScanned('components/pulse/pulse.fixtures.ts')).toBe(false);
+    expect(isScanned('types/next-auth.d.ts')).toBe(false);
+    expect(isScanned('scripts/a.ts')).toBe(false);
+    expect(isScanned('codegen.ts')).toBe(false);
+  });
+
+  it('refuses an import from a higher layer, type-only ones too, and takes the others', async () => {
+    const findings = await findingsIn({
+      'app/x/page.tsx': [from('@/components/c'), from('@/lib/learn/a')],
+      'components/c.tsx': [from('@/app/x/page'), from('@/utils/u')],
+      'lib/learn/a.ts': [from('@/components/c'), from('@/badge/b')],
+      'badge/b.ts': [from('@/utils/u')],
+      'utils/u.ts': [from('@/auth'), from('@/types/t')],
+      'types/t.ts': [],
+      'auth.ts': [],
+      'proxy.ts': [from('@/lib/learn/a')],
+    });
+    expect(findings.filter((finding) => finding.startsWith('layer'))).toEqual([
+      'layer: components/c.tsx -> app/x/page.tsx',
+      'layer: lib/learn/a.ts -> components/c.tsx',
+      'layer: utils/u.ts -> auth.ts',
+    ]);
+  });
+
+  it('keeps a route’s components to the route, whatever its groups', async () => {
+    const findings = await findingsIn({
+      'app/a/[id]/components/own.tsx': [],
+      'app/a/page.tsx': [from('./[id]/components/own')],
+      'app/b/page.tsx': [from('@/app/a/[id]/components/own')],
+      'app/(one)/c/components/part.tsx': [],
+      'app/(two)/c/page.tsx': [from('@/app/(one)/c/components/part')],
+      'app/(two)/d/page.tsx': [from('@/app/(one)/c/components/part')],
+      'app/@modal/e/page.tsx': [from('@/app/a/[id]/components/own')],
+      'app/components/landing/hero.tsx': [],
+      'app/f/page.tsx': [from('@/app/components/landing/hero')],
+      'design/screens/a.tsx': [from('@/app/a/[id]/components/own')],
+    });
+    expect(findings).toEqual([
+      'route-private: app/(two)/d/page.tsx -> app/(one)/c/components/part.tsx',
+      'route-private: app/@modal/e/page.tsx -> app/a/[id]/components/own.tsx',
+      'route-private: app/b/page.tsx -> app/a/[id]/components/own.tsx',
+    ]);
+  });
+
+  it('keeps shared folders under lib free of domains, the aggregators and named sign-in imports aside', async () => {
+    const findings = await findingsIn({
+      'lib/workspace/paths.ts': [],
+      'lib/workspace/other.ts': [],
+      'lib/cache/tags.ts': [from('@/lib/workspace/paths')],
+      'lib/consts.ts': [from('@/lib/workspace/paths')],
+      'lib/sitemap/all.ts': [from('@/lib/workspace/paths')],
+      'lib/auth/light-sign-in.ts': [from('@/lib/workspace/paths'), from('@/lib/workspace/other')],
+      'lib/auth/viewer.ts': [from('@/lib/workspace/paths')],
+      'lib/learn/a.ts': [from('@/lib/workspace/paths'), from('@/lib/cache/tags')],
+    });
+    expect(findings).toEqual([
+      'infrastructure: lib/auth/light-sign-in.ts -> lib/workspace/other.ts',
+      'infrastructure: lib/auth/viewer.ts -> lib/workspace/paths.ts',
+      'infrastructure: lib/cache/tags.ts -> lib/workspace/paths.ts',
+      'infrastructure: lib/consts.ts -> lib/workspace/paths.ts',
+    ]);
+  });
+
+  it('refuses a cycle of any length and names it once', async () => {
+    const findings = await findingsIn({
+      'lib/learn/b.ts': [from('./c')],
+      'lib/learn/c.ts': [from('./a')],
+      'lib/learn/a.ts': [from('./b')],
+    });
+    expect(findings).toEqual(['cycle: lib/learn/a.ts -> lib/learn/b.ts -> lib/learn/c.ts -> lib/learn/a.ts']);
+  });
+
+  it('fails a finding the list lacks and an entry no longer found', () => {
+    expect(problemsOf(['layer: a -> b', 'layer: c -> d'], ['layer: a -> b', 'layer: e -> f'])).toEqual([
+      'layer: c -> d',
+      'no longer found, remove it from deps-ratchet.json: layer: e -> f',
+    ]);
+  });
+});

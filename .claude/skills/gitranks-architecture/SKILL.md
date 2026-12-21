@@ -11,7 +11,7 @@ The placement rule decides where new code goes; the reference files say the rest
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
 - `components/ui` holds primitives (shadcn style). `components/shared` holds composites used by more than one domain. `components/<domain>` holds one domain's components.
-- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `build`, `contribute`, `follow`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
+- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `build`, `contribute`, `follow`, `home`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
 - `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types only.
@@ -26,6 +26,7 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | --- | --- |
 | `scripts/check-max-lines.mjs` | a source file over 500 lines (specs, fixtures, snapshots and generated types aside); the files over it today are on `scripts/max-lines-ratchet.json` with a ceiling |
 | `scripts/check-knip.mjs` | an unused file or dependency; an unused export or type not on `scripts/knip-ratchet.json` |
+| `scripts/check-deps.mjs` | an import from a higher layer, a route's `components/` imported from another route, a shared folder under `lib/` importing a domain, an import cycle of any length (production files, type-only imports too); what `utils/` still imports from above it is on `scripts/deps-ratchet.json` |
 | `scripts/check-graphql.mjs` | generated GraphQL output that is not what `pnpm codegen` writes, a `.gql` file no output reads, a document written by hand; the files that still build one are on `scripts/graphql-documents-ratchet.json` |
 | `scripts/check-workspace-imports.mjs` | an import across the product folders that its `ALLOWED` list does not name |
 | `scripts/check-prerender-reads.mjs` | a read of the clock or of chance during prerender |

@@ -94,6 +94,7 @@ describe('page cache handler', () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     await handler.revalidateTag('repo:acme/rocket', { expire: 0 });
 
-    expect(await handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).toBeNull();
+    // Asked again for a moment: Next compares the expiry with a second clock, which may run a few milliseconds behind.
+    await expect.poll(() => handler.get(`${ROUTE}/repo/acme/rocket`, APP_PAGE)).toBeNull();
   });
 });

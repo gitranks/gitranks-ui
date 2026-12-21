@@ -4,8 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidateTag }));
+vi.mock('server-only', () => ({}));
+
+/** The API's key of these specs, pinned as the real line pins the real key. */
+const api = await vi.hoisted(async () => {
+  const { generateKeyPairSync } = await import('node:crypto');
+  const pair = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  return { privateKey: pair.privateKey, publicPem: pair.publicKey.export({ type: 'spki', format: 'pem' }).toString() };
+});
+vi.mock('@/lib/signing-keys', () => ({ API_PUBLIC_KEYS: { 'gitranks-1': api.publicPem } }));
 
 const { POST } = await import('./route');
+const { insightsTag, orgTag } = await import('@/lib/cache/tags');
 const { isNpmPackageName, NPM_NAME_MAX_LENGTH } = await import('@/lib/packages/npm-package-name');
 const { packageCacheTag } = await import('@/lib/packages/package-paths');
 
@@ -27,14 +37,24 @@ const signed = (body: unknown, claims: object = { source: 'gitranks' }) => post(
 
 const TAGS = ['repo:octo-org/hello.world', 'profile:octocat'];
 
+/** A bearer token signed with the API's key; `lib/cache/api-token.spec.ts` holds every token it refuses. */
+const keyToken = (claims: object = {}) =>
+  jwt.sign({ iss: 'gitranks', aud: 'gitranks-ui', ...claims }, api.privateKey, {
+    algorithm: 'ES256',
+    keyid: 'gitranks-1',
+    expiresIn: 300,
+  });
+
 describe('POST /api/cache/expire', () => {
   beforeEach(() => {
     revalidateTag.mockReset();
     vi.stubEnv('INTERNAL_JWT_SECRET', SECRET);
+    vi.spyOn(console, 'info').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it('expires each tag at once and says how many', async () => {
@@ -46,6 +66,60 @@ describe('POST /api/cache/expire', () => {
     expect(revalidateTag.mock.calls).toEqual([
       ['repo:octo-org/hello.world', { expire: 0 }],
       ['profile:octocat', { expire: 0 }],
+    ]);
+  });
+
+  it("serves a call signed with the API's key, whether or not the shared secret is set", async () => {
+    for (const secret of [SECRET, '']) {
+      vi.stubEnv('INTERNAL_JWT_SECRET', secret);
+      revalidateTag.mockReset();
+      const response = await post({ tags: TAGS }, `Bearer ${keyToken()}`);
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ expired: 2 });
+      expect(revalidateTag.mock.calls.map(([tag]) => tag)).toEqual(TAGS);
+    }
+  });
+
+  it("answers 401 for a token of the API's key meant for another receiver, whatever source it names", async () => {
+    const token = keyToken({ aud: 'gitranks', source: 'gitranks' });
+    const response = await post({ tags: TAGS }, `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(revalidateTag).not.toHaveBeenCalled();
+  });
+
+  it('logs what calls are signed with once, and again when that changes, never the token', async () => {
+    vi.resetModules();
+    const fresh = await import('./route');
+    const call = (token: string) =>
+      fresh.POST(
+        new NextRequest('https://gitranks.com/api/cache/expire', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ tags: TAGS }),
+        }),
+      );
+    const secretToken = tokenOf({ source: 'gitranks' });
+    for (const token of [secretToken, secretToken, 'not-a-token', keyToken(), keyToken()]) await call(token);
+
+    expect(vi.mocked(console.info).mock.calls).toEqual([
+      ['[cache] expiry calls are signed with the shared secret'],
+      ["[cache] expiry calls are signed with the API's key"],
+    ]);
+  });
+
+  it("takes an organization's tag, as orgTag writes it, and the posts' tag, beside the others", async () => {
+    const tags = [orgTag('Octo-Org'), `org:${'a'.repeat(39)}`, insightsTag, 'profile:octocat'];
+    const response = await signed({ tags });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ expired: 4 });
+    expect(revalidateTag.mock.calls.map(([tag]) => tag)).toEqual([
+      'org:octo-org',
+      `org:${'a'.repeat(39)}`,
+      'insights',
+      'profile:octocat',
     ]);
   });
 
@@ -248,7 +322,15 @@ describe('POST /api/cache/expire', () => {
     ['an empty list', { tags: [] }],
     ['over 100 tags', { tags: Array.from({ length: 101 }, (_, index) => `profile:octocat${index}`) }],
     ['a tag that is not a string', { tags: ['profile:octocat', 42] }],
-    ['another kind of tag', { tags: ['org:octo-org'] }],
+    ['another kind of tag', { tags: ['country:ukraine'] }],
+    ['an organization tag with no login', { tags: ['org:'] }],
+    ['an organization tag in capitals', { tags: ['org:Octo-Org'] }],
+    ['an organization tag over 39 characters', { tags: [`org:${'a'.repeat(40)}`] }],
+    ['an organization tag with a slash', { tags: ['org:octo/x'] }],
+    ['an organization tag with a dot', { tags: ['org:octo.org'] }],
+    ['an organization tag with a line break', { tags: ['org:octo\n'] }],
+    ["one post's tag", { tags: ['insights:1'] }],
+    ['the singular of the posts tag', { tags: ['insight'] }],
     ['a tag without a kind', { tags: ['octocat'] }],
     ['a tag in capitals', { tags: ['profile:OctoCat'] }],
     ['a tag with nothing after the kind', { tags: ['repo:'] }],

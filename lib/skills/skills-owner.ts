@@ -2,12 +2,12 @@ import type { Route } from 'next';
 
 import type { SkillsNumbersFieldsFragment } from './graphql/skills.generated';
 import type { SkillsMine } from './skills.types';
-import { countOf } from './skills-figures';
+import { countOf, type SkillsProduct } from './skills-figures';
 import { BUILD_HOME_PATH, BUILD_PROJECTS_PATH } from '@/lib/build/paths';
 import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { LEARN_PROGRESS_PATH } from '@/lib/learn/paths';
 import { ABOUT_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import type { LearnFixMade, SkillsState } from '@/types/generated/graphql';
+import type { SkillsState } from '@/types/generated/graphql';
 
 /*
  * What the owner of a Skills page sees of it, by its state: the strip at the top, the page for someone with nothing on
@@ -43,9 +43,6 @@ export function stripOf(mine: Pick<SkillsMine, 'state' | 'usesLearn'>): StripWor
       };
   }
 }
-
-/** The products a box is about: the two that make fixes, and Build. */
-export type SkillsProduct = LearnFixMade | 'BUILD';
 
 /** A product's box: its promotion, or the step that puts the first thing on the page; "Only you see this" at the end. */
 export type ProductBox = { product: SkillsProduct; mode: 'promo' | 'step'; onlyYou: boolean };

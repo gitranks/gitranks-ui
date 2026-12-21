@@ -11,7 +11,7 @@ import { MANAGED_ACCOUNT_TITLE, managedAccountText } from '@/components/workspac
 import { ManagedSignOut } from '@/components/workspace/managed-sign-out';
 import { RefChips } from '@/components/workspace/ref-chips';
 import { LEARN_FIXES_PAGE_BUILT } from '@/lib/learn/built-pages';
-import type { LearnFixRow } from '@/lib/learn/issues.types';
+import type { LearnFixRowFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import {
   FOR_YOU_CHANGE,
   FOR_YOU_LINE,
@@ -291,7 +291,7 @@ export function FixRow({
   fix,
   lessonLine = true,
 }: {
-  fix: LearnFixRow;
+  fix: LearnFixRowFieldsFragment;
   /** The line naming the lesson the fix used; left out under that lesson, where it would link to the page itself. */
   lessonLine?: boolean;
 }) {
@@ -343,7 +343,7 @@ export function FixRow({
  * issue, who fixed it and when it merged. `compact` under a lesson (no lesson line, which would name the page itself).
  * Before the page exists, the card is plain.
  */
-export function FixCard({ fix, compact = false }: { fix: LearnFixRow; compact?: boolean }) {
+export function FixCard({ fix, compact = false }: { fix: LearnFixRowFieldsFragment; compact?: boolean }) {
   const merged = mergedOnOf(fix.mergedAt);
   const body = (
     <>

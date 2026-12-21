@@ -16,7 +16,6 @@ import {
   fixWalkthroughPathOf,
   MY_ISSUES_PATH,
   type MyFixRow,
-  type MyFixState,
   type MyWalkthroughRow,
   myFixPagePath,
   NO_FIX_LEAD,
@@ -31,6 +30,7 @@ import {
   walkthroughsLineOf,
 } from '@/lib/learn/my-progress-fixes';
 import { cn } from '@/lib/utils';
+import type { LearnFixState } from '@/types/generated/graphql';
 
 /*
  * My progress's views of real fixes as the design catalogue draws them, from plain data: "Your fixes", "Walkthroughs",
@@ -94,7 +94,7 @@ export function WalkthroughsLine({ walkthroughs }: { walkthroughs: readonly MyWa
 }
 
 const PILL = 'rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap';
-const PILL_TONE: Record<MyFixState, string> = {
+const PILL_TONE: Record<LearnFixState, string> = {
   OPEN: 'bg-brand-soft text-brand-soft-foreground',
   MERGED: 'bg-positive/10 text-positive',
   CLOSED: 'bg-muted text-muted-foreground',

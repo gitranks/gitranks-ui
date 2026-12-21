@@ -4,10 +4,10 @@ const { graphqlDirect, progressRead } = vi.hoisted(() => ({ graphqlDirect: vi.fn
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
-const { loadLearnMyProgress, myProgressFaultOf } = await import('./my-progress.data');
+const { loadLearnMyProgress } = await import('./my-progress.data');
 const { readFaultOf } = await import('@/lib/graphql/read-fault');
 const { myProgress } = await import('./__fixtures__/my-progress');
-const { LearnMyProgressFixesDocument } = await import('./my-progress.documents');
+const { LearnMyProgressFixesDocument } = await import('./graphql/my-progress.generated');
 
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 const logged = () => warn.mock.calls.map(([line]) => String(line));
@@ -86,21 +86,9 @@ describe('My progress read', () => {
     expect(logged()).toEqual(['My progress read failed: GraphQL error! 502: Bad Gateway']);
   });
 
-  it('logs an answer it cannot draw with the check that failed', async () => {
-    progressRead.mockResolvedValueOnce({ learnMyProgress: { ...myProgress, activeDays: null } });
-    expect(await loadLearnMyProgress('octocat')).toBeNull();
+  it('logs that no answer came', async () => {
     progressRead.mockResolvedValueOnce({ learnMyProgress: null });
     expect(await loadLearnMyProgress('octocat')).toBeNull();
-    expect(logged()).toEqual(['My progress not drawn: activeDays is not a number', 'My progress not drawn: no answer']);
-  });
-});
-
-describe('why an answer cannot be drawn', () => {
-  it('names the first check that fails', () => {
-    expect(myProgressFaultOf(myProgress)).toBeNull();
-    expect(myProgressFaultOf(undefined)).toBe('no answer');
-    expect(myProgressFaultOf({ ...myProgress, learned: Number.NaN })).toBe('learned is not a number');
-    expect(myProgressFaultOf({ ...myProgress, days: null as never })).toBe('days is not a list');
-    expect(myProgressFaultOf({ ...myProgress, courses: {} as never })).toBe('courses is not a list');
+    expect(logged()).toEqual(['My progress not drawn: no answer']);
   });
 });

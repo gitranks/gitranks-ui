@@ -1,14 +1,16 @@
 import type { Route } from 'next';
 
-import { LearnFixViewGateDocument } from './fix-page.documents';
 import { fixRefInputOf } from './fix-ref';
+import { type LearnFixGateFieldsFragment, LearnFixViewGateDocument } from './graphql/fix-page.generated';
+import {
+  LearnFixAddressByAttemptDocument,
+  LearnFixAddressDocument,
+  type LearnFixAddressFieldsFragment,
+} from './graphql/walkthrough.generated';
 import { learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath } from './learn-links';
 import { LEARN_MAINTAINERS_PATH } from './learn-path';
 import { learnFixRemovedPath } from './paths';
 import type { LearnFixRoute } from './route-parsers';
-import { LearnFixAddressByAttemptDocument, LearnFixAddressDocument } from './walkthrough.documents';
-import type { FixAddress } from './walkthrough.types';
-import { fixAddressOf } from './walkthrough-read';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';
@@ -73,12 +75,12 @@ export const forgetFixGates = () => memo.clear();
 
 /**
  * Asks where an address leads within `timeoutMs`, the request given up (aborted) when the time runs out. Null for a
- * failed or slow ask, an API that does not know the read yet, and a read of another shape.
+ * failed or slow ask, and an API that does not know the read yet.
  */
 async function askAddress(
-  ask: (signal: AbortSignal) => Promise<{ learnFixAddress: unknown }>,
+  ask: (signal: AbortSignal) => Promise<{ learnFixAddress?: LearnFixAddressFieldsFragment | null }>,
   timeoutMs: number,
-): Promise<FixAddress | null> {
+): Promise<LearnFixAddressFieldsFragment | null> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>((resolve) => {
@@ -88,7 +90,7 @@ async function askAddress(
     }, timeoutMs);
   });
   const read = ask(controller.signal).then(
-    ({ learnFixAddress }) => fixAddressOf(learnFixAddress),
+    ({ learnFixAddress }) => learnFixAddress ?? null,
     () => null,
   );
   try {
@@ -101,9 +103,9 @@ async function askAddress(
 /**
  * What the proxy does with a walkthrough's or an answers page's address, from where the API says it leads. A live
  * address goes on to the page, and so do answers the fixer keeps private (the page says so); an address in another
- * spelling moves to the API's. A read of another shape, or none, leaves it to the page, which says it is not here.
+ * spelling moves to the API's. No answer leaves it to the page, which says it is not here.
  */
-export function fixGateOf(route: LearnFixRoute, address: FixAddress | null): FixGate {
+export function fixGateOf(route: LearnFixRoute, address: LearnFixAddressFieldsFragment | null): FixGate {
   if (!address) return PAGE;
   if (address.state === 'MISSING') return { kind: 'missing' };
   if (address.state === 'REMOVED') return { kind: 'removed', path: learnFixRemovedPath(route.pr) };
@@ -149,7 +151,7 @@ export async function fixRouteGateOf(
  * there), or nothing (no pull request yet, an attempt that is not one: the 404). The pages for maintainers when the
  * API cannot be asked, so a footer already sent always leads somewhere.
  */
-export function fixByAttemptGateOf(address: FixAddress | null): FixGate {
+export function fixByAttemptGateOf(address: LearnFixAddressFieldsFragment | null): FixGate {
   if (!address) return { kind: 'redirect', path: LEARN_MAINTAINERS_PATH };
   if (address.state === 'MISSING') return { kind: 'missing' };
   const { owner, repo, number, login } = address;
@@ -184,8 +186,8 @@ export async function fixByAttemptRouteGateOf(
  * whether its public page is shown (false when its fixer hid it, or there is none).
  */
 export type FixViewAnswer = {
-  address: FixAddress | null;
-  fix: { repo: string; number: number; made: string; state: string } | null;
+  address: LearnFixAddressFieldsFragment | null;
+  fix: LearnFixGateFieldsFragment | null;
   shown: boolean;
 };
 
@@ -198,10 +200,8 @@ export type FixViewAnswer = {
 export function fixViewGateOf(pr: PrRef, answer: FixViewAnswer | null): FixGate {
   if (!answer) return PAGE;
   const { address, fix } = answer;
-  if (fix && typeof fix.repo === 'string' && Number.isInteger(fix.number)) {
-    if (fix.made !== 'LEARN' || fix.state === 'CLOSED') {
-      return { kind: 'redirect', path: prTimelinePath({ nameWithOwner: fix.repo, number: fix.number }) };
-    }
+  if (fix && (fix.made !== 'LEARN' || fix.state === 'CLOSED')) {
+    return { kind: 'redirect', path: prTimelinePath({ nameWithOwner: fix.repo, number: fix.number }) };
   }
   if (address?.state === 'REMOVED') return { kind: 'removed', path: learnFixRemovedPath(pr) };
   if (!fix) return address ? { kind: 'missing' } : PAGE;
@@ -233,7 +233,7 @@ export async function fixViewRouteGateOf(pr: PrRef, timeoutMs = FIX_GATE_TIMEOUT
     { source: 'ssr', signal: controller.signal },
   ).then(
     ({ learnFixAddress, learnFix, contributePrTimeline }): FixViewAnswer => ({
-      address: fixAddressOf(learnFixAddress),
+      address: learnFixAddress ?? null,
       fix: learnFix ?? null,
       shown: !!contributePrTimeline?.timeline,
     }),

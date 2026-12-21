@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LearnEntityCard } from './learn-entity-card';
 import { entityCards, orgEntity, repoEntity } from '@/lib/learn/__fixtures__/entity-card';
-import type { LearnEntity, LearnEntityCard as LearnEntityCardData } from '@/lib/learn/entity-card';
+import type { LearnEntity } from '@/lib/learn/entity-card';
+import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
 
 // The pages the rows lead to, built or not: each case below sets them.
 const built = vi.hoisted(() => ({ issues: true, projectCourse: true }));
@@ -25,7 +26,7 @@ beforeEach(() => {
 
 const LONG_DASH = String.fromCodePoint(0x2014);
 
-function draw(card: LearnEntityCardData | null, entity: LearnEntity) {
+function draw(card: LearnEntityCardFieldsFragment | null, entity: LearnEntity) {
   const root = document.createElement('div');
   root.innerHTML = renderToStaticMarkup(<LearnEntityCard card={card} entity={entity} />);
   const text = root.textContent ?? '';

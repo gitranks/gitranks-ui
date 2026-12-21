@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { historyFirst, myFixes, myWalkthroughs, PROGRESS_TODAY } from './__fixtures__/my-progress';
+import type { LearnMyFixRowFieldsFragment } from './graphql/my-progress.generated';
 import {
   dayFixesOf,
   dayWalkthroughHrefOf,
@@ -29,7 +30,7 @@ const LESSON = {
   course: 'algorithms',
   courseName: 'Algorithms',
 };
-const FIX = {
+const FIX: LearnMyFixRowFieldsFragment = {
   repo: 'acme/widgets',
   issueNumber: 42,
   number: 57,
@@ -42,38 +43,30 @@ const FIX = {
 };
 
 describe('Your fixes as the API answers them', () => {
-  it('keeps a fix it can draw, and leaves out one with no pull request yet or of another shape', () => {
+  it('keeps a fix with a pull request, and leaves out one with none yet', () => {
     expect(myFixesOf([FIX])).toEqual([FIX]);
-    const out = [
-      { ...FIX, number: null },
-      { ...FIX, repo: 'widgets' },
-      { ...FIX, state: 'DRAFT' },
-      { ...FIX, at: 'soon' },
-      { ...FIX, title: ' ' },
-      null,
-      'a fix',
-    ];
-    expect(myFixesOf([...out, FIX])).toEqual([FIX]);
-    expect(myFixesOf(null)).toBeNull();
-    expect(myFixesOf({})).toBeNull();
+    const { number: _, state: __, ...underWay } = FIX;
+    expect(myFixesOf([underWay, { ...FIX, number: null }, { ...FIX, state: null }, FIX])).toEqual([FIX]);
   });
 
-  it('reads a lesson only with its slug and title, readers only above zero, mastered only when true', () => {
-    const [row] = myFixesOf([{ ...FIX, lesson: { slug: 'x' }, readers: 0, mastered: 'yes' }]) ?? [];
-    expect(row).toMatchObject({ lesson: null, readers: null, mastered: false });
+  it('reads a lesson only with its slug and title, and readers only above zero', () => {
+    const [row] = myFixesOf([{ ...FIX, lesson: { ...LESSON, title: '' }, readers: 0 }]);
+    expect(row).toMatchObject({ lesson: null, readers: null });
+    const { lesson: _, readers: __, ...bare } = FIX;
+    expect(myFixesOf([bare])[0]).toMatchObject({ lesson: null, readers: null });
   });
 });
 
 describe('Walkthroughs as the API answers them', () => {
-  const row = (passedAt: string, number = 36) => ({
-    fix: { repo: 'acme/widgets', issueNumber: 31, number, title: 'Use a set', fixer: 'hubot', lesson: LESSON },
+  const row = (passedAt: string) => ({
+    fix: { repo: 'acme/widgets', issueNumber: 31, number: 36, title: 'Use a set', fixer: 'hubot', lesson: LESSON },
     passedAt,
   });
 
-  it('lists the newest first, leaving out one it cannot draw', () => {
-    const rows = myWalkthroughsOf([row('2026-11-18T11:00:00Z'), row('2026-11-21T18:00:00Z'), row('later'), {}]);
-    expect(rows?.map((each) => each.passedAt)).toEqual(['2026-11-21T18:00:00Z', '2026-11-18T11:00:00Z']);
-    expect(myWalkthroughsOf(undefined)).toBeNull();
+  it('lists the newest first, each as one row of its fix and when it was passed', () => {
+    const rows = myWalkthroughsOf([row('2026-11-18T11:00:00Z'), row('2026-11-21T18:00:00Z')]);
+    expect(rows.map((each) => each.passedAt)).toEqual(['2026-11-21T18:00:00Z', '2026-11-18T11:00:00Z']);
+    expect(rows[0]).toEqual({ ...row('').fix, passedAt: '2026-11-21T18:00:00Z' });
   });
 });
 
@@ -84,23 +77,21 @@ describe("a day's fixes and walkthroughs", () => {
     const byDay = dayFixesOf([
       {
         day: '2026-11-21',
-        fixesMerged: [{ repo: 'acme/widgets', issueNumber: 42, number: 57, title: 'Stop the cache', lesson: null }],
+        fixesMerged: [{ repo: 'acme/widgets', issueNumber: 42, number: 57, title: 'Stop the cache' }],
         walkthroughs: [
           { ...walkthrough, number: 36, mine: false },
           { ...walkthrough, number: null, mine: false },
-          { ...walkthrough, number: null, mine: true },
+          { ...walkthrough, mine: true },
         ],
       },
       { day: '2026-11-20' },
-      { fixesMerged: [] },
     ]);
-    expect(byDay?.get('2026-11-21')?.fixesMerged).toHaveLength(1);
-    expect(byDay?.get('2026-11-21')?.walkthroughs.map((each) => [each.number, each.mine])).toEqual([
+    expect(byDay.get('2026-11-21')?.fixesMerged).toMatchObject([{ number: 57, lesson: null }]);
+    expect(byDay.get('2026-11-21')?.walkthroughs.map((each) => [each.number, each.mine])).toEqual([
       [36, false],
       [null, true],
     ]);
-    expect(byDay?.get('2026-11-20')).toEqual({ fixesMerged: [], walkthroughs: [] });
-    expect(dayFixesOf(null)).toBeNull();
+    expect(byDay.get('2026-11-20')).toEqual({ fixesMerged: [], walkthroughs: [] });
   });
 
   it('adds them to the days they belong to, and leaves the days as they were when they are not known', () => {

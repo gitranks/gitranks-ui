@@ -13,12 +13,12 @@ import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   type FixCardWords,
   type FixMarks,
-  type LearnFixPage,
   lessonCardOf,
   mainActionOf,
   similarBecauseOf,
   walkthroughCardOf,
 } from '@/lib/learn/fix-page';
+import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { learnFixMarksPath } from '@/lib/learn/mine-paths';
 import { cn } from '@/lib/utils';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
@@ -160,7 +160,7 @@ function FixerLine({ pullRequest, held }: { pullRequest: Route; held: boolean })
 
 export type LearnFromItProps = {
   pr: PrRef;
-  fix: LearnFixPage;
+  fix: LearnFixPageFieldsFragment;
   /** The fixer's own page of the pull request. */
   pullRequest: Route;
   /** The change's card, drawn on the server: it sits between the cards and the person's similar issues. */

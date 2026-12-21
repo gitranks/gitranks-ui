@@ -361,7 +361,7 @@ describe('My progress: the views of real fixes in the browser', () => {
     listRoutes({ status: 502 });
     await draw('walkthroughs');
     expect(host.querySelector('[data-view-list="failed"]')?.textContent).toContain('Your walkthroughs did not load.');
-    listRoutes({ walkthroughs: { walkthroughs: myWalkthroughs.map(({ passedAt, ...fix }) => ({ fix, passedAt })) } });
+    listRoutes({ walkthroughs: { walkthroughs: myWalkthroughs } });
     await click(host.querySelector('[data-view-list="failed"] button')!);
     expect(host.querySelectorAll('[data-my-walkthroughs] > li')).toHaveLength(myWalkthroughs.length);
     expect(asked('/api/me/learn/progress/walkthroughs')).toHaveLength(2);

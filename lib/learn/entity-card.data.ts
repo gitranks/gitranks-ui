@@ -2,8 +2,8 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { type LearnEntityCard, learnEntityCardOf } from './entity-card';
-import { LearnEntityCardDocument } from './entity-card.documents';
+import { learnEntityCardOf } from './entity-card';
+import { LearnEntityCardDocument, type LearnEntityCardFieldsFragment } from './graphql/entity-card.generated';
 import type { LearnProject } from './project-paths';
 import { orgLoginOf, repoNameOf } from './route-parsers';
 import { learnEntityTag } from './tags';
@@ -13,7 +13,7 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 export const LEARN_ENTITY_CARD_TIMEOUT_MS = 2_000;
 
 /** The card, or none; `ok` is false when the read failed or was too slow (the card is then left out). */
-export type LearnEntityCardRead = { card: LearnEntityCard | null; ok: boolean };
+export type LearnEntityCardRead = { card: LearnEntityCardFieldsFragment | null; ok: boolean };
 
 /**
  * The card's read, by its project in lower case, under the project's own tag, which the API expires when the card

@@ -12,6 +12,8 @@ import {
   homeNoCourses,
   homeNothingDue,
 } from './__fixtures__/learn-home-page';
+import type { LearnCourseCardFieldsFragment, LearnCourseMineCardFieldsFragment } from './graphql/course.generated';
+import type { LearnHomeFieldsFragment } from './graphql/home.generated';
 import {
   courseCardOf,
   daysUntil,
@@ -26,7 +28,6 @@ import {
   learnHomeReadOf,
   learnPageOf,
   lessonBoxOf,
-  linkOf,
   moreCoursesWordsOf,
   nextCourseLineOf,
   nextReviewWordsOf,
@@ -37,78 +38,75 @@ import {
 } from './home';
 
 const now = new Date(HOME_NOW);
-const go = courseCards.find((course) => course.slug === 'go');
+const go = courseCards.find((course) => course.slug === 'go') as LearnCourseCardFieldsFragment;
+/** An answer of the API's: a learner with nothing yet, its empty fields left out. */
+const answer = (patch: Partial<LearnHomeFieldsFragment> = {}): LearnHomeFieldsFragment => ({
+  due: 0,
+  repeatedToday: 0,
+  learnedToday: 0,
+  nextReviewLessons: 0,
+  courses: [],
+  learned: 0,
+  practised: 0,
+  mastered: 0,
+  otherCourses: [],
+  suggested: [],
+  ...patch,
+});
+const mine = (course: LearnCourseCardFieldsFragment): LearnCourseMineCardFieldsFragment => ({
+  course,
+  learned: 2,
+  practised: 0,
+  mastered: 0,
+  known: 0,
+  due: 0,
+});
 
-describe("Learn home's answer, read tolerantly", () => {
+describe("Learn home's answer", () => {
   it('reads a full answer as it came', () => {
-    expect(learnHomeReadOf(homeDay)).toEqual(homeDay);
+    expect(learnHomeReadOf(homeDay as LearnHomeFieldsFragment)).toEqual({
+      ...homeDay,
+      courses: homeDay.courses.map((each) => ({ ...each, course: { ...each.course, project: null } })),
+      otherCourses: homeDay.otherCourses.map((course) => ({ ...course, project: course.project ?? null })),
+    });
   });
 
-  it('reads an answer without the newer fields as empty parts, never a failure', () => {
-    expect(learnHomeReadOf({ due: 2 })).toEqual({ ...homeNoCourses, due: 2 });
-    expect(learnHomeReadOf({})).toEqual(homeNoCourses);
-  });
-
-  it('has no answer for nothing, or for something that is not an object', () => {
+  it('reads a field left out as none, and no answer as none', () => {
+    expect(learnHomeReadOf(answer({ due: 2 }))).toEqual({ ...homeNoCourses, due: 2 });
     expect(learnHomeReadOf(null)).toBeNull();
     expect(learnHomeReadOf(undefined)).toBeNull();
-    expect(learnHomeReadOf([homeDay])).toBeNull();
-    expect(learnHomeReadOf('home')).toBeNull();
   });
 
-  it('turns a bad count into none, and a fraction into a whole number', () => {
-    const home = learnHomeReadOf({ due: -3, learned: 4.7, practised: 'x', mastered: Number.NaN });
-    expect(home).toMatchObject({ due: 0, learned: 4, practised: 0, mastered: 0 });
+  it('leaves out a course Learn home does not draw: a company course, a project course with no project', () => {
+    const company = { ...go, slug: 'acme', kind: 'COMPANY' as const };
+    const home = learnHomeReadOf(
+      answer({
+        otherCourses: [go, company, { ...go, slug: 'widgets', kind: 'REPOSITORY' }],
+        courses: [mine(company), mine(go)],
+        suggested: [{ course: company, reason: 'most-start' }],
+      }),
+    );
+    expect(home?.otherCourses).toEqual([{ ...go, project: null }]);
+    expect(home?.courses).toEqual([{ ...mine(go), course: { ...go, project: null }, next: null, finishedAt: null }]);
+    expect(home?.suggested).toEqual([]);
   });
 
-  it('knows only the two highlights', () => {
-    expect(learnHomeReadOf({ highlight: 'REVIEW' })?.highlight).toBe('REVIEW');
-    expect(learnHomeReadOf({ highlight: 'NEXT_LESSON' })?.highlight).toBe('NEXT_LESSON');
-    expect(learnHomeReadOf({ highlight: 'REAL_ISSUE' })?.highlight).toBeNull();
-  });
-
-  it('drops a course of a kind this page does not draw, or without a slug or a name', () => {
-    const project = { ...go, slug: 'acme-widgets', kind: 'PROJECT' };
-    const home = learnHomeReadOf({
-      otherCourses: [go, project, { ...go, slug: '' }, { ...go, name: null }, null],
-      courses: [
-        { course: project, learned: 3 },
-        { course: go, learned: 2 },
-      ],
-    });
-    expect(home?.otherCourses).toEqual([go]);
-    expect(home?.courses.map((mine) => mine.course.slug)).toEqual(['go']);
-  });
-
-  it("reads a course's missing numbers and lists as unknown and empty", () => {
-    expect(courseCardOf({ slug: 'go', name: 'Go', kind: 'LANGUAGE' })).toEqual({
-      slug: 'go',
-      name: 'Go',
-      kind: 'LANGUAGE',
-      covers: '',
-      languages: [],
-      lessons: 0,
-      numbers: { learners: null, goodShare: null },
-    });
+  it('draws Interview skills among the topics: the section is not carried', () => {
+    expect(courseCardOf({ ...go, kind: 'TOPIC', section: 'INTERVIEWS' })).not.toHaveProperty('section');
   });
 
   it('keeps at most three suggested courses, and forgets a reason it does not know', () => {
-    const suggested = learnHomeReadOf({
-      suggested: [
-        { course: go, reason: 'main-language' },
-        { course: go, reason: 'a-new-reason' },
-        { course: go, reason: 'most-start' },
-        { course: go, reason: 'other-language' },
-      ],
-    })?.suggested;
+    const suggested = learnHomeReadOf(
+      answer({
+        suggested: [
+          { course: go, reason: 'main-language' },
+          { course: go, reason: 'a-new-reason' },
+          { course: go, reason: 'most-start' },
+          { course: go, reason: 'other-language' },
+        ],
+      }),
+    )?.suggested;
     expect(suggested?.map((each) => each.reason)).toEqual(['main-language', null, 'most-start']);
-  });
-
-  it('reads a link only with both its slug and its title', () => {
-    expect(linkOf({ slug: 'a', title: 'A' })).toEqual({ slug: 'a', title: 'A' });
-    expect(linkOf({ slug: 'a' })).toBeNull();
-    expect(linkOf({ slug: ' ', title: 'A' })).toBeNull();
-    expect(linkOf(null)).toBeNull();
   });
 });
 

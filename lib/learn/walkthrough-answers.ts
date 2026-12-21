@@ -1,4 +1,7 @@
-import type { WalkthroughAnswer, WalkthroughQuestion } from './walkthrough.types';
+import type {
+  LearnWalkthroughAnswerFieldsFragment,
+  LearnWalkthroughQuestionFieldsFragment,
+} from './graphql/walkthrough.generated';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
 
@@ -7,7 +10,7 @@ export const triesWordsOf = (tries: number): string =>
   tries >= 1 && tries <= ORDINALS.length ? `on the ${ORDINALS[tries - 1]} try` : `after ${tries} tries`;
 
 /** "3 on the first try, 1 on the second": the answers counted by tries, fewest first. */
-export function triesSummaryOf(answers: readonly WalkthroughAnswer[]): string {
+export function triesSummaryOf(answers: readonly LearnWalkthroughAnswerFieldsFragment[]): string {
   const counts = new Map<number, number>();
   for (const { tries } of answers) counts.set(tries, (counts.get(tries) ?? 0) + 1);
   const groups = [...counts.entries()].sort(([a], [b]) => a - b);
@@ -21,7 +24,7 @@ export function triesSummaryOf(answers: readonly WalkthroughAnswer[]): string {
 }
 
 /** The tries one question took, from a person's answers; null when it is not among them. */
-export const triesOf = (answers: readonly WalkthroughAnswer[], question: string): number | null =>
+export const triesOf = (answers: readonly LearnWalkthroughAnswerFieldsFragment[], question: string): number | null =>
   answers.find((answer) => answer.question === question)?.tries ?? null;
 
 /** "4 questions", "1 question". */
@@ -46,7 +49,7 @@ export function answeredDateOf(at: string | null): string | null {
 }
 
 /** The reasons a question's right options give, said once each. */
-export const rightWhyOf = (question: WalkthroughQuestion): string =>
+export const rightWhyOf = (question: LearnWalkthroughQuestionFieldsFragment): string =>
   [...new Set(question.options.filter((option) => option.right).map((option) => option.why.trim()))]
     .filter(Boolean)
     .join(' ');

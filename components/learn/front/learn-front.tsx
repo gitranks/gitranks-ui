@@ -11,6 +11,7 @@ import { viewerLogin } from '@/lib/auth/viewer';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { loadInterviewsMyHome } from '@/lib/interviews/my-home.data';
 import { loadLearnCourses } from '@/lib/learn/course.data';
+import type { LearnSetupFieldsFragment } from '@/lib/learn/graphql/setup.generated';
 import { type LearnHomeRead, learnPageOf } from '@/lib/learn/home';
 import { loadLearnHome } from '@/lib/learn/home.data';
 import type { LandingViewer } from '@/lib/learn/landing';
@@ -19,7 +20,6 @@ import { LEARN_HOME_PATH } from '@/lib/learn/learn-links';
 import { loadLearnTimeZone } from '@/lib/learn/my-progress.data';
 import { loadHomeReal, loadMergedFixes } from '@/lib/learn/real-issues.data';
 import { learnLandingJsonLd } from '@/lib/learn/seo/landing';
-import type { LearnSetupRead } from '@/lib/learn/setup';
 import { loadLearnSetup as loadLearnSetupOf } from '@/lib/learn/setup.data';
 import { skillsPath } from '@/lib/skills/paths';
 import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
@@ -52,7 +52,7 @@ async function LoadedLanding({ viewer }: { viewer: LandingViewer }) {
  */
 async function personOf(login: string): Promise<{
   home: LearnHomeRead | null;
-  setup: LearnSetupRead | null;
+  setup: LearnSetupFieldsFragment | null;
   timeZone: string | null;
   page: 'home' | 'landing';
 }> {

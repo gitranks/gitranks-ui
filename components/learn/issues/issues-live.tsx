@@ -8,11 +8,11 @@ import { IssuesScreen } from '@/components/learn/issues/issues-screen';
 import { useLessonIssuesEmail } from '@/components/learn/issues/lesson-issues-email';
 import type { FixesLayer } from '@/components/learn/issues/real-projects-screen';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { LearnQueueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { setLearnIssuesEmailAction } from '@/lib/learn/issues.actions';
-import type { IssuesList } from '@/lib/learn/issues.types';
 import type { IssuesNames } from '@/lib/learn/issues-chips';
 import { emailCoverOf, issuesEmailStateOf, issuesEndOf } from '@/lib/learn/issues-ends';
-import { bareRowOf, issuesListOf, rowsAfterSkip } from '@/lib/learn/issues-read';
+import { bareRowOf, rowsAfterSkip } from '@/lib/learn/issues-read';
 import { type IssuesAt, type IssuesView, isOwnView, issuesMinePathOf } from '@/lib/learn/issues-view';
 import { learnSignFrom } from '@/lib/learn/learn-sign';
 import { lessonIssuesEmailStateOf } from '@/lib/learn/lesson-issues-email';
@@ -26,7 +26,7 @@ import type { MaskedListReads } from '@/lib/workspace/masked-issue';
  * not known, and on every other view).
  */
 export type IssuesMine =
-  | { state: 'ok'; list: IssuesList; reads: MaskedListReads | null; sign: boolean | null }
+  | { state: 'ok'; list: LearnQueueFieldsFragment; reads: MaskedListReads | null; sign: boolean | null }
   | { state: 'unavailable' }
   | { state: 'managed' }
   | { state: 'failed' }
@@ -37,12 +37,16 @@ export async function readIssuesMine(view: IssuesView): Promise<IssuesMine> {
   try {
     const res = await fetch(issuesMinePathOf(view), { cache: 'no-store' });
     if (!res.ok) return { state: 'failed' };
-    const answer = (await res.json()) as { state?: unknown; list?: unknown; reads?: unknown; learnOnboarded?: unknown };
+    const answer = (await res.json()) as {
+      state?: unknown;
+      list?: LearnQueueFieldsFragment | null;
+      reads?: MaskedListReads | null;
+      learnOnboarded?: unknown;
+    };
     if (answer.state === 'signed-out' || answer.state === 'unavailable' || answer.state === 'managed')
       return { state: answer.state };
-    const list = answer.state === 'ok' ? issuesListOf(answer.list) : null;
-    if (!list) return { state: answer.state === 'ok' ? 'unavailable' : 'failed' };
-    const reads = answer.reads && typeof answer.reads === 'object' ? (answer.reads as MaskedListReads) : null;
+    const { list, reads = null } = answer;
+    if (answer.state !== 'ok' || !list) return { state: answer.state === 'ok' ? 'unavailable' : 'failed' };
     return { state: 'ok', list, reads, sign: learnSignFrom(answer.learnOnboarded) };
   } catch {
     return { state: 'failed' };
@@ -50,7 +54,7 @@ export async function readIssuesMine(view: IssuesView): Promise<IssuesMine> {
 }
 
 /** "Email me issues for my lessons" covers the lesson while there is no address: its box says it needs one. */
-const lessonWaitsForAddress = (list: IssuesList): boolean =>
+const lessonWaitsForAddress = (list: LearnQueueFieldsFragment): boolean =>
   lessonIssuesEmailStateOf({ signedIn: true, list, sign: null }).kind === 'no-address';
 
 /** The person's layer, and the view it was read for. */
@@ -132,13 +136,16 @@ export function IssuesLive({
   }, [key, personal, attempt]);
 
   /** Changes the person's list, only while it is the one read for the view `forKey`. */
-  const setListOf = useCallback((forKey: string, change: (list: IssuesList) => IssuesList) => {
-    setMine((was) =>
-      was?.key === forKey && was.read.state === 'ok'
-        ? { ...was, read: { ...was.read, list: change(was.read.list) } }
-        : was,
-    );
-  }, []);
+  const setListOf = useCallback(
+    (forKey: string, change: (list: LearnQueueFieldsFragment) => LearnQueueFieldsFragment) => {
+      setMine((was) =>
+        was?.key === forKey && was.read.state === 'ok'
+          ? { ...was, read: { ...was.read, list: change(was.read.list) } }
+          : was,
+      );
+    },
+    [],
+  );
 
   // The skips of the view on the screen, in order, each with the next issue the API chose for it; and the reads the
   // skips make, numbered, so one that lands after a later one is dropped.

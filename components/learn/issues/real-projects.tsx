@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { RefChips } from '@/components/workspace/ref-chips';
-import type { LearnFixRow } from '@/lib/learn/issues.types';
+import type { LearnFixRowFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { mergedOnOf } from '@/lib/learn/issues-ends';
 import { learnFixPath } from '@/lib/learn/learn-links';
 import {
@@ -104,7 +104,7 @@ export function RealFixRow({
   language,
   passed,
 }: {
-  fix: LearnFixRow;
+  fix: LearnFixRowFieldsFragment;
   /** The language as a person reads it; null when not known, and then left out. */
   language: string | null;
   passed: boolean;
@@ -161,10 +161,10 @@ export function RealFixes({
   pending = false,
   onMore,
 }: {
-  rows: readonly LearnFixRow[];
+  rows: readonly LearnFixRowFieldsFragment[];
   total: number;
   passed: ReadonlySet<string> | null;
-  languageOf: (fix: LearnFixRow) => string | null;
+  languageOf: (fix: LearnFixRowFieldsFragment) => string | null;
   pending?: boolean;
   onMore?: () => void;
 }) {

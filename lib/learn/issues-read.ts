@@ -1,8 +1,15 @@
 import type { Route } from 'next';
 
-import type { IssuesList, IssuesListPublic, IssuesRow, LearnIssueLesson, LearnIssueWhy } from './issues.types';
+import type {
+  LearnFixesFieldsFragment,
+  LearnQueueFieldsFragment,
+  LearnQueueIssueFieldsFragment,
+  LearnQueuePublicFieldsFragment,
+} from './graphql/issues.generated';
 import { learnLessonPath } from './learn-links';
-import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
+import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
+import type { IssueLessonFieldsFragment } from '@/lib/workspace/graphql/pull-request.generated';
+import type { LearnIssueWhy } from '@/types/generated/graphql';
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* Rows                                                                                                               */
@@ -10,7 +17,7 @@ import type { FullIssueFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/w
 
 /** The lesson line of a row: none without a lesson; a visitor's always says the lesson is new. */
 export function rowLessonOf(
-  row: Pick<IssuesRow, 'lesson' | 'why'>,
+  row: Pick<LearnQueueIssueFieldsFragment, 'lesson' | 'why'>,
   visitor = false,
 ): { title: string; href: Route; learned: boolean } | null {
   if (!row.lesson || row.why === 'NO_LESSON') return null;
@@ -22,7 +29,7 @@ export function rowLessonOf(
 }
 
 /** A row made of a masked issue alone (a skip's next issue, when the list cannot be read again): no lesson line. */
-export const bareRowOf = (issue: MaskedIssueFieldsFragment): IssuesRow => ({
+export const bareRowOf = (issue: MaskedIssueFieldsFragment): LearnQueueIssueFieldsFragment => ({
   issue,
   full: null,
   lesson: null,
@@ -37,11 +44,14 @@ export const bareRowOf = (issue: MaskedIssueFieldsFragment): IssuesRow => ({
  * the place only when the read failed (`read` null).
  */
 export function rowsAfterSkip(
-  current: readonly IssuesRow[],
+  current: readonly LearnQueueIssueFieldsFragment[],
   skippedId: string,
-  read: readonly IssuesRow[] | null,
-  { fallback = null, leftOut = [] }: { fallback?: IssuesRow | null; leftOut?: Iterable<string> } = {},
-): IssuesRow[] {
+  read: readonly LearnQueueIssueFieldsFragment[] | null,
+  {
+    fallback = null,
+    leftOut = [],
+  }: { fallback?: LearnQueueIssueFieldsFragment | null; leftOut?: Iterable<string> } = {},
+): LearnQueueIssueFieldsFragment[] {
   const shut = new Set([...current.map((row) => row.issue.id), ...leftOut]);
   const incoming = read ? read.find((row) => !shut.has(row.issue.id)) : fallback;
   const takes = incoming && !shut.has(incoming.issue.id) ? incoming : null;
@@ -49,54 +59,47 @@ export function rowsAfterSkip(
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
-/* Answers checked                                                                                                    */
+/* The API's answers as the pages read them                                                                           */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-const isWhy = (value: unknown): value is LearnIssueWhy =>
+/** The lesson an issue or a fix is linked to; null for none, or one with no address or no name to draw. */
+export const issueLessonOf = (
+  lesson: IssueLessonFieldsFragment | null | undefined,
+): IssueLessonFieldsFragment | null => (lesson?.slug && lesson.title ? lesson : null);
+
+/** A count worth showing: a zero is none. */
+export const shownCountOf = (count: number | null | undefined): number | null => (count && count > 0 ? count : null);
+
+const isWhy = (value: string): value is LearnIssueWhy =>
   value === 'USES_LEARNED' || value === 'TEACHES_NEW' || value === 'NO_LESSON';
 
-const countOrNull = (value: unknown): number | null => (typeof value === 'number' && value > 0 ? value : null);
+/** A row: with no lesson, or a `why` this page does not know yet, it says nothing of a lesson. */
+export function issuesRowOf(row: LearnQueueIssueFieldsFragment): LearnQueueIssueFieldsFragment {
+  const lesson = issueLessonOf(row.lesson);
+  return { ...row, full: row.full ?? null, lesson, why: lesson && isWhy(row.why) ? row.why : 'NO_LESSON' };
+}
 
-/** A row as the API sends it, or null when it is not one: a row without its masked issue is left out. */
-export function issuesRowOf(value: unknown): IssuesRow | null {
-  if (!value || typeof value !== 'object') return null;
-  const raw = value as Record<string, unknown>;
-  const issue = raw.issue as MaskedIssueFieldsFragment | null | undefined;
-  if (!issue || typeof issue.id !== 'string' || typeof issue.title !== 'string') return null;
-  const lesson = raw.lesson as LearnIssueLesson | null | undefined;
-  const lessonOk = !!lesson && typeof lesson.slug === 'string' && typeof lesson.title === 'string';
+/** The person's list; null when Learn is not open to them. */
+export function issuesListOf(list: LearnQueueFieldsFragment | null | undefined): LearnQueueFieldsFragment | null {
+  if (!list) return null;
   return {
-    issue: { ...issue, hints: Array.isArray(issue.hints) ? issue.hints : [] },
-    full: (raw.full as FullIssueFieldsFragment | null | undefined) ?? null,
-    lesson: lessonOk ? lesson : null,
-    why: isWhy(raw.why) && lessonOk ? raw.why : 'NO_LESSON',
-    learnOnly: raw.learnOnly === true,
+    rows: list.rows.map(issuesRowOf),
+    forYouCount: shownCountOf(list.forYouCount),
+    learnedCount: shownCountOf(list.learnedCount),
+    emptyEnd: list.emptyEnd ?? null,
+    outsideForYou: shownCountOf(list.outsideForYou),
+    emailOn: list.emailOn,
+    emailTo: list.emailTo || null,
+    lessonIssues: list.lessonIssues ?? null,
+    lessonIssuesCovered: list.lessonIssuesCovered ?? null,
   };
 }
 
-const rowsOf = (value: unknown): IssuesRow[] =>
-  Array.isArray(value) ? value.map(issuesRowOf).filter((row): row is IssuesRow => row !== null) : [];
+/** A visitor's list; null when the API answers none. */
+export const issuesListPublicOf = (
+  list: LearnQueuePublicFieldsFragment | null | undefined,
+): LearnQueuePublicFieldsFragment | null => (list ? { rows: list.rows.map(issuesRowOf) } : null);
 
-/** The person's list as the API sends it; null when it is not one. */
-export function issuesListOf(value: unknown): IssuesList | null {
-  if (!value || typeof value !== 'object') return null;
-  const raw = value as Record<string, unknown>;
-  if (!Array.isArray(raw.rows)) return null;
-  return {
-    rows: rowsOf(raw.rows),
-    forYouCount: countOrNull(raw.forYouCount),
-    learnedCount: countOrNull(raw.learnedCount),
-    emptyEnd: raw.emptyEnd === 'OUTSIDE_FOR_YOU' || raw.emptyEnd === 'NONE' ? raw.emptyEnd : null,
-    outsideForYou: countOrNull(raw.outsideForYou),
-    emailOn: raw.emailOn === true,
-    emailTo: typeof raw.emailTo === 'string' && raw.emailTo ? raw.emailTo : null,
-    lessonIssues: typeof raw.lessonIssues === 'boolean' ? raw.lessonIssues : null,
-    lessonIssuesCovered: typeof raw.lessonIssuesCovered === 'boolean' ? raw.lessonIssuesCovered : null,
-  };
-}
-
-/** A visitor's list as the API sends it; null when it is not one. */
-export function issuesListPublicOf(value: unknown): IssuesListPublic | null {
-  if (!value || typeof value !== 'object' || !Array.isArray((value as { rows?: unknown }).rows)) return null;
-  return { rows: rowsOf((value as { rows: unknown }).rows) };
-}
+/** A page of merged fixes, its total never under the rows it holds; null when the API answers none. */
+export const learnFixesOf = (fixes: LearnFixesFieldsFragment | null | undefined): LearnFixesFieldsFragment | null =>
+  fixes ? { rows: fixes.rows, total: Math.max(fixes.total, fixes.rows.length), next: fixes.next || null } : null;

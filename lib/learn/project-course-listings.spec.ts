@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { courseCards, djangoCourse, kubernetesCourse } from './__fixtures__/course';
 import { coursesSearchOf } from './course-search';
 import { courseCardVersionOf } from './course-share-card';
+import type { LearnCourseCardFieldsFragment, LearnCourseFieldsFragment } from './graphql/course.generated';
 import { courseCardOf } from './home';
 import { learnLandingMarkdownOf } from './landing';
 import { learnCourseJsonLd, learnCourseMetadata, learnCoursesJsonLd } from './seo/course';
@@ -15,6 +16,18 @@ vi.hoisted(() => {
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_URI', 'https://example.test');
+});
+
+/** A course's card, as the lists read it. */
+const cardOf = (course: LearnCourseFieldsFragment): LearnCourseCardFieldsFragment => ({
+  slug: course.slug,
+  name: course.name,
+  kind: course.kind,
+  covers: course.covers,
+  languages: course.languages,
+  lessons: course.lessons,
+  numbers: { learners: null, goodShare: null },
+  project: course.project,
 });
 
 describe('a project course in the lists', () => {
@@ -44,7 +57,7 @@ describe('a project course in the lists', () => {
   });
 
   it("reads a project course's card with its project, and drops one that names no project", () => {
-    expect(courseCardOf({ ...djangoCourse })).toEqual({
+    expect(courseCardOf(cardOf(djangoCourse))).toEqual({
       slug: 'django',
       name: 'Django, from the inside',
       kind: 'REPOSITORY',
@@ -54,8 +67,7 @@ describe('a project course in the lists', () => {
       numbers: { learners: null, goodShare: null },
       project: djangoCourse.project,
     });
-    expect(courseCardOf({ ...kubernetesCourse, project: null })).toBeNull();
-    expect(courseCardOf({ slug: 'go', name: 'Go', kind: 'LANGUAGE' })).not.toHaveProperty('project');
+    expect(courseCardOf({ ...cardOf(kubernetesCourse), project: null })).toBeNull();
   });
 
   it("puts a project course in the sitemap at its project's address", () => {

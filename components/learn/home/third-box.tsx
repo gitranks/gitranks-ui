@@ -3,13 +3,13 @@
 import { Action, Box } from './learn-home-box';
 import { HomeIssuesEmail } from '@/components/learn/home/home-issues-email';
 import { Eyebrow, Text, Title } from '@/components/workspace/home-box';
+import type { LearnMergedFixFieldsFragment } from '@/lib/learn/graphql/real-issues.generated';
 import { LEARN_ISSUES_PATH } from '@/lib/learn/learn-links';
 import {
   fixBoxIssuesLineOf,
   fixBoxWordsOf,
   type HomeThirdBox,
   issuesBoxWordsOf,
-  type LearnMergedFix,
   mergedBoxWordsOf,
   myFixPathOf,
   NO_ISSUES_BOX_WORDS,
@@ -19,7 +19,15 @@ import {
  * The person's fix merged in the last 7 days, as the board draws it: the lesson it made Mastered, and their Skills page.
  * Never lit: nothing waits on them.
  */
-function MergedBox({ fix, hints, skillsHref }: { fix: LearnMergedFix; hints: boolean; skillsHref: string | null }) {
+function MergedBox({
+  fix,
+  hints,
+  skillsHref,
+}: {
+  fix: LearnMergedFixFieldsFragment;
+  hints: boolean;
+  skillsHref: string | null;
+}) {
   const words = mergedBoxWordsOf(fix);
   return (
     <Box kind="merged">

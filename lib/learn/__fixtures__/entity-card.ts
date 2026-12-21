@@ -1,9 +1,10 @@
-import type { LearnEntity, LearnEntityCard, LearnEntityCourse } from '../entity-card';
+import type { LearnEntity } from '../entity-card';
+import type { LearnEntityCardFieldsFragment, LearnEntityCourseFieldsFragment } from '../graphql/entity-card.generated';
 
 /** The Learn card's data in each case the boards draw, on a repository's page and an organisation's. */
 
 const course = (slug: string, name: string, lessons: number, place: { repo?: string; org?: string }) =>
-  ({ slug, name, lessons, repo: place.repo ?? null, org: place.org ?? null }) satisfies LearnEntityCourse;
+  ({ slug, name, lessons, repo: place.repo ?? null, org: place.org ?? null }) satisfies LearnEntityCourseFieldsFragment;
 
 export const repoEntity: LearnEntity = { kind: 'repo', repo: 'nebula/ui' };
 export const orgEntity: LearnEntity = { kind: 'org', login: 'nebula', name: 'Nebula' };
@@ -40,4 +41,4 @@ export const entityCards = {
     fixes: 12,
     openIssues: 31,
   },
-} satisfies Record<string, LearnEntityCard>;
+} satisfies Record<string, LearnEntityCardFieldsFragment>;

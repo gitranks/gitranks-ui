@@ -206,7 +206,7 @@ describe('My progress: the box "Days"', () => {
   });
 
   it('counts a merged fix and a passed walkthrough one each, and rings the day a fix was merged', () => {
-    const [fix] = myFixes;
+    const [{ __typename: _, ...fix }] = myFixes;
     const merged = { ...dayOf('2026-11-20', 1, 0), fixesMerged: [{ ...fix, lesson: null }], walkthroughs: [] };
     expect(dayLevelOf({ ...merged, lessons: 2 })).toBe(2);
     expect(dayDoneWordsOf(merged)).toEqual(['1 lesson learned', 'Your fix was merged']);

@@ -10,7 +10,7 @@ vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const { LEARN_ENTITY_CARD_TIMEOUT_MS, loadLearnEntityCard } = await import('./entity-card.data');
-const { LearnEntityCardDocument } = await import('./entity-card.documents');
+const { LearnEntityCardDocument } = await import('./graphql/entity-card.generated');
 const { entityCards } = await import('./__fixtures__/entity-card');
 
 beforeEach(() => {

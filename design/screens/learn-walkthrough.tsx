@@ -31,7 +31,7 @@ import {
 } from '@/lib/learn/__fixtures__/walkthrough';
 import type { LessonRunFieldsFragment } from '@/lib/learn/graphql/lesson-run.generated';
 import { LEARN_ISSUES_PATH, learnFixWalkthroughPath } from '@/lib/learn/learn-links';
-import type { Walkthrough } from '@/lib/learn/walkthrough.types';
+import type { Walkthrough } from '@/lib/learn/walkthrough-read';
 import { pullRequestPath } from '@/lib/workspace/paths';
 
 /**

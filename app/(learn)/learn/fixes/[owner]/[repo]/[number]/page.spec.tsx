@@ -3,12 +3,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contributeFix, learnFix, learnFixClosed, learnFixOpen } from '@/lib/learn/__fixtures__/fix-page';
-import type { LearnFixPage } from '@/lib/learn/fix-page';
+import type { LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
 import { mergedTimeline, openTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
 
 const { timeline, page, notFound, redirect } = vi.hoisted(() => ({
   timeline: vi.fn(async (_pr: unknown): Promise<unknown> => null),
-  page: vi.fn(async (_pr: unknown): Promise<LearnFixPage | null> => null),
+  page: vi.fn(async (_pr: unknown): Promise<LearnFixPageFieldsFragment | null> => null),
   notFound: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND');
   }),
@@ -24,7 +24,15 @@ vi.mock('@/lib/workspace/pr-timeline.data', () => ({
 }));
 vi.mock('@/lib/learn/fix-page.data', () => ({ loadFixPage: page }));
 vi.mock('@/components/learn/fix/learn-from-it', () => ({
-  LearnFromIt: ({ fix, pullRequest, children }: { fix: LearnFixPage; pullRequest: string; children: unknown }) => (
+  LearnFromIt: ({
+    fix,
+    pullRequest,
+    children,
+  }: {
+    fix: LearnFixPageFieldsFragment;
+    pullRequest: string;
+    children: unknown;
+  }) => (
     <div data-learn-from-it={fix.fixer} data-pull-request={pullRequest}>
       {children as never}
     </div>

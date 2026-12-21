@@ -11,6 +11,7 @@ import { EmailNeedsAddress } from '@/components/learn/email-needs-address';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SettingsRow } from '@/components/workspace/settings-rows';
+import type { LearnEmailSettingsFieldsFragment } from '@/lib/learn/graphql/settings.generated';
 import { setLearnIssuesEmailAction, setLearnLessonIssuesEmailAction } from '@/lib/learn/issues.actions';
 import { LESSON_ISSUES_EMAIL_LINE } from '@/lib/learn/lesson-issues-email';
 import {
@@ -20,7 +21,6 @@ import {
   LESSON_ISSUES_TITLE,
   LESSONS_TO_REPEAT_LINE,
   LESSONS_TO_REPEAT_TITLE,
-  type LearnEmailSettings,
   type LearnIssuesEmailSetting,
   learnSettingsErrorOf,
   NEW_ISSUES_LINE,
@@ -286,7 +286,7 @@ export function TimeZoneRow({
   settings: initial,
   savedZone,
 }: {
-  settings: LearnEmailSettings;
+  settings: LearnEmailSettingsFieldsFragment;
   savedZone: string | null | undefined;
 }) {
   const router = useRouter();
@@ -298,7 +298,7 @@ export function TimeZoneRow({
   const [deviceUnsaved, setDeviceUnsaved] = useState(false);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  const saved = useRef<{ settings: LearnEmailSettings; known: string | null | undefined }>({
+  const saved = useRef<{ settings: LearnEmailSettingsFieldsFragment; known: string | null | undefined }>({
     settings: initial,
     known: savedZone,
   });
@@ -313,7 +313,7 @@ export function TimeZoneRow({
   );
 
   /** The settings and the zone kept, once saved: shown, and what a failed save goes back to. */
-  const settle = (next: LearnEmailSettings, nextKnown: string | null | undefined) => {
+  const settle = (next: LearnEmailSettingsFieldsFragment, nextKnown: string | null | undefined) => {
     saving.current = false;
     saved.current = { settings: next, known: nextKnown };
     setSettings(next);
@@ -322,7 +322,7 @@ export function TimeZoneRow({
   };
 
   /** The device's zone sent once the setting follows the device: a failure says so on the row and offers to retry. */
-  const sendDevice = async (next: LearnEmailSettings, zone: string) => {
+  const sendDevice = async (next: LearnEmailSettingsFieldsFragment, zone: string) => {
     const sent = await sendDeviceZone(zone);
     setDeviceUnsaved(!sent);
     if (!sent) settle(next, saved.current.known);

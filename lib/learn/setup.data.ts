@@ -1,9 +1,8 @@
 import 'server-only';
 
 import { LearnSetupMainLanguageDocument } from './graphql/review.generated';
+import { type LearnSetupFieldsFragment, LearnSetupOfMineDocument } from './graphql/setup.generated';
 import { isLanguageKey } from './lesson-answer-input';
-import { type LearnSetupRead, setupReadOf } from './setup';
-import { LearnSetupOfMineDocument } from './setup.documents';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 /*
@@ -12,10 +11,10 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
  */
 
 /** The person's setup: null when Learn is not open to them, and on any failure. */
-export async function loadLearnSetup(githubLogin: string): Promise<LearnSetupRead | null> {
+export async function loadLearnSetup(githubLogin: string): Promise<LearnSetupFieldsFragment | null> {
   try {
     const { learnSetupOfMine } = await graphqlDirect(LearnSetupOfMineDocument, {}, { source: 'ssr', githubLogin });
-    return setupReadOf(learnSetupOfMine);
+    return learnSetupOfMine ?? null;
   } catch {
     return null;
   }

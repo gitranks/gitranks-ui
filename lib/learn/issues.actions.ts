@@ -1,16 +1,21 @@
 'use server';
 
+import {
+  type LearnFixesFieldsFragment,
+  type LearnIssuesEmailFieldsFragment,
+  SetLearnIssuesEmailDocument,
+  SetLearnLessonIssuesEmailDocument,
+} from './graphql/issues.generated';
 import { loadLearnFixes } from './issues.data';
-import { SetLearnIssuesEmailDocument, SetLearnLessonIssuesEmailDocument } from './issues.documents';
-import type { IssuesEmailCover, LearnFixes, LearnIssuesEmail } from './issues.types';
 import { type IssuesView, issuesViewOf } from './issues-view';
 import { invalidAnswer, type LearnActionResult, learnErrorOf } from './learn-action';
 import { type LearnLessonIssuesEmail, learnLessonIssuesEmailOf } from './lesson-issues-email';
 import { isContentSlug } from './route-parsers';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { LearnQueueCover } from '@/types/generated/graphql';
 
-const isCover = (value: unknown): value is IssuesEmailCover => value === 'FOR_YOU' || value === 'LEARNED';
+const isCover = (value: unknown): value is LearnQueueCover => value === 'FOR_YOU' || value === 'LEARNED';
 
 /**
  * Turns "A new issue for you" on (with the list it covers) or off, as the session's user, never one named in the
@@ -19,19 +24,17 @@ const isCover = (value: unknown): value is IssuesEmailCover => value === 'FOR_YO
 export async function setLearnIssuesEmailAction(
   on: unknown,
   cover: unknown,
-): Promise<LearnActionResult<LearnIssuesEmail | null>> {
+): Promise<LearnActionResult<LearnIssuesEmailFieldsFragment | null>> {
   if (typeof on !== 'boolean' || (on && !isCover(cover))) return invalidAnswer();
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { ok: false, error: 'SIGNED_OUT' };
   try {
     const data = await graphqlDirect(
       SetLearnIssuesEmailDocument,
-      { on, cover: on ? (cover as IssuesEmailCover) : null },
+      { on, cover: on ? (cover as LearnQueueCover) : null },
       { source: 'client', githubLogin },
     );
-    const saved = data.setLearnIssuesEmail;
-    if (saved === null) return { ok: true, data: null };
-    return typeof saved?.newIssues === 'boolean' ? { ok: true, data: saved } : { ok: false, error: 'FAILED' };
+    return { ok: true, data: data.setLearnIssuesEmail ?? null };
   } catch (error) {
     return { ok: false, error: learnErrorOf(error) };
   }
@@ -58,7 +61,7 @@ export async function setLearnLessonIssuesEmailAction(
       { on, lesson: on && typeof lesson === 'string' ? lesson : null },
       { source: 'client', githubLogin },
     );
-    if (data.setLearnLessonIssuesEmail === null) return { ok: true, data: null };
+    if (!data.setLearnLessonIssuesEmail) return { ok: true, data: null };
     const saved = learnLessonIssuesEmailOf(data.setLearnLessonIssuesEmail);
     return saved ? { ok: true, data: saved } : { ok: false, error: 'FAILED' };
   } catch (error) {
@@ -67,7 +70,7 @@ export async function setLearnLessonIssuesEmailAction(
 }
 
 /** The next page of a view's merged fixes, the same for everyone: "Show 10 more". Null on any failure. */
-export async function readMoreLearnFixes(view: unknown, after: unknown): Promise<LearnFixes | null> {
+export async function readMoreLearnFixes(view: unknown, after: unknown): Promise<LearnFixesFieldsFragment | null> {
   if (typeof after !== 'string' || !after || after.length > 200) return null;
   const query = view && typeof view === 'object' ? (view as Record<string, string | undefined>) : {};
   const read = await loadLearnFixes(issuesViewOf(query) satisfies IssuesView, after);

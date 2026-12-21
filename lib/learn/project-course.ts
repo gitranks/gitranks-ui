@@ -4,7 +4,6 @@ import type { LearnCourseProjectFieldsFragment } from './graphql/course.generate
 import type { LearnCodeSourceFieldsFragment } from './graphql/lesson-page.generated';
 import { issuesCountTextOf } from './issues-chips';
 import { languageNameOf } from '@/lib/course-kit/learn-question';
-import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*
  * A project course's own parts, pure: the line of facts with its links, who wrote it and when it was last checked
@@ -12,23 +11,15 @@ import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
  * project's code. The page, its Markdown copy and the specs read the same words.
  */
 
-/** A course's project as the API sends it; null when it is not one (a topic or a language course has none). */
-export function learnCourseProjectOf(value: unknown): LearnCourseProjectFieldsFragment | null {
-  const raw = recordOrNull(value);
-  const name = nonBlankText(raw?.name);
-  const repo = nonBlankText(raw?.repo);
-  const org = nonBlankText(raw?.org);
-  if (!raw || !name || (!repo && !org)) return null;
-  return {
-    name,
-    repo: repo ?? null,
-    org: repo ? null : org,
-    language: nonBlankText(raw.language) ?? '',
-    githubUrl: nonBlankText(raw.githubUrl) ?? `https://github.com/${repo ?? org}`,
-    onGitranks: raw.onGitranks === true,
-    covers: Array.isArray(raw.covers) ? raw.covers.filter((each): each is string => typeof each === 'string') : [],
-    checkedAt: nonBlankText(raw.checkedAt) ?? '',
-  };
+/**
+ * A course's project as its pages draw it; null when it has none (a topic or a language course), or one that names
+ * neither a repository nor an organisation. A repository's course names no organisation.
+ */
+export function learnCourseProjectOf(
+  project: LearnCourseProjectFieldsFragment | null | undefined,
+): LearnCourseProjectFieldsFragment | null {
+  if (!project || (!project.repo && !project.org)) return null;
+  return { ...project, repo: project.repo || null, org: project.repo ? null : project.org };
 }
 
 /** "Django’s", "Kubernetes’": a name's possessive. */

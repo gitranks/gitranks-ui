@@ -1,5 +1,9 @@
 import type { LessonIssuesEmailHandlers } from '@/components/learn/issues/lesson-issues-email';
-import type { IssuesList, IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
+import type {
+  LearnFixesFieldsFragment,
+  LearnQueueFieldsFragment,
+  LearnQueueIssueFieldsFragment,
+} from '@/lib/learn/graphql/issues.generated';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { MaskedListReads } from '@/lib/workspace/masked-issue';
 
@@ -13,16 +17,16 @@ import type { MaskedListReads } from '@/lib/workspace/masked-issue';
  * - `failed`: the person's list did not load.
  */
 export type IssuesLayer =
-  | { kind: 'visitor'; rows: IssuesRow[]; pending?: boolean }
+  | { kind: 'visitor'; rows: LearnQueueIssueFieldsFragment[]; pending?: boolean }
   | {
       kind: 'personal';
-      list: IssuesList;
+      list: LearnQueueFieldsFragment;
       reads?: MaskedListReads;
       pending?: boolean;
       /** The Learn sign, read on a view of one lesson: true, false, or null when not known. */
       sign?: boolean | null;
     }
-  | { kind: 'fixed'; fixes: LearnFixes }
+  | { kind: 'fixed'; fixes: LearnFixesFieldsFragment }
   | { kind: 'unavailable' }
   | { kind: 'managed' }
   | { kind: 'failed' };

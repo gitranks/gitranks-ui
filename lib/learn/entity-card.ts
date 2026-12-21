@@ -2,33 +2,17 @@ import type { Route } from 'next';
 
 import { LEARN_ISSUES_PAGE_BUILT, LEARN_PROJECT_COURSE_PAGE_BUILT } from './built-pages';
 import { countWords } from './course';
+import type { LearnEntityCardFieldsFragment, LearnEntityCourseFieldsFragment } from './graphql/entity-card.generated';
 import { issuesCountTextOf } from './issues-chips';
+import { shownCountOf } from './issues-read';
 import { coursesSearchPath } from './paths';
 import { courseHrefOf, type LearnProject, learnProjectIssuesPath } from './project-paths';
-import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 
 /*
  * The Learn card on a repository's and an organisation's page: one row for each thing Learn has about the project.
  * Pure, from the card's data and the page's project, so the card never shows a zero and has no row with nothing behind
  * it.
  */
-
-/** A project course as the card names it. */
-export type LearnEntityCourse = {
-  slug: string;
-  name: string;
-  lessons: number;
-  repo: string | null;
-  org: string | null;
-};
-
-/** What Learn has about a project, as the API answers it: each number null where the card shows none. */
-export type LearnEntityCard = {
-  course: LearnEntityCourse | null;
-  repoCourses: LearnEntityCourse[];
-  fixes: number | null;
-  openIssues: number | null;
-};
 
 /** The page the card is on: a repository by its `owner/name`, or an organisation by its login and its name. */
 export type LearnEntity = { kind: 'repo'; repo: string } | { kind: 'org'; login: string; name: string };
@@ -41,32 +25,25 @@ export type EntityRowTitle = (string | number | EntityFigure)[];
 
 export type EntityRow = { id: string; title: EntityRowTitle; text: string; action: string; href: Route };
 
-const countOf = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : null;
-
-/** A course as the API names it on the card; null for one the card cannot draw. */
-function entityCourseOf(value: unknown): LearnEntityCourse | null {
-  const raw = recordOrNull(value);
-  const slug = nonBlankText(raw?.slug);
-  const name = nonBlankText(raw?.name);
-  const lessons = countOf(raw?.lessons);
-  if (!raw || !slug || !name || !lessons) return null;
-  return { slug, name, lessons, repo: nonBlankText(raw.repo), org: nonBlankText(raw.org) };
-}
+/** A course the card can draw; null for one with no address, no name or no lesson. */
+const entityCourseOf = (course: LearnEntityCourseFieldsFragment): LearnEntityCourseFieldsFragment | null =>
+  course.slug && course.name && course.lessons > 0
+    ? { ...course, repo: course.repo || null, org: course.org || null }
+    : null;
 
 /**
  * The card's data from the API's answer: null when the API answers none (a project Learn has nothing about, one that
- * keeps GitRanks out, or whose course was taken down); a course or a number it cannot draw is left out.
+ * keeps GitRanks out, or whose course was taken down); a course it cannot draw and a zero are left out.
  */
-export function learnEntityCardOf(value: unknown): LearnEntityCard | null {
-  const raw = recordOrNull(value);
-  if (!raw) return null;
-  const repoCourses = Array.isArray(raw.repoCourses) ? raw.repoCourses.map(entityCourseOf) : [];
+export function learnEntityCardOf(
+  card: LearnEntityCardFieldsFragment | null | undefined,
+): LearnEntityCardFieldsFragment | null {
+  if (!card) return null;
   return {
-    course: entityCourseOf(raw.course),
-    repoCourses: repoCourses.filter((course): course is LearnEntityCourse => course !== null),
-    fixes: countOf(raw.fixes),
-    openIssues: countOf(raw.openIssues),
+    course: card.course ? entityCourseOf(card.course) : null,
+    repoCourses: card.repoCourses.map(entityCourseOf).filter((course) => course !== null),
+    fixes: shownCountOf(card.fixes),
+    openIssues: shownCountOf(card.openIssues),
   };
 }
 
@@ -101,7 +78,7 @@ function issuesHrefOf(project: LearnProject, fixed: boolean): Route | null {
  * A course about one repository, as a row: none for a course that names no repository, which has no address, and none
  * while a project course has no page.
  */
-const repoCourseRow = (course: LearnEntityCourse, text: string): EntityRow[] =>
+const repoCourseRow = (course: LearnEntityCourseFieldsFragment, text: string): EntityRow[] =>
   course.repo && LEARN_PROJECT_COURSE_PAGE_BUILT
     ? [
         {
@@ -120,7 +97,7 @@ const repoCourseRow = (course: LearnEntityCourse, text: string): EntityRow[] =>
  * make a card alone. A row with nothing behind it is left out, and so is a row whose page is not built (a project
  * course's, the Issues page's); no row, no card.
  */
-export function entityRowsOf(card: LearnEntityCard | null, entity: LearnEntity): EntityRow[] {
+export function entityRowsOf(card: LearnEntityCardFieldsFragment | null, entity: LearnEntity): EntityRow[] {
   if (!card) return [];
   const rows: EntityRow[] = [];
   const project = projectOf(entity);

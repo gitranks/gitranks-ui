@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import type { LearnFixPage } from '../fix-page';
+import type { LearnFixPageFieldsFragment } from '../graphql/fix-page.generated';
 import { LEARN_HOME_PATH, LEARN_ISSUES_PATH, learnFixPath, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
 import { ORGANIZATION_ID } from '@/lib/seo/json-ld';
@@ -23,7 +23,7 @@ export const fixTitleOf = (timeline: Pick<PrTimelineFieldsFragment, 'title' | 'n
   timeline.title?.trim() || `${timeline.nameWithOwner} #${timeline.number}`;
 
 /** "How octocat fixed acme/widgets #42 with their agent: 4 questions on the change, and the lesson it used." */
-export function fixDescriptionOf(timeline: PrTimelineFieldsFragment, fix: LearnFixPage): string {
+export function fixDescriptionOf(timeline: PrTimelineFieldsFragment, fix: LearnFixPageFieldsFragment): string {
   const what = [
     fix.questions ? `${fix.questions} ${fix.questions === 1 ? 'question' : 'questions'} on the change` : null,
     fix.lesson ? `the lesson it used, ${fix.lesson.title}` : null,
@@ -33,7 +33,10 @@ export function fixDescriptionOf(timeline: PrTimelineFieldsFragment, fix: LearnF
 }
 
 /** "Learn from it": indexed, its own address the canonical, its Markdown copy beside it. Not here: never kept. */
-export function learnFixMetadata(timeline: PrTimelineFieldsFragment | null, fix: LearnFixPage | null): Metadata {
+export function learnFixMetadata(
+  timeline: PrTimelineFieldsFragment | null,
+  fix: LearnFixPageFieldsFragment | null,
+): Metadata {
   if (!timeline || !fix) return { title: 'Learn from a fix', robots: NO_INDEX };
   const pr = { nameWithOwner: timeline.nameWithOwner, number: timeline.number };
   const base = pageMetadata({
@@ -51,7 +54,11 @@ export function learnFixMetadata(timeline: PrTimelineFieldsFragment | null, fix:
 }
 
 /** A fix's page as structured data: an `Article` about the pull request, and its breadcrumbs. */
-export function learnFixJsonLd(pr: PrRef, timeline: PrTimelineFieldsFragment, fix: LearnFixPage): object[] {
+export function learnFixJsonLd(
+  pr: PrRef,
+  timeline: PrTimelineFieldsFragment,
+  fix: LearnFixPageFieldsFragment,
+): object[] {
   const url = absoluteUrl(learnFixPath(pr));
   const name = fixTitleOf(timeline);
   const middle = fix.lesson

@@ -1,165 +1,66 @@
 import type { Route } from 'next';
 
 import { countWords } from './course';
-import type { LearnIssueLesson } from './issues.types';
+import type {
+  LearnDayFixesFieldsFragment,
+  LearnDayWalkthroughFieldsFragment,
+  LearnMyFixRowFieldsFragment,
+  LearnMyWalkthroughFieldsFragment,
+} from './graphql/my-progress.generated';
+import { issueLessonOf, shownCountOf } from './issues-read';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn, learnFixPath, learnFixWalkthroughPath } from './learn-links';
-import { learnDayOfDate, shortDayWords } from './my-progress';
-import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
-import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
+import { type LearnDayFixes, learnDayOfDate, shortDayWords } from './my-progress';
+import type { IssueLessonFieldsFragment } from '@/lib/workspace/graphql/pull-request.generated';
 import { pullRequestPath } from '@/lib/workspace/paths';
+import type { LearnFixState } from '@/types/generated/graphql';
 
 /*
  * My progress's views of real fixes: "Your fixes", every pull request of the person's that Learn opened, and
  * "Walkthroughs", the walkthroughs of other people's fixes they passed; and what a day of History and of the calendar
- * gains from them. The rules the page draws, pure. Every answer is read tolerantly: a row the page cannot draw is left
- * out.
+ * gains from them. The rules the page draws, pure.
  */
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* What the API answers                                                                                               */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-/** A fix's pull request. */
-export type MyFixState = 'OPEN' | 'MERGED' | 'CLOSED';
-
 /** One of the person's fixes with its pull request open, merged or closed, as "Your fixes" lists it. */
-export type MyFixRow = {
-  /** `owner/name`. */
-  repo: string;
-  issueNumber: number;
-  /** The pull request's number. */
-  number: number;
-  title: string;
-  state: MyFixState;
-  /** The lesson the fix confirmed; before the pull request was sent, the one its issue is linked to. */
-  lesson: LearnIssueLesson | null;
-  /** Whether this fix made its lesson Mastered. */
-  mastered: boolean;
-  /** Other people who passed its walkthrough; null for none. */
-  readers: number | null;
-  /** When it last moved: merged, closed or opened. */
-  at: string;
-};
+export type MyFixRow = LearnMyFixRowFieldsFragment & { number: number; state: LearnFixState };
 
-/** Another person's fix whose walkthrough the person passed. */
-export type MyWalkthroughRow = {
-  repo: string;
-  issueNumber: number;
-  number: number;
-  title: string;
-  /** The fixer's login. */
-  fixer: string;
-  lesson: LearnIssueLesson | null;
-  /** When the person first passed it. */
-  passedAt: string;
-};
+/** Another person's fix whose walkthrough the person passed, and when they first passed it. */
+export type MyWalkthroughRow = LearnMyWalkthroughFieldsFragment['fix'] & { passedAt: string };
 
-const numberOf = (value: unknown): number | null =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : null;
-const isRepo = (value: string | null): value is string => !!value && /^[^/\s]+\/[^/\s]+$/.test(value);
-const isDate = (value: string | null): value is string => !!value && !Number.isNaN(new Date(value).getTime());
+/** The person's fixes as "Your fixes" lists them: one with no pull request yet is under way, not listed. */
+export const myFixesOf = (fixes: readonly LearnMyFixRowFieldsFragment[]): MyFixRow[] =>
+  fixes.flatMap(({ number, state, ...fix }) =>
+    number && state
+      ? [{ ...fix, number, state, lesson: issueLessonOf(fix.lesson), readers: shownCountOf(fix.readers) }]
+      : [],
+  );
 
-function lessonOf(value: unknown): LearnIssueLesson | null {
-  const raw = recordOrNull(value);
-  const slug = nonBlankText(raw?.slug);
-  const title = nonBlankText(raw?.title);
-  if (!slug || !title) return null;
-  return { slug, title, course: nonBlankText(raw?.course) ?? '', courseName: nonBlankText(raw?.courseName) ?? '' };
-}
-
-const listOf = <T>(value: unknown, rowOf: (each: unknown) => T | null): T[] | null =>
-  Array.isArray(value) ? value.map(rowOf).filter((row): row is T => row !== null) : null;
-
-const STATES: readonly MyFixState[] = ['OPEN', 'MERGED', 'CLOSED'];
-
-/** A fix of "Your fixes"; null for one with no pull request yet (it is under way, not listed) or of another shape. */
-export function myFixRowOf(value: unknown): MyFixRow | null {
-  const raw = recordOrNull(value);
-  const repo = nonBlankText(raw?.repo);
-  const issueNumber = numberOf(raw?.issueNumber);
-  const number = numberOf(raw?.number);
-  const title = nonBlankText(raw?.title);
-  const at = nonBlankText(raw?.at);
-  const state = STATES.find((each) => each === raw?.state) ?? null;
-  if (!raw || !isRepo(repo) || !issueNumber || !number || !title || !state || !isDate(at)) return null;
-  return {
-    repo,
-    issueNumber,
-    number,
-    title,
-    state,
-    lesson: lessonOf(raw.lesson),
-    mastered: raw.mastered === true,
-    readers: numberOf(raw.readers),
-    at,
-  };
-}
-
-/** The person's fixes as "Your fixes" lists them, newest first as the API answers; null when it answered none. */
-export const myFixesOf = (value: unknown): MyFixRow[] | null => listOf(value, myFixRowOf);
-
-/** A walkthrough of "Walkthroughs"; null for one the page cannot draw. */
-export function myWalkthroughRowOf(value: unknown): MyWalkthroughRow | null {
-  const raw = recordOrNull(value);
-  const fix = recordOrNull(raw?.fix);
-  const repo = nonBlankText(fix?.repo);
-  const issueNumber = numberOf(fix?.issueNumber);
-  const number = numberOf(fix?.number);
-  const title = nonBlankText(fix?.title);
-  const fixer = nonBlankText(fix?.fixer);
-  const passedAt = nonBlankText(raw?.passedAt);
-  if (!fix || !isRepo(repo) || !issueNumber || !number || !title || !fixer || !isDate(passedAt)) return null;
-  return { repo, issueNumber, number, title, fixer, lesson: lessonOf(fix.lesson), passedAt };
-}
-
-/** The walkthroughs the person passed, newest first; null when the API answered none. */
-export function myWalkthroughsOf(value: unknown): MyWalkthroughRow[] | null {
-  const rows = listOf(value, myWalkthroughRowOf);
-  return rows && [...rows].sort((a, b) => Date.parse(b.passedAt) - Date.parse(a.passedAt));
-}
-
-function dayFixOf(value: unknown): LearnDayFix | null {
-  const raw = recordOrNull(value);
-  const repo = nonBlankText(raw?.repo);
-  const issueNumber = numberOf(raw?.issueNumber);
-  const number = numberOf(raw?.number);
-  const title = nonBlankText(raw?.title);
-  if (!raw || !isRepo(repo) || !issueNumber || !number || !title) return null;
-  return { repo, issueNumber, number, title, lesson: lessonOf(raw.lesson) };
-}
-
-function dayWalkthroughOf(value: unknown): LearnDayWalkthrough | null {
-  const raw = recordOrNull(value);
-  const repo = nonBlankText(raw?.repo);
-  const issueNumber = numberOf(raw?.issueNumber);
-  const title = nonBlankText(raw?.title);
-  const fixer = nonBlankText(raw?.fixer);
-  const mine = raw?.mine === true;
-  const number = numberOf(raw?.number);
-  // Another person's fix is listed once its pull request is open: its page is where the row leads.
-  if (!raw || !isRepo(repo) || !issueNumber || !title || !fixer || (!mine && !number)) return null;
-  return { repo, issueNumber, number, title, fixer, lesson: lessonOf(raw.lesson), mine };
-}
+/** The walkthroughs the person passed, newest first. */
+export const myWalkthroughsOf = (walkthroughs: readonly LearnMyWalkthroughFieldsFragment[]): MyWalkthroughRow[] =>
+  walkthroughs
+    .map(({ fix, passedAt }) => ({ ...fix, lesson: issueLessonOf(fix.lesson), passedAt }))
+    .sort((a, b) => Date.parse(b.passedAt) - Date.parse(a.passedAt));
 
 /**
- * What each day gains from real fixes, by its date, from the API's days; null when it answered none. A day it answers
- * without a list keeps none.
+ * What each day gains from real fixes, by its date. Another person's walkthrough is listed once their pull request is
+ * open: its page is where the row leads.
  */
-export function dayFixesOf(days: unknown): Map<string, LearnDayFixes> | null {
-  if (!Array.isArray(days)) return null;
-  const byDay = new Map<string, LearnDayFixes>();
-  for (const each of days) {
-    const raw = recordOrNull(each);
-    const day = nonBlankText(raw?.day);
-    if (!raw || !day) continue;
-    byDay.set(day, {
-      fixesMerged: listOf(raw.fixesMerged, dayFixOf) ?? [],
-      walkthroughs: listOf(raw.walkthroughs, dayWalkthroughOf) ?? [],
-    });
-  }
-  return byDay;
-}
+export const dayFixesOf = (days: readonly LearnDayFixesFieldsFragment[]): Map<string, LearnDayFixes> =>
+  new Map(
+    days.map(({ day, fixesMerged, walkthroughs }) => [
+      day,
+      {
+        fixesMerged: (fixesMerged ?? []).map((fix) => ({ ...fix, lesson: issueLessonOf(fix.lesson) })),
+        walkthroughs: (walkthroughs ?? [])
+          .filter((each) => each.mine || each.number)
+          .map((each) => ({ ...each, number: each.number ?? null, lesson: issueLessonOf(each.lesson) })),
+      },
+    ]),
+  );
 
 /** Days with what each gains from real fixes, when it is known; the days as they were otherwise. */
 export function withDayFixes<D extends { day: string }>(
@@ -216,14 +117,14 @@ export function fixesLineOf(fixes: readonly MyFixRow[]): FixesLine | null {
 }
 
 /** "3 people read your walkthrough"; null for none. */
-export const readersWordsOf = (readers: number | null) =>
+export const readersWordsOf = (readers: number | null | undefined) =>
   readers ? `${countWords(readers)} ${readers === 1 ? 'person' : 'people'} read your walkthrough.` : null;
 
 /**
  * What a fix did to a lesson, and only when it used one: "Uses" while its pull request is open, with what merging it
  * does; "Used" once merged, "It is Mastered now" only for the fix that made it so; a closed one names it alone.
  */
-export type FixLessonWords = { before: string; lesson: LearnIssueLesson; after: string };
+export type FixLessonWords = { before: string; lesson: IssueLessonFieldsFragment; after: string };
 
 export function fixLessonWordsOf(fix: MyFixRow): FixLessonWords | null {
   if (!fix.lesson) return null;
@@ -236,7 +137,7 @@ export function fixLessonWordsOf(fix: MyFixRow): FixLessonWords | null {
 }
 
 /** A fix's pill: "open, in review", "merged 20 Nov", "closed 28 Oct", in the browser's day. */
-export function fixPillOf(fix: Pick<MyFixRow, 'state' | 'at'>, today: string): { words: string; tone: MyFixState } {
+export function fixPillOf(fix: Pick<MyFixRow, 'state' | 'at'>, today: string): { words: string; tone: LearnFixState } {
   if (fix.state === 'OPEN') return { words: 'open, in review', tone: 'OPEN' };
   const day = shortDayWords(learnDayOfDate(new Date(fix.at)), today);
   return { words: `${fix.state === 'MERGED' ? 'merged' : 'closed'} ${day}`, tone: fix.state };
@@ -286,7 +187,7 @@ export function noWalkthroughLineOf(fixes: number | null): string {
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 /** Where a walkthrough's line in History leads: another person's fix's page, else the person's own pull request. */
-export const dayWalkthroughHrefOf = (walkthrough: LearnDayWalkthrough): Route =>
+export const dayWalkthroughHrefOf = (walkthrough: LearnDayWalkthroughFieldsFragment): Route =>
   walkthrough.number && !walkthrough.mine
     ? fixPagePathOf({ repo: walkthrough.repo, number: walkthrough.number })
     : myFixPagePath(walkthrough);

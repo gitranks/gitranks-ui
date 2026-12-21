@@ -1,14 +1,8 @@
 import Link from 'next/link';
 
 import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import {
-  type EntityRow,
-  entityHeadOf,
-  entityNumberOf,
-  entityRowsOf,
-  type LearnEntity,
-  type LearnEntityCard as LearnEntityCardData,
-} from '@/lib/learn/entity-card';
+import { type EntityRow, entityHeadOf, entityNumberOf, entityRowsOf, type LearnEntity } from '@/lib/learn/entity-card';
+import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
 
 /** One row: the whole row is a link, its words on the right say where it leads (under the text on a phone). */
 function Row({ row }: { row: EntityRow }) {
@@ -47,7 +41,7 @@ function Row({ row }: { row: EntityRow }) {
  * row for each thing Learn has about the project. With no row there is no card, so the page is as it was. The same
  * for a visitor and a signed-in person.
  */
-export function LearnEntityCard({ card, entity }: { card: LearnEntityCardData | null; entity: LearnEntity }) {
+export function LearnEntityCard({ card, entity }: { card: LearnEntityCardFieldsFragment | null; entity: LearnEntity }) {
   const rows = entityRowsOf(card, entity);
   if (!rows.length) return null;
   const head = entityHeadOf(entity);

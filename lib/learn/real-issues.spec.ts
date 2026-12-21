@@ -12,6 +12,7 @@ import {
   myFixOpen,
   myFixStarted,
 } from './__fixtures__/real-issues';
+import type { HomeFixesQuery, HomeIssuesQuery } from './graphql/real-issues.generated';
 import {
   ALL_FIXES_PATH,
   allFixesWordsOf,
@@ -21,7 +22,6 @@ import {
   FIX_ON_ITS_WAY_TAIL,
   fixBoxIssuesLineOf,
   fixBoxWordsOf,
-  fixesOf,
   fixOnItsWay,
   HOME_FIXES_SHOWN,
   homeFixesShownOf,
@@ -42,7 +42,6 @@ import {
   NO_HOME_REAL,
   NO_ISSUES_BOX_WORDS,
   openIssuesWordsOf,
-  realRowsOf,
 } from './real-issues';
 import { prRow } from '@/lib/workspace/__fixtures__/pull-request';
 import { pullRequestRowOf } from '@/lib/workspace/pull-request-read';
@@ -50,31 +49,33 @@ import { pullRequestRowOf } from '@/lib/workspace/pull-request-read';
 const LONG_DASH = String.fromCodePoint(0x2014);
 
 describe('real issues as the API answers them', () => {
-  it("reads the person's fix, and takes a closed one, or one that is not, as none", () => {
+  it("reads the person's fix, and takes a closed one, or one with nothing to name it by, as none", () => {
     expect(myFixOf(myFixOpen)).toEqual(myFixOpen);
-    expect(myFixOf({ ...myFixOpen, state: 'SOMETHING', at: '', number: 'x' })).toEqual({
+    // Before its pull request opens, and with no lesson: each null, left out by the API or not.
+    const { repo, issueNumber, title, at } = myFixOpen;
+    expect(myFixOf({ repo, issueNumber, title, at })).toEqual({
       ...myFixOpen,
-      state: null,
-      at: null,
       number: null,
+      state: null,
+      lesson: null,
     });
     expect(myFixOf({ ...myFixOpen, state: 'CLOSED' })).toBeNull();
-    for (const broken of [null, 'x', [], { ...myFixOpen, repo: 'norepo' }, { ...myFixOpen, title: ' ' }]) {
-      expect(myFixOf(broken), JSON.stringify(broken)).toBeNull();
+    for (const none of [null, undefined, { ...myFixOpen, repo: 'norepo' }, { ...myFixOpen, title: '' }]) {
+      expect(myFixOf(none), JSON.stringify(none)).toBeNull();
     }
   });
 
   it("reads the person's merged fix, and none for one not merged", () => {
     expect(mergedFixOf(homeMergedFix)).toEqual(homeMergedFix);
-    expect(mergedFixOf({ ...homeMergedFix, mastered: null })).toEqual({ ...homeMergedFix, mastered: false });
+    expect(mergedFixOf({ ...homeMergedFix, mastered: false })?.mastered).toBe(false);
     // A fix with no state has no pull request yet: never "merged".
     expect(mergedFixOf({ ...homeMergedFix, state: null })).toBeNull();
     // No pull request number is needed: the box names none.
     expect(mergedFixOf({ ...homeMergedFix, number: null })).toEqual({ ...homeMergedFix, number: null });
     for (const broken of [
       null,
-      { ...homeMergedFix, state: 'OPEN' },
-      { ...homeMergedFix, state: 'CLOSED' },
+      { ...homeMergedFix, state: 'OPEN' as const },
+      { ...homeMergedFix, state: 'CLOSED' as const },
       { ...homeMergedFix, repo: 'norepo' },
     ]) {
       expect(mergedFixOf(broken), JSON.stringify(broken)).toBeNull();
@@ -91,24 +92,6 @@ describe('real issues as the API answers them', () => {
     expect(lessonRealOf(undefined)).toBeNull();
   });
 
-  it("reads the person's rows, leaving out what is not a row, and none when there is no list", () => {
-    expect(realRowsOf({ rows: [issueRows[0], { issue: null }, issueRows[1]] })).toEqual([issueRows[0], issueRows[1]]);
-    expect(realRowsOf({ rows: [] })).toEqual([]);
-    expect(realRowsOf(null)).toBeNull();
-    expect(realRowsOf({ rows: null })).toBeNull();
-  });
-
-  it('reads merged fixes, leaving out what is not one', () => {
-    expect(fixesOf(learnFixes)).toEqual(learnFixes);
-    expect(fixesOf({ rows: [learnFixes.rows[0], { repo: 'a/b' }], total: 0, next: '' })).toEqual({
-      rows: [learnFixes.rows[0]],
-      total: 1,
-      next: null,
-    });
-    expect(fixesOf(null)).toBeNull();
-    expect(fixesOf({ rows: 'no' })).toBeNull();
-  });
-
   it('reads a row of pull requests tolerantly, and none without its group', () => {
     const row = prRow('OPEN', { number: 440 });
     expect(pullRequestRowOf(row)).toEqual(row);
@@ -122,11 +105,13 @@ describe('real issues as the API answers them', () => {
 });
 
 describe("Learn home's real issues", () => {
-  const issuesRead = (openIssues: unknown, rows: unknown[] = issueRows, email: object = {}) => ({
+  type IssuesHome = NonNullable<HomeIssuesQuery['learnHome']>;
+  type FixesHome = NonNullable<HomeFixesQuery['learnHome']>;
+  const issuesRead = (openIssues: number | null, rows = issueRows, email: Partial<IssuesHome['issues']> = {}) => ({
     thirdBox: { openIssues },
     issues: { rows, emailOn: false, emailTo: 'octocat@example.com', ...email },
   });
-  const fixesRead = (needsYou: boolean, fixes: unknown[] = [homeFixNeedsYou]) => ({
+  const fixesRead = (needsYou: boolean, fixes: FixesHome['fixes'] = [homeFixNeedsYou]): FixesHome => ({
     thirdBox: { needsYou, fix: needsYou ? homeFixNeedsYou : null },
     fixes,
   });
@@ -185,22 +170,18 @@ describe("Learn home's real issues", () => {
   it("is today's box when the merged fix's read answers none, or fails (an API without it)", () => {
     const today = homeRealOf(issuesRead(5), fixesRead(false, [homeFixOpen]));
     expect(today.box).toMatchObject({ kind: 'fix', state: 'open' });
-    for (const mergedRead of [null, undefined, { thirdBox: { merged: null } }, { thirdBox: null }, 'x']) {
+    for (const mergedRead of [null, undefined, { thirdBox: { needsYou: false } }, { thirdBox: null }, {}]) {
       expect(homeRealOf(issuesRead(5), fixesRead(false, [homeFixOpen]), mergedRead), String(mergedRead)).toEqual(today);
     }
   });
 
   it('never makes the merged fix the box while any read says a fix needs the person', () => {
-    const mergedRead = (needsYou: unknown) => ({ thirdBox: { needsYou, merged: homeMergedFix } });
+    const mergedRead = (needsYou: boolean) => ({ thirdBox: { needsYou, merged: homeMergedFix } });
     // The fixes' read failed, and the merged read says a fix needs them: today's box (the count).
     expect(homeRealOf(issuesRead(5), null, mergedRead(true)).box).toEqual({ kind: 'issues', count: 5 });
-    // The merged read does not say (a malformed answer): no merged box either.
-    expect(homeRealOf(issuesRead(5), null, { thirdBox: { merged: homeMergedFix } }).box).toEqual({
-      kind: 'issues',
-      count: 5,
-    });
     // The fixes' read says a fix needs them, but its fix could not be read: no merged box.
-    const unreadable = { thirdBox: { needsYou: true, fix: { ...homeFixNeedsYou, group: 'ELSEWHERE' } }, fixes: [] };
+    const elsewhere = { ...homeFixNeedsYou, group: 'ELSEWHERE' as 'ENDED' };
+    const unreadable = { thirdBox: { needsYou: true, fix: elsewhere }, fixes: [] };
     expect(homeRealOf(issuesRead(5), unreadable, mergedRead(false)).box).toEqual({ kind: 'issues', count: 5 });
     // A needs-you fix in the rows wins as before, even when the merged read says none needs them.
     expect(homeRealOf(null, fixesRead(false, [homeFixNeedsYou]), mergedRead(false)).box).toMatchObject({
@@ -218,7 +199,7 @@ describe("Learn home's real issues", () => {
       { thirdBox: nothing },
     );
     expect(real).toEqual({ box: { kind: 'none', emailOn: false, emailTo: null }, fixes: [], issues: [] });
-    const zero = homeRealOf({ thirdBox: { ...nothing, openIssues: 0 }, issues: { rows: [] } }, null, {
+    const zero = homeRealOf({ thirdBox: { ...nothing, openIssues: 0 }, issues: { rows: [], emailOn: false } }, null, {
       thirdBox: nothing,
     });
     expect(zero.box).toEqual({ kind: 'none', emailOn: false, emailTo: null });
@@ -245,9 +226,9 @@ describe("Learn home's real issues", () => {
 
   it('is nothing when neither read answers, or what the other gives when one fails', () => {
     expect(homeRealOf(null, null)).toEqual(NO_HOME_REAL);
-    expect(homeRealOf(undefined, 'x')).toEqual(NO_HOME_REAL);
+    expect(homeRealOf(undefined, { fixes: [] })).toEqual(NO_HOME_REAL);
     // An issues' read without its box or its list: no box, never a zero.
-    expect(homeRealOf({ issues: { rows: [] } }, null).box).toBeNull();
+    expect(homeRealOf({ issues: { rows: [], emailOn: true } }, null).box).toBeNull();
     expect(homeRealOf(issuesRead(3), null)).toEqual({
       box: { kind: 'issues', count: 3 },
       fixes: [],

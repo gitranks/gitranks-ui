@@ -20,7 +20,7 @@ vi.mock('server-only', () => ({}));
 
 const { GET } = (await import('./route')) as unknown as { GET: (req: NextRequest) => Promise<Response> };
 const { historyFirst, historyWithFixes } = await import('@/lib/learn/__fixtures__/my-progress');
-const { LearnHistoryDocument, LearnHistoryFixesDocument } = await import('@/lib/learn/my-progress.documents');
+const { LearnHistoryDocument, LearnHistoryFixesDocument } = await import('@/lib/learn/graphql/my-progress.generated');
 
 /** The two reads: the page of History, and what its days gain from real fixes (none unless given). */
 function answers(
@@ -99,11 +99,9 @@ describe("History's route", () => {
     expect((await (await get()).json()).history).toEqual(historyFirst);
   });
 
-  it('answers none when Learn is not open to them, the answer is odd or the API fails', async () => {
+  it('answers none when Learn is not open to them or the API fails', async () => {
     signIn();
     answers(async () => ({ learnHistory: null }));
-    expect(await (await get()).json()).toEqual({ history: null, signedOut: false });
-    answers(async () => ({ learnHistory: { days: historyFirst.days } }));
     expect(await (await get()).json()).toEqual({ history: null, signedOut: false });
     graphqlDirect.mockReset().mockRejectedValue(new Error('down'));
     expect(await (await get()).json()).toEqual({ history: null, signedOut: false });

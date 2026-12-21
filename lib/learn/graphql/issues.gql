@@ -2,7 +2,8 @@
 # issue for you" and "Email me issues for my lessons". Each is its own operation, so an API that does not know one yet
 # fails that read alone.
 
-# A row of the list: the masked issue, the full one where named, its lesson and why.
+# A row of the list: the masked issue, the full one only where the viewer named its project, its lesson and `why`, what
+# the row says of the lesson: it uses one they learned, it teaches a new one, or no line.
 fragment LearnQueueIssueFields on LearnQueueIssue {
   issue {
     ...MaskedIssueFields
@@ -18,68 +19,113 @@ fragment LearnQueueIssueFields on LearnQueueIssue {
 }
 
 # A visitor's five for a view, the same for everyone.
-query IssuesListPublic($input: LearnQueuePublicInput!) {
-  list: learnQueuePublic(input: $input) {
-    rows {
-      ...LearnQueueIssueFields
-    }
+fragment LearnQueuePublicFields on LearnQueuePublic {
+  rows {
+    ...LearnQueueIssueFields
   }
 }
 
-# The person's five by the switches and the view, with the counts, the empty end and both emails' switches (on a
-# lesson's view, whether the lessons' email covers that lesson); null when Learn is not open to them. `issuesPage` is
-# true from the Issues page alone: the read notes that they are looking.
+query IssuesListPublic($input: LearnQueuePublicInput!) {
+  list: learnQueuePublic(input: $input) {
+    ...LearnQueuePublicFields
+  }
+}
+
+# The person's five. `forYouCount`, `learnedCount`: the count of each switch flipped, null for none. `emptyEnd`: issues
+# wait outside "For you" (counted in `outsideForYou`), or there are none at all. `emailOn`: "A new issue for you" is on,
+# and `emailTo` the address it goes to, as it may be shown; null when there is none. `lessonIssues`: "Email me issues for
+# my lessons" is on. `lessonIssuesCovered`: on a view of one lesson, whether that email covers the lesson; null otherwise.
+fragment LearnQueueFields on LearnQueue {
+  rows {
+    ...LearnQueueIssueFields
+  }
+  forYouCount
+  learnedCount
+  emptyEnd
+  outsideForYou
+  emailOn
+  emailTo
+  lessonIssues
+  lessonIssuesCovered
+}
+
+# The person's five by the switches and the view; null when Learn is not open to them. `issuesPage` is true from the
+# Issues page alone: the read notes that they are looking.
 query IssuesList($input: LearnQueueInput!, $issuesPage: Boolean) {
   list: learnQueue(input: $input, issuesPage: $issuesPage) {
-    rows {
-      ...LearnQueueIssueFields
-    }
-    forYouCount
-    learnedCount
-    emptyEnd
-    outsideForYou
-    emailOn
-    emailTo
-    lessonIssues
-    lessonIssuesCovered
+    ...LearnQueueFields
   }
+}
+
+# A merged fix made with Learn. `repo` is `owner/name`; `number` and `url` are the pull request's; `language` is Learn's
+# language of the project (`go`, `javascript`), null when not known.
+fragment LearnFixRowFields on LearnFixRow {
+  repo
+  issueNumber
+  number
+  title
+  issueUrl
+  url
+  fixer
+  lesson {
+    ...IssueLessonFields
+  }
+  mergedAt
+  language
+}
+
+# Ten merged fixes at most, how many the view holds, and the next page's cursor (null on the last).
+fragment LearnFixesFields on LearnFixes {
+  rows {
+    ...LearnFixRowFields
+  }
+  total
+  next
 }
 
 # Merged fixes made with Learn for a view, newest first, ten a page.
 query LearnFixes($input: LearnFixesInput!) {
   learnFixes(input: $input) {
-    rows {
-      repo
-      issueNumber
-      number
-      title
-      issueUrl
-      url
-      fixer
-      lesson {
-        ...IssueLessonFields
-      }
-      mergedAt
-      language
-    }
-    total
-    next
+    ...LearnFixesFields
   }
+}
+
+# "A new issue for you" as a save answers it, with the list it covers.
+fragment LearnIssuesEmailFields on LearnEmailSettings {
+  newIssues
+  newIssuesCover
 }
 
 # Turns "A new issue for you" on or off; turned on, it covers the list the switches name.
 mutation SetLearnIssuesEmail($on: Boolean!, $cover: LearnQueueCover) {
   setLearnIssuesEmail(on: $on, cover: $cover) {
-    newIssues
-    newIssuesCover
+    ...LearnIssuesEmailFields
   }
+}
+
+# "Email me issues for my lessons" as a save answers it: on or off, and the lessons asked for, newest first.
+fragment LearnLessonIssuesEmailFields on LearnEmailSettings {
+  lessonIssues
+  lessonIssuesAsked
 }
 
 # Turns "Email me issues for my lessons" on or off; turned on with a lesson, it also adds that lesson.
 mutation SetLearnLessonIssuesEmail($on: Boolean!, $lesson: String) {
   setLearnLessonIssuesEmail(on: $on, lesson: $lesson) {
-    lessonIssues
-    lessonIssuesAsked
+    ...LearnLessonIssuesEmailFields
+  }
+}
+
+# A row of the top of the learner's list: the masked issue, and the full one only where the learner named its project.
+fragment LearnQueueTopRowFields on LearnQueueIssue {
+  issue {
+    ...MaskedIssueFields
+  }
+  full {
+    repo
+    number
+    url
+    title
   }
 }
 
@@ -88,15 +134,7 @@ mutation SetLearnLessonIssuesEmail($on: Boolean!, $lesson: String) {
 query LearnQueueTop {
   learnQueue(input: {forYou: true, learned: false}) {
     rows {
-      issue {
-        ...MaskedIssueFields
-      }
-      full {
-        repo
-        number
-        url
-        title
-      }
+      ...LearnQueueTopRowFields
     }
   }
 }

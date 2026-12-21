@@ -45,13 +45,7 @@ import {
   type MyProgressView,
   myProgressPath,
 } from '@/lib/learn/my-progress';
-import {
-  type MyFixRow,
-  type MyWalkthroughRow,
-  myFixesOf,
-  myWalkthroughsOf,
-  type NoFixEnd,
-} from '@/lib/learn/my-progress-fixes';
+import type { MyFixRow, MyWalkthroughRow, NoFixEnd } from '@/lib/learn/my-progress-fixes';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 
 /** The person's progress and today's date as the API counts days, when the route knows it. */
@@ -92,29 +86,18 @@ export type MyFixesRead = { fixes: MyFixRow[]; end: NoFixEnd };
 
 const NO_END: NoFixEnd = { openIssues: null, email: null };
 
-function endOf(value: unknown): NoFixEnd {
-  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
-  if (!raw) return NO_END;
-  const count = raw.openIssues;
-  const email = raw.email && typeof raw.email === 'object' ? (raw.email as Record<string, unknown>) : null;
-  return {
-    openIssues: typeof count === 'number' && count > 0 ? count : null,
-    email:
-      email && typeof email.emailOn === 'boolean'
-        ? { emailOn: email.emailOn, emailTo: typeof email.emailTo === 'string' ? email.emailTo : null }
-        : null,
-  };
-}
-
 /** The person's fixes from their route; as `readMyProgress` answers. */
 export async function readMyFixes(): Promise<MyFixesRead | 'signed-out' | null> {
   try {
     const res = await fetch(LEARN_MY_FIXES_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;
-    const { fixes, end, signedOut } = (await res.json()) as { fixes?: unknown; end?: unknown; signedOut?: boolean };
-    if (signedOut === true) return 'signed-out';
-    const rows = myFixesOf(fixes);
-    return rows ? { fixes: rows, end: endOf(end) } : null;
+    const { fixes, end, signedOut } = (await res.json()) as {
+      fixes: MyFixRow[] | null;
+      end: NoFixEnd | null;
+      signedOut: boolean;
+    };
+    if (signedOut) return 'signed-out';
+    return fixes ? { fixes, end: end ?? NO_END } : null;
   } catch {
     return null;
   }
@@ -129,13 +112,12 @@ export async function readMyWalkthroughs(): Promise<MyWalkthroughsRead | 'signed
     const res = await fetch(LEARN_MY_WALKTHROUGHS_MINE_PATH, { cache: 'no-store' });
     if (!res.ok) return null;
     const { walkthroughs, fixes, signedOut } = (await res.json()) as {
-      walkthroughs?: unknown;
-      fixes?: unknown;
-      signedOut?: boolean;
+      walkthroughs: MyWalkthroughRow[] | null;
+      fixes: number | null;
+      signedOut: boolean;
     };
-    if (signedOut === true) return 'signed-out';
-    const rows = myWalkthroughsOf(walkthroughs);
-    return rows ? { walkthroughs: rows, fixes: typeof fixes === 'number' && fixes > 0 ? fixes : null } : null;
+    if (signedOut) return 'signed-out';
+    return walkthroughs ? { walkthroughs, fixes } : null;
   } catch {
     return null;
   }

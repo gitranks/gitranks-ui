@@ -1,4 +1,8 @@
-import type { IssuesList, IssuesRow, LearnFixes } from '../issues.types';
+import type {
+  LearnFixesFieldsFragment,
+  LearnQueueFieldsFragment,
+  LearnQueueIssueFieldsFragment,
+} from '../graphql/issues.generated';
 import { ISSUES_VIEW, type IssuesView } from '../issues-view';
 import { fullIssue, maskedIssue, maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
 
@@ -12,7 +16,7 @@ const lesson = (slug: string, title: string) => ({
 });
 
 /** Five rows: two lessons learned, two new, one with no lesson. */
-export const issueRows: IssuesRow[] = [
+export const issueRows: LearnQueueIssueFieldsFragment[] = [
   {
     issue: maskedIssues[0],
     full: null,
@@ -66,19 +70,19 @@ export const issueRows: IssuesRow[] = [
 ];
 
 /** A visitor's five: every row with a lesson says it is new. */
-export const visitorRows: IssuesRow[] = issueRows.map((row) =>
+export const visitorRows: LearnQueueIssueFieldsFragment[] = issueRows.map((row) =>
   row.why === 'USES_LEARNED' ? { ...row, why: 'TEACHES_NEW' } : row,
 );
 
 /** A row whose project the person named: the issue in full over its facts. */
-export const namedRow: IssuesRow = {
+export const namedRow: LearnQueueIssueFieldsFragment = {
   ...issueRows[0],
   issue: maskedIssue({ project: 'acme/notebook' }),
   full: fullIssue(),
 };
 
 /** The person's five, "For you" on, with both counts. */
-export const personalList = (patch: Partial<IssuesList> = {}): IssuesList => ({
+export const personalList = (patch: Partial<LearnQueueFieldsFragment> = {}): LearnQueueFieldsFragment => ({
   rows: issueRows,
   forYouCount: 212,
   learnedCount: 14,
@@ -92,7 +96,7 @@ export const personalList = (patch: Partial<IssuesList> = {}): IssuesList => ({
 });
 
 /** No row: issues wait outside "For you". */
-export const listOutsideForYou = (patch: Partial<IssuesList> = {}): IssuesList =>
+export const listOutsideForYou = (patch: Partial<LearnQueueFieldsFragment> = {}): LearnQueueFieldsFragment =>
   personalList({
     rows: [],
     forYouCount: 26,
@@ -103,7 +107,7 @@ export const listOutsideForYou = (patch: Partial<IssuesList> = {}): IssuesList =
   });
 
 /** No row and nothing outside "For you" either. */
-export const listNone = (patch: Partial<IssuesList> = {}): IssuesList =>
+export const listNone = (patch: Partial<LearnQueueFieldsFragment> = {}): LearnQueueFieldsFragment =>
   personalList({ rows: [], forYouCount: null, learnedCount: null, emptyEnd: 'NONE', outsideForYou: null, ...patch });
 
 /** Views as the address sets them. */
@@ -124,7 +128,7 @@ export const issuesNames = {
 };
 
 /** Three merged fixes, and more to read. */
-export const learnFixes: LearnFixes = {
+export const learnFixes: LearnFixesFieldsFragment = {
   rows: [
     {
       repo: 'harbor-kit/relay',

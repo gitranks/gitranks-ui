@@ -2,6 +2,8 @@
 # does not know a field yet fails that read alone, and the page draws what it drew before. The last two tell whether a
 # lesson's or a course's view in real projects is made: both are the same for everyone and read live.
 
+# One of the person's fixes made with Learn. `repo` is `owner/name`; `number` and `state` are the pull request's, null
+# before it opens. `at`: when it last moved (merged, closed, opened or started).
 fragment LearnMyFixFields on LearnMyFix {
   repo
   issueNumber
@@ -15,14 +17,18 @@ fragment LearnMyFixFields on LearnMyFix {
 }
 
 # A lesson's personal side, its real issues: the person's fix that uses it, and the first issue of their list for it.
+fragment LessonRealFields on LearnLessonMine {
+  fix {
+    ...LearnMyFixFields
+  }
+  fixAnIssue {
+    ...LearnQueueIssueFields
+  }
+}
+
 query LessonReal($slug: String!) {
   learnLessonMine(slug: $slug) {
-    fix {
-      ...LearnMyFixFields
-    }
-    fixAnIssue {
-      ...LearnQueueIssueFields
-    }
+    ...LessonRealFields
   }
 }
 
@@ -90,15 +96,21 @@ query HomeFixes {
   }
 }
 
-# Learn home's merged fix: the person's newest, for 7 days after its merge, with whether a fix needs them (which wins
-# the box). Its own operation: an API that does not know `merged` yet fails this read alone, and the box is as it was.
+# The person's newest merged fix. `mastered`: its lesson is Mastered now.
+fragment LearnMergedFixFields on LearnMyFix {
+  ...LearnMyFixFields
+  mastered
+}
+
+# Learn home's merged fix: the person's newest, for 7 days after its merge (none once a newer fix of theirs is under
+# way), with whether a fix needs them (which wins the box). Its own operation: an API that does not know `merged` yet
+# fails this read alone, and the box is as it was.
 query HomeMerged {
   learnHome {
     thirdBox {
       needsYou
       merged {
-        ...LearnMyFixFields
-        mastered
+        ...LearnMergedFixFields
       }
     }
   }

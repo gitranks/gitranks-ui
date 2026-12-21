@@ -6,7 +6,7 @@ import { UsedByCard } from './used-by-card';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { LearnEntityCard } from '@/components/learn/entity/learn-entity-card';
 import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
-import type { LearnEntityCard as LearnEntityCardData } from '@/lib/learn/entity-card';
+import type { LearnEntityCardFieldsFragment } from '@/lib/learn/graphql/entity-card.generated';
 import type {
   PageRepoQuery,
   RepoLanguagesQuery,
@@ -24,7 +24,7 @@ type RepoOverviewScreenProps = {
   /** Its most-starred dependents; `null` when there are none to show. */
   dependents: RepoUsedByFieldsFragment | null | Unavailable;
   /** What Learn has about the repository; `null` when it has nothing, or the card could not be read. */
-  learnCard: LearnEntityCardData | null;
+  learnCard: LearnEntityCardFieldsFragment | null;
 };
 
 /**

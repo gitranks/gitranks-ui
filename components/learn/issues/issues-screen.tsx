@@ -19,8 +19,8 @@ import { type FixesLayer, RealProjectsScreen } from '@/components/learn/issues/r
 import { Button } from '@/components/ui/button';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
+import type { LearnFixesFieldsFragment, LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { readMoreLearnFixes } from '@/lib/learn/issues.actions';
-import type { IssuesRow, LearnFixes } from '@/lib/learn/issues.types';
 import { type IssuesNames, issuesBackOf, issuesChipsOf, issuesSwitchesOf } from '@/lib/learn/issues-chips';
 import {
   FIXES_EMPTY,
@@ -207,7 +207,7 @@ function IssueRows({
   handlers,
   reads,
 }: {
-  rows: readonly IssuesRow[];
+  rows: readonly LearnQueueIssueFieldsFragment[];
   /** The view on the screen, and the page it is on: a row's page of one issue keeps both for its way back. */
   view: IssuesView;
   at: IssuesAt;
@@ -266,7 +266,7 @@ function VisitorNote({ href }: { href: string }) {
 }
 
 /** The view's merged fixes, newest first: ten, then "Show 10 more" in place. Or why there are none. */
-export function FixesList({ view, fixes }: { view: IssuesView; fixes: LearnFixes }) {
+export function FixesList({ view, fixes }: { view: IssuesView; fixes: LearnFixesFieldsFragment }) {
   const [rows, setRows] = useState(fixes.rows);
   const [next, setNext] = useState(fixes.next);
   const [failed, setFailed] = useState(false);

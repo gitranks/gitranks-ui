@@ -1,6 +1,6 @@
 import type { LessonRunFieldsFragment, LessonStepFieldsFragment } from '../graphql/lesson-run.generated';
-import type { FixMine, Walkthrough, WalkthroughAnswers, WalkthroughPart } from '../walkthrough.types';
 import { playerQuestionOf } from '../walkthrough-player';
+import type { FixMine, Walkthrough, WalkthroughAnswers, WalkthroughPart } from '../walkthrough-read';
 import { answerAfter } from '@/lib/course-kit/__fixtures__/learn-question';
 import type { LearnAnswerState } from '@/lib/course-kit/learn-answer';
 import { type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';

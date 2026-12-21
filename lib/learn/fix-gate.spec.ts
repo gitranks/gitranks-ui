@@ -152,7 +152,7 @@ describe('fixByAttemptRouteGateOf', () => {
 });
 
 describe('fixViewGateOf', () => {
-  const fix = { repo: 'acme/widgets', number: 57, made: 'LEARN', state: 'MERGED' };
+  const fix = { repo: 'acme/widgets', number: 57, made: 'LEARN', state: 'MERGED' } as const;
 
   it('goes on to "Learn from it" for a Learn fix at its own spelling, and leaves no answer to the page', () => {
     expect(fixViewGateOf(pr, { address: live, fix, shown: true })).toEqual({ kind: 'page' });
@@ -173,8 +173,8 @@ describe('fixViewGateOf', () => {
 
   it('sends a pull request with no such view to "How it was made"', () => {
     for (const other of [
-      { ...fix, made: 'CONTRIBUTE' },
-      { ...fix, state: 'CLOSED' },
+      { ...fix, made: 'CONTRIBUTE' as const },
+      { ...fix, state: 'CLOSED' as const },
     ]) {
       expect(fixViewGateOf(pr, { address: { ...live, state: 'MISSING' }, fix: other, shown: true })).toEqual({
         kind: 'redirect',

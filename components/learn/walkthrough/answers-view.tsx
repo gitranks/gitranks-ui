@@ -22,16 +22,13 @@ import { Button } from '@/components/ui/button';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import { LEARN_ANSWERS_SHARE_SWITCH_ON } from '@/lib/learn/built-pages';
+import type {
+  LearnWalkthroughAnswerFieldsFragment,
+  LearnWalkthroughQuestionFieldsFragment,
+} from '@/lib/learn/graphql/walkthrough.generated';
 import { learnFixWalkthroughPath } from '@/lib/learn/learn-links';
 import { learnFixMinePath } from '@/lib/learn/mine-paths';
 import { shareAnswersAction } from '@/lib/learn/walkthrough.actions';
-import type {
-  FixMine,
-  Walkthrough,
-  WalkthroughAnswer,
-  WalkthroughAnswers,
-  WalkthroughQuestion,
-} from '@/lib/learn/walkthrough.types';
 import {
   answeredDateOf,
   questionsWordsOf,
@@ -41,6 +38,7 @@ import {
   triesSummaryOf,
   triesWordsOf,
 } from '@/lib/learn/walkthrough-answers';
+import type { FixMine, Walkthrough, WalkthroughAnswers } from '@/lib/learn/walkthrough-read';
 import { cn } from '@/lib/utils';
 import { contributeErrorMessage } from '@/lib/workspace/errors';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
@@ -68,7 +66,7 @@ export function AnsweredQuestion({
   tries,
   who,
 }: {
-  question: WalkthroughQuestion;
+  question: LearnWalkthroughQuestionFieldsFragment;
   index: number;
   count: number;
   tries: number | null;
@@ -126,7 +124,12 @@ export function AnsweredQuestion({
 type Whose = { own: boolean; login: string; fixer: boolean };
 
 /** "alice answered these 4 questions on 24 Nov 2026, before the pull request opened: 3 on the first try, …" */
-function answeredWordsOf(whose: Whose, count: number, passedAt: string | null, answers: readonly WalkthroughAnswer[]) {
+function answeredWordsOf(
+  whose: Whose,
+  count: number,
+  passedAt: string | null,
+  answers: readonly LearnWalkthroughAnswerFieldsFragment[],
+) {
   const who = whose.own ? 'You' : whose.login;
   const date = answeredDateOf(passedAt);
   const summary = triesSummaryOf(answers);

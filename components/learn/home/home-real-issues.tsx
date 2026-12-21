@@ -7,7 +7,7 @@ import { useRef, useState } from 'react';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { PHONE_LINK } from '@/components/workspace/phone-link';
 import { PullRequestListRowView } from '@/components/workspace/pr-parts/pr-list';
-import type { IssuesRow } from '@/lib/learn/issues.types';
+import type { LearnQueueIssueFieldsFragment } from '@/lib/learn/graphql/issues.generated';
 import { rowLessonOf, rowsAfterSkip } from '@/lib/learn/issues-read';
 import { LEARN_PULL_REQUESTS_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { HOME_REAL_WORDS, homeFixesShownOf, moreFixesWordsOf, myFixPathOf } from '@/lib/learn/real-issues';
@@ -30,7 +30,7 @@ export function HomeRealIssues({
   now,
 }: {
   fixes: readonly PullRequestListRow[];
-  issues: readonly IssuesRow[];
+  issues: readonly LearnQueueIssueFieldsFragment[];
   reads: MaskedListReads | null;
   /** The moment the page was drawn: the rows' "Started 2 hours ago". */
   now: Date;

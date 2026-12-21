@@ -1,4 +1,4 @@
-import type { LearnFixRow } from '../issues.types';
+import type { LearnFixRowFieldsFragment } from '../graphql/issues.generated';
 import { learnFixes } from './issues';
 
 /** A lesson's merged fixes as the "Fixed" group reads them, for the catalogue and the specs. */
@@ -13,7 +13,7 @@ const PROJECT_LANGUAGES: Record<string, string> = {
 };
 
 /** Ten fixes of a lesson's 23: the first page. */
-export const tenOfMany: LearnFixRow[] = Array.from({ length: 10 }, (_, index) => ({
+export const tenOfMany: LearnFixRowFieldsFragment[] = Array.from({ length: 10 }, (_, index) => ({
   ...learnFixes.rows[0],
   repo: projects[index % projects.length],
   issueNumber: 400 + index,

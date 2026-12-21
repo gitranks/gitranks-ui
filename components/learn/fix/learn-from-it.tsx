@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 
 import { useEnter } from '@/components/learn/player/use-page-keys';
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
 import { MaskedList, MaskedListRow } from '@/components/workspace/masked-issue/masked-list';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
@@ -21,8 +21,7 @@ import {
 } from '@/lib/learn/fix-page';
 import { learnFixMarksPath } from '@/lib/learn/mine-paths';
 import { cn } from '@/lib/utils';
-import type { MaskedListReads } from '@/lib/workspace/masked-issue';
-import { NO_MASKED_READS } from '@/lib/workspace/masked-issue';
+import { type MaskedListReads, NO_MASKED_READS } from '@/lib/workspace/masked-issue';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
 /*

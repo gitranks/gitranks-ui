@@ -1,19 +1,10 @@
 import { HEADING } from './primitives';
+import { Counts, LINE_CLASSES } from '@/components/shared/diff-lines';
+import { type PatchFile, parsePatch } from '@/lib/text/patch';
 import { cn } from '@/lib/utils';
-import { type PatchFile, type PatchLineKind, parsePatch } from '@/lib/workspace/patch';
 
 /** A file with more lines than this starts collapsed. */
 export const LARGE_FILE_LINES = 120;
-
-/** Each kind of diff line's colours. */
-export const LINE_CLASSES: Record<PatchLineKind, string> = {
-  hunk: 'bg-brand-soft text-brand-soft-foreground',
-  context: 'text-foreground/80',
-  add: 'bg-positive/10 text-foreground',
-  del: 'bg-negative/10 text-foreground',
-  note: 'text-muted-foreground italic',
-  commit: 'border-y bg-muted/60 font-sans text-xs font-medium text-muted-foreground',
-};
 
 const STATUS_LABELS: Record<PatchFile['status'], string | null> = {
   modified: null,
@@ -21,15 +12,6 @@ const STATUS_LABELS: Record<PatchFile['status'], string | null> = {
   deleted: 'deleted',
   renamed: 'renamed',
 };
-
-/** A file's lines added and removed: `+3 −1`. */
-export function Counts({ added, removed }: { added: number; removed: number }) {
-  return (
-    <span className="font-mono text-xs whitespace-nowrap">
-      <span className="text-positive">+{added}</span> <span className="text-negative">−{removed}</span>
-    </span>
-  );
-}
 
 /** At most this many lines are shown for one file, and for the whole patch. */
 export const MAX_FILE_LINES = 2_000;

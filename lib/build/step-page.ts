@@ -14,7 +14,7 @@ import type {
   BuildStepPage,
   BuildStepRef,
 } from './types';
-import { languageNameOf } from '@/lib/workspace/learn-question';
+import { languageNameOf } from '@/lib/course-kit/learn-question';
 
 /*
  * A step's page, pure: the words and the states the page draws from the public step, its project and the person's

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { LessonMarkdown } from './lesson-markdown';
+import { VisualBlock } from '@/components/course-kit/blocks/visual-block';
 import { ExampleBlock } from '@/components/learn/blocks/example-block';
 import { QuoteBlock } from '@/components/learn/blocks/quote-block';
-import { VisualBlock } from '@/components/workspace/blocks/visual-block';
 import { bodyPartsOf, type HighlightedExample, type LearnLesson, visualsOf } from '@/lib/learn/lesson-page';
 
 export type { HighlightedExample } from '@/lib/learn/lesson-page';

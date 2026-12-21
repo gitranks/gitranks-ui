@@ -1,7 +1,7 @@
 import { countWords } from './course';
 import type { CourseSection, CourseSectionKind, LearnCourseCard } from './course.types';
 import { SETUP_LANGUAGES } from './setup';
-import { isOneOfTopicLanguages, languageNameOf } from '@/lib/workspace/learn-question';
+import { isOneOfTopicLanguages, languageNameOf } from '@/lib/course-kit/learn-question';
 
 /** Whether a course is about one project: a repository's or an organisation's. */
 export const isProjectCourse = (course: Partial<Pick<LearnCourseCard, 'kind'>>): boolean =>

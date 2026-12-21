@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { AnswerPart } from '@/components/workspace/question/answer-part';
-import { QuestionPart } from '@/components/workspace/question/question-part';
-import type { LearnAnswer } from '@/components/workspace/question/use-learn-answer';
+import { AnswerPart } from '@/components/course-kit/question/answer-part';
+import { QuestionPart } from '@/components/course-kit/question/question-part';
+import type { LearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import {
   answerAfter,
   checkQuestion,
@@ -13,10 +13,10 @@ import {
   pickAllQuestion,
   pickLineQuestion,
   pickOneQuestion,
-} from '@/lib/workspace/__fixtures__/learn-question';
-import type { AnswerPartPlace } from '@/lib/workspace/answer-part';
-import { canSendOf, type LearnAnswerAction } from '@/lib/workspace/learn-answer';
-import { codeOf, type LearnQuestion, verdictOf } from '@/lib/workspace/learn-question';
+} from '@/lib/course-kit/__fixtures__/learn-question';
+import type { AnswerPartPlace } from '@/lib/course-kit/answer-part';
+import { canSendOf, type LearnAnswerAction } from '@/lib/course-kit/learn-answer';
+import { codeOf, type LearnQuestion, verdictOf } from '@/lib/course-kit/learn-question';
 
 const noop = () => {};
 
@@ -98,18 +98,18 @@ export const LEARN_QUESTION_SCREEN: Screen = {
   area: 'learn',
   route: '/learn/lessons/big-o',
   sources: [
-    'components/workspace/question/answer-part.tsx',
-    'components/workspace/question/answer-body.tsx',
-    'components/workspace/question/option-mark.tsx',
-    'components/workspace/question/order-list.tsx',
-    'components/workspace/question/answer-status.tsx',
-    'components/workspace/question/question-part.tsx',
-    'components/workspace/question/kbd.tsx',
-    'components/workspace/kbd.tsx',
-    'components/workspace/question/use-learn-answer.ts',
-    'lib/workspace/answer-part.ts',
-    'lib/workspace/learn-question.ts',
-    'lib/workspace/learn-answer.ts',
+    'components/course-kit/question/answer-part.tsx',
+    'components/course-kit/question/answer-body.tsx',
+    'components/course-kit/question/option-mark.tsx',
+    'components/course-kit/question/order-list.tsx',
+    'components/course-kit/question/answer-status.tsx',
+    'components/course-kit/question/question-part.tsx',
+    'components/course-kit/question/kbd.tsx',
+    'components/shared/kbd.tsx',
+    'components/course-kit/question/use-learn-answer.ts',
+    'lib/course-kit/answer-part.ts',
+    'lib/course-kit/learn-question.ts',
+    'lib/course-kit/learn-answer.ts',
   ],
   states: [
     {

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { Kbd } from '@/components/shared/kbd';
 import { Button } from '@/components/ui/button';
-import { Kbd } from '@/components/workspace/kbd';
 import { cn } from '@/lib/utils';
 
 /*

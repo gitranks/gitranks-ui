@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { fixKeyOf } from '@/lib/learn/fix-page';
-import { learnFixPath } from '@/lib/learn/paths';
+import { learnFixPath } from '@/lib/learn/learn-links';
 import { sitemapEntry } from '@/lib/sitemap/sitemap-url';
 import type { PublicPrTimeline } from '@/lib/workspace/pr-timeline.types';
 import { prTimelinePath } from '@/lib/workspace/pr-timeline-path';

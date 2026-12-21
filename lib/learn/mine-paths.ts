@@ -1,4 +1,4 @@
-import { repoSegments } from './paths';
+import { repoSegments } from './learn-links';
 import type { PrRef } from '@/lib/workspace/pr-feedback';
 
 /** Where the browser reads the signed-in person's side of a lesson, of a course, and of all courses. */

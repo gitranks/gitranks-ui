@@ -1,8 +1,7 @@
-import type { LessonAnswerInput } from './lesson-answer-input';
-import { isLanguageKey, pickedOf } from './lesson-answer-input';
+import { isLanguageKey, type LessonAnswerInput, pickedOf } from './lesson-answer-input';
 import type { LearnLessonLink } from './lesson-page';
-import type { HighlightedCode } from '@/lib/workspace/code-tokens';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * The daily review: the lessons that are due, one question each, no lesson text and the lesson's name hidden

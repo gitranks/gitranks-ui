@@ -3,10 +3,9 @@ import type { Route } from 'next';
 import { countWords } from './course';
 import type { LearnIssueLesson } from './issues.types';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
-import { fromLearn } from './learn-links';
+import { fromLearn, learnFixPath, learnFixWalkthroughPath } from './learn-links';
 import { learnDayOfDate, shortDayWords } from './my-progress';
 import type { LearnDayFix, LearnDayFixes, LearnDayWalkthrough } from './my-progress-fixes.types';
-import { learnFixPath, learnFixWalkthroughPath } from './paths';
 import { nonBlankText, recordOrNull } from '@/lib/parse/unknown';
 import { pullRequestPath } from '@/lib/workspace/paths';
 

@@ -2,9 +2,10 @@
 
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
+import { LessonSettingContext, type LessonSettingState } from '@/components/course-kit/player/lesson-setting';
 import { readInterviewsKeyWithin } from '@/components/interviews/interviews-read';
-import { LessonSettingContext, type LessonSettingState } from '@/components/workspace/player/lesson-setting';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
 import {
   type LessonInPlan,
   type LessonPlace,
@@ -13,7 +14,6 @@ import {
   planQueryOf,
 } from '@/lib/interviews/lesson-in-plan';
 import { interviewLessonMinePath, PLAN_QUERY } from '@/lib/interviews/paths';
-import type { LessonSetting } from '@/lib/workspace/lesson-setting';
 
 /** The plan the address names (`?plan=<company>/<plan>`), read in the browser; null without one, or not of slugs. */
 export function planOfAddress(search: string): PlanAddress | null {

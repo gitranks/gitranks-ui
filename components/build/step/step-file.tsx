@@ -3,7 +3,7 @@
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
-import { CodeLine } from '@/components/workspace/blocks/code-lines';
+import { CodeLine } from '@/components/course-kit/blocks/code-lines';
 import {
   type BuildFileCode,
   type DiffLine,
@@ -15,8 +15,8 @@ import {
   unchangedWordsOf,
 } from '@/lib/build/step-diff';
 import { buildFileUrlOf, FILE_STATUS_WORDS, type StepFile } from '@/lib/build/step-page';
+import type { CodeToken } from '@/lib/course-kit/code-tokens';
 import { cn } from '@/lib/utils';
-import type { CodeToken } from '@/lib/workspace/code-tokens';
 
 /*
  * One changed file of a step, as a pull request shows it: its path, whether it is new or removed, how many lines it

@@ -17,13 +17,15 @@ import {
   KnownList,
   KnownSheet,
 } from './check-parts';
+import { PlayerRunEnd } from '@/components/course-kit/player/player-strip';
+import { usePlayer } from '@/components/course-kit/player/use-player';
+import { type LearnAnswer, useLearnAnswer } from '@/components/course-kit/question/use-learn-answer';
 import { useEnter, useFocusOnShow } from '@/components/learn/player/use-page-keys';
 import { Button } from '@/components/ui/button';
-import { PlayerRunEnd } from '@/components/workspace/player/player-strip';
-import { usePlayer } from '@/components/workspace/player/use-player';
-import { type LearnAnswer, useLearnAnswer } from '@/components/workspace/question/use-learn-answer';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { hasSessionHint } from '@/lib/auth/session-hint';
+import { runWordsOf } from '@/lib/course-kit/player';
+import { useKeyHints } from '@/lib/course-kit/use-key-hints';
 import {
   type CheckQuestionShown,
   type CheckSide,
@@ -46,49 +48,14 @@ import {
   toggledLessonOf,
 } from '@/lib/learn/check';
 import { answerLearnCheckAction, saveLearnKnownAction, stopLearnCheckAction } from '@/lib/learn/check.actions';
-import type { LearnCourse, LearnCourseMine } from '@/lib/learn/course.types';
+import { readCheckSide, readKnownSide } from '@/lib/learn/check-live';
+import type { LearnCourse } from '@/lib/learn/course.types';
+import { learnLessonPath } from '@/lib/learn/learn-links';
 import type { LearnLessonLink } from '@/lib/learn/lesson-page';
-import { learnCheckMinePath, learnCourseMinePath } from '@/lib/learn/mine-paths';
-import { checkPath, coursePath, LEARN_COURSES_PATH, learnKnownPath, learnLessonPath } from '@/lib/learn/paths';
+import { checkPath, coursePath, LEARN_COURSES_PATH, learnKnownPath } from '@/lib/learn/paths';
 import { MainLanguageContext, useExampleLanguage } from '@/lib/learn/use-example-language';
 import { useLearnSetupGuess } from '@/lib/learn/use-setup-guess';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
-import { runWordsOf } from '@/lib/workspace/player';
-import { useKeyHints } from '@/lib/workspace/use-key-hints';
-
-/** The person's run from its route: the run, or none (with `missing` when the course offers no check). */
-export async function readCheckSide(
-  course: string,
-): Promise<{ check: CheckSide | null; missing: boolean; mainLanguage: string | null } | null> {
-  try {
-    const res = await fetch(learnCheckMinePath(course), { cache: 'no-store' });
-    if (!res.ok) return null;
-    const { check, missing, mainLanguage } = (await res.json()) as {
-      check?: CheckSide | null;
-      missing?: unknown;
-      mainLanguage?: unknown;
-    };
-    const main = typeof mainLanguage === 'string' && mainLanguage ? mainLanguage : null;
-    if (missing === true) return { check: null, missing: true, mainLanguage: main };
-    // Only a whole run is drawn.
-    if (!check || typeof check.id !== 'string' || !Array.isArray(check.questions)) return null;
-    return { check, missing: false, mainLanguage: main };
-  } catch {
-    return null;
-  }
-}
-
-/** The person's side of the course, for "What you know": null when there is none, and on any failure. */
-export async function readKnownSide(course: string): Promise<LearnCourseMine | null> {
-  try {
-    const res = await fetch(learnCourseMinePath(course), { cache: 'no-store' });
-    if (!res.ok) return null;
-    const { course: mine } = (await res.json()) as { course?: LearnCourseMine | null };
-    return mine && mine.slug === course && Array.isArray(mine.lessons) ? mine : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Where the page stands: not known yet, a visitor, a read that failed, no check offered, the run, or the sheet. */
 type Personal =

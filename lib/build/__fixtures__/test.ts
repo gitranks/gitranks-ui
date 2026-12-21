@@ -1,6 +1,6 @@
 import type { BuildStepRef, BuildTest, BuildTestItem, BuildTestResult, BuildTestRun } from '../types';
 import { mcpServerStep } from './project';
-import type { LearnQuestion } from '@/lib/workspace/learn-question';
+import type { LearnQuestion } from '@/lib/course-kit/learn-question';
 
 /*
  * The end test of the first project as the approved designs show it: ten questions from its steps, a run in progress,

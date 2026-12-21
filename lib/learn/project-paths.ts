@@ -1,7 +1,8 @@
 import type { Route } from 'next';
 
 import { LEARN_PROJECT_COURSE_PAGE_BUILT } from './built-pages';
-import { coursePath, LEARN_ISSUES_PATH, markdownPathOf, repoSegments } from './paths';
+import { LEARN_ISSUES_PATH, repoSegments } from './learn-links';
+import { coursePath, markdownPathOf } from './paths';
 
 /**
  * The project a project course is about, as the API names it: a repository's `owner/name`, or an organisation's

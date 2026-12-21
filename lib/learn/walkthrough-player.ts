@@ -1,4 +1,4 @@
-import type { LearnQuestion, LearnVerdict } from '@/lib/workspace/learn-question';
+import type { LearnQuestion, LearnVerdict } from '@/lib/course-kit/learn-question';
 
 /**
  * A walkthrough question as the player's answer part takes it: one answer is "Pick one", several "Pick all that

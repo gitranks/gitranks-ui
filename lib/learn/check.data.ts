@@ -4,9 +4,9 @@ import type { CheckSide, LearnCheck } from './check';
 import { LearnCheckDocument } from './check.documents';
 import { learnErrorOf } from './learn-action';
 import { isContentSlug } from './route-parsers';
+import { plainCodeOf } from '@/lib/course-kit/code-tokens';
+import { highlightCodes } from '@/lib/course-kit/highlight';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { plainCodeOf } from '@/lib/workspace/code-tokens';
-import { highlightCodes } from '@/lib/workspace/highlight';
 
 /*
  * The signed-in person's run of a course's check, read for them alone and never kept: its questions with their code

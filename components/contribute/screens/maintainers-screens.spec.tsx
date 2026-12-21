@@ -19,12 +19,13 @@ vi.mock('@/lib/workspace/contribute.data', () => ({
   loadAttempt: vi.fn(),
 }));
 
-const { MaintainerReposLoading, MaintainerReposPanel, MaintainersFoot, MaintainersScreen, PrStrip } = await import(
-  './maintainers-view'
-);
+const { MaintainersScreen } = await import('./maintainers-view');
+const { MaintainersFoot, PrStrip } = await import('./maintainers/foot');
+const { MaintainerReposLoading, MaintainerReposPanel } = await import('./maintainers/your-repos');
 const { OptOutResults } = await import('./maintainer-repos-form');
 const { PrFeedbackScreen } = await import('./pr-feedback-view');
-const { HelpedSent, ReportSent } = await import('./pr-feedback-forms');
+const { HelpedSent } = await import('./pr-feedback/helped-sent');
+const { ReportSent } = await import('./pr-feedback/report-sent');
 
 import {
   allLiveFacts,

@@ -2,7 +2,8 @@
 
 import { revalidateTag } from 'next/cache';
 
-import { SKILLS_LOGINS_TAG, skillsTag } from '@/lib/skills/paths';
+import { skillsTag } from '@/lib/cache/tags';
+import { SKILLS_LOGINS_TAG } from '@/lib/skills/paths';
 import { setSkillsHidden } from '@/lib/skills/skills.data';
 import type { SkillsHiddenResult, SkillsMine } from '@/lib/skills/skills.types';
 import { viewerLogin } from '@/lib/workspace/contribute.data';

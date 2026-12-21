@@ -9,6 +9,7 @@ import { buildOrgSEO } from './seo';
 import { readBadgeFacts } from '@/badge/v3/card-facts';
 import { loadBadgeOrgCard } from '@/badge/v3/load';
 import { fetchOrg } from '@/graphql/helpers/fetch-org';
+import { orgTag } from '@/lib/cache/tags';
 import { loadLearnEntityCard } from '@/lib/learn/entity-card.data';
 
 export async function generateMetadata({ params }: PageProps<'/org/[login]'>): Promise<Metadata> {
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<'/org/[login]'>): P
 
 export default async function OrgPage({ params }: PageProps<'/org/[login]'>) {
   const { login } = await params;
-  cacheTag(`org:${login}`);
+  cacheTag(orgTag(login));
 
   // The cards' reads start with the page's own, not after it.
   const [org, badges, learn] = await Promise.all([

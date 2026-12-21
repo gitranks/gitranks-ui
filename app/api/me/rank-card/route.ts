@@ -18,7 +18,7 @@ const NO_STORE = { 'Cache-Control': 'private, no-store' };
 /** One user's three global ranks with their tiers. Cached per login for 5 minutes. */
 const readRankCard = async (login: string): Promise<RankCardData | null> => {
   'use cache';
-  cacheLife({ stale: 300, revalidate: 300, expire: 3_600 });
+  cacheLife('fiveMinutes');
 
   const [{ globalRankByLogin: rank }, tiers] = await Promise.all([
     graphqlDirect(GlobalRankByLoginDocument, { login }),

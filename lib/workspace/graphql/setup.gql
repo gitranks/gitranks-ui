@@ -59,12 +59,17 @@ mutation MarkContributeOnboarded {
   markContributeOnboarded
 }
 
+# Which sides the user uses; neither: connected and nothing else yet (both are assumed then).
+fragment ContributeSidesFields on ContributeSides {
+  contribute
+  learn
+}
+
 # Which sides the user uses (Contribute, Learn); null from an older API.
 query ContributeSides {
   contribute {
     sides {
-      contribute
-      learn
+      ...ContributeSidesFields
     }
   }
 }

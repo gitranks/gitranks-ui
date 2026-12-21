@@ -40,37 +40,45 @@ fragment ContributePreferencesFields on ContributePreferences {
   maxSize
 }
 
+fragment ContributeSpendFields on ContributeSpend {
+  todayUsd
+  weekUsd
+  cycleUsd
+  cycleStart
+  cycleEnd
+  allowanceUsd
+  nextAttemptAt
+}
+
+fragment ContributorFields on Contributor {
+  status
+  login
+  plan
+  step
+  credentials {
+    ...ContributeCredentialFields
+  }
+  settings {
+    ...ContributeSettingsFields
+  }
+  preferences {
+    ...ContributePreferencesFields
+  }
+  spend {
+    ...ContributeSpendFields
+  }
+  autopilot {
+    unlocked
+    mergedCount
+    closedUnmergedStreak
+  }
+}
+
 query ContributeOverview {
   contribute {
     previewAllowed
     contributor {
-      status
-      login
-      plan
-      step
-      credentials {
-        ...ContributeCredentialFields
-      }
-      settings {
-        ...ContributeSettingsFields
-      }
-      preferences {
-        ...ContributePreferencesFields
-      }
-      spend {
-        todayUsd
-        weekUsd
-        cycleUsd
-        cycleStart
-        cycleEnd
-        allowanceUsd
-        nextAttemptAt
-      }
-      autopilot {
-        unlocked
-        mergedCount
-        closedUnmergedStreak
-      }
+      ...ContributorFields
     }
   }
 }
@@ -79,9 +87,14 @@ query ContributeOverview {
 query ContributeAutopilot {
   contribute {
     contributor {
+      # The user's autopilot record. `mergedToUnlock`, `lockedAt` and `available` come from fields the API may not
+      # answer yet: `undefined` is "not available yet".
       autopilot {
+        # Merged pull requests still needed to unlock it; 0 when unlocked.
         mergedToUnlock
+        # When two pull requests closed without merging in a row last locked it.
         lockedAt
+        # Autopilot is open. False: it is coming, and turning the setting on is refused.
         available
       }
     }
@@ -93,10 +106,33 @@ query ContributeAutopilotNotice {
   contribute {
     contributor {
       autopilot {
+        # Where the email before each autopilot submission goes, masked (`m•••@gmail.com`); null when no address is
+        # known, and then turning the setting on is refused.
         noticeTo
       }
     }
   }
+}
+
+# The limits that hold for the account now: the settings' maxima and the day's counts.
+fragment ContributeLimitsFields on ContributeLimits {
+  # The account's access level: the settings as chosen (`STANDARD`), smaller limits for now (`REDUCED`), or
+  # nothing new starts (`SUSPENDED`).
+  level
+  # Why the level is not `STANDARD`: `FAIR_USE` when a fair-use rule blocked the account.
+  reason
+  # The most attempts at a time that hold now: the settings field's maximum.
+  attemptsAtATime
+  # The most open pull requests at a time the level allows: the settings field's maximum, not the limit that holds.
+  openPrsAtATime
+  # The open pull requests at a time that hold now: the setting under the level's maximum, or the limit set for the
+  # account. Null when the API does not work it out: `effectiveSettingOf` then holds the setting. The limits read
+  # selects it, so an API without the field answers no limits at all.
+  openPrsEffective
+  # The open pull request limit set for the account, which holds over the setting; null with none.
+  openPrsOverride
+  # New claims a day, every runner together.
+  claimsPerDay
 }
 
 # The account's access level and the limits it sets now: read on its own, so an API without it leaves the rest.
@@ -104,17 +140,17 @@ query ContributeLimits {
   contribute {
     contributor {
       limits {
-        # The account's access level: the settings as chosen (`STANDARD`), smaller limits for now (`REDUCED`), or
-        # nothing new starts (`SUSPENDED`).
-        level
-        reason
-        attemptsAtATime
-        openPrsAtATime
-        openPrsEffective
-        openPrsOverride
-        claimsPerDay
+        ...ContributeLimitsFields
       }
     }
+  }
+}
+
+fragment ContributeConnectKeyResultFields on ContributeConnectKeyResult {
+  result
+  retryAfterSec
+  credential {
+    ...ContributeCredentialFields
   }
 }
 
@@ -126,11 +162,7 @@ mutation ConnectClaudeKey($key: String!, $plan: ContributeClaudePlan!, $renewalD
     confirmedLimit: $confirmedLimit
     cycleCapUsd: $cycleCapUsd
   ) {
-    result
-    retryAfterSec
-    credential {
-      ...ContributeCredentialFields
-    }
+    ...ContributeConnectKeyResultFields
   }
 }
 
@@ -145,11 +177,7 @@ mutation ConnectClaudeKeyWithLimits($key: String!, $plan: ContributeClaudePlan!,
     cycleCapUsd: $cycleCapUsd
     limits: $limits
   ) {
-    result
-    retryAfterSec
-    credential {
-      ...ContributeCredentialFields
-    }
+    ...ContributeConnectKeyResultFields
   }
 }
 
@@ -175,13 +203,18 @@ mutation SetResolveHumans($on: Boolean!) {
   }
 }
 
+# What the scheduler counts before it starts an attempt: pull requests open or on their way, and issues queued.
+fragment ContributeScheduleCountsFields on ContributeScheduleCounts {
+  prBound
+  queued
+}
+
 # The person's open and queued attempts, as counted before a new one starts.
 query ContributeScheduleCounts {
   contribute {
     contributor {
       scheduleCounts {
-        prBound
-        queued
+        ...ContributeScheduleCountsFields
       }
     }
   }

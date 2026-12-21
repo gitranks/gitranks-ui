@@ -1,8 +1,12 @@
+fragment ContributeGrantFields on ContributeGrant {
+  connected
+  login
+}
+
 query ContributeGrant {
   contribute {
     grant {
-      connected
-      login
+      ...ContributeGrantFields
     }
   }
 }
@@ -42,11 +46,15 @@ mutation RevokeGithubGrant {
   revokeGithubGrant
 }
 
+# The Email rows of Settings, Contribute's and Learn's alike.
 fragment ContributeEmailSettingsFields on ContributeEmailSettings {
+  # The address the emails go to, masked ("o•••@example.com"); null when none is known, so none is sent.
   to
   # When something needs the user: one email 30 minutes after it started waiting, one summary a day, or none.
   needsYou
+  # One email each time a pull request of theirs is merged or closed.
   ended
+  # The time zone (IANA) a browser of theirs last sent; null while none has.
   timeZone
 }
 

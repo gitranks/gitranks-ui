@@ -53,8 +53,10 @@ export function groupOf<T extends { attemptId: string }>(read: GroupRead<T> | un
   return { attempt: attempt as Partial<Omit<T, 'attemptId'>>, unread };
 }
 
-/** The review with the groups' fields. */
+/** The review with the groups' fields. A group asks none of the review's own: it would take the review's place. */
 export const withGroupsOf = (
   review: ContributeAttemptDetail,
-  ...groups: (Group<AttemptReplies>['attempt'] | Group<AttemptRuns>['attempt'] | Group<AttemptTerms>['attempt'])[]
-): ContributeAttemptDetail => Object.assign({}, review, ...groups);
+  replies: Group<AttemptReplies>['attempt'],
+  runs: Group<AttemptRuns>['attempt'],
+  terms: Group<AttemptTerms>['attempt'],
+): ContributeAttemptDetail => ({ ...review, ...replies, ...runs, ...terms });

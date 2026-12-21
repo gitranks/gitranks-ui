@@ -2,7 +2,7 @@ import { CheckIcon, ChevronRight, Monitor, Terminal } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { foldChevron, foldSummary, plainButton } from './connect-styles';
+import { plainButton } from './connect-styles';
 import { SetupNote, SetupSteps } from './setup-steps';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,6 +14,10 @@ import { type McpSignInSetup, SET_IT_UP_BY_HAND, USE_A_TOKEN_INSTEAD } from '@/l
 import { MCP_TOKENS_MAX } from '@/lib/workspace/mcp/token';
 import { type McpInstallLink, mcpInstallLinkOf } from '@/lib/workspace/mcp-install-links';
 import { settingsPathOf } from '@/lib/workspace/paths';
+
+const foldSummary =
+  'flex cursor-pointer list-none items-center gap-1 text-muted-foreground hover:text-foreground group-open:text-foreground max-sm:min-h-11 [&::-webkit-details-marker]:hidden';
+const foldChevron = 'size-4 flex-none transition-transform group-open:rotate-90';
 
 /** Step 2 signing in, done: GitRanks is in the agent, and once it has called, it is signed in. */
 export function SignInAdded({

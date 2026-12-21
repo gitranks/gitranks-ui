@@ -1,7 +1,4 @@
 {
-  "app/api/cache/expire/route.ts": [
-    "INTERNAL_JWT_SECRET"
-  ],
   "auth.config.ts": [
     "AUTH_GITHUB_BASIC_ID",
     "AUTH_GITHUB_BASIC_SECRET",

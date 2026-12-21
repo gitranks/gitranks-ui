@@ -1,0 +1,183 @@
+fragment ContributeCredentialFields on ContributeCredential {
+  provider
+  last4
+  orgId
+  workspaceId
+  state
+  blockedUntil
+  ready
+  checkedAt
+  lastError
+}
+
+fragment ContributeSettingsFields on ContributeSettings {
+  cycleCapUsd
+  weekCapUsd
+  dayCapUsd
+  attemptCapUsd
+  attemptsAtATime
+  pace
+  sweepDays
+  renewalDay
+  mainModel
+  helperModel
+  testModel
+  effort
+  maxChangedLines
+  maxFiles
+  openPrsAtATime
+  dco
+  hostedLevel
+}
+
+fragment ContributePreferencesFields on ContributePreferences {
+  languages
+  topicIds
+  kinds
+  maxSize
+}
+
+query ContributeOverview {
+  contribute {
+    previewAllowed
+    contributor {
+      status
+      login
+      plan
+      step
+      credentials {
+        ...ContributeCredentialFields
+      }
+      settings {
+        ...ContributeSettingsFields
+      }
+      preferences {
+        ...ContributePreferencesFields
+      }
+      spend {
+        todayUsd
+        weekUsd
+        cycleUsd
+        cycleStart
+        cycleEnd
+        allowanceUsd
+        nextAttemptAt
+      }
+      autopilot {
+        unlocked
+        mergedCount
+        closedUnmergedStreak
+      }
+    }
+  }
+}
+
+# The autopilot record's newer fields, merged into the overview's.
+query ContributeAutopilot {
+  contribute {
+    contributor {
+      autopilot {
+        mergedToUnlock
+        lockedAt
+        available
+      }
+    }
+  }
+}
+
+# Where autopilot's emails go: read on its own, so an API without it leaves the rest.
+query ContributeAutopilotNotice {
+  contribute {
+    contributor {
+      autopilot {
+        noticeTo
+      }
+    }
+  }
+}
+
+# The account's access level and the limits it sets now: read on its own, so an API without it leaves the rest.
+query ContributeLimits {
+  contribute {
+    contributor {
+      limits {
+        level
+        reason
+        attemptsAtATime
+        openPrsAtATime
+        openPrsEffective
+        openPrsOverride
+        claimsPerDay
+      }
+    }
+  }
+}
+
+mutation ConnectClaudeKey($key: String!, $plan: ContributeClaudePlan!, $renewalDay: Int!, $confirmedLimit: Boolean!, $cycleCapUsd: Float) {
+  connectClaudeKey(
+    key: $key
+    plan: $plan
+    renewalDay: $renewalDay
+    confirmedLimit: $confirmedLimit
+    cycleCapUsd: $cycleCapUsd
+  ) {
+    result
+    retryAfterSec
+    credential {
+      ...ContributeCredentialFields
+    }
+  }
+}
+
+# The connect with the limits the user set themselves: an operation of its own, so an API that does not take them yet
+# leaves the connect from a plan working.
+mutation ConnectClaudeKeyWithLimits($key: String!, $plan: ContributeClaudePlan!, $renewalDay: Int!, $confirmedLimit: Boolean!, $cycleCapUsd: Float, $limits: ContributeConnectLimitsInput!) {
+  connectClaudeKey(
+    key: $key
+    plan: $plan
+    renewalDay: $renewalDay
+    confirmedLimit: $confirmedLimit
+    cycleCapUsd: $cycleCapUsd
+    limits: $limits
+  ) {
+    result
+    retryAfterSec
+    credential {
+      ...ContributeCredentialFields
+    }
+  }
+}
+
+mutation RemoveLlmKey {
+  removeLlmKey(provider: ANTHROPIC)
+}
+
+mutation SetContributeSettings($settings: ContributeSettingsInput!) {
+  setContributeSettings(settings: $settings) {
+    ...ContributeSettingsFields
+  }
+}
+
+mutation SetPreferences($preferences: ContributePreferencesInput!) {
+  setPreferences(preferences: $preferences) {
+    ...ContributePreferencesFields
+  }
+}
+
+mutation SetResolveHumans($on: Boolean!) {
+  setContributeSettings(settings: {resolveHumanThreads: $on}) {
+    resolveHumanThreads
+  }
+}
+
+# What the scheduler counts before it starts an attempt.
+query ContributeScheduleCounts {
+  contribute {
+    contributor {
+      scheduleCounts {
+        prBound
+        queued
+      }
+    }
+  }
+}

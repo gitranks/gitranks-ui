@@ -8,9 +8,6 @@ import { pullRequestByAttemptPath, WORKSPACE_ANCHORS, WORKSPACE_PATHS } from './
  * each place, the limit, and one more place to allow while the setting takes it.
  */
 
-/** The fields a `places` answer is asked with. */
-export const PLACES_FIELDS = 'holders { id repo number agent agentName } limit most';
-
 /** A piece of a sentence: words, or an issue that links its run. */
 export type PlacesPart = string | { label: string; href: Route };
 

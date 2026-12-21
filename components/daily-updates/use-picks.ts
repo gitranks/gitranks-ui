@@ -4,8 +4,8 @@ import { sendGAEvent } from '@next/third-parties/google';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { PICKS_MAX, type PickCopy, type PickMessageKind } from './pick-messages';
 import type { DailyUpdatesViewerState } from './use-daily-updates-viewer';
-import { PICKS_MAX, type PickCopy, type PickMessageKind } from '@/app/repo/[owner]/[name]/utils/pick-messages';
 import { REFRESH_TOASTS } from '@/components/refresh-dialogs/refresh-messages';
 import type {
   DailyUpdatesPickResult,

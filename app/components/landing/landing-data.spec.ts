@@ -24,7 +24,9 @@ vi.mock('@/graphql/helpers/fetch-package-rankings', () => ({ fetchPackageRanking
 const {
   LEADERBOARD_ROWS,
   fetchContributeForVisitors,
+  fetchFeaturedOrg,
   fetchHomeLearnCourses,
+  fetchLandingInsights,
   fetchLandingPackages,
   fetchLeaderboards,
   fetchTopRepos,
@@ -77,6 +79,15 @@ describe('fetchLeaderboards', () => {
       expect(graphqlDirect).toHaveBeenCalledWith(GlobalRankingsDocument, { order, offset: 0, limit: LEADERBOARD_ROWS });
     }
     for (const board of [s, c, f]) expect(board).toEqual(rows.slice(0, LEADERBOARD_ROWS));
+  });
+});
+
+describe('the reads of the posts and of the featured organization', () => {
+  it('carry the tags of the pages they repeat, so an expiry reaches the home page too', async () => {
+    cacheTag.mockReset();
+    await fetchLandingInsights();
+    await fetchFeaturedOrg();
+    expect(cacheTag.mock.calls).toEqual([['insights'], ['org:vercel']]);
   });
 });
 

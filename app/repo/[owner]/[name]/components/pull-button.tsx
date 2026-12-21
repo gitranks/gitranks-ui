@@ -8,22 +8,13 @@ import { ClipLoader } from 'react-spinners';
 import { toast } from 'sonner';
 
 import {
-  fillName,
-  ON_DAILY_DIALOG,
-  PICK_LABELS,
-  PICK_MESSAGES,
-  PICKS_MAX,
-  type PicksDialogCopy,
-  pickCopyOf,
-  pickedOutcomeOf,
-} from '../utils/pick-messages';
-import {
   allowanceAfter,
   DAILY_UPDATES_NOTES,
   PULL_MESSAGES,
   PULL_TOASTS,
   type PullDialogKind,
   type PullOutcome,
+  pickedOutcomeOf,
   pullCheckOf,
   pullErrorOutcomeOf,
   pullLabelOf,
@@ -31,15 +22,24 @@ import {
   pullOutcomeOf,
   refreshNoteOf,
 } from '../utils/pull-messages';
-import { reloadWithPullNote, showKeptPullNote } from '../utils/pull-note';
-import { PicksDialog } from './picks-dialog';
 import { ButtonHint } from '@/components/button-hint/button-hint';
 import { useDailyUpdatesText } from '@/components/daily-updates/daily-updates-line';
+import {
+  fillName,
+  ON_DAILY_DIALOG,
+  PICK_LABELS,
+  PICK_MESSAGES,
+  PICKS_MAX,
+  type PicksDialogCopy,
+  pickCopyOf,
+} from '@/components/daily-updates/pick-messages';
+import { PicksDialog } from '@/components/daily-updates/picks-dialog';
 import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-updates-viewer';
 import { usePicks } from '@/components/daily-updates/use-picks';
 import { dealPageOf, keepDealSignIn, takeDealSignIn } from '@/components/refresh-dialogs/deal-sign-in';
 import { RefreshDialog, type RefreshDialogAction } from '@/components/refresh-dialogs/refresh-dialog';
 import { fillTime, REFRESH_LABELS, STAR_REPO_URL } from '@/components/refresh-dialogs/refresh-messages';
+import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
 import { Button } from '@/components/ui/button';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import type { PickRef } from '@/types/daily-updates.types';

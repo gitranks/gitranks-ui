@@ -4,7 +4,7 @@ import { LANDING_PACKAGE_ROWS, type LandingPackages, type LandingRegistry } from
 import { PACKAGE_RANKINGS, packageRankingOrdersOf } from '@/app/packages/package-rankings';
 import { fetchInsightsServer } from '@/graphql/helpers/fetch-insights-server';
 import { fetchPackageRankingFacts, fetchPackageRankings } from '@/graphql/helpers/fetch-package-rankings';
-import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
+import { insightsTag, LEARN_COURSES_TAG, orgTag } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { listedCoursesOf } from '@/lib/learn/course';
 import { LearnCoursesDocument } from '@/lib/learn/course.documents';
@@ -35,6 +35,7 @@ export const TOP_ORGS_ROWS = 5;
 /** The newest posts, for the ticker and the insights block. New posts are rare, so 15 minutes is plenty. */
 export const fetchLandingInsights = async () => {
   'use cache';
+  cacheTag(insightsTag);
   cacheLife('quarterHour');
 
   try {
@@ -113,6 +114,7 @@ export const fetchTopOrgs = async () => {
 /** The featured organization's code facts. They are recomputed about once a week. */
 export const fetchFeaturedOrg = async () => {
   'use cache';
+  cacheTag(orgTag(FEATURED_ORG));
   cacheLife('days');
 
   try {

@@ -3,9 +3,9 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
 
-import { revealSideways } from '@/components/tabs/reveal-sideways';
-import { Tab } from '@/components/tabs/tabs';
-import { TabsBar } from '@/components/tabs/tabs-bar';
+import { revealSideways } from '@/components/nav-tabs/reveal-sideways';
+import { Tab } from '@/components/nav-tabs/tabs';
+import { TabsBar } from '@/components/nav-tabs/tabs-bar';
 import { ActivityBar, ActivityDot, useWorkspaceLive } from '@/components/workspace/activity';
 import { ChangesProvider } from '@/components/workspace/changes-provider';
 import { HeaderLine } from '@/components/workspace/header-line';

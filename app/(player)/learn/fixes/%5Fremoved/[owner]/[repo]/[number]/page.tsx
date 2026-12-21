@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { FixRemovedView } from '@/components/learn/walkthrough/walkthrough-parts';
+import { fixRefOf } from '@/lib/learn/fix-ref';
 import { learnFixRemovedMetadata } from '@/lib/learn/seo/walkthrough';
-import { fixRefOf } from '@/lib/learn/walkthrough';
 
 /**
  * `/learn/fixes/_removed/<owner>/<repo>/<number>`, where the proxy shows a fix whose pages were removed, with a 410

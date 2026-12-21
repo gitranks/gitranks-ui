@@ -3,7 +3,7 @@ import { act, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PICK_DIALOGS } from '../utils/pick-messages';
+import { PICK_DIALOGS } from './pick-messages';
 import { PicksDialog } from './picks-dialog';
 import type { PickRef } from '@/types/daily-updates.types';
 

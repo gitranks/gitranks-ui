@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildSchema, type DocumentNode, Kind, parse, validate } from 'graphql';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { buildsDocuments } from './check-graphql.mjs';
+import { buildsDocuments, operationsWritten } from './check-graphql.mjs';
 
 /**
  * Every document still built by hand in code, checked against the committed schema: the `.gql` files are checked by
@@ -39,10 +39,6 @@ const operationsOf = (document: DocumentNode) =>
     node.kind === Kind.OPERATION_DEFINITION ? [node.name?.value ?? '(unnamed)'] : [],
   );
 
-/** The names of the operations a source text writes, those a module would build only when called included. */
-const writtenIn = (text: string) =>
-  [...text.matchAll(/['"`]\s*(?:query|mutation|subscription)\s+([A-Za-z_]\w*)/g)].map((match) => match[1]);
-
 /** Documents the API would refuse today, as `<operation>: <message>`. The list only shrinks. */
 const KNOWN_DRIFT: string[] = [];
 
@@ -57,7 +53,7 @@ describe('the documents still built by hand', () => {
   it('are all read: every operation a listed file writes was built', () => {
     const built = new Set(documents.flatMap(operationsOf));
     for (const path of listed) {
-      const written = writtenIn(textOf(path));
+      const written = operationsWritten(textOf(path));
       expect(
         written.filter((name) => !built.has(name)),
         path,

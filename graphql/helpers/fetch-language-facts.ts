@@ -6,7 +6,7 @@ import {
   type CountryLanguageFactsQueryVariables,
   LanguageFactsDocument,
   type LanguageFactsQueryVariables,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 /**
  * The monthly language summary as the ranking facts use it: language, developer count and date. It leaves

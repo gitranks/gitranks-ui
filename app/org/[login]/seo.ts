@@ -6,7 +6,7 @@ import { clipText } from '@/lib/seo/clip-text';
 import { type EntityImages, entityJsonLdImage, primaryImageOfPage } from '@/lib/seo/json-ld';
 import { entityPreviewImages, pageMetadata } from '@/lib/seo/page-metadata';
 import { absoluteUrl } from '@/lib/seo/site';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 import { avatarPath, orgAvatarAlt } from '@/utils/avatar-path';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';
 import { formatNumberShort } from '@/utils/format-number-short';

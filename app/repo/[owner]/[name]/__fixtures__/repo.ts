@@ -1,7 +1,7 @@
 import type { RepoFacts } from '@/badge/v3/facts';
 import { repoBig, repoSmall } from '@/badge/v3/fixtures';
 import { facts as pulseFacts } from '@/components/pulse/pulse.fixtures';
-import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/graphql';
+import type { PageRepoQuery, RepoLanguagesQuery, RepoRankTiersQuery } from '@/types/generated/operations';
 
 type Repo = NonNullable<PageRepoQuery['repo']>;
 

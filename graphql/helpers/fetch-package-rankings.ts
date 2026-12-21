@@ -1,14 +1,13 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import type { PackageRankingType, PackageRegistry } from '@/types/generated/graphql';
 import {
   PackageRankingFactsDocument,
   type PackageRankingFactsQuery,
   PackageRankingsDocument,
   type PackageRankingsQuery,
-  type PackageRankingType,
-  type PackageRegistry,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 
 export type PackageRankRows = NonNullable<PackageRankingsQuery['packageRankings']>;
 export type PackageRankingFactsData = NonNullable<PackageRankingFactsQuery['packageRankingFacts']>;

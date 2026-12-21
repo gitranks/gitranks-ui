@@ -1,7 +1,7 @@
 import { cacheLife } from 'next/cache';
 
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { OrgSitemapPartsDocument, OrgsForSitemapDocument } from '@/types/generated/graphql';
+import { OrgSitemapPartsDocument, OrgsForSitemapDocument } from '@/types/generated/operations';
 
 /** How many organization-page sitemaps the index lists; 0 for minutes when the count cannot be read, so the index still answers. */
 export const fetchOrgSitemapParts = async () => {

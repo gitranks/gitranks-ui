@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
 import { isGithubLogin, isRepoSlug } from '@/lib/routing/ranking-routes';
-import { OrgIdByLoginDocument } from '@/types/generated/graphql';
+import { OrgIdByLoginDocument } from '@/types/generated/operations';
 import { getRepoPath } from '@/utils/repo-paths';
 
 const INVALID_QUERY = 'Enter a GitHub user, organization, or owner/repo';

@@ -15,7 +15,7 @@ import {
   PageContainer,
 } from '@/components/shared/profile-page-backbone';
 import { Button } from '@/components/ui/button';
-import type { PageOrgQuery } from '@/types/generated/graphql';
+import type { PageOrgQuery } from '@/types/generated/operations';
 import { avatarPath, orgAvatarAlt } from '@/utils/avatar-path';
 import { distanceToNow } from '@/utils/distance-to-now';
 import { ensureLinkProtocol } from '@/utils/ensure-link-protocol';

@@ -6,7 +6,7 @@ import type {
   OrgRankingsQuery,
   PackageRankingsQuery,
   RepoRankingsQuery,
-} from '@/types/generated/graphql';
+} from '@/types/generated/operations';
 import { getRankingConfigByType } from '@/utils/get-ranking-config-by-type';
 import { packagePath } from '@/utils/package-paths';
 import { getRepoPath } from '@/utils/repo-paths';

@@ -15,7 +15,7 @@ import type { Unavailable } from '@/graphql/helpers/fetch-repo-packages';
 import { builderHref } from '@/lib/badge/builder-state';
 import { OVERVIEW_SEGMENT, repoTabPath } from '@/lib/repo/repo-tabs';
 import { HeroVisit } from '@/lib/unsung-hero/hero-visit';
-import type { PageRepoQuery, RepoPackagesFieldsFragment } from '@/types/generated/graphql';
+import type { PageRepoQuery, RepoPackagesFieldsFragment } from '@/types/generated/operations';
 import { getRepoLanguageRankingPath } from '@/utils/repo-paths';
 
 type RepoFrameProps = {

@@ -4,7 +4,7 @@ import { Link } from '@/components/link/link';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
 import { getPercentageIcon } from '@/utils/get-percentage-icon';
 import { hasLinesChanged } from '@/utils/has-lines-changed';

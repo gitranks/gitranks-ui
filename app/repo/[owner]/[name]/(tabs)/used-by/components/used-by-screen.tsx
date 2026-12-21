@@ -24,7 +24,7 @@ import {
   noDependentsNote,
   noDependentsTitle,
 } from '@/lib/packages/used-by-summary';
-import type { RepoPackagesFieldsFragment, RepoUsedByFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment, RepoUsedByFieldsFragment } from '@/types/generated/operations';
 import { packagePath } from '@/utils/package-paths';
 
 type UsedByScreenProps = {

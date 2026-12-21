@@ -12,7 +12,7 @@ import { BADGE_META_TO_LOAD_TIERS, BADGE_TYPES_TO_LOAD_TIERS } from './templates
 import { getLatestSnapshot } from './utils/get-latest-snapshot';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { BadgeContext } from '@/types/badge.types';
-import { BadgeProfileWithRanksDocument, BadgeTiersDocument } from '@/types/generated/graphql';
+import { BadgeProfileWithRanksDocument, BadgeTiersDocument } from '@/types/generated/operations';
 import { UserRankProp } from '@/types/ranking.types';
 import { getRankingTierData } from '@/utils/calculate-tiers/calculate-tiers';
 import type { ProfileTierType } from '@/utils/calculate-tiers/calculate-tiers.types';

@@ -12,11 +12,8 @@ import {
   snapshotMonth,
   totalOf,
 } from '@/lib/rankings/summary-ranking';
-import {
-  type CountryLanguageSummaryQuery,
-  LanguageSummaryOrder,
-  type LanguageSummaryQuery,
-} from '@/types/generated/graphql';
+import { LanguageSummaryOrder } from '@/types/generated/graphql';
+import type { CountryLanguageSummaryQuery, LanguageSummaryQuery } from '@/types/generated/operations';
 import { countryInSentence } from '@/utils/country-in-sentence';
 import { formatBytes } from '@/utils/format-bytes';
 import { formatSummaryDate } from '@/utils/format-summary-date';

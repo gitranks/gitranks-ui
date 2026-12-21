@@ -14,7 +14,8 @@ import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
 import type { DailyRefreshResult, DailyRefreshStatus } from '@/types/daily-refresh.types';
 import type { DailyUpdatesStartResult } from '@/types/daily-updates.types';
-import { ProfileFetchingStatusDocument, type UserFetchingStatus } from '@/types/generated/graphql';
+import type { UserFetchingStatus } from '@/types/generated/graphql';
+import { ProfileFetchingStatusDocument } from '@/types/generated/operations';
 import { refreshModeOf } from '@/utils/refresh-mode';
 
 /**

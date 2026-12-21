@@ -6,7 +6,7 @@ import { RankedShare } from './ranked-share';
 import { AdaptiveTooltip } from '@/components/adaptive-tooltip/adaptive-tooltip';
 import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
 import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
+import type { PageProfileOverviewQuery } from '@/types/generated/operations';
 import { formatNumberShort } from '@/utils/format-number-short';
 
 type OsContributionsCardProps = {

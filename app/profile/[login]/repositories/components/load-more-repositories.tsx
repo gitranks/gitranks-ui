@@ -5,7 +5,8 @@ import { type FC, useState } from 'react';
 import { RepositoryCard } from './repository-card';
 import { Button } from '@/components/ui/button';
 import { graphqlClient } from '@/lib/graphql/graphql-client';
-import { ProfileRepositoriesDocument, type Repository } from '@/types/generated/graphql';
+import type { Repository } from '@/types/generated/graphql';
+import { ProfileRepositoriesDocument } from '@/types/generated/operations';
 
 const LOADED_BY_DEFAULT = 10;
 const CHUNK_SIZE = 20;

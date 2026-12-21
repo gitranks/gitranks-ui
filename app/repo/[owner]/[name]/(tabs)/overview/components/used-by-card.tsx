@@ -5,7 +5,7 @@ import { MoreLink, ProfileCard, ProfileCardHeader } from '@/components/shared/pr
 import { OVERVIEW_DEPENDENTS } from '@/lib/packages/dependents.consts';
 import { usedByCardLine } from '@/lib/packages/used-by-summary';
 import { repoTabPath } from '@/lib/repo/repo-tabs';
-import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/graphql';
+import type { RepoPackagesFieldsFragment, RepoUsedByItemFieldsFragment } from '@/types/generated/operations';
 
 type UsedByCardProps = {
   nameWithOwner: string;

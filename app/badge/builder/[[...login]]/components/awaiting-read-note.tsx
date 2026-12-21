@@ -78,7 +78,7 @@ export function AwaitingReadNote({ facts, checking, stillUnread, onCheck }: Read
           className="aria-disabled:cursor-wait aria-disabled:opacity-70"
         >
           {checking ? (
-            <Loader2 className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
           ) : (
             <RefreshCw aria-hidden="true" />
           )}

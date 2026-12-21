@@ -1,6 +1,6 @@
 ---
 name: gitranks-architecture
-description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-deps, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
+description: 'Where code goes in gitranks-ui and the guards that keep it there: the placement rule, the layer order, file size and splitting, unused code. Use when adding a module, component, route or helper, deciding which folder owns something, splitting a large file, reading an environment variable, adding a redirect, a rewrite or a gate to the proxy, writing a GraphQL operation or converting a hand-written one, or when check-graphql, check-max-lines, check-knip, check-deps, check-client-exports, check-workspace-imports or check-process-env fails. Not for: visual design (gitranks-design).'
 ---
 
 # gitranks-ui architecture
@@ -30,6 +30,7 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | `scripts/check-deps.mjs` | an import from a higher layer or of a file outside the layers, a route's `components/` imported from another route (the route is the first folder of the address), a shared folder under `lib/` or the course kernel importing a domain, the workspace importing a product (Learn's `learn-links` aside), an import cycle of any length, an import that does not resolve, a folder under `lib/` the script does not know (production files, type-only imports too) |
 | `scripts/check-graphql.mjs` | generated GraphQL output that is not what `pnpm codegen` writes, a `.gql` file no output reads, a document written by hand |
 | `scripts/check-workspace-imports.mjs` | an import across the product folders that its `ALLOWED` list does not name |
+| `scripts/check-client-exports.mjs` | a function a `'use client'` file exports that is neither a component nor a hook (`references/layers.md`, "What a client file exports") |
 | `scripts/check-prerender-reads.mjs` | a read of the clock or of chance during prerender |
 | `scripts/check-public.mjs` | a word this public repository must not hold (the words come from outside it) |
 | `scripts/check-process-env.mjs` | a read of `process.env` outside `lib/env.ts` and `lib/env.public.ts` (tooling, specs, `NODE_ENV` and `NEXT_PHASE` aside); the files that still read it are on `scripts/process-env-ratchet.json` with the names each reads |
@@ -41,7 +42,7 @@ Each list only shrinks: an entry that no longer applies fails until it is remove
 | File | Topic |
 | --- | --- |
 | `references/auth.md` | who is signed in (a page, a route handler, the proxy), the answers route handlers share |
-| `references/layers.md` | the layer order, what each top-level folder may import, error and loading boundaries |
+| `references/layers.md` | the layer order, what each top-level folder may import, what a client file exports, error and loading boundaries |
 | `references/graphql.md` | GraphQL operations, their generated types, how to convert a domain step by step |
 | `references/splitting.md` | the 500-line limit, how to split a file, move PRs and their checks |
 | `references/proxy.md` | what an address answers before its page renders: the proxy's rules, sections and response policy |

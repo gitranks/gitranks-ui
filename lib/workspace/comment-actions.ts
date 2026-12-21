@@ -1,7 +1,8 @@
-import type { ContributeFeedbackThread, ContributeReplyDraft } from './contribute.types';
+import type { ContributeReplyDraft } from './contribute.types';
 import type { ContributeActionResult } from './errors';
 import { FOLLOW_UP_THREADS_MAX } from './follow-up-flow';
 import { followUpApprovalTitle } from './follow-up-format';
+import type { ContributeFeedbackThreadFieldsFragment } from './graphql/follow-ups.generated';
 import type { ActionId } from './hard-stop';
 import { isNoReply } from './one-comment';
 import type { ContributeAttemptState, ContributeCheckStatus } from '@/types/generated/graphql';
@@ -60,7 +61,7 @@ export type CommentActionsInit = {
   /** The shown run's drafts ([] when not answered). */
   drafts: ContributeReplyDraft[];
   /** `first.reviewFeedback?.threads ?? []` on the next step, else []. */
-  threads: ContributeFeedbackThread[];
+  threads: ContributeFeedbackThreadFieldsFragment[];
   resolveHumans: boolean | undefined;
   blocked: ReadonlySet<ActionId>;
   /** `nextRoundOpen(first)`: a run may start (false without `first`). */

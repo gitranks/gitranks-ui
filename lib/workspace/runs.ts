@@ -9,11 +9,11 @@ import {
   noGoReasonOf,
   type Tone,
 } from './attempt-format';
-import type { ContributeAttemptCheckName } from './contribute.types';
 import { EFFORTS, isSpent, MODELS } from './format';
 import type { ContributeAgentFieldsFragment } from './graphql/agent.generated';
 import { WORKSPACE_PATHS } from './paths';
 import type {
+  ContributeAttemptCheckName,
   ContributeAttemptEndReason,
   ContributeAttemptKind,
   ContributeAttemptRunner,
@@ -258,6 +258,7 @@ export function durationLabel(startedAt: string | null, finishedAt: string | nul
 /** What a failed check reads as: the check that failed, from the code the API keeps. */
 export const FAILED_CHECKS: Record<ContributeAttemptCheckName, string> = {
   PATCH_PARSED: 'The patch did not read as a valid change',
+  PATCH_APPLIES: 'The patch did not apply to the pull request',
   NOT_EMPTY: 'The change was empty',
   MAX_CHANGED_LINES: 'Over your limit of changed lines',
   MAX_FILES: 'Over your limit of files',

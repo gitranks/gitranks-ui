@@ -1,16 +1,19 @@
 import type {
   ContributeAttempt,
   ContributeAttemptDetail,
-  ContributeAttemptPullRequest,
-  ContributeContributions,
-  ContributeFeedbackThread,
-  ContributeFollowUpOf,
   ContributeFollowUpRound,
   ContributeFollowUps,
   ContributeNeedsYou,
   ContributeReplyDraft,
 } from '@/lib/workspace/contribute.types';
-import type { ContributeRepoConventions } from '@/lib/workspace/pr-conventions';
+import type {
+  ContributeAttemptPullRequestFieldsFragment,
+  ContributeRepoConventionsFieldsFragment,
+} from '@/lib/workspace/graphql/attempt.generated';
+import type {
+  ContributeFeedbackThreadFieldsFragment,
+  ContributeFollowUpOfFieldsFragment,
+} from '@/lib/workspace/graphql/follow-ups.generated';
 
 /** A two-commit format-patch: a changed file, a new one, and the mail headers and signature around them. */
 export const PATCH = `From 3f1c2a9d0b7e Mon Sep 17 00:00:00 2001
@@ -67,7 +70,9 @@ index 4444444..5555555 100644
 2.47.0
 `;
 
-export const pullRequest = (patch: Partial<ContributeAttemptPullRequest> = {}): ContributeAttemptPullRequest => ({
+export const pullRequest = (
+  patch: Partial<ContributeAttemptPullRequestFieldsFragment> = {},
+): ContributeAttemptPullRequestFieldsFragment => ({
   prId: 'PR_1',
   number: 1419,
   url: 'https://github.com/driftwood-js/driftwood/pull/1419',
@@ -248,7 +253,9 @@ export const ownAgentAttempt = detail({
  * Everything a repo may ask of a pull request: a checked title rule, a template asking AI-written PRs to say so, a
  * required changelog line, a CLA, generated files.
  */
-export const repoConventions = (patch: Partial<ContributeRepoConventions> = {}): ContributeRepoConventions => ({
+export const repoConventions = (
+  patch: Partial<ContributeRepoConventionsFieldsFragment> = {},
+): ContributeRepoConventionsFieldsFragment => ({
   title: {
     hard: true,
     source: '`.github/semantic.yml`',
@@ -266,60 +273,6 @@ export const repoConventions = (patch: Partial<ContributeRepoConventions> = {}):
   notes: [],
   ...patch,
 });
-
-export const contributions: ContributeContributions = {
-  items: [
-    {
-      attemptId: 'A_9',
-      issueId: 'I_9',
-      repositoryId: 'R_9',
-      nameWithOwner: 'fern-lang/fern',
-      issueNumber: 2481,
-      title: 'Keep trailing comments when formatting match arms',
-      pullRequest: pullRequest({
-        number: 2490,
-        url: 'https://github.com/fern-lang/fern/pull/2490',
-        state: 'MERGED',
-        openedAt: '2026-10-20T10:00:00.000Z',
-        mergedAt: '2026-10-26T10:00:00.000Z',
-        reviewDecision: 'APPROVED',
-      }),
-      costUsd: 1.84,
-    },
-    {
-      attemptId: 'A_8',
-      issueId: 'I_8',
-      repositoryId: 'R_8',
-      nameWithOwner: 'kelp-db/kelp',
-      issueNumber: 1400,
-      title: 'Add a --json flag to kelp status',
-      pullRequest: pullRequest({
-        number: 1419,
-        url: 'https://github.com/kelp-db/kelp/pull/1419',
-        reviewDecision: 'CHANGES_REQUESTED',
-      }),
-      costUsd: 3.12,
-    },
-    {
-      attemptId: 'A_7',
-      issueId: 'I_7',
-      repositoryId: 'R_7',
-      nameWithOwner: null,
-      issueNumber: 91,
-      title: null,
-      pullRequest: pullRequest({
-        number: 92,
-        url: 'https://github.com/tern-lang/tern-fmt/pull/92',
-        state: 'CLOSED',
-        openedAt: '2026-10-10T10:00:00.000Z',
-        closedAt: '2026-10-19T10:00:00.000Z',
-        reviewDecision: null,
-      }),
-      costUsd: 2.9,
-    },
-  ],
-  totals: { open: 1, merged: 1, closed: 1, costUsd: 7.86 },
-};
 
 /** What the last read of an open pull request found: changes requested, then a comment, then a failing check. */
 export const needsYou = (patch: Partial<ContributeNeedsYou> = {}): ContributeNeedsYou => ({
@@ -362,7 +315,7 @@ export const followUpRun = (patch: Partial<ContributeFollowUpRound> = {}): Contr
   ...patch,
 });
 
-export const followUpOf: ContributeFollowUpOf = {
+export const followUpOf: ContributeFollowUpOfFieldsFragment = {
   attemptId: 'A_1',
   prId: 'PR_1',
   number: 1419,
@@ -408,13 +361,17 @@ export const replyDraft = (patch: Partial<ContributeReplyDraft> = {}): Contribut
   postedAt: null,
   url: null,
   lastError: null,
+  canPostAsComment: false,
+  asComment: false,
   createdAt: '2026-10-28T11:40:00.000Z',
   updatedAt: '2026-10-28T11:40:00.000Z',
   ...patch,
 });
 
 /** A review thread waiting on pull request #1419: a bot's, by default. */
-export const feedbackThread = (patch: Partial<ContributeFeedbackThread> = {}): ContributeFeedbackThread => ({
+export const feedbackThread = (
+  patch: Partial<ContributeFeedbackThreadFieldsFragment> = {},
+): ContributeFeedbackThreadFieldsFragment => ({
   threadId: 'T_1',
   commentId: 'C_1',
   author: 'coderabbitai',

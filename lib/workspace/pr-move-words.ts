@@ -1,5 +1,5 @@
 import type { ContributeContribution, ContributePrSignal, ContributeReplyWaiting } from './contribute.types';
-import type { ContributePrConventionIssue } from './pr-conventions';
+import type { ContributePrIssueFieldsFragment } from './graphql/attempt.generated';
 import { timeOrInfinity } from '@/lib/text/time';
 
 /** The words and small reads a contribution's moves share: its pull request's rows, its next step, its sessions. Pure. */
@@ -49,7 +49,7 @@ export function runOutcomeOf(signal: Pick<ContributePrSignal, 'outcome'>): 'no_g
  * Who asks a PR rule, to open its row: `fallback` with the repo's file that asks it, "The repo's rules (in its
  * .github/agents/pr-and-commit-rules.md)", from the issue's `source`. Rows say why the user sees them (owner, 2026-11-03).
  */
-export const ruleSource = (issue: ContributePrConventionIssue | undefined, fallback: string): string => {
+export const ruleSource = (issue: ContributePrIssueFieldsFragment | undefined, fallback: string): string => {
   const label = issue?.source?.label?.trim();
   return label ? `${fallback} (in its ${clipped(label, 80)})` : fallback;
 };

@@ -38,7 +38,7 @@ const listed = (items: string[]) =>
  * "Address 7 comments from maintainer-mo and coderabbitai": the next-run card's title over the comments it takes; more
  * than three authors, "Address 9 review comments".
  */
-export function addressTitleOf(threads: { author: string | null }[]): string {
+export function addressTitleOf(threads: { author?: string | null }[]): string {
   const authors = [...new Set(threads.map(({ author }) => author || 'a reviewer'))];
   const count = threads.length;
   if (authors.length > 3) return `Address ${count} review comments`;

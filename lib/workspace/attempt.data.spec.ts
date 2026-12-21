@@ -11,23 +11,25 @@ const { loadAttempt, loadAttempts, loadIssueAttempt, loadRepliesWaiting } = awai
 const { readySince } = await import('./move-cards');
 const {
   ContributeAttemptDocument,
-  ContributeAttemptFollowUpsDocument,
   ContributeAttemptsDocument,
-  ContributeAttemptsFollowUpsDocument,
   ContributeAttemptHoldDocument,
   ContributeAttemptReviewReasonDocument,
   ContributeAttemptRetryDocument,
-  ContributeRepliesWaitingDocument,
-  ContributeRepliesWaitingPlanDocument,
-  ContributeAttemptOneCommentFirstDocument,
-  ContributeAttemptRepliesPlanDocument,
   ContributeAttemptCheckNotesDocument,
   ContributeAttemptCheckStopDocument,
   ContributeAttemptDecisionsDocument,
   ContributeAttemptDcoDocument,
   ContributeAttemptDisclosureDocument,
   ContributeAttemptRepoRulesDocument,
-} = await import('./contribute.documents');
+} = await import('./graphql/attempt.generated');
+const {
+  ContributeAttemptFollowUpsDocument,
+  ContributeAttemptsFollowUpsDocument,
+  ContributeRepliesWaitingDocument,
+  ContributeRepliesWaitingPlanDocument,
+  ContributeAttemptOneCommentFirstDocument,
+  ContributeAttemptRepliesPlanDocument,
+} = await import('./graphql/follow-ups.generated');
 
 const graphqlError = (code: string, message = 'refused') =>
   new Error(JSON.stringify([{ message, extensions: { code } }]));

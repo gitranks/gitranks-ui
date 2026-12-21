@@ -37,7 +37,6 @@
   "lib/learn/walkthrough.documents.ts",
   "lib/skills/skills-overview.data.ts",
   "lib/skills/skills.documents.ts",
-  "lib/workspace/contribute.documents.ts",
   "lib/workspace/pr-timeline.documents.ts",
   "lib/workspace/pull-request.documents.ts",
   "lib/workspace/runs.documents.ts"

@@ -1,8 +1,8 @@
 import type { ContributePrSignal, ContributeReplyDraft } from './contribute.types';
 import type { RepoOutReason } from './follow-up-format';
+import type { ContributePrFixFieldsFragment, ContributePrIssueFieldsFragment } from './graphql/attempt.generated';
 import type { ActionId } from './hard-stop';
 import type { UserMove } from './next-step';
-import type { ContributePrConventionIssue, ContributePrFix } from './pr-conventions';
 import type { NeedsYouKind } from './pr-moves.types';
 import type { RunTrouble } from './reply-trouble';
 import type { BounceWords } from './submit-bounce';
@@ -44,7 +44,7 @@ export type NoRun = 'hand' | 'said-no' | 'stopped' | 'own-agent';
 export type RuleItem = {
   kind: 'title' | 'description' | 'changelog' | 'cla';
   /** The rule's issue; null for a title the repo's check flags with no rule read (a signal alone). */
-  issue: ContributePrConventionIssue | null;
+  issue: ContributePrIssueFieldsFragment | null;
   failed: boolean;
 };
 
@@ -80,8 +80,8 @@ export type MoveData =
       note: string;
     }
   | (Extract<UserMove, { kind: 'agreement' }> & { card: 'agreement' })
-  | { card: 'rules'; items: RuleItem[]; fix: ContributePrFix | null }
-  | { card: 'dco'; variant: 'ours' | 'failed' | 'sent' | 'by-hand'; fix: ContributePrFix | null }
+  | { card: 'rules'; items: RuleItem[]; fix: ContributePrFixFieldsFragment | null }
+  | { card: 'dco'; variant: 'ours' | 'failed' | 'sent' | 'by-hand'; fix: ContributePrFixFieldsFragment | null }
   | (Extract<UserMove, { kind: 'found' }> & { card: 'found' })
   | (Extract<UserMove, { kind: 'stopped' }> & { card: 'stopped'; round: number; noRun: NoRun | null })
   | { card: 'repo-out'; reason: RepoOutReason | null; at: string }

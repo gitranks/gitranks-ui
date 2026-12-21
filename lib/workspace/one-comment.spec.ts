@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ContributeReplyBatch } from './contribute.types';
 import {
   batchOfferOf,
   inOneComment,
@@ -13,8 +12,9 @@ import {
   withReplyPlansOf,
 } from './one-comment';
 import { detail, flowDraft } from '@/lib/workspace/__fixtures__/contribute-attempts';
+import type { ContributeReplyBatchFieldsFragment } from '@/lib/workspace/graphql/follow-ups.generated';
 
-const batch = (patch: Partial<ContributeReplyBatch> = {}): ContributeReplyBatch => ({
+const batch = (patch: Partial<ContributeReplyBatchFieldsFragment> = {}): ContributeReplyBatchFieldsFragment => ({
   batchId: 'B_1',
   part: 1,
   parts: 1,

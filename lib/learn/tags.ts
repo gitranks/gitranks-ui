@@ -1,9 +1,8 @@
 import { type LearnProject, partsOf } from './project-paths';
 import { isContentSlug } from './route-parsers';
+import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
 import { type PrRef, parsePrLink } from '@/lib/workspace/pr-feedback';
 
-/** The cache tag of every page that lists the courses. */
-export const LEARN_COURSES_TAG = 'learn:courses';
 /** A course's cache tag: its page, and every lesson's page in it. */
 export const learnCourseTag = (slug: string) => `learn:course:${slug}`;
 /** A lesson's cache tag. */

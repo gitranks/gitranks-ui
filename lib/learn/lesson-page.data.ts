@@ -20,7 +20,8 @@ import {
   LearnLessonMineDocument,
 } from './lesson-page.documents';
 import { isContentSlug } from './route-parsers';
-import { LEARN_COURSES_TAG, learnCourseTag, learnLessonTag } from './tags';
+import { learnCourseTag, learnLessonTag } from './tags';
+import { LEARN_COURSES_TAG } from '@/lib/cache/tags';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { HighlightedCode } from '@/lib/workspace/code-tokens';
 import { contributeErrorOf } from '@/lib/workspace/errors';

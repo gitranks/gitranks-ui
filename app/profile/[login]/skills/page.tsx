@@ -8,7 +8,7 @@ import { SkillsHeading } from '../components/skills-owner';
 import { SkillsScreen } from '../components/skills-screen';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { fetchProfilePageOverview } from '@/graphql/helpers/fetch-profile-page-overview';
-import { skillsTag } from '@/lib/skills/paths';
+import { skillsTag } from '@/lib/cache/tags';
 import { skillsJsonLdOf, skillsMetadataOf, skillsTitleOf } from '@/lib/skills/seo';
 import { loadSkillsPage } from '@/lib/skills/skills.data';
 import { profileCacheTag } from '@/utils/profile-refresh';
@@ -48,7 +48,7 @@ export default async function ProfileSkills({ params }: PageProps<'/profile/[log
     cacheLife('minutes');
     notFound();
   }
-  cacheLife({ stale: 300, revalidate: 900, expire: 86_400 });
+  cacheLife('quarterHour');
 
   return (
     <>

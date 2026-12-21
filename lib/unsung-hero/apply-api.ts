@@ -71,13 +71,13 @@ async function ask<TData, TVariables extends Record<string, unknown>>(
   }
 }
 
-/** Kept an hour: the registries we feature change with a release, not with a visit. */
-const REGISTRIES_LIFE = { stale: 300, revalidate: 3_600, expire: 86_400 };
-
-/** The page as a visitor sees it: the registries alone, one read shared by every visitor. A failed read throws. */
+/**
+ * The page as a visitor sees it: the registries alone, one read shared by every visitor. Kept an hour: the registries
+ * we feature change with a release, not with a visit. A failed read throws.
+ */
 async function visitorView(): Promise<HeroApplyView> {
   'use cache';
-  cacheLife(REGISTRIES_LIFE);
+  cacheLife('hourly');
   const { heroApply } = await graphqlDirect(HeroApplyRegistriesDocument);
   return { registries: heroApply.registries, viewer: null, application: null, packages: [] };
 }

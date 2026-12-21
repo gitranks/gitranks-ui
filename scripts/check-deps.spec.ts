@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { crossesRoute, cruiseFiles, findingsOf, isScanned, problemsOf, unnamedFoldersOf } from './check-deps.mjs';
+import { crossesRoute, cruiseFiles, findingsOf, isScanned, unnamedFoldersOf } from './check-deps.mjs';
 
 /** The findings of a small tree of its own: each file's imports, one line each. */
 async function findingsIn(tree: Record<string, string[]>) {
@@ -224,12 +224,5 @@ describe('check-deps', () => {
         'lib/b.ts': ["import type { B } from './a';"],
       }),
     ).toEqual(['cycle: lib/a.ts -> lib/b.ts -> lib/a.ts']);
-  });
-
-  it('fails a finding the list lacks and an entry no longer found', () => {
-    expect(problemsOf(['layer: a -> b', 'layer: c -> d'], ['layer: a -> b', 'layer: e -> f'])).toEqual([
-      'layer: c -> d',
-      'no longer found, remove it from deps-ratchet.json: layer: e -> f',
-    ]);
   });
 });

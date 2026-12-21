@@ -14,14 +14,12 @@
 // - No cycles, of any length.
 // - Every import of a file of the repo resolves: one that does not could hide any of the above.
 //
-// `scripts/deps-ratchet.json` lists what `utils/` still imports from above it, by file. The list only shrinks: an
-// entry no longer found fails too, so the PR that clears one removes it.
-// Run: `node scripts/check-deps.mjs` (in `pnpm lint`); `--list` prints today's findings as the list's JSON.
+// Run: `node scripts/check-deps.mjs` (in `pnpm lint`).
 //
 // dependency-cruiser reads TypeScript with a version of the compiler it supports, which `package.json` gives to it
 // alone (`packageExtensions`): with this repo's own it falls back to a JavaScript parser that misses type-only exports.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -193,16 +191,6 @@ export function findingsOf({ summary, modules }) {
   return [...new Set(findings)].sort();
 }
 
-/** The problems: a finding the list lacks, and a list entry no longer found. */
-export function problemsOf(findings, ratchet) {
-  return [
-    ...findings.filter((finding) => !ratchet.includes(finding)),
-    ...ratchet
-      .filter((entry) => !findings.includes(entry))
-      .map((entry) => `no longer found, remove it from deps-ratchet.json: ${entry}`),
-  ];
-}
-
 /** One cruise over `files`, read from `root`. */
 export async function cruiseFiles(files, root) {
   // Read here, not at the top: the spec of the pure parts needs neither.
@@ -242,17 +230,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .split('\0')
     .filter((file) => isScanned(file) && existsSync(join(root, file)));
   const result = await cruiseFiles(files, root);
-  const findings = findingsOf(result);
-  if (process.argv.includes('--list')) {
-    console.log(JSON.stringify(findings, null, 2));
-    process.exit(0);
-  }
-  const ratchet = JSON.parse(readFileSync(new URL('./deps-ratchet.json', import.meta.url), 'utf8'));
   const problems = [
     ...unnamedFoldersOf(files).map((folder) => `lib/${folder} is in neither DOMAINS nor INFRASTRUCTURE`),
-    ...problemsOf(findings, ratchet),
+    ...findingsOf(result),
   ];
   for (const problem of problems) console.error(`check-deps: ${problem}`);
-  console.log(`check-deps: ${files.length} files, ${result.modules.length} modules, ${ratchet.length} listed`);
+  console.log(`check-deps: ${files.length} files, ${result.modules.length} modules`);
   if (problems.length) process.exit(1);
 }

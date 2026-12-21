@@ -4,11 +4,11 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { RepoRankingTable } from '../components/repo-ranking-table';
-import { ITEMS_PER_PAGE, MAX_PAGES } from '@/app/app.consts';
 import { JsonLd } from '@/components/json-ld/json-ld';
 import { Pagination } from '@/components/pagination/pagination';
 import { buildRepoRankingItemList } from '@/components/ranking-table/ranking-item-list';
 import { fetchRepoRankings } from '@/graphql/helpers/fetch-repo-rankings';
+import { ITEMS_PER_PAGE, MAX_PAGES } from '@/lib/app-consts';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { pageSuffix } from '@/lib/seo/page-metadata';
 import { parsePageParam } from '@/utils/parse-page-param';

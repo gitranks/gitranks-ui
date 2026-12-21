@@ -2,7 +2,6 @@ import satori from 'satori';
 
 import { BadgeInline } from './inline';
 import { INLINE_BADGE_HEIGHT, TOP_PERCENTILE_TIER_IDX } from './inline.consts';
-import { TIER_NAMES } from '@/app/app.consts';
 import {
   InvalidCountryError,
   InvalidScoreError,
@@ -13,6 +12,7 @@ import {
 import { badgeDataLoader } from '@/badge/badge.loader';
 import type { BadgeFetchedData, BadgeV2Params, BadgeV2ServiceProps } from '@/badge/badge.types';
 import { getSatoriConfig } from '@/badge/utils/get-satori-config';
+import { TIER_NAMES } from '@/lib/app-consts';
 import { BadgeMeta, BadgeType } from '@/types/badge.types';
 import { UserRankProp } from '@/types/ranking.types';
 import { getNextTierThreshold } from '@/utils/get-next-tier-threshold';

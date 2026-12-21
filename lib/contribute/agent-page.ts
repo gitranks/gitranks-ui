@@ -1,20 +1,17 @@
 import 'server-only';
 
-import { parse } from 'graphql';
 import { cache } from 'react';
 
 import type { AgentPage } from './agent-page.types';
+import { ContributeAgentPageDocument } from './graphql/agent-page.generated';
 import { viewerEmail, viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
-import { MASKED_ISSUE_FIELDS } from '@/lib/workspace/masked-issue.fields';
 import type DocumentNode from '@/types/typed-document-node';
 
-const AgentPageDocument = parse(`query ContributeAgentPage {
-  contributeAgentPage {
-    stats { readyIssues repos languages { language issues } checkedAt }
-    sample { day items { repo number url title labels language kind size why testCommand masked { ${MASKED_ISSUE_FIELDS} } } }
-  }
-}`) as DocumentNode<{ contributeAgentPage: AgentPage | null }, Record<string, never>>;
+const AgentPageDocument = ContributeAgentPageDocument as unknown as DocumentNode<
+  { contributeAgentPage: AgentPage | null },
+  Record<string, never>
+>;
 
 /**
  * The page for AI agents' data, or null when the API hides Contribute from this visitor (the preview's list) or the

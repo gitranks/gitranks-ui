@@ -4,11 +4,10 @@ import { parseUsedByQuery } from './used-by-query';
 import { repoPackageKeyOf } from '@/app/repo/[owner]/[name]/utils/repo-package-registry';
 import { DEPENDENTS_PAGE_SIZE } from '@/components/dependents/dependents.consts';
 import { fetchRepoPackages, fetchRepoUsedBy, UNAVAILABLE } from '@/graphql/helpers/fetch-repo-packages';
+import { PRIVATE_NO_STORE } from '@/lib/api/respond';
 import { packageKeyOf } from '@/lib/packages/registries';
 import { parseRepoParams } from '@/utils/repo-paths';
 
-/** A failure or a bad query: never kept by a shared cache. */
-const PRIVATE = 'private, no-store';
 /** As the repository's other reads: the browser five minutes, a shared cache an hour. */
 const PUBLIC = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
 
@@ -24,7 +23,7 @@ export async function GET(req: NextRequest, { params }: RouteContext<'/api/repo/
   const repo = parseRepoParams(owner, name);
   const query = parseUsedByQuery(req.nextUrl.searchParams);
   if (!repo || !query) {
-    return answer({ message: 'Invalid query' }, 400, PRIVATE);
+    return answer({ message: 'Invalid query' }, 400, PRIVATE_NO_STORE);
   }
 
   try {
@@ -33,7 +32,7 @@ export async function GET(req: NextRequest, { params }: RouteContext<'/api/repo/
       return answer({ message: 'Not found' }, 404, PUBLIC);
     }
     if (packages === UNAVAILABLE) {
-      return answer({ message: 'Package data is not available right now' }, 503, PRIVATE);
+      return answer({ message: 'Package data is not available right now' }, 503, PRIVATE_NO_STORE);
     }
     // Only a package the repository lists is read: any other name would be one more cached page of nothing.
     const cut = query.package;
@@ -43,13 +42,13 @@ export async function GET(req: NextRequest, { params }: RouteContext<'/api/repo/
 
     const page = await fetchRepoUsedBy(repo.owner, repo.name, { ...query, limit: DEPENDENTS_PAGE_SIZE });
     if (page === UNAVAILABLE) {
-      return answer({ message: 'Package data is not available right now' }, 503, PRIVATE);
+      return answer({ message: 'Package data is not available right now' }, 503, PRIVATE_NO_STORE);
     }
     if (page === null) {
       return answer({ message: 'Not found' }, 404, PUBLIC);
     }
     return answer({ page }, 200, PUBLIC);
   } catch {
-    return answer({ message: 'Failed to load the repositories' }, 502, PRIVATE);
+    return answer({ message: 'Failed to load the repositories' }, 502, PRIVATE_NO_STORE);
   }
 }

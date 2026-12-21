@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { parse } from 'graphql';
 import { connection } from 'next/server';
 import { cache } from 'react';
 
+import { ContributeNewestMergedDocument } from './graphql/landing-proof.generated';
 import { type ContributeMergedPrRead, type LandingProofPr, landingProofPrsOf } from './landing-proof';
 import { contributeLedgerOpen } from './ledger-gate';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
@@ -12,17 +12,10 @@ import type DocumentNode from '@/types/typed-document-node';
 /** How long the landing waits for its proof and for the ledger's answer: a slower one draws the page without it. */
 export const LANDING_PROOF_TIMEOUT_MS = 1_500;
 
-/**
- * The newest pull requests with a public page that a person reviewed, newest merge first; with none merged, the newest
- * open one (`open: true`). The same for everyone, so it is asked with no viewer.
- */
-const NewestMergedDocument = parse(`query ContributeNewestMerged {
-  contributeNewestMerged(open: true) {
-    nameWithOwner number url title openedAt mergedAt contributorLogin agent
-    issue { number url title kind language }
-    change { files added removed }
-  }
-}`) as DocumentNode<{ contributeNewestMerged: ContributeMergedPrRead[] | null }, Record<string, never>>;
+const NewestMergedDocument = ContributeNewestMergedDocument as unknown as DocumentNode<
+  { contributeNewestMerged: ContributeMergedPrRead[] | null },
+  Record<string, never>
+>;
 
 /**
  * The landing's proof, or null when the read failed or took longer than `LANDING_PROOF_TIMEOUT_MS`: the landing then

@@ -1,7 +1,6 @@
-import { NextResponse } from 'next/server';
-
 import { auth } from '@/auth';
-import type { AuthRequest } from '@/lib/auth/route-viewer';
+import { noStoreJson } from '@/lib/api/respond';
+import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { loadLearnCheckSide } from '@/lib/learn/check.data';
 import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
 
@@ -14,8 +13,8 @@ import { loadLearnMainLanguage } from '@/lib/learn/setup.data';
  */
 export const GET = auth(async function GET(req: AuthRequest, { params }) {
   const { course } = (await params) as { course: string };
-  const viewer = req.auth && !req.auth.error ? req.auth.user.githubLogin : undefined;
+  const viewer = viewerOf(req);
   const side = viewer ? await loadLearnCheckSide(viewer, course) : { check: null, missing: false };
   const mainLanguage = viewer && side.check && !side.check.result ? await loadLearnMainLanguage(viewer) : null;
-  return NextResponse.json({ ...side, mainLanguage }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return noStoreJson({ ...side, mainLanguage });
 });

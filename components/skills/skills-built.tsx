@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { SkillsLine } from './skills-line';
 import { Button } from '@/components/ui/button';
 import { type BuildCardMark, MARK_WORDS } from '@/lib/build/project-card';
-import type { SkillsBuilt } from '@/lib/skills/skills.types';
+import type { SkillsBuiltFieldsFragment } from '@/lib/skills/graphql/skills.generated';
 import { builtLineOf, builtRowOf } from '@/lib/skills/skills-built';
 
 /** A Built row's mark: gold ("Repeated after a week") in a warm colour with a star, the other in violet with a tick. */
@@ -35,7 +35,7 @@ function BuiltMark({ mark }: { mark: BuildCardMark }) {
  * One built project: its languages, steps and optional parts built; what was built and its one line; the marks; when
  * it was built; and the project's page.
  */
-export function SkillsBuiltRow({ row, now }: { row: SkillsBuilt; now: Date }) {
+export function SkillsBuiltRow({ row, now }: { row: SkillsBuiltFieldsFragment; now: Date }) {
   const words = builtRowOf(row, now);
   return (
     <article
@@ -87,7 +87,7 @@ export function SkillsBuiltSection({
   login,
   now,
 }: {
-  built: readonly SkillsBuilt[] | undefined;
+  built: readonly SkillsBuiltFieldsFragment[] | undefined;
   login: string;
   now: Date;
 }) {

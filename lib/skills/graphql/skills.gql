@@ -1,4 +1,6 @@
-# One number of the row: what it counts, its value, and the number worded after it.
+# One number of the row. `value` is null for the agent, whose `name` is the agent and `also` the second one; `second` is
+# the number worded after it (the projects of the fixes, the courses of the lessons, the built projects repeated after a
+# week).
 fragment SkillsFigureFields on SkillsFigure {
   key
   value
@@ -7,7 +9,10 @@ fragment SkillsFigureFields on SkillsFigure {
   also
 }
 
-# The numbers box's fields, as every read of a person's numbers asks them.
+# The numbers box, as every read of a person's numbers asks it: the tab's row (`figures`), the block's and the card's
+# (`blockFigures`), when the person started (`since`), the languages of their fixes, how many fixes and courses the
+# tab lists, and the products that made the listed fixes. `kind` is which kind of person the page is about, read from
+# what it shows; `BUILDER`: only built projects.
 fragment SkillsNumbersFields on SkillsNumbers {
   kind
   figures {
@@ -23,26 +28,93 @@ fragment SkillsNumbersFields on SkillsNumbers {
   made
 }
 
+# One fix in a real project. `state` is where it stands: a closed pull request is never listed. `page` is false for a
+# fix whose public page was hidden: it keeps its GitHub links only.
+fragment SkillsFixFields on SkillsFix {
+  repo
+  issueNumber
+  issueUrl
+  number
+  url
+  language
+  title
+  made
+  state
+  mergedAt
+  lesson {
+    ...IssueLessonFields
+  }
+  page
+}
+
 # A page of a person's fixes in real projects.
 fragment SkillsFixesFields on SkillsFixes {
   rows {
-    repo
-    issueNumber
-    issueUrl
-    number
-    url
-    language
-    title
-    made
-    state
-    mergedAt
-    lesson {
-      ...IssueLessonFields
-    }
-    page
+    ...SkillsFixFields
   }
   total
   next
+}
+
+# A project the person built with GitRanks Build, one row for both languages: what it builds as a sentence names it ("an
+# MCP server"), its one line, the languages built (the first built first), the most steps a build of it passed, the
+# optional parts built of how many, when it was first built, and the two marks: `gold`, repeated after a week with the
+# test passed, and `answeredAll`, every step's question answered.
+fragment SkillsBuiltFields on SkillsBuilt {
+  project
+  thing
+  line
+  languages
+  steps
+  parts
+  partsOf
+  builtAt
+  gold
+  answeredAll
+}
+
+# A lesson's square: its depth, and whether a merged fix of the person used it (the star).
+fragment SkillsLessonFields on SkillsLesson {
+  slug
+  title
+  level
+  depth
+  fix
+}
+
+# A group the person started: how many of its lessons they learned, and every live lesson in order.
+fragment SkillsGroupFields on SkillsGroup {
+  slug
+  name
+  learned
+  lessons {
+    ...SkillsLessonFields
+  }
+}
+
+# One course card: the counts by depth, when it was finished, the groups started and the names of the others. A
+# project's courses are of the kinds `REPOSITORY` and `ORG`.
+fragment SkillsCourseFields on SkillsCourse {
+  course {
+    slug
+    name
+    kind
+    covers
+    languages
+    lessons
+    numbers {
+      learners
+      goodShare
+    }
+  }
+  learned
+  practised
+  mastered
+  finishedAt
+  groups {
+    ...SkillsGroupFields
+  }
+  notStarted
 }
 
 # The page's fields, Build's Built rows among them.
@@ -55,52 +127,16 @@ fragment SkillsPageFields on SkillsPage {
     ...SkillsFixesFields
   }
   built {
-    project
-    thing
-    line
-    languages
-    steps
-    parts
-    partsOf
-    builtAt
-    gold
-    answeredAll
+    ...SkillsBuiltFields
   }
   courses {
-    course {
-      slug
-      name
-      kind
-      covers
-      languages
-      lessons
-      numbers {
-        learners
-        goodShare
-      }
-    }
-    learned
-    practised
-    mastered
-    finishedAt
-    groups {
-      slug
-      name
-      learned
-      lessons {
-        slug
-        title
-        level
-        depth
-        fix
-      }
-    }
-    notStarted
+    ...SkillsCourseFields
   }
   indexable
 }
 
-# The owner's view's fields: where the page stands, the page, and which products they use.
+# The owner's own view of their page, whatever its state: where it stands for everyone else and for them, the page,
+# which products they use (`usesBuild`: they have a build), and the tab's "New" mark, until the first visit.
 fragment SkillsMineFields on SkillsMine {
   state
   page {
@@ -119,13 +155,18 @@ query SkillsPage($login: String!) {
   }
 }
 
-# The numbers alone, for the tab and the profile's block; null when the page is not public.
+# The numbers alone, for the tab and the profile's block.
+fragment SkillsBriefFields on SkillsBrief {
+  login
+  numbers {
+    ...SkillsNumbersFields
+  }
+}
+
+# A person's numbers; null when the page is not public.
 query SkillsBrief($login: String!) {
   skillsBrief(login: $login) {
-    login
-    numbers {
-      ...SkillsNumbersFields
-    }
+    ...SkillsBriefFields
   }
 }
 

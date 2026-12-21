@@ -16,7 +16,7 @@ import {
   contributorPage,
   SKILLS_NOW,
 } from './__fixtures__/skills';
-import type { SkillsFigure, SkillsKind } from './skills.types';
+import type { SkillsFigureFieldsFragment } from './graphql/skills.generated';
 import { builtLanguagesOf, builtLineOf, builtRowOf } from './skills-built';
 import {
   countsBuildsOf,
@@ -28,6 +28,7 @@ import {
 } from './skills-figures';
 import { skillsMarkdownOf } from './skills-markdown';
 import { skillsCardOf, skillsCardSentenceOf } from './skills-share-card';
+import type { SkillsKind } from '@/types/generated/graphql';
 
 // The site's address is read once, as the module loads: vitest runs this before the imports.
 vi.hoisted(() => {
@@ -40,7 +41,11 @@ const LONG_DASH = String.fromCodePoint(0x2014);
 const textOf = (parts: readonly LinePart[]) =>
   parts.map((part) => (typeof part === 'string' ? part : PRODUCT_NAMES[part.product])).join('');
 
-const figure = (key: SkillsFigure['key'], value: number | null, extra: Partial<SkillsFigure> = {}): SkillsFigure => ({
+const figure = (
+  key: SkillsFigureFieldsFragment['key'],
+  value: number | null,
+  extra: Partial<SkillsFigureFieldsFragment> = {},
+): SkillsFigureFieldsFragment => ({
   key,
   value,
   second: null,
@@ -107,7 +112,7 @@ describe('the figure "projects built" and the kind BUILDER', () => {
   });
 
   it('words every figure for every kind without throwing', () => {
-    const keys: SkillsFigure['key'][] = [
+    const keys: SkillsFigureFieldsFragment['key'][] = [
       'FIXES_MERGED',
       'PULL_REQUESTS_OPEN',
       'LESSONS_LEARNED',
@@ -221,7 +226,7 @@ describe('the share picture and the Markdown copy of a page with builds', () => 
 describe('a figure the site does not know yet', () => {
   it('is left out of the row and said once, so the next figure the API adds never fails a page', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const unknown = figure('SOMETHING_NEW' as SkillsFigure['key'], 4);
+    const unknown = figure('SOMETHING_NEW' as SkillsFigureFieldsFragment['key'], 4);
     const row = [figure('DAYS_ACTIVE', 3), unknown];
     expect(shownFigures(row)).toEqual([row[0]]);
     expect(shownFigures(row)).toEqual([row[0]]);

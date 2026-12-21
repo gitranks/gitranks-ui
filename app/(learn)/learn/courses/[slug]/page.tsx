@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { CourseWithBuild } from '../../components/course-with-build';
 import { JsonLd } from '@/components/json-ld/json-ld';
-import { CourseLive } from '@/components/learn/course/course-live';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { loadInterviewsForCourse } from '@/lib/interviews/learn.data';
 import { withInterviewsSectionNoindex } from '@/lib/interviews/learn-noindex';
@@ -41,7 +41,7 @@ export default async function CoursePage({ params }: PageProps<'/learn/courses/[
   return (
     <>
       <JsonLd payloads={learnCourseJsonLd(course)} />
-      <CourseLive course={course} others={courses} {...(interviews ? { interviews } : {})} />
+      <CourseWithBuild course={course} others={courses} {...(interviews ? { interviews } : {})} />
     </>
   );
 }

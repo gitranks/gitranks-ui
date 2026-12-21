@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { CoursesView } from './courses-view';
-import { useCoursesInterviews } from '@/components/interviews/learn-gate/courses-gate';
+import { useCoursesInterviews } from '@/components/learn/interviews-gate/courses-gate';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import type { LearnCourseCard, LearnCourseMineCard, LearnLessonListItem } from '@/lib/learn/course.types';
 import type { CoursesInterviews } from '@/lib/learn/courses-interviews.types';

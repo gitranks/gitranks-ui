@@ -5,7 +5,6 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { IssueBuildDoor } from '@/components/build/doors-gate';
 import { Button } from '@/components/ui/button';
 import { FairUseAppealForm, type FairUseAppealFormProps } from '@/components/workspace/fair-use-appeal';
 import {
@@ -94,6 +93,8 @@ export type IssuePageScreenProps = {
   timeZone?: string;
   /** The lesson the issue uses or teaches, when there is one. */
   lesson?: MaskedIssueLesson | null;
+  /** Build's line for the lesson, drawn last while the issue can be started. */
+  buildDoor?: ReactNode;
   /** From Learn, an issue kept for people who are learning: the start form has no choice of how. */
   learnOnly?: boolean;
   /** With the started state, from Learn: how the work started, said in one line. */
@@ -400,7 +401,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
           <NotForMe onSkip={props.onSkip} sending={props.skipping} held={state === 'FULL'} />
         ) : null}
         {/* Build's door, the last thing on the page: only for a signed-in person, once their browser read it. */}
-        {startable && lesson?.slug ? <IssueBuildDoor lesson={{ ...lesson, slug: lesson.slug }} /> : null}
+        {startable ? props.buildDoor : null}
       </>
     );
   } else if (state === 'GIVEN_BACK') {

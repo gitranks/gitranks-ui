@@ -19,7 +19,7 @@ import {
   hundredCompanies,
   interviewSkillsCard,
   northwindCourseCard,
-} from '@/components/interviews/learn-gate/__fixtures__/courses';
+} from '@/components/learn/interviews-gate/__fixtures__/courses';
 
 const listed = coursesWithInterviewsOf(courseCards, coursesInterviews);
 const usesOf = (query: string) => courseCompanyUsesOf(coursesInterviews, query, listed);

@@ -17,11 +17,9 @@ const actions = vi.hoisted(() => ({
   startFollowUp: vi.fn(),
   vetoAutopilot: vi.fn(),
 }));
-const learnActions = vi.hoisted(() => ({ removeLesson: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/lib/workspace/attempts.actions', () => actions);
 vi.mock('@/lib/workspace/replies.actions', () => actions);
-vi.mock('@/lib/learn/actions', () => learnActions);
 vi.mock('@/lib/workspace/pull-request.actions', () => ({
   markCommentAsksAction: vi.fn(),
   markRoundNotNeededAction: vi.fn(),
@@ -36,14 +34,13 @@ vi.mock('@/components/workspace/use-grant-github', () => ({
 
 const { PullRequestPageView } = await import('./page-view');
 const { PrNotesPanel } = await import('./pr-notes');
-const { WalkthroughTakeDown } = await import('./walkthrough-take-down');
 const { prPage, prLinks, prOnlyYou } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
-  for (const mock of [...Object.values(actions), ...Object.values(learnActions), router.refresh, router.push]) {
+  for (const mock of [...Object.values(actions), router.refresh, router.push]) {
     mock.mockReset();
   }
   container = document.createElement('div');
@@ -277,20 +274,5 @@ describe("a maintainer's “this PR helped” notes", () => {
     await press(button('Show'));
     expect(actions.hidePrNote).toHaveBeenLastCalledWith('F_1', false);
     expect(container.querySelector('[data-note="F_1"]')).not.toBeNull();
-  });
-});
-
-describe('taking a walkthrough down', () => {
-  it('asks first, then takes it down for good', async () => {
-    learnActions.removeLesson.mockResolvedValue({ ok: true, data: true });
-    await draw(<WalkthroughTakeDown slug="retry-list-1x" />);
-    await press(button('Take the walkthrough down'));
-    expect(learnActions.removeLesson).not.toHaveBeenCalled();
-    expect(dialog()?.textContent).toContain('Take this walkthrough down?');
-    await press(
-      [...(dialog()?.querySelectorAll('button') ?? [])].find((each) => each.textContent === 'Take it down') ?? null,
-    );
-    expect(learnActions.removeLesson).toHaveBeenCalledWith('retry-list-1x');
-    expect(router.refresh).toHaveBeenCalled();
   });
 });

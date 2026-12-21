@@ -2,9 +2,9 @@ import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import type { CourseDoors } from './course-doors';
 import { ProjectAuthor, ProjectFacts } from './project-course-parts';
-import { CourseBuildDoor } from '@/components/build/doors-gate';
-import { CoursePlansLine, CourseTitleLogo } from '@/components/interviews/learn-gate/course-gate';
+import { CoursePlansLine, CourseTitleLogo } from '@/components/learn/interviews-gate/course-gate';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -143,6 +143,7 @@ export function CourseHeader({
   onLanguage,
   projectIssues = null,
   interviews = null,
+  Door,
 }: {
   course: LearnCourse;
   language: string | null;
@@ -154,6 +155,8 @@ export function CourseHeader({
    * for a company's own course its logo, its notice and its lessons by round.
    */
   interviews?: CourseInterviews | null;
+  /** The line under the row of facts, from the route. */
+  Door?: CourseDoors['Line'];
 }) {
   const learners = learnersOf(course.numbers);
   // "N real issues fixed" shows from five, as a link to the course's merged fixes.
@@ -211,7 +214,7 @@ export function CourseHeader({
       {/* The companies whose interview plans use the course; a company's own course names its company above. */}
       {interviews && !own ? <CoursePlansLine companies={interviews.companies} /> : null}
       {/* Build's door, under the row of facts: only for a signed-in person, once their browser read it. */}
-      <CourseBuildDoor course={course.slug} />
+      {Door ? <Door course={course.slug} /> : null}
     </header>
   );
 }

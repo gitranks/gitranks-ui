@@ -7,7 +7,7 @@ import { Fragment, type KeyboardEvent, type ReactNode, type RefObject, useState 
 import { CountLine } from './course-header';
 import { CourseMark, SquareCard } from './course-marks';
 import { GroupRepo } from './project-course-parts';
-import { GroupAskedAt } from '@/components/interviews/learn-gate/course-gate';
+import { GroupAskedAt } from '@/components/learn/interviews-gate/course-gate';
 import { Kbd } from '@/components/shared/kbd';
 import { countWords, LEVEL_WORDS } from '@/lib/learn/course';
 import type { LearnCourseLessonMine } from '@/lib/learn/course.types';

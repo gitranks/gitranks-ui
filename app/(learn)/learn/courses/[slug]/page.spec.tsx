@@ -23,17 +23,17 @@ const { loadLearnCourse, loadLearnCourses, notFound, permanentRedirect } = vi.ho
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ notFound, permanentRedirect }));
 vi.mock('@/lib/learn/course.data', () => ({ loadLearnCourse, loadLearnCourses }));
-vi.mock('@/components/learn/course/course-live', () => ({ CourseLive: () => null }));
+vi.mock('../../components/course-with-build', () => ({ CourseWithBuild: () => null }));
 
 const { default: CoursePage, generateMetadata } = await import('./page');
 const { default: CourseNotFound } = await import('./not-found');
-const { CourseLive } = await import('@/components/learn/course/course-live');
+const { CourseWithBuild } = await import('../../components/course-with-build');
 const { algorithmsCourse, courseCards, djangoCourse } = await import('@/lib/learn/__fixtures__/course');
 
 const props = (slug: string) =>
   ({ params: Promise.resolve({ slug }) }) as unknown as PageProps<'/learn/courses/[slug]'>;
 const liveOf = (page: ReactElement) =>
-  (page.props as { children: ReactElement[] }).children.find((child) => child.type === CourseLive)!;
+  (page.props as { children: ReactElement[] }).children.find((child) => child.type === CourseWithBuild)!;
 
 beforeEach(() => {
   loadLearnCourse.mockReset();

@@ -7,7 +7,7 @@ vi.mock('@/lib/learn/course.actions', () => ({ sendLearnCourseFeedbackAction: vi
 
 import { CourseLive } from './course-live';
 import { CourseView, type CourseViewProps } from './course-view';
-import { interviewSkillsCard } from '@/components/interviews/learn-gate/__fixtures__/courses';
+import { interviewSkillsCard } from '@/components/learn/interviews-gate/__fixtures__/courses';
 import {
   algorithmsCourse,
   djangoCourse,

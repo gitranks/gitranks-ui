@@ -35,8 +35,8 @@ import {
   skipOutcomeOf,
   startControlOf,
 } from '@/lib/workspace/issue-row';
-import type { ConnectedAgents } from '@/lib/workspace/issue-row-menu';
 import {
+  type ConnectedAgents,
   FULL_SKIP_REASONS,
   ROW_START_LABELS,
   type RowStartKind,

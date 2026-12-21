@@ -58,12 +58,14 @@ fragment ContributeMaintainerConfigFields on ContributeMaintainerConfigValue {
   fileReadAt
 }
 
+# A repo's rules as its maintainers see them on their own page.
 fragment ContributeMaintainerRulesFields on ContributeMaintainerRepoRules {
   manualOnly
   lines {
     kind
     text
     quote
+    # Who set it on the page; null when it was not set there.
     setBy
     source {
       label
@@ -79,12 +81,11 @@ query MaintainerReposWithRules($token: String!) {
     truncated
     repos {
       ...ContributeMaintainerRepoFields
-      # Every `.github/gitranks.yml` key and its value here; absent from an older API.
+      # Every `.github/gitranks.yml` key and its value here.
       config {
         ...ContributeMaintainerConfigFields
       }
-      # Its rules as GitRanks follows them, with who set each on the page; null when not known, absent from an older
-      # API.
+      # Its rules as GitRanks follows them, with who set each on the page; null when not known.
       rules {
         ...ContributeMaintainerRulesFields
       }

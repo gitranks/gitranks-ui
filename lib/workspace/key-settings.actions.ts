@@ -1,13 +1,5 @@
 'use server';
 
-import type {
-  ContributeConnectKeyResultFieldsFragment,
-  ContributeSettingsFieldsFragment,
-} from './graphql/overview.generated';
-import type {
-  ContributeEmailSettingsFieldsFragment,
-  SetContributeEmailSettingsMutationVariables,
-} from './graphql/settings.generated';
 import { run } from '@/lib/workspace/action-run';
 import { emailSettingsInputOf } from '@/lib/workspace/email-settings';
 import type { ContributeActionResult } from '@/lib/workspace/errors';
@@ -15,16 +7,20 @@ import { ContributeFeedComputedAtDocument } from '@/lib/workspace/graphql/issues
 import {
   ConnectClaudeKeyDocument,
   ConnectClaudeKeyWithLimitsDocument,
+  type ContributeConnectKeyResultFieldsFragment,
+  type ContributeSettingsFieldsFragment,
   RemoveLlmKeyDocument,
   SetContributeSettingsDocument,
   SetResolveHumansDocument,
 } from '@/lib/workspace/graphql/overview.generated';
 import {
+  type ContributeEmailSettingsFieldsFragment,
   DeleteContributeDataDocument,
   type DeleteContributeDataMutation,
   NoteProviderInterestDocument,
   RevokeGithubGrantDocument,
   SetContributeEmailSettingsDocument,
+  type SetContributeEmailSettingsMutationVariables,
   WithdrawProviderInterestDocument,
 } from '@/lib/workspace/graphql/settings.generated';
 import type {
@@ -46,7 +42,7 @@ export type ConnectKeyInput = {
 
 const amountOf = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
 
-/** The limits as the API takes them: a week or day cap is a number or null (none); a field left out keeps its value. */
+/** The limits as the API takes them: a week or day cap is a number or null (none); anything else is left out. */
 function connectLimitsOf(limits: ContributeConnectLimitsInput): ContributeConnectLimitsInput {
   const cap = (value: unknown) => (value === null ? null : amountOf(value));
   const week = cap(limits.weekCapUsd);

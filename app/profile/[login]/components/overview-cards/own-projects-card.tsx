@@ -4,7 +4,8 @@ import { LangListWithSources } from '../lang-list-with-sources';
 import { RankedShare } from './ranked-share';
 import ChartStarsSnapshot from '@/components/chart-stars-snapshot/chart-stars-snapshot';
 import { ProfileCard, ProfileCardHeader } from '@/components/shared/profile-card';
-import { type StarsNotCountedTotal, StarTotalCount } from '@/components/star-count/star-count';
+import { StarTotalCount } from '@/components/star-count/star-count';
+import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import type { PageProfileOverviewQuery } from '@/types/generated/graphql';
 
 type OwnProjectsCardProps = {

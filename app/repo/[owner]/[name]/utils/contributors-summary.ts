@@ -1,9 +1,9 @@
 import type { Route } from 'next';
 
 import type { PulseFactsData } from '@/components/pulse/pulse.utils';
-import type { QuestionItem } from '@/components/questions-block/questions-block';
 import { formatCount, formatDay, listText } from '@/lib/packages/used-by-summary';
 import type { SummaryPart } from '@/lib/profile/profile-summary';
+import type { QuestionItem } from '@/lib/seo/question-item';
 import { pluralToLocale } from '@/lib/text/words';
 import { OrgPulseCountryGroup } from '@/types/generated/graphql';
 

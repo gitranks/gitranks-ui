@@ -1,8 +1,8 @@
 import { registryOfRepoPackage, sharedRegistryOf } from './repo-package-registry';
-import type { QuestionItem } from '@/components/questions-block/questions-block';
 import { downloadsNextUpdateText, monthLong } from '@/lib/packages/downloads-month';
 import { downloadsUnitOf, REGISTRIES, registryManifestList, spelledNameOf } from '@/lib/packages/registries';
 import type { SummaryPart } from '@/lib/profile/profile-summary';
+import type { QuestionItem } from '@/lib/seo/question-item';
 import { pluralToLocale } from '@/lib/text/words';
 import type {
   RepoPackageFieldsFragment,

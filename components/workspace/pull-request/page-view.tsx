@@ -26,6 +26,7 @@ import {
   vetoAutopilot,
 } from '@/lib/workspace/pull-request/attempts.actions';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import type { PressWarnings } from '@/lib/workspace/pull-request/press-warnings';
 import {
   markCommentAsksAction,
   markRoundNotNeededAction,
@@ -114,6 +115,8 @@ export function PullRequestPageView({
   takeDown,
   walkthroughBlocked = null,
   ending = null,
+  reason = null,
+  warnings,
 }: {
   page: PullRequestPage;
   now: Date;
@@ -136,6 +139,10 @@ export function PullRequestPageView({
   walkthroughBlocked?: { reason: string | null } | null;
   /** How the first attempt ended, or why its last send came back to the review, read apart (`endingOf`). */
   ending?: BoxEnding | null;
+  /** Why the change waits for the person's approval, read apart (`reviewReasonLineOf`). */
+  reason?: string | null;
+  /** What to know before a press, read apart. */
+  warnings?: PressWarnings;
 }) {
   const router = useRouter();
   // The page a call answered, kept until the next read of the page arrives.
@@ -280,6 +287,8 @@ export function PullRequestPageView({
         walkthroughBlocked={blocked}
         ending={ending}
         proofWords={proofWords}
+        reason={reason}
+        warnings={warnings}
         pending={pending || grant.pending}
         enterKey={!formShown}
         {...presses}

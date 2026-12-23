@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { type ContributeTitleRule, changelogLinesOf, entryLineOf, httpsOnly, titleProblemOf } from './pr-conventions';
+import {
+  type ContributeTitleRule,
+  changelogLinesOf,
+  entryLineOf,
+  httpsOnly,
+  titleProblemOf,
+  withoutDraftMarks,
+} from './pr-conventions';
 
 const TYPES = ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build', 'ci', 'chore', 'revert'];
 const semantic: ContributeTitleRule = {
@@ -28,10 +35,34 @@ describe('the title rule, as the API checks it', () => {
   it('passes the conventional form, an empty scope too, and says why another fails', () => {
     expect(titleProblemOf('fix(platform/github): deduplicate re-run checks', semantic)).toBeNull();
     expect(titleProblemOf('docs(): add a loadFromJSON recipe', semantic)).toBeNull();
-    expect(titleProblemOf('Deduplicate status checks', semantic)).toContain('`type(scope): summary`');
-    expect(titleProblemOf('GitHub: deduplicate status checks', semantic)).toContain('`GitHub` is not one of');
-    expect(titleProblemOf('[Feature]: add a recipe', semantic)).toContain('`type(scope): summary`');
+    expect(titleProblemOf('Deduplicate status checks', semantic)).toContain('a title like “fix');
+    expect(titleProblemOf('GitHub: deduplicate status checks', semantic)).toContain('“GitHub” is not one of');
+    expect(titleProblemOf('[Feature]: add a recipe', semantic)).toContain('a title like “fix');
     expect(titleProblemOf('anything', null)).toBeNull();
+  });
+});
+
+describe('a long list in the rule', () => {
+  it('names eight and counts the rest', () => {
+    const types = Array.from({ length: 11 }, (_, index) => `t${index + 1}`);
+    const line = titleProblemOf('bug: cap', { ...semantic, types, scopes: null, requireScope: false });
+    expect(line).toMatch(/“t1”, .*“t8” and 3 more\.$/);
+    expect(line).not.toContain('t9');
+    expect(titleProblemOf('bug: cap', { ...semantic, types: types.slice(0, 8) })).toMatch(/“t8”\.$/);
+    const scoped = titleProblemOf('t1(x): cap', { ...semantic, types, scopes: types });
+    expect(scoped).toContain('“t8” and 3 more');
+  });
+});
+
+describe('the draft marks', () => {
+  it.each([
+    ['WIP: fix: cap', 'fix: cap'],
+    ['[WIP] Draft: fix: cap', 'fix: cap'],
+    ['[AI] WIP: fix: cap', '[AI] fix: cap'],
+    ['[WIP]', ''],
+    ['Draft-js: fix selection', 'Draft-js: fix selection'],
+  ])('come off %s', (title, sent) => {
+    expect(withoutDraftMarks(title)).toBe(sent);
   });
 });
 

@@ -1,32 +1,71 @@
+import { type ContributeTitleRule, hasDraftMark, titleProblemOf, withoutDraftMarks } from './pr-conventions';
 import type { PullRequestApproval } from './pull-request-page.types';
+import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 
 /**
  * The words and rules of Approve, one screen for Learn and Contribute: what is needed before sending, the card's one
  * note and its button, and the one key that sends.
  */
 
-/** The title starts with the prefix the project asks for (any case, spaces before it ignored); true with no prefix. */
+/**
+ * The title starts with the prefix the project asks for, letter for letter, as the API checks it: the title's draft marks
+ * and the spaces before it off. True with no prefix.
+ */
 export function titleHasPrefix(title: string, prefix: string | null): boolean {
   if (!prefix?.trim()) return true;
-  return title.trimStart().toLowerCase().startsWith(prefix.trim().toLowerCase());
+  return withoutDraftMarks(title).startsWith(prefix.trim());
 }
 
-/** The title with the project's prefix in front: "fix: Cap the retry list". */
+/** The title with the project's prefix in front: "fix: Cap the retry list"; one in another case is replaced. */
 export function withPrefix(title: string, prefix: string): string {
   const trimmed = prefix.trim();
-  return titleHasPrefix(title, trimmed) ? title : `${trimmed} ${title.trimStart()}`;
+  if (titleHasPrefix(title, trimmed)) return title;
+  const rest = withoutDraftMarks(title);
+  const typed = rest.toLowerCase().startsWith(trimmed.toLowerCase());
+  return `${trimmed} ${typed ? rest.slice(trimmed.length).trimStart() : rest}`;
 }
 
-/** What the person fills in on the screen: the title, and the sign-off tick. */
-export type ApproveDraft = { title: string; signOff: boolean };
+/**
+ * What the title breaks of the project's own rule, read as the API reads it: the draft marks off, then what follows the
+ * prefix. Null when it follows the rule, when there is no title or prefix yet (each says so itself), and when the rule
+ * was not read. `blocks`: the API refuses the send, for a rule that a check on the pull request enforces, or for a draft
+ * mark behind the prefix.
+ */
+export function titleRuleBreakOf(
+  title: string,
+  prefix: string | null,
+  rule: ContributeTitleRule | null | undefined,
+): { text: string; blocks: boolean } | null {
+  const sent = withoutDraftMarks(title);
+  if (!sent || !titleHasPrefix(title, prefix)) return null;
+  const rest = sent.slice(prefix?.trim().length ?? 0);
+  if (hasDraftMark(rest)) return { text: 'Take the WIP or draft mark out of the title.', blocks: true };
+  const problem = titleProblemOf(rest, rule);
+  if (!problem || !rule) return null;
+  return { text: rule.hard ? problem : `${problem} You can still send it.`, blocks: rule.hard };
+}
+
+/** Whether the commits name gitranks as a co-author; null while that is not known. */
+export function coAuthorLineOf(first: Pick<ContributeAttemptDetail, 'prCoAuthored' | 'conventions'>): string | null {
+  if (first.prCoAuthored === true) return 'Each commit also names gitranks as a co-author.';
+  if (first.prCoAuthored !== false) return null;
+  // Left out for the project's rule, or for a contributor agreement every co-author must sign: the reason is said only
+  // when it can be the rule alone.
+  return first.conventions && !first.conventions.cla
+    ? 'The commits do not name gitranks as a co-author: this project does not allow such lines.'
+    : 'The commits do not name gitranks as a co-author.';
+}
+
+/** What the person fills in on the screen: the title, and the sign-off tick. `titleBlocked`: the title breaks a rule. */
+export type ApproveDraft = { title: string; signOff: boolean; titleBlocked?: boolean };
 
 /** What is still needed before the button sends, in the card's words; empty when nothing is. */
 export function neededOf(approval: Pick<PullRequestApproval, 'titlePrefix' | 'signOffNeeded'>, draft: ApproveDraft) {
   const needs: string[] = [];
-  if (!draft.title.trim()) needs.push('a title');
+  if (!withoutDraftMarks(draft.title)) needs.push('a title');
   else if (!titleHasPrefix(draft.title, approval.titlePrefix)) {
     needs.push(`a title that starts with “${approval.titlePrefix?.trim()}”`);
-  }
+  } else if (draft.titleBlocked) needs.push('a title the project accepts');
   if (approval.signOffNeeded && !draft.signOff) needs.push('the sign-off');
   return needs;
 }

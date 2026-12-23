@@ -10,8 +10,8 @@ import remarkGfm from 'remark-gfm';
 import { type DiffFileMark, DiffViewer } from './diff-viewer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { ApproveTitle } from '@/components/workspace/pr-parts/approve-title';
 import { FlaggedNotice } from '@/components/workspace/pr-parts/flagged-notice';
 import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { RefChips } from '@/components/workspace/ui/ref-chips';
@@ -25,14 +25,14 @@ import {
   fileAnchorOf,
   flaggedStatusOf,
 } from '@/lib/workspace/pull-request/flagged-files';
+import type { ContributeTitleRule } from '@/lib/workspace/pull-request/pr-conventions';
 import {
   type ApproveCardState,
   approveCardOf,
-  titleHasPrefix,
-  withPrefix,
+  titleRuleBreakOf,
 } from '@/lib/workspace/pull-request/pull-request-approve';
 import type { PullRequestApproval } from '@/lib/workspace/pull-request/pull-request-page.types';
-import { PR_BODY_MAX, PR_TITLE_MAX, prBodyPreview } from '@/lib/workspace/session/attempt-format';
+import { PR_BODY_MAX, prBodyPreview } from '@/lib/workspace/session/attempt-format';
 import type { LearnFixMade } from '@/types/generated/graphql';
 
 /** What the person sends: the title and the description they wrote, and the sign-off tick. */
@@ -59,6 +59,12 @@ export type ApproveScreenProps = {
   flagged?: FlaggedFiles | null;
   /** Autopilot held the change for its flagged files: the card says why. */
   held?: boolean;
+  /** Why the change waits for the person, under the card's heading (`reviewReasonLineOf`). */
+  reason?: string | null;
+  /** The project's rule for a title, when read. */
+  titleRule?: ContributeTitleRule | null;
+  /** Whether the commits name gitranks as a co-author (`coAuthorLineOf`). */
+  coAuthor?: string | null;
   /** Leaves a flagged file out of the pull request, or puts it back. */
   onLeaveOut?: (path: string, leftOut: boolean) => void;
   /** The path whose choice is being saved. */
@@ -116,6 +122,9 @@ export function ApproveScreen({
   initialSendBack = null,
   flagged = null,
   held = false,
+  reason = null,
+  titleRule = null,
+  coAuthor = null,
   onLeaveOut,
   leaving = null,
   leaveOutError = null,
@@ -137,7 +146,9 @@ export function ApproveScreen({
   }, [sendBack]);
 
   const status = flaggedStatusOf(flagged, held);
-  const card = approveCardOf(approval, { title, signOff }, state, status ? { text: status, held } : null);
+  const broken = titleRuleBreakOf(title, approval.titlePrefix, titleRule);
+  const draft = { title, signOff, titleBlocked: broken?.blocks };
+  const card = approveCardOf(approval, draft, state, status ? { text: status, held } : null);
   // While a file is being left out or put back, nothing is sent: the pull request carries what the screen shows.
   const ready = card.ready && leaving === null;
   // While a send is under way, nothing else goes: neither the send again nor sending it back.
@@ -156,7 +167,6 @@ export function ApproveScreen({
   useSendKey(() => (sendBack !== null ? back() : send()));
 
   const learn = made === 'LEARN';
-  const needsPrefix = !!approval.titlePrefix && !titleHasPrefix(title, approval.titlePrefix);
   // A count of nothing is left out: "1 file · 4 lines removed", never "0 lines added".
   const { files, added, removed } = changeWithoutOf(approval.change, flagged);
   const marks = flagged?.files.length
@@ -211,40 +221,7 @@ export function ApproveScreen({
           <h2 id={`${id}-pr`} className="m-0 text-xl font-semibold">
             Your pull request, as the project will see it
           </h2>
-          <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-title`} className="text-sm font-semibold text-foreground">
-              Title
-            </label>
-            <Input
-              id={`${id}-title`}
-              value={title}
-              maxLength={PR_TITLE_MAX}
-              onChange={(event) => setTitle(event.target.value)}
-              aria-invalid={needsPrefix || !title.trim() || undefined}
-              aria-describedby={needsPrefix ? `${id}-prefix` : undefined}
-              className="h-10"
-            />
-            {needsPrefix && approval.titlePrefix ? (
-              <div
-                id={`${id}-prefix`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground"
-                data-prefix=""
-              >
-                <span>
-                  This project wants a title to start with <b className="font-semibold">{approval.titlePrefix}</b>
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-7 px-2.5 text-xs max-sm:min-h-11"
-                  onClick={() => setTitle(withPrefix(title, approval.titlePrefix ?? ''))}
-                >
-                  Add “{approval.titlePrefix}”
-                </Button>
-              </div>
-            ) : null}
-          </div>
+          <ApproveTitle title={title} prefix={approval.titlePrefix} broken={broken} onTitle={setTitle} />
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor={`${id}-body`} className="text-sm font-semibold text-foreground">
@@ -302,6 +279,11 @@ export function ApproveScreen({
             </span>
             <span className="text-sm whitespace-pre-line text-muted-foreground">{approval.footer}</span>
           </div>
+          {coAuthor ? (
+            <p className="m-0 text-sm text-muted-foreground" data-co-author="">
+              {coAuthor}
+            </p>
+          ) : null}
         </section>
 
         <section className="flex flex-col gap-3" aria-labelledby={`${id}-change`}>
@@ -345,6 +327,11 @@ export function ApproveScreen({
             <h2 id={`${id}-send`} className="m-0 text-base font-semibold text-balance">
               Send this pull request to {repo}
             </h2>
+            {reason ? (
+              <p className="m-0 text-sm break-words text-muted-foreground" data-review-reason="">
+                {reason}
+              </p>
+            ) : null}
           </div>
           {sendBack !== null ? (
             <div className="flex flex-col gap-1.5" data-send-back="">

@@ -3,8 +3,8 @@ import { type InterviewLogoSize, interviewLogoPath } from './paths';
 
 /*
  * A company's logo, as every page draws it before the company's name: 16 px on a chip, 20 px in a row, a suggestion
- * or a course's name, 28 px on a card, 40 px in a page's title. With no logo, the company's first letter in the same
- * square.
+ * or a course's name, 28 px on a card, 40 px in a page's title (a plan's title draws it at 28 px on a phone). With no
+ * logo, the company's first letter in the same square.
  */
 
 /** The four sizes a logo is drawn at, in px. */

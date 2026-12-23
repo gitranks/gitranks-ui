@@ -2,9 +2,10 @@
 
 import { TriangleAlert } from 'lucide-react';
 import { signIn, signOut, useSession } from 'next-auth/react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 
+import { useRemovalStatus } from '../hooks/use-removal-status';
 import { Link } from '@/components/shared/link/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,7 +20,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { CONTACT_EMAIL } from '@/lib/legal';
-import type { DataRemovalStatus } from '@/lib/profile/data-removal.types';
 import { PRIVACY_COPY as COPY } from '@/lib/profile/privacy-copy';
 import { loginFromPath } from '@/lib/routing/login-from-path';
 import { forgetHeroApplication } from '@/lib/unsung-hero/hero-application-cookie';
@@ -31,20 +31,13 @@ const isOwner = (sessionLogin: string | undefined, login: string) =>
 export function PrivacyPanel({ login }: { login: string }) {
   const { data: session, status } = useSession();
   const owner = isOwner(session?.user.githubLogin, login);
-  const [removed, setRemoved] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (!owner) return;
-    fetch('/api/me/data-removal')
-      .then((res) => (res.ok ? (res.json() as Promise<DataRemovalStatus>) : null))
-      .then((data) => setRemoved(data?.removed ?? false))
-      .catch(() => setRemoved(false));
-  }, [owner]);
+  const { status: removal, retry } = useRemovalStatus(owner);
+  const removed = owner && removal === 'removed';
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-16">
       <h1 className="text-2xl font-semibold">{removed ? COPY.removedTitle : COPY.title}</h1>
-      {status === 'loading' ? null : !session ? (
+      {status === 'loading' ? null : !session || (owner && removal === 'signed-out') ? (
         <div className="flex flex-col items-start gap-4">
           <p>{COPY.signedOut}</p>
           <Button onClick={() => signIn(IDENTITY_PROVIDER)}>Sign in with GitHub</Button>
@@ -55,7 +48,13 @@ export function PrivacyPanel({ login }: { login: string }) {
       ) : removed ? (
         <RemovedPanel login={session.user.githubLogin as string} />
       ) : (
-        <OwnerPanel login={session.user.githubLogin as string} ready={removed !== null} />
+        <OwnerPanel
+          login={session.user.githubLogin as string}
+          ready={removal === 'kept'}
+          failed={removal === 'failed' || removal === 'retrying'}
+          retrying={removal === 'retrying'}
+          onRetry={retry}
+        />
       )}
     </main>
   );
@@ -91,7 +90,18 @@ function RemovedPanel({ login }: { login: string }) {
   );
 }
 
-function OwnerPanel({ login, ready }: { login: string; ready: boolean }) {
+type OwnerPanelProps = {
+  login: string;
+  /** The server said the data is still here: only then can it be removed. */
+  ready: boolean;
+  /** That could not be read, and is not known yet. */
+  failed: boolean;
+  /** It is asked again. */
+  retrying: boolean;
+  onRetry: () => void;
+};
+
+function OwnerPanel({ login, ready, failed, retrying, onRetry }: OwnerPanelProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -111,6 +121,16 @@ function OwnerPanel({ login, ready }: { login: string; ready: boolean }) {
       <Button variant="destructive" disabled={!ready} onClick={() => setOpen(true)}>
         {COPY.button}
       </Button>
+      <div role="status" className="flex flex-wrap items-center gap-3 empty:hidden">
+        {failed ? (
+          <>
+            <p className="text-sm text-muted-foreground">{COPY.statusFailed}</p>
+            <Button type="button" variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+              {retrying ? COPY.checking : COPY.tryAgain}
+            </Button>
+          </>
+        ) : null}
+      </div>
       <RemovalDialog login={login} open={open} onOpenChange={setOpen} />
     </div>
   );

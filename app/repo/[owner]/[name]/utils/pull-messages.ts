@@ -108,11 +108,15 @@ export function refreshNoteOf(historyUntil: string | undefined, now: number) {
     : PULL_TOASTS.updated;
 }
 
-/** What the button does next: wait for the fetch, reload the page with a note, open a dialog or show a toast. */
+/**
+ * What the button does next: wait for the fetch, reload the page with a note, open a dialog, offer the token sign-in
+ * again or show a toast.
+ */
 export type PullOutcome =
   | { kind: 'poll'; toast?: string }
   | { kind: 'reload'; note: string }
   | { kind: 'dialog'; dialog: PullDialogKind; until?: string }
+  | { kind: 'tokenSignIn' }
   | { kind: 'toast'; tone: 'info' | 'error' | 'success'; text: string };
 
 const info = (text: string): PullOutcome => ({ kind: 'toast', tone: 'info', text });
@@ -183,11 +187,14 @@ export function allowanceAfter(
   };
 }
 
-/** A refused press, by its HTTP status. */
-export function pullErrorOutcomeOf(httpStatus: number): PullOutcome {
+/**
+ * A refused press, by its HTTP status. A 401 is a session that ended: a visitor signed in with their own token is offered
+ * that sign-in, as the dialog's light one would leave them without a token.
+ */
+export function pullErrorOutcomeOf(httpStatus: number, mode: PullMode): PullOutcome {
   switch (httpStatus) {
     case 401:
-      return { kind: 'dialog', dialog: 'signIn' };
+      return mode === 'token' ? { kind: 'tokenSignIn' } : { kind: 'dialog', dialog: 'signIn' };
     case 403:
       return { kind: 'toast', tone: 'error', text: PULL_TOASTS.refused };
     case 400:

@@ -115,6 +115,7 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
     name,
     lastUpdatedAt: dailyUpdates?.lastUpdatedAt,
     refreshRunning,
+    tokenSession: session?.user?.authMode === 'token',
     openDialog: (kind, until) => openDialog(kind === 'deal' ? { kind } : { kind: 'refresh', pick: kind, until }),
     closeDialogs: () => {
       setDialog(null);

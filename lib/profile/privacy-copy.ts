@@ -17,6 +17,9 @@ export const PRIVACY_COPY = {
   removing: 'Removing…',
   cancel: 'Cancel',
   failed: 'The removal didn’t finish. Please try again in a minute.',
+  statusFailed: 'We could not load whether your data was removed.',
+  tryAgain: 'Try again',
+  checking: 'Checking…',
   removedTitle: 'Your GitRanks data was removed',
   removedText: 'GitRanks won’t list your account again. To be listed again, write to us.',
   /** A removed account signed in again: that new sign-in can go too. */

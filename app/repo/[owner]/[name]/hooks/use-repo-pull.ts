@@ -17,6 +17,7 @@ import {
 } from '../utils/pull-messages';
 import type { PickCopy } from '@/components/daily-updates/pick-messages';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
 import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 
@@ -136,6 +137,9 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
       case 'dialog':
         openDialog(outcome.dialog, outcome.until);
         break;
+      case 'tokenSignIn':
+        offerTokenSignIn();
+        break;
       case 'toast':
         toast[outcome.tone](outcome.text);
         break;
@@ -173,7 +177,7 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
       const res = await fetch(url, { method: 'POST' });
 
       if (!res.ok) {
-        settle(pullErrorOutcomeOf(res.status));
+        settle(pullErrorOutcomeOf(res.status, mode));
         return;
       }
 
@@ -186,7 +190,7 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
         .then((data) => data && setAllowance(data.allowance))
         .catch(() => {});
     } catch {
-      settle(pullErrorOutcomeOf(0));
+      settle(pullErrorOutcomeOf(0, mode));
     } finally {
       setChecking(false);
     }

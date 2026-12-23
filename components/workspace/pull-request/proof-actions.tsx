@@ -7,6 +7,7 @@ import { useEffect, useId, useState, useTransition } from 'react';
 import { useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
 import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/pull-request/proof';
 import {
@@ -15,6 +16,7 @@ import {
   postContributeProofReply,
   retryContributeProof,
   sendBackContributeProof,
+  takeBackContributeProof,
 } from '@/lib/workspace/pull-request/proof.actions';
 import { startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
 import { offOf } from '@/lib/workspace/session/comment-actions';
@@ -362,6 +364,29 @@ export function ProofRetryActions({ id }: { id: string }) {
         </Button>
         <DiscardButton id={id} disabled={busy} />
       </div>
+      <ErrorLine error={error} />
+    </div>
+  );
+}
+
+/** The agent that holds the proof stopped or was closed: take it back, then give an agent the prompt again. */
+export function ProofTakeBack({ id }: { id: string }) {
+  const { act, error, busy } = useProofAction();
+  return (
+    <div className="flex flex-col items-start gap-1.5" data-proof-take-back="">
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        onClick={() => act(() => takeBackContributeProof(id))}
+        disabled={busy}
+        className={cn(BIG, 'max-sm:w-full')}
+      >
+        {busy ? 'Taking it back…' : 'Take it back'}
+      </Button>
+      <p className="m-0 text-xs text-muted-foreground">
+        Did your agent stop? Take the proof back, then you can give the prompt to an agent again.
+      </p>
       <ErrorLine error={error} />
     </div>
   );

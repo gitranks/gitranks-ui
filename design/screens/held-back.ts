@@ -10,6 +10,7 @@ import { SKILLS_PART_SCREENS } from './skills-parts';
 import { WORKSPACE_ISSUE_LEARN_SCREENS } from './workspace-issue-learn';
 import { WORKSPACE_PR_PART_SCREENS } from './workspace-pr-parts';
 import { WORKSPACE_PR_PROGRESS_SCREENS } from './workspace-pr-progress';
+import { WORKSPACE_PR_PROOF_SCREENS } from './workspace-pr-proof';
 
 /**
  * The screens drawn here only, held back from the export (`exported: false`) until the pages they belong to switch to
@@ -19,6 +20,7 @@ import { WORKSPACE_PR_PROGRESS_SCREENS } from './workspace-pr-progress';
 export const HELD_BACK_SCREENS: Screen[] = [
   ...WORKSPACE_PR_PART_SCREENS,
   ...WORKSPACE_PR_PROGRESS_SCREENS,
+  ...WORKSPACE_PR_PROOF_SCREENS,
   ...SKILLS_PART_SCREENS,
   ...LEARN_ENTITY_PART_SCREENS,
   ...LEARN_ISSUES_SCREENS,

@@ -14,6 +14,7 @@ import type { ContributeAttemptDetail, ContributeReplyWaiting } from '@/lib/work
 import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
 import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/pull-request/attempt.data';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proof-shown';
 import {
   loadBlockedWalkthroughs,
   loadPullRequestPage,
@@ -132,6 +133,18 @@ export async function PullRequestPageScreen({
     returnTo: base,
   };
   const replies = waiting?.filter((reply) => reply.prId === prId);
+  const asksProof = page.onlyYou.find(({ kind }) => kind === 'bot_blocked');
+  const proof = asksProof
+    ? proofShownOf({
+        view: gated.view,
+        first,
+        current: current ?? undefined,
+        shown: first,
+        replies,
+        prNotes: prNotes ?? undefined,
+        now,
+      })
+    : null;
   const view = (
     <PullRequestPageView
       page={page}
@@ -146,17 +159,11 @@ export async function PullRequestPageScreen({
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
       takeDown={takeDownPart}
       proof={
-        kinds.has('bot_blocked') ? (
-          <ProofSection
-            view={gated.view}
-            first={first}
-            current={current ?? undefined}
-            replies={replies}
-            prNotes={prNotes ?? undefined}
-            now={now}
-          />
+        proof ? (
+          <ProofSection shown={proof} view={gated.view} first={first} current={current ?? undefined} now={now} />
         ) : null
       }
+      proofWords={asksProof ? proofBoxWordsOf(proof, asksProof.url) : null}
     />
   );
   if (!earlier) return view;

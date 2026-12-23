@@ -1,6 +1,6 @@
 import { BLOCKED_WALKTHROUGH_WORDS, type WalkthroughSendBack } from './blocked-walkthrough';
 import { type BoxEnding, NOTHING_SENT, sentenceOf } from './pull-request-ending';
-import { onlyYouUrlOf, onlyYouWordsOf } from './pull-request-only-you';
+import { type OnlyYouWords, onlyYouUrlOf, onlyYouWordsOf } from './pull-request-only-you';
 import type { PullRequestPage } from './pull-request-page.types';
 import {
   answeredRoundsOf,
@@ -105,8 +105,8 @@ function waysOn(page: Pick<PullRequestPage, 'made' | 'lesson' | 'lessonToAsk'>):
 /**
  * The box's words for the page's state. `agent`: the agent's name when known ("Claude Code"); `stoppedAtLimit`: a
  * hosted round stopped at the person's limit; `walkthroughBlocked`: a walkthrough of an older version that waits for
- * another pass by the person's agent, with its reason line. The part leaves out an action the page gives it no link or
- * press for.
+ * another pass by the person's agent, with its reason line; `proof`: where the proof a bot asks for stands. The part
+ * leaves out an action the page gives it no link or press for.
  */
 export function boxOf(
   page: PullRequestPage,
@@ -116,12 +116,14 @@ export function boxOf(
     stoppedAtLimit = false,
     walkthroughBlocked = null,
     ending = null,
+    proof = null,
   }: {
     agent?: string | null;
     now: Date;
     stoppedAtLimit?: boolean;
     walkthroughBlocked?: { reason: string | null; sendBack?: WalkthroughSendBack } | null;
     ending?: BoxEnding | null;
+    proof?: Partial<OnlyYouWords> | null;
   },
 ): BoxWords {
   const who = agentOf(page, agent);
@@ -223,11 +225,12 @@ export function boxOf(
       if (!item) {
         return { ...base, title: 'Only you can do this', text: 'Something on the pull request waits for you.' };
       }
-      const words = onlyYouWordsOf(item);
+      const words = onlyYouWordsOf(item, proof);
       return {
         ...base,
         title: words.title,
-        text: item.text,
+        text: words.text ?? item.text,
+        note: words.note,
         actions: [
           ...(words.action
             ? [{ id: 'onlyYou' as const, label: words.action, url: words.external ? onlyYouUrlOf(item) : null }]

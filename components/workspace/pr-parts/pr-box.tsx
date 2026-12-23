@@ -22,7 +22,7 @@ import {
   openingStepOf,
 } from '@/lib/workspace/pull-request/pull-request-box';
 import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
-import { moreWaitingOf } from '@/lib/workspace/pull-request/pull-request-only-you';
+import { moreWaitingOf, type OnlyYouWords } from '@/lib/workspace/pull-request/pull-request-only-you';
 import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { progressTitleOf } from '@/lib/workspace/pull-request/pull-request-progress';
@@ -53,6 +53,8 @@ export type PullRequestBoxProps = PullRequestBoxPresses & {
   walkthroughBlocked?: { reason: string | null; sendBack?: WalkthroughSendBack } | null;
   /** How the first attempt ended, or why its last send came back to the review (`endingOf`). */
   ending?: BoxEnding | null;
+  /** What a bot's ask for proof says once a proof is under way or posted (`proofBoxWordsOf`). */
+  proofWords?: Partial<OnlyYouWords> | null;
   /** A press went through and waits for the API: the buttons wait. */
   pending?: boolean;
   /** Enter does the main action (the page's one Enter key); a round's send takes Ctrl + Enter, as Approve does. */
@@ -203,12 +205,13 @@ export function PullRequestBox({
   stoppedAtLimit = false,
   walkthroughBlocked = null,
   ending = null,
+  proofWords = null,
   pending = false,
   enterKey = true,
   initialMoreOpen = false,
   ...presses
 }: PullRequestBoxProps) {
-  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending });
+  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending, proof: proofWords });
   // While the issue is fixed, the title names the step the run is at.
   const stepTitle =
     page.box === 'FIXING' && page.progress ? progressTitleOf(page.progress, agentOf(page, agent)) : null;
@@ -285,7 +288,13 @@ export function PullRequestBox({
         {row}
       </div>
       {rest.length ? (
-        <MoreWaiting items={rest} onOnlyYou={presses.onOnlyYou} pending={pending} initialOpen={initialMoreOpen} />
+        <MoreWaiting
+          items={rest}
+          proofWords={proofWords}
+          onOnlyYou={presses.onOnlyYou}
+          pending={pending}
+          initialOpen={initialMoreOpen}
+        />
       ) : null}
     </section>
   );

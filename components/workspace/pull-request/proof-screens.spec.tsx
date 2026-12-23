@@ -20,6 +20,7 @@ const { ProofPreview } = await import('./proof-preview');
 const { ProofSection } = await import('./proof-section');
 const { AgentConnectView } = await import('@/components/workspace/agent/agent-connect-view');
 const { NOW, mcpToken, views } = await import('@/lib/workspace/__fixtures__/contribute-views');
+const { proofShownOf } = await import('@/lib/workspace/pull-request/proof-shown');
 const { nextForProof, proofResult, proofSession, proofAsk } = await import('@/lib/workspace/__fixtures__/needs-you');
 
 import type { ContributeAttemptDetail, ContributeView } from '@/lib/workspace/contribute.types';
@@ -46,7 +47,8 @@ const connected: ContributeView = {
 
 /** The pull request page's proof section, for a first attempt. */
 const section = (first: ContributeAttemptDetail, view: ContributeView = connected) => {
-  const html = renderToStaticMarkup(<ProofSection view={view} first={first} now={NOW} />);
+  const shown = proofShownOf({ view, first, now: NOW });
+  const html = shown ? renderToStaticMarkup(<ProofSection shown={shown} view={view} first={first} now={NOW} />) : '';
   return { html, plain: text(html) };
 };
 
@@ -112,8 +114,72 @@ describe("the proof card, on the pull request's page", () => {
     expect(failed.plain).toContain('Try again');
   });
 
+  it('C: the agent at work, until when it holds the proof, and the way to take it back', () => {
+    const { html, plain } = section(nextForProof.working);
+    expect(html).toContain('id="proof"');
+    expect(html).toContain('data-move="proof-working"');
+    expect(plain).toContain('Waiting for the proof from your agent');
+    expect(plain).toContain('Your agent picked it up 6 minutes ago. It holds the proof until 13:54 UTC.');
+    expect(html).toMatch(/<button(?![^>]*disabled="")[^>]*>Take it back<\/button>/);
+    expect(plain).not.toContain('refused');
+  });
+
+  it('C: refused screenshots say why; while GitRanks checks new ones, nothing can be taken back', () => {
+    const at = (patch: Parameters<typeof proofSession>[0]) =>
+      section({ ...nextForProof.working, proof: { ask: proofAsk(), session: proofSession(patch) } });
+    const refused = at({ state: 'RUNNING', checkError: 'slot 2: too_large' }).plain;
+    expect(refused).toContain('The last screenshots were refused: screenshot 2: too large. Your agent was told.');
+    expect(refused).toContain('Take it back');
+    const checking = at({ state: 'CHECKING' }).plain;
+    expect(checking).toContain('GitRanks is checking the screenshots.');
+    expect(checking).not.toContain('Take it back');
+  });
+
+  it('F: posting names its step, with nothing to press', () => {
+    const { html, plain } = section({
+      ...nextForProof.posted,
+      proof: {
+        ask: proofAsk(),
+        session: proofSession({
+          state: 'POSTING',
+          result: proofResult(),
+          post: { step: 'BODY', commitSha: null, bodyAt: null, commentUrl: null, error: null },
+        }),
+      },
+    });
+    expect(plain).toContain('Posting it now');
+    expect(plain).toContain("Now adding the section to the pull request's description.");
+    expect(html).not.toContain('<button');
+  });
+
+  it('F: posted, with what went where and its link', () => {
+    const { html, plain } = section(nextForProof.posted);
+    expect(html).toContain('data-move="proof-posted"');
+    expect(plain).toContain('What is on GitHub now');
+    expect(plain).toContain("The proof is in the pull request's description · 5 minutes ago");
+    expect(plain).toContain('2 screenshots are on the branch gitranks-proof/190186 in your fork');
+    expect(plain).toContain('A comment asked clawsweeper to read the pull request again');
+    expect(html).toContain('href="https://github.com/openclaw/openclaw/pull/190186#issuecomment-1"');
+    expect(html).not.toContain('<button');
+  });
+
+  it('F: a posted reply is called a reply', () => {
+    const { plain } = section({
+      ...nextForProof.posted,
+      proof: {
+        ask: proofAsk(),
+        session: proofSession({
+          ...nextForProof.posted.proof?.session,
+          result: proofResult({ outcome: 'CANNOT_PROVE', section: null, reply: 'Thanks', files: [] }),
+        }),
+      },
+    });
+    expect(plain).toContain('Your reply is a comment on #190186 · 4 minutes ago');
+    expect(plain).not.toContain('The proof is');
+  });
+
   it('draws nothing while there is no proof to give', () => {
-    expect(section(nextForProof.posted).html).toBe('');
+    expect(section({ ...nextForProof.posted, proof: null }).html).toBe('');
   });
 });
 

@@ -22,7 +22,7 @@ import {
   openingStepOf,
 } from '@/lib/workspace/pull-request/pull-request-box';
 import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
-import { moreWaitingOf, type OnlyYouWords } from '@/lib/workspace/pull-request/pull-request-only-you';
+import { moreWaitingOf, type OnlyYouWords, onlyYouInOrder } from '@/lib/workspace/pull-request/pull-request-only-you';
 import type { PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { progressTitleOf } from '@/lib/workspace/pull-request/pull-request-progress';
@@ -198,7 +198,7 @@ function PromptToCopy({ prompt }: { prompt: string }) {
  * waiting" when other things only the person can do wait too. An end without a merge is drawn grey and dashed.
  */
 export function PullRequestBox({
-  page,
+  page: read,
   now,
   links,
   agent,
@@ -211,6 +211,7 @@ export function PullRequestBox({
   initialMoreOpen = false,
   ...presses
 }: PullRequestBoxProps) {
+  const page = { ...read, onlyYou: onlyYouInOrder(read.onlyYou, proofWords) };
   const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending, proof: proofWords });
   // While the issue is fixed, the title names the step the run is at.
   const stepTitle =

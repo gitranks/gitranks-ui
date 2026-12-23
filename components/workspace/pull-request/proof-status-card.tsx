@@ -5,21 +5,29 @@ import { ProofPoll, ProofTakeBack } from './proof-actions';
 import { Status } from './proof-card';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
-import { proofBranchOf, screenshotsOf } from '@/lib/workspace/pull-request/proof';
+import { proofBranchOf, proofPromptOf, screenshotsOf } from '@/lib/workspace/pull-request/proof';
 import {
   canTakeBack,
-  checkErrorOf,
+  checkErrorLineOf,
   heldUntilOf,
   POST_STEPS,
   PROOF_STATUS_TITLES,
   type ProofStatus,
 } from '@/lib/workspace/pull-request/proof-shown';
 import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
-import { clipped } from '@/lib/workspace/session/pr-move-words';
 
 /** The agent holds the proof: since when, until when, what was refused, and the way to free it. */
-function Working({ status: { session }, now }: { status: ProofStatus; now: Date }) {
-  const pickedUp = relativeLabel(session.startedAt, now);
+function Working({
+  status: { session },
+  first,
+  now,
+}: {
+  status: ProofStatus;
+  first: ContributeAttemptDetail;
+  now: Date;
+}) {
+  // The state's own start: the pick-up, unless a check sent it back to the agent. `startedAt` is the first pick-up's.
+  const pickedUp = session.state === 'RUNNING' && !session.checkError ? relativeLabel(session.stateAt, now) : null;
   const until = heldUntilOf(session, now);
   return (
     <>
@@ -28,13 +36,22 @@ function Working({ status: { session }, now }: { status: ProofStatus; now: Date 
         <Status text="GitRanks is checking the screenshots." />
       ) : (
         <Status
-          text={pickedUp ? `Your agent picked it up ${pickedUp}.` : 'Your agent is at work.'}
+          text={
+            session.checkError
+              ? 'Waiting for new screenshots.'
+              : pickedUp
+                ? `Your agent picked it up ${pickedUp}.`
+                : 'Your agent is at work.'
+          }
           sub={until ? `It holds the proof until ${until}.` : undefined}
         />
       )}
       {session.checkError ? (
         <p className="m-0 text-sm text-warning-soft-foreground [overflow-wrap:anywhere]" data-proof-check-error="">
-          The last screenshots were refused: {clipped(checkErrorOf(session.checkError), 200)}. Your agent was told.
+          {checkErrorLineOf(session.checkError)} Your agent hears of it the next time it calls GitRanks. If it has
+          stopped, give it the prompt again
+          {first.pullRequest ? `, “${proofPromptOf(first.nameWithOwner, first.pullRequest.number)}”,` : ''} or take the
+          proof back.
         </p>
       ) : null}
       {canTakeBack(session) ? (
@@ -114,7 +131,7 @@ export function ProofStatusCard({
       title={PROOF_STATUS_TITLES[stage]}
       body={
         stage === 'working' ? (
-          <Working status={status} now={now} />
+          <Working status={status} first={first} now={now} />
         ) : stage === 'posting' ? (
           <>
             <ProofPoll />

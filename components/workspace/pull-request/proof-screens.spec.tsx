@@ -48,7 +48,10 @@ const connected: ContributeView = {
 /** The pull request page's proof section, for a first attempt. */
 const section = (first: ContributeAttemptDetail, view: ContributeView = connected) => {
   const shown = proofShownOf({ view, first, now: NOW });
-  const html = shown ? renderToStaticMarkup(<ProofSection shown={shown} view={view} first={first} now={NOW} />) : '';
+  const html =
+    shown && shown.kind !== 'held'
+      ? renderToStaticMarkup(<ProofSection shown={shown} view={view} first={first} now={NOW} />)
+      : '';
   return { html, plain: text(html) };
 };
 
@@ -128,11 +131,28 @@ describe("the proof card, on the pull request's page", () => {
     const at = (patch: Parameters<typeof proofSession>[0]) =>
       section({ ...nextForProof.working, proof: { ask: proofAsk(), session: proofSession(patch) } });
     const refused = at({ state: 'RUNNING', checkError: 'slot 2: too_large' }).plain;
-    expect(refused).toContain('The last screenshots were refused: screenshot 2: too large. Your agent was told.');
+    expect(refused).toContain('The last screenshots were refused: screenshot 2: too large.');
+    expect(refused).toContain('Your agent hears of it the next time it calls GitRanks.');
+    expect(refused).toContain('give it the prompt again, “Prove openclaw/openclaw#190186 for GitRanks”, or take the');
+    expect(refused).toContain('Waiting for new screenshots.');
+    expect(refused).not.toContain('picked it up');
     expect(refused).toContain('Take it back');
     const checking = at({ state: 'CHECKING' }).plain;
     expect(checking).toContain('GitRanks is checking the screenshots.');
     expect(checking).not.toContain('Take it back');
+  });
+
+  it('C: says when this agent picked it up, not when the proof was first started', () => {
+    const at = (patch: Parameters<typeof proofSession>[0]) =>
+      section({
+        ...nextForProof.working,
+        proof: { ask: proofAsk(), session: proofSession({ startedAt: '2026-10-25T09:00:00.000Z', ...patch }) },
+      }).plain;
+    expect(at({ stateAt: '2026-10-28T11:50:00.000Z' })).toContain('Your agent picked it up 10 minutes ago.');
+    const uploading = at({ state: 'UPLOADING', stateAt: '2026-10-28T11:50:00.000Z' });
+    expect(uploading).toContain('Your agent is at work.');
+    expect(uploading).not.toContain('picked it up');
+    expect(uploading).not.toContain('It holds the proof until');
   });
 
   it('F: posting names its step, with nothing to press', () => {

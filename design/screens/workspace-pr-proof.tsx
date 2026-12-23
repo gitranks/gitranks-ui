@@ -1,6 +1,7 @@
 import type { Screen } from '../registry';
 import { PullRequestBox } from '@/components/workspace/pr-parts/pr-box';
 import { ProofSection } from '@/components/workspace/pull-request/proof-section';
+import { followUpAttempts } from '@/lib/workspace/__fixtures__/contribute-attempts';
 import { NOW, views } from '@/lib/workspace/__fixtures__/contribute-views';
 import { nextForProof, proofAsk, proofResult, proofSession } from '@/lib/workspace/__fixtures__/needs-you';
 import { prLinks, prOnlyYouPage } from '@/lib/workspace/__fixtures__/pull-request';
@@ -22,25 +23,30 @@ const withSession = (patch: Parameters<typeof proofSession>[0]): ContributeAttem
 const STEPS: [string, ContributeAttemptDetail][] = [
   ['1 · No agent connected yet', nextForProof.notConnected],
   ['2 · The agent captures it; the last screenshots were refused', withSession({ checkError: 'slot 2: too_large' })],
-  ['3 · GitRanks checks the screenshots', withSession({ state: 'CHECKING' })],
-  ['4 · The person checks it', nextForProof.review],
+  ['3 · The check did not finish', withSession({ checkError: 'timeout' })],
+  ['4 · GitRanks checks the screenshots', withSession({ state: 'CHECKING' })],
+  ['5 · The person checks it', nextForProof.review],
   [
-    '5 · GitRanks posts it',
+    '6 · GitRanks posts it',
     withSession({
       state: 'POSTING',
       result: proofResult(),
       post: { step: 'BODY', commitSha: null, bodyAt: null, commentUrl: null, error: null },
     }),
   ],
-  ['6 · Posted, and the bot was asked to read it again', nextForProof.posted],
+  ['7 · Posted, and the bot was asked to read it again', nextForProof.posted],
   [
-    '7 · Posted; the bot has no command to read it again',
+    '8 · Posted; the bot has no command to read it again',
     withSession({
       ...nextForProof.posted.proof?.session,
       post: { step: 'BODY', commitSha: null, bodyAt: null, commentUrl: null, error: null },
     }),
   ],
-  ['8 · No proof was read', { ...nextForProof.working, proof: null }],
+  [
+    '9 · The proof waits for a run under way',
+    { ...nextForProof.review, followUps: followUpAttempts.underWay.followUps },
+  ],
+  ['10 · No proof was read', { ...nextForProof.working, proof: null }],
 ];
 
 function Step({ title, first }: { title: string; first: ContributeAttemptDetail }) {
@@ -54,10 +60,12 @@ function Step({ title, first }: { title: string; first: ContributeAttemptDetail 
         now={NOW}
         links={prLinks}
         enterKey={false}
-        proofWords={proofBoxWordsOf(shown, page.onlyYou[0].url)}
+        proofWords={proofBoxWordsOf(shown, page.onlyYou[0].url, !!first.proof?.ask)}
         onOnlyYou={() => {}}
       />
-      {shown ? <ProofSection shown={shown} view={views.active} first={first} now={NOW} /> : null}
+      {shown && shown.kind !== 'held' ? (
+        <ProofSection shown={shown} view={views.active} first={first} now={NOW} />
+      ) : null}
     </div>
   );
 }
@@ -80,7 +88,7 @@ export const WORKSPACE_PR_PROOF_SCREENS: Screen[] = [
         id: 'steps',
         title: 'The box and the card at each step of the proof',
         path: PATH,
-        height: 4600,
+        height: 5400,
         render: () => (
           <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pt-7 pb-16">
             {STEPS.map(([title, first]) => (

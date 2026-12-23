@@ -18,7 +18,7 @@ export function ProofSection({
   current,
   now,
 }: {
-  shown: ProofShown;
+  shown: Exclude<ProofShown, { kind: 'held' }>;
   view: ContributeView;
   first: ContributeAttemptDetail;
   current?: ContributeAttemptDetail;

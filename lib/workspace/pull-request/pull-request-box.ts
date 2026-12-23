@@ -105,8 +105,8 @@ function waysOn(page: Pick<PullRequestPage, 'made' | 'lesson' | 'lessonToAsk'>):
 /**
  * The box's words for the page's state. `agent`: the agent's name when known ("Claude Code"); `stoppedAtLimit`: a
  * hosted round stopped at the person's limit; `walkthroughBlocked`: a walkthrough of an older version that waits for
- * another pass by the person's agent, with its reason line; `proof`: where the proof a bot asks for stands. The part
- * leaves out an action the page gives it no link or press for.
+ * another pass by the person's agent, with its reason line; `proof`: where the proof a bot asks for stands; `reason`: why
+ * the change waits for the person's approval. The part leaves out an action the page gives it no link or press for.
  */
 export function boxOf(
   page: PullRequestPage,
@@ -117,6 +117,7 @@ export function boxOf(
     walkthroughBlocked = null,
     ending = null,
     proof = null,
+    reason = null,
   }: {
     agent?: string | null;
     now: Date;
@@ -124,6 +125,7 @@ export function boxOf(
     walkthroughBlocked?: { reason: string | null; sendBack?: WalkthroughSendBack } | null;
     ending?: BoxEnding | null;
     proof?: Partial<OnlyYouWords> | null;
+    reason?: string | null;
   },
 ): BoxWords {
   const who = agentOf(page, agent);
@@ -192,7 +194,7 @@ export function boxOf(
       const words: BoxWords = {
         ...base,
         title: 'Read the change and open the pull request',
-        text: `${passed}Nothing has reached GitHub yet: the pull request opens in your name when you send it.`,
+        text: `${passed}${reason ? `${reason} ` : ''}Nothing has reached GitHub yet: the pull request opens in your name when you send it.`,
         actions: [{ id: 'approve', label: 'Write the pull request' }],
       };
       if (ending?.kind === 'bounced') {

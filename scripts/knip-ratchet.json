@@ -295,11 +295,6 @@
       "resumeHrefOf"
     ]
   },
-  "lib/workspace/grant/org-access.ts": {
-    "exports": [
-      "ORG_RESTRICTED"
-    ]
-  },
   "lib/workspace/mcp/clients.ts": {
     "exports": [
       "isMcpClient"
@@ -335,9 +330,7 @@
     "exports": [
       "changelogLinesOf",
       "entryLineOf",
-      "fillPlaceholders",
-      "hasDraftMark",
-      "titleProblemOf"
+      "fillPlaceholders"
     ]
   },
   "lib/workspace/pull-request/pr-feedback.ts": {

@@ -10,10 +10,12 @@ import { ProofSection } from './proof-section';
 import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
-import type { ContributeAttemptDetail, ContributeReplyWaiting } from '@/lib/workspace/contribute.types';
+import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
 import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
 import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/pull-request/attempt.data';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import { failedRepliesOf, refusedRepliesWarningOf, takenWarningOf } from '@/lib/workspace/pull-request/press-warnings';
 import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proof-shown';
 import {
   loadBlockedWalkthroughs,
@@ -23,6 +25,7 @@ import {
 } from '@/lib/workspace/pull-request/pull-request.data';
 import { endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { reviewReasonLineOf } from '@/lib/workspace/pull-request/review-reason';
 import { ownAgentChangesOf } from '@/lib/workspace/session/attempt-format';
 
 /** The run a round's send-back goes to: the one under way, else the newest. */
@@ -52,14 +55,6 @@ function part<T>(read: Promise<T>): Promise<T | null> {
 function walkthroughSendBackOf(first: ContributeAttemptDetail): WalkthroughSendBack {
   if (!ownAgentChangesOf(first)) return 'no';
   return (first.sendBacksLeft ?? 0) > 0 ? 'yes' : 'none-left';
-}
-
-/** The replies of the pull request that did not post, by the newest run that drafted any. */
-function failedRepliesOf(waiting: ContributeReplyWaiting[] | undefined, prId: string | null) {
-  const failed = (waiting ?? []).filter((reply) => reply.prId === prId && reply.state === 'FAILED');
-  const runId = failed.at(-1)?.attemptId;
-  if (!runId) return null;
-  return { runId, draftIds: failed.filter((reply) => reply.attemptId === runId).map((reply) => reply.draftId) };
 }
 
 /**
@@ -118,6 +113,7 @@ export async function PullRequestPageScreen({
   ]);
   const now = new Date();
   const latest = !earlier;
+  const failed = failedRepliesOf(waiting, prId);
   const ops: PullRequestOps = {
     attemptId: first.attemptId,
     prId: page.number !== null && page.box !== 'MERGED' ? prId : null,
@@ -125,7 +121,9 @@ export async function PullRequestPageScreen({
     walkthroughSendBack: walkthroughSendBackOf(first),
     retryId: retryIdOf(page, first),
     discard: latest && page.number === null && !['STOPPED', 'DISCARDED', 'CLOSED'].includes(page.box),
-    failedReplies: failedRepliesOf(waiting, prId),
+    failedReplies: failed.length
+      ? { runId: failed[0].attemptId, draftIds: failed.map((reply) => reply.draftId) }
+      : null,
     timeline:
       timeline && page.number !== null
         ? { nameWithOwner: page.repo, number: page.number, shown: timeline.shown }
@@ -156,6 +154,8 @@ export async function PullRequestPageScreen({
       openRound={openRound}
       walkthroughBlocked={blocked?.get(first.attemptId) ?? null}
       ending={endingOf(first)}
+      reason={reviewReasonLineOf(first)}
+      warnings={{ retry: takenWarningOf(first), retryReplies: refusedRepliesWarningOf(failed, first, orgAccessOf()) }}
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
       takeDown={takeDownPart}
       proof={

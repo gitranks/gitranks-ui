@@ -8,6 +8,7 @@ import { LEARN_REAL_ISSUES_SCREENS } from './learn-real-issues';
 import { LEARN_WALKTHROUGH_SCREENS } from './learn-walkthrough';
 import { SKILLS_PART_SCREENS } from './skills-parts';
 import { WORKSPACE_ISSUE_LEARN_SCREENS } from './workspace-issue-learn';
+import { WORKSPACE_PR_LINE_SCREENS } from './workspace-pr-lines';
 import { WORKSPACE_PR_PART_SCREENS } from './workspace-pr-parts';
 import { WORKSPACE_PR_PROGRESS_SCREENS } from './workspace-pr-progress';
 import { WORKSPACE_PR_PROOF_SCREENS } from './workspace-pr-proof';
@@ -19,6 +20,7 @@ import { WORKSPACE_PR_PROOF_SCREENS } from './workspace-pr-proof';
  */
 export const HELD_BACK_SCREENS: Screen[] = [
   ...WORKSPACE_PR_PART_SCREENS,
+  ...WORKSPACE_PR_LINE_SCREENS,
   ...WORKSPACE_PR_PROGRESS_SCREENS,
   ...WORKSPACE_PR_PROOF_SCREENS,
   ...SKILLS_PART_SCREENS,

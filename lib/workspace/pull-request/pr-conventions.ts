@@ -31,19 +31,25 @@ export type ContributeConventionsFields = {
 /** `type(scope)!: subject`; the scope may be empty (`docs(): …`). */
 const CONVENTIONAL = /^([A-Za-z][\w-]*)(?:\(([^()\r\n]*)\))?!?: \S.*$/;
 
-const quoted = (items: readonly string[]) => items.map((item) => `\`${item}\``).join(', ');
+/** How many of a rule's types or scopes a line names. */
+const NAMED_MAX = 8;
+const quoted = (items: readonly string[]) => {
+  const named = items.slice(0, NAMED_MAX).map((item) => `“${item}”`);
+  return named.join(', ') + (items.length > NAMED_MAX ? ` and ${items.length - NAMED_MAX} more` : '');
+};
 
 function partsProblemOf(type: string, scope: string | undefined, rule: ContributeTitleRule): string | null {
   if (rule.types && !rule.types.includes(type))
-    return `\`${type}\` is not one of the repo's types: ${quoted(rule.types)}.`;
+    return `“${type}” is not one of this project’s types: ${quoted(rule.types)}.`;
   const scopes = (scope ?? '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-  if (rule.requireScope && !scopes.length) return `Add a scope: \`${type}(scope): …\`.`;
+  if (rule.requireScope && !scopes.length)
+    return `This project wants a scope in the title, like “${type}(scope): short summary”.`;
   const unknown = rule.scopes ? scopes.filter((item) => !rule.scopes?.includes(item)) : [];
   if (unknown.length && rule.scopes)
-    return `\`${unknown[0]}\` is not one of the repo's scopes: ${quoted(rule.scopes)}.`;
+    return `“${unknown[0]}” is not one of this project’s scopes: ${quoted(rule.scopes)}.`;
   return null;
 }
 
@@ -61,7 +67,7 @@ export function titleProblemOf(title: string, rule: ContributeTitleRule | null |
   const match = trimmed.match(CONVENTIONAL);
   if (!match) {
     const type = !rule.types || rule.types.includes('fix') ? 'fix' : rule.types[0];
-    return `Use the repo's \`type(scope): summary\` form, for example \`${type}${rule.requireScope ? '(scope)' : ''}: short summary\`.`;
+    return `This project wants a title like “${type}${rule.requireScope ? '(scope)' : ''}: short summary”.`;
   }
   return partsProblemOf(match[1], match[2], rule);
 }
@@ -74,6 +80,21 @@ const DRAFT_MARK =
   /^\s*(?:[[(](?:wip|draft|do[\s-]*not[\s-]*merge|dnm)[\])](?:\s*:|\s+[-–](?=\s))?|(?:wip|draft|dnm|do\s+not\s+merge)(?:\s*:|\s+[-–](?=\s)))\s*/i;
 
 export const hasDraftMark = (title: string): boolean => DRAFT_MARK.test(title);
+
+/**
+ * The title without its leading WIP, draft and "do not merge" marks (each, however many, behind a `[tag]` too): what
+ * the API checks and sends.
+ */
+export function withoutDraftMarks(title: string): string {
+  const trimmed = title.trim();
+  const tag = trimmed.match(/^\[[^\]]{1,20}\]\s+/)?.[0];
+  if (tag && !hasDraftMark(tag) && hasDraftMark(trimmed.slice(tag.length))) {
+    return `${tag.trim()} ${withoutDraftMarks(trimmed.slice(tag.length))}`;
+  }
+  let rest = trimmed;
+  for (let match = rest.match(DRAFT_MARK); match; match = rest.match(DRAFT_MARK)) rest = rest.slice(match[0].length);
+  return rest.trim();
+}
 
 /** The added lines of a changelog file in the patch: what the PR adds to the repo's changelog. */
 export function changelogLinesOf(patch: string | null | undefined, path: string | null | undefined): string[] {

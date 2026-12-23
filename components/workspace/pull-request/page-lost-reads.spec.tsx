@@ -222,6 +222,18 @@ describe("the pull request's page while a read of its attempt is lost", () => {
     expect(unread.text).not.toContain('reads it again');
   });
 
+  it('says who may be on the issue and why a change waits, and neither once its read is lost', async () => {
+    const stopped = prPage({ box: 'STOPPED', number: null });
+    expect((await draw(decisionAttempts.noGo, stopped)).text).toContain('@mira-k may be working on this issue.');
+    const held = { ...ownAgentAttempt, reviewReason: 'own_agent' };
+    const waits = 'autopilot sends only what the hosted agent makes';
+    expect((await draw(held, prStages.approve)).text).toContain(waits);
+    for (const lost of [[RUNS], [RUNS, TERMS]]) {
+      expect((await draw(decisionAttempts.noGo, stopped, lost)).text).not.toContain('may be working');
+    }
+    expect((await draw(held, prStages.approve, [TERMS])).text).not.toContain(waits);
+  });
+
   it('takes the presses that need the lost read off the page', async () => {
     const stopped = prPage({ box: 'STOPPED' });
     expect((await draw(decisionAttempts.ranOut, stopped)).presses).toContain('BUTTON Try again');

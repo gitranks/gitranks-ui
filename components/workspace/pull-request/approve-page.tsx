@@ -17,6 +17,8 @@ import {
   loadPullRequestApproval,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request/pull-request.data';
+import { coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
+import { reviewReasonLineOf } from '@/lib/workspace/pull-request/review-reason';
 import { ownAgentChangesOf } from '@/lib/workspace/session/attempt-format';
 
 /**
@@ -75,6 +77,9 @@ export async function ApprovePageScreen({
           patch={first.patch}
           flagged={flagged}
           held={first.reviewReason === 'flagged_files'}
+          reason={reviewReasonLineOf(first, { flaggedSaid: !!flagged?.files.length })}
+          titleRule={first.conventions?.title}
+          coAuthor={coAuthorLineOf(first)}
           links={{
             back: base,
             walkthrough: made === 'LEARN' ? pullRequestWalkthroughPath(ref) : null,

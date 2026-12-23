@@ -202,6 +202,10 @@ describe('waiting for a package’s refresh', () => {
 
     it('becomes the visitor’s own, at the quick pace, once their pick starts one', async () => {
       sessionStorage.setItem('daily-updates-deal', JSON.stringify({ page: 'package:npm/left-pad', at: NOW }));
+      vi.stubGlobal('location', {
+        ...window.location,
+        href: `https://gitranks.com/package/npm/left-pad?signed-in=${NOW}`,
+      });
       await mount({ refreshRunning: true, dailyUpdates: null });
       for (let i = 1; i <= 4; i++) {
         await tick(10 * SECOND);

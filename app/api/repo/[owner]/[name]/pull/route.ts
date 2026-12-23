@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
 import { refusedStatus } from '@/lib/api/respond';
+import { tokenSignInEnded } from '@/lib/auth/http-adapter';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { ExpiredRefreshStates } from '@/lib/profile/profile-refresh';
 import { getRepoCacheTag, parseRepoParams } from '@/lib/repo/repo-paths';
@@ -85,9 +86,15 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
     return invalidRepo();
   }
 
+  const authMode = req.auth?.user.authMode;
+  // Asked before a fetch on the visitor's own token, which would fail with no reason the page could show.
+  if (authMode === 'token' && (await tokenSignInEnded(githubLogin))) {
+    return json({ message: 'Your GitHub sign-in expired', signInExpired: true }, 409);
+  }
+
   const read = await readUpstream<RepoPullResult>(() =>
     signedFetch(
-      repoPullPath(req.auth?.user.authMode),
+      repoPullPath(authMode),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

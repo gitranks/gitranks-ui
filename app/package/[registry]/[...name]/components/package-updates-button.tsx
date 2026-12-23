@@ -2,7 +2,7 @@
 
 import { sendGAEvent } from '@next/third-parties/google';
 import { Check, RefreshCw } from 'lucide-react';
-import { signIn, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { type FC, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,9 +15,10 @@ import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-upda
 import { usePicks } from '@/components/daily-updates/use-picks';
 import { ButtonHint } from '@/components/shared/button-hint';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
-import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
+import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog } from '@/components/shared/refresh/refresh-dialog';
 import { packageDealOf, REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
+import { startDealSignIn } from '@/components/shared/refresh/start-deal-sign-in';
 import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
@@ -151,8 +152,7 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
   // The page this sign-in comes back to adds the package by itself, as the deal said.
   const signInFromDeal = () => {
     sendGAEvent('event', 'package_updates_dialog_cta', { kind: 'deal' });
-    keepDealSignIn(page, Date.now());
-    void signIn(IDENTITY_PROVIDER);
+    void startDealSignIn(page, IDENTITY_PROVIDER);
   };
 
   /** The dialog on screen; it stays until its action ends, whatever the state under it becomes. */

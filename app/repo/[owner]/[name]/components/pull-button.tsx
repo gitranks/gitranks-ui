@@ -20,9 +20,10 @@ import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-upda
 import { usePicks } from '@/components/daily-updates/use-picks';
 import { ButtonHint } from '@/components/shared/button-hint';
 import { BusyLabel } from '@/components/shared/refresh/busy-label';
-import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
+import { dealPageOf, dropDealSignIn } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog, type RefreshDialogAction } from '@/components/shared/refresh/refresh-dialog';
 import { REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
+import { startDealSignIn } from '@/components/shared/refresh/start-deal-sign-in';
 import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
@@ -115,9 +116,10 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
     });
 
   // Back from Refresh's sign-in, today's refresh runs by itself, as that sign-in promised. It never adds the repository
-  // to daily updates: "Update daily" waits for a press of its own. One on daily updates opens nothing by itself.
+  // to daily updates: "Update daily" waits for a press of its own. One on daily updates opens nothing by itself after the
+  // light sign-in; the token sign-in is only offered to a refresh that was pressed, so that refresh goes on there too.
   useDealFollowUp(page, visitorPhaseOf(status, login, read), () => {
-    if (!onDaily && (mode === 'daily' || mode === 'token')) {
+    if (mode === 'token' || (mode === 'daily' && !onDaily)) {
       startPull();
     }
   });
@@ -145,23 +147,26 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
     }
   };
 
-  // The page this sign-in comes back to runs today's refresh by itself.
-  const signInFromButton = () => {
-    keepDealSignIn(page, Date.now());
-    return signIn(IDENTITY_PROVIDER);
-  };
+  // The page `startDealSignIn` comes back to runs today's refresh by itself.
   const primaries: Record<PullDialogKind, RefreshDialogAction> = {
-    signIn: { onClick: signInFromButton },
+    signIn: { onClick: () => void startDealSignIn(page, IDENTITY_PROVIDER) },
     needStar: { href: STAR_REPO_URL },
     used: { onClick: () => void signIn(TOKEN_PROVIDER) },
+    signInAgain: { onClick: () => void startDealSignIn(page, TOKEN_PROVIDER) },
     blocked: { href: STAR_REPO_URL },
+  };
+
+  // Closed without signing in: a sign-in given up before it is not gone back to.
+  const closePullDialog = () => {
+    dropDealSignIn(page, Date.now());
+    setDialog(null);
   };
 
   /** One of Refresh's own dialogs. */
   const pullDialogOf = (kind: PullDialogKind, until?: string) => (
     <RefreshDialog
       open
-      onOpenChange={(open) => !open && setDialog(null)}
+      onOpenChange={(open) => !open && closePullDialog()}
       message={PULL_MESSAGES[kind]}
       time={until ? timeLeftUntil(until) : undefined}
       primary={{

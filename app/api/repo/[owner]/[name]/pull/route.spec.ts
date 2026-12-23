@@ -2,7 +2,8 @@ import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { signedFetch, revalidateTag, current } = vi.hoisted(() => ({
+const { signedFetch, revalidateTag, tokenSignInEnded, current } = vi.hoisted(() => ({
+  tokenSignInEnded: vi.fn(),
   signedFetch: vi.fn(),
   revalidateTag: vi.fn(),
   current: { session: null as Session | null },
@@ -20,6 +21,7 @@ vi.mock('@/auth', () => ({
   },
 }));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
+vi.mock('@/lib/auth/http-adapter', () => ({ tokenSignInEnded }));
 vi.mock('next/cache', () => ({ revalidateTag }));
 
 const { GET, POST } = (await import('./route')) as unknown as {
@@ -60,6 +62,7 @@ describe('repo pull route', () => {
   beforeEach(() => {
     signedFetch.mockReset();
     revalidateTag.mockReset();
+    tokenSignInEnded.mockReset().mockResolvedValue(false);
     current.session = null;
   });
 
@@ -140,13 +143,28 @@ describe('repo pull route', () => {
       expect(revalidateTag).not.toHaveBeenCalled();
     });
 
+    it('refuses with its own mark once the token sign-in ended, and starts no fetch', async () => {
+      signIn('token');
+      tokenSignInEnded.mockResolvedValueOnce(true);
+
+      const response = await call(POST, 'octo', 'hello', 'POST');
+
+      expect(response.status).toBe(409);
+      await expect(response.json()).resolves.toEqual({ message: 'Your GitHub sign-in expired', signInExpired: true });
+      expect(tokenSignInEnded).toHaveBeenCalledExactlyOnceWith('octocat');
+      expect(signedFetch).not.toHaveBeenCalled();
+      expect(revalidateTag).not.toHaveBeenCalled();
+    });
+
     it.each([['identity' as const], [undefined]])('uses the free fetch of the day for an %s sign-in', async (mode) => {
       signIn(mode);
+      tokenSignInEnded.mockResolvedValue(true);
       upstream(200, { status: 'not_starred' });
 
       await call(POST, 'octo', 'hello', 'POST');
 
       expect(signedFetch).toHaveBeenCalledWith('/repo/pull/daily', postBody('octo', 'hello'), 'client', 'octocat');
+      expect(tokenSignInEnded).not.toHaveBeenCalled();
     });
 
     it('expires the cached page once a fetch started', async () => {
@@ -240,6 +258,15 @@ describe('repo pull route', () => {
         'client',
         'octocat',
       );
+    });
+
+    it('never asks whether a token sign-in ended: a page view costs nothing more', async () => {
+      signIn('token');
+      tokenSignInEnded.mockResolvedValue(true);
+      upstream(200, STATUS);
+
+      expect((await call(GET)).status).toBe(200);
+      expect(tokenSignInEnded).not.toHaveBeenCalled();
     });
 
     it('refuses a name GitHub could not use with 400', async () => {

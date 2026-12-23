@@ -75,7 +75,10 @@ const elementNamed = (name: string) =>
     | undefined;
 const dialogTitle = () => document.querySelector('[role="dialog"] h2')?.textContent ?? null;
 const dialogText = () => document.querySelector('[role="dialog"]')?.textContent?.replace(/\s+/g, ' ') ?? '';
-const mark = (page: string, at = NOW - 60_000) => sessionStorage.setItem(MARK, JSON.stringify({ page, at }));
+const mark = (page: string, at = NOW - 60_000) => {
+  sessionStorage.setItem(MARK, JSON.stringify({ page, at }));
+  window.history.replaceState(null, '', `/?signed-in=${at}`);
+};
 
 describe('the deal on the profile', () => {
   let container: HTMLDivElement;
@@ -102,6 +105,7 @@ describe('the deal on the profile', () => {
     vi.stubGlobal('fetch', fetchMock);
     for (const fn of [toast.success, toast.error, toast.info, signIn]) fn.mockReset();
     sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -156,7 +160,7 @@ describe('the deal on the profile', () => {
     await press('Refresh');
     await press('Sign in with GitHub');
 
-    expect(signIn).toHaveBeenCalledExactlyOnceWith('github-basic');
+    expect(signIn).toHaveBeenCalledExactlyOnceWith('github-basic', { redirectTo: `/?signed-in=${NOW}` });
     expect(JSON.parse(sessionStorage.getItem(MARK) ?? '{}')).toEqual({ page: 'profile:octo-dev', at: NOW });
   });
 
@@ -237,6 +241,17 @@ describe('the deal on the profile', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     await press('Use my GitHub token');
     expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+  });
+
+  it('takes no step after a sign-in given up at GitHub, still signed in', async () => {
+    session.current = OWNER;
+    mark('profile:octo-dev');
+    window.history.replaceState(null, '', '/');
+    answer('GET /api/daily-updates', viewerOf());
+    await mount();
+
+    expect(calls()).toEqual(['GET /api/daily-updates']);
+    expect(sessionStorage.getItem(MARK)).toBeNull();
   });
 
   it('drops the mark of a sign-in given up, once the page settles signed out', async () => {

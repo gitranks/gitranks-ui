@@ -9,7 +9,7 @@ import type { FC } from 'react';
 import type { FetchUserDialogState, ProfileRefresh } from '../hooks/use-profile-refresh';
 import { BadgeCheckStatus } from '@/components/badge/badge-check-status';
 import { useBadgeCheck } from '@/components/badge/use-badge-check';
-import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
+import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog, type RefreshDialogAction } from '@/components/shared/refresh/refresh-dialog';
 import {
   REFRESH_MESSAGES,
@@ -19,6 +19,7 @@ import {
   withLogin,
   withoutBadgeCheck,
 } from '@/components/shared/refresh/refresh-messages';
+import { startDealSignIn } from '@/components/shared/refresh/start-deal-sign-in';
 import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import { builderHref } from '@/lib/badge/builder-state';
 import { timeLeftUntil } from '@/utils/format-time-left';
@@ -78,10 +79,7 @@ export const FetchUserDialog: FC<FetchUserDialogProps> = ({ refresh, login, show
 
   const signInWithToken = { onClick: () => void signIn(TOKEN_PROVIDER) };
   // The page this sign-in comes back to takes the next step by itself.
-  const signInFromDeal = () => {
-    keepDealSignIn(dealPageOf('profile', login), Date.now());
-    return signIn(IDENTITY_PROVIDER);
-  };
+  const signInFromDeal = () => void startDealSignIn(dealPageOf('profile', login), IDENTITY_PROVIDER);
   const primaries: Record<RefreshDialogKind, RefreshDialogAction> = {
     signIn: { onClick: () => void signIn(IDENTITY_PROVIDER) },
     deal: { onClick: signInFromDeal },
@@ -91,6 +89,8 @@ export const FetchUserDialog: FC<FetchUserDialogProps> = ({ refresh, login, show
     ownBadge: { onClick: startDailyUpdates },
     otherProfile: signInWithToken,
     fetchOther: signInWithToken,
+    signInAgain: signInWithToken,
+    signInAgainToFetch: signInWithToken,
     blocked: { href: STAR_REPO_URL },
     whyDailyOwner: { onClick: getDailyUpdates },
     whyDailyBadge: { onClick: makeBadge },

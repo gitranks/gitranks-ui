@@ -27,6 +27,9 @@ type WireUser = { id: string; emailVerified?: string | null } & Record<string, u
  */
 const DELETE_TIMEOUT_MS = 45_000;
 
+/** Asked while a person waits for their press to start: a store slower than this is not waited for. */
+const TOKEN_STATE_TIMEOUT_MS = 3_000;
+
 type CallOptions = { body?: unknown; surface?: SignInSurface; timeoutMs?: number };
 
 /**
@@ -177,6 +180,26 @@ export async function deleteSignInUser(id: string, surface: SignInSurface) {
     surface,
     timeoutMs: DELETE_TIMEOUT_MS,
   });
+}
+
+/**
+ * Whether the person's token sign-in ended, so that only a new one gives a fetch on their own token. Asked once per
+ * press, never on a page view. True only on the store's clear answer: one that fails, is late or says anything else is
+ * no ended sign-in, and the fetch goes on.
+ */
+export async function tokenSignInEnded(githubLogin: string): Promise<boolean> {
+  try {
+    const answer = await call<{ state?: unknown } | null>(
+      'GET',
+      '/signin/token-state/:githubLogin',
+      `/signin/token-state/${segment(githubLogin)}`,
+      { surface: 'client', timeoutMs: TOKEN_STATE_TIMEOUT_MS },
+    );
+    return answer?.state === 'sign_in_again';
+  } catch (error) {
+    console.warn(`token sign-in state not known: ${(error as Error)?.message ?? error}`);
+    return false;
+  }
 }
 
 /** Whether the store can keep a GitHub grant. Throws when it does not answer. */

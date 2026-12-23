@@ -33,7 +33,8 @@ type FetchUserButtonProps = {
   /**
    * GitRanks has no such profile yet: the press fetches it for the first time. Signed out it opens today's sign-in, not
    * the deal (daily updates, and a badge with "Check my badge" as the way without a star); on someone else's profile it
-   * says the fetch needs the visitor's own token, not why a refresh does.
+   * says the fetch needs the visitor's own token, not why a refresh does; and once that token's sign-in ended, the
+   * window names this button.
    */
   missing?: boolean;
 };
@@ -51,7 +52,7 @@ export const FetchUserButton: FC<FetchUserButtonProps> = ({
 }) => {
   const { login } = useParams<{ login: string }>();
   const shownLogin = profileLogin ?? login;
-  const refresh = useProfileRefresh({ login, fetchingStatus, fetchingUpdatedAt, ownerStates });
+  const refresh = useProfileRefresh({ login, fetchingStatus, fetchingUpdatedAt, ownerStates, missing });
   const { mode, viewer, open, manual, busyLabel, elapsed, openDialog, startDailyUpdates } = refresh;
   const view = profileUpdatesViewOf(mode, dailyUpdates, viewer);
   const { ref, focusBack } = useFocusBack();

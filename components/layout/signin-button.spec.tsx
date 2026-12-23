@@ -8,7 +8,6 @@ import { forgetHeroApplication, rememberHeroApplication } from '@/lib/unsung-her
 const { signOut, session } = vi.hoisted(() => ({
   signOut: vi.fn(),
   session: {
-    error: undefined as string | undefined,
     login: 'octocat',
     status: 'authenticated' as 'loading' | 'authenticated' | 'unauthenticated',
   },
@@ -21,7 +20,6 @@ vi.mock('next-auth/react', () => ({
       session.status === 'authenticated'
         ? {
             user: { githubLogin: session.login, name: 'Octo Cat', image: 'https://example.test/a.png?v=4' },
-            error: session.error,
           }
         : session.status === 'loading'
           ? undefined
@@ -45,7 +43,6 @@ beforeEach(() => {
   document.body.append(container);
   root = createRoot(container);
   signOut.mockReset();
-  session.error = undefined;
   session.login = 'octocat';
   session.status = 'authenticated';
 });
@@ -91,16 +88,6 @@ describe('the avatar menu', () => {
       (item) => item.textContent === 'Sign Out',
     ) as HTMLElement;
     await act(async () => signOutItem.click());
-    expect(signOut).toHaveBeenCalled();
-    expect(document.cookie).not.toContain('hero_application=octocat');
-  });
-
-  it('“Maybe later” on an expired token signs out and forgets the note too', async () => {
-    session.error = 'RefreshTokenError';
-    rememberHeroApplication('octocat');
-    await act(async () => root.render(<SigninButton />));
-    const later = [...document.querySelectorAll('button')].find((each) => each.textContent === 'Maybe later');
-    await act(async () => later?.click());
     expect(signOut).toHaveBeenCalled();
     expect(document.cookie).not.toContain('hero_application=octocat');
   });

@@ -180,6 +180,15 @@ export const PROFILE_SCREENS: Screen[] = [
         ),
       },
       {
+        id: 'sign-in-again',
+        title: 'Presses Refresh with an own token whose sign-in ended',
+        path: `/profile/${strongProfile.login}`,
+        height: 1000,
+        render: () => (
+          <OpenRefreshDialog page={overview(strongProfile, strongBadges)} message={REFRESH_MESSAGES.signInAgain} />
+        ),
+      },
+      {
         id: 'strong-phone',
         title: 'Near the top · phone',
         path: `/profile/${strongProfile.login}`,

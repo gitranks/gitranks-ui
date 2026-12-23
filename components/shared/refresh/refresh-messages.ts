@@ -68,6 +68,13 @@ export const STAR_STEP_REFRESH: RefreshMessage = {
   paragraphs: ['Then come back and press “I starred it”. We check the star and refresh your profile.'],
 };
 
+/** The sign-in with the visitor's own token ended; each button that asks for a new one adds its own words. */
+export const SIGN_IN_AGAIN = {
+  title: 'Sign in again',
+  primary: 'Sign in again',
+  secondary: 'Maybe later',
+} satisfies Partial<RefreshMessage>;
+
 export const REFRESH_MESSAGES = {
   /** Not signed in, presses "Fetch profile from GitHub" on a profile GitRanks does not have: no badge to offer yet. */
   signIn: {
@@ -147,6 +154,21 @@ export const REFRESH_MESSAGES = {
     ...TOKEN_NOTE,
     primary: 'Use my GitHub token',
     secondary: 'Maybe later',
+  },
+
+  /**
+   * Signed in with their own token, presses Refresh, and that sign-in ended: closing it keeps them signed in. The
+   * profile does not go on by itself after the sign-in, so it says what to press.
+   */
+  signInAgain: {
+    ...SIGN_IN_AGAIN,
+    paragraphs: ['Your GitHub sign-in expired. Sign in again, then press “Refresh” again.'],
+  },
+
+  /** The same on a profile GitRanks does not have yet, whose button is "Fetch profile from GitHub". */
+  signInAgainToFetch: {
+    ...SIGN_IN_AGAIN,
+    paragraphs: ['Your GitHub sign-in expired. Sign in again, then press “Fetch profile from GitHub” again.'],
   },
 
   /** Too many checks without a star; checks pause for {time}. */

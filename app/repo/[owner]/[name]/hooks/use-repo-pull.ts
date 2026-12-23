@@ -35,6 +35,9 @@ type RepoPullOptions = {
   closeDialogs: () => void;
 };
 
+/** The body of a 409: `signInExpired` when the visitor's own token's sign-in ended. */
+type PullRefusal = { signInExpired?: boolean };
+
 const pullUrl = (owner: string, name: string) =>
   `/api/repo/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pull`;
 
@@ -176,6 +179,12 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
 
     try {
       const res = await fetch(url, { method: 'POST' });
+
+      // The visitor is signed in, but their own token's sign-in ended: no fetch started.
+      if (res.status === 409 && ((await res.json().catch(() => null)) as PullRefusal | null)?.signInExpired) {
+        settle({ kind: 'dialog', dialog: 'signInAgain' });
+        return;
+      }
 
       if (!res.ok) {
         settle(pullErrorOutcomeOf(res.status, mode));

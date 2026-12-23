@@ -43,7 +43,7 @@ function Working({
                 ? `Your agent picked it up ${pickedUp}.`
                 : 'Your agent is at work.'
           }
-          sub={until ? `It holds the proof until ${until}.` : undefined}
+          sub={until ? `${session.checkError ? 'Your agent' : 'It'} holds the proof until ${until}.` : undefined}
         />
       )}
       {session.checkError ? (

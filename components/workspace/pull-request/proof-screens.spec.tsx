@@ -134,7 +134,7 @@ describe("the proof card, on the pull request's page", () => {
     expect(refused).toContain('The last screenshots were refused: screenshot 2: too large.');
     expect(refused).toContain('Your agent hears of it the next time it calls GitRanks.');
     expect(refused).toContain('give it the prompt again, “Prove openclaw/openclaw#190186 for GitRanks”, or take the');
-    expect(refused).toContain('Waiting for new screenshots.');
+    expect(refused).toContain('Waiting for new screenshots. Your agent holds the proof until 13:54 UTC.');
     expect(refused).not.toContain('picked it up');
     expect(refused).toContain('Take it back');
     const checking = at({ state: 'CHECKING' }).plain;

@@ -72,6 +72,8 @@ export const PULL_MESSAGES = {
     primary: 'Use my GitHub token',
     secondary: 'I’ll wait',
   },
+  /** Their own token's sign-in ended. */
+  signInAgain: REFRESH_MESSAGES.signInAgain,
   blocked: REFRESH_MESSAGES.blocked,
 } satisfies Record<string, RefreshMessage>;
 

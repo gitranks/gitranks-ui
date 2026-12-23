@@ -91,6 +91,7 @@ export const FetchUserDialog: FC<FetchUserDialogProps> = ({ refresh, login, show
     ownBadge: { onClick: startDailyUpdates },
     otherProfile: signInWithToken,
     fetchOther: signInWithToken,
+    signInAgain: signInWithToken,
     blocked: { href: STAR_REPO_URL },
     whyDailyOwner: { onClick: getDailyUpdates },
     whyDailyBadge: { onClick: makeBadge },

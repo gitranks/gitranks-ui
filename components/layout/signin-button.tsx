@@ -7,21 +7,13 @@ import { signIn, useSession } from 'next-auth/react';
 
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { showsAdminLinks } from '@/lib/auth/admin-links';
-import { IDENTITY_PROVIDER, TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
+import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import { signOutHere } from '@/lib/auth/sign-out';
 
 const AVATAR_SIZE = 32;
@@ -94,23 +86,6 @@ export default function SigninButton() {
           </Button>
         </>
       )}
-
-      <Dialog open={session?.error === 'RefreshTokenError'}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Oops, Token Timeout!</DialogTitle>
-            <DialogDescription>
-              Your GitHub access token decided to take a break. Sign in again to get back to business.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => signOutHere()}>
-              Maybe later
-            </Button>
-            <Button onClick={() => signIn(TOKEN_PROVIDER)}>Sign in again</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

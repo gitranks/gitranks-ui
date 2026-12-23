@@ -333,4 +333,42 @@ describe('the sign-in store adapter', () => {
     expect(await module.storeGrantAvailability()).toBe(false);
     expect(sent()).toMatchObject({ url: `${BASE}/signin/grant-availability`, method: 'GET' });
   });
+
+  describe('whether a token sign-in ended', () => {
+    let warn: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    it('says yes only when the store says so, asked as a press and waited for 3 seconds at most', async () => {
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      answer({ state: 'sign_in_again' });
+      expect(await module.tokenSignInEnded('octocat')).toBe(true);
+      answer({ state: 'ok' });
+      expect(await module.tokenSignInEnded('octocat')).toBe(false);
+
+      expect(sent()).toMatchObject({ url: `${BASE}/signin/token-state/octocat`, method: 'GET' });
+      expect(claimsOf(sent().token)).toMatchObject({ source: 'client' });
+      expect(timeout.mock.calls).toEqual([[3_000], [3_000]]);
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([400, 401, 403, 404, 429, 500, 503])('a %i is no ended sign-in, and names no login', async (status) => {
+      answer({ state: 'sign_in_again' }, status);
+      expect(await module.tokenSignInEnded('octocat')).toBe(false);
+      expect(warn).toHaveBeenCalledOnce();
+      expect(String(warn.mock.calls[0])).not.toContain('octocat');
+    });
+
+    it.each([
+      ['a timeout', () => fetchMock.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'))],
+      ['no connection', () => fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'))],
+      ['an answer that is not JSON', () => fetchMock.mockResolvedValueOnce(new Response('<html>'))],
+      ['another state', () => answer({ state: 'later' })],
+      ['an empty answer', () => answer(null)],
+    ])('%s is no ended sign-in', async (_, given) => {
+      given();
+      expect(await module.tokenSignInEnded('octocat')).toBe(false);
+    });
+  });
 });

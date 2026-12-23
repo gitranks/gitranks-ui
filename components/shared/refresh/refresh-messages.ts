@@ -149,6 +149,14 @@ export const REFRESH_MESSAGES = {
     secondary: 'Maybe later',
   },
 
+  /** Signed in with their own token, presses Refresh, and that sign-in ended: closing it keeps them signed in. */
+  signInAgain: {
+    title: 'Sign in again',
+    paragraphs: ['Your GitHub sign-in expired. Sign in again to refresh.'],
+    primary: 'Sign in again',
+    secondary: 'Maybe later',
+  },
+
   /** Too many checks without a star; checks pause for {time}. */
   blocked: {
     title: 'Our robot needs a break 🥱',

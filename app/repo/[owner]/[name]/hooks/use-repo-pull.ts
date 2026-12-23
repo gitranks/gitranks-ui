@@ -33,6 +33,9 @@ type RepoPullOptions = {
   closeDialogs: () => void;
 };
 
+/** The body of a 401: `signInExpired` when the visitor's own token's sign-in ended. */
+type PullRefusal = { signInExpired?: boolean };
+
 const pullUrl = (owner: string, name: string) =>
   `/api/repo/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/pull`;
 
@@ -171,6 +174,12 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
 
     try {
       const res = await fetch(url, { method: 'POST' });
+
+      // The route's own refusal, before any fetch: a 401 without it is no ended token sign-in.
+      if (res.status === 401 && ((await res.json().catch(() => null)) as PullRefusal | null)?.signInExpired) {
+        settle({ kind: 'dialog', dialog: 'signInAgain' });
+        return;
+      }
 
       if (!res.ok) {
         settle(pullErrorOutcomeOf(res.status));

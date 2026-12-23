@@ -151,6 +151,7 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
     signIn: { onClick: signInFromButton },
     needStar: { href: STAR_REPO_URL },
     used: { onClick: () => void signIn(TOKEN_PROVIDER) },
+    signInAgain: { onClick: () => void signIn(TOKEN_PROVIDER) },
     blocked: { href: STAR_REPO_URL },
   };
 

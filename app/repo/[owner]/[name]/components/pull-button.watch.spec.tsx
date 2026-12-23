@@ -415,6 +415,29 @@ describe('waiting for a repository’s fetch', () => {
       expect(document.activeElement).toBe(theButton());
     });
 
+    it('the token sign-in ended: the window; “Maybe later” only closes it and the fetches left stay', async () => {
+      session.current = signedIn('token');
+      pressed = { status: 401, body: { signInExpired: true } };
+      await mount();
+      expect(label()).toBe('Refresh · 20 left');
+      await press();
+      expect(dialogTitle()).toBe('Sign in again');
+      expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+        'Your GitHub sign-in expired. Sign in again to refresh.',
+      );
+      await press('Maybe later');
+      await tick(SECOND);
+      expect(dialogTitle()).toBeNull();
+      expect(signIn).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(theButton());
+      expect(label()).toBe('Refresh · 20 left');
+      expect(theButton().disabled).toBe(false);
+
+      await press();
+      await press('Sign in again');
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+    });
+
     it('used today: the dialog without asking, whose button signs in with the visitor’s token', async () => {
       read = {
         body: { pull: null, allowance: { ...FREE, daily: { available: false, nextAt: iso(NOW + HOUR) } } },

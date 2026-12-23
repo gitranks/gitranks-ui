@@ -284,6 +284,7 @@ describe('PullButton: one button', () => {
       ['the fetch is not ready', { body: { status: 'not_ready', until: iso(NOW + 2 * HOUR) } }],
       ['the refresh fails', { body: { message: 'Bad Gateway' }, status: 502 }],
       ['the refresh is refused', { body: { message: 'Forbidden' }, status: 403 }],
+      ['the token sign-in ended', { body: { signInExpired: true }, status: 401 }],
     ])('keeps the pick when %s, and says its first update comes soon', async (_, refusal) => {
       answer(VIEWER, viewerOf({ state: 'never' }));
       await mount();

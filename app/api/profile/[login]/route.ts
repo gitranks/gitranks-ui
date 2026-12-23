@@ -2,6 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { tokenSignInEnded } from '@/lib/auth/http-adapter';
 import type { AuthRequest } from '@/lib/auth/route-viewer';
 import { isGithubLogin, profileCacheTag } from '@/lib/profile/profile-refresh';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -24,6 +25,11 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
 
   const { login } = await params;
   const { user } = req.auth;
+
+  // Asked before the fetch, which would fail with no reason the page could show.
+  if (user.githubLogin && (await tokenSignInEnded(user.githubLogin))) {
+    return NextResponse.json({ message: 'Your GitHub sign-in expired', signInExpired: true }, { status: 401 });
+  }
 
   const response = await signedFetch(
     '/user/fetch',

@@ -2,7 +2,7 @@
 
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
   sendBackContributeProof,
   takeBackContributeProof,
 } from '@/lib/workspace/pull-request/proof.actions';
+import { PROOF_ANCHOR } from '@/lib/workspace/pull-request/pull-request-page';
 import { startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
 import { offOf } from '@/lib/workspace/session/comment-actions';
 import { pageBaseOf } from '@/lib/workspace/session/sessions';
@@ -371,14 +372,34 @@ export function ProofRetryActions({ id }: { id: string }) {
 
 /** The agent that holds the proof stopped or was closed: take it back, then give an agent the prompt again. */
 export function ProofTakeBack({ id }: { id: string }) {
-  const { act, error, busy } = useProofAction();
+  const { act, error, busy, router } = useProofAction();
+  // The press that went through came from this button: once the next card has its place, the focus goes to that title.
+  const focusNext = useRef(false);
+  useEffect(
+    () => () => {
+      const active = document.activeElement;
+      if (!focusNext.current || (active && active !== document.body && active.isConnected)) return;
+      document.querySelector<HTMLElement>(`#${PROOF_ANCHOR} h2`)?.focus();
+    },
+    [],
+  );
+  const takeBack = (button: HTMLElement) => {
+    const focused = document.activeElement === button;
+    act(
+      () => takeBackContributeProof(id),
+      () => {
+        focusNext.current = focused;
+        router.refresh();
+      },
+    );
+  };
   return (
     <div className="flex flex-col items-start gap-1.5" data-proof-take-back="">
       <Button
         type="button"
         variant="outline"
         size="lg"
-        onClick={() => act(() => takeBackContributeProof(id))}
+        onClick={(event) => takeBack(event.currentTarget)}
         disabled={busy}
         className={cn(BIG, 'max-sm:w-full')}
       >

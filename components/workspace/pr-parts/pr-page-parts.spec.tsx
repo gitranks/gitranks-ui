@@ -491,6 +491,21 @@ describe('more waiting, in the box', () => {
     expect(items()).toEqual(['dco', 'title', 'github']);
   });
 
+  it('leads with what the person can do, a proof that needs nothing now after it', async () => {
+    const proofWords = { title: 'Your agent is capturing the proof', action: null, short: null, note: 'Nothing now.' };
+    const onOnlyYou = vi.fn();
+    await box(prOnlyYouQueue('bot_blocked', 'dco'), { proofWords, onOnlyYou });
+    expect(container.querySelector('[data-box] h2')?.textContent).toBe('Sign off your commits');
+    expect(container.textContent).not.toContain('Nothing now.');
+    expect(container.querySelector('[data-more-waiting-item]')?.getAttribute('data-more-waiting-item')).toBe(
+      'bot_blocked',
+    );
+    await act(async () => container.querySelector<HTMLElement>('[data-box-actions] button')?.click());
+    expect(onOnlyYou).toHaveBeenCalledWith('dco', 'main');
+    await box(prOnlyYouQueue('bot_blocked'), { proofWords, onOnlyYou });
+    expect(container.textContent).toContain('Nothing now.');
+  });
+
   it('lists two or more when the box is about something else', async () => {
     await box(prPage({ ...prReview.asked, onlyYou: [prOnlyYou.cla, prOnlyYou.dco] }), { onOnlyYou: vi.fn() });
     expect(wordsOf(line() as Element)).toBe('2 more waiting');

@@ -72,6 +72,7 @@ export function OpenFollowDialog({
     sending: false,
     canSubmit: selected.length > 0,
     saveOnly: false,
+    partOf: () => null,
     rowProblem: null,
     onToggle: noop,
     onUnfollow: noop,

@@ -107,6 +107,18 @@ export function onlyYouWordsOf(
 }
 
 /**
+ * The things only the person can do, those with nothing to press now after the others: the box leads with something to
+ * do while there is one (a proof under way waits behind an agreement to sign).
+ */
+export function onlyYouInOrder(
+  items: readonly PullRequestOnlyYou[],
+  proof?: Partial<OnlyYouWords> | null,
+): PullRequestOnlyYou[] {
+  const has = (item: PullRequestOnlyYou) => onlyYouWordsOf(item, proof).action !== null;
+  return [...items.filter(has), ...items.filter((item) => !has(item))];
+}
+
+/**
  * The things only the person can do that the box does not show: while the box is about one (`ONLY_YOU`), the others;
  * in any other state, all of them.
  */

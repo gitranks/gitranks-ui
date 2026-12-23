@@ -158,11 +158,11 @@ export async function PullRequestPageScreen({
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
       takeDown={takeDownPart}
       proof={
-        proof ? (
+        proof && proof.kind !== 'held' ? (
           <ProofSection shown={proof} view={gated.view} first={first} current={current ?? undefined} now={now} />
         ) : null
       }
-      proofWords={asksProof ? proofBoxWordsOf(proof, asksProof.url) : null}
+      proofWords={asksProof ? proofBoxWordsOf(proof, asksProof.url, !!first.proof?.ask) : null}
     />
   );
   if (!earlier) return view;

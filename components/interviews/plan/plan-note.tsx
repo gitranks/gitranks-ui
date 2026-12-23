@@ -10,7 +10,10 @@ export function PlanNote({ notes }: { notes: string | null | undefined }) {
   const note = planNotePartsOf(notes);
   if (!note) return null;
   return (
-    <div data-plan-note="" className="flex flex-col gap-1 pt-1 text-sm leading-relaxed text-muted-foreground">
+    <div
+      data-plan-note=""
+      className="flex flex-col gap-1 pt-1 text-sm leading-relaxed text-muted-foreground max-sm:leading-normal"
+    >
       <p className="m-0">{note.lead}</p>
       {note.rest && (
         <details className="group/note">

@@ -3,10 +3,15 @@ import {
   type FollowChannel,
   type FollowChannelOption,
   type FollowEventName,
+  type FollowEvents,
   type FollowFailure,
+  type FollowPackage,
+  type FollowRow,
   type FollowStartAnswer,
   type FollowStartOutcome,
 } from './follow.types';
+import { type FollowPart, type FollowPress, followedPart, sameEvents } from './follow-state';
+import { isRegistryRow, REGISTRIES } from '@/lib/packages/registries';
 
 // The Follow slot's and dialog's words, and what a press's answer says, kept apart from the components so each case
 // can be tested on its own.
@@ -78,13 +83,18 @@ export const GITHUB_EMAIL_SETTINGS = 'https://github.com/settings/emails';
 
 /**
  * A channel row's second line, before Follow is pressed. `verifiedEmail` is the signed-in viewer's verified address,
- * the one an email follow uses.
+ * the one an email follow uses. `part`: the channel follows only some of the packages.
  */
 export function channelHint(
   option: FollowChannelOption,
   followed: boolean,
   verifiedEmail: string | null = null,
+  part: FollowPart | null = null,
 ): string {
+  if (part) {
+    const address = option.addressHint ?? (option.channel === 'email' ? verifiedEmail : null);
+    return `Following ${part.followed} of ${part.total}${address ? ` · ${address}` : ''}`;
+  }
   if (followed) return option.addressHint ? `Following · ${option.addressHint}` : 'Following';
   if (option.channel === 'email') return verifiedEmail ? `${verifiedEmail} · verified on GitHub` : 'Not connected';
   if (!option.linked) return 'Not connected';
@@ -130,6 +140,74 @@ export function failureView(failure: FollowFailure): FollowOutcomeView {
     failed: UNAVAILABLE_TEXT,
   };
   return { title: 'Not followed', notes: [{ channel: null, tone: 'problem', text: text[failure] }] };
+}
+
+/** How many packages a message names before it says how many more there are. */
+const NAMES_SHOWN = 3;
+
+/** The packages of some follows, each once: "a, b, c and 2 more"; "a (npm)" where two registries' share a name. */
+function namesOf(rows: readonly FollowRow[], packages: readonly FollowPackage[]): string {
+  const nameOf = ({ package: { registry, name } }: FollowRow) => {
+    const shared = packages.some((pkg) => pkg.name === name && pkg.registry !== registry);
+    return shared ? `${name} (${isRegistryRow(registry) ? REGISTRIES[registry].label : registry})` : name;
+  };
+  const names = [...new Set(rows.map(nameOf))];
+  const more = names.length - NAMES_SHOWN;
+  return more > 0 ? `${names.slice(0, NAMES_SHOWN).join(', ')} and ${more} more` : names.join(', ');
+}
+
+/** What to do about follows a press did not reach: sign in again when the session has ended, or wait. */
+const retryText = ({ failure }: FollowPress) =>
+  failure === 'sign_in' ? failureView('sign_in').notes[0].text : 'Try again in a few minutes.';
+
+/**
+ * What a channel's row says after a press of Unfollow that did not remove everything; null when it did. It names what
+ * is left when that is only a part of the packages, whichever press removed the rest.
+ */
+export function unfollowProblem(
+  channel: FollowChannel,
+  press: FollowPress,
+  packages: readonly FollowPackage[],
+): string | null {
+  const { follows, ended, failed } = press;
+  if (failed.length === 0) return null;
+  const label = CHANNEL_LABELS[channel];
+  const what =
+    ended.length > 0 || followedPart(packages, follows, channel)
+      ? `Still following ${namesOf(failed, packages)} on ${label}.`
+      : `Not unfollowed on ${label}.`;
+  return `${what} ${retryText(press)}`;
+}
+
+/**
+ * What a press that saves `events` on the viewer's follows became: "Saved" only when a follow was changed. `label`: what
+ * the dialog follows.
+ */
+export function savedView(press: FollowPress, label: string, events: FollowEvents): FollowOutcomeView {
+  const { follows, changed, ended, failed } = press;
+  const notes: FollowNote[] = [];
+  if (failed.length > 0) {
+    // Another follow may have the switches from an earlier press.
+    const some = follows.some((row) => row.status === 'active' && sameEvents(row.events, events));
+    const whose = some ? 'Some of your follows' : 'Your follows';
+    notes.push({ channel: null, tone: 'problem', text: `${whose} were not updated. ${retryText(press)}` });
+  } else if (changed.length > 0) {
+    notes.push({ channel: null, tone: 'done', text: 'What we send is updated on the channels you follow on.' });
+  }
+  for (const channel of FOLLOW_CHANNELS) {
+    const gone = ended.filter((row) => row.channel === channel);
+    if (gone.length === 0) continue;
+    const others = follows.some((row) => row.channel === channel && row.status === 'active');
+    notes.push({
+      channel,
+      tone: 'problem',
+      text: others
+        ? `Some of what you followed on ${CHANNEL_LABELS[channel]} is not followed any more, so nothing changed for it.`
+        : `You no longer follow ${label} on ${CHANNEL_LABELS[channel]}, so nothing changed there.`,
+    });
+  }
+  if (changed.length === 0) return { title: 'Not saved', notes };
+  return { title: failed.length > 0 ? 'Partly saved' : 'Saved', notes };
 }
 
 const KNOWN_RESULTS: ReadonlySet<string> = new Set(['active', 'connect', 'closed', 'limit', 'full', 'sign_in']);

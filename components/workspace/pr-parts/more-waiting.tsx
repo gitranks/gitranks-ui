@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { onlyYouUrlOf, onlyYouWordsOf } from '@/lib/workspace/pull-request/pull-request-only-you';
+import { type OnlyYouWords, onlyYouUrlOf, onlyYouWordsOf } from '@/lib/workspace/pull-request/pull-request-only-you';
 import type { PullRequestOnlyYou } from '@/lib/workspace/pull-request/pull-request-page.types';
 
 /** A control the focus can go back to: still on the page, and not waiting. */
@@ -56,11 +56,14 @@ export function useRowFocus(
  */
 export function MoreWaiting({
   items,
+  proofWords = null,
   onOnlyYou,
   pending = false,
   initialOpen = false,
 }: {
   items: readonly PullRequestOnlyYou[];
+  /** What a bot's ask for proof says once a proof is under way or posted. */
+  proofWords?: Partial<OnlyYouWords> | null;
   onOnlyYou?: (kind: string, which: 'main' | 'alt') => void;
   /** A press went through and waits for the API: the rows' buttons wait, as the box's do. */
   pending?: boolean;
@@ -85,7 +88,7 @@ export function MoreWaiting({
       </button>
       <ul id={id} hidden={!open} className="m-0 list-none divide-y overflow-hidden rounded-xl border bg-card p-0">
         {items.map((item, index) => {
-          const words = onlyYouWordsOf(item);
+          const words = onlyYouWordsOf(item, proofWords);
           const external = words.external ? onlyYouUrlOf(item) : null;
           return (
             <li
@@ -94,7 +97,9 @@ export function MoreWaiting({
               className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4"
               data-more-waiting-item={item.kind}
             >
-              <span className="min-w-0 flex-1 text-sm text-foreground">{item.text}</span>
+              <span className="min-w-0 flex-1 text-sm text-foreground">
+                {words.text ? `${words.title}. ${words.text}` : item.text}
+              </span>
               {external ? (
                 <Button asChild variant="outline" className="h-9 self-start px-4 max-sm:min-h-11 sm:self-center">
                   <a href={external} target="_blank" rel="noopener noreferrer">
@@ -102,7 +107,7 @@ export function MoreWaiting({
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 </Button>
-              ) : onOnlyYou ? (
+              ) : onOnlyYou && words.short ? (
                 <Button
                   type="button"
                   variant="outline"

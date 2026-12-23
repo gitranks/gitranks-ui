@@ -2,7 +2,18 @@ import type { PullRequestOnlyYou, PullRequestPage } from './pull-request-page.ty
 import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 
 /** The words of something only the person can do, by its kind: the box's title, its action and the second one. */
-type OnlyYouWords = { title: string; action: string | null; alt?: string; external: boolean; short: string };
+export type OnlyYouWords = {
+  title: string;
+  /** In place of the API's own line. */
+  text?: string;
+  action: string | null;
+  alt?: string;
+  external: boolean;
+  /** The button of its row in "N more waiting"; null for none. */
+  short: string | null;
+  /** In the actions' place, when there is nothing to do. */
+  note?: string;
+};
 
 const ONLY_YOU: Record<string, OnlyYouWords> = {
   cla: {
@@ -76,8 +87,15 @@ export function onlyYouUrlOf(item: Pick<PullRequestOnlyYou, 'kind' | 'url'>): st
   }
 }
 
-/** The words of an item only the person can do; a kind this UI does not know gets GitHub's page, when it has one. */
-export function onlyYouWordsOf(item: Pick<PullRequestOnlyYou, 'kind' | 'url'>): OnlyYouWords {
+/**
+ * The words of an item only the person can do; a kind this UI does not know gets GitHub's page, when it has one.
+ * `proof`: what a bot's ask for proof says instead, by where the proof stands (`proofBoxWordsOf`).
+ */
+export function onlyYouWordsOf(
+  item: Pick<PullRequestOnlyYou, 'kind' | 'url'>,
+  proof?: Partial<OnlyYouWords> | null,
+): OnlyYouWords {
+  if (item.kind === 'bot_blocked' && proof) return { ...ONLY_YOU.bot_blocked, ...proof };
   return (
     ONLY_YOU[item.kind] ?? {
       title: 'Only you can do this',
@@ -86,6 +104,18 @@ export function onlyYouWordsOf(item: Pick<PullRequestOnlyYou, 'kind' | 'url'>): 
       short: 'See it on GitHub',
     }
   );
+}
+
+/**
+ * The things only the person can do, those with nothing to press now after the others: the box leads with something to
+ * do while there is one (a proof under way waits behind an agreement to sign).
+ */
+export function onlyYouInOrder(
+  items: readonly PullRequestOnlyYou[],
+  proof?: Partial<OnlyYouWords> | null,
+): PullRequestOnlyYou[] {
+  const has = (item: PullRequestOnlyYou) => onlyYouWordsOf(item, proof).action !== null;
+  return [...items.filter(has), ...items.filter((item) => !has(item))];
 }
 
 /**

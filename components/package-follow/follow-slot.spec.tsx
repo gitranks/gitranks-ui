@@ -254,6 +254,37 @@ describe('FollowSlot', () => {
       expect(button('Follow', container)).toBeTruthy();
     });
 
+    it('drops an answer that comes after the page moved on to another package', async () => {
+      session.current = { data: { user: { githubLogin: 'octocat', email: 'octo@example.com' } } };
+      const other = [{ registry: 'npm' as const, name: 'use-debounce' }];
+      const follow = (id: string, pkg: FollowSlotProps['packages'][number]) => ({
+        id,
+        channel: 'email',
+        package: pkg,
+        status: 'active',
+        events: ALL,
+      });
+      routes['/api/follow/channels'] = () => ({ ...visitorChannels, verifiedEmail: 'octo@example.com' });
+      routes['/api/follow/state'] = (body) => ({
+        follows: (body as { packages: FollowSlotProps['packages'] }).packages.map((pkg) => follow(pkg.name, pkg)),
+      });
+      let answer: (value: unknown) => void = () => {};
+      const answered = new Promise((resolve) => (answer = resolve));
+      const direct = fetchMock.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>;
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) =>
+        url === '/api/follow/change' ? Response.json(await answered) : direct(url, init),
+      );
+      await render();
+      await openDialog('Following');
+      await click(button('Unfollow', row('email') ?? document.body));
+
+      await render({ packages: other, label: 'use-debounce' });
+      expect(button('Following', container)).toBeTruthy();
+      await act(async () => answer({ follow: { ...follow('react-resize-detector', one[0]), status: 'removed' } }));
+      expect(button('Following', container)).toBeTruthy();
+      expect((button('Unfollow', row('email') ?? document.body) as HTMLButtonElement).disabled).toBe(false);
+    });
+
     it('follows a signed-in viewer at their verified email at once, with no address in the press', async () => {
       session.current = { data: { user: { githubLogin: 'octocat', email: 'octo@example.com' } } };
       routes['/api/follow/channels'] = () => ({ ...visitorChannels, verifiedEmail: 'octo@example.com' });

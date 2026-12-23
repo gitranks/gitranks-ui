@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from 'lucide-react';
 import { signIn, signOut, useSession } from 'next-auth/react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useRemovalStatus } from '../hooks/use-removal-status';
@@ -31,12 +31,35 @@ const isOwner = (sessionLogin: string | undefined, login: string) =>
 export function PrivacyPanel({ login }: { login: string }) {
   const { data: session, status } = useSession();
   const owner = isOwner(session?.user.githubLogin, login);
-  const { status: removal, retry } = useRemovalStatus(owner);
-  const removed = owner && removal === 'removed';
+  const { status: removal, retry, settle } = useRemovalStatus(owner);
+  const removed = owner && (removal === 'removed' || removal === 'removed-now');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  // Set by a press whose control may go with its answer: the focus then moves to what the answer is about.
+  const pressed = useRef(false);
+
+  useEffect(() => {
+    if (!pressed.current || (owner && (removal === 'retrying' || removal === 'loading'))) return;
+    pressed.current = false;
+    // A second failure keeps "Try again" and its focus; a focus moved elsewhere meanwhile is left there.
+    if (document.activeElement && document.activeElement !== document.body) return;
+    (owner && removal === 'kept' ? removeButton : heading).current?.focus();
+  }, [owner, removal]);
+
+  const onRetry = () => {
+    pressed.current = true;
+    retry();
+  };
+  const onSettled = (next: 'signed-out' | 'removed-now') => {
+    pressed.current = true;
+    settle(next);
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pb-16">
-      <h1 className="text-2xl font-semibold">{removed ? COPY.removedTitle : COPY.title}</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">
+        {removed ? COPY.removedTitle : COPY.title}
+      </h1>
       {status === 'loading' ? null : !session || (owner && removal === 'signed-out') ? (
         <div className="flex flex-col items-start gap-4">
           <p>{COPY.signedOut}</p>
@@ -45,15 +68,19 @@ export function PrivacyPanel({ login }: { login: string }) {
         </div>
       ) : !owner ? (
         <p>{COPY.notOwner(loginFromPath(login))}</p>
+      ) : removal === 'removed-now' ? (
+        <StillSignedInPanel />
       ) : removed ? (
-        <RemovedPanel login={session.user.githubLogin as string} />
+        <RemovedPanel login={session.user.githubLogin as string} onSettled={onSettled} />
       ) : (
         <OwnerPanel
           login={session.user.githubLogin as string}
           ready={removal === 'kept'}
           failed={removal === 'failed' || removal === 'retrying'}
           retrying={removal === 'retrying'}
-          onRetry={retry}
+          onRetry={onRetry}
+          onSettled={onSettled}
+          removeButton={removeButton}
         />
       )}
     </main>
@@ -69,11 +96,29 @@ function EmailNote() {
   );
 }
 
+/** The removal went through but the sign-out did not: only that is left to do. */
+function StillSignedInPanel() {
+  const leave = () => signOut({ redirectTo: '/data-removed' }).catch(() => toast.error(COPY.signOutFailed));
+
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <p>
+        {COPY.removedText} <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link>
+      </p>
+      <p>{COPY.signOutFailed}</p>
+      <Button onClick={leave}>{COPY.signOut}</Button>
+    </div>
+  );
+}
+
+/** What a removal found that the page shows: the session had ended, or the data is gone but the sign-out failed. */
+type OnSettled = (next: 'signed-out' | 'removed-now') => void;
+
 /**
  * A removed account signed in again: GitRanks holds nothing but that new sign-in, which can go the same way (the
  * removal runs again and finds only it).
  */
-function RemovedPanel({ login }: { login: string }) {
+function RemovedPanel({ login, onSettled }: { login: string; onSettled: OnSettled }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -85,7 +130,7 @@ function RemovedPanel({ login }: { login: string }) {
       <Button variant="destructive" onClick={() => setOpen(true)}>
         {COPY.removeSignIn}
       </Button>
-      <RemovalDialog login={login} open={open} onOpenChange={setOpen} />
+      <RemovalDialog login={login} open={open} onOpenChange={setOpen} onSettled={onSettled} />
     </div>
   );
 }
@@ -99,9 +144,11 @@ type OwnerPanelProps = {
   /** It is asked again. */
   retrying: boolean;
   onRetry: () => void;
+  onSettled: OnSettled;
+  removeButton: RefObject<HTMLButtonElement | null>;
 };
 
-function OwnerPanel({ login, ready, failed, retrying, onRetry }: OwnerPanelProps) {
+function OwnerPanel({ login, ready, failed, retrying, onRetry, onSettled, removeButton }: OwnerPanelProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -118,20 +165,32 @@ function OwnerPanel({ login, ready, failed, retrying, onRetry }: OwnerPanelProps
       <p className="text-sm text-muted-foreground">
         What stays, and why: <Link href="/privacy#removal">Privacy policy</Link>.
       </p>
-      <Button variant="destructive" disabled={!ready} onClick={() => setOpen(true)}>
+      <Button ref={removeButton} variant="destructive" disabled={!ready} onClick={() => setOpen(true)}>
         {COPY.button}
       </Button>
-      <div role="status" className="flex flex-wrap items-center gap-3 empty:hidden">
+      {/* Always there, empty or not: a screen reader says only what changes in a region it knows. */}
+      <div role="status" className="flex flex-wrap items-center gap-3">
         {failed ? (
           <>
             <p className="text-sm text-muted-foreground">{COPY.statusFailed}</p>
-            <Button type="button" variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+            {/* Not `disabled` while it asks: that would drop the focus. */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-disabled={retrying}
+              onClick={() => {
+                if (!retrying) onRetry();
+              }}
+              className="aria-disabled:cursor-wait aria-disabled:opacity-70"
+            >
               {retrying ? COPY.checking : COPY.tryAgain}
             </Button>
           </>
         ) : null}
       </div>
-      <RemovalDialog login={login} open={open} onOpenChange={setOpen} />
+      {/* Not on a status read again: it is back once the server says the data is still here. */}
+      <RemovalDialog login={login} open={open && ready} onOpenChange={setOpen} onSettled={onSettled} />
     </div>
   );
 }
@@ -141,10 +200,12 @@ export function RemovalDialog({
   login,
   open,
   onOpenChange,
+  onSettled,
 }: {
   login: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSettled: OnSettled;
 }) {
   const [typed, setTyped] = useState('');
   const [removing, setRemoving] = useState(false);
@@ -167,16 +228,27 @@ export function RemovalDialog({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirm: typed.trim() }),
       });
+      if (res.status === 401) {
+        onSettled('signed-out');
+        return;
+      }
       if (!res.ok) {
         toast.error(COPY.failed);
         setRemoving(false);
         return;
       }
-      forgetHeroApplication();
-      await signOut({ redirectTo: '/data-removed' });
     } catch {
       toast.error(COPY.failed);
       setRemoving(false);
+      return;
+    }
+
+    // The data is gone from here on, whatever becomes of the sign-out.
+    forgetHeroApplication();
+    try {
+      await signOut({ redirectTo: '/data-removed' });
+    } catch {
+      onSettled('removed-now');
     }
   };
 

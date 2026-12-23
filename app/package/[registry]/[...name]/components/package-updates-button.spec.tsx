@@ -171,6 +171,27 @@ describe('PackageUpdatesButton', () => {
       expect(text()).toBe('Updates daily You added it.');
     });
 
+    it('a pick refused as signed out offers the sign-in the visitor had, and is kept for the way back', async () => {
+      session.current = SIGNED_IN;
+      answer(VIEWER, viewerOf());
+      await mount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialogTitle()).toBe('Hi, I’m Vitalii 👋');
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      session.current = { data: { user: { githubLogin: 'mona', authMode: 'token' } }, status: 'authenticated' };
+      answer(VIEWER, viewerOf());
+      await mount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialog()).toBeNull();
+      toast.error.mock.calls[0][1].action.onClick();
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github');
+      expect(JSON.parse(sessionStorage.getItem(MARK) ?? '{}').page).toBe('package:npm/left-pad');
+    });
+
     it('back from the deal’s sign-in, adds the package by itself', async () => {
       session.current = SIGNED_IN;
       sessionStorage.setItem(MARK, JSON.stringify({ page: 'package:npm/left-pad', at: NOW - 60_000 }));

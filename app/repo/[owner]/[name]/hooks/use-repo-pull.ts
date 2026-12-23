@@ -16,6 +16,7 @@ import {
   refreshNoteOf,
 } from '../utils/pull-messages';
 import type { PickCopy } from '@/components/daily-updates/pick-messages';
+import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
 import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
@@ -138,7 +139,7 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
         openDialog(outcome.dialog, outcome.until);
         break;
       case 'tokenSignIn':
-        offerTokenSignIn();
+        offerTokenSignIn(dealPageOf('repo', `${owner}/${name}`));
         break;
       case 'toast':
         toast[outcome.tone](outcome.text);

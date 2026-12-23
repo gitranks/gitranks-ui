@@ -79,6 +79,19 @@ describe('callDailyUpdates', () => {
     );
   });
 
+  it('reads a 401 as a 502, which is about the site and not the visitor, and passes a 403 on', async () => {
+    for (const [status, read] of [
+      [401, 502],
+      [403, 403],
+    ]) {
+      signedFetch.mockResolvedValueOnce(new Response('{}', { status }));
+      expect(await callDailyUpdates({ githubLogin: 'octo-dev' }, '/daily-updates/me', 'GET')).toEqual({
+        ok: false,
+        status: read,
+      });
+    }
+  });
+
   it('reads an answer that is no object, and a call that throws, as a 502', async () => {
     signedFetch.mockResolvedValueOnce(new Response('"text"'));
     expect(await callDailyUpdates({ githubLogin: 'octo-dev' }, '/daily-updates/me', 'GET')).toEqual({

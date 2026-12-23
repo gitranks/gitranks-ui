@@ -18,6 +18,7 @@ import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog } from '@/components/shared/refresh/refresh-dialog';
 import { packageDealOf, REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
 }) => {
   const { data: session, status } = useSession();
   const login = status === 'authenticated' ? session?.user?.githubLogin : undefined;
+  const tokenSession = session?.user?.authMode === 'token';
   const { viewer, read, setViewer, reload } = useDailyUpdatesViewer(!!login);
   const copy = pickCopyOf('package');
   const target = packagePickOf({ registry, name });
@@ -98,6 +100,8 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
     reload,
     onPicked: afterPick,
     onCloseDialog: () => setDialog(null),
+    onSignedOut: (press) =>
+      tokenSession ? offerTokenSignIn(press === 'pick' ? page : undefined) : openDialog({ kind: 'deal' }),
     toasts: copy.toasts,
   });
   const facts = picks.removedHere ? withoutPickReason(dailyUpdates) : dailyUpdates;
@@ -115,7 +119,7 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
     name,
     lastUpdatedAt: dailyUpdates?.lastUpdatedAt,
     refreshRunning,
-    tokenSession: session?.user?.authMode === 'token',
+    tokenSession,
     openDialog: (kind, until) => openDialog(kind === 'deal' ? { kind } : { kind: 'refresh', pick: kind, until }),
     closeDialogs: () => {
       setDialog(null);

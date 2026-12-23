@@ -47,6 +47,7 @@ describe('usePicks', () => {
   const fetchMock = vi.fn();
   const onPicked = vi.fn();
   const onCloseDialog = vi.fn();
+  const onSignedOut = vi.fn();
 
   const Harness = ({ initial }: { initial: DailyUpdatesViewer | null }) => {
     const [current, setViewer] = useState(initial);
@@ -55,7 +56,16 @@ describe('usePicks', () => {
       if (fresh) setViewer(fresh);
       return fresh;
     };
-    state = usePicks({ target: TARGET, viewer: current, setViewer, reload, onPicked, onCloseDialog, toasts: TOASTS });
+    state = usePicks({
+      target: TARGET,
+      viewer: current,
+      setViewer,
+      reload,
+      onPicked,
+      onCloseDialog,
+      onSignedOut,
+      toasts: TOASTS,
+    });
     viewer = current;
     return null;
   };
@@ -70,7 +80,7 @@ describe('usePicks', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
-    for (const fn of [...Object.values(toast), sendGAEvent, onPicked, onCloseDialog]) fn.mockReset();
+    for (const fn of [...Object.values(toast), sendGAEvent, onPicked, onCloseDialog, onSignedOut]) fn.mockReset();
     fresh = null;
     container = document.createElement('div');
     document.body.append(container);
@@ -207,6 +217,26 @@ describe('usePicks', () => {
     expect(onCloseDialog).toHaveBeenCalledOnce();
     expect(onPicked).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['pick', () => state.pick()],
+    ['remove', () => state.remove({ kind: 'repo', name: 'octo/rocket' })],
+  ] as const)(
+    'a session that ended (401) on %s: closes every dialog, then offers the sign-in, with no failure',
+    async (press, run) => {
+      mount(viewerOf({ picks: picked('octo/rocket') }));
+      onSignedOut.mockImplementationOnce(() => expect(onCloseDialog).toHaveBeenCalled());
+      answer({ message: 'Not authenticated' }, 401);
+
+      await act(() => run());
+
+      expect(onSignedOut).toHaveBeenCalledExactlyOnceWith(press);
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(onPicked).not.toHaveBeenCalled();
+      expect([state.picking, state.removing]).toEqual([false, null]);
+      expect(viewer?.picks).toEqual(picked('octo/rocket'));
+    },
+  );
 
   it('shows the press under way while it runs', async () => {
     mount();

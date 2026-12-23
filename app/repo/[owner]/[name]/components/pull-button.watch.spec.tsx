@@ -418,6 +418,8 @@ describe('waiting for a repository’s fetch', () => {
       expect(options.action.label).toBe('Sign in');
       options.action.onClick();
       expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+      // The press is kept for the page the sign-in comes back to.
+      expect(JSON.parse(sessionStorage.getItem('daily-updates-deal') ?? '{}').page).toBe('repo:acme/fastqueue');
     });
 
     it('gives the focus back to the button when a dialog closes', async () => {

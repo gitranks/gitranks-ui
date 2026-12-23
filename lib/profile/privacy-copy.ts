@@ -25,6 +25,9 @@ export const PRIVACY_COPY = {
   /** A removed account signed in again: that new sign-in can go too. */
   signInAgain: 'Signing in again kept your sign-in. Removing it deletes it and signs you out.',
   removeSignIn: 'Remove my sign-in',
+  /** The removal went through, the sign-out after it did not. */
+  signOutFailed: 'We could not sign you out. Please sign out now.',
+  signOut: 'Sign out',
   signedOut: 'Sign in with GitHub to manage the data GitRanks holds about your account.',
   notOwner: (login: string) => `Only @${login} can manage this data. Sign in as them to do it.`,
   emailNote: 'Can’t sign in? Write to us from the email address your GitHub profile shows publicly.',

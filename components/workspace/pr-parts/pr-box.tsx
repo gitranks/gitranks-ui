@@ -1,5 +1,6 @@
 'use client';
 
+import { TriangleAlert } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useRef } from 'react';
@@ -13,6 +14,7 @@ import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-p
 import { CopyButton } from '@/components/workspace/ui/copy-button';
 import { cn } from '@/lib/utils';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
+import type { PressWarnings } from '@/lib/workspace/pull-request/press-warnings';
 import {
   agentOf,
   type BoxAction,
@@ -55,6 +57,10 @@ export type PullRequestBoxProps = PullRequestBoxPresses & {
   ending?: BoxEnding | null;
   /** What a bot's ask for proof says once a proof is under way or posted (`proofBoxWordsOf`). */
   proofWords?: Partial<OnlyYouWords> | null;
+  /** Why the change waits for the person's approval (`reviewReasonLineOf`). */
+  reason?: string | null;
+  /** What to know before a press, said under the buttons while its button is there. */
+  warnings?: PressWarnings;
   /** A press went through and waits for the API: the buttons wait. */
   pending?: boolean;
   /** Enter does the main action (the page's one Enter key); a round's send takes Ctrl + Enter, as Approve does. */
@@ -102,6 +108,14 @@ function shownOf(
     const onPress = pressOf[action.id];
     return onPress ? [{ action, onPress }] : [];
   });
+}
+
+/** The warning about a button the box shows: "Try again" on a stopped fix, or on replies that did not post. */
+function warningOf(shown: Shown[], page: PullRequestPage, warnings: PressWarnings): string | null {
+  const has = (id: BoxActionId) => shown.some(({ action }) => action.id === id);
+  if (has('retry')) return warnings.retry ?? null;
+  const replies = page.box === 'ONLY_YOU' && page.onlyYou[0]?.kind === 'replies_failed';
+  return replies && has('onlyYouAlt') ? (warnings.retryReplies ?? null) : null;
 }
 
 const MAIN = 'h-10 px-6 font-semibold max-sm:min-h-11';
@@ -194,8 +208,8 @@ function PromptToCopy({ prompt }: { prompt: string }) {
 /**
  * The box: where the pull request stands and the one thing to do, in every state of the page. Its parts keep their
  * places: the title, one line, then the actions' row (the main action filled, with the Enter key), a quiet note when
- * nothing is needed, the bar while the pull request opens, or the prompt to copy while a round waits; last, "N more
- * waiting" when other things only the person can do wait too. An end without a merge is drawn grey and dashed.
+ * nothing is needed, the bar while the pull request opens, or the prompt to copy while a round waits; under it, what to
+ * know before a press; last, "N more waiting" when other things only the person can do wait too. An end without a merge is drawn grey and dashed.
  */
 export function PullRequestBox({
   page,
@@ -206,12 +220,14 @@ export function PullRequestBox({
   walkthroughBlocked = null,
   ending = null,
   proofWords = null,
+  reason = null,
+  warnings = {},
   pending = false,
   enterKey = true,
   initialMoreOpen = false,
   ...presses
 }: PullRequestBoxProps) {
-  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending, proof: proofWords });
+  const words = boxOf(page, { agent, now, stoppedAtLimit, walkthroughBlocked, ending, proof: proofWords, reason });
   // While the issue is fixed, the title names the step the run is at.
   const stepTitle =
     page.box === 'FIXING' && page.progress ? progressTitleOf(page.progress, agentOf(page, agent)) : null;
@@ -221,6 +237,7 @@ export function PullRequestBox({
   const rest = moreWaitingOf(page);
   useRowFocus(box, rest, pending);
   const keyName = useSendKeyName();
+  const warning = warningOf(shown, page, warnings);
   // The main action: the first one, never "Don't send it", which only stops what is under way.
   const mainOf = (each: Shown, index: number) => index === 0 && each.action.id !== 'veto';
   // Sending a round goes to GitHub as a whole: Ctrl + Enter, as on Approve; Enter alone does nothing then.
@@ -287,6 +304,12 @@ export function PullRequestBox({
       <div ref={actions} className="flex min-h-11 flex-wrap items-center gap-3 pt-1.5" data-box-actions="">
         {row}
       </div>
+      {warning ? (
+        <p className="m-0 flex items-start gap-2 text-sm text-foreground" data-press-warning="">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span className="min-w-0 break-words">{warning}</span>
+        </p>
+      ) : null}
       {rest.length ? (
         <MoreWaiting
           items={rest}

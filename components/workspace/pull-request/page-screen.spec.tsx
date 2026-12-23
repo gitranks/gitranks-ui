@@ -45,7 +45,7 @@ const { PullRequestPageView } = await import('./page-view');
 const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
-const { prPage } = await import('@/lib/workspace/__fixtures__/pull-request');
+const { prOnlyYouPage, prPage } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 type ViewProps = {
   page: { box: string };
@@ -54,7 +54,9 @@ type ViewProps = {
     walkthroughSendBack: string;
     attemptId: string;
     timeline: { nameWithOwner: string; number: number; shown: boolean } | null;
+    failedReplies: { runId: string; draftIds: string[] } | null;
   };
+  warnings: { retry: string | null; retryReplies: string | null };
   maintainers: ReactElement<{ notes: unknown }> | null;
   takeDown: ReactElement | null;
 };
@@ -127,6 +129,23 @@ describe("the pull request's page, by its address", () => {
     await expect(open({}, { session: 'next' })).rejects.toThrow(
       'NEXT_REDIRECT /my/pull-requests/acme/gadgets/42?session=next',
     );
+  });
+
+  it('says that the organization will refuse the replies again, while it is known to', async () => {
+    const failed = { prId: 'PR_1', attemptId: 'R_1', state: 'FAILED', asComment: false };
+    data.loadRepliesWaiting.mockResolvedValue([
+      { ...failed, draftId: 'D_1', lastError: { reason: 'org_restricted', note: '', at: '' } },
+    ]);
+    prData.loadPullRequestPage.mockResolvedValue(prOnlyYouPage('replies_failed'));
+    const pullRequest = { prId: 'PR_1' } as never;
+    const blocked = { org: 'acme', since: '', lastRefusedAt: '' };
+    data.loadAttempt.mockResolvedValue({ ...FIRST, pullRequest, threadRepliesBlocked: blocked });
+    const page = await open();
+    expect(page?.props.ops.failedReplies).toEqual({ runId: 'R_1', draftIds: ['D_1'] });
+    expect(page?.props.warnings.retryReplies).toContain('acme does not let GitRanks reply in review threads.');
+    // The replies' own read was lost: the presses stay, and nothing is said.
+    data.loadAttempt.mockResolvedValue({ ...FIRST, pullRequest, threadRepliesBlocked: undefined });
+    expect((await open())?.props.warnings.retryReplies).toBeNull();
   });
 
   it('draws the page from its read', async () => {

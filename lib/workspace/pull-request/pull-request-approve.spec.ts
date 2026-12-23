@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   approveCardOf,
+  coAuthorLineOf,
   isSendKey,
   neededLineOf,
   neededOf,
   PUBLIC_PAGE_NOTE,
   sendKeyNameOf,
   titleHasPrefix,
+  titleRuleBreakOf,
   withPrefix,
 } from './pull-request-approve';
 import { prApprovals } from '@/lib/workspace/__fixtures__/pull-request';
@@ -29,6 +31,63 @@ describe('the title prefix', () => {
   });
 });
 
+describe("the project's rule for a title", () => {
+  const rule = {
+    hard: true,
+    source: 'a check',
+    types: ['fix', 'feat'],
+    scopes: null,
+    requireScope: false,
+    pattern: null,
+  };
+
+  it('says what a title breaks, and stops the send only for a rule a check enforces', () => {
+    expect(titleRuleBreakOf('fix: cap the list', null, rule)).toBeNull();
+    expect(titleRuleBreakOf('Cap the list', null, rule)).toEqual({
+      text: 'This project wants a title like “fix: short summary”.',
+      blocks: true,
+    });
+    expect(titleRuleBreakOf('bug: cap the list', null, { ...rule, hard: false })).toEqual({
+      text: '“bug” is not one of this project’s types: “fix”, “feat”. You can still send it.',
+      blocks: false,
+    });
+  });
+
+  it('reads what follows the prefix, and waits for the prefix and for a title', () => {
+    expect(titleRuleBreakOf('[AI] fix: cap the list', '[AI]', rule)).toBeNull();
+    expect(titleRuleBreakOf('[AI] Cap the list', '[AI]', rule)?.blocks).toBe(true);
+    expect(titleRuleBreakOf('Cap the list', '[AI]', rule)).toBeNull();
+    expect(titleRuleBreakOf('  ', null, rule)).toBeNull();
+  });
+
+  it('says nothing with no rule, a rule that was not read, or a pattern of its own, which is never run', () => {
+    expect(titleRuleBreakOf('Cap the list', null, null)).toBeNull();
+    expect(titleRuleBreakOf('Cap the list', null, undefined)).toBeNull();
+    expect(titleRuleBreakOf('Cap the list', null, { ...rule, pattern: '^X-\\d+' })).toBeNull();
+  });
+});
+
+describe('whether the commits name gitranks', () => {
+  const conventions = (cla: object | null) => ({ cla }) as never;
+
+  it('says so either way, and why not only when it can be the rule alone', () => {
+    expect(coAuthorLineOf({ prCoAuthored: true })).toBe('Each commit also names gitranks as a co-author.');
+    expect(coAuthorLineOf({ prCoAuthored: false, conventions: conventions(null) })).toBe(
+      'The commits do not name gitranks as a co-author: this project does not allow such lines.',
+    );
+    for (const unsure of [conventions({ check: 'cla/google' }), null, undefined]) {
+      expect(coAuthorLineOf({ prCoAuthored: false, conventions: unsure })).toBe(
+        'The commits do not name gitranks as a co-author.',
+      );
+    }
+  });
+
+  it('says nothing while it is not known', () => {
+    expect(coAuthorLineOf({ prCoAuthored: null })).toBeNull();
+    expect(coAuthorLineOf({})).toBeNull();
+  });
+});
+
 describe('what is needed before sending', () => {
   it('names the title and the sign-off', () => {
     const needs = neededOf(prApprovals.needs, { title: 'Cap the list', signOff: false });
@@ -36,6 +95,9 @@ describe('what is needed before sending', () => {
     expect(neededLineOf(needs)).toBe('a title that starts with “fix:”, and the sign-off.');
     expect(neededOf(prApprovals.needs, { title: 'fix: Cap', signOff: true })).toEqual([]);
     expect(neededOf(prApprovals.send, { title: '  ', signOff: false })).toEqual(['a title']);
+    expect(neededOf(prApprovals.send, { title: 'Cap', signOff: false, titleBlocked: true })).toEqual([
+      'a title that follows the project’s rule',
+    ]);
   });
 });
 

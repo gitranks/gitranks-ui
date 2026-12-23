@@ -28,9 +28,9 @@ describe('the title rule, as the API checks it', () => {
   it('passes the conventional form, an empty scope too, and says why another fails', () => {
     expect(titleProblemOf('fix(platform/github): deduplicate re-run checks', semantic)).toBeNull();
     expect(titleProblemOf('docs(): add a loadFromJSON recipe', semantic)).toBeNull();
-    expect(titleProblemOf('Deduplicate status checks', semantic)).toContain('`type(scope): summary`');
-    expect(titleProblemOf('GitHub: deduplicate status checks', semantic)).toContain('`GitHub` is not one of');
-    expect(titleProblemOf('[Feature]: add a recipe', semantic)).toContain('`type(scope): summary`');
+    expect(titleProblemOf('Deduplicate status checks', semantic)).toContain('a title like “fix');
+    expect(titleProblemOf('GitHub: deduplicate status checks', semantic)).toContain('“GitHub” is not one of');
+    expect(titleProblemOf('[Feature]: add a recipe', semantic)).toContain('a title like “fix');
     expect(titleProblemOf('anything', null)).toBeNull();
   });
 });

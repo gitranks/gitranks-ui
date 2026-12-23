@@ -235,7 +235,8 @@ query ContributeAttemptTerms($id: ID!) {
     reviewReasonSource
     # The issue's first-timers-only or newcomers label, as the repo names it; null: none.
     newcomersLabel
-    # The commits carry the gitranks bot's co-author: false on a repo that bans AI trailers; null before the approval.
+    # The commits carry the gitranks bot's co-author: false on a repo that bans such lines, or whose agreement every
+    # co-author signs. In the review, what the approval would give; null when it is not known.
     prCoAuthored
     conventions {
       ...ContributeRepoConventionsFields

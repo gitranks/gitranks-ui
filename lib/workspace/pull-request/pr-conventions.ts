@@ -31,19 +31,20 @@ export type ContributeConventionsFields = {
 /** `type(scope)!: subject`; the scope may be empty (`docs(): …`). */
 const CONVENTIONAL = /^([A-Za-z][\w-]*)(?:\(([^()\r\n]*)\))?!?: \S.*$/;
 
-const quoted = (items: readonly string[]) => items.map((item) => `\`${item}\``).join(', ');
+const quoted = (items: readonly string[]) => items.map((item) => `“${item}”`).join(', ');
 
 function partsProblemOf(type: string, scope: string | undefined, rule: ContributeTitleRule): string | null {
   if (rule.types && !rule.types.includes(type))
-    return `\`${type}\` is not one of the repo's types: ${quoted(rule.types)}.`;
+    return `“${type}” is not one of this project’s types: ${quoted(rule.types)}.`;
   const scopes = (scope ?? '')
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-  if (rule.requireScope && !scopes.length) return `Add a scope: \`${type}(scope): …\`.`;
+  if (rule.requireScope && !scopes.length)
+    return `This project wants a scope in the title, like “${type}(scope): short summary”.`;
   const unknown = rule.scopes ? scopes.filter((item) => !rule.scopes?.includes(item)) : [];
   if (unknown.length && rule.scopes)
-    return `\`${unknown[0]}\` is not one of the repo's scopes: ${quoted(rule.scopes)}.`;
+    return `“${unknown[0]}” is not one of this project’s scopes: ${quoted(rule.scopes)}.`;
   return null;
 }
 
@@ -61,7 +62,7 @@ export function titleProblemOf(title: string, rule: ContributeTitleRule | null |
   const match = trimmed.match(CONVENTIONAL);
   if (!match) {
     const type = !rule.types || rule.types.includes('fix') ? 'fix' : rule.types[0];
-    return `Use the repo's \`type(scope): summary\` form, for example \`${type}${rule.requireScope ? '(scope)' : ''}: short summary\`.`;
+    return `This project wants a title like “${type}${rule.requireScope ? '(scope)' : ''}: short summary”.`;
   }
   return partsProblemOf(match[1], match[2], rule);
 }

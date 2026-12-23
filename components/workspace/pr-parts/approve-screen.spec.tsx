@@ -155,6 +155,47 @@ describe('something is needed first', () => {
   });
 });
 
+describe('what the project and GitRanks add', () => {
+  const rule = { hard: true, source: 'a check', types: ['fix'], scopes: null, requireScope: false, pattern: null };
+  const field = () => container.querySelector<HTMLInputElement>('input');
+  const sends = () => (button('Send the pull request') as HTMLButtonElement).disabled === false;
+
+  it('shows what the title breaks under it, and sends once it is corrected', async () => {
+    await screen({ titleRule: rule });
+    expect(container.querySelector('[data-title-rule]')?.textContent).toBe(
+      'This project wants a title like “fix: short summary”.',
+    );
+    expect(note()?.textContent).toContain('Needed before sending: a title that follows the project’s rule.');
+    expect(sends()).toBe(false);
+    await type(field(), 'fix: cap the retry list');
+    expect(container.querySelector('[data-title-rule]')).toBeNull();
+    expect(sends()).toBe(true);
+  });
+
+  it('only says it for a rule that no check enforces, and nothing with no rule read', async () => {
+    await screen({ titleRule: { ...rule, hard: false } });
+    expect(container.querySelector('[data-title-rule]')?.textContent).toContain('You can still send it.');
+    expect(field()?.hasAttribute('aria-invalid')).toBe(false);
+    expect(sends()).toBe(true);
+    await screen({ titleRule: undefined });
+    expect(container.querySelector('[data-title-rule]')).toBeNull();
+  });
+
+  it('says why the change waits in every state of the card, and what the commits carry', async () => {
+    const lines = {
+      reason: 'You stopped autopilot from sending this one.',
+      coAuthor: 'Each commit also names gitranks.',
+    };
+    for (const props of [{}, { state: 'failed' as const }, { approval: prApprovals.needs }]) {
+      await screen({ ...lines, ...props });
+      expect(container.querySelector('[data-approve-card] [data-review-reason]')?.textContent).toBe(lines.reason);
+      expect(container.querySelector('[data-co-author]')?.textContent).toBe(lines.coAuthor);
+    }
+    await screen();
+    expect(container.querySelector('[data-review-reason], [data-co-author]')).toBeNull();
+  });
+});
+
 describe("the card's other states", () => {
   it('goes to GitHub for its permission, and tries again after a failure', async () => {
     await screen({ approval: prApprovals.github });

@@ -168,6 +168,28 @@ describe("a plan's page for a visitor", () => {
     expect(text(box())).not.toContain('Stop this plan');
   });
 
+  it('leaves out on a phone only the lines that explain, never what the person already learned', async () => {
+    const onPhone = (selector: string) => {
+      const copy = host.querySelector(selector)?.cloneNode(true) as HTMLElement;
+      for (const hidden of copy.querySelectorAll('.max-sm\\:hidden')) hidden.remove();
+      return text(copy);
+    };
+    await draw(northwindSeniorPlan, null);
+    expect(onPhone('[data-plan-box]')).toBe(
+      'Prepare for this interview 5 rounds · 65 lessons Sign in to start Free. Your interview plans are not publicly visible.',
+    );
+    expect(onPhone('[data-plan-rounds]')).not.toContain('One line');
+    expect(buttonNamed('Sign in with GitHub to start')?.className).toContain('max-sm:min-h-11');
+    await draw(northwindSeniorPlan, { ...seniorNotStarted, learnedBefore: 0 });
+    expect(onPhone('[data-plan-box]')).toBe(
+      'Prepare for this interview 5 rounds · 65 lessons Start this plan Free. Your interview plans are not publicly visible.',
+    );
+    await draw(northwindSeniorPlan, seniorNotStarted);
+    expect(onPhone('[data-plan-box]')).toContain('You already learned 21 of these lessons.');
+    await draw(northwindSeniorPlan, seniorJumped);
+    expect(onPhone('[data-plan-rounds]')).toContain('Open any round and start anything in it.');
+  });
+
   it('draws every round closed with what it teaches, on a grey line that goes on dashed', async () => {
     await draw(northwindSeniorPlan, null);
     expect(sizes()).toEqual(['closed', 'closed', 'closed', 'closed', 'closed']);

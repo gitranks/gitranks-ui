@@ -402,7 +402,9 @@ describe('waiting for a repository’s fetch', () => {
       expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_open', { kind: 'signIn' });
       await press('Sign in with GitHub');
       expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_cta', { kind: 'signIn' });
-      expect(signIn).toHaveBeenCalledExactlyOnceWith(IDENTITY_PROVIDER);
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(IDENTITY_PROVIDER, {
+        redirectTo: expect.stringContaining('signed-in='),
+      });
     });
 
     it('refused with 401, signed in with their token: the token sign-in, never the light one', async () => {
@@ -417,7 +419,9 @@ describe('waiting for a repository’s fetch', () => {
       expect(message).toBe('Your GitHub sign-in expired. Sign in again to refresh.');
       expect(options.action.label).toBe('Sign in');
       options.action.onClick();
-      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER, {
+        redirectTo: expect.stringContaining('signed-in='),
+      });
       // The press is kept for the page the sign-in comes back to.
       expect(JSON.parse(sessionStorage.getItem('daily-updates-deal') ?? '{}').page).toBe('repo:acme/fastqueue');
     });
@@ -452,7 +456,9 @@ describe('waiting for a repository’s fetch', () => {
 
       await press();
       await press('Sign in again');
-      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER, {
+        redirectTo: expect.stringContaining('signed-in='),
+      });
       // The page the sign-in comes back to refreshes by itself.
       expect(JSON.parse(sessionStorage.getItem('daily-updates-deal') ?? '{}').page).toBe('repo:acme/fastqueue');
     });

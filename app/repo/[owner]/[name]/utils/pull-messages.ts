@@ -7,6 +7,7 @@ import {
   REFRESH_MESSAGES,
   REFRESH_TOASTS,
   type RefreshMessage,
+  SIGN_IN_AGAIN,
   TOKEN_NOTE,
 } from '@/components/shared/refresh/refresh-messages';
 import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
@@ -72,8 +73,8 @@ export const PULL_MESSAGES = {
     primary: 'Use my GitHub token',
     secondary: 'I’ll wait',
   },
-  /** Their own token's sign-in ended. */
-  signInAgain: REFRESH_MESSAGES.signInAgain,
+  /** Their own token's sign-in ended. The refresh goes on by itself after the new one. */
+  signInAgain: { ...SIGN_IN_AGAIN, paragraphs: ['Your GitHub sign-in expired. Sign in again to refresh.'] },
   blocked: REFRESH_MESSAGES.blocked,
 } satisfies Record<string, RefreshMessage>;
 

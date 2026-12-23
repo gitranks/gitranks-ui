@@ -260,6 +260,15 @@ describe('repo pull route', () => {
       );
     });
 
+    it('never asks whether a token sign-in ended: a page view costs nothing more', async () => {
+      signIn('token');
+      tokenSignInEnded.mockResolvedValue(true);
+      upstream(200, STATUS);
+
+      expect((await call(GET)).status).toBe(200);
+      expect(tokenSignInEnded).not.toHaveBeenCalled();
+    });
+
     it('refuses a name GitHub could not use with 400', async () => {
       const response = await call(GET, 'octo', 'a/b');
 

@@ -32,6 +32,7 @@ const NOW = Date.parse('2026-11-15T12:00:00Z');
 const HOUR = 3_600_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 const SIGNED_IN = { data: { user: { githubLogin: 'Mona-Dev', authMode: 'identity' } }, status: 'authenticated' };
+const TOKEN = { data: { user: { githubLogin: 'Mona-Dev', authMode: 'token' } }, status: 'authenticated' };
 const SIGNED_OUT = { data: null, status: 'unauthenticated' };
 const LOADING = { data: null, status: 'loading' };
 const PULL = 'POST /api/repo/acme/fastqueue/pull';
@@ -40,6 +41,12 @@ const PICKS = 'POST /api/daily-updates/picks';
 const REMOVE = 'DELETE /api/daily-updates/picks';
 const VIEWER = 'GET /api/daily-updates';
 const MARK = 'daily-updates-deal';
+
+/** Back on this page from a finished sign-in started at `at`: its mark, and the address only such a sign-in reaches. */
+const backFromSignIn = (at = NOW, page = 'repo:acme/fastqueue') => {
+  sessionStorage.setItem(MARK, JSON.stringify({ page, at }));
+  window.history.replaceState(null, '', `/repo/acme/fastqueue?signed-in=${at}`);
+};
 
 const picked = (...names: string[]): DailyUpdatesPick[] =>
   names.map((name) => ({ kind: 'repo', name, pickedAt: iso(NOW - HOUR) }));
@@ -142,6 +149,7 @@ describe('PullButton: one button', () => {
     for (const fn of Object.values(toast)) fn.mockReset();
     signIn.mockReset();
     sessionStorage.clear();
+    window.history.replaceState(null, '', '/repo/acme/fastqueue');
     session.current = SIGNED_IN;
     container = document.createElement('div');
     document.body.append(container);
@@ -191,7 +199,9 @@ describe('PullButton: one button', () => {
       expect(fetchMock).not.toHaveBeenCalled();
 
       await press('Sign in with GitHub');
-      expect(signIn).toHaveBeenCalledExactlyOnceWith('github-basic');
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github-basic', {
+        redirectTo: `/repo/acme/fastqueue?signed-in=${NOW}`,
+      });
       expect(JSON.parse(sessionStorage.getItem(MARK) ?? '{}')).toEqual({ page: 'repo:acme/fastqueue', at: NOW });
     });
 
@@ -605,7 +615,7 @@ describe('PullButton: one button', () => {
 
   describe('back from a sign-in started at Refresh’s sign-in', () => {
     it('refreshes by itself, once, and leaves "Update daily" for a press of its own', async () => {
-      sessionStorage.setItem(MARK, JSON.stringify({ page: 'repo:acme/fastqueue', at: NOW - 60_000 }));
+      backFromSignIn(NOW - 60_000);
       answer(VIEWER, viewerOf({ state: 'never' }));
       answer(PULL, { status: 'up_to_date' });
       await mount();
@@ -616,13 +626,14 @@ describe('PullButton: one button', () => {
       expect(toast.info).toHaveBeenCalledExactlyOnceWith('The star history is already up to date.');
       expect(text()).toBe('Update daily Update up to 3 repos or packages daily.');
       expect(sessionStorage.getItem(MARK)).toBeNull();
+      expect(window.location.search).toBe('');
 
       await remount();
       expect(calls(PULL)).toHaveLength(1);
     });
 
     it('asks for the star when the refresh finds none', async () => {
-      sessionStorage.setItem(MARK, JSON.stringify({ page: 'repo:acme/fastqueue', at: NOW }));
+      backFromSignIn();
       answer(VIEWER, viewerOf({ state: 'never' }));
       answer(PULL, { status: 'not_starred' });
       await mount();
@@ -636,7 +647,7 @@ describe('PullButton: one button', () => {
       ['3 repos are on daily updates', viewerOf({ picks: picked('octo/rocket', 'octo/lantern', 'quiet/atlas') })],
       ['no new repo can be added today', viewerOf({ picks: picked('octo/rocket'), newPicksLeftToday: 0 })],
     ])('refreshes by itself when %s', async (_, viewer) => {
-      sessionStorage.setItem(MARK, JSON.stringify({ page: 'repo:acme/fastqueue', at: NOW }));
+      backFromSignIn();
       answer(VIEWER, viewer);
       answer(PULL, { status: 'started', pullId: 'p1', nextAt: iso(NOW + 24 * HOUR) });
       await mount();
@@ -647,7 +658,7 @@ describe('PullButton: one button', () => {
     });
 
     it('opens nothing on a repository on daily updates, and leaves another page’s mark', async () => {
-      sessionStorage.setItem(MARK, JSON.stringify({ page: 'repo:acme/fastqueue', at: NOW }));
+      backFromSignIn();
       answer(VIEWER, viewerOf());
       await mount(onDaily(DailyUpdateReason.Badge));
       expect(calls(PICKS)).toHaveLength(0);
@@ -655,11 +666,78 @@ describe('PullButton: one button', () => {
       expect(dialog()).toBeNull();
       expect(sessionStorage.getItem(MARK)).toBeNull();
 
-      sessionStorage.setItem(MARK, JSON.stringify({ page: 'repo:octo/rocket', at: NOW }));
+      backFromSignIn(NOW, 'repo:octo/rocket');
       answer(VIEWER, viewerOf());
       await remount();
       expect(calls(PICKS)).toHaveLength(0);
       expect(sessionStorage.getItem(MARK)).not.toBeNull();
+    });
+
+    it('goes on with the refresh pressed on a repository on daily updates, after the token sign-in', async () => {
+      session.current = TOKEN;
+      answer(VIEWER, viewerOf());
+      await mount(onDaily(DailyUpdateReason.Badge));
+      answer(PULL, { signInExpired: true }, 409);
+      await press('Updates daily');
+      await press('Refresh now');
+      expect(dialogTitle()).toBe('Sign in again');
+      await press('Sign in again');
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github', { redirectTo: expect.any(String) });
+
+      window.history.replaceState(null, '', signIn.mock.calls[0][1].redirectTo);
+      answer(VIEWER, viewerOf());
+      answer(PULL, { status: 'started', pullId: 'p1', nextAt: iso(NOW + 24 * HOUR) });
+      await remount(onDaily(DailyUpdateReason.Badge));
+      expect(calls(PULL)).toHaveLength(2);
+      expect(calls(PICKS)).toHaveLength(0);
+      expect(text()).toBe('Fetching…');
+    });
+  });
+
+  describe('a sign-in given up at GitHub, still signed in', () => {
+    beforeEach(() => {
+      session.current = TOKEN;
+      answer(VIEWER, viewerOf());
+    });
+
+    /** The page is loaded again at its own address: no finished sign-in brought the visitor here. */
+    const loadAgain = async () => {
+      expect(sessionStorage.getItem(MARK)).not.toBeNull();
+      answer(VIEWER, viewerOf());
+      await remount(onDaily(DailyUpdateReason.Badge));
+      expect(calls(PULL)).toHaveLength(1);
+      expect(dialog()).toBeNull();
+      expect(sessionStorage.getItem(MARK)).toBeNull();
+    };
+
+    it('from the window: nothing starts', async () => {
+      await mount(onDaily(DailyUpdateReason.Badge));
+      answer(PULL, { signInExpired: true }, 409);
+      await press('Updates daily');
+      await press('Refresh now');
+      await press('Sign in again');
+      await loadAgain();
+    });
+
+    it('from the toast: nothing starts', async () => {
+      await mount(onDaily(DailyUpdateReason.Badge));
+      answer(PULL, {}, 401);
+      await press('Updates daily');
+      await press('Refresh now');
+      toast.error.mock.calls[0][1].action.onClick();
+      await loadAgain();
+    });
+
+    it('back on the window, “Maybe later” drops what was kept', async () => {
+      await mount(onDaily(DailyUpdateReason.Badge));
+      answer(PULL, { signInExpired: true }, 409);
+      await press('Updates daily');
+      await press('Refresh now');
+      await press('Sign in again');
+      expect(sessionStorage.getItem(MARK)).not.toBeNull();
+      await press('Maybe later');
+      expect(dialog()).toBeNull();
+      expect(sessionStorage.getItem(MARK)).toBeNull();
     });
   });
 });

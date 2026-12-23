@@ -35,6 +35,8 @@ type ProfileRefreshOptions = {
   fetchingUpdatedAt?: number | null;
   /** The owner's daily updates are offered here. */
   ownerStates: boolean;
+  /** GitRanks has no such profile yet. */
+  missing: boolean;
 };
 
 // The server expires the cache only when the profile's fetch status changed since it last did.
@@ -46,7 +48,13 @@ const revalidateProfile = (login: string) =>
   });
 
 /** A profile's refresh for this visitor: what a press may do, the wait for the fetch, and the dialog on screen. */
-export function useProfileRefresh({ login, fetchingStatus, fetchingUpdatedAt, ownerStates }: ProfileRefreshOptions) {
+export function useProfileRefresh({
+  login,
+  fetchingStatus,
+  fetchingUpdatedAt,
+  ownerStates,
+  missing,
+}: ProfileRefreshOptions) {
   const { data: session, status } = useSession();
   const mode = refreshModeOf(session, login, status);
   // The owner's own state is read after load, never from the cached page.
@@ -140,7 +148,7 @@ export function useProfileRefresh({ login, fetchingStatus, fetchingUpdatedAt, ow
         ? ((await res.json().catch(() => null)) as { signInAgain?: boolean; signInExpired?: boolean } | null)
         : null;
     if (refusal?.signInExpired) {
-      openDialog({ kind: 'signInAgain' });
+      openDialog({ kind: missing ? 'signInAgainToFetch' : 'signInAgain' });
     } else if (refusal?.signInAgain) {
       // The session's GitHub token no longer refreshes, or there is no session: only a new sign-in helps.
       offerTokenSignIn();

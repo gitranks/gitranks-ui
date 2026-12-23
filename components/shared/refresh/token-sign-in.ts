@@ -1,8 +1,8 @@
 import { signIn } from 'next-auth/react';
 import { toast } from 'sonner';
 
-import { keepDealSignIn } from './deal-sign-in';
 import { REFRESH_TOASTS } from './refresh-messages';
+import { startDealSignIn } from './start-deal-sign-in';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 
 /**
@@ -17,9 +17,6 @@ export const offerTokenSignIn = (page?: string) =>
     closeButton: true,
     action: {
       label: 'Sign in',
-      onClick: () => {
-        if (page) keepDealSignIn(page, Date.now());
-        void signIn(TOKEN_PROVIDER);
-      },
+      onClick: () => void (page ? startDealSignIn(page, TOKEN_PROVIDER) : signIn(TOKEN_PROVIDER)),
     },
   });

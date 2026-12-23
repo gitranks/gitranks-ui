@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FetchUserButtonForProfilePage } from './fetch-user-button';
+import { FetchUserButtonForNotFoundPage, FetchUserButtonForProfilePage } from './fetch-user-button';
 import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
 import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 
@@ -77,7 +77,7 @@ describe('Refresh on the visitor token', () => {
     await pressRefresh();
 
     expect(dialog()?.querySelector('h2')?.textContent).toBe('Sign in again');
-    expect(dialog()?.textContent).toContain('Your GitHub sign-in expired. Sign in again to refresh.');
+    expect(dialog()?.textContent).toContain('Your GitHub sign-in expired. Sign in again, then press “Refresh” again.');
     expect(toastError).not.toHaveBeenCalled();
 
     await act(async () => button('Maybe later')?.click());
@@ -89,6 +89,22 @@ describe('Refresh on the visitor token', () => {
     await pressRefresh();
     await act(async () => button('Sign in again')?.click());
     expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+  });
+
+  it('names its own button in the window where GitRanks has no such profile yet', async () => {
+    act(() => root.render(<FetchUserButtonForNotFoundPage profileLogin="octo-dev" />));
+    fetchMock.mockResolvedValueOnce(Response.json({ signInExpired: true }, { status: 409 }));
+    const button = [...document.querySelectorAll('button')].find(
+      (element) => element.textContent?.trim() === 'Fetch profile from GitHub',
+    );
+    await act(async () => button?.click());
+
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.querySelector('h2')?.textContent).toBe('Sign in again');
+    expect(dialog?.textContent).toContain(
+      'Your GitHub sign-in expired. Sign in again, then press “Fetch profile from GitHub” again.',
+    );
+    expect(dialog?.textContent).not.toContain('“Refresh”');
   });
 
   it.each([

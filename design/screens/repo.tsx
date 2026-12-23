@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { withBadgeFacts } from '../images';
+import { OpenRefreshDialog } from '../open-refresh-dialog';
 import type { Screen } from '../registry';
 import {
   bigRepo,
@@ -14,6 +15,7 @@ import { RepoContributorsScreen } from '@/app/repo/[owner]/[name]/(tabs)/contrib
 import { RepoOverviewScreen } from '@/app/repo/[owner]/[name]/(tabs)/overview/components/repo-overview-screen';
 import { UsedByScreen } from '@/app/repo/[owner]/[name]/(tabs)/used-by/components/used-by-screen';
 import { RepoFrame } from '@/app/repo/[owner]/[name]/components/repo-frame';
+import { PULL_MESSAGES } from '@/app/repo/[owner]/[name]/utils/pull-messages';
 import { repoBig } from '@/badge/v3/fixtures';
 import {
   firstPage,
@@ -175,6 +177,13 @@ export const REPO_SCREENS: Screen[] = [
         height: 1000,
         viewer: picker,
         render: () => youngOverview(),
+      },
+      {
+        id: 'sign-in-again',
+        title: 'Presses Refresh with an own token whose sign-in ended',
+        path: OVERVIEW_PATH,
+        height: 1000,
+        render: () => <OpenRefreshDialog page={bigOverview()} message={PULL_MESSAGES.signInAgain} />,
       },
       {
         id: 'supernova-phone',

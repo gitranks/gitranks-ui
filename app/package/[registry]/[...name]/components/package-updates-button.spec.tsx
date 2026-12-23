@@ -110,6 +110,7 @@ describe('PackageUpdatesButton', () => {
     vi.stubGlobal('fetch', fetchMock);
     for (const fn of [toast.success, toast.error, toast.info, signIn]) fn.mockReset();
     sessionStorage.clear();
+    window.history.replaceState(null, '', '/');
     container = document.createElement('div');
     document.body.append(container);
     root = createRoot(container);
@@ -188,18 +189,29 @@ describe('PackageUpdatesButton', () => {
       await press('Update daily');
       expect(dialog()).toBeNull();
       toast.error.mock.calls[0][1].action.onClick();
-      expect(signIn).toHaveBeenCalledExactlyOnceWith('github');
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github', { redirectTo: `/?signed-in=${NOW}` });
       expect(JSON.parse(sessionStorage.getItem(MARK) ?? '{}').page).toBe('package:npm/left-pad');
     });
 
     it('back from the deal’s sign-in, adds the package by itself', async () => {
       session.current = SIGNED_IN;
       sessionStorage.setItem(MARK, JSON.stringify({ page: 'package:npm/left-pad', at: NOW - 60_000 }));
+      window.history.replaceState(null, '', `/?signed-in=${NOW - 60_000}`);
       answer(VIEWER, viewerOf({ state: 'never' }));
       answer(PICKS, { status: 'picked', picks: picked('npm/left-pad'), newPicksLeftToday: 2, refresh: 'fresh' });
       await mount();
 
       expect(calls(PICKS)).toHaveLength(1);
+      expect(sessionStorage.getItem(MARK)).toBeNull();
+    });
+
+    it('adds nothing after a sign-in given up at GitHub, still signed in', async () => {
+      session.current = SIGNED_IN;
+      sessionStorage.setItem(MARK, JSON.stringify({ page: 'package:npm/left-pad', at: NOW - 60_000 }));
+      answer(VIEWER, viewerOf({ state: 'never' }));
+      await mount();
+
+      expect(calls(PICKS)).toHaveLength(0);
       expect(sessionStorage.getItem(MARK)).toBeNull();
     });
 

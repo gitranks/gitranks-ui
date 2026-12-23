@@ -1,8 +1,10 @@
+import { print } from 'graphql';
 import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { request, current } = vi.hoisted(() => ({
+const { request, tokenSignInEnded, current } = vi.hoisted(() => ({
+  tokenSignInEnded: vi.fn(async () => true),
   request: vi.fn(async (_query: string, _variables?: unknown, _options?: unknown) => ({
     data: { ok: 1 },
     status: 200,
@@ -12,9 +14,11 @@ const { request, current } = vi.hoisted(() => ({
 
 vi.mock('@/auth', () => ({ auth: async () => current.session }));
 vi.mock('@/lib/graphql/request', () => ({ request }));
+vi.mock('@/lib/auth/http-adapter', () => ({ tokenSignInEnded }));
 vi.mock('@/lib/api/reject-wrong-origin', () => ({ rejectWrongOrigin: () => false }));
 
 const { POST } = await import('./route');
+const { ProfileFetchingStatusDocument } = await import('@/types/generated/operations');
 
 const QUERY = 'query { user(login: "octocat") { login } }';
 const post = (query = QUERY) =>
@@ -63,6 +67,14 @@ describe('the GraphQL passthrough', () => {
         githubLogin: 'octocat',
       });
     }
+  });
+
+  it("never asks whether a token sign-in ended for the profile's status read", async () => {
+    current.session = sessionOf({ githubLogin: 'octocat', authMode: 'token' });
+
+    expect((await post(print(ProfileFetchingStatusDocument))).status).toBe(200);
+    expect(request).toHaveBeenCalledOnce();
+    expect(tokenSignInEnded).not.toHaveBeenCalled();
   });
 
   it('signs with neither signed out, nor for a session that needs a new sign-in', async () => {

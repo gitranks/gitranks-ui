@@ -47,7 +47,7 @@ export function FollowSlot({ packages, label, placement }: Readonly<FollowSlotPr
   // Set once a dialog changed the follows: a read answered after that is older, and is dropped.
   const changed = useRef(false);
 
-  // Another slot for the same packages changed them: this one says the same.
+  // A dialog of this slot, or of another for the same packages, changed them.
   useEffect(() => {
     const onChange = (event: Event) => {
       const { detail } = event as CustomEvent<FollowsChange>;
@@ -59,9 +59,9 @@ export function FollowSlot({ packages, label, placement }: Readonly<FollowSlotPr
     return () => window.removeEventListener(FOLLOWS_CHANGE, onChange);
   }, [names]);
 
+  // Heard by this slot too, while it still shows these packages: an answer that comes after it moved on to others
+  // changes nothing here.
   const changeFollows = (next: FollowRow[]) => {
-    changed.current = true;
-    setFollows(next);
     window.dispatchEvent(new CustomEvent<FollowsChange>(FOLLOWS_CHANGE, { detail: { names, follows: next } }));
   };
 
@@ -110,6 +110,7 @@ export function FollowSlot({ packages, label, placement }: Readonly<FollowSlotPr
 
   const dialog = (
     <FollowDialog
+      key={names}
       open={dialogOpen}
       onOpenChange={setDialogOpen}
       packages={packages}

@@ -64,9 +64,10 @@ Tokens keep shadcn's names, so stock `components/ui` restyle with no edits. Ligh
 - **Inter** for all text, **JetBrains Mono** for ranks, counts, money and code. Twemoji Country Flags sits before Inter
   in `font-sans` so flags render on Windows.
 - One heading weight, semibold (600). Bold (700) only for numbers that must out-shout their label.
-- Scale (Tailwind): page title `text-3xl`–`text-4xl` (30px on phones), section `text-xl`–`text-2xl`, card title
-  `text-base font-semibold`, body `text-sm`–`text-base`, captions `text-xs`. Headings `text-balance`; running text
-  under ~70 characters (`max-w-prose`).
+- Scale (Tailwind): page title `text-3xl`–`text-4xl` (30px on phones; 24px on an interview plan, whose long title
+  would push its rounds off the first screen), section `text-xl`–`text-2xl`, card title `text-base font-semibold`,
+  body `text-sm`–`text-base`, captions `text-xs`. Headings `text-balance`; running text under ~70 characters
+  (`max-w-prose`).
 
 ## Space and layout
 

@@ -70,7 +70,6 @@ export function FollowDialogBody(props: Readonly<FollowDialogBodyProps>) {
           FOLLOW_CHANNELS.flatMap((channel) => options.filter((option) => option.channel === channel)).map((option) => (
             <ChannelRow key={option.channel} option={option} verifiedEmail={loaded.data.verifiedEmail} {...props} />
           ))}
-        {props.rowProblem && <p className="text-sm text-destructive">{props.rowProblem}</p>}
       </fieldset>
 
       <div className="flex flex-wrap items-center justify-end gap-2">

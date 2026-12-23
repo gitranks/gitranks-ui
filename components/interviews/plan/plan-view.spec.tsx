@@ -106,6 +106,17 @@ const buttonNamed = (name: string, within: ParentNode = host) =>
   [...within.querySelectorAll('button')].find((button) => text(button) === name) ?? null;
 const linkNamed = (name: string) => [...host.querySelectorAll('a')].find((link) => text(link) === name) ?? null;
 const press = (name: string, within?: ParentNode) => act(async () => buttonNamed(name, within)?.click());
+/** What a round with no item says on its face, without its details. */
+function factsText(number: number): string {
+  const facts = row(number)?.querySelector('[data-round-size="facts"]')?.cloneNode(true) as HTMLElement | undefined;
+  facts?.querySelector('[data-round-details]')?.remove();
+  return text(facts);
+}
+/** A fold of the page, opened by its head as a person does. */
+const unfold = (fold: Element | null | undefined) =>
+  act(async () => (fold?.querySelector('summary') as HTMLElement | null)?.click());
+const roundOf = (number: number) => row(number)?.querySelector<HTMLDetailsElement>('details[data-round-size]');
+const detailsOf = (number: number) => row(number)?.querySelector<HTMLDetailsElement>('[data-round-details]');
 const sizes = () =>
   [...host.querySelectorAll('[data-round-row] [data-round-size]')].map((round) =>
     round.getAttribute('data-round-size'),
@@ -126,9 +137,9 @@ describe("a plan's page for a visitor", () => {
   it('reads in order: what it is, the box, the rounds on one line, the other plans, the foot', async () => {
     await draw(northwindSeniorPlan, null);
     const head = text(host.querySelector('h1'));
-    expect(head).toBe('Northwind · Senior software engineer');
+    expect(head).toBe('Northwind senior software engineer interview');
     expect(host.querySelector('h1 [data-company-logo="northwind"]')).not.toBeNull();
-    expect(linkNamed('Northwind interviews')?.getAttribute('href')).toBe('/interviews/northwind');
+    expect(linkNamed('Northwind interview process')?.getAttribute('href')).toBe('/interviews/northwind');
     expect(text(host.querySelector('[data-plan-facts]'))).toBe(
       'Level N3 · 5 rounds to prepare · 65 lessons · 4 to 8 weeks from the first call to the offer',
     );
@@ -167,6 +178,40 @@ describe("a plan's page for a visitor", () => {
     expect(text(host.querySelector('[data-plan-rounds] p'))).toBe('One line, from the first call to the offer.');
   });
 
+  it('carries the note on the plan before its rounds, whose word it is at the top, and the legal notice at the foot', async () => {
+    const marks = ['[data-plan-note]', '[data-plan-one-candidate]', '[data-legal-notice]'];
+    await draw(northwindSeniorPlan, null);
+    expect(marks.map((mark) => host.querySelector(mark))).toEqual([null, null, null]);
+    const words = {
+      notes: 'These rounds come from reports in the United States.',
+      oneCandidate: true,
+      legalNotice: 'Northwind is a trademark of Northwind.',
+    };
+    await draw({ ...northwindSeniorPlan, ...words }, null);
+    expect(marks.map((mark) => text(host.querySelector(mark)))).toEqual([
+      words.notes,
+      "This plan rests on one candidate's report.",
+      words.legalNotice,
+    ]);
+    const note = host.querySelector('[data-plan-note]') as Element;
+    expect(note.compareDocumentPosition(row(1) as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expectCleanCopy();
+  });
+
+  it('says on a closed round that only the company tells of it, and in its details once open', async () => {
+    await draw(northwindSeniorPlan, null);
+    const words = "Northwind's own guide, no candidate report yet.";
+    expect([...host.querySelectorAll('[data-round-company-only]')].map(text)).toEqual([words]);
+    expect(text(row(1)?.querySelector('[data-round-company-only]'))).toBe(words);
+    const first = row(1) ?? undefined;
+    // Its head says it only while the round is folded; open, its details do.
+    expect(first?.querySelector('[data-round-company-only]')?.className).toContain('group-open/round:hidden');
+    await unfold(roundOf(1));
+    await unfold(detailsOf(1));
+    expect(text(first?.querySelector('[data-round-note="company-only"]'))).toBe(words);
+    expect(first?.querySelector('[data-round-note="thin"]')).toBeNull();
+  });
+
   it('goes on through what happens after the interviews, each stage with who states it', async () => {
     await draw(northwindSeniorPlan, null);
     const after = [...host.querySelectorAll('[data-plan-after]')].map(text);
@@ -202,17 +247,17 @@ describe("a plan's page for a visitor", () => {
 
   it('opens a closed round in place, with its items and its details', async () => {
     await draw(northwindSeniorPlan, null);
-    await press(text(row(3)?.querySelector('button')), row(3) ?? undefined);
-    expect(row(3)?.querySelector('[data-round-size="opened"]')).not.toBeNull();
+    expect(roundOf(3)?.open).toBe(false);
+    await unfold(roundOf(3));
+    expect(roundOf(3)?.open).toBe(true);
+    expect(detailsOf(3)?.open).toBe(false);
     const items = [...(row(3)?.querySelectorAll('[data-round-item]') ?? [])];
     expect(items.map(text)).toEqual([
       'Graphs · Algorithms and data structures 11 lessons',
       'Dynamic programming · Algorithms and data structures 12 lessons',
       'Thinking aloud · Interview skills 5 lessons',
     ]);
-    expect(items[0].querySelector('a')?.getAttribute('href')).toBe(
-      '/learn/lessons/what-a-graph-is?plan=northwind/senior-software-engineer',
-    );
+    expect(items[0].querySelector('a')?.getAttribute('href')).toBe('/learn/lessons/what-a-graph-is');
     expect(text(row(3)?.querySelector('p'))).toBe(
       'Whether you turn a problem into working code and explain your choices as you go.',
     );
@@ -223,7 +268,7 @@ describe("a plan's page for a visitor", () => {
     const others = [...host.querySelectorAll('[data-plan-others] li')].map(text);
     expect(others[0]).toBe('Entry level software engineer · N1 4 rounds');
     expect(others).toContain('Site reliability engineer, mid level and senior · N2 and N3 4 rounds');
-    expect(others).toContain('Engineering manager 4 rounds');
+    expect(others).toContain('Engineering manager · Senior and staff 4 rounds');
     expect(text(host.querySelector('[data-plan-foot]'))).toBe(
       'Facts from 8 public sources, written in our own words · last checked 26 Nov 2026 · How we research · Markdown version',
     );
@@ -234,12 +279,42 @@ describe("a plan's page for a visitor", () => {
   });
 });
 
+describe('what the page holds before any press', () => {
+  it('is every round whole: what it checks, its lessons, its facts, its notes and its sources', async () => {
+    await draw(northwindSeniorPlan, null);
+    for (const round of northwindSeniorPlan.rounds) {
+      const drawn = row(round.number);
+      expect(text(drawn)).toContain(round.checks?.trim() ?? round.title);
+      expect(drawn?.querySelectorAll('[data-round-item]')).toHaveLength(round.items.length);
+      if (round.ai) expect(text(detailsOf(round.number))).toContain('AI help');
+      if (round.format) expect(text(detailsOf(round.number))).toContain(round.format);
+      if (round.notes) expect(text(detailsOf(round.number))).toContain(round.notes);
+      expect(detailsOf(round.number)?.querySelectorAll('[data-source]')).toHaveLength(round.sources.length);
+    }
+    const all = host.querySelector('[data-plan-sources]');
+    expect(text(all?.querySelector('summary'))).toBe(`All ${northwindSeniorPlan.sources.length} sources of this plan`);
+    expect(all?.querySelectorAll('[data-source] a')).toHaveLength(northwindSeniorPlan.sources.length);
+    expectCleanCopy();
+  });
+
+  it('links a lesson at its own address, and inside the plan only for the person who is on it', async () => {
+    const lessons = () =>
+      [...host.querySelectorAll('[data-round-item] a')].map((link) => link.getAttribute('href') ?? '');
+    await draw(northwindSeniorPlan, null);
+    expect(lessons().length).toBeGreaterThan(5);
+    expect(lessons().every((href) => /^\/learn\/lessons\/[a-z0-9-]+$/.test(href))).toBe(true);
+    await draw(northwindSeniorPlan, seniorInProgress);
+    expect(lessons().every((href) => href.endsWith('?plan=northwind/senior-software-engineer'))).toBe(true);
+  });
+});
+
 describe('"Details and sources"', () => {
   it('says where, how many, how long, the rule on AI help, who states it and the sources with dates', async () => {
     await draw(northwindSeniorPlan, seniorInProgress);
     const coding = row(3);
-    await press('Details and sources', coding ?? undefined);
+    await unfold(detailsOf(3));
     const details = coding?.querySelector('[data-round-details]');
+    expect(detailsOf(3)?.open).toBe(true);
     expect([...(details?.querySelectorAll('dl > div') ?? [])].map(text)).toEqual([
       'How many 2 or 3 rounds',
       'How long 45 to 60 minutes each',
@@ -247,7 +322,8 @@ describe('"Details and sources"', () => {
       'AI help Not allowed.',
     ]);
     expect(text(details)).toContain('Northwind and candidates 4 sources, read on 26 Nov 2026');
-    expect(details?.querySelectorAll('[data-source]').length).toBe(3);
+    expect(details?.querySelectorAll('[data-source]:not([hidden])').length).toBe(3);
+    expect(details?.querySelectorAll('[data-source]').length).toBe(4);
     expect(text(buttonNamed('1 more source', details ?? undefined))).toBe('1 more source');
     expect(details?.querySelector('[data-round-note]')).toBeNull();
     expectCleanCopy();
@@ -258,7 +334,7 @@ describe('"Details and sources"', () => {
     vi.stubGlobal('fetch', fetchMock);
     await draw(northwindSeniorPlan, seniorInProgress);
     const coding = row(3) ?? undefined;
-    await press('Details and sources', coding);
+    await unfold(detailsOf(3));
     await press('This is wrong', coding);
     expect(text(coding?.querySelector('[data-wrong-form] label'))).toBe('What is wrong with this round?');
     const area = coding?.querySelector('textarea') as HTMLTextAreaElement;
@@ -284,10 +360,12 @@ describe('a smaller company', () => {
     expect(text(host.querySelector('[data-plan-notice]'))).toContain('Sources do not tell the levels apart.');
     expect(host.querySelector('h1 [data-company-letter]')).not.toBeNull();
     expect(sizes()).toEqual(['closed', 'facts', 'closed']);
-    expect(text(row(2))).toBe(
-      '2 Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. This round has no lessons of its own yet.',
+    expect(factsText(2)).toBe(
+      'Take-home project Up to 1 round Whether you fix a small broken service and explain what you changed. This round has no lessons of its own yet.',
     );
-    expect(row(2)?.querySelector('button')).toBeNull();
+    // It is no fold, and its details still say where, the AI rule and the sources.
+    expect(roundOf(2)).toBeNull();
+    expect(text(detailsOf(2))).toContain('Where At home, in your own time, within a week. AI help Allowed.');
     expect(host.querySelector('[data-round-after]')).toBeNull();
     expect(row(3)?.querySelectorAll('[data-round-segment="none"]').length).toBe(1);
     expect(text(host.querySelector('[data-plan-rounds] p'))).toBe('One line, in the order the rounds happen.');
@@ -298,8 +376,8 @@ describe('a smaller company', () => {
   it('names the earlier round of its kind on a later round with no item, linked to it on the page', async () => {
     await draw(northwindWithRepeatedRound, null);
     expect(sizes()).toEqual(['closed', 'closed', 'closed', 'closed', 'closed', 'facts']);
-    expect(text(row(6))).toBe(
-      '6 Onsite coding interview 1 round, 60 minutes Whether you solve a larger problem with an engineer of the team. Prepare with the lessons of round 3, Coding interviews.',
+    expect(factsText(6)).toBe(
+      'Onsite coding interview 1 round, 60 minutes Whether you solve a larger problem with an engineer of the team. Prepare with the lessons of round 3, Coding interviews.',
     );
     expect(text(row(6))).not.toContain('no lessons of its own');
     const link = linkNamed('round 3, Coding interviews');
@@ -312,8 +390,8 @@ describe('a smaller company', () => {
   it('draws the line of a thin round in its details', async () => {
     await draw(tallgrassSrePlan, null);
     const systems = row(3) ?? undefined;
-    await press(text(systems?.querySelector('button')), systems);
-    await press('Details and sources', systems);
+    await unfold(roundOf(3));
+    await unfold(detailsOf(3));
     expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
       'Thin: this round rests on one report and one guide.',
     );
@@ -328,8 +406,8 @@ describe('a smaller company', () => {
     };
     await draw(plan, null);
     const systems = row(3) ?? undefined;
-    await press(text(systems?.querySelector('button')), systems);
-    await press('Details and sources', systems);
+    await unfold(roundOf(3));
+    await unfold(detailsOf(3));
     expect(text(systems?.querySelector('[data-round-note="thin"]'))).toBe(
       'Thin: the reports on this round are more than two years old.',
     );
@@ -344,8 +422,8 @@ describe('a smaller company', () => {
     };
     await draw(plan, null);
     const systems = row(3) ?? undefined;
-    await press(text(systems?.querySelector('button')), systems);
-    await press('Details and sources', systems);
+    await unfold(roundOf(3));
+    await unfold(detailsOf(3));
     expect([...(systems?.querySelectorAll('[data-round-note]') ?? [])].map((note) => text(note))).toEqual([
       'Sources do not agree on how long it takes.',
       'Thin: this round rests on one report and one guide.',
@@ -393,7 +471,8 @@ describe('the box, in each state', () => {
     await draw(northwindSeniorPlan, seniorInProgress);
     expect(sizes()).toEqual(['row', 'row', 'open', 'closed', 'closed']);
     expect(points()).toEqual(['done', 'done', 'here', 'plain', 'plain']);
-    expect(text(row(1))).toBe('Round 1, done Recruiter call 6 lessons learned');
+    expect(text(row(1)?.querySelector('h3'))).toBe('Recruiter call');
+    expect(text(row(1)?.querySelector('summary'))).toContain('6 lessons learned');
     const items = [...(row(3)?.querySelectorAll('[data-round-item]') ?? [])];
     expect(text(items[0])).toBe('Graphs · Algorithms and data structures 3 of 11 learned You are here');
     expect(items[0].getAttribute('data-item-standing')).toBe('started');
@@ -406,7 +485,7 @@ describe('the box, in each state', () => {
 
   it('opens a finished round in place to show what was done', async () => {
     await draw(northwindSeniorPlan, seniorInProgress);
-    await press(text(row(2)?.querySelector('button')), row(2) ?? undefined);
+    await unfold(roundOf(2));
     expect(text(row(2)?.querySelector('[data-round-item]'))).toBe(
       'Hash maps · Algorithms and data structures 9 lessons learned Done',
     );

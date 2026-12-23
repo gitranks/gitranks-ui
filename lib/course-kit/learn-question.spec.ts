@@ -212,4 +212,8 @@ describe('languageNameOf', () => {
     expect(languageNameOf('swift')).toBe('Swift');
     expect(languageNameOf('kotlin')).toBe('Kotlin');
   });
+
+  it('names C++', () => {
+    expect(languageNamesOf(['cpp'])).toBe('C++');
+  });
 });

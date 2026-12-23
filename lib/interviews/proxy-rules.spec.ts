@@ -75,9 +75,11 @@ describe("Interviews' addresses", () => {
 
   it.each([
     ['/interviews.md', '/interviews/copy.md'],
+    ['/interviews.json', '/interviews/index.json'],
+    ['/interviews/about.md', '/interviews/about/copy.md'],
     ['/interviews/northwind.md', '/interviews/northwind/copy.md'],
     ['/interviews/northwind/senior-software-engineer.md', '/interviews/northwind/senior-software-engineer/copy.md'],
-  ])('answer the Markdown copy %s from %s once the gate lets it through', async (path, route) => {
+  ])('answer the copy for agents %s from %s once the gate lets it through', async (path, route) => {
     for (const open of ['person', 'everyone'] as const) {
       gate.mockResolvedValue(open);
       expect(await answer(path, { cookie: SESSION })).toEqual(copyAt(route));
@@ -86,7 +88,7 @@ describe("Interviews' addresses", () => {
 
   it('have no Markdown copy for a slug no company or plan can have', async () => {
     gate.mockResolvedValue('everyone');
-    for (const path of ['/interviews/about.md', '/interviews/Northwind.md', '/interviews/northwind/next.md']) {
+    for (const path of ['/interviews/mine.md', '/interviews/Northwind.md', '/interviews/northwind/next.md']) {
       expect(await answer(path), path).toEqual(PAGE);
     }
   });

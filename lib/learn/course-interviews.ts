@@ -23,13 +23,14 @@ export type CourseInterviewsGroup = {
 
 /**
  * A company's own course: the company, the day its facts were checked ("26 Nov 2026"; null when not known), how many
- * plans it has and where they are, and where its research is explained.
+ * plans it has, where they are and each by name, and where its research is explained.
  */
 export type CourseCompanyOwn = {
   company: CoursesCompany;
   checked: string | null;
   plans: number;
   plansHref: string;
+  planLinks: { name: string; href: string }[];
   researchHref: string;
 };
 

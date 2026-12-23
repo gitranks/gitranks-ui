@@ -51,20 +51,23 @@ describe("Interviews' pages in a link preview", () => {
     expect(interviewPlanMetadata(northwindSeniorPlan, true).openGraph?.images).toEqual(metadata.openGraph?.images);
   });
 
-  it("Interviews home: Interviews' picture and the home's Markdown copy, not indexed while closed", () => {
+  it("Interviews home: Interviews' picture the home's Markdown copy and the list as JSON, not indexed while closed", () => {
     const metadata = interviewsHomeMetadataOf(interviewsHome);
     expectPicture(metadata, interviewsCardUrlOf(interviewsHome), 'Prepare for the interview at the company you want');
     expect(metadata.alternates).toMatchObject({
       canonical: '/interviews',
-      types: { 'text/markdown': '/interviews.md' },
+      types: { 'text/markdown': '/interviews.md', 'application/json': '/interviews.json' },
     });
     expect(metadata.robots).toEqual(NOINDEX);
   });
 
-  it("How it works: Interviews' picture, no Markdown copy; My interviews: no picture at all", () => {
+  it("How it works: Interviews' picture and its Markdown copy; My interviews: no picture at all", () => {
     const metadata = interviewsAboutMetadataOf(interviewsHome);
     expectPicture(metadata, interviewsCardUrlOf(interviewsHome), 'Prepare for the interview at the company you want');
-    expect(metadata.alternates).toEqual({ canonical: '/interviews/about' });
+    expect(metadata.alternates).toEqual({
+      canonical: '/interviews/about',
+      types: { 'text/markdown': '/interviews/about.md' },
+    });
     expect(metadata.robots).toEqual(NOINDEX);
     expect(INTERVIEWS_MINE_METADATA.openGraph?.images).toBeUndefined();
     expect(INTERVIEWS_MINE_METADATA.robots).toEqual(NOINDEX);

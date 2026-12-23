@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { JsonLd } from '@/components/infra/json-ld';
 import { CompanyLive } from '@/components/interviews/company/company-live';
 import { movedPathOf } from '@/lib/interviews/address';
 import { loadInterviewAddress } from '@/lib/interviews/address.data';
 import { loadInterviewCompany } from '@/lib/interviews/company.data';
 import { INTERVIEW_COMPANY_MISSING_METADATA, interviewCompanyMetadata } from '@/lib/interviews/company-seo';
+import { interviewCompanyJsonLd } from '@/lib/interviews/json-ld';
 
 /**
  * A company's page: the same for everyone, read from the cached company under its tag; the person's plans there are
@@ -33,7 +35,14 @@ export async function generateMetadata({ params }: PageProps<'/interviews/[compa
 export default async function InterviewCompanyPage({ params }: PageProps<'/interviews/[company]'>) {
   const { company: slug } = await params;
   const page = await loadInterviewCompany(slug);
-  if (page) return <CompanyLive page={page} />;
+  if (page) {
+    return (
+      <>
+        <JsonLd payloads={interviewCompanyJsonLd(page)} />
+        <CompanyLive page={page} />
+      </>
+    );
+  }
   const moved = movedPathOf(await loadInterviewAddress(slug, null));
   if (moved) permanentRedirect(moved);
   notFound();

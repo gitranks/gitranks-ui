@@ -24,6 +24,7 @@ import {
   otherCourses,
   progressMine,
 } from '@/lib/learn/__fixtures__/course';
+import type { CourseCompanyOwn } from '@/lib/learn/course-interviews';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -90,6 +91,28 @@ describe("a course's page, not signed in", () => {
     expect(more.textContent).toBe(`${many.length - 5} more`);
     expect(more.getAttribute('href')).toBe('/learn/courses');
     expect(foot.textContent).toMatch(new RegExp(` and ${many.length - 5} more$`));
+  });
+
+  it("a company's course links each of its interview plans, and the company's page", () => {
+    const own = {
+      company: { slug: 'northwind', name: 'Northwind', logo: null, href: '/interviews/northwind' },
+      checked: null,
+      plans: 2,
+      plansHref: '/interviews/northwind',
+      planLinks: [
+        { name: 'Senior software engineer', href: '/interviews/northwind/senior-software-engineer' },
+        { name: 'Data engineer', href: '/interviews/northwind/data-engineer' },
+      ],
+      researchHref: '/interviews/about',
+    } as unknown as CourseCompanyOwn;
+    const plans = draw({ interviews: { companies: [], groups: [], own } }).querySelector('[data-course-company-plans]');
+    expect(
+      [...(plans?.querySelectorAll('a') ?? [])].map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Northwind interview process', '/interviews/northwind'],
+      ['Senior software engineer', '/interviews/northwind/senior-software-engineer'],
+      ['Data engineer', '/interviews/northwind/data-engineer'],
+    ]);
   });
 
   it('hides learners under 10', () => {

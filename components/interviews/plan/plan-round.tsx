@@ -1,16 +1,19 @@
-'use client';
-
-import { BookOpen, Check, ChevronDown, ChevronRight, Package } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Package } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useState } from 'react';
 
 import { RoundDetails } from './round-details';
 import { earlierRoundWordsOf, emptyRoundNoteOf, NO_LESSONS_OF_ITS_OWN } from '@/lib/interviews/empty-round';
 import type { InterviewPlanMineFieldsFragment } from '@/lib/interviews/graphql/mine.generated';
-import { interviewLessonPath, interviewProjectPath, interviewRoundAnchor } from '@/lib/interviews/paths';
+import {
+  interviewLessonPath,
+  interviewPlainLessonPath,
+  interviewProjectPath,
+  interviewRoundAnchor,
+} from '@/lib/interviews/paths';
 import {
   buildLineOf,
+  companyOnlyWordsOf,
   countWordsOf,
   type ItemStanding,
   itemNamesOf,
@@ -27,12 +30,16 @@ import { cn } from '@/lib/utils';
 
 /*
  * One round of a plan, in its three sizes: finished, one row; to come, two lines that open in place; the one the
- * person is in, open, with a row for each item. A round with no item is drawn as its facts and never opens: it names
+ * person is in, open, with a row for each item. A round with no item is drawn as its facts, with its details: it names
  * the earlier round of its kind that prepares for it (`lib/interviews/empty-round.ts`), or says it has no lessons of
- * its own yet.
+ * its own yet. A round that only the company tells of says so on its card. Whatever its size, the page holds the whole
+ * round: what is folded is hidden to the eye alone.
  */
 
-const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-4.5';
+const TITLE = 'm-0 text-base font-semibold';
+/** A folded round's head: the whole of it opens the round. */
+const SUMMARY =
+  'flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-x-4 gap-y-2 rounded-xl px-4.5 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 group-open/round:hover:bg-transparent [&::-webkit-details-marker]:hidden';
 
 /** "You are here", on the round and on the item it points to. */
 export const HereChip = () => (
@@ -120,135 +127,33 @@ export type PlanRoundProps = {
   round: InterviewRound;
   size: RoundSize;
   mine: InterviewPlanMineFieldsFragment | null;
+  /** A person with a session whose side of the plan is not known: it was not read yet, or the read failed. */
+  unread?: boolean;
 };
 
-/** A round of the plan, in the size the person's place gives it; a closed or finished round opens in place. */
-export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
-  const [opened, setOpened] = useState(false);
-  const sizeWords = roundSizeWordsOf(round);
-
-  if (size === 'facts') {
-    return (
-      <div data-round-size="facts" className="flex w-full flex-col gap-2 rounded-xl border bg-card px-4.5 py-3.5">
-        <span className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="text-base font-semibold">{round.title}</span>
-          {sizeWords && <span className="text-sm text-muted-foreground">{sizeWords}</span>}
-        </span>
-        <span className="text-sm text-muted-foreground">
-          {round.checks?.trim() && `${round.checks.trim()} `}
-          <EmptyRoundWords plan={plan} round={round} />
-        </span>
-      </div>
-    );
-  }
-
-  const open = size === 'open' || opened;
-  const toggle = () => setOpened((was) => !was);
-
-  if (!open && size === 'row') {
-    // A round that holds only projects says they are built.
-    const learned =
-      countWordsOf(roundLessonsOf(round), 'lesson learned', 'lessons learned') ?? (round.items.length ? 'built' : null);
-    return (
-      <button
-        type="button"
-        aria-expanded={false}
-        onClick={toggle}
-        data-round-size="row"
-        className="flex w-full items-center gap-2.5 rounded-xl border bg-card px-4.5 py-3 text-left hover:bg-accent"
-      >
-        <span className="min-w-0 flex-1 text-base font-semibold">{round.title}</span>
-        {learned && <span className="whitespace-nowrap text-xs text-muted-foreground">{learned}</span>}
-        <span className="text-muted-foreground">
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </span>
-      </button>
-    );
-  }
-
-  // How far a round is goes on its head only for a round started out of order: the round "You are here" points to
-  // says it on its items.
-  const progress = size === 'open' ? null : roundProgressWordsOf(round, mine);
-  const headWords = [sizeWords, progress].filter(Boolean).join(' · ');
-
-  if (!open) {
-    const learn = learnLineOf(round);
-    const build = buildLineOf(round);
-    return (
-      <button
-        type="button"
-        aria-expanded={false}
-        onClick={toggle}
-        data-round-size="closed"
-        className="flex w-full flex-col gap-2 rounded-xl border bg-card px-4.5 py-3.5 text-left hover:bg-accent"
-      >
-        <span className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="text-base font-semibold">{round.title}</span>
-          <span className="flex items-center gap-2">
-            {headWords && <span className="text-sm text-muted-foreground">{headWords}</span>}
-            <span className="text-muted-foreground">
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </span>
-          </span>
-        </span>
-        {learn && (
-          <span className="text-sm">
-            <span className="text-muted-foreground">Learn: </span>
-            {learn}
-          </span>
-        )}
-        {build && (
-          <span className="text-sm">
-            <span className="text-muted-foreground">Project: </span>
-            {build}
-          </span>
-        )}
-      </button>
-    );
-  }
-
-  const here = size === 'open';
+/** What a round holds: what it checks, a row for each item, and its details with its sources. */
+function RoundBody({ plan, round, size, mine, unread }: PlanRoundProps) {
   const items = itemsMineOf(mine);
-  const nextItem = here ? (mine?.next?.round === round.key ? mine.next.item : null) : null;
-  const company = plan.company.slug;
+  const nextItem = size === 'open' && mine?.next?.round === round.key ? mine.next.item : null;
+  // A lesson opens inside the plan for the person who is on it; for anyone else it is the plain lesson, so its link is
+  // the lesson's own address. While we do not know, it keeps the plan: the lesson asks again before it counts an answer,
+  // so nobody on a plan starts a course by mistake.
+  const inPlan = mine ? mine.state === 'in_progress' : unread;
   return (
-    <div
-      data-round-size={here ? 'open' : 'opened'}
-      className={CARD}
-      style={here ? { boxShadow: 'inset 0 0 0 1px var(--brand-soft-foreground)' } : undefined}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="m-0 text-base font-semibold">
-          {here ? (
-            round.title
-          ) : (
-            <button
-              type="button"
-              aria-expanded
-              onClick={toggle}
-              className="inline-flex items-center gap-1.5 text-left hover:underline"
-            >
-              {round.title}
-              <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
-            </button>
-          )}
-        </h3>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {headWords && <span className="text-sm text-muted-foreground">{headWords}</span>}
-          {here && <HereChip />}
-        </span>
-      </div>
+    <>
       {round.checks?.trim() && <p className="m-0 text-sm text-muted-foreground">{round.checks}</p>}
       <ul className="m-0 flex list-none flex-col overflow-hidden rounded-lg border bg-background p-0">
         {round.items.map((item) => {
           const own = items.get(item.key);
-          // A part of lessons opens its next lesson inside the plan; a project opens its page in Build.
+          // A part of lessons opens its next lesson; a project opens its page in Build.
           const lesson = item.type === 'lessons' ? (own?.next ?? item.first) : null;
           const href =
             item.type === 'project'
               ? interviewProjectPath(item.project.slug)
               : lesson
-                ? interviewLessonPath(lesson, company, plan.slug)
+                ? inPlan
+                  ? interviewLessonPath(lesson, plan.company.slug, plan.slug)
+                  : interviewPlainLessonPath(lesson)
                 : null;
           return (
             <ItemRow
@@ -262,6 +167,112 @@ export function PlanRound({ plan, round, size, mine }: PlanRoundProps) {
         })}
       </ul>
       <RoundDetails round={round} sources={plan.sources} company={plan.company} plan={plan.slug} />
-    </div>
+    </>
+  );
+}
+
+/** The words on a round's right while it is folded, and the ones it shows once open. */
+function FoldWords({ folded, open }: { folded: string | null; open: string | null }) {
+  if (folded === open) return folded && <span className="text-sm text-muted-foreground">{folded}</span>;
+  return (
+    <>
+      {folded && (
+        <span className="whitespace-nowrap text-xs text-muted-foreground group-open/round:hidden">{folded}</span>
+      )}
+      {open && <span className="hidden text-sm text-muted-foreground group-open/round:inline">{open}</span>}
+    </>
+  );
+}
+
+/**
+ * A round of the plan, in the size the person's place gives it. A closed or finished round is a fold the browser opens
+ * by itself: everything it holds is in the page as the server sends it, for a search engine and a reader without
+ * scripts, and only folded away.
+ */
+export function PlanRound({ plan, round, size, mine, unread }: PlanRoundProps) {
+  const sizeWords = roundSizeWordsOf(round);
+  const companyOnly = companyOnlyWordsOf(round, plan.sources, plan.company.name);
+
+  if (size === 'facts') {
+    return (
+      <div data-round-size="facts" className="flex w-full flex-col gap-2 rounded-xl border bg-card px-4.5 py-3.5">
+        <div className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 className={TITLE}>{round.title}</h3>
+          {sizeWords && <span className="text-sm text-muted-foreground">{sizeWords}</span>}
+        </div>
+        <span className="text-sm text-muted-foreground">
+          {round.checks?.trim() && `${round.checks.trim()} `}
+          <EmptyRoundWords plan={plan} round={round} />
+        </span>
+        {companyOnly && (
+          <span data-round-company-only="" className="text-xs text-muted-foreground">
+            {companyOnly}
+          </span>
+        )}
+        <RoundDetails round={round} sources={plan.sources} company={plan.company} plan={plan.slug} />
+      </div>
+    );
+  }
+
+  const body = <RoundBody plan={plan} round={round} size={size} mine={mine} unread={unread} />;
+
+  if (size === 'open') {
+    return (
+      <div
+        data-round-size="open"
+        className="flex flex-col gap-3 rounded-xl border bg-card p-4.5"
+        style={{ boxShadow: 'inset 0 0 0 1px var(--brand-soft-foreground)' }}
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 className={TITLE}>{round.title}</h3>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {sizeWords && <span className="text-sm text-muted-foreground">{sizeWords}</span>}
+            <HereChip />
+          </span>
+        </div>
+        {body}
+      </div>
+    );
+  }
+
+  // How far a round is goes on its head only for a round started out of order: the round "You are here" points to
+  // says it on its items.
+  const headWords = [sizeWords, roundProgressWordsOf(round, mine)].filter(Boolean).join(' · ') || null;
+  // A finished round says what was learned; one that holds only projects says they are built.
+  const learned =
+    countWordsOf(roundLessonsOf(round), 'lesson learned', 'lessons learned') ?? (round.items.length ? 'built' : null);
+  const learn = size === 'closed' ? learnLineOf(round) : '';
+  const build = size === 'closed' ? buildLineOf(round) : '';
+  return (
+    <details data-round-size={size} className="group/round rounded-xl border bg-card">
+      <summary className={cn(SUMMARY, size === 'row' ? 'py-3' : 'py-3.5')}>
+        <h3 className={cn(TITLE, size === 'row' ? 'min-w-0 flex-1' : 'min-w-0 grow')}>{round.title}</h3>
+        <span className="flex items-center gap-2">
+          <FoldWords folded={size === 'row' ? learned : headWords} open={headWords} />
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground group-open/round:rotate-90"
+          />
+        </span>
+        {learn && (
+          <span className="w-full text-sm group-open/round:hidden">
+            <span className="text-muted-foreground">Learn: </span>
+            {learn}
+          </span>
+        )}
+        {build && (
+          <span className="w-full text-sm group-open/round:hidden">
+            <span className="text-muted-foreground">Project: </span>
+            {build}
+          </span>
+        )}
+        {size === 'closed' && companyOnly && (
+          <span data-round-company-only="" className="w-full text-xs text-muted-foreground group-open/round:hidden">
+            {companyOnly}
+          </span>
+        )}
+      </summary>
+      <div className="flex flex-col gap-3 px-4.5 pb-4.5">{body}</div>
+    </details>
   );
 }

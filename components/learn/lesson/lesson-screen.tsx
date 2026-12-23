@@ -1,4 +1,5 @@
 import { LessonLive } from './lesson-live';
+import type { LessonCompanyLink } from './lesson-more';
 import type { SharedFixes } from './lesson-real-world';
 import { lessonPartsOf } from './lesson-view';
 import { JsonLd } from '@/components/infra/json-ld';
@@ -14,18 +15,23 @@ import { learnLessonJsonLd } from '@/lib/learn/seo/lesson';
  * copy. `openFact`: opened from a shared fact (`?fact`). `fixes`: the lesson's merged fixes, on their way (a promise
  * that streams in); without them, a signed-in person reads them with their side. `interviews`: what Interviews says of
  * the lesson's course, served once Interviews is open to everyone; until then a person it is open to reads it in the
- * browser, and the lesson's text ends with the sentence about its group's topic.
+ * browser, and the lesson's text ends with the sentence about its group's topic. `company`: the company whose own
+ * course the lesson is of, linked in the footer, and `legalNotice`: the notice it asks for there.
  */
 export function LessonScreen({
   page,
   openFact = false,
   fixes = null,
   interviews,
+  company,
+  legalNotice,
 }: {
   page: LearnLessonPage;
   openFact?: boolean;
   fixes?: SharedFixes;
   interviews?: ServedCourseInterviews;
+  company?: LessonCompanyLink;
+  legalNotice?: string;
 }) {
   const { lesson, examples, questionCodes, group } = page;
   const links = { markdown: learnLessonMarkdownPath(lesson.slug), report: lessonMistakeHref(lesson.title) };
@@ -36,7 +42,7 @@ export function LessonScreen({
       {...(interviews !== undefined ? { served: interviews } : {})}
     />
   );
-  const parts = lessonPartsOf({ lesson, examples, group, links, articleEnd });
+  const parts = lessonPartsOf({ lesson, examples, group, links, articleEnd, company, legalNotice });
   return (
     <>
       <JsonLd payloads={learnLessonJsonLd(lesson)} />

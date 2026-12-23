@@ -153,7 +153,12 @@ describe("llms.txt's Interviews section", () => {
     expect(text.indexOf('## Learn')).toBeLessThan(text.indexOf('## Interviews'));
     expect(section).toContain('(https://example.test/interviews)');
     expect(section).toContain('([Markdown](https://example.test/interviews.md))');
-    expect(section).toContain('- [How it works](https://example.test/interviews/about): where the facts come from\n');
+    expect(section).toContain(
+      '- [Every company and plan in Markdown](https://example.test/interviews.md) and [in JSON](https://example.test/interviews.json)',
+    );
+    expect(section).toContain(
+      '- [How it works](https://example.test/interviews/about): where the facts come from ([Markdown](https://example.test/interviews/about.md))\n',
+    );
     expect(section).toContain("- A company's page in Markdown: https://example.test/interviews/<company>.md\n");
     expect(section).toContain("- A plan's page in Markdown: https://example.test/interviews/<company>/<plan>.md\n");
     expect(section).toContain('- [Northwind](https://example.test/interviews/northwind.md): 7 plans\n');

@@ -8,7 +8,9 @@ import { justDoneRow, longNameRow } from './__fixtures__/mine-page';
 import {
   askedAtHrefOf,
   askedAtOf,
+  courseCompanyLinkOf,
   courseInterviewsOf,
+  courseLegalNoticeOf,
   forCourseGroupOf,
   learnPlanRowOf,
   namedCompaniesOf,
@@ -105,13 +107,28 @@ describe("Learn's view of one course's answer", () => {
   });
 
   it("gives a company's own course its company, the day its facts were checked, its plans and where they are", () => {
-    expect(courseInterviewsOf(forNorthwindCourse)!.own).toEqual({
+    const own = courseInterviewsOf(forNorthwindCourse)!.own;
+    expect(own).toEqual({
       company: northwind,
       checked: '26 Nov 2026',
       plans: 7,
       plansHref: '/interviews/northwind',
+      planLinks: forNorthwindCourse.own?.plans.map((plan) => ({
+        name: plan.name,
+        href: `/interviews/northwind/${plan.slug}`,
+      })),
       researchHref: '/interviews/about#interviews-about-facts',
     });
+    expect(own?.planLinks).toHaveLength(7);
+  });
+
+  it("links the company's page from a lesson of its own course, and nothing from any other", () => {
+    expect(courseCompanyLinkOf(forNorthwindCourse)).toEqual({
+      href: '/interviews/northwind',
+      words: 'Northwind interview process',
+    });
+    expect(courseCompanyLinkOf(forNoPlan)).toBeNull();
+    expect(courseCompanyLinkOf(null)).toBeNull();
   });
 
   it('is null for a course no plan uses, no answer, and an answer of another shape', () => {
@@ -194,5 +211,15 @@ describe("what a lesson's page carries of the course's answer", () => {
     });
     expect(forCourseGroupOf(forAlgorithmsCourse, 'linked-lists')).toBeNull();
     expect(forCourseGroupOf(null, 'graphs')).toBeNull();
+  });
+
+  it('is the legal notice of the company whose own course it is, and none for any other course', () => {
+    const legalNotice = 'Northwind is a trademark of Northwind.';
+    const { own } = forNorthwindCourse;
+    if (!own) throw new Error("the fixture is a company's own course");
+    expect(courseLegalNoticeOf({ ...forNorthwindCourse, own: { ...own, legalNotice } })).toBe(legalNotice);
+    for (const none of [forNorthwindCourse, forAlgorithmsCourse, null, undefined]) {
+      expect(courseLegalNoticeOf(none)).toBeNull();
+    }
   });
 });

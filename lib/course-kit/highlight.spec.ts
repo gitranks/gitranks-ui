@@ -53,6 +53,21 @@ describe('highlightCodes', () => {
     }
   }, 20_000);
 
+  it('highlights C++: templates, a raw string and an attribute', async () => {
+    const lines = [
+      '#include <vector>',
+      'template <typename T>',
+      '[[nodiscard]] T first(const std::vector<T>& v) {',
+      '  const char* raw = R"(a "b")";  // a comment',
+      '  return raw ? v.at(0) : T{};',
+      '}',
+    ];
+    const [code] = await highlightCodes([{ language: 'cpp', code: `${lines.join('\n')}\n` }]);
+    expect(code.language).toBe('cpp');
+    expect(text(code.lines)).toEqual(lines);
+    for (const line of code.lines.slice(0, 5)) expect(line.length).toBeGreaterThan(1);
+  }, 20_000);
+
   it('highlights TypeScript with JSX, telling the tags from the code', async () => {
     const [code] = await highlightCodes([{ language: 'tsx', code: 'const b = <button onClick={go}>Save</button>;\n' }]);
     expect(code.language).toBe('tsx');

@@ -85,6 +85,7 @@ export const northwindSeniorPlan: InterviewPlanPage = {
   ...northwindSeniorSoftwareEngineerCard,
   line: 'The rounds a senior software engineer goes through at Northwind, and what to learn for each.',
   checkedAt: CHECKED_AT,
+  changedAt: null,
   rounds: [
     round({
       number: 1,
@@ -216,6 +217,7 @@ export const tallgrassSrePlan: InterviewPlanPage = {
   ...tallgrassSreCard,
   line: 'The rounds a site reliability engineer goes through at Tallgrass, and what to learn for each.',
   checkedAt: CHECKED_AT,
+  changedAt: null,
   rounds: [
     round({
       number: 1,

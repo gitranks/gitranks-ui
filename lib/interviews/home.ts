@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import { addedLevelNamesOf, inSentence, unsaidLevelsOf } from './company';
 import type { InterviewPlanRowFieldsFragment, InterviewsMyHomeFieldsFragment } from './graphql/mine.generated';
 import type { InterviewCompanyCardFieldsFragment, InterviewPlanCardFieldsFragment } from './graphql/public.generated';
 import { lowerFirst } from './home-search';
@@ -44,12 +45,6 @@ export function interviewsHomeViewOf(mine: InterviewsMyHomeFieldsFragment | null
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "A, B and C". */
-export function andListOf(names: readonly string[]): string {
-  if (names.length < 2) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
-
 /** A company card's positions in one line: "Software engineer, site reliability engineer, engineering manager". */
 export function positionsLineOf(card: InterviewCompanyCardFieldsFragment): string {
   return card.positions.map((position, index) => (index ? lowerFirst(position.name) : position.name)).join(', ');
@@ -61,13 +56,16 @@ export function plansCountOf(card: InterviewCompanyCardFieldsFragment): string {
 }
 
 /**
- * A plan's name as a row names it, after its company: the plan's one name, "all levels" when the position has one
- * plan for every level, and, with `levelNames`, the company's own names for its levels ("N2 and N3").
+ * A plan's name as a row names it, after its company: the plan's one name, then "all levels" when it is for all of
+ * them, or our words for its level where the name does not say it ("mid level and senior"), and with `levelNames` the
+ * company's own names for its levels ("N2 and N3").
  */
 export function planRowNameOf(plan: InterviewPlanCardFieldsFragment, { levelNames = false } = {}): string {
   const parts = [plan.name];
-  if (plan.slug === plan.position.slug) parts.push('all levels');
-  if (levelNames && plan.levelNames.length) parts.push(andListOf(plan.levelNames));
+  const level = plan.allLevels ? 'all levels' : unsaidLevelsOf(plan);
+  if (level) parts.push(inSentence(level));
+  const names = levelNames ? addedLevelNamesOf(plan) : null;
+  if (names) parts.push(names);
   return parts.join(', ');
 }
 

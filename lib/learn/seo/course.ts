@@ -12,6 +12,7 @@ import type { LearnAddressFieldsFragment } from '../graphql/lesson-page.generate
 import { learnShareTitleOf } from '../lesson-share-card';
 import { LEARN_COURSES_MARKDOWN_PATH, LEARN_COURSES_PATH } from '../paths';
 import { courseHrefOf, courseMarkdownHrefOf } from '../project-paths';
+import { companyCourseTitleOf, courseCompanyNameOf } from './company-course';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
@@ -66,7 +67,11 @@ type MetadataCourse = Pick<
 export function learnCourseMetadata(course: MetadataCourse): Metadata {
   const path = courseHrefOf(course);
   return withPreview(
-    pageMetadata({ title: course.name, description: courseDescriptionOf(course), path }),
+    pageMetadata({
+      title: courseCompanyNameOf(course) ? companyCourseTitleOf(course.name) : course.name,
+      description: courseDescriptionOf(course),
+      path,
+    }),
     {
       title: learnShareTitleOf(course.name),
       description: courseShareDescriptionOf(course),

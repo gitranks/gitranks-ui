@@ -3,26 +3,31 @@ import type { Metadata } from 'next';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from './interviews-parts';
 import { interviewPlanMarkdownPath, interviewPlanPath } from './paths';
 import type { InterviewPlanPage } from './plan-page';
+import { planDescriptionOf, planTitleOf } from './seo-words';
 import { planCardTitleOf, planCardUrlOf } from './share-card';
 import { withInterviewsPreview } from './share-seo';
 import { pageMetadata } from '@/lib/seo/page-metadata';
+import { resultTitleOf } from '@/lib/seo/result-title';
 
 /** Never indexed while Interviews is not open to everyone. */
 const NOT_INDEXED = { index: false, follow: false } as const;
 
 /**
- * A plan's page for search engines and link previews, in the words of the share pictures: "Northwind · Senior
- * software engineer: an interview plan", and the plan's line with the notice that the page is not official. Not
- * indexed while Interviews is not open to everyone. Its share picture and its Markdown copy go with it.
+ * A plan's page for search engines and link previews, in the words people search with (`seo-words.ts`): "Northwind
+ * senior software engineer interview: 5 rounds", and its rounds by name with the notice that the page is not official.
+ * Not indexed while Interviews is not open to everyone. Its share picture and its Markdown copy go with it.
  */
 export function interviewPlanMetadata(
-  plan: Pick<InterviewPlanPage, 'company' | 'slug' | 'name' | 'line' | 'rounds'>,
+  plan: Pick<
+    InterviewPlanPage,
+    'company' | 'slug' | 'name' | 'position' | 'levels' | 'line' | 'rounds' | 'roundCount' | 'sources' | 'checkedAt'
+  >,
   openToEveryone = INTERVIEWS_OPEN_TO_EVERYONE,
 ): Metadata {
   const metadata = withInterviewsPreview(
     pageMetadata({
-      title: `${plan.company.name} · ${plan.name}: an interview plan`,
-      description: `${plan.line} Not an official ${plan.company.name} page.`,
+      title: resultTitleOf(planTitleOf(plan)),
+      description: planDescriptionOf(plan),
       path: interviewPlanPath(plan.company.slug, plan.slug),
     }),
     {

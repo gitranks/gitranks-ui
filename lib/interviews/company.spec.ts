@@ -18,6 +18,8 @@ import {
   factsFromWordsOf,
   factWordsOf,
   leftOutWordsOf,
+  legalNoticeOf,
+  levelsBesideOf,
   myPlansAtOf,
   notOfficialWordsOf,
   planCardsOf,
@@ -32,13 +34,14 @@ import {
 import type { InterviewCompanyPageFieldsFragment } from './graphql/public.generated';
 
 describe("a plan's row on a company's page", () => {
-  it('says the level in plain words: one level, several, and a position with one plan for every level', () => {
+  it('says the level in plain words: one level, several, and all of them when the API says so', () => {
     expect(planLevelWordsOf(northwindSeniorSoftwareEngineerCard)).toBe('Senior');
     expect(planLevelWordsOf(northwindMidSeniorSreCard)).toBe('Mid level and senior');
     expect(planLevelWordsOf({ ...northwindMidSeniorSreCard, levels: ['entry', 'mid', 'senior'] })).toBe(
       'Entry level, mid level and senior',
     );
-    expect(planLevelWordsOf(northwindEngineeringManagerCard)).toBe('All levels');
+    // A position's one plan, at the position's own address, is for the levels it names.
+    expect(planLevelWordsOf(northwindEngineeringManagerCard)).toBe('Senior and staff');
     expect(planLevelWordsOf(tallgrassSreCard)).toBe('All levels');
   });
 
@@ -56,6 +59,24 @@ describe("a plan's row on a company's page", () => {
     expect(planLevelNamesOf(northwindSeniorSoftwareEngineerCard)).toBe('N3');
     expect(planLevelNamesOf(northwindMidSeniorSreCard)).toBe('N2 and N3');
     expect(planLevelNamesOf(tallgrassSreCard)).toBeNull();
+  });
+
+  it("puts the levels beside a plan's name: all levels, or our words when the name says none and the company's names", () => {
+    expect(levelsBesideOf(tallgrassSreCard)).toBe('All levels');
+    expect(levelsBesideOf(northwindMidSeniorSreCard)).toBe('N2 and N3');
+    // One name for two levels: our words say both, and the name stands after them.
+    expect(levelsBesideOf({ ...northwindEngineeringManagerCard, levelNames: ['M1'] })).toBe('Senior and staff · M1');
+    // A name that is the plan's name again adds nothing.
+    expect(levelsBesideOf({ ...northwindEngineeringManagerCard, levelNames: ['Engineering Manager'] })).toBe(
+      'Senior and staff',
+    );
+    expect(
+      levelsBesideOf({ ...northwindEngineeringManagerCard, levelNames: ['Engineering Manager', 'Director'] }),
+    ).toBe('Senior and staff · Engineering Manager and Director');
+    expect(levelsBesideOf(northwindEngineeringManagerCard)).toBe('Senior and staff');
+    expect(levelsBesideOf({ ...northwindSeniorSoftwareEngineerCard, levelNames: [] })).toBeNull();
+    // An answer from before the API sent the field.
+    expect(levelsBesideOf({ ...northwindEngineeringManagerCard, allLevels: undefined })).toBe('Senior and staff');
   });
 
   it('says its size with no count of nothing', () => {
@@ -79,6 +100,15 @@ describe("the head of a company's page", () => {
 });
 
 describe('the quiet line under the plans', () => {
+  /** Northwind with a name of its own for every level. */
+  const northwindNamed = {
+    ...northwindPage,
+    positions: northwindPage.positions.map((one) => ({
+      ...one,
+      plans: one.plans.map((plan) => ({ ...plan, levelNames: plan.levelNames.length ? plan.levelNames : ['M1'] })),
+    })),
+  };
+
   it('names the positions with no plan, a last word they share said once', () => {
     expect(leftOutWordsOf(['Frontend engineer', 'Machine learning engineer', 'Data engineer'])).toBe(
       'frontend, machine learning or data engineer',
@@ -90,7 +120,7 @@ describe('the quiet line under the plans', () => {
   });
 
   it('says why a position has no plan', () => {
-    expect(plansNoteOf(northwindPage)).toBe(
+    expect(plansNoteOf(northwindNamed)).toBe(
       'No plan for data engineer yet: public sources do not describe those interviews at Northwind well enough.',
     );
   });
@@ -111,8 +141,18 @@ describe('the quiet line under the plans', () => {
   });
 
   it('is not there when every plan names its levels and every position has one', () => {
-    expect(plansNoteOf({ ...northwindPage, leftOut: [] })).toBeNull();
+    expect(plansNoteOf({ ...northwindNamed, leftOut: [] })).toBeNull();
     expect(plansNoteOf(tallgrassPage)).toBeNull();
+  });
+});
+
+describe("a company's legal notice", () => {
+  it('is said once on a page: not at the foot when the text above holds it', () => {
+    const notice = 'Northwind is a trademark of Northwind.';
+    expect(legalNoticeOf(notice, 'Engineering jobs at Northwind.')).toBe(notice);
+    expect(legalNoticeOf(` ${notice} `)).toBe(notice);
+    expect(legalNoticeOf(notice, `Engineering jobs at Northwind. ${notice} No more.`)).toBeNull();
+    for (const none of [null, undefined, ' ']) expect(legalNoticeOf(none)).toBeNull();
   });
 });
 

@@ -15,6 +15,7 @@ fragment InterviewPositionFields on InterviewNamed {
 }
 
 # A plan as a card or a row shows it. `levels`: the level ids. `levelNames`: the company's own names for them.
+# `allLevels`: its position's one plan, from entry level to senior, so a page writes "All levels".
 fragment InterviewPlanCardFields on InterviewPlanCard {
   company {
     ...InterviewCompanyRefFields
@@ -26,6 +27,7 @@ fragment InterviewPlanCardFields on InterviewPlanCard {
   }
   levels
   levelNames
+  allLevels
   roundCount
   lessons
   projects
@@ -62,6 +64,23 @@ fragment InterviewsHomeFields on InterviewsHome {
 query InterviewsHome {
   interviewsHome {
     ...InterviewsHomeFields
+  }
+}
+
+# When each company's and each plan's content last changed, for the sitemap's dates and the lists agents read: its own
+# read, so the home's page never carries a date for every plan. A company's and a plan's page read their own date. `changedAt`: an ISO time; null when the API does not say.
+query InterviewsChanged {
+  interviewsHome {
+    companies {
+      company {
+        slug
+      }
+      changedAt
+      plans {
+        slug
+        changedAt
+      }
+    }
   }
 }
 
@@ -134,6 +153,10 @@ fragment InterviewCompanyPageFields on InterviewCompanyPage {
     count
     example
   }
+  # The notice the company asks for beside its name; `line` may hold the same words, and the page shows them once.
+  legalNotice
+  # When its content last changed, an ISO time; null when the API does not say.
+  changedAt
 }
 
 # A company's page; null when the company is not listed.
@@ -156,6 +179,7 @@ fragment InterviewPlanPageFields on InterviewPlanPage {
   }
   levels
   levelNames
+  allLevels
   roundCount
   lessons
   projects
@@ -225,6 +249,14 @@ fragment InterviewPlanPageFields on InterviewPlanPage {
   others {
     ...InterviewPlanCardFields
   }
+  # What the research says of the plan as a whole: the reports it rests on, the country, what differs at this level.
+  notes
+  # Its rounds rest on one candidate's report alone, today.
+  oneCandidate
+  # The notice the company asks for beside its name (a trademark line); null for most.
+  legalNotice
+  # When its content last changed, an ISO time; null when the API does not say.
+  changedAt
 }
 
 # A plan's page; null when the plan is not listed.
@@ -270,7 +302,7 @@ query InterviewsForCourses {
 }
 
 # The companies whose plans use the course; for each group its topic and the companies that report it; and for a
-# company's own course, the company, its last check and its plans.
+# company's own course, the company, its last check, its plans and the notice it asks for beside its name.
 fragment InterviewsForCourseFields on InterviewsForCourse {
   companies {
     ...InterviewCompanyRefFields
@@ -291,6 +323,7 @@ fragment InterviewsForCourseFields on InterviewsForCourse {
     plans {
       ...InterviewPlanCardFields
     }
+    legalNotice
   }
 }
 

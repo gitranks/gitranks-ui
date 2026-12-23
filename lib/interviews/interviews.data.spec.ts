@@ -13,7 +13,7 @@ vi.mock('next/cache', () => ({ cacheLife, cacheTag }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 vi.mock('./interviews-everyone', () => ({ interviewsOpenToEveryone: everyone }));
 
-const { EMPTY_INTERVIEWS_HOME, loadInterviewsHome } = await import('./home.data');
+const { EMPTY_INTERVIEWS_HOME, loadInterviewsChanged, loadInterviewsHome } = await import('./home.data');
 const { loadInterviewCompany } = await import('./company.data');
 const { loadInterviewPlan } = await import('./plan.data');
 const { EMPTY_INTERVIEWS_FOR_COURSE, EMPTY_INTERVIEWS_FOR_COURSES, loadInterviewsForCourse, loadInterviewsForCourses } =
@@ -52,6 +52,25 @@ describe('the public reads, cached for everyone and never throwing', () => {
 
     graphqlDirect.mockRejectedValueOnce(unknownField);
     expect(await loadInterviewsHome()).toEqual(EMPTY_INTERVIEWS_HOME);
+    expect(cacheLife).toHaveBeenLastCalledWith('minutes');
+  });
+
+  it("keeps the days of each page's last change for hours under the home's tag, and none for minutes", async () => {
+    const at = '2026-12-20T08:00:00.000Z';
+    const plans = [
+      { slug: 'senior-software-engineer', changedAt: at },
+      { slug: 'software-engineer', changedAt: null },
+    ];
+    graphqlDirect.mockResolvedValueOnce({
+      interviewsHome: { companies: [{ company: { slug: 'northwind' }, changedAt: 'soon', plans }] },
+    });
+    // A time the API did not give, or that is no time, is left out.
+    expect(await loadInterviewsChanged()).toEqual({ '/interviews/northwind/senior-software-engineer': at });
+    expect(cacheTag).toHaveBeenLastCalledWith('interviews:home');
+    expect(cacheLife).toHaveBeenLastCalledWith('hours');
+
+    graphqlDirect.mockRejectedValueOnce(new Error('down'));
+    expect(await loadInterviewsChanged()).toEqual({});
     expect(cacheLife).toHaveBeenLastCalledWith('minutes');
   });
 

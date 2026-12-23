@@ -166,11 +166,11 @@ describe("a plan's address, when its page is not there", () => {
 });
 
 describe("a plan's page for search engines", () => {
-  it('has the title and description of the share picture, and is not indexed while closed', () => {
+  it('says the job, the rounds and the notice, whole in the results, and is not indexed while closed', () => {
     const metadata = interviewPlanMetadata(northwindSeniorPlan);
-    expect(metadata.title).toBe('Northwind · Senior software engineer: an interview plan');
+    expect(metadata.title).toEqual({ absolute: 'Northwind senior software engineer interview: 5 rounds' });
     expect(metadata.description).toBe(
-      'The rounds a senior software engineer goes through at Northwind, and what to learn for each. Not an official Northwind page.',
+      'The rounds: recruiter call, online assessment, coding interviews and 2 more. What each checks and lessons to prepare. Not an official Northwind page.',
     );
     expect(metadata.alternates?.canonical).toBe('/interviews/northwind/senior-software-engineer');
     expect(metadata.robots).toEqual({ index: false, follow: false });

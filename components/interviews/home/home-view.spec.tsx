@@ -103,7 +103,7 @@ describe('Interviews home', () => {
   it('draws the landing for a visitor: what a plan is, the search, the companies, three steps, the facts, questions', async () => {
     await draw();
     expect(headings()).toEqual([
-      'Prepare for the interview at the company you want',
+      'Software engineer interview process by company',
       'Companies',
       'How it works',
       'Where the facts come from',
@@ -240,13 +240,20 @@ describe('Interviews home', () => {
     expect(cards()).toEqual(['northwind', 'tallgrass']);
   });
 
-  it('lists the first twelve of many companies, and the rest in place on asking; the search finds the rest', async () => {
+  it('links every company, the first twelve in sight and the rest on asking; the search finds the rest', async () => {
     await draw(interviewsHomeMany);
-    expect(cards()).toHaveLength(12);
+    const shown = () => [...container.querySelectorAll('li:not([hidden]) > [data-company-card]')];
+    // The HTML holds the links to all of them, the logos past the twelfth read only once in sight.
+    expect(cards()).toHaveLength(16);
+    expect(shown()).toHaveLength(12);
+    const logos = [...container.querySelectorAll('[data-company-card] img')];
+    expect(logos.map((logo) => logo.getAttribute('loading'))).toEqual(
+      logos.map((logo) => (shown().includes(logo.closest('[data-company-card]') as Element) ? null : 'lazy')),
+    );
     expect(text()).toContain('More come when public sources describe');
     expect(text()).not.toContain('to start with');
     await click(button('All 16 companies'));
-    expect(cards()).toHaveLength(16);
+    expect(shown()).toHaveLength(16);
     expect(button('All 16 companies')).toBeUndefined();
     await type('zur');
     expect(suggestions()).toEqual(['Zürich Works | company · 1 plan']);
@@ -256,7 +263,7 @@ describe('Interviews home', () => {
     await draw(EMPTY_INTERVIEWS_HOME);
     expect(field()).toBeNull();
     expect(headings()).toEqual([
-      'Prepare for the interview at the company you want',
+      'Software engineer interview process by company',
       'How it works',
       'Where the facts come from',
       'Questions',

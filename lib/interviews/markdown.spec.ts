@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { interviewsHome, northwindPage, tallgrassPage } from './__fixtures__/companies';
 import { northwindSeniorPlan, northwindWithRepeatedRound, tallgrassSrePlan } from './__fixtures__/plans';
-import { interviewCompanyMarkdownOf, interviewPlanMarkdownOf, interviewsHomeMarkdownOf } from './markdown';
+import {
+  interviewCompanyMarkdownOf,
+  interviewPlanMarkdownOf,
+  interviewsAboutMarkdownOf,
+  interviewsHomeMarkdownOf,
+} from './markdown';
 import { SITE_URL as SITE } from '@/lib/seo/site';
 
 /** The long dash (U+2014) and the en dash (U+2013). */
@@ -23,9 +28,10 @@ const headingsOf = (text: string) => text.split('\n').filter((line) => /^#{1,3} 
 describe("Interviews home's copy", () => {
   it('says what a plan is and where the facts come from, then each company with its plans, each linked to its copy', () => {
     const text = interviewsHomeMarkdownOf(interviewsHome);
-    expect(headingsOf(text)).toEqual(['# Interview plans for engineers', '## Companies']);
+    expect(headingsOf(text)).toEqual(['# Software engineer interview process by company', '## Companies']);
     expect(text).toContain(`The page: ${SITE}/interviews\n`);
-    expect(text).toContain(`How it works: ${SITE}/interviews/about\n`);
+    expect(text).toContain(`How it works: ${SITE}/interviews/about.md\n`);
+    expect(text).toContain(`This list as JSON: ${SITE}/interviews.json\n`);
     expect(text).toContain('These are not official pages of the companies.');
     expect(text).toContain(`- [Northwind](${SITE}/interviews/northwind.md): 7 plans\n`);
     expect(text).toContain(
@@ -39,10 +45,36 @@ describe("Interviews home's copy", () => {
     expectCopyRules(text);
   });
 
+  it('says the day a company or a plan last changed, where it is known', () => {
+    const text = interviewsHomeMarkdownOf(interviewsHome, {
+      '/interviews/northwind': '2026-12-20T08:00:00.000Z',
+      '/interviews/northwind/senior-software-engineer': '2026-12-21T09:30:00.000Z',
+    });
+    expect(text).toContain(`- [Northwind](${SITE}/interviews/northwind.md): 7 plans · changed 2026-12-20\n`);
+    expect(text).toContain('5 rounds · 65 lessons · changed 2026-12-21\n');
+    expect(text.match(/changed/g)).toHaveLength(2);
+  });
+
   it('keeps its words alone when no company could be read', () => {
     const text = interviewsHomeMarkdownOf({ companies: [] });
-    expect(headingsOf(text)).toEqual(['# Interview plans for engineers']);
+    expect(headingsOf(text)).toEqual(['# Software engineer interview process by company']);
     expect(text).toContain('not official pages');
+    expectCopyRules(text);
+  });
+});
+
+describe("How it works' copy", () => {
+  it('holds the page: the steps, where the facts come from, what is kept, the questions', () => {
+    const text = interviewsAboutMarkdownOf();
+    expect(headingsOf(text).slice(0, 5)).toEqual([
+      '# How GitRanks Interviews works',
+      '## Three steps',
+      '## Where the facts come from',
+      '## What we keep about you',
+      '## Questions',
+    ]);
+    expect(text).toContain(`The page: ${SITE}/interviews/about\n`);
+    expect(text).toContain('We do not copy interview questions.');
     expectCopyRules(text);
   });
 });
@@ -51,7 +83,7 @@ describe("a company's copy", () => {
   it("follows the page's order, with the notice and the day of the last check on top", () => {
     const text = interviewCompanyMarkdownOf(northwindPage);
     expect(headingsOf(text)).toEqual([
-      '# Northwind interviews',
+      '# Northwind interview process',
       '## Plans',
       '### Software engineer',
       '### Site reliability engineer',
@@ -68,13 +100,13 @@ describe("a company's copy", () => {
     expectCopyRules(text);
   });
 
-  it('lists each plan linked to its copy, with "All levels" or the company\'s own names, and its size', () => {
+  it('lists each plan linked to its copy, with "All levels", the company\'s own names or our words, and its size', () => {
     const text = interviewCompanyMarkdownOf(northwindPage);
     expect(text).toContain(
       `- [Senior software engineer](${SITE}/interviews/northwind/senior-software-engineer.md): N3 · 5 rounds · 65 lessons`,
     );
     expect(text).toContain(
-      `- [Engineering manager](${SITE}/interviews/northwind/engineering-manager.md): All levels · 4 rounds · 29 lessons`,
+      `- [Engineering manager](${SITE}/interviews/northwind/engineering-manager.md): Senior and staff · 4 rounds · 29 lessons`,
     );
     expect(interviewCompanyMarkdownOf(tallgrassPage)).toContain(
       `- [Site reliability engineer](${SITE}/interviews/tallgrass/site-reliability-engineer.md): All levels · 3 rounds · 16 lessons`,
@@ -109,7 +141,7 @@ describe("a company's copy", () => {
   it('leaves out every section with nothing in it, heading included', () => {
     const text = interviewCompanyMarkdownOf(tallgrassPage);
     expect(headingsOf(text)).toEqual([
-      '# Tallgrass interviews',
+      '# Tallgrass interview process',
       '## Plans',
       '### Site reliability engineer',
       '## How Tallgrass hires',
@@ -127,16 +159,46 @@ describe("a company's copy", () => {
       githubOrg: null,
       disagreements: null,
     });
-    expect(headingsOf(bare)).toEqual(['# Tallgrass interviews', '## Plans', '### Site reliability engineer']);
+    expect(headingsOf(bare)).toEqual(['# Tallgrass interview process', '## Plans', '### Site reliability engineer']);
     expectCopyRules(bare);
+  });
+
+  it("ends with the company's legal notice, unless its line holds the words", () => {
+    const notice = 'Tallgrass is a trademark of Tallgrass.';
+    const timesIn = (text: string) => text.split(notice).length - 1;
+    expect(interviewCompanyMarkdownOf({ ...tallgrassPage, legalNotice: notice }).endsWith(`\n\n${notice}\n`)).toBe(
+      true,
+    );
+    expect(
+      timesIn(interviewCompanyMarkdownOf({ ...tallgrassPage, line: `At Tallgrass. ${notice}`, legalNotice: notice })),
+    ).toBe(1);
   });
 });
 
 describe("a plan's copy", () => {
+  it('carries the note on the plan before its rounds, whose word it is, and the legal notice last', () => {
+    const notice = 'Northwind is a trademark of Northwind.';
+    const plain = interviewPlanMarkdownOf(northwindSeniorPlan);
+    expect(plain).not.toMatch(/rests on one candidate|trademark/);
+    expect(plain.match(/Northwind's own guide, no candidate report yet\./g)).toHaveLength(1);
+    const text = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      notes: 'These rounds come from reports in the United States.',
+      oneCandidate: true,
+      legalNotice: notice,
+    });
+    expect(text).toContain(
+      '## The rounds\n\nThese rounds come from reports in the United States.\n\n### Round 1: Recruiter call\n',
+    );
+    expect(text).toContain("\nThis plan rests on one candidate's report.\nNot an official Northwind page.");
+    expect(text.endsWith(`\n\n${notice}\n`)).toBe(true);
+    expectCopyRules(text);
+  });
+
   it("follows the page's order: what it is with the notice, the rounds, what comes after, sources, other plans", () => {
     const text = interviewPlanMarkdownOf(northwindSeniorPlan);
     expect(headingsOf(text)).toEqual([
-      '# Northwind · Senior software engineer',
+      '# Northwind senior software engineer interview',
       '## The rounds',
       '### Round 1: Recruiter call',
       '### Round 2: Online assessment',
@@ -261,7 +323,7 @@ describe("a plan's copy", () => {
       name: 'Senior [software]\nengineer',
       others: [{ ...northwindSeniorPlan.others[0], name: 'Entry ]level[' }],
     });
-    expect(text.split('\n')[0]).toBe('# Northwind · Senior [software] engineer');
+    expect(text.split('\n')[0]).toBe('# Northwind senior [software] engineer interview');
     expect(text).toContain('- [Entry level](');
   });
 });

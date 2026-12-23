@@ -1,6 +1,12 @@
+import type { InterviewsChanged } from './changed';
 import type { InterviewCompanyPageFieldsFragment, InterviewsHomeFieldsFragment } from './graphql/public.generated';
-import { interviewCompanyMarkdownOf, interviewPlanMarkdownOf, interviewsHomeMarkdownOf } from './markdown';
-import { INTERVIEWS_HOME_PATH, interviewCompanyPath, interviewPlanPath } from './paths';
+import {
+  interviewCompanyMarkdownOf,
+  interviewPlanMarkdownOf,
+  interviewsAboutMarkdownOf,
+  interviewsHomeMarkdownOf,
+} from './markdown';
+import { INTERVIEWS_ABOUT_PATH, INTERVIEWS_HOME_PATH, interviewCompanyPath, interviewPlanPath } from './paths';
 import type { InterviewPlanPage } from './plan-page';
 import { type InterviewShareState, interviewMarkdownHeadersOf, interviewNotServedResponse } from './share';
 
@@ -20,10 +26,18 @@ const unavailable = () => interviewNotServedResponse({ kind: 'unavailable' }, '.
 /** Interviews home's copy (`/interviews.md`): its words with every company, or without them when they cannot be read. */
 export async function interviewsHomeMarkdownResponse(
   home: () => Promise<InterviewsHomeFieldsFragment>,
+  changed: () => Promise<InterviewsChanged> = async () => ({}),
 ): Promise<Response> {
-  const read = await home().catch(() => ({ companies: [] }));
-  return markdownResponse(interviewsHomeMarkdownOf(read), INTERVIEWS_HOME_PATH);
+  const [read, days] = await Promise.all([
+    home().catch(() => ({ companies: [] })),
+    changed().catch((): InterviewsChanged => ({})),
+  ]);
+  return markdownResponse(interviewsHomeMarkdownOf(read, days), INTERVIEWS_HOME_PATH);
 }
+
+/** How it works, the same words for everyone (`/interviews/about.md`). */
+export const interviewsAboutMarkdownResponse = (): Response =>
+  markdownResponse(interviewsAboutMarkdownOf(), INTERVIEWS_ABOUT_PATH);
 
 /** A company's copy, by its page's state. */
 export async function interviewCompanyMarkdownResponse(

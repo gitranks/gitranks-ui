@@ -14,9 +14,9 @@ import { planBoxOf } from '@/lib/interviews/plan';
 import type { InterviewPlanPage } from '@/lib/interviews/plan-page';
 import type { InterviewStopReason } from '@/lib/interviews/stop-reasons';
 
-/** Where the person's side stands: not known yet, a visitor's page, or a session with its read (none when it failed). */
+/** Where the person's side stands: not known yet (`session`: of a person with one), a visitor's page, or a session with its read (none when it failed). */
 type Side =
-  | { kind: 'pending' }
+  | { kind: 'pending'; session: boolean }
   | { kind: 'visitor' }
   | { kind: 'session'; mine: InterviewPlanMineFieldsFragment | null };
 
@@ -36,7 +36,7 @@ function startAsked(): { asked: boolean; clean: string } {
  * Starting and stopping change the box and the rounds in place.
  */
 export function PlanLive({ plan, zone }: { plan: InterviewPlanPage; zone?: string }) {
-  const [side, setSide] = useState<Side>({ kind: 'pending' });
+  const [side, setSide] = useState<Side>({ kind: 'pending', session: false });
   const [reading, setReading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [stoppedNow, setStoppedNow] = useState(false);
@@ -55,7 +55,7 @@ export function PlanLive({ plan, zone }: { plan: InterviewPlanPage; zone?: strin
       return;
     }
     let live = true;
-    setSide({ kind: 'pending' });
+    setSide({ kind: 'pending', session: true });
     setReading(true);
     // A backstop past the read's own time limit.
     const late = setTimeout(() => setReading(false), INTERVIEWS_READ_WAIT_MS * 2);
@@ -128,6 +128,7 @@ export function PlanLive({ plan, zone }: { plan: InterviewPlanPage; zone?: strin
       plan={plan}
       box={box}
       mine={mine}
+      unread={side.kind === 'pending' ? side.session : side.kind === 'session' && !mine}
       reading={reading && side.kind === 'pending'}
       starting={starting}
       now={now}

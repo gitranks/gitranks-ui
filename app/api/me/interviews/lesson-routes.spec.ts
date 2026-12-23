@@ -2,9 +2,10 @@ import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { graphqlDirect, loadInterviewPlan, current } = vi.hoisted(() => ({
+const { graphqlDirect, loadInterviewPlan, loadInterviewPlanAddress, current } = vi.hoisted(() => ({
   graphqlDirect: vi.fn(),
   loadInterviewPlan: vi.fn(),
+  loadInterviewPlanAddress: vi.fn(),
   current: { session: null as Session | null },
 }));
 
@@ -19,6 +20,7 @@ vi.mock('@/auth', () => ({
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 // The plan's public read is kept for everyone; here it is the made-up plan.
 vi.mock('@/lib/interviews/plan.data', () => ({ loadInterviewPlan }));
+vi.mock('@/lib/interviews/plan-address.data', () => ({ loadInterviewPlanAddress }));
 vi.mock('server-only', () => ({}));
 
 type Route = (req: NextRequest, ctx?: unknown) => Promise<Response>;
@@ -58,6 +60,8 @@ beforeEach(() => {
   graphqlDirect.mockReset();
   loadInterviewPlan.mockReset();
   loadInterviewPlan.mockResolvedValue(northwindSeniorPlan);
+  loadInterviewPlanAddress.mockReset();
+  loadInterviewPlanAddress.mockResolvedValue({ state: 'missing', to: null });
   current.session = null;
 });
 

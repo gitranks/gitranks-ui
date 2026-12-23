@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 
+import { JsonLd } from '@/components/infra/json-ld';
 import { InterviewsHomeLive } from '@/components/interviews/home/home-live';
 import { loadInterviewsHome } from '@/lib/interviews/home.data';
 import { HOME_POSITION_HINT_SCRIPT } from '@/lib/interviews/home-search';
 import { interviewsHomeMetadataOf } from '@/lib/interviews/home-seo';
+import { interviewsHomeJsonLd } from '@/lib/interviews/json-ld';
 
 /** Its title, description, share picture (the top five's logos) and Markdown copy, from the cached home read. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +23,7 @@ export default async function InterviewsHomePage() {
     <>
       {/* Runs before the list is drawn: an address that keeps a position holds the list hidden until the search has read it. */}
       <script dangerouslySetInnerHTML={{ __html: HOME_POSITION_HINT_SCRIPT }} />
+      <JsonLd payloads={interviewsHomeJsonLd(home)} />
       <InterviewsHomeLive home={home} />
     </>
   );

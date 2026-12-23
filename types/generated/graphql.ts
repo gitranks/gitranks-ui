@@ -3863,6 +3863,7 @@ export const InterviewBasis = {
 export type InterviewBasis = typeof InterviewBasis[keyof typeof InterviewBasis];
 export type InterviewCompanyCard = {
   __typename?: 'InterviewCompanyCard';
+  changedAt?: Maybe<Scalars['String']['output']>;
   company: InterviewCompanyRef;
   otherNames: Array<Scalars['String']['output']>;
   plans: Array<InterviewPlanCard>;
@@ -3878,6 +3879,7 @@ export type InterviewCompanyCourse = {
 
 export type InterviewCompanyPage = {
   __typename?: 'InterviewCompanyPage';
+  changedAt?: Maybe<Scalars['String']['output']>;
   checkedAt: Scalars['String']['output'];
   company: InterviewCompanyRef;
   course?: Maybe<InterviewCompanyCourse>;
@@ -3885,6 +3887,7 @@ export type InterviewCompanyPage = {
   disagreements?: Maybe<InterviewDisagreements>;
   githubOrg?: Maybe<Scalars['String']['output']>;
   leftOut: Array<Scalars['String']['output']>;
+  legalNotice?: Maybe<Scalars['String']['output']>;
   line: Scalars['String']['output'];
   official: Array<InterviewSource>;
   positions: Array<InterviewCompanyPosition>;
@@ -3984,6 +3987,8 @@ export type InterviewNext = {
 
 export type InterviewPlanCard = {
   __typename?: 'InterviewPlanCard';
+  allLevels?: Maybe<Scalars['Boolean']['output']>;
+  changedAt?: Maybe<Scalars['String']['output']>;
   company: InterviewCompanyRef;
   lessons: Scalars['Int']['output'];
   levelNames: Array<Scalars['String']['output']>;
@@ -4027,13 +4032,18 @@ export type InterviewPlanNext = {
 export type InterviewPlanPage = {
   __typename?: 'InterviewPlanPage';
   after: Array<InterviewAfterFact>;
+  allLevels?: Maybe<Scalars['Boolean']['output']>;
+  changedAt?: Maybe<Scalars['String']['output']>;
   checkedAt: Scalars['String']['output'];
   company: InterviewCompanyRef;
+  legalNotice?: Maybe<Scalars['String']['output']>;
   lessons: Scalars['Int']['output'];
   levelNames: Array<Scalars['String']['output']>;
   levels: Array<Scalars['String']['output']>;
   line: Scalars['String']['output'];
   name: Scalars['String']['output'];
+  notes?: Maybe<Scalars['String']['output']>;
+  oneCandidate?: Maybe<Scalars['Boolean']['output']>;
   others: Array<InterviewPlanCard>;
   position: InterviewNamed;
   projects: Scalars['Int']['output'];
@@ -4192,6 +4202,7 @@ export type InterviewsForCourseOwn = {
   __typename?: 'InterviewsForCourseOwn';
   checkedAt: Scalars['String']['output'];
   company: InterviewCompanyRef;
+  legalNotice?: Maybe<Scalars['String']['output']>;
   plans: Array<InterviewPlanCard>;
 };
 

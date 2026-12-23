@@ -21,6 +21,8 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
 
 vi.mock('@/graphql/helpers/fetch-repo-sitemap-parts', () => ({ fetchRepoSitemapParts: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-org-sitemap-parts', () => ({ fetchOrgSitemapParts: vi.fn() }));
+const changed = vi.hoisted(() => ({ value: {} as Record<string, string> }));
+vi.mock('@/lib/interviews/home.data', () => ({ loadInterviewsChanged: vi.fn(async () => changed.value) }));
 vi.mock('./package-sitemap-data', () => ({ fetchPackageSitemapParts: vi.fn(), fetchRepoTabSitemapParts: vi.fn() }));
 
 const paths = (locs: string[]) => locs.map((loc) => new URL(loc).pathname);
@@ -105,6 +107,24 @@ describe('sitemap index', () => {
 
     expect(xml).toContain('<loc>https://example.test/a.xml</loc>');
     expect(xml).toContain('<lastmod>2026-10-01T00:00:00.000Z</lastmod>');
+  });
+
+  it("dates Interviews' file by its content's last change, and not at all when that is not known", async () => {
+    interviewsParts.everyone = true;
+    const loc = 'https://example.test/sitemaps/interviews/sitemap.xml';
+    try {
+      changed.value = {
+        '/interviews/northwind': '2026-12-20T08:00:00.000Z',
+        '/interviews/northwind/senior-software-engineer': '2026-12-21T09:30:00.000Z',
+      };
+      expect(await (await sitemapIndexResponse()).text()).toContain(
+        `<loc>${loc}</loc>\n    <lastmod>2026-12-21T09:30:00.000Z</lastmod>`,
+      );
+      changed.value = {};
+      expect(await (await sitemapIndexResponse()).text()).toContain(`<loc>${loc}</loc>\n  </sitemap>`);
+    } finally {
+      interviewsParts.everyone = false;
+    }
   });
 
   it('answers with the repository parts the count reports', async () => {

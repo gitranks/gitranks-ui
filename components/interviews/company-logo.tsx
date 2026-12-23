@@ -15,13 +15,20 @@ import { cn } from '@/lib/utils';
  * A company's logo before its name: its picture on a muted square with a thin border, a light one in dark too so a
  * dark glyph stays seen (`logo-square`); with no logo,
  * its first letter in the same square. A file that does not load (taken down since, or a failed read) draws the
- * letter too, never an empty square. It only marks the name beside it, so screen readers skip it.
+ * letter too, never an empty square. It only marks the name beside it, so screen readers skip it. `lazy`: its file is
+ * read once the logo is near the screen, for a logo the page may never show.
  */
 export function CompanyLogo({
   company,
   size,
+  lazy = false,
   className,
-}: Readonly<{ company: InterviewCompanyRefFieldsFragment; size: CompanyLogoSize; className?: string }>) {
+}: Readonly<{
+  company: InterviewCompanyRefFieldsFragment;
+  size: CompanyLogoSize;
+  lazy?: boolean;
+  className?: string;
+}>) {
   const { radius, letter } = COMPANY_LOGO_LOOK[size];
   const square: CSSProperties = { width: size, height: size, borderRadius: radius };
   const src = companyLogoSrcOf(company, size);
@@ -44,6 +51,7 @@ export function CompanyLogo({
         width={size}
         height={size}
         decoding="async"
+        loading={lazy ? 'lazy' : undefined}
         data-company-logo={company.slug}
         onError={() => setFailed(true)}
         style={square}

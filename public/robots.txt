@@ -13,8 +13,10 @@
 # In every group the specific rules come first and `Allow: /` last, so parsers
 # that take the first matching rule read it the same way as RFC 9309 parsers.
 #
-# Content-Signal repeats the site-wide usage signal for the AI groups: a crawler
-# that matches a named group never reads the `*` groups.
+# Content-Signal says what the pages may be used for: search, and training AI
+# models. It stands under `*`, for every crawler with no group of its own (the ones
+# that collect pages for training among them), and again in the AI groups, since a
+# crawler that matches a named group never reads the `*` group.
 
 # Search engines (Google ignores Crawl-delay)
 User-agent: Googlebot
@@ -63,7 +65,7 @@ User-agent: Claude-SearchBot
 User-agent: PerplexityBot
 User-agent: DuckAssistBot
 User-agent: Amzn-SearchBot
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=yes
 Crawl-delay: 2
 Allow: /api/avatar/
 Disallow: /api/badge/v3/
@@ -78,7 +80,7 @@ User-agent: ChatGPT-User
 User-agent: Claude-User
 User-agent: Perplexity-User
 User-agent: Amzn-User
-Content-Signal: search=yes,ai-train=no,use=reference
+Content-Signal: search=yes,ai-train=yes
 Allow: /api/avatar/
 Disallow: /api/badge/v3/
 Allow: /api/badge/
@@ -119,6 +121,7 @@ Disallow: /
 
 # Everyone else
 User-agent: *
+Content-Signal: search=yes,ai-train=yes
 Crawl-delay: 10
 Allow: /api/avatar/
 Disallow: /api/badge/v3/
@@ -129,3 +132,4 @@ Disallow: /badge/builder?
 Allow: /
 
 Sitemap: https://gitranks.com/sitemap.xml
+Sitemap: https://gitranks.com/sitemaps/interviews/sitemap.xml

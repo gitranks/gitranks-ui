@@ -125,8 +125,8 @@ function keyOf(question: LearnQuestion): string[] {
   }
 }
 
-/** A lesson as Markdown. */
-export function learnLessonMarkdownOf(lesson: LearnLesson): string {
+/** A lesson as Markdown. `legalNotice`: the one the company of its course asks for, last as on the page. */
+export function learnLessonMarkdownOf(lesson: LearnLesson, legalNotice: string | null = null): string {
   const examples = new Map(lesson.examples.map((example) => [example.name, example]));
   const checked = checkedDateOf(lesson.changedAt);
   const head = [
@@ -173,6 +173,7 @@ export function learnLessonMarkdownOf(lesson: LearnLesson): string {
     lesson.next ? `Next lesson: ${linkOf(lesson.next, learnLessonMarkdownPath(lesson.next.slug))}` : null,
   ].filter((line): line is string => line !== null);
   if (around.length) sections.push(around.join('\n'));
+  if (legalNotice) sections.push(legalNotice);
 
   return `${sections.join('\n\n')}\n`;
 }

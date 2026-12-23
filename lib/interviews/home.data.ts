@@ -2,7 +2,12 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { InterviewsHomeDocument, type InterviewsHomeFieldsFragment } from './graphql/public.generated';
+import { type InterviewsChanged, interviewsChangedOf } from './changed';
+import {
+  InterviewsChangedDocument,
+  InterviewsHomeDocument,
+  type InterviewsHomeFieldsFragment,
+} from './graphql/public.generated';
 import { INTERVIEWS_HOME_TAG } from './paths';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
@@ -32,4 +37,20 @@ export async function loadInterviewsHome(): Promise<InterviewsHomeFieldsFragment
   }
   cacheLife('minutes');
   return EMPTY_INTERVIEWS_HOME;
+}
+
+/** When each page's content last changed, by its path. Hours when a time is known; minutes for none or a failed read. */
+export async function loadInterviewsChanged(): Promise<InterviewsChanged> {
+  'use cache';
+  cacheTag(INTERVIEWS_HOME_TAG);
+  let changed: InterviewsChanged = {};
+  try {
+    const { interviewsHome } = await graphqlDirect(InterviewsChangedDocument, {}, { source: 'ssr' });
+    changed = interviewsChangedOf(interviewsHome);
+  } catch {
+    changed = {};
+  }
+  if (Object.keys(changed).length) cacheLife('hours');
+  else cacheLife('minutes');
+  return changed;
 }

@@ -115,13 +115,15 @@ describe('who states a fact', () => {
 describe('the sources, in place', () => {
   it('shows the first four, then the rest where "N more sources" stood', async () => {
     await render(<SourceList sources={northwindSources} company="Northwind" />);
-    expect(container.querySelectorAll('[data-source]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-source]:not([hidden])')).toHaveLength(4);
+    // The rest is in the page, only hidden.
+    expect(container.querySelectorAll('[data-source]')).toHaveLength(8);
     expect(container.querySelector('[data-source="o1"]')?.textContent).toBe(
       "How we interviewcareers.northwind.example · Northwind's own page · May 2026",
     );
     expect(container.querySelector('[data-source="o1"] a')?.getAttribute('target')).toBe('_blank');
     await press('4 more sources');
-    expect(container.querySelectorAll('[data-source]')).toHaveLength(8);
+    expect(container.querySelectorAll('[data-source]:not([hidden])')).toHaveLength(8);
     expect(buttonNamed('4 more sources')).toBeNull();
   });
 
@@ -137,16 +139,18 @@ describe('the sources, in place', () => {
     );
     const toggle = buttonNamed('3 sources');
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(container.textContent).not.toContain('Where these facts come from');
+    const panel = document.getElementById(toggle?.getAttribute('aria-controls') ?? '');
+    expect(panel?.hidden).toBe(true);
+    expect(panel?.textContent).toContain('Where these facts come from');
     await press('3 sources');
     expect(toggle?.getAttribute('aria-expanded')).toBe('true');
-    expect(container.textContent).toContain('Where these facts come from');
+    expect(panel?.hidden).toBe(false);
     expect(container.textContent).toContain(
       'We read these on 26 Nov 2026 and wrote the facts in our own words. Sources disagree on one thing.',
     );
     expect(container.textContent).toContain('read through search results');
     await press('3 sources');
-    expect(container.textContent).not.toContain('Where these facts come from');
+    expect(panel?.hidden).toBe(true);
   });
 
   it('holds "This is wrong" alone with no source, and opens its short form apart from the sources', async () => {

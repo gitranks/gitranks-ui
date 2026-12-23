@@ -15,16 +15,25 @@ export const LESSON_MARKDOWN_HEADERS = {
   'X-Robots-Tag': 'noindex',
 } as const;
 
-/** A lesson's copy as Markdown, by the lesson's state (`lesson-share.ts`); a moved one goes to its new copy. */
-export async function lessonMarkdownResponse(slug: string, state: () => Promise<LessonShareState>): Promise<Response> {
+/**
+ * A lesson's copy as Markdown, by the lesson's state (`lesson-share.ts`); a moved one goes to its new copy.
+ * `legalNotice` reads the notice the company of a course asks for.
+ */
+export async function lessonMarkdownResponse(
+  slug: string,
+  state: () => Promise<LessonShareState>,
+  legalNotice: (course: string) => Promise<string | null>,
+): Promise<Response> {
   let found: LessonShareState;
+  let notice: string | null = null;
   try {
     found = await state();
+    if (found.kind === 'live') notice = await legalNotice(found.lesson.course.slug);
   } catch {
     return lessonUnavailableResponse();
   }
   if (found.kind !== 'live') return lessonNotServedResponse(found, learnLessonMarkdownPath);
-  return new Response(learnLessonMarkdownOf(found.lesson), {
+  return new Response(learnLessonMarkdownOf(found.lesson, notice), {
     headers: { ...LESSON_MARKDOWN_HEADERS, Link: `<${learnLessonPath(slug)}>; rel="canonical"` },
   });
 }

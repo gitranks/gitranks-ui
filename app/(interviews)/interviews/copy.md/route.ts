@@ -1,6 +1,6 @@
 import { connection } from 'next/server';
 
-import { loadInterviewsHome } from '@/lib/interviews/home.data';
+import { loadInterviewsChanged, loadInterviewsHome } from '@/lib/interviews/home.data';
 import { interviewsHomeMarkdownResponse } from '@/lib/interviews/markdown-response';
 
 /**
@@ -9,5 +9,5 @@ import { interviewsHomeMarkdownResponse } from '@/lib/interviews/markdown-respon
  */
 export async function GET() {
   await connection();
-  return interviewsHomeMarkdownResponse(loadInterviewsHome);
+  return interviewsHomeMarkdownResponse(loadInterviewsHome, loadInterviewsChanged);
 }

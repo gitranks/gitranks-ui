@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 
+import { addedLevelNamesOf, levelsBesideOf, unsaidLevelsOf } from './company';
 import type { InterviewItemMineFieldsFragment, InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
 import type {
   InterviewFactFieldsFragment,
@@ -74,18 +75,16 @@ export function countWordsOf(count: number, one: string, many: string): string |
   return count > 0 ? `${count} ${count === 1 ? one : many}` : null;
 }
 
-/** The plan is for every level of its position: its sources do not tell the levels apart. */
-export const forAllLevels = (plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position'>): boolean =>
-  plan.slug === plan.position.slug;
-
-/** "Level N3", "Levels N2 and N3", "All levels"; null when the company names no level. */
+/**
+ * A plan's levels under its name: "All levels", "Level N3", "Levels N2 and N3"; where the plan's name does not say its
+ * level, our words and then the company's names ("Mid level and senior · N2 and N3"). Null with neither.
+ */
 export function levelWordsOf(
-  plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position' | 'levelNames'>,
+  plan: Pick<InterviewPlanCardFieldsFragment, 'allLevels' | 'levels' | 'levelNames' | 'name' | 'position'>,
 ): string | null {
-  if (forAllLevels(plan)) return 'All levels';
-  const names = plan.levelNames.filter((name) => name.trim());
-  if (!names.length) return null;
-  return `${names.length === 1 ? 'Level' : 'Levels'} ${andList(names)}`;
+  const names = addedLevelNamesOf(plan);
+  if (!names || plan.allLevels || unsaidLevelsOf(plan)) return levelsBesideOf(plan);
+  return `${plan.levelNames.filter((name) => name.trim()).length === 1 ? 'Level' : 'Levels'} ${names}`;
 }
 
 /** Names joined as a sentence says them: "A", "A and B", "A, B and C". */
@@ -115,13 +114,31 @@ export function planFactsOf(plan: InterviewPlanPage): string[] {
   ].filter((fact): fact is string => !!fact);
 }
 
+/** The line at a plan's top when its rounds rest on one candidate's report alone, as the API judges it today. */
+export const oneCandidateWordsOf = (plan: Pick<InterviewPlanPage, 'oneCandidate'>): string | null =>
+  plan.oneCandidate ? "This plan rests on one candidate's report." : null;
+
+/**
+ * What a round says that only the company tells of: its basis is the company's own pages and it names no candidate's
+ * report. Such a round is not thin: the company's word stands. Null for every other round.
+ */
+export function companyOnlyWordsOf(
+  round: Pick<InterviewRound, 'basis' | 'sources' | 'thin'>,
+  sources: readonly Pick<InterviewSourceFieldsFragment, 'id' | 'kind'>[],
+  company: string,
+): string | null {
+  if (round.basis !== 'official' || round.thin) return null;
+  const reported = sources.some((source) => source.kind === 'candidate_report' && round.sources.includes(source.id));
+  return reported ? null : `${company}'s own guide, no candidate report yet.`;
+}
+
 /** The notice under a plan's facts: not an official page, the day of the last check, and "All levels" explained. */
 export function planNoticeOf(plan: InterviewPlanPage): string {
   const checked = dayWordsOf(plan.checkedAt);
   return [
     `Not an official ${plan.company.name} page.`,
     checked ? `Built from public sources, last checked ${checked}.` : 'Built from public sources.',
-    forAllLevels(plan) ? 'Sources do not tell the levels apart.' : null,
+    plan.allLevels ? 'Sources do not tell the levels apart.' : null,
   ]
     .filter(Boolean)
     .join(' ');

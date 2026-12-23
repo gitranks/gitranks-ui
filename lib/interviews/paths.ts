@@ -35,6 +35,8 @@ export const PLAN_QUERY = 'plan';
 /** Learn's lesson, opened from a plan: Learn's own address with the plan in its query. */
 export const interviewLessonPath = (lesson: string, company: string, plan: string) =>
   `/learn/lessons/${encodeURIComponent(lesson)}?${PLAN_QUERY}=${encodeURIComponent(company)}/${encodeURIComponent(plan)}` as Route;
+/** Learn's lesson at its own address: how a plan links it for anyone who is not on the plan. */
+export const interviewPlainLessonPath = (lesson: string) => `/learn/lessons/${encodeURIComponent(lesson)}` as Route;
 /** A Learn course a plan uses. */
 export const interviewCoursePath = (course: string) => `/learn/courses/${encodeURIComponent(course)}` as Route;
 
@@ -134,9 +136,10 @@ export function isInterviewsTag(tag: string): boolean {
 
 /**
  * Whether a path is one of Interviews' addresses: `/interviews`, everything under it (the logos and pictures
- * included), and the home's Markdown copy, `/interviews.md`. The proxy's gate closes them all.
+ * included), the home's Markdown copy, `/interviews.md`, and the list as JSON, `/interviews.json`. The proxy's gate closes
+ * them all.
  */
-export const isInterviewsPath = (pathname: string): boolean => /^\/interviews(?:\/|\.md$|$)/.test(pathname);
+export const isInterviewsPath = (pathname: string): boolean => /^\/interviews(?:\/|\.(?:md|json)$|$)/.test(pathname);
 
 /*
  * A company's page: the person's plans in progress, and where its last rows lead outside Interviews.
@@ -173,16 +176,22 @@ export const interviewPlanCardPath = (company: string, plan: string) => `${inter
 
 /** Interviews home's Markdown copy, for agents: the page's address with `.md`. */
 export const INTERVIEWS_HOME_MARKDOWN_PATH = `${INTERVIEWS_HOME_PATH}.md`;
+/** How it works, as Markdown. */
+export const INTERVIEWS_ABOUT_MARKDOWN_PATH = `${INTERVIEWS_ABOUT_PATH}.md`;
+/** Every company and plan as JSON, for agents. */
+export const INTERVIEWS_INDEX_JSON_PATH = `${INTERVIEWS_HOME_PATH}.json`;
 /** A company's Markdown copy. */
 export const interviewCompanyMarkdownPath = (company: string) => `${interviewCompanyPath(company)}.md`;
 /** A plan's Markdown copy. */
 export const interviewPlanMarkdownPath = (company: string, plan: string) => `${interviewPlanPath(company, plan)}.md`;
 
 /**
- * Where the Markdown copies are answered from, since a page and a route handler cannot share a segment: a file name no
+ * Where the Markdown copies and the JSON list are answered from, since a page and a route handler cannot share a segment: a file name no
  * company or plan slug can have, under each page's own address.
  */
 export const INTERVIEWS_HOME_MARKDOWN_ROUTE = `${INTERVIEWS_HOME_PATH}/copy.md`;
+export const INTERVIEWS_ABOUT_MARKDOWN_ROUTE = `${INTERVIEWS_ABOUT_PATH}/copy.md`;
+export const INTERVIEWS_INDEX_JSON_ROUTE = `${INTERVIEWS_HOME_PATH}/index.json`;
 export const interviewCompanyMarkdownRoute = (company: string) => `${interviewCompanyPath(company)}/copy.md`;
 export const interviewPlanMarkdownRoute = (company: string, plan: string) =>
   `${interviewPlanPath(company, plan)}/copy.md`;
@@ -191,11 +200,14 @@ const COMPANY_MARKDOWN = /^\/interviews\/([^/]+)\.md$/;
 const PLAN_MARKDOWN = /^\/interviews\/([^/]+)\/([^/]+)\.md$/;
 
 /**
- * Where the proxy answers a Markdown copy from: for `/interviews.md`, `/interviews/<company>.md` and
- * `/interviews/<company>/<plan>.md` with slugs a company and a plan can have; null for any other path.
+ * Where the proxy answers a page's copy for agents from: for `/interviews.md`, `/interviews.json`,
+ * `/interviews/about.md`, `/interviews/<company>.md` and `/interviews/<company>/<plan>.md` with slugs a company and a
+ * plan can have; null for any other path.
  */
-export function interviewsMarkdownRouteOf(pathname: string): string | null {
+export function interviewsCopyRouteOf(pathname: string): string | null {
   if (pathname === INTERVIEWS_HOME_MARKDOWN_PATH) return INTERVIEWS_HOME_MARKDOWN_ROUTE;
+  if (pathname === INTERVIEWS_INDEX_JSON_PATH) return INTERVIEWS_INDEX_JSON_ROUTE;
+  if (pathname === INTERVIEWS_ABOUT_MARKDOWN_PATH) return INTERVIEWS_ABOUT_MARKDOWN_ROUTE;
   const company = COMPANY_MARKDOWN.exec(pathname)?.[1];
   if (company !== undefined) return isInterviewCompanySlug(company) ? interviewCompanyMarkdownRoute(company) : null;
   const plan = PLAN_MARKDOWN.exec(pathname);

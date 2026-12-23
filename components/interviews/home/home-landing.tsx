@@ -2,8 +2,10 @@ import Link from 'next/link';
 
 import { TEXT_LINK } from './home-parts';
 import { HomeQuestions } from './home-questions';
+import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { HOME_STEPS } from '@/lib/interviews/home';
 import { INTERVIEWS_RESEARCH_PATH } from '@/lib/interviews/paths';
+import { homeTitleOf } from '@/lib/interviews/seo-words';
 import { cn } from '@/lib/utils';
 
 /*
@@ -11,16 +13,14 @@ import { cn } from '@/lib/utils';
  * how it works in three steps, where the facts come from, and questions.
  */
 
-/** The top of the landing: the headline and what a plan is, in two sentences. */
-export function HomeIntro() {
+/** The top of the landing: whose interviews are here, and what a plan is. */
+export function HomeIntro({ home }: Readonly<{ home: Pick<InterviewsHomeFieldsFragment, 'companies'> }>) {
   return (
     <div className="flex flex-col gap-2">
-      <h1 className="m-0 text-3xl font-bold tracking-tight text-balance">
-        Prepare for the interview at the company you want
-      </h1>
+      <h1 className="m-0 text-3xl font-bold tracking-tight text-balance">{homeTitleOf(home)}</h1>
       <p className="m-0 max-w-[62ch] text-base leading-relaxed">
-        A plan follows the real rounds of one company's interview, in order. For each round it gives you short lessons
-        to learn and small projects to build with your own agent.
+        Prepare for the interview at the company you want. A plan follows the real rounds of one company's interview, in
+        order. For each round it gives you short lessons to learn and small projects to build with your own agent.
       </p>
     </div>
   );

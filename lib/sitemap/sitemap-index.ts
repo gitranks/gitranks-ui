@@ -2,6 +2,8 @@ import { startOfMonth } from 'date-fns';
 
 import { fetchOrgSitemapParts } from '@/graphql/helpers/fetch-org-sitemap-parts';
 import { fetchRepoSitemapParts } from '@/graphql/helpers/fetch-repo-sitemap-parts';
+import { newestChangeOf } from '@/lib/interviews/changed';
+import { loadInterviewsChanged } from '@/lib/interviews/home.data';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { INTERVIEWS_SITEMAP_PATH } from '@/lib/interviews/paths';
 import { apiRegistryOf, DEFAULT_REGISTRY, REGISTRY_IDS, type RegistryId } from '@/lib/packages/registries';
@@ -104,17 +106,23 @@ async function packageSitemapLocs(): Promise<string[]> {
 
 /**
  * `lastmod` must reflect real content change. Stamping request time on every fetch
- * makes crawlers distrust the signal, so anchor it to the month like the child sitemaps.
+ * makes crawlers distrust the signal, so anchor it to the month like the child sitemaps. `known`: the files whose own
+ * last change is known, each with its time, or null for a file that says none.
  */
-export function buildSitemapIndexXml(locs: string[], lastModified: Date): string {
-  const lastmod = lastModified.toISOString();
+export function buildSitemapIndexXml(
+  locs: string[],
+  lastModified: Date,
+  known: ReadonlyMap<string, string | null> = new Map(),
+): string {
+  const month = lastModified.toISOString();
   const entries = locs
-    .map(
-      (loc) => `  <sitemap>
-    <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
-  </sitemap>`,
-    )
+    .map((loc) => {
+      const at = known.has(loc) ? known.get(loc) : month;
+      const lastmod = at ? `\n    <lastmod>${at}</lastmod>` : '';
+      return `  <sitemap>
+    <loc>${loc}</loc>${lastmod}
+  </sitemap>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -131,7 +139,12 @@ export async function sitemapIndexResponse(): Promise<Response> {
     ...listChildSitemapLocs(repoParts, orgParts, INTERVIEWS_OPEN_TO_EVERYONE),
     ...(await packageSitemapLocs()),
   ];
-  return new Response(buildSitemapIndexXml(locs, startOfMonth(new Date())), {
+  // Interviews' file says when its content last changed, or nothing.
+  const known = new Map<string, string | null>();
+  if (INTERVIEWS_OPEN_TO_EVERYONE) {
+    known.set(absoluteSitemapUrl(INTERVIEWS_SITEMAP_PATH), newestChangeOf(await loadInterviewsChanged()));
+  }
+  return new Response(buildSitemapIndexXml(locs, startOfMonth(new Date()), known), {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
       'Cache-Control': 'public, max-age=3600, s-maxage=3600',

@@ -42,8 +42,15 @@ describe("a company's page", () => {
     loadInterviewCompany.mockResolvedValue(northwindPage);
     const page = (await InterviewCompanyPage(props('northwind'))) as ReactElement;
     expect(isValidElement(page)).toBe(true);
-    expect(page.type).toBe(CompanyLive);
-    expect(page.props).toEqual({ page: northwindPage });
+    // The page's structured data, then the page.
+    const [data, live] = (page.props as { children: ReactElement[] }).children;
+    expect((data.props as { payloads: { '@type': string }[] }).payloads.map((one) => one['@type'])).toEqual([
+      'BreadcrumbList',
+      'Article',
+      'ItemList',
+    ]);
+    expect(live.type).toBe(CompanyLive);
+    expect(live.props).toEqual({ page: northwindPage });
     expect(loadInterviewCompany).toHaveBeenCalledWith('northwind');
     expect(loadInterviewAddress).not.toHaveBeenCalled();
   });
@@ -70,9 +77,9 @@ describe("a company's page", () => {
   it('names the company in its metadata, never indexed while Interviews is not open to everyone', async () => {
     loadInterviewCompany.mockResolvedValueOnce(northwindPage);
     const live = await generateMetadata(props('northwind'));
-    expect(live.title).toBe('Northwind interviews: plans for each position');
+    expect(live.title).toBe('Northwind interview process: rounds by role');
     expect(live.description).toBe(
-      'How Northwind interviews engineers, and a plan to prepare for each position. Not an official Northwind page.',
+      'Northwind interview process: the rounds for software engineer and 2 more jobs, and what each checks. Not an official Northwind page.',
     );
     expect(live.alternates?.canonical).toBe('/interviews/northwind');
     expect(live.robots).toEqual({ index: false, follow: false });

@@ -211,7 +211,10 @@ export const northwindTimeline: InterviewFactFieldsFragment = {
   sources: ['r1', 'r2'],
 };
 
-const card = (fields: InterviewPlanCardFieldsFragment) => fields;
+const card = (fields: InterviewPlanCardFieldsFragment): InterviewPlanCardFieldsFragment => ({
+  allLevels: false,
+  ...fields,
+});
 
 export const northwindEntrySoftwareEngineerCard = card({
   company: northwind,
@@ -285,6 +288,7 @@ export const northwindStaffSreCard = card({
   projects: 0,
 });
 
+/** One plan for its position, which is not for all levels: the company has no names for the two it covers. */
 export const northwindEngineeringManagerCard = card({
   company: northwind,
   slug: 'engineering-manager',
@@ -314,8 +318,9 @@ export const tallgrassSreCard = card({
   slug: 'site-reliability-engineer',
   name: 'Site reliability engineer',
   position: siteReliabilityEngineer,
-  levels: ['mid', 'senior'],
+  levels: ['entry', 'mid', 'senior'],
   levelNames: [],
+  allLevels: true,
   roundCount: 3,
   lessons: 16,
   projects: 0,
@@ -326,6 +331,7 @@ export const northwindPage: InterviewCompanyPageFieldsFragment = {
   company: northwind,
   line: 'How Northwind interviews engineers, and a plan to prepare for each position.',
   checkedAt: CHECKED_AT,
+  changedAt: null,
   positions: [
     {
       position: softwareEngineer,
@@ -356,6 +362,7 @@ export const tallgrassPage: InterviewCompanyPageFieldsFragment = {
   company: tallgrass,
   line: 'How Tallgrass interviews engineers, and a plan to prepare for each position.',
   checkedAt: CHECKED_AT,
+  changedAt: null,
   positions: [{ position: siteReliabilityEngineer, plans: [tallgrassSreCard] }],
   leftOut: [],
   process: [

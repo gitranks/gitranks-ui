@@ -21,12 +21,16 @@ import {
 
 type ChannelRowProps = Readonly<FollowDialogBodyProps & { option: FollowChannelOption; verifiedEmail: string | null }>;
 
-/** One channel: its name and state, and On, Connect or Unfollow; the Email row also says why when it needs more. */
+/**
+ * One channel: its name and state, and On, Connect or Unfollow; the Email row also says why when it needs more. A
+ * channel that follows only some of the packages offers both: the rest, and Unfollow for what it follows.
+ */
 export function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps) {
   const { channel } = option;
   const label = CHANNEL_LABELS[channel];
   const selected = props.selected.has(channel);
   const followed = props.followed(channel);
+  const part = props.partOf(channel);
   const disabled = props.sending;
   const [signingIn, setSigningIn] = useState(false);
   const moreId = useId();
@@ -46,8 +50,8 @@ export function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps)
     </Button>
   );
 
-  let hint = channelHint(option, followed, verifiedEmail);
-  let control: ReactNode;
+  let hint = channelHint(option, followed, verifiedEmail, part);
+  let control: ReactNode = null;
   let more: ReactNode = null;
 
   const connect = (pressed: boolean, onPress: () => void) => (
@@ -70,11 +74,7 @@ export function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps)
   );
 
   if (followed) {
-    control = (
-      <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => props.onUnfollow(channel)}>
-        Unfollow
-      </Button>
-    );
+    // Nothing more to follow here: Unfollow alone.
   } else if (channel === 'email' && !props.signedIn) {
     // A visitor: the same Connect as the chats, which opens the row in place with why email asks for a sign-in. It
     // opens a part of the row, it connects nothing: `aria-expanded`, no check.
@@ -136,8 +136,26 @@ export function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps)
             {hint && <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{hint}</span>}
           </div>
         </div>
-        {control}
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:shrink-0">
+          {control}
+          {(followed || part) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={disabled}
+              onClick={() => props.onUnfollow(channel)}
+            >
+              Unfollow
+            </Button>
+          )}
+        </div>
       </div>
+      {props.rowProblem?.channel === channel && (
+        <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">
+          {props.rowProblem.text}
+        </p>
+      )}
       {more}
     </div>
   );

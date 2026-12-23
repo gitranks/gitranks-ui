@@ -333,9 +333,70 @@ describe('FollowDialog', () => {
       await click(button('Save'));
       expect(notes()).toEqual(['Some of your follows were not updated. Try again in a few minutes.']);
       expect(slot.follows.map((follow) => follow.events)).toEqual([events, ALL]);
+      expect(title()).toBe('Partly saved');
       await click(button('Back'));
       expect(switchesOn()).toEqual([true, false, true]);
       expect(button('Save')?.disabled).toBe(false);
+
+      // The next press sends only what did not go through.
+      answers['/api/follow/change'] = () => ({ follow: followOf('f2', 'telegram', events) });
+      await click(button('Save'));
+      expect(sent('/api/follow/change').slice(2)).toEqual([{ followId: 'f2', events }]);
+      expect(title()).toBe('Saved');
+      expect(slot.follows.map((follow) => follow.events)).toEqual([events, events]);
+    });
+
+    it('sends nothing for a follow that has the switches already', async () => {
+      const events = { ...ALL, digest: false };
+      answers['/api/follow/change'] = () => ({ follow: followOf('f1', 'email', events) });
+      await render([followOf('f1', 'email'), followOf('f2', 'telegram', events)]);
+      await click(switches()[1]);
+      await click(button('Save'));
+      expect(sent('/api/follow/change')).toEqual([{ followId: 'f1', events }]);
+      expect(title()).toBe('Saved');
+    });
+
+    it('never says Saved when no follow was updated', async () => {
+      answers['/api/follow/change'] = () => FAILS;
+      await render([followOf('f1', 'email'), followOf('f2', 'telegram')]);
+      await click(switches()[1]);
+      await click(button('Save'));
+      expect(title()).toBe('Not saved');
+      expect(notes()).toEqual(['Your follows were not updated. Try again in a few minutes.']);
+    });
+
+    it.each([
+      ['is gone', null],
+      ['was unfollowed elsewhere', { ...followOf('f1', 'email'), status: 'removed' }],
+    ])('says so, and shows it, when the follow to update %s', async (_, follow) => {
+      answers['/api/follow/change'] = () => ({ follow });
+      await render([followOf('f1', 'email')]);
+      await click(boxOf('telegram'));
+      await click(switches()[1]);
+      await click(button('Save'));
+      expect(title()).toBe('Not saved');
+      expect(notes()).toEqual(['You no longer follow react-resize-detector on Email, so nothing changed there.']);
+      await click(button('Back'));
+      expect(button('Unfollow', row('email'))).toBeUndefined();
+      expect(boxOf('email')).toBeTruthy();
+    });
+
+    it('never says a channel is not followed any more when the same press follows on it again', async () => {
+      const again = TWO.map((pkg, index) => followOf(`n${index}`, 'email', ALL, pkg));
+      answers['/api/follow/start'] = () => ({
+        refusal: null,
+        notHeld: [],
+        results: TWO.map((pkg) => ({ channel: 'email', package: pkg, result: 'active', url: null, limit: null })),
+      });
+      answers['/api/follow/state'] = () => ({ follows: again });
+      await render([followOf('f1', 'email')], TWO);
+      await click(boxOf('telegram'));
+      await click(switches()[1]);
+      await click(button('Follow'));
+      expect(sent('/api/follow/change')).toHaveLength(1);
+      expect(title()).toBe('You follow react-resize-detector');
+      expect(notes()).toEqual(['Following on Email. We write to octo@example.com.']);
+      expect(slot.follows).toEqual(again);
     });
 
     it('both follows and saves: the new channel first, then what was saved', async () => {
@@ -394,13 +455,38 @@ describe('FollowDialog', () => {
       expect(slot.follows.map(({ status }) => status)).toEqual(['removed', 'active']);
     });
 
-    it('says when one was not removed, and keeps the ones that were', async () => {
+    it('says in the row what was not removed, and the next press removes only that', async () => {
       answers['/api/follow/change'] = ({ followId }) =>
         followId === 'f2' ? FAILS : { follow: { ...start[0], status: 'removed' } };
       await render(start, TWO);
       await click(button('Unfollow', row('email')));
-      expect(dialog().textContent).toContain('Not unfollowed on Email. Try again in a few minutes.');
+      expect(row('email').textContent).toContain('Still following use-debounce on Email. Try again in a few minutes.');
+      expect(row('email').textContent).toContain('Following 1 of 2');
       expect(slot.follows.map(({ status }) => status)).toEqual(['removed', 'active']);
+      // The channel is not turned on: a press of Follow would bring back what was just removed.
+      expect(isOn(boxOf('email'))).toBe(false);
+
+      answers['/api/follow/change'] = () => ({ follow: { ...start[1], status: 'removed' } });
+      await click(button('Unfollow', row('email')));
+      expect(sent('/api/follow/change').slice(2)).toEqual([{ followId: 'f2', remove: true }]);
+      expect(slot.follows.map(({ status }) => status)).toEqual(['removed', 'removed']);
+      expect(dialog().textContent).not.toContain('Still following');
+      expect(button('Unfollow', row('email'))).toBeUndefined();
+    });
+
+    it('is offered at the next opening too for what is still followed', async () => {
+      await render([start[1]], TWO);
+      expect(row('email').textContent).toContain('Following 1 of 2');
+      await click(button('Unfollow', row('email')));
+      expect(sent('/api/follow/change')).toEqual([{ followId: 'f2', remove: true }]);
+    });
+
+    it('takes a follow that is gone already as removed', async () => {
+      await render([start[0]]);
+      await click(button('Unfollow', row('email')));
+      expect(slot.follows).toEqual([]);
+      expect(button('Unfollow', row('email'))).toBeUndefined();
+      expect(dialog().textContent).not.toContain('Not unfollowed');
     });
 
     it('drops what it said at the next try, and at the next opening', async () => {

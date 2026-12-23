@@ -1,4 +1,5 @@
 import type { FollowChannel, FollowEvents, FollowPackage, FollowRow } from './follow.types';
+import type { FollowCall } from './follow-client';
 import { packageKeyOf } from '@/lib/packages/registries';
 
 // The signed-in viewer's follows as the slot and its dialog read them. Only an active follow counts: a removed one is
@@ -23,6 +24,21 @@ export function followsAll(packages: readonly FollowPackage[], follows: readonly
   return packages.length > 0 && packages.every(({ name }) => followed.has(name));
 }
 
+/** How many of the slot's packages a channel follows: some, not all. */
+export type FollowPart = { followed: number; total: number };
+
+/** The part of the slot followed on the channel; null when none of it is, or all of it. */
+export function followedPart(
+  packages: readonly FollowPackage[],
+  follows: readonly FollowRow[],
+  channel: FollowChannel,
+): FollowPart | null {
+  const active = activeFollowsOf(packages, follows).filter((row) => row.channel === channel);
+  const followed = new Set(active.map((row) => row.package.name)).size;
+  const total = new Set(packages.map(({ name }) => name)).size;
+  return followed > 0 && followed < total ? { followed, total } : null;
+}
+
 /** The switches the dialog starts from: those of the viewer's first active follow of the slot, or every one on. */
 export function startingEvents(packages: readonly FollowPackage[], follows: readonly FollowRow[]): FollowEvents {
   const first = activeFollowsOf(packages, follows)[0];
@@ -32,8 +48,40 @@ export function startingEvents(packages: readonly FollowPackage[], follows: read
 export const sameEvents = (a: FollowEvents, b: FollowEvents) =>
   a.notable === b.notable && a.digest === b.digest && a.milestones === b.milestones;
 
-/** The follows with the changed rows in place of the ones they replace, by id. */
-export function withChanged(follows: readonly FollowRow[], changed: readonly FollowRow[]): FollowRow[] {
-  const byId = new Map(changed.map((row) => [row.id, row]));
-  return follows.map((row) => byId.get(row.id) ?? row);
+/** What a press on some of the viewer's follows became. */
+export type FollowPress = {
+  /** All the viewer's follows as they are now. */
+  follows: FollowRow[];
+  /** The ones the press changed that are still followed. */
+  changed: FollowRow[];
+  /** The ones not followed any more: removed by this press or before it. */
+  ended: FollowRow[];
+  /** The ones it did not reach: as they were, to press again for. */
+  failed: FollowRow[];
+};
+
+/** What a press on `rows` became, from the answer to each, in their order. A follow answered null is there no more. */
+export function pressedFollows(
+  follows: readonly FollowRow[],
+  rows: readonly FollowRow[],
+  answers: readonly FollowCall<FollowRow | null>[],
+): FollowPress {
+  const press: FollowPress = { follows: [], changed: [], ended: [], failed: [] };
+  const now = new Map<string, FollowRow | null>();
+  rows.forEach((row, index) => {
+    const answer = answers[index];
+    if (!answer.ok) {
+      press.failed.push(row);
+      return;
+    }
+    now.set(row.id, answer.data);
+    if (answer.data?.status === 'active') press.changed.push(answer.data);
+    else press.ended.push(row);
+  });
+  press.follows = follows.flatMap((row) => {
+    const next = now.get(row.id);
+    if (next === undefined) return [row];
+    return next ? [next] : [];
+  });
+  return press;
 }

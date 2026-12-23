@@ -4,9 +4,11 @@ import {
   type FollowChannelOption,
   type FollowEventName,
   type FollowFailure,
+  type FollowRow,
   type FollowStartAnswer,
   type FollowStartOutcome,
 } from './follow.types';
+import type { FollowPart, FollowPress } from './follow-state';
 
 // The Follow slot's and dialog's words, and what a press's answer says, kept apart from the components so each case
 // can be tested on its own.
@@ -78,13 +80,18 @@ export const GITHUB_EMAIL_SETTINGS = 'https://github.com/settings/emails';
 
 /**
  * A channel row's second line, before Follow is pressed. `verifiedEmail` is the signed-in viewer's verified address,
- * the one an email follow uses.
+ * the one an email follow uses. `part`: the channel follows only some of the packages.
  */
 export function channelHint(
   option: FollowChannelOption,
   followed: boolean,
   verifiedEmail: string | null = null,
+  part: FollowPart | null = null,
 ): string {
+  if (part) {
+    const address = option.addressHint ?? (option.channel === 'email' ? verifiedEmail : null);
+    return `Following ${part.followed} of ${part.total}${address ? ` · ${address}` : ''}`;
+  }
   if (followed) return option.addressHint ? `Following · ${option.addressHint}` : 'Following';
   if (option.channel === 'email') return verifiedEmail ? `${verifiedEmail} · verified on GitHub` : 'Not connected';
   if (!option.linked) return 'Not connected';
@@ -130,6 +137,52 @@ export function failureView(failure: FollowFailure): FollowOutcomeView {
     failed: UNAVAILABLE_TEXT,
   };
   return { title: 'Not followed', notes: [{ channel: null, tone: 'problem', text: text[failure] }] };
+}
+
+/** How many packages a message names before it says how many more there are. */
+const NAMES_SHOWN = 3;
+
+/** The packages of some follows, each once: "a, b, c and 2 more". */
+function namesOf(rows: readonly FollowRow[]): string {
+  const names = [...new Set(rows.map((row) => row.package.name))];
+  const more = names.length - NAMES_SHOWN;
+  return more > 0 ? `${names.slice(0, NAMES_SHOWN).join(', ')} and ${more} more` : names.join(', ');
+}
+
+/** What a channel's row says after a press of Unfollow that did not remove everything; null when it did. */
+export function unfollowProblem(channel: FollowChannel, press: FollowPress): string | null {
+  const { failed, changed, ended } = press;
+  if (failed.length === 0) return null;
+  const label = CHANNEL_LABELS[channel];
+  return changed.length + ended.length === 0
+    ? `Not unfollowed on ${label}. Try again in a few minutes.`
+    : `Still following ${namesOf(failed)} on ${label}. Try again in a few minutes.`;
+}
+
+/** What a press that saves the switches of the viewer's follows became: "Saved" only when a follow was changed. */
+export function savedView(press: FollowPress, label: string): FollowOutcomeView {
+  const { follows, changed, ended, failed } = press;
+  const notes: FollowNote[] = [];
+  if (failed.length > 0) {
+    const whose = changed.length > 0 ? 'Some of your follows' : 'Your follows';
+    notes.push({ channel: null, tone: 'problem', text: `${whose} were not updated. Try again in a few minutes.` });
+  } else if (changed.length > 0) {
+    notes.push({ channel: null, tone: 'done', text: 'What we send is updated on the channels you follow on.' });
+  }
+  for (const channel of FOLLOW_CHANNELS) {
+    const gone = ended.filter((row) => row.channel === channel);
+    if (gone.length === 0) continue;
+    const others = follows.some((row) => row.channel === channel && row.status === 'active');
+    notes.push({
+      channel,
+      tone: 'problem',
+      text: others
+        ? `Some of what you followed on ${CHANNEL_LABELS[channel]} is not followed any more, so nothing changed for it.`
+        : `You no longer follow ${label} on ${CHANNEL_LABELS[channel]}, so nothing changed there.`,
+    });
+  }
+  if (changed.length === 0) return { title: 'Not saved', notes };
+  return { title: failed.length > 0 ? 'Partly saved' : 'Saved', notes };
 }
 
 const KNOWN_RESULTS: ReadonlySet<string> = new Set(['active', 'connect', 'closed', 'limit', 'full', 'sign_in']);

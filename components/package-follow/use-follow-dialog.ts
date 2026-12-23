@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from 'react';
 
-import type { FollowDialogBodyProps, FollowDialogProps, FollowLoaded } from './follow-dialog.types';
+import type { FollowDialogBodyProps, FollowDialogProps, FollowLoaded, FollowRowProblem } from './follow-dialog.types';
 import type { FollowChannel, FollowChannelsView, FollowEvents } from '@/lib/follow/follow.types';
 import { fetchFollowChannels, fetchFollowState, postFollowChange, postFollowStart } from '@/lib/follow/follow-client';
+import { type FollowOutcomeView, failureView, outcomeView, savedView, unfollowProblem } from '@/lib/follow/follow-copy';
 import {
-  CHANNEL_LABELS,
-  type FollowNote,
-  type FollowOutcomeView,
-  failureView,
-  outcomeView,
-} from '@/lib/follow/follow-copy';
-import { activeFollowsOf, followsAll, sameEvents, startingEvents, withChanged } from '@/lib/follow/follow-state';
+  activeFollowsOf,
+  followedPart,
+  followsAll,
+  pressedFollows,
+  sameEvents,
+  startingEvents,
+} from '@/lib/follow/follow-state';
 
 /**
  * The channels a press of Follow starts on by default: email at a signed-in viewer's verified address, and a chat the
@@ -45,7 +46,7 @@ export function useFollowDialog({
   const [emailOpen, setEmailOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<FollowOutcomeView | null>(null);
-  const [rowProblem, setRowProblem] = useState<string | null>(null);
+  const [rowProblem, setRowProblem] = useState<FollowRowProblem | null>(null);
   // The person changed a switch or a channel: follows that arrive late no longer reset the form.
   const [touched, setTouched] = useState(false);
   const one = packages.length === 1 ? packages[0] : null;
@@ -88,7 +89,9 @@ export function useFollowDialog({
   const newChannels = options
     .map(({ channel }) => channel)
     .filter((channel) => selected.has(channel) && !followed(channel));
-  const eventsChanged = existing.length > 0 && existing.some((row) => !sameEvents(row.events, events));
+  // The follows a press saves the switches on: not those that have them already, saved by an earlier press or before.
+  const toSave = existing.filter((row) => !sameEvents(row.events, events));
+  const eventsChanged = toSave.length > 0;
   const anyEvent = events.notable || events.digest || events.milestones;
   const canSubmit = !sending && anyEvent && (newChannels.length > 0 || eventsChanged);
 
@@ -114,43 +117,37 @@ export function useFollowDialog({
     setRowProblem(null);
     const rows = existing.filter((row) => row.channel === channel);
     const answers = await Promise.all(rows.map((row) => postFollowChange({ followId: row.id, remove: true })));
-    const changed = answers.flatMap((answer) => (answer.ok && answer.data ? [answer.data] : []));
-    onFollowsChange(withChanged(follows, changed));
-    if (answers.some((answer) => !answer.ok)) {
-      setRowProblem(`Not unfollowed on ${CHANNEL_LABELS[channel]}. Try again in a few minutes.`);
-    } else {
-      toggle(channel, false);
-    }
+    const press = pressedFollows(follows, rows, answers);
+    onFollowsChange(press.follows);
+    const problem = unfollowProblem(channel, press);
+    if (problem) setRowProblem({ channel, text: problem });
+    // Off also when a part is still followed: a press of Follow would bring back what was just removed.
+    toggle(channel, false);
     setSending(false);
   };
 
   const submit = async () => {
     setSending(true);
-    const notes: FollowNote[] = [];
+    setRowProblem(null);
+    const views: FollowOutcomeView[] = [];
 
     if (eventsChanged) {
-      const answers = await Promise.all(existing.map((row) => postFollowChange({ followId: row.id, events })));
-      const changed = answers.flatMap((answer) => (answer.ok && answer.data ? [answer.data] : []));
-      onFollowsChange(withChanged(follows, changed));
-      notes.push(
-        answers.every((answer) => answer.ok)
-          ? { channel: null, tone: 'done', text: 'What we send is updated on the channels you follow on.' }
-          : {
-              channel: null,
-              tone: 'problem',
-              text: 'Some of your follows were not updated. Try again in a few minutes.',
-            },
-      );
+      const answers = await Promise.all(toSave.map((row) => postFollowChange({ followId: row.id, events })));
+      const press = pressedFollows(follows, toSave, answers);
+      onFollowsChange(press.follows);
+      // A channel this press also follows on says so itself, below.
+      const ended = press.ended.filter((row) => !newChannels.includes(row.channel));
+      views.push(savedView({ ...press, ended }, label));
     }
 
-    let view: FollowOutcomeView = { title: 'Saved', notes: [] };
     if (newChannels.length > 0) {
       const answer = await postFollowStart({ packages, events, channels: newChannels });
-      view = answer.ok ? outcomeView(answer.data, label, verifiedEmail) : failureView(answer.failure);
+      views.unshift(answer.ok ? outcomeView(answer.data, label, verifiedEmail) : failureView(answer.failure));
       await refreshFollows();
     }
 
-    setOutcome({ title: view.title, notes: [...view.notes, ...notes] });
+    // What was followed comes first, and gives the title.
+    setOutcome({ title: views[0].title, notes: views.flatMap((view) => view.notes) });
     setSending(false);
   };
 
@@ -167,6 +164,7 @@ export function useFollowDialog({
     signedIn: !!login,
     selected,
     followed,
+    partOf: (channel) => (login ? followedPart(packages, follows, channel) : null),
     emailOpen,
     onEmailOpen: setEmailOpen,
     sending,

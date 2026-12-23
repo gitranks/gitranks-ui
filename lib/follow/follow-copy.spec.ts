@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import type { FollowChannelOption, FollowStartAnswer, FollowStartOutcome, FollowStartResult } from './follow.types';
-import { channelHint, chatLinkOf, eventSwitches, failureView, outcomeView } from './follow-copy';
+import type {
+  FollowChannelOption,
+  FollowRow,
+  FollowStartAnswer,
+  FollowStartOutcome,
+  FollowStartResult,
+} from './follow.types';
+import {
+  channelHint,
+  chatLinkOf,
+  eventSwitches,
+  failureView,
+  outcomeView,
+  savedView,
+  unfollowProblem,
+} from './follow-copy';
+import type { FollowPress } from './follow-state';
 
 const pkg = (name: string) => ({ registry: 'npm', name });
 const outcome = (
@@ -47,6 +62,11 @@ describe('the Follow dialog’s words', () => {
       'octo@example.com · verified on GitHub',
     );
     expect(channelHint(option({ channel: 'email' }), false)).toBe('Not connected');
+    const part = { followed: 1, total: 3 };
+    expect(channelHint(option({ channel: 'email' }), false, 'octo@example.com', part)).toBe(
+      'Following 1 of 3 · octo@example.com',
+    );
+    expect(channelHint(option({ linked: true }), false, 'octo@example.com', part)).toBe('Following 1 of 3');
   });
 
   it('open a chat link only on the chat app’s own site', () => {
@@ -56,6 +76,59 @@ describe('the Follow dialog’s words', () => {
     expect(chatLinkOf('telegram', 'http://t.me/x')).toBeNull();
     expect(chatLinkOf('telegram', 'javascript:alert(1)')).toBeNull();
     expect(chatLinkOf('email', 'https://t.me/x')).toBeNull();
+  });
+});
+
+describe('what a press on follows became', () => {
+  const row = (name: string, channel: FollowRow['channel'] = 'email'): FollowRow => ({
+    id: `${channel}-${name}`,
+    channel,
+    package: pkg(name),
+    status: 'active',
+    events: { notable: true, digest: true, milestones: true },
+  });
+  const press = (over: Partial<FollowPress>): FollowPress => ({
+    follows: [],
+    changed: [],
+    ended: [],
+    failed: [],
+    ...over,
+  });
+
+  it('says what an Unfollow did not remove, by name when it removed a part', () => {
+    expect(unfollowProblem('email', press({ ended: [row('a')] }))).toBeNull();
+    expect(unfollowProblem('email', press({ failed: [row('a')] }))).toBe(
+      'Not unfollowed on Email. Try again in a few minutes.',
+    );
+    const failed = ['b', 'c', 'c', 'd'].map((name) => row(name));
+    expect(unfollowProblem('email', press({ ended: [row('a')], failed }))).toBe(
+      'Still following b, c, d on Email. Try again in a few minutes.',
+    );
+    expect(unfollowProblem('email', press({ ended: [row('a')], failed: [...failed, row('e'), row('f')] }))).toBe(
+      'Still following b, c, d and 2 more on Email. Try again in a few minutes.',
+    );
+  });
+
+  it('says a follow is there no more beside what was saved, by channel', () => {
+    const kept = row('b');
+    expect(
+      savedView(press({ follows: [kept], changed: [kept], ended: [row('a'), row('a', 'telegram')] }), 'x packages'),
+    ).toEqual({
+      title: 'Saved',
+      notes: [
+        { channel: null, tone: 'done', text: 'What we send is updated on the channels you follow on.' },
+        {
+          channel: 'email',
+          tone: 'problem',
+          text: 'Some of what you followed on Email is not followed any more, so nothing changed for it.',
+        },
+        {
+          channel: 'telegram',
+          tone: 'problem',
+          text: 'You no longer follow x packages on Telegram, so nothing changed there.',
+        },
+      ],
+    });
   });
 });
 

@@ -1255,6 +1255,16 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
       expect: { status: 200, rewrite: '/interviews/copy.md', asked: { interviewsGateOf: [['<request>', '<now>']] } },
     },
     {
+      path: '/interviews.json',
+      who: 'none',
+      gates: { interviewsGateOf: 'everyone' },
+      expect: {
+        status: 200,
+        rewrite: '/interviews/index.json',
+        asked: { interviewsGateOf: [['<request>', '<now>']] },
+      },
+    },
+    {
       path: '/interviews.md',
       who: 'none',
       gates: { interviewsGateOf: 'person' },
@@ -1284,7 +1294,11 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
       path: '/interviews/about.md',
       who: 'none',
       gates: { interviewsGateOf: 'everyone' },
-      expect: { status: 200, next: true, asked: { interviewsGateOf: [['<request>', '<now>']] } },
+      expect: {
+        status: 200,
+        rewrite: '/interviews/about/copy.md',
+        asked: { interviewsGateOf: [['<request>', '<now>']] },
+      },
     },
     {
       path: '/interviews/acme/next.md',

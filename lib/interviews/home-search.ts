@@ -41,7 +41,7 @@ export const HOME_POSITION_HINT_ATTRIBUTE = 'data-interviews-position';
 /** The inline script that sets it. */
 export const HOME_POSITION_HINT_SCRIPT = `try{if(new URLSearchParams(location.search).get(${JSON.stringify(HOME_POSITION_QUERY)}))document.documentElement.setAttribute(${JSON.stringify(HOME_POSITION_HINT_ATTRIBUTE)},'')}catch(e){}`;
 
-/** The companies the list shows before "All N companies": the first twelve, in the read's order. */
+/** The companies the list shows before "All N companies" (the rest are in the page, hidden): the first twelve, in the read's order. */
 export const HOME_COMPANIES_SHOWN = 12;
 
 /** The most suggestions under the field. */
@@ -205,9 +205,9 @@ export function chooseHomeTag(
 export const dropHomeTag = (chosen: HomeChosen, kind: HomeTag['kind']): HomeChosen =>
   kind === 'position' ? { ...chosen, position: null } : { ...chosen, company: null };
 
-/** What the list under the field is: the companies, or the plans the chips keep. */
+/** What the list under the field is: the companies, the first `shown` of them in sight, or the plans the chips keep. */
 export type HomeList =
-  | { kind: 'companies'; companies: InterviewCompanyCardFieldsFragment[]; hidden: number }
+  | { kind: 'companies'; companies: InterviewCompanyCardFieldsFragment[]; shown: number }
   | { kind: 'plans'; title: string; plans: InterviewPlanCardFieldsFragment[] };
 
 /** "a site reliability engineer", "an engineering manager": a position in running text. */
@@ -224,13 +224,13 @@ export function lowerFirst(name: string): string {
 }
 
 /**
- * The list the field turns into. Nothing chosen: the companies, the first twelve unless `all`, with how many are
- * hidden. A chip chosen: the plans it keeps, under a title that names the chips.
+ * The list the field turns into. Nothing chosen: every company, with how many are shown: the first twelve unless
+ * `all`. The page holds the links to all of them, so a reader of its HTML finds every company. A chip chosen: the plans it keeps, under a title that names the chips.
  */
 export function homeListOf(home: InterviewsHomeFieldsFragment, chosen: HomeChosen, all = false): HomeList {
   if (!chosen.position && !chosen.company) {
-    const companies = all ? home.companies : home.companies.slice(0, HOME_COMPANIES_SHOWN);
-    return { kind: 'companies', companies, hidden: home.companies.length - companies.length };
+    const { companies } = home;
+    return { kind: 'companies', companies, shown: all ? companies.length : HOME_COMPANIES_SHOWN };
   }
   const forWhom = chosen.position ? ` for ${positionInTextOf(chosen.position)}` : '';
   const at = chosen.company ? ` at ${chosen.company.name}` : '';

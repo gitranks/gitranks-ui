@@ -8,9 +8,9 @@ import {
   tallgrassCard,
   tallgrassSreCard,
 } from './__fixtures__/companies';
+import { interviewsHomeMany } from './__fixtures__/home';
 import { midFinishedRow, myHomeNone, myHomeOne, myHomeTwo, seniorRow, tallgrassRow } from './__fixtures__/mine';
 import {
-  andListOf,
   companiesLineOf,
   HOME_QUESTIONS,
   HOME_STEPS,
@@ -23,7 +23,7 @@ import {
   positionsLineOf,
   roundOfLine,
 } from './home';
-import { INTERVIEWS_HOME_DESCRIPTION, INTERVIEWS_HOME_METADATA, INTERVIEWS_HOME_TITLE } from './home-seo';
+import { INTERVIEWS_HOME_DESCRIPTION, interviewsHomeMetadataOf } from './home-seo';
 
 // Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
 const interviewsParts = vi.hoisted(() => ({ everyone: false }));
@@ -72,7 +72,7 @@ describe('a company card', () => {
 });
 
 describe('a plan as a row', () => {
-  it('uses the plan’s one name, with "all levels" for a position’s one plan and the company’s level names', () => {
+  it('uses the plan’s one name, with "all levels" for a plan for all of them and the company’s level names', () => {
     expect(planRowNameOf(northwindSeniorSoftwareEngineerCard)).toBe('Senior software engineer');
     expect(planRowNameOf(northwindSeniorSoftwareEngineerCard, { levelNames: true })).toBe(
       'Senior software engineer, N3',
@@ -81,9 +81,11 @@ describe('a plan as a row', () => {
       'Site reliability engineer, mid level and senior, N2 and N3',
     );
     expect(planRowNameOf(tallgrassSreCard, { levelNames: true })).toBe('Site reliability engineer, all levels');
-    expect(planRowNameOf(northwindEngineeringManagerCard, { levelNames: true })).toBe(
-      'Engineering manager, all levels',
-    );
+    // A name that does not say its level gets it in our words, wherever the plan is named.
+    expect(planRowNameOf(northwindEngineeringManagerCard)).toBe('Engineering manager, senior and staff');
+    const named = { ...northwindEngineeringManagerCard, levelNames: ['M1', 'M2'] };
+    expect(planRowNameOf(named)).toBe('Engineering manager, senior and staff');
+    expect(planRowNameOf(named, { levelNames: true })).toBe('Engineering manager, senior and staff, M1 and M2');
   });
 
   it('says its size, leaving out a part at zero', () => {
@@ -98,12 +100,6 @@ describe('a plan as a row', () => {
     expect(roundOfLine(seniorRow)).toBe('round 3 of 5');
     expect(roundOfLine(tallgrassRow)).toBe('round 1 of 3');
     expect(roundOfLine(midFinishedRow)).toBe('');
-  });
-
-  it('joins names with "and"', () => {
-    expect(andListOf([])).toBe('');
-    expect(andListOf(['N1'])).toBe('N1');
-    expect(andListOf(['N1', 'N2', 'N3'])).toBe('N1, N2 and N3');
   });
 });
 
@@ -171,11 +167,19 @@ describe('the landing’s words', () => {
 });
 
 describe('Interviews home’s metadata', () => {
-  it('has the title and description of its share picture, and is not indexed while Interviews is closed', () => {
-    expect(INTERVIEWS_HOME_METADATA.title).toEqual({ absolute: INTERVIEWS_HOME_TITLE });
-    expect(INTERVIEWS_HOME_TITLE).toBe('Interview plans for engineers · GitRanks');
-    expect(INTERVIEWS_HOME_METADATA.description).toBe(INTERVIEWS_HOME_DESCRIPTION);
-    expect(INTERVIEWS_HOME_METADATA.alternates?.canonical).toBe('/interviews');
-    expect(INTERVIEWS_HOME_METADATA.robots).toEqual({ index: false, follow: false });
+  it('says how many companies the read has, the first ones by name, and is not indexed while Interviews is closed', () => {
+    const metadata = interviewsHomeMetadataOf(interviewsHomeMany);
+    expect(metadata.title).toEqual({ absolute: 'Software engineer interview process at 15 companies' });
+    expect(metadata.description).toBe(
+      'The interview rounds at Northwind, Tallgrass, Ashgrove and 13 more companies: what each round checks, and lessons to prepare. From public sources.',
+    );
+    expect(metadata.alternates?.canonical).toBe('/interviews');
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it('counts nothing when no company could be read', () => {
+    const metadata = interviewsHomeMetadataOf({ companies: [], top: [] });
+    expect(metadata.title).toEqual('Software engineer interview process by company');
+    expect(metadata.description).toBe(INTERVIEWS_HOME_DESCRIPTION);
   });
 });

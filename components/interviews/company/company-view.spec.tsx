@@ -65,7 +65,7 @@ describe("a company's page for a visitor (the full case)", () => {
   it('says what it is: the title with the logo, the line, the counts, the day of the check and the notice', async () => {
     await draw(northwindPage);
     const title = host.querySelector('h1');
-    expect(title?.textContent).toBe('Northwind interviews');
+    expect(title?.textContent).toBe('Northwind interview process');
     expect(title?.querySelector('img[data-company-logo="northwind"]')?.getAttribute('width')).toBe('40');
     expect(linkNamed('All companies')?.getAttribute('href')).toBe('/interviews');
     expect(text()).toContain('How Northwind interviews engineers, and a plan to prepare for each position.');
@@ -91,13 +91,24 @@ describe("a company's page for a visitor (the full case)", () => {
       'Mid level and senior · N2 and N34 rounds · 38 lessons',
       'Staff · N44 rounds · 34 lessons',
     ]);
-    expect(rowsOf('engineering-manager')).toEqual(['All levels4 rounds · 29 lessons']);
+    expect(rowsOf('engineering-manager')).toEqual(['Senior and staff4 rounds · 29 lessons']);
     expect(host.querySelector('[data-plan="senior-software-engineer"] a')?.getAttribute('href')).toBe(
       '/interviews/northwind/senior-software-engineer',
     );
     expect(section('plans')?.textContent).toContain(
-      'No plan for data engineer yet: public sources do not describe those interviews at Northwind well enough.',
+      'Where sources do not tell two levels apart, one plan covers both. No plan for data engineer yet.',
     );
+  });
+
+  it('shows the legal notice once: at the foot, or in the line that holds it', async () => {
+    const notice = 'Northwind is a trademark of Northwind.';
+    await draw(northwindPage);
+    expect(host.querySelector('[data-legal-notice]')).toBeNull();
+    await draw({ ...northwindPage, legalNotice: notice });
+    expect(host.querySelector('[data-legal-notice]')?.textContent).toBe(notice);
+    await draw({ ...northwindPage, line: `Jobs at Northwind. ${notice}`, legalNotice: notice });
+    expect(host.querySelector('[data-legal-notice]')).toBeNull();
+    expect(text().split(notice)).toHaveLength(2);
   });
 
   it('says how the company hires, each fact with who states it, how long it takes last', async () => {
@@ -185,15 +196,22 @@ describe("a company's page for a visitor (the full case)", () => {
 });
 
 describe('the sources and "This is wrong" in place', () => {
+  it('holds every source in the page before any press, only hidden', async () => {
+    await draw(northwindPage);
+    const panel = section('process')?.querySelector('[data-source]')?.closest('[hidden]');
+    expect(panel).not.toBeNull();
+    expect(section('process')?.querySelectorAll('[data-source] a')).toHaveLength(8);
+  });
+
   it('opens every source of the page under how the company hires, with the line on what they disagree on', async () => {
     await draw(northwindPage);
     const hires = section('process') as HTMLElement;
     await press(buttonIn(hires, '8 sources'));
     expect(hires.textContent).toContain('Where these facts come from');
     // The first four show, then "4 more sources" opens the rest: all eight of the page.
-    expect(hires.querySelectorAll('[data-source]')).toHaveLength(4);
+    expect(hires.querySelectorAll('[data-source]:not([hidden])')).toHaveLength(4);
     await press(buttonIn(hires, '4 more sources'));
-    expect(hires.querySelectorAll('[data-source]')).toHaveLength(8);
+    expect(hires.querySelectorAll('[data-source]:not([hidden])')).toHaveLength(8);
     expect(hires.textContent).toContain('We read these on 26 Nov 2026 and wrote the facts in our own words.');
     expect(hires.textContent).toContain(
       'Sources disagree on 3 points, for example whether the team match comes before or after the decision.',

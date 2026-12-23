@@ -40,22 +40,53 @@ export function joinedWithAnd(parts: readonly string[], last = 'and'): string {
 }
 
 /** Words inside a sentence: the first letter small when the first word is a plain word ("Senior"), not "iOS" or "SRE". */
-const inSentence = (words: string): string =>
+export const inSentence = (words: string): string =>
   /^\p{Lu}(?:\p{Ll}|\s|$)/u.test(words) ? words[0].toLocaleLowerCase('en-US') + words.slice(1) : words;
 
 /**
- * A plan's level, as its row says it: "All levels" for a position's one plan (its slug is the position's), else the
- * level words joined ("Senior", "Mid level and senior").
+ * A plan's level, as its row says it: "All levels" for a plan the API says is for all of them (`allLevels`), else the
+ * level words joined ("Senior", "Mid level and senior"), or the plan's name when it names no level.
  */
-export function planLevelWordsOf(plan: Pick<InterviewPlanCardFieldsFragment, 'slug' | 'position' | 'levels'>): string {
-  if (plan.slug === plan.position.slug || !plan.levels.length) return 'All levels';
+export function planLevelWordsOf(plan: Pick<InterviewPlanCardFieldsFragment, 'allLevels' | 'levels' | 'name'>): string {
+  if (plan.allLevels) return 'All levels';
+  if (!plan.levels.length) return plan.name;
   const words = plan.levels.map((level) => LEVEL_WORDS[level] ?? level);
   return joinedWithAnd([words[0], ...words.slice(1).map(inSentence)]);
 }
 
 /** The company's own names for a plan's levels ("L4 and L5"); null when the sources give none. */
-export const planLevelNamesOf = (plan: Pick<InterviewPlanCardFieldsFragment, 'levelNames'>): string | null =>
-  plan.levelNames.length ? joinedWithAnd(plan.levelNames) : null;
+export function planLevelNamesOf(plan: Pick<InterviewPlanCardFieldsFragment, 'levelNames'>): string | null {
+  const names = plan.levelNames.map((name) => name.trim()).filter(Boolean);
+  return names.length ? joinedWithAnd(names) : null;
+}
+
+/**
+ * A plan's level in our own words, where the plan's name does not say it: "Mid level and senior". Null when the name
+ * does ("Senior software engineer"); a position's one plan is named by the position alone.
+ */
+export const unsaidLevelsOf = (
+  plan: Pick<InterviewPlanCardFieldsFragment, 'allLevels' | 'levels' | 'name' | 'position'>,
+): string | null => (plan.name === plan.position.name && plan.levels.length ? planLevelWordsOf(plan) : null);
+
+/**
+ * The company's names for a plan's levels as they stand beside the plan's name (`planLevelNamesOf`); null when its only
+ * name is the plan's name again ("Software Engineer" beside "Software engineer").
+ */
+export function addedLevelNamesOf(plan: Pick<InterviewPlanCardFieldsFragment, 'levelNames' | 'name'>): string | null {
+  const names = planLevelNamesOf(plan);
+  return names?.toLowerCase() === plan.name.toLowerCase() ? null : names;
+}
+
+/**
+ * The levels that stand beside a plan's name: "All levels", else our words where the name does not say them, with the
+ * company's own names ("Mid level and senior · L4 and L5"); null when there is nothing to add.
+ */
+export function levelsBesideOf(
+  plan: Pick<InterviewPlanCardFieldsFragment, 'allLevels' | 'levels' | 'levelNames' | 'name' | 'position'>,
+): string | null {
+  if (plan.allLevels) return 'All levels';
+  return [unsaidLevelsOf(plan), addedLevelNamesOf(plan)].filter(Boolean).join(' · ') || null;
+}
 
 /** A plan's size, as its row says it: "5 rounds", "111 lessons", "3 projects", with no count of nothing. */
 export function planSizeOf(
@@ -83,6 +114,15 @@ export function companyCountsOf(page: Pick<InterviewCompanyPageFieldsFragment, '
     positions > 0 ? countWordsOf(positions, 'position') : null,
     checked ? `last checked ${checked}` : null,
   ].filter((part): part is string => part !== null);
+}
+
+/**
+ * The notice the company asks for beside its name (a trademark line), for the foot of its pages; null with none, and
+ * when the page's own text holds the same words: no page says them twice.
+ */
+export function legalNoticeOf(notice: string | null | undefined, shown = ''): string | null {
+  const words = notice?.trim();
+  return words && !shown.includes(words) ? words : null;
 }
 
 /** The notice every page of a company carries. */
@@ -114,7 +154,7 @@ export function plansNoteOf(
   page: Pick<InterviewCompanyPageFieldsFragment, 'company' | 'positions' | 'leftOut'>,
 ): string | null {
   const shared = planCardsOf(page).filter(
-    (plan) => plan.slug !== plan.position.slug && plan.levels.length > 1 && !plan.levelNames.length,
+    (plan) => !plan.allLevels && plan.levels.length > 1 && !planLevelNamesOf(plan),
   );
   const leftOut = leftOutWordsOf(page.leftOut);
   const together = !shared.length

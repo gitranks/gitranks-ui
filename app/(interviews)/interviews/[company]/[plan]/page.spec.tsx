@@ -42,7 +42,15 @@ describe("a plan's page", () => {
     loadInterviewPlan.mockResolvedValue(northwindSeniorPlan);
     const page = (await InterviewPlanPage(props('senior-software-engineer'))) as ReactElement;
     expect(isValidElement(page)).toBe(true);
-    expect(page.type).toBe(PlanLive);
+    // The page's structured data, then the page.
+    const [data, live] = (page.props as { children: ReactElement[] }).children;
+    expect((data.props as { payloads: { '@type': string }[] }).payloads.map((one) => one['@type'])).toEqual([
+      'BreadcrumbList',
+      'Article',
+      'ItemList',
+    ]);
+    expect(live.type).toBe(PlanLive);
+    expect(live.props).toEqual({ plan: northwindSeniorPlan });
     expect(loadInterviewPlanAddress).not.toHaveBeenCalled();
   });
 

@@ -1,3 +1,4 @@
+import { legalNoticeOf } from './company';
 import type { InterviewPlanRowFieldsFragment, InterviewsMyHomeFieldsFragment } from './graphql/mine.generated';
 import type { InterviewCompanyRefFieldsFragment, InterviewsForCourseFieldsFragment } from './graphql/public.generated';
 import { planRowNameOf } from './home';
@@ -6,9 +7,11 @@ import {
   INTERVIEWS_MINE_PATH,
   INTERVIEWS_RESEARCH_PATH,
   interviewCompanyPath,
+  interviewPlanPath,
   isProjectKey,
   rowNextPathOf,
 } from './paths';
+import { companyInterviewWordsOf } from './seo-words';
 import { dayWordsOf } from './sources';
 import type { InterviewBasis } from '@/types/generated/graphql';
 
@@ -86,6 +89,10 @@ export function courseInterviewsOf(answer: InterviewsForCourseFieldsFragment | n
         checked: dayWordsOf(answer.own.checkedAt),
         plans: Array.isArray(answer.own.plans) ? answer.own.plans.length : 0,
         plansHref: interviewCompanyPath(answer.own.company.slug) as string,
+        planLinks: (Array.isArray(answer.own.plans) ? answer.own.plans : []).map((plan) => ({
+          name: plan.name,
+          href: interviewPlanPath(answer.own?.company.slug ?? '', plan.slug) as string,
+        })),
         researchHref: INTERVIEWS_RESEARCH_PATH as string,
       }
     : null;
@@ -103,6 +110,21 @@ export function forCourseGroupOf(
   if (!answer || !Array.isArray(answer.groups)) return null;
   const groups = answer.groups.filter((entry) => entry?.group === group);
   return groups.length ? { companies: [], groups, own: null } : null;
+}
+
+/**
+ * The notice a company asks for beside its name, for the foot of the lessons of its own course; null for every other
+ * course, and for a company that asks for none.
+ */
+export const courseLegalNoticeOf = (answer: InterviewsForCourseFieldsFragment | null | undefined): string | null =>
+  legalNoticeOf(answer?.own?.legalNotice);
+
+/** The company whose own course it is, as the foot of its lessons links it: "Northwind interview process". */
+export function courseCompanyLinkOf(
+  answer: InterviewsForCourseFieldsFragment | null | undefined,
+): { href: string; words: string } | null {
+  const company = answer?.own?.company;
+  return company?.slug ? { href: interviewCompanyPath(company.slug), words: companyInterviewWordsOf(company) } : null;
 }
 
 /** The row of the plan to go on with, on Learn home and My progress. */

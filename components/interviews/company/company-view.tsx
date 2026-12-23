@@ -15,6 +15,7 @@ import {
   disagreementsWordsOf,
   factsFromWordsOf,
   factWordsOf,
+  legalNoticeOf,
   notOfficialWordsOf,
   planLevelNamesOf,
   planLevelWordsOf,
@@ -39,6 +40,7 @@ import {
   interviewOrgPath,
   interviewPlanPath,
 } from '@/lib/interviews/paths';
+import { companyInterviewWordsOf } from '@/lib/interviews/seo-words';
 import { dayWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceTitleOf } from '@/lib/interviews/sources';
 
 /** Parts of one line, with a dot between them that screen readers skip. */
@@ -101,7 +103,7 @@ function CompanyHead({ page }: Readonly<{ page: InterviewCompanyPageFieldsFragme
       </Link>
       <h1 className="m-0 flex items-center gap-3 text-3xl font-bold tracking-tight text-balance">
         <CompanyLogo company={page.company} size={40} />
-        <span className="min-w-0">{page.company.name} interviews</span>
+        <span className="min-w-0">{companyInterviewWordsOf(page.company)}</span>
       </h1>
       <p className="m-0 text-base leading-relaxed">{page.line}</p>
       {counts.length > 0 && (
@@ -171,7 +173,7 @@ function PlansSection({
       <SectionHead
         id={id}
         title="Plans"
-        line="One for each position and level that public sources describe. Each follows the real rounds, in order."
+        line="One for each position and level that public sources describe. Each follows the real rounds, in order: what each round checks, with lessons to practise it. We do not publish the questions candidates were asked."
       />
       {positions.map(({ position, plans }) => (
         <div key={position.slug} className="flex flex-col gap-2" data-position={position.slug}>
@@ -391,6 +393,8 @@ export function CompanyView({ page, mine }: CompanyViewProps) {
   const sourcesOf = (section: SourcesSection) =>
     sourcesIn === section ? <PageSources page={page} fact={section} after={disagreements} /> : null;
   const checked = dayWordsOf(page.checkedAt);
+  // The line under the title may hold the notice already.
+  const legal = legalNoticeOf(page.legalNotice, page.line);
   return (
     <main data-interview-company={company.slug} className={INTERVIEWS_COLUMN}>
       <div className="flex flex-col gap-5">
@@ -425,20 +429,27 @@ export function CompanyView({ page, mine }: CompanyViewProps) {
         )}
         <OfficialSection page={page} sources={sourcesOf('official')} />
         <OnGitRanksSection page={page} />
-        <p className="m-0 text-xs text-muted-foreground" data-company-foot="">
-          <Dotted
-            parts={[
-              factsFromWordsOf(page.sources.length),
-              ...(checked ? [`last checked ${checked}`] : []),
-              <Link key="about" href={INTERVIEWS_ABOUT_PATH} className="hover:underline">
-                How we research
-              </Link>,
-              <a key="markdown" href={interviewCompanyMarkdownPath(company.slug)} className="hover:underline">
-                Markdown version
-              </a>,
-            ]}
-          />
-        </p>
+        <div className="flex flex-col gap-1.5">
+          <p className="m-0 text-xs text-muted-foreground" data-company-foot="">
+            <Dotted
+              parts={[
+                factsFromWordsOf(page.sources.length),
+                ...(checked ? [`last checked ${checked}`] : []),
+                <Link key="about" href={INTERVIEWS_ABOUT_PATH} className="hover:underline">
+                  How we research
+                </Link>,
+                <a key="markdown" href={interviewCompanyMarkdownPath(company.slug)} className="hover:underline">
+                  Markdown version
+                </a>,
+              ]}
+            />
+          </p>
+          {legal && (
+            <p data-legal-notice="" className="m-0 text-xs text-muted-foreground">
+              {legal}
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );

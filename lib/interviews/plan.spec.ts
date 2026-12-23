@@ -15,6 +15,7 @@ import { graphs, hashMaps, northwindSeniorPlan, tallgrassSrePlan } from './__fix
 import type { InterviewPlanMineFieldsFragment } from './graphql/mine.generated';
 import {
   boxMarksOf,
+  companyOnlyWordsOf,
   daysWordsOf,
   factTextOf,
   itemStandingOf,
@@ -23,6 +24,7 @@ import {
   lessonsLearnedOf,
   levelWordsOf,
   minutesWordsOf,
+  oneCandidateWordsOf,
   planBoxOf,
   planFactsOf,
   planLessonHrefOf,
@@ -37,7 +39,7 @@ import {
   startedWordsOf,
   thinWordsOf,
 } from './plan';
-import type { InterviewPlanPage } from './plan-page';
+import type { InterviewPlanPage, InterviewRound } from './plan-page';
 import { roundLineOf } from './round-line';
 
 const points = (marks: ReturnType<typeof roundLineOf>) => marks.map((mark) => mark.point);
@@ -217,10 +219,16 @@ describe("the plan's head", () => {
   });
 
   it('names several levels together, all levels, or none', () => {
-    expect(levelWordsOf({ slug: 'mid-senior-sre', position: senior.position, levelNames: ['N2', 'N3'] })).toBe(
-      'Levels N2 and N3',
-    );
-    expect(levelWordsOf({ slug: 'engineering-manager-x', position: senior.position, levelNames: [] })).toBeNull();
+    expect(levelWordsOf({ ...senior, levelNames: ['N2', 'N3'] })).toBe('Levels N2 and N3');
+    expect(levelWordsOf({ ...senior, levelNames: [] })).toBeNull();
+  });
+
+  it("names the levels of a position's one plan that is not for all of them", () => {
+    const one = { ...tallgrassSrePlan, allLevels: false, levels: ['mid', 'senior'] };
+    expect(levelWordsOf(one)).toBe('Mid level and senior');
+    expect(levelWordsOf({ ...one, levelNames: ['T2'] })).toBe('Mid level and senior · T2');
+    expect(levelWordsOf({ ...one, levelNames: ['Site Reliability Engineer'] })).toBe('Mid level and senior');
+    expect(planNoticeOf(one)).not.toContain('Sources do not tell the levels apart.');
   });
 
   it('never draws a zero: no projects, no lessons', () => {
@@ -238,6 +246,26 @@ describe("the plan's head", () => {
     expect(planNoticeOf(tallgrassSrePlan)).toBe(
       'Not an official Tallgrass page. Built from public sources, last checked 26 Nov 2026. Sources do not tell the levels apart.',
     );
+  });
+});
+
+describe('whose word a plan and a round are', () => {
+  it("says when the plan rests on one candidate's report", () => {
+    expect(oneCandidateWordsOf({ oneCandidate: true })).toBe("This plan rests on one candidate's report.");
+    for (const oneCandidate of [false, null, undefined]) expect(oneCandidateWordsOf({ oneCandidate })).toBeNull();
+  });
+
+  it("says when only the company's own pages tell of a round", () => {
+    const words = (round: Partial<InterviewRound>) =>
+      companyOnlyWordsOf({ basis: 'official', sources: ['o1'], thin: false, ...round }, senior.sources, 'Northwind');
+    expect(words({})).toBe("Northwind's own guide, no candidate report yet.");
+    // A guide is no candidate.
+    expect(words({ sources: ['o1', 'g1'] })).toBe("Northwind's own guide, no candidate report yet.");
+    expect(words({ sources: ['o1', 'r1'] })).toBeNull();
+    expect(words({ basis: 'both' })).toBeNull();
+    expect(words({ basis: 'reported', sources: ['r1'] })).toBeNull();
+    // A thin round says why it is thin instead.
+    expect(words({ thin: true })).toBeNull();
   });
 });
 

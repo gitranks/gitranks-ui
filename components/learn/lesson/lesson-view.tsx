@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { type HighlightedExample, LessonArticle } from './lesson-article';
-import { LessonFooter, type LessonFooterLinks, LessonNeighbours } from './lesson-more';
+import { type LessonCompanyLink, LessonFooter, type LessonFooterLinks, LessonNeighbours } from './lesson-more';
 import { type LessonCalls, type LessonDrawn, LessonPlayer, type LessonViewer } from './lesson-player';
 import type { HighlightedCode } from '@/lib/course-kit/code-tokens';
 import type { LessonSetting } from '@/lib/course-kit/lesson-setting';
@@ -50,7 +50,9 @@ export type LessonViewProps = {
 
 /**
  * The parts of a lesson's page that render on the server: the lesson, previous and next, and the footer ("In the real
- * world" goes between the last two). `articleEnd`: the last line of the lesson's text, when there is one.
+ * world" goes between the last two). `articleEnd`: the last line of the lesson's text, when there is one. `company`: the link to
+ * the company whose own course it is; `legalNotice`: the
+ * company's, under the footer's line.
  */
 export function lessonPartsOf({
   lesson,
@@ -59,14 +61,20 @@ export function lessonPartsOf({
   links,
   mainLanguage,
   articleEnd = null,
-}: Pick<LessonViewProps, 'lesson' | 'examples' | 'group' | 'links' | 'mainLanguage'> & { articleEnd?: ReactNode }) {
+  company,
+  legalNotice,
+}: Pick<LessonViewProps, 'lesson' | 'examples' | 'group' | 'links' | 'mainLanguage'> & {
+  articleEnd?: ReactNode;
+  company?: LessonCompanyLink;
+  legalNotice?: string;
+}) {
   const place = lessonPlaceOf(group, lesson.slug, null);
   return {
     article: <LessonArticle lesson={lesson} examples={examples} mainLanguage={mainLanguage} end={articleEnd} />,
     more: (
       <LessonNeighbours lesson={{ previous: lesson.previous, next: lesson.next, group: lesson.group }} place={place} />
     ),
-    footer: <LessonFooter changedAt={lesson.changedAt} links={links} />,
+    footer: <LessonFooter changedAt={lesson.changedAt} links={links} company={company} legalNotice={legalNotice} />,
   };
 }
 

@@ -1,8 +1,10 @@
 import type { Metadata, Route } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
+import { JsonLd } from '@/components/infra/json-ld';
 import { PlanGone } from '@/components/interviews/plan/plan-gone';
 import { PlanLive } from '@/components/interviews/plan/plan-live';
+import { interviewPlanJsonLd } from '@/lib/interviews/json-ld';
 import { loadInterviewPlan } from '@/lib/interviews/plan.data';
 import { loadInterviewPlanAddress } from '@/lib/interviews/plan-address.data';
 import {
@@ -39,7 +41,14 @@ export async function generateMetadata({ params }: PageProps<'/interviews/[compa
 export default async function InterviewPlanPage({ params }: PageProps<'/interviews/[company]/[plan]'>) {
   const { company, plan: slug } = await params;
   const plan = await loadInterviewPlan(company, slug);
-  if (plan) return <PlanLive plan={plan} />;
+  if (plan) {
+    return (
+      <>
+        <JsonLd payloads={interviewPlanJsonLd(plan)} />
+        <PlanLive plan={plan} />
+      </>
+    );
+  }
   const address = await loadInterviewPlanAddress(company, slug);
   if (address.state === 'moved' && address.to) permanentRedirect(address.to as Route);
   if (address.state === 'gone') return <PlanGone />;

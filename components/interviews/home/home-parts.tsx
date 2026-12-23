@@ -8,6 +8,7 @@ import type {
   InterviewCompanyRefFieldsFragment,
 } from '@/lib/interviews/graphql/public.generated';
 import { plansCountOf, positionsLineOf, ROUND_MARK_LOOK } from '@/lib/interviews/home';
+import { HOME_COMPANIES_SHOWN } from '@/lib/interviews/home-search';
 import { interviewCompanyPath } from '@/lib/interviews/paths';
 import { cn } from '@/lib/utils';
 import type { InterviewRoundState } from '@/types/generated/graphql';
@@ -22,23 +23,33 @@ export const BOX_LIST = 'm-0 flex list-none flex-col overflow-hidden rounded-lg 
 const ROW_SPLIT = 'border-t first:border-t-0';
 export const TEXT_LINK = 'font-medium text-link hover:underline';
 
-/** The companies as cards: the logo and the name, the positions, how many plans; "Your plan" on the person's own. */
+/**
+ * The companies as cards: the logo and the name, the positions, how many plans; "Your plan" on the person's own. The
+ * cards past the first `shown` are drawn hidden, so the page links to every company; their logos load once in sight.
+ */
 export function CompanyCards({
   companies,
+  shown = companies.length,
   mine,
-}: Readonly<{ companies: readonly InterviewCompanyCardFieldsFragment[]; mine?: ReadonlySet<string> }>) {
+}: Readonly<{
+  companies: readonly InterviewCompanyCardFieldsFragment[];
+  shown?: number;
+  mine?: ReadonlySet<string>;
+}>) {
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2" data-interviews-companies="">
-      {companies.map((card) => (
-        <li key={card.company.slug} className="flex">
+      {companies.map((card, index) => (
+        <li key={card.company.slug} className="flex" hidden={index >= shown}>
           <Link
             href={interviewCompanyPath(card.company.slug)}
+            // Every company is linked, so none is fetched ahead: a press reads the one page.
+            prefetch={false}
             className="flex w-full flex-col gap-1.5 rounded-lg border bg-card p-4 hover:bg-accent"
             data-company-card={card.company.slug}
           >
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-2.5">
-                <CompanyLogo company={card.company} size={28} />
+                <CompanyLogo company={card.company} size={28} lazy={index >= HOME_COMPANIES_SHOWN} />
                 <span className="text-base font-semibold">{card.company.name}</span>
               </span>
               {mine?.has(card.company.slug) ? (

@@ -54,6 +54,11 @@ function answer({ mine, start, stop }: { mine?: unknown; start?: unknown; stop?:
 }
 
 const box = () => host.querySelector('[data-plan-box]');
+/** The addresses of the lessons the rounds' parts link to. */
+const lessonLinks = () =>
+  [...host.querySelectorAll('[data-round-item] a[href^="/learn/lessons/"]')].map(
+    (link) => link.getAttribute('href') ?? '',
+  );
 const boxKind = () => box()?.getAttribute('data-plan-box');
 const buttonNamed = (name: string, within: ParentNode = host) =>
   [...within.querySelectorAll('button')].find((button) => button.textContent?.trim() === name) ?? null;
@@ -91,6 +96,8 @@ describe("the plan's page in the browser", () => {
     await draw();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(boxKind()).toBe('visitor');
+    expect(lessonLinks().length).toBeGreaterThan(0);
+    for (const href of lessonLinks()) expect(href).not.toContain('?');
     await press('Sign in with GitHub to start');
     expect(signIn).toHaveBeenCalledWith(IDENTITY_PROVIDER, { redirectTo: `${PLAN_PATH}?start=1` });
     expect(planStartAddressOf('northwind', 'senior-software-engineer')).toBe(`${PLAN_PATH}?start=1`);
@@ -109,6 +116,9 @@ describe("the plan's page in the browser", () => {
     fetchMock.mockResolvedValue(new Response('down', { status: 502 }));
     await draw();
     expect(boxKind()).toBe('start');
+    // They may be on this plan: a lesson keeps the plan in its address, so an answer there never starts the course alone.
+    expect(lessonLinks().length).toBeGreaterThan(0);
+    for (const href of lessonLinks()) expect(href).toContain('?plan=northwind/senior-software-engineer');
   });
 
   it('starts the plan once back from signing in, and drops the query from the address', async () => {
@@ -251,7 +261,7 @@ describe("a plan's page drawn ahead of any request", () => {
     const values = vi.spyOn(globalThis.crypto, 'getRandomValues');
     try {
       const html = renderToString(<PlanLive plan={northwindSeniorPlan} />);
-      expect(html).toContain(northwindSeniorPlan.name);
+      expect(html).toContain('Northwind senior software engineer interview');
     } finally {
       vi.stubGlobal('Date', RealDate);
     }

@@ -18,6 +18,7 @@ const own: CourseCompanyOwn = {
   checked: '26 Nov 2026',
   plans: 7,
   plansHref: '/interviews/northwind',
+  planLinks: [{ name: 'Senior software engineer', href: '/interviews/northwind/senior-software-engineer' }],
   researchHref: '/interviews/about#interviews-about-facts',
 };
 

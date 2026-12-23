@@ -5,6 +5,7 @@ import type { LearnLesson } from '../lesson-page';
 import { learnFactCardUrlOf, learnLessonCardUrlOf, learnShareTitleOf } from '../lesson-share-card';
 import { learnFactPath, learnLessonMarkdownPath } from '../paths';
 import { courseHrefOf } from '../project-paths';
+import { companyLessonTitleOf } from './company-course';
 import { SOCIAL_CARD_SIZE } from '@/badge/v3/links';
 import { LEARN_HOME_PATH, learnLessonPath } from '@/lib/learn/learn-links';
 import { clipText } from '@/lib/seo/clip-text';
@@ -51,13 +52,19 @@ type MetadataLesson = Pick<
  * A lesson of ours: its title, its own words as the description, its address as the canonical, its Markdown copy as
  * an alternate, and an article preview with its picture. Opened from a shared fact (`fact`, the address with `?fact`),
  * the preview is the fact's own: its title, a line naming the lesson, its picture, and the fact's address as its URL,
- * since some sites read the preview from that URL; the canonical stays the lesson's.
+ * since some sites read the preview from that URL; the canonical stays the lesson's. `company`: whose interviews the
+ * lesson's course is about, named in its title and its description.
  */
-export function learnLessonMetadata(lesson: MetadataLesson, { fact = false }: { fact?: boolean } = {}): Metadata {
+export function learnLessonMetadata(
+  lesson: MetadataLesson,
+  { fact = false, company = null }: { fact?: boolean; company?: string | null } = {},
+): Metadata {
   const description = lessonDescriptionOf(lesson);
   const metadata = pageMetadata({
-    title: lesson.title,
-    description,
+    title: company ? companyLessonTitleOf(lesson.title, company) : lesson.title,
+    description: company
+      ? clipText(`${company} interview: ${lessonPlainTextOf(lesson.body)}`, DESCRIPTION_MAX)
+      : description,
     path: learnLessonPath(lesson.slug),
     openGraphType: 'article',
     publishedTime: lesson.publishedAt,

@@ -5,11 +5,12 @@ import { LessonInPlanProvider } from '@/components/interviews/lesson/lesson-in-p
 import { LessonScreen } from '@/components/learn/lesson/lesson-screen';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { loadInterviewsForCourse } from '@/lib/interviews/learn.data';
-import { forCourseGroupOf } from '@/lib/interviews/learn-course';
+import { courseCompanyLinkOf, courseLegalNoticeOf, forCourseGroupOf } from '@/lib/interviews/learn-course';
 import { COURSE_NOT_READ, withInterviewsSectionNoindex } from '@/lib/interviews/learn-noindex';
 import { loadLearnCourse } from '@/lib/learn/course.data';
 import { loadLearnLessonPage } from '@/lib/learn/lesson-page.data';
 import { loadMergedFixes } from '@/lib/learn/real-issues.data';
+import { courseCompanyNameOf } from '@/lib/learn/seo/company-course';
 import { learnLessonMetadata } from '@/lib/learn/seo/lesson';
 
 /**
@@ -31,7 +32,11 @@ export async function generateMetadata({
   // indexed while closed either).
   const course = await loadLearnCourse(ours.lesson.course.slug).catch(() => COURSE_NOT_READ);
   // A shared fact's link (`?fact`) shows the fact's own preview.
-  return withInterviewsSectionNoindex(learnLessonMetadata(ours.lesson, { fact: query.fact !== undefined }), course);
+  const company = course === COURSE_NOT_READ ? null : courseCompanyNameOf(course);
+  return withInterviewsSectionNoindex(
+    learnLessonMetadata(ours.lesson, { fact: query.fact !== undefined, company }),
+    course,
+  );
 }
 
 /**
@@ -39,7 +44,8 @@ export async function generateMetadata({
  * after the lesson. Opened from an interview plan (`?plan=`), the same page: the browser asks whether the person's plan
  * holds it, and only then do its strip, its main button and the line under the answer follow the plan. The sentence
  * about its group's topic in interviews is in the page once Interviews is open to everyone; until then a person
- * Interviews is open to reads it in the browser.
+ * Interviews is open to reads it in the browser. The foot of a lesson of a company's own course links the company's
+ * page in Interviews and carries the notice the company asks for beside its name.
  */
 export default async function LessonPage({ params, searchParams }: PageProps<'/learn/lessons/[slug]'>) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
@@ -51,9 +57,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/l
   const { lesson, group } = ours;
   // The public loader never throws: a failed read is an empty answer, and the lesson has no sentence. Only the lesson's
   // group goes to the browser.
-  const interviews = INTERVIEWS_OPEN_TO_EVERYONE
-    ? forCourseGroupOf(await loadInterviewsForCourse(lesson.course.slug), lesson.group.slug)
-    : undefined;
+  const answer = INTERVIEWS_OPEN_TO_EVERYONE ? await loadInterviewsForCourse(lesson.course.slug) : undefined;
+  const interviews = answer && forCourseGroupOf(answer, lesson.group.slug);
   return (
     <LessonInPlanProvider
       lesson={{ slug: lesson.slug, course: lesson.course.slug, group: lesson.group.slug }}
@@ -63,6 +68,8 @@ export default async function LessonPage({ params, searchParams }: PageProps<'/l
         page={ours}
         openFact={query.fact !== undefined}
         fixes={fixes}
+        company={courseCompanyLinkOf(answer) ?? undefined}
+        legalNotice={courseLegalNoticeOf(answer) ?? undefined}
         {...(interviews !== undefined ? { interviews } : {})}
       />
     </LessonInPlanProvider>

@@ -14,7 +14,10 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/server', async (actual) => ({ ...(await actual<object>()), connection: vi.fn(async () => {}) }));
-vi.mock('@/lib/interviews/home.data', () => ({ loadInterviewsHome: vi.fn() }));
+vi.mock('@/lib/interviews/home.data', () => ({
+  loadInterviewsHome: vi.fn(),
+  loadInterviewsChanged: vi.fn(async () => ({ '/interviews/northwind': '2026-12-20T08:00:00.000Z' })),
+}));
 vi.mock('@/lib/interviews/share.data', () => ({
   loadCardLogos: vi.fn(),
   loadInterviewCompanyShare: vi.fn(),
@@ -28,6 +31,8 @@ const { companyCardVersionOf, interviewsCardVersionOf, planCardVersionOf } = awa
 );
 const homeCard = await import('./card.png/route');
 const homeCopy = await import('./copy.md/route');
+const homeIndex = await import('./index.json/route');
+const aboutCopy = await import('./about/copy.md/route');
 const companyCard = await import('./[company]/card.png/route');
 const companyCopy = await import('./[company]/copy.md/route');
 const planCard = await import('./[company]/[plan]/card.png/route');
@@ -58,17 +63,33 @@ describe("Interviews' pictures and copies, as routes", () => {
     expect(loadInterviewPlanShare).toHaveBeenCalledWith('northwind', 'senior-software-engineer');
   });
 
+  it('answer the list of every company and plan as JSON, kept as the copies are', async () => {
+    const response = await homeIndex.GET();
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    expect(response.headers.get('link')).toBe('</interviews>; rel="canonical"');
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    const { companies } = (await response.json()) as { companies: { slug: string; changed: string | null }[] };
+    expect(companies.map((one) => [one.slug, one.changed])).toEqual([
+      ['northwind', '2026-12-20'],
+      ['tallgrass', null],
+    ]);
+  });
+
   it('answer each copy from its own page, the page named as the canonical', async () => {
     const home = await homeCopy.GET();
     expect(home.headers.get('link')).toBe('</interviews>; rel="canonical"');
-    expect(await home.text()).toMatch(/^# Interview plans for engineers\n/);
+    expect(await home.text()).toMatch(/^# Software engineer interview process by company\n/);
     const one = await companyCopy.GET(new Request('https://example.test/x'), company as never);
     expect(one.headers.get('link')).toBe('</interviews/northwind>; rel="canonical"');
-    expect(await one.text()).toMatch(/^# Northwind interviews\n/);
+    expect(await one.text()).toMatch(/^# Northwind interview process\n/);
     const two = await planCopy.GET(new Request('https://example.test/x'), plan as never);
     expect(two.headers.get('link')).toBe('</interviews/northwind/senior-software-engineer>; rel="canonical"');
-    expect(await two.text()).toMatch(/^# Northwind · Senior software engineer\n/);
-    for (const response of [home, one, two]) {
+    expect(await two.text()).toMatch(/^# Northwind senior software engineer interview\n/);
+    const about = await aboutCopy.GET();
+    expect(about.headers.get('link')).toBe('</interviews/about>; rel="canonical"');
+    expect(await about.text()).toMatch(/^# How GitRanks Interviews works\n/);
+    for (const response of [home, one, two, about]) {
       expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
       expect(response.headers.get('cache-control')).toBe('private, no-store');
       expect(response.headers.get('x-robots-tag')).toBe('noindex');

@@ -8,13 +8,18 @@ vi.hoisted(() => {
 });
 
 describe("Interviews' entries in the AI Catalog", () => {
-  it("lists the home's copy, then each company's and each of its plans' copies, in the home's order", () => {
+  it("lists the home's copy and the list as JSON, then each company's and each of its plans' copies, in the home's order", () => {
     const entries = interviewsAiCatalogEntriesOf(interviewsHome);
-    expect(entries.slice(0, 3)).toEqual([
+    expect(entries.slice(0, 4)).toEqual([
       {
         identifier: 'urn:air:gitranks.com:interviews',
         type: 'text/markdown',
         url: 'https://example.test/interviews.md',
+      },
+      {
+        identifier: 'urn:air:gitranks.com:interviews-list',
+        type: 'application/json',
+        url: 'https://example.test/interviews.json',
       },
       {
         identifier: 'urn:air:gitranks.com:interviews:northwind',
@@ -35,9 +40,9 @@ describe("Interviews' entries in the AI Catalog", () => {
     expect(new Set(entries.map((entry) => entry.identifier)).size).toBe(entries.length);
   });
 
-  it('lists the home alone when no company could be read, and never a company with no plan', () => {
-    expect(interviewsAiCatalogEntriesOf({ companies: [] })).toHaveLength(1);
+  it('lists only the two entries of the home when no company could be read, and never a company with no plan', () => {
+    expect(interviewsAiCatalogEntriesOf({ companies: [] })).toHaveLength(2);
     const [northwind] = interviewsHome.companies;
-    expect(interviewsAiCatalogEntriesOf({ companies: [{ ...northwind, plans: [] }] })).toHaveLength(1);
+    expect(interviewsAiCatalogEntriesOf({ companies: [{ ...northwind, plans: [] }] })).toHaveLength(2);
   });
 });

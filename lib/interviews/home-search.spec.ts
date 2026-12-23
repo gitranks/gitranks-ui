@@ -157,18 +157,18 @@ describe('homeListOf', () => {
     expect(homeListOf(interviewsHome, NOTHING_CHOSEN)).toEqual({
       kind: 'companies',
       companies: interviewsHome.companies,
-      hidden: 0,
+      shown: 12,
     });
   });
 
-  it('lists the first twelve of many, in the read’s order, and all of them on asking', () => {
+  it('holds every company in the read’s order, the first twelve of them shown, and all on asking', () => {
     const list = homeListOf(interviewsHomeMany, NOTHING_CHOSEN);
     expect(list.kind === 'companies' && list.companies.map((card) => card.company.slug)).toEqual(
-      interviewsHomeMany.companies.slice(0, 12).map((card) => card.company.slug),
+      interviewsHomeMany.companies.map((card) => card.company.slug),
     );
-    expect(list.kind === 'companies' && list.hidden).toBe(4);
+    expect(list.kind === 'companies' && list.shown).toBe(12);
     const all = homeListOf(interviewsHomeMany, NOTHING_CHOSEN, true);
-    expect(all.kind === 'companies' && [all.companies.length, all.hidden]).toEqual([16, 0]);
+    expect(all.kind === 'companies' && [all.companies.length, all.shown]).toEqual([16, 16]);
   });
 
   it('turns into the plans for a position across companies', () => {

@@ -239,7 +239,10 @@ export function CourseView({
       {course.project ? (
         <ProjectFoot project={course.project} markdown={courseMarkdownHrefOf(course)} />
       ) : interviews?.own ? (
-        <CompanyCourseFooter course={course} own={interviews.own} />
+        <>
+          <CompanyCoursePlans own={interviews.own} />
+          <CompanyCourseFooter course={course} own={interviews.own} />
+        </>
       ) : (
         <CourseFooter course={course} others={others} />
       )}
@@ -278,6 +281,30 @@ function CourseFooter({ course, others }: { course: LearnCourseCard; others: rea
         </>
       ) : null}
     </p>
+  );
+}
+
+/** A company's own course: the interview plans it prepares for, each a link, under the company's own page. */
+function CompanyCoursePlans({ own }: { own: CourseCompanyOwn }) {
+  if (!own.planLinks.length) return null;
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="course-company-plans" data-course-company-plans="">
+      <h2 id="course-company-plans" className="m-0 text-base font-semibold">
+        <Link href={own.plansHref as Route} className="hover:underline">
+          {own.company.name} interview process
+        </Link>
+      </h2>
+      <p className="m-0 text-sm text-muted-foreground">The rounds of each interview, in order:</p>
+      <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-sm">
+        {own.planLinks.map((plan) => (
+          <li key={plan.href}>
+            <Link href={plan.href as Route} prefetch={false} className="text-link hover:underline">
+              {plan.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

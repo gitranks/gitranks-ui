@@ -115,7 +115,7 @@ export type HomeSearchProps = {
  * The search of Interviews home and the list under it. Typing offers companies and positions; the list changes only
  * when a tag is chosen: a position (with a company beside it, or not) turns it into the plans they keep, and the
  * address keeps the position. A company chosen alone opens its page. With nothing chosen the list is the companies,
- * the first twelve, then "All N companies" in place.
+ * the first twelve in sight, the rest in the page's HTML but hidden until "All N companies" is pressed.
  */
 export function HomeSearch({ home, place, intro, mine }: Readonly<HomeSearchProps>) {
   const router = useRouter();
@@ -319,10 +319,10 @@ export function HomeSearch({ home, place, intro, mine }: Readonly<HomeSearchProp
   const listed =
     list.kind === 'companies' ? (
       <>
-        <CompanyCards companies={list.companies} mine={mine} />
-        {list.hidden ? (
+        <CompanyCards companies={list.companies} shown={list.shown} mine={mine} />
+        {list.shown < list.companies.length ? (
           <button type="button" onClick={() => setAll(true)} className={cn('self-start text-sm', TEXT_LINK)}>
-            All {home.companies.length} companies
+            All {list.companies.length} companies
           </button>
         ) : null}
       </>

@@ -9,7 +9,8 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
   },
 }));
 
-const { loadLearnCourse, loadLearnLessonPage, loadMergedFixes } = vi.hoisted(() => ({
+const { loadInterviewsForCourse, loadLearnCourse, loadLearnLessonPage, loadMergedFixes } = vi.hoisted(() => ({
+  loadInterviewsForCourse: vi.fn(async (): Promise<unknown> => ({ companies: [], groups: [], own: null })),
   loadLearnCourse: vi.fn(async (): Promise<unknown> => null),
   loadLearnLessonPage: vi.fn(),
   loadMergedFixes: vi.fn(async (): Promise<unknown> => null),
@@ -23,6 +24,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/learn/lesson-page.data', () => ({ loadLearnLessonPage }));
 vi.mock('@/lib/learn/real-issues.data', () => ({ loadMergedFixes }));
 vi.mock('@/lib/learn/course.data', () => ({ loadLearnCourse }));
+vi.mock('@/lib/interviews/learn.data', () => ({ loadInterviewsForCourse }));
 vi.mock('@/components/learn/lesson/lesson-screen', () => ({ LessonScreen: () => null }));
 vi.mock('@/components/interviews/lesson/lesson-in-plan', () => ({ LessonInPlanProvider: () => null }));
 
@@ -80,6 +82,22 @@ describe("a lesson's address", () => {
     expect(loadMergedFixes).toHaveBeenCalledWith({ lesson: setLesson.slug });
     loadMergedFixes.mockResolvedValueOnce(null);
     expect(await fixesOf()).toBeNull();
+  });
+
+  it('gives the footer the legal notice of the company whose own course it is', async () => {
+    interviewsParts.everyone = true;
+    loadLearnLessonPage.mockResolvedValue(ours);
+    const noticeOf = async () =>
+      ((await screenOf(LessonPage(props(setLesson.slug)))) as { props: { legalNotice?: string } }).props.legalNotice;
+    try {
+      expect(await noticeOf()).toBeUndefined();
+      const legalNotice = 'Northwind is a trademark of Northwind.';
+      loadInterviewsForCourse.mockResolvedValueOnce({ companies: [], groups: [], own: { legalNotice } });
+      expect(await noticeOf()).toBe(legalNotice);
+      expect(loadInterviewsForCourse).toHaveBeenLastCalledWith(setLesson.course.slug);
+    } finally {
+      interviewsParts.everyone = false;
+    }
   });
 
   it('draws nothing for a slug that is not one of ours: the proxy answered it before the page', async () => {

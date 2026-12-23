@@ -3450,6 +3450,7 @@ enum InterviewBasis {
 }
 
 type InterviewCompanyCard {
+  changedAt: String
   company: InterviewCompanyRef!
   otherNames: [String!]!
   plans: [InterviewPlanCard!]!
@@ -3463,6 +3464,7 @@ type InterviewCompanyCourse {
 }
 
 type InterviewCompanyPage {
+  changedAt: String
   checkedAt: String!
   company: InterviewCompanyRef!
   course: InterviewCompanyCourse
@@ -3470,6 +3472,7 @@ type InterviewCompanyPage {
   disagreements: InterviewDisagreements
   githubOrg: String
   leftOut: [String!]!
+  legalNotice: String
   line: String!
   official: [InterviewSource!]!
   positions: [InterviewCompanyPosition!]!
@@ -3556,6 +3559,8 @@ type InterviewNext {
 }
 
 type InterviewPlanCard {
+  allLevels: Boolean
+  changedAt: String
   company: InterviewCompanyRef!
   lessons: Int!
   levelNames: [String!]!
@@ -3595,13 +3600,18 @@ type InterviewPlanNext {
 
 type InterviewPlanPage {
   after: [InterviewAfterFact!]!
+  allLevels: Boolean
+  changedAt: String
   checkedAt: String!
   company: InterviewCompanyRef!
+  legalNotice: String
   lessons: Int!
   levelNames: [String!]!
   levels: [String!]!
   line: String!
   name: String!
+  notes: String
+  oneCandidate: Boolean
   others: [InterviewPlanCard!]!
   position: InterviewNamed!
   projects: Int!
@@ -3744,6 +3754,7 @@ type InterviewsForCourseGroup {
 type InterviewsForCourseOwn {
   checkedAt: String!
   company: InterviewCompanyRef!
+  legalNotice: String
   plans: [InterviewPlanCard!]!
 }
 

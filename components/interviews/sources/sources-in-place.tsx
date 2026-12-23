@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * The line under a section's facts: "21 sources" opens them in place, under the facts they belong to, and "This is
- * wrong" opens its short form there too. The two open apart. The sources end with the day they were read, and `after`
+ * wrong" opens its short form there too. The sources are in the page while closed, only hidden. The two open apart. The sources end with the day they were read, and `after`
  * (a sentence on what they disagree on) when the page has one. With no source, the line holds "This is wrong" alone.
  */
 export function SourcesInPlace({
@@ -57,8 +57,8 @@ export function SourcesInPlace({
         )}
         <WrongLink open={wrong} onToggle={() => setWrong((was) => !was)} className="ms-auto" />
       </div>
-      {open && (
-        <div id={panel} className="flex flex-col gap-2 rounded-lg border bg-background p-3">
+      {sources.length > 0 && (
+        <div id={panel} hidden={!open} className="flex flex-col gap-2 rounded-lg border bg-background p-3">
           <span className="text-xs font-semibold text-muted-foreground">Where these facts come from</span>
           <SourceList sources={sources} company={company} />
           {(readOn || after) && (

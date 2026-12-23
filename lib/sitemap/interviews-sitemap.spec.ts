@@ -18,11 +18,11 @@ describe('the Interviews sitemap', () => {
 
   it('lists nothing at all while Interviews is not open to everyone', () => {
     expect(interviewsSitemapEntries(interviewsHome)).toEqual([]);
-    expect(interviewsSitemapEntries(interviewsHome, false)).toEqual([]);
+    expect(interviewsSitemapEntries(interviewsHome, {}, false)).toEqual([]);
   });
 
   it('lists the home, How it works, then each company and its plans once open, nothing of a person', () => {
-    const entries = interviewsSitemapEntries(interviewsHome, true);
+    const entries = interviewsSitemapEntries(interviewsHome, {}, true);
     const urls = entries.map((entry) => [entry.url.replace('https://example.test', ''), entry.priority]);
     expect(urls.slice(0, 4)).toEqual([
       ['/interviews', 0.7],
@@ -41,7 +41,7 @@ describe('the Interviews sitemap', () => {
     const [northwind] = interviewsHome.companies;
     const [first, ...others] = northwind.plans;
     const plansOf = (plans: typeof northwind.plans) =>
-      interviewsSitemapEntries({ companies: [{ ...northwind, plans }] }, true).map((entry) => entry.url);
+      interviewsSitemapEntries({ companies: [{ ...northwind, plans }] }, {}, true).map((entry) => entry.url);
     const old = `https://example.test/interviews/northwind/${first.slug}`;
     expect(plansOf(northwind.plans)).toContain(old);
     const moved = plansOf([{ ...first, slug: 'entry-mid-software-engineer' }, ...others]);
@@ -50,9 +50,9 @@ describe('the Interviews sitemap', () => {
   });
 
   it('lists the two pages alone when no company could be read, and leaves out a company with no plan', () => {
-    expect(interviewsSitemapEntries(null, true)).toHaveLength(2);
-    expect(interviewsSitemapEntries({ companies: [] }, true)).toHaveLength(2);
+    expect(interviewsSitemapEntries(null, {}, true)).toHaveLength(2);
+    expect(interviewsSitemapEntries({ companies: [] }, {}, true)).toHaveLength(2);
     const [northwind] = interviewsHome.companies;
-    expect(interviewsSitemapEntries({ companies: [{ ...northwind, plans: [] }] }, true)).toHaveLength(2);
+    expect(interviewsSitemapEntries({ companies: [{ ...northwind, plans: [] }] }, {}, true)).toHaveLength(2);
   });
 });

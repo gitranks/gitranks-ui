@@ -1,11 +1,14 @@
+import { ABOUT_FACTS, ABOUT_KEPT, ABOUT_LEAD, ABOUT_QUESTIONS, ABOUT_STEPS } from './about';
+import { changedDayOf, type InterviewsChanged } from './changed';
 import {
   companyCountsOf,
   courseLineOf,
   coursesLineOf,
   disagreementsWordsOf,
   factWordsOf,
+  legalNoticeOf,
+  levelsBesideOf,
   notOfficialWordsOf,
-  planLevelNamesOf,
   planSizeOf,
   plansNoteOf,
   valuesLineOf,
@@ -19,11 +22,13 @@ import type {
   InterviewsHomeFieldsFragment,
 } from './graphql/public.generated';
 import { planSizeOf as homePlanSizeOf, planRowNameOf } from './home';
-import { INTERVIEWS_HOME_DESCRIPTION, INTERVIEWS_HOME_TITLE } from './home-seo';
+import { INTERVIEWS_HOME_DESCRIPTION } from './home-seo';
 import {
+  INTERVIEWS_ABOUT_MARKDOWN_PATH,
   INTERVIEWS_ABOUT_PATH,
   INTERVIEWS_HOME_MARKDOWN_PATH,
   INTERVIEWS_HOME_PATH,
+  INTERVIEWS_INDEX_JSON_PATH,
   interviewCompanyMarkdownPath,
   interviewCompanyPath,
   interviewCoursePath,
@@ -33,8 +38,18 @@ import {
   interviewPlanPath,
   interviewProjectPath,
 } from './paths';
-import { aiWordsOf, itemNamesOf, planFactsOf, planNoticeOf, roundSizeWordsOf, thinWordsOf } from './plan';
+import {
+  aiWordsOf,
+  companyOnlyWordsOf,
+  itemNamesOf,
+  oneCandidateWordsOf,
+  planFactsOf,
+  planNoticeOf,
+  roundSizeWordsOf,
+  thinWordsOf,
+} from './plan';
 import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
+import { companyInterviewWordsOf, homeTitleOf, planInterviewWordsOf } from './seo-words';
 import { basisWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceKindWordsOf, sourceTitleOf } from './sources';
 import { absoluteUrl } from '@/lib/seo/site';
 import { lineSentence, oneLineOrEmpty } from '@/lib/text/words';
@@ -94,12 +109,11 @@ function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], compan
 }
 
 /**
- * A plan as a list item: its name linked to its copy, "All levels" for a position's one plan or else the company's
- * names for its levels, and its size.
+ * A plan as a list item: its name linked to its copy, the level that stands beside it ("All levels", the company's
+ * names, or our words where its name says none), and its size.
  */
 function planItemOf(plan: InterviewPlanCardFieldsFragment): string {
-  const levels = plan.slug === plan.position.slug ? 'All levels' : planLevelNamesOf(plan);
-  const size = [levels, ...planSizeOf(plan)].filter(Boolean).join(' · ');
+  const size = [levelsBesideOf(plan), ...planSizeOf(plan)].filter(Boolean).join(' · ');
   const link = linkTo(plan.name, interviewPlanMarkdownPath(plan.company.slug, plan.slug));
   return size ? `- ${link}: ${size}` : `- ${link}`;
 }
@@ -108,17 +122,46 @@ function planItemOf(plan: InterviewPlanCardFieldsFragment): string {
 const joined = (sections: readonly (string | null | undefined)[]) =>
   `${sections.filter((section): section is string => !!section?.trim()).join('\n\n')}\n`;
 
+/** How it works as Markdown: what a plan is, where the facts come from, what is kept of a person, the questions. */
+export function interviewsAboutMarkdownOf(): string {
+  return joined([
+    '# How GitRanks Interviews works',
+    [
+      ABOUT_LEAD,
+      `The page: ${absoluteUrl(INTERVIEWS_ABOUT_PATH)}`,
+      `All companies: ${absoluteUrl(INTERVIEWS_HOME_MARKDOWN_PATH)}`,
+    ].join('\n'),
+    '## Three steps',
+    ABOUT_STEPS.map((step, at) => `${at + 1}. ${step.title}: ${step.text}`).join('\n'),
+    '## Where the facts come from',
+    ABOUT_FACTS.map((fact) => `- ${fact.title}: ${fact.text}`).join('\n'),
+    '## What we keep about you',
+    ABOUT_KEPT,
+    '## Questions',
+    ...ABOUT_QUESTIONS.map((one) => `### ${one.question}\n\n${one.answer}`),
+  ]);
+}
+
 /**
- * Interviews home's copy: what a plan is, where the facts come from, then each company linked to its copy with its
- * plans, in the home's order. With no company read (a failed read), the words alone.
+ * Interviews home's copy, the list of every company and plan: what a plan is, where the facts come from, then each
+ * company linked to its copy with its plans, in the home's order, each with the day its content last changed when that
+ * is known. With no company read (a failed read), the words alone.
  */
-export function interviewsHomeMarkdownOf(home: Pick<InterviewsHomeFieldsFragment, 'companies'>): string {
+export function interviewsHomeMarkdownOf(
+  home: Pick<InterviewsHomeFieldsFragment, 'companies'>,
+  changed: InterviewsChanged = {},
+): string {
+  const day = (path: string) => {
+    const at = changedDayOf(changed, path);
+    return at ? ` · changed ${at}` : '';
+  };
   const sections = [
-    `# ${INTERVIEWS_HOME_TITLE.replace(/ · GitRanks$/, '')}`,
+    `# ${homeTitleOf(home)}`,
     [
       INTERVIEWS_HOME_DESCRIPTION,
       `The page: ${absoluteUrl(INTERVIEWS_HOME_PATH)}`,
-      `How it works: ${absoluteUrl(INTERVIEWS_ABOUT_PATH)}`,
+      `How it works: ${absoluteUrl(INTERVIEWS_ABOUT_MARKDOWN_PATH)}`,
+      `This list as JSON: ${absoluteUrl(INTERVIEWS_INDEX_JSON_PATH)}`,
     ].join('\n'),
     'Each plan is built from public sources: what a company publishes about its interviews, and what candidates report in public. Each fact says who states it. These are not official pages of the companies.',
   ];
@@ -128,14 +171,14 @@ export function interviewsHomeMarkdownOf(home: Pick<InterviewsHomeFieldsFragment
       '## Companies',
       companies
         .map((card) => {
-          const head = `- ${linkTo(card.company.name, interviewCompanyMarkdownPath(card.company.slug))}: ${card.plans.length} ${card.plans.length === 1 ? 'plan' : 'plans'}`;
+          const head = `- ${linkTo(card.company.name, interviewCompanyMarkdownPath(card.company.slug))}: ${card.plans.length} ${card.plans.length === 1 ? 'plan' : 'plans'}${day(interviewCompanyPath(card.company.slug))}`;
           const plans = card.plans.map((plan) => {
             const size = homePlanSizeOf(plan);
             const link = linkTo(
               planRowNameOf(plan, { levelNames: true }),
               interviewPlanMarkdownPath(plan.company.slug, plan.slug),
             );
-            return `  - ${size ? `${link}: ${size}` : link}`;
+            return `  - ${size ? `${link}: ${size}` : link}${day(interviewPlanPath(plan.company.slug, plan.slug))}`;
           });
           return [head, ...plans].join('\n');
         })
@@ -147,7 +190,7 @@ export function interviewsHomeMarkdownOf(home: Pick<InterviewsHomeFieldsFragment
 
 /**
  * A company's copy, in the page's order: what it is with the notice, its plans by position, how it hires, what it
- * looks for (with its own course), its own pages, the company on GitRanks, and the sources.
+ * looks for (with its own course), its own pages, the company on GitRanks, the sources, and its legal notice.
  */
 export function interviewCompanyMarkdownOf(page: InterviewCompanyPageFieldsFragment): string {
   const { company } = page;
@@ -155,7 +198,7 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPageFieldsFragm
   const numbers = numbersOf(page.sources);
   const counts = companyCountsOf(page);
   const sections: (string | null)[] = [
-    `# ${oneLineOrEmpty(name)} interviews`,
+    `# ${oneLineOrEmpty(companyInterviewWordsOf(company))}`,
     [
       lineSentence(page.line),
       counts.length ? lineSentence(counts.join(' · ')) : null,
@@ -224,6 +267,7 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPageFieldsFragm
   if (page.sources.length) {
     sections.push('## Sources', disagreementsWordsOf(page.disagreements), sourcesListOf(page.sources, name));
   }
+  sections.push(legalNoticeOf(page.legalNotice, page.line));
   return joined(sections);
 }
 
@@ -249,6 +293,7 @@ function roundOf(round: InterviewRound, plan: InterviewPlanPage, numbers: Readon
     aiWordsOf(round.ai) ? `AI help: ${aiWordsOf(round.ai)}` : null,
     [`${basisWordsOf(round.basis, company)}.`, sourcesWordsOf(round.sources, numbers)].filter(Boolean).join(' '),
     round.thin ? thinWordsOf(round, plan.sources) : null,
+    companyOnlyWordsOf(round, plan.sources, company),
     round.notes?.trim() ? lineSentence(round.notes) : null,
   ].filter(Boolean);
   const empty = emptyRoundNoteOf(plan.rounds, round);
@@ -260,18 +305,20 @@ function roundOf(round: InterviewRound, plan: InterviewPlanPage, numbers: Readon
 }
 
 /**
- * A plan's copy, in the page's order: what it is with its facts and the notice, each round with what prepares for
- * it, what happens after the interviews, the sources, and the company's other plans.
+ * A plan's copy, in the page's order: what it is with its facts and the notice, the note on the plan and each round
+ * with what prepares for it, what happens after the interviews, the sources, the company's other plans, and the
+ * company's legal notice.
  */
 export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
   const company = plan.company.name;
   const numbers = numbersOf(plan.sources);
   const facts = planFactsOf(plan);
   const sections: (string | null)[] = [
-    `# ${oneLineOrEmpty(company)} · ${oneLineOrEmpty(plan.name)}`,
+    `# ${oneLineOrEmpty(planInterviewWordsOf(plan))}`,
     [
       lineSentence(plan.line),
       facts.length ? lineSentence(facts.join(' · ')) : null,
+      oneCandidateWordsOf(plan),
       planNoticeOf(plan),
       `The page: ${absoluteUrl(interviewPlanPath(plan.company.slug, plan.slug))}`,
       `${oneLineOrEmpty(company)}: ${absoluteUrl(interviewCompanyMarkdownPath(plan.company.slug))}`,
@@ -279,7 +326,10 @@ export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
       .filter(Boolean)
       .join('\n'),
   ];
-  if (plan.rounds.length) sections.push('## The rounds', ...plan.rounds.map((round) => roundOf(round, plan, numbers)));
+  if (plan.rounds.length) {
+    const note = plan.notes?.trim() ? lineSentence(plan.notes) : null;
+    sections.push('## The rounds', note, ...plan.rounds.map((round) => roundOf(round, plan, numbers)));
+  }
   const after = plan.after
     .map((fact) => {
       const line = factLineOf(fact, company, numbers);
@@ -295,5 +345,6 @@ export function interviewPlanMarkdownOf(plan: InterviewPlanPage): string {
   if (others.length) {
     sections.push(`## Other plans at ${oneLineOrEmpty(company)}`, others.map((other) => planItemOf(other)).join('\n'));
   }
+  sections.push(legalNoticeOf(plan.legalNotice, plan.line));
   return joined(sections);
 }

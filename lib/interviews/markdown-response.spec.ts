@@ -45,11 +45,11 @@ describe("Interviews' Markdown copies, as answered", () => {
     const one = await interviewCompanyMarkdownResponse(company({ kind: 'live', page: northwindPage }));
     expect(one.status).toBe(200);
     expect(one.headers.get('link')).toBe('</interviews/northwind>; rel="canonical"');
-    expect(await one.text()).toMatch(/^# Northwind interviews\n/);
+    expect(await one.text()).toMatch(/^# Northwind interview process\n/);
     const two = await interviewPlanMarkdownResponse(plan({ kind: 'live', page: northwindSeniorPlan }));
     expect(two.status).toBe(200);
     expect(two.headers.get('link')).toBe('</interviews/northwind/senior-software-engineer>; rel="canonical"');
-    expect(await two.text()).toMatch(/^# Northwind · Senior software engineer\n/);
+    expect(await two.text()).toMatch(/^# Northwind senior software engineer interview\n/);
   });
 
   it("follows the page's state: moved to its new copy, gone 410, missing 404, a failed read 503", async () => {

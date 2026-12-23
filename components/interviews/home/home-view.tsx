@@ -30,7 +30,7 @@ export function InterviewsHomeView({ home, view, reading = false }: Readonly<Int
     >
       {view.kind === 'landing' ? (
         <>
-          <HomeSearch home={home} place="landing" intro={<HomeIntro />} />
+          <HomeSearch home={home} place="landing" intro={<HomeIntro home={home} />} />
           <HomeSteps />
           <HomeFacts />
           <HomeQuestionsSection />

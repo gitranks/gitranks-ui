@@ -63,7 +63,7 @@ function PlanHead({ plan }: { plan: InterviewPlanPage }) {
   const facts = planFactsOf(plan);
   const oneCandidate = oneCandidateWordsOf(plan);
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 max-sm:gap-1.5">
       <Link
         href={interviewCompanyPath(plan.company.slug)}
         className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:underline"
@@ -71,13 +71,17 @@ function PlanHead({ plan }: { plan: InterviewPlanPage }) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         {companyInterviewWordsOf(plan.company)}
       </Link>
-      <h1 className="m-0 flex items-center gap-3 text-3xl font-bold tracking-tight text-balance">
-        <CompanyLogo company={plan.company} size={40} />
+      <h1 className="m-0 flex items-center gap-3 text-3xl font-bold tracking-tight text-balance max-sm:block max-sm:text-2xl">
+        <CompanyLogo
+          company={plan.company}
+          size={40}
+          className="max-sm:relative max-sm:-top-0.5 max-sm:mr-2 max-sm:size-7! max-sm:rounded-[5px]! max-sm:text-sm!"
+        />
         <span className="min-w-0">{planInterviewWordsOf(plan)}</span>
       </h1>
-      {plan.line.trim() && <p className="m-0 text-base leading-relaxed">{plan.line}</p>}
+      {plan.line.trim() && <p className="m-0 text-base leading-relaxed max-sm:text-sm">{plan.line}</p>}
       {facts.length > 0 && (
-        <p data-plan-facts className="m-0 text-sm text-muted-foreground">
+        <p data-plan-facts className="m-0 text-sm text-muted-foreground max-sm:text-xs">
           {facts.map((fact, index) => (
             <Fragment key={fact}>
               {index > 0 && <span aria-hidden="true"> · </span>}
@@ -102,6 +106,7 @@ function PlanHead({ plan }: { plan: InterviewPlanPage }) {
 function PlanRounds({ plan, mine, unread }: Pick<PlanViewProps, 'plan' | 'mine' | 'unread'>) {
   if (!plan.rounds.length) return null;
   const after = plan.after.filter((fact) => fact.name.trim());
+  const jumped = jumpedAheadOf(mine);
   const marks = roundLineOf(plan.rounds, mine, { after: after.length > 0 });
   const line = after.length
     ? 'One line, from the first call to the offer.'
@@ -112,9 +117,9 @@ function PlanRounds({ plan, mine, unread }: Pick<PlanViewProps, 'plan' | 'mine' 
         <h2 id="rounds-title" className={SECTION_TITLE}>
           The rounds
         </h2>
-        <p className="m-0 text-sm text-muted-foreground">
+        <p className={cn('m-0 text-sm text-muted-foreground', !jumped && 'max-sm:hidden')}>
           {line}
-          {jumpedAheadOf(mine) && ' Open any round and start anything in it.'}
+          {jumped && ' Open any round and start anything in it.'}
         </p>
         <PlanNote notes={plan.notes} />
       </div>
@@ -276,8 +281,11 @@ export function PlanView({
   const held = reading || starting;
   const heldClass = heldClassOf(reading, starting);
   return (
-    <main data-plan-page={`${plan.company.slug}/${plan.slug}`} className={INTERVIEWS_COLUMN}>
-      <div className="flex flex-col gap-5">
+    <main
+      data-plan-page={`${plan.company.slug}/${plan.slug}`}
+      className={cn(INTERVIEWS_COLUMN, 'max-sm:gap-7 max-sm:pt-4')}
+    >
+      <div className="flex flex-col gap-5 max-sm:gap-4">
         <PlanHead plan={plan} />
         <div data-plan-held={held ? '' : undefined} aria-busy={held || undefined} className={heldClass}>
           <PlanBox plan={plan} box={box} marks={boxMarksOf(plan, mine)} {...actions} />

@@ -7,8 +7,12 @@ import type {
   FollowRow,
 } from '@/lib/follow/follow.types';
 import type { FollowOutcomeView } from '@/lib/follow/follow-copy';
+import type { FollowPart } from '@/lib/follow/follow-state';
 
 export type FollowLoaded = { ok: true; data: FollowChannelsView } | { ok: false; failure: FollowFailure } | null;
+
+/** What a channel's row says under its buttons after an Unfollow that did not go through. */
+export type FollowRowProblem = { channel: FollowChannel; text: string };
 
 export type FollowDialogProps = {
   open: boolean;
@@ -34,6 +38,8 @@ export type FollowDialogBodyProps = {
   signedIn: boolean;
   selected: ReadonlySet<FollowChannel>;
   followed: (channel: FollowChannel) => boolean;
+  /** The part of the packages the channel follows; null when it follows none or all of them. */
+  partOf: (channel: FollowChannel) => FollowPart | null;
   /** A visitor pressed Connect on Email: the row is open with why and the sign-in. */
   emailOpen: boolean;
   onEmailOpen: (open: boolean) => void;
@@ -41,7 +47,7 @@ export type FollowDialogBodyProps = {
   canSubmit: boolean;
   /** Nothing new to follow, only the switches of existing follows changed: the button says Save. */
   saveOnly: boolean;
-  rowProblem: string | null;
+  rowProblem: FollowRowProblem | null;
   onToggle: (channel: FollowChannel, on: boolean) => void;
   onUnfollow: (channel: FollowChannel) => void;
   onSubmit: () => void;

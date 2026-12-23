@@ -72,6 +72,8 @@ const FIRSTS: Record<string, ContributeAttemptDetail> = {
   'a proof to check': nextForProof.review,
   "a proof the agent couldn't give": proof,
   'a fix the proof found broken': nextForProof.fixBroken,
+  'a proof the agent holds': nextForProof.working,
+  'a posted proof': nextForProof.posted,
   'a proof that waits for a run': { ...proof, followUps: { ...followUpAttempts.underWay.followUps } as never },
   'a broken fix in a repo that said no': {
     ...nextForProof.fixBroken,
@@ -184,6 +186,40 @@ describe("the pull request's page while a read of its attempt is lost", () => {
     const other = followUp({ followUpOf: { ...followUpOf, attemptId: 'A_OTHER' } });
     await expect(draw(first, page, [], [], other)).rejects.toThrow('NEXT_REDIRECT');
     await expect(draw(first, page, [RUNS], [], { ...other, kind: 'FIRST' })).rejects.toThrow('NEXT_REDIRECT');
+  });
+
+  it('offers "Prove it" only with the card it leads to, whatever was read', async () => {
+    const blocked = prOnlyYouPage('bot_blocked');
+    for (const [name, first] of Object.entries(FIRSTS)) {
+      for (const lost of [[], ...LOST]) {
+        const { text, presses } = await draw(first, blocked, lost);
+        const card = /Proof needed|Check the proof|Posting failed/.test(text);
+        expect(presses.has('BUTTON Prove it'), `${name} without ${lost}`).toBe(card);
+        if (!presses.has('BUTTON Prove it') && !/capturing the proof|is posted|when the run is done/.test(text)) {
+          expect(text).toContain('See it on GitHub');
+        }
+      }
+    }
+  });
+
+  it('says where a proof under way or posted stands, and frees one only while it is read', async () => {
+    const blocked = prOnlyYouPage('bot_blocked');
+    const working = await draw(nextForProof.working, blocked);
+    expect(working.presses).toContain('BUTTON Take it back');
+    expect(working.text).not.toContain('A bot asks for proof');
+    for (const lost of [RUNS, TERMS]) {
+      const cut = await draw(nextForProof.working, blocked, [lost]);
+      expect(cut.presses).not.toContain('BUTTON Take it back');
+      // The ask is read with the terms: without them, only that the bot blocks is known.
+      expect(cut.text).toContain(lost === TERMS ? 'A bot blocks the merge' : 'A bot asks for proof');
+    }
+    const posted = await draw(nextForProof.posted, blocked);
+    expect(posted.text).toContain('The proof is posted');
+    expect(posted.text).not.toContain('A bot asks for proof');
+    // The bot's word is not read: it may have blocked again, so nothing says it has yet to read the proof.
+    const unread = await draw(nextForProof.posted, blocked, [], ['needsYou']);
+    expect(unread.text).toContain('A bot blocks the merge');
+    expect(unread.text).not.toContain('reads it again');
   });
 
   it('takes the presses that need the lost read off the page', async () => {

@@ -345,11 +345,6 @@
       "objectIdOf|attemptIdOf"
     ]
   },
-  "lib/workspace/pull-request/proof.actions.ts": {
-    "exports": [
-      "takeBackContributeProof"
-    ]
-  },
   "lib/workspace/pull-request/pull-request-list.ts": {
     "exports": [
       "LIST_PLACE"

@@ -45,31 +45,43 @@ function Frame({
   kind,
   title,
   aside,
+  compact = false,
   children,
 }: {
   kind: string;
   title: string;
   aside?: string | null;
+  /** On a phone the title and the action share one row, so the rounds start on the first screen. */
+  compact?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
       data-plan-box={kind}
       aria-label="What to do now"
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4.5"
+      className={cn(
+        'flex flex-col gap-3 rounded-xl border bg-card p-4.5',
+        compact && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-y-2 max-sm:p-3',
+      )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="m-0 text-base font-semibold">{title}</h2>
-        {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
+        <h2 className={cn('m-0 text-base font-semibold', compact && 'max-sm:text-sm')}>{title}</h2>
+        {aside && <span className={cn('text-sm text-muted-foreground', compact && 'max-sm:text-xs')}>{aside}</span>}
       </div>
       {children}
     </section>
   );
 }
 
-const Words = ({ children, strong = false }: { children: ReactNode; strong?: boolean }) => (
-  <p className={cn('m-0 max-w-[62ch] text-sm', !strong && 'text-muted-foreground')}>{children}</p>
-);
+const Words = ({
+  children,
+  strong = false,
+  className,
+}: {
+  children: ReactNode;
+  strong?: boolean;
+  className?: string;
+}) => <p className={cn('m-0 max-w-[62ch] text-sm', !strong && 'text-muted-foreground', className)}>{children}</p>;
 
 const Actions = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-center gap-3">{children}</div>
@@ -78,7 +90,7 @@ const Actions = ({ children }: { children: ReactNode }) => (
 /** The quiet last line, with "Stop this plan" after it for a plan in progress. */
 function Quiet({ children, onStop }: { children?: ReactNode; onStop?: () => void }) {
   return (
-    <p data-plan-box-quiet className="m-0 text-xs text-muted-foreground">
+    <p data-plan-box-quiet className="m-0 text-xs text-muted-foreground max-sm:order-2 max-sm:col-span-full">
       {children}
       {onStop && (
         <>
@@ -98,7 +110,7 @@ function Quiet({ children, onStop }: { children?: ReactNode; onStop?: () => void
 
 /** A failed start or stop, under the actions. */
 const Failed = ({ children }: { children: ReactNode }) => (
-  <p role="alert" className="m-0 text-sm text-destructive">
+  <p role="alert" className="m-0 text-sm text-destructive max-sm:col-span-full">
     {children}
   </p>
 );
@@ -225,7 +237,7 @@ function StartAction({
   outline = false,
   onPress,
 }: {
-  label: string;
+  label: ReactNode;
   outline?: boolean;
   onPress: () => Promise<boolean>;
 }) {
@@ -238,7 +250,7 @@ function StartAction({
           type="button"
           size="lg"
           variant={outline ? 'outline' : 'default'}
-          className="font-semibold"
+          className="font-semibold max-sm:min-h-11 max-sm:px-4"
           disabled={sending}
           onClick={async () => {
             setSending(true);
@@ -300,19 +312,28 @@ export function PlanBox({ plan, box, marks, now, zone, onSignIn, onStart, onStop
   switch (box.kind) {
     case 'visitor':
       return (
-        <Frame kind="visitor" title="Prepare for this interview" aside={size}>
-          <Words>
+        <Frame kind="visitor" title="Prepare for this interview" aside={size} compact>
+          <Words className="max-sm:hidden">
             Follow the rounds in order.{plan.lessons > 0 ? ' Lessons you learned before count at once.' : ''}
           </Words>
-          <StartAction label="Sign in with GitHub to start" onPress={onSignIn} />
+          <StartAction
+            label={
+              <span>
+                Sign in <span className="max-sm:hidden">with GitHub </span>to start
+              </span>
+            }
+            onPress={onSignIn}
+          />
           <Quiet>Free. {PRIVATE}</Quiet>
         </Frame>
       );
     case 'start':
       return (
-        <Frame kind="start" title="Prepare for this interview" aside={size}>
-          <Words>
-            Follow the rounds in order.{' '}
+        <Frame kind="start" title="Prepare for this interview" aside={size} compact>
+          <Words
+            className={box.learnedBefore > 0 ? 'max-sm:order-1 max-sm:col-span-full max-sm:text-xs' : 'max-sm:hidden'}
+          >
+            <span className="max-sm:hidden">Follow the rounds in order. </span>
             {box.learnedBefore > 0
               ? `You already learned ${box.learnedBefore} of these lessons.`
               : plan.lessons > 0

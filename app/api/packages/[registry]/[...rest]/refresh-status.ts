@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { refusedStatus } from '@/lib/api/respond';
 import type { PackageRefreshStatus } from '@/lib/packages/package-refresh.types';
 import type { RegistryId } from '@/lib/packages/registries';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -9,12 +10,12 @@ import { signedFetch } from '@/lib/signed-fetch';
 
 export type Upstream<T> = { ok: true; body: T } | { ok: false; status: number };
 
-/** The upstream answer; one that throws or whose body is not a JSON object reads as a 502. */
+/** The upstream answer; a 401, one that throws or whose body is not a JSON object reads as a 502. */
 export async function readUpstream<T>(call: () => Promise<Response>): Promise<Upstream<T>> {
   try {
     const response = await call();
     if (!response.ok) {
-      return { ok: false, status: response.status };
+      return { ok: false, status: refusedStatus(response.status) };
     }
     const body: unknown = await response.json();
     return body && typeof body === 'object' ? { ok: true, body: body as T } : { ok: false, status: 502 };

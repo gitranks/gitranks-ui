@@ -302,6 +302,27 @@ describe('PullButton: one button', () => {
       expect(text()).toBe('Updates daily You added it.');
     });
 
+    it('a pick refused as signed out offers the sign-in the visitor had: the light one, or their token’s', async () => {
+      answer(VIEWER, viewerOf());
+      await mount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialogTitle()).toBe('Hi, I’m Vitalii 👋');
+      expect(toast.error).not.toHaveBeenCalled();
+
+      session.current = { data: { user: { githubLogin: 'Mona-Dev', authMode: 'token' } }, status: 'authenticated' };
+      answer(VIEWER, viewerOf());
+      await remount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialog()).toBeNull();
+      expect(toast.error).toHaveBeenCalledOnce();
+      toast.error.mock.calls[0][1].action.onClick();
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github');
+      // A sign-in here goes on with a refresh, which nobody pressed.
+      expect(sessionStorage.getItem(MARK)).toBeNull();
+    });
+
     it('asks for no refresh when today’s fetch is known to be used', async () => {
       allowance = allowanceOf(false);
       answer(VIEWER, viewerOf());

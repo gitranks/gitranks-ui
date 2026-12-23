@@ -112,8 +112,12 @@ describe('refreshNoteOf', () => {
 });
 
 describe('pullErrorOutcomeOf', () => {
-  it('offers the sign-in on 401', () => {
-    expect(pullErrorOutcomeOf(401)).toEqual({ kind: 'dialog', dialog: 'signIn' });
+  it.each(['daily', 'signed-out'] as const)('offers the light sign-in on 401 (%s)', (mode) => {
+    expect(pullErrorOutcomeOf(401, mode)).toEqual({ kind: 'dialog', dialog: 'signIn' });
+  });
+
+  it('offers the token sign-in on 401 to a visitor signed in with their token', () => {
+    expect(pullErrorOutcomeOf(401, 'token')).toEqual({ kind: 'tokenSignIn' });
   });
 
   it.each([
@@ -122,7 +126,7 @@ describe('pullErrorOutcomeOf', () => {
     [502, PULL_TOASTS.failed],
     [0, PULL_TOASTS.failed],
   ])('shows an error toast on %i', (status, text) => {
-    expect(pullErrorOutcomeOf(status)).toEqual({ kind: 'toast', tone: 'error', text });
+    expect(pullErrorOutcomeOf(status, 'token')).toEqual({ kind: 'toast', tone: 'error', text });
   });
 });
 

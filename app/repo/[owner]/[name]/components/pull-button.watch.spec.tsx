@@ -405,6 +405,23 @@ describe('waiting for a repository’s fetch', () => {
       expect(signIn).toHaveBeenCalledExactlyOnceWith(IDENTITY_PROVIDER);
     });
 
+    it('refused with 401, signed in with their token: the token sign-in, never the light one', async () => {
+      session.current = signedIn('token');
+      pressed = { status: 401 };
+      await mount();
+      await press();
+      expect(dialogTitle()).toBeNull();
+      expect(theButton().disabled).toBe(false);
+      expect(toast.error).toHaveBeenCalledOnce();
+      const [message, options] = toast.error.mock.calls[0];
+      expect(message).toBe('Your GitHub sign-in expired. Sign in again to refresh.');
+      expect(options.action.label).toBe('Sign in');
+      options.action.onClick();
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
+      // The press is kept for the page the sign-in comes back to.
+      expect(JSON.parse(sessionStorage.getItem('daily-updates-deal') ?? '{}').page).toBe('repo:acme/fastqueue');
+    });
+
     it('gives the focus back to the button when a dialog closes', async () => {
       pressed = { body: { status: 'used', nextAt: iso(NOW + HOUR) } };
       await mount();

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { PACKAGE_REFRESH_LABELS, PACKAGE_REFRESH_TOASTS } from '../utils/package-refresh-messages';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
 import { fillTime, REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { packageApiPath } from '@/lib/packages/package-params';
 import type { PackageRefreshResult, PackageRefreshStatus } from '@/lib/packages/package-refresh.types';
 import type { RegistryId } from '@/lib/packages/registries';
@@ -49,6 +50,8 @@ type PackageRefreshOptions = {
   lastUpdatedAt?: string | null;
   /** A refresh was under way when the page was drawn. */
   refreshRunning: boolean;
+  /** The page holds a session signed in with the visitor's own token: once it ends, that sign-in is offered again. */
+  tokenSession: boolean;
   openDialog: (kind: 'deal' | 'starStep' | 'blocked', until?: string) => void;
   /** Closes every dialog: a press starts without one. */
   closeDialogs: () => void;
@@ -64,6 +67,7 @@ export function usePackageRefresh({
   name,
   lastUpdatedAt = null,
   refreshRunning,
+  tokenSession,
   openDialog,
   closeDialogs,
 }: PackageRefreshOptions) {
@@ -165,7 +169,9 @@ export function usePackageRefresh({
     try {
       const res = await fetch(url, { method: 'POST' });
       if (!res.ok) {
-        if (res.status === 401) {
+        if (res.status === 401 && tokenSession) {
+          offerTokenSignIn();
+        } else if (res.status === 401) {
           openDialog('deal');
         } else if (res.status === 410) {
           toast.error(REFRESH_TOASTS.removed);

@@ -2,6 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
+import { refusedStatus } from '@/lib/api/respond';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { ExpiredRefreshStates } from '@/lib/profile/profile-refresh';
 import { getRepoCacheTag, parseRepoParams } from '@/lib/repo/repo-paths';
@@ -24,12 +25,12 @@ const invalidRepo = () => json({ message: 'Invalid repository' }, 400);
 
 type Upstream<T> = { ok: true; body: T } | { ok: false; status: number };
 
-/** The upstream answer; one that throws or whose body is not a JSON object reads as a 502. */
+/** The upstream answer; a 401, one that throws or whose body is not a JSON object reads as a 502. */
 async function readUpstream<T>(call: () => Promise<Response>): Promise<Upstream<T>> {
   try {
     const response = await call();
     if (!response.ok) {
-      return { ok: false, status: response.status };
+      return { ok: false, status: refusedStatus(response.status) };
     }
 
     const body: unknown = await response.json();

@@ -22,6 +22,7 @@
 
 - `noStoreJson(body, status?)`: a JSON answer sent as `private, no-store`: a person's own data, a refusal, a failure.
 - `signedOut()`: 401 `{ message: 'Not authenticated' }`, for a handler that needs a sign-in. One whose page draws a signed-out state answers 200 with it instead.
+- `refusedStatus(status)`: the status to pass on when the API refused the site's own call. Its 401 becomes a 502, so the page can read a 401 as "no one is signed in" and offer the sign-in.
 - `NO_STORE` (headers) and `PRIVATE_NO_STORE` (the value): for an answer that is not JSON, or a file that chooses between two lifetimes.
 
 A few handlers send a plain `no-store` (the repository fetch, the pulse, Skills' public reads): that is their own header, not this one. Build's and Interviews' routes under `/api/me` go through `lib/personal/route.ts`, which is built on both files; the others call them directly.

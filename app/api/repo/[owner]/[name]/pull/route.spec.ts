@@ -174,13 +174,19 @@ describe('repo pull route', () => {
       expect(revalidateTag).toHaveBeenCalledWith('repo:octo-org/hello', { expire: 0 });
     });
 
-    it.each([400, 401, 403, 502])('keeps a %i to a bare message', async (status) => {
+    it.each([
+      [400, 400],
+      // The API refusing the site's own call: a 401 here would say the visitor's sign-in ended.
+      [401, 502],
+      [403, 403],
+      [502, 502],
+    ])('keeps a %i to a bare message, answered %i', async (status, answered) => {
       signIn('token');
       upstream(status, { message: 'detail', stack: 'internal' });
 
       const response = await call(POST, 'octo', 'hello', 'POST');
 
-      expect(response.status).toBe(status);
+      expect(response.status).toBe(answered);
       await expect(response.json()).resolves.toEqual({ message: 'The star history fetch failed' });
     });
   });
@@ -190,6 +196,11 @@ describe('repo pull route', () => {
       pull: null,
       allowance: { daily: { available: true, nextAt: null }, token: { used: 0, limit: 20, nextAt: null } },
     };
+
+    it('answers 502, never 401, when the API refuses the site’s own call', async () => {
+      upstream(401, { message: 'Unauthorized' });
+      expect((await call(GET)).status).toBe(502);
+    });
 
     it('reads the status without a login for a session that carries an error', async () => {
       signIn('token');

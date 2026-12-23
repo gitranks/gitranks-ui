@@ -27,6 +27,8 @@ type UsePicksOptions = Pick<DailyUpdatesViewerState, 'viewer' | 'setViewer' | 'r
   target: PickRef;
   /** Runs once the target is picked, after the press settles; a package's pick says what its refresh did. */
   onPicked: (refresh?: PickRefreshStatus) => unknown;
+  /** The session ended (401), every dialog closed: offers the sign-in this visitor had, `press` the one it stopped. */
+  onSignedOut: (press: 'pick' | 'remove') => void;
   /** The toasts' words, for the page's kind (`pickCopyOf`). */
   toasts: PickCopy['toasts'];
   /** Closes the caller's own dialog: a pick's start, and an answer that daily updates are closed, close every one. */
@@ -85,6 +87,7 @@ export function usePicks({
   reload,
   onPicked,
   onCloseDialog,
+  onSignedOut,
   toasts,
 }: UsePicksOptions): PicksState {
   const [dialog, setDialog] = useState<PickDialog | null>(null);
@@ -120,6 +123,10 @@ export function usePicks({
       const res = await pickRequest('POST', target);
       if (res.status === 403) {
         return close();
+      }
+      if (res.status === 401) {
+        closeAll();
+        return onSignedOut('pick');
       }
       if (!res.ok) {
         toast.error(refusedToast(res.status, toasts.failed, toasts.notHeld));
@@ -189,6 +196,10 @@ export function usePicks({
       const res = await pickRequest('DELETE', held);
       if (res.status === 403) {
         return close();
+      }
+      if (res.status === 401) {
+        closeAll();
+        return onSignedOut('remove');
       }
       if (!res.ok) {
         toast.error(refusedToast(res.status, toasts.removeFailed, toasts.notHeld));

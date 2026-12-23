@@ -23,6 +23,7 @@ import { BusyLabel } from '@/components/shared/refresh/busy-label';
 import { dealPageOf, keepDealSignIn } from '@/components/shared/refresh/deal-sign-in';
 import { RefreshDialog, type RefreshDialogAction } from '@/components/shared/refresh/refresh-dialog';
 import { REFRESH_LABELS, STAR_REPO_URL } from '@/components/shared/refresh/refresh-messages';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { useFocusBack } from '@/components/shared/refresh/use-focus-back';
 import { Button } from '@/components/ui/button';
@@ -80,6 +81,8 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
     reload,
     onPicked: () => refreshAfterPick(),
     onCloseDialog: () => setDialog(null),
+    // No press is kept: the one a sign-in here goes on with is a refresh, and this one was a pick or a removal.
+    onSignedOut: () => (mode === 'token' ? offerTokenSignIn() : openDialog({ kind: 'pull', pull: 'signIn' })),
     toasts: copy.toasts,
   });
   const facts = picks.removedHere ? withoutPickReason(dailyUpdates) : dailyUpdates;

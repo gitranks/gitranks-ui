@@ -68,4 +68,32 @@ describe('robots.txt', () => {
     expect(allowed(rules, '/api/badge/v3/repo/torvalds/linux')).toBe(false);
     expect(allowed(rules, '/badge/builder')).toBe(true);
   });
+
+  // Collecting pages to train AI models is allowed: none of these crawlers is refused, by name or by the `*` group.
+  it.each([
+    'gptbot',
+    'claudebot',
+    'google-extended',
+    'ccbot',
+    'amazonbot',
+    'applebot-extended',
+    'meta-externalagent',
+    'bytespider',
+  ])('lets %s read the pages', (agent) => {
+    const rules = groups.get(agent) ?? groups.get('*') ?? [];
+
+    expect(allowed(rules, '/interviews')).toBe(true);
+    expect(allowed(rules, '/profile/torvalds')).toBe(true);
+  });
+
+  it('says the same of use everywhere, under `*` too, and lists the sitemaps', () => {
+    const text = readFileSync(join(process.cwd(), 'public/robots.txt'), 'utf8');
+
+    expect(text.match(/^Content-Signal: .*$/gm)).toEqual(Array(3).fill('Content-Signal: search=yes,ai-train=yes'));
+    expect(text).toMatch(/^User-agent: \*\nContent-Signal: /m);
+    expect(text.match(/^Sitemap: .*$/gm)).toEqual([
+      'Sitemap: https://gitranks.com/sitemap.xml',
+      'Sitemap: https://gitranks.com/sitemaps/interviews/sitemap.xml',
+    ]);
+  });
 });

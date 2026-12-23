@@ -11,10 +11,11 @@ import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in'
 import { viewerLogin } from '@/lib/auth/viewer';
 import { SITE_URL } from '@/lib/seo/site';
 import type { ContributeAttemptDetail } from '@/lib/workspace/contribute.types';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
 import { pullRequestByAttemptPath, pullRequestPath } from '@/lib/workspace/paths';
 import { loadAttempt, loadPrNotes, loadRepliesWaiting } from '@/lib/workspace/pull-request/attempt.data';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
-import { failedRepliesOf, refusedRepliesLineOf, takenLineOf } from '@/lib/workspace/pull-request/press-warnings';
+import { failedRepliesOf, refusedRepliesWarningOf, takenWarningOf } from '@/lib/workspace/pull-request/press-warnings';
 import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proof-shown';
 import {
   loadBlockedWalkthroughs,
@@ -154,7 +155,7 @@ export async function PullRequestPageScreen({
       walkthroughBlocked={blocked?.get(first.attemptId) ?? null}
       ending={endingOf(first)}
       reason={reviewReasonLineOf(first)}
-      warnings={{ retry: takenLineOf(first), retryReplies: refusedRepliesLineOf(failed, first) }}
+      warnings={{ retry: takenWarningOf(first), retryReplies: refusedRepliesWarningOf(failed, first, orgAccessOf()) }}
       maintainers={prNotes?.notes.length ? <PrNotesPanel notes={prNotes} /> : null}
       takeDown={takeDownPart}
       proof={

@@ -3,7 +3,7 @@
 import { TriangleAlert } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { EnterKey } from '@/components/workspace/masked-issue/facts';
@@ -14,7 +14,7 @@ import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-p
 import { CopyButton } from '@/components/workspace/ui/copy-button';
 import { cn } from '@/lib/utils';
 import type { WalkthroughSendBack } from '@/lib/workspace/pull-request/blocked-walkthrough';
-import type { PressWarnings } from '@/lib/workspace/pull-request/press-warnings';
+import type { PressWarning, PressWarnings } from '@/lib/workspace/pull-request/press-warnings';
 import {
   agentOf,
   type BoxAction,
@@ -111,11 +111,15 @@ function shownOf(
 }
 
 /** The warning about a button the box shows: "Try again" on a stopped fix, or on replies that did not post. */
-function warningOf(shown: Shown[], page: PullRequestPage, warnings: PressWarnings): string | null {
-  const has = (id: BoxActionId) => shown.some(({ action }) => action.id === id);
-  if (has('retry')) return warnings.retry ?? null;
+function warningOf(
+  shown: Shown[],
+  page: PullRequestPage,
+  warnings: PressWarnings,
+): (PressWarning & { about: BoxActionId }) | null {
   const replies = page.box === 'ONLY_YOU' && page.onlyYou[0]?.kind === 'replies_failed';
-  return replies && has('onlyYouAlt') ? (warnings.retryReplies ?? null) : null;
+  const about: BoxActionId = replies ? 'onlyYouAlt' : 'retry';
+  const warning = replies ? warnings.retryReplies : warnings.retry;
+  return warning && shown.some(({ action }) => action.id === about) ? { ...warning, about } : null;
 }
 
 const MAIN = 'h-10 px-6 font-semibold max-sm:min-h-11';
@@ -126,12 +130,15 @@ function ActionButton({
   main,
   pending,
   sendKey,
+  describedBy,
 }: {
   shown: Shown;
   main: boolean;
   pending: boolean;
   /** The main action sends a round: its key is Ctrl + Enter (named so), not Enter. */
   sendKey: string | null;
+  /** The id of the warning about this button. */
+  describedBy?: string;
 }) {
   const variant = main ? 'default' : 'outline';
   const className = main ? MAIN : OTHER;
@@ -163,7 +170,15 @@ function ActionButton({
     );
   }
   return (
-    <Button type="button" variant={variant} className={className} disabled={pending} onClick={shown.onPress} {...data}>
+    <Button
+      type="button"
+      variant={variant}
+      className={className}
+      disabled={pending}
+      onClick={shown.onPress}
+      aria-describedby={describedBy}
+      {...data}
+    >
       {label}
     </Button>
   );
@@ -209,7 +224,8 @@ function PromptToCopy({ prompt }: { prompt: string }) {
  * The box: where the pull request stands and the one thing to do, in every state of the page. Its parts keep their
  * places: the title, one line, then the actions' row (the main action filled, with the Enter key), a quiet note when
  * nothing is needed, the bar while the pull request opens, or the prompt to copy while a round waits; under it, what to
- * know before a press; last, "N more waiting" when other things only the person can do wait too. An end without a merge is drawn grey and dashed.
+ * know before a press; last, "N more waiting" when other things only the person can do wait too. An end without a merge
+ * is drawn grey and dashed.
  */
 export function PullRequestBox({
   page: read,
@@ -239,6 +255,7 @@ export function PullRequestBox({
   useRowFocus(box, rest, pending);
   const keyName = useSendKeyName();
   const warning = warningOf(shown, page, warnings);
+  const warningId = useId();
   // The main action: the first one, never "Don't send it", which only stops what is under way.
   const mainOf = (each: Shown, index: number) => index === 0 && each.action.id !== 'veto';
   // Sending a round goes to GitHub as a whole: Ctrl + Enter, as on Approve; Enter alone does nothing then.
@@ -264,6 +281,7 @@ export function PullRequestBox({
         main={mainOf(each, index)}
         pending={pending}
         sendKey={each === sendRound ? keyName : null}
+        describedBy={each.action.id === warning?.about ? warningId : undefined}
       />
     ));
   } else if (words.note) row = <span className="text-sm text-muted-foreground">{words.note}</span>;
@@ -306,9 +324,25 @@ export function PullRequestBox({
         {row}
       </div>
       {warning ? (
-        <p className="m-0 flex items-start gap-2 text-sm text-foreground" data-press-warning="">
+        <p id={warningId} className="m-0 flex items-start gap-2 text-sm text-foreground" data-press-warning="">
           <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
-          <span className="min-w-0 break-words">{warning}</span>
+          <span className="min-w-0 break-words">
+            {warning.text}
+            {warning.link ? (
+              <>
+                {' '}
+                <a
+                  className="font-semibold text-link hover:underline"
+                  href={warning.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {warning.link.label} <span aria-hidden="true">↗</span>
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </>
+            ) : null}
+          </span>
         </p>
       ) : null}
       {rest.length ? (

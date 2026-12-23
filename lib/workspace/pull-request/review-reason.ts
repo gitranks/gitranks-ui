@@ -10,14 +10,15 @@ const NOT_SENT = 'Autopilot didn’t send this one';
 const REASONS: Record<string, (source: string | null) => string> = {
   no_email: () => `${NOT_SENT}: we have no email address to tell you first.`,
   notice_late: () => `${NOT_SENT}: we could not email you about it in time.`,
-  autopilot_off: () => `${NOT_SENT}: it was turned off or locked before it could.`,
+  autopilot_off: () => `${NOT_SENT}: it was turned off, locked or paused before it could.`,
   vetoed: () => 'You stopped autopilot from sending this one.',
   own_agent: () => `${NOT_SENT}: your own agent made it, and autopilot sends only what the hosted agent makes.`,
-  override: () => 'You chose to work on this issue after the agent said no, so autopilot leaves it to you.',
+  override: () => 'You chose to work on this one, so autopilot leaves it to you.',
   beginner_issue: (source) =>
     `${NOT_SENT}: it leaves beginner issues to you${source ? `, and this one is labelled “${source}”` : ''}.`,
   issue_unread: () => `${NOT_SENT}: we could not read the issue to check its labels.`,
-  repo_manual_only: (source) => `${NOT_SENT}: this project asks for a person’s review${source ? ` (${source})` : ''}.`,
+  repo_manual_only: (source) =>
+    `${NOT_SENT}: this project wants a person to check each pull request or write its description${source ? ` (${source})` : ''}.`,
   flagged_files: (source) => `${NOT_SENT}: it changes files for you to look at first${source ? ` (${source})` : ''}.`,
 };
 

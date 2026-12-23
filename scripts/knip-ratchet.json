@@ -330,8 +330,7 @@
     "exports": [
       "changelogLinesOf",
       "entryLineOf",
-      "fillPlaceholders",
-      "hasDraftMark"
+      "fillPlaceholders"
     ]
   },
   "lib/workspace/pull-request/pr-feedback.ts": {

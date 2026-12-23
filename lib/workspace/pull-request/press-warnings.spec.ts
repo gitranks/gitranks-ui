@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { failedRepliesOf, refusedRepliesLineOf, takenLineOf } from './press-warnings';
+import { failedRepliesOf, refusedRepliesWarningOf, takenWarningOf } from './press-warnings';
 import type { ContributeReplyWaiting } from '@/lib/workspace/contribute.types';
 
 const reply = (draftId: string, patch: Partial<ContributeReplyWaiting> = {}) =>
@@ -18,7 +18,7 @@ const failedFor = (reason: string) => ({ lastError: { reason, note: '', at: '202
 
 describe('"Try again" on an issue somebody else took', () => {
   const taken = (takenBy: string[], kind = 'OVERRIDE', release: string | null = 'taken') =>
-    takenLineOf({ retry: { kind, takenBy }, goNoGo: { release } } as never);
+    takenWarningOf({ retry: { kind, takenBy }, goNoGo: { release } } as never)?.text ?? null;
 
   it('names who may be on it, or says somebody else', () => {
     expect(taken(['ada'])).toBe('@ada may be working on this issue.');
@@ -30,8 +30,8 @@ describe('"Try again" on an issue somebody else took', () => {
     expect(taken([], 'OVERRIDE', 'closed')).toBeNull();
     expect(taken([], 'OVERRIDE', null)).toBeNull();
     expect(taken([], 'BOOST')).toBeNull();
-    expect(takenLineOf({ retry: null, goNoGo: { release: 'taken' } } as never)).toBeNull();
-    expect(takenLineOf({})).toBeNull();
+    expect(takenWarningOf({ retry: null, goNoGo: { release: 'taken' } } as never)).toBeNull();
+    expect(takenWarningOf({})).toBeNull();
   });
 });
 
@@ -49,33 +49,44 @@ describe('the replies that did not post', () => {
   });
 });
 
-describe('"Try again" on replies the organization refuses', () => {
+describe('"Try again" on replies the organization refused', () => {
   const threadRepliesBlocked = { org: 'acme', since: '', lastRefusedAt: '' };
-  const why = 'acme does not let GitRanks reply in review threads.';
+  const access = { url: 'https://github.com/settings/connections/applications/x', app: true };
+  const warningOf = (
+    failed: Parameters<typeof refusedRepliesWarningOf>[0],
+    first: Parameters<typeof refusedRepliesWarningOf>[1],
+  ) => refusedRepliesWarningOf(failed, first, access);
+  const why = 'acme refused GitRanks’ replies in review threads.';
 
-  it('says that trying again will be refused, or for how many of them', () => {
-    expect(refusedRepliesLineOf([reply('D_1'), reply('D_2')], { threadRepliesBlocked })).toBe(
-      `${why} Trying again will be refused for the same reason.`,
+  it('says that they were refused, that trying again works once it is approved, and where to ask', () => {
+    expect(warningOf([reply('D_1'), reply('D_2')], { threadRepliesBlocked })).toEqual({
+      text: `${why} Trying again works only if it has approved GitRanks since.`,
+      link: { label: 'Request access for the organization', url: access.url },
+    });
+  });
+
+  it('says how many of them, when others failed for another reason', () => {
+    const other = reply('D_3', failedFor('no_answer'));
+    expect(warningOf([reply('D_1'), other], { threadRepliesBlocked })?.text).toBe(
+      'acme refused 1 of these 2 replies in their review threads. Trying that one again works only if it has approved GitRanks since.',
     );
-    expect(refusedRepliesLineOf([reply('D_1'), reply('D_2', failedFor('no_answer'))], { threadRepliesBlocked })).toBe(
-      `${why} Trying again will be refused for 1 of these 2 replies.`,
+    expect(warningOf([reply('D_1'), reply('D_2'), other], { threadRepliesBlocked })?.text).toContain(
+      'Trying those again',
     );
   });
 
   it('counts a comment sent in place of its thread only when the organization is why', () => {
     const comment = reply('D_1', { asComment: true });
     const drafts = (commentReason: string | null) => [{ draftId: 'D_1', commentReason }] as never;
-    expect(refusedRepliesLineOf([comment], { threadRepliesBlocked })).toBeNull();
-    expect(refusedRepliesLineOf([comment], { threadRepliesBlocked, replyDrafts: drafts(null) })).toBeNull();
-    expect(refusedRepliesLineOf([comment], { threadRepliesBlocked, replyDrafts: drafts('org_restricted') })).toContain(
-      'refused for the same reason',
-    );
+    expect(warningOf([comment], { threadRepliesBlocked })).toBeNull();
+    expect(warningOf([comment], { threadRepliesBlocked, replyDrafts: drafts(null) })).toBeNull();
+    expect(warningOf([comment], { threadRepliesBlocked, replyDrafts: drafts('org_restricted') })?.text).toContain(why);
   });
 
-  it('says nothing for another failure, once the organization takes them again, or while that is not known', () => {
-    expect(refusedRepliesLineOf([reply('D_1', failedFor('no_answer'))], { threadRepliesBlocked })).toBeNull();
-    expect(refusedRepliesLineOf([reply('D_1')], { threadRepliesBlocked: null })).toBeNull();
-    expect(refusedRepliesLineOf([reply('D_1')], {})).toBeNull();
-    expect(refusedRepliesLineOf([], { threadRepliesBlocked })).toBeNull();
+  it('says nothing for another failure, once a reply went through there, or while that is not known', () => {
+    expect(warningOf([reply('D_1', failedFor('no_answer'))], { threadRepliesBlocked })).toBeNull();
+    expect(warningOf([reply('D_1')], { threadRepliesBlocked: null })).toBeNull();
+    expect(warningOf([reply('D_1')], {})).toBeNull();
+    expect(warningOf([], { threadRepliesBlocked })).toBeNull();
   });
 });

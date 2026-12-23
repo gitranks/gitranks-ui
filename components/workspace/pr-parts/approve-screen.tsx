@@ -328,7 +328,7 @@ export function ApproveScreen({
               Send this pull request to {repo}
             </h2>
             {reason ? (
-              <p className="m-0 text-sm text-muted-foreground" data-review-reason="">
+              <p className="m-0 text-sm break-words text-muted-foreground" data-review-reason="">
                 {reason}
               </p>
             ) : null}

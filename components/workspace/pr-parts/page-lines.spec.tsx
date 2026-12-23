@@ -14,7 +14,20 @@ const box = (page: PullRequestPage, props: Partial<Parameters<typeof PullRequest
   <PullRequestBox page={page} now={PR_NOW} links={prLinks} {...props} />
 );
 const draw = (...args: Parameters<typeof box>) => renderToStaticMarkup(box(...args));
-const warnings = { retry: '@ada may be working on this issue.', retryReplies: 'Trying again will be refused.' };
+const warnings = {
+  retry: { text: '@ada may be working on this issue.' },
+  retryReplies: { text: 'acme refused them.', link: { label: 'Request access', url: 'https://github.com/settings/x' } },
+};
+/** The text of what describes the button of this label. */
+const describing = (html: string, label: string) => {
+  const id = new RegExp(`<button[^>]*aria-describedby="([^"]+)"[^>]*>${label}`).exec(html)?.[1];
+  return id
+    ? html
+        .slice(html.indexOf(`id="${id}"`))
+        .split('</p>')[0]
+        .replace(/<[^>]+>/g, '')
+    : null;
+};
 const noop = () => {};
 
 describe('what to know before a press', () => {
@@ -22,15 +35,18 @@ describe('what to know before a press', () => {
 
   it('warns under "Try again" that somebody else may be on the issue, only while that button is there', () => {
     const html = draw(stopped, { onRetry: noop, warnings });
-    expect(html).toContain(warnings.retry);
-    expect(html.indexOf('Try again')).toBeLessThan(html.indexOf(warnings.retry));
-    expect(html).not.toContain(warnings.retryReplies);
+    expect(describing(html, 'Try again')).toContain(warnings.retry.text);
+    expect(html.indexOf('Try again')).toBeLessThan(html.indexOf(warnings.retry.text));
+    expect(html).not.toContain(warnings.retryReplies.text);
     expect(draw(stopped, { warnings })).not.toContain('data-press-warning');
     expect(draw(stopped, { onRetry: noop })).not.toContain('data-press-warning');
   });
 
   it('warns under the replies that did not post, and under nothing else only the person can do', () => {
-    expect(draw(prOnlyYouPage('replies_failed'), { onOnlyYou: noop, warnings })).toContain(warnings.retryReplies);
+    const html = draw(prOnlyYouPage('replies_failed'), { onOnlyYou: noop, warnings });
+    expect(describing(html, 'Try again')).toContain(warnings.retryReplies.text);
+    expect(describing(html, 'Post them')).toBeNull();
+    expect(html).toContain('href="https://github.com/settings/x"');
     expect(draw(prOnlyYouPage('dco'), { onOnlyYou: noop, warnings })).not.toContain('data-press-warning');
   });
 });

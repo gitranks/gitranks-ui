@@ -56,7 +56,7 @@ type ViewProps = {
     timeline: { nameWithOwner: string; number: number; shown: boolean } | null;
     failedReplies: { runId: string; draftIds: string[] } | null;
   };
-  warnings: { retry: string | null; retryReplies: string | null };
+  warnings: { retryReplies: { text: string; link?: { url: string } } | null };
   maintainers: ReactElement<{ notes: unknown }> | null;
   takeDown: ReactElement | null;
 };
@@ -131,7 +131,7 @@ describe("the pull request's page, by its address", () => {
     );
   });
 
-  it('says that the organization will refuse the replies again, while it is known to', async () => {
+  it('says that the organization refused the replies, while that is known', async () => {
     const failed = { prId: 'PR_1', attemptId: 'R_1', state: 'FAILED', asComment: false };
     data.loadRepliesWaiting.mockResolvedValue([
       { ...failed, draftId: 'D_1', lastError: { reason: 'org_restricted', note: '', at: '' } },
@@ -142,7 +142,8 @@ describe("the pull request's page, by its address", () => {
     data.loadAttempt.mockResolvedValue({ ...FIRST, pullRequest, threadRepliesBlocked: blocked });
     const page = await open();
     expect(page?.props.ops.failedReplies).toEqual({ runId: 'R_1', draftIds: ['D_1'] });
-    expect(page?.props.warnings.retryReplies).toContain('acme does not let GitRanks reply in review threads.');
+    expect(page?.props.warnings.retryReplies?.text).toContain('acme refused GitRanks’ replies in review threads.');
+    expect(page?.props.warnings.retryReplies?.link?.url).toMatch(/^https:\/\/github\.com\/settings\//);
     // The replies' own read was lost: the presses stay, and nothing is said.
     data.loadAttempt.mockResolvedValue({ ...FIRST, pullRequest, threadRepliesBlocked: undefined });
     expect((await open())?.props.warnings.retryReplies).toBeNull();

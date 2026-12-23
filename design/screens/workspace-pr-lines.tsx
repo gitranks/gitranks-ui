@@ -10,13 +10,14 @@ import {
   prPatch,
   prStages,
 } from '@/lib/workspace/__fixtures__/pull-request';
-import { refusedRepliesLineOf, takenLineOf } from '@/lib/workspace/pull-request/press-warnings';
+import { orgAccessOf } from '@/lib/workspace/grant/org-access';
+import { refusedRepliesWarningOf, takenWarningOf } from '@/lib/workspace/pull-request/press-warnings';
 import { coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
 import { reviewReasonLineOf } from '@/lib/workspace/pull-request/review-reason';
 
 /**
  * The lines a pull request's pages add from the attempt's own read: who else may be on the issue, why the change waits
- * for the person, replies the organization refuses, the project's title rule and the co-author line. Held back from the
+ * for the person, replies the organization refused, the project's title rule and the co-author line. Held back from the
  * export (`exported: false`): the export is at its file limit.
  */
 
@@ -41,7 +42,7 @@ const BOXES: [string, Partial<Parameters<typeof PullRequestBox>[0]>][] = [
       page: prPage({ box: 'STOPPED', number: null }),
       ending: { kind: 'no_go', text: 'Two people already said they are working on it' },
       warnings: {
-        retry: takenLineOf({
+        retry: takenWarningOf({
           retry: { kind: 'OVERRIDE', takenBy: ['mira-k', 'jon-s'] },
           goNoGo: { release: 'taken' },
         } as never),
@@ -50,13 +51,15 @@ const BOXES: [string, Partial<Parameters<typeof PullRequestBox>[0]>][] = [
   ],
   ['2 · Autopilot left it to the person', { page: prStages.approve, reason }],
   [
-    '3 · The organization refuses replies in review threads',
+    '3 · The organization refused the replies in review threads',
     {
       page: prOnlyYouPage('replies_failed'),
       warnings: {
-        retryReplies: refusedRepliesLineOf([refused], {
-          threadRepliesBlocked: { org: 'harbor-kit', since: '', lastRefusedAt: '' },
-        }),
+        retryReplies: refusedRepliesWarningOf(
+          [refused],
+          { threadRepliesBlocked: { org: 'harbor-kit', since: '', lastRefusedAt: '' } },
+          orgAccessOf(),
+        ),
       },
     },
   ],

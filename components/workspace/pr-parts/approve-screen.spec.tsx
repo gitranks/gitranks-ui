@@ -165,11 +165,27 @@ describe('what the project and GitRanks add', () => {
     expect(container.querySelector('[data-title-rule]')?.textContent).toBe(
       'This project wants a title like “fix: short summary”.',
     );
-    expect(note()?.textContent).toContain('Needed before sending: a title that follows the project’s rule.');
+    expect(note()?.textContent).toContain('Needed before sending: a title the project accepts.');
     expect(sends()).toBe(false);
     await type(field(), 'fix: cap the retry list');
     expect(container.querySelector('[data-title-rule]')).toBeNull();
     expect(sends()).toBe(true);
+  });
+
+  it('breaks a long path in the reason, so it stays inside the card', async () => {
+    await screen({ reason: `it changes files (${'src/'.repeat(40)}index.ts).` });
+    expect(container.querySelector('[data-review-reason]')?.classList.contains('break-words')).toBe(true);
+  });
+
+  it('sends a title whose draft mark comes off, never a mark alone', async () => {
+    await screen({ titleRule: rule });
+    await type(field(), 'WIP: fix: cap the retry list');
+    expect(sends()).toBe(true);
+    await screen({ titleRule: null });
+    await type(field(), '[WIP]');
+    expect(note()?.textContent).toContain('Needed before sending: a title.');
+    expect(field()?.getAttribute('aria-invalid')).toBe('true');
+    expect(sends()).toBe(false);
   });
 
   it('only says it for a rule that no check enforces, and nothing with no rule read', async () => {

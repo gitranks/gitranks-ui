@@ -31,7 +31,12 @@ export type ContributeConventionsFields = {
 /** `type(scope)!: subject`; the scope may be empty (`docs(): …`). */
 const CONVENTIONAL = /^([A-Za-z][\w-]*)(?:\(([^()\r\n]*)\))?!?: \S.*$/;
 
-const quoted = (items: readonly string[]) => items.map((item) => `“${item}”`).join(', ');
+/** How many of a rule's types or scopes a line names. */
+const NAMED_MAX = 8;
+const quoted = (items: readonly string[]) => {
+  const named = items.slice(0, NAMED_MAX).map((item) => `“${item}”`);
+  return named.join(', ') + (items.length > NAMED_MAX ? ` and ${items.length - NAMED_MAX} more` : '');
+};
 
 function partsProblemOf(type: string, scope: string | undefined, rule: ContributeTitleRule): string | null {
   if (rule.types && !rule.types.includes(type))
@@ -75,6 +80,21 @@ const DRAFT_MARK =
   /^\s*(?:[[(](?:wip|draft|do[\s-]*not[\s-]*merge|dnm)[\])](?:\s*:|\s+[-–](?=\s))?|(?:wip|draft|dnm|do\s+not\s+merge)(?:\s*:|\s+[-–](?=\s)))\s*/i;
 
 export const hasDraftMark = (title: string): boolean => DRAFT_MARK.test(title);
+
+/**
+ * The title without its leading WIP, draft and "do not merge" marks (each, however many, behind a `[tag]` too): what
+ * the API checks and sends.
+ */
+export function withoutDraftMarks(title: string): string {
+  const trimmed = title.trim();
+  const tag = trimmed.match(/^\[[^\]]{1,20}\]\s+/)?.[0];
+  if (tag && !hasDraftMark(tag) && hasDraftMark(trimmed.slice(tag.length))) {
+    return `${tag.trim()} ${withoutDraftMarks(trimmed.slice(tag.length))}`;
+  }
+  let rest = trimmed;
+  for (let match = rest.match(DRAFT_MARK); match; match = rest.match(DRAFT_MARK)) rest = rest.slice(match[0].length);
+  return rest.trim();
+}
 
 /** The added lines of a changelog file in the patch: what the PR adds to the repo's changelog. */
 export function changelogLinesOf(patch: string | null | undefined, path: string | null | undefined): string[] {

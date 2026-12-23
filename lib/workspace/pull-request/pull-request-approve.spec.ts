@@ -18,9 +18,11 @@ const key = (patch: Partial<KeyboardEvent>) =>
   ({ key: 'Enter', ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...patch }) as KeyboardEvent;
 
 describe('the title prefix', () => {
-  it('reads the prefix in any case, after spaces, and passes with none', () => {
+  it('reads the prefix letter for letter, after spaces and draft marks, and passes with none', () => {
     expect(titleHasPrefix('fix: cap the list', 'fix:')).toBe(true);
-    expect(titleHasPrefix('  FIX: cap the list', 'fix:')).toBe(true);
+    expect(titleHasPrefix('  fix: cap the list', 'fix:')).toBe(true);
+    expect(titleHasPrefix('WIP: fix: cap the list', 'fix:')).toBe(true);
+    expect(titleHasPrefix('FIX: cap the list', 'fix:')).toBe(false);
     expect(titleHasPrefix('Cap the list', 'fix:')).toBe(false);
     expect(titleHasPrefix('Cap the list', null)).toBe(true);
   });
@@ -28,6 +30,8 @@ describe('the title prefix', () => {
   it('adds it once, in front', () => {
     expect(withPrefix('Cap the list', 'fix:')).toBe('fix: Cap the list');
     expect(withPrefix('fix: Cap the list', 'fix:')).toBe('fix: Cap the list');
+    expect(withPrefix('FIX: Cap the list', 'fix:')).toBe('fix: Cap the list');
+    expect(withPrefix('WIP: Cap the list', '[AI]')).toBe('[AI] Cap the list');
   });
 });
 
@@ -58,6 +62,20 @@ describe("the project's rule for a title", () => {
     expect(titleRuleBreakOf('[AI] Cap the list', '[AI]', rule)?.blocks).toBe(true);
     expect(titleRuleBreakOf('Cap the list', '[AI]', rule)).toBeNull();
     expect(titleRuleBreakOf('  ', null, rule)).toBeNull();
+  });
+
+  it('reads the title without its draft marks, as the API does', () => {
+    expect(titleRuleBreakOf('WIP: fix: cap', null, rule)).toBeNull();
+    expect(titleRuleBreakOf('[WIP] fix: cap', null, rule)).toBeNull();
+    expect(titleRuleBreakOf('[AI] WIP: fix: cap', '[AI]', rule)).toBeNull();
+    // A listed type that is a draft mark too comes off with the marks.
+    const wip = { ...rule, types: ['wip', 'fix'] };
+    expect(titleRuleBreakOf('wip: cap the list', null, wip)?.blocks).toBe(true);
+    // Behind a prefix that is no tag, the API leaves the mark and refuses the title, with no rule too.
+    expect(titleRuleBreakOf('ai: WIP: cap', 'ai:', null)).toEqual({
+      text: 'Take the WIP or draft mark out of the title.',
+      blocks: true,
+    });
   });
 
   it('says nothing with no rule, a rule that was not read, or a pattern of its own, which is never run', () => {
@@ -94,9 +112,12 @@ describe('what is needed before sending', () => {
     expect(needs).toEqual(['a title that starts with “fix:”', 'the sign-off']);
     expect(neededLineOf(needs)).toBe('a title that starts with “fix:”, and the sign-off.');
     expect(neededOf(prApprovals.needs, { title: 'fix: Cap', signOff: true })).toEqual([]);
-    expect(neededOf(prApprovals.send, { title: '  ', signOff: false })).toEqual(['a title']);
+    // A draft mark alone is no title: the API takes it off.
+    for (const title of ['  ', '[WIP]']) {
+      expect(neededOf(prApprovals.send, { title, signOff: false })).toEqual(['a title']);
+    }
     expect(neededOf(prApprovals.send, { title: 'Cap', signOff: false, titleBlocked: true })).toEqual([
-      'a title that follows the project’s rule',
+      'a title the project accepts',
     ]);
   });
 });

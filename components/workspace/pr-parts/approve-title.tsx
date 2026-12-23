@@ -4,6 +4,7 @@ import { type ReactNode, useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { withoutDraftMarks } from '@/lib/workspace/pull-request/pr-conventions';
 import { titleHasPrefix, withPrefix } from '@/lib/workspace/pull-request/pull-request-approve';
 import { PR_TITLE_MAX } from '@/lib/workspace/session/attempt-format';
 
@@ -54,7 +55,7 @@ export function ApproveTitle({
         value={title}
         maxLength={PR_TITLE_MAX}
         onChange={(event) => onTitle(event.target.value)}
-        aria-invalid={needsPrefix || broken?.blocks || !title.trim() || undefined}
+        aria-invalid={needsPrefix || broken?.blocks || !withoutDraftMarks(title) || undefined}
         aria-describedby={line ? `${id}-line` : undefined}
         className="h-10"
       />

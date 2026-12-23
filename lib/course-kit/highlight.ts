@@ -29,6 +29,8 @@ const LANGUAGES = {
   // The mobile language courses.
   swift: () => import('shiki/langs/swift.mjs'),
   kotlin: () => import('shiki/langs/kotlin.mjs'),
+  // The C++ course.
+  cpp: () => import('shiki/langs/cpp.mjs'),
   // A course about tools shows shell commands; `shell` is one of this grammar's names.
   shell: () => import('shiki/langs/shellscript.mjs'),
 } as const;

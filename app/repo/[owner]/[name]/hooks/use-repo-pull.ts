@@ -16,7 +16,9 @@ import {
   refreshNoteOf,
 } from '../utils/pull-messages';
 import type { PickCopy } from '@/components/daily-updates/pick-messages';
+import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
 import { reloadWithPullNote, showKeptPullNote } from '@/components/shared/refresh/pull-note';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
 import type { RepoPullAllowance, RepoPullResult, RepoPullStatus } from '@/lib/repo/repo-pull.types';
 
@@ -33,7 +35,7 @@ type RepoPullOptions = {
   closeDialogs: () => void;
 };
 
-/** The body of a 401: `signInExpired` when the visitor's own token's sign-in ended. */
+/** The body of a 409: `signInExpired` when the visitor's own token's sign-in ended. */
 type PullRefusal = { signInExpired?: boolean };
 
 const pullUrl = (owner: string, name: string) =>
@@ -139,6 +141,9 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
       case 'dialog':
         openDialog(outcome.dialog, outcome.until);
         break;
+      case 'tokenSignIn':
+        offerTokenSignIn(dealPageOf('repo', `${owner}/${name}`));
+        break;
       case 'toast':
         toast[outcome.tone](outcome.text);
         break;
@@ -175,14 +180,14 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
     try {
       const res = await fetch(url, { method: 'POST' });
 
-      // The route's own refusal, before any fetch: a 401 without it is no ended token sign-in.
-      if (res.status === 401 && ((await res.json().catch(() => null)) as PullRefusal | null)?.signInExpired) {
+      // The visitor is signed in, but their own token's sign-in ended: no fetch started.
+      if (res.status === 409 && ((await res.json().catch(() => null)) as PullRefusal | null)?.signInExpired) {
         settle({ kind: 'dialog', dialog: 'signInAgain' });
         return;
       }
 
       if (!res.ok) {
-        settle(pullErrorOutcomeOf(res.status));
+        settle(pullErrorOutcomeOf(res.status, mode));
         return;
       }
 
@@ -195,7 +200,7 @@ export function useRepoPull({ owner, name, mode, pull, toasts, openDialog, close
         .then((data) => data && setAllowance(data.allowance))
         .catch(() => {});
     } catch {
-      settle(pullErrorOutcomeOf(0));
+      settle(pullErrorOutcomeOf(0, mode));
     } finally {
       setChecking(false);
     }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { noStoreJson, signedOut } from './respond';
+import { noStoreJson, refusedStatus, signedOut } from './respond';
 
 describe('noStoreJson', () => {
   it('answers the body with its status, never kept', async () => {
@@ -9,6 +9,14 @@ describe('noStoreJson', () => {
     expect(response.headers.get('cache-control')).toBe('private, no-store');
     expect(await response.json()).toEqual({ a: 1 });
     expect(noStoreJson(null).status).toBe(200);
+  });
+});
+
+describe('refusedStatus', () => {
+  it('turns a 401 of the API into a 502 and passes any other status on', () => {
+    expect([400, 401, 403, 404, 410, 429, 500, 503].map(refusedStatus)).toEqual([
+      400, 502, 403, 404, 410, 429, 500, 503,
+    ]);
   });
 });
 

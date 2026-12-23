@@ -69,7 +69,7 @@ describe('the profile fetch route', () => {
 
     const res = await post();
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ message: 'Your GitHub sign-in expired', signInExpired: true });
     expect(tokenSignInEnded).toHaveBeenCalledExactlyOnceWith('mona-dev');
     expect(signedFetch).not.toHaveBeenCalled();

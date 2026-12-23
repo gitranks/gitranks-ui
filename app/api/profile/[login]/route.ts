@@ -28,7 +28,7 @@ export const POST = auth(async function POST(req: AuthRequest, { params }) {
 
   // Asked before the fetch, which would fail with no reason the page could show.
   if (user.githubLogin && (await tokenSignInEnded(user.githubLogin))) {
-    return NextResponse.json({ message: 'Your GitHub sign-in expired', signInExpired: true }, { status: 401 });
+    return NextResponse.json({ message: 'Your GitHub sign-in expired', signInExpired: true }, { status: 409 });
   }
 
   const response = await signedFetch(

@@ -162,6 +162,12 @@ describe('package routes', () => {
     expect(revalidateTag).not.toHaveBeenCalled();
   });
 
+  it('answers 502, never 401, when the API refuses the site’s own call', async () => {
+    current.session = { user: { githubLogin: 'octo-dev' }, expires: '2099-01-01T00:00:00.000Z' } as Session;
+    upstream(401, { message: 'Unauthorized' });
+    expect((await call('POST', 'npm/react/refresh')).status).toBe(502);
+  });
+
   it('asks for "Refresh now" signed as the visitor, with their email, and expires the page once one starts', async () => {
     expect((await call('POST', 'npm/react/refresh')).status).toBe(401);
 

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PACKAGE_REFRESH_TOASTS } from '../utils/package-refresh-messages';
 import { PackageUpdatesButton } from './package-updates-button';
 import { REFRESH_TOASTS } from '@/components/shared/refresh/refresh-messages';
+import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { DailyUpdateReason } from '@/types/generated/graphql';
 
@@ -18,13 +19,14 @@ globalThis.ResizeObserver ??= class {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { session, toast, sendGAEvent } = vi.hoisted(() => ({
+const { session, toast, signIn, sendGAEvent } = vi.hoisted(() => ({
+  signIn: vi.fn(),
   sendGAEvent: vi.fn(),
   session: { current: { data: null, status: 'loading' } as { data: unknown; status: string } },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn: vi.fn() }));
+vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
 vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -120,7 +122,7 @@ describe('waiting for a package’s refresh', () => {
     reload.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('location', { ...window.location, reload });
-    for (const fn of [...Object.values(toast), sendGAEvent]) fn.mockReset();
+    for (const fn of [...Object.values(toast), signIn, sendGAEvent]) fn.mockReset();
     sessionStorage.clear();
     session.current = SIGNED_IN;
     container = document.createElement('div');
@@ -251,6 +253,19 @@ describe('waiting for a package’s refresh', () => {
       pressed = answer;
       await refreshNow();
       expect(dialogTitle()).toBe(title);
+    });
+
+    it('401, signed in with their token: the token sign-in, never the deal', async () => {
+      session.current = { data: { user: { githubLogin: 'mona', authMode: 'token' } }, status: 'authenticated' };
+      pressed = { status: 401 };
+      await refreshNow();
+      expect(dialogTitle()).toBeNull();
+      expect(label()).toBe('Updates daily');
+      expect(toast.error).toHaveBeenCalledOnce();
+      const [message, options] = toast.error.mock.calls[0];
+      expect(message).toBe(REFRESH_TOASTS.signInAgain);
+      options.action.onClick();
+      expect(signIn).toHaveBeenCalledExactlyOnceWith(TOKEN_PROVIDER);
     });
 
     it('counts the deal when it opens and when its button is pressed', async () => {

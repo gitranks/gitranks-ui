@@ -140,6 +140,16 @@ describe('data removal route', () => {
     expect(deleteSignInUser).not.toHaveBeenCalled();
   });
 
+  it('answers 502, never 401, to a signed-in user when the API refuses the site’s own call', async () => {
+    signIn('OctoCat');
+    upstream(401, { message: 'Unauthorized' });
+    expect((await GET(new NextRequest('https://gitranks.com/api/me/data-removal'))).status).toBe(502);
+
+    upstream(401, { message: 'Unauthorized' });
+    expect((await post({ confirm: 'OctoCat' })).status).toBe(502);
+    expect(deleteSignInUser).not.toHaveBeenCalled();
+  });
+
   it('asks nothing for a session whose user id the store never made', async () => {
     current.session = { user: { githubLogin: 'OctoCat', id: 'not-an-id' }, expires: '2099-01-01T00:00:00.000Z' };
     upstream(200, { status: 'removed', login: 'OctoCat', profile: false });

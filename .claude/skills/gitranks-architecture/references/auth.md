@@ -13,7 +13,7 @@
 | The browser, before the session is read | `hasSessionHint(document.cookie)`: a hint, never a proof | `lib/auth/session-hint.ts` |
 
 - A session that carries `error` needs a new sign-in: it is signed out for every read and write. `viewerLogin` and `viewerOf` hold that rule, so a handler never reads `req.auth?.user.githubLogin` itself. `req.auth` is read directly only for something `viewerOf` does not give (the email, the user id, how they signed in), after `viewerOf` gave a login. `api/profile/[login]` alone reads the session and its `error` itself, because it answers an expired sign-in in words of its own.
-- A token sign-in that ended does not show in the session. The two handlers that start a fetch on the person's own token (`api/profile/[login]`, `api/repo/[owner]/[name]/pull`) ask the sign-in store first, `tokenSignInEnded` in `lib/auth/http-adapter.ts`: once per press, never on a page view or for a light sign-in. Only its clear yes is answered 401 with `signInExpired`, which opens the "Sign in again" window; a store that fails or is late is not known, and the fetch goes on. The person stays signed in either way.
+- A token sign-in that ended does not show in the session. The two handlers that start a fetch on the person's own token (`api/profile/[login]`, `api/repo/[owner]/[name]/pull`) ask the sign-in store first, `tokenSignInEnded` in `lib/auth/http-adapter.ts`: once per press, never on a page view or for a light sign-in. Only its clear yes is answered 409 with `signInExpired` (not 401: the person is signed in), which opens the "Sign in again" window; a store that fails or is late is not known, and the fetch goes on. The person stays signed in either way.
 - The person is always the session's, never one named in the request. A login in a query never says who is asking: it is the profile on screen, which a handler compares with the session's login before it answers with anything personal, or it keys the browser's copy of an answer (the rank card). Keep that comparison.
 - No type is imported from a route handler's file: a shared one goes to `lib/`.
 
@@ -23,6 +23,7 @@
 
 - `noStoreJson(body, status?)`: a JSON answer sent as `private, no-store`: a person's own data, a refusal, a failure.
 - `signedOut()`: 401 `{ message: 'Not authenticated' }`, for a handler that needs a sign-in. One whose page draws a signed-out state answers 200 with it instead.
+- `refusedStatus(status)`: the status to pass on when the API refused the site's own call. Its 401 becomes a 502, so the page can read a 401 as "no one is signed in" and offer the sign-in.
 - `NO_STORE` (headers) and `PRIVATE_NO_STORE` (the value): for an answer that is not JSON, or a file that chooses between two lifetimes.
 
 A few handlers send a plain `no-store` (the repository fetch, the pulse, Skills' public reads): that is their own header, not this one. Build's and Interviews' routes under `/api/me` go through `lib/personal/route.ts`, which is built on both files; the others call them directly.

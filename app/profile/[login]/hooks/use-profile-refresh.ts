@@ -1,16 +1,16 @@
 'use client';
 
 import { sendGAEvent } from '@next/third-parties/google';
-import { signIn, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useDailyUpdatesViewer } from '@/components/daily-updates/use-daily-updates-viewer';
 import { dealPageOf } from '@/components/shared/refresh/deal-sign-in';
 import { REFRESH_LABELS, REFRESH_TOASTS, type RefreshDialogKind } from '@/components/shared/refresh/refresh-messages';
+import { offerTokenSignIn } from '@/components/shared/refresh/token-sign-in';
 import { useDealFollowUp } from '@/components/shared/refresh/use-deal-follow-up';
 import { type RefreshCheck, useRefreshWatch, WATCH_TIMEOUT } from '@/components/shared/refresh/use-refresh-watch';
-import { TOKEN_PROVIDER } from '@/lib/auth/auth-providers';
 import type { DailyRefreshResult, DailyRefreshStatus } from '@/lib/daily-updates/daily-refresh.types';
 import type { DailyUpdatesStartResult } from '@/lib/daily-updates/daily-updates.types';
 import { refreshModeOf } from '@/lib/daily-updates/refresh-mode';
@@ -133,18 +133,17 @@ export function useProfileRefresh({ login, fetchingStatus, fetchingUpdatedAt, ow
       return;
     }
 
-    // Only the route's own refusal says so: a 401 passed through from upstream is no sign-in of the visitor's.
+    // Only the route's own refusals say so (409: their token's sign-in ended; 401: no session): a 401 passed through
+    // from upstream is no sign-in of the visitor's.
     const refusal =
-      res.status === 401
+      res.status === 401 || res.status === 409
         ? ((await res.json().catch(() => null)) as { signInAgain?: boolean; signInExpired?: boolean } | null)
         : null;
     if (refusal?.signInExpired) {
       openDialog({ kind: 'signInAgain' });
     } else if (refusal?.signInAgain) {
       // The session's GitHub token no longer refreshes, or there is no session: only a new sign-in helps.
-      toast.error(REFRESH_TOASTS.signInAgain, {
-        action: { label: 'Sign in', onClick: () => signIn(TOKEN_PROVIDER) },
-      });
+      offerTokenSignIn();
     } else {
       toast.error(res.status === 410 ? REFRESH_TOASTS.removed : 'Failed to fetch user profile');
     }

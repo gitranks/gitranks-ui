@@ -284,7 +284,7 @@ describe('PullButton: one button', () => {
       ['the fetch is not ready', { body: { status: 'not_ready', until: iso(NOW + 2 * HOUR) } }],
       ['the refresh fails', { body: { message: 'Bad Gateway' }, status: 502 }],
       ['the refresh is refused', { body: { message: 'Forbidden' }, status: 403 }],
-      ['the token sign-in ended', { body: { signInExpired: true }, status: 401 }],
+      ['the token sign-in ended', { body: { signInExpired: true }, status: 409 }],
     ])('keeps the pick when %s, and says its first update comes soon', async (_, refusal) => {
       answer(VIEWER, viewerOf({ state: 'never' }));
       await mount();
@@ -301,6 +301,27 @@ describe('PullButton: one button', () => {
         'This repository is on daily updates. Its first update comes soon.',
       );
       expect(text()).toBe('Updates daily You added it.');
+    });
+
+    it('a pick refused as signed out offers the sign-in the visitor had: the light one, or their token’s', async () => {
+      answer(VIEWER, viewerOf());
+      await mount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialogTitle()).toBe('Hi, I’m Vitalii 👋');
+      expect(toast.error).not.toHaveBeenCalled();
+
+      session.current = { data: { user: { githubLogin: 'Mona-Dev', authMode: 'token' } }, status: 'authenticated' };
+      answer(VIEWER, viewerOf());
+      await remount();
+      answer(PICKS, { message: 'Not authenticated' }, 401);
+      await press('Update daily');
+      expect(dialog()).toBeNull();
+      expect(toast.error).toHaveBeenCalledOnce();
+      toast.error.mock.calls[0][1].action.onClick();
+      expect(signIn).toHaveBeenCalledExactlyOnceWith('github');
+      // A sign-in here goes on with a refresh, which nobody pressed.
+      expect(sessionStorage.getItem(MARK)).toBeNull();
     });
 
     it('asks for no refresh when today’s fetch is known to be used', async () => {

@@ -69,7 +69,7 @@ describe('Refresh on the visitor token', () => {
   });
 
   it('opens the window once the token sign-in ended; “Maybe later” only closes it, and Refresh is there again', async () => {
-    fetchMock.mockImplementation(async () => Response.json({ signInExpired: true }, { status: 401 }));
+    fetchMock.mockImplementation(async () => Response.json({ signInExpired: true }, { status: 409 }));
     const dialog = () => document.querySelector('[role="dialog"]');
     const button = (name: string) =>
       [...(dialog()?.querySelectorAll('button') ?? [])].find((each) => each.textContent === name);

@@ -1,4 +1,4 @@
-import { noStoreJson } from '@/lib/api/respond';
+import { noStoreJson, refusedStatus } from '@/lib/api/respond';
 import { accountEmailOf } from '@/lib/auth/account-email';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -23,7 +23,7 @@ export type ApiAnswer<T> = { ok: true; body: T } | { ok: false; status: number }
 
 /**
  * One call to the API's daily updates, signed for the visitor: their login, and their email beside it when there is
- * one. An answer that is not a JSON object, or a call that throws, reads as a 502.
+ * one. A 401, an answer that is not a JSON object, or a call that throws, reads as a 502.
  */
 export async function callDailyUpdates<T>(
   { githubLogin, accountEmail }: DailyUpdatesCaller,
@@ -41,7 +41,7 @@ export async function callDailyUpdates<T>(
       ? await signedFetch(path, signed, 'client', githubLogin, accountEmail)
       : await signedFetch(path, signed, 'client', githubLogin);
     if (!response.ok) {
-      return { ok: false, status: response.status };
+      return { ok: false, status: refusedStatus(response.status) };
     }
 
     const answer: unknown = await response.json();

@@ -2,7 +2,7 @@ import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
 import { auth } from '@/auth';
-import { signedOut } from '@/lib/api/respond';
+import { refusedStatus, signedOut } from '@/lib/api/respond';
 import { deleteSignInUser } from '@/lib/auth/http-adapter';
 import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import type { DataRemovalResult, DataRemovalStatus } from '@/lib/profile/data-removal.types';
@@ -21,7 +21,10 @@ export const GET = auth(async function GET(req: AuthRequest) {
 
   const response = await signedFetch('/user-removal/status', {}, 'client', githubLogin);
   if (!response.ok) {
-    return NextResponse.json({ message: 'Failed to load the removal status' }, { status: response.status });
+    return NextResponse.json(
+      { message: 'Failed to load the removal status' },
+      { status: refusedStatus(response.status) },
+    );
   }
 
   return NextResponse.json((await response.json()) as DataRemovalStatus);
@@ -60,7 +63,7 @@ export const POST = auth(async function POST(req: AuthRequest) {
     githubLogin,
   );
   if (!response.ok) {
-    return NextResponse.json({ message: 'The removal failed' }, { status: response.status });
+    return NextResponse.json({ message: 'The removal failed' }, { status: refusedStatus(response.status) });
   }
   // The removal went through: what follows only tidies up, so its own failure never reports the removal as failed.
   const result = (await response.json().catch(() => null)) as { profile?: boolean; login?: string } | null;

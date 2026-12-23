@@ -3,12 +3,15 @@ import {
   type FollowChannel,
   type FollowChannelOption,
   type FollowEventName,
+  type FollowEvents,
   type FollowFailure,
+  type FollowPackage,
   type FollowRow,
   type FollowStartAnswer,
   type FollowStartOutcome,
 } from './follow.types';
-import type { FollowPart, FollowPress } from './follow-state';
+import { type FollowPart, type FollowPress, followedPart, sameEvents } from './follow-state';
+import { isRegistryRow, REGISTRIES } from '@/lib/packages/registries';
 
 // The Follow slot's and dialog's words, and what a press's answer says, kept apart from the components so each case
 // can be tested on its own.
@@ -142,30 +145,52 @@ export function failureView(failure: FollowFailure): FollowOutcomeView {
 /** How many packages a message names before it says how many more there are. */
 const NAMES_SHOWN = 3;
 
-/** The packages of some follows, each once: "a, b, c and 2 more". */
-function namesOf(rows: readonly FollowRow[]): string {
-  const names = [...new Set(rows.map((row) => row.package.name))];
+/** The packages of some follows, each once: "a, b, c and 2 more"; "a (npm)" where two registries' share a name. */
+function namesOf(rows: readonly FollowRow[], packages: readonly FollowPackage[]): string {
+  const nameOf = ({ package: { registry, name } }: FollowRow) => {
+    const shared = packages.some((pkg) => pkg.name === name && pkg.registry !== registry);
+    return shared ? `${name} (${isRegistryRow(registry) ? REGISTRIES[registry].label : registry})` : name;
+  };
+  const names = [...new Set(rows.map(nameOf))];
   const more = names.length - NAMES_SHOWN;
   return more > 0 ? `${names.slice(0, NAMES_SHOWN).join(', ')} and ${more} more` : names.join(', ');
 }
 
-/** What a channel's row says after a press of Unfollow that did not remove everything; null when it did. */
-export function unfollowProblem(channel: FollowChannel, press: FollowPress): string | null {
-  const { failed, changed, ended } = press;
+/** What to do about follows a press did not reach: sign in again when the session has ended, or wait. */
+const retryText = ({ failure }: FollowPress) =>
+  failure === 'sign_in' ? failureView('sign_in').notes[0].text : 'Try again in a few minutes.';
+
+/**
+ * What a channel's row says after a press of Unfollow that did not remove everything; null when it did. It names what
+ * is left when that is only a part of the packages, whichever press removed the rest.
+ */
+export function unfollowProblem(
+  channel: FollowChannel,
+  press: FollowPress,
+  packages: readonly FollowPackage[],
+): string | null {
+  const { follows, ended, failed } = press;
   if (failed.length === 0) return null;
   const label = CHANNEL_LABELS[channel];
-  return changed.length + ended.length === 0
-    ? `Not unfollowed on ${label}. Try again in a few minutes.`
-    : `Still following ${namesOf(failed)} on ${label}. Try again in a few minutes.`;
+  const what =
+    ended.length > 0 || followedPart(packages, follows, channel)
+      ? `Still following ${namesOf(failed, packages)} on ${label}.`
+      : `Not unfollowed on ${label}.`;
+  return `${what} ${retryText(press)}`;
 }
 
-/** What a press that saves the switches of the viewer's follows became: "Saved" only when a follow was changed. */
-export function savedView(press: FollowPress, label: string): FollowOutcomeView {
+/**
+ * What a press that saves `events` on the viewer's follows became: "Saved" only when a follow was changed. `label`: what
+ * the dialog follows.
+ */
+export function savedView(press: FollowPress, label: string, events: FollowEvents): FollowOutcomeView {
   const { follows, changed, ended, failed } = press;
   const notes: FollowNote[] = [];
   if (failed.length > 0) {
-    const whose = changed.length > 0 ? 'Some of your follows' : 'Your follows';
-    notes.push({ channel: null, tone: 'problem', text: `${whose} were not updated. Try again in a few minutes.` });
+    // Another follow may have the switches from an earlier press.
+    const some = follows.some((row) => row.status === 'active' && sameEvents(row.events, events));
+    const whose = some ? 'Some of your follows' : 'Your follows';
+    notes.push({ channel: null, tone: 'problem', text: `${whose} were not updated. ${retryText(press)}` });
   } else if (changed.length > 0) {
     notes.push({ channel: null, tone: 'done', text: 'What we send is updated on the channels you follow on.' });
   }

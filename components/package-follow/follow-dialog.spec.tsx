@@ -365,6 +365,19 @@ describe('FollowDialog', () => {
       expect(notes()).toEqual(['Your follows were not updated. Try again in a few minutes.']);
     });
 
+    it('says "some" at a second failure when an earlier press updated the others', async () => {
+      const events = { ...ALL, digest: false };
+      answers['/api/follow/change'] = ({ followId }) =>
+        followId === 'f1' ? { follow: followOf('f1', 'email', events) } : FAILS;
+      await render([followOf('f1', 'email'), followOf('f2', 'telegram')]);
+      await click(switches()[1]);
+      await click(button('Save'));
+      await click(button('Back'));
+      await click(button('Save'));
+      expect(title()).toBe('Not saved');
+      expect(notes()).toEqual(['Some of your follows were not updated. Try again in a few minutes.']);
+    });
+
     it.each([
       ['is gone', null],
       ['was unfollowed elsewhere', { ...followOf('f1', 'email'), status: 'removed' }],
@@ -391,12 +404,48 @@ describe('FollowDialog', () => {
       answers['/api/follow/state'] = () => ({ follows: again });
       await render([followOf('f1', 'email')], TWO);
       await click(boxOf('telegram'));
+      await click(boxOf('email'));
       await click(switches()[1]);
       await click(button('Follow'));
       expect(sent('/api/follow/change')).toHaveLength(1);
       expect(title()).toBe('You follow react-resize-detector');
       expect(notes()).toEqual(['Following on Email. We write to octo@example.com.']);
       expect(slot.follows).toEqual(again);
+    });
+
+    it.each([
+      ['the follow has the switches by now', { ...ALL, digest: false }, true, []],
+      ['the follow still has the old ones', ALL, true, ['Some of your follows were not updated.']],
+      ['the follows cannot be read again', ALL, false, []],
+    ])('after a save that failed and a follow on the same channel: %s', async (_, events, readable, said) => {
+      const chosen = { ...ALL, digest: false };
+      answers['/api/follow/change'] = () => FAILS;
+      answers['/api/follow/start'] = () => ({
+        refusal: null,
+        notHeld: [],
+        results: TWO.map((pkg) => ({ channel: 'email', package: pkg, result: 'active', url: null, limit: null })),
+      });
+      answers['/api/follow/state'] = () =>
+        readable ? { follows: [followOf('f1', 'email', events), followOf('f2', 'email', chosen, TWO[1])] } : FAILS;
+      await render([followOf('f1', 'email')], TWO);
+      await click(boxOf('telegram'));
+      await click(boxOf('email'));
+      await click(switches()[1]);
+      await click(button('Follow'));
+      const problems = notes().filter((note) => note?.includes('not updated'));
+      expect(problems).toHaveLength(said.length);
+      for (const [index, text] of said.entries()) expect(problems[index]).toContain(text);
+    });
+
+    it('says the session has ended when that is why nothing was saved', async () => {
+      answers['/api/follow/change'] = () => Response.json({ error: 'sign_in' }, { status: 401 });
+      await render([followOf('f1', 'email')]);
+      await click(boxOf('telegram'));
+      await click(switches()[1]);
+      await click(button('Save'));
+      expect(notes()).toEqual([
+        'Your follows were not updated. Your session has ended. Sign in again and try once more.',
+      ]);
     });
 
     it('both follows and saves: the new channel first, then what was saved', async () => {
@@ -466,12 +515,70 @@ describe('FollowDialog', () => {
       // The channel is not turned on: a press of Follow would bring back what was just removed.
       expect(isOn(boxOf('email'))).toBe(false);
 
+      // A second failure still names what is left: the other package was removed.
+      await click(button('Unfollow', row('email')));
+      expect(row('email').textContent).toContain('Still following use-debounce on Email. Try again in a few minutes.');
+
       answers['/api/follow/change'] = () => ({ follow: { ...start[1], status: 'removed' } });
       await click(button('Unfollow', row('email')));
-      expect(sent('/api/follow/change').slice(2)).toEqual([{ followId: 'f2', remove: true }]);
+      expect(sent('/api/follow/change').slice(3)).toEqual([{ followId: 'f2', remove: true }]);
       expect(slot.follows.map(({ status }) => status)).toEqual(['removed', 'removed']);
       expect(dialog().textContent).not.toContain('Still following');
       expect(button('Unfollow', row('email'))).toBeUndefined();
+    });
+
+    it('at the next opening leaves the rest off: a change of a switch saves, and follows nothing', async () => {
+      answers['/api/follow/channels'] = () => ({ ...CHANNELS, channels: [option('email', true)] });
+      answers['/api/follow/change'] = ({ followId, remove }) => {
+        if (followId === 'f2' && remove) return FAILS;
+        return {
+          follow: remove ? { ...start[0], status: 'removed' } : { ...start[1], events: { ...ALL, digest: false } },
+        };
+      };
+      await render(start, TWO);
+      await click(button('Unfollow', row('email')));
+      await act(async () => slot.setOpen(false));
+      await act(async () => slot.setOpen(true));
+      expect(isOn(boxOf('email'))).toBe(false);
+      expect(button('Follow')?.disabled).toBe(true);
+      await click(switches()[1]);
+      await click(button('Save'));
+      expect(title()).toBe('Saved');
+      expect(sent('/api/follow/start')).toEqual([]);
+    });
+
+    it('leaves a partly followed channel off when its follows arrive late, before the channels or after', async () => {
+      await render([], TWO);
+      expect(isOn(boxOf('email'))).toBe(true);
+      await act(async () => slot.setFollows([start[1]]));
+      expect(isOn(boxOf('email'))).toBe(false);
+
+      await act(async () => slot.setOpen(false));
+      await act(async () => slot.setFollows([]));
+      let answer: (value: unknown) => void = () => {};
+      answers['/api/follow/channels'] = () => new Promise((resolve) => (answer = resolve));
+      await act(async () => slot.setOpen(true));
+      await act(async () => slot.setFollows([start[1]]));
+      await act(async () => answer(CHANNELS));
+      expect(isOn(boxOf('email'))).toBe(false);
+      expect(isOn(boxOf('telegram'))).toBe(true);
+    });
+
+    it('keeps the part in the Email row of an account with no verified email', async () => {
+      answers['/api/follow/channels'] = () => ({ ...CHANNELS, verifiedEmail: null });
+      await render([start[1]], TWO);
+      expect(row('email').textContent).toContain('Following 1 of 2');
+      expect(button('Unfollow', row('email'))).toBeTruthy();
+      expect(button('Sign in again', row('email'))).toBeTruthy();
+    });
+
+    it('says the session has ended when that is why nothing was removed', async () => {
+      answers['/api/follow/change'] = () => Response.json({ error: 'sign_in' }, { status: 401 });
+      await render([start[0]]);
+      await click(button('Unfollow', row('email')));
+      expect(row('email').textContent).toContain(
+        'Not unfollowed on Email. Your session has ended. Sign in again and try once more.',
+      );
     });
 
     it('is offered at the next opening too for what is still followed', async () => {

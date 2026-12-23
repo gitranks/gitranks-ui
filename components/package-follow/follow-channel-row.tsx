@@ -106,7 +106,7 @@ export function ChannelRow({ option, verifiedEmail, ...props }: ChannelRowProps)
   } else if (channel === 'email' && !verifiedEmail) {
     // Signed in, but the sign-in carried no verified email (none on GitHub, a sign-in from before we read it, or
     // GitHub slow to answer): signing in again reads it again.
-    hint = EMAIL_UNVERIFIED_HINT;
+    if (!part) hint = EMAIL_UNVERIFIED_HINT;
     control = signInButton('Sign in again', 'outline');
     more = (
       <div className="flex flex-col gap-3 border-t pt-3">

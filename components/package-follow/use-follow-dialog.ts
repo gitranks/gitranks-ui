@@ -3,13 +3,15 @@
 import { useEffect, useState } from 'react';
 
 import type { FollowDialogBodyProps, FollowDialogProps, FollowLoaded, FollowRowProblem } from './follow-dialog.types';
-import type { FollowChannel, FollowChannelsView, FollowEvents } from '@/lib/follow/follow.types';
+import type { FollowChannel, FollowChannelsView, FollowEvents, FollowRow } from '@/lib/follow/follow.types';
 import { fetchFollowChannels, fetchFollowState, postFollowChange, postFollowStart } from '@/lib/follow/follow-client';
 import { type FollowOutcomeView, failureView, outcomeView, savedView, unfollowProblem } from '@/lib/follow/follow-copy';
 import {
   activeFollowsOf,
+  type FollowPress,
   followedPart,
   followsAll,
+  pressAsRead,
   pressedFollows,
   sameEvents,
   startingEvents,
@@ -17,12 +19,13 @@ import {
 
 /**
  * The channels a press of Follow starts on by default: email at a signed-in viewer's verified address, and a chat the
- * viewer's account already has.
+ * viewer's account already has. Not a channel that follows any of the packages already: following the rest there takes
+ * a tick, so a press never brings back what the person unfollowed.
  */
-function startingChannels(view: FollowChannelsView, followed: (channel: FollowChannel) => boolean): Set<FollowChannel> {
+function startingChannels(view: FollowChannelsView, existing: readonly FollowRow[]): Set<FollowChannel> {
   return new Set(
     view.channels
-      .filter((option) => option.open && !followed(option.channel))
+      .filter((option) => option.open && !existing.some((row) => row.channel === option.channel))
       .filter((option) => (option.channel === 'email' ? !!view.verifiedEmail : option.linked === true))
       .map((option) => option.channel),
   );
@@ -50,6 +53,7 @@ export function useFollowDialog({
   // The person changed a switch or a channel: follows that arrive late no longer reset the form.
   const [touched, setTouched] = useState(false);
   const one = packages.length === 1 ? packages[0] : null;
+  const existing = login ? activeFollowsOf(packages, follows) : [];
   const followed = (channel: FollowChannel) => !!login && followsAll(packages, follows, channel);
 
   // Each opening starts afresh: the channels asked again, the switches from the viewer's follows.
@@ -64,14 +68,18 @@ export function useFollowDialog({
     setEvents(startingEvents(packages, follows));
     let live = true;
     fetchFollowChannels(one).then((answer) => {
-      if (!live) return;
-      setLoaded(answer);
-      setSelected(answer.ok ? startingChannels(answer.data, followed) : new Set());
+      if (live) setLoaded(answer);
     });
     return () => {
       live = false;
     };
   }, [open]);
+
+  // The channels that start on, once they are read: from the follows as they are then, which may have come meanwhile.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per read; a later change of the follows is below.
+  useEffect(() => {
+    if (loaded) setSelected(loaded.ok ? startingChannels(loaded.data, existing) : new Set());
+  }, [loaded]);
 
   // Follows read after the dialog opened (a press before the slot's read answered): the form starts from them, unless
   // the person already changed it.
@@ -79,12 +87,11 @@ export function useFollowDialog({
   useEffect(() => {
     if (!open || touched) return;
     setEvents(startingEvents(packages, follows));
-    if (loaded?.ok) setSelected(startingChannels(loaded.data, followed));
+    if (loaded?.ok) setSelected(startingChannels(loaded.data, existing));
   }, [follows]);
 
   const options = loaded?.ok ? loaded.data.channels.filter((option) => option.open) : [];
   const verifiedEmail = loaded?.ok ? loaded.data.verifiedEmail : null;
-  const existing = login ? activeFollowsOf(packages, follows) : [];
   // A channel followed already is never started again: its row offers Unfollow.
   const newChannels = options
     .map(({ channel }) => channel)
@@ -105,11 +112,13 @@ export function useFollowDialog({
     });
   };
 
-  /** The viewer's follows again, after a press changed them: the slot then shows "Following". */
+  /** The viewer's follows again, after a press changed them: the slot then shows "Following". Null when not read. */
   const refreshFollows = async () => {
-    if (!login) return;
+    if (!login) return null;
     const answer = await fetchFollowState(packages);
-    if (answer.ok) onFollowsChange(answer.data);
+    if (!answer.ok) return null;
+    onFollowsChange(answer.data);
+    return answer.data;
   };
 
   const unfollow = async (channel: FollowChannel) => {
@@ -119,7 +128,7 @@ export function useFollowDialog({
     const answers = await Promise.all(rows.map((row) => postFollowChange({ followId: row.id, remove: true })));
     const press = pressedFollows(follows, rows, answers);
     onFollowsChange(press.follows);
-    const problem = unfollowProblem(channel, press);
+    const problem = unfollowProblem(channel, press, packages);
     if (problem) setRowProblem({ channel, text: problem });
     // Off also when a part is still followed: a press of Follow would bring back what was just removed.
     toggle(channel, false);
@@ -129,24 +138,30 @@ export function useFollowDialog({
   const submit = async () => {
     setSending(true);
     setRowProblem(null);
-    const views: FollowOutcomeView[] = [];
+    let saved: FollowPress | null = null;
+    let started: FollowOutcomeView | null = null;
 
     if (eventsChanged) {
       const answers = await Promise.all(toSave.map((row) => postFollowChange({ followId: row.id, events })));
-      const press = pressedFollows(follows, toSave, answers);
-      onFollowsChange(press.follows);
-      // A channel this press also follows on says so itself, below.
-      const ended = press.ended.filter((row) => !newChannels.includes(row.channel));
-      views.push(savedView({ ...press, ended }, label));
+      saved = pressedFollows(follows, toSave, answers);
+      onFollowsChange(saved.follows);
     }
 
     if (newChannels.length > 0) {
       const answer = await postFollowStart({ packages, events, channels: newChannels });
-      views.unshift(answer.ok ? outcomeView(answer.data, label, verifiedEmail) : failureView(answer.failure));
-      await refreshFollows();
+      started = answer.ok ? outcomeView(answer.data, label, verifiedEmail) : failureView(answer.failure);
+      const read = await refreshFollows();
+      if (saved && read) {
+        saved = pressAsRead(saved, read, events);
+      } else if (saved && answer.ok) {
+        // Not read again: a channel this press also followed on has said what became of it, and nothing more is known.
+        const other = (row: FollowRow) => !newChannels.includes(row.channel);
+        saved = { ...saved, ended: saved.ended.filter(other), failed: saved.failed.filter(other) };
+      }
     }
 
     // What was followed comes first, and gives the title.
+    const views = [started, saved && savedView(saved, label, events)].filter((view) => view !== null);
     setOutcome({ title: views[0].title, notes: views.flatMap((view) => view.notes) });
     setSending(false);
   };

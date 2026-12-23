@@ -92,27 +92,44 @@ describe('what a press on follows became', () => {
     changed: [],
     ended: [],
     failed: [],
+    failure: null,
     ...over,
   });
 
   it('says what an Unfollow did not remove, by name when it removed a part', () => {
-    expect(unfollowProblem('email', press({ ended: [row('a')] }))).toBeNull();
-    expect(unfollowProblem('email', press({ failed: [row('a')] }))).toBe(
+    expect(unfollowProblem('email', press({ ended: [row('a')] }), [])).toBeNull();
+    expect(unfollowProblem('email', press({ failed: [row('a')] }), [])).toBe(
       'Not unfollowed on Email. Try again in a few minutes.',
     );
     const failed = ['b', 'c', 'c', 'd'].map((name) => row(name));
-    expect(unfollowProblem('email', press({ ended: [row('a')], failed }))).toBe(
+    expect(unfollowProblem('email', press({ ended: [row('a')], failed }), [])).toBe(
       'Still following b, c, d on Email. Try again in a few minutes.',
     );
-    expect(unfollowProblem('email', press({ ended: [row('a')], failed: [...failed, row('e'), row('f')] }))).toBe(
+    expect(unfollowProblem('email', press({ ended: [row('a')], failed: [...failed, row('e'), row('f')] }), [])).toBe(
       'Still following b, c, d and 2 more on Email. Try again in a few minutes.',
+    );
+  });
+
+  it('names the registry of a package whose name another registry has too', () => {
+    const npm = row('a');
+    const other = { ...row('a'), id: 'pypi-a', package: { registry: 'pypi', name: 'a' } };
+    const packages = [
+      { registry: 'npm' as const, name: 'a' },
+      { registry: 'pypi' as const, name: 'a' },
+    ];
+    expect(unfollowProblem('email', press({ follows: [other], ended: [npm], failed: [other] }), packages)).toBe(
+      'Still following a (PyPI) on Email. Try again in a few minutes.',
     );
   });
 
   it('says a follow is there no more beside what was saved, by channel', () => {
     const kept = row('b');
     expect(
-      savedView(press({ follows: [kept], changed: [kept], ended: [row('a'), row('a', 'telegram')] }), 'x packages'),
+      savedView(
+        press({ follows: [kept], changed: [kept], ended: [row('a'), row('a', 'telegram')] }),
+        'x packages',
+        kept.events,
+      ),
     ).toEqual({
       title: 'Saved',
       notes: [

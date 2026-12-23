@@ -37,6 +37,18 @@ describe('the Interviews sitemap', () => {
     expect(urls.some(([url]) => String(url).startsWith('/interviews/mine'))).toBe(false);
   });
 
+  it('lists a plan under the address it has now alone: a plan that moved leaves its old address out', () => {
+    const [northwind] = interviewsHome.companies;
+    const [first, ...others] = northwind.plans;
+    const plansOf = (plans: typeof northwind.plans) =>
+      interviewsSitemapEntries({ companies: [{ ...northwind, plans }] }, true).map((entry) => entry.url);
+    const old = `https://example.test/interviews/northwind/${first.slug}`;
+    expect(plansOf(northwind.plans)).toContain(old);
+    const moved = plansOf([{ ...first, slug: 'entry-mid-software-engineer' }, ...others]);
+    expect(moved).toContain('https://example.test/interviews/northwind/entry-mid-software-engineer');
+    expect(moved).not.toContain(old);
+  });
+
   it('lists the two pages alone when no company could be read, and leaves out a company with no plan', () => {
     expect(interviewsSitemapEntries(null, true)).toHaveLength(2);
     expect(interviewsSitemapEntries({ companies: [] }, true)).toHaveLength(2);

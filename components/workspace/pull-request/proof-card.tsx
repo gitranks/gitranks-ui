@@ -29,16 +29,16 @@ import {
   shortShaOf,
   sizeOf,
 } from '@/lib/workspace/pull-request/proof';
+import { POST_STEPS } from '@/lib/workspace/pull-request/proof-shown';
 import { agentLabelOf, githubUrlOf } from '@/lib/workspace/session/attempt-format';
 import type { UserMove } from '@/lib/workspace/session/next-step';
 import { clipped } from '@/lib/workspace/session/pr-move-words';
-import type { ContributeProofPostStep } from '@/types/generated/graphql';
 
 /**
  * A review bot asks for proof only the user's machine can capture (2026-11-03): their own agent captures it, they
  * check it here, GitRanks posts it. A move card for each stage that waits for the user (connect the agent, run the
  * prompt, check the proof, the agent couldn't capture it or found the fix broken, the proof can't be shown, posting
- * failed), and a status line for those that wait for nobody (the agent at work, posting, posted, the ask gone). Every
+ * failed); `proof-status-card.tsx` draws those that wait for nobody (the agent at work, posting, posted). Every
  * text the bot or the agent wrote is untrusted: plain text, or the sanitized preview.
  */
 
@@ -49,12 +49,6 @@ const CLIENTS = (() => {
   const names = MCP_CLIENTS.map((client) => MCP_CLIENT_NAMES[client]);
   return `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
 })();
-
-const POST_STEPS: Record<ContributeProofPostStep, string> = {
-  FILES: 'pushing the screenshots to your fork',
-  BODY: "adding the section to the pull request's description",
-  COMMENT: 'commenting on the pull request',
-};
 
 function BotAsk({ move, now }: { move: ProofMove; now: Date }) {
   const ask = move.proof.ask;
@@ -87,7 +81,7 @@ const Why = () => (
 );
 
 /** A live status line: what the card waits for, with a pulse while it waits. */
-function Status({ text, sub, pulse = true }: { text: string; sub?: string; pulse?: boolean }) {
+export function Status({ text, sub, pulse = true }: { text: string; sub?: string; pulse?: boolean }) {
   return (
     <div
       role="status"

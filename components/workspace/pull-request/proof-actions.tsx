@@ -2,11 +2,12 @@
 
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import { useSessionActions } from './session-actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { attemptActionErrorMessage, type ContributeActionResult } from '@/lib/workspace/errors';
 import { PROOF_NOTE_MAX, PROOF_REPLY_MAX } from '@/lib/workspace/pull-request/proof';
 import {
@@ -15,7 +16,9 @@ import {
   postContributeProofReply,
   retryContributeProof,
   sendBackContributeProof,
+  takeBackContributeProof,
 } from '@/lib/workspace/pull-request/proof.actions';
+import { PROOF_ANCHOR } from '@/lib/workspace/pull-request/pull-request-page';
 import { startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
 import { offOf } from '@/lib/workspace/session/comment-actions';
 import { pageBaseOf } from '@/lib/workspace/session/sessions';
@@ -362,6 +365,49 @@ export function ProofRetryActions({ id }: { id: string }) {
         </Button>
         <DiscardButton id={id} disabled={busy} />
       </div>
+      <ErrorLine error={error} />
+    </div>
+  );
+}
+
+/** The agent that holds the proof stopped or was closed: take it back, then give an agent the prompt again. */
+export function ProofTakeBack({ id }: { id: string }) {
+  const { act, error, busy, router } = useProofAction();
+  // The press that went through came from this button: once the next card has its place, the focus goes to that title.
+  const focusNext = useRef(false);
+  useEffect(
+    () => () => {
+      const active = document.activeElement;
+      if (!focusNext.current || (active && active !== document.body && active.isConnected)) return;
+      document.querySelector<HTMLElement>(`#${PROOF_ANCHOR} h2`)?.focus();
+    },
+    [],
+  );
+  const takeBack = (button: HTMLElement) => {
+    const focused = document.activeElement === button;
+    act(
+      () => takeBackContributeProof(id),
+      () => {
+        focusNext.current = focused;
+        router.refresh();
+      },
+    );
+  };
+  return (
+    <div className="flex flex-col items-start gap-1.5" data-proof-take-back="">
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        onClick={(event) => takeBack(event.currentTarget)}
+        disabled={busy}
+        className={cn(BIG, 'max-sm:w-full')}
+      >
+        {busy ? 'Taking it back…' : 'Take it back'}
+      </Button>
+      <p className="m-0 text-xs text-muted-foreground">
+        Did your agent stop? Take the proof back, then you can give the prompt to an agent again.
+      </p>
       <ErrorLine error={error} />
     </div>
   );

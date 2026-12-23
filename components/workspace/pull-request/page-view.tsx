@@ -34,6 +34,7 @@ import {
   setReplyAction,
 } from '@/lib/workspace/pull-request/pull-request.actions';
 import type { BoxEnding } from '@/lib/workspace/pull-request/pull-request-ending';
+import type { OnlyYouWords } from '@/lib/workspace/pull-request/pull-request-only-you';
 import { PROOF_ANCHOR, type PullRequestLinks } from '@/lib/workspace/pull-request/pull-request-page';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { approveRepliesAsOneComment, approveReply, startFollowUp } from '@/lib/workspace/pull-request/replies.actions';
@@ -108,6 +109,7 @@ export function PullRequestPageView({
   ops,
   openRound = null,
   proof,
+  proofWords = null,
   maintainers,
   takeDown,
   walkthroughBlocked = null,
@@ -124,6 +126,8 @@ export function PullRequestPageView({
   openRound?: number | null;
   /** Today's proof card, when a bot asks for proof. */
   proof?: ReactNode;
+  /** What the box says of that proof once it is under way or posted; null while the card has the person's next step. */
+  proofWords?: Partial<OnlyYouWords> | null;
   /** The maintainers' "this PR helped" notes, each to hide or show again. */
   maintainers?: ReactNode;
   /** "Take the walkthrough down", for a Learn fix's public walkthrough. */
@@ -275,6 +279,7 @@ export function PullRequestPageView({
         stoppedAtLimit={page.stoppedAtLimit}
         walkthroughBlocked={blocked}
         ending={ending}
+        proofWords={proofWords}
         pending={pending || grant.pending}
         enterKey={!formShown}
         {...presses}

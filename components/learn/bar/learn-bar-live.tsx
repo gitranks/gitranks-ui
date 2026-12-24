@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 import { LearnBar } from './learn-bar';
+import { useHydrated } from '@/components/pulse/use-hydrated';
 import { hasSessionHint } from '@/lib/auth/session-hint';
 import {
   LEARN_SETUP_SETTLED_EVENT,
@@ -33,6 +34,9 @@ export const GUESS_POLLS = 15;
 export function LearnBarLive({ from = null }: { from?: string | null }) {
   const pathname = usePathname();
   const { status } = useSession();
+  // The bar streams in behind the page, so a visitor's session may be known before the bar hydrates: it first draws the
+  // tabs as they were served, then a visitor's alone.
+  const hydrated = useHydrated();
   const [state, setState] = useState<LearnBarState>({ kind: 'visitor' });
   // The bar seen last, for Settings to show again (`settings-bar.ts`): kept for everyone, visitors too.
   useEffect(() => rememberBar('learn'), []);
@@ -80,5 +84,11 @@ export function LearnBarLive({ from = null }: { from?: string | null }) {
       clearTimeout(timer);
     };
   }, [pathname]);
-  return <LearnBar state={state} place={learnBarPlaceOf(pathname, from)} signedOut={status === 'unauthenticated'} />;
+  return (
+    <LearnBar
+      state={state}
+      place={learnBarPlaceOf(pathname, from)}
+      signedOut={hydrated && status === 'unauthenticated'}
+    />
+  );
 }

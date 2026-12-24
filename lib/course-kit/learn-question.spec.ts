@@ -216,4 +216,8 @@ describe('languageNameOf', () => {
   it('names C++', () => {
     expect(languageNamesOf(['cpp'])).toBe('C++');
   });
+
+  it('names C#', () => {
+    expect(languageNamesOf(['csharp'])).toBe('C#');
+  });
 });

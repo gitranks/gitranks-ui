@@ -53,6 +53,14 @@ describe('highlightCodes', () => {
     }
   }, 20_000);
 
+  it('highlights C#: a record, a string with values in it and an await', async () => {
+    const lines = ['record Point(int X, int Y);', 'var text = $"{await Load()} points"; // a comment'];
+    const [code] = await highlightCodes([{ language: 'csharp', code: `${lines.join('\n')}\n` }]);
+    expect(code.language).toBe('csharp');
+    expect(text(code.lines)).toEqual(lines);
+    expect(code.lines[0].length).toBeGreaterThan(1);
+  }, 20_000);
+
   it('highlights C++: templates, a raw string and an attribute', async () => {
     const lines = [
       '#include <vector>',

@@ -62,6 +62,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
   swift: 'Swift',
   kotlin: 'Kotlin',
   cpp: 'C++',
+  csharp: 'C#',
   shell: 'Shell',
 };
 

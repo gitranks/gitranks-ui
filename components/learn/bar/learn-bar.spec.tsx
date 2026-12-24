@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, type ReactNode } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const path = vi.hoisted(() => ({ current: '/learn' }));
@@ -209,6 +210,25 @@ describe("Learn's bar", () => {
     );
     path.current = '/learn/courses';
     await act(async () => root.render(<LearnBarLive />));
+    expect(tabs()).toEqual(['Home', 'Courses', 'Issues']);
+    expect(hintedTabs()).toEqual([]);
+  });
+
+  it('comes alive as it was served when the session is known first, then draws the tabs of a visitor alone', async () => {
+    hint.present = false;
+    path.current = '/learn/courses/python';
+    await act(async () => root.unmount());
+    container.innerHTML = renderToString(<LearnBarLive />);
+    expect(hintedTabs()).toEqual(['Progress', 'Settings']);
+    // The bar streams in behind the page, so the session may be known before the bar comes alive.
+    auth.status = 'unauthenticated';
+    const served = container.querySelector('[data-learn-bar]');
+    const onRecoverableError = vi.fn();
+    await act(async () => {
+      root = hydrateRoot(container, <LearnBarLive />, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-learn-bar]')).toBe(served);
     expect(tabs()).toEqual(['Home', 'Courses', 'Issues']);
     expect(hintedTabs()).toEqual([]);
   });

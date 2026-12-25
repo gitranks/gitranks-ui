@@ -127,6 +127,15 @@ describe('the sources, in place', () => {
     expect(buttonNamed('4 more sources')).toBeNull();
   });
 
+  it('names a source with no address with no link', async () => {
+    const [source] = northwindSources;
+    await render(<SourceList sources={[{ ...source, url: '' }]} company="Northwind" />);
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.querySelector('[data-source="o1"]')?.textContent).toBe(
+      "How we interviewcareers.northwind.example · Northwind's own page · May 2026",
+    );
+  });
+
   it('opens under the facts with the day they were read, and closes again', async () => {
     await render(
       <SourcesInPlace

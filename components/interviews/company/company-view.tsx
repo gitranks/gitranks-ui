@@ -1,4 +1,4 @@
-import { ArrowLeft, Book, BookMarked, ChevronRight, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Book, BookMarked, ChevronRight } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { Fragment, type ReactNode, useId } from 'react';
@@ -6,6 +6,7 @@ import { Fragment, type ReactNode, useId } from 'react';
 import { INTERVIEWS_COLUMN } from '../column';
 import { CompanyLogo } from '../company-logo';
 import { BasisChip } from '../sources/basis-chip';
+import { SourceTitle } from '../sources/source-title';
 import { SourcesInPlace } from '../sources/sources-in-place';
 import { CompanyBox } from './company-box';
 import {
@@ -41,7 +42,7 @@ import {
   interviewPlanPath,
 } from '@/lib/interviews/paths';
 import { companyInterviewWordsOf } from '@/lib/interviews/seo-words';
-import { dayWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceTitleOf } from '@/lib/interviews/sources';
+import { dayWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS } from '@/lib/interviews/sources';
 
 /** Parts of one line, with a dot between them that screen readers skip. */
 function Dotted({ parts }: Readonly<{ parts: readonly ReactNode[] }>) {
@@ -311,15 +312,7 @@ function OfficialSection({
       <ul className="m-0 flex list-none flex-col gap-3 rounded-lg border bg-card p-3">
         {official.map((source) => (
           <li key={source.id} className="flex flex-col gap-0.5" data-source={source.id}>
-            <a
-              href={source.url}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-link hover:underline"
-            >
-              {sourceTitleOf(source)}
-              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
-            </a>
+            <SourceTitle source={source} />
             <span className="text-xs text-muted-foreground">
               <Dotted parts={officialLineOf(source)} />
             </span>

@@ -138,6 +138,19 @@ describe("a company's copy", () => {
     expect(text).toContain(`- [Northwind's open-source projects](${SITE}/org/northwind-example)`);
   });
 
+  it('names a source with no address with no link, in both lists', () => {
+    const noAddress = <T extends { url: string }>(source: T): T => ({ ...source, url: '' });
+    const text = interviewCompanyMarkdownOf({
+      ...northwindPage,
+      official: northwindPage.official.map(noAddress),
+      sources: northwindPage.sources.map(noAddress),
+    });
+    expect(text).toContain('- How we interview (careers.northwind.example · May 2026). What each round checks');
+    expect(text).toContain('1. How we interview · careers.northwind.example');
+    expect(text).not.toContain(']()');
+    expectCopyRules(text);
+  });
+
   it('leaves out every section with nothing in it, heading included', () => {
     const text = interviewCompanyMarkdownOf(tallgrassPage);
     expect(headingsOf(text)).toEqual([

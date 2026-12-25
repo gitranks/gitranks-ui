@@ -1,15 +1,15 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
 import { Fragment, useState } from 'react';
 
+import { SourceTitle } from './source-title';
 import type { InterviewSourceFieldsFragment } from '@/lib/interviews/graphql/public.generated';
-import { sourceLineOf, sourceTitleOf } from '@/lib/interviews/sources';
+import { sourceLineOf } from '@/lib/interviews/sources';
 
 /** How many sources a list shows before "N more sources". */
 export const SOURCES_SHOWN = 4;
 
-/** One source: its title, which opens it in a new tab, and under it its site, what it is and when. */
+/** One source: its title, and under it its site, what it is and when. */
 function SourceRow({
   source,
   company,
@@ -18,15 +18,7 @@ function SourceRow({
   const line = sourceLineOf(source, company);
   return (
     <li className="flex flex-col gap-0.5" data-source={source.id} hidden={hidden}>
-      <a
-        href={source.url}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-link hover:underline"
-      >
-        {sourceTitleOf(source)}
-        <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
-      </a>
+      <SourceTitle source={source} />
       <span className="text-xs text-muted-foreground">
         {line.map((part, index) => (
           <Fragment key={index}>

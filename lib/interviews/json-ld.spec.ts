@@ -50,11 +50,11 @@ describe("Interviews' structured data", () => {
     expect(article).not.toHaveProperty('dateModified');
     expect(article).not.toHaveProperty('datePublished');
     expect(article.citation).toEqual([...new Set(northwindSeniorPlan.sources.map((source) => source.url))]);
-    // A source whose own address is left out (its site's front page stands there) is not cited.
+    // A source whose own address is left out (its site's front page stands there, or nothing) is not cited.
     const [source] = northwindSeniorPlan.sources;
     const left = interviewPlanJsonLd({
       ...northwindSeniorPlan,
-      sources: [source, { ...source, url: 'https://example.com/' }],
+      sources: [source, { ...source, url: 'https://example.com/' }, { ...source, url: '' }],
     });
     expect(byType(left, 'Article').citation).toEqual([source.url]);
     const rounds = byType(payloads, 'ItemList');

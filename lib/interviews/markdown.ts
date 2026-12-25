@@ -92,6 +92,12 @@ function factLineOf(
   return `- ${name}: ${parts.filter(Boolean).join(' ')}`;
 }
 
+/** A source's title, linked to it; the title alone for a source with no address (its site allows no link). */
+const sourceNameOf = (source: InterviewSourceFieldsFragment): string => {
+  const title = linkText(sourceTitleOf(source));
+  return source.url ? `[${title}](${source.url})` : title;
+};
+
 /** The numbered list of sources: each with its site, what it is, when it was published, and how it was read. */
 function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], company: string): string {
   return sources
@@ -103,7 +109,7 @@ function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], compan
         published,
         source.how === 'search_summary' ? SEARCH_SUMMARY_WORDS : null,
       ].filter(Boolean);
-      return `${at + 1}. [${linkText(sourceTitleOf(source))}](${source.url}) · ${line.join(' · ')}`;
+      return `${at + 1}. ${sourceNameOf(source)} · ${line.join(' · ')}`;
     })
     .join('\n');
 }
@@ -249,7 +255,7 @@ export function interviewCompanyMarkdownOf(page: InterviewCompanyPageFieldsFragm
         .map((source) => {
           const line = [oneLineOrEmpty(source.site), publishedWordsOf(source.published) ?? 'no date'].join(' · ');
           const says = source.says?.trim() ? ` ${lineSentence(source.says)}` : '';
-          return `- [${linkText(sourceTitleOf(source))}](${source.url}) (${line}).${says}`;
+          return `- ${sourceNameOf(source)} (${line}).${says}`;
         })
         .join('\n'),
     );

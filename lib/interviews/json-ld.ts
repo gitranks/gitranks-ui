@@ -50,8 +50,8 @@ const listOf = (
 });
 
 /**
- * A source's own page. The research leaves some addresses out and gives the site's front page in their place: that is
- * where the source is, not what is cited.
+ * A source's own page. The research leaves some addresses out and gives the site's front page in their place, which is
+ * where the source is, not what is cited, or nothing when the site allows no link.
  */
 function isPageOfItsOwn(address: string): boolean {
   if (!URL.canParse(address)) return false;

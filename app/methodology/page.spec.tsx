@@ -13,8 +13,8 @@ describe('how rankings work', () => {
     const text = html.replace(/<!-- -->|<[^>]+>/g, '').replace(/\s+/g, ' ');
 
     expect(text).toContain(
-      'A profile whose score changed since the last ranking run may get a provisional worldwide or country rank until ' +
-        'the next run: a place beside the nearest profile with a lower score. A profile whose new score still fits its ' +
+      'A profile that is new, or whose score changed, since the last ranking run may get a provisional worldwide or ' +
+        'country rank until the next run: a place beside the nearest profile with a lower score. A profile whose new score still fits its ' +
         'place keeps that place.',
     );
   });

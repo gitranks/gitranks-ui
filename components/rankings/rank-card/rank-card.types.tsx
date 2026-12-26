@@ -10,7 +10,8 @@ export type RankCardProps = {
   tiers?: Tier[];
   tierData: ProfileTierType;
   rankType: UserRankProp;
-  ranks?: Ranks;
+  /** The profile's ranks in the card's list, null where it has none; required, so a card cannot forget them. */
+  ranks: Ranks;
   score?: number | null;
   /** The stars ranking's total: the stars that don't count, struck through before it. */
   starsNotCounted?: StarsNotCountedTotal | null;

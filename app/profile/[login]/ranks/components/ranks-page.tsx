@@ -38,7 +38,7 @@ export const RanksPage: FC<OverviewPageProps> = ({ user, shareCard, isGlobalCont
 
   const { rankGlobal, rankCountry, tiersGlobal, tiersCountry, login, country } = user;
 
-  const ranks = isGlobalContext ? rankGlobal : rankCountry;
+  const ranks = (isGlobalContext ? rankGlobal : rankCountry) ?? null;
   const tiers = isGlobalContext ? tiersGlobal : tiersCountry;
   const { sTier, cTier, fTier, bestTier } = calculateTiers(ranks, tiers as RankTier);
 

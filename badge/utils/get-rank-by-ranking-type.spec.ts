@@ -24,6 +24,11 @@ describe('getRankByRankingType', () => {
   it.each(RANKINGS)("gives the last run's rank by %s when the provisional one is no place", (type, prop) => {
     const data = { githubId: '1', [prop]: 40, [`${prop}Provisional`]: -1 };
 
-    expect(getRankByRankingType(data, type)).toMatchObject({ rank: 40, delta: 0 });
+    expect(getRankByRankingType(data, type)).toMatchObject({ rank: 40, delta: undefined });
+  });
+
+  it('tells a change of zero from no change to tell', () => {
+    expect(getRankByRankingType({ githubId: '1', s: 40, sM: 40 }, RankingType.Star).delta).toBe(0);
+    expect(getRankByRankingType({ githubId: '1', sM: 40, sProvisional: 35 }, RankingType.Star).delta).toBeUndefined();
   });
 });

@@ -218,7 +218,7 @@ describe('one person, whom the last ranking run gave no place', () => {
     expect(shieldText('climb', 'extra=rank', newcomerFacts)).not.toMatch(/[↑↓]|800,000/);
     expect(getRankByRankingType({ githubId: '1', ...ranks }, RankingType.Star)).toMatchObject({
       rank: 800_000,
-      delta: 0,
+      delta: undefined,
     });
     expect(await landingStars(ranks)).toMatchObject({ position: 800_000, previous: null });
 

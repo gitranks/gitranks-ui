@@ -23,7 +23,7 @@ const getSubtitleByRankingType = (rankingType: RankingType) => {
 export const BadgeMedium: FC<BadgeMediumProps> = ({ theme, rankingType, data }) => {
   const { colors } = figmaVariables[theme];
 
-  const { rank, delta = 0, value, sentiment } = getRankByRankingType(data, rankingType);
+  const { rank, delta, value, sentiment } = getRankByRankingType(data, rankingType);
   const title = getTitleByRankingType(rankingType);
   const subtitle = getSubtitleByRankingType(rankingType);
 
@@ -59,8 +59,8 @@ export const BadgeMedium: FC<BadgeMediumProps> = ({ theme, rankingType, data }) 
         <div style={{ ...metaItemStyles, borderRight: `1px solid ${colors.text.primary}` }}>
           <div style={subtitleStyles}>this month</div>
           <div style={{ ...rankDeltaStyles, color: delta ? colors.text[sentiment] : colors.text.primary }}>
-            {delta > 0 ? '+' : ''}
-            {delta.toLocaleString('en-US')}
+            {delta && delta > 0 ? '+' : ''}
+            {delta?.toLocaleString('en-US') ?? '–'}
           </div>
         </div>
         <div style={metaItemStyles}>

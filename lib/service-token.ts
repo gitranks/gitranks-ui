@@ -93,6 +93,7 @@ export type ServiceClaims = {
   githubLogin?: string;
   accountEmail?: string;
   accountEmailVerified?: true;
+  accountGithubNodeId?: string;
 };
 
 /** An HS256 token with the shared secret, 5 minutes, the claims alone. Neither key nor secret: the call fails. */

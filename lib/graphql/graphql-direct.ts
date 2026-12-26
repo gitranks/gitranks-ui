@@ -9,6 +9,10 @@ type DirectParams = {
   source?: RequestSource;
   githubLogin?: string;
   accountEmail?: string;
+  /** With `accountEmail`: GitHub marked it verified at the sign-in. */
+  accountEmailVerified?: boolean;
+  /** The signed-in account's GitHub node id, from the sign-in. */
+  accountGithubNodeId?: string;
   /** Stops the request at request time (the proxy's gates give up on a slow answer); the build has its own. */
   signal?: AbortSignal;
 };

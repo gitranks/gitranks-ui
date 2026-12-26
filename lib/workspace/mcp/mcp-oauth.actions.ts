@@ -1,6 +1,7 @@
 'use server';
 
 import { isSafeRedirect, requestIdOf } from './oauth-consent';
+import { viewerSignIn } from './viewer-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { run } from '@/lib/workspace/action-run';
@@ -35,14 +36,21 @@ export async function revokeMcpToken(id: string): Promise<ContributeActionResult
 /**
  * Allow, on the consent page of an agent's sign-in: the agent is connected as the session's user, and the answer is
  * where the browser goes back to it. Checked here and again in the browser before it goes: `https:`, `http:` to this
- * computer, or an app's own scheme; never a script or a file.
+ * computer, or an app's own scheme; never a script or a file. It says who the user is as GitHub did at the sign-in, so
+ * an account GitRanks has not read yet can allow at once.
  */
 export async function approveContributeOAuth(
   requestId: string,
 ): Promise<ContributeActionResult<{ redirectTo: string }>> {
   const id = requestIdOf(String(requestId ?? ''));
   if (!id) return { ok: false, error: 'EXPIRED' };
-  const result = await run(ApproveContributeOAuthDocument, { requestId: id }, (data) => data.approveContributeOAuth);
+  const { identity } = await viewerSignIn();
+  const result = await run(
+    ApproveContributeOAuthDocument,
+    { requestId: id },
+    (data) => data.approveContributeOAuth,
+    identity,
+  );
   // Hidden (off the preview) or refused for it: the only refusals Allow has besides EXPIRED.
   if (!result.ok && (result.error === 'NOT_FOUND' || result.error === 'INVALID')) {
     return { ok: false, error: 'NOT_FOUND', message: "Contribute isn't open for your account yet." };

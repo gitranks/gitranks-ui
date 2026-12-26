@@ -38,6 +38,7 @@ import { userProfileCard } from '@/badge/v3/profile-card';
 import { NIGHT_CARD } from '@/badge/v3/schemes';
 import { shieldContent } from '@/badge/v3/shields';
 import { badgeAlt } from '@/badge/v3/tiles';
+import { GLOBAL_USERS, listsOf } from '@/lib/profile-share/__fixtures__/share-card';
 import { RankingType } from '@/lib/rankings/ranking.types';
 
 /** Placed 13th by the last run, 15th at the start of the month, 11th since the score changed. */
@@ -149,6 +150,49 @@ describe('one person, whose score changed since the last ranking run', () => {
     const small = { ...user.tiersGlobal!, sUsers: 40, sTiers: [] };
 
     expect(ranksText({ ...user, tiersGlobal: small })).toContain('Position: #11 / 40');
+  });
+});
+
+describe('one person with a stored provisional place of zero or below', () => {
+  const lists = listsOf(GLOBAL_USERS);
+  const tierLists = {
+    sUsers: GLOBAL_USERS.s,
+    cUsers: GLOBAL_USERS.c,
+    fUsers: GLOBAL_USERS.f,
+    sTiers: [...lists.tiers.s],
+    cTiers: [...lists.tiers.c],
+    fTiers: [...lists.tiers.f],
+  };
+  const withRanks = (ranks: NonNullable<ProfileUser['rankGlobal']>) => ({
+    ...strongProfile,
+    rankGlobal: ranks,
+    tiersGlobal: tierLists,
+  });
+  const factsOf = (ranks: NonNullable<ProfileUser['rankGlobal']>): UserFacts => ({
+    ...userBig,
+    rankGlobal: toRanks(ranks),
+    tiersGlobal: lists,
+  });
+
+  it.each([0, -1])("has the last run's tier and share with it, for %i", (sProvisional) => {
+    const ranks = { s: 400_000, sProvisional };
+    const settled = { s: 400_000 };
+
+    expect(overviewText(withRanks(ranks))).toBe(overviewText(withRanks(settled)));
+    expect(overviewText(withRanks(ranks))).toContain('Top 33.3% of ranked profiles');
+    expect(ranksText(withRanks(ranks))).toBe(ranksText(withRanks(settled)));
+    expect(ranksText(withRanks(ranks))).toContain('Position: #400,000 / 1.2M');
+    expect(ranksText(withRanks(ranks))).not.toMatch(/Legend 5|provisional/);
+    expect(shieldText('tier', 'extra=level', factsOf(ranks))).toBe(shieldText('tier', 'extra=level', factsOf(settled)));
+    expect(shieldText('tier', '', factsOf(ranks))).not.toContain('Legend');
+  });
+
+  it.each([0, -1])('has no place and no tier with %i alone', (sProvisional) => {
+    expect(overviewText(withRanks({ sProvisional }))).toContain('Stars Rank worldwide: N/A');
+    expect(overviewText(withRanks({ sProvisional }))).toContain('No rank yet!');
+    expect(overviewText(withRanks({ sProvisional }))).not.toMatch(/(Top|Bottom) [\d.]+% of ranked profiles/);
+    expect(ranksText(withRanks({ sProvisional }))).not.toMatch(/Position:|Legend 5/);
+    expect(shieldText('tier', '', factsOf({ sProvisional }))).toBe('null');
   });
 });
 

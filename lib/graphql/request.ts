@@ -56,6 +56,10 @@ type RequestOptions = {
   githubLogin?: string;
   /** The same session's email, sent with `githubLogin` alone. */
   accountEmail?: string;
+  /** Whether GitHub marked that email verified at the sign-in. */
+  accountEmailVerified?: boolean;
+  /** The same session's GitHub node id, sent with `githubLogin` alone. */
+  accountGithubNodeId?: string;
   /** Stops the request at request time, for a caller that gives up on a slow answer. */
   signal?: AbortSignal;
 };
@@ -104,6 +108,8 @@ export async function requestPartial(
       options?.source,
       options?.githubLogin,
       options?.accountEmail,
+      options?.accountEmailVerified,
+      options?.accountGithubNodeId,
     );
   const response = isBuildPhase() ? await withBuildRetries(send) : await send(options?.signal);
 

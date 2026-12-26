@@ -82,6 +82,6 @@ describe('graphqlDirectPartial', () => {
     expect(partial[1]).toMatchObject({ next: { revalidate: 60 } });
     expect(partial[1].signal).toBe(signal);
     expect(JSON.parse(partial[1].body)).toMatchObject({ variables: { id: '1' } });
-    expect(partial.slice(2)).toEqual(['ssr', 'octocat', undefined]);
+    expect(partial.slice(2)).toEqual(['ssr', 'octocat', undefined, undefined, undefined]);
   });
 });

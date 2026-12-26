@@ -81,6 +81,19 @@ describe('the Auth.js callbacks', () => {
     expect(lightSignInSession).toHaveBeenCalledOnce();
   });
 
+  it("keep GitHub's own node id of the account at both sign-ins, in the token alone", async () => {
+    for (const provider of ['github-basic', 'github']) {
+      const signIn = signInWith(provider);
+      const token = await callbacks.jwt({ ...signIn, profile: { login: 'octocat', node_id: 'MDQ6VXNlcjU4MzIzMQ==' } });
+      expect(token.githubNodeId, provider).toBe('MDQ6VXNlcjU4MzIzMQ==');
+      const session = await callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token });
+      expect(JSON.stringify(session)).not.toContain('MDQ6VXNlcjU4MzIzMQ==');
+      // A sign-in whose answer has none keeps none, never the one from before.
+      const without = await callbacks.jwt({ ...signIn, token: { ...fresh(), githubNodeId: 'U_old' } });
+      expect(without.githubNodeId, provider).toBeUndefined();
+    }
+  });
+
   it('never ask the maintainers page about the token sign-in or the pull request grant', async () => {
     expect(await callbacks.jwt(signInWith('github'))).toMatchObject({ githubLogin: 'octocat', authMode: 'token' });
 

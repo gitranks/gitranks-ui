@@ -16,6 +16,10 @@ const withoutGithubTokens = (token: JWT): JWT => ({
   refresh_token: undefined,
 });
 
+/** The account's node id in GitHub's answer at a sign-in, exactly as GitHub wrote it. */
+const nodeIdOf = (profile: Record<string, unknown>): string | undefined =>
+  typeof profile.node_id === 'string' && profile.node_id ? profile.node_id : undefined;
+
 /**
  * Auth.js's callbacks for `auth.ts`: who may sign in, what the session token keeps, and what the browser is given.
  * Kept here, apart from the adapter and its store, so they can be tested on their own.
@@ -44,12 +48,14 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
       // At every sign-in, whether GitHub marks the session's email verified now (the scope both sign-ins ask for). Kept
       // as that address, so a session whose email changes later never counts as verified; unset when it is not.
       const verifiedEmail = await verifiedEmailOf(token.email, account.access_token);
+      const githubNodeId = nodeIdOf(profile);
 
       if (account.provider === IDENTITY_PROVIDER) {
         // Who the user is, nothing to refresh: refreshes run on our token, once a day
         const identity: JWT = {
           ...token,
           verifiedEmail,
+          githubNodeId,
           access_token: undefined,
           expires_at: undefined,
           refresh_token: undefined,
@@ -57,9 +63,10 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
           authMode: 'identity',
         };
         // Started on the maintainers page, it keeps its GitHub token for that page alone, never in `session` below.
-        // That sign-in may keep the session the person already had: this sign-in's read of the email replaces its own.
+        // That sign-in may keep the session the person already had: this sign-in's read of the email and the node id
+        // replaces its own.
         const signedIn = await lightSignInSession(identity, account);
-        return { ...signedIn, verifiedEmail };
+        return { ...signedIn, verifiedEmail, githubNodeId };
       }
 
       // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
@@ -68,6 +75,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
       return withoutGithubTokens({
         ...token,
         verifiedEmail,
+        githubNodeId,
         githubLogin: profile.login as string,
         authMode: 'token',
       });

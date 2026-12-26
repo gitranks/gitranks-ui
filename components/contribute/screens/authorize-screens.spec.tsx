@@ -7,7 +7,9 @@ vi.mock('@/lib/workspace/mcp/mcp-oauth.actions', () => ({ approveContributeOAuth
 vi.mock('@/lib/contribute/review-sign-in.actions', () => ({ approveContributeOAuthAsReviewer: vi.fn() }));
 vi.mock('@/lib/workspace/setup/setup.actions', () => ({ retryContributeSetup: vi.fn() }));
 
-const { AuthorizeScreen, authorizeStateFor, authorizeWithSetup } = await import('./authorize-view');
+const { AuthorizeScreen, authorizeSignInAgainOf, authorizeStateFor, authorizeWithSetup } = await import(
+  './authorize-view'
+);
 const { AuthorizeNextStep } = await import('./authorize-next-step');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
@@ -73,7 +75,7 @@ describe('the consent page of an agent sign-in', () => {
     });
     expect(plain).toContain('goes back to agent.example');
     expect(plain).toContain('Only continue if you started this from agent.example.');
-    expect(plain).toContain('Connecting this disconnects Cursor.');
+    expect(plain).toContain('This replaces your connection Cursor.');
     expect(html).not.toContain('data-authorize="waiting"');
   });
 
@@ -213,24 +215,31 @@ describe('the consent page of an agent sign-in', () => {
 });
 
 describe("the consent page's state, from the API's one read", () => {
-  const read = (
-    request: ContributeOAuthRequestFieldsFragment | null,
-    contributeSetup = false,
-    contributeOpen = true,
-  ) => ({
+  const read = (request: ContributeOAuthRequestFieldsFragment | null, contributeOpen = true) => ({
     contributeOAuthRequest: request,
-    contributeSetup,
     contributeOpen,
   });
 
-  it('says setting up while a new account is read, before anything else', () => {
-    expect(authorizeStateFor(read(null, true), ID, 'newbie')).toEqual({ kind: 'setting-up', requestId: ID });
-    expect(authorizeStateFor(read(null, true, false), ID, 'newbie')).toEqual({ kind: 'setting-up', requestId: ID });
+  it('sends a hidden account whose session does not name its GitHub account through the sign-in once', () => {
+    const session = { login: 'octocat', hasNodeId: false, authMode: 'identity', again: false } as const;
+    const again = { kind: 'sign-in-again', requestId: ID, login: 'octocat', authMode: 'identity' };
+    expect(authorizeSignInAgainOf(read(null), ID, session)).toEqual(again);
+    expect(authorizeSignInAgainOf(read(null, false), ID, session)).toEqual(again);
+    expect(authorizeSignInAgainOf(read(null), ID, { ...session, authMode: 'token' })).toEqual({
+      ...again,
+      authMode: 'token',
+    });
+    // Never a second time, with the id there, for a company-managed account, or where the request was read.
+    expect(authorizeSignInAgainOf(read(null), ID, { ...session, again: true })).toBeNull();
+    expect(authorizeSignInAgainOf(read(null), ID, { ...session, hasNodeId: true })).toBeNull();
+    expect(authorizeSignInAgainOf(read(null), ID, { ...session, login: 'octo_acme' })).toBeNull();
+    expect(authorizeSignInAgainOf(read(REQUEST), ID, session)).toBeNull();
+    expect(authorizeSignInAgainOf(read({ ...REQUEST, previewAllowed: false }), ID, session)).toBeNull();
   });
 
   it('says no profile once launched, and names the preview only before the launch', () => {
     expect(authorizeStateFor(read(null), ID, 'newbie')).toEqual({ kind: 'no-profile', requestId: ID });
-    expect(authorizeStateFor(read(null, false, false), ID, 'newbie')).toEqual({ kind: 'not-open', requestId: ID });
+    expect(authorizeStateFor(read(null, false), ID, 'newbie')).toEqual({ kind: 'not-open', requestId: ID });
   });
 
   it('reads a no-profile account by its setup: setting up (or ready since), failed, or not read', () => {
@@ -240,6 +249,9 @@ describe("the consent page's state, from the API's one read", () => {
     expect(authorizeWithSetup(noProfile, 'failed')).toEqual({ ...noProfile, failed: true });
     expect(authorizeWithSetup(noProfile, 'removed')).toEqual(noProfile);
     expect(authorizeWithSetup(noProfile, 'managed')).toEqual({ kind: 'managed', requestId: ID });
+    const notOpen = { kind: 'not-open', requestId: ID } as const;
+    expect(authorizeWithSetup(notOpen, 'setting-up')).toEqual({ kind: 'setting-up', requestId: ID });
+    expect(authorizeWithSetup(notOpen, 'none')).toEqual(notOpen);
   });
 
   it('asks to allow a pending request, and reads expired and approved ones as such', () => {

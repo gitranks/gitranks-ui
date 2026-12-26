@@ -21,6 +21,8 @@ import { OverviewPage } from './overview-page';
 vi.mock('./layout-left-column', () => ({ LayoutLeftColumn: ({ children }: PropsWithChildren) => children }));
 // The owner's box and the Skills block read the session in the browser; a signed-out visitor sees nothing of the box.
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'unauthenticated' }) }));
+// Read in the browser, so the page's own HTML has nothing of it: the mark shows where the overview puts it, and whose.
+vi.mock('./profile-merged', () => ({ ProfileMerged: ({ login }: { login: string }) => <i data-merged={login} /> }));
 
 // The first percentage line after the card's title, with React's text-node separators removed.
 const contributionsRankLine = (rankGlobal: ProfileUser['rankGlobal']) =>
@@ -83,6 +85,22 @@ describe('OverviewPage text', () => {
     expect(text).toContain('Contributor Rank worldwide: #200');
     expect(text).toContain('Followers Rank worldwide: #7');
     expect(pageText({ user: ranked })).toContain('Stars Rank in Germany: #4');
+  });
+
+  it("puts the profile's merges with Contribute under the cards and above the repositories, in both scopes", () => {
+    for (const isGlobalContext of [true, false]) {
+      const html = renderToStaticMarkup(
+        <OverviewPage
+          shareCard={null}
+          now={new Date('2026-11-24T00:00:00Z')}
+          user={strongProfile}
+          isGlobalContext={isGlobalContext}
+        />,
+      );
+      const at = html.indexOf(`data-merged="${strongProfile.login}"`);
+      expect(at).toBeGreaterThan(html.indexOf('data-testid="profile-summary"'));
+      expect(at).toBeLessThan(html.indexOf('id="top-repositories"'));
+    }
   });
 
   it('marks a provisional rank in the card label', () => {

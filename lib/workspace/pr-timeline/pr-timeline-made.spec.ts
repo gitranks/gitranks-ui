@@ -182,3 +182,35 @@ describe('the issue card and the change', () => {
     expect(minutesWordsOf(120)).toBe('2 hours');
   });
 });
+
+describe("the merge's line on the contributor's place", () => {
+  type Move = NonNullable<NonNullable<Parameters<typeof madeRowsOf>[1]>['rankMove']>;
+  const moved: Move = { result: 'MOVED', places: 16_340, place: 31_870 };
+  const linesOf = (rankMove: Move | null, timeline = mergedTimeline) =>
+    madeRowsOf(timeline, { rankMove }).flatMap(({ kind, rank }) => (rank ? [`${kind}: ${rank}`] : []));
+
+  it('says how far up the merge moved them, "1 place" for one', () => {
+    expect(linesOf(moved)).toEqual([
+      'merged: This merge moved @mira-dev up 16,340 places in GitRanks’ contribution ranking, to 31,870.',
+    ]);
+    expect(linesOf({ ...moved, places: 1 })).toEqual([
+      'merged: This merge moved @mira-dev up 1 place in GitRanks’ contribution ranking, to 31,870.',
+    ]);
+  });
+
+  it('says that the merge brought them into the ranking', () => {
+    expect(linesOf({ result: 'FIRST', places: 0, place: 120_400 })).toEqual([
+      'merged: With this merge @mira-dev entered GitRanks’ contribution ranking, at place 120,400.',
+    ]);
+  });
+
+  it("is left out without a move, without the contributor's login, before a merge, and for what it cannot say", () => {
+    expect(linesOf(null)).toEqual([]);
+    expect(linesOf(moved, { ...mergedTimeline, contributorLogin: null })).toEqual([]);
+    expect(linesOf(moved, openTimeline)).toEqual([]);
+    expect(linesOf(moved, closedTimeline)).toEqual([]);
+    expect(linesOf({ ...moved, places: 0 })).toEqual([]);
+    expect(linesOf({ ...moved, place: 0 })).toEqual([]);
+    expect(linesOf({ ...moved, result: 'DROPPED' as Move['result'] })).toEqual([]);
+  });
+});

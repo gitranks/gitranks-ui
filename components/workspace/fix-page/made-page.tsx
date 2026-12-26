@@ -6,6 +6,7 @@ import { HowItWasMade } from './how-it-was-made';
 import type {
   PrTimelineFieldsFragment,
   PrTimelineHelpedFieldsFragment,
+  PrTimelineRankMoveFieldsFragment,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
 import { fixBylineOf, fixStatePillOf, madeRowsOf } from '@/lib/workspace/pr-timeline/pr-timeline-made';
 import { prTimelineFallbackPath, prTimelineMarkdownPath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
@@ -22,6 +23,8 @@ export type MadePageProps = {
   /** A Learn fix's part above the list. */
   learn?: ReactNode;
   helped: PrTimelineHelpedFieldsFragment | null;
+  /** What the merge did to the contributor's place in the ranking, for the line under "Merged". */
+  rankMove?: PrTimelineRankMoveFieldsFragment | null;
   /** "What a GitRanks … pull request is", for maintainers. */
   aboutPr: { text: string; href: Route };
   /** "How … works", in the foot. */
@@ -37,6 +40,7 @@ export function MadePage({
   questions = null,
   learn = null,
   helped,
+  rankMove = null,
   aboutPr,
   aboutProduct,
 }: MadePageProps) {
@@ -58,7 +62,7 @@ export function MadePage({
     >
       <HowItWasMade
         timeline={timeline}
-        rows={madeRowsOf(timeline, { questions })}
+        rows={madeRowsOf(timeline, { questions, rankMove })}
         learn={learn}
         helped={helped}
         links={{ rules: prTimelineFallbackPath(timeline.attemptId), about: aboutPr }}

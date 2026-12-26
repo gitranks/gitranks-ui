@@ -14,6 +14,7 @@ import { OverviewCardsContainer } from './overview-cards/overview-cards';
 import { ProfileLanguageCard } from './overview-cards/overview-language-card';
 import { ProfileRankCard } from './overview-cards/overview-rank-card';
 import { OwnProjectsCard } from './overview-cards/own-projects-card';
+import { ProfileMerged } from './profile-merged';
 import { ProfileSkills } from './profile-skills';
 import { RankHistoryTable } from './rank-history-table';
 import { StarsReviewNote } from './stars-review-note';
@@ -145,6 +146,9 @@ export const OverviewPage: FC<OverviewPageProps> = ({ user, shareCard, extras, b
       {/* The box only the owner sees, then the Skills block everyone sees, both read in the browser after the cached
           page loads. Below the cards, so they never push them down. */}
       <ProfileSkills login={login} colors={languageColorsOf([...(sLangs ?? []), ...(cLangs ?? [])])} />
+
+      {/* The person's merges with GitRanks Contribute, read in the browser too, under the Skills numbers they add to. */}
+      <ProfileMerged login={login} />
 
       {!!repositoriesCount && (
         <ProfileSection

@@ -14,11 +14,14 @@ import {
 import { OverviewPage } from '@/app/profile/[login]/components/overview-page';
 import { ProfileContributeBlock } from '@/app/profile/[login]/components/profile-contribute-block';
 import { ProfileFrame } from '@/app/profile/[login]/components/profile-frame';
+import { ProfileMergedBlock } from '@/app/profile/[login]/components/profile-merged-block';
 import { ProfileLearnListBox, ProfilePickedBox } from '@/app/profile/[login]/components/profile-owner-boxes';
 import type { UserFacts } from '@/badge/v3/facts';
 import { userBig, userUnranked } from '@/badge/v3/fixtures';
 import { REFRESH_MESSAGES } from '@/components/shared/refresh/refresh-messages';
 import { SkillsBlock } from '@/components/skills/skills-block';
+import { firstItem, movedItem } from '@/lib/contribute/__fixtures__/rank-moves';
+import { rankMoveRowsOf } from '@/lib/contribute/rank-moves';
 import type { DailyUpdatesViewer } from '@/lib/daily-updates/daily-updates.types';
 import { learnerNumbers } from '@/lib/skills/__fixtures__/skills';
 import { maskedIssues } from '@/lib/workspace/__fixtures__/masked-issue';
@@ -106,6 +109,9 @@ const learner = (
     <SkillsBlock login={strongProfile.login} numbers={learnerNumbers} />
   </div>
 );
+
+/** The person's merges with Contribute, as everyone sees them. */
+const merged = <ProfileMergedBlock rows={rankMoveRowsOf([movedItem, firstItem])} />;
 
 export const PROFILE_SCREENS: Screen[] = [
   {
@@ -263,6 +269,35 @@ export const PROFILE_SCREENS: Screen[] = [
         width: 390,
         height: 1100,
         render: () => alone(picked),
+      },
+    ],
+  },
+  {
+    id: 'profile-merged',
+    title: 'Profile · Merged with GitRanks Contribute',
+    area: 'profile',
+    route: '/profile/[login]',
+    sources: [
+      'app/profile/[login]/components/profile-merged.tsx',
+      'app/profile/[login]/components/profile-merged-block.tsx',
+    ],
+    states: [
+      {
+        id: 'two-merges',
+        title: 'A move up and a first place',
+        path: PROFILE_PATH,
+        height: 260,
+        signedOut: true,
+        render: () => alone(merged),
+      },
+      {
+        id: 'two-merges-phone',
+        title: 'A move up and a first place · phone',
+        path: PROFILE_PATH,
+        width: 390,
+        height: 340,
+        signedOut: true,
+        render: () => alone(merged),
       },
     ],
   },

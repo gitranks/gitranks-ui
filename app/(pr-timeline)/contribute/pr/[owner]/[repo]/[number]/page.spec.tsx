@@ -6,9 +6,9 @@ import { contributeFix, learnFix, learnFixClosed, learnFixOpen } from '@/lib/lea
 import { mergedFix } from '@/lib/learn/__fixtures__/fix-share';
 import { fixCardUrlOf } from '@/lib/learn/fix-share-card';
 import type { LearnFixCardFieldsFragment, LearnFixPageFieldsFragment } from '@/lib/learn/graphql/fix-page.generated';
-import { learnTimeline, mergedTimeline, stoppedTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
+import { learnTimeline, mergedTimeline, openTimeline, stoppedTimeline } from '@/lib/workspace/__fixtures__/pr-timeline';
 
-const { timeline, fix, page, helped } = vi.hoisted(() => ({
+const { timeline, fix, page, helped, rankMove } = vi.hoisted(() => ({
   timeline: vi.fn(async (): Promise<unknown> => null),
   fix: vi.fn(
     async (_pr: unknown): Promise<{ fix: LearnFixCardFieldsFragment | null; failed: boolean }> => ({
@@ -18,12 +18,14 @@ const { timeline, fix, page, helped } = vi.hoisted(() => ({
   ),
   page: vi.fn(async (_pr: unknown): Promise<LearnFixPageFieldsFragment | null> => null),
   helped: vi.fn(async (_pr: unknown): Promise<unknown> => null),
+  rankMove: vi.fn(async (_pr: unknown): Promise<unknown> => null),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/workspace/pr-timeline/pr-timeline.data', () => ({
   NO_PR: { owner: '_', repo: '_', number: '1' },
   publicPrTimeline: timeline,
   publicPrTimelineHelped: helped,
+  publicPrTimelineRankMove: rankMove,
 }));
 vi.mock('@/lib/learn/fix-share.data', () => ({ loadFixCard: fix }));
 vi.mock('@/lib/learn/fix-page.data', () => ({ loadFixPage: page }));
@@ -61,6 +63,8 @@ beforeEach(() => {
   page.mockResolvedValue(null);
   helped.mockReset();
   helped.mockResolvedValue(null);
+  rankMove.mockReset();
+  rankMove.mockResolvedValue(null);
 });
 
 describe("a pull request timeline's link preview", () => {
@@ -230,6 +234,25 @@ describe('"How it was made"', () => {
     expect(html).not.toContain('data-fix-view');
     expect(words(html)).not.toContain('Answer them yourself');
     expect(words(html)).toContain('The project closed it without merging.');
+  });
+
+  it('says under "Merged" what the merge did to the contributor\'s place, and nothing without a word on it', async () => {
+    rankMove.mockResolvedValue({ result: 'MOVED', places: 16_340, place: 31_870 });
+    const html = await drawn();
+    expect(rankMove).toHaveBeenCalledWith({ nameWithOwner: 'driftwood-js/driftwood', number: 1419 });
+    const merged = html.slice(html.indexOf('data-made="merged"'));
+    expect(words(merged.slice(0, merged.indexOf('</li>')))).toContain(
+      'This merge moved @mira-dev up 16,340 places in GitRanks’ contribution ranking, to 31,870.',
+    );
+    expect(html.match(/data-rank-move/g)).toHaveLength(1);
+    rankMove.mockResolvedValue(null);
+    expect(await drawn()).not.toContain('data-rank-move');
+  });
+
+  it('asks for no move of a pull request that is not merged', async () => {
+    timeline.mockResolvedValue(openTimeline);
+    expect(await drawn()).not.toContain('data-rank-move');
+    expect(rankMove).not.toHaveBeenCalled();
   });
 
   it('says under the card that a maintainer stopped the work', async () => {

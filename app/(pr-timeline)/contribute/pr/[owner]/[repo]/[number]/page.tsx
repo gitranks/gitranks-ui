@@ -20,7 +20,12 @@ import { LEARN_ABOUT_PATH, LEARN_MAINTAINERS_PATH } from '@/lib/learn/learn-path
 import { ALL_FIXES_PATH } from '@/lib/learn/real-issues';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import type { PrTimelineFieldsFragment } from '@/lib/workspace/graphql/pr-timeline.generated';
-import { NO_PR, publicPrTimeline, publicPrTimelineHelped } from '@/lib/workspace/pr-timeline/pr-timeline.data';
+import {
+  NO_PR,
+  publicPrTimeline,
+  publicPrTimelineHelped,
+  publicPrTimelineRankMove,
+} from '@/lib/workspace/pr-timeline/pr-timeline.data';
 import { prTimelineMarkdownPath, prTimelinePath } from '@/lib/workspace/pr-timeline/pr-timeline-path';
 import { parsePrLink } from '@/lib/workspace/pull-request/pr-feedback';
 
@@ -98,7 +103,11 @@ export default async function PrTimelinePage({ params }: { params: Params }) {
   const timeline = pr ? await publicPrTimeline(pr) : null;
   if (!timeline) notFound();
   const at = refOf(timeline);
-  const [fix, helped] = await Promise.all([learnFixOf(timeline), publicPrTimelineHelped(at)]);
+  const [fix, helped, rankMove] = await Promise.all([
+    learnFixOf(timeline),
+    publicPrTimelineHelped(at),
+    timeline.state === 'MERGED' ? publicPrTimelineRankMove(at) : null,
+  ]);
   const block = fixLearnBlockOf(at, fix);
   return (
     <>
@@ -130,6 +139,7 @@ export default async function PrTimelinePage({ params }: { params: Params }) {
         }
         learn={block ? <FixLearnBlock words={block} /> : null}
         helped={helped}
+        rankMove={rankMove}
         {...(fix
           ? {
               aboutPr: { text: 'What a GitRanks Learn pull request is', href: LEARN_MAINTAINERS_PATH },

@@ -2,6 +2,7 @@ import { pluralToLocaleOrS } from '@/lib/text/words';
 import type {
   PrTimelineFieldsFragment,
   PrTimelineMilestoneFieldsFragment,
+  PrTimelineRankMoveFieldsFragment,
 } from '@/lib/workspace/graphql/pr-timeline.generated';
 
 /*
@@ -72,12 +73,16 @@ export type MadeRow = {
   at: string;
   text: string;
   note: string | null;
+  /** What the merge did to the contributor's place in the ranking, on the merge's row alone, when there is a word on it. */
+  rank?: string;
   dot: MadeDot;
 };
 
 export type MadeOptions = {
   /** The walkthrough's questions; null when the page does not show the walkthrough. */
   questions?: number | null;
+  /** What the merge did to the contributor's place in the ranking; null when there is nothing to tell. */
+  rankMove?: PrTimelineRankMoveFieldsFragment | null;
 };
 
 const whoOf = (timeline: PrTimelineFieldsFragment) => timeline.contributorLogin ?? 'The contributor';
@@ -173,7 +178,30 @@ function afterOpeningOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMiles
     : 'The same day the pull request opened.';
 }
 
-function endRowOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMilestoneFieldsFragment): MadeRow | null {
+/**
+ * "This merge moved @mona up 16,340 places in GitRanks' contribution ranking, to 31,870.", or that it brought them into
+ * the ranking; null without the contributor's login or a move to tell.
+ */
+function rankMoveLineOf(
+  login: string | null | undefined,
+  move: PrTimelineRankMoveFieldsFragment | null | undefined,
+): string | null {
+  if (!login || !move || move.place < 1) return null;
+  const place = move.place.toLocaleString('en-US');
+  if (move.result === 'MOVED' && move.places > 0) {
+    return `This merge moved @${login} up ${pluralToLocaleOrS(move.places, 'place')} in GitRanks’ contribution ranking, to ${place}.`;
+  }
+  if (move.result === 'FIRST') {
+    return `With this merge @${login} entered GitRanks’ contribution ranking, at place ${place}.`;
+  }
+  return null;
+}
+
+function endRowOf(
+  timeline: PrTimelineFieldsFragment,
+  row: PrTimelineMilestoneFieldsFragment,
+  rankMove: MadeOptions['rankMove'],
+): MadeRow | null {
   const base = { date: dayMonthOf(row.at), at: row.at };
   switch (row.kind) {
     case 'STOPPED':
@@ -208,15 +236,18 @@ function endRowOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMilestoneFi
         note: null,
         dot: 'other',
       };
-    case 'MERGED':
+    case 'MERGED': {
+      const rank = rankMoveLineOf(timeline.contributorLogin, rankMove);
       return {
         ...base,
         kind: 'merged',
         label: 'Merged',
         text: `Merged into ${timeline.nameWithOwner}.`,
         note: afterOpeningOf(timeline, row),
+        ...(rank ? { rank } : {}),
         dot: 'end',
       };
+    }
     default:
       return null;
   }
@@ -224,9 +255,12 @@ function endRowOf(timeline: PrTimelineFieldsFragment, row: PrTimelineMilestoneFi
 
 /**
  * The rows of "How it was made", oldest first. A kind this page does not know is left out; with `questions`, the
- * walkthrough's row counts them.
+ * walkthrough's row counts them; with `rankMove`, the merge's row says what it did to the contributor's place.
  */
-export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = null }: MadeOptions = {}): MadeRow[] {
+export function madeRowsOf(
+  timeline: PrTimelineFieldsFragment,
+  { questions = null, rankMove = null }: MadeOptions = {},
+): MadeRow[] {
   const rows: MadeRow[] = [];
   const all = timeline.milestones;
   const worked = all.find((row) => row.kind === 'WORKED');
@@ -306,7 +340,7 @@ export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = nul
       round ??= { asks: [], work: [] };
       round.work.push(row);
     } else {
-      const end = endRowOf(timeline, row);
+      const end = endRowOf(timeline, row, rankMove);
       if (!end) continue;
       close();
       rows.push(end);

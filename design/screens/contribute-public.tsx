@@ -6,7 +6,7 @@ import { FaqScreen } from '@/components/contribute/screens/faq';
 import { LedgerScreen } from '@/components/contribute/screens/ledger-view';
 import { McpDocsScreen } from '@/components/contribute/screens/mcp-docs';
 import { Header } from '@/components/layout/header/header';
-import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page/made-page';
+import { CONTRIBUTE_MADE_LINKS, MadePage, type MadePageProps } from '@/components/workspace/fix-page/made-page';
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { emptyLedger, ledger, publicLedger } from '@/lib/contribute/__fixtures__/ledger';
 import {
@@ -28,17 +28,20 @@ const ledgerPage = (view: typeof ledger) => (
 );
 
 /** A pull request's public timeline as its page draws it: the site header, no Contribute tabs. */
-const prTimelinePage = (timeline: PrTimelineFieldsFragment) => (
+const prTimelinePage = (timeline: PrTimelineFieldsFragment, rankMove?: MadePageProps['rankMove']) => (
   <>
     <Header section="contribute" />
     <MadePage
       timeline={timeline}
       made="CONTRIBUTE"
       helped={timeline.helped ? { helpedBy: ['mara-k', 'lindqvist'], helpedNamed: 2 } : null}
+      rankMove={rankMove}
       {...CONTRIBUTE_MADE_LINKS}
     />
   </>
 );
+/** What the merge did to the contributor's place in the ranking. */
+const MOVED_UP: MadePageProps['rankMove'] = { result: 'MOVED', places: 16_340, place: 31_870 };
 const PR_TIMELINE_PATH = '/contribute/pr/driftwood-js/driftwood/1419';
 
 export const CONTRIBUTE_PR_TIMELINE_SCREEN: Screen = {
@@ -59,7 +62,7 @@ export const CONTRIBUTE_PR_TIMELINE_SCREEN: Screen = {
       path: PR_TIMELINE_PATH,
       signedOut: true,
       height: 1500,
-      render: () => prTimelinePage(mergedTimeline),
+      render: () => prTimelinePage(mergedTimeline, MOVED_UP),
     },
     {
       id: 'closed',
@@ -100,7 +103,7 @@ export const CONTRIBUTE_PR_TIMELINE_SCREEN: Screen = {
       signedOut: true,
       width: 390,
       height: 3000,
-      render: () => prTimelinePage(mergedTimeline),
+      render: () => prTimelinePage(mergedTimeline, MOVED_UP),
     },
   ],
 };

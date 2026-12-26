@@ -125,6 +125,15 @@ describe('developer races', () => {
     expect(userClimbRace(none, at(20))).toMatchObject({ rank: 41_204, current: 312 });
   });
 
+  it('counts no places for a developer the last run gave no place', () => {
+    const newcomer = {
+      ...userMid,
+      rankGlobal: { ...userMid.rankGlobal!, s: null, sM: 850_000, sProvisional: 800_000 },
+      rankSnapshots: { '2026-10-01': { s: 900_000 } },
+    };
+    expect(userClimbRace(newcomer, at(20))).toMatchObject({ rank: 800_000, current: null, state: { kind: 'hidden' } });
+  });
+
   it('has no record state', () => {
     expect(userStarsRace({ ...userMid, s: 5_000 }, at(20)).state.kind).toBe('beaten');
   });

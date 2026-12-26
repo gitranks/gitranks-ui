@@ -31,7 +31,7 @@ import { REPO_TIER_NAMES, TIER_NAMES } from '@/lib/app-consts';
 import { monthShort } from '@/lib/packages/downloads-month';
 import { downloadsCountOf, downloadsUnitOf, REGISTRIES } from '@/lib/packages/registries';
 import { getRankingTierData } from '@/lib/rankings/calculate-tiers/calculate-tiers';
-import { rankInfo } from '@/lib/rankings/rank-info';
+import { monthRankOf, rankInfo } from '@/lib/rankings/rank-info';
 
 /** The neutral value of a badge with nothing to show right now. */
 const DASH = segment(text('–'));
@@ -213,7 +213,7 @@ function userRankOf(user: UserFacts, by: By, scope: BadgeParams['scope']) {
   const ranks = userRanksIn(user, scope);
   const prop = rankPropOf(by);
   const rank = rankInfo(ranks, prop)?.rank ?? null;
-  return { rank, startRank: ranks?.[`${prop}M`] ?? null, prop };
+  return { rank, startRank: monthRankOf(ranks, prop), prop };
 }
 
 function userShield(user: UserFacts, badge: BadgeDefinition, params: BadgeParams, now: Date): ShieldContent | null {

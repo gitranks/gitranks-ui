@@ -3,20 +3,20 @@ import type { FC } from 'react';
 import type { RankCardProps } from './rank-card.types';
 import { RankCardItem, RankCardPosition, RankCardTotalProfilesRanked, RankCardTotalValue } from './rank-card-item';
 import { NOT_AVAILABLE } from '@/lib/app-consts';
+import { rankInfo } from '@/lib/rankings/rank-info';
 
 // always 3 rows
 export const NotAvailableCardContent: FC<RankCardProps> = ({
   tierData,
   rankType,
-  rank,
-  rankProvisional,
+  ranks,
   score,
   starsNotCounted,
   login,
   rankingLink,
 }) => {
   const { rankedCount } = tierData;
-  const rankToDisplay = (rankProvisional && rankProvisional > 0 ? rankProvisional : rank) || 0;
+  const rankToDisplay = rankInfo(ranks, rankType)?.rank ?? 0;
   const hasRank = rankToDisplay <= rankedCount && rankToDisplay > 0;
 
   return (

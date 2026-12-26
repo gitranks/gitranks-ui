@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 
 import type { ProfileTierType } from '@/lib/rankings/calculate-tiers/calculate-tiers.types';
+import type { Ranks } from '@/lib/rankings/rank-info';
 import type { UserRankProp } from '@/lib/rankings/ranking.types';
 import type { StarsNotCountedTotal } from '@/lib/stars-check';
 import type { Tier, UserLanguage } from '@/types/generated/graphql';
@@ -9,9 +10,7 @@ export type RankCardProps = {
   tiers?: Tier[];
   tierData: ProfileTierType;
   rankType: UserRankProp;
-  rank?: number | null;
-  rankM?: number | null;
-  rankProvisional?: number | null;
+  ranks?: Ranks;
   score?: number | null;
   /** The stars ranking's total: the stars that don't count, struck through before it. */
   starsNotCounted?: StarsNotCountedTotal | null;

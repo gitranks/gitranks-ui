@@ -7,7 +7,7 @@ import { type AuthRequest, viewerOf } from '@/lib/auth/route-viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import { fetchGlobalTiers } from '@/lib/home/landing-data';
 import type { RankCardData, RankCardEntry } from '@/lib/rankings/rank-card.types';
-import { type Ranks, rankInfo } from '@/lib/rankings/rank-info';
+import { monthRankOf, type Ranks, rankInfo } from '@/lib/rankings/rank-info';
 import { UserRankProp } from '@/lib/rankings/ranking.types';
 import { tierAt } from '@/lib/rankings/tier-at';
 import { GlobalRankByLoginDocument } from '@/types/generated/operations';
@@ -34,17 +34,16 @@ const readRankCard = async (login: string): Promise<RankCardData | null> => {
 
   const entry = (
     prop: UserRankProp,
-    previous: number | null | undefined,
     value: number | null | undefined,
     rankedCount: number | null | undefined,
     cutOffs: Parameters<typeof tierAt>[0],
   ): RankCardEntry => {
-    // As the profile's rank card: the same place, and no monthly change for a profile the last ranking run gave none.
-    const info = rankInfo(ranks, prop);
-    const tier = tierAt(cutOffs, info?.rank);
+    // As the profile's rank card: the same place, with its tier and its monthly change.
+    const position = rankInfo(ranks, prop)?.rank ?? null;
+    const tier = tierAt(cutOffs, position);
     return {
-      position: info?.rank ?? null,
-      previous: (info?.ranked && previous) || null,
+      position,
+      previous: monthRankOf(ranks, prop),
       value: value ?? null,
       rankedCount: rankedCount ?? null,
       tier: tier ? { tier: tier.tier, level: tier.level } : null,
@@ -56,9 +55,9 @@ const readRankCard = async (login: string): Promise<RankCardData | null> => {
     avatarUrl: rank.user.avatarUrl ?? null,
     country: rank.user.country ?? null,
     rankings: {
-      s: entry(UserRankProp.s, rank.sM, rank.user.s, tiers?.sUsers, tiers?.sTiers),
-      c: entry(UserRankProp.c, rank.cM, rank.user.c, tiers?.cUsers, tiers?.cTiers),
-      f: entry(UserRankProp.f, rank.fM, rank.user.f, tiers?.fUsers, tiers?.fTiers),
+      s: entry(UserRankProp.s, rank.user.s, tiers?.sUsers, tiers?.sTiers),
+      c: entry(UserRankProp.c, rank.user.c, tiers?.cUsers, tiers?.cTiers),
+      f: entry(UserRankProp.f, rank.user.f, tiers?.fUsers, tiers?.fTiers),
     },
   };
 };

@@ -1,7 +1,7 @@
 import type { UserRankProp } from './ranking.types';
 
-/** A profile's stored ranks in one list, worldwide or in its country. */
-export type Ranks = Partial<Record<UserRankProp | `${UserRankProp}Provisional`, number | null>> | null;
+/** A profile's stored ranks in one list, worldwide or in its country; `M` is the place at the start of the month. */
+export type Ranks = Partial<Record<UserRankProp | `${UserRankProp}${'Provisional' | 'M'}`, number | null>> | null;
 
 export type RankInfo = {
   /** The place to show. */
@@ -28,4 +28,14 @@ export const rankInfo = (ranks: Ranks | undefined, prop: UserRankProp): RankInfo
   }
 
   return ranked ? { rank: place, provisional: false, ranked } : undefined;
+};
+
+/**
+ * The place at the start of the month, which the shown place's monthly change counts from; null for a profile the last
+ * ranking run gave no place, whose change is shown nowhere.
+ */
+export const monthRankOf = (ranks: Ranks | undefined, prop: UserRankProp): number | null => {
+  const month = ranks?.[`${prop}M`];
+
+  return rankInfo(ranks, prop)?.ranked && isPlace(month) ? month : null;
 };

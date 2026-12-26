@@ -3,10 +3,10 @@ import type { PropsWithChildren } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
+const { graphqlDirect, fetchGlobalTiers } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), fetchGlobalTiers: vi.fn() }));
 
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
-vi.mock('@/lib/home/landing-data', () => ({ fetchGlobalTiers: async () => null }));
+vi.mock('@/lib/home/landing-data', () => ({ fetchGlobalTiers }));
 vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 vi.mock('@/auth', () => ({
   auth: (handler: (req: unknown) => unknown) => (req: object) =>
@@ -22,7 +22,7 @@ vi.mock('@/badge/v3/avatars', () => ({ fetchAvatar: async () => null }));
 vi.mock('./components/layout-left-column', () => ({ LayoutLeftColumn: ({ children }: PropsWithChildren) => children }));
 vi.mock('./components/profile-ranking-switcher', () => ({ ProfileRankingSwitcher: () => null }));
 
-import { strongProfile } from './__fixtures__/overview';
+import { type ProfileUser, strongProfile } from './__fixtures__/overview';
 import { OverviewPage } from './components/overview-page';
 import { RanksPage } from './ranks/components/ranks-page';
 import { GET } from '@/app/api/me/rank-card/route';
@@ -30,6 +30,7 @@ import { badgeDataLoader } from '@/badge/badge.loader';
 import { getCanonicalBadgeParams } from '@/badge/canonical-badge';
 import { getRankByRankingType } from '@/badge/utils/get-rank-by-ranking-type';
 import { findBadge } from '@/badge/v3/catalogue';
+import type { UserFacts } from '@/badge/v3/facts';
 import { NOW, userBig } from '@/badge/v3/fixtures';
 import { toRanks } from '@/badge/v3/load-user';
 import { resolveParams } from '@/badge/v3/params';
@@ -45,6 +46,14 @@ const STARS = { s: 13, sM: 15, sProvisional: 11 };
 const rankGlobal = { ...strongProfile.rankGlobal, ...STARS };
 const user = { ...strongProfile, rankGlobal };
 const facts = { ...userBig, rankGlobal: toRanks(rankGlobal), rankSnapshots: { '2026-10-01': { s: 15 } } };
+/** The 11th place and the 13th stand in different levels. */
+const tiers = {
+  sUsers: 1_000,
+  sTiers: [
+    { tier: 7, level: 5, minRank: 1, maxRank: 12, minValue: 900 },
+    { tier: 7, level: 4, minRank: 13, maxRank: 1_000, minValue: 5 },
+  ],
+};
 
 const textOf = (markup: string) =>
   markup
@@ -59,21 +68,35 @@ const badge = (id: string) => {
   return found;
 };
 
-const shieldText = (id: string, query: string) => {
-  const content = shieldContent(facts, badge(id), resolveParams(badge(id), new URLSearchParams(query)), NOW);
+const shieldText = (id: string, query: string, of: UserFacts = facts) => {
+  const content = shieldContent(of, badge(id), resolveParams(badge(id), new URLSearchParams(query)), NOW);
   return JSON.stringify(content);
+};
+
+const overviewText = (of: ProfileUser) =>
+  textOf(renderToStaticMarkup(<OverviewPage shareCard={null} now={NOW} user={of} isGlobalContext />));
+
+const ranksText = (of: ProfileUser) =>
+  textOf(renderToStaticMarkup(<RanksPage shareCard={null} user={of} isGlobalContext />));
+
+/** The signed-in visitor's stars entry on the landing page. */
+const landingStars = async (ranks: ProfileUser['rankGlobal']) => {
+  graphqlDirect.mockResolvedValue({ globalRankByLogin: { githubId: '1', ...ranks, user } });
+  const get = GET as unknown as (req: NextRequest) => Promise<Response>;
+  const response = await get(new NextRequest('https://gitranks.com/api/me/rank-card?login=octo-dev'));
+
+  return (await response.json()).rankings.s;
 };
 
 describe('one person, whose score changed since the last ranking run', () => {
   beforeEach(() => {
     graphqlDirect.mockReset();
+    fetchGlobalTiers.mockResolvedValue(tiers);
   });
 
   it('has the same place and monthly change on the overview and the ranks page', () => {
-    const overview = textOf(
-      renderToStaticMarkup(<OverviewPage shareCard={null} now={NOW} user={user} isGlobalContext />),
-    );
-    const ranks = textOf(renderToStaticMarkup(<RanksPage shareCard={null} user={user} isGlobalContext />));
+    const overview = overviewText(user);
+    const ranks = ranksText(user);
 
     expect(overview).toContain('Stars Rank worldwide (provisional): #11 ↑4');
     expect(overview).toContain('Current #11 (provisional)');
@@ -83,7 +106,7 @@ describe('one person, whose score changed since the last ranking run', () => {
 
   it.each([0, -1])("has the last run's place on the ranks page when the provisional one is %i", (sProvisional) => {
     const settled = { ...user, rankGlobal: { ...rankGlobal, sProvisional } };
-    const ranks = textOf(renderToStaticMarkup(<RanksPage shareCard={null} user={settled} isGlobalContext />));
+    const ranks = ranksText(settled);
 
     expect(ranks).toMatch(/\b13\b.*This month change: ↑2/);
   });
@@ -115,11 +138,50 @@ describe('one person, whose score changed since the last ranking run', () => {
   });
 
   it("has them on the signed-in visitor's rank card", async () => {
-    graphqlDirect.mockResolvedValue({ globalRankByLogin: { githubId: '1', ...rankGlobal, user } });
+    expect(await landingStars(rankGlobal)).toMatchObject({
+      position: 11,
+      previous: 15,
+      tier: { tier: 7, level: 5 },
+    });
+  });
 
-    const get = GET as unknown as (req: NextRequest) => Promise<Response>;
-    const response = await get(new NextRequest('https://gitranks.com/api/me/rank-card?login=octo-dev'));
+  it('has the provisional place on the ranks page of a list without tiers', () => {
+    const small = { ...user.tiersGlobal!, sUsers: 40, sTiers: [] };
 
-    expect((await response.json()).rankings.s).toMatchObject({ position: 11, previous: 15 });
+    expect(ranksText({ ...user, tiersGlobal: small })).toContain('Position: #11 / 40');
+  });
+});
+
+describe('one person, whom the last ranking run gave no place', () => {
+  const place = { sProvisional: 800_000 };
+
+  it.each([
+    ['a month place', { ...place, sM: 850_000 }],
+    ["a place in the month's snapshot alone", place],
+  ])('has no monthly change anywhere, with %s', async (_, ranks) => {
+    const newcomer = { ...strongProfile, rankGlobal: ranks };
+    const newcomerFacts = {
+      ...userBig,
+      rankGlobal: toRanks(ranks),
+      rankSnapshots: { '2026-09-01': { s: 950_000 }, '2026-10-01': { s: 900_000 } },
+    };
+
+    expect(overviewText(newcomer)).toContain('Stars Rank worldwide (provisional): #800,000 Stars');
+    expect(ranksText(newcomer)).toContain('#800,000');
+    expect(ranksText(newcomer)).not.toContain('This month change');
+    expect(shieldText('rank', 'extra=month', newcomerFacts)).toContain('#800,000');
+    expect(shieldText('rank', 'extra=month', newcomerFacts)).not.toMatch(/[↑↓]/);
+    expect(shieldText('climb', 'extra=rank', newcomerFacts)).not.toMatch(/[↑↓]|800,000/);
+    expect(getRankByRankingType({ githubId: '1', ...ranks }, RankingType.Star)).toMatchObject({
+      rank: 800_000,
+      delta: 0,
+    });
+    expect(await landingStars(ranks)).toMatchObject({ position: 800_000, previous: null });
+
+    graphqlDirect.mockResolvedValue({ user: newcomer });
+    await expect(badgeDataLoader('octo-dev', getCanonicalBadgeParams('stars-rank'))).resolves.toMatchObject({
+      position: 800_000,
+      positionM: null,
+    });
   });
 });

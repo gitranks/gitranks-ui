@@ -8,7 +8,6 @@ export const movedItem: RankMoveItemFieldsFragment = {
   result: 'MOVED',
   places: 16_340,
   place: 31_870,
-  pagePath: '/contribute/pr/acme/reports/418',
 };
 
 /** The merge that gave the person their first place. */
@@ -19,5 +18,4 @@ export const firstItem: RankMoveItemFieldsFragment = {
   result: 'FIRST',
   places: 0,
   place: 120_400,
-  pagePath: '/contribute/pr/driftwood-js/driftwood/1419',
 };

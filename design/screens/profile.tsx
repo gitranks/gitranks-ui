@@ -111,7 +111,7 @@ const learner = (
 );
 
 /** The person's merges with Contribute, as everyone sees them. */
-const merged = <ProfileMergedBlock rows={rankMoveRowsOf([movedItem, firstItem])} />;
+const merged = <ProfileMergedBlock rows={rankMoveRowsOf([movedItem, firstItem], new Date('2026-12-27T00:00:00Z'))} />;
 
 export const PROFILE_SCREENS: Screen[] = [
   {

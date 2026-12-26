@@ -9,7 +9,6 @@ fragment RankMoveItemFields on ContributeRankMoveItem {
   result
   places
   place
-  pagePath
 }
 
 query ContributeRankMoves($login: String!) {

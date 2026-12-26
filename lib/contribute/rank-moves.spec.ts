@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { rankMoveRowsOf, rankMovesApiPath } from './rank-moves';
 import { firstItem, movedItem } from '@/lib/contribute/__fixtures__/rank-moves';
 
+const now = new Date('2026-12-31T23:59:59.000Z');
+
 describe('rankMoveRowsOf', () => {
-  it("words a move up and a first place, in the answer's order, each with its pull request's page as it came", () => {
-    expect(rankMoveRowsOf([movedItem, firstItem])).toEqual([
+  it("words a move up and a first place, in the answer's order, each with its pull request's page", () => {
+    expect(rankMoveRowsOf([movedItem, firstItem], now)).toEqual([
       {
         repo: 'acme/reports',
         number: 418,
@@ -26,13 +28,20 @@ describe('rankMoveRowsOf', () => {
   });
 
   it('says "1 place" for one', () => {
-    expect(rankMoveRowsOf([{ ...movedItem, places: 1 }])[0].move).toBe('up 1 place');
+    expect(rankMoveRowsOf([{ ...movedItem, places: 1 }], now)[0].move).toBe('up 1 place');
+  });
+
+  it('names the year of a merge that is not of this one, both in UTC', () => {
+    const mergedOf = (mergedAt: string, at: Date) => rankMoveRowsOf([{ ...movedItem, mergedAt }], at)[0].merged;
+    expect(mergedOf('2025-12-26T09:30:00.000Z', now)).toBe('merged 26 Dec 2025');
+    expect(mergedOf('2026-01-01T00:00:00.000Z', now)).toBe('merged 1 Jan');
+    expect(mergedOf('2026-12-31T23:59:59.000Z', new Date('2027-01-01T00:00:00.000Z'))).toBe('merged 31 Dec 2026');
   });
 
   it('has no row for a move of no places, or a result it does not know', () => {
     const unknown = { ...movedItem, result: 'DROPPED' as (typeof movedItem)['result'] };
-    expect(rankMoveRowsOf([{ ...movedItem, places: 0 }, { ...firstItem, place: 0 }, unknown])).toEqual([]);
-    expect(rankMoveRowsOf([])).toEqual([]);
+    expect(rankMoveRowsOf([{ ...movedItem, places: 0 }, { ...firstItem, place: 0 }, unknown], now)).toEqual([]);
+    expect(rankMoveRowsOf([], now)).toEqual([]);
   });
 });
 

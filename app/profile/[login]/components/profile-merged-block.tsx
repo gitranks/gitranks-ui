@@ -1,4 +1,3 @@
-import type { Route } from 'next';
 import Link from 'next/link';
 
 import { ProfileSection } from '@/components/shared/profile-card';
@@ -16,7 +15,7 @@ export function ProfileMergedBlock({ rows }: { rows: readonly RankMoveRow[] }) {
         {rows.map((row) => (
           <li key={row.href}>
             <Link
-              href={row.href as Route}
+              href={row.href}
               prefetch={false}
               className="group flex items-center px-4 py-3 text-sm max-sm:min-h-11"
             >

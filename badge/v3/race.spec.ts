@@ -125,6 +125,11 @@ describe('developer races', () => {
     expect(userClimbRace(none, at(20))).toMatchObject({ rank: 41_204, current: 312 });
   });
 
+  it("counts from the month's snapshot when the month place is zero", () => {
+    const zero = { ...userMid, rankGlobal: { ...userMid.rankGlobal!, sM: 0 } };
+    expect(userClimbRace(zero, at(20))).toMatchObject({ rank: 41_204, current: 312 });
+  });
+
   it('counts no places for a developer the last run gave no place', () => {
     const newcomer = {
       ...userMid,

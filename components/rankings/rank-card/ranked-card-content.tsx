@@ -18,7 +18,7 @@ export const RankedCardContent: FC<RankCardProps> = ({
   rankingLink,
 }) => {
   const { rankedCount } = tierData;
-  const rankToDisplay = (rankProvisional ?? rank) || 0;
+  const rankToDisplay = (rankProvisional && rankProvisional > 0 ? rankProvisional : rank) || 0;
   const rankPercentile = getPercentileRank(rankToDisplay, rankedCount);
 
   return (

@@ -3,10 +3,13 @@ query GlobalRankByLogin($login: String!) {
     githubId
     c
     cM
+    cProvisional
     f
     fM
+    fProvisional
     s
     sM
+    sProvisional
     user {
       login
       avatarUrl

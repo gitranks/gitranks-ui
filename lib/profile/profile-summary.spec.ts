@@ -89,11 +89,15 @@ describe('buildProfileSummary', () => {
     );
   });
 
-  it('marks a provisional rank as such and gives no ranked count for it', () => {
+  it('marks a provisional rank as such, with the ranked count of a profile that has a place from the last run', () => {
     expect(text({ rankGlobal: { sProvisional: 42 }, rankCountry: { s: 3, cProvisional: 7 } })).toContain(
       'is ranked #42 (provisional) worldwide by stars on their own repositories (150,000 stars) and #3 of 250,000 in the United States.',
     );
-    expect(text({ rankGlobal: { s: 40, sProvisional: 42 } })).toContain('is ranked #40 of 1,000,000 developers');
+    expect(text({ rankGlobal: { s: 40, sProvisional: 42 }, rankCountry: { s: 3, sProvisional: 2 } })).toContain(
+      'is ranked #42 (provisional) of 1,000,000 developers worldwide by stars on their own repositories ' +
+        '(150,000 stars) and #2 (provisional) of 250,000 in the United States.',
+    );
+    expect(text({ rankGlobal: { s: 40, sProvisional: 0 } })).toContain('is ranked #40 of 1,000,000 developers');
     expect(text({ rankGlobal: null, rankCountry: { cProvisional: 7 } })).toContain(
       'is ranked #7 (provisional) in the United States by stars on repositories they contributed to',
     );

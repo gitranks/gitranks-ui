@@ -118,6 +118,13 @@ describe('developer races', () => {
     expect(userClimbRace(fell, at(20)).state.kind).toBe('hidden');
   });
 
+  it('counts the places climbed to the provisional rank', () => {
+    const moved = { ...userMid, rankGlobal: { ...userMid.rankGlobal!, sProvisional: 41_000 } };
+    expect(userClimbRace(moved, at(20))).toMatchObject({ rank: 41_000, current: 516 });
+    const none = { ...userMid, rankGlobal: { ...userMid.rankGlobal!, sProvisional: 0 } };
+    expect(userClimbRace(none, at(20))).toMatchObject({ rank: 41_204, current: 312 });
+  });
+
   it('has no record state', () => {
     expect(userStarsRace({ ...userMid, s: 5_000 }, at(20)).state.kind).toBe('beaten');
   });

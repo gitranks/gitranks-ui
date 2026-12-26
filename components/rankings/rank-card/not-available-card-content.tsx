@@ -16,7 +16,7 @@ export const NotAvailableCardContent: FC<RankCardProps> = ({
   rankingLink,
 }) => {
   const { rankedCount } = tierData;
-  const rankToDisplay = (rankProvisional ?? rank) || 0;
+  const rankToDisplay = (rankProvisional && rankProvisional > 0 ? rankProvisional : rank) || 0;
   const hasRank = rankToDisplay <= rankedCount && rankToDisplay > 0;
 
   return (

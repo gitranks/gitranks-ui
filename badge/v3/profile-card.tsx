@@ -7,6 +7,8 @@ import type { Drawing } from './drawing';
 import type { UserFacts } from './facts';
 import { formatCompact, formatFull, topShare } from './format';
 import type { By } from './types';
+import { rankInfo } from '@/lib/rankings/rank-info';
+import { UserRankProp } from '@/lib/rankings/ranking.types';
 
 export async function userProfileCard(user: UserFacts, params: BadgeParams): Promise<Drawing | null> {
   const by: By | null = isUserRankedIn(user, 'stars', 'global')
@@ -16,18 +18,18 @@ export async function userProfileCard(user: UserFacts, params: BadgeParams): Pro
       : null;
   if (!by) return null;
   const prop = rankPropOf(by);
-  const rank = user.rankGlobal?.[prop] ?? user.rankGlobal?.[`${prop}Provisional`] ?? 0;
+  const rank = rankInfo(user.rankGlobal, prop)?.rank ?? 0;
   const total = user.tiersGlobal?.users[prop] ?? null;
   const top = topShare(rank, total);
   const avatar = await fetchAvatar(user.avatarUrl);
 
   const stats: { value: string; label: string }[] = [];
   if (by === 'stars' && isUserRankedIn(user, 'contributions', 'global')) {
-    const contributions = user.rankGlobal?.c ?? user.rankGlobal?.cProvisional;
+    const contributions = rankInfo(user.rankGlobal, UserRankProp.c)?.rank;
     if (contributions) stats.push({ value: `#${formatFull(contributions)}`, label: 'contributions' });
   }
   if (user.country && isUserRankedIn(user, by, 'country')) {
-    const country = userRanksIn(user, 'country')?.[prop];
+    const country = rankInfo(userRanksIn(user, 'country'), prop)?.rank;
     if (country) stats.push({ value: `#${formatFull(country)}`, label: user.country });
   }
   const language = userLanguageOf(user, null);

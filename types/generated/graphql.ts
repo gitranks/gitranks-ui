@@ -4393,7 +4393,6 @@ export type IssueScore = {
 
 export type IssueScoreLine = {
   __typename?: 'IssueScoreLine';
-  part: Scalars['String']['output'];
   points: Scalars['Float']['output'];
   text: Scalars['String']['output'];
 };

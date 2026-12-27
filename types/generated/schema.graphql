@@ -3922,7 +3922,6 @@ type IssueScore {
 }
 
 type IssueScoreLine {
-  part: String!
   points: Float!
   text: String!
 }

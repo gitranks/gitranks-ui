@@ -162,6 +162,10 @@ describe('the issue card and the change', () => {
       text: 'The pull request was opened by the contributor’s own agent.',
       dot: 'agent',
     });
+    // A review it may have answered on GitHub: never "waiting for" the contributor.
+    const asked = mergedTimeline.milestones.find((row) => row.reviewState === 'CHANGES_REQUESTED')!;
+    const reviewed = { ...agentOpenedTimeline, milestones: [...agentOpenedTimeline.milestones, asked] };
+    expect(rowsOf(reviewed).at(-1)).toMatchObject({ label: 'Review', text: 'The review continues on GitHub.' });
     expect(fixChangeOf(agentOpenedTimeline)).toMatchObject({ text: null, pills: [] });
     expect(JSON.stringify([byline, rowsOf(agentOpenedTimeline)])).not.toMatch(/autopilot|no person|0 files/);
   });

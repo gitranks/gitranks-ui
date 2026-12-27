@@ -30,7 +30,7 @@ describe('the consent page of an agent sign-in', () => {
   });
 
   it('cancels at the address the request came with, only on our own servers', () => {
-    const build = `https://build.gitranks.com/authorize-cancel?request=${ID}`;
+    const build = `https://other.gitranks.com/authorize-cancel?request=${ID}`;
     expect(authorizeCancelHrefOf(ID, build)).toBe(build);
     for (const url of [
       null,

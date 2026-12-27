@@ -71,6 +71,25 @@ describe('the list of pull requests', () => {
     expect(clicked).toHaveBeenCalledOnce();
   });
 
+  it("draws one the person's own agent opened with no button: its title opens GitHub, a line says what to say", async () => {
+    await view({ list: prLists.ownOpened });
+    expect(headings()).toEqual(['Needs you1', 'In progress1', 'Ended']);
+    expect(container.querySelectorAll('[data-pr-row] [data-slot="button"]')).toHaveLength(0);
+    const { url, title } = prLists.ownOpened.rows[0];
+    const link = [...rowOf(0).querySelectorAll('a')].find((a) => a.textContent?.startsWith(title));
+    expect(link?.getAttribute('href')).toBe(url);
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(rowOf(0).querySelector('[data-row-say]')?.textContent).toBe('Say to your agent: resolve my pull requests');
+    expect(rowOf(1).querySelector('[data-row-say]')).toBeNull();
+  });
+
+  it('never opens an address that is not on GitHub from such a row', async () => {
+    const [first] = prLists.ownOpened.rows;
+    await view({ list: { ...prLists.ownOpened, rows: [{ ...first, url: 'https://github.com.example.org/x' }] } });
+    const link = [...rowOf(0).querySelectorAll('a')].find((a) => a.textContent?.startsWith(first.title));
+    expect(link?.getAttribute('href')).toBe(`/my/pull-requests/${first.repo}/${first.issueNumber}`);
+  });
+
   it("draws a row: the project's links, the title to its page, the line with its mark, the facts and one button", async () => {
     await view();
     const first = rowOf(0);

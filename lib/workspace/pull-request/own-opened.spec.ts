@@ -16,12 +16,12 @@ const item = (attemptId: string, kind: ContributeNeedsYouKind, over: Partial<Ite
 });
 const answer = (items: Items, opened: [string, 'AGENT' | 'SUBMIT' | null][] = []): OwnOpenedPullRequestsQuery => ({
   contributeContributions: { items: opened.map(([attemptId, openedBy]) => ({ attemptId, openedBy })) },
-  contributeNeedsYou: { items },
+  contributeNeedsYou: { complete: true, items },
 });
 
 describe("the pull requests a person's own agent opened", () => {
   it('knows them by who opened them, and by the sentence to say; the rest are left as they are', () => {
-    const opened = ownOpenedOf(
+    const { opened } = ownOpenedOf(
       answer(
         [item('A_2', 'CHANGES'), item('A_3', 'CHECK', { facts: { sayToAgent: null, conflict: false } })],
         [
@@ -40,7 +40,7 @@ describe("the pull requests a person's own agent opened", () => {
 
   it('says a conflict, how many more things wait, and a kind it has no line for', () => {
     const facts = { sayToAgent: 'resolve my pull requests', conflict: true };
-    const opened = ownOpenedOf(
+    const { opened } = ownOpenedOf(
       answer([item('A_1', 'OTHER', { facts }), item('A_2', 'CHECK', { more: 2 }), item('A_3', 'PUSHED')]),
     );
     expect([...opened.values()].map(({ needs }) => needs)).toEqual([
@@ -51,9 +51,13 @@ describe("the pull requests a person's own agent opened", () => {
   });
 
   it('keeps what one half of the read says when the other was not answered', () => {
-    expect(ownOpenedOf({ contributeContributions: null, contributeNeedsYou: null }).size).toBe(0);
-    expect(ownOpenedOf({ ...answer([item('A_1', 'COMMENT')]), contributeContributions: null }).size).toBe(1);
-    expect(ownOpenedOf(null).size).toBe(0);
+    const both = answer([item('A_1', 'COMMENT')], [['A_2', 'AGENT']]);
+    expect(ownOpenedOf({ ...both, contributeContributions: null })).toMatchObject({ complete: true });
+    expect([...ownOpenedOf({ ...both, contributeContributions: null }).opened.keys()]).toEqual(['A_1']);
+    expect(ownOpenedOf({ ...both, contributeNeedsYou: null })).toMatchObject({ complete: false });
+    expect([...ownOpenedOf({ ...both, contributeNeedsYou: null }).opened.keys()]).toEqual(['A_2']);
+    expect(ownOpenedOf({ ...both, contributeNeedsYou: { complete: false, items: [] } }).complete).toBe(false);
+    expect(ownOpenedOf(null)).toEqual({ opened: new Map(), complete: false });
   });
 
   it('words a marked row with what it needs and no button, and gives the filled button to the next row', () => {
@@ -79,6 +83,29 @@ describe("the pull requests a person's own agent opened", () => {
     });
     expect(rowWordsOf(list.rows[1], PR_NOW)).toMatchObject({ button: 'See what was asked', say: null });
     expect(primaryRowOf(groupsOf(list.rows))).toBe('A_2');
+  });
+
+  it('brings one in progress to "Needs you" for a need the list does not know, such as a conflict', () => {
+    const facts = { sayToAgent: 'resolve my pull requests', conflict: true };
+    const list = withOwnOpened(
+      prList({ rows: [prRow('OPEN', { attemptId: 'A_1' }), prRow('MERGED', { attemptId: 'A_2' })] }),
+      ownOpenedOf(answer([item('A_1', 'OTHER', { facts }), item('A_2', 'CHECK')])),
+    );
+    expect(list.rows[0]).toMatchObject({ group: 'NEEDS_YOU', mark: 'NEEDS_YOU' });
+    expect(rowWordsOf(list.rows[0], PR_NOW).line).toBe('It conflicts with the project’s main code');
+    // One that has ended needs nothing.
+    expect(list.rows[1].group).toBe('ENDED');
+    expect(rowWordsOf(list.rows[1], PR_NOW)).toMatchObject({ button: null, say: null });
+    expect(rowWordsOf(list.rows[1], PR_NOW).line).toMatch(/^Merged /);
+  });
+
+  it('leaves a row that needs the person as the list says while what it needs was not read', () => {
+    const list = withOwnOpened(
+      prList({ rows: [prRow('ROUND_WAITING', { attemptId: 'A_1' })] }),
+      ownOpenedOf({ ...answer([], [['A_1', 'AGENT']]), contributeNeedsYou: null }),
+    );
+    expect(list.rows[0].ownOpened).toBeUndefined();
+    expect(rowWordsOf(list.rows[0], PR_NOW).button).toBe('See what was asked');
   });
 
   it('asks only for rows that may be one: a pull request, not made by the hosted agent', () => {

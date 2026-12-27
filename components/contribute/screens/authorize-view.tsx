@@ -30,6 +30,7 @@ import {
   clientWhereTextOf,
   productNameOf,
   REVIEW_SIGN_IN_SHOWN,
+  reachesContribute,
   waitingLineOf,
 } from '@/lib/workspace/mcp/oauth-consent';
 import { MCP_DOCS_PATH, settingsPathOf } from '@/lib/workspace/paths';
@@ -54,7 +55,7 @@ export type AuthorizeState =
   /** A company-managed GitHub account: why it can't be used, Sign out and Cancel. */
   | { kind: 'managed'; requestId: string }
   /** Allowed already: what to ask the agent. */
-  | { kind: 'approved'; requestId: string; clientName?: string | null; serverName?: string | null }
+  | { kind: 'approved'; requestId: string; request: ContributeOAuthRequestFieldsFragment }
   /** Unknown, expired or used, or a link without a request. */
   | { kind: 'expired' }
   /** The request could not be read now. */
@@ -73,9 +74,7 @@ export function authorizeStateFor(read: AuthorizeRead, requestId: string, login:
     return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
   }
   if (request.status === 'EXPIRED') return { kind: 'expired' };
-  if (request.status === 'APPROVED') {
-    return { kind: 'approved', requestId, clientName: request.clientName, serverName: request.serverName };
-  }
+  if (request.status === 'APPROVED') return { kind: 'approved', requestId, request };
   if (!request.previewAllowed) return { kind: 'not-open', requestId, request };
   return { kind: 'pending', requestId, login, request };
 }
@@ -154,6 +153,30 @@ function HowItWorks() {
   );
 }
 
+/** What the agent can do on Contribute, and can't. An agent that asks for another product is told none of it. */
+function ContributeTerms() {
+  return (
+    <>
+      <HowItWorks />
+      <div className="flex flex-col gap-2">
+        <p className="font-semibold">It will be able to:</p>
+        <ul className="flex flex-col gap-2 text-foreground/80">
+          {AGENT_CAN.map((line) => (
+            <li key={line} className="flex gap-2.5">
+              <CheckIcon aria-hidden="true" strokeWidth={2.4} className="mt-px size-4.5 flex-none text-positive" />
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="flex gap-2.5 text-foreground/80">
+        <XIcon aria-hidden="true" strokeWidth={2.4} className="mt-px size-4.5 flex-none text-muted-foreground" />
+        {AGENT_CANNOT}
+      </p>
+    </>
+  );
+}
+
 /** The signed-in ask: who asks, as whom, how it works, what it can and can't do, Allow and Cancel. */
 function PendingCard({
   requestId,
@@ -166,7 +189,7 @@ function PendingCard({
 }) {
   const named = request.clientName?.trim() || null;
   const where = clientWhereTextOf(request.clientWhere);
-  const waiting = waitingLineOf(request.waiting);
+  const waiting = reachesContribute(request) ? waitingLineOf(request.waiting) : null;
   const product = productNameOf(request);
   return (
     <Frame
@@ -186,22 +209,7 @@ function PendingCard({
             {where.warning}
           </p>
         ) : null}
-        <HowItWorks />
-        <div className="flex flex-col gap-2">
-          <p className="font-semibold">It will be able to:</p>
-          <ul className="flex flex-col gap-2 text-foreground/80">
-            {AGENT_CAN.map((line) => (
-              <li key={line} className="flex gap-2.5">
-                <CheckIcon aria-hidden="true" strokeWidth={2.4} className="mt-px size-4.5 flex-none text-positive" />
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="flex gap-2.5 text-foreground/80">
-          <XIcon aria-hidden="true" strokeWidth={2.4} className="mt-px size-4.5 flex-none text-muted-foreground" />
-          {AGENT_CANNOT}
-        </p>
+        {reachesContribute(request) ? <ContributeTerms /> : null}
         {request.replaces ? (
           <p className="font-medium" data-authorize="replaces">
             Connecting this disconnects {request.replaces.name}.
@@ -209,7 +217,12 @@ function PendingCard({
         ) : null}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-3">
-        <AuthorizeActions requestId={requestId} cancelUrl={request.cancelUrl} clientName={named ?? undefined}>
+        <AuthorizeActions
+          requestId={requestId}
+          cancelUrl={request.cancelUrl}
+          clientName={named ?? undefined}
+          nextStep={reachesContribute(request)}
+        >
           <p className="text-sm text-muted-foreground">
             You can disconnect it any time on the{' '}
             <Link href={settingsPathOf('own-agent')} prefetch={false} className={LINK}>
@@ -342,13 +355,15 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
     case 'approved':
       return (
         <Frame
-          product={productNameOf(state)}
+          product={productNameOf(state.request)}
           title="Already allowed"
-          text={`You allowed ${state.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
+          text={`You allowed ${state.request.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
         >
-          <CardFooter className="flex flex-col items-stretch">
-            <AuthorizeNextStep clientName={state.clientName?.trim() || undefined} />
-          </CardFooter>
+          {reachesContribute(state.request) ? (
+            <CardFooter className="flex flex-col items-stretch">
+              <AuthorizeNextStep clientName={state.request.clientName?.trim() || undefined} />
+            </CardFooter>
+          ) : null}
         </Frame>
       );
     case 'expired':

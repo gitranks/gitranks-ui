@@ -454,6 +454,7 @@ query OwnOpenedPullRequests {
     }
   }
   contributeNeedsYou {
+    complete
     items {
       attemptId
       kind

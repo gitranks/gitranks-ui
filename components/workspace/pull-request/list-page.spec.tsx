@@ -9,7 +9,8 @@ const data = vi.hoisted(() => ({
 const prData = vi.hoisted(() => ({
   loadPullRequestList: vi.fn(),
   loadBlockedWalkthroughs: vi.fn(),
-  markOwnOpened: vi.fn(async (list: unknown) => list),
+  loadOwnOpened: vi.fn(async () => null),
+  markOwnOpened: vi.fn(async (list: unknown, _read?: unknown) => list),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -74,6 +75,8 @@ describe('the Pull requests tab', () => {
     const { rows } = (await open()).props.list;
     expect(rows.every((row) => row.ownOpened)).toBe(true);
     expect(rows[0].walkthroughBlocked).toEqual({ reason: null });
+    // The read the page started beside the list, not a second one.
+    expect(prData.markOwnOpened.mock.lastCall?.[1]).toBe(prData.loadOwnOpened.mock.results.at(-1)?.value);
   });
 
   it('asks whether a walkthrough waits for another pass only when a Learn fix is on its walkthrough', async () => {

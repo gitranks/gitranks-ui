@@ -60,7 +60,7 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
         title: 'Already allowed: what to ask the agent',
         path: PATH,
         height: 760,
-        render: () => draw({ kind: 'approved', requestId: ID, clientName: 'Claude Code' }),
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED' } }),
       },
     ],
   },

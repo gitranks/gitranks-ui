@@ -2,7 +2,7 @@ import 'server-only';
 
 import { type BlockedWalkthroughs, blockedWalkthroughsOf } from './blocked-walkthrough';
 import { type FlaggedFiles, flaggedFilesOf } from './flagged-files';
-import { maybeOwnOpened, type OwnOpenedMap, ownOpenedOf, withOwnOpened } from './own-opened';
+import { maybeOwnOpened, type OwnOpenedRead, ownOpenedOf, withOwnOpened } from './own-opened';
 import type {
   PullRequestApproval,
   PullRequestList,
@@ -175,10 +175,10 @@ export async function loadBlockedWalkthroughs(): Promise<BlockedWalkthroughs | n
  * The person's newest pull requests that their own agent opened, by attempt, each with what it needs. Null when the API
  * does not answer in time: the rows and the page are then as their own reads say.
  */
-export async function loadOwnOpened(): Promise<OwnOpenedMap | null> {
-  const options = await as(PART_READ_MS);
-  if (!options) return null;
+export async function loadOwnOpened(): Promise<OwnOpenedRead | null> {
   try {
+    const options = await as(PART_READ_MS);
+    if (!options) return null;
     const { data } = await graphqlDirectPartial(OwnOpenedPullRequestsDocument, undefined, options);
     return ownOpenedOf(data);
   } catch {
@@ -186,7 +186,13 @@ export async function loadOwnOpened(): Promise<OwnOpenedMap | null> {
   }
 }
 
-/** The list with the pull requests the person's own agent opened marked; asked only when a row may be one. */
-export async function markOwnOpened<List extends Pick<PullRequestList, 'rows'>>(list: List): Promise<List> {
-  return list.rows.some(maybeOwnOpened) ? withOwnOpened(list, await loadOwnOpened()) : list;
+/**
+ * The list with the pull requests the person's own agent opened marked, asked only when a row may be one. `read`: the
+ * read a page started beside its list, so nobody waits for one after the other.
+ */
+export async function markOwnOpened<List extends Pick<PullRequestList, 'rows'>>(
+  list: List,
+  read?: ReturnType<typeof loadOwnOpened>,
+): Promise<List> {
+  return list.rows.some(maybeOwnOpened) ? withOwnOpened(list, await (read ?? loadOwnOpened())) : list;
 }

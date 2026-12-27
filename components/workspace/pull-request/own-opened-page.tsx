@@ -15,17 +15,24 @@ export function OwnOpenedPage({
   title,
   pullRequest,
   waits,
+  complete = true,
+  stopped = false,
   now,
 }: {
   repo: string;
   issue: number;
   title: string;
   pullRequest: NonNullable<ContributeAttemptDetail['pullRequest']>;
-  /** What it needs; null when nothing waits, or the read did not answer. */
+  /** What it needs; null when nothing waits, or it was not read (`complete` false). */
   waits: OwnOpened | null;
+  complete?: boolean;
+  /** A maintainer stopped GitRanks work on it. */
+  stopped?: boolean;
   now: Date;
 }) {
   const github = githubUrlOf(pullRequest.url);
+  const open = pullRequest.state === 'OPEN';
+  const needs = open && !stopped ? (waits?.needs ?? null) : null;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5" data-own-opened="">
       <PullRequestIssueCard
@@ -42,8 +49,15 @@ export function OwnOpenedPage({
         backHref={WORKSPACE_PATHS.pullRequests}
       />
       <section className="flex flex-col items-start gap-2 rounded-xl border bg-card p-5">
-        <h2 className="m-0 text-lg font-semibold">{waits?.needs ?? ownOpenedStateOf(pullRequest, now)}</h2>
-        {waits?.say ? <p className="m-0 font-medium">{sayLineOf(waits.say)}</p> : null}
+        <h2 className="m-0 text-lg font-semibold">
+          {needs ?? (open && stopped ? 'GitRanks work stopped' : ownOpenedStateOf(pullRequest, now, complete))}
+        </h2>
+        {needs && waits?.say ? <p className="m-0 font-medium">{sayLineOf(waits.say)}</p> : null}
+        {open && !stopped && !needs && !complete ? (
+          <p className="m-0 font-medium">
+            We could not read what it needs just now. Reload the page, or look on GitHub.
+          </p>
+        ) : null}
         <p className="m-0 text-sm text-muted-foreground">
           Your own agent opened this pull request. The work on it goes on in your agent, not here.
         </p>

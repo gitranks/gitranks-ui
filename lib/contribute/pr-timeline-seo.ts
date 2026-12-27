@@ -23,7 +23,9 @@ export const prTimelineTitleOf = (timeline: PrTimelineFieldsFragment) =>
 
 /** One sentence of facts, then what the page is. */
 export function prTimelineDescriptionOf(timeline: PrTimelineFieldsFragment): string {
-  const who = timeline.contributorLogin ? ` by ${timeline.contributorLogin}` : '';
+  const who = timeline.contributorLogin
+    ? ` ${isAgentOpened(timeline) ? 'for' : 'by'} ${timeline.contributorLogin}`
+    : '';
   return (
     `Opened ${fullDateOf(timeline.openedAt)}${who} with ${timeline.agentPhrase}. ${stateWordOf(timeline.state)}. ` +
     'How it was made, step by step.'

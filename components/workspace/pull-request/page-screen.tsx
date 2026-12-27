@@ -82,16 +82,37 @@ export async function PullRequestPageScreen({
   if (read.kind === 'unread') return <Unavailable />;
   if (read.kind === 'move') redirect(withQuery(pullRequestPath(read.ref, runId ? { run: runId } : undefined), query));
   const { first, earlier, base } = read;
+  /** An earlier attempt's page says so above, with the way to the latest. */
+  const framed = (page: ReactNode) =>
+    earlier ? (
+      <>
+        <p className="mx-auto m-0 w-full max-w-4xl text-sm text-muted-foreground" data-earlier="">
+          An earlier attempt on this issue.{' '}
+          <Link href={earlier.latest} prefetch={false} className="font-semibold text-link hover:underline">
+            See the latest →
+          </Link>
+        </p>
+        {page}
+      </>
+    ) : (
+      page
+    );
   if (first.openedBy === 'AGENT' && first.pullRequest) {
-    return (
+    const [own, state] = await Promise.all([
+      loadOwnOpened(),
+      loadPullRequestPage(pullRequestRefOf(read.repo, read.issue, first.attemptId)),
+    ]);
+    return framed(
       <OwnOpenedPage
         repo={read.repo}
         issue={read.issue}
         title={first.title?.trim() || `${read.repo} #${read.issue}`}
         pullRequest={first.pullRequest}
-        waits={(await loadOwnOpened())?.get(first.attemptId) ?? null}
+        waits={own?.opened.get(first.attemptId) ?? null}
+        complete={own?.complete ?? false}
+        stopped={state?.box === 'STOPPED'}
         now={new Date()}
-      />
+      />,
     );
   }
 
@@ -157,7 +178,7 @@ export async function PullRequestPageScreen({
         now,
       })
     : null;
-  const view = (
+  return framed(
     <PullRequestPageView
       page={page}
       now={now}
@@ -178,18 +199,6 @@ export async function PullRequestPageScreen({
         ) : null
       }
       proofWords={asksProof ? proofBoxWordsOf(proof, asksProof.url, !!first.proof?.ask) : null}
-    />
-  );
-  if (!earlier) return view;
-  return (
-    <>
-      <p className="mx-auto m-0 w-full max-w-4xl text-sm text-muted-foreground" data-earlier="">
-        An earlier attempt on this issue.{' '}
-        <Link href={earlier.latest} prefetch={false} className="font-semibold text-link hover:underline">
-          See the latest →
-        </Link>
-      </p>
-      {view}
-    </>
+    />,
   );
 }

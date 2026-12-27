@@ -10,7 +10,11 @@ import type { ContributeNeedsYouKind } from '@/types/generated/graphql';
  */
 
 /** The person's own-agent pull requests, by their attempt. */
-export type OwnOpenedMap = ReadonlyMap<string, OwnOpened>;
+export type OwnOpenedRead = {
+  opened: ReadonlyMap<string, OwnOpened>;
+  /** Whether everything that needs the person was read: without it, a pull request with no need may still have one. */
+  complete: boolean;
+};
 
 /** What waits on the pull request, one short line for each kind. */
 const NEEDS: Partial<Record<ContributeNeedsYouKind, string>> = {
@@ -44,20 +48,21 @@ function needsLineOf({ kind, more, facts }: NeedsYouItem): string {
 /** "Say to your agent: resolve my pull requests". */
 export const sayLineOf = (say: string) => `Say to your agent: ${say}`;
 
-/** Where the pull request stands, when nothing waits on it. */
+/** Where the pull request stands, when nothing waits on it; `complete` false when that could not be read. */
 export function ownOpenedStateOf(
   pr: Pick<ContributeAttemptPullRequestFieldsFragment, 'state' | 'mergedAt' | 'closedAt'>,
   now: Date,
+  complete = true,
 ): string {
   if (pr.state === 'MERGED') return pr.mergedAt ? `Merged ${onDayOf(pr.mergedAt, now)}` : 'Merged';
   if (pr.state === 'CLOSED') {
     return pr.closedAt ? `Closed without merging ${onDayOf(pr.closedAt, now)}` : 'Closed without merging';
   }
-  return 'Pull request open · waiting for a maintainer';
+  return complete ? 'Pull request open · waiting for a maintainer' : 'Pull request open';
 }
 
 /** The own-agent pull requests in the answer; a part the API did not answer leaves out what it would have said. */
-export function ownOpenedOf(answer: OwnOpenedPullRequestsQuery | null | undefined): OwnOpenedMap {
+export function ownOpenedOf(answer: OwnOpenedPullRequestsQuery | null | undefined): OwnOpenedRead {
   const opened = new Map<string, OwnOpened>();
   for (const { attemptId, openedBy } of answer?.contributeContributions?.items ?? []) {
     if (openedBy === 'AGENT') opened.set(attemptId, { needs: null, say: null });
@@ -66,24 +71,34 @@ export function ownOpenedOf(answer: OwnOpenedPullRequestsQuery | null | undefine
     const say = item.facts?.sayToAgent?.trim();
     if (item.attemptId && say) opened.set(item.attemptId, { needs: needsLineOf(item), say });
   }
-  return opened;
+  return { opened, complete: answer?.contributeNeedsYou?.complete === true };
 }
 
 /** A row that may be one of them: an open or ended pull request of the person's own agent. */
 export const maybeOwnOpened = (row: Pick<PullRequestListRow, 'number' | 'costUsd'>): boolean =>
   row.number !== null && row.costUsd === null;
 
+/**
+ * One row marked. What it needs decides its group: a need the list's own read does not know (a conflict, a project's
+ * rule) brings an open one to "Needs you". One the list puts there while its need was not read stays as the list says.
+ */
+function markedRowOf(row: PullRequestListRow, found: OwnOpened): PullRequestListRow {
+  if (row.group === 'ENDED') return { ...row, ownOpened: { needs: null, say: null } };
+  if (found.needs) return { ...row, ownOpened: found, group: 'NEEDS_YOU', mark: 'NEEDS_YOU' };
+  return row.group === 'NEEDS_YOU' ? row : { ...row, ownOpened: found };
+}
+
 /** The rows with the own-agent pull requests marked; as they are without the read. */
 export function withOwnOpened<List extends Pick<PullRequestList, 'rows'>>(
   list: List,
-  opened: OwnOpenedMap | null,
+  read: OwnOpenedRead | null,
 ): List {
-  if (!opened?.size) return list;
+  if (!read?.opened.size) return list;
   return {
     ...list,
     rows: list.rows.map((row) => {
-      const found = opened.get(row.attemptId);
-      return found ? { ...row, ownOpened: found } : row;
+      const found = read.opened.get(row.attemptId);
+      return found ? markedRowOf(row, found) : row;
     }),
   };
 }

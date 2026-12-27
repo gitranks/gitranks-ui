@@ -93,9 +93,10 @@ query ContributeMcpSignIn {
 
 fragment ContributeOAuthRequestFields on ContributeOAuthRequest {
   status
-  # The product that asks, by name ("GitRanks Contribute", "GitRanks Build"), and where Cancel goes: an address of the
-  # server that asked. Both null for an expired request.
+  # The product that asks, by name ("GitRanks Contribute", "GitRanks Build") and by kind, and where Cancel goes: an address
+  # of the server that asked. All null for an expired request.
   serverName
+  audience
   cancelUrl
   clientName
   clientWhere {

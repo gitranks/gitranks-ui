@@ -99,17 +99,20 @@ describe("the pull request's page, by its address", () => {
     expect(data.loadIssueAttempt).not.toHaveBeenCalled();
   });
 
-  it("draws the short page of a pull request the person's own agent opened, and reads nothing to act on", async () => {
+  it("draws the short page of a pull request the person's own agent opened, and asks for nothing to act on", async () => {
     const own = { ...FIRST, mode: 'FIX' as const, openedBy: 'AGENT' as const, pullRequest: pullRequest({}) };
     data.loadAttempt.mockResolvedValue(own);
     const waits = { needs: 'A check fails', say: 'resolve my pull requests' };
-    prData.loadOwnOpened.mockResolvedValue(new Map([['A_1', waits]]));
+    prData.loadOwnOpened.mockResolvedValue({ opened: new Map([['A_1', waits]]), complete: true });
     const page = await open();
     expect(page?.type).toBe(OwnOpenedPage);
-    expect(page?.props).toMatchObject({ repo: 'acme/widgets', issue: 42, waits });
-    expect(prData.loadPullRequestPage).not.toHaveBeenCalled();
+    expect(page?.props).toMatchObject({ repo: 'acme/widgets', issue: 42, waits, complete: true, stopped: false });
+    expect(prData.loadTimelineSwitch).not.toHaveBeenCalled();
+    // Not read: the page is told so, never that nothing waits.
     prData.loadOwnOpened.mockResolvedValue(null);
-    expect((await open())?.props).toMatchObject({ waits: null });
+    expect((await open())?.props).toMatchObject({ waits: null, complete: false });
+    prData.loadPullRequestPage.mockResolvedValue(prPage({ box: 'STOPPED' }));
+    expect((await open())?.props).toMatchObject({ stopped: true });
   });
 
   it("sends a person with neither sign to /contribute, or to Learn's onboarding with the way back to this page", async () => {

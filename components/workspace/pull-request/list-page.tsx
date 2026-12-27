@@ -12,6 +12,7 @@ import { PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { withBlockedWalkthroughs } from '@/lib/workspace/pull-request/blocked-walkthrough';
 import {
   loadBlockedWalkthroughs,
+  loadOwnOpened,
   loadPullRequestList,
   markOwnOpened,
 } from '@/lib/workspace/pull-request/pull-request.data';
@@ -30,6 +31,8 @@ type Search = Record<string, string | string[] | undefined>;
  * the list says.
  */
 export async function PullRequestListPage({ searchParams }: { searchParams: Promise<Search> }) {
+  // Beside the list: a list with no such row does not wait for it.
+  const ownOpened = loadOwnOpened();
   const [view, read, query, jar] = await Promise.all([
     loadContribute(),
     loadPullRequestList(),
@@ -42,7 +45,10 @@ export async function PullRequestListPage({ searchParams }: { searchParams: Prom
   if (!read) return <Unavailable />;
   // Only a Learn fix on its walkthrough can wait for another pass: the list asks only then.
   const walkthrough = read.rows.some((row) => row.made === 'LEARN' && row.box === 'WALKTHROUGH');
-  const [blocked, marked] = await Promise.all([walkthrough ? loadBlockedWalkthroughs() : null, markOwnOpened(read)]);
+  const [blocked, marked] = await Promise.all([
+    walkthrough ? loadBlockedWalkthroughs() : null,
+    markOwnOpened(read, ownOpened),
+  ]);
   const list = withBlockedWalkthroughs(marked, blocked);
   const side = settingsBarOf({
     from: query.from,

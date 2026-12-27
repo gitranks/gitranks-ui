@@ -333,9 +333,12 @@ export function madeRowsOf(timeline: PrTimelineFieldsFragment, { questions = nul
       label: 'Review',
       date: `since ${dayMonthOf(since)}`,
       at: since,
-      text: waitsOnContributor
-        ? `Waiting for ${whoOf(timeline)} to answer the review.`
-        : 'Waiting for the project’s maintainers.',
+      // What an agent that opened it itself answers on GitHub is not recorded here: never "waiting for" the contributor.
+      text: !waitsOnContributor
+        ? 'Waiting for the project’s maintainers.'
+        : isAgentOpened(timeline)
+          ? 'The review continues on GitHub.'
+          : `Waiting for ${whoOf(timeline)} to answer the review.`,
       note: asked.length ? null : 'Nobody from the project has answered yet.',
       dot: 'other',
     });

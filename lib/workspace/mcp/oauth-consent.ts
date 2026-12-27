@@ -15,8 +15,9 @@ import { AUTHORIZE_PATH } from '@/lib/workspace/paths';
 /** Whether the connection is an agent that signed in, not a personal token. */
 export const isSignedInAgent = (token: Pick<ContributeMcpToken, 'kind'>): boolean => token.kind === 'OAUTH';
 
-/** Whether the connection reaches Contribute: any but an agent signed in to GitRanks Build alone. */
-export const reachesContribute = (token: Pick<ContributeMcpToken, 'audience'>): boolean => token.audience !== 'BUILD';
+/** Whether the connection, or a request for one, reaches Contribute: any but an agent signed in to GitRanks Build alone. */
+export const reachesContribute = (connection: { audience?: 'CONTRIBUTE' | 'BUILD' | null }): boolean =>
+  connection.audience !== 'BUILD';
 
 /**
  * The product a connection opens, by name: the one its agent signed in to; both for a personal token. Null while the

@@ -217,7 +217,8 @@ export function factsOf(timeline: PrTimelineFieldsFragment): PrTimelineFact[] {
     },
     {
       label: 'Review rounds',
-      value: String(rounds),
+      // The rounds an agent that opened it itself works on GitHub are not counted here.
+      value: isAgentOpened(timeline) ? null : String(rounds),
       note: reviews ? pluralToLocaleOrS(reviews, 'maintainer review') : null,
     },
     endFactOf(timeline),
@@ -248,9 +249,6 @@ function endFactOf(timeline: PrTimelineFieldsFragment): PrTimelineFact {
 /** The head's line under the title: who opened it, and how it was reviewed. */
 export function openedLineOf(timeline: PrTimelineFieldsFragment): string {
   const login = timeline.contributorLogin ?? 'its contributor';
-  if (isAgentOpened(timeline)) {
-    return `opened ${shortDateOf(timeline.openedAt)} for ${login} by the contributor’s own agent`;
-  }
   return timeline.reviewed
     ? `opened ${shortDateOf(timeline.openedAt)} by ${login}, who reviewed and submitted it`
     : `opened ${shortDateOf(timeline.openedAt)} by ${login}’s autopilot, not reviewed by a person`;

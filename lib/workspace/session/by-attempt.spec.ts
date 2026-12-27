@@ -40,8 +40,8 @@ describe('the address by attempt', () => {
   });
 
   it('sends the way back from GitHub’s access screen to Approve, the resume kept', () => {
-    expect(at(read(), 'resume=n0nce')).toBe(`${PAGE}/approve?resume=n0nce`);
-    expect(at(read({ mode: 'LEARN' }), 'resume=n0nce')).toBe(`${PAGE}/approve?resume=n0nce`);
+    expect(at(read(), 'resume=n0nce')).toBe(`${PAGE}?resume=n0nce`);
+    expect(at(read({ mode: 'LEARN' }), 'resume=n0nce')).toBe(`${PAGE}?resume=n0nce`);
     // An earlier attempt has no Approve of its own: its page.
     expect(at(read({ attemptId: 'A_0' }), 'resume=n0nce', issue({ earlier: ['A_0'] }))).toBe(
       `${PAGE}/earlier/A_0?resume=n0nce`,

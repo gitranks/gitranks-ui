@@ -15,6 +15,8 @@ const prData = vi.hoisted(() => ({
   loadPullRequestPage: vi.fn(),
   loadTimelineSwitch: vi.fn(),
   loadBlockedWalkthroughs: vi.fn(),
+  loadPullRequestApproval: vi.fn(),
+  loadFlaggedFiles: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
@@ -34,6 +36,7 @@ vi.mock('@/lib/workspace/pull-request/pull-request.data', async (original) => ({
   ...prData,
 }));
 vi.mock('./page-view', () => ({ PullRequestPageView: () => null }));
+vi.mock('./approve-view', () => ({ ApproveView: () => null }));
 vi.mock('./proof-section', () => ({ ProofSection: () => null }));
 vi.mock('./pr-notes', () => ({ PrNotesPanel: () => null }));
 /** Learn's part of the page, as a route hands it. */
@@ -45,7 +48,9 @@ const { PullRequestPageView } = await import('./page-view');
 const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
-const { prOnlyYouPage, prPage } = await import('@/lib/workspace/__fixtures__/pull-request');
+const { prApprovals, prFlaggedLockfile, prOnlyYouPage, prPage } = await import(
+  '@/lib/workspace/__fixtures__/pull-request'
+);
 
 type ViewProps = {
   page: { box: string };
@@ -59,6 +64,18 @@ type ViewProps = {
   warnings: { retryReplies: { text: string; link?: { url: string } } | null };
   maintainers: ReactElement<{ notes: unknown }> | null;
   takeDown: ReactElement | null;
+  approve: ReactElement<ApproveLines> | null;
+};
+
+/** What the page hands Approve from the attempt's own read. */
+type ApproveLines = {
+  held: boolean;
+  reason: string | null;
+  titleRule: unknown;
+  coAuthor: string | null;
+  resume: string | null;
+  approvePath: string;
+  result: unknown;
 };
 
 /** A person with neither sign, a token waiting for its agent. */
@@ -87,6 +104,8 @@ beforeEach(() => {
   data.loadPrNotes.mockResolvedValue(undefined);
   takeDown.mockReset().mockResolvedValue(null);
   prData.loadBlockedWalkthroughs.mockResolvedValue(null);
+  prData.loadPullRequestApproval.mockResolvedValue(prApprovals.send);
+  prData.loadFlaggedFiles.mockResolvedValue(null);
 });
 
 describe("the pull request's page, by its address", () => {
@@ -216,5 +235,72 @@ describe("the pull request's page, by its address", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('Approve, on the page while the newest fix waits for it', () => {
+  const rule = { hard: true, source: 'a check', types: null, scopes: null, requireScope: false, pattern: null };
+
+  async function approveOf(patch: Parameters<typeof detail>[0] = {}, query: Record<string, string> = {}) {
+    prData.loadPullRequestPage.mockResolvedValue(
+      prPage({ attemptId: 'A_1', repo: 'acme/widgets', issueNumber: 42, box: 'APPROVE' }),
+    );
+    data.loadAttempt.mockResolvedValue(detail({ attemptId: 'A_1', kind: 'FIRST', ...patch }));
+    return (await open({}, query))?.props.approve?.props ?? null;
+  }
+
+  it('draws Approve in the box’s place, with the agent’s result and the way back from GitHub', async () => {
+    const lines = await approveOf({}, { resume: 'n_1' });
+    expect(lines).toMatchObject({ resume: 'n_1', approvePath: '/my/pull-requests/acme/widgets/42' });
+    expect(lines?.result).toMatchObject({ risk: 'LOW' });
+  });
+
+  it('hands the reason, the title rule and the co-author line', async () => {
+    const lines = await approveOf({
+      reviewReason: 'no_email',
+      prCoAuthored: true,
+      conventions: { title: rule, cla: null } as never,
+    });
+    expect(lines?.reason).toContain('no email address');
+    expect(lines?.titleRule).toEqual(rule);
+    expect(lines?.coAuthor).toContain('names gitranks');
+  });
+
+  it('says why a send came back, before the rest', async () => {
+    const lines = await approveOf({
+      state: 'REVIEW',
+      submit: { lastError: { note: 'GitHub refused the branch.' } } as never,
+      events: undefined,
+      reviewReason: 'no_email',
+    });
+    expect(lines?.reason).toMatch(/^GitHub refused the branch\. Nothing reached GitHub.*no email address/);
+  });
+
+  it('says the flagged files once: in the card with their list, else as the reason', async () => {
+    const held = { reviewReason: 'flagged_files', reviewReasonSource: 'package-lock.json' };
+    expect((await approveOf(held))?.reason).toContain('package-lock.json');
+    prData.loadFlaggedFiles.mockResolvedValue(prFlaggedLockfile);
+    expect(await approveOf(held)).toMatchObject({ held: true, reason: null });
+  });
+
+  it('says Approve did not load when its read is lost, and draws none for an older fix', async () => {
+    prData.loadPullRequestApproval.mockResolvedValue(undefined);
+    expect(await approveOf()).toEqual({ href: '/my/pull-requests/acme/widgets/42' });
+    prData.loadPullRequestApproval.mockResolvedValue(prApprovals.send);
+    prData.loadPullRequestPage.mockResolvedValue(prPage({ box: 'OPEN' }));
+    expect((await open())?.props.approve).toBeNull();
+    expect(prData.loadPullRequestApproval).toHaveBeenCalledTimes(1);
+  });
+
+  it('says none of the lines when the attempt’s own read of them was lost', async () => {
+    const lines = await approveOf({
+      reviewReason: undefined,
+      newcomersLabel: undefined,
+      prCoAuthored: undefined,
+      conventions: undefined,
+    });
+    expect(lines?.reason).toBeNull();
+    expect(lines?.titleRule ?? null).toBeNull();
+    expect(lines?.coAuthor).toBeNull();
   });
 });

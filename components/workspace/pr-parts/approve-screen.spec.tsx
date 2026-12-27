@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApproveScreen, type ApproveScreenProps } from './approve-screen';
 import {
+  prAgentResult,
   prApprovals,
   prFlagged,
   prFlaggedLockfile,
@@ -58,38 +59,88 @@ const screen = (props: Partial<ApproveScreenProps> = {}) =>
   render(
     <ApproveScreen
       made="LEARN"
-      repo="harbor-kit/relay"
       issueNumber={431}
-      issueTitle="The retry list grows without limit when a webhook keeps failing"
       approval={prApprovals.send}
       patch={prPatch}
-      links={{ back: prLinks.approve, answers: prLinks.answers, lesson: prLinks.lesson }}
+      links={{ answers: prLinks.answers, lesson: prLinks.lesson }}
       {...props}
     />,
   );
 
 describe('Approve, right after the walkthrough', () => {
-  it('shows what is sent on the left and one card on the right', async () => {
-    await screen();
-    expect(button('← Your pull request')).not.toBeNull();
+  it('reads in order: the card with the facts, what the agent did, the pull request, then the change', async () => {
+    await screen({ result: prAgentResult });
+    const heads = [...container.querySelectorAll('h2')].map((each) => each.textContent);
+    expect(heads).toEqual([
+      'Read the change, then send the pull request',
+      'What your agent did',
+      'Your pull request',
+      'The change',
+      'File by file',
+    ]);
     expect(text()).toContain('You finished the walkthrough.');
     expect(button('See your answers')?.getAttribute('href')).toBe(prLinks.answers);
+    expect([...container.querySelectorAll('[data-fact]')].map((each) => each.getAttribute('data-fact'))).toEqual([
+      'tests',
+      'proof',
+      'risk',
+      'size',
+    ]);
+    expect(container.querySelector('[data-fact="proof"]')?.textContent).toBe(
+      'Its new test fails without the fix, so it tests this bug.',
+    );
+    expect(container.querySelectorAll('[data-agent-checks] li')).toHaveLength(4);
+    expect(container.querySelector('[data-audience="private"]')?.textContent).toBe('Only you see this');
     expect(container.querySelector<HTMLInputElement>('input')?.value).toBe(
       'Cap the retry list when a webhook keeps failing',
     );
+    // The description opens as the project will see it; what is added under it is drawn, never its raw HTML.
+    expect(container.querySelector('[data-preview]')).not.toBeNull();
     expect(container.querySelector('[data-footer]')?.textContent).toContain('Added under your text');
-    expect(text()).toContain('4 files86 lines added12 removed');
+    expect(container.querySelector('[data-footer]')?.textContent).not.toContain('<sub>');
+    expect(container.querySelector('[data-fact="size"]')?.textContent).toBe('4 files: 86 lines added, 12 removed.');
     // The change, file by file, in the site's own viewer.
     expect(text()).toContain('delivery/retry.go');
     expect(text()).toContain('delivery/retry_test.go');
-    expect(container.querySelector('[data-approve-card] h2')?.textContent).toBe(
-      'Send this pull request to harbor-kit/relay',
-    );
     expect(note()?.textContent).toContain('GitRanks shows on a public page how it was made.');
     expect(container.querySelector('[data-approve-card] [role="checkbox"]')).toBeNull();
     expect(container.querySelector('[data-lesson-later]')?.textContent).toBe(
       'After it is sent: questions on A stack: last in, first out, if you want them.',
     );
+  });
+
+  it('says only what the agent reported: no checks, no report, no lines for them', async () => {
+    await screen({ approval: { ...prApprovals.send, change: { ...prApprovals.send.change, summary: null } } });
+    expect([...container.querySelectorAll('[data-fact]')].map((each) => each.getAttribute('data-fact'))).toEqual([
+      'size',
+    ]);
+    expect(container.querySelector('[data-agent-report]')).toBeNull();
+  });
+
+  it('keeps the buttons at the window’s foot once the card scrolls away', async () => {
+    let seen: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {};
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof seen) {
+          seen = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const onSend = vi.fn();
+    await screen({ onSend });
+    expect(container.querySelector('[data-approve-bar]')).toBeNull();
+    await act(async () => seen([{ isIntersecting: false, boundingClientRect: { top: -40 } as DOMRect }]));
+    const bar = container.querySelector('[data-approve-bar]');
+    expect(bar?.textContent).toContain('Send the pull request');
+    await press(bar?.querySelector('button') ?? null);
+    expect(onSend).toHaveBeenCalledTimes(1);
+    // Below the window, not yet read to: no bar.
+    await act(async () => seen([{ isIntersecting: false, boundingClientRect: { top: 900 } as DOMRect }]));
+    expect(container.querySelector('[data-approve-bar]')).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it('sends on the button, or on Ctrl + Enter; Enter alone does nothing', async () => {
@@ -295,7 +346,7 @@ describe('Approve in Contribute', () => {
     await screen({ made: 'CONTRIBUTE', approval: prApprovals.contribute });
     expect(text()).not.toContain('walkthrough');
     expect(container.querySelector('[data-lesson-later]')).toBeNull();
-    expect(text()).toContain('2 files31 lines added4 removed');
+    expect(text()).toContain('2 files: 31 lines added, 4 removed.');
   });
 
   it('leaves out a count of nothing, never "0 lines added"', async () => {
@@ -305,7 +356,7 @@ describe('Approve in Contribute', () => {
         change: { ...prApprovals.contribute.change, files: 1, added: 0, removed: 4 },
       },
     });
-    expect(text()).toContain('1 file4 lines removed');
+    expect(text()).toContain('1 file: 4 lines removed.');
     expect(text()).not.toContain('0 lines');
   });
 
@@ -354,7 +405,7 @@ describe('files to look at before sending', () => {
     expect(text()).toContain('Left out. The pull request won’t change package-lock.json.');
     expect(container.querySelector('[data-file="package-lock.json"]')?.getAttribute('data-left-out')).toBe('true');
     // The counts are what the pull request carries: the fixture's 4 files and 86 lines added, less the lockfile.
-    expect(text()).toContain('3 files74 lines added');
+    expect(text()).toContain('3 files: 74 lines added');
     await press(button('Put it back'));
     expect(onLeaveOut).toHaveBeenLastCalledWith('package-lock.json', false);
   });

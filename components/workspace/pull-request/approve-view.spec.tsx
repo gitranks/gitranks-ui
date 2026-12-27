@@ -42,14 +42,11 @@ const view = () =>
       <ApproveView
         refInput={{ owner: 'harbor-kit', repo: 'relay', issue: 431, attempt: 'att_1' }}
         attemptId="att_1"
-        page={'/my/pull-requests' as Route}
         approvePath={'/my/pull-requests/approve' as Route}
         resume={null}
         sendBack={false}
         made="CONTRIBUTE"
-        repo="harbor-kit/relay"
         issueNumber={431}
-        issueTitle="The retry list grows"
         approval={prApprovals.contribute}
         patch={prFlaggedPatch}
         flagged={prFlaggedLockfile}

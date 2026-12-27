@@ -1,25 +1,23 @@
 'use client';
 
-import { CircleCheck, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { AgentReport, ApproveSectionHead } from './agent-report';
+import { ApproveBar, useScrolledPast } from './approve-bar';
+import { ApproveCard } from './approve-card';
 import { type DiffFileMark, DiffViewer } from './diff-viewer';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { ApproveTitle } from '@/components/workspace/pr-parts/approve-title';
 import { FlaggedNotice } from '@/components/workspace/pr-parts/flagged-notice';
-import { SendKey, useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
-import { RefChips } from '@/components/workspace/ui/ref-chips';
+import { useSendKey, useSendKeyName } from '@/components/workspace/pr-parts/send-key';
 import { cn } from '@/lib/utils';
 import { reportContributeStep } from '@/lib/workspace/click-report';
-import { SEND_BACK_NOTE_MAX } from '@/lib/workspace/mcp/token';
+import { type AgentResult, agentCheckRowsOf, agentFactsOf } from '@/lib/workspace/pull-request/agent-checks';
 import {
-  changeWithoutOf,
   FLAGGED_KIND_LABELS,
   type FlaggedFiles,
   fileAnchorOf,
@@ -40,14 +38,14 @@ export type ApproveSend = { title: string; description: string; signOff: boolean
 
 export type ApproveScreenProps = {
   made: LearnFixMade;
-  repo: string;
   issueNumber: number;
-  issueTitle: string;
   approval: PullRequestApproval;
+  /** The agent's own result: its checks and the risk it rated; absent when it was not read. */
+  result?: AgentResult | null;
   /** The change as a unified diff, read file by file; left out when the page has none. */
   patch?: string | null;
   /** `walkthrough`: where "Finish the walkthrough first" leads, while it is not passed. */
-  links?: { back?: Route | null; answers?: Route | null; lesson?: Route | null; walkthrough?: Route | null };
+  links?: { answers?: Route | null; lesson?: Route | null; walkthrough?: Route | null };
   state?: ApproveCardState;
   onSend?: (send: ApproveSend) => void;
   /** "Send it back to your agent", with what to change. */
@@ -93,32 +91,40 @@ const PREVIEW: Components = {
   p: ({ children }) => <p className="m-0">{children}</p>,
 };
 
-const NOTE_TONES = {
-  plain: 'bg-muted/50 text-foreground',
-  warning: 'bg-warning-soft text-warning-soft-foreground',
-  error: 'bg-negative/10 text-foreground',
-} as const;
+/** Markdown as GitHub draws it on the pull request, raw HTML dropped; a line break the text asks for is kept. */
+function Markdown({ text }: { text: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      skipHtml
+      disallowedElements={['img']}
+      unwrapDisallowed
+      components={PREVIEW}
+    >
+      {text.replace(/<br\s*\/?>/gi, '\n\n')}
+    </ReactMarkdown>
+  );
+}
 
 /**
- * Approve and send, one screen for Learn and Contribute, in the player's frame. Left, what is sent: the title (with
- * the project's prefix, when it wants one, added by one button), the description to write or preview, what GitRanks
- * adds under it, and the change read file by file. Right, one card with the one action; its parts keep their places
- * in every state: one note, and the button. Ctrl + Enter (⌘ + Enter on a Mac) sends; Enter alone does nothing.
- * "Send it back to your agent" opens a field in the note's place. A lockfile, CI configuration or binary file in the
- * change is listed before the diff, each one can be left out of the pull request, and the card's note says so.
+ * Approve and send, one screen for Learn and Contribute, drawn on the pull request's page in the place of its box and
+ * cards, in the order a reviewer reads: the card with the facts and the one action, what the agent did (for the person
+ * alone), the pull request as the project will see it, and the change file by file. Ctrl + Enter (⌘ + Enter on a Mac)
+ * sends; Enter alone does nothing. Once the card has scrolled away, a bar at the window's foot keeps its buttons.
+ * "Send it back to your agent" opens a field in the card. A lockfile, CI configuration or binary file in the change is
+ * listed before the diff, each one can be left out of the pull request, and the card's note says so.
  */
 export function ApproveScreen({
   made,
-  repo,
   issueNumber,
-  issueTitle,
   approval,
+  result = null,
   patch,
   links = {},
   state = 'ready',
   onSend,
   onSendBack,
-  initialPane = 'write',
+  initialPane = 'preview',
   initialSendBack = null,
   flagged = null,
   held = false,
@@ -138,7 +144,9 @@ export function ApproveScreen({
   const keyName = useSendKeyName();
   const backField = useRef<HTMLTextAreaElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
+  const buttons = useRef<HTMLDivElement>(null);
   const openedBack = useRef(false);
+  const scrolledPast = useScrolledPast(buttons);
 
   useEffect(() => {
     if (sendBack !== null && openedBack.current) backField.current?.focus();
@@ -162,13 +170,17 @@ export function ApproveScreen({
   const back = () => {
     if (!sending && sendBack?.trim()) onSendBack?.(sendBack.trim());
   };
+  const openBack = () => {
+    openedBack.current = true;
+    setSendBack('');
+  };
 
   // The one key that sends: Ctrl + Enter, wherever the focus is; Enter alone does nothing on this screen.
   useSendKey(() => (sendBack !== null ? back() : send()));
 
   const learn = made === 'LEARN';
-  // A count of nothing is left out: "1 file · 4 lines removed", never "0 lines added".
-  const { files, added, removed } = changeWithoutOf(approval.change, flagged);
+  const facts = agentFactsOf(result, approval.change, flagged);
+  const checks = agentCheckRowsOf(result);
   const marks = flagged?.files.length
     ? Object.fromEntries(
         flagged.files.map((file): [string, DiffFileMark] => [
@@ -181,275 +193,139 @@ export function ApproveScreen({
         ]),
       )
     : undefined;
-  const stats = [
-    files ? `${files} file${files === 1 ? '' : 's'}` : '',
-    added ? `${added} line${added === 1 ? '' : 's'} added` : '',
-    removed ? (added ? `${removed} removed` : `${removed} line${removed === 1 ? '' : 's'} removed`) : '',
-  ].filter(Boolean);
+  const barLine = ['Nothing sent yet.', ...facts.map((fact) => fact.lead.replace(/[.,;:]$/, ''))]
+    .slice(0, 3)
+    .join(' · ');
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_27rem]" data-approve="">
-      <article className="flex min-w-0 flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          {links.back ? (
-            <Link
-              href={links.back}
-              prefetch={false}
-              className="self-start text-sm font-semibold text-link hover:underline"
-            >
-              ← Your pull request
-            </Link>
-          ) : null}
-          <RefChips repo={repo} issue={issueNumber} />
-          <h1 className="m-0 text-2xl font-bold tracking-tight text-balance">{issueTitle}</h1>
-          {learn && approval.walkthroughPassed ? (
-            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 text-foreground">
-                <CircleCheck aria-hidden="true" className="size-4 text-positive" />
-                You finished the walkthrough.
-              </span>
-              {links.answers ? (
-                <Link className="font-semibold text-link hover:underline" href={links.answers} prefetch={false}>
-                  See your answers
+    <div className="flex min-w-0 flex-col gap-8" data-approve="">
+      <ApproveCard
+        id={id}
+        reason={reason}
+        walkthroughDone={learn && approval.walkthroughPassed ? { answers: links.answers ?? null } : null}
+        facts={facts}
+        signOff={approval.signOffNeeded ? { checked: signOff, onChange: setSignOff } : null}
+        note={card.note}
+        walkthroughHref={links.walkthrough ?? null}
+        button={card.button}
+        ready={ready}
+        sending={sending}
+        keyName={keyName}
+        onSend={send}
+        sendBack={
+          sendBack !== null
+            ? { text: sendBack, fieldRef: backField, onText: setSendBack, onClose: () => setSendBack(null) }
+            : null
+        }
+        onOpenSendBack={onSendBack ? openBack : undefined}
+        onSubmitSendBack={back}
+        backButtonRef={backButton}
+        buttonsRef={buttons}
+        after={
+          learn && approval.lessonLater ? (
+            <p className="m-0 text-sm text-muted-foreground" data-lesson-later="">
+              After it is sent: questions on{' '}
+              {links.lesson ? (
+                <Link href={links.lesson} prefetch={false} className="font-medium text-foreground hover:underline">
+                  {approval.lessonLater.title}
                 </Link>
-              ) : null}
+              ) : (
+                <span className="font-medium text-foreground">{approval.lessonLater.title}</span>
+              )}
+              , if you want them.
             </p>
+          ) : null
+        }
+      />
+
+      <AgentReport id={`${id}-did`} summary={approval.change.summary} checks={checks} />
+
+      <section className="flex flex-col gap-4" aria-labelledby={`${id}-pr`}>
+        <ApproveSectionHead id={`${id}-pr`} title="Your pull request" audience="public" />
+        <ApproveTitle title={title} prefix={approval.titlePrefix} broken={broken} onTitle={setTitle} />
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor={`${id}-body`} className="text-sm font-semibold text-foreground">
+              Description
+            </label>
+            <fieldset aria-label="Write or preview" className="m-0 inline-flex gap-0.5 rounded-lg border bg-card p-0.5">
+              {(['preview', 'write'] as const).map((each) => (
+                <button
+                  key={each}
+                  type="button"
+                  aria-pressed={pane === each}
+                  className={cn(
+                    'rounded-md px-3 py-1 text-xs whitespace-nowrap max-sm:min-h-11',
+                    pane === each ? 'bg-muted font-semibold text-foreground' : 'font-medium text-muted-foreground',
+                  )}
+                  onClick={() => setPane(each)}
+                >
+                  {each === 'write' ? 'Write' : 'Preview'}
+                </button>
+              ))}
+            </fieldset>
+          </div>
+          <Textarea
+            id={`${id}-body`}
+            hidden={pane !== 'write'}
+            rows={10}
+            value={description}
+            maxLength={PR_BODY_MAX}
+            onChange={(event) => setDescription(event.target.value)}
+            className="field-sizing-fixed resize-y font-mono text-xs leading-normal md:text-xs"
+          />
+          {pane === 'preview' ? (
+            <div
+              className="flex flex-col gap-3 rounded-md border bg-background p-4 text-sm leading-relaxed break-words text-foreground shadow-xs"
+              data-preview=""
+            >
+              <Markdown text={prBodyPreview(description, issueNumber)} />
+            </div>
           ) : null}
         </div>
-
-        <section className="flex flex-col gap-4" aria-labelledby={`${id}-pr`}>
-          <h2 id={`${id}-pr`} className="m-0 text-xl font-semibold">
-            Your pull request, as the project will see it
-          </h2>
-          <ApproveTitle title={title} prefix={approval.titlePrefix} broken={broken} onTitle={setTitle} />
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor={`${id}-body`} className="text-sm font-semibold text-foreground">
-                Description
-              </label>
-              <fieldset
-                aria-label="Write or preview"
-                className="m-0 inline-flex gap-0.5 rounded-lg border bg-card p-0.5"
-              >
-                {(['write', 'preview'] as const).map((each) => (
-                  <button
-                    key={each}
-                    type="button"
-                    aria-pressed={pane === each}
-                    className={cn(
-                      'rounded-md px-3 py-1 text-xs whitespace-nowrap max-sm:min-h-11',
-                      pane === each ? 'bg-muted font-semibold text-foreground' : 'font-medium text-muted-foreground',
-                    )}
-                    onClick={() => setPane(each)}
-                  >
-                    {each === 'write' ? 'Write' : 'Preview'}
-                  </button>
-                ))}
-              </fieldset>
-            </div>
-            <Textarea
-              id={`${id}-body`}
-              hidden={pane !== 'write'}
-              rows={10}
-              value={description}
-              maxLength={PR_BODY_MAX}
-              onChange={(event) => setDescription(event.target.value)}
-              className="field-sizing-fixed resize-y font-mono text-xs leading-normal md:text-xs"
-            />
-            {pane === 'preview' ? (
-              <div
-                className="flex flex-col gap-3 rounded-md border bg-background p-4 text-sm leading-relaxed text-foreground shadow-xs"
-                data-preview=""
-              >
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  skipHtml
-                  disallowedElements={['img']}
-                  unwrapDisallowed
-                  components={PREVIEW}
-                >
-                  {prBodyPreview(description, issueNumber)}
-                </ReactMarkdown>
-              </div>
-            ) : null}
+        <div className="flex flex-col gap-1.5 rounded-lg border border-dashed px-3.5 py-3" data-footer="">
+          <span className="text-xs font-semibold text-muted-foreground">Added under your text</span>
+          <div className="flex flex-col gap-1 text-sm break-words text-muted-foreground">
+            <Markdown text={approval.footer} />
           </div>
-          <div className="flex flex-col gap-1.5 rounded-lg border border-dashed px-3.5 py-3" data-footer="">
-            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Added under your text
-            </span>
-            <span className="text-sm whitespace-pre-line text-muted-foreground">{approval.footer}</span>
-          </div>
-          {coAuthor ? (
-            <p className="m-0 text-sm text-muted-foreground" data-co-author="">
-              {coAuthor}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="flex flex-col gap-3" aria-labelledby={`${id}-change`}>
-          <h2 id={`${id}-change`} className="m-0 text-xl font-semibold">
-            The change
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {stats.map((stat) => (
-              <span
-                key={stat}
-                className="rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
-              >
-                {stat}
-              </span>
-            ))}
-            {approval.change.summary ? (
-              <span className="text-sm text-muted-foreground">{approval.change.summary}</span>
-            ) : null}
-          </div>
-          {flagged?.files.length ? (
-            <FlaggedNotice
-              flagged={flagged}
-              onLeaveOut={onLeaveOut}
-              busy={leaving}
-              disabled={sending}
-              error={leaveOutError}
-            />
-          ) : null}
-          {patch ? <DiffViewer patch={patch} title="File by file" marks={marks} /> : null}
-        </section>
-      </article>
-
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
-        <section
-          className="flex flex-col gap-3.5 rounded-xl border-2 border-primary bg-card p-4.5"
-          aria-labelledby={`${id}-send`}
-          data-approve-card=""
-        >
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Approve</span>
-            <h2 id={`${id}-send`} className="m-0 text-base font-semibold text-balance">
-              Send this pull request to {repo}
-            </h2>
-            {reason ? (
-              <p className="m-0 text-sm break-words text-muted-foreground" data-review-reason="">
-                {reason}
-              </p>
-            ) : null}
-          </div>
-          {sendBack !== null ? (
-            <div className="flex flex-col gap-1.5" data-send-back="">
-              <span className="flex items-center justify-between gap-2">
-                <label htmlFor={`${id}-back`} className="text-sm font-medium text-foreground">
-                  What should your agent change?
-                </label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="text-muted-foreground max-sm:size-11"
-                  aria-label="Close without sending it back"
-                  title="Close without sending it back"
-                  onClick={() => setSendBack(null)}
-                >
-                  <X aria-hidden="true" />
-                </Button>
-              </span>
-              <Textarea
-                ref={backField}
-                id={`${id}-back`}
-                rows={3}
-                value={sendBack}
-                maxLength={SEND_BACK_NOTE_MAX}
-                onChange={(event) => setSendBack(event.target.value)}
-                className="min-h-21 text-sm"
-              />
-            </div>
-          ) : (
-            <>
-              {approval.signOffNeeded ? (
-                <label className="flex items-start gap-3 text-sm" htmlFor={`${id}-signoff`}>
-                  <Checkbox
-                    id={`${id}-signoff`}
-                    checked={signOff}
-                    onCheckedChange={(checked) => setSignOff(checked === true)}
-                    className="mt-0.5"
-                  />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-medium text-foreground">Sign off the commits (DCO)</span>
-                    <span className="text-muted-foreground">
-                      This project checks every commit for it. You certify the Developer Certificate of Origin for this
-                      change.
-                    </span>
-                  </span>
-                </label>
-              ) : null}
-              <p
-                role="status"
-                className={cn('m-0 min-h-21 rounded-lg p-3 text-sm', NOTE_TONES[card.note.tone])}
-                data-note={card.note.tone}
-              >
-                {card.note.lead && card.note.link === 'walkthrough' && links.walkthrough ? (
-                  <Link className="font-semibold underline" href={links.walkthrough} prefetch={false}>
-                    {card.note.lead}
-                  </Link>
-                ) : card.note.lead ? (
-                  <b className="font-semibold">{card.note.lead}</b>
-                ) : null}
-                {card.note.lead ? ' ' : null}
-                {card.note.text}
-              </p>
-            </>
-          )}
-          {sendBack !== null ? (
-            <Button
-              type="button"
-              className="h-10 w-full px-6 font-semibold max-sm:min-h-11"
-              disabled={sending || !sendBack.trim()}
-              onClick={back}
-            >
-              Send it back
-              <SendKey name={keyName} />
-            </Button>
-          ) : (
-            <>
-              <Button
-                type="button"
-                className="h-10 w-full px-6 font-semibold max-sm:min-h-11"
-                disabled={!ready}
-                onClick={send}
-              >
-                {card.button}
-                <SendKey name={keyName} />
-              </Button>
-              {onSendBack ? (
-                <Button
-                  ref={backButton}
-                  type="button"
-                  variant="outline"
-                  className="h-9 w-full max-sm:min-h-11"
-                  disabled={sending}
-                  onClick={() => {
-                    openedBack.current = true;
-                    setSendBack('');
-                  }}
-                >
-                  Send it back to your agent
-                </Button>
-              ) : null}
-            </>
-          )}
-        </section>
-        {learn && approval.lessonLater ? (
-          <p className="m-0 min-h-8 text-sm text-muted-foreground" data-lesson-later="">
-            After it is sent: questions on{' '}
-            {links.lesson ? (
-              <Link href={links.lesson} prefetch={false} className="font-medium text-foreground hover:underline">
-                {approval.lessonLater.title}
-              </Link>
-            ) : (
-              <span className="font-medium text-foreground">{approval.lessonLater.title}</span>
-            )}
-            , if you want them.
+        </div>
+        {coAuthor ? (
+          <p className="m-0 text-sm text-muted-foreground" data-co-author="">
+            {coAuthor}
           </p>
         ) : null}
-      </aside>
+      </section>
+
+      <section className="flex flex-col gap-3" aria-labelledby={`${id}-change`}>
+        <ApproveSectionHead id={`${id}-change`} title="The change" audience="public" />
+        {flagged?.files.length ? (
+          <FlaggedNotice
+            flagged={flagged}
+            onLeaveOut={onLeaveOut}
+            busy={leaving}
+            disabled={sending}
+            error={leaveOutError}
+          />
+        ) : null}
+        {patch ? <DiffViewer patch={patch} title="File by file" marks={marks} /> : null}
+      </section>
+
+      <ApproveBar
+        shown={scrolledPast && sendBack === null}
+        button={card.button}
+        ready={ready}
+        sending={sending}
+        line={barLine}
+        onSend={send}
+        onSendBack={
+          onSendBack
+            ? () => {
+                openBack();
+                document.getElementById('approve')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

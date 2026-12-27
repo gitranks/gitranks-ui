@@ -44,7 +44,10 @@ describe("the page of a pull request the person's own agent opened", () => {
 
   it('says a maintainer stopped the work, and an end over a need read a moment too late', () => {
     const waits = { needs: 'A check fails', say: 'resolve my pull requests' };
-    expect(draw(waits, { stopped: true })).toContain('>GitRanks work stopped</h2>');
+    const stopped = draw(waits, { stopped: true });
+    expect(stopped).toContain('>GitRanks work stopped</h2>');
+    expect(stopped).toContain('A maintainer asked GitRanks to stop work on it');
+    expect(stopped).not.toMatch(/Say to your agent|goes on in your agent/);
     const merged = pullRequest({ state: 'MERGED', mergedAt: '2026-10-27T12:00:00.000Z' });
     const html = draw(waits, { pullRequest: merged, complete: false });
     expect(html).toContain('>Merged on ');

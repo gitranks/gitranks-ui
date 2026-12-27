@@ -459,6 +459,8 @@ query OwnOpenedPullRequests {
       attemptId
       kind
       more
+      # When the current wait started.
+      since
       facts {
         sayToAgent
         conflict

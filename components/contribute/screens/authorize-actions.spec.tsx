@@ -74,6 +74,14 @@ describe('the step after Allow', () => {
     expect(container.querySelector<HTMLButtonElement>('button[data-authorize="cancel"]')?.disabled).toBe(true);
   });
 
+  it("says no more than that it is connected for another product: the prompt is Contribute's", async () => {
+    approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
+    act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" nextStep={false} />));
+    await click('[data-authorize="allow"]');
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('it is connected');
+    expect(container.querySelector('[data-authorize-next]')).toBeNull();
+  });
+
   it('shows no next step when the address is not one we allow', async () => {
     approve.mockResolvedValue({ ok: true, data: { redirectTo: 'javascript:alert(1)' } });
     act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" />));

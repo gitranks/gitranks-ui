@@ -144,9 +144,10 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
       case 'OPENING':
         return words('The pull request is being opened', 'Open');
       case 'OPEN':
-        return words('Pull request open · waiting for a maintainer', 'Open', `Opened ${on.replace(/^on /, '')}`);
       case 'WITH_MAINTAINERS':
-        return row.round
+        // What it needs could not be read: not said to wait only for a maintainer.
+        if (row.ownOpened?.unread) return words('Pull request open', null);
+        return row.box === 'WITH_MAINTAINERS' && row.round
           ? words(`Round ${row.round} is sent · waiting for the maintainers`, 'Open', `Sent ${on}`)
           : words('Pull request open · waiting for a maintainer', 'Open', `Opened ${on.replace(/^on /, '')}`);
       case 'MERGED':

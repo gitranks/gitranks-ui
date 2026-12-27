@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const prData = vi.hoisted(() => ({
   loadPullRequestListWithMerged: vi.fn(),
   loadBlockedWalkthroughs: vi.fn(),
+  loadOwnOpened: vi.fn(),
   markOwnOpened: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));

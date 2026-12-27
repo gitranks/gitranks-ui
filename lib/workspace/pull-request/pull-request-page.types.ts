@@ -71,9 +71,9 @@ export type PullRequestApproval = Omit<
 
 /**
  * What a pull request the person's own agent opened needs, and what to say to the agent about it; both null when nothing
- * waits.
+ * waits. `since`: when the current wait started. `unread`: what it needs could not be read, so something may wait.
  */
-export type OwnOpened = { needs: string | null; say: string | null };
+export type OwnOpened = { needs: string | null; say: string | null; since?: string; unread?: true };
 
 /**
  * A row of the list. The reader leaves out a `path` and a `stoppedAtLimit` the API did not send: a row without `path` is

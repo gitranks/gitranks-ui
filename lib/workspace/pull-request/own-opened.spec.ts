@@ -11,6 +11,7 @@ const item = (attemptId: string, kind: ContributeNeedsYouKind, over: Partial<Ite
   attemptId,
   kind,
   more: 0,
+  since: '2026-10-22T10:00:00.000Z',
   facts: { sayToAgent: 'resolve my pull requests', conflict: false },
   ...over,
 });
@@ -34,7 +35,10 @@ describe("the pull requests a person's own agent opened", () => {
     );
     expect([...opened]).toEqual([
       ['A_1', { needs: null, say: null }],
-      ['A_2', { needs: 'A reviewer asked for changes', say: 'resolve my pull requests' }],
+      [
+        'A_2',
+        { needs: 'A reviewer asked for changes', say: 'resolve my pull requests', since: '2026-10-22T10:00:00.000Z' },
+      ],
     ]);
   });
 
@@ -91,7 +95,9 @@ describe("the pull requests a person's own agent opened", () => {
       prList({ rows: [prRow('OPEN', { attemptId: 'A_1' }), prRow('MERGED', { attemptId: 'A_2' })] }),
       ownOpenedOf(answer([item('A_1', 'OTHER', { facts }), item('A_2', 'CHECK')])),
     );
-    expect(list.rows[0]).toMatchObject({ group: 'NEEDS_YOU', mark: 'NEEDS_YOU' });
+    // Since the conflict, not since it opened: one that waited longer stays first.
+    const since = '2026-10-22T10:00:00.000Z';
+    expect(list.rows[0]).toMatchObject({ group: 'NEEDS_YOU', mark: 'NEEDS_YOU', since });
     expect(rowWordsOf(list.rows[0], PR_NOW).line).toBe('It conflicts with the project’s main code');
     // One that has ended needs nothing.
     expect(list.rows[1].group).toBe('ENDED');
@@ -106,6 +112,12 @@ describe("the pull requests a person's own agent opened", () => {
     );
     expect(list.rows[0].ownOpened).toBeUndefined();
     expect(rowWordsOf(list.rows[0], PR_NOW).button).toBe('See what was asked');
+    // One in progress says that it is open, and not that only a maintainer is waited for.
+    const [open] = withOwnOpened(
+      prList({ rows: [prRow('OPEN', { attemptId: 'A_1' })] }),
+      ownOpenedOf({ ...answer([], [['A_1', 'AGENT']]), contributeNeedsYou: null }),
+    ).rows;
+    expect(rowWordsOf(open, PR_NOW)).toMatchObject({ line: 'Pull request open', button: null });
   });
 
   it('asks only for rows that may be one: a pull request, not made by the hosted agent', () => {

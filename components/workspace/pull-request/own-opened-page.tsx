@@ -59,7 +59,9 @@ export function OwnOpenedPage({
           </p>
         ) : null}
         <p className="m-0 text-sm text-muted-foreground">
-          Your own agent opened this pull request. The work on it goes on in your agent, not here.
+          {stopped
+            ? 'Your own agent opened this pull request. A maintainer asked GitRanks to stop work on it, and it stays as it is on GitHub.'
+            : 'Your own agent opened this pull request. The work on it goes on in your agent, not here.'}
         </p>
         {github ? (
           <a

@@ -113,6 +113,25 @@ describe("the pull request's page, by its address", () => {
     expect((await open())?.props).toMatchObject({ waits: null, complete: false });
     prData.loadPullRequestPage.mockResolvedValue(prPage({ box: 'STOPPED' }));
     expect((await open())?.props).toMatchObject({ stopped: true });
+    // Whether a maintainer stopped it was not read: what it needs is then not said.
+    prData.loadOwnOpened.mockResolvedValue({ opened: new Map([['A_1', waits]]), complete: true });
+    prData.loadPullRequestPage.mockResolvedValue(undefined);
+    expect((await open())?.props).toMatchObject({ waits: null, complete: false, stopped: false });
+  });
+
+  it('says above it that it is an earlier attempt, with the way to the latest', async () => {
+    data.loadIssueAttempt.mockResolvedValue({
+      attemptId: 'A_2',
+      repo: 'acme/widgets',
+      number: 42,
+      earlier: [{ attemptId: 'A_1' }],
+    });
+    data.loadAttempt.mockResolvedValue({ ...FIRST, openedBy: 'AGENT' as const, pullRequest: pullRequest({}) });
+    prData.loadOwnOpened.mockResolvedValue(null);
+    const page = (await open({ attemptId: 'A_1' })) as unknown as ReactElement<{ children: ReactElement[] }>;
+    const [line, short] = page.props.children;
+    expect(line.props).toHaveProperty('data-earlier');
+    expect(short.type).toBe(OwnOpenedPage);
   });
 
   it("sends a person with neither sign to /contribute, or to Learn's onboarding with the way back to this page", async () => {

@@ -69,7 +69,7 @@ export function ownOpenedOf(answer: OwnOpenedPullRequestsQuery | null | undefine
   }
   for (const item of answer?.contributeNeedsYou?.items ?? []) {
     const say = item.facts?.sayToAgent?.trim();
-    if (item.attemptId && say) opened.set(item.attemptId, { needs: needsLineOf(item), say });
+    if (item.attemptId && say) opened.set(item.attemptId, { needs: needsLineOf(item), say, since: item.since });
   }
   return { opened, complete: answer?.contributeNeedsYou?.complete === true };
 }
@@ -80,12 +80,17 @@ export const maybeOwnOpened = (row: Pick<PullRequestListRow, 'number' | 'costUsd
 
 /**
  * One row marked. What it needs decides its group: a need the list's own read does not know (a conflict, a project's
- * rule) brings an open one to "Needs you". One the list puts there while its need was not read stays as the list says.
+ * rule) brings an open one to "Needs you", from when that wait started. One the list puts there while the other read
+ * names no need stays as the list says: its button opens the pull request's short page.
  */
-function markedRowOf(row: PullRequestListRow, found: OwnOpened): PullRequestListRow {
+function markedRowOf(row: PullRequestListRow, found: OwnOpened, complete: boolean): PullRequestListRow {
   if (row.group === 'ENDED') return { ...row, ownOpened: { needs: null, say: null } };
-  if (found.needs) return { ...row, ownOpened: found, group: 'NEEDS_YOU', mark: 'NEEDS_YOU' };
-  return row.group === 'NEEDS_YOU' ? row : { ...row, ownOpened: found };
+  if (found.needs) {
+    const since = row.group === 'NEEDS_YOU' ? row.since : (found.since ?? row.since);
+    return { ...row, ownOpened: found, group: 'NEEDS_YOU', mark: 'NEEDS_YOU', since };
+  }
+  if (row.group === 'NEEDS_YOU') return row;
+  return { ...row, ownOpened: complete ? found : { ...found, unread: true } };
 }
 
 /** The rows with the own-agent pull requests marked; as they are without the read. */
@@ -98,7 +103,7 @@ export function withOwnOpened<List extends Pick<PullRequestList, 'rows'>>(
     ...list,
     rows: list.rows.map((row) => {
       const found = read.opened.get(row.attemptId);
-      return found ? markedRowOf(row, found) : row;
+      return found ? markedRowOf(row, found, read.complete) : row;
     }),
   };
 }

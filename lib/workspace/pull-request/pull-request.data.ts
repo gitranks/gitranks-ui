@@ -37,7 +37,7 @@ import type { PullRequestRef } from '@/types/generated/graphql';
 /** How long a page's own read may take: past it, the page says it did not load. */
 const PAGE_READ_MS = 8000;
 /** How long a read that only adds to the page may take: past it, the page is drawn without it. */
-const PART_READ_MS = 2500;
+export const PART_READ_MS = 2500;
 
 /** A fix of the person's by its issue and first attempt, as the API takes it. */
 export function pullRequestRefOf(repo: string, issue: number, attempt: string | null): PullRequestRef {
@@ -57,8 +57,11 @@ const as = async (limitMs = PAGE_READ_MS) => {
 };
 
 /** The page of one fix of the person's; null when it is not theirs. */
-export async function loadPullRequestPage(ref: PullRequestRef): Promise<PullRequestPage | null | undefined> {
-  const options = await as();
+export async function loadPullRequestPage(
+  ref: PullRequestRef,
+  limitMs?: number,
+): Promise<PullRequestPage | null | undefined> {
+  const options = await as(limitMs);
   if (!options) return undefined;
   try {
     const { pullRequestPage } = await graphqlDirect(PullRequestPageDocument, { ref }, options);

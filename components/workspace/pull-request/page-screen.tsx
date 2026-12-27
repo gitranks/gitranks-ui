@@ -23,6 +23,7 @@ import {
   loadOwnOpened,
   loadPullRequestPage,
   loadTimelineSwitch,
+  PART_READ_MS,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request/pull-request.data';
 import { endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
@@ -98,9 +99,10 @@ export async function PullRequestPageScreen({
       page
     );
   if (first.openedBy === 'AGENT' && first.pullRequest) {
+    // Without the page's own read a stop by a maintainer is not known: then nothing is said of what it needs.
     const [own, state] = await Promise.all([
       loadOwnOpened(),
-      loadPullRequestPage(pullRequestRefOf(read.repo, read.issue, first.attemptId)),
+      loadPullRequestPage(pullRequestRefOf(read.repo, read.issue, first.attemptId), PART_READ_MS),
     ]);
     return framed(
       <OwnOpenedPage
@@ -108,8 +110,8 @@ export async function PullRequestPageScreen({
         issue={read.issue}
         title={first.title?.trim() || `${read.repo} #${read.issue}`}
         pullRequest={first.pullRequest}
-        waits={own?.opened.get(first.attemptId) ?? null}
-        complete={own?.complete ?? false}
+        waits={(state && own?.opened.get(first.attemptId)) || null}
+        complete={!!state && !!own?.complete}
         stopped={state?.box === 'STOPPED'}
         now={new Date()}
       />,

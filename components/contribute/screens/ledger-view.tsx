@@ -481,7 +481,7 @@ function HowWeCount({ readAt }: { readAt: string }) {
   const lines = [
     'A pull request counts once, when it is opened: by its user’s own agent, or by GitRanks once they approve it. Follow-up pushes to it are not new pull requests.',
     'Merge rate = merged ÷ (merged + closed without a merge). Open ones wait.',
-    'Not counted: pull requests to a user’s own repositories or to our test repository, and ones for issues that were not started on GitRanks.',
+    'Not counted: pull requests to a user’s own repositories or to our test repository, and ones GitRanks was not told about or did not find.',
     'A pull request GitHub no longer shows counts as closed and is not listed. A user who deletes their GitRanks data leaves this page within minutes.',
     'Never shown: who opened how many, or what anyone spent. This page is about outcomes in repositories, not about people.',
     `Open pull requests are read from GitHub every 2 hours, the newest within a minute; an ended one is not read again. These numbers are from ${dayLabel(readAt)}.`,

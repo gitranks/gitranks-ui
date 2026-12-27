@@ -11,8 +11,8 @@ import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /**
  * The landing's one button. Full width on a phone. Up to the plugin's install on this page; for a member reading how it
- * works, Go to your issues, back to Contribute home. A signed-in person who is partway through the site's setup has the
- * way back to their step beside it.
+ * works, Go to your issues, back to Contribute home. A person partway through the site's setup has the way back to their
+ * step beside it.
  */
 export function LandingStartButton({ start }: { start: LandingStart }) {
   const classes = cn(buttonVariants({ size: 'lg' }), 'min-h-11.5 px-5 text-base font-semibold max-sm:flex-[1_1_100%]');
@@ -24,24 +24,32 @@ export function LandingStartButton({ start }: { start: LandingStart }) {
       </Link>
     );
   }
-  const partway = start.signedIn && start.href !== GETTING_IN_PATHS.contributeStart;
   return (
     <>
       <a href="#install" className={classes} data-landing-start="">
         {LANDING_INSTALL.title}
       </a>
-      {partway ? (
-        <ResumeLink
-          side="contribute"
-          href={start.href}
-          signedIn={start.signedIn}
-          className={cn('self-center font-semibold text-link hover:underline', PHONE_LINK)}
-          data-landing-resume=""
-          {...contributeSource('contribute_landing')}
-        >
-          Continue your setup →
-        </ResumeLink>
-      ) : null}
+      <LandingResume start={start} />
     </>
+  );
+}
+
+/**
+ * The way back to a person's step of the site's setup, for one partway through it: by their account, or by the step this
+ * browser kept. Nothing for anyone else.
+ */
+export function LandingResume({ start }: { start: Exclude<LandingStart, { member: unknown }> }) {
+  return (
+    <ResumeLink
+      side="contribute"
+      href={start.href}
+      signedIn={start.signedIn}
+      hiddenAt={GETTING_IN_PATHS.contributeStart}
+      className={cn('self-center font-semibold text-link hover:underline', PHONE_LINK)}
+      data-landing-resume=""
+      {...contributeSource('contribute_landing')}
+    >
+      Continue your setup →
+    </ResumeLink>
   );
 }

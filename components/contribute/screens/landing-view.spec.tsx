@@ -398,7 +398,7 @@ describe('how Contribute works: the words', () => {
   it("quotes the pull request's footer in the band, and links the page for maintainers", async () => {
     const page = await landingWith(null);
     expect(page.textContent).toContain(
-      "Every pull request says which AI agent wrote the fix and who opened it. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days",
+      "Every pull request says which AI agent wrote the fix and who opened it, unless the project forbids such a line. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days",
     );
     // The footer, as GitHub shows it: its address drawn as a link.
     expect(page.textContent).toContain(

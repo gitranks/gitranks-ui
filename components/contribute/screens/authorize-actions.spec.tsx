@@ -78,8 +78,17 @@ describe('the step after Allow', () => {
     approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
     act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" nextStep={false} />));
     await click('[data-authorize="allow"]');
-    expect(container.querySelector('[role="status"]')?.textContent).toBe('Allowed. It is connected.');
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      'Allowed. Go back to Cursor: it is connected.',
+    );
     expect(container.querySelector('[data-authorize-next]')).toBeNull();
+  });
+
+  it('leaves the way back to the card where the card says it', async () => {
+    approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
+    act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" backLine={false} nextStep={false} />));
+    await click('[data-authorize="allow"]');
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Allowed. It is connected.');
   });
 
   it('shows no next step when the address is not one we allow', async () => {

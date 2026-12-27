@@ -3,6 +3,7 @@ import type {
   ContributeScheduleCountsFieldsFragment,
   ContributeSettingsFieldsFragment,
 } from '@/lib/workspace/graphql/overview.generated';
+import { OWN_AGENT_OPEN_PRS } from '@/lib/workspace/mcp/clients';
 import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
 
 /**
@@ -12,6 +13,12 @@ import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
  * writes its own.
  */
 export type LimitCounts = { count: number; limit: number; open?: number | null };
+
+/** Whom the limit does not hold: said beside it, since a page cannot tell which version a person's plugin is. */
+export const OWN_AGENT_LIMIT_LINE = `Your own agent, with a plugin of version 1.0 or later, can go on up to ${OWN_AGENT_OPEN_PRS}.`;
+/** The same under an own agent's prompt: whom the limit still holds. */
+export const EARLIER_PLUGIN_LIMIT_LINE =
+  'With a plugin before version 1.0, a new fix can start when one of your pull requests is merged or closed.';
 
 /** The sentence in two parts: its lead (set in bold) and the rest. */
 export function limitWordsOf({ count, open }: LimitCounts): { lead: string; rest: string } {

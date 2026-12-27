@@ -118,7 +118,7 @@ export function ContributeTabScreen({
   const limit = held ? null : limitReachedOf(counts, settings, limits);
   const key = claudeKeyOf(view);
   const keyWaiting = key?.state === 'EXHAUSTED' || key?.state === 'LIMIT_REACHED' ? key.state : null;
-  const askAgent = askAgentOf({ own: home.agent.own, held, limited: !!limit, issues: page?.items.length ?? 0 });
+  const askAgent = askAgentOf({ own: home.agent.own, held, issues: page?.items.length ?? 0 });
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-7 pb-16" data-contribute-tab="">

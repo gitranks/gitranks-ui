@@ -180,7 +180,7 @@ export function endOf(
       return (
         <End state={state} title={words.title} text={words.text}>
           {back(true)}
-          <WhyHiddenDialog numbers={props.numbers} />
+          <WhyHiddenDialog numbers={props.numbers} from={props.from} />
         </End>
       );
     }

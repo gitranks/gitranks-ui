@@ -1,5 +1,5 @@
 import { LandingProofCard } from './proof-card';
-import { LandingStartButton } from './start-button';
+import { LandingResume, LandingStartButton } from './start-button';
 import { PluginChooser } from '@/components/contribute/plugin-chooser';
 import { WIDTH } from '@/components/workspace/getting-in/landing-parts';
 import { agentPageStatsLineOf } from '@/lib/contribute/agent-page.types';
@@ -12,8 +12,9 @@ import type { LandingStart } from '@/lib/workspace/getting-in/getting-in';
 /**
  * The landing's head: the title, two sentences, the promise and the live numbers line (left out when unread or when
  * nothing is ready), and beside them the top card, one real pull request; without one, the words take the full width.
- * Under both, or before the card where they stack, the plugin's install: choose your tool, its line or button, what to say, and one small line for a person
- * with no agent of their own. A member reading how it works has the way back to their issues too.
+ * Under both, or before the card where they stack, the plugin's install: choose your tool, its line or button, what to
+ * say, and one small line for a person with no agent of their own. A member reading how it works has the way back to
+ * their issues, and a person partway through the site's setup the way back to their step.
  */
 export function LandingHead({
   start,
@@ -36,7 +37,9 @@ export function LandingHead({
           <div className="flex flex-wrap gap-3">
             <LandingStartButton start={start} />
           </div>
-        ) : null}
+        ) : (
+          <LandingResume start={start} />
+        )}
         <div className="flex flex-col gap-1 text-sm text-muted-foreground">
           <p className="m-0">{LANDING_HERO.terms}</p>
           {stats?.readyIssues ? (
@@ -46,10 +49,9 @@ export function LandingHead({
           ) : null}
         </div>
       </div>
-      {card ? <LandingProofCard pr={card} className="flex-[1_1_400px] max-lg:order-1" /> : null}
       <div
         id="install"
-        className="flex min-w-0 basis-full scroll-mt-4 flex-col gap-4 rounded-2xl border bg-card p-5 sm:p-7"
+        className="flex min-w-0 basis-full scroll-mt-4 lg:order-1 flex-col gap-4 rounded-2xl border bg-card p-5 sm:p-7"
         data-landing="install"
       >
         <h2 className="m-0 text-2xl font-bold">{LANDING_INSTALL.title}</h2>
@@ -64,6 +66,7 @@ export function LandingHead({
           </a>
         </p>
       </div>
+      {card ? <LandingProofCard pr={card} className="flex-[1_1_400px]" /> : null}
     </section>
   );
 }

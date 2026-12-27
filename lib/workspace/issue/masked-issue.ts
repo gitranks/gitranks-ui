@@ -397,9 +397,12 @@ export const WHY_HIDDEN_REASONS = [
   },
 ] as const;
 
-/** The window's closing sentence. */
-export const WHY_HIDDEN_CLOSING =
-  'So you see the project and the real issue only when you ask for it. Seeing it costs no money, and it counts toward the full issues you can see in a day.';
+/** The window's closing sentence, by the side: seeing an issue holds it on Learn, and holds nothing on Contribute. */
+export const WHY_HIDDEN_CLOSING = {
+  learn: `So you see the project and the real issue only when you ask for it. It is then held for you for ${HOLD_MINUTES} minutes while you decide. Seeing it costs no money, and it counts toward the full issues you can see in a day.`,
+  contribute:
+    'So you see the project and the real issue only when you ask for it. Seeing it costs no money, and it counts toward the full issues you can see in a day.',
+} as const;
 
 /** The words of a closed access, which the request to look again sits under. */
 export const BAN_TEXT =

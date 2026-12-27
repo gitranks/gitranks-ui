@@ -96,7 +96,7 @@ export const LANDING_DEFAULTS: readonly { title: string; text: string }[] = [
 
 /** "Honest with maintainers": what Contribute promises the projects it sends pull requests to. */
 export const LANDING_BAND_TEXT =
-  "Every pull request says which AI agent wrote the fix and who opened it. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.";
+  "Every pull request says which AI agent wrote the fix and who opened it, unless the project forbids such a line. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.";
 
 /** One line of a pull request's footer: its words, with the part that is a link on GitHub. */
 export type PrFooterLine = { before: string; link: string; after: string };

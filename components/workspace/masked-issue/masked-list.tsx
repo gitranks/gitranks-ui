@@ -157,7 +157,9 @@ export function MaskedList({
     <MaskedListContext.Provider value={api}>
       <div className={cn('flex flex-col gap-3', className)} data-masked-list={from}>
         {children}
-        {foot ? <MaskedListFoot looks={looks} visitor={visitor} numbers={reads.numbers} status={status} /> : null}
+        {foot ? (
+          <MaskedListFoot from={from} looks={looks} visitor={visitor} numbers={reads.numbers} status={status} />
+        ) : null}
       </div>
     </MaskedListContext.Provider>
   );

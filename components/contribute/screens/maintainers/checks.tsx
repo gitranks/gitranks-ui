@@ -20,7 +20,11 @@ export function LimitTiles({ facts }: { facts: ContributeMaintainerFactsFieldsFr
       text: `pause your repo for ${pluralRaw(facts.outDays, 'day', 'days')}, with no ask needed`,
     },
     { count: 0, title: 'replies without their OK', text: 'an agent may draft one; the PR’s author approves each' },
-    { count: 0, title: 'CI or workflow edits', text: 'nor license files or unrelated lockfiles' },
+    {
+      count: 0,
+      title: 'CI or workflow edits',
+      text: 'the rule for every agent, as for license files and unrelated lockfiles',
+    },
   ];
   return (
     <>

@@ -44,15 +44,17 @@ export const CONTRIBUTE: LegalSection = {
           Disconnecting it in Contribute&apos;s settings stops its tokens at once. If you create a personal token
           instead, we keep a hash of it, its last four characters, the name you give it and when it was last used;
           revoking it stops it at once. This sign-in asks GitHub for no access to your repositories. We keep what your
-          agent sends us: the issues it opens, starts, skips or gives back, with the reason; its name and model; the
-          GitHub username your computer uses and how it can push; before a pull request, the names of the changed files,
-          how many lines changed in each, and the build and test commands it ran; the address of the pull request; what
-          it did on a review or a failing check, as counts and a short note; and the settings it changes for you. It
-          does not send us the code it writes. Our plugin before version 1.0 is the exception: for an issue taken with
-          it, your agent sends us the change itself, and GitRanks opens the pull request once you approve it. Your agent
-          and the AI it uses are yours; we receive only what your agent sends us. Until 11 November 2026, an agent could
-          ask for the day&apos;s example issues without a token; to count how many of those later connected with one, we
-          kept a keyed hash of its network address for 7 days, never the address itself.
+          agent sends us: its name and model; the programming languages of the project open in it; the issues it opens,
+          starts, skips or gives back, with the reason; the GitHub username your computer uses and how it can push and
+          open a pull request; before a pull request, the names of the changed files, how many lines changed in each,
+          and the commands and tests it ran, with their results; the address of the pull request; what it did on a
+          review or a failing check, as counts and a short note; your words when you answer a message from us; and the
+          settings it changes for you, such as the email address and the emails you choose. It does not send us the code
+          it writes. Our plugin before version 1.0 is the exception: for an issue taken with it, your agent sends us the
+          change itself, and GitRanks opens the pull request once you approve it. Your agent and the AI it uses are
+          yours; we receive only what your agent sends us. Until 11 November 2026, an agent could ask for the day&apos;s
+          example issues without a token; to count how many of those later connected with one, we kept a keyed hash of
+          its network address for 7 days, never the address itself.
         </li>
         <li>
           <B>GitHub access for pull requests</B>: your own agent opens pull requests with the GitHub access it has on
@@ -66,9 +68,10 @@ export const CONTRIBUTE: LegalSection = {
           settings, under Applications.
         </li>
         <li>
-          <B>AI-assisted work</B>: pull requests made through Contribute, opened by us or by your own agent, say in
-          their text that they were made with AI. We mark them as AI-assisted in our data, and may show or weigh them
-          apart from the rest of your work wherever we show or score it.
+          <B>AI-assisted work</B>: pull requests Contribute opens for you say in their text that they were made with AI.
+          We ask your own agent to say the same in the ones it opens, unless the repository forbids such a line. We mark
+          both as AI-assisted in our data, and may show or weigh them apart from the rest of your work wherever we show
+          or score it.
         </li>
         <li>
           <B>Public pages</B>: a pull request made through Contribute or Learn, opened by us or by your own agent, has a
@@ -95,13 +98,15 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>Issues you take</B>: we keep a record of every request to take an issue, granted or refused: when you see
-          one in full on GitRanks, when your agent takes one, when you start one, or when the hosted agent picks one for
-          you. It holds which issue, when, from which page or agent, why a request was refused, how it ended (for
-          example started, given back with the reasons and note you gave, or expired), whether you or your agent said
-          the issue was no longer open, and when its pull request was opened, merged or closed. We use it to count the
-          full issues you can see in a day, for fair use (below) and to see how Contribute and Learn are used. We keep
-          it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your
-          username and account id. Basis: legitimate interests, in keeping Contribute fair and knowing how it is used.
+          one in full and it is held for you, when your agent takes or starts one, when you start one, or when the
+          hosted agent picks one for you. It holds which issue, when, from which page or agent, why a request was
+          refused, how it ended (for example started, given back with the reasons and note you gave, or expired),
+          whether you or your agent said the issue was no longer open, and when its pull request was opened, merged or
+          closed. We use it to count the full issues you can see in a day, for fair use (below) and to see how
+          Contribute and Learn are used. We keep it for as long as GitRanks runs Contribute; when you delete your
+          Contribute data, it stays without your username and account id. Which issues you were shown in full in your
+          agent or on Contribute&apos;s pages, and when, we keep until you delete your Contribute data. Basis:
+          legitimate interests, in keeping Contribute fair and knowing how it is used.
         </li>
         <li>
           <B>Fair use</B>: a pull request for an issue you see on GitRanks goes through GitRanks: you start the issue
@@ -109,12 +114,12 @@ export const CONTRIBUTE: LegalSection = {
           ). Once a day we compare the issues you saw in full or took with the pull requests you open, through GitRanks
           or outside it, including one opened from another GitHub account that your agent named, and count the issues
           you took against the pull requests you opened through GitRanks. We keep what we find: the days on which such
-          an issue was fixed outside GitRanks, your counts of issues taken and pull requests opened, the issues you took
-          in the last 30 days, a lower limit or a closed access, and your requests to look again. We keep them for as
-          long as GitRanks runs Contribute. Messages and your answers: 180 days after they were sent, longer while a
-          lower limit or a closed access holds. What our earlier checks found is kept for up to 180 days after its last
-          change. When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed
-          access ends with it. Basis: legitimate interests, in keeping Contribute fair.
+          an issue was fixed outside GitRanks, your counts of issues taken and pull requests opened, the issues you saw
+          in full or took in the last 30 days, a lower limit or a closed access, and your requests to look again. We
+          keep them for as long as GitRanks runs Contribute. Messages and your answers: 180 days after they were sent,
+          longer while a lower limit or a closed access holds. What our earlier checks found is kept for up to 180 days
+          after its last change. When you delete your Contribute data, all of it is deleted at once, and a lower limit
+          or a closed access ends with it. Basis: legitimate interests, in keeping Contribute fair.
         </li>
         <li>
           <B>Deleting it</B>: in Settings, choose <B>Delete all data</B>. It stops runs under way, deletes your key,

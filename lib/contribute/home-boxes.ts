@@ -354,20 +354,10 @@ export function askAgentBoxOf(own: string): HomeBoxWords {
 
 /**
  * Whether Contribute home draws the prompt for the own agent: one is connected, and it has something to start on now,
- * so not held, not at the limit of open pull requests, and with issues picked and listed.
+ * so not held, and with issues picked and listed. The limit on open pull requests is the hosted agent's.
  */
-export function askAgentOf({
-  own,
-  held,
-  limited,
-  issues,
-}: {
-  own: string | null;
-  held: boolean;
-  limited: boolean;
-  issues: number;
-}): boolean {
-  return !!own && !held && !limited && issues > 0;
+export function askAgentOf({ own, held, issues }: { own: string | null; held: boolean; issues: number }): boolean {
+  return !!own && !held && issues > 0;
 }
 
 /**

@@ -358,7 +358,13 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
             </span>
           </div>
         )}
-        <MaskedListFoot looks={page.looks ?? null} visitor={visitor} numbers={numbers} className="border-t pt-4" />
+        <MaskedListFoot
+          from={from}
+          looks={page.looks ?? null}
+          visitor={visitor}
+          numbers={numbers}
+          className="border-t pt-4"
+        />
       </>
     );
   } else if (full) {

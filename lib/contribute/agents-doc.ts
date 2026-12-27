@@ -159,9 +159,9 @@ export function agentsDocOf(page: AgentPage | null): string {
         '',
         ...examples,
         '',
-        'To see an issue in full, give its `masked.id` to `get_issue` as `issue`. Each issue your person sees in full for the first time counts against their day.',
+        'These are examples, the same for everyone. For issues your person can open, call `home` or `list_issues`, then `get_issue` with the handle of the row they choose. Each issue they see in full for the first time counts against their day.',
         '',
-        `The same as JSON, each with its \`masked.id\`: https://mcp.gitranks.com/mcp/sample`,
+        `The same as JSON: https://mcp.gitranks.com/mcp/sample`,
         '',
       );
     }

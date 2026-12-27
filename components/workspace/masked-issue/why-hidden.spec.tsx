@@ -39,7 +39,7 @@ const render = (node: ReactNode) => act(async () => root.render(node));
 
 describe('the window', () => {
   it('gives our numbers first, then three reasons, then what seeing one costs, then the Terms', async () => {
-    await render(<WhyHiddenBody numbers={issueNumbers} />);
+    await render(<WhyHiddenBody from="contribute" numbers={issueNumbers} />);
     const body = container.querySelector('[data-why-hidden]');
     const paragraphs = [...(body?.querySelectorAll(':scope > p') ?? [])].map((each) => each.textContent);
     expect(paragraphs[0]).toBe(
@@ -59,7 +59,7 @@ describe('the window', () => {
   });
 
   it('opens from the link under a list, as a dialog', async () => {
-    await render(<MaskedListFoot looks={looksToday()} numbers={issueNumbers} />);
+    await render(<MaskedListFoot from="contribute" looks={looksToday()} numbers={issueNumbers} />);
     const link = container.querySelector<HTMLButtonElement>('[data-why-hidden-link]');
     expect(link?.textContent).toBe('Why do we hide issue details?');
     await act(async () => link?.click());
@@ -84,7 +84,7 @@ describe('the line under a list', () => {
   it('shows no line to a signed-in person whose day is not known', async () => {
     await render(<LooksLine looks={null} />);
     expect(container.textContent).toBe('');
-    await render(<MaskedListFoot looks={null} numbers={issueNumbers} />);
+    await render(<MaskedListFoot from="contribute" looks={null} numbers={issueNumbers} />);
     expect(container.querySelector('[data-looks-line], [data-visitor-line]')).toBeNull();
     expect(container.querySelector('[data-why-hidden-link]')).not.toBeNull();
   });
@@ -92,10 +92,11 @@ describe('the line under a list', () => {
 
 describe("the list's status line", () => {
   it('is one polite line under the list, there before anything is said', async () => {
-    await render(<MaskedListFoot looks={looksToday()} numbers={issueNumbers} status="" />);
+    await render(<MaskedListFoot from="contribute" looks={looksToday()} numbers={issueNumbers} status="" />);
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
     await render(
       <MaskedListFoot
+        from="contribute"
         looks={looksToday()}
         numbers={issueNumbers}
         status="Someone else is looking at this one right now."

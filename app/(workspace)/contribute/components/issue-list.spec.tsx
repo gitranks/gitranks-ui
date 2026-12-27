@@ -256,4 +256,14 @@ describe("Contribute's issue list", () => {
     expect(container.querySelector('[data-start-control]')).toBeNull();
     expect(container.querySelectorAll('[data-row-menu]')).toHaveLength(2);
   });
+
+  it("keeps the own agent's Start at the limit, which is the hosted agent's, and takes the hosted one away", async () => {
+    const page = { items: picks(1, 2), next: null, total: 2, computedAt: null };
+    const agents = { hosted: true, own: true };
+    await render(<ContributeIssueList page={page} agents={agents} menu={false} limit={{ count: 3, limit: 3 }} />);
+    expect(container.querySelector('[data-limit-notice="3"]')?.textContent).toContain('Your own agent');
+    const starts = [...container.querySelectorAll('[data-start-control]')];
+    expect(starts).toHaveLength(2);
+    expect(container.textContent).not.toMatch(/Start with the hosted agent/);
+  });
 });

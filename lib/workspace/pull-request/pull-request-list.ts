@@ -3,6 +3,7 @@ import { sayLineOf } from './own-opened';
 import type { PullRequestList, PullRequestListRow } from './pull-request-page.types';
 import { onDayOf } from './pull-request-words';
 import { relativeLabel } from '@/lib/workspace/format';
+import { OWN_AGENT_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
 import type { PullRequestBox, PullRequestListGroup, PullRequestListMark } from '@/types/generated/graphql';
 
 /**
@@ -179,7 +180,7 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
 /** The line about the limit at the top of the list. */
 export function limitLineOf(list: Pick<PullRequestList, 'open' | 'limit' | 'atLimit'>): string {
   return list.atLimit
-    ? `${list.open} of ${list.limit} open: no new fix can start until one is merged or closed.`
+    ? `${list.open} of ${list.limit} open: the hosted agent starts no new fix until one is merged or closed. ${OWN_AGENT_LIMIT_LINE}`
     : `${list.open} of ${list.limit} open at a time`;
 }
 

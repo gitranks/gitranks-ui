@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { reportContributeStep } from '@/lib/workspace/click-report';
 import { clockOf } from '@/lib/workspace/issue/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { EARLIER_PLUGIN_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 
 /** How the fix is made, from Learn: with the walkthrough, or the fix alone. */
@@ -140,7 +141,9 @@ function PromptBox({
   heldUntil,
   timeZone,
   later,
+  holds,
   ownPr,
+  limitLine,
 }: {
   prompt: string;
   /** The line over it: the prompt names this issue. */
@@ -152,8 +155,12 @@ function PromptBox({
   timeZone?: string;
   /** The form is the page's second step: the button outlined, with no Enter. */
   later: boolean;
-  /** From Contribute: the agent's own start holds the issue, and the agent opens the pull request itself. */
+  /** From Learn: a copy holds the issue 30 minutes. From Contribute nothing is held until the agent starts. */
+  holds: boolean;
+  /** A plain fix from Contribute: the person says yes in their agent, not on the site. */
   ownPr: boolean;
+  /** At the limit that still holds for a plugin before version 1.0: the line that says so. */
+  limitLine: string | null;
 }) {
   return (
     <>
@@ -177,7 +184,7 @@ function PromptBox({
       {copied ? (
         <p role="status" className="m-0 text-sm font-medium text-foreground">
           Copied. Waiting for {agentName}.{' '}
-          {ownPr
+          {!holds
             ? 'The issue is yours once it starts.'
             : heldUntil
               ? `The issue is held until ${clockOf(heldUntil, timeZone)}.`
@@ -189,6 +196,11 @@ function PromptBox({
           {ownPr ? 'Nothing reaches GitHub before you say yes.' : 'Nothing reaches GitHub before you approve.'}
         </p>
       )}
+      {limitLine ? (
+        <p className="m-0 text-xs text-muted-foreground" data-limit-line="">
+          {limitLine}
+        </p>
+      ) : null}
     </>
   );
 }
@@ -378,7 +390,9 @@ export function IssueStartForm({
             heldUntil={heldUntil}
             timeZone={timeZone}
             later={later}
+            holds={learn}
             ownPr={!learn && way === 'fix'}
+            limitLine={waitingPrs ? EARLIER_PLUGIN_LIMIT_LINE : null}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">

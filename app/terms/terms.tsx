@@ -36,7 +36,8 @@ const ISSUE_RULES = (
         GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let
         your agent tell us about it. With the hosted agent, or our plugin before version 1.0: GitRanks opens it once you
         approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
-        GitRanks. That link is how other developers find us. Do not copy, pass on or publish what you saw.
+        GitRanks, unless the repository forbids one. That link is how other developers find us. Do not copy, pass on or
+        publish what you saw.
       </li>
       <li>
         You can see a number of full issues a day. It comes from your GitRanks tier and the pull requests merged through

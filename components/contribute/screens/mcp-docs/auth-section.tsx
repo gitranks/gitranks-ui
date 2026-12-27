@@ -9,7 +9,7 @@ export function AuthSection() {
       <ul className="flex list-disc flex-col gap-2 pl-5">
         <li>
           You allow it on GitRanks, signed in with GitHub. It can show you issues and start one for you, follow your
-          pull requests, and change your languages, kinds of issue, kind of project and reply language.
+          pull requests, and change your settings.
         </li>
         <li>
           The sign-in gives GitRanks no way to write to GitHub: your agent pushes and opens the pull request itself,

@@ -339,7 +339,12 @@ describe('why issue details are hidden', () => {
       'We made a promise to maintainers',
       'It is fair to you',
     ]);
-    expect(WHY_HIDDEN_CLOSING).toContain('Seeing it costs no money, and it counts toward the full issues');
+    for (const closing of Object.values(WHY_HIDDEN_CLOSING)) {
+      expect(closing).toContain('Seeing it costs no money, and it counts toward the full issues');
+    }
+    // Seeing an issue holds it on Learn only.
+    expect(WHY_HIDDEN_CLOSING.learn).toContain('held for you for 15 minutes');
+    expect(WHY_HIDDEN_CLOSING.contribute).not.toContain('held');
   });
 });
 
@@ -348,7 +353,7 @@ describe('the words people read', () => {
     ...GIVE_BACK_REASONS.map((each) => each.text),
     ...SKIP_REASONS.map((each) => each.text),
     ...WHY_HIDDEN_REASONS.flatMap((each) => [each.title, each.text]),
-    WHY_HIDDEN_CLOSING,
+    ...Object.values(WHY_HIDDEN_CLOSING),
     BAN_TEXT,
     numbersLineOf({ read: 2_707_100, kept: 3_138 }),
     looksShortLineOf(looksToday()) ?? '',

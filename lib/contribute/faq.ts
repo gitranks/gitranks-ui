@@ -51,7 +51,7 @@ const FAIR: FaqEntry = {
   id: 'fair',
   question: 'Is it fair to maintainers?',
   answer:
-    'We stop handing out a repo’s issues once about 10 PRs were opened there through GitRanks in 30 days, and take a repo out of the shared pool for 90 days after two misses there within 90 days: a PR no one answers for 30 days, or one closed as wrong, low quality or harshly. Every PR says which AI agent wrote it. Maintainers can opt their repo out.',
+    'We stop handing out a repo’s issues once about 10 PRs were opened there through GitRanks in 30 days, and take a repo out of the shared pool for 90 days after two misses there within 90 days: a PR no one answers for 30 days, or one closed as wrong, low quality or harshly. Every PR says which AI agent wrote it, unless the repo forbids such a line. Maintainers can opt their repo out.',
   more: { href: MAINTAINERS_PATH as Route, label: 'The rules for maintainers' },
 };
 
@@ -113,13 +113,13 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         id: 'whose-name',
         question: 'Whose name is on the pull request?',
         answer:
-          'Yours. Your own agent opens it from your GitHub account, after you say yes. With the hosted agent, GitRanks opens it in your name once you approve it; while autopilot is off, nothing is sent before that. Its text says which AI agent wrote it and that it came through GitRanks. You answer the review: an agent drafts the replies, and only the ones you agree to are posted.',
+          'Yours. Your own agent opens it from your GitHub account, after you say yes. With the hosted agent, GitRanks opens it in your name once you approve it; while autopilot is off, nothing is sent before that. Its text says which AI agent wrote it and that it came through GitRanks, unless the project forbids such a line. You answer the review: an agent drafts the replies, and only the ones you agree to are posted.',
       },
       {
         id: 'maintainers-themselves',
         question: "Why don't maintainers just run an agent themselves?",
         answer:
-          "Some do. Most issues wait for time, not for an agent: someone has to pick the issue, check the change on a real setup, read the diff and answer the review. You bring that time, and the credits. The maintainer gets a pull request a person said yes to and answers for, and about 10 a month in one repo at most. Maintainers who'd rather do it themselves can opt their repo out.",
+          "Some do. Most issues wait for time, not for an agent: someone has to pick the issue, check the change on a real setup, read the diff and answer the review. You bring that time, and the credits. The maintainer gets a pull request a person said yes to and answers for, and about 10 a month in one repo. Maintainers who'd rather do it themselves can opt their repo out.",
         more: { href: MAINTAINERS_PATH as Route, label: 'For maintainers' },
       },
     ],

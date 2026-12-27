@@ -157,7 +157,7 @@ export function ContributeIssueList({
   }
   return (
     <div className={cn('flex flex-col gap-4', className)} data-issue-list="">
-      {held || !limit ? null : <LimitNotice {...limit} />}
+      {held || !limit ? null : <LimitNotice {...limit} ownAgent={agents.own} />}
       {body}
     </div>
   );
@@ -235,9 +235,10 @@ function LiveRows({
                 <IssueRow
                   issue={issueRowOfContribute(row.issue)}
                   side="contribute"
-                  agents={agents}
+                  // At the limit the hosted agent starts nothing; the person's own agent can go on.
+                  agents={limit ? { ...agents, hosted: false } : agents}
                   primary={issueId === first}
-                  control={!limit}
+                  control={!limit || agents.own}
                   menu={menu}
                   live={liveOf(feed, row)}
                   facts={facts}

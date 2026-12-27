@@ -109,6 +109,28 @@ describe('the bookmark in the browser', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/contribute/start/agent');
   });
 
+  it('draws no way back at the first step, and one to the step this browser kept', async () => {
+    const back = (
+      <ResumeLink
+        side="contribute"
+        href={GETTING_IN_PATHS.contributeStart}
+        signedIn={false}
+        hiddenAt="/contribute/start"
+      >
+        Continue your setup
+      </ResumeLink>
+    );
+    await render(back);
+    expect(container.querySelector('a')).toBeNull();
+    window.localStorage.setItem(
+      BOOKMARK_KEY,
+      JSON.stringify({ contribute: { href: '/contribute/start/issue', at: Date.now() } }),
+    );
+    await render(<p />);
+    await render(back);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/contribute/start/issue');
+  });
+
   it('is forgotten when its person leaves the flow, and removed once too old', () => {
     window.localStorage.setItem(
       BOOKMARK_KEY,

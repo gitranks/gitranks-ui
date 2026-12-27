@@ -72,7 +72,13 @@ export function AgentAsk({
         ) : null}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-3">
-        <AuthorizeActions requestId={requestId} cancelUrl={request.cancelUrl} clientName={clientName} nextStep={false}>
+        <AuthorizeActions
+          requestId={requestId}
+          cancelUrl={request.cancelUrl}
+          clientName={clientName}
+          backLine={false}
+          nextStep={false}
+        >
           <AfterAllow words={words} clientName={clientName} />
           <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" data-authorize="small-print">
             <span>

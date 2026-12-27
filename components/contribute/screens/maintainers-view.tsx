@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     title: 'A pull request from their own account',
-    text: 'It says which AI agent wrote it. Replies to your review are theirs: an agent may draft one, and they approve it first.',
+    text: 'It says which AI agent wrote it, unless your rules forbid such a line. Replies to your review are theirs: an agent may draft one, and they approve it first.',
   },
 ];
 
@@ -97,7 +97,7 @@ export function MaintainersScreen({
             ]}
           />
           <Checklist
-            title="The change"
+            title="What we ask of the change"
             items={[
               'A test fails before the fix and passes after',
               'Your tests and linters run before it’s sent',

@@ -149,11 +149,11 @@ describe('the landing', () => {
     expect(html).not.toContain('data-landing="mid-setup"');
   });
 
-  it('gives a signed-in person partway through the setup the way back to their step, beside the button', () => {
+  it('gives a signed-in person partway through the setup the way back to their step, in the head and beside the button', () => {
     const html = renderToStaticMarkup(<Landing viewer="signed-in" start={SIGNED_IN_START} />);
 
-    expect(count(html, 'href="/contribute/start/agent"')).toBe(1);
-    expect(text(html)).toContain('Continue your setup →');
+    expect(count(html, 'href="/contribute/start/agent"')).toBe(2);
+    expect(count(html, 'Continue your setup →')).toBe(2);
     expect(html).not.toContain(DIALOG_TRIGGER);
     expect(text(html)).not.toContain('Almost there');
   });

@@ -131,7 +131,7 @@ export const CLAUDE_CODE_OLDER = {
 export const GEMINI_EXTENSION = {
   id: 'gemini-extension',
   name: 'Gemini CLI',
-  where: `Run this once, then type /mcp auth gitranks in Gemini CLI: your browser opens GitRanks, where you allow it.`,
+  where: `Run this once, then type /mcp auth gitranks in Gemini CLI: your browser opens GitRanks, where you allow it. Then say: ${AGENT_SAY}`,
   lines: `gemini extensions install ${MCP_PLUGIN_REPO_URL}`,
 };
 
@@ -312,7 +312,7 @@ export const MCP_DOC_TOOLS: readonly McpDocTool[] = [
   },
   {
     name: 'get_settings',
-    text: 'Your languages, kinds of issue, kind of project and reply language.',
+    text: 'Your languages, kinds of issue, kind of project, reply language and emails.',
     changes: false,
   },
   { name: 'update_settings', text: 'Changes those settings.', changes: true },
@@ -348,11 +348,13 @@ export const MCP_DOC_LIMITS_NOTE = 'Under a fair-use warning you can see 5 full 
 export const MCP_DOC_RECEIVES: readonly string[] = [
   'At the sign-in: your GitHub login and your verified email.',
   'With each request: a token from that sign-in, the name and version of your tool, and, as for any server, your IP address.',
-  'The issues you open, start, skip and give back, and the settings you change.',
-  'When you start an issue: the name of your agent, the GitHub login your computer uses, and how it can push.',
-  'Before a pull request: the names of the changed files, how many lines changed in each, and the commands and tests that ran. Never the code.',
+  'When you open GitRanks: the name and model of your agent, and the programming languages of the project open in it.',
+  'The issues you open, start, skip and give back, and the reason you give.',
+  'When you start an issue: the GitHub login your computer uses, and how it can push and open a pull request.',
+  'Before a pull request: the names of the changed files, how many lines changed in each, and the commands and tests that ran, with their results. Never the code.',
   "The pull request's address. We read the rest from GitHub, where it is public.",
   'What your agent did on a review or a failing check, as counts and a short note, and your own words when you answer a message from us.',
+  'The settings you change, the email address and the emails you choose among them.',
 ];
 
 /** What GitRanks never does or asks for. */
@@ -379,9 +381,10 @@ export const MCP_DOC_EARLIER = {
     'Your agent finds an issue with find_issues, takes it with claim_issue and hands the change back with submit_patch. The patch, the tests it ran and its report reach GitRanks.',
     `You review the change at gitranks.com${WORKSPACE_PATHS.contribute} and approve it there. GitRanks then opens the pull request in your name. The first time, GitHub asks you for one permission: to write to your public repositories.`,
     `ChatGPT has no terminal: it finds and tracks issues, and gitranks.com${CONTINUE_PATH} says how to go on in Claude Code or Codex.`,
+    'GitRanks Learn in your agent works with these tools.',
   ],
   update:
-    'To move to the new version, update the plugin: /plugin update gitranks-contribute in Claude Code, or /plugins in Codex.',
+    'To move to the new version: in Claude Code, type /plugin update gitranks-contribute. In Codex, install it from our repository, as under "Install the plugin". ChatGPT gets it once its directory has it.',
 } as const;
 
 /** One problem and what to do about it. */

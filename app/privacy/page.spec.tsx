@@ -72,7 +72,10 @@ describe('the Privacy policy', () => {
   it('says what your own agent sends, that it is never the code, and that its sign-in gives no access to repositories', () => {
     expect(plain).toContain('This sign-in asks GitHub for no access to your repositories.');
     expect(plain).toContain(
-      'before a pull request, the names of the changed files, how many lines changed in each, and the build and test commands it ran;',
+      'We keep what your agent sends us: its name and model; the programming languages of the project open in it;',
+    );
+    expect(plain).toContain(
+      'before a pull request, the names of the changed files, how many lines changed in each, and the commands and tests it ran, with their results;',
     );
     expect(plain).toContain('It does not send us the code it writes. Our plugin before version 1.0 is the exception:');
     expect(plain).toContain(
@@ -125,10 +128,10 @@ describe('the Privacy policy', () => {
 
   it('says what the record of issues taken holds, why, and that it stays without the name after a delete', () => {
     expect(plain).toContain(
-      'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full on GitRanks, when your agent takes one, when you start one, or when the hosted agent picks one for you.',
+      'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full and it is held for you, when your agent takes or starts one, when you start one, or when the hosted agent picks one for you.',
     );
     expect(plain).toContain(
-      'We keep it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your username and account id.',
+      "We keep it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your username and account id. Which issues you were shown in full in your agent or on Contribute's pages, and when, we keep until you delete your Contribute data.",
     );
     expect(plain).toContain('The record of the issues you asked to take stays, without your username and account id.');
     expect(plain).toContain('the record of the issues you asked to take, without your username and account id;');

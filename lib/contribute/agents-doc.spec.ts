@@ -87,9 +87,9 @@ describe('agents.md', () => {
     expect(doc).toContain('- ` Connection setup stalls when the remote peer is a lite agent ` (Rust, bug, size M)\n');
     expect(doc).toContain('Their details are hidden: a title we rewrote, with no project, number or link.');
     expect(doc).toContain(
-      'To see an issue in full, give its `masked.id` to `get_issue` as `issue`. Each issue your person sees in full for the first time counts against their day.',
+      'These are examples, the same for everyone. For issues your person can open, call `home` or `list_issues`, then `get_issue` with the handle of the row they choose. Each issue they see in full for the first time counts against their day.',
     );
-    expect(doc).toContain('each with its `masked.id`: https://mcp.gitranks.com/mcp/sample');
+    expect(doc).toContain('The same as JSON: https://mcp.gitranks.com/mcp/sample');
     expect(doc).toContain('/contribute/start/agent/own?from=agent');
     expect(doc).not.toContain('?start=agent');
   });

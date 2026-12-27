@@ -26,6 +26,8 @@ declare module 'next-auth/jwt' {
     authMode?: AuthMode;
     /** The session's email in lower case, when GitHub marked it verified at the sign-in; absent otherwise. */
     verifiedEmail?: string;
+    /** The GitHub account's node id, as GitHub's own answer gave it at the sign-in; absent on a session from before. */
+    githubNodeId?: string;
     /** The light sign-in's GitHub token, kept for the maintainers page alone and never put in the session it shows. */
     maintainerToken?: string;
     /** When `maintainerToken` stops being used, in milliseconds. */

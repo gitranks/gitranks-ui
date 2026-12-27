@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { graphqlDirect, auth } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), auth: vi.fn() }));
+const { graphqlDirect, auth, currentSessionToken } = vi.hoisted(() => ({
+  graphqlDirect: vi.fn(),
+  auth: vi.fn(),
+  currentSessionToken: vi.fn(async (): Promise<unknown> => null),
+}));
 vi.mock('server-only', () => ({}));
 // A server action's cache expiry needs a request; the actions are called here without one.
 vi.mock('next/cache', async (load) => ({ ...(await load<typeof import('next/cache')>()), revalidateTag: vi.fn() }));
 vi.mock('@/auth', () => ({ auth }));
+vi.mock('@/lib/auth/session-token', () => ({ currentSessionToken }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 
 const actions = {
@@ -218,6 +223,31 @@ describe('approveContributeOAuth', () => {
       { requestId: REQUEST_ID },
       { source: 'client', githubLogin: 'octocat' },
     );
+  });
+
+  it('says who the user is as GitHub did at the sign-in: the node id, and the email with whether it is verified', async () => {
+    const allow = async (token: unknown) => {
+      currentSessionToken.mockResolvedValueOnce(token);
+      graphqlDirect.mockReset();
+      graphqlDirect.mockResolvedValueOnce({ approveContributeOAuth: { redirectTo: 'https://claude.ai/cb' } });
+      await actions.approveContributeOAuth(REQUEST_ID);
+      return graphqlDirect.mock.calls[0][2];
+    };
+    const token = { githubLogin: 'octocat', githubNodeId: 'U_kgDOAAjmPw', email: 'Octo@example.com' };
+    const as = { source: 'client', githubLogin: 'octocat' };
+    expect(await allow({ ...token, verifiedEmail: 'octo@example.com' })).toEqual({
+      ...as,
+      accountGithubNodeId: 'U_kgDOAAjmPw',
+      accountEmail: 'Octo@example.com',
+      accountEmailVerified: true,
+    });
+    // An address GitHub did not mark verified is never called verified.
+    expect(await allow(token)).toEqual({
+      ...as,
+      accountGithubNodeId: 'U_kgDOAAjmPw',
+      accountEmail: 'Octo@example.com',
+    });
+    expect(await allow({ ...token, error: 'RefreshTokenError' })).toEqual(as);
   });
 
   it('never answers a script, a file or a web address over plain http', async () => {

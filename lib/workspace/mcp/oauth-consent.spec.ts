@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  authorizeAgainHrefOf,
   authorizeCancelHrefOf,
   authorizeHrefOf,
   clientWhereTextOf,
@@ -25,6 +26,7 @@ describe('the consent page of an agent sign-in', () => {
 
   it('comes back to itself after the sign-in, and cancels through the MCP server', () => {
     expect(authorizeHrefOf(ID)).toBe(`/contribute/authorize?request=${ID}`);
+    expect(authorizeAgainHrefOf(ID)).toBe(`/contribute/authorize?request=${ID}&again=1`);
     expect(authorizeCancelHrefOf(ID)).toBe(`https://mcp.gitranks.com/authorize-cancel?request=${ID}`);
   });
 

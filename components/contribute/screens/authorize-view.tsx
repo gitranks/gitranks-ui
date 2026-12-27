@@ -2,7 +2,13 @@ import { CheckIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { AuthorizeActions, AuthorizeCancel, AuthorizeReviewSignIn, AuthorizeSignIn } from './authorize-actions';
+import {
+  AuthorizeActions,
+  AuthorizeCancel,
+  AuthorizeReviewSignIn,
+  AuthorizeSignIn,
+  AuthorizeSignInAgain,
+} from './authorize-actions';
 import { AuthorizeDocsLine, AuthorizeNextStep } from './authorize-next-step';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ManagedSignOut } from '@/components/workspace/setup/managed-sign-out';
@@ -32,6 +38,7 @@ import {
   waitingLineOf,
 } from '@/lib/workspace/mcp/oauth-consent';
 import { MCP_DOCS_PATH, settingsPathOf } from '@/lib/workspace/paths';
+import type { AuthMode } from '@/types/auth-mode.types';
 
 /** What the consent page shows: one state per variant of the copy. */
 export type AuthorizeState =
@@ -39,11 +46,16 @@ export type AuthorizeState =
   | { kind: 'signed-out'; requestId: string }
   /** Signed out, on the directory reviewers' sign-in (`&review=1`): username and password, no session. */
   | { kind: 'review-sign-in'; requestId: string }
+  /**
+   * Signed in, in a session from before the sign-in kept GitHub's node id, and GitRanks has no profile yet: through
+   * GitHub's sign-in once more, which asks nothing of someone who agreed already, and back here to allow.
+   */
+  | { kind: 'sign-in-again'; requestId: string; login: string; authMode: AuthMode }
   /** Signed in, and the request waits for Allow, which also finishes Contribute's setup (the API stamps it). */
   | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequestFieldsFragment }
   /** The preview, and this account is not on it: Cancel alone. */
   | { kind: 'not-open'; requestId: string }
-  /** A new account, read for the first time now: Refresh and Cancel, and the page reads itself again. */
+  /** A new account the sign-in could not name, read for the first time now: Refresh and Cancel; the page reads itself again. */
   | { kind: 'setting-up'; requestId: string }
   /**
    * Launched, and GitRanks has no profile of the account, nor is one on its way: Cancel alone; `failed`, its first read
@@ -59,33 +71,51 @@ export type AuthorizeState =
   /** The request could not be read now. */
   | { kind: 'unavailable'; requestId: string };
 
-/** What the API answered for the consent page: the request, and whether the account is being set up or launched. */
+/** What the API answered for the consent page: the request, and whether Contribute is launched. */
 export type AuthorizeRead = ContributeOAuthRequestQuery;
 
 /** The signed-in viewer's state for one request, from the API's one read. */
 export function authorizeStateFor(read: AuthorizeRead, requestId: string, login: string): AuthorizeState {
-  const { contributeOAuthRequest: request, contributeSetup, contributeOpen } = read;
-  // Null: Contribute is hidden from this account: being set up (a new account, read now), no profile here (launched),
-  // or off the preview.
-  if (!request) {
-    if (contributeSetup) return { kind: 'setting-up', requestId };
-    return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
-  }
+  const { contributeOAuthRequest: request, contributeOpen } = read;
+  // Null: Contribute is hidden from this account: no profile here (launched), or off the preview.
+  if (!request) return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
   if (request.status === 'EXPIRED') return { kind: 'expired' };
   if (request.status === 'APPROVED') return { kind: 'approved', requestId, clientName: request.clientName };
   if (!request.previewAllowed) return { kind: 'not-open', requestId };
   return { kind: 'pending', requestId, login, request };
 }
 
+/** A company-managed GitHub account's login holds a `_`, which no other login may. */
+const isManagedLogin = (login: string) => login.includes('_');
+
 /**
- * A no-profile state by where the account's setup stands: setting up while its first read is on its way, and when
+ * The sign-in once more, for a request hidden from a session that does not hold GitHub's node id. Null when it would not
+ * help: the request was read, the session holds the id, the person has just been through it (`again`), or the account is
+ * company-managed.
+ */
+export function authorizeSignInAgainOf(
+  read: AuthorizeRead,
+  requestId: string,
+  session: { login: string; hasNodeId: boolean; authMode: AuthMode; again: boolean },
+): Extract<AuthorizeState, { kind: 'sign-in-again' }> | null {
+  const { login, hasNodeId, authMode, again } = session;
+  if (read.contributeOAuthRequest || hasNodeId || again || isManagedLogin(login)) return null;
+  return { kind: 'sign-in-again', requestId, login, authMode };
+}
+
+/**
+ * A hidden state by where the account's setup stands. Off the preview: setting up while the first read of an account on
+ * its list is on its way, else as it is. No profile: setting up while its first read is on its way, and when
  * nothing is left to set up (the profile landed between the reads: the page's next read asks to allow); `failed` once
  * that read failed (Try again); not read, as it is; a company-managed account, why it can't be used.
  */
 export function authorizeWithSetup(
-  state: Extract<AuthorizeState, { kind: 'no-profile' }>,
+  state: Extract<AuthorizeState, { kind: 'no-profile' | 'not-open' }>,
   setup: ContributeSetupState,
 ): AuthorizeState {
+  if (state.kind === 'not-open') {
+    return setup === 'setting-up' ? { kind: 'setting-up', requestId: state.requestId } : state;
+  }
   if (setup === 'failed') return { ...state, failed: true };
   if (setup === 'removed') return state;
   if (setup === 'managed') return { kind: 'managed', requestId: state.requestId };
@@ -187,7 +217,7 @@ function PendingCard({
         </p>
         {request.replaces ? (
           <p className="font-medium" data-authorize="replaces">
-            Connecting this disconnects {request.replaces.name}.
+            This replaces your connection {request.replaces.name}.
           </p>
         ) : null}
       </CardContent>
@@ -241,6 +271,14 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
                 </Link>
               </p>
             ) : null}
+          </CardFooter>
+        </Frame>
+      );
+    case 'sign-in-again':
+      return (
+        <Frame title="Checking your GitHub account" text="GitHub brings you straight back here to allow your agent.">
+          <CardFooter className="flex flex-col items-start gap-4">
+            <AuthorizeSignInAgain requestId={state.requestId} login={state.login} authMode={state.authMode} />
           </CardFooter>
         </Frame>
       );

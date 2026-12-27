@@ -2,7 +2,8 @@ import { NextRequest } from 'next/server';
 import type { Session } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { signedFetch, deleteSignInUser, revalidateTag, current } = vi.hoisted(() => ({
+const { signedFetch, deleteSignInUser, revalidateTag, sessionTokenOf, current } = vi.hoisted(() => ({
+  sessionTokenOf: vi.fn(async (): Promise<unknown> => ({ githubLogin: 'OctoCat', githubNodeId: 'U_kgDOAAjmPw' })),
   signedFetch: vi.fn(),
   deleteSignInUser: vi.fn(),
   revalidateTag: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock('@/auth', () => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
+vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 vi.mock('@/lib/auth/http-adapter', () => ({ deleteSignInUser }));
 vi.mock('next/cache', () => ({ revalidateTag }));
 
@@ -107,6 +109,9 @@ describe('data removal route', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify({ confirm: 'octocat' }) }),
       'client',
       'OctoCat',
+      undefined,
+      undefined,
+      'U_kgDOAAjmPw',
     );
     expect(deleteSignInUser).toHaveBeenCalledWith(USER_ID, 'client');
     expect(revalidateTag.mock.calls).toEqual([['profile:octocat', { expire: 0 }]]);

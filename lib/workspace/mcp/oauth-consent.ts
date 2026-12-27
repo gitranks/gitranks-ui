@@ -36,6 +36,13 @@ export const authorizeHrefOf = (requestId: string): Route =>
   `${AUTHORIZE_PATH}?request=${encodeURIComponent(requestId)}` as Route;
 
 /**
+ * The consent page once the person has been through GitHub's sign-in again (`AuthorizeSignInAgain`): the mark keeps the
+ * page from sending them a second time.
+ */
+export const authorizeAgainHrefOf = (requestId: string): Route =>
+  `${AUTHORIZE_PATH}?request=${encodeURIComponent(requestId)}&again=1` as Route;
+
+/**
  * The directory reviewers' sign-in: a username and password that connect one review account, with no session here.
  * Shown as a link on the signed-out consent page; the API answers "not available" while no review account is set.
  */

@@ -121,9 +121,12 @@ describe('the foot under a list of masked issues', () => {
 });
 
 describe('"See the full issue" in a list', () => {
-  const list = (props: { onLeave?: () => void; reads?: MaskedListReads } = {}) =>
+  const list = (
+    props: { onLeave?: () => void; reads?: MaskedListReads } = {},
+    from: 'learn' | 'contribute' = 'contribute',
+  ) =>
     render(
-      <MaskedList from="contribute" pageFrom="contribute" reads={props.reads ?? LIVE}>
+      <MaskedList from={from} pageFrom={from} reads={props.reads ?? LIVE}>
         <MaskedListRow issue={maskedIssue()} onLeave={props.onLeave} />
       </MaskedList>,
     );
@@ -167,15 +170,22 @@ describe('"See the full issue" in a list', () => {
     expect(button('See the full issue')?.getAttribute('aria-disabled')).toBeNull();
   });
 
-  it('says someone else holds it, and "Show the next one" takes the row away', async () => {
+  it('says from Learn that someone else holds it, and "Show the next one" takes the row away', async () => {
     const onLeave = vi.fn();
-    actions.viewIssue.mockResolvedValue(looked('TAKEN'));
-    await list({ onLeave });
+    actions.lookAtIssue.mockResolvedValue(looked('TAKEN'));
+    await list({ onLeave }, 'learn');
     await press(button('See the full issue'));
     expect(rowState()).toBe('taken');
     expect(status()).toBe(TAKEN_NOTE);
     await press(button('Show the next one'));
     expect(onLeave).toHaveBeenCalledOnce();
+  });
+
+  it('says from Contribute that someone started it: seeing an issue holds nothing there', async () => {
+    actions.viewIssue.mockResolvedValue(looked('TAKEN'));
+    await list({}, 'contribute');
+    await press(button('See the full issue'));
+    expect(status()).toBe('Someone else is on this issue.');
   });
 
   it("dims every row at the day's limit, with the day's numbers", async () => {

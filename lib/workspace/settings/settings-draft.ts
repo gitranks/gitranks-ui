@@ -136,7 +136,7 @@ export function patchOf(section: Section, draft: Draft): { patch: ContributeSett
 
 /**
  * Each page's sections, saved together, and the fields its fold holds: the Agent tab's budget and model (the hosted
- * agent's), and Settings' pull requests (both agents').
+ * agent's), and Settings' pull requests.
  */
 export const PAGES = {
   budget: { sections: ['limits', 'pacing'], folded: ['Each week', 'Each day', 'Each run', 'Sweep days'] },

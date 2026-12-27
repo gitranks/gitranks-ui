@@ -84,6 +84,7 @@ const START = {
   connection: { client: 'claude-code' as const, lastCallAt: '2026-10-28T11:00:00.000Z' },
   agent: { onboarded: true, tokens: [], signIn: true },
   waitingPrs: null,
+  ownGoesOn: true,
 };
 
 const live = (props: Partial<Parameters<typeof IssuePageLive>[0]> = {}, strict = false) => {

@@ -288,7 +288,9 @@ describe('the questions', () => {
   it('say who opens the pull request, with your own agent and with the hosted one', () => {
     const said = text(renderToStaticMarkup(<FaqScreen />));
     expect(said).toContain('Your own agent opens it from your GitHub account, after you say yes.');
-    expect(said).toContain('With the hosted agent, GitRanks opens it in your name once you approve it');
+    expect(said).toContain(
+      'With the hosted agent, or our plugin before version 1.0, GitRanks opens it in your name once you approve it',
+    );
     expect(said).toContain('With your own agent, nothing: signing in shares your public profile and email only');
     expect(said).toContain('once about 10 PRs were opened there through GitRanks in 30 days');
     expect(said).not.toMatch(/one at a time per repo|one PR in a repo at a time|four a month/);

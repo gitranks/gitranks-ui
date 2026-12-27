@@ -117,7 +117,7 @@ export function contributeFlowPlaceOf(
 }
 
 /**
- * Where a landing's one button leads: into its flow at `href` (the server's step, swapped in the browser for the step
+ * Where a landing leads a person back to: into its flow at `href` (the server's step, swapped in the browser for the step
  * this browser was last on when that is where the person resumes), or, for a member reading how it works, back to the
  * side itself.
  */

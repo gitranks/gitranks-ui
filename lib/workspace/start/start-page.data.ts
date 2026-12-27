@@ -19,6 +19,7 @@ import {
 } from '@/lib/workspace/graphql/start-page.generated';
 import { contributeMcpSignIn } from '@/lib/workspace/mcp/mcp-sign-in';
 import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
+import { ownGoesOnOf } from '@/lib/workspace/start/limit-words';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
 type Reader = { source: RequestSource; githubLogin: string };
@@ -40,10 +41,11 @@ export async function limitsOf(reader: Reader): Promise<StartPageLimits> {
           : null;
     const prBound = contributor?.scheduleCounts?.prBound;
     const openLimit = held('openPrsAtATime');
+    const count = typeof prBound === 'number' ? prBound : openLimit;
     return {
       openPrs:
-        typeof openLimit === 'number'
-          ? { count: typeof prBound === 'number' ? prBound : openLimit, limit: openLimit }
+        typeof openLimit === 'number' && typeof count === 'number'
+          ? { count, limit: openLimit, ownGoesOn: ownGoesOnOf(count, limits) }
           : null,
       attempts: held('attemptsAtATime'),
     };

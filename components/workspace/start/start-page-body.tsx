@@ -182,7 +182,7 @@ function LiveStartPage({
     });
   }, [issue]);
 
-  // One more place, saved at once (attempts at a time, shared by both agents); the issue is then asked again.
+  // One more place, saved at once (attempts at a time); the issue is then asked again.
   const onAllow = useCallback(
     (words: PlacesWords) => {
       const next = words.allow;

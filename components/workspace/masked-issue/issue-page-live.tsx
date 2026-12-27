@@ -37,7 +37,7 @@ import type { IssueStartReads } from '@/lib/workspace/issue/masked-issue.data';
 import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/issue/read-mark';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { useChanges, useFastChanges } from '@/lib/workspace/shell/use-changes';
-import { limitWordsOf } from '@/lib/workspace/start/limit-words';
+import { limitTextOf } from '@/lib/workspace/start/limit-words';
 import { issueStartRefusalOf } from '@/lib/workspace/start/start-refusals';
 
 /** The words of a press that did not go through: the page stays as it was. */
@@ -386,8 +386,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         return;
       }
       const action = refused.action && 'href' in refused.action ? refused.action : null;
-      const limit = refused.limit ? limitWordsOf(refused.limit) : null;
-      setNotice({ text: refused.text ?? (limit ? `${limit.lead} ${limit.rest}` : ISSUE_PAGE_NOTICES.hosted), action });
+      const own = plain && !!connection && props.start.ownGoesOn;
+      const limit = refused.limit ? limitTextOf(refused.limit, own) : ISSUE_PAGE_NOTICES.hosted;
+      setNotice({ text: refused.text ?? limit, action });
       return;
     }
     if (!result.data.started && !result.data.attempt) {
@@ -396,7 +397,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     }
     setWaiting(true);
     await reread(true);
-  }, [id, from, reread, ensureHeld, setPage]);
+  }, [id, from, plain, connection, props.start.ownGoesOn, reread, ensureHeld, setPage]);
 
   /**
    * "Skip this issue". The page keeps what it showed: an answer without the issue in full (a give-back's, while the
@@ -467,6 +468,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         justFix: props.justFix ?? true,
         heldUntil: extended && page.state === 'FULL' ? (page.until ?? null) : null,
         waitingPrs: props.start.waitingPrs,
+        ownGoesOn: props.start.ownGoesOn,
         connect: (
           <AgentConnect
             embedded

@@ -58,14 +58,14 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>GitHub access for pull requests</B>: your own agent opens pull requests with the GitHub access it has on
-          your computer, and we ask you for none. The hosted agent, and our plugin before version 1.0, need it. If you
-          allow it, GitHub gives us a token that can act for you on public repositories, including ones you can write to
-          (GitHub&apos;s <B>public_repo</B> permission). We store it encrypted and use it to fork repositories, push
-          branches, open pull requests, and post and resolve comments on them, as you approve or as your Contribute
-          settings allow. Forks, commits, pull requests and comments are made under your GitHub account and are public
-          on GitHub. We record the pull requests opened through Contribute, by us or by your own agent, and read their
-          status, reviews, comments and checks from GitHub. You can revoke this access at any time in your GitHub
-          settings, under Applications.
+          your computer, and we ask you for none. The hosted agent, our plugin before version 1.0 and a fix on GitRanks
+          Learn need it. If you allow it, GitHub gives us a token that can act for you on public repositories, including
+          ones you can write to (GitHub&apos;s <B>public_repo</B> permission). We store it encrypted and use it to fork
+          repositories, push branches, open pull requests, and post and resolve comments on them, as you approve or as
+          your Contribute settings allow. Forks, commits, pull requests and comments are made under your GitHub account
+          and are public on GitHub. We record the pull requests opened through Contribute, by us or by your own agent,
+          and read their status, reviews, comments and checks from GitHub. You can revoke this access at any time in
+          your GitHub settings, under Applications.
         </li>
         <li>
           <B>AI-assisted work</B>: pull requests Contribute opens for you say in their text that they were made with AI.
@@ -123,19 +123,20 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>Deleting it</B>: in Settings, choose <B>Delete all data</B>. It stops runs under way, deletes your key,
-          settings, preferences, suggestions, runs and their history, drafted replies, agent connections and tokens and
-          feedback, and your GitRanks Learn data (see <A href="#learn">GitRanks Learn</A>), and revokes the GitHub
-          access. If GitHub can&apos;t be told, revoke the access in your GitHub settings. Removing your data from
-          GitRanks (see <A href="#removal">Removing your data</A>) does the same. Forks, commits, pull requests and
-          comments on GitHub stay there, as does your key at your AI provider, and so do the copies of your feedback we
-          received as messages. We may keep records of the pull requests opened through Contribute and that they were
-          AI-assisted. A maintainer&apos;s block on you and their feedback on your pull requests stay under your GitHub
-          account id, never your username, for as long as the maintainer keeps them, so the block still holds. An
-          account suspension, abuse reports about your account, and your fair-use standing, with our messages, your
-          answers and your requests to look again, are deleted. A report about your GitHub username, made when it took
-          an issue another account had seen first, stays until it has been reviewed and then for 180 days. Checks we
-          made of other GitHub accounts stay for 30 days, without naming you. The record of the issues you asked to take
-          stays, without your username and account id. Basis: legitimate interests, in keeping Contribute fair and safe.
+          settings, preferences, suggestions, which issues you were shown in full, runs and their history, drafted
+          replies, agent connections and tokens and feedback, and your GitRanks Learn data (see{' '}
+          <A href="#learn">GitRanks Learn</A>), and revokes the GitHub access. If GitHub can&apos;t be told, revoke the
+          access in your GitHub settings. Removing your data from GitRanks (see{' '}
+          <A href="#removal">Removing your data</A>) does the same. Forks, commits, pull requests and comments on GitHub
+          stay there, as does your key at your AI provider, and so do the copies of your feedback we received as
+          messages. We may keep records of the pull requests opened through Contribute and that they were AI-assisted. A
+          maintainer&apos;s block on you and their feedback on your pull requests stay under your GitHub account id,
+          never your username, for as long as the maintainer keeps them, so the block still holds. An account
+          suspension, abuse reports about your account, and your fair-use standing, with our messages, your answers and
+          your requests to look again, are deleted. A report about your GitHub username, made when it took an issue
+          another account had seen first, stays until it has been reviewed and then for 180 days. Checks we made of
+          other GitHub accounts stay for 30 days, without naming you. The record of the issues you asked to take stays,
+          without your username and account id. Basis: legitimate interests, in keeping Contribute fair and safe.
         </li>
       </List>
     </>

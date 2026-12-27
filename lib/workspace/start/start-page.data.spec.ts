@@ -97,7 +97,7 @@ describe("the Start page's reads", () => {
     });
     answer({ StartPageIssue: { startPageIssue: startViews.limitPrs.start }, StartPageLimits: contributor() });
     expect(await startPageViewOf(READER, REPO, 934, 'fix')).toMatchObject({
-      data: { limits: { openPrs: { count: 4, limit: 4 }, attempts: 3 } },
+      data: { limits: { openPrs: { count: 4, limit: 4, ownGoesOn: true }, attempts: 3 } },
     });
     expect(asked()).toEqual(['StartPageIssue', 'StartPageLimits']);
 
@@ -119,7 +119,7 @@ describe("the Start page's reads", () => {
       }),
     });
     expect(await startPageViewOf(READER, REPO, 934, 'fix')).toMatchObject({
-      data: { limits: { openPrs: { count: 2, limit: 2 }, attempts: 3 } },
+      data: { limits: { openPrs: { count: 2, limit: 2, ownGoesOn: false }, attempts: 3 } },
     });
 
     graphqlDirect.mockReset();

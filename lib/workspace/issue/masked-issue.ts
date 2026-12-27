@@ -337,6 +337,8 @@ export const notForMeLineOf = (held: boolean): string =>
 export const HOLDING_NOTE = 'Seeing this one gives back the issue you hold now.';
 /** The row's note when someone pressed a moment before. */
 export const TAKEN_NOTE = 'Someone else is looking at this one right now.';
+/** The same from Contribute, where seeing an issue holds nothing: someone started it. */
+export const STARTED_NOTE = 'Someone else is on this issue.';
 
 /** The reasons offered after giving an issue back, in their order, and their words. */
 export const GIVE_BACK_REASONS: { reason: IssueOutReason; text: string }[] = [

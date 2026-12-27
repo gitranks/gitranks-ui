@@ -18,6 +18,7 @@ const { maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue'
 const { FlowBookmark, FlowExit } = await import('./flow-bookmark');
 const { forgetFlowBookmark, readFlowBookmark } = await import('@/lib/workspace/getting-in/kept-bookmark');
 const { ResumeLink } = await import('./resume-link');
+const { LandingResume } = await import('@/components/contribute/screens/landing-parts/start-button');
 const { BOOKMARK_KEY } = await import('@/lib/workspace/getting-in/getting-in-bookmark');
 const { GETTING_IN_PATHS } = await import('@/lib/workspace/paths');
 
@@ -109,26 +110,20 @@ describe('the bookmark in the browser', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/contribute/start/agent');
   });
 
-  it('draws no way back at the first step, and one to the step this browser kept', async () => {
-    const back = (
-      <ResumeLink
-        side="contribute"
-        href={GETTING_IN_PATHS.contributeStart}
-        signedIn={false}
-        hiddenAt="/contribute/start"
-      >
-        Continue your setup
-      </ResumeLink>
-    );
+  it('draws no way back on the landing at the first step, and one to the step this browser kept', async () => {
+    const back = <LandingResume start={{ href: GETTING_IN_PATHS.contributeStart, signedIn: false }} />;
     await render(back);
     expect(container.querySelector('a')).toBeNull();
-    window.localStorage.setItem(
-      BOOKMARK_KEY,
-      JSON.stringify({ contribute: { href: '/contribute/start/issue', at: Date.now() } }),
-    );
-    await render(<p />);
-    await render(back);
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/contribute/start/issue');
+    const at = async (href: string) => {
+      window.localStorage.setItem(BOOKMARK_KEY, JSON.stringify({ contribute: { href, at: Date.now() } }));
+      await render(<p />);
+      await render(back);
+      return container.querySelector('a')?.getAttribute('href') ?? null;
+    };
+    expect(await at('/contribute/start?languages=rust')).toBeNull();
+    expect(await at('/contribute/start/issue')).toBe('/contribute/start/issue');
+    // They came to the first step from an issue: the way back to it is kept.
+    expect(await at('/contribute/start?issue=q7k2m9xa')).toBe('/contribute/start?issue=q7k2m9xa');
   });
 
   it('is forgotten when its person leaves the flow, and removed once too old', () => {

@@ -31,7 +31,7 @@ const STEPS = [
 
 /** Where the pull requests come from, how many, and how to get none. */
 const HOW_THEY_COME =
-  'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.';
+  'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description, unless your rules forbid it. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.';
 
 /** The page for maintainers: who we are not, how a PR is made, our limits, their say, and the way out. */
 export function MaintainersScreen({

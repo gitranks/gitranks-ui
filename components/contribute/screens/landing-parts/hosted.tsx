@@ -5,10 +5,11 @@ import { PHONE_LINK } from '@/components/workspace/ui/phone-link';
 import { LANDING_HOSTED } from '@/lib/contribute/landing-copy';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
-import { GETTING_IN_PATHS } from '@/lib/workspace/paths';
+import type { LandingStart } from '@/lib/workspace/getting-in/getting-in';
+import { GETTING_IN_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** The hosted agent, for a person with no coding agent of their own: the second way, smaller than the plugin above it. */
-export function LandingHosted() {
+export function LandingHosted({ start }: { start: LandingStart }) {
   const { title, text, action, facts } = LANDING_HOSTED;
   return (
     <section id="hosted" className={cn(MUTED_SECTION, 'scroll-mt-4')} data-landing="hosted">
@@ -17,7 +18,8 @@ export function LandingHosted() {
           <h2 className="m-0 text-xl font-bold text-balance">{title}</h2>
           <p className="m-0 max-w-prose text-foreground/80">{text}</p>
           <Link
-            href={GETTING_IN_PATHS.contributeAgentKey}
+            // A member is past the setup's steps: the key has its own page in their workspace.
+            href={'member' in start ? WORKSPACE_PATHS.agentKey : GETTING_IN_PATHS.contributeAgentKey}
             prefetch={false}
             className={cn('self-start font-semibold text-link hover:underline', PHONE_LINK)}
             {...contributeSource('contribute_landing')}

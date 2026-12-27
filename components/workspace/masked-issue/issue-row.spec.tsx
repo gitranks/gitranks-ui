@@ -169,7 +169,7 @@ describe("an issue row's hosted Start", () => {
     await render(row());
     await press(startOf('I_1'));
     expect(container.textContent).toContain(
-      'Claude Code is working on acme/widgets#7. You run 1 issue at a time, and both agents share it.',
+      'Claude Code is working on acme/widgets#7. You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it.',
     );
     const allow = [...container.querySelectorAll('a')].find((a) => a.textContent?.includes('Allow 2 at a time'));
     expect(allow?.getAttribute('href')).toBe('/my/settings/pull-requests#attempts');
@@ -376,6 +376,12 @@ describe('an issue row, placed', () => {
     await render(row());
     expect(container.querySelector('[data-row-menu]')).toBeNull();
     expect(startOf('I_1')).not.toBeNull();
+  });
+
+  it("at the limit offers the own agent's Start alone: no hosted one, no walkthrough", async () => {
+    await render(menuRow({ agents: { hosted: true, own: true }, atLimit: true }, WITH_MASK));
+    await openMenu();
+    expect(items().map((each) => each.textContent)).toEqual(['Start with my own agent', 'Skip']);
   });
 
   it('shows the rules a repo sets, and nothing when it sets none', async () => {

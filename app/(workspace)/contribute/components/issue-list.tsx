@@ -61,7 +61,7 @@ export type ContributeIssueListProps = {
   held?: boolean;
   /** A fair-use rule holds the account: its message's answer page, the held note's one next step. */
   heldAnswerHref?: Route;
-  /** At the open pull request limit: its notice over the rows, which have no Start. */
+  /** At the open pull request limit: its notice over the rows, whose one Start is the own agent's, if it can go on. */
   limit?: LimitCounts | null;
   /** What the person works on: their list's issues apart from the others, and why a list-only mode is empty. */
   set?: ContributeSetFieldsFragment | null;
@@ -157,7 +157,7 @@ export function ContributeIssueList({
   }
   return (
     <div className={cn('flex flex-col gap-4', className)} data-issue-list="">
-      {held || !limit ? null : <LimitNotice {...limit} ownAgent={agents.own} />}
+      {held || !limit ? null : <LimitNotice {...limit} ownAgent={agents.own && !!limit.ownGoesOn} />}
       {body}
     </div>
   );
@@ -235,10 +235,10 @@ function LiveRows({
                 <IssueRow
                   issue={issueRowOfContribute(row.issue)}
                   side="contribute"
-                  // At the limit the hosted agent starts nothing; the person's own agent can go on.
-                  agents={limit ? { ...agents, hosted: false } : agents}
+                  agents={agents}
                   primary={issueId === first}
-                  control={!limit || agents.own}
+                  control={!limit || (agents.own && !!limit.ownGoesOn)}
+                  atLimit={!!limit}
                   menu={menu}
                   live={liveOf(feed, row)}
                   facts={facts}

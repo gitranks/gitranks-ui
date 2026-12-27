@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { reportContributeStep } from '@/lib/workspace/click-report';
 import { clockOf } from '@/lib/workspace/issue/masked-issue';
 import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
-import { EARLIER_PLUGIN_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
+import { EARLIER_PLUGIN_LIMIT_LINE, OWN_AGENT_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 
 /** How the fix is made, from Learn: with the walkthrough, or the fix alone. */
@@ -52,6 +52,8 @@ export type IssueStartFormProps = {
   connect?: ReactNode;
   /** Pull requests waiting on maintainers, when they are too many to start another; null: room to start. */
   waitingPrs?: number | null;
+  /** The person's own agent can start a plain fix all the same: the limit is the hosted agent's and a walkthrough's. */
+  ownGoesOn?: boolean;
   /**
    * The issue is not read yet: the form waits as the page's second step, quiet (a plain border, its button outlined,
    * Enter not its own). Everything in it still works.
@@ -238,6 +240,7 @@ export function IssueStartForm({
   timeZone,
   connect = null,
   waitingPrs = null,
+  ownGoesOn = true,
   initialCopied = false,
   initialWay,
   initialAgent,
@@ -276,7 +279,7 @@ export function IssueStartForm({
   };
   // The limit on open pull requests is GitRanks' own agent's, and a walkthrough's: a plain fix by the person's own agent
   // from Contribute is not held by it.
-  const waiting = !learn && chosen === 'own' && way === 'fix' ? null : waitingPrs;
+  const waiting = !learn && chosen === 'own' && way === 'fix' && ownGoesOn ? null : waitingPrs;
   const ready = !waiting && chosen !== null;
   useEnterKey(!ready || later ? null : chosen === 'own' ? copy : hostedSending ? null : (onHostedStart ?? null));
 
@@ -376,6 +379,7 @@ export function IssueStartForm({
             {waiting === 1
               ? 'Your pull request is waiting on maintainers. A new one can start when it is merged or closed.'
               : `${waiting} of your pull requests are waiting on maintainers. A new one can start when one is merged or closed.`}{' '}
+            {!learn && own && ownGoesOn && chosen === 'hosted' ? `${OWN_AGENT_LIMIT_LINE} ` : null}
             <Link href={WORKSPACE_ANCHORS.limitRow} prefetch={false} className={LINK}>
               Change the limit in Settings
             </Link>

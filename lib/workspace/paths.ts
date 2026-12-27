@@ -25,7 +25,7 @@ export const WORKSPACE_PATHS = {
   settings: '/my/settings' as Route,
   /** GitHub's permission to open pull requests, for every account. */
   settingsGithub: '/my/settings/github' as Route,
-  /** The limits on pull requests and attempts, which bind both agents. */
+  /** The limits on pull requests and attempts, for the hosted agent and a plugin before version 1.0. */
   settingsPullRequests: '/my/settings/pull-requests' as Route,
   settingsWork: '/my/settings/work' as Route,
 } as const;

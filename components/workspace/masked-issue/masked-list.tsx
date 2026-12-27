@@ -34,6 +34,8 @@ import {
   issuePageHrefOf,
   type MaskedListReads,
   NO_MASKED_READS,
+  STARTED_NOTE,
+  TAKEN_NOTE,
 } from '@/lib/workspace/issue/masked-issue';
 import {
   lookAtIssue,
@@ -371,6 +373,7 @@ export function MaskedListRow({
       onSkip={visitor ? undefined : skip}
       onNext={leave}
       onStatus={say}
+      takenNote={pageFrom === 'learn' ? TAKEN_NOTE : STARTED_NOTE}
       controls={controls}
       href={controls ? issuePageHrefOf(issue.id, pageFrom, false, pageView) : undefined}
       notice={notice}

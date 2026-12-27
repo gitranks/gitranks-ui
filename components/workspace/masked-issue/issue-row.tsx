@@ -119,6 +119,11 @@ export type IssueRowProps = {
   /** No Start (the open pull request limit reached): the menu keeps Skip. */
   control?: boolean;
   /**
+   * At the limit, with an own agent that can go on: its Start alone, on the issue's page, which gives the prompt. The
+   * Start page would refuse it. A row with no such page has no Start.
+   */
+  atLimit?: boolean;
+  /**
    * The "⋯" (Contribute rows), the row's one control. False leaves it out, and the row keeps its own Start button (the
    * flow's first issue, a Learn row).
    */
@@ -170,6 +175,7 @@ function NamedIssueRow({
   agents,
   primary = false,
   control = true,
+  atLimit = false,
   menu = true,
   live,
   startHref,
@@ -305,12 +311,12 @@ function NamedIssueRow({
   const rest = issue.labels.filter((each) => each !== label);
   const why = issue.why?.trim();
   const size = sizeTextOf(issue.size);
-  const showControl = control && !gone && refusal?.row !== 'no-control';
+  const showControl = control && !(atLimit && !maskId) && !gone && refusal?.row !== 'no-control';
   const busy = pressing || hosted.sending || hosted.blocked;
   const sourceMark = startSource ? contributeSource(startSource) : {};
   const entries: RowMenuEntry[] = showControl
     ? [
-        ...rowStartsOf(agents).map((kind): RowMenuEntry => {
+        ...(atLimit ? (['own'] as const) : rowStartsOf(agents)).map((kind): RowMenuEntry => {
           const attrs = { 'data-start-control': `menu-${kind}`, ...sourceMark };
           // Nothing to press first: the page (or, with no mask id, the Start page) is a plain link.
           if (kind === 'page' || (kind === 'own' && !maskId)) {
@@ -324,7 +330,15 @@ function NamedIssueRow({
             attrs,
           };
         }),
-        { key: 'teach', label: 'Fix it and teach me', href: startPath(ref, { lesson: true, from: 'contribute' }) },
+        ...(atLimit
+          ? []
+          : [
+              {
+                key: 'teach',
+                label: 'Fix it and teach me',
+                href: startPath(ref, { lesson: true, from: 'contribute' }),
+              },
+            ]),
       ]
     : [];
   const title = issue.title?.trim() || `Issue #${issue.number}`;
@@ -425,7 +439,9 @@ function NamedIssueRow({
       ) : showControl ? (
         <div className="flex flex-none items-center gap-1 max-sm:[&>*:first-child]:flex-1">
           <StartControl
-            control={startControlOf(side, ref, agents, startHref)}
+            control={
+              atLimit ? { kind: 'link', label: 'Start', href: page } : startControlOf(side, ref, agents, startHref)
+            }
             primary={primary}
             sending={hosted.sending}
             disabled={hosted.blocked}

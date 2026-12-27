@@ -40,7 +40,7 @@ const settingsLink = (
 );
 
 /**
- * Every place of the attempts at a time is taken: who holds each, that both agents share them, and one more place to
+ * Every place of the attempts at a time is taken: who holds each, whom the limit counts, and one more place to
  * allow. Saving changes the notice in place: the button stays where it is, off, and the status line under the buttons
  * says what happened. `kept`: the issue was read again with a place free, and the notice says so. A save whose new
  * read still finds the old answer offers to read it again (`onCheckAgain`).

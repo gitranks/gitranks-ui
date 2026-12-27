@@ -195,7 +195,7 @@ function ContributePreferencesGroup({
 }
 
 /**
- * The agent that does the work, GitHub's access and the sign-off: both agents', read from the stored settings always.
+ * The agent that does the work, GitHub's access and the sign-off, read from the stored settings always.
  * With no agent yet, the agent's row opens the connect steps.
  */
 export function AgentGithubGroup({ view }: { view: ContributeView }) {

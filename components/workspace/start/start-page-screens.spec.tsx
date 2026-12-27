@@ -142,7 +142,7 @@ describe('the Start page, Fix it', () => {
     expect(full.html).toContain('data-start-refusal="LIMIT_REACHED"');
     // The issue is a link: the text between tags reads "#7 ." here.
     expect(full.plain.replaceAll(' .', '.')).toContain(
-      'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time, and both agents share it. Allow 2 to start this one now, or start it when that run ends.',
+      'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it. Allow 2 to start this one now, or start it when that run ends.',
     );
     expect(full.plain).toContain('Allow 2 at a time');
     expect(full.html).toContain('href="/my/pull-requests/by-attempt/A_7"');

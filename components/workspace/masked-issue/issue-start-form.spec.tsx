@@ -153,7 +153,7 @@ describe('Start fixing it, from Contribute', () => {
     await press(radio('The hosted agent'));
     expect(prompt()).toBeUndefined();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Change the limit in Settings',
+      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Your own agent, with a plugin of version 1.0 or later, can go on up to 20. Change the limit in Settings',
     );
     expect(button('Change the limit in Settings')?.getAttribute('href')).toBe('/my/settings/pull-requests#open');
     await enter();
@@ -170,6 +170,12 @@ describe('Start fixing it, from Contribute', () => {
     expect(prompt()).toBeUndefined();
     await press(button('Leave it out'));
     expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
+  });
+
+  it('holds back the own agent too at a limit set for the account', async () => {
+    await form({ from: 'contribute', waitingPrs: 3, ownGoesOn: false });
+    expect(prompt()).toBeUndefined();
+    expect(container.textContent).not.toContain('can go on up to');
   });
 
   it('says who opens the pull request, and that the issue is taken once the agent starts', async () => {

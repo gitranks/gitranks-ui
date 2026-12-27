@@ -116,6 +116,8 @@ export type IssueStartReads = {
   agent: StartPageAgent;
   /** Pull requests waiting on maintainers when they are too many to start another; null: room to start. */
   waitingPrs: number | null;
+  /** The person's own agent can start another all the same. */
+  ownGoesOn: boolean;
 };
 
 /** The start form's reads for the viewer who holds an issue. Each failed read leaves its part as if nothing were there. */
@@ -133,5 +135,6 @@ export async function loadIssueStartReads(): Promise<IssueStartReads> {
     connection: learnStartConnectionOf(ownAgent?.tokens),
     agent: { onboarded, tokens: ownAgent?.tokens, signIn },
     waitingPrs: open && open.limit > 0 && open.count >= open.limit ? open.count : null,
+    ownGoesOn: open?.ownGoesOn ?? true,
   };
 }

@@ -39,7 +39,7 @@ export function Landing({
   start: LandingStart;
   preview?: boolean;
   noted?: readonly ContributeComingSoonProvider[];
-  /** The pool's public numbers, a line under the head's button; left out when unread or when nothing is ready. */
+  /** The pool's public numbers, a line in the head; left out when unread or when nothing is ready. */
   stats?: AgentPageStatsFieldsFragment | null;
   proof?: LandingProof;
   ledgerOpen?: boolean;
@@ -47,7 +47,7 @@ export function Landing({
   return (
     <main className="flex flex-col" data-landing-viewer={viewer}>
       <LandingHead start={start} stats={stats} card={proof.card} />
-      <LandingHosted />
+      <LandingHosted start={start} />
       <ComingSoon viewer={viewer} preview={preview} noted={noted} />
       <LandingSteps />
       {proof.rows ? <LandingProofRows rows={proof.rows} ledgerOpen={ledgerOpen} /> : null}

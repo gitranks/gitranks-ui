@@ -34,15 +34,15 @@ const ISSUE_RULES = (
       <li>
         A pull request for an issue you found on GitRanks goes through GitRanks. With your own agent: start the issue on
         GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let
-        your agent tell us about it. With the hosted agent, or our plugin before version 1.0: GitRanks opens it once you
-        approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
-        GitRanks, unless the repository forbids one. That link is how other developers find us. Do not copy, pass on or
-        publish what you saw.
+        your agent tell us about it. With the hosted agent, our plugin before version 1.0 or a fix on GitRanks Learn:
+        GitRanks opens it once you approve it, never you by hand or with another tool. Either way it carries a small
+        footer with a link to GitRanks, unless the repository forbids one. That link is how other developers find us. Do
+        not copy, pass on or publish what you saw.
       </li>
       <li>
         You can see a number of full issues a day. It comes from your GitRanks tier and the pull requests merged through
-        GitRanks, the site shows it, and it may change. An issue counts, given back or not, each time you see one in
-        full, your agent takes one, you start one, or the hosted agent picks one for you.
+        GitRanks, the site shows it, and it may change. An issue counts once, given back or not: the first time you see
+        it in full, your agent takes it, you start it, or the hosted agent picks it for you.
       </li>
       <li>
         We check two things once a day. First, a pull request you opened outside GitRanks that fixes an issue you saw in
@@ -97,20 +97,21 @@ const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>What you let us do.</B> You let us store and process what you and your agent send us (such as the names of
-          changed files, test results and reports and, with the hosted agent or our plugin before version 1.0, changes,
-          pull request text, replies and screenshots) to run Contribute for you. If you grant GitHub access, which only
-          those two need, you also let us act on GitHub for you, including: forking repositories and keeping forks in
-          step, pushing commits and branches in your name, opening pull requests, posting and resolving the replies you
-          approve, and the other changes to your pull requests you ask for on GitRanks, such as editing their text,
-          signing off their commits or adding a proof you approve.
+          changed files, test results and reports and, with the hosted agent, our plugin before version 1.0 or a fix on
+          GitRanks Learn, changes, pull request text, replies and screenshots) to run Contribute for you. If you grant
+          GitHub access, which only those three need, you also let us act on GitHub for you, including: forking
+          repositories and keeping forks in step, pushing commits and branches in your name, opening pull requests,
+          posting and resolving the replies you approve, and the other changes to your pull requests you ask for on
+          GitRanks, such as editing their text, signing off their commits or adding a proof you approve.
         </li>
         <li>
           <B>Your pull requests.</B> Every pull request is opened under your own GitHub account. Your own agent opens it
-          after you say yes; with the hosted agent, while autopilot is off, we send nothing to GitHub until you approve
-          it. If you turn autopilot on, it submits for you under the rules shown in Settings. Either way, each pull
-          request is your contribution: you are responsible for it as for any pull request you open, including your
-          right to submit it under the repository&apos;s license and contribution rules. AI-written code can be wrong;
-          review it as you would anyone else&apos;s.
+          after you say yes. With the hosted agent, our plugin before version 1.0 or a fix on GitRanks Learn, we send
+          nothing to GitHub until you approve it, while autopilot is off. If you turn autopilot, for the hosted agent,
+          on, it submits for you under the rules shown in Settings. Either way, each pull request is your contribution:
+          you are responsible for it as for any pull request you open, including your right to submit it under the
+          repository&apos;s license and contribution rules. AI-written code can be wrong; review it as you would anyone
+          else&apos;s.
         </li>
         <li>
           <B>Maintainers decide.</B> We try to skip repositories whose maintainers opted out or whose policy says no to

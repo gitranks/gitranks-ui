@@ -17,11 +17,11 @@ import { loadProviderInterests } from '@/lib/workspace/settings/settings.data';
 import { hasContributeSignIn } from '@/lib/workspace/setup/contribute-state';
 import { loadContributeSetupState } from '@/lib/workspace/setup/setup.data';
 
-/** A visitor's way in, the same for every visitor: the flow's first step (a bookmark may resume them further on). */
+/** A visitor's step of the flow, the same for every visitor: the flow's first step (a bookmark may resume them further on). */
 export const VISITOR_START: LandingStart = { href: GETTING_IN_PATHS.contributeStart, signedIn: false };
 
 /**
- * Where the landing's one button leads a signed-in person: the step of the flow that is left for them, or, with the
+ * Where the landing leads a signed-in person back to: the step of the flow that is left for them, or, with the
  * Contribute sign, Contribute home ("Go to your issues").
  */
 export const signedInStartOf = (view: ContributeView): LandingStart =>

@@ -55,11 +55,11 @@ function runsOf(holders: ContributePlaceHolderFieldsFragment[]): PlacesWords['ru
   return { href: hostedOnly ? WORKSPACE_PATHS.agentRuns : WORKSPACE_PATHS.pullRequests, label: 'See the runs' };
 }
 
-/** "You run 1 issue at a time, and both agents share it.", "You run 2 issues at a time across both agents." */
+/** The limit, and whom it counts: a person's own agent with a plugin of version 1.0 or later is not bound by it. */
 const limitText = (limit: number) =>
   limit === 1
-    ? 'You run 1 issue at a time, and both agents share it.'
-    : `You run ${limit} issues at a time across both agents.`;
+    ? 'You run 1 issue at a time: the hosted agent and a plugin before version 1.0 share it.'
+    : `You run ${limit} issues at a time, with the hosted agent and a plugin before version 1.0 together.`;
 
 /**
  * The words for `places`; null when no holder is named (the page then says the limit alone). The next limit to allow
@@ -82,7 +82,7 @@ export function placesWordsOf(places: ContributePlacesFieldsFragment | null | un
   ];
   const rest =
     allow === null
-      ? `You run ${limit} issues at a time, the most, across both agents. You can ${ends}.`
+      ? `You run ${limit} issues at a time, the most, with the hosted agent and a plugin before version 1.0 together. You can ${ends}.`
       : `${limitText(limit)} Allow ${allow} to start this one now, or ${ends}.`;
   return { lead, rest: [rest], allow, runs: runsOf(holders) };
 }

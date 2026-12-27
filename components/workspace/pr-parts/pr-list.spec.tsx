@@ -147,10 +147,10 @@ describe('the list of pull requests', () => {
     expect(removed.querySelector('[data-mark]')?.getAttribute('data-mark')).toBe('REMOVED');
   });
 
-  it('says at the limit that the hosted agent starts no new fix, and the own agent can go on', async () => {
+  it('says at the limit which fixes wait', async () => {
     await view({ list: prLists.atLimit });
     expect(container.querySelector('[data-limit-line]')?.textContent).toBe(
-      '8 of 8 open: the hosted agent starts no new fix until one is merged or closed. Your own agent, with a plugin of version 1.0 or later, can go on up to 20. Change in Settings',
+      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent, GitRanks Learn or a plugin before version 1.0. Change in Settings',
     );
   });
 

@@ -28,6 +28,7 @@ import { OWN_AGENT_OPEN_PRS } from '@/lib/workspace/mcp/clients';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { openPrsOverrideOf } from '@/lib/workspace/settings/access-limits';
 import { loadContributeSet } from '@/lib/workspace/settings/settings.data';
 import { accessNoticesOf } from '@/lib/workspace/setup/contribute-state';
 import { contributeHidden } from '@/lib/workspace/setup/setting-up';
@@ -166,8 +167,8 @@ export function PullRequestsSettingsScreen({ view }: { view: ContributeView }) {
       />
       <ContributeNotices notices={accessNoticesOf(view)} />
       <p className="m-0 text-sm text-muted-foreground" data-own-agent-limit="">
-        With your own agent, at most {OWN_AGENT_OPEN_PRS} of your pull requests are open at once. The settings below are
-        for the hosted agent, and for a plugin before version 1.0.
+        With your own agent, at most {openPrsOverrideOf(view.contributor?.limits) ?? OWN_AGENT_OPEN_PRS} of your pull
+        requests are open at once. The settings below are for the hosted agent, and for a plugin before version 1.0.
       </p>
       {settings ? (
         <SettingsForm

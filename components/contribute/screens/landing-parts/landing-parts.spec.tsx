@@ -85,7 +85,7 @@ describe('"Merged through GitRanks"', () => {
 
 describe('the hosted agent, under the plugin', () => {
   it('draws the question, one paragraph, four facts and the way to its setup', () => {
-    const page = draw(<LandingHosted />);
+    const page = draw(<LandingHosted start={{ href: '/contribute/start', signedIn: false }} />);
     expect(text(page.querySelector('h2'))).toBe('No coding agent? GitRanks can run one for you');
     expect([...page.querySelectorAll('dt')].map((term) => text(term))).toEqual([
       'You bring',
@@ -96,5 +96,10 @@ describe('the hosted agent, under the plugin', () => {
     const link = page.querySelector('a');
     expect(text(link)).toBe('Set up the hosted agent →');
     expect(link?.getAttribute('href')).toBe('/contribute/start/agent/key');
+  });
+
+  it('takes a member, who is past the setup, to the key page of their workspace', () => {
+    const page = draw(<LandingHosted start={{ member: true }} />);
+    expect(page.querySelector('a')?.getAttribute('href')).toBe('/my/agent/key');
   });
 });

@@ -475,10 +475,11 @@ describe('homeBoxesOf: the highlight and the first day', () => {
   });
 
   it('draws the prompt for the own agent only when it can start on something now', () => {
-    const can = { own: 'Claude Code', held: false, issues: 3 };
+    const can = { own: 'Claude Code', held: false, limited: false, issues: 3 };
     expect(askAgentOf(can)).toBe(true);
     expect(askAgentOf({ ...can, own: null })).toBe(false);
     expect(askAgentOf({ ...can, held: true })).toBe(false);
+    expect(askAgentOf({ ...can, limited: true })).toBe(false);
     expect(askAgentOf({ ...can, issues: 0 })).toBe(false);
   });
 

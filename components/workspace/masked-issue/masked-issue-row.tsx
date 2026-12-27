@@ -87,6 +87,8 @@ export type MaskedIssueRowProps = {
    * line under it, so a list has one live region, not one a row.
    */
   onStatus?: (text: string) => void;
+  /** What a taken row says; Contribute's list says that someone started the issue. */
+  takenNote?: string;
 };
 
 const NOTE = 'min-h-4 text-xs text-foreground';
@@ -116,6 +118,7 @@ export function MaskedIssueRow({
   controls,
   notice = null,
   onStatus,
+  takenNote = TAKEN_NOTE,
 }: MaskedIssueRowProps) {
   const titleId = useId();
   // Inside a flow's way out, the press leaves the flow: marked for `FlowExit`.
@@ -142,7 +145,7 @@ export function MaskedIssueRow({
 
   const note =
     state === 'taken'
-      ? TAKEN_NOTE
+      ? takenNote
       : state === 'limit' && looks
         ? limitNoteOf(looks)
         : state === 'holding'

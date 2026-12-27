@@ -59,7 +59,7 @@ export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => (
   repoRules: issue.repoRules,
 });
 
-/** "Size small", "Size medium", "Size large"; null where not known. */
+/** "Size small", "Size medium", "Size large", "Size very large"; null where not known. */
 export const sizeTextOf = (size: ContributeIssueSize | null) => (size ? `Size ${SIZES[size].toLowerCase()}` : null);
 
 /** The one GitHub label shown: a beginner-friendly one where there is one, else the first. */

@@ -65,6 +65,13 @@ describe('a masked row', () => {
     expect(button('Skip')).not.toBeNull();
   });
 
+  it('shows the size XL by its letters, with its words as the title and for a screen reader', async () => {
+    await render(<MaskedIssueRow issue={maskedIssue({ size: 'XL' })} />);
+    const size = container.querySelector('[data-fact="size"]');
+    expect(size?.textContent).toBe('SizeXLvery large');
+    expect(size?.querySelector('[title]')?.getAttribute('title')).toBe('very large');
+  });
+
   it('says when the lesson is new for the person', async () => {
     await render(
       <MaskedIssueRow issue={maskedIssue()} lesson={{ title: 'A stack: last in, first out', learned: false }} />,

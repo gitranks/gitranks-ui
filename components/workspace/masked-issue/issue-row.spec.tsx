@@ -368,6 +368,16 @@ describe("a Contribute row's menu", () => {
 });
 
 describe('an issue row, placed', () => {
+  it('words each size, the one that takes more than one pull request too', async () => {
+    for (const [size, words] of [
+      ['L', 'Size large'],
+      ['XL', 'Size very large'],
+    ] as const) {
+      await render(menuRow({}, issueRowOfContribute(issue({ size }))));
+      expect(container.querySelector(`[data-size="${size}"]`)?.textContent).toBe(words);
+    }
+  });
+
   it('keeps the menu at the limit (no Start), and leaves it out with menu={false}', async () => {
     await render(menuRow({ control: false }, WITH_MASK));
     expect(container.querySelector('[data-row-menu]')).not.toBeNull();

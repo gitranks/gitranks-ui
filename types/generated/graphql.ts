@@ -1375,7 +1375,8 @@ export type ContributeIssueRepoRules = {
 export const ContributeIssueSize = {
   L: 'L',
   M: 'M',
-  S: 'S'
+  S: 'S',
+  Xl: 'XL'
 } as const;
 
 export type ContributeIssueSize = typeof ContributeIssueSize[keyof typeof ContributeIssueSize];

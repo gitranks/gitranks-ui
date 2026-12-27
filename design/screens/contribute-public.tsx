@@ -10,6 +10,7 @@ import { CONTRIBUTE_MADE_LINKS, MadePage } from '@/components/workspace/fix-page
 import { HeaderLine } from '@/components/workspace/shell/header-line';
 import { emptyLedger, ledger, publicLedger } from '@/lib/contribute/__fixtures__/ledger';
 import {
+  agentOpenedTimeline,
   autopilotTimeline,
   closedTimeline,
   mergedTimeline,
@@ -84,6 +85,14 @@ export const CONTRIBUTE_PR_TIMELINE_SCREEN: Screen = {
       signedOut: true,
       height: 1150,
       render: () => prTimelinePage(ownAgentTimeline),
+    },
+    {
+      id: 'agent-opened',
+      title: 'Opened by the contributor’s own agent',
+      path: PR_TIMELINE_PATH,
+      signedOut: true,
+      height: 900,
+      render: () => prTimelinePage(agentOpenedTimeline),
     },
     {
       id: 'autopilot',

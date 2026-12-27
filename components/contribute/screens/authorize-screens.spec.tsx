@@ -77,6 +77,23 @@ describe('the consent page of an agent sign-in', () => {
     expect(html).not.toContain('data-authorize="waiting"');
   });
 
+  it('names the product that asks, and Cancel goes back to its server', () => {
+    const cancelUrl = `https://build.gitranks.com/authorize-cancel?request=${ID}`;
+    const { html, plain } = pending({ serverName: 'GitRanks Build', cancelUrl });
+    expect(plain).toContain('Connect Claude Code to GitRanks Build');
+    expect(plain).toContain('asks to work on Build as @octocat');
+    expect(html).toContain(`href="${cancelUrl}"`);
+    expect(html).not.toContain(CANCEL);
+
+    const notOpen = renderToStaticMarkup(
+      <AuthorizeScreen
+        state={{ kind: 'not-open', requestId: ID, request: { ...REQUEST, serverName: 'GitRanks Build', cancelUrl } }}
+      />,
+    );
+    expect(text(notOpen)).toContain("Build isn't open for your account yet");
+    expect(notOpen).toContain(`href="${cancelUrl}"`);
+  });
+
   it('names a known client and an app scheme as the page should', () => {
     expect(pending({ clientWhere: { kind: 'KNOWN', label: 'Claude' } }).plain).toContain('goes back to Claude)');
     expect(pending({ clientWhere: { kind: 'SCHEME', label: 'cursor://' } }).plain).toContain(

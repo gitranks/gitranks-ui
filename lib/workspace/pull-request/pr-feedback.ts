@@ -166,6 +166,9 @@ export function undoneActionText(
 export const agentOf = (agentPhrase: string) =>
   agentPhrase.replace(/^GitRanks Contribute (?:powered by|and)\s+/i, '').trim() || agentPhrase;
 
+/** The contributor's own agent wrote it ("GitRanks Contribute and Codex"), not the hosted one ("… powered by Claude"). */
+const isOwnAgent = (agentPhrase: string) => /^GitRanks Contribute and\s/i.test(agentPhrase);
+
 /** The PR card's line: `owner/repo#123 · opened Oct 27 by mira-dev · reviewed and submitted by mira-dev · agent: …`. */
 export function prCardFacts(card: ContributePrCardFieldsFragment): string[] {
   const login = card.contributorLogin;
@@ -176,9 +179,11 @@ export function prCardFacts(card: ContributePrCardFieldsFragment): string[] {
       ? login
         ? `reviewed and submitted by ${login}`
         : 'reviewed and submitted by its author'
-      : login
-        ? `opened by ${login}’s autopilot`
-        : 'opened by autopilot',
+      : isOwnAgent(card.agentPhrase)
+        ? 'not reviewed on GitRanks before it opened'
+        : login
+          ? `opened by ${login}’s autopilot`
+          : 'opened by autopilot',
     `agent: ${agentOf(card.agentPhrase)}`,
   ];
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { OwnOpenedPage } from './own-opened-page';
 import { fixPageUrlOf, pullRequestLinksOf } from './page-links';
 import { gate, type PageParams, pageOf, pagePathOf, type Query, Unavailable, withQuery } from './page-read';
 import { type PullRequestOps, PullRequestPageView } from './page-view';
@@ -19,6 +20,7 @@ import { failedRepliesOf, refusedRepliesWarningOf, takenWarningOf } from '@/lib/
 import { proofBoxWordsOf, proofShownOf } from '@/lib/workspace/pull-request/proof-shown';
 import {
   loadBlockedWalkthroughs,
+  loadOwnOpened,
   loadPullRequestPage,
   loadTimelineSwitch,
   pullRequestRefOf,
@@ -60,7 +62,7 @@ function walkthroughSendBackOf(first: ContributeAttemptDetail): WalkthroughSendB
 /**
  * The pull request's page for its address: the issue's newest fix, an earlier attempt's (`attemptId`), or one of its
  * runs (`runId`), which opens the page at the run's round. An address in another spelling moves to the current one, a
- * run of another fix to its own page.
+ * run of another fix to its own page. A pull request the person's own agent opened has its own short page.
  */
 export async function PullRequestPageScreen({
   params,
@@ -80,6 +82,18 @@ export async function PullRequestPageScreen({
   if (read.kind === 'unread') return <Unavailable />;
   if (read.kind === 'move') redirect(withQuery(pullRequestPath(read.ref, runId ? { run: runId } : undefined), query));
   const { first, earlier, base } = read;
+  if (first.openedBy === 'AGENT' && first.pullRequest) {
+    return (
+      <OwnOpenedPage
+        repo={read.repo}
+        issue={read.issue}
+        title={first.title?.trim() || `${read.repo} #${read.issue}`}
+        pullRequest={first.pullRequest}
+        waits={(await loadOwnOpened())?.get(first.attemptId) ?? null}
+        now={new Date()}
+      />
+    );
+  }
 
   let openRound: number | null = null;
   if (runId) {

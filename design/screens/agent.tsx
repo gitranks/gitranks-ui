@@ -81,14 +81,24 @@ const agentAt = (
 /** Autopilot chosen, then locked again. */
 const relocked = agentAt('AUTOPILOT', { mergedCount: 6, mergedToUnlock: 4, lockedAt: '2026-10-20T08:00:00.000Z' });
 
-/** Five connections, three of them named alike, each last used at its own time: two show, three fold. */
+/** Five connections, two of them signed in (to Contribute and to Build), three named alike, each last used at its own time: two show, three fold. */
 const withFive: ContributeView = {
   ...agentTabViews.both,
   ownAgent: {
     paths: { hosted: true, mcp: true },
     tokens: [
-      mcpToken({ id: 'T_1', name: 'Claude', last4: 'Qx9z', lastUsedAt: '2026-10-28T11:40:00.000Z' }),
-      mcpToken({ id: 'T_2', name: 'Cursor', last4: 'm2Lk', lastUsedAt: '2026-10-28T09:00:00.000Z' }),
+      {
+        ...mcpToken({ id: 'T_1', name: 'Claude', last4: null, lastUsedAt: '2026-10-28T11:40:00.000Z' }),
+        kind: 'OAUTH',
+        audience: 'CONTRIBUTE',
+        serverName: 'GitRanks Contribute',
+      },
+      {
+        ...mcpToken({ id: 'T_2', name: 'Cursor', last4: null, lastUsedAt: '2026-10-28T09:00:00.000Z' }),
+        kind: 'OAUTH',
+        audience: 'BUILD',
+        serverName: 'GitRanks Build',
+      },
       mcpToken({ id: 'T_3', name: 'Claude', last4: 'p8Wd', lastUsedAt: '2026-10-27T20:00:00.000Z' }),
       mcpToken({ id: 'T_4', name: 'Claude', last4: 'a1Bc', lastUsedAt: '2026-10-21T08:00:00.000Z' }),
       mcpToken({ id: 'T_5', name: 'Codex on Linux', last4: 'z7Yu', createdAt: '2026-10-10T08:00:00.000Z' }),

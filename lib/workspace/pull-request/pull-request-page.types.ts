@@ -70,6 +70,12 @@ export type PullRequestApproval = Omit<
 };
 
 /**
+ * What a pull request the person's own agent opened needs, and what to say to the agent about it; both null when nothing
+ * waits.
+ */
+export type OwnOpened = { needs: string | null; say: string | null };
+
+/**
  * A row of the list. The reader leaves out a `path` and a `stoppedAtLimit` the API did not send: a row without `path` is
  * on its issue's page.
  */
@@ -79,6 +85,8 @@ export type PullRequestListRow = Omit<Read<PullRequestListRowFieldsFragment>, 'l
   path?: string | null;
   /** Not the API's row: its walkthrough waits for another pass by the person's agent, read apart. */
   walkthroughBlocked?: { reason: string | null };
+  /** Not the API's row: the person's own agent opened the pull request itself, read apart. */
+  ownOpened?: OwnOpened;
 };
 
 export type PullRequestList = Omit<Read<NonNullable<PullRequestListQuery['pullRequestList']>>, 'rows'> & {

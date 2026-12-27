@@ -993,6 +993,14 @@ export const ContributeConnectResult = {
 } as const;
 
 export type ContributeConnectResult = typeof ContributeConnectResult[keyof typeof ContributeConnectResult];
+export const ContributeConsentWords = {
+  Both: 'BOTH',
+  Build: 'BUILD',
+  Direct: 'DIRECT',
+  Today: 'TODAY'
+} as const;
+
+export type ContributeConsentWords = typeof ContributeConsentWords[keyof typeof ContributeConsentWords];
 export type ContributeContribution = {
   __typename?: 'ContributeContribution';
   agent?: Maybe<ContributeAgent>;
@@ -1629,6 +1637,7 @@ export type ContributeMaintainerRepos = {
 
 export type ContributeMcpToken = {
   __typename?: 'ContributeMcpToken';
+  audience?: Maybe<ContributeOAuthAudience>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
@@ -1637,6 +1646,7 @@ export type ContributeMcpToken = {
   lastUsedAt?: Maybe<Scalars['String']['output']>;
   learnListed: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeMcpTokenCreated = {
@@ -1748,6 +1758,7 @@ export type ContributeNeedsYouFacts = {
   byHand: Scalars['Boolean']['output'];
   checkStatus?: Maybe<ContributeCheckStatus>;
   checks: Array<Scalars['String']['output']>;
+  conflict: Scalars['Boolean']['output'];
   drafts: Scalars['Int']['output'];
   draftsTo?: Maybe<Scalars['String']['output']>;
   fix?: Maybe<ContributeNeedsYouFix>;
@@ -1766,6 +1777,7 @@ export type ContributeNeedsYouFacts = {
   ruleIssues: Array<ContributePrIssueKind>;
   ruleSources: Array<ContributeNeedsYouRuleSource>;
   runOutcome?: Maybe<ContributeRunEndedOutcome>;
+  sayToAgent?: Maybe<Scalars['String']['output']>;
   skipped: Scalars['Int']['output'];
   submitError?: Maybe<ContributeNeedsYouSubmitError>;
   templateCheck?: Maybe<Scalars['String']['output']>;
@@ -1947,6 +1959,12 @@ export type ContributeOAuthApproval = {
   redirectTo: Scalars['String']['output'];
 };
 
+export const ContributeOAuthAudience = {
+  Build: 'BUILD',
+  Contribute: 'CONTRIBUTE'
+} as const;
+
+export type ContributeOAuthAudience = typeof ContributeOAuthAudience[keyof typeof ContributeOAuthAudience];
 export type ContributeOAuthClientWhere = {
   __typename?: 'ContributeOAuthClientWhere';
   kind: ContributeOAuthClientWhereKind;
@@ -1968,13 +1986,17 @@ export type ContributeOAuthReplaces = {
 
 export type ContributeOAuthRequest = {
   __typename?: 'ContributeOAuthRequest';
+  audience?: Maybe<ContributeOAuthAudience>;
+  cancelUrl?: Maybe<Scalars['String']['output']>;
   clientName?: Maybe<Scalars['String']['output']>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   previewAllowed: Scalars['Boolean']['output'];
   replaces?: Maybe<ContributeOAuthReplaces>;
   reusesConnection: Scalars['Boolean']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
   status: ContributeOAuthRequestStatus;
   waiting: ContributeOAuthWaiting;
+  words?: Maybe<ContributeConsentWords>;
 };
 
 export const ContributeOAuthRequestStatus = {
@@ -2010,6 +2032,7 @@ export type ContributeOneCommentPreview = {
 };
 
 export const ContributeOpenedBy = {
+  Agent: 'AGENT',
   Hand: 'HAND',
   Submit: 'SUBMIT'
 } as const;
@@ -2292,6 +2315,7 @@ export type ContributePrTimeline = {
   nameWithOwner: Scalars['String']['output'];
   number: Scalars['Int']['output'];
   openedAt: Scalars['String']['output'];
+  openedBy: ContributePrTimelineOpener;
   ownAgent: Scalars['Boolean']['output'];
   partial: Scalars['Boolean']['output'];
   reviewed: Scalars['Boolean']['output'];
@@ -2375,6 +2399,12 @@ export type ContributePrTimelineMilestone = {
   tries?: Maybe<Scalars['Int']['output']>;
 };
 
+export const ContributePrTimelineOpener = {
+  Agent: 'AGENT',
+  Gitranks: 'GITRANKS'
+} as const;
+
+export type ContributePrTimelineOpener = typeof ContributePrTimelineOpener[keyof typeof ContributePrTimelineOpener];
 export const ContributePrTimelineReviewState = {
   Approved: 'APPROVED',
   ChangesRequested: 'CHANGES_REQUESTED',

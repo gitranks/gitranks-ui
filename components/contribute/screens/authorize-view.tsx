@@ -28,6 +28,7 @@ import {
   authorizeHrefOf,
   authorizeReviewHrefOf,
   clientWhereTextOf,
+  productNameOf,
   REVIEW_SIGN_IN_SHOWN,
   waitingLineOf,
 } from '@/lib/workspace/mcp/oauth-consent';
@@ -42,7 +43,7 @@ export type AuthorizeState =
   /** Signed in, and the request waits for Allow, which also finishes Contribute's setup (the API stamps it). */
   | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequestFieldsFragment }
   /** The preview, and this account is not on it: Cancel alone. */
-  | { kind: 'not-open'; requestId: string }
+  | { kind: 'not-open'; requestId: string; request?: ContributeOAuthRequestFieldsFragment }
   /** A new account, read for the first time now: Refresh and Cancel, and the page reads itself again. */
   | { kind: 'setting-up'; requestId: string }
   /**
@@ -53,7 +54,7 @@ export type AuthorizeState =
   /** A company-managed GitHub account: why it can't be used, Sign out and Cancel. */
   | { kind: 'managed'; requestId: string }
   /** Allowed already: what to ask the agent. */
-  | { kind: 'approved'; requestId: string; clientName?: string | null }
+  | { kind: 'approved'; requestId: string; clientName?: string | null; serverName?: string | null }
   /** Unknown, expired or used, or a link without a request. */
   | { kind: 'expired' }
   /** The request could not be read now. */
@@ -72,8 +73,10 @@ export function authorizeStateFor(read: AuthorizeRead, requestId: string, login:
     return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
   }
   if (request.status === 'EXPIRED') return { kind: 'expired' };
-  if (request.status === 'APPROVED') return { kind: 'approved', requestId, clientName: request.clientName };
-  if (!request.previewAllowed) return { kind: 'not-open', requestId };
+  if (request.status === 'APPROVED') {
+    return { kind: 'approved', requestId, clientName: request.clientName, serverName: request.serverName };
+  }
+  if (!request.previewAllowed) return { kind: 'not-open', requestId, request };
   return { kind: 'pending', requestId, login, request };
 }
 
@@ -94,11 +97,22 @@ export function authorizeWithSetup(
 
 const LINK = 'font-semibold text-link hover:underline';
 
-function Frame({ title, text, children }: { title: string; text?: ReactNode; children?: ReactNode }) {
+function Frame({
+  title,
+  text,
+  product = productNameOf(null),
+  children,
+}: {
+  title: string;
+  text?: ReactNode;
+  /** The product that asks, by name. */
+  product?: string;
+  children?: ReactNode;
+}) {
   return (
     <Card className="w-full gap-5 rounded-2xl" data-authorize-card>
       <CardHeader className="gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-primary">GitRanks Contribute</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-primary">{product}</span>
         <CardTitle>
           <h1 className="text-2xl leading-tight font-bold text-balance">{title}</h1>
         </CardTitle>
@@ -153,13 +167,16 @@ function PendingCard({
   const named = request.clientName?.trim() || null;
   const where = clientWhereTextOf(request.clientWhere);
   const waiting = waitingLineOf(request.waiting);
+  const product = productNameOf(request);
   return (
     <Frame
-      title={named ? `Connect ${named} to GitRanks Contribute` : 'Connect your agent to GitRanks Contribute'}
+      product={product}
+      title={`Connect ${named ?? 'your agent'} to ${product}`}
       text={
         <>
           {named ? `${named} (calls itself that · goes back to ${where.text})` : `An app (goes back to ${where.text})`}{' '}
-          asks to work on Contribute as <strong className="font-semibold text-foreground">@{login}</strong>.
+          asks to work on {product.replace(/^GitRanks /, '')} as{' '}
+          <strong className="font-semibold text-foreground">@{login}</strong>.
         </>
       }
     >
@@ -192,7 +209,7 @@ function PendingCard({
         ) : null}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-3">
-        <AuthorizeActions requestId={requestId} clientName={named ?? undefined}>
+        <AuthorizeActions requestId={requestId} cancelUrl={request.cancelUrl} clientName={named ?? undefined}>
           <p className="text-sm text-muted-foreground">
             You can disconnect it any time on the{' '}
             <Link href={settingsPathOf('own-agent')} prefetch={false} className={LINK}>
@@ -265,11 +282,12 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
     case 'not-open':
       return (
         <Frame
-          title="Contribute isn't open for your account yet"
-          text="GitRanks Contribute is in preview, so your agent can't connect to it yet."
+          product={productNameOf(state.request)}
+          title={`${productNameOf(state.request).replace(/^GitRanks /, '')} isn't open for your account yet`}
+          text={`${productNameOf(state.request)} is in preview, so your agent can't connect to it yet.`}
         >
           <CardFooter className="flex flex-col items-start gap-4">
-            <AuthorizeCancel requestId={state.requestId} />
+            <AuthorizeCancel requestId={state.requestId} cancelUrl={state.request?.cancelUrl} />
             <AuthorizeDocsLine contact />
           </CardFooter>
         </Frame>
@@ -324,6 +342,7 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
     case 'approved':
       return (
         <Frame
+          product={productNameOf(state)}
           title="Already allowed"
           text={`You allowed ${state.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
         >

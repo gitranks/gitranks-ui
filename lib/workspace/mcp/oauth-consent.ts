@@ -15,6 +15,18 @@ import { AUTHORIZE_PATH } from '@/lib/workspace/paths';
 /** Whether the connection is an agent that signed in, not a personal token. */
 export const isSignedInAgent = (token: Pick<ContributeMcpToken, 'kind'>): boolean => token.kind === 'OAUTH';
 
+/** Whether the connection reaches Contribute: any but an agent signed in to GitRanks Build alone. */
+export const reachesContribute = (token: Pick<ContributeMcpToken, 'audience'>): boolean => token.audience !== 'BUILD';
+
+/**
+ * The product a connection opens, by name: the one its agent signed in to; both for a personal token. Null while the
+ * connection's own read did not answer.
+ */
+export function connectionProductOf(token: Pick<ContributeMcpToken, 'kind' | 'serverName'>): string | null {
+  if (!token.kind) return null;
+  return isSignedInAgent(token) ? token.serverName?.trim() || null : 'GitRanks Contribute and Build';
+}
+
 /** The personal tokens alone: their cap counts only them. */
 export const personalTokensOf = (tokens: ContributeMcpToken[] | undefined): ContributeMcpToken[] =>
   (tokens ?? []).filter((token) => !isSignedInAgent(token));
@@ -49,9 +61,23 @@ export const authorizeReviewHrefOf = (requestId: string): Route =>
 export const REVIEW_USERNAME_MAX = 64;
 export const REVIEW_PASSWORD_MAX = 200;
 
-/** Cancel: the MCP server tells the agent the user said no. It works signed out too. */
-export const authorizeCancelHrefOf = (requestId: string): string =>
-  `${MCP_ORIGIN}/authorize-cancel?request=${encodeURIComponent(requestId)}`;
+/**
+ * Cancel: the MCP server tells the agent the user said no. It works signed out too. `cancelUrl`: the address the
+ * request came with, of the server that asked; Contribute's own when it came with none, or with one off our servers.
+ */
+export const authorizeCancelHrefOf = (requestId: string, cancelUrl?: string | null): string =>
+  isOurServerUrl(cancelUrl) ? cancelUrl : `${MCP_ORIGIN}/authorize-cancel?request=${encodeURIComponent(requestId)}`;
+
+/** An `https:` address on a subdomain of gitranks.com, where the MCP servers answer. */
+function isOurServerUrl(value: string | null | undefined): value is string {
+  if (!value || !URL.canParse(value)) return false;
+  const { protocol, hostname, username, password } = new URL(value);
+  return protocol === 'https:' && hostname.endsWith('.gitranks.com') && !username && !password;
+}
+
+/** The product a request asks to connect to, by name; Contribute when it does not say. */
+export const productNameOf = (request: { serverName?: string | null } | null | undefined): string =>
+  request?.serverName?.trim() || 'GitRanks Contribute';
 
 /** Schemes that are never an app's own (private-use) scheme. */
 const NOT_PRIVATE_USE = new Set([

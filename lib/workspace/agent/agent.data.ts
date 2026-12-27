@@ -13,8 +13,8 @@ import {
 } from '@/lib/workspace/graphql/agent.generated';
 
 /**
- * The user's own agent as the API answered it; `undefined` when it does not answer it (yet). Each connection's kind
- * and where its agent goes back come from their own read (`connections`): a connection it does not name is a token.
+ * The user's own agent as the API answered it; `undefined` when it does not answer it (yet). Each connection's kind,
+ * the product it opens and where its agent goes back come from their own read (`connections`): a connection it does not name is a token.
  */
 export function ownAgentOf(
   contribute: ContributeOwnAgentQuery['contribute'],
@@ -27,7 +27,9 @@ export function ownAgentOf(
     paths: contribute.contributor?.paths ?? { hosted: false, mcp: contribute.mcpTokens.length > 0 },
     tokens: contribute.mcpTokens.map((token) => {
       const known = byId.get(token.id);
-      return known ? { ...token, kind: known.kind, clientWhere: known.clientWhere ?? null } : token;
+      if (!known) return token;
+      const { kind, clientWhere, audience, serverName } = known;
+      return { ...token, kind, clientWhere: clientWhere ?? null, audience, serverName };
     }),
     signIn,
   };

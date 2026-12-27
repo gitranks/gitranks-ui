@@ -15,6 +15,7 @@ const prData = vi.hoisted(() => ({
   loadPullRequestPage: vi.fn(),
   loadTimelineSwitch: vi.fn(),
   loadBlockedWalkthroughs: vi.fn(),
+  loadOwnOpened: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
@@ -42,9 +43,10 @@ vi.mock('@/components/workspace/shell/workspace-sign-in', () => ({ WorkspaceSign
 
 const { PullRequestPageScreen } = await import('./page-screen');
 const { PullRequestPageView } = await import('./page-view');
+const { OwnOpenedPage } = await import('./own-opened-page');
 const { WorkspaceSignIn } = await import('@/components/workspace/shell/workspace-sign-in');
 const { views } = await import('@/lib/workspace/__fixtures__/contribute-views');
-const { detail } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
+const { detail, pullRequest } = await import('@/lib/workspace/__fixtures__/contribute-attempts');
 const { prOnlyYouPage, prPage } = await import('@/lib/workspace/__fixtures__/pull-request');
 
 type ViewProps = {
@@ -95,6 +97,19 @@ describe("the pull request's page, by its address", () => {
     const page = await open();
     expect(page?.type).toBe(WorkspaceSignIn);
     expect(data.loadIssueAttempt).not.toHaveBeenCalled();
+  });
+
+  it("draws the short page of a pull request the person's own agent opened, and reads nothing to act on", async () => {
+    const own = { ...FIRST, mode: 'FIX' as const, openedBy: 'AGENT' as const, pullRequest: pullRequest({}) };
+    data.loadAttempt.mockResolvedValue(own);
+    const waits = { needs: 'A check fails', say: 'resolve my pull requests' };
+    prData.loadOwnOpened.mockResolvedValue(new Map([['A_1', waits]]));
+    const page = await open();
+    expect(page?.type).toBe(OwnOpenedPage);
+    expect(page?.props).toMatchObject({ repo: 'acme/widgets', issue: 42, waits });
+    expect(prData.loadPullRequestPage).not.toHaveBeenCalled();
+    prData.loadOwnOpened.mockResolvedValue(null);
+    expect((await open())?.props).toMatchObject({ waits: null });
   });
 
   it("sends a person with neither sign to /contribute, or to Learn's onboarding with the way back to this page", async () => {

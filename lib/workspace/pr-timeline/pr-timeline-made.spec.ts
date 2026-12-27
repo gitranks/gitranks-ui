@@ -10,6 +10,7 @@ import {
   minutesWordsOf,
 } from './pr-timeline-made';
 import {
+  agentOpenedTimeline,
   autopilotTimeline,
   closedTimeline,
   learnTimeline,
@@ -144,6 +145,25 @@ describe('the issue card and the change', () => {
     expect(fixBylineOf(autopilotTimeline, 'CONTRIBUTE').after).toBe(
       '’s autopilot sent it: no person read the change first.',
     );
+  });
+
+  it("says the contributor's own agent opened it, and nothing of what is not known", () => {
+    const byline = fixBylineOf(agentOpenedTimeline, 'CONTRIBUTE');
+    expect(byline).toEqual({
+      before: 'Made with GitRanks Contribute and Codex (GPT). Opened by the contributor’s own agent, for',
+      login: 'mira-dev',
+      after: '.',
+    });
+    expect(fixBylineOf({ ...agentOpenedTimeline, contributorLogin: null }, 'CONTRIBUTE').before).toMatch(
+      /Opened by the contributor’s own agent\.$/,
+    );
+    expect(rowsOf(agentOpenedTimeline)[0]).toMatchObject({
+      label: 'Opened',
+      text: 'The pull request was opened by the contributor’s own agent.',
+      dot: 'agent',
+    });
+    expect(fixChangeOf(agentOpenedTimeline)).toMatchObject({ text: null, pills: [] });
+    expect(JSON.stringify([byline, rowsOf(agentOpenedTimeline)])).not.toMatch(/autopilot|no person|0 files/);
   });
 
   it('names the agent the Fix row names, never one the pull request was not made with', () => {

@@ -880,6 +880,13 @@ enum ContributeConnectResult {
   UNAVAILABLE
 }
 
+enum ContributeConsentWords {
+  BOTH
+  BUILD
+  DIRECT
+  TODAY
+}
+
 type ContributeContribution {
   agent: ContributeAgent
   attemptId: ID!
@@ -1448,6 +1455,7 @@ type ContributeMaintainerRepos {
 }
 
 type ContributeMcpToken {
+  audience: ContributeOAuthAudience
   clientWhere: ContributeOAuthClientWhere
   createdAt: String!
   id: ID!
@@ -1456,6 +1464,7 @@ type ContributeMcpToken {
   lastUsedAt: String
   learnListed: Boolean!
   name: String!
+  serverName: String
 }
 
 type ContributeMcpTokenCreated {
@@ -1553,6 +1562,7 @@ type ContributeNeedsYouFacts {
   byHand: Boolean!
   checkStatus: ContributeCheckStatus
   checks: [String!]!
+  conflict: Boolean!
   drafts: Int!
   draftsTo: String
   fix: ContributeNeedsYouFix
@@ -1571,6 +1581,7 @@ type ContributeNeedsYouFacts {
   ruleIssues: [ContributePrIssueKind!]!
   ruleSources: [ContributeNeedsYouRuleSource!]!
   runOutcome: ContributeRunEndedOutcome
+  sayToAgent: String
   skipped: Int!
   submitError: ContributeNeedsYouSubmitError
   templateCheck: String
@@ -1736,6 +1747,11 @@ type ContributeOAuthApproval {
   redirectTo: String!
 }
 
+enum ContributeOAuthAudience {
+  BUILD
+  CONTRIBUTE
+}
+
 type ContributeOAuthClientWhere {
   kind: ContributeOAuthClientWhereKind!
   label: String!
@@ -1753,13 +1769,17 @@ type ContributeOAuthReplaces {
 }
 
 type ContributeOAuthRequest {
+  audience: ContributeOAuthAudience
+  cancelUrl: String
   clientName: String
   clientWhere: ContributeOAuthClientWhere
   previewAllowed: Boolean!
   replaces: ContributeOAuthReplaces
   reusesConnection: Boolean!
+  serverName: String
   status: ContributeOAuthRequestStatus!
   waiting: ContributeOAuthWaiting!
+  words: ContributeConsentWords
 }
 
 enum ContributeOAuthRequestStatus {
@@ -1790,6 +1810,7 @@ type ContributeOneCommentPreview {
 }
 
 enum ContributeOpenedBy {
+  AGENT
   HAND
   SUBMIT
 }
@@ -2038,6 +2059,7 @@ type ContributePrTimeline {
   nameWithOwner: String!
   number: Int!
   openedAt: String!
+  openedBy: ContributePrTimelineOpener!
   ownAgent: Boolean!
   partial: Boolean!
   reviewed: Boolean!
@@ -2113,6 +2135,11 @@ type ContributePrTimelineMilestone {
   testsAdded: Int
   text: String
   tries: Int
+}
+
+enum ContributePrTimelineOpener {
+  AGENT
+  GITRANKS
 }
 
 enum ContributePrTimelineReviewState {

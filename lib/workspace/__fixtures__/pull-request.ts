@@ -726,10 +726,21 @@ export const prList = (patch: Partial<PullRequestList> = {}): PullRequestList =>
   ...patch,
 });
 
+/** Pull requests the person's own agent opened: one that needs them, one that waits, one merged. */
+export const prRowsOwnOpened: PullRequestListRow[] = withIds('own-opened', [
+  prRow('ROUND_WAITING', {
+    ...prRowsContribute[1],
+    ownOpened: { needs: 'A reviewer asked for changes, and 1 more', say: 'resolve my pull requests' },
+  }),
+  prRow('OPEN', { ...prRowsContribute[4], costUsd: null, ownOpened: { needs: null, say: null } }),
+  prRow('MERGED', { ...prRowsContribute[6], costUsd: null, ownOpened: { needs: null, say: null } }),
+]);
+
 export const prLists = {
   contribute: prList(),
   learn: prList({ rows: prRowsLearn, open: 1, limit: 3, more: null }),
   every: prList({ rows: prRowsEvery, more: null }),
   atLimit: prList({ open: 8, atLimit: true }),
   empty: prList({ rows: [], open: 0, more: null }),
+  ownOpened: prList({ rows: prRowsOwnOpened, open: 2, more: null }),
 };

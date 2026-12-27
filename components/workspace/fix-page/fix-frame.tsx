@@ -122,7 +122,7 @@ export function FixIssueCard({
             >
               {byline.login}
             </Link>
-            {byline.after.startsWith('’') ? '' : ' '}
+            {/^[’.]/.test(byline.after) ? '' : ' '}
           </>
         ) : (
           ' '

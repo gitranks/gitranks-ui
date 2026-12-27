@@ -13,6 +13,7 @@ import {
 } from './oauth-consent';
 
 const ID = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcde';
+const CANCEL = `https://mcp.gitranks.com/authorize-cancel?request=${ID}`;
 
 describe('the consent page of an agent sign-in', () => {
   it('takes a request id of the shape the server makes, and nothing else', () => {
@@ -25,7 +26,24 @@ describe('the consent page of an agent sign-in', () => {
 
   it('comes back to itself after the sign-in, and cancels through the MCP server', () => {
     expect(authorizeHrefOf(ID)).toBe(`/contribute/authorize?request=${ID}`);
-    expect(authorizeCancelHrefOf(ID)).toBe(`https://mcp.gitranks.com/authorize-cancel?request=${ID}`);
+    expect(authorizeCancelHrefOf(ID)).toBe(CANCEL);
+  });
+
+  it('cancels at the address the request came with, only on our own servers', () => {
+    const build = `https://build.gitranks.com/authorize-cancel?request=${ID}`;
+    expect(authorizeCancelHrefOf(ID, build)).toBe(build);
+    for (const url of [
+      null,
+      '',
+      'nope',
+      'javascript:alert(1)',
+      'http://mcp.gitranks.com/x',
+      'https://evilgitranks.com/x',
+      'https://gitranks.com.evil.example/x',
+      'https://user:pw@mcp.gitranks.com/x',
+    ]) {
+      expect(authorizeCancelHrefOf(ID, url), String(url)).toBe(CANCEL);
+    }
   });
 
   it('lets the browser go to https, to http on this computer, or to an app of its own scheme', () => {

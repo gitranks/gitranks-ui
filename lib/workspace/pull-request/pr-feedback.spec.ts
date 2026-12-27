@@ -101,6 +101,9 @@ describe('the PR card', () => {
       'opened by autopilot',
       'agent: Claude (Opus)',
     ]);
+    // The contributor's own agent may have opened it: never said to be the site's autopilot.
+    const own = prCard({ reviewed: false, agentPhrase: 'GitRanks Contribute and Codex (GPT)' });
+    expect(prCardFacts(own)[1]).toBe('not reviewed on GitRanks before it opened');
     expect(agentOf('GitRanks Contribute and Claude Code (Opus)')).toBe('Claude Code (Opus)');
     expect(agentOf('Something else')).toBe('Something else');
   });

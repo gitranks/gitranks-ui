@@ -91,6 +91,7 @@ export const mergedTimeline: PrTimelineFieldsFragment = {
   mergedAt: '2026-10-26T14:45:00.000Z',
   closedAt: null,
   contributorLogin: 'mira-dev',
+  openedBy: 'GITRANKS',
   reviewed: true,
   agentPhrase: 'Claude (Opus)',
   ownAgent: false,
@@ -150,6 +151,20 @@ export const ownAgentTimeline: PrTimelineFieldsFragment = {
     row({ kind: 'CHECKS', at: '2026-10-24T09:11:00.000Z', by: 'GITRANKS', passed: true, tries: 3 }),
     row({ kind: 'APPROVED', at: '2026-10-24T09:30:00.000Z', by: 'CONTRIBUTOR', login: 'mira-dev' }),
     row({ kind: 'OPENED', at: '2026-10-24T09:31:00.000Z', by: 'GITRANKS', number: 1419 }),
+  ],
+};
+
+/** Opened by the contributor's own agent on GitHub: no approval, no counted change, no checks of ours. */
+export const agentOpenedTimeline: PrTimelineFieldsFragment = {
+  ...openTimeline,
+  openedBy: 'AGENT',
+  reviewed: false,
+  agentPhrase: 'Codex (GPT)',
+  ownAgent: true,
+  change: { files: 0, added: 0, removed: 0, commits: 0, testsAdded: 0 },
+  milestones: [
+    row({ kind: 'PICKED', at: '2026-10-24T08:00:00.000Z', by: 'GITRANKS', number: 871 }),
+    row({ kind: 'OPENED', at: '2026-10-24T09:31:00.000Z', by: 'AGENT', number: 1419 }),
   ],
 };
 

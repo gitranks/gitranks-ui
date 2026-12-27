@@ -16,6 +16,7 @@ import {
   ENDED_PAGE,
   groupsOf,
   limitLineOf,
+  primaryRowOf,
   rowWordsOf,
 } from '@/lib/workspace/pull-request/pull-request-list';
 import type {
@@ -23,6 +24,7 @@ import type {
   PullRequestList,
   PullRequestListRow,
 } from '@/lib/workspace/pull-request/pull-request-page.types';
+import { githubUrlOf } from '@/lib/workspace/session/attempt-format';
 import type { PullRequestListMark } from '@/types/generated/graphql';
 
 /** A row's mark: a violet dot, a ring around it while an agent works, a grey dot, a green check for a merge. */
@@ -71,14 +73,17 @@ export type PullRequestListRowProps = {
 /**
  * One fix: the project and its links, the title, one line on where it stands in the words of its own page with its
  * mark, then the facts worth having (the agent, the cost of a hosted run, the lesson) and one button that says what
- * opening it does. A fix whose public page was removed keeps its row, its title no longer a link.
+ * opening it does. A fix whose public page was removed keeps its row, its title no longer a link. A pull request the
+ * person's own agent opened has no button: its title opens GitHub, and a line says what to tell the agent.
  */
 export function PullRequestListRowView({ row, now, href, primary = false, lessonHrefOf }: PullRequestListRowProps) {
   const words = rowWordsOf(row, now);
   const button = useRef<HTMLAnchorElement>(null);
   const removed = row.pageRemoved;
   const linked = !removed && href !== null;
-  useEnterKey(primary && linked ? () => button.current?.click() : null);
+  // One the person's own agent opened: its title opens GitHub, and nothing is done on it from here.
+  const github = row.ownOpened ? githubUrlOf(row.url ?? '') : null;
+  useEnterKey(primary && linked && words.button ? () => button.current?.click() : null);
   return (
     <article
       className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5"
@@ -91,7 +96,17 @@ export function PullRequestListRowView({ row, now, href, primary = false, lesson
           issue={row.issueNumber}
           pr={row.number !== null ? { number: row.number, url: row.url } : null}
         />
-        {!linked ? (
+        {github ? (
+          <a
+            href={github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-pretty text-foreground hover:underline"
+          >
+            {row.title}
+            <span className="sr-only"> (opens GitHub)</span>
+          </a>
+        ) : !linked ? (
           <span className={cn('font-semibold text-pretty', removed ? 'text-muted-foreground' : 'text-foreground')}>
             {row.title}
           </span>
@@ -117,6 +132,11 @@ export function PullRequestListRowView({ row, now, href, primary = false, lesson
           {words.reason ? (
             <span className="basis-full text-muted-foreground" data-row-reason="">
               {words.reason}
+            </span>
+          ) : null}
+          {words.say ? (
+            <span className="basis-full text-muted-foreground" data-row-say="">
+              {words.say}
             </span>
           ) : null}
           {removed ? (
@@ -148,7 +168,7 @@ export function PullRequestListRowView({ row, now, href, primary = false, lesson
           ) : null}
         </span>
       </div>
-      {!linked ? null : (
+      {!linked || !words.button ? null : (
         <div className="flex flex-none items-center gap-1 max-sm:[&>*]:flex-1">
           <Button
             asChild
@@ -199,7 +219,7 @@ export function PullRequestListView({
   loadingMore = false,
 }: PullRequestListViewProps) {
   const groups = groupsOf(list.rows);
-  const first = groups[0]?.rows[0]?.attemptId ?? null;
+  const first = primaryRowOf(groups);
   const empty = EMPTY_LIST[side];
   const id = useId();
   return (

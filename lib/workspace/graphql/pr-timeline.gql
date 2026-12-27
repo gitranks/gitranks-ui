@@ -34,6 +34,9 @@ fragment PrTimelineFields on ContributePrTimeline {
   mergedAt
   closedAt
   contributorLogin
+  # Who opened the pull request: GitRanks, once the contributor approved it, or their own agent. For their agent,
+  # `reviewed: false` means not known and a zero `change` means not counted.
+  openedBy
   reviewed
   agentPhrase
   ownAgent

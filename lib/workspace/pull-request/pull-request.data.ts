@@ -2,6 +2,7 @@ import 'server-only';
 
 import { type BlockedWalkthroughs, blockedWalkthroughsOf } from './blocked-walkthrough';
 import { type FlaggedFiles, flaggedFilesOf } from './flagged-files';
+import { maybeOwnOpened, type OwnOpenedMap, ownOpenedOf, withOwnOpened } from './own-opened';
 import type {
   PullRequestApproval,
   PullRequestList,
@@ -10,13 +11,14 @@ import type {
 } from './pull-request-page.types';
 import { pullRequestApprovalOf, pullRequestListOf, pullRequestPageOf, pullRequestsMergedOf } from './pull-request-read';
 import { viewerLogin } from '@/lib/auth/viewer';
-import { graphqlDirect } from '@/lib/graphql/graphql-direct';
+import { graphqlDirect, graphqlDirectPartial } from '@/lib/graphql/graphql-direct';
 import { logTextOf, readFaultOf } from '@/lib/graphql/read-fault';
 import {
   AttemptFlaggedFilesDocument,
   AttemptTimelineHideableDocument,
   BlockedWalkthroughReasonsDocument,
   NeedsYouKindsDocument,
+  OwnOpenedPullRequestsDocument,
   PullRequestApprovalDocument,
   PullRequestListDocument,
   PullRequestListMergedDocument,
@@ -167,4 +169,24 @@ export async function loadBlockedWalkthroughs(): Promise<BlockedWalkthroughs | n
   if (withReasons !== undefined) return blockedWalkthroughsOf(withReasons, withReasons);
   const kinds = await read(NeedsYouKindsDocument);
   return kinds === undefined ? null : blockedWalkthroughsOf(kinds);
+}
+
+/**
+ * The person's newest pull requests that their own agent opened, by attempt, each with what it needs. Null when the API
+ * does not answer in time: the rows and the page are then as their own reads say.
+ */
+export async function loadOwnOpened(): Promise<OwnOpenedMap | null> {
+  const options = await as(PART_READ_MS);
+  if (!options) return null;
+  try {
+    const { data } = await graphqlDirectPartial(OwnOpenedPullRequestsDocument, undefined, options);
+    return ownOpenedOf(data);
+  } catch {
+    return null;
+  }
+}
+
+/** The list with the pull requests the person's own agent opened marked; asked only when a row may be one. */
+export async function markOwnOpened<List extends Pick<PullRequestList, 'rows'>>(list: List): Promise<List> {
+  return list.rows.some(maybeOwnOpened) ? withOwnOpened(list, await loadOwnOpened()) : list;
 }

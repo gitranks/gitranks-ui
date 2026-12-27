@@ -1,5 +1,6 @@
 'use server';
 
+import { markOwnOpened } from './pull-request.data';
 import type { PullRequestList, PullRequestPage } from './pull-request-page.types';
 import { pullRequestListOf, pullRequestPageOf } from './pull-request-read';
 import { run } from '@/lib/workspace/action-run';
@@ -145,7 +146,8 @@ export async function markCommentAsksAction(ref: unknown, comment: unknown): Pro
 /** 20 more of "Ended", after the last page's cursor. */
 export async function moreEndedAction(after: unknown): Promise<ContributeActionResult<PullRequestList | null>> {
   if (typeof after !== 'string' || !after || after.length > 500) return refused();
-  return run(PullRequestListDocument, { after }, (data) => pullRequestListOf(data.pullRequestList));
+  const page = await run(PullRequestListDocument, { after }, (data) => pullRequestListOf(data.pullRequestList));
+  return page.ok && page.data ? { ...page, data: await markOwnOpened(page.data) } : page;
 }
 
 /** A path as the patch names it: at most this long. */

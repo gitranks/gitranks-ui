@@ -83,6 +83,20 @@ describe('the Agent tab, your own agent', () => {
     expect(plain).toContain('Revoke laptop');
   });
 
+  it("names each connection's product: the one signed in to, or both for a token", () => {
+    const plain = text(
+      block({
+        ...withTokens,
+        tokens: [
+          { ...TOKEN, kind: 'PERSONAL' },
+          { ...SIGNED_IN, audience: 'BUILD', serverName: 'GitRanks Build' },
+        ],
+      }),
+    );
+    expect(plain).toContain('Claude Code Connected GitRanks Build · Last call 2 hours ago · signed in Nov 12');
+    expect(plain).toContain('GitRanks Contribute and Build · No call yet · token gr_…Qx9z');
+  });
+
   it('says what it serves, links another connection and the MCP docs, and holds no setup of its own', () => {
     const html = block(withTokens);
     const plain = text(html);

@@ -4386,11 +4386,9 @@ export const IssuePageState = {
 export type IssuePageState = typeof IssuePageState[keyof typeof IssuePageState];
 export type IssueScore = {
   __typename?: 'IssueScore';
-  free: Scalars['Int']['output'];
   lines: Array<IssueScoreLine>;
   missing: Array<Scalars['String']['output']>;
   value: Scalars['Int']['output'];
-  version: Scalars['Int']['output'];
 };
 
 export type IssueScoreLine = {

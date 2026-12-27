@@ -3916,11 +3916,9 @@ enum IssuePageState {
 }
 
 type IssueScore {
-  free: Int!
   lines: [IssueScoreLine!]!
   missing: [String!]!
   value: Int!
-  version: Int!
 }
 
 type IssueScoreLine {

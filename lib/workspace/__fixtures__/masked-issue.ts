@@ -81,8 +81,8 @@ export const looksAtLimit = looksToday({ limit: 10, left: 0, tier: 1, base: 10 }
 export const issueScore: NonNullable<IssuePageFieldsFragment['issueScore']> = {
   value: 62,
   lines: [
-    { part: 'first', points: 66.5, text: 'A first line, in the words the API sends' },
-    { part: 'second', points: -4.25, text: 'A second line, which takes away' },
+    { points: 66.5, text: 'A first line, in the words the API sends' },
+    { points: -4.25, text: 'A second line, which takes away' },
   ],
   missing: ['Not counted yet: a third line.'],
 };

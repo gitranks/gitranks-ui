@@ -98,7 +98,6 @@ fragment IssuePageFields on IssuePage {
   issueScore {
     value
     lines {
-      part
       points
       text
     }

@@ -38,7 +38,7 @@ export function IssueScoreLines({ score }: { score: IssuePageFieldsFragment['iss
         {score.lines.length ? (
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {score.lines.map((line, index) => (
-              <li key={`${line.part}-${index}`} className="flex items-baseline justify-between gap-x-4">
+              <li key={`${index}-${line.text}`} className="flex items-baseline justify-between gap-x-4">
                 <span>{line.text}</span>{' '}
                 <span className="font-mono whitespace-nowrap tabular-nums">{pointsTextOf(line.points)}</span>
               </li>

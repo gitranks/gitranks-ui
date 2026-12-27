@@ -139,7 +139,7 @@ describe('the maintainers page', () => {
     const html = text(page());
 
     expect(html).toContain(
-      'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description, unless your rules forbid it. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.',
+      'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.',
     );
     expect(html).toContain('About 10 a month in your repo, then we stop handing out its issues');
     expect(html).toContain('~10 PRs a month');

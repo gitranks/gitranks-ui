@@ -117,7 +117,7 @@ describe('the page of one issue at /my/issues/[id]', () => {
     ['GIVEN_BACK', issuePage({ state: 'GIVEN_BACK', reasons: ['FIXED'] }), 'You gave this issue back'],
     ['EXPIRED', issuePage({ state: 'EXPIRED' }), 'The 15 minutes are over'],
     ['REPLACED', issuePage({ state: 'REPLACED' }), 'You gave this issue back when you saw another'],
-    ['TAKEN', issuePage({ state: 'TAKEN' }), 'Someone else is looking at this issue'],
+    ['TAKEN', issuePage({ state: 'TAKEN' }), 'Someone else is on this issue'],
     ['LIMIT', issuePage({ state: 'LIMIT', looks: looksAtLimit }), 'You have seen 10 full issues today'],
     ['LEFT_POOL', issuePage({ state: 'LEFT_POOL' }), 'This issue is no longer open for a fix'],
     ['NOT_AVAILABLE', issuePage({ state: 'NOT_AVAILABLE' }), 'This issue is not on your list'],

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
+  viewIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
   skipIssueOut: vi.fn(),
@@ -118,7 +119,7 @@ describe("Contribute's list with masked issues", () => {
   });
 
   it('takes a masked row out of the feed when its issue is gone', async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'LEFT_POOL', page: null } });
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'LEFT_POOL', page: null } });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await render(<ContributeIssueList page={PAGE} agents={AGENTS} masked={LIVE} />);
     await fromMenu('See the full issue', '[data-masked-row="q7k2m9xa"]');

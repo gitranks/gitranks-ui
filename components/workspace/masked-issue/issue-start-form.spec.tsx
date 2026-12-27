@@ -148,8 +148,9 @@ describe('Start fixing it, from Contribute', () => {
     expect(steps()).toEqual(['Connect your agent', 'Paste one prompt in your agent']);
   });
 
-  it('says so when too many pull requests wait, with nothing to paste', async () => {
-    await form({ from: 'contribute', waitingPrs: 3 });
+  it('says so when too many pull requests wait for the hosted agent to start another', async () => {
+    await form({ from: 'contribute', agents: { own: true, hosted: true }, waitingPrs: 3 });
+    await press(radio('The hosted agent'));
     expect(prompt()).toBeUndefined();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
       '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Change the limit in Settings',
@@ -159,8 +160,29 @@ describe('Start fixing it, from Contribute', () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
+  it('holds back no fix by the own agent for the pull requests that wait, only one with its walkthrough', async () => {
+    await form({ from: 'contribute', alsoLearn: true, waitingPrs: 3 });
+    expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
+    await press(button('Add the walkthrough to this fix'));
+    expect(prompt()).toBeUndefined();
+    await press(button('Leave it out'));
+    expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
+  });
+
+  it('says who opens the pull request, and that the issue is taken once the agent starts', async () => {
+    await form({ from: 'contribute' });
+    expect(container.textContent).toContain(
+      'Your agent opens the pull request from your GitHub account, after you say yes.',
+    );
+    expect(container.textContent).not.toContain('before you approve');
+    await press(button('Copy the prompt'));
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      'Copied. Waiting for Claude Code. The issue is yours once it starts.',
+    );
+  });
+
   it('says it of one pull request in the singular', async () => {
-    await form({ from: 'contribute', waitingPrs: 1 });
+    await form({ from: 'contribute', agents: { own: false, hosted: true }, waitingPrs: 1 });
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
       'Your pull request is waiting on maintainers. A new one can start when it is merged or closed. Change the limit in Settings',
     );

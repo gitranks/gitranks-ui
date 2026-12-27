@@ -24,6 +24,21 @@ const REQUEST: ContributeOAuthRequestFieldsFragment = {
   waiting: { count: 12 },
 };
 
+const ASK_TITLES = {
+  DIRECT:
+    'The ask of an agent that opens the pull request itself: what GitRanks will and will not do, and the word to say',
+  BOTH: 'The ask of an agent whose tool still has the earlier version: nothing on who opens the pull request',
+  BUILD: 'The ask for GitRanks Build',
+} as const;
+
+/** A request whose page says `words`. */
+const asking = (words: keyof typeof ASK_TITLES): ContributeOAuthRequestFieldsFragment => ({
+  ...REQUEST,
+  words,
+  audience: words === 'BUILD' ? 'BUILD' : 'CONTRIBUTE',
+  serverName: words === 'BUILD' ? 'GitRanks Build' : 'GitRanks Contribute',
+});
+
 /** The page as it is drawn: the site header, then the card in its column. */
 const frame = (children: ReactNode) => (
   <>
@@ -45,6 +60,8 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
       'components/contribute/screens/authorize-view.tsx',
       'components/contribute/screens/authorize-actions.tsx',
       'components/contribute/screens/authorize-next-step.tsx',
+      'components/contribute/screens/authorize-words.tsx',
+      'lib/workspace/mcp/consent-words.ts',
       'lib/workspace/mcp/oauth-consent.ts',
     ],
     states: [
@@ -61,6 +78,20 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
         path: PATH,
         height: 760,
         render: () => draw({ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED' } }),
+      },
+      ...(['DIRECT', 'BOTH', 'BUILD'] as const).map((words) => ({
+        id: `ask-${words.toLowerCase()}`,
+        title: ASK_TITLES[words],
+        path: PATH,
+        height: 760,
+        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: asking(words) }),
+      })),
+      {
+        id: 'allowed-direct',
+        title: 'Already allowed, an agent that opens the pull request itself: the word to say',
+        path: PATH,
+        height: 760,
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...asking('DIRECT'), status: 'APPROVED' } }),
       },
     ],
   },

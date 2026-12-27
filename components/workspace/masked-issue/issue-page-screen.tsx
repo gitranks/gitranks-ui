@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleSlash, Clock, User } from 'lucide-react';
+import { CircleSlash, Clock, Eye, User } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -51,6 +51,7 @@ import {
   ISSUE_STRIPS,
   type IssueStrip,
   minutesLeftOf,
+  viewLineOf,
 } from '@/lib/workspace/issue/masked-issue';
 import type { StartRefusalAction } from '@/lib/workspace/start/start-refusals';
 import type { IssuePageState } from '@/types/generated/graphql';
@@ -205,6 +206,7 @@ const STRIP_OF: Partial<Record<IssuePageState, IssueStrip>> = {
 };
 const STRIP_ICONS: Record<IssueStrip, typeof Clock> = {
   seen: Clock,
+  free: Eye,
   taken: User,
   gone: CircleSlash,
   out: CircleSlash,
@@ -234,7 +236,8 @@ function Strip({ strip }: { strip: IssueStrip }) {
  * window and the day's count. Shown in full (held, seen before, taken by someone else, gone, not on the list): the same
  * page, with only the strip at the top changing in place: the hold's end and its minutes, "Not held now", and so on.
  * Then two steps: 1 the issue in full with "Read the issue on GitHub", 2 "Start fixing it" (held or free); the main one
- * is the first until the issue is opened, then the second. Under them "Not for me" with "Skip this issue", which turns
+ * is the first until the issue is opened, then the second. From Contribute seeing an issue holds it for nobody: the
+ * strip says it is free to start. Under them "Not for me" with "Skip this issue", which turns
  * to the reasons and the note in place. Once the hold's minutes run out, the page shows what the server says the issue
  * is now (the strip says "Not held now" for an issue seen before). The
  * other ends are one sentence and one way on. A closed access shows its words and the request to look again. From
@@ -349,7 +352,9 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
               )}
             </div>
             <span className="text-sm text-muted-foreground" data-press-line="">
-              {beforePressLineOf(page.holding ?? null, page.looks ?? null)}
+              {from === 'contribute'
+                ? viewLineOf(page.looks ?? null)
+                : beforePressLineOf(page.holding ?? null, page.looks ?? null)}
             </span>
           </div>
         )}
@@ -357,7 +362,8 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
       </>
     );
   } else if (full) {
-    const strip: IssueStrip | null = skipped ? 'skipped' : (STRIP_OF[state] ?? null);
+    const seen = state === 'SEEN' && from === 'contribute';
+    const strip: IssueStrip | null = skipped ? 'skipped' : seen ? 'free' : (STRIP_OF[state] ?? null);
     body = (
       <>
         {strip ? (

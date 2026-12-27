@@ -7,6 +7,7 @@ const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
+  viewIssue: vi.fn(),
   lookOnReturn: vi.fn(),
   readIssuePage: vi.fn(),
   giveBackIssue: vi.fn(),
@@ -131,6 +132,8 @@ const setupPart = () => container.querySelector('[data-start-setup]');
 const startForm = () => container.querySelector('[data-start-form]');
 /** The hold after the press without the sign: 30 minutes from it. */
 const EXTENDED_UNTIL = '2026-10-28T12:30:00.000Z';
+/** Learn's setup, with the way back to this issue. */
+const LEARN_SETUP = `/learn/setup?back=${encodeURIComponent('/my/issues/q7k2m9xa?from=learn')}`;
 const MARK_KEY = 'gitranks:extended-look';
 
 describe('the page of one issue without the sign the fix needs', () => {
@@ -145,17 +148,26 @@ describe('the page of one issue without the sign the fix needs', () => {
     expect(waiting()).toBe(false);
   });
 
-  it('holds the issue longer at the press, then opens Contribute’s setup with the way back to it', async () => {
+  it('from Contribute: opens its setup at once with the way back to it, with no hold to make longer', async () => {
+    await live({ page: fullPage({ state: 'SEEN', until: null }), from: 'contribute', setup: 'contribute' });
+    await press('Start fixing it');
+    expect(router.push).toHaveBeenCalledWith('/contribute/start?issue=q7k2m9xa');
+    expect(actions.extendIssueLook).not.toHaveBeenCalled();
+    expect(actions.viewIssue).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(MARK_KEY)).toBeNull();
+  });
+
+  it('from Learn: holds the issue longer at the press, then opens its setup with the way back to it', async () => {
     const order: string[] = [];
     actions.extendIssueLook.mockImplementation(async () => {
       order.push('extend');
       return { ok: true, data: fullPage({ until: EXTENDED_UNTIL }) };
     });
     router.push.mockImplementation(() => order.push('push'));
-    await live({ page: fullPage(), from: 'contribute', setup: 'contribute' });
+    await live({ page: fullPage(), from: 'learn', setup: 'learn' });
     await press('Start fixing it');
     expect(actions.extendIssueLook).toHaveBeenCalledWith('q7k2m9xa');
-    expect(router.push).toHaveBeenCalledWith('/contribute/start?issue=q7k2m9xa');
+    expect(router.push).toHaveBeenCalledWith(LEARN_SETUP);
     expect(order).toEqual(['extend', 'push']);
     expect(JSON.parse(window.localStorage.getItem(MARK_KEY) ?? 'null')).toEqual({
       id: 'q7k2m9xa',
@@ -165,9 +177,9 @@ describe('the page of one issue without the sign the fix needs', () => {
 
   it('opens the setup even when the hold could not be made longer, and marks nothing', async () => {
     actions.extendIssueLook.mockResolvedValue({ ok: false, error: 'FAILED' });
-    await live({ page: fullPage(), from: 'contribute', setup: 'contribute' });
+    await live({ page: fullPage(), from: 'learn', setup: 'learn' });
     await press('Start fixing it');
-    expect(router.push).toHaveBeenCalledWith('/contribute/start?issue=q7k2m9xa');
+    expect(router.push).toHaveBeenCalledWith(LEARN_SETUP);
     expect(window.localStorage.getItem(MARK_KEY)).toBeNull();
   });
 
@@ -192,7 +204,7 @@ describe('the page of one issue without the sign the fix needs', () => {
 describe('back on the issue after the setup', () => {
   it('says the real time the hold ends after the copy, and asks for no second extension', async () => {
     window.localStorage.setItem(MARK_KEY, JSON.stringify({ id: 'q7k2m9xa', until: EXTENDED_UNTIL }));
-    await live({ page: fullPage({ until: EXTENDED_UNTIL }), from: 'contribute' });
+    await live({ page: fullPage({ until: EXTENDED_UNTIL }), from: 'learn' });
     await press('Copy the prompt');
     expect(writeText).toHaveBeenCalled();
     expect(actions.extendIssueLook).not.toHaveBeenCalled();
@@ -205,7 +217,7 @@ describe('back on the issue after the setup', () => {
   it('a mark for another issue changes nothing: the copy holds this one 30 minutes', async () => {
     window.localStorage.setItem(MARK_KEY, JSON.stringify({ id: 'other123', until: EXTENDED_UNTIL }));
     actions.extendIssueLook.mockResolvedValue({ ok: true, data: fullPage({ until: EXTENDED_UNTIL }) });
-    await live({ page: fullPage(), from: 'contribute' });
+    await live({ page: fullPage(), from: 'learn' });
     await press('Copy the prompt');
     expect(actions.extendIssueLook).toHaveBeenCalledWith('q7k2m9xa');
     expect(container.querySelector('[data-start-form] [role="status"]')?.textContent).toContain(

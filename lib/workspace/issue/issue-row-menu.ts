@@ -72,19 +72,19 @@ const count = new Intl.NumberFormat('en-US');
 export const seeNoteOf = (looks: Pick<IssueLooksTodayFieldsFragment, 'left'> | null): string | null =>
   looks && looks.left > 0 ? `1 of ${count.format(looks.left)} left today` : null;
 
-/** The words of a press made before a start that did not hold the issue. */
+/** The words of a press made before a start that did not open the issue. */
 export const ROW_PRESS_LINES = {
-  failed: 'The issue was not held, so it did not start. Try again in a minute.',
+  failed: 'The issue did not open, so it did not start. Try again in a minute.',
   limit: 'You have seen all the full issues you can see today. More at 00:00 UTC.',
   gone: 'This issue is no longer open, so it left your list.',
 } as const;
 
 /**
- * What the press before a start answered: held (the start goes on), taken by someone else (the row turns taken), gone
+ * What the press before a start answered: seen (the start goes on), taken by someone else (the row turns taken), gone
  * (the row says so and leaves), or a line the row shows, the start not made.
  */
 export type RowPressOutcome =
-  | { kind: 'held'; until: string | null }
+  | { kind: 'seen' }
   | { kind: 'taken' }
   | { kind: 'gone'; line: string }
   | { kind: 'line'; line: string };
@@ -93,7 +93,7 @@ export function rowPressOutcomeOf(result: ContributeActionResult<IssueLookedFiel
   if (!result?.ok) return { kind: 'line', line: ROW_PRESS_LINES.failed };
   switch (result.data.outcome) {
     case 'OK':
-      return { kind: 'held', until: result.data.page?.until ?? null };
+      return { kind: 'seen' };
     case 'TAKEN':
       return { kind: 'taken' };
     case 'LIMIT':

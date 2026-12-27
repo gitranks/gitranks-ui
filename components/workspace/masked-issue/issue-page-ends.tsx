@@ -17,6 +17,8 @@ import type { IssuePageState } from '@/types/generated/graphql';
 /** What an end reads of the page. */
 export type EndProps = {
   page: IssuePageFieldsFragment;
+  /** Whose page it is: from Contribute nobody holds an issue by looking at it. */
+  from: 'learn' | 'contribute';
   back: { href: Route; label: string };
   numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   now: Date;
@@ -159,8 +161,14 @@ export function endOf(
       return (
         <End
           state={state}
-          title="Someone else is looking at this issue"
-          text="They hold it for up to 15 minutes. If they give it back, it returns to your list."
+          title={
+            props.from === 'contribute' ? 'Someone else is on this issue' : 'Someone else is looking at this issue'
+          }
+          text={
+            props.from === 'contribute'
+              ? 'If they give it up, it returns to your list.'
+              : 'They hold it for up to 15 minutes. If they give it back, it returns to your list.'
+          }
         >
           {back(true)}
         </End>

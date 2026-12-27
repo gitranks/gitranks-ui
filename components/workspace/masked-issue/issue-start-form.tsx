@@ -140,6 +140,7 @@ function PromptBox({
   heldUntil,
   timeZone,
   later,
+  ownPr,
 }: {
   prompt: string;
   /** The line over it: the prompt names this issue. */
@@ -151,6 +152,8 @@ function PromptBox({
   timeZone?: string;
   /** The form is the page's second step: the button outlined, with no Enter. */
   later: boolean;
+  /** From Contribute: the agent's own start holds the issue, and the agent opens the pull request itself. */
+  ownPr: boolean;
 }) {
   return (
     <>
@@ -174,13 +177,18 @@ function PromptBox({
       {copied ? (
         <p role="status" className="m-0 text-sm font-medium text-foreground">
           Copied. Waiting for {agentName}.{' '}
-          {heldUntil
-            ? `The issue is held until ${clockOf(heldUntil, timeZone)}.`
-            : 'The issue is now held for 30 minutes.'}
+          {ownPr
+            ? 'The issue is yours once it starts.'
+            : heldUntil
+              ? `The issue is held until ${clockOf(heldUntil, timeZone)}.`
+              : 'The issue is now held for 30 minutes.'}
         </p>
       ) : (
         <p className="m-0 text-xs text-muted-foreground">
-          This page moves on by itself when your agent starts. Nothing reaches GitHub before you approve.
+          This page moves on by itself when your agent starts.{' '}
+          {ownPr
+            ? 'Your agent opens the pull request from your GitHub account, after you say yes.'
+            : 'Nothing reaches GitHub before you approve.'}
         </p>
       )}
     </>
@@ -256,7 +264,10 @@ export function IssueStartForm({
       })
       .catch(() => {});
   };
-  const ready = !waitingPrs && chosen !== null;
+  // The limit on open pull requests is GitRanks' own agent's, and a walkthrough's: a plain fix by the person's own agent
+  // from Contribute is not held by it.
+  const waiting = !learn && chosen === 'own' && way === 'fix' ? null : waitingPrs;
+  const ready = !waiting && chosen !== null;
   useEnterKey(!ready || later ? null : chosen === 'own' ? copy : hostedSending ? null : (onHostedStart ?? null));
 
   // A new prompt (the way changed) has not been copied yet.
@@ -350,11 +361,11 @@ export function IssueStartForm({
     const lastTitle = chosen === 'own' ? `Paste this in ${ownName ?? 'your agent'}` : 'Start';
     steps.push(
       <Step key="last" n={next()} title={lastTitle}>
-        {waitingPrs ? (
+        {waiting ? (
           <p role="status" className="m-0 text-sm font-medium text-foreground">
-            {waitingPrs === 1
+            {waiting === 1
               ? 'Your pull request is waiting on maintainers. A new one can start when it is merged or closed.'
-              : `${waitingPrs} of your pull requests are waiting on maintainers. A new one can start when one is merged or closed.`}{' '}
+              : `${waiting} of your pull requests are waiting on maintainers. A new one can start when one is merged or closed.`}{' '}
             <Link href={WORKSPACE_ANCHORS.limitRow} prefetch={false} className={LINK}>
               Change the limit in Settings
             </Link>
@@ -369,6 +380,7 @@ export function IssueStartForm({
             heldUntil={heldUntil}
             timeZone={timeZone}
             later={later}
+            ownPr={!learn && way === 'fix'}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
@@ -406,7 +418,7 @@ export function IssueStartForm({
         </p>
       ) : null}
       <ol className="m-0 flex list-none flex-col gap-5 p-0 sm:pl-9">{steps}</ol>
-      {!learn && alsoLearn && chosen === 'own' && !waitingPrs ? (
+      {!learn && alsoLearn && chosen === 'own' ? (
         <p className="m-0 border-t pt-3 text-sm text-muted-foreground sm:ml-9" data-walkthrough-line="">
           {way === 'teach' ? 'The walkthrough is added to this fix. ' : 'You also use GitRanks Learn. '}
           <button type="button" className={LINK} onClick={() => setWay(way === 'teach' ? 'fix' : 'teach')}>

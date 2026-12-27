@@ -38,6 +38,8 @@ const lastCall = () => {
 };
 const MARK = issueLookMarkCookie().name;
 
+const SEEN = fullPage({ state: 'SEEN', until: null });
+
 beforeEach(() => {
   vi.clearAllMocks();
   store.clear();
@@ -45,6 +47,7 @@ beforeEach(() => {
   graphqlDirect.mockImplementation(async (document) => {
     const name = /(?:query|mutation) (\w+)/.exec(print(document))?.[1];
     if (name === 'LookAtIssue') return { lookAtIssue: { outcome: 'OK', page: fullPage() } };
+    if (name === 'ViewIssue') return { viewIssue: { outcome: 'OK', page: SEEN } };
     if (name === 'IssuePage') return { issuePage: fullPage() };
     return { giveBackIssue: fullPage(), setIssueOutReason: fullPage(), saveIssueOutNote: fullPage() };
   });
@@ -61,13 +64,23 @@ describe("the page of one issue's actions", () => {
       variables: { id: 'q7k2m9xa', surface: 'LEARN', channel: 'WEB' },
       options: { source: 'client', githubLogin: 'octocat' },
     });
-    await actions.lookAtIssue('q7k2m9xa', 'anything' as never);
-    expect(lastCall().variables).toMatchObject({ surface: 'CONTRIBUTE' });
+    await actions.lookAtIssue('q7k2m9xa', 'profile');
+    expect(lastCall().variables).toMatchObject({ surface: 'PROFILE' });
+  });
+
+  it('view an issue as the session’s user, by its mask id alone', async () => {
+    expect(await actions.viewIssue('q7k2m9xa')).toEqual({ ok: true, data: { outcome: 'OK', page: SEEN } });
+    expect(lastCall()).toMatchObject({
+      name: 'ViewIssue',
+      variables: { id: 'q7k2m9xa' },
+      options: { source: 'client', githubLogin: 'octocat' },
+    });
   });
 
   it('take nothing but a mask id, a reason of a skip or a give-back and a note of up to 1,000 characters', async () => {
     for (const id of ['', '../x', 'a b', 'x'.repeat(65), 42 as never]) {
       expect(await actions.lookAtIssue(id, 'learn')).toEqual({ ok: false, error: 'INVALID' });
+      expect(await actions.viewIssue(id)).toEqual({ ok: false, error: 'INVALID' });
       expect(await actions.skipIssueOut(id, null)).toEqual({ ok: false, error: 'INVALID' });
     }
     expect(await actions.setIssueOutReason('q7k2m9xa', 'ANYTHING' as never, true)).toEqual({
@@ -128,15 +141,19 @@ describe('a visitor’s press, through the sign-in', () => {
   it('is made on return, once, from the sign-in, when the mark names the issue', async () => {
     await actions.signInToSeeIssue(form({ id: 'q7k2m9xa', from: 'contribute' }));
     const looked = await actions.lookOnReturn('q7k2m9xa', 'contribute');
-    expect(looked).toEqual({ ok: true, data: { outcome: 'OK', page: fullPage() } });
-    expect(lastCall()).toMatchObject({
-      name: 'LookAtIssue',
-      variables: { id: 'q7k2m9xa', surface: 'CONTRIBUTE', channel: 'SIGN_IN' },
-    });
+    // From Contribute a plain view; from Learn (below) a look, which holds it.
+    expect(looked).toEqual({ ok: true, data: { outcome: 'OK', page: SEEN } });
+    expect(lastCall()).toMatchObject({ name: 'ViewIssue', variables: { id: 'q7k2m9xa' } });
     // The mark is used up: a reload, or the link sent to someone else, counts nothing.
     graphqlDirect.mockClear();
     expect(await actions.lookOnReturn('q7k2m9xa', 'contribute')).toBeNull();
     expect(graphqlDirect).not.toHaveBeenCalled();
+    await actions.signInToSeeIssue(form({ id: 'q7k2m9xa', from: 'learn' }));
+    await actions.lookOnReturn('q7k2m9xa', 'learn');
+    expect(lastCall()).toMatchObject({
+      name: 'LookAtIssue',
+      variables: { id: 'q7k2m9xa', surface: 'LEARN', channel: 'SIGN_IN' },
+    });
   });
 
   it('makes no press for a link carrying ?look=1 alone, or a mark of another issue', async () => {

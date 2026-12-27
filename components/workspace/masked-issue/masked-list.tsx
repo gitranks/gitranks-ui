@@ -40,6 +40,7 @@ import {
   signInToSeeIssue,
   skipIssueOut,
   skipMaskedIssue,
+  viewIssue,
 } from '@/lib/workspace/issue/masked-issue.actions';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
@@ -146,7 +147,8 @@ export function MaskedList({
       },
       say: setStatus,
       shown,
-      held: visitor ? null : held,
+      // From Contribute, seeing an issue holds nothing and gives nothing back.
+      held: visitor || pageFrom === 'contribute' ? null : held,
     }),
     [from, pageFrom, pageView, visitor, colors, looks, limited, closed, shown, held],
   );
@@ -188,10 +190,10 @@ export type MaskedListRowProps = {
 };
 
 /**
- * One masked row in a `MaskedList`: "See the full issue" holds it and opens its page, or says why not in the row
- * (someone else holds it, the day's limit); a visitor's press is the GitHub sign-in, back to the issue's page. While
- * the person holds another issue open, the row says that seeing it gives that one back; the held issue's own row opens
- * its page without a new press. Skip leaves the issue out for good.
+ * One masked row in a `MaskedList`: "See the full issue" opens its page, or says why not in the row (someone else holds
+ * it, the day's limit); a visitor's press is the GitHub sign-in, back to the issue's page. From Learn the press also
+ * holds the issue: while the person holds another one open, the row says that seeing it gives that one back, and the
+ * held issue's own row opens its page without a new press. Skip leaves the issue out for good.
  */
 export function MaskedListRow({
   issue,
@@ -259,7 +261,8 @@ export function MaskedListRow({
       return;
     }
     setState('opening');
-    const result = await lookAtIssue(issue.id, from).catch(() => null);
+    const press = pageFrom === 'contribute' ? viewIssue(issue.id) : lookAtIssue(issue.id, from);
+    const result = await press.catch(() => null);
     if (!result?.ok) {
       setState('masked');
       say(MASKED_LIST_NOTICES.look);

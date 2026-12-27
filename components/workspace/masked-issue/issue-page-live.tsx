@@ -30,6 +30,7 @@ import {
   setIssueOutReason,
   skipIssueOut,
   startHeldIssue,
+  viewIssue,
 } from '@/lib/workspace/issue/masked-issue.actions';
 import type { IssueStartReads } from '@/lib/workspace/issue/masked-issue.data';
 import { forgetIssueRead, issueReadAt, markIssueRead } from '@/lib/workspace/issue/read-mark';
@@ -114,6 +115,9 @@ export type IssuePageLiveProps = {
  * steps, holds the issue 30 minutes, once; the page then waits for the agent to start and moves on to the work's page,
  * as it does from the start when the page opens in full with the person's agent connected. A press that does not go
  * through leaves the page as it was and says so; a hosted start that is refused says why.
+ *
+ * That hold is Learn's. From Contribute "See the full issue" is a plain view: the issue is held for nobody until a
+ * start takes it, so there is no clock, no hold to make longer and nothing to press before the prompt is copied.
  */
 export function IssuePageLive(props: IssuePageLiveProps) {
   // The way back from the onboarding is a client navigation, which keeps the page's state from before it (the setup
@@ -125,6 +129,10 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const { id, from, view = null } = props;
   const router = useRouter();
   const { page, current: shownPage, write: setPage, reread, keepFullIssue } = useIssuePage(id, props.page);
+  /** From Contribute: a plain view, held for nobody. */
+  const plain = from === 'contribute';
+  /** Seen in full by a press on this page: a start needs no other. */
+  const seenHere = useRef(false);
   const [pressing, setPressing] = useState(false);
   const [skipping, setSkipping] = useState(false);
   // Skipped on this page, from the issue in full or masked: the reasons and the note show in place of "Not for me".
@@ -207,16 +215,23 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     [id, from, setPage],
   );
 
+  /** "See the full issue": a plain view from Contribute, a look that holds the issue from Learn. */
+  const pressSee = useCallback(async () => {
+    const result = await (plain ? viewIssue(id) : lookAtIssue(id, from)).catch(() => null);
+    if (plain && result?.ok && result.data.outcome === 'OK') seenHere.current = true;
+    await onLooked(result ?? { ok: false, error: 'FAILED' });
+    return result;
+  }, [id, from, plain, onLooked]);
+
   const see = useCallback(async () => {
     setPressing(true);
     setNotice(null);
     // A new look starts unread, though an earlier one of this issue was read.
     forgetIssueRead(id);
     setReadAt(null);
-    const result = await lookAtIssue(id, from).catch(() => null);
-    await onLooked(result ?? { ok: false, error: 'FAILED' });
+    await pressSee();
     setPressing(false);
-  }, [id, from, onLooked]);
+  }, [id, pressSee]);
 
   /** The hold's minutes ran out on the open page: it shows what the issue is now, or the 15 minutes' end. */
   const holdOver = useCallback(async () => {
@@ -239,7 +254,8 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
    * Before a start: true once the person holds the issue. Held, with time left and no other issue held since in this
    * browser: nothing to do. Held as the page last knew, but past its end or with another issue held since: the page is
    * read again and goes on only as the server says (held, or seen before). Seen before: the press, which holds it
-   * again at no cost. A refused press turns the page as any press does.
+   * again at no cost (from Contribute: a view, which holds nothing, unless this page made one already). A refused press
+   * turns the page as any press does.
    */
   const ensureHeld = useCallback(async (): Promise<boolean> => {
     const current = shownPage();
@@ -257,12 +273,11 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       if (next.state === 'FULL') return true;
       // Anything but seen before (the 15 minutes' end, given back for another): the page shows it, nothing starts.
       if (next.state !== 'SEEN') return false;
-    } else if (current.state !== 'SEEN') return true;
+    } else if (current.state !== 'SEEN' || seenHere.current) return true;
     setNotice(null);
-    const result = await lookAtIssue(id, from).catch(() => null);
-    await onLooked(result ?? { ok: false, error: 'FAILED' });
+    const result = await pressSee();
     return result?.ok === true && result.data.outcome === 'OK';
-  }, [id, from, onLooked, reread, shownPage]);
+  }, [id, pressSee, reread, shownPage]);
 
   // Back from the sign-in: the press made before it, once, and the address without it (a reload makes no second one).
   // The sign-in's mark is used up either way; the press is made only while the details are still hidden.
@@ -291,7 +306,10 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   // A started issue shown here (read again on the way back from its run) waits for nothing: no bounce forward.
   const waitingNow = waiting && page.state !== 'STARTED' && keptHere === null && setup === null;
   useFastChanges(waitingNow);
-  useChanges(['ATTEMPTS'], () => void reread(true), waitingNow);
+  // From Contribute, a page opened again in full holds nothing and so waits for nothing fast; it still moves on when the
+  // person's connected agent starts the issue.
+  const listening = plain && page.state === 'SEEN' && !!connection && keptHere === null && setup === null;
+  useChanges(['ATTEMPTS'], () => void reread(true), waitingNow || listening);
 
   // An issue kept until a time: once it passes, it is no longer kept, and the press (or the wait) comes back.
   useEffect(() => {
@@ -312,23 +330,32 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
 
   /**
    * The issue held 30 minutes, once (not again once held longer); then the page waits for the agent. Not held now: the
-   * press first.
+   * press first. From Contribute nothing is held, so the page only waits: the agent's own start takes the issue.
    */
   const holdLonger = useCallback(async () => {
+    if (plain) {
+      setWaiting(true);
+      return;
+    }
     if (!(await ensureHeld())) return;
     setWaiting(true);
     if (extended) return;
     const result = await extendIssueLook(id).catch(() => null);
     if (result?.ok) setPage(result.data);
-  }, [id, extended, ensureHeld, setPage]);
+  }, [id, plain, extended, ensureHeld, setPage]);
 
   /**
    * "Start fixing it" without the sign: the look's one extension, so the issue is usually still held on the way back,
-   * then the onboarding. The extension's answer is awaited, so leaving the page does not cut it short.
+   * then the onboarding. The extension's answer is awaited, so leaving the page does not cut it short. From Contribute
+   * there is no hold to make longer: the onboarding at once.
    */
   const pressSetup = useCallback(async () => {
     if (!setup) return;
     setSetupPressing(true);
+    if (plain) {
+      routerRef.current.push(issueSetupHrefOf(setup, id, view));
+      return;
+    }
     if (!(await ensureHeld())) {
       setSetupPressing(false);
       return;
@@ -336,7 +363,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     const result = await extendIssueLook(id).catch(() => null);
     if (result?.ok && result.data.until) markExtendedLook({ id, until: result.data.until });
     routerRef.current.push(issueSetupHrefOf(setup, id, view));
-  }, [id, setup, view, ensureHeld]);
+  }, [id, plain, setup, view, ensureHeld]);
 
   /** The agent has called: the start form names it, and the page waits for it to start. */
   const onConnected = useCallback((client: McpClient) => {

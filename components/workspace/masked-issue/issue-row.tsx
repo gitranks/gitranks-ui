@@ -19,7 +19,7 @@ import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import { type ContributeSource, contributeSource } from '@/lib/workspace/click-tracking';
 import { GOOD_FIRST_LABEL } from '@/lib/workspace/format';
-import { clearHeldMark, useHeldMark, writeHeldMark } from '@/lib/workspace/issue/held-mark';
+import { clearHeldMark, useHeldMark } from '@/lib/workspace/issue/held-mark';
 import { skipIssue } from '@/lib/workspace/issue/issue-actions';
 import { type IssueLive, isGone } from '@/lib/workspace/issue/issue-live';
 import {
@@ -40,7 +40,7 @@ import {
   SKIPPED_ROW_LINE,
 } from '@/lib/workspace/issue/issue-row-menu';
 import { clockOf, issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
-import { lookAtIssue, skipIssueOut } from '@/lib/workspace/issue/masked-issue.actions';
+import { skipIssueOut, viewIssue } from '@/lib/workspace/issue/masked-issue.actions';
 import { startPath } from '@/lib/workspace/paths';
 import type { IssueStartFacts, IssueStartRefusalCopy } from '@/lib/workspace/start/start-refusals';
 import type { IssueOutReason } from '@/types/generated/graphql';
@@ -160,7 +160,7 @@ export function IssueRow({ maskedRow, ...props }: IssueRowProps) {
  * picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
  * title opens the issue's page (its Start page for an issue with no page), and its one control is the "⋯": the
  * Starts, Fix it and teach me, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it.
- * A Start on an issue not held presses "See the full issue" first, then starts. Without the menu (the flow's first
+ * A Start presses "See the full issue" first, then starts. Without the menu (the flow's first
  * issue, a Learn row) the row keeps its plain title and its Start button. A Start that is refused says why under the title; one that the
  * issue is gone for folds the row away.
  */
@@ -255,17 +255,14 @@ function NamedIssueRow({
   const contribute = side === 'contribute';
   const page = maskId ? issuePageHrefOf(maskId, 'contribute') : startPath(ref);
 
-  /** The press before a start, on an issue the person does not hold: true when it holds it now. */
+  /** The press before a start: true once the person has seen the issue in full. */
   const pressFirst = async (): Promise<boolean> => {
     if (!maskId || heldUntil) return true;
     setPressing(true);
     setPressLine(null);
-    const outcome = rowPressOutcomeOf(await lookAtIssue(maskId, 'contribute').catch(() => null));
+    const outcome = rowPressOutcomeOf(await viewIssue(maskId).catch(() => null));
     setPressing(false);
-    if (outcome.kind === 'held') {
-      if (outcome.until) writeHeldMark({ id: maskId, until: outcome.until });
-      return true;
-    }
+    if (outcome.kind === 'seen') return true;
     if (outcome.kind === 'taken') {
       setTakenHere(true);
       live?.onTaken?.();
@@ -331,7 +328,7 @@ function NamedIssueRow({
       ]
     : [];
   const title = issue.title?.trim() || `Issue #${issue.number}`;
-  const working = pressing ? 'Holding the issue…' : hosted.sending ? 'Starting…' : null;
+  const working = pressing ? 'Opening the issue…' : hosted.sending ? 'Starting…' : null;
 
   return (
     <article

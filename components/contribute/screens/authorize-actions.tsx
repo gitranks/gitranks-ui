@@ -69,7 +69,7 @@ export function AuthorizeActions({
   cancelUrl?: string | null;
   /** The name the app gave itself; none, and the page says "the app". */
   clientName?: string;
-  /** Whether to say, once allowed, what to ask the agent: Contribute's words, so for Contribute alone. */
+  /** Whether to say, once allowed, what to do next: today's words. Off, the card's own lines say it already. */
   nextStep?: boolean;
   /** The card's lines under the buttons: they stay where they are when Allow goes through. */
   children?: ReactNode;
@@ -115,7 +115,9 @@ export function AuthorizeActions({
       {left ? (
         <>
           <p role="status" className="text-sm font-medium">
-            Allowed. Go back to {clientName ?? 'the app'}: it is connected.
+            {nextStep
+              ? `Allowed. Go back to ${clientName ?? 'the app'}: it is connected.`
+              : 'Allowed. It is connected.'}
           </p>
           {nextStep ? <AuthorizeNextStep clientName={clientName} /> : null}
         </>

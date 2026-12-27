@@ -78,7 +78,7 @@ describe('the step after Allow', () => {
     approve.mockResolvedValue({ ok: true, data: { redirectTo: APP_REDIRECT } });
     act(() => root.render(<AuthorizeActions requestId={ID} clientName="Cursor" nextStep={false} />));
     await click('[data-authorize="allow"]');
-    expect(container.querySelector('[role="status"]')?.textContent).toContain('it is connected');
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Allowed. It is connected.');
     expect(container.querySelector('[data-authorize-next]')).toBeNull();
   });
 

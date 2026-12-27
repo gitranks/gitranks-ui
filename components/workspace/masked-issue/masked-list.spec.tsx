@@ -9,6 +9,7 @@ const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
+  viewIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
   skipIssueOut: vi.fn(),
@@ -127,17 +128,18 @@ describe('"See the full issue" in a list', () => {
       </MaskedList>,
     );
 
-  it("holds it, counted where it was pressed, and opens the issue's page", async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('OK'));
+  it("shows it, held for nobody, and opens the issue's page", async () => {
+    actions.viewIssue.mockResolvedValue(looked('OK'));
     await list();
     await press(button('See the full issue'));
-    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(actions.viewIssue).toHaveBeenCalledWith('q7k2m9xa');
+    expect(actions.lookAtIssue).not.toHaveBeenCalled();
     expect(router.push).toHaveBeenCalledWith('/my/issues/q7k2m9xa?from=contribute');
   });
 
   it('waits in place while the press is sent', async () => {
     let done: (value: unknown) => void = () => undefined;
-    actions.lookAtIssue.mockReturnValue(new Promise((resolve) => (done = resolve)));
+    actions.viewIssue.mockReturnValue(new Promise((resolve) => (done = resolve)));
     await list();
     await press(button('See the full issue'));
     expect(rowState()).toBe('opening');
@@ -145,7 +147,7 @@ describe('"See the full issue" in a list', () => {
   });
 
   it('is pressable again when the page is shown again by Back, its state kept', async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('OK'));
+    actions.viewIssue.mockResolvedValue(looked('OK'));
     // Next keeps a page left for another in a hidden Activity, as `cacheComponents` does.
     const page = (mode: 'visible' | 'hidden') =>
       render(
@@ -167,7 +169,7 @@ describe('"See the full issue" in a list', () => {
 
   it('says someone else holds it, and "Show the next one" takes the row away', async () => {
     const onLeave = vi.fn();
-    actions.lookAtIssue.mockResolvedValue(looked('TAKEN'));
+    actions.viewIssue.mockResolvedValue(looked('TAKEN'));
     await list({ onLeave });
     await press(button('See the full issue'));
     expect(rowState()).toBe('taken');
@@ -177,7 +179,7 @@ describe('"See the full issue" in a list', () => {
   });
 
   it("dims every row at the day's limit, with the day's numbers", async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('LIMIT', issuePage({ looks: looksAtLimit })));
+    actions.viewIssue.mockResolvedValue(looked('LIMIT', issuePage({ looks: looksAtLimit })));
     await render(
       <MaskedList from="contribute" pageFrom="contribute" reads={LIVE}>
         <MaskedListRow issue={maskedIssues[0]} />
@@ -198,7 +200,7 @@ describe('"See the full issue" in a list', () => {
   });
 
   it("says the day's limit in the status line when the answer has no numbers", async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('LIMIT', null));
+    actions.viewIssue.mockResolvedValue(looked('LIMIT', null));
     await list({ reads: UNREAD });
     await press(button('See the full issue'));
     expect(rowState()).toBe('limit');
@@ -221,13 +223,13 @@ describe('"See the full issue" in a list', () => {
     await list({ reads: { ...LIVE, looks: looksAtLimit } });
     expect(rowState()).toBe('limit');
     await press(button('See the full issue'));
-    expect(actions.lookAtIssue).not.toHaveBeenCalled();
+    expect(actions.viewIssue).not.toHaveBeenCalled();
   });
 
   it('takes away an issue that is no longer open, and says so', async () => {
     for (const outcome of ['NOT_AVAILABLE', 'LEFT_POOL']) {
       const onLeave = vi.fn();
-      actions.lookAtIssue.mockResolvedValue(looked(outcome));
+      actions.viewIssue.mockResolvedValue(looked(outcome));
       await list({ onLeave });
       await press(button('See the full issue'));
       expect(onLeave, outcome).toHaveBeenCalledOnce();
@@ -237,14 +239,14 @@ describe('"See the full issue" in a list', () => {
   });
 
   it('removes the row itself when the list does not', async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('LEFT_POOL'));
+    actions.viewIssue.mockResolvedValue(looked('LEFT_POOL'));
     await list();
     await press(button('See the full issue'));
     expect(container.querySelector('[data-masked-row]')).toBeNull();
   });
 
   it('dims the list and says the access is closed', async () => {
-    actions.lookAtIssue.mockResolvedValue(looked('SUSPENDED'));
+    actions.viewIssue.mockResolvedValue(looked('SUSPENDED'));
     await list();
     await press(button('See the full issue'));
     expect(rowState()).toBe('limit');
@@ -257,7 +259,7 @@ describe('"See the full issue" in a list', () => {
       async () => ({ ok: false, error: 'FAILED' }),
       async () => Promise.reject(new Error('down')),
     ]) {
-      actions.lookAtIssue.mockImplementation(failure);
+      actions.viewIssue.mockImplementation(failure);
       await list();
       await press(button('See the full issue'));
       expect(rowState()).toBe('masked');
@@ -394,9 +396,9 @@ describe("a Contribute row's menu", () => {
     expect(button('See the full issue')).toBeNull();
     await openMenu();
     expect(items().map((each) => each.textContent)).toEqual(['See the full issue1 of 17 left today', 'Skip']);
-    actions.lookAtIssue.mockResolvedValue(looked('OK', issuePage({ state: 'FULL' })));
+    actions.viewIssue.mockResolvedValue(looked('OK', issuePage({ state: 'SEEN' })));
     await press(item('See the full issue'));
-    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(actions.viewIssue).toHaveBeenCalledWith('q7k2m9xa');
   });
 
   it('skips with one of the two reasons at once, saying so in place', async () => {
@@ -447,7 +449,7 @@ describe('a list while the person holds an issue open', () => {
     [...container.querySelectorAll('[data-masked-row]')].map((row) => row.getAttribute('data-row-state'));
   const twoRows = () =>
     render(
-      <MaskedList from="contribute" pageFrom="contribute" reads={LIVE}>
+      <MaskedList from="learn" pageFrom="learn" reads={LIVE}>
         <MaskedListRow issue={maskedIssues[0]} />
         <MaskedListRow issue={maskedIssues[1]} />
       </MaskedList>,
@@ -460,7 +462,7 @@ describe('a list while the person holds an issue open', () => {
     expect(states()).toEqual(['holding', 'masked']);
     expect(text()).toContain('Seeing this one gives back the issue you hold now.');
     await press(button('See the full issue'));
-    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'learn');
   });
 
   it("opens the held issue's page from its row without a new press", async () => {
@@ -473,7 +475,7 @@ describe('a list while the person holds an issue open', () => {
     );
     await press(see ?? null);
     expect(actions.lookAtIssue).not.toHaveBeenCalled();
-    expect(router.push).toHaveBeenCalledWith('/my/issues/q7k2m9xa?from=contribute');
+    expect(router.push).toHaveBeenCalledWith('/my/issues/q7k2m9xa?from=learn');
   });
 
   it('says nothing of a hold that ended, was cleared, or is not a mark', async () => {
@@ -502,6 +504,16 @@ describe('a list while the person holds an issue open', () => {
     expect(states()).toEqual(['holding', 'masked']);
     await act(async () => vi.advanceTimersByTime(2 * 60_000 + 100));
     expect(states()).toEqual(['masked', 'masked']);
+  });
+
+  it("says nothing of a hold on Contribute's list, where seeing an issue gives nothing back", async () => {
+    holdUntil('r3n8p1vd', inMinutes(10));
+    await render(
+      <MaskedList from="contribute" pageFrom="contribute" reads={LIVE}>
+        <MaskedListRow issue={maskedIssues[0]} />
+      </MaskedList>,
+    );
+    expect(rowState()).toBe('masked');
   });
 
   it("never shows a visitor's list a hold", async () => {

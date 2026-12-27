@@ -27,6 +27,7 @@ import {
   SKIP_REASONS,
   starsTextOf,
   usesLearnOf,
+  viewLineOf,
   WHY_HIDDEN_CLOSING,
   WHY_HIDDEN_REASONS,
 } from './masked-issue';
@@ -286,6 +287,14 @@ describe('the hold', () => {
       'It is held for you for 15 minutes, and stays in full on your list after that.',
     );
     expect(beforePressLineOf(null, looksAtLimit)).not.toContain('Uses');
+  });
+
+  it('says before a plain view what it uses and nothing of a hold', () => {
+    expect(viewLineOf(looksToday())).toBe(
+      'Uses 1 of your 17 full issues left today. It stays in full on your list after that.',
+    );
+    expect(viewLineOf(null)).toBe('It stays in full on your list after that.');
+    expect(viewLineOf(looksAtLimit)).toBe('It stays in full on your list after that.');
   });
 
   it('says what the strip over an issue in full means, and what a skip does, held or not', () => {

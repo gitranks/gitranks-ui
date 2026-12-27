@@ -98,6 +98,9 @@ fragment ContributeOAuthRequestFields on ContributeOAuthRequest {
   serverName
   audience
   cancelUrl
+  # Which words the page says: today's (`TODAY`), those of an agent that opens the pull request itself (`DIRECT`), those
+  # true of both (`BOTH`), or GitRanks Build's (`BUILD`); null: today's.
+  words
   clientName
   clientWhere {
     ...ContributeOAuthClientWhereFields

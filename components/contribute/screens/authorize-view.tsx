@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 
 import { AuthorizeActions, AuthorizeCancel, AuthorizeReviewSignIn, AuthorizeSignIn } from './authorize-actions';
 import { AuthorizeDocsLine, AuthorizeNextStep } from './authorize-next-step';
+import { AfterAllow, AgentAsk } from './authorize-words';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ManagedSignOut } from '@/components/workspace/setup/managed-sign-out';
 import {
@@ -22,6 +23,7 @@ import type {
   ContributeOAuthRequestFieldsFragment,
   ContributeOAuthRequestQuery,
 } from '@/lib/workspace/graphql/agent.generated';
+import { agentAskWordsOf } from '@/lib/workspace/mcp/consent-words';
 import {
   AGENT_CAN,
   AGENT_CANNOT,
@@ -188,6 +190,22 @@ function PendingCard({
   request: ContributeOAuthRequestFieldsFragment;
 }) {
   const named = request.clientName?.trim() || null;
+  const words = agentAskWordsOf(request);
+  if (words) {
+    return (
+      <Frame
+        product={productNameOf(request)}
+        title={`Connect ${named ?? 'your tool'} to ${productNameOf(request)}`}
+        text={
+          <>
+            You are signed in to GitHub as <strong className="font-semibold text-foreground">@{login}</strong>.
+          </>
+        }
+      >
+        <AgentAsk requestId={requestId} login={login} request={request} words={words} />
+      </Frame>
+    );
+  }
   const where = clientWhereTextOf(request.clientWhere);
   const waiting = reachesContribute(request) ? waitingLineOf(request.waiting) : null;
   const product = productNameOf(request);
@@ -352,20 +370,26 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
           </CardFooter>
         </Frame>
       );
-    case 'approved':
+    case 'approved': {
+      const words = agentAskWordsOf(state.request);
       return (
         <Frame
           product={productNameOf(state.request)}
           title="Already allowed"
           text={`You allowed ${state.request.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
         >
-          {reachesContribute(state.request) ? (
+          {words ? (
+            <CardFooter>
+              <AfterAllow words={words} clientName={state.request.clientName} />
+            </CardFooter>
+          ) : reachesContribute(state.request) ? (
             <CardFooter className="flex flex-col items-stretch">
               <AuthorizeNextStep clientName={state.request.clientName?.trim() || undefined} />
             </CardFooter>
           ) : null}
         </Frame>
       );
+    }
     case 'expired':
       return (
         <Frame

@@ -9,7 +9,7 @@ const issues = vi.hoisted(() => ({ startIssue: vi.fn(), skipIssue: vi.fn() }));
 vi.mock('@/lib/workspace/issue/issue-actions', () => issues);
 const pageActions = vi.hoisted(() => ({ readStartPageAttempt: vi.fn() }));
 vi.mock('@/lib/workspace/start/start-page.actions', () => pageActions);
-const masked = vi.hoisted(() => ({ lookAtIssue: vi.fn(), skipIssueOut: vi.fn() }));
+const masked = vi.hoisted(() => ({ viewIssue: vi.fn(), skipIssueOut: vi.fn() }));
 vi.mock('@/lib/workspace/issue/masked-issue.actions', () => masked);
 
 const { IssueRow } = await import('./issue-row');
@@ -32,7 +32,7 @@ beforeEach(() => {
   root = createRoot(container);
   issues.startIssue.mockReset();
   issues.skipIssue.mockReset();
-  masked.lookAtIssue.mockReset();
+  masked.viewIssue.mockReset();
   masked.skipIssueOut.mockReset();
   pageActions.readStartPageAttempt.mockReset();
   push.mockReset();
@@ -266,19 +266,19 @@ describe("a Contribute row's menu", () => {
     expect(item('Start')?.getAttribute('href')).toBe('/my/issues/q7k2m9xa?from=contribute');
   });
 
-  it('presses first on an issue not held, shows the hold beside the menu, then starts', async () => {
-    masked.lookAtIssue.mockResolvedValueOnce({
+  it('shows the issue in full first, holding nothing, then starts', async () => {
+    masked.viewIssue.mockResolvedValueOnce({
       ok: true,
-      data: { outcome: 'OK', page: { until: '2099-10-28T12:14:00.000Z' } },
+      data: { outcome: 'OK', page: { until: null } },
     });
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'TRY_LATER' }) });
     await render(menuRow({ timeZone: 'UTC' }, WITH_MASK));
     expect(container.querySelector('[data-held-mark]')).toBeNull();
     await openMenu();
     await press(item('Start with the hosted agent'));
-    expect(masked.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(masked.viewIssue).toHaveBeenCalledWith('q7k2m9xa');
     expect(issues.startIssue).toHaveBeenCalledWith('I_1');
-    expect(container.querySelector('[data-held-mark]')?.textContent).toBe('Held until 12:14');
+    expect(container.querySelector('[data-held-mark]')).toBeNull();
   });
 
   it('presses nothing first on the issue the person holds', async () => {
@@ -286,12 +286,12 @@ describe("a Contribute row's menu", () => {
     await render(menuRow({ heldUntil: '2026-10-28T12:14:00.000Z', timeZone: 'UTC' }, WITH_MASK));
     await openMenu();
     await press(item('Start with the hosted agent'));
-    expect(masked.lookAtIssue).not.toHaveBeenCalled();
+    expect(masked.viewIssue).not.toHaveBeenCalled();
     expect(issues.startIssue).toHaveBeenCalledOnce();
   });
 
   it('says a refused press under the title and starts nothing', async () => {
-    masked.lookAtIssue.mockResolvedValueOnce({ ok: true, data: { outcome: 'LIMIT', page: null } });
+    masked.viewIssue.mockResolvedValueOnce({ ok: true, data: { outcome: 'LIMIT', page: null } });
     await render(menuRow({}, WITH_MASK));
     await openMenu();
     await press(item('Start with the hosted agent'));
@@ -361,7 +361,7 @@ describe("a Contribute row's menu", () => {
     await render(menuRow({}, { ...WITH_MASK, issueId: 'I_9' }));
     await openMenu();
     await press(item('Start with the hosted agent'));
-    expect(masked.lookAtIssue).not.toHaveBeenCalled();
+    expect(masked.viewIssue).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith('/my/pull-requests/quill-rs/quill/1204');
     expect(window.localStorage.getItem(KEY)).toBeNull();
   });

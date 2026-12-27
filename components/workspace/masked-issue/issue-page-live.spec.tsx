@@ -7,6 +7,7 @@ const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
+  viewIssue: vi.fn(),
   lookOnReturn: vi.fn(),
   readIssuePage: vi.fn(),
   skipIssueOut: vi.fn(),
@@ -176,6 +177,53 @@ describe('"See the full issue"', () => {
     await live({ page: issuePage({ state: 'EXPIRED' }) });
     await press('See the full issue again');
     expect(state()).toBe('FULL');
+  });
+});
+
+describe('"See the full issue" from Contribute', () => {
+  const CONTRIBUTE = { from: 'contribute', back: { href: '/contribute#issues', label: 'Issues' } } as const;
+  const seen = fullPage({ state: 'SEEN', until: null });
+  const strip = () => container.querySelector('[data-strip]')?.textContent;
+
+  it('shows the issue in full with no clock, held for nobody', async () => {
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: seen } });
+    await live(CONTRIBUTE);
+    expect(container.querySelector('[data-press-line]')?.textContent).toBe(
+      'Uses 1 of your 17 full issues left today. It stays in full on your list after that.',
+    );
+    await press('See the full issue');
+    expect(actions.viewIssue).toHaveBeenCalledExactlyOnceWith('q7k2m9xa');
+    expect(actions.lookAtIssue).not.toHaveBeenCalled();
+    expect(state()).toBe('SEEN');
+    expect(strip()).toBe('Free to startSomeone else may start it before you do.');
+    expect(container.querySelector('[role="timer"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/minutes|held/i);
+    expect(window.localStorage.getItem('gitranks:held-issue')).toBeNull();
+  });
+
+  it('waits for the agent once the prompt is copied, with no hold to make longer', async () => {
+    await live({ ...CONTRIBUTE, page: seen });
+    expect(changes.useFastChanges.mock.lastCall?.[0]).toBe(false);
+    // The connected agent may start it at any time: the page still moves on when it does.
+    expect(changes.useChanges.mock.lastCall?.[2]).toBe(true);
+    await press('Copy the prompt');
+    expect(writeText).toHaveBeenCalled();
+    expect(waiting()).toBe(true);
+    for (const call of [actions.viewIssue, actions.lookAtIssue, actions.extendIssueLook]) {
+      expect(call).not.toHaveBeenCalled();
+    }
+  });
+
+  it('starts the hosted agent straight after the view, with no second press', async () => {
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: seen } });
+    actions.startHeldIssue.mockResolvedValue({ ok: true, data: refusal('TAKEN') });
+    await live({ ...CONTRIBUTE, hosted: true, start: { ...START, connection: null } });
+    await press('See the full issue');
+    await press('Start with the hosted agent');
+    expect(actions.viewIssue).toHaveBeenCalledOnce();
+    expect(actions.startHeldIssue).toHaveBeenCalledWith('q7k2m9xa');
+    // Two people may press Start on one issue: the second one's page says so.
+    expect(strip()).toContain('Someone else is working on this issue now');
   });
 });
 
@@ -374,8 +422,8 @@ describe('"Skip this issue"', () => {
 describe('a start on an issue seen before, not held now', () => {
   const seen = fullPage({ state: 'SEEN', until: null });
 
-  it('presses first, turns the strip to the hold in place, then starts the hosted agent', async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: fullPage() } });
+  it('from Contribute, sees it again first, held for nobody, then starts the hosted agent', async () => {
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'OK', page: seen } });
     actions.startHeldIssue.mockResolvedValue({
       ok: true,
       data: { attempt: { id: 'A_1' }, started: true, refusal: null, value: null, holder: null, until: null },
@@ -385,9 +433,10 @@ describe('a start on an issue seen before, not held now', () => {
       data: issuePage({ state: 'STARTED', startPath: '/my/pull-requests/acme/notebook/1290' }),
     });
     await live({ ...hostedPage, page: seen });
-    expect(container.querySelector('[data-strip]')?.textContent).toContain('Not held now');
+    expect(container.querySelector('[data-strip]')?.textContent).toContain('Free to start');
     await press('Start with the hosted agent');
-    expect(actions.lookAtIssue).toHaveBeenCalledWith('q7k2m9xa', 'contribute');
+    expect(actions.viewIssue).toHaveBeenCalledWith('q7k2m9xa');
+    expect(actions.lookAtIssue).not.toHaveBeenCalled();
     expect(actions.startHeldIssue).toHaveBeenCalledWith('q7k2m9xa');
     expect(router.replace).toHaveBeenCalledWith('/my/pull-requests/acme/notebook/1290');
   });
@@ -463,7 +512,7 @@ describe('a start on an issue seen before, not held now', () => {
   });
 
   it('starts nothing when the press is refused, and says why', async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
+    actions.viewIssue.mockResolvedValue({ ok: false, error: 'FAILED' });
     await live({ ...hostedPage, page: seen });
     await press('Start with the hosted agent');
     expect(actions.startHeldIssue).not.toHaveBeenCalled();
@@ -721,7 +770,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
     root = createRoot(container);
   };
   const refusedNotAvailable = () =>
-    actions.lookAtIssue.mockResolvedValue({
+    actions.viewIssue.mockResolvedValue({
       ok: true,
       data: { outcome: 'NOT_AVAILABLE', page: issuePage({ state: 'NOT_AVAILABLE' }) },
     });
@@ -804,11 +853,11 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
   });
 
   it('asks nothing again for any other refusal', async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'TAKEN', page: null } });
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'TAKEN', page: null } });
     await live(CONTRIBUTE);
     await press('See the full issue');
     expect(keptActions.readIssueKept).not.toHaveBeenCalled();
-    expect(h1()).toBe('Someone else is looking at this issue');
+    expect(h1()).toBe('Someone else is on this issue');
   });
 
   it('is not said from Learn, even with the read', async () => {
@@ -871,7 +920,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       await act(async () => {});
       expect(actions.readIssuePage).toHaveBeenCalledWith('q7k2m9xa');
       expect(state()).toBe('SEEN');
-      expect(container.querySelector('[data-strip]')?.textContent).toContain('Not held now');
+      expect(container.querySelector('[data-strip]')?.textContent).toContain('Free to start');
       expect(container.querySelector('[data-start-form]')).not.toBeNull();
     });
 

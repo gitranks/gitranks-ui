@@ -122,23 +122,28 @@ describe('the maintainers page', () => {
 
   it('takes every number from the facts, never its own', () => {
     const facts = maintainerFacts({
-      attemptsPerRepo: 2,
-      prsPerMonth: 7,
-      monthDays: 28,
       missesMax: 3,
       silentDays: 21,
       outDays: 45,
     });
     const html = text(page(facts));
 
-    expect(html).toContain('2 at a time in your repo, 7 in 28 days at most');
-    expect(html).toContain('2 attempts at a time');
-    expect(html).toContain('7 PRs in 28 days');
     expect(html).toContain('3 misses in 45 days pause your repo for 45 days, with no ask needed 0 replies');
     expect(html).toContain(
       'A miss is a PR with no answer for 21 days, or one closed as wrong, low quality or harshly. A merge cancels its own miss. During a pause your repo is out of the shared pool, and someone who picked it themselves may still send a PR.',
     );
     expect(html).not.toMatch(/\b60 days\b|\b90 days\b|\b4 in 30\b|in a row/);
+  });
+
+  it('says who opens the pull requests, how many reach a repo, and how to get none', () => {
+    const html = text(page());
+
+    expect(html).toContain(
+      'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.',
+    );
+    expect(html).toContain('About 10 a month in your repo, then we stop handing out its issues');
+    expect(html).toContain('~10 PRs a month');
+    expect(html).not.toMatch(/at a time/);
   });
 
   it('leaves the numbers out while the API does not answer them', () => {

@@ -149,6 +149,9 @@ describe('Settings, what to work on', () => {
         <WorkSettingsScreen now={NOW} set={undefined} setFailed preferences={views.active.contributor.preferences} />,
       ),
     );
+    // What only the person's own agent sets is said on the page with or without its lists.
+    expect(failed).toContain('Set in your own agent');
+    expect(failed).toContain('Say “gitranks”, then “settings”.');
     expect(failed).toContain("Your lists didn't load. Reload the page to try again");
 
     expect(failed).toContain('Languages Rust');

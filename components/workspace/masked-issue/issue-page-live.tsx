@@ -19,6 +19,7 @@ import { clearHeldMark, readHeldMark, writeHeldMark } from '@/lib/workspace/issu
 import { type IssueKeptForLearners, keptNowOf } from '@/lib/workspace/issue/issue-page-kept';
 import { readIssueKept } from '@/lib/workspace/issue/issue-page-kept.actions';
 import { type IssuePageLearn, issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
+import { OUTCOME_STATES, START_REFUSAL_STATES } from '@/lib/workspace/issue/issue-page-outcomes';
 import { ISSUE_SETUP_LINES, type IssueSetup, issueSetupHrefOf } from '@/lib/workspace/issue/issue-page-signs';
 import { SKIP_STARTING_LINE } from '@/lib/workspace/issue/issue-row-menu';
 import { type IssuePageFrom, issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
@@ -38,15 +39,6 @@ import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 import { useChanges, useFastChanges } from '@/lib/workspace/shell/use-changes';
 import { limitWordsOf } from '@/lib/workspace/start/limit-words';
 import { issueStartRefusalOf } from '@/lib/workspace/start/start-refusals';
-import type { IssueLookOutcome, IssuePageState } from '@/types/generated/graphql';
-
-/** The page a refused press turns to, when the API answers the outcome without a page. */
-const OUTCOME_STATES: Partial<Record<IssueLookOutcome, IssuePageState>> = {
-  TAKEN: 'TAKEN',
-  LIMIT: 'LIMIT',
-  NOT_AVAILABLE: 'NOT_AVAILABLE',
-  LEFT_POOL: 'LEFT_POOL',
-};
 
 /** The words of a press that did not go through: the page stays as it was. */
 export const ISSUE_PAGE_NOTICES = {
@@ -57,9 +49,6 @@ export const ISSUE_PAGE_NOTICES = {
 
 /** The longest wait a browser timer takes: a time further off is checked again then. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
-
-/** A hosted start's refusal that ends the page, as a look's would. */
-const START_REFUSAL_STATES: Partial<Record<string, IssuePageState>> = { TAKEN: 'TAKEN', CLOSED: 'LEFT_POOL' };
 
 export type IssuePageLiveProps = {
   /** The issue's mask id. */

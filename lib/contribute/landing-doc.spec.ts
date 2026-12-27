@@ -6,12 +6,13 @@ import {
   LANDING_BAND_TEXT,
   LANDING_DEFAULTS,
   LANDING_HERO,
+  LANDING_HOSTED,
+  LANDING_INSTALL,
   LANDING_STEPS,
-  LANDING_WAYS,
-  LANDING_WAYS_HEAD,
   landingStepLabelOf,
 } from './landing-copy';
 import { contributeLandingDocOf } from './landing-doc';
+import { PLUGIN_TOOLS } from '@/lib/workspace/mcp/plugin-tools';
 
 const STATS: AgentPageStatsFieldsFragment = {
   readyIssues: 2792,
@@ -26,31 +27,39 @@ describe('/contribute.md', () => {
   it("says what Contribute is in the landing's own words, with the day's numbers", () => {
     expect(doc).toMatch(/^# GitRanks Contribute\n\n> Fix real open-source issues with the AI you already pay for\n/);
     expect(doc).toContain(
-      'We find issues maintainers want solved and match them to what you know. An AI agent writes the fix, you review it, and the pull request opens in your name.',
+      'We find issues maintainers want solved and match them to what you know. Your own agent makes the fix on your computer and opens the pull request from your GitHub account, after you say yes.',
     );
     expect(doc).toContain(LANDING_HERO.terms);
     expect(doc).toContain('2,792 issues ready in 1,291 repositories, checked at 12:05 UTC.');
   });
 
-  it('lists the two ways with their facts, the hosted agent first', () => {
-    expect(doc).toContain(`## ${LANDING_WAYS_HEAD.title}`);
-    for (const way of LANDING_WAYS) {
-      expect(doc).toContain(`### ${way.title}\n\n${way.top}. ${way.text}`);
-      for (const { label, value } of way.facts) expect(doc).toContain(`- ${label}: ${value}\n`);
+  it('leads with the plugin per tool, the hosted agent after it', () => {
+    const install = doc.indexOf(`## ${LANDING_INSTALL.title}`);
+    const hosted = doc.indexOf(`## ${LANDING_HOSTED.title}`);
+    expect(install).toBeGreaterThan(-1);
+    expect(install).toBeLessThan(hosted);
+    for (const { name, lines, link } of PLUGIN_TOOLS) {
+      expect(doc.slice(install, hosted)).toContain(`### ${name}\n`);
+      for (const line of lines?.split('\n') ?? [link?.href])
+        expect(doc.slice(install, hosted)).toContain(`   ${line}\n`);
     }
-    expect(doc.indexOf('### On your Claude key')).toBeLessThan(doc.indexOf('### With your own agent'));
-    expect(doc).toContain('Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity');
+    expect(doc).toContain('Another tool: https://gitranks.com/contribute/mcp\n');
+    for (const { label, value } of LANDING_HOSTED.facts) expect(doc).toContain(`- ${label}: ${value}\n`);
+    expect(doc).toContain('- Set up the hosted agent: https://gitranks.com/contribute/start/agent/key\n');
   });
 
   it('lists the four steps in order, named like the stages of a pull request', () => {
-    const steps = doc.split('\n').filter((line) => /^\d\. /.test(line));
+    const steps = doc
+      .slice(doc.indexOf('## From an issue to a merged pull request'))
+      .split('\n')
+      .filter((line) => /^\d\. /.test(line));
     expect(steps.map((line) => line.slice(0, line.indexOf(':')))).toEqual([
       '1. An issue worth your time (we pick)',
       '2. Your agent writes the change (fix)',
-      '3. You read it and send it (approve)',
+      '3. You say yes (approve)',
       '4. Maintainers answer (review)',
     ]);
-    expect(doc).not.toMatch(/^5\. /m);
+    expect(steps).toHaveLength(4);
   });
 
   it("labels the page's steps by number and stage", () => {
@@ -69,13 +78,13 @@ describe('/contribute.md', () => {
     expect(doc).toContain('Narrow by language or repo whenever you like.');
   });
 
-  it("says what it promises maintainers, with the footer's two lines quoted", () => {
+  it('says what it promises maintainers, with the footer quoted', () => {
     expect(doc).toContain(`## Honest with maintainers\n\n${LANDING_BAND_TEXT}\n`);
     expect(doc).toContain(
       [
-        '> Made with GitRanks Contribute and Claude Code (Opus) · Reviewed and submitted by @mira-dev',
+        '> Found with GitRanks Contribute. Written with Claude Code and opened by @mira-dev from their own account.',
         '>',
-        '> Something off? Tell us or opt out in one step. Maintainers are always in control.',
+        '> Something off, or would you rather not get these? https://gitranks.com/contribute/maintainers',
       ].join('\n'),
     );
     expect(doc).toContain('For maintainers: https://gitranks.com/contribute/maintainers');

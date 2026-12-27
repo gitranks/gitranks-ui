@@ -186,9 +186,7 @@ function PromptBox({
       ) : (
         <p className="m-0 text-xs text-muted-foreground">
           This page moves on by itself when your agent starts.{' '}
-          {ownPr
-            ? 'Your agent opens the pull request from your GitHub account, after you say yes.'
-            : 'Nothing reaches GitHub before you approve.'}
+          {ownPr ? 'Nothing reaches GitHub before you say yes.' : 'Nothing reaches GitHub before you approve.'}
         </p>
       )}
     </>

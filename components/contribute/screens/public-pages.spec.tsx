@@ -12,18 +12,19 @@ const { LaunchedMorePages } = await import('./launched-more-pages');
 const { contributeShown } = await import('@/lib/workspace/preview-gate');
 const { FAQ_GROUPS, LANDING_QUESTIONS } = await import('@/lib/contribute/faq');
 const {
-  CHATGPT_PLUGIN_PAGE,
   MCP_DOC_CHECKS,
   MCP_DOC_CLIENTS,
   MCP_DOC_MORE_CLIENTS,
+  MCP_DOC_EARLIER,
   MCP_DOC_NEXT_STEPS,
   MCP_DOC_SAVES,
   MCP_DOC_TOOLS,
   MCP_DOC_TROUBLES,
-  MCP_PLUGIN_DOCS_SHOWN,
+  MCP_DOC_TOOL_LIMITS,
 } = await import('@/lib/contribute/mcp-docs');
 const { MCP_INSTALL_LINKS } = await import('@/lib/workspace/mcp/mcp-install-links');
-const { AGENT_FIRST_PROMPT, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
+const { PLUGIN_TOOLS } = await import('@/lib/workspace/mcp/plugin-tools');
+const { AGENT_FIRST_PROMPT, AGENT_SAY, MCP_CLIENTS } = await import('@/lib/workspace/mcp/clients');
 const { mcpSetupLinesOf } = await import('@/lib/workspace/mcp/token');
 const { mcpSignInSetupOf } = await import('@/lib/workspace/mcp/sign-in');
 
@@ -42,7 +43,6 @@ describe('the MCP docs, sign-in first', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const plain = text(html);
     expect(plain).toContain('GitHub, in your browser');
-    expect(html).toContain('data-sign-in-start');
     expect(plain).toContain('codex mcp login gitranks');
     expect(plain).toContain('/mcp auth gitranks');
     expect(html).toContain('id="claude-app"');
@@ -55,8 +55,8 @@ describe('the MCP docs, sign-in first', () => {
     // Antigravity signs in from the agent window, and the page warns off the main window's Authenticate button.
     expect(plain).toContain('click Sign in next to gitranks');
     expect(plain).toContain("Don't use the Authenticate button on the Manage MCP Servers page");
-    // The token steps sit in a fold of their own, after the sign-in.
-    expect(html.indexOf('data-sign-in-start')).toBeLessThan(html.indexOf('data-token-start'));
+    // The token steps sit in a fold of their own, after the plugin.
+    expect(html.indexOf('data-plugin="claude-code"')).toBeLessThan(html.indexOf('data-token-start'));
     // Its first step leads to the own-agent step, where a token is made in the same fold.
     const link = html.match(/<a [^>]*data-token-connect[^>]*>([^<]*)<\/a>/);
     expect(link?.[0]).toContain('href="/contribute/start/agent/own"');
@@ -64,38 +64,41 @@ describe('the MCP docs, sign-in first', () => {
     expect(html).not.toContain('/contribute/about#ways');
   });
 
-  it('say, after the sign-in, that a 2-minute setup comes before the first issue, its address linked', () => {
+  it('open with the plugin, one setup per tool: its line or button, the sign-in and the word to say', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
-    const start = html.slice(html.indexOf('id="start"'), html.indexOf('data-token-start'));
-    // A linked address ends where its sentence goes on: the stripped tags leave a space before the stop.
-    expect(text(start).replace(/ ([.:,])/g, '$1')).toContain(
-      'Before your agent takes its first issue, you finish a 2-minute setup on GitRanks once: it shows how you approve each pull request and the daily limits. Your agent gives you the link: gitranks.com/contribute/start',
+    const plain = text(html);
+    expect(html).not.toContain('<video');
+    expect([...html.matchAll(/data-plugin="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      'claude-code',
+      'codex',
+      'copilot-cli',
+      'vs-code',
+      'gemini-extension',
+    ]);
+    for (const { id, lines, link } of PLUGIN_TOOLS) {
+      expect(html).toContain(`href="#plugin-${id}"`);
+      for (const line of lines?.split('\n') ?? []) expect(plain).toContain(line);
+      if (link) expect(html).toContain(`href="${link.href.replaceAll('&', '&amp;')}"`);
+    }
+    expect(plain).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
+    expect(plain).toContain('codex plugin add gitranks-contribute@gitranks');
+    expect(plain).toContain('copilot plugin install gitranks-contribute@gitranks');
+    expect(plain).toContain('gemini extensions install https://github.com/gitranks/contribute');
+    // An older Claude Code has its two lines in a fold.
+    expect(plain).toContain('claude plugin marketplace add gitranks/contribute');
+    // The plugin comes first, then the word, then the server by hand.
+    const at = ['id="install"', 'id="say"', 'id="privacy"', 'id="known-limits"', 'id="setup"'].map((id) =>
+      html.indexOf(id),
     );
-    // The sign-in's own sentence stays, and the setup's follows it, before the token fold.
-    expect(start.indexOf('data-sign-in-start')).toBeLessThan(start.indexOf('data-setup-first'));
-    expect(text(start)).toContain('Your agent signs in with your GitHub account.');
-    // The last words are the link, as the page writes its other addresses.
-    const link = start.match(/<p data-setup-first[^>]*>[\s\S]*?<a ([^>]*)>([^<]*)<\/a><\/p>/);
-    expect(link?.[1]).toContain('href="/contribute/start"');
-    expect(link?.[2]).toBe('gitranks.com/contribute/start');
-  });
-
-  it('open with the clip of the Claude Code setup: muted, with controls, never playing from the markup', () => {
-    const html = renderToStaticMarkup(<McpDocsScreen />);
-    expect(html).toContain('data-setup-clip');
-    expect(html).toContain('src="/media/contribute-one-command-v1.mp4"');
-    expect(html).toContain('poster="/media/contribute-one-command-v1.jpg"');
-    expect(html).toMatch(/<video[^>]+controls/);
-    expect(html).toMatch(/<video[^>]+preload="none"/);
-    expect(html).not.toMatch(/<video[^>]+autoplay/i);
-    expect(html.indexOf('data-setup-clip')).toBeLessThan(html.indexOf('data-sign-in-start'));
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
   it('say what a sign-in can and cannot do, how long it lasts, what is kept and how to disconnect it', () => {
     const plain = text(renderToStaticMarkup(<McpDocsScreen />));
     expect(plain).toContain('Sign-in and tokens');
-    expect(plain).toContain('see the issues picked for you and take one');
-    expect(plain).toContain("It can't open a pull request, push or post on GitHub");
+    expect(plain).toContain('It can show you issues and start one for you, follow your pull requests');
+    expect(plain).toContain('The sign-in gives GitRanks no way to write to GitHub');
     expect(plain).toContain('Its access lasts an hour');
     expect(plain).toContain('Unused for 30 days, it has to sign in again.');
     expect(plain).toContain('hashes of its tokens');
@@ -105,12 +108,12 @@ describe('the MCP docs, sign-in first', () => {
 });
 
 describe('the MCP docs, one click and more clients', () => {
-  it('give Claude, Cursor, VS Code and Kiro their install links, as our own buttons, at the top and in their setups', () => {
+  it('give Claude, Cursor, VS Code and Kiro their install links, as our own buttons, over the setups and in them', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     for (const { href, label } of MCP_INSTALL_LINKS) {
       const attr = `href="${href.replaceAll('&', '&amp;')}"`;
-      // The row at the top, then the client's own setup.
-      expect(html.split(attr)).toHaveLength(3);
+      // The row over the setups, then the client's own setup; VS Code's opens the plugin at the top too.
+      expect(html.split(attr)).toHaveLength(label === 'Add to VS Code' ? 4 : 3);
       expect(text(html)).toContain(label);
     }
     expect(html).toContain('data-install-links');
@@ -123,7 +126,7 @@ describe('the MCP docs, one click and more clients', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const plain = text(html);
     expect(html).toContain('data-more-clients');
-    for (const id of ['chatgpt', 'copilot-cli', 'devin', 'kiro', 'zed', 'cline', 'opencode', 'amp']) {
+    for (const id of ['copilot-cli', 'devin', 'kiro', 'zed', 'cline', 'opencode', 'amp']) {
       expect(html).toContain(`id="${id}"`);
     }
     expect(MCP_DOC_MORE_CLIENTS.every(({ where }) => where.includes('your browser opens GitRanks'))).toBe(true);
@@ -136,53 +139,29 @@ describe('the MCP docs, one click and more clients', () => {
     expect(html.match(/data-token-fold/g)).toHaveLength(6);
   });
 
-  it('give ChatGPT its plugin page as a button, and what it can do there', () => {
+  it('name ChatGPT with version 0.9 alone, on its own flow', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
-    const plain = text(html);
-    const chatgptHtml = html.slice(html.indexOf('id="chatgpt"'), html.indexOf('id="copilot-cli"'));
-    const chatgpt = text(chatgptHtml);
-    expect(chatgpt).toContain(
-      'Open GitRanks Contribute in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: your browser opens GitRanks, where you allow it. Then start a new chat and pick it with @.',
-    );
-    // The button opens the page, so its address is not shown again as lines to copy.
-    expect(chatgptHtml).toContain(`href="${CHATGPT_PLUGIN_PAGE}"`);
-    expect(chatgpt).toContain('Add to ChatGPT');
-    expect(chatgpt).not.toContain('Plugin page');
-    expect(chatgpt).not.toContain('https://mcp.gitranks.com/mcp');
-    expect(chatgpt).toContain(
-      'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took.',
-    );
-    expect(chatgptHtml).toContain('data-install-link');
-    expect(plain).toContain('More clients: ChatGPT, GitHub Copilot CLI');
-    expect(plain).toContain('In one click for Claude, Cursor, VS Code, Kiro and ChatGPT:');
+    const earlier = html.indexOf('id="version-0-9"');
+    expect(earlier).toBeGreaterThan(0);
+    expect(html.slice(0, earlier)).not.toContain('ChatGPT');
+    const said = text(html.slice(earlier, html.indexOf('id="help"')));
+    expect(said).toContain('With version 0.9');
+    expect(said).toContain('The directory of ChatGPT and Codex may still install 0.9.');
+    expect(said).toContain(AGENT_FIRST_PROMPT);
+    expect(html).toContain('href="/contribute/start"');
+    expect(html).toContain('href="/contribute/continue"');
+    expect(said).toContain('GitRanks then opens the pull request in your name.');
+    expect(said).toContain(MCP_DOC_EARLIER.update);
   });
 
-  it('add the Codex app plugin and IDE line under the Codex CLI sign-in, never under its token setup', () => {
+  it('add the line on the Codex editor extension under the Codex CLI sign-in, never under its token setup', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
     const codex = html.slice(html.indexOf('id="codex"'), html.indexOf('id="cursor"'));
     const line =
-      'In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
+      'In the Codex editor extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter https://mcp.gitranks.com/mcp, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.';
     expect(text(codex)).toContain('codex mcp add gitranks --url https://mcp.gitranks.com/mcp');
     expect(text(codex).split(line)).toHaveLength(2);
     expect(codex.indexOf(line)).toBeLessThan(codex.indexOf('data-token-fold'));
-  });
-
-  it('show the plugin for Claude Code and Gemini CLI only behind its switch', () => {
-    const off = renderToStaticMarkup(<McpDocsScreen plugin={false} />);
-    expect(off).not.toContain('data-plugin');
-    expect(text(off)).not.toContain('claude plugin install');
-    expect(text(off)).not.toContain('gemini extensions install');
-
-    const on = text(renderToStaticMarkup(<McpDocsScreen plugin />));
-    expect(on).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
-    expect(on).toContain('claude plugin marketplace add gitranks/contribute');
-    expect(on).toContain('claude plugin install gitranks-contribute@gitranks');
-    expect(on).toContain('plugin:gitranks-contribute:gitranks');
-    expect(on).toContain('/gitranks-contribute:find');
-    expect(on).toContain('gemini extensions install https://github.com/gitranks/contribute');
-    expect(renderToStaticMarkup(<McpDocsScreen plugin />).match(/data-plugin/g)).toHaveLength(2);
-
-    expect(renderToStaticMarkup(<McpDocsScreen />).includes('data-plugin')).toBe(MCP_PLUGIN_DOCS_SHOWN);
   });
 });
 
@@ -205,30 +184,38 @@ describe('the MCP docs', () => {
     for (const { line } of MCP_DOC_SAVES) expect(line).toContain('<your GitRanks token>');
   });
 
-  it('list the eleven tools, an anchor per client, the header forms and what is sent', () => {
+  it('list the fourteen tools, an anchor per client, the header forms, what GitRanks receives and what it never does', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
-    expect(MCP_DOC_TOOLS).toHaveLength(11);
+    expect(MCP_DOC_TOOLS).toHaveLength(14);
     for (const { name } of MCP_DOC_TOOLS) expect(html).toContain(name);
     for (const { id } of MCP_DOC_CLIENTS) expect(html).toContain(`id="${id}"`);
     const said = text(html);
     expect(said).toContain('Authorization: Bearer <your GitRanks token>');
     expect(said).toContain('X-GitRanks-Token: <your GitRanks token>');
-    expect(said).toContain('What is sent to mcp.gitranks.com');
-    expect(said).toContain('What we never ask for');
+    expect(said).toContain('Before a pull request: the names of the changed files');
+    expect(said).toContain('Never the code.');
+    expect(said).toContain('It does not write to GitHub: no fork, no push, no pull request, no comment.');
+    expect(said).toContain('It runs nothing on your computer');
+    // No tool of the earlier version outside its own part.
+    expect(MCP_DOC_TOOLS.map(({ name }) => name).filter((name) => /claim|submit|find/.test(name))).toEqual([]);
     expect(said).not.toMatch(/official|partner|endorsed/i);
   });
 
-  it('give the first prompt, what happens next and where pull requests wait, with Connect at the top', () => {
-    const html = renderToStaticMarkup(<McpDocsScreen />);
-    // A linked address ends where its sentence goes on: the stripped tags leave a space before the stop.
-    const said = text(html).replace(/ ([.:,])/g, '$1');
-    expect(said).toContain(AGENT_FIRST_PROMPT);
+  it('give the one word to say, what happens next, and the known limits per tool', () => {
+    const said = text(renderToStaticMarkup(<McpDocsScreen />));
+    expect(AGENT_SAY).toBe('gitranks');
+    expect(said).toContain('One word opens GitRanks');
     expect(said).toContain('What happens next');
     for (const step of MCP_DOC_NEXT_STEPS) expect(said).toContain(step);
-    expect(said).toContain('While autopilot is off, nothing reaches GitHub before you approve it.');
-    expect(html).toContain('href="/contribute"');
-    expect(html).toContain('href="/contribute/start/agent/own"');
-    expect(said).toContain('Connect your agent');
+    expect(said).toContain('After you say yes, it opens the pull request from your GitHub account.');
+    expect(said).toContain('/gitranks-contribute:gitranks');
+    for (const { title, text: line } of MCP_DOC_TOOL_LIMITS) {
+      expect(said).toContain(title);
+      expect(said).toContain(line);
+    }
+    expect(said).toContain(
+      'Fixing needs a coding agent on your computer, such as Claude Code, Codex or Copilot, with GitRanks Contribute installed.',
+    );
   });
 
   it("troubleshoot from each client's own check, then a stale connection and no issues", () => {
@@ -286,30 +273,31 @@ describe('the questions', () => {
     const said = text(renderToStaticMarkup(<FaqScreen />));
     expect(said).toContain('How does my own agent connect?');
     expect(said).toContain('It signs in with your GitHub account.');
-    expect(said).toContain("It can't open a pull request, push or post on GitHub");
+    expect(said).toContain('The sign-in gives GitRanks no way to write to GitHub');
     expect(said).toContain('uses a personal token: make one under Connect another agent there');
     expect(said).not.toContain('revoke your tokens');
   });
 
-  it("say, after how the agent connects, that a 2-minute setup comes first, its address the answer's link", () => {
+  it('lead from how the agent connects to the install per tool, with no setup to finish', () => {
     const entry = FAQ_GROUPS.flatMap(({ entries }) => entries).find(({ id }) => id === 'agent-sign-in');
-    expect(entry?.answer.startsWith('It signs in with your GitHub account.')).toBe(true);
-    expect(
-      entry?.answer.endsWith(
-        'Before your agent takes its first issue, you finish a 2-minute setup on GitRanks once: it shows how you approve each pull request and the daily limits. Your agent gives you the link.',
-      ),
-    ).toBe(true);
-    expect(entry?.more).toEqual({ href: '/contribute/start', label: 'gitranks.com/contribute/start' });
-    const html = renderToStaticMarkup(<FaqScreen />);
-    const answer = html.slice(html.indexOf('id="agent-sign-in"'), html.indexOf('id="whose-name"'));
-    expect(answer).toContain('href="/contribute/start"');
-    expect(text(answer)).toContain('gitranks.com/contribute/start →');
+    expect(entry?.answer).toContain('Then say “gitranks”.');
+    expect(entry?.answer).not.toContain('2-minute setup');
+    expect(entry?.more).toEqual({ href: '/contribute/mcp', label: 'How to install it, per tool' });
+  });
+
+  it('say who opens the pull request, with your own agent and with the hosted one', () => {
+    const said = text(renderToStaticMarkup(<FaqScreen />));
+    expect(said).toContain('Your own agent opens it from your GitHub account, after you say yes.');
+    expect(said).toContain('With the hosted agent, GitRanks opens it in your name once you approve it');
+    expect(said).toContain('With your own agent, nothing: signing in shares your public profile and email only');
+    expect(said).toContain('once about 10 PRs were opened there through GitRanks in 30 days');
+    expect(said).not.toMatch(/one at a time per repo|one PR in a repo at a time|four a month/);
   });
 
   it('say the misses rule, never the retired pause', () => {
     const said = text(renderToStaticMarkup(<FaqScreen />));
     expect(said).toContain(
-      'A pull request no one answers for 30 days gets you a warning, and we close it at 45 days, at least 15 days after the warning, unless you keep it open. Two misses in one repo within 90 days (no answer for 30 days, or closed as wrong, low quality or harshly) take it out of the shared pool for 90 days; a merge cancels its own miss. A maintainer who closes one saying the project takes no AI-made pull requests takes the repo out of Contribute for 90 days, one who asks us to stay away for 365.',
+      'A pull request no one answers for 30 days gets you a warning. One your own agent opened stays yours to close; one we opened for you we close at 45 days, at least 15 days after the warning, unless you keep it open. Two misses in one repo within 90 days (no answer for 30 days, or closed as wrong, low quality or harshly) take it out of the shared pool for 90 days; a merge cancels its own miss. A maintainer who closes one saying the project takes no AI-made pull requests takes the repo out of Contribute for 90 days, one who asks us to stay away for 365.',
     );
     expect(said).toContain(
       'take a repo out of the shared pool for 90 days after two misses there within 90 days: a PR no one answers for 30 days, or one closed as wrong, low quality or harshly.',
@@ -389,7 +377,7 @@ describe('the Terms', () => {
   it('give every pull request a public page, keep the choice for those sent before the day, and say neither is in beta', () => {
     const plain = text(renderToStaticMarkup(<TermsScreen contribute />));
     expect(plain).toContain(
-      'Public pages. Every pull request you send through Contribute or Learn has a public page about how it was made',
+      'Public pages. Every pull request made through Contribute or Learn, opened by us or by your own agent, has a public page about how it was made',
     );
     expect(plain).toContain('your answers when you choose to share them');
     expect(plain).toContain('A pull request sent before 24 November 2026 can still be hidden from its page');
@@ -437,7 +425,7 @@ describe('the launch gate', () => {
     shown.mockResolvedValue(true);
     const maintainers = renderToStaticMarkup(await LaunchedMorePages({ current: 'maintainers' }));
     expect(text(maintainers)).toContain(
-      'More about Contribute and Learn GitRanks Contribute → What it does, from an issue to a merged pull request. GitRanks Learn → Short lessons, and what a person answers before a fix is sent. MCP server →',
+      'More about Contribute and Learn GitRanks Contribute → What it does, from an issue to a merged pull request. GitRanks Learn → Short lessons, and what a person answers before a fix is sent. Documentation →',
     );
     expect(maintainers).toContain('href="/learn"');
 

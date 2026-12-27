@@ -20,20 +20,23 @@ const PUBLIC_PAGES_FROM = '2026-11-24';
 const mail = <A href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</A>;
 
 /**
- * The rules for issues from GitRanks: whose the lists are, a full issue held for one person, pull requests through
- * GitRanks, nothing copied, the day's number, the two checks and their steps, and how to ask us to look again.
+ * The rules for issues from GitRanks: whose the lists are, what a full issue is, pull requests through GitRanks,
+ * nothing copied, the day's number, the two checks and their steps, and how to ask us to look again.
  */
 const ISSUE_RULES = (
   <li id={CONTRIBUTE_RULES_ID} className="scroll-mt-6">
     <B>Issues from GitRanks.</B> GitRanks reads millions of open issues, with its own rules and with AI, and keeps about
     one in a thousand. This costs us money and work, and the service is free for you. The lists it makes, and what it
-    tells you about each issue, belong to GitRanks. A list shows each issue with the details that name it hidden. When
-    you ask to see an issue in full, it is held for you alone for a short time, so you can decide whether to work on it.
+    tells you about each issue, belong to GitRanks. A list shows each issue with the details that name it hidden. You
+    can ask to see an issue in full, so you can decide whether to work on it. An issue you start is held for you for a
+    limited time; on GitRanks Learn, seeing it in full holds it for a short time too.
     <List>
       <li>
-        A pull request for an issue you took on GitRanks is opened through GitRanks, never by hand or with another tool,
-        and carries a small footer with a link to GitRanks. That link is how other developers find us. Do not copy, pass
-        on or publish what you saw.
+        A pull request for an issue you found on GitRanks goes through GitRanks. With your own agent: start the issue on
+        GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let
+        your agent tell us about it. With the hosted agent, or our plugin before version 1.0: GitRanks opens it once you
+        approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
+        GitRanks. That link is how other developers find us. Do not copy, pass on or publish what you saw.
       </li>
       <li>
         You can see a number of full issues a day. It comes from your GitRanks tier and the pull requests merged through
@@ -41,15 +44,15 @@ const ISSUE_RULES = (
         full, your agent takes one, you start one, or the hosted agent picks one for you.
       </li>
       <li>
-        We check two things once a day. First, a pull request you opened outside GitRanks that fixes an issue you took
-        here: the first time we email you, the second time you can see 5 full issues a day for 7 days, and the third
-        time your access to real issues on GitRanks is closed. Second, many issues taken with few pull requests opened
-        through GitRanks: at 20 issues for each pull request we email you, at 40 you can see 5 full issues a day until
-        pull requests catch up, and at 60 your access is closed.
+        We check two things once a day. First, a pull request you opened outside GitRanks that fixes an issue you saw in
+        full or took here: the first time we email you, the second time you can see 5 full issues a day for 7 days, and
+        the third time your access to real issues on GitRanks is closed. Second, many issues taken with few pull
+        requests opened through GitRanks: at 20 issues for each pull request we email you, at 40 you can see 5 full
+        issues a day until pull requests catch up, and at 60 your access is closed.
       </li>
       <li>
-        If your access is closed and you think it is wrong, ask us to look again with the form on GitRanks, or write to{' '}
-        {mail}.
+        If your access is closed and you think it is wrong, ask us to look again with the form on GitRanks or through
+        your agent, or write to {mail}.
       </li>
     </List>
   </li>
@@ -86,24 +89,27 @@ const CONTRIBUTE: LegalSection = {
           <B>Your own agent.</B> Your own agent connects by signing in with your GitHub account, which you allow on
           GitRanks, or with a personal GitRanks token. You are responsible for it, for its provider&apos;s terms, for
           what it does on your computer and for what it sends us. Your agent must follow the rules for issues from
-          GitRanks too: GitRanks tells it so when it connects. Keep your tokens private, and disconnect an agent or
-          revoke a token in Contribute&apos;s settings if it may be misused or may have leaked.
+          GitRanks too: GitRanks tells it so when it connects. Signing in gives GitRanks no permission to write to
+          GitHub: your agent pushes and opens the pull request with the access it has on your computer. Keep your tokens
+          private, and disconnect an agent or revoke a token in Contribute&apos;s settings if it may be misused or may
+          have leaked.
         </li>
         <li>
-          <B>What you let us do.</B> You let us store and process what you and your agent send us (changes, test
-          results, reports, pull request text, replies, screenshots) to run Contribute for you, and, once you grant
-          GitHub access, to act on GitHub for you, including: forking repositories and keeping forks in step, pushing
-          commits and branches in your name, opening pull requests, posting and resolving the replies you approve, and
-          the other changes to your pull requests you ask for on GitRanks, such as editing their text, signing off their
-          commits or adding a proof you approve.
+          <B>What you let us do.</B> You let us store and process what you and your agent send us (such as the names of
+          changed files, test results and reports and, with the hosted agent or our plugin before version 1.0, changes,
+          pull request text, replies and screenshots) to run Contribute for you. If you grant GitHub access, which only
+          those two need, you also let us act on GitHub for you, including: forking repositories and keeping forks in
+          step, pushing commits and branches in your name, opening pull requests, posting and resolving the replies you
+          approve, and the other changes to your pull requests you ask for on GitRanks, such as editing their text,
+          signing off their commits or adding a proof you approve.
         </li>
         <li>
-          <B>Your pull requests.</B> While autopilot is off, nothing is sent to GitHub until you approve it, and every
-          pull request is opened under your own GitHub account after your review. If you turn autopilot on, it submits
-          for you under the rules shown in Settings. Either way, each pull request is your contribution: you are
-          responsible for it as for any pull request you open, including your right to submit it under the
-          repository&apos;s license and contribution rules. AI-written code can be wrong; review it as you would anyone
-          else&apos;s.
+          <B>Your pull requests.</B> Every pull request is opened under your own GitHub account. Your own agent opens it
+          after you say yes; with the hosted agent, while autopilot is off, we send nothing to GitHub until you approve
+          it. If you turn autopilot on, it submits for you under the rules shown in Settings. Either way, each pull
+          request is your contribution: you are responsible for it as for any pull request you open, including your
+          right to submit it under the repository&apos;s license and contribution rules. AI-written code can be wrong;
+          review it as you would anyone else&apos;s.
         </li>
         <li>
           <B>Maintainers decide.</B> We try to skip repositories whose maintainers opted out or whose policy says no to
@@ -113,13 +119,13 @@ const CONTRIBUTE: LegalSection = {
           <A href="/contribute/maintainers">gitranks.com/contribute/maintainers</A>.
         </li>
         <li>
-          <B>Public pages.</B> Every pull request you send through Contribute or Learn has a public page about how it
-          was made: when the issue was picked, what the agent checked and changed, in its own short words, our checks,
-          the reviews, your answers when you choose to share them, and when it was merged or closed, with your username
-          and the agent&apos;s name. It never shows your conversation with the agent, costs or prompts. Anyone can read
-          it and search engines may list it. A pull request sent before {legalDate(PUBLIC_PAGES_FROM)} can still be
-          hidden from its page; we may hide any page, and it goes when a repository opts out or you delete your
-          Contribute data.
+          <B>Public pages.</B> Every pull request made through Contribute or Learn, opened by us or by your own agent,
+          has a public page about how it was made: when the issue was picked, what the agent checked and changed, in its
+          own short words, and our checks, when we have them, the reviews, your answers when you choose to share them,
+          and when it was merged or closed, with your username and the agent&apos;s name. It never shows your
+          conversation with the agent, costs or prompts. Anyone can read it and search engines may list it. A pull
+          request sent before {legalDate(PUBLIC_PAGES_FROM)} can still be hidden from its page; we may hide any page,
+          and it goes when a repository opts out or you delete your Contribute data.
         </li>
         <li>
           <B>Learn pull requests.</B> A pull request made with GitRanks Learn links to its public page on GitRanks,
@@ -132,7 +138,7 @@ const CONTRIBUTE: LegalSection = {
           <B>Fair use of Contribute.</B> You must not get around a repository&apos;s rules or our limits, open pull
           requests in bulk, remove or misstate the note that a pull request was made with AI, or copy, scrape or pass on
           the issues we show you. Our two daily checks are in{' '}
-          <A href={`#${CONTRIBUTE_RULES_ID}`}>Issues from GitRanks</A>: an issue you took here and fixed outside
+          <A href={`#${CONTRIBUTE_RULES_ID}`}>Issues from GitRanks</A>: an issue you saw or took here and fixed outside
           GitRanks, and many issues taken with few pull requests. Each brings an email first, then 5 full issues a day,
           then your access to real issues is closed. We may also pause your use of Contribute or end it if we reasonably
           believe it harms maintainers, other users or the service.

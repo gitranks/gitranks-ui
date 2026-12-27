@@ -92,7 +92,8 @@ describe('the landing', () => {
     const plain = text(renderToStaticMarkup(<Landing viewer="visitor" start={VISITOR_START} />));
     const sections = [
       'Fix real open-source issues with the AI you already pay for',
-      'Two ways to contribute. Pick either, add the other later.',
+      'Add GitRanks to your agent',
+      'No coding agent? GitRanks can run one for you',
       'More ways to spend credits you already have',
       'From an issue to a merged pull request',
       'Everything is set for you, and all of it is yours to change',
@@ -113,49 +114,46 @@ describe('the landing', () => {
   it('states the facts the product holds to', () => {
     const plain = text(renderToStaticMarkup(<Landing viewer="visitor" start={VISITOR_START} />));
 
-    // The own agent's way, and the hosted agent's, each as four facts.
-    expect(plain).toContain('A coding agent that speaks MCP');
+    // The hosted agent's facts, under the plugin.
     expect(plain).toContain('A Claude API key with its own spend limit');
     // GitHub access: after the first pull request, public repositories only.
-    expect(plain).toContain('Only after you send your first pull request, and only on public repositories');
+    expect(plain).toContain('With your own agent, nothing: signing in shares your public profile and email only');
+    expect(plain).toContain('only after you send your first pull request, and only on public repositories');
     expect(plain).toContain('Nothing on private repositories, never workflow files');
     // The maintainers' rails, in the band, and autopilot opening about a month after launch.
     expect(plain).toContain(
-      "We open one pull request in a project at a time, follow each project's rules on AI, and stay out of projects that ask us to.",
+      "We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.",
     );
-    expect(plain).toContain('Autopilot opens about a month after launch, and only if you turn it on');
+    expect(plain).toContain(
+      'Autopilot, for the hosted agent alone, opens about a month after launch, and only if you turn it on',
+    );
     // Auto-reload's real money.
     expect(plain).toContain("keep auto-reload off: it can charge your card even while your plan's credits remain");
     expect(plain).not.toMatch(/Max 5x|Max 20x/);
   });
 
-  it('has one start action, Start contributing, in the hero and again in the closing row: a link into the flow', () => {
+  it('has the plugin in the hero, and one button to it in the closing row', () => {
     const html = renderToStaticMarkup(<Landing viewer="visitor" start={VISITOR_START} />);
     const starts = [...html.matchAll(/<a [^>]*data-landing-start[^>]*>([^<]*)<\/a>/g)];
 
     expect(html).toContain('data-landing-viewer="visitor"');
-    expect(starts.map(([, label]) => label)).toEqual(['Start contributing', 'Start contributing']);
-    for (const [tag] of starts) {
-      expect(tag).toContain('href="/contribute/start"');
-      expect(tag).toContain('data-contribute-source="contribute_landing"');
-      expect(tag).not.toContain('data-sign-in');
-    }
-    // The hero's comes before the closing row's.
-    expect(html.indexOf('data-landing-start')).toBeLessThan(html.indexOf('Ready for your first issue?'));
-    expect(html.lastIndexOf('data-landing-start')).toBeGreaterThan(html.indexOf('Ready for your first issue?'));
-    // No more start buttons: the ways are facts, and only the eight "Notify me" open the sign-in.
-    expect(text(html)).not.toContain('Start with my Claude key');
-    expect(text(html)).not.toContain('Connect my own agent');
-    expect(count(html, DIALOG_TRIGGER)).toBe(8);
+    expect(html.indexOf('id="install"')).toBeLessThan(html.indexOf('data-landing="hosted"'));
+    expect(starts.map(([, label]) => label)).toEqual(['Add GitRanks to your agent']);
+    expect(starts[0]?.[0]).toContain('href="#install"');
+    expect(html.indexOf('data-landing-start')).toBeGreaterThan(html.indexOf('Ready for your first issue?'));
+    // The hosted agent has one link to its setup; only the eight "Notify me" open the sign-in.
+    expect(count(html, 'href="/contribute/start/agent/key"')).toBe(1);
     expect(html).not.toContain(KEY_HREF);
+    expect(count(html, DIALOG_TRIGGER)).toBe(8);
     expect(html).not.toContain(AGENT_HREF);
     expect(html).not.toContain('data-landing="mid-setup"');
   });
 
-  it("starts a signed-in user at the server's step, the button the same", () => {
+  it('gives a signed-in person partway through the setup the way back to their step, beside the button', () => {
     const html = renderToStaticMarkup(<Landing viewer="signed-in" start={SIGNED_IN_START} />);
 
-    expect(count(html, 'href="/contribute/start/agent"')).toBe(2);
+    expect(count(html, 'href="/contribute/start/agent"')).toBe(1);
+    expect(text(html)).toContain('Continue your setup →');
     expect(html).not.toContain(DIALOG_TRIGGER);
     expect(text(html)).not.toContain('Almost there');
   });
@@ -168,10 +166,10 @@ describe('the landing', () => {
     for (const [tag] of starts) expect(tag).toContain('href="/contribute"');
   });
 
-  it('says the workspace’s words: Pull requests, the Agent tab', () => {
+  it('says the one word to start with, and the workspace’s words', () => {
     const plain = text(renderToStaticMarkup(<Landing viewer="visitor" start={VISITOR_START} />));
 
-    expect(plain).toContain('You can add the other later on the Agent tab.');
+    expect(plain).toContain('Add GitRanks to your agent and say “gitranks”: it shows you one issue, and you decide.');
     expect(plain).not.toContain('My contributions');
   });
 

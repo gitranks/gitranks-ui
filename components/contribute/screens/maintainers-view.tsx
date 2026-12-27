@@ -20,14 +20,18 @@ const STEPS = [
     text: 'It reads the whole thread and your CONTRIBUTING, proves the bug with a failing test, then makes it pass.',
   },
   {
-    title: 'A person reviews the change',
-    text: 'On GitRanks, before anything reaches GitHub. They can send it back or drop it.',
+    title: 'The contributor says yes',
+    text: 'Their agent shows them the change and asks, before anything reaches GitHub. With our hosted agent, they review it on GitRanks.',
   },
   {
-    title: 'One pull request, in their name',
-    text: 'It says it was made with AI. Replies to your review are theirs: an agent may draft one, and they approve it first.',
+    title: 'A pull request from their own account',
+    text: 'It says which AI agent wrote it. Replies to your review are theirs: an agent may draft one, and they approve it first.',
   },
 ];
+
+/** Where the pull requests come from, how many, and how to get none. */
+const HOW_THEY_COME =
+  'Pull requests found with GitRanks Contribute are opened by the contributor’s own agent, from their own GitHub account, after they said yes. Each one says so in its description. We stop handing out a project’s issues once about 10 such pull requests were opened there in 30 days. To get none, use the link in any of them or the form on this page.';
 
 /** The page for maintainers: who we are not, how a PR is made, our limits, their say, and the way out. */
 export function MaintainersScreen({
@@ -61,8 +65,8 @@ export function MaintainersScreen({
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 pt-6 pb-16 md:gap-[72px] md:pt-10">
       {strip}
-      <Hero facts={facts} />
-      <Section id="how-it-works" title="How every PR is made">
+      <Hero />
+      <Section id="how-it-works" title="How every PR is made" text={HOW_THEY_COME}>
         <ol className="grid gap-4 md:grid-cols-4">
           {STEPS.map(({ title, text }, index) => (
             <li key={title} className="flex">
@@ -79,7 +83,7 @@ export function MaintainersScreen({
       <Section
         id="checks"
         title="Our own checks and limits come first"
-        text="Before your rules, before any code. They hold for every user, with any agent, and nobody can turn them off."
+        text="Before your rules, before any code, and nobody can turn them off. A contributor’s own agent is told to work by them; with our hosted agent we check the change ourselves too."
       >
         {facts ? <LimitTiles facts={facts} /> : null}
         <div className="grid gap-4 md:grid-cols-3">
@@ -105,7 +109,7 @@ export function MaintainersScreen({
           <Checklist
             title="The person"
             items={[
-              'Reviews and submits every PR by default',
+              'Says yes to every PR before it is opened',
               'Daily issue cap: GitRanks tier, plus PRs merged with us',
               'Issues taken and left unfinished slow them down',
               'We review abuse flags every day and suspend',

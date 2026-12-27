@@ -122,7 +122,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
             'In Claude Code, type `/mcp`, pick **plugin:gitranks-contribute:gitranks** and choose **Authenticate**.',
             ALLOW_STEP,
           ],
-          note: 'The plugin brings the same connection, plus the `/gitranks-contribute:find` and `/gitranks-contribute:status` commands.',
+          note: 'The plugin brings the same connection, and the skill that starts when you say `gitranks`.',
         },
         tabs: { install: 'Claude app', byHand: 'Terminal' },
         web: {

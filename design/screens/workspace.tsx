@@ -256,7 +256,7 @@ export const WORKSPACE_SCREENS: Screen[] = [
     states: [
       {
         id: 'form',
-        title: 'The limits for both agents: size, open, attempts, sign-off',
+        title: 'The one limit of your own agent, then the hosted agent’s: size, open, attempts, sign-off',
         path: '/my/settings/pull-requests',
         height: 1250,
         render: () =>

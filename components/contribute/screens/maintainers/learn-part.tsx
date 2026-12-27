@@ -26,7 +26,7 @@ export function LearnPart() {
           A pull request made with GitRanks Learn
         </h3>
         <p className="text-[15px] text-muted-foreground">
-          GitRanks Learn teaches developers on real issues. Its pull requests are made the same way, with one step added
+          GitRanks Learn teaches developers on real issues. Its pull requests follow the same rules, with one step added
           before sending.
         </p>
       </div>

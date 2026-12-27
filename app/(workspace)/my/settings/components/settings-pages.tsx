@@ -9,6 +9,7 @@ import { SetListScreen } from '@/components/contribute/set-list-screen';
 import { SettingsWorkGroup } from '@/components/contribute/settings-work-group';
 import { GithubAccessSection } from '@/components/workspace/agent/access-section';
 import { ContributeNotices } from '@/components/workspace/agent/contribute-notices';
+import { OwnAgentSettingsRow } from '@/components/workspace/settings/own-agent-settings-row';
 import { SettingsForm } from '@/components/workspace/settings/settings-form';
 import {
   SettingsGroup,
@@ -23,6 +24,7 @@ import type { ContributeView } from '@/lib/workspace/contribute.types';
 import { type GrantRefusal, grantRefusalOf } from '@/lib/workspace/grant/grant-refusal';
 import type { ContributePreferencesFieldsFragment } from '@/lib/workspace/graphql/overview.generated';
 import type { ContributeSetFieldsFragment } from '@/lib/workspace/graphql/set.generated';
+import { OWN_AGENT_OPEN_PRS } from '@/lib/workspace/mcp/clients';
 import { loadContribute } from '@/lib/workspace/overview.data';
 import { switchModeOf } from '@/lib/workspace/path-matchers';
 import { SETTINGS_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -80,6 +82,7 @@ export function WorkSettingsScreen({
               />
             ) : null}
             <PreferencesSection preferences={preferences} modes={setFailed} />
+            <OwnAgentSettingsRow />
           </SettingsList>
         </SettingsGroup>
       )}
@@ -149,8 +152,8 @@ export async function PullRequestsSettingsView() {
 }
 
 /**
- * The limits on the user's pull requests and attempts, which bind both agents: size, open at a time, attempts at a time
- * and the sign-off, one form, one Save (W1 §10.4). Read from the stored settings, so an account with its own agent alone
+ * The limits on the user's pull requests and attempts: size, open at a time, attempts at a time and the sign-off, one
+ * form, one Save (W1 §10.4); above it, the one number that binds the user's own agent. Read from the stored settings, so an account with its own agent alone
  * changes them too; before the API has them, why.
  */
 export function PullRequestsSettingsScreen({ view }: { view: ContributeView }) {
@@ -159,9 +162,13 @@ export function PullRequestsSettingsScreen({ view }: { view: ContributeView }) {
     <>
       <SettingsPageHead
         title="Pull requests"
-        text="How large a pull request may be, how many are open and in work at once, and the sign-off. For both agents."
+        text="How large a pull request may be, how many are open and in work at once, and the sign-off."
       />
       <ContributeNotices notices={accessNoticesOf(view)} />
+      <p className="m-0 text-sm text-muted-foreground" data-own-agent-limit="">
+        With your own agent, at most {OWN_AGENT_OPEN_PRS} of your pull requests are open at once. The settings below are
+        for the hosted agent, and for a plugin before version 1.0.
+      </p>
       {settings ? (
         <SettingsForm
           settings={settings}

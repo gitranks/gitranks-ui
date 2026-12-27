@@ -32,7 +32,16 @@ describe('the Terms', () => {
       'Issues from GitRanks. GitRanks reads millions of open issues, with its own rules and with AI, and keeps about one in a thousand.',
     );
     expect(plain).toContain('A list shows each issue with the details that name it hidden.');
-    expect(plain).toContain('it is held for you alone for a short time, so you can decide whether to work on it.');
+    expect(plain).toContain('You can ask to see an issue in full, so you can decide whether to work on it.');
+    expect(plain).toContain('An issue you start is held for you for a limited time');
+    // Both ways a pull request goes through GitRanks.
+    expect(plain).toContain(
+      'With your own agent: start the issue on GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let your agent tell us about it.',
+    );
+    expect(plain).toContain(
+      'With the hosted agent, or our plugin before version 1.0: GitRanks opens it once you approve it',
+    );
+    expect(plain).toContain('Signing in gives GitRanks no permission to write to GitHub');
     expect(plain).toContain('Do not copy, pass on or publish what you saw.');
     expect(plain).toContain('It comes from your GitRanks tier and the pull requests merged through GitRanks');
     expect(plain).toContain(
@@ -44,7 +53,9 @@ describe('the Terms', () => {
     expect(plain).toContain(
       'at 20 issues for each pull request we email you, at 40 you can see 5 full issues a day until pull requests catch up, and at 60 your access is closed.',
     );
-    expect(plain).toContain('ask us to look again with the form on GitRanks, or write to hello@gitranks.com');
+    expect(plain).toContain(
+      'ask us to look again with the form on GitRanks or through your agent, or write to hello@gitranks.com',
+    );
     expect(plain).toContain(
       'Your agent must follow the rules for issues from GitRanks too: GitRanks tells it so when it connects.',
     );
@@ -67,33 +78,27 @@ describe('the MCP docs', () => {
     expect(plain).toContain(
       'Full issues a day From your GitRanks tier, 10 to 70, plus 5 for each pull request merged through GitRanks, up to 100.',
     );
-    expect(plain).toContain('An issue stays held');
+    expect(plain).toContain('Yours for 24 hours from the last time your agent names it, 7 days at most');
     expect(plain).toContain('Under a fair-use warning you can see 5 full issues a day.');
     expect(plain).not.toContain('Issues shown for the first time');
     expect(plain).not.toContain('New claims');
     expect(plain).not.toContain('gets smaller limits');
   });
 
-  it('speak of taking an issue, `claim_issue` named only as the tool; the example answer alone keeps its words', () => {
+  it('name `claim_issue` only with version 0.9, and never speak of a claim', () => {
     const html = renderToStaticMarkup(<McpDocsScreen />);
-    // The example is `claim_issue`'s answer shown exactly as an agent gets it, so it keeps the tool's own words
-    // ("claimed", "a claim that still holds"): its fold is the one part of the page this check leaves out.
-    const example = html.match(/<details[^>]*data-example-brief[\s\S]*?<\/details>/)?.[0] ?? '';
-    expect(example).toContain('data-example-verbatim');
-    expect(text(example)).toContain('This is the answer of the tool claim_issue exactly as your agent gets it');
-    const page = text(html.replace(example, '')).replaceAll('claim_issue', '');
-    expect(page).not.toMatch(/claim/i);
+    expect(html.slice(0, html.indexOf('id="version-0-9"'))).not.toMatch(/claim/i);
+    expect(text(html).replaceAll('claim_issue', '')).not.toMatch(/claim/i);
   });
 
   it('list the limits in their order', () => {
     expect(MCP_DOC_LIMITS.map(({ what }) => what)).toEqual([
       'Requests',
       'Tool calls',
-      'find_issues',
       'Full issues a day',
-      'submit_patch calls',
-      'start_proof calls',
-      'An issue stays held',
+      'An issue you start',
+      'Open pull requests',
+      'One project',
       'Personal tokens',
     ]);
   });
@@ -104,7 +109,10 @@ describe('the questions', () => {
     const html = renderToStaticMarkup(<FaqScreen />);
     const plain = text(html);
     expect(plain).toContain('Why are issue details hidden, and how many issues can I see in full?');
-    expect(plain).toContain('Press "See the full issue" and it is held for you alone for 15 minutes');
+    expect(plain).toContain(
+      'Press "See the full issue" and it opens, and stays in full on your list. That holds nothing',
+    );
+    expect(plain).not.toContain('15 minutes');
     expect(plain).toContain('Seeing one costs no money, and it counts toward the day, given back or not.');
     expect(html.indexOf('id="full-issues"')).toBeGreaterThan(html.indexOf('id="fair"'));
     expect(html).toContain('href="/terms#contribute-rules"');

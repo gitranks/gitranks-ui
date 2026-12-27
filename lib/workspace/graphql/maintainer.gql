@@ -152,14 +152,11 @@ fragment ContributeConfigKeyFields on ContributeConfigKey {
 
 # The maintainers page's numbers, as Contribute enforces them.
 fragment ContributeMaintainerFactsFields on ContributeMaintainerFacts {
-  prsPerMonth
-  monthDays
   # Misses that take Contribute out of a repo: a pull request with no answer for `silentDays`, or closed as wrong.
   missesMax
   silentDays
   # The days misses count over, and how long the repo stays out after `missesMax` of them.
   outDays
-  attemptsPerRepo
   # The badge's priority; null until it applies.
   badgeBoost
   configKeys {

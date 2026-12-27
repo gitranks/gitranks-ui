@@ -38,8 +38,8 @@ const PUBLIC_PAGES: { page: FootPage; href: Route; title: string; text: string }
   {
     page: 'mcp',
     href: MCP_DOCS_PATH,
-    title: 'MCP server',
-    text: 'Sign in from Claude Code, Codex, Cursor, Gemini CLI, VS Code or claude.ai, or use a token: setup, tools, limits.',
+    title: 'Documentation',
+    text: 'Install it in Claude Code, Codex, GitHub Copilot, VS Code or another agent: what to say, tools, limits.',
   },
   {
     page: 'faq',
@@ -57,7 +57,7 @@ const PUBLIC_PAGES: { page: FootPage; href: Route; title: string; text: string }
     page: 'terms',
     href: CONTRIBUTE_TERMS_PATH,
     title: 'Terms',
-    text: 'Your key, your review, your pull requests.',
+    text: 'Your key, your agent, your pull requests.',
   },
 ];
 

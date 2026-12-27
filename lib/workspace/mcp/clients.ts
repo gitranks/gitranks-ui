@@ -5,6 +5,8 @@ export const AGENT_SAY = 'gitranks';
  * who may still have the earlier version (the connect steps, the consent page's first words, the setup).
  */
 export const AGENT_FIRST_PROMPT = 'Find me an open-source issue to work on with GitRanks.';
+/** The most pull requests a person may have open with their own agent: one number for everyone, no setting. */
+export const OWN_AGENT_OPEN_PRS = 20;
 /** Where the user's own agent connects. */
 export const MCP_URL = 'https://mcp.gitranks.com/mcp';
 /** The plugin's repository on GitHub, which is its own marketplace too. */

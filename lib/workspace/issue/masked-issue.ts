@@ -306,8 +306,9 @@ export function viewLineOf(looks: IssueLooksTodayFieldsFragment | null): string 
 
 /**
  * The strip over an issue shown in full that the person does not hold: its line and the words after it. `seen`: free,
- * not held; `free`: the same from Contribute, where seeing it holds nothing; `taken`: someone else works on it; `gone`: it left the pool; `out`: not on the person's list (skipped, given
- * back, or the project is not open to them); `skipped`: skipped on this page just now.
+ * not held; `free`: the same from Contribute, where seeing it holds nothing; `taken`: someone else works on it;
+ * `gone`: it left the pool; `out`: not on the person's list (skipped, given back, or the project is not open to them);
+ * `skipped`: skipped on this page just now.
  */
 export const ISSUE_STRIPS = {
   seen: { title: 'Not held now', text: 'Someone else may take it before you start.' },

@@ -4,15 +4,16 @@ import { pluralRaw } from '@/lib/text/words';
 import { cn } from '@/lib/utils';
 import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 
-/** Our limits, from the numbers Contribute enforces: never typed here. */
+/**
+ * Our limits: the numbers Contribute enforces, never typed here, but for the month's, which the page says as "about 10".
+ */
 export function LimitTiles({ facts }: { facts: ContributeMaintainerFactsFieldsFragment }) {
   const tiles = [
     {
-      count: facts.attemptsPerRepo,
-      title: facts.attemptsPerRepo === 1 ? 'attempt at a time' : 'attempts at a time',
-      text: 'in your repo, across all our users',
+      count: '~10',
+      title: 'PRs a month',
+      text: 'in your repo, across all our users: then we stop handing out its issues',
     },
-    { count: facts.prsPerMonth, title: `PRs in ${facts.monthDays} days`, text: 'at most, in your repo' },
     {
       count: facts.missesMax,
       title: `misses in ${pluralRaw(facts.outDays, 'day', 'days')}`,
@@ -23,7 +24,7 @@ export function LimitTiles({ facts }: { facts: ContributeMaintainerFactsFieldsFr
   ];
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(({ count, title, text }) => (
           <li key={title} data-limit={title} className="flex flex-col gap-1.5 rounded-xl bg-muted/50 p-[18px]">
             <span className="font-mono text-[28px] leading-none font-bold text-primary tabular-nums">{count}</span>

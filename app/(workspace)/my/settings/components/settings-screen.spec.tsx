@@ -324,6 +324,9 @@ describe("Settings' pull requests page", () => {
   it('holds the four parts at their anchors, for an account with its own agent alone too', () => {
     // Their own agent alone, no plan: the hosted agent's settings hide, these do not.
     const html = renderToStaticMarkup(<PullRequestsSettingsScreen view={settingsViews.learner} />);
+    // The one number for a person's own agent, over the form.
+    expect(html).toContain('With your own agent, at most 20 of your pull requests are open at once.');
+    expect(html.indexOf('data-own-agent-limit')).toBeLessThan(html.indexOf('Pull request size'));
     for (const id of ['size', 'open', 'attempts', 'dco']) expect(html).toContain(`id="${id}"`);
     expect(text(html)).toContain('Saving takes you back to Settings.');
     expect(html).toMatch(/href="\/my\/settings"[^>]*>.*Settings<\/a>/);

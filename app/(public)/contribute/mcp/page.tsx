@@ -5,9 +5,9 @@ import { pageMetadata } from '@/lib/seo/page-metadata';
 import { AGENTS_DOC_PATH, MCP_DOCS_PATH } from '@/lib/workspace/paths';
 
 const page = pageMetadata({
-  title: { absolute: 'MCP server · GitRanks Contribute' },
+  title: { absolute: 'Documentation · GitRanks Contribute' },
   description:
-    'Connect your own coding agent to GitRanks Contribute: one-click setup for Claude, Cursor, VS Code and Kiro, sign-in lines for Claude Code, Codex, Gemini CLI and more, the tools and limits.',
+    'Install GitRanks Contribute in Claude Code, Codex, GitHub Copilot, VS Code and more: what to say, what GitRanks receives, the known limits per tool, and what to do when it does not connect.',
   path: MCP_DOCS_PATH,
 });
 

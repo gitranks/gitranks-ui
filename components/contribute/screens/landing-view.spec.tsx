@@ -218,9 +218,9 @@ describe('how Contribute works, /contribute/about', () => {
   });
 
   it.each<[string, string | null | undefined, string | null | undefined, string]>([
-    ['no sign', null, null, 'Start contributing'],
+    ['no sign', null, null, 'Add GitRanks to your agent'],
     ['the Contribute sign only', '2026-11-25T09:00:00.000Z', null, 'Go to your issues'],
-    ['the Learn sign only', null, '2026-11-25T09:00:00.000Z', 'Start contributing'],
+    ['the Learn sign only', null, '2026-11-25T09:00:00.000Z', 'Add GitRanks to your agent'],
     ['both signs', '2026-11-25T09:00:00.000Z', '2026-11-25T09:00:00.000Z', 'Go to your issues'],
     ['the signs not known', undefined, undefined, 'Go to your issues'],
   ])(
@@ -230,9 +230,16 @@ describe('how Contribute works, /contribute/about', () => {
         ...views.active,
         contributor: contributor({ contributeOnboardedAt, learnOnboardedAt }),
       });
-      const [[href, first], [, last]] = startsOf(await about());
-      expect([first, last]).toEqual([label, label]);
-      expect(href).toBe(label === 'Go to your issues' ? '/contribute' : '/contribute/start');
+      const starts = startsOf(await about());
+      // A member has the way back at the top too; anyone else has the install itself there.
+      expect(starts).toEqual(
+        label === 'Go to your issues'
+          ? [
+              ['/contribute', label],
+              ['/contribute', label],
+            ]
+          : [['#install', label]],
+      );
     },
   );
 
@@ -255,11 +262,16 @@ describe('how Contribute works, /contribute/about', () => {
     expect(noProfile).not.toContain('data-landing-start');
   });
 
-  it('starts anyone else at their step, a visitor at the first', async () => {
+  it('takes anyone else to the plugin, and a person partway through the setup back to their step as well', async () => {
+    const resumeOf = (html: string) => /<a [^>]*data-landing-resume[^>]*>/.exec(html)?.[0];
     data.loadContribute.mockResolvedValue(views.midSetup);
-    expect(startsOf(await about())[0]).toEqual(['/contribute/start/agent/own', 'Start contributing']);
+    const partway = await about();
+    expect(startsOf(partway)).toEqual([['#install', 'Add GitRanks to your agent']]);
+    expect(resumeOf(partway)).toContain('href="/contribute/start/agent/own"');
     data.loadContribute.mockResolvedValue(null);
-    expect(startsOf(await about())[0]).toEqual(['/contribute/start', 'Start contributing']);
+    const visitor = await about();
+    expect(startsOf(visitor)).toEqual([['#install', 'Add GitRanks to your agent']]);
+    expect(resumeOf(visitor)).toBeUndefined();
   });
 
   it('is a 404 to a visitor before the launch', async () => {
@@ -288,7 +300,7 @@ describe('the landing at /contribute', () => {
       absolute: 'GitRanks Contribute: fix real open-source issues with the AI you already pay for',
     });
     expect(homeMetadata.description).toBe(
-      'We find issues maintainers want solved and match them to what you know. An AI agent writes the fix, you review it, and the pull request opens in your name.',
+      'We find issues maintainers want solved and match them to what you know. Your own agent makes the fix on your computer and opens the pull request from your GitHub account, after you say yes.',
     );
   });
 
@@ -312,7 +324,7 @@ describe('the landing at /contribute', () => {
     expect(html).toContain('data-landing-viewer="signed-in"');
     expect(html).toContain('data-landing-proof-card="merged"');
     expect(html).toContain('data-landing="merged"');
-    expect(startsOf(html)[0]).toEqual(['/contribute/start', 'Start contributing']);
+    expect(startsOf(html)[0]).toEqual(['#install', 'Add GitRanks to your agent']);
   });
 
   it('sends a new account, once set up, back to the page of the issue it came from, with its press', async () => {
@@ -352,10 +364,15 @@ describe('how Contribute works: the words', () => {
     expect(html).not.toContain('0 issues ready');
   });
 
-  it('names VS Code among your own agents, and narrows by language or repo only', async () => {
+  it('names the tools the plugin installs in, never ChatGPT, and narrows by language or repo only', async () => {
     data.loadContribute.mockResolvedValue(null);
     const html = await about();
-    expect(html).toContain('Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity');
+    for (const tool of ['Claude Code', 'Codex', 'GitHub Copilot CLI', 'VS Code', 'Another tool']) {
+      expect(html).toMatch(new RegExp(`role="tab"[^>]*>${tool}<`));
+    }
+    expect(html).toContain('claude plugin install gitranks-contribute --marketplace gitranks/contribute');
+    // The one ChatGPT on the page is the hosted agent's coming-soon list.
+    expect(html.slice(0, html.indexOf('data-landing="hosted"'))).not.toContain('ChatGPT');
     expect(html).toContain('Narrow by language or repo whenever you like.');
     expect(html).not.toMatch(/kind, size/);
   });
@@ -363,7 +380,8 @@ describe('how Contribute works: the words', () => {
   it('has its parts in order, and the steps named like the stages of a pull request', async () => {
     const page = await landingWith(proofMerged);
     expect([...page.querySelectorAll('h2')].map((h2) => words(h2))).toEqual([
-      'Two ways to contribute. Pick either, add the other later.',
+      'Add GitRanks to your agent',
+      'No coding agent? GitRanks can run one for you',
       'More ways to spend credits you already have',
       'From an issue to a merged pull request',
       'Merged through GitRanks',
@@ -374,21 +392,20 @@ describe('how Contribute works: the words', () => {
     ]);
     const steps = [...page.querySelectorAll('[data-landing="steps"] li > span:first-child')];
     expect(steps.map((step) => words(step))).toEqual(['01 · we pick', '02 · fix', '03 · approve', '04 · review']);
-    expect(page.querySelectorAll('[data-landing-way]')).toHaveLength(2);
     expect(page.querySelectorAll('[data-landing="defaults"] h3')).toHaveLength(6);
   });
 
   it("quotes the pull request's footer in the band, and links the page for maintainers", async () => {
     const page = await landingWith(null);
     expect(page.textContent).toContain(
-      'Every pull request says an AI agent wrote the fix and who reviewed it. We open one pull request in a project at a time',
+      "Every pull request says which AI agent wrote the fix and who opened it. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days",
     );
-    // The footer's two lines, as GitHub shows them: the linked words drawn as links.
+    // The footer, as GitHub shows it: its address drawn as a link.
     expect(page.textContent).toContain(
-      'Made with GitRanks Contribute and Claude Code (Opus) · Reviewed and submitted by @mira-dev',
+      'Found with GitRanks Contribute. Written with Claude Code and opened by @mira-dev from their own account.',
     );
     expect(page.textContent).toContain(
-      'Something off? Tell us or opt out in one step. Maintainers are always in control.',
+      'Something off, or would you rather not get these? https://gitranks.com/contribute/maintainers',
     );
     expect(page.querySelector('a[href="/contribute/maintainers"]')?.textContent).toBe('For maintainers →');
     expect(page.textContent).not.toContain('Maintain a repo?');
@@ -406,7 +423,7 @@ describe('how Contribute works: the words', () => {
       'How is it different from GitRanks Learn?',
     ]);
     expect(words(questions)).toContain(
-      'Only after you send your first pull request, and only on public repositories: we copy the project to your account, push your change, open the pull request, and post the replies you approve. Nothing on private repositories, never workflow files. You can take the access back at any time.',
+      'With your own agent, nothing: signing in shares your public profile and email only, and your agent uses the GitHub access it has on your computer. With the hosted agent, only after you send your first pull request, and only on public repositories: we copy the project to your account, push your change, open the pull request, and post the replies you approve. Nothing on private repositories, never workflow files. You can take the access back at any time.',
     );
     expect(questions?.querySelector('a[href="/learn"]')?.textContent).toBe('GitRanks Learn →');
     expect(words(questions)).not.toContain('Is it fair to maintainers?');
@@ -417,7 +434,7 @@ describe('how Contribute works: the words', () => {
     const page = await landingWith(null);
     expect([...page.querySelectorAll('[data-landing="foot"] nav a')].map((link) => words(link))).toEqual([
       'GitRanks Learn',
-      'MCP server docs',
+      'Documentation',
       'For AI agents',
       'Questions',
       'Terms',

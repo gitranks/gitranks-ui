@@ -39,12 +39,9 @@ const key = (
 export const maintainerFacts = (
   patch: Partial<ContributeMaintainerFactsFieldsFragment> = {},
 ): ContributeMaintainerFactsFieldsFragment => ({
-  prsPerMonth: 4,
-  monthDays: 30,
   missesMax: 2,
   silentDays: 30,
   outDays: 90,
-  attemptsPerRepo: 1,
   badgeBoost: 1.25,
   configKeys: [
     key({

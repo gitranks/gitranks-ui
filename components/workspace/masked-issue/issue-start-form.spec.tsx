@@ -171,9 +171,7 @@ describe('Start fixing it, from Contribute', () => {
 
   it('says who opens the pull request, and that the issue is taken once the agent starts', async () => {
     await form({ from: 'contribute' });
-    expect(container.textContent).toContain(
-      'Your agent opens the pull request from your GitHub account, after you say yes.',
-    );
+    expect(container.textContent).toContain('Nothing reaches GitHub before you say yes.');
     expect(container.textContent).not.toContain('before you approve');
     await press(button('Copy the prompt'));
     expect(container.querySelector('[role="status"]')?.textContent).toBe(

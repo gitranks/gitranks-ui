@@ -1,25 +1,26 @@
 import Link from 'next/link';
 
 import { AuthSection } from './mcp-docs/auth-section';
-import { DocActions } from './mcp-docs/doc-actions';
-import { ExampleBrief } from './mcp-docs/example-brief';
+import { EarlierSection } from './mcp-docs/earlier-section';
+import { InstallSection } from './mcp-docs/install-section';
 import { PrivacySection } from './mcp-docs/privacy-section';
 import { SetupSection } from './mcp-docs/setup-section';
-import { LINK, SiteText } from './mcp-docs/site-text';
-import { StartSection } from './mcp-docs/start-section';
+import { LINK } from './mcp-docs/site-text';
 import { ToolsSection } from './mcp-docs/tools-section';
 import { Troubles } from './mcp-docs/troubles';
 import { DocLayout, DocSection, MorePages, PublicPageHead } from './public-pages';
-import { SetupClip } from '@/components/workspace/agent/setup-clip';
 import { CodeBlock } from '@/components/workspace/ui/code-block';
 import {
-  AGENT_FIRST_PROMPT,
+  AGENT_SAY,
   MCP_DOC_CHECKS,
+  MCP_DOC_EARLIER,
   MCP_DOC_LIMITS,
   MCP_DOC_LIMITS_NOTE,
   MCP_DOC_NEXT_STEPS,
+  MCP_DOC_SAY_MORE,
+  MCP_DOC_SAY_NAMES,
+  MCP_DOC_TOOL_LIMITS,
   MCP_DOC_TROUBLES,
-  MCP_PLUGIN_DOCS_SHOWN,
   MCP_PLUGIN_ISSUES_URL,
   MCP_URL,
 } from '@/lib/contribute/mcp-docs';
@@ -28,43 +29,42 @@ import { cn } from '@/lib/utils';
 import { AGENTS_DOC_PATH, FAQ_PATH } from '@/lib/workspace/paths';
 
 const SECTIONS = [
-  { id: 'start', title: 'Before you start' },
-  { id: 'setup', title: 'Add it to your agent' },
-  { id: 'check', title: 'Check it works' },
+  { id: 'install', title: 'Install the plugin' },
+  { id: 'say', title: 'What to say' },
+  { id: 'privacy', title: 'What GitRanks receives' },
+  { id: 'known-limits', title: 'Known limits per tool' },
+  { id: 'setup', title: 'Another tool: add the server' },
   { id: 'troubleshooting', title: 'Troubleshooting' },
   { id: 'tools', title: 'Tools' },
-  { id: 'brief', title: 'What claim_issue answers' },
   { id: 'auth', title: 'Sign-in and tokens' },
   { id: 'limits', title: 'Limits' },
-  { id: 'privacy', title: 'What is sent to mcp.gitranks.com' },
+  { id: 'version-0-9', title: MCP_DOC_EARLIER.title },
   { id: 'help', title: 'Help' },
 ];
 
 const FACTS = [
-  { label: 'Server', value: MCP_URL, text: 'Streamable HTTP' },
+  { label: 'Say', value: AGENT_SAY, text: 'In your agent, once the plugin is installed' },
   {
     label: 'Sign-in',
     value: 'GitHub, in your browser',
-    text: "or a personal token (gr_…), for a client that can't sign in",
+    text: 'Your profile and email only, no access to your repositories',
   },
   { label: 'Price', value: 'Free', text: "Your agent runs on your own plan; we don't see it" },
 ];
 
 /**
- * The public docs of the MCP server: setup per client, the first prompt and what happens next, troubleshooting, the
- * tools, the sign-in and the token, the limits, what reaches us and where to get help. Agents sign in with GitHub, so each client's sign-in comes first and its token setup sits in a fold.
- * `plugin`: show the plugin installs (`MCP_PLUGIN_DOCS_SHOWN`, on since the plugin's repository went public).
+ * The documentation every listing links to: the plugin's install per tool, what to say and what happens next, what
+ * GitRanks receives, the known limits per tool; then the server by hand, troubleshooting, the tools, the sign-in and the
+ * token, the limits, the plugin before version 1.0, and where to get help.
  */
-export function McpDocsScreen({ plugin = MCP_PLUGIN_DOCS_SHOWN }: { plugin?: boolean } = {}) {
+export function McpDocsScreen() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 flex flex-col gap-9 pt-10 pb-16">
-      <PublicPageHead eyebrow="Contribute · MCP server" title="Connect your own agent to GitRanks">
+      <PublicPageHead eyebrow="Contribute · Documentation" title="GitRanks Contribute, in your own agent">
         <p>
-          Your coding agent finds open-source issues that fit your skills, works on one on your machine and hands the
-          change back through our MCP server. You review every pull request on GitRanks before it opens in your name.
-          Your agent signs in with your GitHub account, and you allow it on GitRanks. Works with Claude Code, Codex,
-          Cursor, Gemini CLI, VS Code, claude.ai, Claude Desktop, Antigravity, Copilot CLI, Kiro, Zed and any client
-          that can sign in to an MCP server or send a header.
+          GitRanks picks open-source issues that are worth fixing and likely to be merged. Your own agent reads the
+          thread, makes the fix on your computer and opens the pull request from your GitHub account, after your yes. It
+          also follows your open pull requests and helps you answer reviews, failing checks and conflicts.
         </p>
         <p className="text-sm text-muted-foreground">
           For AI agents: the same in markdown at{' '}
@@ -75,44 +75,56 @@ export function McpDocsScreen({ plugin = MCP_PLUGIN_DOCS_SHOWN }: { plugin?: boo
         </p>
       </PublicPageHead>
 
-      <DocActions />
-
-      <SetupClip />
-
       {/* A list of terms, each line its own block, so a copy of the page's text keeps them apart. */}
       <dl className="grid gap-3.5 sm:grid-cols-3">
         {FACTS.map(({ label, value, text }) => (
           <div key={label} className="flex min-w-0 flex-col gap-1.5 rounded-xl bg-muted/50 p-5">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="break-all font-mono text-base font-semibold">{value}</dd>
+            <dd className="break-words font-mono text-base font-semibold">{value}</dd>
             <dd className="text-sm text-muted-foreground">{text}</dd>
           </div>
         ))}
       </dl>
 
       <DocLayout sections={SECTIONS}>
-        <StartSection />
+        <InstallSection />
 
-        <SetupSection plugin={plugin} />
-
-        <DocSection id="check" title="Check it works">
-          <p>Start a new session and ask your agent:</p>
-          <CodeBlock label="Prompt for your agent" copyLabel="Copy the prompt" wrap>
-            {AGENT_FIRST_PROMPT}
+        <DocSection id="say" title="What to say" text="One word opens GitRanks, in the language you like:">
+          <CodeBlock label="Say to your agent" copyLabel="Copy the word" wrap>
+            {AGENT_SAY}
           </CodeBlock>
-          <p>
-            It calls <code className="font-mono text-sm">find_issues</code> and lists issues picked for you. When it
-            hands a change back, it appears on GitRanks for your review, with a link in its answer.
-          </p>
           <h3 className="text-base font-semibold">What happens next</h3>
           <ol className="flex list-decimal flex-col gap-2 pl-5" data-next-steps>
             {MCP_DOC_NEXT_STEPS.map((step) => (
-              <li key={step}>
-                <SiteText text={step} />
-              </li>
+              <li key={step}>{step}</li>
             ))}
           </ol>
+          <h3 className="text-base font-semibold">Other things to say</h3>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5">
+            {MCP_DOC_SAY_MORE.map((line) => (
+              <li key={line} className="break-words">
+                {line}
+              </li>
+            ))}
+          </ul>
+          <h3 className="text-base font-semibold">If the word alone does not open it</h3>
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[180px_1fr]">
+            {MCP_DOC_SAY_NAMES.map(({ name, text }) => (
+              <div key={name} className="contents">
+                <dt className="text-muted-foreground">{name}</dt>
+                <dd className="font-mono max-sm:mb-1.5">{text}</dd>
+              </div>
+            ))}
+          </dl>
         </DocSection>
+
+        <PrivacySection />
+
+        <DocSection id="known-limits" title="Known limits per tool">
+          <Troubles troubles={MCP_DOC_TOOL_LIMITS} />
+        </DocSection>
+
+        <SetupSection />
 
         <DocSection
           id="troubleshooting"
@@ -124,10 +136,6 @@ export function McpDocsScreen({ plugin = MCP_PLUGIN_DOCS_SHOWN }: { plugin?: boo
         </DocSection>
 
         <ToolsSection />
-
-        <DocSection id="brief" title="What claim_issue answers">
-          <ExampleBrief />
-        </DocSection>
 
         <AuthSection />
 
@@ -145,9 +153,12 @@ export function McpDocsScreen({ plugin = MCP_PLUGIN_DOCS_SHOWN }: { plugin?: boo
             ))}
           </dl>
           <p className="text-sm text-muted-foreground">{MCP_DOC_LIMITS_NOTE}</p>
+          <p className="text-sm text-muted-foreground">
+            The server: <code className="break-all font-mono">{MCP_URL}</code>, over Streamable HTTP.
+          </p>
         </DocSection>
 
-        <PrivacySection />
+        <EarlierSection />
 
         <DocSection id="help" title="Help">
           <p>

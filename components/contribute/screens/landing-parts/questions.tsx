@@ -15,7 +15,8 @@ export function LandingQuestions() {
       <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
         <h2 className={H2}>Questions</h2>
         <p className="m-0 text-muted-foreground">
-          Still unsure which way fits you? Start with either. You can add the other later on the Agent tab.
+          Not sure where to begin? Add GitRanks to your agent and say &ldquo;gitranks&rdquo;: it shows you one issue,
+          and you decide.
         </p>
         <Link href={FAQ_PATH} prefetch={false} className={cn('self-start', LINK)}>
           All questions →

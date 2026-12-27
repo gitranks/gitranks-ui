@@ -34,8 +34,9 @@ export const CONTRIBUTE_LANDING_SCREEN: Screen = {
     'components/contribute/screens/landing-parts/head.tsx',
     'components/contribute/screens/landing-parts/proof-card.tsx',
     'components/contribute/screens/landing-parts/proof-rows.tsx',
-    'components/contribute/screens/landing-parts/ways.tsx',
-    'components/contribute/screens/landing-parts/way-box.tsx',
+    'components/contribute/screens/landing-parts/hosted.tsx',
+    'components/contribute/plugin-chooser.tsx',
+    'components/contribute/plugin-steps.tsx',
     'components/contribute/screens/landing-parts/steps.tsx',
     'components/contribute/screens/landing-parts/defaults.tsx',
     'components/contribute/screens/landing-parts/pr-footer.tsx',
@@ -49,13 +50,15 @@ export const CONTRIBUTE_LANDING_SCREEN: Screen = {
     'components/workspace/agent/coming-soon.tsx',
     'components/workspace/agent/sign-in-dialog.tsx',
     'lib/contribute/landing-copy.ts',
+    'lib/workspace/mcp/plugin-tools.ts',
     'lib/contribute/landing-proof.ts',
     'lib/contribute/faq.ts',
   ],
   states: [
     {
       id: 'visitor',
-      title: 'Signed out: the newest merged pull request at the top, three merged through GitRanks',
+      title:
+        'Signed out: the newest merged pull request at the top, the plugin per tool, the hosted agent below it, three merged through GitRanks',
       path: '/contribute',
       signedOut: true,
       height: 5200,
@@ -64,7 +67,7 @@ export const CONTRIBUTE_LANDING_SCREEN: Screen = {
     },
     {
       id: 'phone',
-      title: 'Signed out, on a phone: the parts stacked, the top card after the button',
+      title: 'Signed out, on a phone: the parts stacked, the plugin before the top card',
       path: '/contribute',
       signedOut: true,
       width: 390,

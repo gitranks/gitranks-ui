@@ -52,7 +52,7 @@ describe('the Privacy policy', () => {
     );
     expect(plain).toContain('others are counted and never named');
     expect(plain).toContain(
-      'a pull request Contribute or Learn opens for you has a public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page.',
+      'a pull request made through Contribute or Learn, opened by us or by your own agent, has a public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page.',
     );
     expect(plain).not.toContain('lesson result pages');
     expect(plain).toContain('the pull request links to its public page, where your answers can be read.');
@@ -67,6 +67,17 @@ describe('the Privacy policy', () => {
     expect(plain).toContain("other people's results on them included");
     expect(plain).toContain('Learn data: until you delete it or remove your data');
     expect(plain).toContain('Ways into Contribute and Learn pages: six months');
+  });
+
+  it('says what your own agent sends, that it is never the code, and that its sign-in gives no access to repositories', () => {
+    expect(plain).toContain('This sign-in asks GitHub for no access to your repositories.');
+    expect(plain).toContain(
+      'before a pull request, the names of the changed files, how many lines changed in each, and the build and test commands it ran;',
+    );
+    expect(plain).toContain('It does not send us the code it writes. Our plugin before version 1.0 is the exception:');
+    expect(plain).toContain(
+      'your own agent opens pull requests with the GitHub access it has on your computer, and we ask you for none.',
+    );
   });
 
   it('says how long Contribute keeps what its fair-use checks find, and that deleting deletes it', () => {
@@ -128,7 +139,7 @@ describe('the Privacy policy', () => {
 
   it('says how the rules about full issues a day count and keep', () => {
     expect(plain).toContain(
-      'Once a day we compare the issues you took with the pull requests you open, on GitRanks or outside it, and count the issues you took against the pull requests you opened through GitRanks.',
+      'Once a day we compare the issues you saw in full or took with the pull requests you open, through GitRanks or outside it, including one opened from another GitHub account that your agent named, and count the issues you took against the pull requests you opened through GitRanks.',
     );
     expect(plain).toContain(
       'When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it.',

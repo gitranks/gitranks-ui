@@ -76,7 +76,7 @@ export const AUTHORIZE_PATH = '/contribute/authorize';
 /** The Contribute ledger (ledger design 2026-11-03): its own switch, not the preview's. */
 export const LEDGER_PATH: Route = '/contribute/ledger';
 
-/** The MCP server's docs: setup per client, the tools, sign-in and tokens, the limits, what is sent. Everyone's once launched. */
+/** Contribute's documentation: the plugin per tool, what to say, what is sent, the known limits, the server by hand. */
 export const MCP_DOCS_PATH = '/contribute/mcp' as Route;
 
 /** The questions people ask before they start. Everyone's once launched. */

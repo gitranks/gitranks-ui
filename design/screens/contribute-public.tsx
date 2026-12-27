@@ -149,7 +149,7 @@ export const CONTRIBUTE_LEDGER_SCREEN: Screen = {
 
 export const CONTRIBUTE_MCP_SCREEN: Screen = {
   id: 'contribute-mcp',
-  title: 'MCP server docs',
+  title: 'Documentation',
   area: 'contribute',
   route: '/contribute/mcp',
   sources: [
@@ -162,7 +162,7 @@ export const CONTRIBUTE_MCP_SCREEN: Screen = {
   states: [
     {
       id: 'signed-out',
-      title: 'Signed out',
+      title: 'Signed out: the plugin per tool, what to say, the known limits, then the server by hand',
       path: '/contribute/mcp',
       signedOut: true,
       height: 6100,

@@ -2,11 +2,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
+import { LandingHosted } from './hosted';
 import { LandingProofCard } from './proof-card';
 import { LandingProofRows } from './proof-rows';
-import { LandingWayBox } from './way-box';
 import { proofMerged, proofOpenOnly } from '@/lib/contribute/__fixtures__/wave-4-parts';
-import { LANDING_WAYS } from '@/lib/contribute/landing-copy';
 
 const draw = (node: React.ReactElement) => {
   document.body.innerHTML = renderToStaticMarkup(node);
@@ -84,16 +83,18 @@ describe('"Merged through GitRanks"', () => {
   });
 });
 
-describe('a box of "Two ways to contribute"', () => {
-  it('draws a line on top, a title, one paragraph and four facts', () => {
-    const page = draw(<LandingWayBox way={LANDING_WAYS[1]} />);
-    expect(text(page.querySelector('span'))).toBe('Your agent does the work');
-    expect(text(page.querySelector('h3'))).toBe('With your own agent');
+describe('the hosted agent, under the plugin', () => {
+  it('draws the question, one paragraph, four facts and the way to its setup', () => {
+    const page = draw(<LandingHosted />);
+    expect(text(page.querySelector('h2'))).toBe('No coding agent? GitRanks can run one for you');
     expect([...page.querySelectorAll('dt')].map((term) => text(term))).toEqual([
       'You bring',
       'It spends',
       'The pace',
       'Setup',
     ]);
+    const link = page.querySelector('a');
+    expect(text(link)).toBe('Set up the hosted agent →');
+    expect(link?.getAttribute('href')).toBe('/contribute/start/agent/key');
   });
 });

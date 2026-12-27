@@ -239,3 +239,23 @@ export function ApproveCard({
     </section>
   );
 }
+
+/** Approve in its place when its read was lost: say so, with a reload of the page (a full one, the read again). */
+export function ApproveUnavailable({ href }: { href: Route }) {
+  return (
+    <section
+      id="approve"
+      className="flex flex-col gap-2 rounded-xl border-2 border-primary bg-card p-5"
+      data-approve-unavailable=""
+    >
+      <h2 className="m-0 text-lg font-semibold">Approve didn't load</h2>
+      <p className="m-0 text-sm text-muted-foreground">
+        Nothing was sent.{' '}
+        <a href={href} className="font-semibold text-link hover:underline">
+          Reload the page
+        </a>{' '}
+        to try again.
+      </p>
+    </section>
+  );
+}

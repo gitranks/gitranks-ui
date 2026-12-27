@@ -283,12 +283,24 @@ describe('Approve, on the page while the newest fix waits for it', () => {
     expect(await approveOf(held)).toMatchObject({ held: true, reason: null });
   });
 
-  it('leaves the box to the page when Approve’s read is lost, and draws none for an older fix', async () => {
+  it('says Approve did not load when its read is lost, and draws none for an older fix', async () => {
     prData.loadPullRequestApproval.mockResolvedValue(undefined);
-    expect(await approveOf()).toBeNull();
+    expect(await approveOf()).toEqual({ href: '/my/pull-requests/acme/widgets/42' });
     prData.loadPullRequestApproval.mockResolvedValue(prApprovals.send);
     prData.loadPullRequestPage.mockResolvedValue(prPage({ box: 'OPEN' }));
     expect((await open())?.props.approve).toBeNull();
     expect(prData.loadPullRequestApproval).toHaveBeenCalledTimes(1);
+  });
+
+  it('says none of the lines when the attempt’s own read of them was lost', async () => {
+    const lines = await approveOf({
+      reviewReason: undefined,
+      newcomersLabel: undefined,
+      prCoAuthored: undefined,
+      conventions: undefined,
+    });
+    expect(lines?.reason).toBeNull();
+    expect(lines?.titleRule ?? null).toBeNull();
+    expect(lines?.coAuthor).toBeNull();
   });
 });

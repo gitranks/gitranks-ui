@@ -9,6 +9,7 @@ import { gate, type PageParams, pageOf, pagePathOf, paramOf, type Query, Unavail
 import { type PullRequestOps, PullRequestPageView } from './page-view';
 import { PrNotesPanel } from './pr-notes';
 import { ProofSection } from './proof-section';
+import { ApproveUnavailable } from '@/components/workspace/pr-parts/approve-card';
 import { WorkspaceSignIn } from '@/components/workspace/shell/workspace-sign-in';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { learnLessonPath } from '@/lib/learn/learn-links';
@@ -34,7 +35,7 @@ import {
   loadTimelineSwitch,
   pullRequestRefOf,
 } from '@/lib/workspace/pull-request/pull-request.data';
-import { coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
+import { approveVersionOf, coAuthorLineOf } from '@/lib/workspace/pull-request/pull-request-approve';
 import { type BoxEnding, endingOf } from '@/lib/workspace/pull-request/pull-request-ending';
 import type { PullRequestPage } from '@/lib/workspace/pull-request/pull-request-page.types';
 import { reviewReasonLineOf } from '@/lib/workspace/pull-request/review-reason';
@@ -92,7 +93,9 @@ async function approveOf({
   ending: BoxEnding | null;
 }) {
   const [approval, flagged] = await Promise.all([loadPullRequestApproval(refInput), loadFlaggedFiles(first.attemptId)]);
-  if (!approval) return null;
+  // Its read lost, or the fix moved on between the two reads: the box's own links would lead to this card, so the card
+  // says so, with the reload.
+  if (!approval) return <ApproveUnavailable href={base} />;
   const learn = page.made === 'LEARN';
   const bounced = ending?.kind === 'bounced' ? `${ending.text} Nothing reached GitHub, and your text is kept.` : null;
   const reason = [bounced, reviewReasonLineOf(first, { flaggedSaid: !!flagged?.files.length })]
@@ -100,6 +103,7 @@ async function approveOf({
     .join(' ');
   return (
     <ApproveView
+      key={approveVersionOf(approval, first.patch)}
       refInput={refInput}
       attemptId={first.attemptId}
       approvePath={base}

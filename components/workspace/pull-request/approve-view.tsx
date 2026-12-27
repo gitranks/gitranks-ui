@@ -73,7 +73,11 @@ export function ApproveView({
       setState('sending');
       const result = await run();
       if (result.ok) {
-        router.refresh();
+        // The page read again says where the pull request stands; a used `?resume=` leaves the address. Should Approve
+        // still be drawn (the send came back at once), its buttons are free again.
+        if (resume) router.replace(approvePath, { scroll: false });
+        else router.refresh();
+        setState('ready');
         return;
       }
       setState(result.error === 'FAILED' ? 'failed' : 'ready');

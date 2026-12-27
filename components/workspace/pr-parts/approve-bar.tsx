@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
  * Whether the card's buttons have scrolled away above the window, while the change below is read: then the bar at the
@@ -32,6 +33,7 @@ export function ApproveBar({
   ready,
   sending,
   line,
+  warn = false,
   onSend,
   onSendBack,
 }: {
@@ -41,6 +43,8 @@ export function ApproveBar({
   sending: boolean;
   /** What stands now, in a few words. */
   line: string;
+  /** The line says what blocks the send or why it failed: shown on a phone too. */
+  warn?: boolean;
   onSend: () => void;
   onSendBack?: () => void;
 }) {
@@ -51,7 +55,15 @@ export function ApproveBar({
       data-approve-bar=""
     >
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-3 px-4 py-3">
-        <span className="min-w-0 flex-1 text-sm text-muted-foreground max-sm:hidden">{line}</span>
+        <span
+          role={warn ? 'status' : undefined}
+          className={cn(
+            'min-w-0 flex-1 text-sm',
+            warn ? 'text-foreground max-sm:basis-full' : 'text-muted-foreground max-sm:hidden',
+          )}
+        >
+          {line}
+        </span>
         <Button
           type="button"
           className="font-semibold max-sm:min-h-11 max-sm:flex-1"

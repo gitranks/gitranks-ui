@@ -149,7 +149,8 @@ export function ApproveScreen({
   const scrolledPast = useScrolledPast(buttons);
 
   useEffect(() => {
-    if (sendBack !== null && openedBack.current) backField.current?.focus();
+    // Without a scroll of its own: the bar's "Send it back" scrolls smoothly to the card.
+    if (sendBack !== null && openedBack.current) backField.current?.focus({ preventScroll: true });
     if (sendBack === null && openedBack.current) backButton.current?.focus();
   }, [sendBack]);
 
@@ -193,9 +194,11 @@ export function ApproveScreen({
         ]),
       )
     : undefined;
-  const barLine = ['Nothing sent yet.', ...facts.map((fact) => fact.lead.replace(/[.,;:]$/, ''))]
-    .slice(0, 3)
-    .join(' · ');
+  // What blocks the send or why it failed, as the card says it; else the facts in a few words.
+  const barLine =
+    card.note.tone === 'plain'
+      ? ['Nothing sent yet.', ...facts.map((fact) => fact.lead.replace(/[.,;:]$/, ''))].slice(0, 3).join(' · ')
+      : [card.note.lead, card.note.text].filter(Boolean).join(' ');
 
   return (
     <div className="flex min-w-0 flex-col gap-8" data-approve="">
@@ -316,6 +319,7 @@ export function ApproveScreen({
         ready={ready}
         sending={sending}
         line={barLine}
+        warn={card.note.tone !== 'plain'}
         onSend={send}
         onSendBack={
           onSendBack

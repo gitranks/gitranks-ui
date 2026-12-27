@@ -83,6 +83,36 @@ describe('agentFactsOf', () => {
     ]);
   });
 
+  it('warns when the only run is the one without the fix, and counts what could not run beside what fails', () => {
+    const proofOnly = agentFactsOf({ tests: [{ command: 'new test (fix reverted)', passed: false }] }, change, null);
+    expect(proofOnly.slice(0, 2)).toEqual([
+      {
+        kind: 'tests',
+        tone: 'warning',
+        lead: 'No run with the fix.',
+        text: 'Your agent reported only the run without it.',
+      },
+      { kind: 'proof', tone: 'good', lead: 'Its new test fails without the fix,', text: 'so it tests this bug.' },
+    ]);
+    const mixed = agentFactsOf(
+      {
+        tests: [
+          { command: 'npm test', passed: false },
+          { command: 'npm run e2e', passed: false, notRun: true },
+          { command: '', passed: true },
+          { command: 'new test without the fix', passed: false, notRun: true, expect: 'fail' },
+        ],
+      },
+      change,
+      null,
+    );
+    // An empty command still counts; a test without the fix that could not run proves nothing either way.
+    expect(mixed.map((fact) => fact.lead)).toEqual([
+      '1 of 3 checks fails, 1 could not run.',
+      '15 files: 142 lines added, 36 removed.',
+    ]);
+  });
+
   it('keeps a risk note without a rating as worth a look', () => {
     expect(agentFactsOf({ riskNotes: 'Touches the parser.' }, { ...change, files: 0 }, null)).toEqual([
       { kind: 'risk', tone: 'plain', lead: 'Worth a look:', text: 'Touches the parser.' },

@@ -52,8 +52,18 @@ export function agentCheckRowsOf(result: AgentResult | null | undefined): AgentC
 
 /** The tests' line: what passed, failed or could not run, the tests that must fail left out. */
 function testsFactOf(tests: readonly AgentTest[]): AgentFact | null {
-  const plain = tests.filter((test) => test.command.trim() && !expectsFailure(test));
-  if (!plain.length) return null;
+  const plain = tests.filter((test) => !expectsFailure(test));
+  if (!plain.length) {
+    // Only the run without the fix: nothing shows the change passes with it.
+    return tests.length
+      ? {
+          kind: 'tests',
+          tone: 'warning',
+          lead: 'No run with the fix.',
+          text: 'Your agent reported only the run without it.',
+        }
+      : null;
+  }
   const notRun = plain.filter((test) => test.notRun).length;
   const failing = plain.filter((test) => !test.passed && !test.notRun).length;
   const total = plain.length;
@@ -70,7 +80,7 @@ function testsFactOf(tests: readonly AgentTest[]): AgentFact | null {
     return {
       kind: 'tests',
       tone: 'warning',
-      lead: `${failing} of ${total} ${plural(total, 'check', 'checks')} ${plural(failing, 'fails', 'fail')}.`,
+      lead: `${failing} of ${total} ${plural(total, 'check', 'checks')} ${plural(failing, 'fails', 'fail')}${notRun ? `, ${notRun} could not run` : ''}.`,
       text: 'Read them under What your agent did before you send it.',
     };
   }
@@ -87,7 +97,7 @@ function testsFactOf(tests: readonly AgentTest[]): AgentFact | null {
 
 /** The line for the tests that must fail without the fix: whether they did. */
 function proofFactOf(tests: readonly AgentTest[]): AgentFact | null {
-  const proofs = tests.filter((test) => test.command.trim() && !test.notRun && expectsFailure(test));
+  const proofs = tests.filter((test) => !test.notRun && expectsFailure(test));
   if (!proofs.length) return null;
   const many = proofs.length > 1;
   if (proofs.some((test) => test.passed)) {

@@ -6,14 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prApprovals, prFlaggedLockfile, prFlaggedPatch } from '@/lib/workspace/__fixtures__/pull-request';
 
-const { setLeftOut } = vi.hoisted(() => ({ setLeftOut: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
+const { setLeftOut, sendPr, router } = vi.hoisted(() => ({
+  setLeftOut: vi.fn(),
+  sendPr: vi.fn(),
+  router: { push: vi.fn(), replace: vi.fn(), refresh: vi.fn() },
+}));
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('@/components/workspace/setup/use-grant-github', () => ({
   useGrantGithub: () => ({ grant: vi.fn(), pending: false }),
 }));
 vi.mock('@/lib/workspace/pull-request/attempts.actions', () => ({ sendBackToAgent: vi.fn() }));
 vi.mock('@/lib/workspace/pull-request/pull-request.actions', () => ({
-  sendPullRequestAction: vi.fn(),
+  sendPullRequestAction: sendPr,
   setAttemptFileLeftOutAction: setLeftOut,
 }));
 
@@ -26,6 +30,8 @@ let root: Root;
 
 beforeEach(() => {
   setLeftOut.mockReset();
+  sendPr.mockReset();
+  for (const each of Object.values(router)) each.mockReset();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);
@@ -88,5 +94,17 @@ describe('leaving a file out on Approve', () => {
     expect(container.querySelector('[data-flagged-file] [role="alert"]')).not.toBeNull();
     expect(button('Leave it out of the pull request')?.getAttribute('aria-disabled')).toBeNull();
     expect(button('Send the pull request')?.hasAttribute('disabled')).toBe(false);
+  });
+});
+
+describe('a send, on the pull request’s page', () => {
+  it('reads the page again where it is, and frees the buttons should Approve still be drawn', async () => {
+    sendPr.mockResolvedValue({ ok: true, data: null });
+    await view();
+    await act(async () => button('Send the pull request')?.click());
+    expect(sendPr).toHaveBeenCalledTimes(1);
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+    expect(router.push).not.toHaveBeenCalled();
+    expect((button('Send the pull request') as HTMLButtonElement).disabled).toBe(false);
   });
 });

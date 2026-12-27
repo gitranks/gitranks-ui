@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   approveCardOf,
+  approveVersionOf,
   coAuthorLineOf,
   isSendKey,
   neededLineOf,
@@ -176,5 +177,19 @@ describe('the key that sends', () => {
   it('is named as the platform names it', () => {
     expect(sendKeyNameOf('MacIntel')).toBe('⌘');
     expect(sendKeyNameOf('Win32')).toBe('Ctrl');
+  });
+});
+
+describe('approveVersionOf', () => {
+  it('moves with the proposed text or the change, and stays while they stay', () => {
+    const approval = { title: 'Cap the list', description: 'Fixes #4.' };
+    const version = approveVersionOf(approval, 'diff');
+    expect(approveVersionOf({ ...approval }, 'diff')).toBe(version);
+    expect(approveVersionOf({ ...approval, description: 'Fixes #4!' }, 'diff')).not.toBe(version);
+    expect(approveVersionOf(approval, 'diff2')).not.toBe(version);
+    // The parts are kept apart: moving a letter from the title to the description is another version.
+    expect(approveVersionOf({ title: 'ab', description: 'c' }, null)).not.toBe(
+      approveVersionOf({ title: 'a', description: 'bc' }, null),
+    );
   });
 });

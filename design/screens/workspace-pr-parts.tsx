@@ -2,7 +2,6 @@ import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import type { Screen } from '../registry';
-import { ApproveScreen, type ApproveScreenProps } from '@/components/workspace/pr-parts/approve-screen';
 import { ChecksLine } from '@/components/workspace/pr-parts/checks-line';
 import { PullRequestFootLinks } from '@/components/workspace/pr-parts/foot-links';
 import { PullRequestIssueCard } from '@/components/workspace/pr-parts/issue-card';
@@ -13,18 +12,13 @@ import { RoundsList } from '@/components/workspace/pr-parts/rounds-list';
 import { StageStrip } from '@/components/workspace/pr-parts/stage-strip';
 import {
   PR_NOW,
-  prApprovals,
   prChecks,
   prContribute,
   prEnds,
-  prFlagged,
-  prFlaggedLockfile,
-  prFlaggedPatch,
   prLinks,
   prLists,
   prOnlyYouPage,
   prOnlyYouQueue,
-  prPatch,
   prReview,
   prStages,
 } from '@/lib/workspace/__fixtures__/pull-request';
@@ -130,29 +124,6 @@ const stack = (cases: [string, PullRequestPage, UnderOptions?][]) =>
       </Case>
     )),
   );
-
-const approve = (props: Partial<ApproveScreenProps> = {}) => (
-  <main className="mx-auto w-full max-w-7xl px-4 pt-8 pb-16">
-    <ApproveScreen
-      made="LEARN"
-      repo="harbor-kit/relay"
-      issueNumber={431}
-      issueTitle="The retry list grows without limit when a webhook keeps failing"
-      approval={prApprovals.send}
-      patch={prPatch}
-      links={{
-        back: prLinks.approve,
-        answers: prLinks.answers,
-        lesson: prLinks.lesson,
-        walkthrough: prLinks.walkthrough,
-      }}
-      onSend={noop}
-      onSendBack={noop}
-      initialPane="preview"
-      {...props}
-    />
-  </main>
-);
 
 const list = (props: Partial<Parameters<typeof PullRequestListView>[0]> = {}) => (
   <main className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-4 pt-7 pb-16">
@@ -334,106 +305,6 @@ export const WORKSPACE_PR_PART_SCREENS: Screen[] = [
         width: 390,
         height: 1000,
         render: () => pageOf(prStages.walkthrough),
-      },
-    ],
-  },
-  {
-    id: 'approve-parts',
-    title: 'Approve and send',
-    area: 'workspace',
-    route: `${PAGE_ROUTE}/approve`,
-    exported: false,
-    sources: ['components/workspace/pr-parts/approve-screen.tsx', 'lib/workspace/pull-request/pull-request-approve.ts'],
-    states: [
-      {
-        id: 'send',
-        title: 'Right after the walkthrough: what you send and the change on the left, one card on the right',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve(),
-      },
-      {
-        id: 'needs',
-        title: 'Something is needed first: a title prefix and a sign-off',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve({ approval: prApprovals.needs }),
-      },
-      {
-        id: 'github',
-        title: 'GitHub has not given permission yet',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve({ approval: prApprovals.github }),
-      },
-      {
-        id: 'failed',
-        title: 'It could not be sent: the same button tries again',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve({ state: 'failed' }),
-      },
-      {
-        id: 'send-back',
-        title: 'Send it back to your agent: a field in the note’s place',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve({ initialSendBack: 'Keep the default as it was: no limit unless someone sets one.' }),
-      },
-      {
-        id: 'signed-off',
-        title: 'A project that asks for a sign-off, and your settings already give it',
-        path: `${PAGE_PATH}/approve`,
-        height: 1500,
-        render: () => approve({ approval: prApprovals.signedOff }),
-      },
-      {
-        id: 'contribute',
-        title: 'Contribute: no walkthrough before it, no lesson after',
-        path: `${PAGE_PATH}/approve`,
-        height: 1300,
-        render: () =>
-          approve({
-            made: 'CONTRIBUTE',
-            repo: 'tessera-ui/tessera',
-            issueNumber: 1274,
-            issueTitle: 'A tooltip stays open after its trigger is removed',
-            approval: prApprovals.contribute,
-            patch: null,
-          }),
-      },
-      {
-        id: 'flagged-one',
-        title: 'One file to look at before sending: a lockfile, no other package changed',
-        path: `${PAGE_PATH}/approve`,
-        height: 1900,
-        render: () => approve({ patch: prFlaggedPatch, flagged: prFlaggedLockfile, onLeaveOut: noop }),
-      },
-      {
-        id: 'flagged-held',
-        title: 'Several files to look at, held by autopilot; one is left out',
-        path: `${PAGE_PATH}/approve`,
-        height: 2100,
-        render: () =>
-          approve({
-            made: 'CONTRIBUTE',
-            repo: 'tessera-ui/tessera',
-            issueNumber: 1274,
-            issueTitle: 'A tooltip stays open after its trigger is removed',
-            approval: prApprovals.contribute,
-            patch: prFlaggedPatch,
-            flagged: { ...prFlagged, leftOut: ['package-lock.json'] },
-            held: true,
-            onLeaveOut: noop,
-          }),
-      },
-      {
-        id: 'phone',
-        title: 'On a phone',
-        path: `${PAGE_PATH}/approve`,
-        width: 390,
-        height: 2300,
-        render: () => approve(),
       },
     ],
   },

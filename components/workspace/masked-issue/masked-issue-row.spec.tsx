@@ -65,6 +65,25 @@ describe('a masked row', () => {
     expect(button('Skip')).not.toBeNull();
   });
 
+  it('says when the lesson is new for the person', async () => {
+    await render(
+      <MaskedIssueRow issue={maskedIssue()} lesson={{ title: 'A stack: last in, first out', learned: false }} />,
+    );
+    expect(container.querySelector('[data-lesson]')?.textContent).toBe(
+      'Teaches A stack: last in, first out, which is new for you.',
+    );
+  });
+
+  it('leaves out the facts it does not have, and shows no hints when there are none', async () => {
+    await render(
+      <MaskedIssueRow
+        issue={maskedIssue({ language: null, size: null, kind: 'chore', projectTier: null, hints: [] })}
+      />,
+    );
+    expect(container.querySelectorAll('[data-fact]')).toHaveLength(0);
+    expect(container.querySelector('[data-hints]')).toBeNull();
+  });
+
   it('shows the class in place of the kind, and no word for one with none', async () => {
     const kindOf = () => container.querySelector('[data-fact="kind"]');
     await render(<MaskedIssueRow issue={maskedIssue({ kind: 'performance', issueClass: 'IMPROVEMENT' })} />);
@@ -97,25 +116,6 @@ describe('a masked row', () => {
     await render(<MaskedIssueRow issue={maskedIssue({ issueClass: null })} score={null} />);
     expect(container.innerHTML).toBe(before);
     expect(container.querySelector('[data-issue-score]')).toBeNull();
-  });
-
-  it('says when the lesson is new for the person', async () => {
-    await render(
-      <MaskedIssueRow issue={maskedIssue()} lesson={{ title: 'A stack: last in, first out', learned: false }} />,
-    );
-    expect(container.querySelector('[data-lesson]')?.textContent).toBe(
-      'Teaches A stack: last in, first out, which is new for you.',
-    );
-  });
-
-  it('leaves out the facts it does not have, and shows no hints when there are none', async () => {
-    await render(
-      <MaskedIssueRow
-        issue={maskedIssue({ language: null, size: null, kind: 'chore', projectTier: null, hints: [] })}
-      />,
-    );
-    expect(container.querySelectorAll('[data-fact]')).toHaveLength(0);
-    expect(container.querySelector('[data-hints]')).toBeNull();
   });
 
   it('presses "See the full issue" in place, and waits in its place while opening', async () => {

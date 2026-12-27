@@ -17,6 +17,8 @@ fragment MaskedIssueFields on MaskedIssue {
   size
   # The issue's kind: bug, feature, docs, tests, refactor, performance.
   kind
+  # Its class, shown in place of the kind; null: the kind is shown. `OTHER`: no word is shown.
+  issueClass
   # The project's rank tier, 1 (Stardust) to 7 (Supernova); null when it has none.
   projectTier
   # `owner/name`, only on a page about that one project.
@@ -91,6 +93,17 @@ fragment IssuePageFields on IssuePage {
   startPath
   looks {
     ...IssueLooksTodayFields
+  }
+  # The issue's score, and the lines it is made of; null: nothing is shown. A masked issue's has no lines.
+  issueScore {
+    value
+    lines {
+      part
+      points
+      text
+    }
+    # What the score does not count yet, a sentence each.
+    missing
   }
 }
 

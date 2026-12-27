@@ -20,6 +20,7 @@ import {
   TOKEN_PLACEHOLDER,
 } from './mcp-docs';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
+import { issueWordOf } from '@/lib/workspace/issue/issue-class';
 import { MCP_INSTALL_LINKS, type McpInstallClient } from '@/lib/workspace/mcp/mcp-install-links';
 import { CONTINUE_PATH, START_AGENT_PATH } from '@/lib/workspace/paths';
 
@@ -41,8 +42,8 @@ const quoted = (text: string) => {
 };
 
 /**
- * The day's examples as masked lines: the rewritten title, then the language, kind and size; never a project, number
- * or link. A row with no masked title (nothing to show, or a named row) is left out, and so is a sample that is not
+ * The day's examples as masked lines: the rewritten title, then the language, kind (or class) and size; never a
+ * project, number or link. A row with no masked title (nothing to show, or a named row) is left out, and so is a sample that is not
  * there or not a list: the page never fails on the sample.
  */
 function examplesOf(page: AgentPage | null): string[] {
@@ -52,7 +53,10 @@ function examplesOf(page: AgentPage | null): string[] {
     const masked = issue?.masked;
     const title = typeof masked?.title === 'string' ? masked.title.trim() : '';
     if (!masked?.id || !title) return [];
-    const facts = [masked.language, masked.kind, masked.size ? `size ${masked.size}` : null].filter(Boolean).join(', ');
+    const word = issueWordOf(masked.issueClass, masked.kind ?? null);
+    // The kind stays as sent; a class's word is written as a kind is.
+    const work = word === masked.kind ? word : word?.toLowerCase();
+    const facts = [masked.language, work, masked.size ? `size ${masked.size}` : null].filter(Boolean).join(', ');
     return [`- ${quoted(title)}${facts ? ` (${facts})` : ''}`];
   });
 }

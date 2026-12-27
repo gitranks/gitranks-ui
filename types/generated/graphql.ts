@@ -1322,7 +1322,9 @@ export type ContributeIgnoredRepo = {
 export type ContributeIssue = {
   __typename?: 'ContributeIssue';
   forNewcomers: Scalars['Boolean']['output'];
+  issueClass?: Maybe<IssueClass>;
   issueId?: Maybe<Scalars['ID']['output']>;
+  issueScore?: Maybe<IssueScore>;
   kind?: Maybe<ContributeIssueKind>;
   labels?: Maybe<Array<Scalars['String']['output']>>;
   language?: Maybe<ContributeLanguage>;
@@ -4254,6 +4256,16 @@ export type InterviewsSectionCourse = {
   slug: Scalars['String']['output'];
 };
 
+export const IssueClass = {
+  Bug: 'BUG',
+  Docs: 'DOCS',
+  Improvement: 'IMPROVEMENT',
+  Other: 'OTHER',
+  Security: 'SECURITY',
+  Tests: 'TESTS'
+} as const;
+
+export type IssueClass = typeof IssueClass[keyof typeof IssueClass];
 export type IssueHeld = {
   __typename?: 'IssueHeld';
   id: Scalars['ID']['output'];
@@ -4342,6 +4354,7 @@ export type IssuePage = {
   __typename?: 'IssuePage';
   full?: Maybe<FullIssue>;
   holding?: Maybe<IssueHeld>;
+  issueScore?: Maybe<IssueScore>;
   keptForLearners?: Maybe<IssueKeptForLearners>;
   learnOnly: Scalars['Boolean']['output'];
   lesson?: Maybe<LearnIssueLesson>;
@@ -4371,6 +4384,22 @@ export const IssuePageState = {
 } as const;
 
 export type IssuePageState = typeof IssuePageState[keyof typeof IssuePageState];
+export type IssueScore = {
+  __typename?: 'IssueScore';
+  free: Scalars['Int']['output'];
+  lines: Array<IssueScoreLine>;
+  missing: Array<Scalars['String']['output']>;
+  value: Scalars['Int']['output'];
+  version: Scalars['Int']['output'];
+};
+
+export type IssueScoreLine = {
+  __typename?: 'IssueScoreLine';
+  part: Scalars['String']['output'];
+  points: Scalars['Float']['output'];
+  text: Scalars['String']['output'];
+};
+
 export type IssueStarted = {
   __typename?: 'IssueStarted';
   agent: Scalars['String']['output'];
@@ -5497,6 +5526,7 @@ export type MaskedIssue = {
   __typename?: 'MaskedIssue';
   hints: Array<IssueHint>;
   id: Scalars['ID']['output'];
+  issueClass?: Maybe<IssueClass>;
   kind?: Maybe<Scalars['String']['output']>;
   language?: Maybe<Scalars['String']['output']>;
   project?: Maybe<Scalars['String']['output']>;

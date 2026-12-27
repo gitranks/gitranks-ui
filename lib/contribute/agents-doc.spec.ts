@@ -109,6 +109,15 @@ describe('agents.md', () => {
     expect(partial).toContain('- ` Connection setup stalls when the remote peer is a lite agent ` (bug)\n');
   });
 
+  it('says the class in place of the kind, no word for one with none, and the kind as sent without a class', () => {
+    const lineOf = (patch: Partial<MaskedIssueFieldsFragment>) =>
+      agentsDocOf(withItems([{ ...MASKED_ROW, masked: { ...MASKED, ...patch } }])).match(/lite agent `(.*)\n/)?.[1];
+    expect(lineOf({ kind: 'performance', issueClass: 'IMPROVEMENT' })).toBe(' (Rust, improvement, size M)');
+    expect(lineOf({ issueClass: 'OTHER' })).toBe(' (Rust, size M)');
+    expect(lineOf({ kind: 'Chore', issueClass: null })).toBe(' (Rust, Chore, size M)');
+    expect(lineOf({ issueClass: 'NEW_ONE' as never })).toBe(' (Rust, bug, size M)');
+  });
+
   it('keeps the examples when the numbers cannot be drawn', () => {
     const page = agentsDocOf({ ...PAGE, stats: { readyIssues: null } } as unknown as AgentPage);
     expect(page).not.toContain('issues ready in');

@@ -1,12 +1,14 @@
-import { Bug, Check, FileText, FlaskConical, Gauge, type LucideIcon, Sparkles, Wrench } from 'lucide-react';
+import { Bug, Check, FileText, FlaskConical, Gauge, type LucideIcon, Shield, Sparkles, Wrench } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { type IssueScoreShown, IssueScoreValue, ScoreDot } from './issue-score';
 import { RepoTierIcon } from '@/components/rankings/repo-tier-icon/repo-tier-icon';
 import { tierStrongTextClass } from '@/components/rankings/tier-chip';
 import { cn } from '@/lib/utils';
 import type { IssueHintFieldsFragment, MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
+import { type IssueClassWord, issueWordOf } from '@/lib/workspace/issue/issue-class';
 import {
   hintsShownOf,
   hintTextOf,
@@ -18,13 +20,16 @@ import {
   SIZE_WORDS,
 } from '@/lib/workspace/issue/masked-issue';
 
-const KIND_ICONS: Record<IssueKind, LucideIcon> = {
-  bug: Bug,
-  feature: Sparkles,
-  docs: FileText,
-  tests: FlaskConical,
-  refactor: Wrench,
-  performance: Gauge,
+/** The icon of each word an issue can show: its class's, or its kind's. */
+const WORD_ICONS: Record<IssueClassWord | (typeof ISSUE_KINDS)[IssueKind], LucideIcon> = {
+  Security: Shield,
+  Bug,
+  Improvement: Sparkles,
+  Feature: Sparkles,
+  Docs: FileText,
+  Tests: FlaskConical,
+  Refactor: Wrench,
+  Performance: Gauge,
 };
 
 /** One fact in one shape: a quiet word, then its mark and its value. */
@@ -39,22 +44,26 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
 
 /**
  * The line of facts of a masked issue, each a quiet word then its mark and value, 24 px apart: the language with its
- * colour dot, the size letter, the kind with its icon, and the project's rank tier, its glyph and name in the tier's
- * colour.
+ * colour dot, the size letter, the kind with its icon (the class's word in its place where there is one, the score
+ * beside it), and the project's rank tier, its glyph and name in the tier's colour.
  * A fact the issue does not have is left out.
  */
 export function MaskedIssueFacts({
   issue,
+  score,
   colors,
   className,
 }: {
-  issue: Pick<MaskedIssueFieldsFragment, 'language' | 'size' | 'kind' | 'projectTier'>;
+  issue: Pick<MaskedIssueFieldsFragment, 'language' | 'size' | 'kind' | 'issueClass' | 'projectTier'>;
+  /** The issue's score, where the API gives one. */
+  score?: IssueScoreShown | null;
   /** The viewer's own language colours, by lower-case name, over GitHub's. */
   colors?: Readonly<Record<string, string>>;
   className?: string;
 }) {
   const kind = issueKindOf(issue.kind);
-  const KindIcon = kind ? KIND_ICONS[kind] : null;
+  const word = issueWordOf(issue.issueClass, kind ? ISSUE_KINDS[kind] : null);
+  const WordIcon = word ? WORD_ICONS[word] : null;
   const tierName = projectTierNameOf(issue.projectTier);
   return (
     <div
@@ -79,10 +88,20 @@ export function MaskedIssueFacts({
           </span>
         </Fact>
       ) : null}
-      {kind && KindIcon ? (
+      {word && WordIcon ? (
         <Fact name="Kind">
-          <KindIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          {ISSUE_KINDS[kind]}
+          <WordIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          {word}
+          {score ? (
+            <>
+              <ScoreDot />
+              <IssueScoreValue score={score} />
+            </>
+          ) : null}
+        </Fact>
+      ) : score ? (
+        <Fact name="Score">
+          <span className="font-mono tabular-nums">{score.value}</span>
         </Fact>
       ) : null}
       {issue.projectTier && tierName ? (

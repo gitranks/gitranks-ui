@@ -1173,7 +1173,9 @@ type ContributeIgnoredRepo {
 
 type ContributeIssue {
   forNewcomers: Boolean!
+  issueClass: IssueClass
   issueId: ID
+  issueScore: IssueScore
   kind: ContributeIssueKind
   labels: [String!]
   language: ContributeLanguage
@@ -3799,6 +3801,15 @@ type InterviewsSectionCourse {
   slug: String!
 }
 
+enum IssueClass {
+  BUG
+  DOCS
+  IMPROVEMENT
+  OTHER
+  SECURITY
+  TESTS
+}
+
 type IssueHeld {
   id: ID!
   until: DateTime!
@@ -3875,6 +3886,7 @@ enum IssueOutReason {
 type IssuePage {
   full: FullIssue
   holding: IssueHeld
+  issueScore: IssueScore
   keptForLearners: IssueKeptForLearners
   learnOnly: Boolean!
   lesson: LearnIssueLesson
@@ -3901,6 +3913,20 @@ enum IssuePageState {
   SEEN
   STARTED
   TAKEN
+}
+
+type IssueScore {
+  free: Int!
+  lines: [IssueScoreLine!]!
+  missing: [String!]!
+  value: Int!
+  version: Int!
+}
+
+type IssueScoreLine {
+  part: String!
+  points: Float!
+  text: String!
 }
 
 type IssueStarted {
@@ -4912,6 +4938,7 @@ type LessonWrittenFor {
 type MaskedIssue {
   hints: [IssueHint!]!
   id: ID!
+  issueClass: IssueClass
   kind: String
   language: String
   project: String

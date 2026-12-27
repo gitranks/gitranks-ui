@@ -18,6 +18,7 @@ import { learnFixPath } from './learn-links';
 import { LESSON_MARKDOWN_HEADERS } from './lesson-markdown-response';
 import { fixesCountLineOf, fixLanguageWordsOf, realProjectsTitleOf, realProjectsWordsOf } from './real-projects';
 import { absoluteUrl } from '@/lib/seo/site';
+import { issueWordOf } from '@/lib/workspace/issue/issue-class';
 import { ISSUE_KINDS, issueKindOf, issuePageHrefOf, SIZE_WORDS } from '@/lib/workspace/issue/masked-issue';
 
 /*
@@ -53,7 +54,7 @@ function rowLineOf(row: LearnQueueIssueFieldsFragment, lessonLine: boolean): str
   const facts = [
     row.issue.language,
     row.issue.size ? `${SIZE_WORDS[row.issue.size]} size` : null,
-    kind ? ISSUE_KINDS[kind].toLowerCase() : null,
+    issueWordOf(row.issue.issueClass, kind ? ISSUE_KINDS[kind] : null)?.toLowerCase(),
   ].filter(Boolean);
   const lesson = lessonLine ? rowLessonOf(row, true) : null;
   const parts = [

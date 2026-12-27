@@ -54,7 +54,7 @@ const { default: KeyPage } = await import('./agent/key/page');
 const { default: IssuePage } = await import('./issue/page');
 const { views, agentTabViews } = await import('@/lib/workspace/__fixtures__/contribute-views');
 const { issue } = await import('@/lib/workspace/__fixtures__/contribute-overview');
-const { fullPage, issuePage, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
+const { fullPage, issuePage, issueScore, maskedIssue } = await import('@/lib/workspace/__fixtures__/masked-issue');
 
 const text = (html: string) =>
   html
@@ -304,6 +304,20 @@ describe('Your first issue: the second step', () => {
       const shown = html.slice(html.indexOf('data-opened-issue'), html.indexOf('Or pick another'));
       expect(shown).toContain('data-row-state="full"');
       expect(text(shown)).toContain('Duplicate tags appear in the sidebar after a rename');
+    }
+  });
+
+  it('the issue the person opened shows its class and its score, held in full or masked', async () => {
+    const masked = maskedIssue({ issueClass: 'DOCS' });
+    for (const opened of [fullPage({ masked, issueScore }), issuePage({ masked, issueScore })]) {
+      at('page', open(true), undefined, { issue: 'q7k2m9xa' });
+      data.loadContribute.mockResolvedValue(agentTabViews.ownOnly);
+      place.loadOpenedIssue.mockResolvedValue(opened);
+      page();
+      const html = await render(IssuePage, { issue: 'q7k2m9xa' });
+      const shown = html.slice(html.indexOf('data-opened-issue'), html.indexOf('Or pick another'));
+      expect(text(shown)).toContain('Kind Docs · Score 62');
+      expect(shown).not.toContain('A first line');
     }
   });
 

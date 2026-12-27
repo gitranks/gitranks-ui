@@ -176,8 +176,11 @@ describe("the issue's class and score", () => {
     expect(container.textContent).not.toContain('A first line');
   });
 
-  it('opens nothing for a score without lines', async () => {
+  it('opens to what is not counted yet when there is no line, and to nothing with neither', async () => {
     await screen(fullPage({ issueScore: { ...issueScore, lines: [] } }));
+    expect(lines()?.textContent).toContain('Not counted yet: a third line.');
+    expect(lines()?.querySelector('ul')).toBeNull();
+    await screen(fullPage({ issueScore: { ...issueScore, lines: [], missing: [] } }));
     expect(kind()).toBe('KindBug·Score 62');
     expect(lines()).toBeNull();
   });

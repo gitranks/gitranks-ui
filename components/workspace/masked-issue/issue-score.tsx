@@ -22,10 +22,10 @@ export const ScoreDot = () => <span aria-hidden="true">·</span>;
 
 /**
  * What the score is made of, closed: each line with its points, then what is not counted yet. Nothing for a score
- * without lines.
+ * with neither.
  */
 export function IssueScoreLines({ score }: { score: IssuePageFieldsFragment['issueScore'] }) {
-  if (!score?.lines.length) return null;
+  if (!score || !(score.lines.length || score.missing.length)) return null;
   return (
     <details className="group text-sm" data-score-lines="">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-x-1.5 self-start rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:min-h-0 [&::-webkit-details-marker]:hidden">
@@ -35,14 +35,16 @@ export function IssueScoreLines({ score }: { score: IssuePageFieldsFragment['iss
         <span className="font-medium text-foreground/80">What the score is made of</span>
       </summary>
       <div className="mt-2 flex flex-col gap-1.5 rounded-lg bg-muted/50 p-3">
-        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-          {score.lines.map((line, index) => (
-            <li key={`${line.part}-${index}`} className="flex items-baseline justify-between gap-x-4">
-              <span>{line.text}</span>{' '}
-              <span className="font-mono whitespace-nowrap tabular-nums">{pointsTextOf(line.points)}</span>
-            </li>
-          ))}
-        </ul>
+        {score.lines.length ? (
+          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+            {score.lines.map((line, index) => (
+              <li key={`${line.part}-${index}`} className="flex items-baseline justify-between gap-x-4">
+                <span>{line.text}</span>{' '}
+                <span className="font-mono whitespace-nowrap tabular-nums">{pointsTextOf(line.points)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {score.missing.map((sentence) => (
           <p key={sentence} className="m-0 text-xs text-muted-foreground">
             {sentence}

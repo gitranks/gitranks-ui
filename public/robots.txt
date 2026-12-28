@@ -75,6 +75,20 @@ Disallow: /badge/builder/
 Disallow: /badge/builder?
 Allow: /
 
+# Exa's search crawler. Its image fetcher reads this group too; Exa indexes the
+# pages, not the images they draw.
+User-agent: ExaSearchBot
+Content-Signal: search=yes,ai-train=yes
+Crawl-delay: 2
+Allow: /api/avatar/
+Disallow: /api/badge/v3/
+Allow: /api/badge/
+Disallow: /api/
+Disallow: /_next/image
+Disallow: /badge/builder/
+Disallow: /badge/builder?
+Allow: /
+
 # AI assistants fetching a page because a person asked about it right now
 User-agent: ChatGPT-User
 User-agent: Claude-User

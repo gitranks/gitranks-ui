@@ -50,7 +50,7 @@ const IMAGES = [
 
 describe('robots.txt', () => {
   const groups = readGroups();
-  const crawlers = ['googlebot', 'bingbot', 'applebot', 'yandexbot', 'oai-searchbot', '*'];
+  const crawlers = ['googlebot', 'bingbot', 'applebot', 'yandexbot', 'oai-searchbot', 'exasearchbot', '*'];
 
   it.each(crawlers)('lets %s fetch every image the entity pages list', (agent) => {
     const rules = groups.get(agent);
@@ -86,10 +86,22 @@ describe('robots.txt', () => {
     expect(allowed(rules, '/profile/torvalds')).toBe(true);
   });
 
+  it('keeps ExaSearchBot to its own pace, on the pages and off the image optimizer', () => {
+    const text = readFileSync(join(process.cwd(), 'public/robots.txt'), 'utf8');
+    const rules = groups.get('exasearchbot') ?? [];
+
+    expect(text).toMatch(/^User-agent: ExaSearchBot\nContent-Signal: .*\nCrawl-delay: 2$/m);
+    expect(allowed(rules, '/profile/torvalds')).toBe(true);
+    expect(allowed(rules, '/_next/image?url=%2Fapi%2Favatar%2Ftorvalds&w=64&q=75')).toBe(false);
+    for (const image of IMAGES) {
+      expect(allowed(rules, image), image).toBe(true);
+    }
+  });
+
   it('says the same of use everywhere, under `*` too, and lists the sitemaps', () => {
     const text = readFileSync(join(process.cwd(), 'public/robots.txt'), 'utf8');
 
-    expect(text.match(/^Content-Signal: .*$/gm)).toEqual(Array(3).fill('Content-Signal: search=yes,ai-train=yes'));
+    expect(text.match(/^Content-Signal: .*$/gm)).toEqual(Array(4).fill('Content-Signal: search=yes,ai-train=yes'));
     expect(text).toMatch(/^User-agent: \*\nContent-Signal: /m);
     expect(text.match(/^Sitemap: .*$/gm)).toEqual([
       'Sitemap: https://gitranks.com/sitemap.xml',

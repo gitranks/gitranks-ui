@@ -19,6 +19,7 @@ describe('MissingProfile', () => {
   const fetchMock = vi.fn<typeof fetch>();
   const show = (props = {}) => act(async () => root.render(<MissingProfile {...props} />));
   const answer = (profileRemoved: boolean) => async () => Response.json({ profileRemoved });
+  const askedLogins = () => fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).variables.login);
 
   beforeEach(() => {
     params.login = 'octo-dev';
@@ -42,9 +43,8 @@ describe('MissingProfile', () => {
 
     expect(container.textContent).toBe('404: Profile Not AvailableThis profile was removed from GitRanks.');
     expect(container.querySelector('button')).toBeNull();
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/graphql');
-    expect(JSON.parse(String(init?.body)).variables).toEqual({ login: 'octo-dev' });
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/graphql');
+    expect(askedLogins()).toEqual(['octo-dev']);
   });
 
   it.each([
@@ -66,8 +66,21 @@ describe('MissingProfile', () => {
     params.login = 'mona-dev';
     await show();
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(askedLogins()).toEqual(['octo-dev', 'mona-dev']);
     expect(container.textContent).toContain('User Not Found (Yet)');
+  });
+
+  it('keeps the answer for the login on screen when the one before is answered last', async () => {
+    const late = Promise.withResolvers<Response>();
+    fetchMock.mockImplementationOnce(() => late.promise).mockImplementationOnce(answer(true));
+    await show();
+    params.login = 'mona-dev';
+    await show();
+    expect(container.textContent).toContain('This profile was removed');
+
+    await act(async () => late.resolve(Response.json({ profileRemoved: true })));
+
+    expect(container.textContent).toContain('This profile was removed');
   });
 
   it('asks nothing of a profile being fetched for the first time', async () => {

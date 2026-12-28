@@ -439,7 +439,7 @@ describe('PullButton: one button', () => {
     });
 
     it.each([
-      [410, 'This account’s data was removed from GitRanks at its owner’s request.'],
+      [410, 'This account’s data was removed from GitRanks.'],
       [400, 'This repository can’t be updated daily right now.'],
       [502, 'GitHub didn’t answer. Please try again in a minute.'],
     ])('says why a pick answered %i, and refreshes nothing', async (status, message) => {

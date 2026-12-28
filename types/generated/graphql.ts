@@ -7105,6 +7105,7 @@ export type Query = {
   packageRankings?: Maybe<Array<PackageRankRow>>;
   packageSitemapParts?: Maybe<Scalars['Int']['output']>;
   packagesForSitemap?: Maybe<Array<Scalars['String']['output']>>;
+  profileRemoved: Scalars['Boolean']['output'];
   profilesForSitemap: Array<ProfileForSitemap>;
   publicPrTimelines: Array<ContributePublicPrTimeline>;
   pullRequestApproval?: Maybe<PullRequestApproval>;
@@ -7591,6 +7592,11 @@ export type QueryPackageSitemapPartsArgs = {
 export type QueryPackagesForSitemapArgs = {
   part: Scalars['Int']['input'];
   registry: PackageRegistry;
+};
+
+
+export type QueryProfileRemovedArgs = {
+  login: Scalars['String']['input'];
 };
 
 

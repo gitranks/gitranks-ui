@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { FetchUserButtonForNotFoundPage } from './components/fetch-user-button';
+import { MissingProfile } from './components/missing-profile';
 import RandomMonsterAvatar from '@/components/shared/monster-avatar/monster-avatar';
 import { ProfileLoginFromUrl } from '@/components/shared/profile-login-from-url';
 import {
@@ -36,12 +36,7 @@ export const NotFound: FC<NotFoundProps> = ({ fetchingStatus, fetchingUpdatedAt 
         </AvatarAndNameContainer>
       </LeftColumnContainer>
       <div className="flex-grow flex flex-col gap-6 items-center justify-center text-center">
-        <p className="text-2xl md:text-4xl font-semibold">404: User Not Found (Yet)</p>
-        <p>
-          We couldn’t find that user in our catalog. Push the button below and we’ll run a fresh{' '}
-          <code className="bg-muted p-1 rounded-sm">git fetch</code> for you.
-        </p>
-        <FetchUserButtonForNotFoundPage fetchingStatus={fetchingStatus} fetchingUpdatedAt={fetchingUpdatedAt} />
+        <MissingProfile fetchingStatus={fetchingStatus} fetchingUpdatedAt={fetchingUpdatedAt} />
       </div>
     </PageContainer>
   );

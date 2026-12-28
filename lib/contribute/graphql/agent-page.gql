@@ -29,6 +29,8 @@ fragment AgentPageIssueFields on ContributeSampleIssue {
     language
     size
     kind
+    # Its class, shown in place of the kind; null: the kind is shown.
+    issueClass
     projectTier
     project
     hints {

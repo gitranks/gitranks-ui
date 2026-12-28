@@ -10,6 +10,7 @@ import {
   fullPage,
   issueNumbers,
   issuePage,
+  issueScore,
   looksAtLimit,
   MASKED_NOW,
   openAppeal,
@@ -149,6 +150,63 @@ describe('before the press', () => {
     await screen(issuePage({ masked: { ...issuePage().masked!, project: 'acme/notebook' } }));
     expect(container.textContent).toContain('acme/notebook');
     expect(container.textContent).not.toContain('#1290');
+  });
+});
+
+describe("the issue's class and score", () => {
+  const classed = { ...issuePage().masked!, issueClass: 'SECURITY' as const };
+  const kind = () => container.querySelector('[data-fact="kind"]')?.textContent;
+  const lines = () => container.querySelector('[data-score-lines]');
+
+  it('shows both in full, the score opening to its lines, their points and what is not counted yet', async () => {
+    await screen(fullPage({ masked: classed, issueScore }));
+    expect(kind()).toBe('KindSecurity·Score 62');
+    expect(lines()?.querySelector('summary')?.textContent).toBe('›What the score is made of');
+    expect([...(lines()?.querySelectorAll('li') ?? [])].map((each) => each.textContent)).toEqual([
+      'A first line, in the words the API sends +66.5',
+      'A second line, which takes away −4.25',
+    ]);
+    expect(lines()?.textContent).toContain('Not counted yet: a third line.');
+  });
+
+  it('shows a masked issue its score and none of its lines, whatever the API sends', async () => {
+    await screen(issuePage({ masked: classed, issueScore }));
+    expect(kind()).toBe('KindSecurity·Score 62');
+    expect(lines()).toBeNull();
+    expect(container.textContent).not.toContain('A first line');
+  });
+
+  it('opens to what is not counted yet when there is no line, and to nothing with neither', async () => {
+    await screen(fullPage({ issueScore: { ...issueScore, lines: [] } }));
+    expect(lines()?.textContent).toContain('Not counted yet: a third line.');
+    expect(lines()?.querySelector('ul')).toBeNull();
+    await screen(fullPage({ issueScore: { ...issueScore, lines: [], missing: [] } }));
+    expect(kind()).toBe('KindBug·Score 62');
+    expect(lines()).toBeNull();
+  });
+
+  it('is drawn the same with both null as without them, masked and in full', async () => {
+    for (const page of [issuePage(), fullPage()]) {
+      const { issueClass: _, ...masked } = page.masked!;
+      const { issueScore: __, ...without } = page;
+      await screen({ ...without, masked });
+      const before = container.innerHTML;
+      await screen({ ...page, masked: { ...masked, issueClass: null }, issueScore: null });
+      expect(container.innerHTML).toBe(before);
+    }
+  });
+
+  it('leaves Enter on the lines to them', async () => {
+    const opened = vi.fn((event: Event) => event.preventDefault());
+    await screen(fullPage({ issueScore }));
+    container.querySelector('[data-read-issue]')?.addEventListener('click', opened);
+    const key = () => new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+    await act(async () => {
+      lines()?.querySelector('summary')?.dispatchEvent(key());
+    });
+    expect(opened).not.toHaveBeenCalled();
+    await enter();
+    expect(opened).toHaveBeenCalledOnce();
   });
 });
 

@@ -7,7 +7,7 @@ import { GOOD_FIRST_LABEL, LANGUAGES, SIZES } from '@/lib/workspace/format';
 import type { MaskedIssueFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 import type { ContributeIssueRepoRulesFieldsFragment } from '@/lib/workspace/graphql/issues.generated';
 import { startPath } from '@/lib/workspace/paths';
-import type { ContributeIssueSize } from '@/types/generated/graphql';
+import type { ContributeIssueSize, IssueClass } from '@/types/generated/graphql';
 
 /**
  * One issue row, the same on both front tabs: what it shows of the issue, and what its Start does. A Contribute row
@@ -34,6 +34,9 @@ export type IssueRowIssue = {
   /** The language's name, as people write it ("TypeScript"). */
   language: string | null;
   size: ContributeIssueSize | null;
+  /** Contribute's rows: the issue's class and its score, where the API gives them. */
+  issueClass?: IssueClass | null;
+  score?: { value: number } | null;
   /** One line on why it was picked. */
   why: string | null;
   labels: string[];
@@ -53,6 +56,8 @@ export const issueRowOfContribute = (issue: ContributeIssue): IssueRowIssue => (
   title: issue.title ?? null,
   language: issue.language ? LANGUAGES[issue.language] : null,
   size: issue.size ?? null,
+  issueClass: issue.issueClass,
+  score: issue.issueScore,
   why: issue.why,
   labels: issue.labels,
   forNewcomers: issue.forNewcomers,

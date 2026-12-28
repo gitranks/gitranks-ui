@@ -81,6 +81,29 @@ const contributeRows = (props: Partial<IssueRowProps> = {}, skipped = false) =>
     </MaskedList>,
   );
 
+/** The same list where the API gives the class and the score: on masked rows, by name, and by name with no word. */
+const scoredRows = () =>
+  frame(
+    <MaskedList from="contribute" pageFrom="contribute" reads={LOOKS}>
+      {list(
+        <>
+          <MaskedListRow issue={{ ...maskedIssues[0], issueClass: 'SECURITY' }} score={{ value: 71 }} menu />
+          <MaskedListRow issue={{ ...maskedIssues[1], issueClass: 'IMPROVEMENT' }} score={{ value: 62 }} menu />
+          <IssueRow
+            issue={{ ...PICKS[0], maskId: 'h4ld9xyz', issueClass: 'BUG', score: { value: 58 } }}
+            side="contribute"
+            agents={BOTH}
+          />
+          <IssueRow
+            issue={{ ...PICKS[2], maskId: 'z6p1t4re', issueClass: 'OTHER', score: { value: 40 } }}
+            side="contribute"
+            agents={BOTH}
+          />
+        </>,
+      )}
+    </MaskedList>,
+  );
+
 /** The "⋯" of the issue held, open with Skip's reasons: the Starts and "Fix it and teach me" above Skip. */
 const FULL_MENU = [
   { label: ROW_START_LABELS.hosted },
@@ -107,6 +130,7 @@ export const WORKSPACE_PART_SCREENS: Screen[] = [
       'components/workspace/masked-issue/issue-row-menu.tsx',
       'components/workspace/masked-issue/masked-list.tsx',
       'components/workspace/masked-issue/masked-issue-row.tsx',
+      'components/workspace/masked-issue/issue-score.tsx',
       'components/workspace/start/start-control.tsx',
       'lib/workspace/issue/issue-row.ts',
       'lib/workspace/issue/issue-row-menu.ts',
@@ -121,6 +145,14 @@ export const WORKSPACE_PART_SCREENS: Screen[] = [
         path: '/contribute',
         height: 760,
         render: () => contributeRows(),
+      },
+      {
+        id: 'scored',
+        title:
+          "The issue's class in place of its kind, with its score beside it; a class with no word shows the score alone",
+        path: '/contribute',
+        height: 700,
+        render: scoredRows,
       },
       {
         id: 'menu-full',

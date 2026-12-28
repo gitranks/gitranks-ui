@@ -91,6 +91,40 @@ describe('a masked row', () => {
     expect(container.querySelector('[data-hints]')).toBeNull();
   });
 
+  it('shows the class in place of the kind, and no word for one with none', async () => {
+    const kindOf = () => container.querySelector('[data-fact="kind"]');
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: 'performance', issueClass: 'IMPROVEMENT' })} />);
+    expect(kindOf()?.textContent).toBe('KindImprovement');
+    expect(kindOf()?.querySelector('svg')).not.toBeNull();
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: null, issueClass: 'SECURITY' })} />);
+    expect(kindOf()?.textContent).toBe('KindSecurity');
+    await render(<MaskedIssueRow issue={maskedIssue({ kind: 'refactor', issueClass: 'OTHER' })} />);
+    expect(kindOf()).toBeNull();
+    // A class this site does not know yet: the kind stands.
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'NEW_ONE' as never })} />);
+    expect(kindOf()?.textContent).toBe('KindBug');
+  });
+
+  it('shows the score beside the word, named for a screen reader, and alone where there is no word', async () => {
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'BUG' })} score={{ value: 62 }} />);
+    expect(container.querySelector('[data-fact="kind"]')?.textContent).toBe('KindBug·Score 62');
+    const score = container.querySelector('[data-issue-score]');
+    expect(score?.querySelector('.sr-only')?.textContent).toBe('Score ');
+    expect(score?.getAttribute('title')).toBe('Score 62');
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: 'OTHER' })} score={{ value: 0 }} />);
+    expect(container.querySelector('[data-fact="kind"]')).toBeNull();
+    expect(container.querySelector('[data-fact="score"]')?.textContent).toBe('Score0');
+  });
+
+  it('is drawn the same with the class and the score null as without them', async () => {
+    const { issueClass: _, ...without } = maskedIssue();
+    await render(<MaskedIssueRow issue={without} />);
+    const before = container.innerHTML;
+    await render(<MaskedIssueRow issue={maskedIssue({ issueClass: null })} score={null} />);
+    expect(container.innerHTML).toBe(before);
+    expect(container.querySelector('[data-issue-score]')).toBeNull();
+  });
+
   it('presses "See the full issue" in place, and waits in its place while opening', async () => {
     const onSee = vi.fn();
     await render(<MaskedIssueRow issue={maskedIssue()} onSee={onSee} />);

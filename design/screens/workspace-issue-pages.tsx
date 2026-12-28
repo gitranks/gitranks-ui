@@ -4,7 +4,15 @@ import type { Screen } from '../registry';
 import { Header } from '@/components/layout/header/header';
 import { IssuePageScreen, type IssuePageScreenProps } from '@/components/workspace/masked-issue/issue-page-screen';
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
-import { fullPage, issueNumbers, issuePage, looksToday, MASKED_NOW } from '@/lib/workspace/__fixtures__/masked-issue';
+import {
+  fullPage,
+  issueNumbers,
+  issuePage,
+  issueScore,
+  looksToday,
+  MASKED_NOW,
+  maskedIssue,
+} from '@/lib/workspace/__fixtures__/masked-issue';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 
 /**
@@ -59,6 +67,7 @@ export const WORKSPACE_ISSUE_PAGE_SCREENS: Screen[] = [
       'components/workspace/masked-issue/issue-page-screen.tsx',
       'components/workspace/masked-issue/issue-page-ends.tsx',
       'components/workspace/masked-issue/issue-steps.tsx',
+      'components/workspace/masked-issue/issue-score.tsx',
       'components/workspace/masked-issue/give-back.tsx',
       'lib/workspace/issue/masked-issue.ts',
     ],
@@ -84,6 +93,13 @@ export const WORKSPACE_ISSUE_PAGE_SCREENS: Screen[] = [
         path: PATH,
         height: 1300,
         render: () => draw({ page: fullPage() }),
+      },
+      {
+        id: 'scored',
+        title: "The issue's class in place of its kind, its score beside it, and what the score is made of (closed)",
+        path: PATH,
+        height: 1340,
+        render: () => draw({ page: fullPage({ masked: maskedIssue({ issueClass: 'SECURITY' }), issueScore }) }),
       },
       {
         id: 'not-held',

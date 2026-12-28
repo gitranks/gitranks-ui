@@ -217,9 +217,12 @@ export function pullRequestPath(ref: IssueRef, view?: { run: string } | 'next'):
 export const pullRequestWalkthroughPath = (ref: Pick<IssueRef, 'repo' | 'issue'>) =>
   `${pullRequestPath(ref)}/walkthrough` as Route;
 
-/** Approve and send, one screen for both products: `/my/pull-requests/<owner>/<repo>/<issue>/approve`. */
+/**
+ * Approve and send, one card for both products, on the pull request's page while the fix waits for it:
+ * `/my/pull-requests/<owner>/<repo>/<issue>#approve`. The old `/approve` address leads there too.
+ */
 export const pullRequestApprovePath = (ref: Pick<IssueRef, 'repo' | 'issue'>) =>
-  `${pullRequestPath(ref)}/approve` as Route;
+  `${pullRequestPath(ref)}#approve` as Route;
 
 /** Learn's Issues page, as Learn's own paths write it. */
 export const LEARN_ISSUES = '/learn/issues' as Route;

@@ -3,6 +3,7 @@ import { ApproveScreen, type ApproveScreenProps } from '@/components/workspace/p
 import { PullRequestBox } from '@/components/workspace/pr-parts/pr-box';
 import {
   PR_NOW,
+  prAgentResult,
   prApprovals,
   prLinks,
   prOnlyYouPage,
@@ -69,12 +70,10 @@ const approve = (props: Partial<ApproveScreenProps>) => (
   <main className="mx-auto w-full max-w-7xl px-4 pt-8 pb-16">
     <ApproveScreen
       made="CONTRIBUTE"
-      repo="harbor-kit/relay"
       issueNumber={431}
-      issueTitle="The retry list grows without limit when a webhook keeps failing"
+      result={prAgentResult}
       approval={prApprovals.send}
       patch={prPatch}
-      links={{ back: prLinks.approve }}
       onSend={noop}
       onSendBack={noop}
       reason={reason}

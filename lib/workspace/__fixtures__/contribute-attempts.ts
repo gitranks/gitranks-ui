@@ -118,6 +118,10 @@ export const detail = (patch: Partial<ContributeAttemptDetail> = {}): Contribute
     summary: 'Layout lookups used the raw route path as the cache key. It now normalizes the path first.',
     risk: 'LOW',
     riskNotes: 'normalizePath keeps the case of the path as it is.',
+    tests: [
+      { command: 'the new test (fix reverted)', passed: false, notRun: false, expect: 'fail' },
+      { command: 'pnpm test', passed: true, notRun: false, expect: null },
+    ],
   },
   approval: null,
   events: [

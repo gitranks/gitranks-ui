@@ -77,6 +77,16 @@ export const looksToday = (patch: Partial<IssueLooksTodayFieldsFragment> = {}): 
 /** A Rookie account at the day's limit. */
 export const looksAtLimit = looksToday({ limit: 10, left: 0, tier: 1, base: 10 });
 
+/** An issue's score with its lines, made up: one that adds, one that takes away, and one thing not counted yet. */
+export const issueScore: NonNullable<IssuePageFieldsFragment['issueScore']> = {
+  value: 62,
+  lines: [
+    { points: 66.5, text: 'A first line, in the words the API sends' },
+    { points: -4.25, text: 'A second line, which takes away' },
+  ],
+  missing: ['Not counted yet: a third line.'],
+};
+
 /** The numbers of a night. */
 export const issueNumbers: IssueNumbersFieldsFragment = {
   read: 2_707_100,

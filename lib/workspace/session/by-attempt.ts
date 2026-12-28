@@ -1,9 +1,8 @@
 import type { Route } from 'next';
 
 import type { ContributeAttempt } from '@/lib/workspace/contribute.types';
-import { RESUME_PARAM } from '@/lib/workspace/grant/grant-resume';
 import type { ContributeAttemptByIssueQuery } from '@/lib/workspace/graphql/attempt.generated';
-import { pullRequestApprovePath, pullRequestPath, pullRequestWalkthroughPath } from '@/lib/workspace/paths';
+import { pullRequestPath, pullRequestWalkthroughPath } from '@/lib/workspace/paths';
 
 /** What the address by attempt needs to know of the attempt it names: its issue, its kind and side, its first. */
 export type ByAttemptRead = Pick<ContributeAttempt, 'attemptId' | 'kind' | 'mode' | 'nameWithOwner' | 'number'> & {
@@ -48,7 +47,6 @@ export function byAttemptTargetOf(
   const to = (path: Route) => `${path}${queryOf(search)}` as Route;
   if (followUp) return to(pullRequestPath(ref, { run: attempt.attemptId }));
   if (ref.earlier) return to(pullRequestPath(ref));
-  if (search.has(RESUME_PARAM)) return to(pullRequestApprovePath(ref));
   if (attempt.mode === 'LEARN' && search.get('view') === 'lesson') return to(pullRequestWalkthroughPath(ref));
   return to(pullRequestPath(ref));
 }

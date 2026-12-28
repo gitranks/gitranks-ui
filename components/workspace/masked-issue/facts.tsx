@@ -17,7 +17,7 @@ import {
   issueKindOf,
   issueLanguageColorOf,
   projectTierNameOf,
-  SIZE_WORDS,
+  sizeWordOf,
 } from '@/lib/workspace/issue/masked-issue';
 
 /** The icon of each word an issue can show: its class's, or its kind's. */
@@ -64,6 +64,7 @@ export function MaskedIssueFacts({
   const kind = issueKindOf(issue.kind);
   const word = issueWordOf(issue.issueClass, kind ? ISSUE_KINDS[kind] : null);
   const WordIcon = word ? WORD_ICONS[word] : null;
+  const sizeWord = sizeWordOf(issue.size);
   const tierName = projectTierNameOf(issue.projectTier);
   return (
     <div
@@ -80,11 +81,11 @@ export function MaskedIssueFacts({
           {issue.language}
         </Fact>
       ) : null}
-      {issue.size ? (
+      {sizeWord ? (
         <Fact name="Size">
-          <span title={SIZE_WORDS[issue.size]}>
+          <span title={sizeWord}>
             <span aria-hidden="true">{issue.size}</span>
-            <span className="sr-only">{SIZE_WORDS[issue.size]}</span>
+            <span className="sr-only">{sizeWord}</span>
           </span>
         </Fact>
       ) : null}

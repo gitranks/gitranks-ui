@@ -405,6 +405,16 @@ describe('an issue row, placed', () => {
     }
   });
 
+  it('says the size before the class and the score, and leaves out a size it does not know', async () => {
+    const scored = { issueClass: 'BUG', issueScore: { value: 62 } } as const;
+    const facts = () => container.querySelector('[data-issue-word]')?.parentElement?.textContent;
+    await render(menuRow({}, issueRowOfContribute(issue({ ...scored, size: 'XL' }))));
+    expect(facts()).toMatch(/Size very largeBug·Score 62$/);
+    await render(menuRow({}, issueRowOfContribute(issue({ ...scored, size: 'NEW_ONE' as never }))));
+    expect(facts()).toMatch(/Bug·Score 62$/);
+    expect(facts()).not.toContain('Size');
+  });
+
   it('keeps the menu at the limit (no Start), and leaves it out with menu={false}', async () => {
     await render(menuRow({ control: false }, WITH_MASK));
     expect(container.querySelector('[data-row-menu]')).not.toBeNull();

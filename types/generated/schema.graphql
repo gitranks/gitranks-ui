@@ -1225,6 +1225,7 @@ enum ContributeIssueSize {
   L
   M
   S
+  XL
 }
 
 type ContributeIssueStart {

@@ -112,6 +112,13 @@ describe("Issues' Markdown copies", () => {
     expect(lineOf({ issueClass: null })).toContain('(TypeScript, small size, bug).');
   });
 
+  it('words the size XL, and leaves out a size it does not know', () => {
+    const lineOf = (size: string) =>
+      learnIssuesMarkdownOf(ISSUES_VIEW, [{ ...issueRows[0], issue: { ...issueRows[0].issue, size: size as never } }]);
+    expect(lineOf('XL')).toContain('(TypeScript, very large size, bug).');
+    expect(lineOf('NEW_ONE')).toContain('(TypeScript, bug).');
+  });
+
   it("is the copy, and not found for a lesson's or a course's view of no known name", async () => {
     const ok = await learnIssuesMarkdownResponse(async () => ({ rows: issueRows, names: {} }), ISSUES_VIEW, 'issues');
     expect(ok.status).toBe(200);

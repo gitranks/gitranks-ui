@@ -33,7 +33,13 @@ export const KINDS: Record<ContributeIssueKind, string> = {
 /** A label that says an issue suits a first contribution. */
 export const GOOD_FIRST_LABEL = /good.first|beginner|easy|starter/i;
 
-export const SIZES: Record<ContributeIssueSize, string> = { S: 'Small', M: 'Medium', L: 'Large' };
+/** An issue's size by its letter. `XL`: work that takes more than one pull request. */
+export const SIZES: Record<ContributeIssueSize, string> = {
+  S: 'Small',
+  M: 'Medium',
+  L: 'Large',
+  XL: 'Very large',
+};
 
 export const MODELS: Record<ContributeModel, string> = {
   CLAUDE_SONNET_5_5: 'Claude Sonnet 5.5',

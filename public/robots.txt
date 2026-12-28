@@ -75,9 +75,10 @@ Disallow: /badge/builder/
 Disallow: /badge/builder?
 Allow: /
 
-# Exa's search crawler. Its image fetcher reads this group too; Exa indexes the
-# pages, not the images they draw.
+# Exa's search crawler and its image fetcher: Exa indexes the pages, not the
+# images they draw.
 User-agent: ExaSearchBot
+User-agent: ExaSearchBot-Images
 Content-Signal: search=yes,ai-train=yes
 Crawl-delay: 2
 Allow: /api/avatar/

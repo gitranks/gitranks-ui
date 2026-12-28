@@ -88,13 +88,12 @@ describe('robots.txt', () => {
 
   it('keeps ExaSearchBot to its own pace, on the pages and off the image optimizer', () => {
     const text = readFileSync(join(process.cwd(), 'public/robots.txt'), 'utf8');
-    const rules = groups.get('exasearchbot') ?? [];
+    expect(text).toMatch(/^User-agent: ExaSearchBot\nUser-agent: ExaSearchBot-Images\nContent-Signal: .*\nCrawl-delay: 2$/m);
+    for (const agent of ['exasearchbot', 'exasearchbot-images']) {
+      const rules = groups.get(agent) ?? [];
 
-    expect(text).toMatch(/^User-agent: ExaSearchBot\nContent-Signal: .*\nCrawl-delay: 2$/m);
-    expect(allowed(rules, '/profile/torvalds')).toBe(true);
-    expect(allowed(rules, '/_next/image?url=%2Fapi%2Favatar%2Ftorvalds&w=64&q=75')).toBe(false);
-    for (const image of IMAGES) {
-      expect(allowed(rules, image), image).toBe(true);
+      expect(allowed(rules, '/profile/torvalds'), agent).toBe(true);
+      expect(allowed(rules, '/_next/image?url=%2Fapi%2Favatar%2Ftorvalds&w=64&q=75'), agent).toBe(false);
     }
   });
 

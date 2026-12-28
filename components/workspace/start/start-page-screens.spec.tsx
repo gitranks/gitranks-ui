@@ -104,6 +104,12 @@ describe('the Start page, Fix it', () => {
     expect(plain).toContain('TypeScript Size very large');
   });
 
+  it('leaves out a size it does not know', () => {
+    const { plain } = screen('fix', { issue: startViewOf({ issue: { ...startIssue, size: 'NEW_ONE' as never } }) });
+    expect(plain).toContain('TypeScript');
+    expect(plain).not.toMatch(/Size|NEW_ONE/);
+  });
+
   it("with VS Code connected, says the prompt goes in VS Code's chat, not a terminal", () => {
     const { plain } = screen('fix', { connection: { ...startConnection, client: 'vscode' } });
     expect(plain).toContain(

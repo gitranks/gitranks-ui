@@ -5781,6 +5781,7 @@ type Query {
   packageRankings(by: PackageRankingType!, limit: Int! = 100, offset: Int! = 0, registry: PackageRegistry!): [PackageRankRow!]
   packageSitemapParts(registry: PackageRegistry!): Int
   packagesForSitemap(part: Int!, registry: PackageRegistry!): [String!]
+  profileRemoved(login: String!): Boolean!
   profilesForSitemap: [ProfileForSitemap!]!
   publicPrTimelines: [ContributePublicPrTimeline!]!
   pullRequestApproval(ref: PullRequestRef!): PullRequestApproval

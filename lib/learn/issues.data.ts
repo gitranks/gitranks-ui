@@ -40,7 +40,9 @@ const isNotHereYet = (failure: unknown) => contributeErrorOf(failure).error === 
  */
 
 /**
- * A visitor's five, kept for minutes; null when the API answers none or does not know the read yet. A project's view
+ * A visitor's five, kept for two minutes and answered, while they are read anew, for five at most: what the API stops
+ * showing leaves every view within minutes, one that few people open too (Next's own `minutes` keeps an answer up to an
+ * hour until somebody asks again). Null when the API answers none or does not know the read yet. A project's view
  * names its repository or its organisation (`repo`, `org`).
  */
 export async function publicIssuesCached(
@@ -51,7 +53,7 @@ export async function publicIssuesCached(
   org: string | null = null,
 ): Promise<LearnQueuePublicFieldsFragment | null> {
   'use cache';
-  cacheLife('minutes');
+  cacheLife('twoMinutes');
   try {
     const { list } = await graphqlDirect(
       IssuesListPublicDocument,

@@ -2,8 +2,8 @@ import { print } from 'graphql';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-const { graphqlDirect } = vi.hoisted(() => ({ graphqlDirect: vi.fn() }));
-vi.mock('next/cache', () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+const { graphqlDirect, cacheLife } = vi.hoisted(() => ({ graphqlDirect: vi.fn(), cacheLife: vi.fn() }));
+vi.mock('next/cache', () => ({ cacheLife, cacheTag: vi.fn() }));
 vi.mock('@/lib/graphql/graphql-direct', () => ({ graphqlDirect }));
 const content = vi.hoisted(() => ({ loadLearnLessonPage: vi.fn(), loadLearnCourse: vi.fn() }));
 vi.mock('./lesson-page.data', () => ({ loadLearnLessonPage: content.loadLearnLessonPage }));
@@ -44,6 +44,15 @@ describe("Issues' reads", () => {
     expect(print(document)).toContain('learnQueuePublic(input: $input)');
     expect(variables).toEqual({ input: { lesson: null, course: 'algorithms', language: null, repo: null, org: null } });
     expect(options).toEqual({ source: 'ssr' });
+  });
+
+  it("keeps a visitor's five two minutes, an answer of none too", async () => {
+    for (const list of [{ rows: issueRows }, null]) {
+      cacheLife.mockReset();
+      graphqlDirect.mockResolvedValueOnce({ list });
+      await publicIssuesCached(null, null, null);
+      expect(cacheLife.mock.calls).toEqual([['twoMinutes']]);
+    }
   });
 
   it("reads the person's five as the Issues page, with the switches", async () => {

@@ -4,6 +4,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
+import type { IssueScoreShown } from './issue-score';
 import { Button } from '@/components/ui/button';
 import { useInFlowExit } from '@/components/workspace/getting-in/flow-bookmark';
 import {
@@ -42,6 +43,8 @@ export type MaskedRowState = 'masked' | 'opening' | 'taken' | 'limit' | 'holding
 
 export type MaskedIssueRowProps = {
   issue: MaskedIssueFieldsFragment;
+  /** The issue's score, beside its kind; null or left out: none. */
+  score?: IssueScoreShown | null;
   state?: MaskedRowState;
   /** With `full`: the issue as the person holds it. With `named`: the issue whose project the person named. */
   full?: FullIssueFieldsFragment | null;
@@ -99,6 +102,7 @@ const NOTE = 'min-h-4 text-xs text-foreground';
  */
 export function MaskedIssueRow({
   issue,
+  score = null,
   state = 'masked',
   full = null,
   named = false,
@@ -228,7 +232,7 @@ export function MaskedIssueRow({
             {starsTextOf(shown.stars) ? <span>{starsTextOf(shown.stars)}</span> : null}
           </div>
         ) : null}
-        <MaskedIssueFacts issue={issue} colors={colors} />
+        <MaskedIssueFacts issue={issue} score={score} colors={colors} />
         {controls ? (
           <Link
             id={titleId}

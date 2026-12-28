@@ -22,8 +22,18 @@ fragment AgentPageIssueFields on ContributeSampleIssue {
   size
   why
   testCommand
+  # Listed here, not by the lists' own fragment: a shared cache keeps the page, so a field joins it only on purpose.
   masked {
-    ...MaskedIssueFields
+    id
+    title
+    language
+    size
+    kind
+    projectTier
+    project
+    hints {
+      ...IssueHintFields
+    }
   }
 }
 

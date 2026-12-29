@@ -10,6 +10,7 @@ import { fetchCountryLanguageSummaries } from '@/graphql/helpers/fetch-country-l
 import { fetchLanguageSummaries } from '@/graphql/helpers/fetch-language-summary';
 import { fetchLanguageSummaryRanks } from '@/graphql/helpers/fetch-summary-ranks';
 import { previousSnapshotDate } from '@/lib/rankings/summary-ranking';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { GLOBAL_SCOPE, resolveCountryScope } from '@/lib/routing/resolve-route-names';
@@ -21,7 +22,8 @@ export default async function LanguagesPage({ params }: PageProps<'/languages/[c
   cacheLife('hours');
   const { orderBy, page: pageParam, country } = await params;
 
-  const scope = await resolveCountryScope(decodeURIComponent(country));
+  const decodedCountry = decodeRouteSegment(country);
+  const scope = decodedCountry === null ? undefined : await resolveCountryScope(decodedCountry);
   const page = parsePageParam(pageParam);
 
   const order = orderBy.toUpperCase();

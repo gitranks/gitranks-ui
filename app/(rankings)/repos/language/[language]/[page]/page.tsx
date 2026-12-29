@@ -4,6 +4,7 @@ import { cacheLife } from 'next/cache';
 import { notFound } from 'next/navigation';
 
 import { RepoLanguageRanking } from '../../../components/repo-language-ranking';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { resolveRepoLanguageName } from '@/lib/routing/resolve-route-names';
@@ -17,7 +18,8 @@ export default async function RepoLanguageRankingPage({ params }: PageProps<'/re
   const { language, page: pageParam } = await params;
   const page = parsePageParam(pageParam);
   // Case variants (`rust`) render the stored spelling's ranking and canonicalize to it.
-  const languageName = await resolveRepoLanguageName(decodeURIComponent(language));
+  const decodedLanguage = decodeRouteSegment(language);
+  const languageName = decodedLanguage === null ? undefined : await resolveRepoLanguageName(decodedLanguage);
 
   if (!page || page > RANKING_MAX_PAGE.repo || !languageName) {
     notFound();

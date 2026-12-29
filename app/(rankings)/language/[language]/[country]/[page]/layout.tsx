@@ -9,6 +9,7 @@ import { RankingsFrame } from '@/app/(rankings)/components/rankings-frame';
 import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { fetchTopLanguages } from '@/graphql/helpers/top-languages';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/lib/routing/resolve-route-names';
 import { pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
@@ -23,9 +24,14 @@ export async function generateMetadata({
   const { language, country, page: pageParam } = await params;
 
   const page = parsePageParam(pageParam);
+  const decodedLanguage = decodeRouteSegment(language);
+  const decodedCountry = decodeRouteSegment(country);
+  if (decodedLanguage === null || decodedCountry === null) {
+    notFound();
+  }
   const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
+    resolveLanguageName(decodedLanguage),
+    resolveCountryScope(decodedCountry),
   ]);
 
   if (!page || !countryName) {
@@ -58,9 +64,14 @@ export default async function RankingListLayout({
 }: LayoutProps<'/language/[language]/[country]/[page]'>) {
   cacheLife('hours');
   const { language, country } = await params;
+  const decodedLanguage = decodeRouteSegment(language);
+  const decodedCountry = decodeRouteSegment(country);
+  if (decodedLanguage === null || decodedCountry === null) {
+    notFound();
+  }
   const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
+    resolveLanguageName(decodedLanguage),
+    resolveCountryScope(decodedCountry),
   ]);
 
   if (!countryName) {

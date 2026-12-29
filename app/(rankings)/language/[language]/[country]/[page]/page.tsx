@@ -15,6 +15,7 @@ import { fetchCountryLanguageFacts, fetchLanguageFacts } from '@/graphql/helpers
 import { fetchLanguageRankings } from '@/graphql/helpers/fetch-language-rankings';
 import { getLanguageRankingPath } from '@/lib/rankings/get-language-ranking-path';
 import { RankingTypeClient } from '@/lib/rankings/ranking.types';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { RANKING_MAX_PAGE } from '@/lib/routing/ranking-routes';
 import { GLOBAL_SCOPE, resolveCountryScope, resolveLanguageName } from '@/lib/routing/resolve-route-names';
@@ -34,9 +35,14 @@ export default async function LanguageRanking({ params }: PageProps<'/language/[
 
   const page = parsePageParam(pageParam);
   // Case variants (`rust`, `germany`) render the stored spelling's ranking and canonicalize to it.
+  const decodedLanguage = decodeRouteSegment(language);
+  const decodedCountry = decodeRouteSegment(country);
+  if (decodedLanguage === null || decodedCountry === null) {
+    notFound();
+  }
   const [languageName, countryName] = await Promise.all([
-    resolveLanguageName(decodeURIComponent(language)),
-    resolveCountryScope(decodeURIComponent(country)),
+    resolveLanguageName(decodedLanguage),
+    resolveCountryScope(decodedCountry),
   ]);
 
   if (!page || page > RANKING_MAX_PAGE.language || !countryName) {

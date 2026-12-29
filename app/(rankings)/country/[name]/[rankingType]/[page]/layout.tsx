@@ -10,6 +10,7 @@ import { fetchCountries } from '@/graphql/helpers/fetch-countries';
 import { getRankingTitle } from '@/lib/rankings/get-ranking-title';
 import { isRankingType } from '@/lib/rankings/is-ranking-type';
 import { RankingTypeClient } from '@/lib/rankings/ranking.types';
+import { decodeRouteSegment } from '@/lib/routing/decode-route-segment';
 import { parsePageParam } from '@/lib/routing/parse-page-param';
 import { resolveCountryName } from '@/lib/routing/resolve-route-names';
 import { pageClause, pageMetadata, pageSuffix } from '@/lib/seo/page-metadata';
@@ -23,7 +24,8 @@ export async function generateMetadata({
 }: LayoutProps<'/country/[name]/[rankingType]/[page]'>): Promise<Metadata> {
   const { rankingType, page: pageParam, name } = await params;
   const page = parsePageParam(pageParam);
-  const countryName = await resolveCountryName(decodeURIComponent(name));
+  const decodedName = decodeRouteSegment(name);
+  const countryName = decodedName === null ? undefined : await resolveCountryName(decodedName);
 
   if (!isRankingType(rankingType) || !page || !countryName) {
     notFound();
@@ -58,7 +60,8 @@ export default async function RankingListLayout({
 }: LayoutProps<'/country/[name]/[rankingType]/[page]'>) {
   cacheLife('hours');
   const { rankingType, name } = await params;
-  const countryName = await resolveCountryName(decodeURIComponent(name));
+  const decodedName = decodeRouteSegment(name);
+  const countryName = decodedName === null ? undefined : await resolveCountryName(decodedName);
 
   if (!isRankingType(rankingType) || !countryName) {
     return notFound();

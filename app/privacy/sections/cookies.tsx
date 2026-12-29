@@ -27,6 +27,11 @@ export const COOKIES: LegalSection = {
         tab&apos;s visit began, and the last link to Contribute you followed and the first site or campaign that brought
         you (for 30 days, to count a connect).
       </li>
+      <li>
+        <B>A Telegram line you closed</B>: when you close the line under a page that links our Telegram channel, one
+        entry, follow-prompt-closed, stays in this browser&apos;s local storage until you clear the site&apos;s data, so
+        the line doesn&apos;t come back; it never leaves your browser.
+      </li>
     </List>
   ),
 };

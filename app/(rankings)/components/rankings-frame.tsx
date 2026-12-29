@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 
 import { Header } from '@/components/layout/header/header';
+import { FollowPrompt } from '@/components/shared/follow-prompt/follow-prompt';
 import { Page } from '@/components/shared/page';
 
 /**
@@ -11,6 +12,9 @@ import { Page } from '@/components/shared/page';
 export const RankingsFrame: FC<{ children: ReactNode }> = ({ children }) => (
   <>
     <Header section="rankings" />
-    <Page className="max-w-5xl gap-6">{children}</Page>
+    <Page className="max-w-5xl gap-6">
+      {children}
+      <FollowPrompt placement="ranking_page" />
+    </Page>
   </>
 );

@@ -64,6 +64,10 @@ const nextConfig: NextConfig = {
     ...(isDev ? { hours: { stale: 0, revalidate: 1, expire: 1 } } : {}),
   },
   images: {
+    // No file of ours goes through the optimizer: it keeps its own copy for a day, whatever the file's cache line says
+    // and after the file is gone, which a picture under `/pictures/` must never outlive. An `<Image>` of a local address
+    // is `unoptimized`.
+    localPatterns: [],
     remotePatterns: [{ protocol: 'https', hostname: 'avatars.githubusercontent.com' }],
     imageSizes: [16, 20, 24, 32, 40],
     minimumCacheTTL: 60 * 60 * 24,

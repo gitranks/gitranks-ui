@@ -171,7 +171,41 @@ describe("a company's copy", () => {
     expectCopyRules(text);
   });
 
-  it('keeps a list with no prep site as it was, whether the value is false, null or missing', () => {
+  it('writes the whole list of sources, word for word, with no prep site and with one', () => {
+    const listOf = (tagged: string | null) => {
+      const text = interviewCompanyMarkdownOf({
+        ...tallgrassPage,
+        disagreements: null,
+        legalNotice: null,
+        sources: tallgrassPage.sources.map((source) => (source.id === tagged ? { ...source, prepSite: true } : source)),
+      });
+      return text.slice(text.indexOf('## Sources'));
+    };
+    expect(listOf(null)).toBe(
+      [
+        '## Sources',
+        '',
+        "1. [Working at Tallgrass](https://careers.tallgrass.example/working-here) · careers.tallgrass.example · Tallgrass's own page · Apr 2025",
+        "2. [Tallgrass SRE interview](https://forum.example/t/tallgrass-sre) · forum.example · A candidate's report · Jun 2026",
+        '3. [Tallgrass interviews, in short](https://guides.example/tallgrass) · guides.example · A guide · Jan 2026 · read through search results',
+        '',
+      ].join('\n'),
+    );
+    expect(listOf('t2')).toBe(
+      [
+        '## Sources',
+        '',
+        "1. [Working at Tallgrass](https://careers.tallgrass.example/working-here) · careers.tallgrass.example · Tallgrass's own page · Apr 2025",
+        "2. [Tallgrass SRE interview](https://forum.example/t/tallgrass-sre) · forum.example · prep site · A candidate's report · Jun 2026",
+        '3. [Tallgrass interviews, in short](https://guides.example/tallgrass) · guides.example · A guide · Jan 2026 · read through search results',
+        '',
+        'Prep site: this site sells interview preparation, so the reports it publishes may be chosen or edited to promote it.',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('writes a false, a null and a missing value the same: no prep site', () => {
     const copyWith = (prepSite?: boolean | null) =>
       interviewCompanyMarkdownOf({
         ...northwindPage,

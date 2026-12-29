@@ -21,7 +21,7 @@ export function PrepSiteTag() {
             type="button"
             aria-describedby={id}
             data-prep-site=""
-            className="relative inline-flex cursor-help rounded-full align-baseline outline-none after:absolute after:-inset-x-2 after:top-0 after:-bottom-2.5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="relative inline-flex cursor-help rounded-full align-baseline outline-none after:absolute after:-inset-x-2 after:top-0 after:-bottom-2 focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <Badge variant="secondary" className="px-1.5 py-0 text-[11px] text-muted-foreground">
               {PREP_SITE_WORDS}

@@ -319,6 +319,21 @@ describe('what the page holds before any press', () => {
     expectCleanCopy();
   });
 
+  it("tags a prep site under each round that names it and in the plan's whole list, and no other source", async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    const sources = northwindSeniorPlan.sources.map((source) => ({ ...source, prepSite: source.id === 'r1' }));
+    await draw({ ...northwindSeniorPlan, sources }, null);
+    const taggedIn = (place: Element | null | undefined) =>
+      [...(place?.querySelectorAll('[data-prep-site]') ?? [])].map((tag) =>
+        tag.closest('[data-source]')?.getAttribute('data-source'),
+      );
+    for (const round of northwindSeniorPlan.rounds) {
+      expect(taggedIn(detailsOf(round.number))).toEqual(round.sources.includes('r1') ? ['r1'] : []);
+    }
+    expect(northwindSeniorPlan.rounds.some((round) => round.sources.includes('r1'))).toBe(true);
+    expect(taggedIn(host.querySelector('[data-plan-sources]'))).toEqual(['r1']);
+  });
+
   it('links a lesson at its own address, and inside the plan only for the person who is on it', async () => {
     const lessons = () =>
       [...host.querySelectorAll('[data-round-item] a')].map((link) => link.getAttribute('href') ?? '');

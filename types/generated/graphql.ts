@@ -4150,6 +4150,7 @@ export type InterviewSource = {
   how: InterviewSourceHow;
   id: Scalars['String']['output'];
   kind: InterviewSourceKind;
+  prepSite?: Maybe<Scalars['Boolean']['output']>;
   published?: Maybe<Scalars['String']['output']>;
   readAt: Scalars['String']['output'];
   says?: Maybe<Scalars['String']['output']>;

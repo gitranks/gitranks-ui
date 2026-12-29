@@ -5,6 +5,7 @@ import { northwindSeniorPlan } from './__fixtures__/plans';
 import {
   basisWordsOf,
   dayWordsOf,
+  isPrepSite,
   publishedWordsOf,
   readOnOf,
   SEARCH_SUMMARY_WORDS,
@@ -74,6 +75,12 @@ describe('a source as its row says it', () => {
     ]);
     expect(sourceLineOf(byId('g1'), 'Northwind')).toEqual(['guides.example', 'A guide', 'Oct 2026']);
     expect(sourceLineOf(byId('l1'), 'Northwind')).toEqual(['jobs.example', 'A job listing']);
+  });
+
+  it("takes a source for a prep site's only on a real true, and never the company's own page", () => {
+    expect(isPrepSite({ ...byId('r1'), prepSite: true })).toBe(true);
+    for (const none of [false, null, undefined]) expect(isPrepSite({ ...byId('r1'), prepSite: none })).toBe(false);
+    expect(isPrepSite({ ...byId('o1'), prepSite: true })).toBe(false);
   });
 
   it('titles a source by its site when the research kept no title', () => {

@@ -3709,6 +3709,7 @@ type InterviewSource {
   how: InterviewSourceHow!
   id: String!
   kind: InterviewSourceKind!
+  prepSite: Boolean
   published: String
   readAt: String!
   says: String

@@ -50,7 +50,16 @@ import {
 } from './plan';
 import type { InterviewItem, InterviewPlanPage, InterviewRound } from './plan-page';
 import { companyInterviewWordsOf, homeTitleOf, planInterviewWordsOf } from './seo-words';
-import { basisWordsOf, publishedWordsOf, SEARCH_SUMMARY_WORDS, sourceKindWordsOf, sourceTitleOf } from './sources';
+import {
+  basisWordsOf,
+  isPrepSite,
+  PREP_SITE_NOTE,
+  PREP_SITE_WORDS,
+  publishedWordsOf,
+  SEARCH_SUMMARY_WORDS,
+  sourceKindWordsOf,
+  sourceTitleOf,
+} from './sources';
 import { absoluteUrl } from '@/lib/seo/site';
 import { lineSentence, oneLineOrEmpty } from '@/lib/text/words';
 
@@ -98,13 +107,20 @@ const sourceNameOf = (source: InterviewSourceFieldsFragment): string => {
   return source.url ? `[${title}](${source.url})` : title;
 };
 
-/** The numbered list of sources: each with its site, what it is, when it was published, and how it was read. */
+/** The line under a list that names a prep site: what those words mean. */
+const PREP_SITE_LINE = `${PREP_SITE_WORDS}: ${PREP_SITE_NOTE.charAt(0).toLowerCase()}${PREP_SITE_NOTE.slice(1)}`;
+
+/**
+ * The numbered list of sources: each with its site, whether that is a prep site, what it is, when it was published, and
+ * how it was read. Under a list with a prep site, one line says what that means.
+ */
 function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], company: string): string {
-  return sources
+  const list = sources
     .map((source, at) => {
       const published = publishedWordsOf(source.published);
       const line = [
         oneLineOrEmpty(source.site),
+        isPrepSite(source) ? PREP_SITE_WORDS.toLowerCase() : null,
         sourceKindWordsOf(source.kind, company),
         published,
         source.how === 'search_summary' ? SEARCH_SUMMARY_WORDS : null,
@@ -112,6 +128,7 @@ function sourcesListOf(sources: readonly InterviewSourceFieldsFragment[], compan
       return `${at + 1}. ${sourceNameOf(source)} · ${line.join(' · ')}`;
     })
     .join('\n');
+  return sources.some(isPrepSite) ? `${list}\n\n${PREP_SITE_LINE}` : list;
 }
 
 /**

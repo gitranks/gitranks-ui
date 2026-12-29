@@ -2,14 +2,15 @@
 
 import { Fragment, useState } from 'react';
 
+import { PrepSiteTag } from './prep-site-tag';
 import { SourceTitle } from './source-title';
 import type { InterviewSourceFieldsFragment } from '@/lib/interviews/graphql/public.generated';
-import { sourceLineOf } from '@/lib/interviews/sources';
+import { isPrepSite, sourceLineOf } from '@/lib/interviews/sources';
 
 /** How many sources a list shows before "N more sources". */
 export const SOURCES_SHOWN = 4;
 
-/** One source: its title, and under it its site, what it is and when. */
+/** One source: its title, and under it its site (with its tag when that is a prep site), what it is and when. */
 function SourceRow({
   source,
   company,
@@ -24,6 +25,12 @@ function SourceRow({
           <Fragment key={index}>
             {index > 0 && <span aria-hidden="true"> · </span>}
             {part}
+            {index === 0 && isPrepSite(source) && (
+              <>
+                {' '}
+                <PrepSiteTag />
+              </>
+            )}
           </Fragment>
         ))}
       </span>

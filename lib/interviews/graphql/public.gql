@@ -97,11 +97,13 @@ fragment InterviewFactFields on InterviewFact {
 
 # One source of the facts. `published`: a month or a day as the research wrote it (`2025-05`, `2026-03-14`). `says`: one
 # line, for the company's own pages only. `how`: opened, or known only from what a search result said of it.
-# `readAt`: an ISO string, as every other date here.
+# `readAt`: an ISO string, as every other date here. `prepSite`: true when its site sells interview preparation and
+# publishes the reports itself; false or null for any other source.
 fragment InterviewSourceFields on InterviewSource {
   id
   url
   site
+  prepSite
   title
   kind
   published

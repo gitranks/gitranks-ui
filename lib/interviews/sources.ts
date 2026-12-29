@@ -67,6 +67,17 @@ export function dayWordsOf(date: string | null | undefined): string | null {
 /** The words a source read only through what a search result said of it carries. How the rest were read is not said. */
 export const SEARCH_SUMMARY_WORDS = 'read through search results';
 
+/** The tag beside a source whose site sells interview preparation. */
+export const PREP_SITE_WORDS = 'Prep site';
+
+/** What the tag means, in its one sentence: the row's hover and the Markdown copies say the same. */
+export const PREP_SITE_NOTE =
+  'This site sells interview preparation, so the reports it publishes may be chosen or edited to promote it.';
+
+/** Whether a source carries the tag: only on a real `true`, and never one of the company's own pages. */
+export const isPrepSite = (source: Pick<InterviewSourceFieldsFragment, 'kind' | 'prepSite'>): boolean =>
+  source.prepSite === true && source.kind !== 'official';
+
 /** The line under a source's title: its site, what it is, when it was published, and how it was read when that matters. */
 export function sourceLineOf(source: InterviewSourceFieldsFragment, company: string): string[] {
   const published = publishedWordsOf(source.published);

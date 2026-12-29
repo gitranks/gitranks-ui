@@ -151,6 +151,38 @@ describe("a company's copy", () => {
     expectCopyRules(text);
   });
 
+  it('names a prep site after its site, and says once under the list what that means', () => {
+    const text = interviewCompanyMarkdownOf({
+      ...northwindPage,
+      disagreements: null,
+      sources: northwindPage.sources.map((source) => ({ ...source, prepSite: ['o1', 'r1', 'r2'].includes(source.id) })),
+    });
+    expect(text).toContain("· forum.example · prep site · A candidate's report · Sep 2026\n");
+    expect(text).toContain(
+      "· reports.example · prep site · A candidate's report · Mar 2026 · read through search results\n",
+    );
+    // The company's own page is never one.
+    expect(text).toContain("· careers.northwind.example · Northwind's own page · May 2026\n");
+    expect(text.match(/ · prep site · /g)).toHaveLength(2);
+    expect(text).toContain(
+      '· jobs.example · A job listing\n\nPrep site: this site sells interview preparation, so the reports it publishes may be chosen or edited to promote it.\n',
+    );
+    expect(text.match(/Prep site: /g)).toHaveLength(1);
+    expectCopyRules(text);
+  });
+
+  it('keeps a list with no prep site as it was, whether the value is false, null or missing', () => {
+    const copyWith = (prepSite?: boolean | null) =>
+      interviewCompanyMarkdownOf({
+        ...northwindPage,
+        sources: northwindPage.sources.map((source) => ({ ...source, prepSite })),
+      });
+    expect(copyWith()).not.toMatch(/prep site/i);
+    expect(copyWith()).toContain('## Sources\n\nSources disagree on 3 points');
+    expect(copyWith(null)).toBe(copyWith());
+    expect(copyWith(false)).toBe(copyWith());
+  });
+
   it('leaves out every section with nothing in it, heading included', () => {
     const text = interviewCompanyMarkdownOf(tallgrassPage);
     expect(headingsOf(text)).toEqual([
@@ -189,6 +221,19 @@ describe("a company's copy", () => {
 });
 
 describe("a plan's copy", () => {
+  it('names a prep site among its sources, and says what that means before the other plans', () => {
+    const text = interviewPlanMarkdownOf({
+      ...northwindSeniorPlan,
+      sources: northwindSeniorPlan.sources.map((source) => ({ ...source, prepSite: source.id === 'r1' })),
+    });
+    expect(text).toContain("· forum.example · prep site · A candidate's report · Sep 2026\n");
+    expect(text).toMatch(
+      /\n\nPrep site: this site sells interview preparation, [^\n]+\.\n\n## Other plans at Northwind\n/,
+    );
+    expect(interviewPlanMarkdownOf(northwindSeniorPlan)).not.toMatch(/prep site/i);
+    expectCopyRules(text);
+  });
+
   it('carries the note on the plan before its rounds, whose word it is, and the legal notice last', () => {
     const notice = 'Northwind is a trademark of Northwind.';
     const plain = interviewPlanMarkdownOf(northwindSeniorPlan);

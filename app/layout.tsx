@@ -21,6 +21,7 @@ import { SESSION_HINT_SCRIPT } from '@/lib/auth/session-hint';
 import { publicSiteUri } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
+import { FEDIVERSE_CREATOR } from '@/lib/seo/social-accounts';
 import { BAR_GUESS_SCRIPT } from '@/lib/workspace/shell/workspace-bar-guess';
 
 import './globals.css';
@@ -52,6 +53,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  other: { 'fediverse:creator': FEDIVERSE_CREATOR },
 };
 
 type RootLayoutProps = {

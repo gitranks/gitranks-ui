@@ -38,8 +38,9 @@ export const RETENTION: LegalSection = {
       <InterviewsKept />
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
       <li>
-        Analytics: as set in our Google Analytics settings. Clicks on links in our posts: until the statistics about
-        those posts no longer need them. Ways into Contribute and Learn pages: six months.
+        Page counts in Cloudflare Web Analytics: for as long as Cloudflare shows them to us. What Google Analytics
+        collected until 31 December 2026: as set in our settings there. Clicks on links in our posts: until the
+        statistics about those posts no longer need them. Ways into Contribute and Learn pages: six months.
       </li>
       <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last

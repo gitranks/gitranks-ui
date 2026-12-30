@@ -19,13 +19,21 @@ export const COOKIES: LegalSection = {
         either bar.
       </li>
       <li>
-        <B>Analytics</B>: Google Analytics cookies, which tell repeat visits apart.
+        <B>Analytics</B>: none. We count visits with Cloudflare Web Analytics, which sets no cookies and keeps nothing
+        in your browser. Until 31 December 2026 the site used Google Analytics; the cookies it left are removed when you
+        next open the site.
       </li>
       <li>
         <B>In your browser only</B>: your theme, which post links have already been counted in this tab and, for
         Contribute, a few details for the open tab, such as a step to finish after you grant GitHub access, how the
-        tab&apos;s visit began, and the last link to Contribute you followed and the first site or campaign that brought
-        you (for 30 days, to count a connect).
+        tab&apos;s visit began, the last link to Contribute you followed, which setup steps were counted, and whether
+        you visit from Europe.
+      </li>
+      <li>
+        <B>Longer than the tab, outside Europe only</B>: the last link to Contribute you followed and the first site or
+        campaign that brought you (for 30 days, to count a connect), and which setup steps were counted. In the EU,
+        Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we can&apos;t tell the country, nothing we
+        keep in your browser to learn what brings people here outlives the open tab.
       </li>
     </List>
   ),

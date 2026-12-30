@@ -7,6 +7,9 @@ import {
   reportLearnEvent,
 } from './click-report';
 
+const { region } = vi.hoisted(() => ({ region: { outside: true } }));
+vi.mock('@/lib/visitor-region/browser-region', () => ({ isOutsideEurope: async () => region.outside }));
+
 /** What the browser sent, read back from its beacons. */
 const sent = async (beacon: ReturnType<typeof vi.fn>) =>
   Promise.all(beacon.mock.calls.map(async ([, body]) => JSON.parse(await (body as Blob).text())));
@@ -69,9 +72,24 @@ describe('reports from the browser', () => {
     expect(stored.has('contribute_last_click_v1')).toBe(true);
   });
 
-  it('counts a once-only step once for this browser', async () => {
-    reportContributeStepOnce('contribute_setup_marked');
-    reportContributeStepOnce('contribute_setup_marked');
-    expect((await sent(beacon)).map(({ source }) => source)).toEqual(['contribute_setup_marked']);
+  it('counts a once-only step once for this browser, from Europe once for the tab', async () => {
+    const tab = new Map<string, string>();
+    vi.stubGlobal('window', {
+      ...window,
+      sessionStorage: {
+        getItem: (key: string) => tab.get(key) ?? null,
+        setItem: (key: string, value: string) => tab.set(key, value),
+      },
+    });
+    for (const outside of [true, false]) {
+      region.outside = outside;
+      await reportContributeStepOnce('contribute_setup_marked');
+      await reportContributeStepOnce('contribute_setup_marked');
+      expect([stored.has('contribute_steps_once_v1'), tab.has('contribute_steps_once_v1')]).toEqual([true, !outside]);
+    }
+    expect((await sent(beacon)).map(({ source }) => source)).toEqual([
+      'contribute_setup_marked',
+      'contribute_setup_marked',
+    ]);
   });
 });

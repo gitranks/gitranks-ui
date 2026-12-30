@@ -8,15 +8,25 @@ import {
   type LearnEvent,
   lastClickOf,
 } from './click-tracking';
+import { isOutsideEurope } from '@/lib/visitor-region/browser-region';
 
 /** This tab's entry (campaign tags, referrer), kept for the tab so later clicks carry it. */
 export const ENTRY_KEY = 'contribute_entry_v1';
-/** The last click into Contribute, kept in this browser so a later connect can name it. */
+/** The last click into Contribute, kept so a later connect can name it: in this browser, from Europe in the tab alone. */
 export const LAST_CLICK_KEY = 'contribute_last_click_v1';
 /** The steps counted once for this browser (`reportContributeStepOnce`). */
 const ONCE_KEY = 'contribute_steps_once_v1';
 /** The first visit that came from a channel (tags or another site), kept so a later connect can name it. */
 export const FIRST_ENTRY_KEY = 'contribute_first_entry_v1';
+
+/** Removes every note above that outlives the tab, for a visitor from Europe. */
+export function forgetNotes() {
+  try {
+    for (const key of [LAST_CLICK_KEY, FIRST_ENTRY_KEY, ONCE_KEY]) window.localStorage.removeItem(key);
+  } catch {
+    // Storage is off: nothing is kept.
+  }
+}
 
 /** Sends one report. */
 export function send(report: ClickReport) {
@@ -53,10 +63,12 @@ export function reportContributeConnect(way: ConnectWay, from?: ContributeSource
   let source: string | undefined = from;
   let first: Entry | null = null;
   try {
-    source ??= lastClickOf(window.localStorage.getItem(LAST_CLICK_KEY), Date.now())?.source;
     first = firstEntryOf(window.localStorage.getItem(FIRST_ENTRY_KEY), Date.now());
-    window.localStorage.removeItem(LAST_CLICK_KEY);
     window.localStorage.removeItem(FIRST_ENTRY_KEY);
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      source ??= lastClickOf(store.getItem(LAST_CLICK_KEY), Date.now())?.source;
+      store.removeItem(LAST_CLICK_KEY);
+    }
   } catch {
     // Storage is off: a connect with no click or first visit on record.
   }
@@ -75,14 +87,16 @@ export function reportContributeStep(source: ContributeSource) {
 
 /**
  * A step counted once for this browser (the Contribute sign set): a page drawn again from stale data, or open in two
- * tabs, does not count it again. With storage off it is counted each time.
+ * tabs, does not count it again. From Europe it is once for the tab. With storage off it is counted each time.
  */
-export function reportContributeStepOnce(source: ContributeSource) {
+export async function reportContributeStepOnce(source: ContributeSource): Promise<void> {
+  const outside = await isOutsideEurope();
   try {
-    const done: unknown = JSON.parse(window.localStorage.getItem(ONCE_KEY) ?? '[]');
+    const store = outside ? window.localStorage : window.sessionStorage;
+    const done: unknown = JSON.parse(store.getItem(ONCE_KEY) ?? '[]');
     const list = Array.isArray(done) ? done.filter((item): item is string => typeof item === 'string') : [];
     if (list.includes(source)) return;
-    window.localStorage.setItem(ONCE_KEY, JSON.stringify([...list, source]));
+    store.setItem(ONCE_KEY, JSON.stringify([...list, source]));
   } catch {
     // Storage is off: counted each time.
   }

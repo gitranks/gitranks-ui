@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
@@ -105,13 +104,7 @@ export const FetchUserDialog: FC<FetchUserDialogProps> = ({ refresh, login, show
       onOpenChange={(open) => !open && closeDialog()}
       message={withLogin(messageOf(dialog), shownLogin)}
       time={until ? timeLeftUntil(until) : undefined}
-      primary={{
-        ...primary,
-        onClick: () => {
-          sendGAEvent('event', 'refresh_dialog_cta', { kind });
-          primary.onClick?.();
-        },
-      }}
+      primary={primary}
       secondary={
         kind === 'starStep' ? { onClick: retry === 'start' ? startDailyUpdates : claimDailyRefresh } : undefined
       }

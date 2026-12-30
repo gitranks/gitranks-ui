@@ -33,9 +33,9 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
-  it('is dated 5 December 2026', () => {
-    expect(plain).toContain('Last updated 5 December 2026');
-    expect(html).toContain('dateTime="2026-12-05"');
+  it('is dated 31 December 2026', () => {
+    expect(plain).toContain('Last updated 31 December 2026');
+    expect(html).toContain('dateTime="2026-12-31"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
@@ -147,6 +147,14 @@ describe('the Privacy policy', () => {
   it('names the cookie that keeps the bar seen last, what it holds and how long it lasts', () => {
     expect(plain).toContain(
       "Preferences : one cookie, gr_last_bar, that keeps which bar you saw last, Learn's or Contribute's, so Settings opens with the same one. It lasts a year and is renewed on each page that shows either bar.",
+    );
+  });
+
+  it('says that visits are counted without cookies, and that in Europe nothing outlives the tab', () => {
+    expect(plain).toContain('Cloudflare Web Analytics, which sets no cookies and keeps nothing in your browser');
+    expect(plain).toContain('Until 31 December 2026 the site used Google Analytics');
+    expect(plain).toContain(
+      "In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we can't tell the country, nothing we keep in your browser to learn what brings people here outlives the open tab.",
     );
   });
 

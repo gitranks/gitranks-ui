@@ -15,7 +15,6 @@ const { session, push } = vi.hoisted(() => ({
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn: vi.fn() }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ login: 'octo-dev' }), useRouter: () => ({ push }) }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 
 const SIGNED_OUT = { data: null, status: 'unauthenticated' };
 const SIGNED_IN = { data: { user: { githubLogin: 'Mona-Dev', authMode: 'identity' } }, status: 'authenticated' };

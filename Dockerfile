@@ -3,6 +3,9 @@ FROM node:26-alpine AS base
 
 ARG NEXT_PUBLIC_URI
 ENV NEXT_PUBLIC_URI=$NEXT_PUBLIC_URI
+# Optional (`lib/env.public.ts`): empty, the site counts as it does without it.
+ARG NEXT_PUBLIC_VISIT_REPORTS
+ENV NEXT_PUBLIC_VISIT_REPORTS=$NEXT_PUBLIC_VISIT_REPORTS
 
 FROM base AS deps
 RUN apk update && apk add --no-cache libc6-compat

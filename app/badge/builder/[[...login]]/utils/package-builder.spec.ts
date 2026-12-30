@@ -217,7 +217,9 @@ describe("a package's code", () => {
     expect(badgePath('package', 'npm/@nebula/ui', 'used-by')).toBe('/badge/package/npm/@nebula/ui/used-by.svg');
     expect(badgePath('repo', 'acme/fast.queue', 'rank')).toBe('/badge/repo/acme/fast.queue/rank.svg');
     expect(entityPageUrl(ORIGIN, 'package', 'npm/@nebula/ui')).toBe('https://gitranks.com/package/npm/@nebula/ui');
-    expect(badgeLinkUrl(ORIGIN, 'downloads', 'package', 'npm/react')).toBe('https://gitranks.com/package/npm/react');
+    expect(badgeLinkUrl(ORIGIN, 'downloads', 'package', 'npm/react')).toBe(
+      'https://gitranks.com/package/npm/react?b=1',
+    );
   });
 
   it('names the package itself in the alt text', () => {

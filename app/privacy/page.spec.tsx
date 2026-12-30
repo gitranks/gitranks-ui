@@ -33,9 +33,9 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
-  it('is dated 5 December 2026', () => {
-    expect(plain).toContain('Last updated 5 December 2026');
-    expect(html).toContain('dateTime="2026-12-05"');
+  it('is dated 30 December 2026', () => {
+    expect(plain).toContain('Last updated 30 December 2026');
+    expect(html).toContain('dateTime="2026-12-30"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
@@ -148,6 +148,19 @@ describe('the Privacy policy', () => {
     expect(plain).toContain(
       "Preferences : one cookie, gr_last_bar, that keeps which bar you saw last, Learn's or Contribute's, so Settings opens with the same one. It lasts a year and is renewed on each page that shows either bar.",
     );
+  });
+
+  it('says what a visit record holds, that a privacy signal stops the cookie alone, how long it stays and what goes', () => {
+    expect(plain).toContain(
+      'we keep a record of the visit: your IP address, the country of that address, your browser and whether a program drives it, the page you opened, the site you came from, the campaign named in the link, and the time.',
+    );
+    expect(plain).toContain('We keep the record also when your browser sends a privacy signal');
+    expect(plain).toContain('That page can be one that names you, such as your own profile.');
+    expect(plain).toContain('The visit itself is still recorded');
+    expect(plain).toContain('the site you came from and the time: we have set no end date.');
+    expect(plain).toContain('they name the page, not who opened it, and have no end date;');
+    expect(plain).toContain('To have your IP address removed from them, write to');
+    expect(plain).not.toContain('holds nothing that names you');
   });
 
   it('keeps the anchors other pages link to', () => {

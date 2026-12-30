@@ -37,9 +37,11 @@ export const RETENTION: LegalSection = {
       </li>
       <InterviewsKept />
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
+      <li>Analytics: as set in our Google Analytics settings. Ways into Contribute and Learn pages: six months.</li>
       <li>
-        Analytics: as set in our Google Analytics settings. Clicks on links in our posts: until the statistics about
-        those posts no longer need them. Ways into Contribute and Learn pages: six months.
+        Records of visits from our posts, badges and other sites, with the IP address, its country, the browser, the
+        page, the site you came from and the time: we have set no end date. You can have your IP address removed from
+        them (see <A href="#removal">Removing your data</A>).
       </li>
       <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last

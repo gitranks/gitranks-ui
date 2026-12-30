@@ -1,4 +1,4 @@
-import { B, type LegalSection, List } from '@/components/layout/legal-page';
+import { A, B, type LegalSection, List } from '@/components/layout/legal-page';
 
 export const COOKIES: LegalSection = {
   id: 'cookies',
@@ -19,13 +19,22 @@ export const COOKIES: LegalSection = {
         either bar.
       </li>
       <li>
+        <B>How you first came here</B>: one cookie, gr_ft, for 30 days. It keeps the tag of the post you followed, or
+        the site or the campaign you came from, the page you opened and when, so we know which posts bring people. That
+        page can be one that names you, such as your own profile. If your browser sends a privacy signal (Global Privacy
+        Control or Do Not Track), we set no such cookie, and the post&apos;s tag stays in the open tab until you close
+        it. The visit itself is still recorded, as described under <A href="#visitors">Visiting the site</A>, and a
+        cookie set before you turned the signal on stays until it ends. You can delete or block the cookie in your
+        browser, and the site works the same.
+      </li>
+      <li>
         <B>Analytics</B>: Google Analytics cookies, which tell repeat visits apart.
       </li>
       <li>
-        <B>In your browser only</B>: your theme, which post links have already been counted in this tab and, for
-        Contribute, a few details for the open tab, such as a step to finish after you grant GitHub access, how the
-        tab&apos;s visit began, and the last link to Contribute you followed and the first site or campaign that brought
-        you (for 30 days, to count a connect).
+        <B>In your browser only</B>: your theme, which post links have already been counted in this tab and when,
+        whether the tab&apos;s first page was counted and, for Contribute, a few details for the open tab, such as a
+        step to finish after you grant GitHub access, how the tab&apos;s visit began, and the last link to Contribute
+        you followed and the first site or campaign that brought you (for 30 days, to count a connect).
       </li>
     </List>
   ),

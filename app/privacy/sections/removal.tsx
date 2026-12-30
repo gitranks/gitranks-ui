@@ -64,6 +64,10 @@ export const REMOVAL: LegalSection = {
           after six months;
         </li>
         <li>
+          records of visits from our posts, badges and other sites to a page that names your account, such as your
+          profile: they name the page, not who opened it, and have no end date;
+        </li>
+        <li>
           a maintainer&apos;s block on you and their feedback on your pull requests, under your GitHub account id and
           never your username, for as long as the maintainer keeps them;
         </li>
@@ -76,6 +80,11 @@ export const REMOVAL: LegalSection = {
         <li>the copies of your Contribute feedback we received as messages;</li>
         <li>backups, until they are rotated out.</li>
       </List>
+      <P>
+        The records of <A href="#visitors">visits from our posts, badges and other sites</A> don&apos;t say whose visit
+        it was, so a removal can&apos;t find yours. To have your IP address removed from them, write to {mail} and name
+        the address. The rest of the record stays.
+      </P>
       <P>
         Posts we already published on social networks stay there. Ask us and we&apos;ll delete ours, where the network
         allows it. A removal covers GitRanks only.

@@ -18,6 +18,9 @@ export const signingKeyEnv = (): { key: string | undefined; kid: string | undefi
   kid: process.env.JWT_SIGNING_KID,
 });
 
+/** The value of `?own=` that marks a browser as one of ours (`lib/tracking/visit-route.ts`); unset, none can be. */
+export const ownBrowserKey = (): string | undefined => process.env.OWN_BROWSER_KEY?.trim() || undefined;
+
 /**
  * The base address of the sign-in store's routes (`lib/auth/http-adapter.ts`), without a trailing slash; unset, no
  * sign-in can be kept. Read per call, so a spec can set it.

@@ -4,6 +4,7 @@ import type { JWT } from 'next-auth/jwt';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 import { githubSignedIn } from './http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './light-sign-in';
+import { isNewHere, newHereOf } from './new-here';
 import { currentSessionToken } from './session-token';
 import { verifiedEmailOf } from '@/lib/follow/verified-email';
 import { dropExpiredSignUp, reportSignUp } from '@/lib/tracking/sign-up-report';
@@ -76,7 +77,13 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
         // That sign-in may keep the session the person already had: this sign-in's read of the email and the node id
         // replaces its own.
         const signedIn = await lightSignInSession(identity, account);
-        return { ...signedIn, verifiedEmail, githubNodeId, ...signUp };
+        return {
+          ...signedIn,
+          verifiedEmail,
+          githubNodeId,
+          ...signUp,
+          ...newHereOf(isNewUser, Date.now()),
+        };
       }
 
       // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
@@ -89,6 +96,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
         githubLogin: profile.login as string,
         authMode: 'token',
         ...signUp,
+        ...newHereOf(isNewUser, Date.now()),
       });
     }
     if (authModeOf(token) === 'identity') return token;
@@ -107,6 +115,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
     // The sign-in's own user row, which a data removal deletes (`app/api/me/data-removal`).
     session.user.id = token.sub as string;
     session.user.authMode = authModeOf(token);
+    if (isNewHere(token, Date.now())) session.newHere = true;
     return session;
   },
 });

@@ -96,6 +96,23 @@ describe('the Auth.js callbacks', () => {
     expect(reportSignUp).toHaveBeenCalledExactlyOnceWith(expect.any(Date), 'octocat');
   });
 
+  it('tell the browser of a first sign-in for its first minutes, only while the weekly email is offered', async () => {
+    const newHereOf = async (token: JWT) =>
+      (await callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token })).newHere;
+    for (const provider of ['github-basic', 'github']) {
+      const unoffered = await callbacks.jwt({ ...signInWith(provider), isNewUser: true });
+      expect([unoffered.newHereAt, await newHereOf(unoffered)], provider).toEqual([undefined, undefined]);
+
+      vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', 'signed_in');
+      const returning = await callbacks.jwt({ ...signInWith(provider), isNewUser: false });
+      expect(await newHereOf(returning), provider).toBeUndefined();
+      const joined = await callbacks.jwt({ ...signInWith(provider), isNewUser: true });
+      expect(await newHereOf(joined), provider).toBe(true);
+      expect(await newHereOf({ ...joined, newHereAt: Date.now() - 10 * 60 * 1000 }), provider).toBeUndefined();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('keep the light sign-in as it always was without the page sign-in', async () => {
     const token = await callbacks.jwt(signInWith('github-basic'));
 

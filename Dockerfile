@@ -6,6 +6,9 @@ ENV NEXT_PUBLIC_URI=$NEXT_PUBLIC_URI
 # Optional (`lib/env.public.ts`): empty, the site counts as it does without it.
 ARG NEXT_PUBLIC_VISIT_REPORTS
 ENV NEXT_PUBLIC_VISIT_REPORTS=$NEXT_PUBLIC_VISIT_REPORTS
+# Optional (`lib/env.public.ts`): empty, the weekly email is not offered.
+ARG NEXT_PUBLIC_NEWSLETTER
+ENV NEXT_PUBLIC_NEWSLETTER=$NEXT_PUBLIC_NEWSLETTER
 
 FROM base AS deps
 RUN apk update && apk add --no-cache libc6-compat

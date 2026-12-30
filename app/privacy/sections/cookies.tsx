@@ -1,3 +1,4 @@
+import { NewsletterAnswer } from './newsletter';
 import { A, B, type LegalSection, List } from '@/components/layout/legal-page';
 
 export const COOKIES: LegalSection = {
@@ -37,7 +38,8 @@ export const COOKIES: LegalSection = {
         whether the tab&apos;s first page was counted, that you were signed out then (until you sign in) and, for
         Contribute, a few details for the open tab, such as a step to finish after you grant GitHub access, how the
         tab&apos;s visit began, and the last link to Contribute you followed and the first site or campaign that brought
-        you (for 30 days, to count a connect).
+        you (for 30 days, to count a connect)
+        <NewsletterAnswer />.
       </li>
     </List>
   ),

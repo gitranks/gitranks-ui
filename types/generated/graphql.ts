@@ -5580,6 +5580,8 @@ export type Mutation = {
   markPullRequestRoundNotNeeded?: Maybe<PullRequestPage>;
   markSkillsSeen: Scalars['Boolean']['output'];
   markStepShown: Scalars['Boolean']['output'];
+  newsletterSubscribe?: Maybe<NewsletterSubscribeResult>;
+  newsletterUnsubscribe?: Maybe<NewsletterUnsubscribeResult>;
   noteProviderInterest: Scalars['Boolean']['output'];
   optInRepos: Array<ContributeOptOutResult>;
   optOutRepos: Array<ContributeOptOutResult>;
@@ -5916,6 +5918,11 @@ export type MutationMarkPullRequestRoundNotNeededArgs = {
 export type MutationMarkStepShownArgs = {
   runId: Scalars['ID']['input'];
   stepId: Scalars['ID']['input'];
+};
+
+
+export type MutationNewsletterSubscribeArgs = {
+  input: NewsletterSubscribeInput;
 };
 
 
@@ -6316,6 +6323,67 @@ export type MyLearnAttempts = {
   lastPullRequest?: Maybe<MyLearnAttempt>;
 };
 
+export const NewsletterFormSource = {
+  Finding: 'FINDING',
+  Insights: 'INSIGHTS',
+  NewsletterPage: 'NEWSLETTER_PAGE',
+  Settings: 'SETTINGS',
+  SignupLine: 'SIGNUP_LINE'
+} as const;
+
+export type NewsletterFormSource = typeof NewsletterFormSource[keyof typeof NewsletterFormSource];
+export type NewsletterSubscribeInput = {
+  email?: InputMaybe<Scalars['String']['input']>;
+  landedAt?: InputMaybe<Scalars['String']['input']>;
+  own?: InputMaybe<Scalars['Boolean']['input']>;
+  source: NewsletterFormSource;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  visitorAddress?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type NewsletterSubscribeResult = {
+  __typename?: 'NewsletterSubscribeResult';
+  state: NewsletterSubscribeState;
+};
+
+export const NewsletterSubscribeState = {
+  ConfirmSent: 'CONFIRM_SENT',
+  Full: 'FULL',
+  Invalid: 'INVALID',
+  Limited: 'LIMITED',
+  NoEmail: 'NO_EMAIL',
+  Off: 'OFF',
+  Subscribed: 'SUBSCRIBED'
+} as const;
+
+export type NewsletterSubscribeState = typeof NewsletterSubscribeState[keyof typeof NewsletterSubscribeState];
+export type NewsletterUnsubscribeResult = {
+  __typename?: 'NewsletterUnsubscribeResult';
+  state: NewsletterUnsubscribeState;
+};
+
+export const NewsletterUnsubscribeState = {
+  None: 'NONE',
+  Off: 'OFF',
+  Unsubscribed: 'UNSUBSCRIBED'
+} as const;
+
+export type NewsletterUnsubscribeState = typeof NewsletterUnsubscribeState[keyof typeof NewsletterUnsubscribeState];
+export type NewsletterViewerResult = {
+  __typename?: 'NewsletterViewerResult';
+  address?: Maybe<Scalars['String']['output']>;
+  state: NewsletterViewerState;
+};
+
+export const NewsletterViewerState = {
+  Full: 'FULL',
+  None: 'NONE',
+  Off: 'OFF',
+  Paused: 'PAUSED',
+  Subscribed: 'SUBSCRIBED'
+} as const;
+
+export type NewsletterViewerState = typeof NewsletterViewerState[keyof typeof NewsletterViewerState];
 export const OrgActivityGroupBy = {
   Kind: 'KIND',
   Language: 'LANGUAGE',
@@ -7093,6 +7161,7 @@ export type Query = {
   learnWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
   maintainerRepos: ContributeMaintainerRepos;
   myLearnAttempts: MyLearnAttempts;
+  newsletterState?: Maybe<NewsletterViewerResult>;
   orgRankTotal: Scalars['Int']['output'];
   orgRankings: Array<RankOrg>;
   orgSitemapParts: Scalars['Int']['output'];

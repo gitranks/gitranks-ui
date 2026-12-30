@@ -49,6 +49,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_URI=${{ vars.NEXT_PUBLIC_URI }}
             NEXT_PUBLIC_VISIT_REPORTS=${{ vars.NEXT_PUBLIC_VISIT_REPORTS }}
+            NEXT_PUBLIC_NEWSLETTER=${{ vars.NEXT_PUBLIC_NEWSLETTER }}
           secrets: |
             uri_gitranks=${{ secrets.URI_GITRANKS_BUILD }}
             internal_jwt_secret=${{ secrets.INTERNAL_JWT_SECRET }}

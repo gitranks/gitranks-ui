@@ -33,6 +33,19 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
+  it('describes the weekly email, and what the browser keeps of it, only while the site offers it', () => {
+    expect(plain).not.toMatch(/weekly email/i);
+    for (const audience of ['signed_in', 'all']) {
+      vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', audience);
+      const offered = renderToStaticMarkup(<Privacy />);
+      vi.unstubAllEnvs();
+      expect(offered.indexOf('id="newsletter"')).toBeGreaterThan(offered.indexOf('id="following"'));
+      expect(offered.indexOf('id="newsletter"')).toBeLessThan(offered.indexOf('id="visitors"'));
+      expect(text(offered)).toContain('Basis: your consent (Article 6(1)(a))');
+      expect(text(offered)).toContain('and whether you answered the question about the weekly email');
+    }
+  });
+
   it('is dated 30 December 2026', () => {
     expect(plain).toContain('Last updated 30 December 2026');
     expect(html).toContain('dateTime="2026-12-30"');

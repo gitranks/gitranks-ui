@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { privacyUpdated } from './privacy-updated';
+import { NEWSLETTER_PRIVACY_UPDATED, PRIVACY_UPDATED, privacyUpdated } from './privacy-updated';
 import { ACCOUNTS } from './sections/accounts';
 import { AGE } from './sections/age';
 import { AI } from './sections/ai';
@@ -11,6 +11,7 @@ import { DEVELOPERS } from './sections/developers';
 import { FOLLOWING } from './sections/following';
 import { INTERVIEWS } from './sections/interviews';
 import { LEARN } from './sections/learn';
+import { NEWSLETTER } from './sections/newsletter';
 import { RECIPIENTS } from './sections/recipients';
 import { REMOVAL } from './sections/removal';
 import { RETENTION } from './sections/retention';
@@ -19,6 +20,7 @@ import { TRANSFERS } from './sections/transfers';
 import { VISITORS } from './sections/visitors';
 import { WHO } from './sections/who';
 import { LegalPage, type LegalSection } from '@/components/layout/legal-page';
+import { newsletterAudience } from '@/lib/env.public';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 
@@ -46,6 +48,7 @@ const sections: LegalSection[] = [
   LEARN,
   INTERVIEWS,
   FOLLOWING,
+  NEWSLETTER,
   VISITORS,
   AI,
   RECIPIENTS,
@@ -60,6 +63,16 @@ const sections: LegalSection[] = [
 
 export default function Privacy() {
   // Interviews' section waits until Interviews is open to everyone; the page stays today's, byte for byte, till then.
-  const shown = INTERVIEWS_OPEN_TO_EVERYONE ? sections : sections.filter((section) => section.id !== 'interviews');
-  return <LegalPage title="Privacy policy" sections={shown} updated={privacyUpdated(INTERVIEWS_OPEN_TO_EVERYONE)} />;
+  // The weekly email's waits the same way, until the site offers the email to anyone.
+  const newsletter = newsletterAudience() !== 'off';
+  const waiting = new Set<string>();
+  if (!INTERVIEWS_OPEN_TO_EVERYONE) waiting.add('interviews');
+  if (!newsletter) waiting.add('newsletter');
+  return (
+    <LegalPage
+      title="Privacy policy"
+      sections={sections.filter((section) => !waiting.has(section.id))}
+      updated={privacyUpdated(INTERVIEWS_OPEN_TO_EVERYONE, newsletter ? NEWSLETTER_PRIVACY_UPDATED : PRIVACY_UPDATED)}
+    />
+  );
 }

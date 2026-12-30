@@ -3,6 +3,8 @@
  * server reads. It holds a post's tag, a site's host or a campaign, a page (`reported-page.ts`) and a time.
  */
 
+import { isOutsideEuropeCode } from '@/lib/visitor-region/europe';
+
 export const FIRST_TOUCH_COOKIE = 'gr_ft';
 
 const FIELDS = ['tag', 'referrerHost', 'source', 'path'] as const;
@@ -56,5 +58,11 @@ export const firstTouchCookieOf = ({ touch, strength }: KeptTouch): string => JS
 /** A stored touch gives way only to a stronger one: between equals the first stays. */
 export const replacesTouch = (stored: KeptTouch | null, next: KeptTouch) => !stored || next.strength > stored.strength;
 
-/** Global Privacy Control, or Do Not Track: such a browser gets no first-touch cookie. */
-export const hasPrivacySignal = (headers: Headers) => headers.get('sec-gpc') === '1' || headers.get('dnt') === '1';
+/** Global Privacy Control, or Do Not Track. */
+const hasPrivacySignal = (headers: Headers) => headers.get('sec-gpc') === '1' || headers.get('dnt') === '1';
+
+/** Whether a request comes from Europe, or from a country the edge in front of the site did not name. */
+export const isFromEurope = (headers: Headers) => !isOutsideEuropeCode(headers.get('cf-ipcountry'));
+
+/** Whether a browser gets no first-touch cookie: one that sends a privacy signal, and any in Europe. */
+export const keepsNoFirstTouch = (headers: Headers) => hasPrivacySignal(headers) || isFromEurope(headers);

@@ -7,8 +7,9 @@ import {
   FIRST_TOUCH_COOKIE,
   firstTouchCookieOf,
   firstTouchCookieOptions,
-  hasPrivacySignal,
+  isFromEurope,
   type KeptTouch,
+  keepsNoFirstTouch,
   keptTouchOf,
   replacesTouch,
 } from './first-touch';
@@ -83,9 +84,9 @@ const isSignInReturn = (req: NextRequest, referrerHost: string | undefined) =>
 /**
  * How a visit began, reported by the page (`components/infra/visit-tracker.tsx`): passed on with the visitor's address,
  * its country and the browser. The answer sets the first-touch cookie from what the API kept of the report, never from
- * the browser's own text; a browser that sends a privacy signal gets none. A report from another site's page is not
- * taken, and an agent that opens its sign-in is no visit. `?own=` marks the browser as ours for a year (`0` ends it),
- * and its reports say so. Always 204: nothing here is the page's concern.
+ * the browser's own text; a browser in Europe or with a privacy signal gets none, and in Europe one set elsewhere goes. A
+ * report from another site's page is not taken, and an agent that opens its sign-in is no visit. `?own=` marks the
+ * browser as ours for a year (`0` ends it), and its reports say so. Always 204: nothing here is the page's concern.
  */
 export async function answerVisitReport(req: NextRequest, now: Date): Promise<NextResponse> {
   const done = new NextResponse(null, { status: 204, headers: NO_STORE });
@@ -141,7 +142,12 @@ export async function answerVisitReport(req: NextRequest, now: Date): Promise<Ne
   } catch {
     // The visit is not counted; its tag is still kept below.
   }
-  if (hasPrivacySignal(req.headers)) return done;
+  if (keepsNoFirstTouch(req.headers)) {
+    if (isFromEurope(req.headers) && req.cookies.has(FIRST_TOUCH_COOKIE)) {
+      done.cookies.set(FIRST_TOUCH_COOKIE, '', { path: '/', maxAge: 0 });
+    }
+    return done;
+  }
 
   const tagAlone: KeptTouch | null = isLinkTag(tag)
     ? { touch: { tag, landedAt: now.toISOString() }, strength: 3 }

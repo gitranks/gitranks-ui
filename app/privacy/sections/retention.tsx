@@ -1,3 +1,4 @@
+import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { A, type LegalSection, List } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
@@ -37,11 +38,16 @@ export const RETENTION: LegalSection = {
       </li>
       <InterviewsKept />
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
-      <li>Analytics: as set in our Google Analytics settings. Ways into Contribute and Learn pages: six months.</li>
       <li>
-        Records of visits from our posts, badges and other sites, with the IP address, its country, the browser, the
-        page, the site you came from and the time: we have set no end date. You can have your IP address removed from
-        them (see <A href="#removal">Removing your data</A>).
+        Page counts in Cloudflare Web Analytics: for as long as Cloudflare shows them to us. What Google Analytics
+        collected until {GOOGLE_ANALYTICS_UNTIL}: as set in our settings there. Ways into Contribute and Learn pages:
+        six months.
+      </li>
+      <li>
+        Records of visits from our posts, badges and other sites: your IP address for 90 days, and not at all when your
+        browser sends a privacy signal. The rest has no end date: the country of the address, the browser, the page, the
+        site you came from, the campaign and the time. You can have your IP address removed sooner (see{' '}
+        <A href="#removal">Removing your data</A>).
       </li>
       <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last

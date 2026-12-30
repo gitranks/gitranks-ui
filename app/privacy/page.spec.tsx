@@ -33,9 +33,9 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
-  it('is dated 30 December 2026', () => {
-    expect(plain).toContain('Last updated 30 December 2026');
-    expect(html).toContain('dateTime="2026-12-30"');
+  it('is dated 31 December 2026', () => {
+    expect(plain).toContain('Last updated 31 December 2026');
+    expect(html).toContain('dateTime="2026-12-31"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
@@ -150,17 +150,38 @@ describe('the Privacy policy', () => {
     );
   });
 
-  it('says what a visit record holds, that a privacy signal stops the cookie alone, how long it stays and what goes', () => {
+  it('says what a visit record holds, how long each part stays, and what a privacy signal leaves out', () => {
     expect(plain).toContain(
       'we keep a record of the visit: your IP address, the country of that address, your browser and whether a program drives it, the page you opened, the site you came from, the campaign named in the link, and the time.',
     );
-    expect(plain).toContain('We keep the record also when your browser sends a privacy signal');
+    expect(plain).toContain('The IP address goes after 90 days, the rest stays.');
+    expect(plain).toContain(
+      "With a signal we don't store your IP address: we read its country from it, use it to count you once a day, and drop it.",
+    );
+    expect(plain).toContain('your IP address for 90 days, and not at all when your browser sends a privacy signal.');
+    expect(plain).toContain('The rest has no end date:');
     expect(plain).toContain('That page can be one that names you, such as your own profile.');
-    expect(plain).toContain('The visit itself is still recorded');
-    expect(plain).toContain('the site you came from and the time: we have set no end date.');
     expect(plain).toContain('they name the page, not who opened it, and have no end date;');
-    expect(plain).toContain('To have your IP address removed from them, write to');
+    expect(plain).toContain('The IP address in them goes after 90 days. To have yours removed sooner, write to');
     expect(plain).not.toContain('holds nothing that names you');
+  });
+
+  it('says where the first-touch cookie is not set, and what the tab keeps everywhere', () => {
+    expect(plain).toContain(
+      "We don't set it in the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, where we can't tell the country, or when your browser sends a privacy signal",
+    );
+    expect(plain).toContain(
+      "The post's tag and the time also stay in the open tab until you close it, wherever you are.",
+    );
+    expect(plain).toContain('The visit itself is still counted');
+  });
+
+  it('says that visits are counted without cookies, and that in Europe nothing outlives the tab', () => {
+    expect(plain).toContain('Cloudflare Web Analytics, which sets no cookies and keeps nothing in your browser');
+    expect(plain).toContain('Until 31 December 2026 the site used Google Analytics');
+    expect(plain).toContain(
+      "In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we can't tell the country, nothing we keep in your browser to learn what brings people here outlives the open tab.",
+    );
   });
 
   it('keeps the anchors other pages link to', () => {

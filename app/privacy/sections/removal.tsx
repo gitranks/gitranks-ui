@@ -82,8 +82,8 @@ export const REMOVAL: LegalSection = {
       </List>
       <P>
         The records of <A href="#visitors">visits from our posts, badges and other sites</A> don&apos;t say whose visit
-        it was, so a removal can&apos;t find yours. To have your IP address removed from them, write to {mail} and name
-        the address. The rest of the record stays.
+        it was, so a removal can&apos;t find yours. The IP address in them goes after 90 days. To have yours removed
+        sooner, write to {mail} and name the address. The rest of the record stays.
       </P>
       <P>
         Posts we already published on social networks stay there. Ask us and we&apos;ll delete ours, where the network

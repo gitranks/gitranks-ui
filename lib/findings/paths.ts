@@ -87,9 +87,9 @@ export const isFindingsDraftPath = (pathname: string): boolean => pathname.start
  */
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
-/** The notice of a withdrawn page, with the day it was withdrawn (an ISO time) when that is known. */
-export const findingsGonePath = (withdrawnAt: string | null): string =>
-  `${FINDINGS_PATH}/gone/${DAY.exec(withdrawnAt ?? '')?.[0] ?? 'undated'}`;
+/** The notice of a withdrawn page, by its key, with the day it was withdrawn (an ISO time) when that is known. */
+export const findingsGonePath = (key: string, withdrawnAt: string | null): string =>
+  `${FINDINGS_PATH}/gone/${DAY.exec(withdrawnAt ?? '')?.[0] ?? 'undated'}/${key}`;
 /** The notice of a page whose state could not be read. */
 export const FINDINGS_WAIT_PATH = `${FINDINGS_PATH}/wait`;
 /** A page as the address with its ending, which names itself as the page's address. */

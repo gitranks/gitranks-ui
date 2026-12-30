@@ -2,6 +2,7 @@ import type { FindingsPageFieldsFragment } from './graphql/findings.generated';
 import type { FindingsListItem } from './list.data';
 import { type FindingsPicture, findingsPictureOf, findingsViewOf } from './page-view';
 import { FINDINGS_FEED_PATH, FINDINGS_INDEX_PATH, findingsTextPath } from './paths';
+import { legalDate } from '@/lib/legal';
 import { absoluteUrl, SITE_NAME } from '@/lib/seo/site';
 import { oneLine } from '@/lib/text/words';
 import { xmlText } from '@/lib/text/xml';
@@ -14,15 +15,17 @@ import { xmlText } from '@/lib/text/xml';
 /** What the index, its copy and the feed say of themselves. */
 export const FINDINGS_TITLE = 'Findings';
 export const FINDINGS_ABOUT =
-  'What changed on GitHub and in open source, counted by GitRanks from public data. Each finding has its numbers and how we counted them.';
+  'Facts about GitHub and open source, counted by GitRanks from public data. Each finding shows its numbers, how we counted them and the day of the data.';
+export const FINDINGS_NONE = 'There are no findings yet.';
 
 /** A text as one line of Markdown that holds no markup. */
 const lineOf = (text: string): string =>
   oneLine(text)
-    .replace(/[\\`*[\]<]/g, '\\$&')
+    .replace(/[\\`*_~&[\]<]/g, '\\$&')
     .replace(/^(?:[#>+-]|\d+[.)])(?=\s)/, (mark) => `${mark.slice(0, -1)}\\${mark.slice(-1)}`);
+/** A link of a page is a path of this site, or the whole address of a page of our other one. */
 const linkLineOf = (text: string, href: string | null): string =>
-  href ? `- [${lineOf(text)}](${absoluteUrl(href)})` : `- ${lineOf(text)}`;
+  href ? `- [${lineOf(text)}](${href.startsWith('https://') ? href : absoluteUrl(href)})` : `- ${lineOf(text)}`;
 const chartLineOf = ({ src, alt }: FindingsPicture): string => `![${lineOf(alt)}](${absoluteUrl(src)})`;
 
 /** The parts of a copy with an empty line between them; an empty part is left out. */
@@ -60,9 +63,10 @@ export const findingsListMarkdownOf = (items: readonly FindingsListItem[]): stri
   documentOf([
     `# ${SITE_NAME} ${FINDINGS_TITLE.toLowerCase()}`,
     FINDINGS_ABOUT,
+    ...(items.length ? [] : [FINDINGS_NONE]),
     items.map(
       ({ title, path, publicAt }) =>
-        `- ${publicAt.slice(0, 10)}: [${lineOf(title)}](${absoluteUrl(path)}) ([Markdown](${absoluteUrl(findingsTextPath(path))}))`,
+        `- ${legalDate(publicAt.slice(0, 10))}: [${lineOf(title)}](${absoluteUrl(path)}) ([Markdown](${absoluteUrl(findingsTextPath(path))}))`,
     ),
     `Source: ${absoluteUrl(FINDINGS_INDEX_PATH)}`,
   ]);

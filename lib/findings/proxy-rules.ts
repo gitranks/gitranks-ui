@@ -1,4 +1,4 @@
-import { type FindingsState, findingsDraftOf, findingsStateOf } from './address-gate';
+import { findingsDraftOf, findingsStateOf } from './address-gate';
 import {
   FINDINGS_ALL,
   FINDINGS_FEED_PATH,
@@ -37,12 +37,16 @@ function shownAt({ kind, key, path, ending }: FindingsAddress, selfCanonical: re
 }
 
 /** What the address of a page, or of something made of it, answers; `shown`: when the page is public. */
-function answerOf(state: FindingsState, shown: (selfCanonical: readonly string[]) => RouteState): RouteState {
+async function answerOf(
+  { key, path }: FindingsAddress,
+  shown: (selfCanonical: readonly string[]) => RouteState,
+): Promise<RouteState> {
+  const state = await findingsStateOf(path);
   switch (state.kind) {
     case 'public':
       return shown(state.selfCanonical);
     case 'withdrawn':
-      return { kind: 'gone', path: findingsGonePath(state.at), status: 410 };
+      return { kind: 'gone', path: findingsGonePath(key, state.at), status: 410 };
     case 'none':
       return MISSING;
     // No page's address is the list's: as good as no answer.
@@ -96,8 +100,7 @@ export const findingsSection: Section = {
       name: "a finding's page and a month's report, with an ending or without",
       methods: ALL,
       match: ({ pathname }) => findingsAddressOf(pathname),
-      ask: async (address) =>
-        answerOf(await findingsStateOf(address.path), (selfCanonical) => shownAt(address, selfCanonical)),
+      ask: (address) => answerOf(address, (selfCanonical) => shownAt(address, selfCanonical)),
     }),
     rule({
       name: 'every address of the lists while they are off',
@@ -119,7 +122,7 @@ export const findingsSection: Section = {
       name: "a page's text copy, there while the page is",
       methods: ALL,
       match: ({ pathname }) => findingsTextAddressOf(pathname),
-      ask: async ({ key, path }) => answerOf(await findingsStateOf(path), () => textOf(key)),
+      ask: (address) => answerOf(address, () => textOf(address.key)),
     }),
     // Its route reads the list the site holds, and says itself when there is none.
     rule({

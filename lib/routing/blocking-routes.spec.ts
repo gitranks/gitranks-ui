@@ -56,7 +56,11 @@ const ROUTES = [
     module: () => import('@/app/findings/self/[slug]/[ending]/page'),
     params: ['slug', 'ending'],
   },
-  { segment: 'findings/gone/[day]', module: () => import('@/app/findings/gone/[day]/page'), params: ['day'] },
+  {
+    segment: 'findings/gone/[day]/[key]',
+    module: () => import('@/app/findings/gone/[day]/[key]/page'),
+    params: ['day', 'key'],
+  },
   { segment: 'findings/list/[view]', module: () => import('@/app/findings/list/[view]/page'), params: ['view'] },
   {
     segment: 'contribute/pr/[owner]/[repo]/[number]',

@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import { Link } from '@/components/shared/link/link';
 import type { FindingsListItem } from '@/lib/findings/list.data';
-import { FINDINGS_ABOUT, FINDINGS_TITLE } from '@/lib/findings/texts';
+import { FINDINGS_ABOUT, FINDINGS_NONE, FINDINGS_TITLE } from '@/lib/findings/texts';
 import { legalDate } from '@/lib/legal';
 
 const monthOf = ({ publicAt }: FindingsListItem) => publicAt.slice(0, 7);
@@ -41,16 +41,16 @@ export function FindingsIndex({ items }: { items: readonly FindingsListItem[] })
   const findings = items.filter(({ kind }) => kind === 'finding');
   const months = [...new Set(findings.map(monthOf))];
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 pt-6 pb-16 md:pt-12">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 pt-6 pb-16 wrap-anywhere md:pt-12">
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold md:text-4xl">{FINDINGS_TITLE}</h1>
         <p className="max-w-prose leading-relaxed">{FINDINGS_ABOUT}</p>
       </header>
-      {items.length === 0 ? <p className="text-muted-foreground">There are no findings yet.</p> : null}
+      {items.length === 0 ? <p className="text-muted-foreground">{FINDINGS_NONE}</p> : null}
       {months.map((month) => (
         <Items
           key={month}
-          title={MONTH.format(new Date(`${month}-01`))}
+          title={`Published in ${MONTH.format(new Date(`${month}-01`))}`}
           items={findings.filter((item) => monthOf(item) === month)}
         />
       ))}

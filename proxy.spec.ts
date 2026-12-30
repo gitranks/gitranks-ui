@@ -181,7 +181,7 @@ describe("a finding's address, while the pages are on", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it.each([
-    [{ kind: 'withdrawn', at: null }, 410, '/findings/gone/undated', null],
+    [{ kind: 'withdrawn', at: null }, 410, '/findings/gone/undated/rust-stars-2026-11-k3f7q2ma', null],
     [{ kind: 'none' }, 200, '/_404', null],
     [{ kind: 'unread' }, 503, '/findings/wait', '60'],
   ])('is kept by nobody when the page is not to be shown: %j', async (state, status, view, retryAfter) => {

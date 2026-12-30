@@ -91,6 +91,19 @@ describe('a render whose refresh failed, which Next stores a second time', () =>
   });
 });
 
+/** Writes a page as the build does, with the status it stores, and answers its key. */
+const built = (pathname: string) => {
+  const owner = { kind: 'APP_PAGE', sourceRoute: '/page' };
+  const key = getRouteCacheKey(pathname, owner);
+  const file = join(distDir, 'app', pathname);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(`${file}.html`, '<html>built</html>');
+  writeFileSync(`${file}.rsc`, 'rsc');
+  const routeCache = { key, owner, isFallback: false };
+  writeFileSync(`${file}.meta`, JSON.stringify({ status: 200, headers: {}, routeCache }));
+  return key;
+};
+
 describe('page cache handler', () => {
   it('keeps the pages of a developer, an organization, a repository, a package, a post, a timeline or a finding in memory only', () => {
     for (const pathname of [
@@ -106,6 +119,7 @@ describe('page cache handler', () => {
       '/findings/rust-stars-2026-11-k3f7q2ma',
       '/findings/monthly/2026-11',
       '/findings/self/rust-stars-2026-11-k3f7q2ma/7k2x',
+      '/findings/gone/2026-12-14/rust-stars-2026-11-k3f7q2ma',
     ]) {
       expect(isMemoryOnly(`${ROUTE}${pathname}`)).toBe(true);
     }
@@ -118,6 +132,8 @@ describe('page cache handler', () => {
       '/repository/x',
       '/packages/npm/downloads/1',
       '/methodology/packages',
+      // The build's copy, which names no address that was asked: a draft's is a secret.
+      '/findings/wait',
     ]) {
       expect(isMemoryOnly(`${ROUTE}${pathname}`)).toBe(false);
     }
@@ -142,17 +158,6 @@ describe('page cache handler', () => {
   });
 
   it('never serves the file the build made of such a page, as it does for any other entry', async () => {
-    const built = (pathname: string) => {
-      const owner = { kind: 'APP_PAGE', sourceRoute: '/page' };
-      const key = getRouteCacheKey(pathname, owner);
-      const file = join(distDir, 'app', pathname);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(`${file}.html`, '<html>built</html>');
-      writeFileSync(`${file}.rsc`, 'rsc');
-      writeFileSync(`${file}.meta`, JSON.stringify({ headers: {}, routeCache: { key, owner, isFallback: false } }));
-      return key;
-    };
-
     // A ranking's page, and a route's own shell.
     for (const pathname of ['/by/stars/1', '/profile/[login]']) {
       expect((await handler.get(built(pathname), APP_PAGE))?.value.html, pathname).toBe('<html>built</html>');
@@ -163,6 +168,15 @@ describe('page cache handler', () => {
       await handler.set(key, page(''), setCtx);
       expect((await handler.get(key, APP_PAGE))?.value.html, pathname).toBe('<html>page</html>');
     }
+  });
+
+  it("shows the build's notice at a findings address that cannot be read, with a 503", async () => {
+    const key = built('/findings/wait');
+    for (const _time of ['first', 'second']) {
+      const entry = await handler.get(key, APP_PAGE);
+      expect(entry?.value).toMatchObject({ html: '<html>built</html>', status: 503 });
+    }
+    expect((await handler.get(built('/by/stars/3'), APP_PAGE))?.value.status).toBe(200);
   });
 
   it('stops serving a kept page once a refresh expires its tag', async () => {

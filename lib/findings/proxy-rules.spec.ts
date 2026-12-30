@@ -39,7 +39,8 @@ describe('while the pages are off', () => {
 describe.each([PAGE_PATH, `${PAGE_PATH}-7k2x`, REPORT, `${REPORT}-7k2x`])("a page's address, %s", (path) => {
   it('is the notice with a 410 once the page is withdrawn, on the day it was', async () => {
     findingsStateOf.mockResolvedValue({ kind: 'withdrawn', at: '2026-12-14T09:20:11.000Z' });
-    expect(await answerTo(path)).toEqual({ kind: 'gone', path: '/findings/gone/2026-12-14', status: 410 });
+    const key = path.replace('-7k2x', '').split('/').at(-1);
+    expect(await answerTo(path)).toEqual({ kind: 'gone', path: `/findings/gone/2026-12-14/${key}`, status: 410 });
   });
 
   it('is a 404 when the API says that nothing is there', async () => {
@@ -56,6 +57,16 @@ describe.each([PAGE_PATH, `${PAGE_PATH}-7k2x`, REPORT, `${REPORT}-7k2x`])("a pag
     await answerTo(path);
     expect(findingsStateOf).toHaveBeenCalledExactlyOnceWith(path.replace('-7k2x', ''));
   });
+});
+
+it('two pages withdrawn on one day share no copy of the notice, whose source would name the first at the second', async () => {
+  findingsStateOf.mockResolvedValue({ kind: 'withdrawn', at: '2026-12-14T09:20:11.000Z' });
+  const other = 'followers-poland-2026-11-k3f7q2ma';
+  const shown = [await answerTo(PAGE_PATH), await answerTo(`/findings/${other}`)].map((answer) =>
+    JSON.stringify(answer),
+  );
+  expect(shown[0]).not.toContain(other);
+  expect(shown[1]).not.toContain(SLUG);
 });
 
 describe('a public page', () => {
@@ -155,7 +166,7 @@ describe('any other address', () => {
     '/findings',
     '/findings/',
     '/findings.md',
-    '/findings/gone/2026-12-14',
+    `/findings/gone/2026-12-14/${SLUG}`,
     '/findings/wait',
     `/findings/self/${SLUG}/7k2x`,
     '/findings/draft/x',

@@ -171,6 +171,23 @@ Source: https://gitranks.com${PAGE_PATH}
     expect(body).toContain('\n1\\. d\n');
   });
 
+  it.each([
+    ['acme/__init__', 'acme/\\_\\_init\\_\\_'],
+    ['~~x~~', '\\~\\~x\\~\\~'],
+    ['AT&T', 'AT\\&T'],
+    ['AT&amp;T', 'AT\\&amp;T'],
+  ])('write %s so that it reads as it is', async (text, written) => {
+    const blocks = [{ ...findingPage.blocks[0], text }, ...findingPage.blocks.slice(1)];
+    graphqlDirect.mockResolvedValue({ contentPage: { ...findingPage, blocks } });
+    expect(await (await copyOf(SLUG)).text()).toContain(`# ${written}\n`);
+  });
+
+  it('keep the address of a link to our other site as it is', async () => {
+    const link = { role: 'entity', text: 'Rust jobs on Roleford', href: 'https://roleford.com/jobs/rust' };
+    graphqlDirect.mockResolvedValue({ contentPage: { ...findingPage, blocks: [...findingPage.blocks, link] } });
+    expect(await (await copyOf(SLUG)).text()).toContain('- [Rust jobs on Roleford](https://roleford.com/jobs/rust)\n');
+  });
+
   it('are no page for an address with an ending or of no page, and ask nothing', async () => {
     for (const name of [`${SLUG}-7k2x`, 'x', '_', '2026-13']) expect((await copyOf(name)).status, name).toBe(404);
     expect(graphqlDirect).not.toHaveBeenCalled();
@@ -178,8 +195,10 @@ Source: https://gitranks.com${PAGE_PATH}
 
   it("list each page with its copy's address", async () => {
     expect(await (await copyOf('all')).text()).toContain(
-      `- 2026-12-07: [Followers in Germany: up 3.1%](https://gitranks.com${PAGE_PATH}) ([Markdown](https://gitranks.com${PAGE_PATH}.md))`,
+      `- 7 December 2026: [Followers in Germany: up 3.1%](https://gitranks.com${PAGE_PATH}) ([Markdown](https://gitranks.com${PAGE_PATH}.md))`,
     );
+    lists();
+    expect(await (await copyOf('all')).text()).toContain('\n\nThere are no findings yet.\n\nSource: ');
   });
 });
 

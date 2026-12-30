@@ -60,7 +60,7 @@ export function FindingsPage({ page, draft = false }: { page: FindingsPageFields
   const isReport = page.kind === 'report';
   return (
     <main
-      className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-6 pb-16 md:pt-12"
+      className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-6 pb-16 wrap-anywhere md:pt-12"
       {...(draft ? {} : { 'data-page-path': page.path, 'data-page-tag': page.tag ?? undefined })}
     >
       <header className="flex flex-col gap-3">

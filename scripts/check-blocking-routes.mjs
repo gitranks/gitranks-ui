@@ -30,7 +30,7 @@ export const BLOCKING_ROUTES = [
   '/findings/[slug]',
   '/findings/monthly/[month]',
   '/findings/self/[slug]/[ending]',
-  '/findings/gone/[day]',
+  '/findings/gone/[day]/[key]',
   '/findings/list/[view]',
   // A Build project: a missing one answers 404.
   '/build/[project]',

@@ -24,7 +24,7 @@ const clean = await import('@/app/findings/[slug]/page');
 const report = await import('@/app/findings/monthly/[month]/page');
 const self = await import('@/app/findings/self/[slug]/[ending]/page');
 const draft = await import('@/app/findings/draft/[key]/page');
-const gone = await import('@/app/findings/gone/[day]/page');
+const gone = await import('@/app/findings/gone/[day]/[key]/page');
 const wait = await import('@/app/findings/wait/page');
 const index = await import('@/app/findings/list/[view]/page');
 
@@ -108,6 +108,14 @@ describe("a finding's page", () => {
   });
 });
 
+it.each([
+  ["a finding's page", () => clean.default(params({ slug: SLUG }))],
+  ['the index', () => index.default(params({ view: 'all' }))],
+])('%s breaks a long name where the line ends', async (_name, page) => {
+  graphqlDirect.mockResolvedValue({ contentPage: findingPage, contentPages: [] });
+  expect(renderToStaticMarkup(await page())).toMatch(/<main class="[^"]*wrap-anywhere/);
+});
+
 describe('the page at an ending it names', () => {
   it('is the same page, names the address it is at, and is not indexed', async () => {
     const at = params({ slug: SLUG, ending: '7k2x' });
@@ -185,8 +193,16 @@ describe('the index', () => {
     ];
     graphqlDirect.mockResolvedValue({ contentPages: items, contentPage: findingPage });
     const html = renderToStaticMarkup(await index.default(params({ view: 'all' })));
-    const order = ['December 2026', `At ${PAGE_PATH}`, '30 November 2026', 'Monthly reports', 'At /findings/monthly'];
-    const places = ['December 2026', 'November 2026</h2>', 'Monthly reports'].map((text) => html.indexOf(text));
+    const order = [
+      'Published in December 2026',
+      `At ${PAGE_PATH}`,
+      '30 November 2026',
+      'Monthly reports',
+      'At /findings/monthly',
+    ];
+    const places = ['Published in December 2026</h2>', 'Published in November 2026</h2>', 'Monthly reports'].map(
+      (text) => html.indexOf(text),
+    );
     for (const text of order) expect(html, text).toContain(text);
     expect(places).toEqual([...places].sort((a, b) => a - b));
     expect(await index.generateMetadata(params({ view: 'all' }))).toMatchObject({
@@ -217,10 +233,18 @@ describe('the notices', () => {
     ['undated', 'We withdrew it. Its numbers are no longer shown.'],
     ['2026-99-99', 'We withdrew it. Its numbers are no longer shown.'],
   ])('of a withdrawn page, %s: %s', async (day, text) => {
-    const html = renderToStaticMarkup(await gone.default(params({ day })));
-    expect(html).toContain('This finding was withdrawn');
+    const html = renderToStaticMarkup(await gone.default(params({ day, key: SLUG })));
+    expect(html).toContain('This page was withdrawn');
     expect(html).toContain(text);
     expect(html).not.toContain('<img');
+    expect(html).not.toContain('<a ');
+  });
+
+  it('of a withdrawn page leads to the index while that answers', async () => {
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    const html = renderToStaticMarkup(await gone.default(params({ day: '2026-12-14', key: SLUG })));
+    vi.unstubAllEnvs();
+    expect(html).toMatch(/<a [^>]*href="\/findings"[^>]*>See the other findings<\/a>/);
   });
 
   it('are out of search and read nothing', () => {

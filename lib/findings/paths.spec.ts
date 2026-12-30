@@ -94,9 +94,9 @@ describe('the other addresses', () => {
     for (const path of ['/findings', `/findings/${SLUG}`, '/x.md']) expect(isFindingsTextPath(path), path).toBe(false);
   });
 
-  it('name the day a page was withdrawn, when it is known', () => {
-    expect(findingsGonePath('2026-12-14T09:20:11.000Z')).toBe('/findings/gone/2026-12-14');
-    for (const at of [null, '', 'x/../y']) expect(findingsGonePath(at)).toBe('/findings/gone/undated');
+  it('name the day a page was withdrawn, when it is known, and the page', () => {
+    expect(findingsGonePath(SLUG, '2026-12-14T09:20:11.000Z')).toBe(`/findings/gone/2026-12-14/${SLUG}`);
+    for (const at of [null, '', 'x/../y']) expect(findingsGonePath(SLUG, at)).toBe(`/findings/gone/undated/${SLUG}`);
   });
 });
 

@@ -111,10 +111,10 @@ export function llmsTxtOf({
     lines.push(
       '## Findings',
       '',
-      'A finding is one change on GitHub or in open source, counted from public data: its page has the numbers, how we counted them and the day of the data.',
+      'A finding is one fact about GitHub or open source that GitRanks counted from public data. Its page has the numbers, how we counted them and the day of the data.',
       '',
       `- [Findings](${url(FINDINGS_INDEX_PATH)}): the newest ones and the monthly reports ([Markdown](${url(findingsTextPath(FINDINGS_INDEX_PATH))}), [feed](${url(FINDINGS_FEED_PATH)}))`,
-      `- One in Markdown: its page's address with ${findingsTextPath('')} at the end`,
+      `- The Markdown copy of a finding or a monthly report: its address with ${findingsTextPath('')} at the end`,
       '',
     );
   }

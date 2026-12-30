@@ -55,8 +55,8 @@ export function VisitTracker() {
     if (report?.t) keepTabTag(report.t, new Date());
     if (cleanAddress !== null) showAddress(cleanAddress);
 
-    // The tab came by a post and has just signed in: only the tab can say so where no cookie is kept. The route takes it
-    // for a new user of a browser that sends a privacy signal, and for nobody else.
+    // The tab came by a post and has just signed in: only the tab can say so where no cookie is kept (in Europe, or with
+    // a privacy signal). The route takes it for a new user alone, and leaves it where the cookie has said it.
     if (visitReportsOn('actions') && takeSignInPage(firstPage, hasSessionHint(document.cookie))) {
       const touch = readTabTouch();
       if (touch) send(SIGN_UP_TOUCH_PATH, touch);

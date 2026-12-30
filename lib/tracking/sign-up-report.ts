@@ -4,8 +4,7 @@ import { cookies, headers } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import type { JWT } from 'next-auth/jwt';
 
-import { FIRST_TOUCH_COOKIE, hasPrivacySignal } from './first-touch';
-import { requestTouchOf, tabTouchOf } from './request-touch';
+import { cookieTouchOf, requestTouchOf, tabTouchOf } from './request-touch';
 import { sessionTokenOf } from '@/lib/auth/session-token';
 import { visitReportsOn } from '@/lib/env.public';
 import { signedFetch } from '@/lib/signed-fetch';
@@ -53,9 +52,9 @@ async function isBack(githubLogin: unknown): Promise<boolean> {
 
 /**
  * Reports a new user with what first brought their browser: a random id, and nothing that names the person. Not waited
- * for, and not sent for someone who had their data removed before. A browser that sends a privacy signal has no
- * first-touch cookie, and its tab cannot be read here: the mark this answers goes into the session, so the tab can add
- * its tag to the same report (`reportSignUpTouch`).
+ * for, and not sent for someone who had their data removed before. Without a first-touch cookie only the open tab knows
+ * the post, and it cannot be read here: the mark this answers goes into the session, so the tab can add its tag to the
+ * same report (`reportSignUpTouch`).
  */
 export async function reportSignUp(now: Date, githubLogin: unknown): Promise<SignUpMark | undefined> {
   if (!visitReportsOn('actions')) return undefined;
@@ -64,7 +63,7 @@ export async function reportSignUp(now: Date, githubLogin: unknown): Promise<Sig
     const request = { cookies: await cookies(), headers: await headers() };
     const { touch, own } = requestTouchOf(request, undefined);
     void isBack(githubLogin).then((back) => (back ? undefined : send({ eventId, touch: touch ?? null, own })));
-    return !touch && hasPrivacySignal(request.headers) ? { id: eventId, at: now.getTime() } : undefined;
+    return !touch ? { id: eventId, at: now.getTime() } : undefined;
   } catch (error) {
     console.warn(`a sign-up was not reported: ${(error as Error)?.message ?? error}`);
     return undefined;
@@ -80,12 +79,12 @@ export function dropExpiredSignUp(token: JWT, now: number): void {
 
 /**
  * Adds the tab's tag to the sign-up just reported. The report's id comes from the session alone: a request without a
- * fresh mark, from a browser that sends no privacy signal, or that holds the cookie after all, sends nothing.
+ * fresh mark, or from a browser whose cookie says it after all, sends nothing.
  */
 export async function reportSignUpTouch(req: NextRequest, sent: unknown, now: Date): Promise<void> {
   if (!visitReportsOn('actions')) return;
   const touch = tabTouchOf(sent, now);
-  if (!touch || !hasPrivacySignal(req.headers) || req.cookies.has(FIRST_TOUCH_COOKIE)) return;
+  if (!touch || cookieTouchOf(req)) return;
   const session = await sessionTokenOf(req);
   const mark = session?.signUp;
   if (!mark || !isFresh(mark, now.getTime()) || (await isBack(session.githubLogin))) return;

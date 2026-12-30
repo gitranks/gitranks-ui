@@ -45,7 +45,7 @@ beforeEach(() => {
   signedFetch.mockReset();
   api();
   request.cookies = {};
-  request.headers = {};
+  request.headers = { 'cf-ipcountry': 'US' };
   session.token = { githubLogin: 'octocat', signUp: { id: 'event-1', at: NOW.getTime() - 60_000 } };
 });
 afterEach(() => {
@@ -57,7 +57,7 @@ afterEach(() => {
 describe('a new user', () => {
   it("is reported with the cookie's touch and our own mark, signed as the server", async () => {
     request.cookies = { gr_ft: COOKIE, gr_own: '1' };
-    request.headers = { dnt: '1' };
+    request.headers = { 'cf-ipcountry': 'US', dnt: '1' };
     expect(await signUp()).toBeUndefined();
     expect(sent()).toEqual([
       {
@@ -70,12 +70,18 @@ describe('a new user', () => {
     expect([reports()[0][0], reports()[0][2], reports()[0].length]).toEqual(['/insight/cta/acted', 'ssr', 3]);
   });
 
-  it('is reported with none, and marks the session under a privacy signal alone', async () => {
-    expect(await signUp()).toBeUndefined();
-    request.headers = { 'sec-gpc': '1' };
+  it.each<[string, Record<string, string>, Record<string, string>]>([
+    ['without a cookie', { 'cf-ipcountry': 'US' }, {}],
+    ['with a privacy signal', { 'cf-ipcountry': 'US', 'sec-gpc': '1' }, {}],
+    ['from Europe', { 'cf-ipcountry': 'DE' }, {}],
+    ['from Europe with a cookie set elsewhere', { 'cf-ipcountry': 'DE' }, { gr_ft: COOKIE }],
+    ['from a country nobody named', {}, {}],
+  ])('%s is reported with none, and the session is marked for the tab', async (_case, headers, kept) => {
+    request.headers = headers;
+    request.cookies = kept;
     const mark = await signUp();
-    expect(sent().map(({ touch }) => touch)).toEqual([null, null]);
-    expect(mark).toEqual({ id: sent()[1].eventId, at: NOW.getTime() });
+    expect(sent()).toMatchObject([{ touch: null }]);
+    expect(mark).toEqual({ id: sent()[0].eventId, at: NOW.getTime() });
   });
 
   it('is not held up by a report that fails or never ends', async () => {
@@ -115,7 +121,7 @@ describe("the tab's tag, added afterwards", () => {
     const response = await POST(
       new NextRequest('https://gitranks.com/api/insight/sign-up', {
         method: 'POST',
-        headers: { origin: 'https://gitranks.com', ...headers },
+        headers: { origin: 'https://gitranks.com', 'cf-ipcountry': 'US', ...headers },
         body: typeof body === 'string' ? body : JSON.stringify(body),
       }),
     );
@@ -153,10 +159,19 @@ describe("the tab's tag, added afterwards", () => {
     expect(await post()).toEqual([]);
   });
 
-  it('is not taken without a privacy signal, nor beside the cookie', async () => {
-    expect(await post(TAB, {})).toEqual([]);
-    expect(await post(TAB, { dnt: '1', cookie: `gr_ft=${encodeURIComponent(COOKIE)}` })).toEqual([]);
+  it('is not taken beside a cookie that says it, unless that was set outside Europe and the visitor is there', async () => {
+    const cookie = `gr_ft=${encodeURIComponent(COOKIE)}`;
+    expect(await post(TAB, { cookie })).toEqual([]);
+    expect(await post(TAB, { dnt: '1', cookie })).toEqual([]);
+    expect(await post(TAB, { 'cf-ipcountry': 'DE', cookie })).toMatchObject([{ eventId: 'event-1', touch: TAB }]);
   });
+
+  it.each<Record<string, string>>([{}, { dnt: '1' }, { 'cf-ipcountry': 'DE' }, { 'cf-ipcountry': '' }])(
+    'is taken without one: %j',
+    async (headers) => {
+      expect(await post(TAB, headers)).toMatchObject([{ eventId: 'event-1', touchOnly: true, touch: TAB }]);
+    },
+  );
 
   it.each([
     '',

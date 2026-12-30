@@ -16,7 +16,7 @@ const check = (body: unknown, headers: Record<string, string> = {}) =>
   POST(
     new NextRequest('https://gitranks.com/api/daily-updates/badge-check', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
+      headers: { 'Content-Type': 'application/json', 'cf-ipcountry': 'US', ...headers },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   );
@@ -189,9 +189,10 @@ describe('/api/daily-updates/badge-check', () => {
       expect((await sentFor({}, { cookie })).eventId).not.toBe(body.eventId);
     });
 
-    it("is the tab's under a privacy signal alone", async () => {
+    it("is the tab's without a cookie, and in Europe beside one set elsewhere", async () => {
+      expect((await sentFor({ touch: tab }, {})).touch).toEqual(tab);
       expect((await sentFor({ touch: tab }, { dnt: '1' })).touch).toEqual(tab);
-      expect(await sentFor({ touch: tab }, {})).toEqual({ ...entity, ip: '' });
+      expect((await sentFor({ touch: tab }, { 'cf-ipcountry': 'DE', cookie })).touch).toEqual(tab);
       expect(await sentFor({ touch: { tag: 'nope!', landedAt: LANDED } }, { dnt: '1' })).toEqual({ ...entity, ip: '' });
     });
 

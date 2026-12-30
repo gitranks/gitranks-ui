@@ -16,7 +16,7 @@ async function sentFor(report: object, headers: Record<string, string> = {}) {
   const response = await POST(
     new NextRequest('https://gitranks.com/api/contribute/click', {
       method: 'POST',
-      headers,
+      headers: { 'cf-ipcountry': 'US', ...headers },
       body: JSON.stringify({ path: '/contribute', ...report }),
     }),
   );
@@ -34,9 +34,12 @@ describe('what first brought the browser, on a connect', () => {
     expect(body).toMatchObject({ kind: 'connect', touch: { tag: 'first_01', landedAt: LANDED }, own: true });
   });
 
-  it("is the tab's under a privacy signal alone", async () => {
-    expect((await sentFor({ kind: 'connect', touch: TAB }, { 'sec-gpc': '1' })).touch).toEqual(TAB);
-    expect(await sentFor({ kind: 'connect', touch: TAB })).not.toHaveProperty('touch');
+  it("is the tab's without a cookie, and in Europe beside one set elsewhere", async () => {
+    const without: Record<string, string>[] = [{}, { 'sec-gpc': '1' }, { 'cf-ipcountry': 'DE' }];
+    for (const headers of [...without, { 'cf-ipcountry': 'DE', cookie: COOKIE }]) {
+      expect((await sentFor({ kind: 'connect', touch: TAB }, headers)).touch, JSON.stringify(headers)).toEqual(TAB);
+    }
+    expect(await sentFor({ kind: 'connect' }, { 'cf-ipcountry': 'DE', cookie: COOKIE })).not.toHaveProperty('touch');
   });
 
   it('is on no other report, and on none with the switch off', async () => {

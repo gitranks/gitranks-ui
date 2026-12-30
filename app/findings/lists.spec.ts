@@ -69,6 +69,17 @@ describe.each(ALL)('%s', (_name, get) => {
     expect(response.headers.get('retry-after')).toBe('60');
   });
 
+  it('is a 503 within ten seconds when the API hangs', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => AbortSignal.abort());
+    graphqlDirect.mockImplementation(async (_document, _variables, { signal }) => {
+      if (!signal) return new Promise(() => undefined);
+      signal.throwIfAborted();
+    });
+    expect((await get()).status).toBe(503);
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(10_000);
+    timeout.mockRestore();
+  });
+
   it('is made on request, and kept by a shared cache for an hour', async () => {
     const response = await get();
     expect(response.status).toBe(200);

@@ -64,6 +64,12 @@ describe("an address's state", () => {
     expect((await findingsStateOf(PATH)).kind).toBe('public');
   });
 
+  it.each([null, undefined, {}, { contentPageState: null }])('is unread when the answer is %j', async (given) => {
+    const { findingsStateOf } = await freshGate();
+    graphqlDirect.mockResolvedValueOnce(given);
+    expect(await findingsStateOf(PATH)).toEqual({ kind: 'unread' });
+  });
+
   it('is given up after two seconds', async () => {
     vi.useRealTimers();
     const timeout = vi.spyOn(AbortSignal, 'timeout');
@@ -77,13 +83,16 @@ describe("an address's state", () => {
 
 describe('a draft', () => {
   it('is there or not, and a failed ask names no key in the log', async () => {
-    const { findingsDraftOf } = await freshGate();
+    const { findingsDraftOf, FINDINGS_ASK_FAIL_MS } = await freshGate();
     const key = '0a'.repeat(16);
     graphqlDirect.mockResolvedValueOnce({ contentPageDraft: { path: PATH } });
     expect(await findingsDraftOf(key)).toBe('there');
     graphqlDirect.mockResolvedValueOnce({ contentPageDraft: null });
     expect(await findingsDraftOf(key)).toBe('none');
     graphqlDirect.mockRejectedValueOnce(new Error(`no answer for ${key}`));
+    expect(await findingsDraftOf(key)).toBe('unread');
+    vi.advanceTimersByTime(FINDINGS_ASK_FAIL_MS);
+    graphqlDirect.mockResolvedValueOnce(null);
     expect(await findingsDraftOf(key)).toBe('unread');
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(key);
   });

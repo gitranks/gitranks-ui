@@ -22,13 +22,22 @@ const { isKept } = createRequire(import.meta.url)('../lib/cache/page-cache-handl
 
 /** What is asked for in the query, and must be in nobody else's answer. */
 const MARK = 'query-of-one-visitor';
+/** A finding's page the stand-in API says is withdrawn. */
+const WITHDRAWN = 'withdrawn-stars-2026-11-k3f7q2ma';
 const START_MS = 60_000;
 const ANSWER_MS = 30_000;
 
-/** `kept`: whether the page cache holds the page, so a second plain request is answered from it. */
+/**
+ * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `status`: what the
+ * address answers when it is not a 200.
+ */
 export const PAGES = [
   // In memory alone.
   { path: '/profile/octocat', kept: true },
+  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true },
+  // Shown through a rewrite: the query is in the address alone.
+  { path: '/findings', kept: true },
+  { path: `/findings/${WITHDRAWN}`, kept: true, status: 410 },
   // On disk too.
   { path: '/by/stars/7', kept: true },
   // Rendered per request.
@@ -46,14 +55,14 @@ export function builtPageProblems(pages) {
 /** What is wrong with the answers of a running site. `ask(address, headers)` gives `{ status, cache, bytes }`. */
 export async function servedPageProblems(ask, filesHolding, pages = PAGES) {
   const problems = [];
-  for (const { path, kept } of pages) {
+  for (const { path, kept, status = 200 } of pages) {
     const own = await ask(`${path}?email=${MARK}`);
-    if (own.status !== 200) problems.push(`${path}: answered ${own.status} for an address with a query, not 200`);
+    if (own.status !== status) problems.push(`${path}: answered ${own.status} with a query, not ${status}`);
     // Without this the check would see nothing on a site whose pages no longer hold their address.
     if (!own.bytes.includes(MARK)) problems.push(`${path}: its own query is not in the page, so this check proves nothing`);
 
     const plain = await ask(path);
-    if (plain.status !== 200) problems.push(`${path}: answered ${plain.status}, not 200`);
+    if (plain.status !== status) problems.push(`${path}: answered ${plain.status}, not ${status}`);
     if (plain.bytes.includes(MARK)) problems.push(`${path}: the query of one visitor is in the answer to the next`);
     const again = await ask(path);
     if (again.bytes.includes(MARK)) problems.push(`${path}: the query of one visitor is in the page that is kept`);
@@ -69,6 +78,16 @@ export async function servedPageProblems(ask, filesHolding, pages = PAGES) {
 
 /** The names a page checks against its own address. */
 const VALUES = { login: 'octocat', githubLogin: 'octocat' };
+
+/** The fields whose made-up value would say that nothing is there. */
+const ANSWERS = {
+  contentPageState: ({ path }) => ({
+    state: path === '/findings' ? 'list' : path.endsWith(WITHDRAWN) ? 'withdrawn' : 'public',
+    selfCanonical: [],
+    withdrawnAt: '2026-01-02T00:00:00.000Z',
+  }),
+  contentPages: () => [],
+};
 
 /** A made-up value of a field's type; lists hold one item, and none far down, where types hold each other. */
 function valueOf(type, field, depth) {
@@ -86,7 +105,9 @@ function valueOf(type, field, depth) {
 /** The stand-in API: its address and `close`. */
 async function startApi(root) {
   const schema = buildSchema(readFileSync(join(root, 'types/generated/schema.graphql'), 'utf8'));
-  const fieldResolver = (source, _args, _context, info) =>
+  const fieldResolver = (source, args, _context, info) =>
+    source?.[info.fieldName] ??
+    ANSWERS[info.fieldName]?.(args) ??
     valueOf(info.returnType, info.fieldName, (source?.depth ?? 0) + 1);
   const typeResolver = (_value, _context, _info, type) => schema.getPossibleTypes(type)[0].name;
   const server = createServer(async (request, response) => {
@@ -133,6 +154,7 @@ async function startSite(root, api) {
       INTERNAL_JWT_SECRET: placeholder,
       AUTH_SECRET: placeholder,
       AUTH_TRUST_HOST: 'true',
+      FINDINGS_PAGES: 'pages,lists',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

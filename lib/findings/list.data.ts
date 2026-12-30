@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { FindingsListDocument, type FindingsListItemFieldsFragment } from './graphql/findings.generated';
 import { FINDINGS_TAG, findingsAddressOf } from './paths';
+import { FINDINGS_READ_TIMEOUT_MS } from './read-timeout';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 
 export type FindingsListItem = FindingsListItemFieldsFragment;
@@ -12,7 +13,11 @@ const READ_LIMIT = 100;
 const SITEMAP_READS = 50;
 
 async function readList(before?: string): Promise<FindingsListItem[]> {
-  const { contentPages } = await graphqlDirect(FindingsListDocument, { limit: READ_LIMIT, before }, { source: 'ssr' });
+  const { contentPages } = await graphqlDirect(
+    FindingsListDocument,
+    { limit: READ_LIMIT, before },
+    { source: 'ssr', signal: AbortSignal.timeout(FINDINGS_READ_TIMEOUT_MS) },
+  );
   return contentPages;
 }
 

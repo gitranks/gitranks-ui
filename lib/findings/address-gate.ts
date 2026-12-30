@@ -33,11 +33,18 @@ async function ask<T>(read: (signal: AbortSignal) => Promise<T>): Promise<T | 'u
   }
 }
 
-/** The state of a page's own address. Asked for every request, and kept nowhere. */
+/**
+ * The state of a page's own address. Asked for every request, and kept nowhere. The field is read inside the ask: an
+ * answer without it is an ask that failed.
+ */
 export async function findingsStateOf(path: string): Promise<FindingsState> {
-  const answer = await ask((signal) => graphqlDirect(FindingsAddressDocument, { path }, { source: 'ssr', signal }));
+  const answer = await ask(async (signal) => {
+    const data = await graphqlDirect(FindingsAddressDocument, { path }, { source: 'ssr', signal });
+    const { state, selfCanonical, withdrawnAt } = data.contentPageState;
+    return { state, selfCanonical, withdrawnAt };
+  });
   if (answer === 'unread') return { kind: 'unread' };
-  const { state, selfCanonical, withdrawnAt } = answer.contentPageState;
+  const { state, selfCanonical, withdrawnAt } = answer;
   switch (state) {
     case 'public':
       return { kind: 'public', selfCanonical: selfCanonical ?? [] };
@@ -53,7 +60,8 @@ export async function findingsStateOf(path: string): Promise<FindingsState> {
 
 /** Whether a draft is there. */
 export async function findingsDraftOf(key: string): Promise<'there' | 'none' | 'unread'> {
-  const answer = await ask((signal) => graphqlDirect(FindingsDraftThereDocument, { key }, { source: 'ssr', signal }));
-  if (answer === 'unread') return answer;
-  return answer.contentPageDraft ? 'there' : 'none';
+  return ask(async (signal) => {
+    const data = await graphqlDirect(FindingsDraftThereDocument, { key }, { source: 'ssr', signal });
+    return data.contentPageDraft ? 'there' : 'none';
+  });
 }

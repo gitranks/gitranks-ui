@@ -48,6 +48,7 @@ jobs:
             ${{ env.IMAGE }}:latest
           build-args: |
             NEXT_PUBLIC_URI=${{ vars.NEXT_PUBLIC_URI }}
+            FOLLOW_PROMPTS=${{ vars.FOLLOW_PROMPTS }}
           secrets: |
             uri_gitranks=${{ secrets.URI_GITRANKS_BUILD }}
             internal_jwt_secret=${{ secrets.INTERNAL_JWT_SECRET }}

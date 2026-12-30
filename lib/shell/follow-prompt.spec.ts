@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { followPromptOf, followPromptsOf } from './follow-prompt';
+import { followPromptOf, followPromptsOf, hasFollowPrompts } from './follow-prompt';
 
 vi.mock('server-only', () => ({}));
 
@@ -54,7 +54,9 @@ describe('followPromptOf', () => {
   it('is off until the environment names the placement', () => {
     vi.stubEnv('FOLLOW_PROMPTS', undefined);
     expect(followPromptOf('repo_page')).toBeNull();
+    expect(hasFollowPrompts()).toBe(false);
     vi.stubEnv('FOLLOW_PROMPTS', 'repo_page');
+    expect(hasFollowPrompts()).toBe(true);
     expect(followPromptOf('repo_page')?.url).toBe('https://t.me/gitranks');
     expect(followPromptOf('ranking_page')).toBeNull();
   });
@@ -64,5 +66,11 @@ describe('followPromptOf', () => {
     expect(workflow).toMatch(/^\s*FOLLOW_PROMPTS: \$\{\{ vars\.FOLLOW_PROMPTS \}\}$/m);
     expect(workflow).toMatch(/^\s*optional="[^"]*\bFOLLOW_PROMPTS\b[^"]*"$/m);
     expect(workflow).not.toMatch(/^\s*names="[^"]*\bFOLLOW_PROMPTS\b/m);
+  });
+
+  it('reaches the build too, so a page drawn once by the build agrees with the running site', () => {
+    const file = (path: string) => readFileSync(join(import.meta.dirname, '../..', path), 'utf8');
+    expect(file('.github/workflows/hz-deploy.yml')).toMatch(/^\s*FOLLOW_PROMPTS=\$\{\{ vars\.FOLLOW_PROMPTS \}\}$/m);
+    expect(file('Dockerfile')).toMatch(/^ARG FOLLOW_PROMPTS\r?\nENV FOLLOW_PROMPTS=\$FOLLOW_PROMPTS\r?$/m);
   });
 });

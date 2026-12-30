@@ -57,6 +57,9 @@ export function followPromptsOf(
   return prompts;
 }
 
+/** Whether any page draws a prompt: the privacy policy names what closing one keeps only then. */
+export const hasFollowPrompts = (): boolean => Object.keys(followPromptsOf(followPromptsEnv())).length > 0;
+
 /** The prompt of a placement; null while it is off. */
 export const followPromptOf = (placement: FollowPromptPlacement): FollowPromptContent | null =>
   followPromptsOf(followPromptsEnv())[placement] ?? null;

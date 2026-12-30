@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DRAFT_KEY, PAGE_PATH, SLUG } from './__fixtures__/pages';
+import { answersOf, NOT_FOUND, PAGE } from '@/__fixtures__/proxy-answers';
+
+vi.mock('server-only', () => ({}));
+const { findingsStateOf, findingsDraftOf } = vi.hoisted(() => ({ findingsStateOf: vi.fn(), findingsDraftOf: vi.fn() }));
+vi.mock('./address-gate', () => ({ findingsStateOf, findingsDraftOf }));
+
+const { findingsSection } = await import('./proxy-rules');
+const answerTo = answersOf(findingsSection);
+
+const DRAFT = `/findings/draft/${DRAFT_KEY}`;
+const REPORT = '/findings/monthly/2026-11';
+const WAIT = { kind: 'gone', path: '/findings/wait', status: 503, retryAfter: 60 };
+const isPublic = (...selfCanonical: string[]) => ({ kind: 'public', selfCanonical });
+const nothingAsked = () => {
+  expect(findingsStateOf).not.toHaveBeenCalled();
+  expect(findingsDraftOf).not.toHaveBeenCalled();
+};
+
+beforeEach(() => {
+  vi.stubEnv('FINDINGS_PAGES', 'pages');
+  findingsStateOf.mockReset().mockResolvedValue(isPublic());
+  findingsDraftOf.mockReset().mockResolvedValue('there');
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const PATHS = ['/findings', PAGE_PATH, `${PAGE_PATH}-7k2x`, `${PAGE_PATH}/`, REPORT, DRAFT, '/findings/wait'];
+
+describe('while the pages are off', () => {
+  it.each([undefined, '', 'lists', 'page'])('every address is a 404 and nothing is asked: %j', async (value) => {
+    vi.stubEnv('FINDINGS_PAGES', value);
+    for (const path of PATHS) expect(await answerTo(path), path).toEqual(NOT_FOUND);
+    nothingAsked();
+  });
+});
+
+describe.each([PAGE_PATH, `${PAGE_PATH}-7k2x`, REPORT, `${REPORT}-7k2x`])("a page's address, %s", (path) => {
+  it('is the notice with a 410 once the page is withdrawn, on the day it was', async () => {
+    findingsStateOf.mockResolvedValue({ kind: 'withdrawn', at: '2026-12-14T09:20:11.000Z' });
+    expect(await answerTo(path)).toEqual({ kind: 'gone', path: '/findings/gone/2026-12-14', status: 410 });
+  });
+
+  it('is a 404 when the API says that nothing is there', async () => {
+    findingsStateOf.mockResolvedValue({ kind: 'none' });
+    expect(await answerTo(path)).toEqual(NOT_FOUND);
+  });
+
+  it('is a 503 for a minute when the state could not be read: not a 404, and not the page', async () => {
+    findingsStateOf.mockResolvedValue({ kind: 'unread' });
+    expect(await answerTo(path)).toEqual(WAIT);
+  });
+
+  it("asks for the page's own address, whatever the ending", async () => {
+    await answerTo(path);
+    expect(findingsStateOf).toHaveBeenCalledExactlyOnceWith(path.replace('-7k2x', ''));
+  });
+});
+
+describe('a public page', () => {
+  it('is itself at its own address', async () => {
+    expect(await answerTo(PAGE_PATH)).toEqual(PAGE);
+    expect(await answerTo(REPORT)).toEqual(PAGE);
+  });
+
+  it('is shown from its own address at one with an ending', async () => {
+    findingsStateOf.mockResolvedValue(isPublic('9zzz'));
+    expect(await answerTo(`${PAGE_PATH}-7k2x`)).toEqual({ kind: 'show', path: PAGE_PATH, cache: 'session' });
+  });
+
+  it('is a page of its own, kept out of search, at an ending it names', async () => {
+    findingsStateOf.mockResolvedValue(isPublic('9zzz', '7k2x'));
+    expect(await answerTo(`${PAGE_PATH}-7k2x`)).toEqual({
+      kind: 'show',
+      path: `/findings/self/${SLUG}/7k2x`,
+      cache: 'session',
+      headers: { 'X-Robots-Tag': 'noindex' },
+    });
+    expect(await answerTo(PAGE_PATH)).toEqual(PAGE);
+  });
+
+  it('leads a slash at the end to the one address, and asks nothing', async () => {
+    expect(await answerTo(`${PAGE_PATH}/?a=1`)).toEqual({
+      kind: 'moved',
+      path: PAGE_PATH,
+      status: 308,
+      keepSearch: true,
+    });
+    nothingAsked();
+  });
+});
+
+describe('a draft', () => {
+  it('is its page while it is there, a 404 when it is not, and a 503 when that could not be read', async () => {
+    expect(await answerTo(DRAFT)).toEqual(PAGE);
+    findingsDraftOf.mockResolvedValue('none');
+    expect(await answerTo(DRAFT)).toEqual(NOT_FOUND);
+    findingsDraftOf.mockResolvedValue('unread');
+    expect(await answerTo(DRAFT)).toEqual(WAIT);
+    expect(findingsDraftOf).toHaveBeenCalledWith(DRAFT_KEY);
+    expect(findingsStateOf).not.toHaveBeenCalled();
+  });
+});
+
+describe('any other address', () => {
+  it.each([
+    '/findings',
+    '/findings/',
+    '/findings/gone/2026-12-14',
+    '/findings/wait',
+    `/findings/self/${SLUG}/7k2x`,
+    '/findings/draft/x',
+    `${DRAFT}/`,
+    '/findings/monthly',
+    `${PAGE_PATH}.md`,
+    '/findings/feed.xml',
+    '/findings/rust-stars-2026-11',
+  ])('%s is a 404 told without a read', async (path) => {
+    expect(await answerTo(path)).toEqual(NOT_FOUND);
+    nothingAsked();
+  });
+});

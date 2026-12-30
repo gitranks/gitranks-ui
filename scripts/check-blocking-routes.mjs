@@ -26,6 +26,11 @@ export const BLOCKING_ROUTES = [
   '/repo/[owner]/[name]/contributors',
   // A pull request's public timeline.
   '/contribute/pr/[owner]/[repo]/[number]',
+  // A finding's page, a month's report and the notice of a withdrawn page: whole pages, their status real.
+  '/findings/[slug]',
+  '/findings/monthly/[month]',
+  '/findings/self/[slug]/[ending]',
+  '/findings/gone/[day]',
   // A Build project: a missing one answers 404.
   '/build/[project]',
   // A step of a Build project: a missing or removed step answers 404.

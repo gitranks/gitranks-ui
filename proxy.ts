@@ -28,7 +28,7 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     const response = respond(state, request);
     if (state.kind !== 'show' || state.cache !== 'session') return response;
     // The session cookie is renewed by the next request that passes Auth.js.
-    return withPolicy(response, responsePolicyOf({ pathname, session }));
+    return withPolicy(response, responsePolicyOf({ pathname, session, pageHeaders: state.headers }));
   }
 
   // Auth.js sets its CSRF and callback-url cookies on every response it touches, and a shared
@@ -42,6 +42,6 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
 /** Static assets and the always-anonymous routes never need the proxy. */
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|api/avatar|api/badge|badges|badge/(?:user|org|repo|package)/|repo-badges|sitemap\\.xml|sitemaps|robots\\.txt|\\.well-known/ai-catalog\\.json|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons|fonts|media/|logo-|mark\\.svg|mark-mono\\.svg).*)',
+    '/((?!_next/static|_next/image|api/avatar|api/badge|badges|badge/(?:user|org|repo|package)/|repo-badges|sitemap\\.xml|sitemaps|robots\\.txt|\\.well-known/ai-catalog\\.json|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons|fonts|media/|findings/files/|logo-|mark\\.svg|mark-mono\\.svg).*)',
   ],
 };

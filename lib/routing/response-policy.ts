@@ -1,5 +1,6 @@
 import { isAdminPath } from './proxy-rules';
 import { SESSION_HINT_CLEAR, SESSION_HINT_SET } from '@/lib/auth/session-hint';
+import { isFindingsDraftPath, isFindingsPath } from '@/lib/findings/paths';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from '@/lib/link-token/link-token';
 import { isProfileCardPath } from '@/lib/profile-share/paths';
 import type { ResponsePolicy } from '@/lib/proxy/respond';
@@ -25,12 +26,18 @@ const ENTITY_PAGE_CACHE_CONTROL = 'private, no-cache, no-store, max-age=0, must-
  */
 const SIGNED_IN = 'private, no-cache';
 const NO_STORE = 'private, no-store';
+/** An hour in a shared cache and none in a browser: a page that is withdrawn must be gone soon. */
+const SHARED_HOUR = 'public, max-age=0, s-maxage=3600';
 
 /** A page's `Cache-Control` for a visitor without a session, and for a signed-in one; null leaves the page its own. */
 type CacheLine = { visitor: string | null; signedIn: string | null };
 
 /** The pages with a line of their own: the first that holds the path counts. */
 const CACHE_LINES: readonly (CacheLine & { holds: (pathname: string) => boolean })[] = [
+  // A draft's address is its only lock: nobody keeps a copy.
+  { holds: isFindingsDraftPath, visitor: NO_STORE, signedIn: NO_STORE },
+  // Only a page that is there gets this far: the proxy itself answers the others, and nobody keeps those.
+  { holds: isFindingsPath, visitor: SHARED_HOUR, signedIn: SIGNED_IN },
   // Its route sets its own, always private: 5 minutes at the viewer's own `?login=`, never stored otherwise. The proxy
   // cannot tell which login the session holds, nor the route's status.
   { holds: (pathname) => pathname === RANK_CARD_PATH, visitor: null, signedIn: null },

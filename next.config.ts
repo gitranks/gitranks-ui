@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 
+import { FINDINGS_DRAFT_HEADERS, FINDINGS_DRAFT_SOURCE } from './lib/findings/draft-headers';
 import { LINK_PAGE_HEADERS, LINK_PAGE_SOURCES } from './lib/link-token/link-token';
 import { OLD_SKILLS_REDIRECTS } from './lib/skills/old-addresses';
 import { LESSON_VIEW_REDIRECTS, OLD_LEARN_REDIRECTS, OLD_WORKSPACE_REDIRECTS } from './lib/workspace/old-addresses';
@@ -106,6 +107,10 @@ const nextConfig: NextConfig = {
         source,
         headers: Object.entries(LINK_PAGE_HEADERS).map(([key, value]) => ({ key, value })),
       })),
+      {
+        source: FINDINGS_DRAFT_SOURCE,
+        headers: Object.entries(FINDINGS_DRAFT_HEADERS).map(([key, value]) => ({ key, value })),
+      },
     ];
   },
   async redirects() {

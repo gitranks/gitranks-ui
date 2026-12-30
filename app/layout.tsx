@@ -11,6 +11,7 @@ import { BrowserCheck } from '@/components/infra/browser-check';
 import { ContributeClickTracker } from '@/components/infra/contribute-click-tracker';
 import { JsonLd } from '@/components/infra/json-ld';
 import { NavigationProgress } from '@/components/infra/navigation-progress';
+import { NotOnDrafts } from '@/components/infra/not-on-drafts';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
 import { WebAnalytics } from '@/components/infra/web-analytics';
@@ -80,11 +81,13 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
               <NavigationProgress />
               <FlagEmojiPolyfill />
-              <CtaClickTracker />
-              <ContributeClickTracker />
-              {/* Reads the pathname, which can suspend on routes rendered on request. */}
+              {/* They read the pathname, which can suspend on routes rendered on request. */}
               <Suspense fallback={null}>
-                <DailyUpdatesVisit />
+                <NotOnDrafts>
+                  <CtaClickTracker />
+                  <ContributeClickTracker />
+                  <DailyUpdatesVisit />
+                </NotOnDrafts>
               </Suspense>
               {/* The guess of the workspace's bar, made again on each move: it reads the path and the query. */}
               <Suspense fallback={null}>
@@ -102,9 +105,13 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
             </ThemeProvider>
           </NuqsAdapter>
         </SessionProvider>
+        <Suspense fallback={null}>
+          <NotOnDrafts>
+            <GoogleAnalytics gaId="G-YKY54NVEGK" />
+            <WebAnalytics />
+          </NotOnDrafts>
+        </Suspense>
       </body>
-      <GoogleAnalytics gaId="G-YKY54NVEGK" />
-      <WebAnalytics />
     </html>
   );
 }

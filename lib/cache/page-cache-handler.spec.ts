@@ -57,8 +57,42 @@ const setClocks = (ms: number) => {
 };
 afterEach(() => vi.restoreAllMocks());
 
+describe('a render whose refresh failed, which Next stores a second time', () => {
+  const again = { ...setCtx, cacheControl: { revalidate: 30, expire: 3600 } };
+  const short = { ...setCtx, cacheControl: { revalidate: 300, expire: 3600 } };
+  const FINDING = `${ROUTE}/findings/rust-stars-2026-11-k3f7q2ma`;
+  const start = Date.UTC(2026, 5, 1);
+
+  it('keeps the age of a finding, so its hour does not start again with each failure', async () => {
+    setClocks(start);
+    await handler.set(FINDING, page('findings:rust-stars-2026-11-k3f7q2ma'), short);
+    setClocks(start + 400_000);
+    const held = await handler.get(FINDING, APP_PAGE);
+    await handler.set(FINDING, held?.value, again);
+    expect(await handler.get(FINDING, APP_PAGE)).toMatchObject({
+      lastModified: start,
+      cacheControl: short.cacheControl,
+    });
+  });
+
+  it('does not bring back a finding whose tag expired while the refresh ran', async () => {
+    setClocks(start);
+    await handler.set(FINDING, page('findings:rust-stars-2026-11-k3f7q2ma'), short);
+    setClocks(start + 400_000);
+    const held = await handler.get(FINDING, APP_PAGE);
+    await handler.revalidateTag('findings:rust-stars-2026-11-k3f7q2ma', { expire: 0 });
+    setClocks(start + 401_000);
+    await handler.set(FINDING, held?.value, again);
+    expect(await handler.get(FINDING, APP_PAGE)).toBeNull();
+
+    // A new render is kept as ever.
+    await handler.set(FINDING, page('findings:rust-stars-2026-11-k3f7q2ma'), short);
+    expect(await handler.get(FINDING, APP_PAGE)).not.toBeNull();
+  });
+});
+
 describe('page cache handler', () => {
-  it('keeps the pages of a developer, an organization, a repository, a package, a post or a timeline in memory only', () => {
+  it('keeps the pages of a developer, an organization, a repository, a package, a post, a timeline or a finding in memory only', () => {
     for (const pathname of [
       '/profile/torvalds',
       '/profile/torvalds/ranks',
@@ -69,6 +103,9 @@ describe('page cache handler', () => {
       '/package/npm/react',
       '/package/npm/@types/node',
       '/contribute/pr/acme/rocket/7',
+      '/findings/rust-stars-2026-11-k3f7q2ma',
+      '/findings/monthly/2026-11',
+      '/findings/self/rust-stars-2026-11-k3f7q2ma/7k2x',
     ]) {
       expect(isMemoryOnly(`${ROUTE}${pathname}`)).toBe(true);
     }

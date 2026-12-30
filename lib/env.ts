@@ -18,6 +18,9 @@ export const signingKeyEnv = (): { key: string | undefined; kid: string | undefi
   kid: process.env.JWT_SIGNING_KID,
 });
 
+/** `FINDINGS_PAGES`: what of the findings' pages is on, a comma-separated list (`lib/findings/switch.ts`); unset, nothing. */
+export const findingsPagesEnv = (): string | undefined => process.env.FINDINGS_PAGES;
+
 /**
  * The base address of the sign-in store's routes (`lib/auth/http-adapter.ts`), without a trailing slash; unset, no
  * sign-in can be kept. Read per call, so a spec can set it.

@@ -1,6 +1,7 @@
 import { siteSection } from './proxy-rules';
 import { buildSection } from '@/lib/build/proxy-rules';
 import { contributeSection } from '@/lib/contribute/proxy-rules';
+import { findingsSection } from '@/lib/findings/proxy-rules';
 import { interviewsSection } from '@/lib/interviews/proxy-rules';
 import { learnSection } from '@/lib/learn/proxy-rules';
 import { packagesSection } from '@/lib/packages/proxy-rules';
@@ -15,5 +16,6 @@ export const SECTIONS: readonly Section[] = [
   contributeSection,
   workspaceSection,
   packagesSection,
+  findingsSection,
   siteSection,
 ];

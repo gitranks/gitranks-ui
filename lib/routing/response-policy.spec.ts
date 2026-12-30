@@ -107,6 +107,23 @@ describe("a passing page's headers", () => {
     expect(signedInOf(pathname)).toEqual({ cacheControl: NO_STORE, setCookie: HINT_SET });
   });
 
+  it.each([
+    '/findings/rust-stars-2026-11-k3f7q2ma',
+    '/findings/rust-stars-2026-11-k3f7q2ma-7k2x',
+    '/findings/monthly/2026-11',
+  ])('%s, a page the proxy let through, is kept an hour by a shared cache and by no browser', (pathname) => {
+    expect(visitorOf(pathname)).toEqual({ cacheControl: 'public, max-age=0, s-maxage=3600' });
+    expect(signedInOf(pathname)).toEqual({ cacheControl: SIGNED_IN, setCookie: HINT_SET });
+  });
+
+  it.each([`/findings/draft/${'0a'.repeat(16)}`, '/findings/draft/x'])(
+    '%s, a draft, is stored by nobody',
+    (pathname) => {
+      expect(visitorOf(pathname)).toEqual({ cacheControl: NO_STORE });
+      expect(signedInOf(pathname)).toEqual({ cacheControl: NO_STORE, setCookie: HINT_SET });
+    },
+  );
+
   it.each(['/admin/unsung-hero', '/admin/unsung-hero/', '/admin'])(
     '%s is not stored signed in, so the browser keeps no copy',
     (pathname) => {

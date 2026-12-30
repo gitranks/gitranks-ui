@@ -333,6 +333,105 @@ export type BuildWaitingTest = {
   project: BuildLink;
 };
 
+export type ContentPage = {
+  __typename?: 'ContentPage';
+  blocks: Array<ContentPageBlock>;
+  card?: Maybe<ContentPagePicture>;
+  chart?: Maybe<ContentPagePicture>;
+  charts: Array<ContentPageChart>;
+  dataDate?: Maybe<Scalars['String']['output']>;
+  file?: Maybe<ContentPageFile>;
+  kind: ContentPageKind;
+  path: Scalars['String']['output'];
+  publicAt?: Maybe<Scalars['String']['output']>;
+  tag?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['String']['output'];
+};
+
+export const ContentPageAddressState = {
+  List: 'list',
+  None: 'none',
+  Public: 'public',
+  Withdrawn: 'withdrawn'
+} as const;
+
+export type ContentPageAddressState = typeof ContentPageAddressState[keyof typeof ContentPageAddressState];
+export type ContentPageBlock = {
+  __typename?: 'ContentPageBlock';
+  href?: Maybe<Scalars['String']['output']>;
+  of?: Maybe<Scalars['String']['output']>;
+  role: ContentPageRole;
+  text: Scalars['String']['output'];
+};
+
+export type ContentPageChart = {
+  __typename?: 'ContentPageChart';
+  alt: Scalars['String']['output'];
+  bytes: Scalars['Int']['output'];
+  height: Scalars['Int']['output'];
+  mime: Scalars['String']['output'];
+  of: Scalars['String']['output'];
+  sha256: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+  width: Scalars['Int']['output'];
+};
+
+export type ContentPageFile = {
+  __typename?: 'ContentPageFile';
+  bytes: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const ContentPageKind = {
+  Finding: 'finding',
+  Report: 'report'
+} as const;
+
+export type ContentPageKind = typeof ContentPageKind[keyof typeof ContentPageKind];
+export type ContentPageListItem = {
+  __typename?: 'ContentPageListItem';
+  chart?: Maybe<ContentPagePicture>;
+  description: Scalars['String']['output'];
+  kind: ContentPageKind;
+  path: Scalars['String']['output'];
+  publicAt: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['String']['output'];
+};
+
+export type ContentPagePicture = {
+  __typename?: 'ContentPagePicture';
+  alt: Scalars['String']['output'];
+  bytes: Scalars['Int']['output'];
+  height: Scalars['Int']['output'];
+  mime: Scalars['String']['output'];
+  sha256: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+  width: Scalars['Int']['output'];
+};
+
+export const ContentPageRole = {
+  Date: 'date',
+  Description: 'description',
+  Entity: 'entity',
+  Fact: 'fact',
+  File: 'file',
+  Lead: 'lead',
+  Member: 'member',
+  Method: 'method',
+  Sample: 'sample',
+  Title: 'title'
+} as const;
+
+export type ContentPageRole = typeof ContentPageRole[keyof typeof ContentPageRole];
+export type ContentPageState = {
+  __typename?: 'ContentPageState';
+  selfCanonical: Array<Scalars['String']['output']>;
+  state: ContentPageAddressState;
+  withdrawnAt?: Maybe<Scalars['String']['output']>;
+};
+
 export type Contribute = {
   __typename?: 'Contribute';
   contributor?: Maybe<Contributor>;
@@ -6993,6 +7092,10 @@ export type Query = {
   buildStep?: Maybe<BuildStepPage>;
   buildStepMine?: Maybe<BuildStepMine>;
   buildTest?: Maybe<BuildTest>;
+  contentPage?: Maybe<ContentPage>;
+  contentPageDraft?: Maybe<ContentPage>;
+  contentPageState: ContentPageState;
+  contentPages: Array<ContentPageListItem>;
   contribute?: Maybe<Contribute>;
   contributeActivity?: Maybe<ContributeActivity>;
   contributeAgentConnected?: Maybe<ContributeAgentConnected>;
@@ -7180,6 +7283,27 @@ export type QueryBuildTestArgs = {
   kind: Scalars['String']['input'];
   language?: InputMaybe<Scalars['String']['input']>;
   project: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageArgs = {
+  path: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageDraftArgs = {
+  key: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageStateArgs = {
+  path: Scalars['String']['input'];
+};
+
+
+export type QueryContentPagesArgs = {
+  before?: InputMaybe<Scalars['DateTime']['input']>;
+  limit?: Scalars['Int']['input'];
 };
 
 

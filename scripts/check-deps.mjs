@@ -37,6 +37,7 @@ export const DOMAINS = [
   'build',
   'contribute',
   'daily-updates',
+  'findings',
   'follow',
   'home',
   'interviews',

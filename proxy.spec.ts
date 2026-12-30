@@ -1,5 +1,5 @@
 import type { NextFetchEvent } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HINT, requestOf, SESSION } from './__fixtures__/proxy-answers';
 
@@ -14,7 +14,8 @@ vi.mock('server-only', () => ({}));
 const withSession = vi.fn(() => new Response(null, { headers: { 'set-cookie': 'authjs.csrf-token=x' } }));
 vi.mock('next-auth', () => ({ default: () => ({ auth: () => withSession }) }));
 
-const { interviews, contributeOpen, lesson } = vi.hoisted(() => ({
+const { interviews, contributeOpen, lesson, finding } = vi.hoisted(() => ({
+  finding: vi.fn(),
   interviews: vi.fn(async () => 'closed'),
   contributeOpen: vi.fn(async () => true),
   lesson: vi.fn(async (): Promise<unknown> => ({ kind: 'page' })),
@@ -29,6 +30,8 @@ vi.mock('./lib/learn/lesson-gate', () => ({
   LESSON_MISSING_PATH: '/learn/lessons/_missing',
   lessonGateOf: lesson,
 }));
+
+vi.mock('./lib/findings/address-gate', () => ({ findingsStateOf: finding, findingsDraftOf: async () => 'there' }));
 
 const { default: proxy, config } = await import('./proxy');
 
@@ -171,6 +174,43 @@ it('a route shown as a page has the headers a page has, without Auth.js', async 
   expect(withSession).not.toHaveBeenCalled();
 });
 
+describe("a finding's address, while the pages are on", () => {
+  const PAGE = '/findings/rust-stars-2026-11-k3f7q2ma';
+  const SHARED = 'public, max-age=0, s-maxage=3600';
+  beforeEach(() => vi.stubEnv('FINDINGS_PAGES', 'pages'));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    [{ kind: 'withdrawn', at: null }, 410, '/findings/gone/undated', null],
+    [{ kind: 'none' }, 200, '/_404', null],
+    [{ kind: 'unread' }, 503, '/findings/wait', '60'],
+  ])('is kept by nobody when the page is not to be shown: %j', async (state, status, view, retryAfter) => {
+    finding.mockResolvedValue(state);
+    for (const cookie of [undefined, SESSION]) {
+      const answer = await answerTo(PAGE, { cookie });
+      expect(answer).toMatchObject({ status, rewrite: expect.stringMatching(`${view}$`), cache: 'private, no-store' });
+      expect(answer.headers.get('retry-after')).toBe(retryAfter);
+    }
+    expect(withSession).not.toHaveBeenCalled();
+  });
+
+  it('is kept by a shared cache for an hour when it is public, with an ending or without, and by none for a session', async () => {
+    finding.mockResolvedValue({ kind: 'public', selfCanonical: ['9zzz'] });
+    expect(await answerTo(PAGE)).toMatchObject({ rewrite: null, cache: SHARED });
+    expect(await answerTo(`${PAGE}-7k2x`)).toMatchObject({ rewrite: expect.stringMatching(`${PAGE}$`), cache: SHARED });
+    const self = await answerTo(`${PAGE}-9zzz`);
+    expect(self.headers.get('x-robots-tag')).toBe('noindex');
+    for (const path of [PAGE, `${PAGE}-7k2x`]) {
+      expect((await answerTo(path, { cookie: SESSION })).cache, path).toMatch(/^private/);
+    }
+  });
+
+  it('is kept nowhere when it is a draft', async () => {
+    const draft = await answerTo(`/findings/draft/${'0a'.repeat(16)}`);
+    expect(draft).toMatchObject({ rewrite: null, cache: 'private, no-store' });
+  });
+});
+
 describe('matcher', () => {
   const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
 
@@ -191,6 +231,13 @@ describe('matcher', () => {
       expect(matches(path)).toBe(false);
     },
   );
+
+  it("leaves a findings page's data file alone, and no other address under the pages'", () => {
+    expect(matches(`/findings/files/${'ab'.repeat(32)}.csv`)).toBe(false);
+    for (const path of ['/findings', '/findings/files', '/findings/rust-stars-2026-11-k3f7q2ma']) {
+      expect(matches(path), path).toBe(true);
+    }
+  });
 
   it('leaves the AI Catalog alone', () => {
     expect(matches('/.well-known/ai-catalog.json')).toBe(false);

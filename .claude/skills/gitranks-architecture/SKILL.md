@@ -37,6 +37,8 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 
 Each list only shrinks: an entry that no longer applies fails until it is removed.
 
+`pnpm build` runs two more on what it built: `scripts/check-blocking-routes.mjs` (`references/layers.md`) and `scripts/check-page-cache-query.mjs`, which starts the built site on a stand-in API and fails when one visitor's query is in another's answer: a page made for an address with a query is kept (`lib/cache/page-cache-handler.cjs`) or shared while it is drawn, a page drawn for several visitors is not on the proxy's list (`lib/routing/shared-pages.ts`), or Next writes a page's address where the page cache does not read it.
+
 ## Reference files
 
 | File | Topic |

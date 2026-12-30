@@ -16,15 +16,13 @@ globalThis.ResizeObserver ??= class {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { session, toast, signIn, sendGAEvent } = vi.hoisted(() => ({
-  sendGAEvent: vi.fn(),
+const { session, toast, signIn } = vi.hoisted(() => ({
   session: { current: { data: null, status: 'loading' } as { data: unknown; status: string } },
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
   signIn: vi.fn(),
 }));
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 
 const signedIn = (authMode: 'identity' | 'token') => ({
@@ -109,7 +107,7 @@ describe('waiting for a repository’s fetch', () => {
     reload.mockReset();
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('location', { ...window.location, reload });
-    for (const fn of [toast.success, toast.error, toast.info, signIn, sendGAEvent]) fn.mockReset();
+    for (const fn of [toast.success, toast.error, toast.info, signIn]) fn.mockReset();
     sessionStorage.clear();
     session.current = signedIn('identity');
     container = document.createElement('div');
@@ -399,9 +397,7 @@ describe('waiting for a repository’s fetch', () => {
       await mount();
       await press();
       expect(dialogTitle()).toBe('Hi, I’m Vitalii 👋');
-      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_open', { kind: 'signIn' });
       await press('Sign in with GitHub');
-      expect(sendGAEvent).toHaveBeenLastCalledWith('event', 'repo_pull_dialog_cta', { kind: 'signIn' });
       expect(signIn).toHaveBeenCalledExactlyOnceWith(IDENTITY_PROVIDER, {
         redirectTo: expect.stringContaining('signed-in='),
       });

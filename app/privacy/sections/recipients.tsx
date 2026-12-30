@@ -1,3 +1,4 @@
+import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { type LegalSection, List } from '@/components/layout/legal-page';
 
 export const RECIPIENTS: LegalSection = {
@@ -7,9 +8,9 @@ export const RECIPIENTS: LegalSection = {
     <List>
       <li>The public, for profiles, rankings, badges and posts, as described above.</li>
       <li>
-        Service providers that process data for us. These currently include Cloudflare (network, security, email
-        routing), Hetzner (hosting), Google (analytics, and sending our emails), Telegram (notifications to us) and our
-        AI providers.
+        Service providers that process data for us. These currently include Cloudflare (network, security, analytics,
+        email routing), Hetzner (hosting), Google (sending our emails, and the analytics collected until{' '}
+        {GOOGLE_ANALYTICS_UNTIL}), Telegram (notifications to us) and our AI providers.
       </li>
       <li>GitHub, when we read public data and check stars, and when Contribute acts for you.</li>
       <li>

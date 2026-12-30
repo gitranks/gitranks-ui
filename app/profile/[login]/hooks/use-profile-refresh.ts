@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import { useSession } from 'next-auth/react';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -126,10 +125,7 @@ export function useProfileRefresh({
     }
   };
 
-  const openDialog = (next: FetchUserDialogState) => {
-    sendGAEvent('event', 'refresh_dialog_open', { kind: next.kind });
-    setDialog(next);
-  };
+  const openDialog = (next: FetchUserDialogState) => setDialog(next);
 
   /** On the visitor's own token. */
   const fetchUser = async () => {

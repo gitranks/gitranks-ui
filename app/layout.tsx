@@ -1,4 +1,3 @@
-import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -11,6 +10,7 @@ import { BrowserCheck } from '@/components/infra/browser-check';
 import { ContributeClickTracker } from '@/components/infra/contribute-click-tracker';
 import { JsonLd } from '@/components/infra/json-ld';
 import { NavigationProgress } from '@/components/infra/navigation-progress';
+import { OldAnalyticsCookies } from '@/components/infra/old-analytics-cookies';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
 import { WebAnalytics } from '@/components/infra/web-analytics';
@@ -79,6 +79,7 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
           <NuqsAdapter>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
               <NavigationProgress />
+              <OldAnalyticsCookies />
               <FlagEmojiPolyfill />
               <CtaClickTracker />
               <ContributeClickTracker />
@@ -103,7 +104,6 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
           </NuqsAdapter>
         </SessionProvider>
       </body>
-      <GoogleAnalytics gaId="G-YKY54NVEGK" />
       <WebAnalytics />
     </html>
   );

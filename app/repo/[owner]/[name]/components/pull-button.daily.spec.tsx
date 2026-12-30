@@ -25,7 +25,6 @@ const { session, toast, signIn } = vi.hoisted(() => ({
 }));
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
 const NOW = Date.parse('2026-11-15T12:00:00Z');

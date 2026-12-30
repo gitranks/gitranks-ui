@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -102,10 +101,7 @@ export function usePicks({
     onCloseDialog?.();
   };
 
-  const openDialog = (next: PickDialog) => {
-    sendGAEvent('event', 'daily_updates_dialog_open', { kind: next.kind === 'pick' ? next.pick : next.kind });
-    setDialog(next);
-  };
+  const openDialog = (next: PickDialog) => setDialog(next);
 
   // Daily updates closed to this visitor since the page read them: today's button again.
   const close = () => {

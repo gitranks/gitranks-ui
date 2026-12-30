@@ -112,6 +112,16 @@ describe('the Privacy policy', () => {
     expect(renderToStaticMarkup(await ShownTermsRulesLink())).toContain('href="/terms#contribute-rules"');
   });
 
+  it('names no network our posts go to, and says that our own copies of them stay after a removal', () => {
+    expect(plain).toContain(
+      'our posts on social networks, messengers and video sites may name an account, show its picture and name the social handles its profile links to.',
+    );
+    expect(plain).not.toMatch(/Bluesky|Mastodon/);
+    expect(plain).toContain(
+      'our own copies of the posts we sent to social networks, with their text and links, including posts that name you;',
+    );
+  });
+
   it('says what the record of issues taken holds, why, and that it stays without the name after a delete', () => {
     expect(plain).toContain(
       'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full on GitRanks, when your agent takes one, when you start one, or when the hosted agent picks one for you.',

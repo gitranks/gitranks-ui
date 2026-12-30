@@ -74,6 +74,10 @@ export const REMOVAL: LegalSection = {
         </li>
         <li>the record of the issues you asked to take, without your username and account id;</li>
         <li>the copies of your Contribute feedback we received as messages;</li>
+        <li>
+          our own copies of the posts we sent to social networks, with their text and links, including posts that name
+          you;
+        </li>
         <li>backups, until they are rotated out.</li>
       </List>
       <P>

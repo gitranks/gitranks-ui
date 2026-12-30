@@ -15,7 +15,13 @@ const post = (body: unknown, headers: Record<string, string> = {}) =>
   POST(
     new NextRequest('https://gitranks.com/api/insight/cta/log', {
       method: 'POST',
-      headers: { 'cf-connecting-ip': `203.0.113.${visitor}`, 'user-agent': 'Firefox/145.0', referer: PAGE, ...headers },
+      headers: {
+        'cf-connecting-ip': `203.0.113.${visitor}`,
+        'cf-ipcountry': 'US',
+        'user-agent': 'Firefox/145.0',
+        referer: PAGE,
+        ...headers,
+      },
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   );
@@ -78,7 +84,7 @@ describe('with visit reports on', () => {
       path: '/profile/octocat',
       webdriver: true,
     };
-    const response = await post(report, { 'x-forwarded-for': '198.51.100.1', 'cf-ipcountry': 'PL' });
+    const response = await post(report, { 'x-forwarded-for': '198.51.100.1' });
 
     expect(response.status).toBe(204);
     expect(response.headers.get('cache-control')).toBe('private, no-store');
@@ -88,7 +94,7 @@ describe('with visit reports on', () => {
         shortId: t,
         ...rest,
         ip: `203.0.113.${visitor}`,
-        country: 'PL',
+        country: 'US',
         userAgent: 'Firefox/145.0',
         referer: PAGE,
       },
@@ -105,7 +111,14 @@ describe('with visit reports on', () => {
   });
 
   it('names no country when no header does, and falls back to the forwarded address', async () => {
-    await post({ t: TAG, path: '/' }, { 'cf-connecting-ip': '', 'x-forwarded-for': '198.51.100.9, 10.0.0.1' });
+    await post(
+      { t: TAG, path: '/' },
+      {
+        'cf-connecting-ip': '',
+        'cf-ipcountry': '',
+        'x-forwarded-for': '198.51.100.9, 10.0.0.1',
+      },
+    );
     expect(sent()[0]).not.toHaveProperty('country');
     expect(sent()[0].ip).toBe('198.51.100.9');
   });
@@ -148,6 +161,17 @@ describe('with visit reports on', () => {
     expect(signedFetch).toHaveBeenCalledOnce();
     expect(response.headers.getSetCookie()).toEqual([]);
   });
+
+  it.each(['DE', 'GB', 'XX', ''])(
+    'from %j the visit counts, no cookie is set, and one set elsewhere goes',
+    async (country) => {
+      const fresh = await post({ t: TAG, path: '/' }, { 'cf-ipcountry': country });
+      expect(signedFetch).toHaveBeenCalledOnce();
+      expect(fresh.headers.getSetCookie()).toEqual([]);
+      const back = await post({ t: TAG, path: '/' }, { 'cf-ipcountry': country, cookie: stored(3) });
+      expect(cookie(back, 'gr_ft')).toMatch(/^gr_ft=;.*Max-Age=0/i);
+    },
+  );
 
   it('a return from the GitHub sign-in is no visit; its tag still counts', async () => {
     const fromGithub = { referrerHost: 'github.com', path: '/profile/octocat' };

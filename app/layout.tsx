@@ -1,4 +1,3 @@
-import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
@@ -12,6 +11,7 @@ import { ContributeClickTracker } from '@/components/infra/contribute-click-trac
 import { JsonLd } from '@/components/infra/json-ld';
 import { NavigationProgress } from '@/components/infra/navigation-progress';
 import { NotOnDrafts } from '@/components/infra/not-on-drafts';
+import { OldAnalyticsCookies } from '@/components/infra/old-analytics-cookies';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
 import { WebAnalytics } from '@/components/infra/web-analytics';
@@ -80,6 +80,7 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
           <NuqsAdapter>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
               <NavigationProgress />
+              <OldAnalyticsCookies />
               <FlagEmojiPolyfill />
               {/* They read the pathname, which can suspend on routes rendered on request. */}
               <Suspense fallback={null}>
@@ -107,7 +108,6 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
         </SessionProvider>
         <Suspense fallback={null}>
           <NotOnDrafts>
-            <GoogleAnalytics gaId="G-YKY54NVEGK" />
             <WebAnalytics />
           </NotOnDrafts>
         </Suspense>

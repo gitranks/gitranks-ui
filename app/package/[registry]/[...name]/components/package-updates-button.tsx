@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import { Check, RefreshCw } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { type FC, useState } from 'react';
@@ -110,7 +109,6 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
   const onDaily = view !== 'off';
 
   const openDialog = (next: NonNullable<OpenDialog>) => {
-    sendGAEvent('event', 'package_updates_dialog_open', { kind: next.kind === 'refresh' ? next.pick : next.kind });
     picks.closeDialog();
     setDialog(next);
   };
@@ -151,7 +149,6 @@ export const PackageUpdatesButton: FC<PackageUpdatesButtonProps> = ({
 
   // The page this sign-in comes back to adds the package by itself, as the deal said.
   const signInFromDeal = () => {
-    sendGAEvent('event', 'package_updates_dialog_cta', { kind: 'deal' });
     void startDealSignIn(page, IDENTITY_PROVIDER);
   };
 

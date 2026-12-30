@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import { Share } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
@@ -12,9 +11,6 @@ import { profileCardPath, profileSharePath } from '@/lib/profile-share/paths';
 import type { ShareCardOption } from '@/lib/profile-share/share-card';
 import type { ShareCardTheme, ShareCardVariant } from '@/lib/profile-share/share-card.types';
 import { absoluteUrl } from '@/lib/seo/site';
-
-/** The kind of a lead, for counting: never the language's name, nor whose profile it is. */
-const kindOf = (variant: ShareCardVariant) => /^(?:country-lang|[a-z]+)/.exec(variant)?.[0] ?? variant;
 
 /** The picture's file, as the share sheet takes it; null when it could not be fetched. */
 async function fileOf(href: string, name: string): Promise<File | null> {
@@ -51,8 +47,6 @@ export function ShareProfileButton({ login, options }: { login: string; options:
   const picture = profileCardPath(login, asked);
   const url = absoluteUrl(profileSharePath(login, asked));
   const name = `${login}-gitranks.png`;
-  const count = (event: string) =>
-    sendGAEvent('event', event, { card_lead: kindOf(lead), card_automatic: lead === automatic, card_theme: theme });
 
   // Fetched ahead of the press: a browser opens its share sheet only right after one, not after a download. Until it is
   // there the sheet gets the link alone.
@@ -71,7 +65,6 @@ export function ShareProfileButton({ login, options }: { login: string; options:
   const share = async () => {
     try {
       await navigator.share(file ? { files: [file], url } : { url });
-      count('share_sheet');
     } catch {
       // Closed without sharing.
     }
@@ -83,7 +76,6 @@ export function ShareProfileButton({ login, options }: { login: string; options:
       onOpenChange={(next) => {
         setOpen(next);
         setCopied(false);
-        if (next) count('share_dialog_open');
       }}
     >
       <DialogTrigger asChild>
@@ -114,11 +106,7 @@ export function ShareProfileButton({ login, options }: { login: string; options:
           url={url}
           download={{ href: picture, name }}
           copied={copied}
-          onCopy={() => {
-            setCopied(true);
-            count('share_copy_link');
-          }}
-          onDownload={() => count('share_download')}
+          onCopy={() => setCopied(true)}
           onShare={sheet ? share : undefined}
         />
       </DialogContent>

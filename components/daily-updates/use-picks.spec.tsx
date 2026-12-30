@@ -12,12 +12,10 @@ const TOASTS = pickCopyOf('repo').toasts;
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { toast, sendGAEvent } = vi.hoisted(() => ({
+const { toast } = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
-  sendGAEvent: vi.fn(),
 }));
 
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('sonner', () => ({ toast }));
 
 const NOW = Date.parse('2026-11-15T12:00:00Z');
@@ -80,7 +78,7 @@ describe('usePicks', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: NOW });
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
-    for (const fn of [...Object.values(toast), sendGAEvent, onPicked, onCloseDialog, onSignedOut]) fn.mockReset();
+    for (const fn of [...Object.values(toast), onPicked, onCloseDialog, onSignedOut]) fn.mockReset();
     fresh = null;
     container = document.createElement('div');
     document.body.append(container);
@@ -165,8 +163,6 @@ describe('usePicks', () => {
     await act(() => state.pick());
 
     expect(state.dialog).toEqual(dialog);
-    const kind = dialog.kind === 'pick' ? (dialog as { pick: string }).pick : dialog.kind;
-    expect(sendGAEvent).toHaveBeenCalledExactlyOnceWith('event', 'daily_updates_dialog_open', { kind });
     expect(onPicked).not.toHaveBeenCalled();
 
     act(() => state.closeDialog());

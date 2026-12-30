@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
     // modal slot is in every route, so the ranking routes' `instant = false` was overridden.
     // The build's own check for uncached data outside Suspense is not affected.
     instantInsights: { validationLevel: 'manual-warning' },
+    // The proxy has the server ask itself for some pages again (`askedWithout`). Next ends such a request after 30
+    // seconds without a byte, where the page asked for directly would still come.
+    proxyTimeout: 120_000,
   },
   cacheLife: {
     ...CACHE_LIVES,
@@ -64,6 +67,10 @@ const nextConfig: NextConfig = {
     ...(isDev ? { hours: { stale: 0, revalidate: 1, expire: 1 } } : {}),
   },
   images: {
+    // No file of ours goes through the optimizer: it keeps its own copy for a day, whatever the file's cache line says
+    // and after the file is gone, which a picture under `/pictures/` must never outlive. An `<Image>` of a local address
+    // is `unoptimized`.
+    localPatterns: [],
     remotePatterns: [{ protocol: 'https', hostname: 'avatars.githubusercontent.com' }],
     imageSizes: [16, 20, 24, 32, 40],
     minimumCacheTTL: 60 * 60 * 24,

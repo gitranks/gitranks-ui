@@ -6,11 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => {
   process.env.NEXT_PUBLIC_URI = 'https://example.test';
 });
-const { sendGAEvent, session } = vi.hoisted(() => ({
-  sendGAEvent: vi.fn(),
+const { session } = vi.hoisted(() => ({
   session: { login: undefined as string | undefined },
 }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent }));
 vi.mock('next-auth/react', () => ({
   useSession: () => ({ data: session.login ? { user: { githubLogin: session.login } } : null }),
 }));
@@ -33,7 +31,6 @@ const writeText = vi.fn(async (_text: string) => undefined);
 
 beforeEach(() => {
   session.login = undefined;
-  sendGAEvent.mockClear();
   writeText.mockClear();
   vi.stubGlobal(
     'fetch',
@@ -69,7 +66,6 @@ const radioOf = (text: string) =>
   [...document.querySelectorAll('label')].find((label) => label.textContent?.includes(text));
 const link = () => document.querySelector<HTMLInputElement>('input[readonly]')?.value;
 const picture = () => document.querySelector('[data-profile-share] img')?.getAttribute('src');
-const events = () => sendGAEvent.mock.calls.map(([, name, facts]) => [name, facts]);
 
 describe("a profile's Share", () => {
   it('opens on the automatic picture in light, whose link is the plain profile', async () => {
@@ -114,17 +110,6 @@ describe("a profile's Share", () => {
     expect(document.querySelector('[role=dialog]')?.textContent).toContain('Share your profile');
   });
 
-  it('counts what was done with the kind of lead, never whose profile or which language', async () => {
-    await open();
-    await click(radioOf('#41 in TypeScript worldwide'));
-    await click(buttonOf('Copy link'));
-    expect(events()).toEqual([
-      ['share_dialog_open', { card_lead: 'global', card_automatic: true, card_theme: 'light' }],
-      ['share_copy_link', { card_lead: 'lang', card_automatic: false, card_theme: 'light' }],
-    ]);
-    expect(JSON.stringify(sendGAEvent.mock.calls)).not.toMatch(/minh|typescript/i);
-  });
-
   it('hands the picture and the link to the share sheet where there is one, fetched before the press', async () => {
     const share = vi.fn(async (_data: ShareData) => undefined);
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
@@ -135,6 +120,5 @@ describe("a profile's Share", () => {
     const [data] = share.mock.calls[0];
     expect(data.url).toBe('https://example.test/profile/minh-nguyen');
     expect(data.files?.map(({ name, type }) => [name, type])).toEqual([['minh-nguyen-gitranks.png', 'image/png']]);
-    expect(events().at(-1)?.[0]).toBe('share_sheet');
   });
 });

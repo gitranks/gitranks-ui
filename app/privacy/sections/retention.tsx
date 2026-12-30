@@ -1,3 +1,4 @@
+import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { A, type LegalSection, List } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
@@ -38,8 +39,9 @@ export const RETENTION: LegalSection = {
       <InterviewsKept />
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
       <li>
-        Analytics: as set in our Google Analytics settings. Clicks on links in our posts: until the statistics about
-        those posts no longer need them. Ways into Contribute and Learn pages: six months.
+        Page counts in Cloudflare Web Analytics: for as long as Cloudflare shows them to us. What Google Analytics
+        collected until {GOOGLE_ANALYTICS_UNTIL}: as set in our settings there. Clicks on links in our posts: until the
+        statistics about those posts no longer need them. Ways into Contribute and Learn pages: six months.
       </li>
       <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last

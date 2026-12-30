@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { VisitTracker } from './visit-tracker';
 
@@ -41,7 +41,12 @@ beforeEach(() => {
   fetchMock.mockClear();
   vi.stubGlobal('fetch', fetchMock);
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  // biome-ignore lint/suspicious/noDocumentCookie: the spec clears the session hint.
+  document.cookie = 'has-session=; Max-Age=0; Path=/';
+});
 
 it('one tab: a plain page, then a tagged link, then a second one', async () => {
   await open('/');
@@ -150,4 +155,46 @@ it('with storage off a tag still reports, and a referrer alone does not', async 
   await open('/', { referrer: 'https://t.co/x' });
   await open(`/?t=${TAG}`, { referrer: 'https://t.co/x' });
   expect(reports()).toEqual([{ t: TAG, path: '/' }]);
+});
+
+describe("the tab's tag after a sign-in", () => {
+  const signIn = () => {
+    // biome-ignore lint/suspicious/noDocumentCookie: the spec sets the session hint the tracker reads.
+    document.cookie = 'has-session=1; Path=/';
+  };
+  const late = () =>
+    (fetchMock.mock.calls as unknown as [string, RequestInit][])
+      .filter(([url]) => url === '/api/insight/sign-up')
+      .map(([, init]) => JSON.parse(String(init.body)));
+
+  it('is sent once, by the first page with a session, with other pages opened before it', async () => {
+    vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions');
+    await open(`/?t=${TAG}`);
+    await open(`/orgs?t=${LATER}`);
+    await open('/profile/octocat');
+    expect(late()).toEqual([]);
+    signIn();
+    await open('/profile/octocat', { referrer: 'https://github.com/' });
+    await open('/orgs');
+    expect(late()).toEqual([{ tag: TAG, landedAt: expect.any(String) }]);
+  });
+
+  it('is not sent by a tab with no tag, nor by one that landed signed in', async () => {
+    vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions');
+    await open('/');
+    signIn();
+    await open('/');
+    await open(`/?t=${TAG}`);
+    window.sessionStorage.clear();
+    await open(`/?t=${TAG}`);
+    await open('/');
+    expect(late()).toEqual([]);
+  });
+
+  it('is not sent with that switch off', async () => {
+    await open(`/?t=${TAG}`);
+    signIn();
+    await open('/');
+    expect(late()).toEqual([]);
+  });
 });

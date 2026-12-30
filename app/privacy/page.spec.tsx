@@ -163,6 +163,18 @@ describe('the Privacy policy', () => {
     expect(plain).not.toContain('holds nothing that names you');
   });
 
+  it('says that every sign-up is counted, with what, and what the tab sends where no cookie is set', () => {
+    expect(plain).toContain(
+      'we count every new sign-up, and each agent, key or badge added by a visitor whose first visit we know',
+    );
+    expect(plain).toContain(
+      'the post, the site or the campaign that first brought you, the first page you opened and when.',
+    );
+    expect(plain).toContain('The tab sends them to us when you sign in, connect an agent or a key, or check a badge');
+    expect(plain).toContain('that you were signed out then (until you sign in)');
+    expect(plain).toContain('Counts of sign-ups and of agents, keys and badges added: we have set no end date.');
+  });
+
   it('keeps the anchors other pages link to', () => {
     for (const id of ['removal', 'contribute', 'visitors', 'cookies']) expect(html).toContain(`id="${id}"`);
   });

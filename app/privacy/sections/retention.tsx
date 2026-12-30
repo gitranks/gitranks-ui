@@ -44,6 +44,10 @@ export const RETENTION: LegalSection = {
         them (see <A href="#removal">Removing your data</A>).
       </li>
       <li>
+        Counts of sign-ups and of agents, keys and badges added: we have set no end date. We don&apos;t add whose they
+        are.
+      </li>
+      <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last
         backup holding it is deleted.
       </li>

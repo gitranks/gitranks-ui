@@ -8,6 +8,8 @@ import {
   type LearnEvent,
   lastClickOf,
 } from './click-tracking';
+import { visitReportsOn } from '@/lib/env.public';
+import { readTabTouch } from '@/lib/tracking/tab-tags';
 
 /** This tab's entry (campaign tags, referrer), kept for the tab so later clicks carry it. */
 export const ENTRY_KEY = 'contribute_entry_v1';
@@ -61,7 +63,8 @@ export function reportContributeConnect(way: ConnectWay, from?: ContributeSource
     // Storage is off: a connect with no click or first visit on record.
   }
   // The channel of the first visit that named one, else this tab's.
-  send({ kind: 'connect', path: window.location.pathname, target: way, source, ...(first ?? entryNow()) });
+  const touch = visitReportsOn('actions') ? readTabTouch() : undefined;
+  send({ kind: 'connect', path: window.location.pathname, target: way, source, ...(first ?? entryNow()), touch });
 }
 
 /**

@@ -24,6 +24,12 @@ export const VISITORS: LegalSection = {
         knowing which posts work.
       </li>
       <li>
+        <B>What a visit leads to</B>: we count every new sign-up, and each agent, key or badge added by a visitor whose
+        first visit we know. The count holds the day and, when we know them, the post, the site or the campaign that
+        first brought you, the first page you opened and when. We don&apos;t add your name or your account to it. Basis:
+        legitimate interests, in knowing which posts work.
+      </li>
+      <li>
         <B>Ways into Contribute</B>: when you follow a link to GitRanks Contribute on our site, or a visit starts on one
         of its pages, we count it with the page, which link it was (and the profile, on a profile page), whether you
         were signed in, the campaign tags in the address and the site you came from, and whether you then connected a

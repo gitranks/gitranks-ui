@@ -2,13 +2,15 @@
 
 import { useEffect } from 'react';
 
+import { hasSessionHint } from '@/lib/auth/session-hint';
+import { visitReportsOn } from '@/lib/env.public';
 import { isLinkTag, taggedLinkOf } from '@/lib/tracking/link-tag';
-import { keepTabTag, readTabTags, takeFirstPage } from '@/lib/tracking/tab-tags';
-import { pageVisitOf, VISIT_REPORT_PATH, type VisitReport } from '@/lib/tracking/visit-report';
+import { keepTabTag, readTabTags, readTabTouch, takeFirstPage, takeSignInPage } from '@/lib/tracking/tab-tags';
+import { pageVisitOf, SIGN_UP_TOUCH_PATH, VISIT_REPORT_PATH } from '@/lib/tracking/visit-report';
 
 /** Not a beacon: a beacon's answer cannot be relied on to set the cookie. */
-function send(report: VisitReport) {
-  void fetch(VISIT_REPORT_PATH, {
+function send(path: string, report: object) {
+  void fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(report),
@@ -40,17 +42,25 @@ function showAddress(address: string) {
  */
 export function VisitTracker() {
   useEffect(() => {
+    const firstPage = takeFirstPage();
     const { report, cleanAddress } = pageVisitOf({
       href: window.location.href,
       referrer: document.referrer,
-      firstPage: takeFirstPage(),
+      firstPage,
       reported: readTabTags().map(({ tag }) => tag),
       webdriver: navigator.webdriver === true,
       pagePath: pageFact('data-page-path'),
     });
-    if (report) send(report);
+    if (report) send(VISIT_REPORT_PATH, report);
     if (report?.t) keepTabTag(report.t, new Date());
     if (cleanAddress !== null) showAddress(cleanAddress);
+
+    // The tab came by a post and has just signed in: only the tab can say so where no cookie is kept. The route takes it
+    // for a new user of a browser that sends a privacy signal, and for nobody else.
+    if (visitReportsOn('actions') && takeSignInPage(firstPage, hasSessionHint(document.cookie))) {
+      const touch = readTabTouch();
+      if (touch) send(SIGN_UP_TOUCH_PATH, touch);
+    }
 
     const onClick = (event: MouseEvent) => {
       // `auxclick` is also the right button (a menu, to copy the link): only the middle one opens it.

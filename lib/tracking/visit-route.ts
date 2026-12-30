@@ -10,6 +10,7 @@ import {
   hasPrivacySignal,
   type KeptTouch,
   keptTouchOf,
+  OWN_BROWSER_COOKIE,
   replacesTouch,
 } from './first-touch';
 import { isLinkTag } from './link-tag';
@@ -27,7 +28,6 @@ const MAX_ADDRESS = 128;
 const MAX_BROWSER = 512;
 const TIMEOUT_MS = 5_000;
 
-const OWN_COOKIE = 'gr_own';
 const YEAR = 365 * 24 * 60 * 60;
 
 const ADDRESS_MINUTE_CAP = 10;
@@ -63,7 +63,7 @@ const addressOf = (headers: Headers) =>
   (headers.get('cf-connecting-ip') || headers.get('x-forwarded-for')?.split(',')[0] || '').trim().slice(0, MAX_ADDRESS);
 
 /** Sent by a page of another site, in its reader's name. */
-const isFromAnotherSite = (req: NextRequest) =>
+export const isFromAnotherSite = (req: NextRequest) =>
   (req.headers.get('sec-fetch-site') ?? 'same-origin') !== 'same-origin' || rejectWrongOrigin(req) === true;
 
 /** The page the report is about, as far as it may be named: its path, and its address, which has no query either. */
@@ -94,13 +94,13 @@ export async function answerVisitReport(req: NextRequest, now: Date): Promise<Ne
   if (!report || isOverCap(address, now.getTime())) return done;
 
   const secure = process.env.NODE_ENV === 'production';
-  let own = req.cookies.has(OWN_COOKIE);
+  let own = req.cookies.has(OWN_BROWSER_COOKIE);
   if (report.own === '0') {
     own = false;
-    done.cookies.set(OWN_COOKIE, '', { path: '/', maxAge: 0 });
+    done.cookies.set(OWN_BROWSER_COOKIE, '', { path: '/', maxAge: 0 });
   } else if (ownBrowserKey() && report.own === ownBrowserKey()) {
     own = true;
-    done.cookies.set(OWN_COOKIE, '1', { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: YEAR });
+    done.cookies.set(OWN_BROWSER_COOKIE, '1', { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: YEAR });
   }
 
   // `shortId`: a page kept from before this form sends its tag under that name.

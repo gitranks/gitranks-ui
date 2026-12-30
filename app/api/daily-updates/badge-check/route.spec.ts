@@ -1,11 +1,12 @@
 import { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { signedFetch, sessionTokenOf } = vi.hoisted(() => ({
   signedFetch: vi.fn(),
   sessionTokenOf: vi.fn<() => Promise<Record<string, unknown> | null>>(async () => null),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('@/lib/signed-fetch', () => ({ signedFetch }));
 vi.mock('@/lib/auth/session-token', () => ({ sessionTokenOf }));
 
@@ -159,5 +160,45 @@ describe('/api/daily-updates/badge-check', () => {
       upstream(200, answer);
       await expect((await check({ kind: 'user', name: 'octo-dev' })).json()).resolves.toEqual(answer);
     }
+  });
+
+  describe('what first brought the browser', () => {
+    const LANDED = '2026-12-01T10:00:00.000Z';
+    const tab = { tag: 'aB3_x-9Z', landedAt: LANDED };
+    const kept = { referrerHost: 't.co', path: '/orgs', landedAt: LANDED, strength: 2 };
+    const cookie = `gr_ft=${encodeURIComponent(JSON.stringify(kept))}; gr_own=1`;
+    const entity = { kind: 'user', name: 'octo-dev' };
+    const sentFor = async (body: object, headers: Record<string, string>) => {
+      signedFetch.mockReset();
+      upstream(200, { status: 'not_found', checksLeft: 2 });
+      await check({ ...entity, ...body }, headers);
+      return sent();
+    };
+    beforeEach(() => void vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions'));
+    afterEach(() => void vi.unstubAllEnvs());
+
+    it("goes along with a new id: the cookie's, before the tab's", async () => {
+      const body = await sentFor({ touch: tab }, { cookie, 'sec-gpc': '1' });
+      expect(body).toEqual({
+        ...entity,
+        ip: '',
+        eventId: expect.stringMatching(/^[A-Za-z0-9_-]{1,64}$/),
+        touch: { referrerHost: 't.co', path: '/orgs', landedAt: LANDED },
+        own: true,
+      });
+      expect((await sentFor({}, { cookie })).eventId).not.toBe(body.eventId);
+    });
+
+    it("is the tab's under a privacy signal alone", async () => {
+      expect((await sentFor({ touch: tab }, { dnt: '1' })).touch).toEqual(tab);
+      expect(await sentFor({ touch: tab }, {})).toEqual({ ...entity, ip: '' });
+      expect(await sentFor({ touch: { tag: 'nope!', landedAt: LANDED } }, { dnt: '1' })).toEqual({ ...entity, ip: '' });
+    });
+
+    it('is not sent when unknown, and never with the switch off', async () => {
+      expect(await sentFor({}, { cookie: 'gr_own=1' })).toEqual({ ...entity, ip: '' });
+      vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits');
+      expect(await sentFor({ touch: tab }, { cookie, 'sec-gpc': '1' })).toEqual({ ...entity, ip: '' });
+    });
   });
 });

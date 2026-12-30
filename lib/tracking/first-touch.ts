@@ -4,6 +4,8 @@
  */
 
 export const FIRST_TOUCH_COOKIE = 'gr_ft';
+/** Marks a browser of ours, whose visits and actions are told apart. */
+export const OWN_BROWSER_COOKIE = 'gr_own';
 
 const FIELDS = ['tag', 'referrerHost', 'source', 'path'] as const;
 type TouchFields = Partial<Record<(typeof FIELDS)[number], string>>;

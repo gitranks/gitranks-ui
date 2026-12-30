@@ -34,6 +34,7 @@ describe('reports from the browser', () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('names a connect by the click that led to it, on the page it was made', async () => {
@@ -42,6 +43,20 @@ describe('reports from the browser', () => {
       { kind: 'connect', path: '/my/start/driftwood-js/driftwood/934', target: 'agent', source: 'learn_home_issue' },
     ]);
     expect(stored.has('contribute_last_click_v1')).toBe(false);
+  });
+
+  it("adds the tab's first tag to a connect, and to nothing else, when that is on", async () => {
+    const landedAt = '2026-12-01T10:00:00.000Z';
+    stored.set('tracked_cta_short_ids_v1', JSON.stringify([{ tag: 'aB3_x-9Z', at: landedAt }, { tag: 'zZ9_y-8A' }]));
+    reportContributeConnect('agent');
+    vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions');
+    reportContributeConnect('key');
+    reportContributeStep('learn_start');
+    expect((await sent(beacon)).map(({ touch }) => touch)).toEqual([
+      undefined,
+      { tag: 'aB3_x-9Z', landedAt },
+      undefined,
+    ]);
   });
 
   it('names a connect by the place it was made, when told, and still forgets the click', async () => {

@@ -1,5 +1,16 @@
 import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { A, B, type LegalSection, List } from '@/components/layout/legal-page';
+import { hasFollowPrompts } from '@/lib/shell/follow-prompt';
+
+/** The note of the line that links our Telegram channel, only while some page draws that line. */
+const FollowPromptNote = () =>
+  hasFollowPrompts() && (
+    <li>
+      <B>A Telegram line you closed</B>: when you close the line under a page that links our Telegram channel, one
+      entry, follow-prompt-closed, stays in this browser&apos;s local storage until you clear the site&apos;s data, so
+      the line doesn&apos;t come back; it never leaves your browser.
+    </li>
+  );
 
 export const COOKIES: LegalSection = {
   id: 'cookies',
@@ -60,6 +71,7 @@ export const COOKIES: LegalSection = {
         can&apos;t tell the country, nothing we keep in your browser to learn what brings people here outlives the open
         tab.
       </li>
+      <FollowPromptNote />
     </List>
   ),
 };

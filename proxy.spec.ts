@@ -233,6 +233,12 @@ describe('matcher', () => {
     },
   );
 
+  it('leaves a stored picture alone, and no other address that starts like it', () => {
+    expect(matches(`/pictures/${'ab'.repeat(32)}.png`)).toBe(false);
+    expect(matches('/pictures')).toBe(true);
+    expect(matches('/pictures-of-us')).toBe(true);
+  });
+
   it('leaves the AI Catalog alone', () => {
     expect(matches('/.well-known/ai-catalog.json')).toBe(false);
   });

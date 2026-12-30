@@ -4,6 +4,7 @@ import { FaBluesky, FaMastodon, FaXTwitter } from 'react-icons/fa6';
 
 import { Button } from '../ui/button';
 import { InsightCreatedAt } from './insight-created-at';
+import { blueskyPostUrl } from '@/lib/seo/social-accounts';
 
 type InsightHeaderProps = {
   createdAt: Date;
@@ -36,9 +37,11 @@ export const InsightHeader = ({ createdAt, socialPosts }: InsightHeaderProps) =>
             return null;
           }
 
+          const href = platform === 'bluesky' ? blueskyPostUrl(String(data.url)) : data.url;
+
           return (
             <Button variant="ghost" size="icon" asChild key={platform}>
-              <Link href={data.url} target="_blank" rel="noopener noreferrer">
+              <Link href={href} target="_blank" rel="noopener noreferrer">
                 <Icon />
               </Link>
             </Button>

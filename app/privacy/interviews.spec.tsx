@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { legalDate } from '@/lib/legal';
 
+vi.mock('server-only', () => ({}));
 vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/lib/workspace/preview-gate', () => ({ contributeShown: vi.fn(async () => false) }));
 

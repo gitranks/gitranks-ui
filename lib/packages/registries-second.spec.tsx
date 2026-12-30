@@ -22,6 +22,8 @@ import type { RepoPackageFieldsFragment } from '@/types/generated/operations';
 // Maven Central is unlike npm in every way the table drives: no download counts (so no downloads ranking or badges),
 // two segments a name, joined by `:` in the name and by `/` in the address. These checks follow it through the site.
 
+vi.mock('server-only', () => ({}));
+
 // Every row of the table listed, as once RubyGems goes live too (the site does not list it yet).
 vi.mock('@/lib/packages/registries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/packages/registries')>();

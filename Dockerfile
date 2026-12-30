@@ -19,6 +19,10 @@ COPY . .
 RUN npm install -g corepack@latest
 RUN corepack enable && corepack prepare pnpm@10 --activate
 
+# Optional (`lib/env.ts`): the pages drawn by the build follow the same setting as the running site.
+ARG FOLLOW_PROMPTS
+ENV FOLLOW_PROMPTS=$FOLLOW_PROMPTS
+
 # Secrets are mounted on a tmpfs and assigned inline so they reach `pnpm build`
 # (and its children) without being written into any image layer. required=true
 # fails the build outright rather than letting it succeed with empty values.

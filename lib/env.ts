@@ -26,3 +26,9 @@ export const findingsPagesEnv = (): string | undefined => process.env.FINDINGS_P
  * sign-in can be kept. Read per call, so a spec can set it.
  */
 export const authStoreUrl = (): string | undefined => process.env.URI_AUTH?.trim().replace(/\/+$/, '') || undefined;
+
+/**
+ * `FOLLOW_PROMPTS`: the pages that draw the follow prompt, a comma-separated list (`lib/shell/follow-prompt.ts` reads
+ * it); unset, none does.
+ */
+export const followPromptsEnv = (): string | undefined => process.env.FOLLOW_PROMPTS;

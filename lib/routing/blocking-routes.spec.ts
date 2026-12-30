@@ -44,7 +44,7 @@ const ROUTES = [
   },
   { segment: 'org/[login]', module: () => import('@/app/org/[login]/layout'), params: ['login'] },
   { segment: 'insights/[id]', module: () => import('@/app/insights/[id]/page'), params: ['id'] },
-  // A finding's page, a month's report and the notice of a withdrawn page.
+  // A finding's page, a month's report, the notice of a withdrawn page and the index.
   { segment: 'findings/[slug]', module: () => import('@/app/findings/[slug]/page'), params: ['slug'] },
   {
     segment: 'findings/monthly/[month]',
@@ -57,6 +57,7 @@ const ROUTES = [
     params: ['slug', 'ending'],
   },
   { segment: 'findings/gone/[day]', module: () => import('@/app/findings/gone/[day]/page'), params: ['day'] },
+  { segment: 'findings/list/[view]', module: () => import('@/app/findings/list/[view]/page'), params: ['view'] },
   {
     segment: 'contribute/pr/[owner]/[repo]/[number]',
     module: () => import('@/app/(pr-timeline)/contribute/pr/[owner]/[repo]/[number]/page'),

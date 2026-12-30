@@ -32,8 +32,8 @@ describe("an address's state", () => {
     [answer('public', { selfCanonical: ['7k2x'] }), { kind: 'public', selfCanonical: ['7k2x'] }],
     // No list means that no ending is an address of its own.
     [answer('public', { selfCanonical: null }), { kind: 'public', selfCanonical: [] }],
+    [answer('list'), { kind: 'list' }],
     // An answer that says neither is no answer.
-    [answer('list'), { kind: 'unread' }],
     [answer('paused'), { kind: 'unread' }],
   ])('is %j as %j', async (given, state) => {
     const { findingsStateOf } = await freshGate();

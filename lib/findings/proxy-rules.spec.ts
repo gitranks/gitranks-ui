@@ -103,10 +103,58 @@ describe('a draft', () => {
   });
 });
 
+describe('the lists, while they are on', () => {
+  beforeEach(() => vi.stubEnv('FINDINGS_PAGES', 'pages,lists'));
+
+  it('the index is a view of its own while the API answers for it, and a 503 when it does not', async () => {
+    findingsStateOf.mockResolvedValue({ kind: 'list' });
+    expect(await answerTo('/findings')).toEqual({ kind: 'show', path: '/findings/list/all', cache: 'session' });
+    expect(findingsStateOf).toHaveBeenCalledExactlyOnceWith('/findings');
+    findingsStateOf.mockResolvedValue({ kind: 'unread' });
+    expect(await answerTo('/findings')).toEqual(WAIT);
+    findingsStateOf.mockResolvedValue({ kind: 'none' });
+    expect(await answerTo('/findings')).toEqual(NOT_FOUND);
+    expect(await answerTo('/findings/')).toEqual({ kind: 'moved', path: '/findings', status: 308, keepSearch: true });
+  });
+
+  it.each([PAGE_PATH, REPORT])("a page's text copy answers as the page does: %s", async (path) => {
+    const key = path.split('/').at(-1);
+    expect(await answerTo(`${path}.md`)).toEqual({ kind: 'show', path: `/findings/text/${key}`, cache: 'session' });
+    expect(findingsStateOf).toHaveBeenCalledExactlyOnceWith(path);
+    findingsStateOf.mockResolvedValue({ kind: 'withdrawn', at: null });
+    expect(await answerTo(`${path}.md`)).toMatchObject({ kind: 'gone', status: 410 });
+    findingsStateOf.mockResolvedValue({ kind: 'none' });
+    expect(await answerTo(`${path}.md`)).toEqual(NOT_FOUND);
+    findingsStateOf.mockResolvedValue({ kind: 'unread' });
+    expect(await answerTo(`${path}.md`)).toEqual(WAIT);
+  });
+
+  it("the index's copy and the feed go to their routes, which say themselves when there is no list", async () => {
+    expect(await answerTo('/findings.md')).toEqual({ kind: 'show', path: '/findings/text/all', cache: 'session' });
+    expect(await answerTo('/findings/feed.xml')).toEqual(PAGE);
+    nothingAsked();
+  });
+
+  it('their inner views and any other address are a 404 told without a read', async () => {
+    for (const path of ['/findings/list/all', '/findings/text/all', `${PAGE_PATH}-7k2x.md`, '/findings/feed.xml/']) {
+      expect(await answerTo(path), path).toEqual(NOT_FOUND);
+    }
+    nothingAsked();
+  });
+
+  it('do nothing without the pages', async () => {
+    vi.stubEnv('FINDINGS_PAGES', 'lists');
+    for (const path of ['/findings', '/findings.md', '/findings/feed.xml', PAGE_PATH]) {
+      expect(await answerTo(path), path).toEqual(NOT_FOUND);
+    }
+  });
+});
+
 describe('any other address', () => {
   it.each([
     '/findings',
     '/findings/',
+    '/findings.md',
     '/findings/gone/2026-12-14',
     '/findings/wait',
     `/findings/self/${SLUG}/7k2x`,

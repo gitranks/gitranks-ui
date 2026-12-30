@@ -26,6 +26,7 @@ const self = await import('@/app/findings/self/[slug]/[ending]/page');
 const draft = await import('@/app/findings/draft/[key]/page');
 const gone = await import('@/app/findings/gone/[day]/page');
 const wait = await import('@/app/findings/wait/page');
+const index = await import('@/app/findings/list/[view]/page');
 
 const params = <T extends object>(given: T) => ({ params: Promise.resolve(given) });
 const CONTACT = 'href="mailto:hello@gitranks.com"';
@@ -160,6 +161,53 @@ describe('a draft', () => {
     await expect(draft.default(at)).rejects.toThrow('NEXT_NOT_FOUND');
     graphqlDirect.mockRejectedValue(new Error('503'));
     expect(renderToStaticMarkup(await draft.default(at))).toContain('This page cannot be shown right now');
+  });
+});
+
+describe('the index', () => {
+  const item = (path: string, publicAt: string, more = {}) => ({
+    path,
+    kind: 'finding',
+    title: `At ${path}`,
+    description: 'What changed.',
+    publicAt,
+    updatedAt: publicAt,
+    chart: null,
+    ...more,
+  });
+
+  it('lists the pages by the month they went public in, then the reports, and names its text copy and the feed', async () => {
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    const items = [
+      item(PAGE_PATH, '2026-12-07T09:20:11.000Z'),
+      item('/findings/monthly/2026-11', '2026-12-03T09:00:00.000Z', { kind: 'report' }),
+      item('/findings/rust-stars-2026-10-k3f7q2mb', '2026-11-30T23:59:00.000Z'),
+    ];
+    graphqlDirect.mockResolvedValue({ contentPages: items, contentPage: findingPage });
+    const html = renderToStaticMarkup(await index.default(params({ view: 'all' })));
+    const order = ['December 2026', `At ${PAGE_PATH}`, '30 November 2026', 'Monthly reports', 'At /findings/monthly'];
+    const places = ['December 2026', 'November 2026</h2>', 'Monthly reports'].map((text) => html.indexOf(text));
+    for (const text of order) expect(html, text).toContain(text);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(await index.generateMetadata(params({ view: 'all' }))).toMatchObject({
+      alternates: {
+        canonical: '/findings',
+        types: { 'text/markdown': '/findings.md', 'application/rss+xml': '/findings/feed.xml' },
+      },
+    });
+    expect((await clean.generateMetadata(params({ slug: SLUG }))).alternates?.types).toBeDefined();
+    vi.unstubAllEnvs();
+    expect((await clean.generateMetadata(params({ slug: SLUG }))).alternates?.types).toBeUndefined();
+  });
+
+  it('is an error, never an empty list, when it cannot be read; the build makes a 404 and reads nothing', async () => {
+    graphqlDirect.mockResolvedValue({ contentPages: [] });
+    expect(renderToStaticMarkup(await index.default(params({ view: 'all' })))).toContain('There are no findings yet.');
+    graphqlDirect.mockReset().mockRejectedValue(new Error('503'));
+    await expect(index.default(params({ view: 'all' }))).rejects.toThrow('503');
+    graphqlDirect.mockClear();
+    await expect(index.default(params({ view: '_' }))).rejects.toThrow('NEXT_NOT_FOUND');
+    expect(graphqlDirect).not.toHaveBeenCalled();
   });
 });
 

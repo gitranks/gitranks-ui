@@ -8,6 +8,8 @@ import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 export type FindingsState =
   | { kind: 'public'; selfCanonical: readonly string[] }
   | { kind: 'withdrawn'; at: string | null }
+  /** The index of the pages, which is always there. */
+  | { kind: 'list' }
   | { kind: 'none' }
   | { kind: 'unread' };
 
@@ -42,7 +44,8 @@ export async function findingsStateOf(path: string): Promise<FindingsState> {
     case 'withdrawn':
       return { kind: 'withdrawn', at: withdrawnAt ?? null };
     case 'none':
-      return { kind: 'none' };
+    case 'list':
+      return { kind: state };
     default:
       return { kind: 'unread' };
   }

@@ -111,10 +111,19 @@ describe("a passing page's headers", () => {
     '/findings/rust-stars-2026-11-k3f7q2ma',
     '/findings/rust-stars-2026-11-k3f7q2ma-7k2x',
     '/findings/monthly/2026-11',
+    '/findings',
   ])('%s, a page the proxy let through, is kept an hour by a shared cache and by no browser', (pathname) => {
     expect(visitorOf(pathname)).toEqual({ cacheControl: 'public, max-age=0, s-maxage=3600' });
     expect(signedInOf(pathname)).toEqual({ cacheControl: SIGNED_IN, setCookie: HINT_SET });
   });
+
+  it.each(['/findings.md', '/findings/feed.xml', '/findings/monthly/2026-11.md'])(
+    '%s says itself who may keep it: its route can fail',
+    (pathname) => {
+      expect(visitorOf(pathname)).toEqual({});
+      expect(signedInOf(pathname)).toEqual({ cacheControl: SIGNED_IN, setCookie: HINT_SET });
+    },
+  );
 
   it.each([`/findings/draft/${'0a'.repeat(16)}`, '/findings/draft/x'])(
     '%s, a draft, is stored by nobody',

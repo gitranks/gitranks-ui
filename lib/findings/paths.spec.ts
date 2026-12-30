@@ -6,8 +6,10 @@ import {
   findingsDraftKeyOf,
   findingsGonePath,
   findingsTag,
+  findingsTextAddressOf,
   isFindingsPath,
   isFindingsTag,
+  isFindingsTextPath,
   reportAddressOf,
 } from './paths';
 
@@ -65,8 +67,9 @@ describe("the last part of a page's address", () => {
 
 describe('the other addresses', () => {
   it('are the findings’ under their one spelling', () => {
-    for (const path of ['/findings', '/findings/', '/findings/x']) expect(isFindingsPath(path), path).toBe(true);
-    for (const path of ['/findingsx', '/Findings', '/findings.md', '//findings', '/']) {
+    for (const path of ['/findings', '/findings.md', '/findings/', '/findings/x'])
+      expect(isFindingsPath(path), path).toBe(true);
+    for (const path of ['/findingsx', '/Findings', '/findings.mdx', '//findings', '/']) {
       expect(isFindingsPath(path), path).toBe(false);
     }
   });
@@ -77,6 +80,18 @@ describe('the other addresses', () => {
     for (const other of [`${key}/`, key.slice(1), key.toUpperCase(), '']) {
       expect(findingsDraftKeyOf(`/findings/draft/${other}`), other).toBeNull();
     }
+  });
+
+  it("name a text copy by its page's own address, and no copy at an ending", () => {
+    expect(findingsTextAddressOf(`/findings/${SLUG}.md`)?.path).toBe(`/findings/${SLUG}`);
+    expect(findingsTextAddressOf('/findings/monthly/2026-11.md')?.path).toBe('/findings/monthly/2026-11');
+    for (const path of [`/findings/${SLUG}-7k2x.md`, `/findings/${SLUG}`, '/findings.md', '/findings/draft/x.md']) {
+      expect(findingsTextAddressOf(path), path).toBeNull();
+    }
+    for (const path of ['/findings.md', '/findings/feed.xml', `/findings/${SLUG}.md`]) {
+      expect(isFindingsTextPath(path), path).toBe(true);
+    }
+    for (const path of ['/findings', `/findings/${SLUG}`, '/x.md']) expect(isFindingsTextPath(path), path).toBe(false);
   });
 
   it('name the day a page was withdrawn, when it is known', () => {

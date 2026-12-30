@@ -1,14 +1,21 @@
 import { type FindingsState, findingsDraftOf, findingsStateOf } from './address-gate';
 import {
+  FINDINGS_ALL,
+  FINDINGS_FEED_PATH,
+  FINDINGS_INDEX_PATH,
+  FINDINGS_INDEX_VIEW_PATH,
   FINDINGS_WAIT_PATH,
   type FindingsAddress,
   findingsAddressOf,
   findingsDraftKeyOf,
   findingsGonePath,
   findingsSelfPath,
+  findingsTextAddressOf,
+  findingsTextPath,
+  findingsTextViewPath,
   isFindingsPath,
 } from './paths';
-import { findingsPagesOn } from './switch';
+import { findingsListsOn, findingsPagesOn } from './switch';
 import { ALL, type Invalid, type RouteState, rule, type Section } from '@/lib/proxy/rules';
 
 const MISSING: RouteState = { kind: 'missing' };
@@ -29,14 +36,17 @@ function shownAt({ kind, key, path, ending }: FindingsAddress, selfCanonical: re
   return { kind: 'show', path, cache: 'session' };
 }
 
-function answerOf(address: FindingsAddress, state: FindingsState): RouteState {
+/** What the address of a page, or of something made of it, answers; `shown`: when the page is public. */
+function answerOf(state: FindingsState, shown: (selfCanonical: readonly string[]) => RouteState): RouteState {
   switch (state.kind) {
     case 'public':
-      return shownAt(address, state.selfCanonical);
+      return shown(state.selfCanonical);
     case 'withdrawn':
       return { kind: 'gone', path: findingsGonePath(state.at), status: 410 };
     case 'none':
       return MISSING;
+    // No page's address is the list's: as good as no answer.
+    case 'list':
     case 'unread':
       return WAIT;
   }
@@ -45,8 +55,12 @@ function answerOf(address: FindingsAddress, state: FindingsState): RouteState {
 /** An address with a slash at its end, without it. */
 const slashless = (pathname: string): string | null => {
   const path = pathname.replace(/\/$/, '');
-  return path !== pathname && findingsAddressOf(path) ? path : null;
+  if (path === pathname) return null;
+  return findingsAddressOf(path) || (path === FINDINGS_INDEX_PATH && findingsListsOn()) ? path : null;
 };
+
+const INDEX: RouteState = { kind: 'show', path: FINDINGS_INDEX_VIEW_PATH, cache: 'session' };
+const textOf = (key: string): RouteState => ({ kind: 'show', path: findingsTextViewPath(key), cache: 'session' });
 
 /**
  * The findings' pages. A page's own data may be an hour old, so what an address answers is asked of the API for every
@@ -82,12 +96,45 @@ export const findingsSection: Section = {
       name: "a finding's page and a month's report, with an ending or without",
       methods: ALL,
       match: ({ pathname }) => findingsAddressOf(pathname),
-      ask: async (address) => answerOf(address, await findingsStateOf(address.path)),
+      ask: async (address) =>
+        answerOf(await findingsStateOf(address.path), (selfCanonical) => shownAt(address, selfCanonical)),
+    }),
+    rule({
+      name: 'every address of the lists while they are off',
+      methods: ALL,
+      match: ({ pathname }) =>
+        findingsListsOn() || findingsDraftKeyOf(pathname) || findingsAddressOf(pathname) ? null : NOT_FOUND,
+    }),
+    rule({
+      name: 'the index of the pages',
+      methods: ALL,
+      match: ({ pathname }) => (pathname === FINDINGS_INDEX_PATH ? pathname : null),
+      async ask(path) {
+        const { kind } = await findingsStateOf(path);
+        if (kind === 'list') return INDEX;
+        return kind === 'none' ? MISSING : WAIT;
+      },
+    }),
+    rule({
+      name: "a page's text copy, there while the page is",
+      methods: ALL,
+      match: ({ pathname }) => findingsTextAddressOf(pathname),
+      ask: async ({ key, path }) => answerOf(await findingsStateOf(path), () => textOf(key)),
+    }),
+    // Its route reads the list the site holds, and says itself when there is none.
+    rule({
+      name: "the index's text copy",
+      methods: ALL,
+      match: ({ pathname }) => (pathname === findingsTextPath(FINDINGS_INDEX_PATH) ? pathname : null),
+      after: () => textOf(FINDINGS_ALL),
     }),
     rule({
       name: 'any other address, the views only the proxy shows among them',
       methods: ALL,
-      match: ({ pathname }) => (findingsDraftKeyOf(pathname) || findingsAddressOf(pathname) ? null : NOT_FOUND),
+      match: ({ pathname }) =>
+        findingsDraftKeyOf(pathname) || findingsAddressOf(pathname) || pathname === FINDINGS_FEED_PATH
+          ? null
+          : NOT_FOUND,
     }),
   ],
 };

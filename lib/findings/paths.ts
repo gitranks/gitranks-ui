@@ -47,9 +47,29 @@ export function findingsAddressOf(pathname: string): FindingsAddress | null {
 export const findingAddressOf = (slug: string) => findingsAddressOf(`${FINDINGS_PATH}/${slug}`);
 export const reportAddressOf = (month: string) => findingsAddressOf(`${MONTHLY_PATH}/${month}`);
 
+/** The index of the pages, and its text copy; the pages' feed. */
+export const FINDINGS_INDEX_PATH = FINDINGS_PATH;
+export const FINDINGS_FEED_PATH = `${FINDINGS_PATH}/feed.xml`;
+export const FINDINGS_SITEMAP_PATH = '/sitemaps/findings/sitemap.xml';
+const TEXT = '.md';
+/** The text copy of the index or of a page, by the address it is a copy of. */
+export const findingsTextPath = (path: string): string => `${path}${TEXT}`;
+
 /** Whether an address is the findings' to answer, in the one spelling they have. */
 export const isFindingsPath = (pathname: string): boolean =>
-  pathname === FINDINGS_PATH || pathname.startsWith(`${FINDINGS_PATH}/`);
+  pathname === FINDINGS_PATH ||
+  pathname === findingsTextPath(FINDINGS_PATH) ||
+  pathname.startsWith(`${FINDINGS_PATH}/`);
+
+/** Whether an address is a text copy's or the feed's, whose route says itself who may keep an answer. */
+export const isFindingsTextPath = (pathname: string): boolean =>
+  isFindingsPath(pathname) && (pathname === FINDINGS_FEED_PATH || pathname.endsWith(TEXT));
+
+/** The page a text copy's address is of; null for any other address, a copy's with an ending among them. */
+export function findingsTextAddressOf(pathname: string): FindingsAddress | null {
+  const address = pathname.endsWith(TEXT) ? findingsAddressOf(pathname.slice(0, -TEXT.length)) : null;
+  return address && !address.ending ? address : null;
+}
 
 /** The key of a draft's address, or null. */
 export function findingsDraftKeyOf(pathname: string): string | null {
@@ -61,7 +81,7 @@ export function findingsDraftKeyOf(pathname: string): string | null {
 export const isFindingsDraftPath = (pathname: string): boolean => pathname.startsWith(`${DRAFT_PATH}/`);
 
 /*
- * Three views the proxy alone shows, at the address that was asked. No page's address looks like them, so asked for
+ * The views the proxy alone shows, at the address that was asked. No page's address looks like them, so asked for
  * directly each is a 404. Their folders have plain names: a view under a `%5F` folder is sent in two parts, the first
  * with a 200 of its own in place of the proxy's status.
  */
@@ -75,8 +95,15 @@ export const FINDINGS_WAIT_PATH = `${FINDINGS_PATH}/wait`;
 /** A page as the address with its ending, which names itself as the page's address. */
 export const findingsSelfPath = (slug: string, ending: string): string => `${FINDINGS_PATH}/self/${slug}/${ending}`;
 
+/** The one name of the view of every page, for the index and for its text copy. */
+export const FINDINGS_ALL = 'all';
+/** The index as a view with a name, so that no build makes it and it is kept in memory alone. */
+export const FINDINGS_INDEX_VIEW_PATH = `${FINDINGS_PATH}/list/${FINDINGS_ALL}`;
+/** The route of the text copies, by a page's key or `FINDINGS_ALL`. */
+export const findingsTextViewPath = (key: string): string => `${FINDINGS_PATH}/text/${key}`;
+
 /** The cache tag of the lists of the pages. */
-const FINDINGS_TAG = 'findings';
+export const FINDINGS_TAG = 'findings';
 /** The cache tag of one page, by its slug or its month. */
 export const findingsTag = (key: string): string => `${FINDINGS_TAG}:${key}`;
 

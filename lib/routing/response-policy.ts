@@ -1,6 +1,6 @@
 import { isAdminPath } from './proxy-rules';
 import { SESSION_HINT_CLEAR, SESSION_HINT_SET } from '@/lib/auth/session-hint';
-import { isFindingsDraftPath, isFindingsPath } from '@/lib/findings/paths';
+import { isFindingsDraftPath, isFindingsPath, isFindingsTextPath } from '@/lib/findings/paths';
 import { isLinkPagePath, LINK_PAGE_HEADERS } from '@/lib/link-token/link-token';
 import { isProfileCardPath } from '@/lib/profile-share/paths';
 import type { ResponsePolicy } from '@/lib/proxy/respond';
@@ -36,6 +36,8 @@ type CacheLine = { visitor: string | null; signedIn: string | null };
 const CACHE_LINES: readonly (CacheLine & { holds: (pathname: string) => boolean })[] = [
   // A draft's address is its only lock: nobody keeps a copy.
   { holds: isFindingsDraftPath, visitor: NO_STORE, signedIn: NO_STORE },
+  // The findings' text copies and their feed: their routes know whether the answer is a good one.
+  { holds: isFindingsTextPath, visitor: null, signedIn: SIGNED_IN },
   // Only a page that is there gets this far: the proxy itself answers the others, and nobody keeps those.
   { holds: isFindingsPath, visitor: SHARED_HOUR, signedIn: SIGNED_IN },
   // Its route sets its own, always private: 5 minutes at the viewer's own `?login=`, never stored otherwise. The proxy

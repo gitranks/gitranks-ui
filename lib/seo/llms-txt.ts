@@ -1,5 +1,6 @@
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
 import { agentSetupLineOf } from '@/lib/contribute/mcp-docs';
+import { FINDINGS_FEED_PATH, FINDINGS_INDEX_PATH, findingsTextPath } from '@/lib/findings/paths';
 import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { interviewsLlmsLinesOf } from '@/lib/interviews/llms-lines';
 import type { LearnCourseCard } from '@/lib/learn/course';
@@ -45,16 +46,19 @@ function registryPackageLines(registry: RegistryId, url: (path: string) => strin
  * heroes archive. Learn's pages are listed with its courses (`learnCourses`, each with its Markdown copy), and its page
  * for maintainers with Contribute. Interviews' pages are listed only when `interviews` is given, which the route does
  * once Interviews is open to everyone: its home, How it works, and each company and plan with its Markdown copy.
+ * `findings`: the findings' index answers, so it is listed with its copy and its feed.
  */
 export function llmsTxtOf({
   contribute,
   learnCourses = [],
   interviews = null,
+  findings = false,
 }: {
   contribute: boolean;
   learnCourses?: readonly (Pick<LearnCourseCard, 'slug' | 'name' | 'covers'> &
     Partial<Pick<LearnCourseCard, 'kind' | 'project'>>)[];
   interviews?: Pick<InterviewsHomeFieldsFragment, 'companies'> | null;
+  findings?: boolean;
 }): string {
   const url = (path: string) => `${SITE_URL}${path}`;
   const courseLine = (course: (typeof learnCourses)[number]) =>
@@ -103,6 +107,17 @@ export function llmsTxtOf({
     '',
   );
   if (interviews) lines.push(...interviewsLlmsLinesOf(interviews, url));
+  if (findings) {
+    lines.push(
+      '## Findings',
+      '',
+      'A finding is one change on GitHub or in open source, counted from public data: its page has the numbers, how we counted them and the day of the data.',
+      '',
+      `- [Findings](${url(FINDINGS_INDEX_PATH)}): the newest ones and the monthly reports ([Markdown](${url(findingsTextPath(FINDINGS_INDEX_PATH))}), [feed](${url(FINDINGS_FEED_PATH)}))`,
+      `- One in Markdown: its page's address with ${findingsTextPath('')} at the end`,
+      '',
+    );
+  }
   lines.push(
     '## Rankings and badges',
     '',

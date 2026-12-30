@@ -28,6 +28,27 @@ query FindingsDraft($key: String!) {
   }
 }
 
+# The listed pages, newest first; `before` is the time the last one read went public.
+query FindingsList($limit: Int!, $before: DateTime) {
+  contentPages(limit: $limit, before: $before) {
+    ...FindingsListItemFields
+  }
+}
+
+fragment FindingsListItemFields on ContentPageListItem {
+  path
+  kind
+  title
+  description
+  publicAt
+  updatedAt
+  chart {
+    ...FindingsPictureFields
+    bytes
+    mime
+  }
+}
+
 fragment FindingsPageFields on ContentPage {
   path
   kind

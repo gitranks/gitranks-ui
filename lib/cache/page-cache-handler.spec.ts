@@ -8,7 +8,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const PageCacheHandler = require('./page-cache-handler.cjs');
-const { isMemoryOnly } = PageCacheHandler;
+const { isKept, isMemoryOnly } = PageCacheHandler;
 const { getRouteCacheKey } = require('next/dist/server/lib/route-cache-key');
 
 const ROUTE = '/route-cache/APP_PAGE/0f00000000000000000000000000000000000000000000000000000000000000/$';
@@ -35,9 +35,17 @@ const handler = new PageCacheHandler({
   maxMemoryCacheSize: 5 * 1024 * 1024,
 });
 
-const page = (tags: string) => ({
+/** A page as Next renders it for `address`: the address, split at its slashes, and its query are in the page's scripts. */
+const htmlFor = (address: string) => {
+  const query = address.includes('?') ? address.slice(address.indexOf('?')) : '';
+  const row = `0:${JSON.stringify({ P: null, c: address.split('/'), q: query, i: false })}\n`;
+  return `<html>page<script>self.__next_f.push(${JSON.stringify([1, row])})</script></html>`;
+};
+const PAGE = htmlFor('/x');
+
+const page = (tags: string, html = PAGE) => ({
   kind: 'APP_PAGE',
-  html: '<html>page</html>',
+  html,
   rscData: Buffer.from('rsc'),
   postponed: undefined,
   headers: { 'x-next-cache-tags': tags },
@@ -148,7 +156,7 @@ describe('page cache handler', () => {
 
     expect(onDisk('/profile/octo-dev')).toBe(false);
     expect(onDisk('/profile/[octo]')).toBe(false);
-    expect((await handler.get(`${ROUTE}/profile/octo-dev`, APP_PAGE))?.value.html).toBe('<html>page</html>');
+    expect((await handler.get(`${ROUTE}/profile/octo-dev`, APP_PAGE))?.value.html).toBe(PAGE);
   });
 
   it('writes every other page to disk as before', async () => {
@@ -166,7 +174,7 @@ describe('page cache handler', () => {
       const key = built(pathname);
       expect(await handler.get(key, APP_PAGE), pathname).toBeNull();
       await handler.set(key, page(''), setCtx);
-      expect((await handler.get(key, APP_PAGE))?.value.html, pathname).toBe('<html>page</html>');
+      expect((await handler.get(key, APP_PAGE))?.value.html, pathname).toBe(PAGE);
     }
   });
 
@@ -177,6 +185,41 @@ describe('page cache handler', () => {
       expect(entry?.value).toMatchObject({ html: '<html>built</html>', status: 503 });
     }
     expect((await handler.get(built('/by/stars/3'), APP_PAGE))?.value.status).toBe(200);
+  });
+
+  it('keeps no page made for an address with a query, in memory or on disk, and the plain one after it', async () => {
+    for (const pathname of ['/profile/asked', '/by/stars/7']) {
+      const key = `${ROUTE}${pathname}`;
+      for (const query of ['?email=someone', '?a=1&b=2', '?']) {
+        await handler.set(key, page('', htmlFor(`${pathname}${query}`)), setCtx);
+        expect(await handler.get(key, APP_PAGE), `${pathname}${query}`).toBeNull();
+        expect(onDisk(pathname)).toBe(false);
+      }
+      await handler.set(key, page('', htmlFor(pathname)), setCtx);
+      expect((await handler.get(key, APP_PAGE))?.value.html).toBe(htmlFor(pathname));
+
+      // Nor does a later one take the place of the page that is kept.
+      await handler.set(key, page('', htmlFor(`${pathname}?email=someone`)), setCtx);
+      expect((await handler.get(key, APP_PAGE))?.value.html).toBe(htmlFor(pathname));
+    }
+  });
+
+  it('reads the query from the address alone where the page is shown for another one', () => {
+    const shown = htmlFor('/asked/x?email=someone').replace('\\"q\\":\\"?email=someone\\"', '\\"q\\":\\"\\"');
+    expect(shown).toContain('\\"q\\":\\"\\"');
+    expect(isKept(page('', shown))).toBe(false);
+  });
+
+  it('is not misled by a text in the page that looks like an address', () => {
+    const text = JSON.stringify(JSON.stringify({ c: ['', 'x'], q: '' }));
+    expect(isKept(page('', `${text}${htmlFor('/profile/x?email=someone')}`))).toBe(false);
+  });
+
+  it('keeps a page without an address only while it is a shell that waits for its data', () => {
+    expect(isKept(page('', '<html>page</html>'))).toBe(false);
+    expect(isKept({ ...page('', '<html>shell</html>'), postponed: 'state' })).toBe(true);
+    expect(isKept({ kind: 'APP_ROUTE', body: Buffer.from('?a=1') })).toBe(true);
+    expect(isKept(null)).toBe(true);
   });
 
   it('stops serving a kept page once a refresh expires its tag', async () => {

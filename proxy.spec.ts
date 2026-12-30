@@ -1,4 +1,4 @@
-import type { NextFetchEvent } from 'next/server';
+import { type NextFetchEvent, NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HINT, requestOf, SESSION } from './__fixtures__/proxy-answers';
@@ -55,6 +55,42 @@ beforeEach(() => {
   interviews.mockResolvedValue('closed');
   lesson.mockReset();
   lesson.mockResolvedValue({ kind: 'page' });
+});
+
+describe('a page drawn once for several visitors', () => {
+  /** A request as a running server sees it: at the host name and port it was started with. */
+  const askedOf = async (path: string, init?: ConstructorParameters<typeof NextRequest>[1]) => {
+    const response = await proxy(new NextRequest(`https://0.0.0.0:3000${path}`, init), {} as NextFetchEvent);
+    return response?.headers.get('x-middleware-rewrite') ?? null;
+  };
+
+  it("is asked for again without one visitor's query, before Auth.js runs", async () => {
+    expect(await askedOf('/by/stars/7?email=someone&t=9')).toBe('http://127.0.0.1:3000/by/stars/7');
+    expect(await askedOf('/repo/acme/rocket?email=someone')).toBe('http://127.0.0.1:3000/repo/acme/rocket');
+    expect(await askedOf('/by/stars/7?a=1', { headers: { cookie: SESSION } })).toBe('http://127.0.0.1:3000/by/stars/7');
+    expect(withSession).not.toHaveBeenCalled();
+  });
+
+  it('keeps what the page reads itself, and is then asked for once', async () => {
+    const again = await askedOf('/build/x?by=octocat&email=someone');
+    expect(again).toBe('http://127.0.0.1:3000/build/x?by=octocat');
+    expect(await askedOf('/build/x?by=octocat')).toBeNull();
+    expect(await askedOf('/by/stars/7')).toBeNull();
+    expect(await askedOf('/profile/octocat?theme=dark&email=someone')).toBe(
+      'http://127.0.0.1:3000/profile/octocat?theme=dark',
+    );
+  });
+
+  it('leaves every other answer its query', async () => {
+    expect(await askedOf('/my/settings?from=learn')).toBeNull();
+    expect(await askedOf('/api/me/rank-card?login=octocat')).toBeNull();
+    expect(await askedOf('/by/stars/7?a=1', { method: 'POST' })).toBeNull();
+    const moved = await proxy(
+      new NextRequest('https://0.0.0.0:3000/package/npm/%40acme/rocket?a=1'),
+      {} as NextFetchEvent,
+    );
+    expect(moved?.headers.get('location')).toBe('https://0.0.0.0:3000/package/npm/@acme/rocket?a=1');
+  });
 });
 
 describe('a page', () => {

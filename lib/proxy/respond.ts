@@ -51,10 +51,14 @@ export function respond(state: Exclude<RouteState, { kind: 'page' }>, request: N
  * The page at the request's path, asked for again with `search` in place of its query: the server sends itself one more
  * request and passes the answer on. A rewrite within the site would not do, since Next writes the address the browser
  * asked for into the page whatever the rewrite says. This machine's address is what makes it a request: Next knows the
- * site by the host name it was started with. `null` for a request that names no port, which no running server's does.
+ * site by the host name it was started with, `0.0.0.0` in the image.
+ *
+ * `null`, which leaves the query with the page, for a site started as `localhost`, as `next dev` is: Next takes this
+ * address for the site's own there, and the rewrite would skip the rules of the page. Also for one on its protocol's
+ * own port, whose requests name none.
  */
 export function askedWithout({ nextUrl }: NextRequest, search: string): NextResponse | null {
-  if (!nextUrl.port) return null;
+  if (!nextUrl.port || nextUrl.hostname === 'localhost') return null;
   const again = new URL(`http://127.0.0.1:${nextUrl.port}`);
   again.pathname = nextUrl.pathname;
   again.search = search;

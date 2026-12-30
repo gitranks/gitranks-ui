@@ -81,6 +81,11 @@ describe('a page drawn once for several visitors', () => {
     );
   });
 
+  it('keeps its query on a site started as localhost, where the rewrite would skip the rules of the page', async () => {
+    const page = await proxy(new NextRequest('http://localhost:3000/repo/acme/rocket?a=1'), {} as NextFetchEvent);
+    expect(page?.headers.get('x-middleware-rewrite')).toBe('http://localhost:3000/repo/acme/rocket/overview?a=1');
+  });
+
   it('leaves every other answer its query', async () => {
     expect(await askedOf('/my/settings?from=learn')).toBeNull();
     expect(await askedOf('/api/me/rank-card?login=octocat')).toBeNull();

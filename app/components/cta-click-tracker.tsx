@@ -31,7 +31,8 @@ function removeTrackingTokenFromUrl() {
     return;
   }
   url.searchParams.delete(SHORT_ID_QUERY_PARAM);
-  window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+  // No state of our own: the router copies its own in, and so knows the tag is gone.
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
 async function sendClickLog(shortId: string) {
@@ -61,15 +62,17 @@ export function CtaClickTracker() {
       return;
     }
 
+    // The router takes over `replaceState` in an effect of its own, which runs after this one. Before that, the call
+    // would wipe the state the router keeps on this entry, and Back to it would load the whole page again.
+    queueMicrotask(removeTrackingTokenFromUrl);
+
     const trackedShortIds = getTrackedShortIds();
     if (trackedShortIds.includes(shortId)) {
-      removeTrackingTokenFromUrl();
       return;
     }
 
     void sendClickLog(shortId);
     setTrackedShortIds([...trackedShortIds, shortId]);
-    removeTrackingTokenFromUrl();
   }, []);
 
   return null;

@@ -26,7 +26,6 @@ const { session, toast, signIn } = vi.hoisted(() => ({
 
 vi.mock('next-auth/react', () => ({ useSession: () => session.current, signIn }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ login: 'octo-dev' }), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/graphql/graphql-client', () => ({
   graphqlClient: vi.fn(async () => ({ user: { fetchingStatus: 'FETCHING' } })),

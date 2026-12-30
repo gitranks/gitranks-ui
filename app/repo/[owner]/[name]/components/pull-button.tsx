@@ -1,6 +1,5 @@
 'use client';
 
-import { sendGAEvent } from '@next/third-parties/google';
 import { Check, RefreshCw } from 'lucide-react';
 import { signIn, useSession } from 'next-auth/react';
 import { type FC, useState } from 'react';
@@ -92,11 +91,6 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
   const canPick = canPickOf(view, viewer, target) && picks.hasPickLeft;
 
   const openDialog = (next: NonNullable<OpenDialog>) => {
-    if (next.kind === 'pull') {
-      sendGAEvent('event', 'repo_pull_dialog_open', { kind: next.pull });
-    } else {
-      sendGAEvent('event', 'daily_updates_dialog_open', { kind: next.kind });
-    }
     picks.closeDialog();
     setDialog(next);
   };
@@ -169,13 +163,7 @@ export const PullButton: FC<PullButtonProps> = ({ owner, name, pull, dailyUpdate
       onOpenChange={(open) => !open && closePullDialog()}
       message={PULL_MESSAGES[kind]}
       time={until ? timeLeftUntil(until) : undefined}
-      primary={{
-        ...primaries[kind],
-        onClick: () => {
-          sendGAEvent('event', 'repo_pull_dialog_cta', { kind });
-          primaries[kind].onClick?.();
-        },
-      }}
+      primary={primaries[kind]}
       secondary={kind === 'needStar' ? { onClick: () => void startPull() } : undefined}
       onCloseAutoFocus={focusBack}
     />

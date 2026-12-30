@@ -57,6 +57,9 @@ const nextConfig: NextConfig = {
     // modal slot is in every route, so the ranking routes' `instant = false` was overridden.
     // The build's own check for uncached data outside Suspense is not affected.
     instantInsights: { validationLevel: 'manual-warning' },
+    // The proxy has the server ask itself for some pages again (`askedWithout`). Next ends such a request after 30
+    // seconds without a byte, where the page asked for directly would still come.
+    proxyTimeout: 120_000,
   },
   cacheLife: {
     ...CACHE_LIVES,

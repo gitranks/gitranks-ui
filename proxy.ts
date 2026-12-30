@@ -2,12 +2,13 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server
 import NextAuth from 'next-auth';
 
 import authConfig from './auth.config';
-import { respond, withPolicy } from './lib/proxy/respond';
-import { routeStateOf } from './lib/proxy/rules';
+import { askedWithout, respond, withPolicy } from './lib/proxy/respond';
+import { READ, routeStateOf } from './lib/proxy/rules';
 import { sessionStateOf } from './lib/proxy/session';
 import { GLOBAL_RULES } from './lib/routing/proxy-rules';
 import { SECTIONS } from './lib/routing/proxy-sections';
 import { responsePolicyOf } from './lib/routing/response-policy';
+import { sharedSearchOf } from './lib/routing/shared-pages';
 
 const { auth } = NextAuth(authConfig);
 
@@ -23,6 +24,17 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
   const { pathname } = request.nextUrl;
   const session = sessionStateOf(request);
   const state = await routeStateOf(request, GLOBAL_RULES, SECTIONS);
+
+  // A page drawn once for several visitors never sees one visitor's query. The same request comes back without it, and
+  // goes through everything below then.
+  if (
+    READ.includes(request.method) &&
+    (state.kind === 'page' || (state.kind === 'show' && state.cache === 'session'))
+  ) {
+    const search = sharedSearchOf(request.nextUrl);
+    const response = search === null ? null : askedWithout(request, search);
+    if (response) return response;
+  }
 
   if (state.kind !== 'page') {
     const response = respond(state, request);

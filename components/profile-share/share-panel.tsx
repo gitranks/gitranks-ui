@@ -45,7 +45,6 @@ export type SharePanelProps = {
   download: { href: string; name: string };
   copied?: boolean;
   onCopy?: () => void;
-  onDownload?: () => void;
   /** Opens the system's share sheet; left out where the browser cannot share a picture. */
   onShare?: () => void;
   /** Every lead is listed from the start, for a board. */
@@ -66,7 +65,6 @@ export function SharePanel({
   download,
   copied = false,
   onCopy,
-  onDownload,
   onShare,
   expanded = false,
   dialog = false,
@@ -99,7 +97,6 @@ export function SharePanel({
           <a
             href={download.href}
             download={download.name}
-            onClick={onDownload}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-link underline-offset-4 hover:underline max-sm:min-h-11"
           >
             <Download className="size-4" aria-hidden="true" />

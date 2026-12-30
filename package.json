@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "node scripts/check-live-schema.mjs && node scripts/check-prerender-reads.mjs && next build --turbopack && node scripts/check-blocking-routes.mjs && node scripts/check-workspace-imports.mjs",
+    "build": "node scripts/check-live-schema.mjs && node scripts/check-prerender-reads.mjs && next build --turbopack && node scripts/check-blocking-routes.mjs && node scripts/check-page-cache-query.mjs && node scripts/check-workspace-imports.mjs",
     "start": "next start",
     "lint": "biome check && node scripts/check-workspace-imports.mjs && node scripts/check-prerender-reads.mjs && node scripts/check-client-values.mjs && node scripts/check-client-exports.mjs && node scripts/check-public.mjs && node scripts/check-graphql-descriptions.mjs && node scripts/check-graphql.mjs && node scripts/check-knip.mjs && node scripts/check-max-lines.mjs && node scripts/check-deps.mjs && node scripts/check-process-env.mjs",
     "check:deps": "node scripts/check-deps.mjs",
@@ -31,7 +31,6 @@
     ]
   },
   "dependencies": {
-    "@next/third-parties": "^16.4.6",
     "@resvg/resvg-js": "^2.6.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -72,7 +71,6 @@
     "@graphql-codegen/typed-document-node": "^7.2.0",
     "@graphql-codegen/typescript": "5.0.10",
     "@graphql-codegen/typescript-operations": "5.1.0",
-    "@svgr/cli": "^8.1.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/hast": "^3.0.5",
     "@types/jsonwebtoken": "^9.0.10",
@@ -92,7 +90,9 @@
   },
   "pnpm": {
     "overrides": {
-      "fflate@0.7.3": "0.7.5"
+      "fflate@0.7.3": "0.7.5",
+      "@graphql-tools/utils@^11": "^12.1.0",
+      "minimatch@^10": "11.0.27"
     },
     "packageExtensions": {
       "dependency-cruiser": {

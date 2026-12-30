@@ -35,18 +35,23 @@ const handler = new PageCacheHandler({
   maxMemoryCacheSize: 5 * 1024 * 1024,
 });
 
-/** A page as Next renders it for `address`: the address, split at its slashes, and its query are in the page's scripts. */
-const htmlFor = (address: string) => {
+/**
+ * The data of a navigation as Next writes it for `address`: the address, split at its slashes, and its query, which is
+ * without what Next itself added to it.
+ */
+const dataFor = (address: string) => {
   const query = address.includes('?') ? address.slice(address.indexOf('?')) : '';
-  const row = `0:${JSON.stringify({ P: null, c: address.split('/'), q: query, i: false })}\n`;
-  return `<html>page<script>self.__next_f.push(${JSON.stringify([1, row])})</script></html>`;
+  return `0:${JSON.stringify({ P: null, c: address.split('/'), q: query.startsWith('?_rsc') ? '' : query, i: false })}\n`;
 };
+/** A page as Next renders it for `address`: the same data, in the page's scripts. */
+const htmlFor = (address: string) =>
+  `<html>page<script>self.__next_f.push(${JSON.stringify([1, dataFor(address)]).replaceAll('&', '\\u0026')})</script></html>`;
 const PAGE = htmlFor('/x');
 
-const page = (tags: string, html = PAGE) => ({
+const page = (tags: string, html = PAGE, data = dataFor('/x')) => ({
   kind: 'APP_PAGE',
   html,
-  rscData: Buffer.from('rsc'),
+  rscData: Buffer.from(data),
   postponed: undefined,
   headers: { 'x-next-cache-tags': tags },
   status: 200,
@@ -178,15 +183,6 @@ describe('page cache handler', () => {
     }
   });
 
-  it("shows the build's notice at a findings address that cannot be read, with a 503", async () => {
-    const key = built('/findings/wait');
-    for (const _time of ['first', 'second']) {
-      const entry = await handler.get(key, APP_PAGE);
-      expect(entry?.value).toMatchObject({ html: '<html>built</html>', status: 503 });
-    }
-    expect((await handler.get(built('/by/stars/3'), APP_PAGE))?.value.status).toBe(200);
-  });
-
   it('keeps no page made for an address with a query, in memory or on disk, and the plain one after it', async () => {
     for (const pathname of ['/profile/asked', '/by/stars/7']) {
       const key = `${ROUTE}${pathname}`;
@@ -215,11 +211,61 @@ describe('page cache handler', () => {
     expect(isKept(page('', `${text}${htmlFor('/profile/x?email=someone')}`))).toBe(false);
   });
 
-  it('keeps a page without an address only while it is a shell that waits for its data', () => {
+  it('keeps a page whose html has no address only while it waits for its data', () => {
     expect(isKept(page('', '<html>page</html>'))).toBe(false);
     expect(isKept({ ...page('', '<html>shell</html>'), postponed: 'state' })).toBe(true);
+    // A route's own shell, which only a build makes, has no data at all.
+    expect(isKept({ ...page('', '<html>shell</html>'), rscData: undefined, postponed: 'state' })).toBe(true);
     expect(isKept({ kind: 'APP_ROUTE', body: Buffer.from('?a=1') })).toBe(true);
     expect(isKept(null)).toBe(true);
+  });
+
+  it('reads the query of a page that waits for its data in the data a prefetch is sent', async () => {
+    const shellFor = (address: string) => ({ ...page('', '<html>shell</html>', dataFor(address)), postponed: 'state' });
+    const key = `${ROUTE}/contribute/pr/acme/rocket/8`;
+    for (const query of ['?email=someone', '?a=1&b=2', '?next=/a/b', String.raw`?a=\\`]) {
+      await handler.set(key, shellFor(`/contribute/pr/acme/rocket/8${query}`), setCtx);
+      expect(await handler.get(key, APP_PAGE), query).toBeNull();
+    }
+    await handler.set(key, shellFor('/contribute/pr/acme/rocket/8'), setCtx);
+    expect(await handler.get(key, APP_PAGE)).not.toBeNull();
+    // Written another way, it cannot be read, so the page is not kept.
+    expect(isKept({ ...page('', '<html>shell</html>', '0:{"address":"/x"}'), postponed: 'state' })).toBe(false);
+    expect(isKept(page('', PAGE, '0:{"address":"/x"}'))).toBe(false);
+  });
+
+  it("keeps a page made for a prefetch, whose address holds Next's own hash alone", () => {
+    const madeFor = (address: string) => page('', htmlFor(address), dataFor(address));
+    for (const own of ['?_rsc=xhdorIanPcIpYSsE', '?_rsc=_i_aeImnuN6u1u1r', '?_rsc=', '?_rsc']) {
+      expect(isKept(madeFor(`/by/stars/7${own}`)), own).toBe(true);
+    }
+    for (const other of [
+      '?_rsc=someone',
+      '?_rsc=someone@example.com',
+      '?_rsc=xhdorIanPcIpYSsE&a=1',
+      '?_rsc=xhdorIanPcIpYSsE/a',
+      '?a=1&_rsc=xhdorIanPcIpYSsE',
+      '?_rscx=xhdorIanPcIpYSsE',
+    ]) {
+      expect(isKept(madeFor(`/by/stars/7${other}`)), other).toBe(false);
+    }
+  });
+
+  it('reads an address with brackets, quotes and backslashes in it', () => {
+    for (const address of ['/profile/[octo]', '/a]/b', '/a"],"q":"/b', String.raw`/a\b`]) {
+      expect(isKept(page('', htmlFor(address), dataFor(address))), address).toBe(true);
+      const asked = `${address}?email=someone`;
+      expect(isKept(page('', htmlFor(asked), dataFor(asked))), asked).toBe(false);
+    }
+  });
+
+  it("shows the build's notice at a findings address that cannot be read, with a 503", async () => {
+    const key = built('/findings/wait');
+    for (const _time of ['first', 'second']) {
+      const entry = await handler.get(key, APP_PAGE);
+      expect(entry?.value).toMatchObject({ html: '<html>built</html>', status: 503 });
+    }
+    expect((await handler.get(built('/by/stars/3'), APP_PAGE))?.value.status).toBe(200);
   });
 
   it('stops serving a kept page once a refresh expires its tag', async () => {

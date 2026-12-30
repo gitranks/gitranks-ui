@@ -1,18 +1,23 @@
-// After `next build`: the built site keeps no page made for an address with a query. Next writes the address it was
-// asked for into the page and keeps the page under its path alone, so a kept one would send the first visitor's query
-// to the next. `lib/cache/page-cache-handler.cjs` refuses such a page by reading that address, in Next's own format,
-// which a new Next can change without a word. So this reads the real bytes, twice:
+// After `next build`: no visitor of the built site is sent another's query. Next writes the address it was asked for into
+// a page, sends one page to everyone who asks for its path while it is drawn, and keeps it under that path alone. Two
+// things stand against that: the proxy keeps the query from the pages drawn for several visitors
+// (`lib/routing/shared-pages.ts`), and `lib/cache/page-cache-handler.cjs` refuses a page made for an address with one by
+// reading that address, in Next's own format, which a new Next can change without a word. So this reads what was built,
+// three times:
 //
 // - every page the build made holds its address where the handler reads it, or waits for its data;
-// - the built site is started, and each page of `PAGES` is asked for with a query and then without, as another visitor:
-//   the query is in no byte of the second answer, its headers, its navigation answer or a file of the page cache.
+// - every route whose pages are drawn for several visitors is on the proxy's list, and the list takes the query from no
+//   other route's address;
+// - the built site is started, and each page of `PAGES` is asked for with a query and then without, as another visitor,
+//   and an address like it with and without at the same moment: the query is in no byte of the other's answers, their
+//   headers, a navigation's or a prefetch's answer or a file of the page cache.
 //
 // The site it starts reads a stand-in API on this machine: every field of the committed schema answers a made-up value,
 // so no real API is asked and no real data is in a page. It runs in `pnpm build`.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,32 +30,83 @@ const MARK = 'query-of-one-visitor';
 const START_MS = 60_000;
 const ANSWER_MS = 30_000;
 
-/** `kept`: whether the page cache holds the page, so a second plain request is answered from it. */
+/**
+ * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `atOnce`: another
+ * address of its route, never asked before, for two visitors at the same moment. `holdsQuery`: the page sees this query.
+ */
 export const PAGES = [
-  // In memory alone.
-  { path: '/profile/octocat', kept: true },
-  // On disk too.
-  { path: '/by/stars/7', kept: true },
+  // Drawn once for several visitors, so its own query is not in it either. In memory alone, and on disk too.
+  { path: '/profile/octocat', kept: true, atOnce: '/profile/octocat/ranks' },
+  { path: '/by/stars/7', kept: true, atOnce: '/by/stars/9' },
+  // Partly static: what is kept is a shell, and the data a prefetch is sent.
+  { path: '/contribute/pr/x/x/5', kept: false, atOnce: '/contribute/pr/x/x/6' },
+  // Partly static too, and it reads this part of the query itself.
+  { path: '/build/x', query: 'by', holdsQuery: true, kept: false },
+  { path: '/contribute/maintainers', query: 'from', holdsQuery: true, kept: false },
   // Rendered per request.
-  { path: '/learn/lessons/sets', kept: false },
+  { path: '/learn/lessons/sets', holdsQuery: true, kept: false },
 ];
 
-/** The built pages the handler could not judge; `pages` holds each one's html and whether it waits for its data. */
+/** Pages first asked for by a prefetch, whose address holds a query of Next's own: kept like any other. */
+export const PREFETCHED = ['/by/stars/8'];
+
+/** What Next's client asks a prefetch with. */
+const PREFETCH = { RSC: '1', 'next-router-prefetch': '1', 'next-router-segment-prefetch': '/_full' };
+
+/** The built pages the handler could not judge; `pages` holds each one's html and data, and whether it waits for more. */
 export function builtPageProblems(pages) {
   if (!pages.some((page) => !page.postponed)) return ['the build made no complete page: nothing was checked'];
-  return pages.flatMap(({ name, html, postponed }) =>
-    isKept({ kind: 'APP_PAGE', html, postponed }) ? [] : [`${name}: its address is not where the page cache reads it`],
+  return pages.flatMap(({ name, ...page }) =>
+    isKept({ kind: 'APP_PAGE', ...page }) ? [] : [`${name}: its address is not where the page cache reads it`],
   );
 }
 
+/**
+ * The routes of a prerender manifest whose pages are drawn while the site runs and shared by path: those without a
+ * fallback shell, and those of one address that are drawn again when they are old.
+ */
+export function sharedRoutesOf({ routes, dynamicRoutes }) {
+  // A route handler has no data of its own; its answer holds no address.
+  const isPage = ([, entry]) => entry.dataRoute !== null;
+  const perName = Object.entries(dynamicRoutes)
+    .filter(isPage)
+    .filter(([route, entry]) => entry.fallback === null && (entry.fallbackSourceRoute ?? route) === route);
+  const single = Object.entries(routes)
+    .filter(isPage)
+    .filter(([route, entry]) => (entry.srcRoute ?? route) === route && entry.initialRevalidateSeconds !== false);
+  return [...perName, ...single].map(([route]) => route).sort();
+}
+
+/** An address of a route: a made-up name for each `[name]`. */
+const addressOf = (route) => route.replace(/\[+(?:\.{3})?[^\]]+\]+/g, 'x');
+
+/**
+ * What is wrong with the proxy's list of shared pages, by what was built: `listed` is its routes, `others` every other
+ * route of the site, and `searchOf` the query it lets an address keep, null for the whole.
+ */
+export function sharedPageProblems({ shared, listed, others, searchOf }) {
+  if (shared.length === 0) return ['the build names no page drawn for several visitors: nothing was checked'];
+  return [
+    ...shared
+      .filter((route) => !listed.includes(route))
+      .map((route) => `${route}: drawn for several visitors, and not in lib/routing/shared-pages.ts`),
+    ...others
+      .filter((route) => searchOf(new URL(`http://site${addressOf(route)}?email=${MARK}`)) !== null)
+      .map((route) => `${route}: lib/routing/shared-pages.ts takes its query, for a route with a name in its place`),
+  ];
+}
+
 /** What is wrong with the answers of a running site. `ask(address, headers)` gives `{ status, cache, bytes }`. */
-export async function servedPageProblems(ask, filesHolding, pages = PAGES) {
+export async function servedPageProblems(ask, filesHolding, pages = PAGES, prefetched = PREFETCHED) {
   const problems = [];
-  for (const { path, kept } of pages) {
-    const own = await ask(`${path}?email=${MARK}`);
+  for (const { path, query = 'email', holdsQuery = false, kept, atOnce } of pages) {
+    const address = `${path}?${query}=${MARK}`;
+    const own = await ask(address);
     if (own.status !== 200) problems.push(`${path}: answered ${own.status} for an address with a query, not 200`);
     // Without this the check would see nothing on a site whose pages no longer hold their address.
-    if (!own.bytes.includes(MARK)) problems.push(`${path}: its own query is not in the page, so this check proves nothing`);
+    if (holdsQuery && !own.bytes.includes(MARK))
+      problems.push(`${path}: its own query is not in the page, so this check proves nothing`);
+    if (!holdsQuery && own.bytes.includes(MARK)) problems.push(`${path}: a page drawn for several visitors holds a query`);
 
     const plain = await ask(path);
     if (plain.status !== 200) problems.push(`${path}: answered ${plain.status}, not 200`);
@@ -59,9 +115,25 @@ export async function servedPageProblems(ask, filesHolding, pages = PAGES) {
     if (again.bytes.includes(MARK)) problems.push(`${path}: the query of one visitor is in the page that is kept`);
     if (kept && again.cache !== 'HIT') problems.push(`${path}: the plain page is not kept (${again.cache ?? 'no cache'})`);
 
-    await ask(`${path}?email=${MARK}`, { RSC: '1' });
+    await ask(address, { RSC: '1' });
     const navigation = await ask(path, { RSC: '1' });
     if (navigation.bytes.includes(MARK)) problems.push(`${path}: the query is in the answer to a navigation`);
+    const prefetch = await ask(path, PREFETCH);
+    if (prefetch.bytes.includes(MARK)) problems.push(`${path}: the query is in the answer to a prefetch`);
+
+    if (!atOnce) continue;
+    const [, ...others] = await Promise.all([
+      ask(`${atOnce}?${query}=${MARK}`),
+      ask(atOnce),
+      ask(atOnce, PREFETCH),
+    ]);
+    if (others.some(({ bytes }) => bytes.includes(MARK)))
+      problems.push(`${atOnce}: the query of one visitor is in an answer to another at the same moment`);
+  }
+  for (const path of prefetched) {
+    await ask(path, PREFETCH);
+    const { cache } = await ask(path, PREFETCH);
+    if (cache !== 'HIT') problems.push(`${path}: a page made for a prefetch is not kept (${cache ?? 'no cache'})`);
   }
   for (const file of filesHolding(MARK)) problems.push(`${file}: the query is in a file of the page cache`);
   return problems;
@@ -106,13 +178,14 @@ async function startApi(root) {
   return { url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
 }
 
-/** The built site's own host name: at an address, Next takes a page the proxy shows for another site's. */
-const HOST = 'localhost';
+/** Every address of this machine, as in production: at one address, Next takes a page the proxy shows for another site's. */
+const LISTEN = '0.0.0.0';
+const HOST = '127.0.0.1';
 
 /** A port nothing listens on. */
 async function freePort() {
   const server = createServer();
-  await new Promise((resolve) => server.listen(0, HOST, resolve));
+  await new Promise((resolve) => server.listen(0, LISTEN, resolve));
   const { port } = server.address();
   await new Promise((resolve) => server.close(resolve));
   return port;
@@ -128,7 +201,7 @@ async function startSite(root, api) {
       ...{ PATH, Path, SystemRoot, TEMP, TMPDIR },
       NODE_ENV: 'production',
       PORT: String(port),
-      HOSTNAME: HOST,
+      HOSTNAME: LISTEN,
       URI_GITRANKS: api,
       INTERNAL_JWT_SECRET: placeholder,
       AUTH_SECRET: placeholder,
@@ -174,7 +247,7 @@ const filesUnder = (folder) =>
         .map((entry) => join(entry.parentPath, entry.name))
     : [];
 
-/** The html of every page the build made. */
+/** Every page the build made: its html, and its data where the build wrote it. */
 function builtPages(root) {
   const folder = join(root, '.next/server/app');
   return filesUnder(folder)
@@ -182,8 +255,23 @@ function builtPages(root) {
     .map((file) => ({
       name: file.slice(folder.length),
       html: readFileSync(file, 'utf8'),
+      rscData: existsSync(file.replace(/html$/, 'rsc')) ? readFileSync(file.replace(/html$/, 'rsc')) : undefined,
       postponed: JSON.parse(readFileSync(file.replace(/html$/, 'meta'), 'utf8')).postponed,
     }));
+}
+
+/** The proxy's list and the site's routes, read from the source and from what was built. */
+async function sharedPagesOf(root) {
+  // The list is the site's own TypeScript, whose imports start with `@/`.
+  registerHooks({
+    resolve: (name, context, next) =>
+      next(name.startsWith('@/') ? new URL(`../${name.slice(2)}.ts`, import.meta.url).href : name, context),
+  });
+  const { SHARED_PAGES, sharedSearchOf } = await import('../lib/routing/shared-pages.ts');
+  const read = (file) => JSON.parse(readFileSync(join(root, '.next', file), 'utf8'));
+  const listed = SHARED_PAGES.map(([route]) => route);
+  const others = Object.values(read('app-path-routes-manifest.json')).filter((route) => !listed.includes(route));
+  return { shared: sharedRoutesOf(read('prerender-manifest.json')), listed, others, searchOf: sharedSearchOf };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -191,7 +279,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pageCache = join(root, '.next/standalone/.next/server/route-cache');
   const filesHolding = (text) => filesUnder(pageCache).filter((file) => readFileSync(file).includes(text));
   const pages = builtPages(root);
-  const problems = builtPageProblems(pages);
+  const sharedPages = await sharedPagesOf(root);
+  const problems = [...builtPageProblems(pages), ...sharedPageProblems(sharedPages)];
 
   const api = await startApi(root);
   try {
@@ -209,7 +298,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   for (const problem of problems) console.error(`check-page-cache-query: ${problem}`);
   console.log(
-    `check-page-cache-query: ${pages.length} built pages, ${PAGES.length} asked with a query and without: ${problems.length ? 'FAILED' : 'ok'}`,
+    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${PAGES.length} pages asked with a query and without: ${problems.length ? 'FAILED' : 'ok'}`,
   );
   if (problems.length) process.exitCode = 1;
 }

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { builtPageProblems, servedPageProblems } from './check-page-cache-query.mjs';
+import {
+  builtPageProblems,
+  servedPageProblems,
+  sharedPageProblems,
+  sharedRoutesOf,
+} from './check-page-cache-query.mjs';
 
 const htmlFor = (address: string) => {
   const query = address.includes('?') ? address.slice(address.indexOf('?')) : '';
@@ -23,58 +28,103 @@ describe('the pages a build made', () => {
   });
 });
 
+describe('the pages drawn for several visitors', () => {
+  const manifest = {
+    dynamicRoutes: {
+      '/by/[page]': { dataRoute: '/by/[page].rsc', fallback: null, fallbackSourceRoute: '/by/[page]' },
+      '/by/stars/[page]': { dataRoute: '/by/stars/[page].rsc', fallback: null, fallbackSourceRoute: '/by/[page]' },
+      '/learn/[slug]': { dataRoute: '/learn/[slug].rsc', fallback: '/learn/[slug].html' },
+    },
+    routes: {
+      '/': { dataRoute: '/index.rsc', srcRoute: '/', initialRevalidateSeconds: 600 },
+      '/by/1': { dataRoute: '/by/1.rsc', srcRoute: '/by/[page]', initialRevalidateSeconds: 600 },
+      '/terms': { dataRoute: '/terms.rsc', srcRoute: '/terms', initialRevalidateSeconds: false },
+      '/sitemap.xml': { dataRoute: null, srcRoute: '/sitemap.xml', initialRevalidateSeconds: 600 },
+    },
+  };
+
+  it('are the routes without a fallback shell, and those of one address that grow old', () => {
+    expect(sharedRoutesOf(manifest)).toEqual(['/', '/by/[page]']);
+  });
+
+  it('fail when one is not listed, when the list takes the query of another route, or when there is none', () => {
+    const searchOf = ({ pathname }: URL) => (pathname === '/by/card.png' ? '' : null);
+    const all = { shared: ['/', '/by/[page]'], listed: ['/', '/by/[page]'], others: ['/terms', '/a/[...b]'], searchOf };
+    expect(sharedPageProblems(all)).toEqual([]);
+    expect(sharedPageProblems({ ...all, listed: ['/'] })).toEqual([
+      '/by/[page]: drawn for several visitors, and not in lib/routing/shared-pages.ts',
+    ]);
+    expect(sharedPageProblems({ ...all, others: ['/by/card.png'] })).toEqual([
+      '/by/card.png: lib/routing/shared-pages.ts takes its query, for a route with a name in its place',
+    ]);
+    expect(sharedPageProblems({ ...all, shared: [] })).toHaveLength(1);
+  });
+});
+
 const PAGES = [
-  { path: '/kept', kept: true },
-  { path: '/asked', kept: false },
+  { path: '/kept', kept: true, atOnce: '/at-once' },
+  { path: '/asked', holdsQuery: true, kept: false },
 ];
 
+type Site = {
+  /** Whether the page made for an address is kept. */
+  isStored: (address: string) => boolean;
+  /** Whether the proxy keeps a query from the page. */
+  hides?: (path: string) => boolean;
+  /** Whether two who ask at the same moment share one page. */
+  shares?: boolean;
+  render?: (address: string) => string;
+};
+
 /** A site that keeps a page under its path when `isStored` says so, and writes the address into it. */
-const siteThat = (isStored: (address: string) => boolean, render = htmlFor) => {
+const siteThat = ({ isStored, hides = (path) => path !== '/asked', shares = false, render = htmlFor }: Site) => {
   const store = new Map<string, string>();
-  return async (address: string) => {
-    const [path = ''] = address.split('?');
+  const drawn = new Map<string, string>();
+  return async (asked: string) => {
+    const [path = ''] = asked.split('?');
+    const address = hides(path) ? path : asked;
     const held = store.get(path);
     if (held) return { status: 200, cache: 'HIT', bytes: held };
-    const bytes = render(address);
+    const bytes = (shares && drawn.get(path)) || render(address);
+    drawn.set(path, bytes);
+    await new Promise((resolve) => setTimeout(resolve));
+    drawn.delete(path);
     if (isStored(address)) store.set(path, bytes);
     return { status: 200, cache: 'MISS', bytes };
   };
 };
+const isPlain = (address: string) => !address.includes('?');
 const noFiles = () => [];
 
 describe('the pages a running site answers', () => {
-  it('pass when a page made for an address with a query is not kept', async () => {
-    const ask = siteThat((address) => address === '/kept');
-    expect(await servedPageProblems(ask, noFiles, PAGES)).toEqual([]);
+  it('pass when no page is kept or shared with a query in it', async () => {
+    expect(await servedPageProblems(siteThat({ isStored: isPlain }), noFiles, PAGES, ['/first'])).toEqual([]);
   });
 
-  it('fail when it is kept', async () => {
-    const problems = await servedPageProblems(
-      siteThat(() => true),
-      noFiles,
-      PAGES,
-    );
-    expect(problems).toContain('/kept: the query of one visitor is in the answer to the next');
+  it('fail when one made for an address with a query is kept', async () => {
+    const problems = await servedPageProblems(siteThat({ isStored: () => true }), noFiles, PAGES, []);
+    expect(problems).toContain('/asked: the query of one visitor is in the answer to the next');
+    expect(problems).toContain('/asked: the query is in the answer to a prefetch');
+  });
+
+  it('fail when it is sent to someone who asks at the same moment', async () => {
+    const site = siteThat({ isStored: isPlain, shares: true, hides: () => false });
+    const problems = await servedPageProblems(site, noFiles, PAGES, []);
+    expect(problems).toContain('/kept: a page drawn for several visitors holds a query');
+    expect(problems).toContain('/at-once: the query of one visitor is in an answer to another at the same moment');
   });
 
   it('fail when it is in a file, when nothing is kept, and when a page no longer holds its address', async () => {
-    const clean = (address: string) => address === '/kept';
-    expect(await servedPageProblems(siteThat(clean), () => ['kept.html'], PAGES)).toEqual([
+    expect(await servedPageProblems(siteThat({ isStored: isPlain }), () => ['kept.html'], PAGES, [])).toEqual([
       'kept.html: the query is in a file of the page cache',
     ]);
-    expect(
-      await servedPageProblems(
-        siteThat(() => false),
-        noFiles,
-        PAGES,
-      ),
-    ).toEqual(['/kept: the plain page is not kept (MISS)']);
-    expect(
-      await servedPageProblems(
-        siteThat(clean, () => 'a page'),
-        noFiles,
-        PAGES,
-      ),
-    ).toHaveLength(2);
+    expect(await servedPageProblems(siteThat({ isStored: () => false }), noFiles, PAGES, ['/first'])).toEqual([
+      '/kept: the plain page is not kept (MISS)',
+      '/first: a page made for a prefetch is not kept (MISS)',
+    ]);
+    const silent = siteThat({ isStored: isPlain, render: () => 'a page' });
+    expect(await servedPageProblems(silent, noFiles, PAGES, [])).toEqual([
+      '/asked: its own query is not in the page, so this check proves nothing',
+    ]);
   });
 });

@@ -1,3 +1,4 @@
+import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { B, type LegalSection, List } from '@/components/layout/legal-page';
 
 export const COOKIES: LegalSection = {
@@ -16,24 +17,36 @@ export const COOKIES: LegalSection = {
       <li>
         <B>Preferences</B>: one cookie, gr_last_bar, that keeps which bar you saw last, Learn&apos;s or
         Contribute&apos;s, so Settings opens with the same one. It lasts a year and is renewed on each page that shows
-        either bar.
+        either bar. For a year, one cookie notes that you opened your Skills tab, so it isn&apos;t marked as new again.
+        For 7 days, one notes your GitHub name while you have an open Unsung hero application.
+      </li>
+      <li>
+        <B>Links in our emails</B>: when you open one that changes what we send you or show, one cookie keeps the
+        link&apos;s key for 15 minutes, so the page&apos;s buttons work.
       </li>
       <li>
         <B>Analytics</B>: none. We count visits with Cloudflare Web Analytics, which sets no cookies and keeps nothing
-        in your browser. Until 31 December 2026 the site used Google Analytics; the cookies it left are removed when you
-        next open the site.
+        in your browser. Until {GOOGLE_ANALYTICS_UNTIL} the site used Google Analytics; the cookies it left are removed
+        when you next open the site.
       </li>
       <li>
-        <B>In your browser only</B>: your theme, which post links have already been counted in this tab and, for
-        Contribute, a few details for the open tab, such as a step to finish after you grant GitHub access, how the
-        tab&apos;s visit began, the last link to Contribute you followed, which setup steps were counted, and whether
-        you visit from Europe.
+        <B>In your browser, for the open tab</B>: which post links have already been counted, how the tab&apos;s visit
+        began, the last link to Contribute you followed, which setup steps were counted, whether you visit from Europe,
+        and what lets a page go on after a sign-in, a refresh or a reload.
       </li>
       <li>
-        <B>Longer than the tab, outside Europe only</B>: the last link to Contribute you followed and the first site or
-        campaign that brought you (for 30 days, to count a connect), and which setup steps were counted. In the EU,
-        Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we can&apos;t tell the country, nothing we
-        keep in your browser to learn what brings people here outlives the open tab.
+        <B>In your browser for longer, to make the site work</B>: your theme, the languages and the course view you
+        picked, your time zone as you last sent it, and the day your last visit counted for daily updates, with your
+        GitHub name: these have no end date. The step you were on in Contribute&apos;s start: 30 days. The issue you
+        hold or have opened: until the hold ends, or a day. A lesson answer you gave before signing in: an hour. Each
+        goes when its page next looks at it after that time, or when you clear the site&apos;s data.
+      </li>
+      <li>
+        <B>In your browser for longer, to count, outside Europe only</B>: the last link to Contribute you followed and
+        the first site or campaign that brought you (for 30 days, to count a connect), and which setup steps were
+        counted (no end date). In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we
+        can&apos;t tell the country, nothing we keep in your browser to learn what brings people here outlives the open
+        tab.
       </li>
     </List>
   ),

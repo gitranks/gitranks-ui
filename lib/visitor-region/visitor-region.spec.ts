@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isOutsideEuropeCode } from './europe';
 
@@ -38,15 +38,38 @@ it('looks the country up once a tab', async () => {
   expect(edge).toHaveBeenCalledOnce();
 });
 
-it('is Europe for the page when the country cannot be read, and looks again on the next', async () => {
-  edge.mockRejectedValue(new Error('off'));
-  expect(await onNewPage()).toEqual([false, false]);
-  edge.mockResolvedValue(new Response('loc=US\n', { status: 403 }));
-  expect(await onNewPage()).toEqual([false, false]);
-  from('XX');
-  expect(await onNewPage()).toEqual([false, false]);
-  from('DE');
-  expect(await onNewPage()).toEqual([false, false]);
-  await onNewPage();
-  expect(edge).toHaveBeenCalledTimes(4);
+describe('a country that cannot be read', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is asked for once more before it counts as Europe', async () => {
+    edge.mockRejectedValueOnce(new Error('off'));
+    edge.mockResolvedValueOnce(new Response('loc=US\n'));
+    const answer = onNewPage();
+    await vi.runAllTimersAsync();
+    expect(await answer).toEqual([true, true]);
+    expect(edge).toHaveBeenCalledTimes(2);
+  });
+
+  it('is Europe for the one that asked, and is looked up again on the same page', async () => {
+    edge.mockImplementation(async () => new Response('loc=US\n', { status: 403 }));
+    vi.resetModules();
+    const { isOutsideEurope } = await import('./browser-region');
+    const first = isOutsideEurope();
+    await vi.runAllTimersAsync();
+    expect(await first).toBe(false);
+    from('US');
+    expect(await isOutsideEurope()).toBe(true);
+  });
+
+  it('is not kept for the tab when the edge names none', async () => {
+    from('XX');
+    expect(await onNewPage()).toEqual([false, false]);
+    from('US');
+    expect(await onNewPage()).toEqual([true, true]);
+  });
 });

@@ -1,5 +1,5 @@
 /** Google Analytics' own cookies: `_ga`, `_ga_<property>`, and the ones its other set-ups add. */
-const ANALYTICS_COOKIE = /^(?:_ga|_gid|_gat|_gcl)(?:_|$)/;
+const ANALYTICS_COOKIE = /^(?:_ga|_gid|_gat|_gac|_gcl)(?:_|$)/;
 
 /** The domains a cookie of a page at `host` may be set for, the host's own (none named) first. */
 const domainsOf = (host: string): (string | null)[] => {

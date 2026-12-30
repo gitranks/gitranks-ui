@@ -1,32 +1,15 @@
+import { firstTimeFor, takeNotes } from './click-notes';
 import {
   CLICK_REPORT_PATH,
   type ClickReport,
   type ConnectWay,
   type ContributeSource,
   type Entry,
-  firstEntryOf,
   type LearnEvent,
-  lastClickOf,
 } from './click-tracking';
-import { isOutsideEurope } from '@/lib/visitor-region/browser-region';
 
 /** This tab's entry (campaign tags, referrer), kept for the tab so later clicks carry it. */
 export const ENTRY_KEY = 'contribute_entry_v1';
-/** The last click into Contribute, kept so a later connect can name it: in this browser, from Europe in the tab alone. */
-export const LAST_CLICK_KEY = 'contribute_last_click_v1';
-/** The steps counted once for this browser (`reportContributeStepOnce`). */
-const ONCE_KEY = 'contribute_steps_once_v1';
-/** The first visit that came from a channel (tags or another site), kept so a later connect can name it. */
-export const FIRST_ENTRY_KEY = 'contribute_first_entry_v1';
-
-/** Removes every note above that outlives the tab, for a visitor from Europe. */
-export function forgetNotes() {
-  try {
-    for (const key of [LAST_CLICK_KEY, FIRST_ENTRY_KEY, ONCE_KEY]) window.localStorage.removeItem(key);
-  } catch {
-    // Storage is off: nothing is kept.
-  }
-}
 
 /** Sends one report. */
 export function send(report: ClickReport) {
@@ -60,20 +43,15 @@ export const entryNow = (): Entry => {
  * connect on Learn's start page, not the Start that led there).
  */
 export function reportContributeConnect(way: ConnectWay, from?: ContributeSource) {
-  let source: string | undefined = from;
-  let first: Entry | null = null;
-  try {
-    first = firstEntryOf(window.localStorage.getItem(FIRST_ENTRY_KEY), Date.now());
-    window.localStorage.removeItem(FIRST_ENTRY_KEY);
-    for (const store of [window.localStorage, window.sessionStorage]) {
-      source ??= lastClickOf(store.getItem(LAST_CLICK_KEY), Date.now())?.source;
-      store.removeItem(LAST_CLICK_KEY);
-    }
-  } catch {
-    // Storage is off: a connect with no click or first visit on record.
-  }
+  const { source, first } = takeNotes();
   // The channel of the first visit that named one, else this tab's.
-  send({ kind: 'connect', path: window.location.pathname, target: way, source, ...(first ?? entryNow()) });
+  send({
+    kind: 'connect',
+    path: window.location.pathname,
+    target: way,
+    source: from ?? source,
+    ...(first ?? entryNow()),
+  });
 }
 
 /**
@@ -90,17 +68,7 @@ export function reportContributeStep(source: ContributeSource) {
  * tabs, does not count it again. From Europe it is once for the tab. With storage off it is counted each time.
  */
 export async function reportContributeStepOnce(source: ContributeSource): Promise<void> {
-  const outside = await isOutsideEurope();
-  try {
-    const store = outside ? window.localStorage : window.sessionStorage;
-    const done: unknown = JSON.parse(store.getItem(ONCE_KEY) ?? '[]');
-    const list = Array.isArray(done) ? done.filter((item): item is string => typeof item === 'string') : [];
-    if (list.includes(source)) return;
-    store.setItem(ONCE_KEY, JSON.stringify([...list, source]));
-  } catch {
-    // Storage is off: counted each time.
-  }
-  reportContributeStep(source);
+  if (await firstTimeFor(source)) reportContributeStep(source);
 }
 
 /**

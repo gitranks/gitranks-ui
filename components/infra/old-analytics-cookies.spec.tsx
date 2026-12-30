@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it } from 'vitest';
@@ -23,4 +25,8 @@ it('does so when the site opens', async () => {
   for (const cookie of ['_ga=GA1.1.5', '_ga_ABC123=x', 'gr_last_bar=learn']) document.cookie = cookie;
   await act(async () => createRoot(document.createElement('div')).render(<OldAnalyticsCookies />));
   expect(document.cookie).toBe('gr_last_bar=learn');
+});
+
+it('is on every page: the root layout holds it', () => {
+  expect(readFileSync('app/layout.tsx', 'utf8')).toContain('<OldAnalyticsCookies />');
 });

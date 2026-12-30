@@ -2,36 +2,17 @@
 
 import { useEffect } from 'react';
 
-import { isOutsideEurope } from '@/lib/visitor-region/browser-region';
-import { ENTRY_KEY, entryNow, FIRST_ENTRY_KEY, forgetNotes, LAST_CLICK_KEY, send } from '@/lib/workspace/click-report';
+import { noteFirstEntry, noteLastClick, settleNotes } from '@/lib/workspace/click-notes';
+import { ENTRY_KEY, entryNow, send } from '@/lib/workspace/click-report';
 import {
   CONTRIBUTE_SOURCE_ATTR,
   clickOf,
   type Entry,
   entryOf,
-  firstEntryOf,
   isFlowSource,
   isLanding,
   isStepSource,
-  namesChannel,
 } from '@/lib/workspace/click-tracking';
-
-/**
- * Keeps the entry as the browser's first one, unless a recent one is on record already. A tagged visit (a campaign, or
- * Product Hunt's `ref`) takes the place of one that only had another site: most visits come from GitHub, and a launch
- * post would otherwise never get the credit for a visitor who had once followed a README link.
- */
-function keepFirstEntry(entry: Entry) {
-  if (!namesChannel(entry)) return;
-  const tagged = (value: Entry) => Boolean(value.utmSource || value.utmCampaign);
-  try {
-    const stored = firstEntryOf(window.localStorage.getItem(FIRST_ENTRY_KEY), Date.now());
-    if (stored && (tagged(stored) || !tagged(entry))) return;
-    window.localStorage.setItem(FIRST_ENTRY_KEY, JSON.stringify({ entry, at: Date.now() }));
-  } catch {
-    // Storage is off: a connect is read by the tab's own entry.
-  }
-}
 
 /**
  * The tab's entry: read from storage, or worked out on its first page and stored (`fresh`). `landing`: this page began a
@@ -74,10 +55,8 @@ function readEntry(): { entry: Entry; landing: boolean; fresh: boolean } {
 export function ContributeClickTracker() {
   useEffect(() => {
     const { entry, landing, fresh } = readEntry();
-    void isOutsideEurope().then((outside) => {
-      if (!outside) forgetNotes();
-      else if (fresh) keepFirstEntry(entry);
-    });
+    if (fresh) noteFirstEntry(entry);
+    void settleNotes();
     // Not a page that answered 404: a closed page of Contribute keeps its address.
     if (landing && isLanding(window.location.pathname, entry) && !document.querySelector('[data-not-found]')) {
       send({ kind: 'landing', path: window.location.pathname, ...entry });
@@ -103,14 +82,7 @@ export function ContributeClickTracker() {
       // A step of a flow, or on the way to a first pull request, is counted, but the connect keeps naming the click
       // that led in.
       if (isFlowSource(click.source) || isStepSource(click.source)) return;
-      const note = JSON.stringify({ source: click.source, path, at: Date.now() });
-      void isOutsideEurope().then((outside) => {
-        try {
-          (outside ? window.localStorage : window.sessionStorage).setItem(LAST_CLICK_KEY, note);
-        } catch {
-          // Storage is off: the click is counted, a later connect just cannot name it.
-        }
-      });
+      noteLastClick(click.source, path);
     };
 
     // Capture: a handler that stops the event on its way up must not hide the click. `auxclick` is the middle button.

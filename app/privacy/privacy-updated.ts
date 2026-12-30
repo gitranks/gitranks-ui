@@ -4,6 +4,9 @@
  */
 export const PRIVACY_UPDATED = '2026-12-31';
 
+/** The last day the site used Google Analytics, as the policy names it: the day the change went live. */
+export const GOOGLE_ANALYTICS_UNTIL = '31 December 2026';
+
 /**
  * The day the Interviews parts of the policy first show (YYYY-MM-DD). Set it on the day Interviews opens to everyone; a
  * spec fails while it is open without one.

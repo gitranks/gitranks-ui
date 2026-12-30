@@ -1,3 +1,4 @@
+import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { A, type LegalSection, List } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
@@ -39,7 +40,7 @@ export const RETENTION: LegalSection = {
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
       <li>
         Page counts in Cloudflare Web Analytics: for as long as Cloudflare shows them to us. What Google Analytics
-        collected until 31 December 2026: as set in our settings there. Clicks on links in our posts: until the
+        collected until {GOOGLE_ANALYTICS_UNTIL}: as set in our settings there. Clicks on links in our posts: until the
         statistics about those posts no longer need them. Ways into Contribute and Learn pages: six months.
       </li>
       <li>

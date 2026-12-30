@@ -5,6 +5,8 @@ const REGION_KEY = 'visitor_region_v1';
 /** Answered by the edge in front of the site, never by the site: a few lines about the request, its country among them. */
 const TRACE_PATH = '/cdn-cgi/trace';
 const TRACE_MS = 4_000;
+/** One failure says little (a page being left stops its requests): asked once more, this much later. */
+const RETRY_MS = 2_000;
 
 type Region = 'europe' | 'elsewhere';
 
@@ -39,14 +41,22 @@ async function readCountry(): Promise<string | undefined> {
   }
 }
 
+async function findCountry(): Promise<string | undefined> {
+  const country = await readCountry();
+  if (country) return country;
+  await new Promise((again) => setTimeout(again, RETRY_MS));
+  return readCountry();
+}
+
 async function findRegion(): Promise<boolean> {
   const kept = readRegion();
   if (kept) return kept === 'elsewhere';
-  const country = await readCountry();
-  const outside = isOutsideEuropeCode(country);
-  // One that could not be told is Europe for this page alone: the next one looks again.
-  if (country && country !== 'XX') keepRegion(outside ? 'elsewhere' : 'europe');
-  return outside;
+  const country = await findCountry();
+  const isOutside = isOutsideEuropeCode(country);
+  if (country && country !== 'XX') keepRegion(isOutside ? 'elsewhere' : 'europe');
+  // Taken for Europe this once: the next to ask, on this page or another, looks again.
+  if (!country) outside = undefined;
+  return isOutside;
 }
 
 let outside: Promise<boolean> | undefined;

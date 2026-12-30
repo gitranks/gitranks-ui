@@ -23,10 +23,11 @@ export const VISITORS: LegalSection = {
         <B>Ways into Contribute</B>: when you follow a link to GitRanks Contribute on our site, or a visit starts on one
         of its pages, we count it with the page, which link it was (and the profile, on a profile page), whether you
         were signed in, the campaign tags in the address and the site you came from, and whether you then connected a
-        key or an agent (counted with the first site or campaign that brought you in the last 30 days, or, from Europe,
-        in the open tab). Your IP address and browser only tell one day&apos;s visitors apart, as a code that can no
-        longer be traced back once the day is over; neither is stored. On your own profile, the profile is not kept.
-        Basis: legitimate interests, in knowing which pages bring people to Contribute.
+        key or an agent (counted with the first site or campaign that brought you in the last 30 days, or in the open
+        tab alone, where we keep nothing longer; see <A href="#cookies">Cookies</A>). Your IP address and browser only
+        tell one day&apos;s visitors apart, as a code that can no longer be traced back once the day is over; neither is
+        stored. On your own profile, the profile is not kept. Basis: legitimate interests, in knowing which pages bring
+        people to Contribute.
       </li>
       <li>
         <B>Learn pages</B>: when a Learn page is opened or a block about Learn is shown, clicked or closed, we count it

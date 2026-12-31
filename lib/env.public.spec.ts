@@ -30,7 +30,7 @@ it.each([
   expect(visitReportsOn('actions')).toBe(on);
 });
 
-describe('CONTENT_HOLD', () => {
+describe('CONTENT_ENGINE_HOLD', () => {
   it.each([
     [undefined, undefined, false],
     ['', '', false],
@@ -40,9 +40,9 @@ describe('CONTENT_HOLD', () => {
     ['off', undefined, true],
     ['false', undefined, true],
     [' ', undefined, true],
-  ])('CONTENT_HOLD=%j, and %j at the build, holds: %s', (value, built, held) => {
-    vi.stubEnv('CONTENT_HOLD', value);
-    vi.stubEnv('NEXT_PUBLIC_CONTENT_HOLD', built);
+  ])('CONTENT_ENGINE_HOLD=%j, and %j at the build, holds: %s', (value, built, held) => {
+    vi.stubEnv('CONTENT_ENGINE_HOLD', value);
+    vi.stubEnv('NEXT_PUBLIC_CONTENT_ENGINE_HOLD', built);
     vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions');
     vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', 'all');
     expect(contentHeld()).toBe(held);
@@ -55,7 +55,7 @@ describe('CONTENT_HOLD', () => {
     expect(holdLine(undefined)).toBeNull();
     expect(holdLine('')).toBeNull();
     expect(holdLine('on')).toMatch(/^content-hold: on, .*NEXT_PUBLIC_VISIT_REPORTS/);
-    expect(holdLine('off')).toMatch(/^!+ CONTENT_HOLD IS SET, BUT NOT TO "on": IT HOLDS ALL THE SAME/);
+    expect(holdLine('off')).toMatch(/^!+ CONTENT_ENGINE_HOLD IS SET, BUT NOT TO "on": IT HOLDS ALL THE SAME/);
     for (const value of ['on', 'off']) expect(holdLine(value)).not.toContain('\n');
     expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toContain(
       'node scripts/say-content-hold.mjs',
@@ -71,8 +71,8 @@ describe('CONTENT_HOLD', () => {
     'URI_AUTH',
     // A key, read only where visits are reported, which is held.
     'OWN_BROWSER_KEY',
-    'CONTENT_HOLD',
-    'NEXT_PUBLIC_CONTENT_HOLD',
+    'CONTENT_ENGINE_HOLD',
+    'NEXT_PUBLIC_CONTENT_ENGINE_HOLD',
   ];
   const MODULES = ['lib/env.ts', 'lib/env.public.ts'].map((path) => readFileSync(path, 'utf8')).join('\n');
 
@@ -101,12 +101,12 @@ describe('CONTENT_HOLD', () => {
       'HZ_HOST_A',
       'HZ_KNOWN_HOSTS',
       'NEXT_PUBLIC_URI',
-      'CONTENT_HOLD',
+      'CONTENT_ENGINE_HOLD',
     ];
     const known: string[] = [...HELD_SWITCHES, ...SETTINGS];
     expect([...passed].filter((name) => !known.includes(name))).toEqual([]);
-    expect(workflow).toMatch(/^ {12}CONTENT_HOLD=\$\{\{ vars\.CONTENT_HOLD \}\}$/m);
-    expect(workflow).toMatch(/^ {10}CONTENT_HOLD: \$\{\{ vars\.CONTENT_HOLD \}\}$/m);
-    expect(workflow).toMatch(/^\s*optional="[^"]*\bCONTENT_HOLD\b[^"]*"$/m);
+    expect(workflow).toMatch(/^ {12}CONTENT_ENGINE_HOLD=\$\{\{ vars\.CONTENT_ENGINE_HOLD \}\}$/m);
+    expect(workflow).toMatch(/^ {10}CONTENT_ENGINE_HOLD: \$\{\{ vars\.CONTENT_ENGINE_HOLD \}\}$/m);
+    expect(workflow).toMatch(/^\s*optional="[^"]*\bCONTENT_ENGINE_HOLD\b[^"]*"$/m);
   });
 });

@@ -8,7 +8,7 @@
 export const publicSiteUri = (): string | undefined => process.env.NEXT_PUBLIC_URI;
 
 /**
- * The switches `CONTENT_HOLD` holds: what is merged, and waits for one common release. By name; `env.public.spec.ts`
+ * The switches `CONTENT_ENGINE_HOLD` holds: what is merged, and waits for one common release. By name; `env.public.spec.ts`
  * fails for a variable of `env.ts` or this file that is neither here nor on its list of those never held.
  */
 export const HELD_SWITCHES = [
@@ -18,22 +18,22 @@ export const HELD_SWITCHES = [
   'FINDINGS_PAGES',
 ] as const;
 
-type Hold = { CONTENT_HOLD?: string; NEXT_PUBLIC_CONTENT_HOLD?: string };
+type Hold = { CONTENT_ENGINE_HOLD?: string; NEXT_PUBLIC_CONTENT_ENGINE_HOLD?: string };
 
 /**
- * Whether `CONTENT_HOLD` is set: `on`, or any other value, since a slip must not release anything
+ * Whether `CONTENT_ENGINE_HOLD` is set: `on`, or any other value, since a slip must not release anything
  * (`scripts/say-content-hold.mjs` says so in the build's log). Held by the build or by the running site is held:
- * `next.config.ts` writes the build's value into the pages' script as `NEXT_PUBLIC_CONTENT_HOLD`, for a browser has no
+ * `next.config.ts` writes the build's value into the pages' script as `NEXT_PUBLIC_CONTENT_ENGINE_HOLD`, for a browser has no
  * other, and the server reads its own too.
  */
 export const contentHeld = (
   hold: Hold = {
-    CONTENT_HOLD: process.env.CONTENT_HOLD,
-    NEXT_PUBLIC_CONTENT_HOLD: process.env.NEXT_PUBLIC_CONTENT_HOLD,
+    CONTENT_ENGINE_HOLD: process.env.CONTENT_ENGINE_HOLD,
+    NEXT_PUBLIC_CONTENT_ENGINE_HOLD: process.env.NEXT_PUBLIC_CONTENT_ENGINE_HOLD,
   },
-): boolean => Boolean(hold.CONTENT_HOLD || hold.NEXT_PUBLIC_CONTENT_HOLD);
+): boolean => Boolean(hold.CONTENT_ENGINE_HOLD || hold.NEXT_PUBLIC_CONTENT_ENGINE_HOLD);
 
-/** The value of a switch on `HELD_SWITCHES`: none while `CONTENT_HOLD` is set. */
+/** The value of a switch on `HELD_SWITCHES`: none while `CONTENT_ENGINE_HOLD` is set. */
 export const unlessHeld = (_name: (typeof HELD_SWITCHES)[number], value: string | undefined): string | undefined =>
   contentHeld() ? undefined : value;
 

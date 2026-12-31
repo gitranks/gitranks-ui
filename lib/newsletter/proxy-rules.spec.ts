@@ -21,8 +21,8 @@ describe("the weekly email's addresses", () => {
   it.each([
     ['the switch unset', { NEXT_PUBLIC_NEWSLETTER: undefined }],
     ['a value the switch does not know', { NEXT_PUBLIC_NEWSLETTER: 'everyone' }],
-    ['the switch set and the hold on', { NEXT_PUBLIC_NEWSLETTER: 'all', CONTENT_HOLD: 'on' }],
-    ['the hold on in the build alone', { NEXT_PUBLIC_NEWSLETTER: 'all', NEXT_PUBLIC_CONTENT_HOLD: 'on' }],
+    ['the switch set and the hold on', { NEXT_PUBLIC_NEWSLETTER: 'all', CONTENT_ENGINE_HOLD: 'on' }],
+    ['the hold on in the build alone', { NEXT_PUBLIC_NEWSLETTER: 'all', NEXT_PUBLIC_CONTENT_ENGINE_HOLD: 'on' }],
   ])('are the 404 of an address the site does not have, to everyone and every method: %s', async (_name, env) => {
     for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
     for (const path of PATHS) {

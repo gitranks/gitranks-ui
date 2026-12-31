@@ -56,7 +56,7 @@ export const PAGES = [
   { path: '/learn/lessons/sets', holdsQuery: true, kept: false },
 ];
 
-/** The pages to ask: all, but in a build `CONTENT_HOLD` holds not the findings', whose addresses answer 404 in it. */
+/** The pages to ask: all, but in a build `CONTENT_ENGINE_HOLD` holds not the findings', whose addresses answer 404 in it. */
 export const pagesOf = (held) => PAGES.filter(({ path }) => !(held && path.startsWith('/findings')));
 
 /** Pages first asked for by a prefetch, whose address holds a query of Next's own: kept like any other. */
@@ -325,7 +325,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   for (const problem of problems) console.error(`check-page-cache-query: ${problem}`);
   console.log(
-    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${asked.length} pages asked with a query and without${asked.length < PAGES.length ? ` (${PAGES.length - asked.length} left out, held by CONTENT_HOLD)` : ''}: ${problems.length ? 'FAILED' : 'ok'}`,
+    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${asked.length} pages asked with a query and without${asked.length < PAGES.length ? ` (${PAGES.length - asked.length} left out, held by CONTENT_ENGINE_HOLD)` : ''}: ${problems.length ? 'FAILED' : 'ok'}`,
   );
   if (problems.length) process.exitCode = 1;
 }

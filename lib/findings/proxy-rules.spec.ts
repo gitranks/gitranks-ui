@@ -40,12 +40,15 @@ describe('while the pages are off', () => {
     nothingAsked();
   });
 
-  it.each(['CONTENT_HOLD', 'NEXT_PUBLIC_CONTENT_HOLD'])('and so it is while they are on and held: %s', async (hold) => {
-    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
-    vi.stubEnv(hold, 'on');
-    for (const path of PATHS) expect(await answerTo(path), path).toEqual(NOT_FOUND);
-    nothingAsked();
-  });
+  it.each(['CONTENT_ENGINE_HOLD', 'NEXT_PUBLIC_CONTENT_ENGINE_HOLD'])(
+    'and so it is while they are on and held: %s',
+    async (hold) => {
+      vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+      vi.stubEnv(hold, 'on');
+      for (const path of PATHS) expect(await answerTo(path), path).toEqual(NOT_FOUND);
+      nothingAsked();
+    },
+  );
 });
 
 describe('a data file and the sitemap', () => {

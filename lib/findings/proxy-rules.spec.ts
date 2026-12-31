@@ -26,7 +26,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const PATHS = ['/findings', PAGE_PATH, `${PAGE_PATH}-7k2x`, `${PAGE_PATH}/`, REPORT, DRAFT, '/findings/wait'];
+const FILE = `/findings/files/${'ab'.repeat(32)}.csv`;
+const SITEMAP = '/sitemaps/findings/sitemap.xml';
+const PATHS = [
+  ...['/findings', '/findings.md', '/findings/feed.xml', '/findings/wait', '/%66indings', '/%66indings/wait'],
+  ...[PAGE_PATH, `${PAGE_PATH}.md`, `${PAGE_PATH}-7k2x`, `${PAGE_PATH}/`, REPORT, DRAFT, FILE, SITEMAP],
+];
 
 describe('while the pages are off', () => {
   it.each([undefined, '', 'lists', 'page'])('every address is a 404 and nothing is asked: %j', async (value) => {
@@ -34,6 +39,33 @@ describe('while the pages are off', () => {
     for (const path of PATHS) expect(await answerTo(path), path).toEqual(NOT_FOUND);
     nothingAsked();
   });
+
+  it.each(['CONTENT_HOLD', 'NEXT_PUBLIC_CONTENT_HOLD'])('and so it is while they are on and held: %s', async (hold) => {
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    vi.stubEnv(hold, 'on');
+    for (const path of PATHS) expect(await answerTo(path), path).toEqual(NOT_FOUND);
+    nothingAsked();
+  });
+});
+
+describe('a data file and the sitemap', () => {
+  const itself = (path: string) => ({ kind: 'show', path, cache: 'route' });
+
+  it('are answered by their own routes, which say who may keep the answer', async () => {
+    expect(await answerTo(FILE)).toEqual(itself(FILE));
+    expect(await answerTo(`${FILE}?a=1`)).toEqual(itself(`${FILE}?a=1`));
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    expect(await answerTo(SITEMAP)).toEqual(itself(SITEMAP));
+    nothingAsked();
+  });
+
+  it('the sitemap is a 404 while the lists are off', async () => {
+    expect(await answerTo(SITEMAP)).toEqual(NOT_FOUND);
+  });
+});
+
+it('a spelling the router reads as one of them, and no rule knows, is a 404', async () => {
+  for (const path of ['/%66indings', '/%66indings/wait']) expect(await answerTo(path), path).toEqual(NOT_FOUND);
 });
 
 describe.each([PAGE_PATH, `${PAGE_PATH}-7k2x`, REPORT, `${REPORT}-7k2x`])("a page's address, %s", (path) => {

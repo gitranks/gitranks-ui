@@ -286,9 +286,10 @@ describe('matcher', () => {
     },
   );
 
-  it("leaves a findings page's data file alone, and no other address under the pages'", () => {
-    expect(matches(`/findings/files/${'ab'.repeat(32)}.csv`)).toBe(false);
-    for (const path of ['/findings', '/findings/files', '/findings/rust-stars-2026-11-k3f7q2ma']) {
+  it('runs for every address of the findings, their data files and their sitemap too, and for no other sitemap', () => {
+    expect(matches('/sitemaps/interviews/sitemap.xml')).toBe(false);
+    const files = [`/findings/files/${'ab'.repeat(32)}.csv`, '/sitemaps/findings/sitemap.xml'];
+    for (const path of ['/findings', ...files, '/findings/rust-stars-2026-11-k3f7q2ma']) {
       expect(matches(path), path).toBe(true);
     }
   });

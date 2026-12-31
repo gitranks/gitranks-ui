@@ -61,6 +61,9 @@ export const isFindingsPath = (pathname: string): boolean =>
   pathname === findingsTextPath(FINDINGS_PATH) ||
   pathname.startsWith(`${FINDINGS_PATH}/`);
 
+/** Whether an address is a data file's, or would be. */
+export const isFindingsFilePath = (pathname: string): boolean => pathname.startsWith(`${FINDINGS_PATH}/files/`);
+
 /** Whether an address is a text copy's or the feed's, whose route says itself who may keep an answer. */
 export const isFindingsTextPath = (pathname: string): boolean =>
   isFindingsPath(pathname) && (pathname === FINDINGS_FEED_PATH || pathname.endsWith(TEXT));

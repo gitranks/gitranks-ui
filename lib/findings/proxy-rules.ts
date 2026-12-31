@@ -4,6 +4,7 @@ import {
   FINDINGS_FEED_PATH,
   FINDINGS_INDEX_PATH,
   FINDINGS_INDEX_VIEW_PATH,
+  FINDINGS_SITEMAP_PATH,
   FINDINGS_WAIT_PATH,
   type FindingsAddress,
   findingsAddressOf,
@@ -13,6 +14,7 @@ import {
   findingsTextAddressOf,
   findingsTextPath,
   findingsTextViewPath,
+  isFindingsFilePath,
   isFindingsPath,
 } from './paths';
 import { findingsListsOn, findingsPagesOn } from './switch';
@@ -64,7 +66,23 @@ const slashless = (pathname: string): string | null => {
 };
 
 const INDEX: RouteState = { kind: 'show', path: FINDINGS_INDEX_VIEW_PATH, cache: 'session' };
+/** An address whose own route answers, and says who may keep the answer: no session and no cookie comes near it. */
+const itself = ({ pathname, search }: URL): RouteState => ({
+  kind: 'show',
+  path: `${pathname}${search}`,
+  cache: 'route',
+});
 const textOf = (key: string): RouteState => ({ kind: 'show', path: findingsTextViewPath(key), cache: 'session' });
+
+/** Whether an address is the findings', in any spelling the router reads as one: a spelling no rule knows is a 404. */
+function isOwn(pathname: string): boolean {
+  try {
+    const path = decodeURIComponent(pathname);
+    return isFindingsPath(path) || path === FINDINGS_SITEMAP_PATH;
+  } catch {
+    return isFindingsPath(pathname);
+  }
+}
 
 /**
  * The findings' pages. A page's own data may be an hour old, so what an address answers is asked of the API for every
@@ -73,12 +91,18 @@ const textOf = (key: string): RouteState => ({ kind: 'show', path: findingsTextV
  */
 export const findingsSection: Section = {
   name: 'findings',
-  owns: ({ pathname }) => isFindingsPath(pathname),
+  owns: ({ pathname }) => isOwn(pathname),
   rules: [
     rule({
       name: 'every address while the pages are off',
       methods: ALL,
       match: () => (findingsPagesOn() ? null : NOT_FOUND),
+    }),
+    rule({
+      name: 'a data file',
+      methods: ALL,
+      match: (url) => (isFindingsFilePath(url.pathname) ? url : null),
+      after: itself,
     }),
     rule({
       name: "a page's address with a slash at its end: the one without",
@@ -107,6 +131,12 @@ export const findingsSection: Section = {
       methods: ALL,
       match: ({ pathname }) =>
         findingsListsOn() || findingsDraftKeyOf(pathname) || findingsAddressOf(pathname) ? null : NOT_FOUND,
+    }),
+    rule({
+      name: 'the sitemap',
+      methods: ALL,
+      match: (url) => (url.pathname === FINDINGS_SITEMAP_PATH ? url : null),
+      after: itself,
     }),
     rule({
       name: 'the index of the pages',

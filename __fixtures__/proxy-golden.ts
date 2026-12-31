@@ -5189,19 +5189,23 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
   ],
   // Off unless the environment says otherwise: every address is a 404, and nothing is asked.
   "the findings' pages, off": [
-    ...['/findings', '/findings/rust-stars-2026-11-k3f7q2ma', '/findings/monthly/2026-11', '/findings/wait'].map(
-      (path) => ({
-        path,
-        who: 'none',
-        expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
-      }),
-    ),
+    ...[
+      '/findings',
+      '/findings/rust-stars-2026-11-k3f7q2ma',
+      '/findings/monthly/2026-11',
+      '/findings/wait',
+      `/findings/files/${'ab'.repeat(32)}.csv`,
+      '/sitemaps/findings/sitemap.xml',
+    ].map((path) => ({
+      path,
+      who: 'none',
+      expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
+    })),
     {
       path: '/findings/rust-stars-2026-11-k3f7q2ma',
       who: 'session',
       expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
     },
-    { path: `/findings/files/${'ab'.repeat(32)}.csv`, who: 'none', expect: { matched: false } },
   ],
   // Off unless the environment says otherwise: each is the 404 of an address the site does not have.
   'the weekly email, not offered': [

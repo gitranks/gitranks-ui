@@ -156,7 +156,7 @@ export function operationFiles(root) {
 /**
  * The files without what the features that are off ask, and the names left out, by switch. What is left out turns to
  * spaces, so every other line keeps its number; a file with nothing else goes. Any value counts as on, also one the site
- * does not know: then the more is checked. While `CONTENT_HOLD` is set, all of them are off.
+ * does not know: then the more is checked. While `CONTENT_ENGINE_HOLD` is set, all of them are off.
  */
 export function withoutSwitchedOff(files, env) {
   const held = contentHeld(env);
@@ -206,7 +206,7 @@ export async function run({ env, root, fetch, wait, read, say = console.log, fai
     }
     const { kept: files, skipped } = withoutSwitchedOff(found, env);
     for (const [name, asked] of Object.entries(skipped)) {
-      const why = env[name]?.trim() ? 'held by CONTENT_HOLD' : 'not set';
+      const why = env[name]?.trim() ? 'held by CONTENT_ENGINE_HOLD' : 'not set';
       say(`check-live-schema: not checked, ${name} is ${why} and no page asks them: ${asked.join(', ')}`);
     }
     const schema = await liveSchema({

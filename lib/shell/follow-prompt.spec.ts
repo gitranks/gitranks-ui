@@ -59,7 +59,7 @@ describe('followPromptOf', () => {
     expect(hasFollowPrompts()).toBe(true);
     expect(followPromptOf('repo_page')?.url).toBe('https://t.me/gitranks');
     expect(followPromptOf('ranking_page')).toBeNull();
-    vi.stubEnv('CONTENT_HOLD', 'on');
+    vi.stubEnv('CONTENT_ENGINE_HOLD', 'on');
     expect(followPromptOf('repo_page')).toBeNull();
     expect(hasFollowPrompts()).toBe(false);
   });

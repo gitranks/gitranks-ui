@@ -52,7 +52,7 @@ jobs:
             NEXT_PUBLIC_NEWSLETTER=${{ vars.NEXT_PUBLIC_NEWSLETTER }}
             FOLLOW_PROMPTS=${{ vars.FOLLOW_PROMPTS }}
             FINDINGS_PAGES=${{ vars.FINDINGS_PAGES }}
-            CONTENT_HOLD=${{ vars.CONTENT_HOLD }}
+            CONTENT_ENGINE_HOLD=${{ vars.CONTENT_ENGINE_HOLD }}
           secrets: |
             uri_gitranks=${{ secrets.URI_GITRANKS_BUILD }}
             internal_jwt_secret=${{ secrets.INTERNAL_JWT_SECRET }}
@@ -99,14 +99,14 @@ jobs:
           # The pages that draw the follow prompt: optional, unset draws none.
           FOLLOW_PROMPTS: ${{ vars.FOLLOW_PROMPTS }}
           # Set, what waits for the common release stays off (`lib/env.public.ts`): optional, unset holds nothing.
-          CONTENT_HOLD: ${{ vars.CONTENT_HOLD }}
+          CONTENT_ENGINE_HOLD: ${{ vars.CONTENT_ENGINE_HOLD }}
           # The server's signing key: required, sign-ins fail without it. Its log names the key at the first signed call.
           JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY_GITRANKS_UI_1 }}
           JWT_SIGNING_KID: ${{ secrets.JWT_SIGNING_KID_GITRANKS_UI_1 }}
         run: |
           set -euo pipefail
           names="INTERNAL_JWT_SECRET AUTH_SECRET AUTH_GITHUB_SECRET AUTH_GITHUB_ID AUTH_GITHUB_BASIC_SECRET AUTH_GITHUB_BASIC_ID AUTH_URL NEXT_PUBLIC_URI JWT_SIGNING_KEY JWT_SIGNING_KID"
-          optional="AUTH_GITHUB_CONTRIBUTE_ID AUTH_GITHUB_CONTRIBUTE_SECRET OWN_BROWSER_KEY FINDINGS_PAGES FOLLOW_PROMPTS CONTENT_HOLD"
+          optional="AUTH_GITHUB_CONTRIBUTE_ID AUTH_GITHUB_CONTRIBUTE_SECRET OWN_BROWSER_KEY FINDINGS_PAGES FOLLOW_PROMPTS CONTENT_ENGINE_HOLD"
           for n in $names; do
             [ -n "${!n}" ] || { echo "$n is not set"; exit 1; }
           done

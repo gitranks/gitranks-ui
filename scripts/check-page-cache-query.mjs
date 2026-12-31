@@ -23,6 +23,8 @@ import { fileURLToPath } from 'node:url';
 
 import { buildSchema, graphql, isEnumType, isListType, isNonNullType, isScalarType } from 'graphql';
 
+import { contentHeld } from '../lib/env.public.ts';
+
 const { isKept } = createRequire(import.meta.url)('../lib/cache/page-cache-handler.cjs');
 
 /** What is asked for in the query, and must be in nobody else's answer. */
@@ -35,16 +37,16 @@ const ANSWER_MS = 30_000;
 /**
  * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `atOnce`: another
  * address of its route, never asked before, for two visitors at the same moment. `holdsQuery`: the page sees this query.
- * `status`: what the address answers when it is not a 200.
+ * `status`: what the address answers when it is not a 200. `waits`: it answers 404 in a build `CONTENT_HOLD` holds.
  */
 export const PAGES = [
   // Drawn once for several visitors, so its own query is not in it either. In memory alone, and on disk too.
   { path: '/profile/octocat', kept: true, atOnce: '/profile/octocat/ranks' },
   { path: '/by/stars/7', kept: true, atOnce: '/by/stars/9' },
-  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true, atOnce: '/findings/monthly/2026-11' },
+  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true, atOnce: '/findings/monthly/2026-11', waits: true },
   // Shown through a rewrite, the last ones as gone.
-  { path: '/findings', kept: true },
-  { path: `/findings/${WITHDRAWN[0]}`, kept: true, atOnce: `/findings/${WITHDRAWN[1]}`, status: 410 },
+  { path: '/findings', kept: true, waits: true },
+  { path: `/findings/${WITHDRAWN[0]}`, kept: true, atOnce: `/findings/${WITHDRAWN[1]}`, status: 410, waits: true },
   // Partly static: what is kept is a shell, and the data a prefetch is sent.
   { path: '/contribute/pr/x/x/5', kept: false, atOnce: '/contribute/pr/x/x/6' },
   // Partly static too, and it reads this part of the query itself.
@@ -53,6 +55,9 @@ export const PAGES = [
   // Rendered per request.
   { path: '/learn/lessons/sets', holdsQuery: true, kept: false },
 ];
+
+/** The pages to ask: in a held build not those that wait for the release, whose addresses answer 404 in it. */
+export const pagesOf = (held) => PAGES.filter(({ waits }) => !(held && waits));
 
 /** Pages first asked for by a prefetch, whose address holds a query of Next's own: kept like any other. */
 export const PREFETCHED = ['/by/stars/8'];
@@ -301,13 +306,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const filesHolding = (text) => filesUnder(pageCache).filter((file) => readFileSync(file).includes(text));
   const pages = builtPages(root);
   const sharedPages = await sharedPagesOf(root);
+  const asked = pagesOf(contentHeld());
   const problems = [...builtPageProblems(pages), ...sharedPageProblems(sharedPages)];
 
   const api = await startApi(root);
   try {
     const site = await startSite(root, api.url);
     try {
-      problems.push(...(await servedPageProblems(site.ask, filesHolding)));
+      problems.push(...(await servedPageProblems(site.ask, filesHolding, asked)));
     } finally {
       await site.stop();
     }
@@ -319,7 +325,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   for (const problem of problems) console.error(`check-page-cache-query: ${problem}`);
   console.log(
-    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${PAGES.length} pages asked with a query and without: ${problems.length ? 'FAILED' : 'ok'}`,
+    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${asked.length} pages asked with a query and without${asked.length < PAGES.length ? ` (${PAGES.length - asked.length} left out, held by CONTENT_HOLD)` : ''}: ${problems.length ? 'FAILED' : 'ok'}`,
   );
   if (problems.length) process.exitCode = 1;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   builtPageProblems,
+  pagesOf,
   servedPageProblems,
   sharedPageProblems,
   sharedRoutesOf,
@@ -140,4 +141,11 @@ describe('the pages a running site answers', () => {
       '/asked: its own query is not in the page, so this check proves nothing',
     ]);
   });
+});
+
+it('asks every page, and in a held build all but those that wait for the release', () => {
+  const paths = (held: boolean) => pagesOf(held).map(({ path }) => path);
+  const waiting = paths(false).filter((path) => path.startsWith('/findings'));
+  expect(waiting).toHaveLength(3);
+  expect(paths(true)).toEqual(paths(false).filter((path) => !waiting.includes(path)));
 });

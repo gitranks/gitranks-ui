@@ -1,6 +1,7 @@
 import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
+import { NewsletterAnswer } from './newsletter';
 import { A, B, type LegalSection, List } from '@/components/layout/legal-page';
-import { visitReportsOn } from '@/lib/env.public';
+import { newsletterAudience, visitReportsOn } from '@/lib/env.public';
 import { hasFollowPrompts } from '@/lib/shell/follow-prompt';
 
 /** The countries of `lib/visitor-region/europe.ts`, in words that go on from "in". */
@@ -8,9 +9,11 @@ const IN_EUROPE =
   'the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, in the territories of these countries, in Andorra, Monaco, San Marino and Vatican City';
 
 /** What the tab's tag is used for, only while the site is built to report what a visit led to. */
-const TabTagUse = () =>
-  visitReportsOn('actions') &&
-  "The tab sends them to us when you sign in, connect an agent or a key, or check a badge, and we use them where there is no such cookie, to count what the post led to; for that, a new account's sign-in session holds a random number that points to the count of the sign-up. We use it for 10 minutes. It leaves the session when you next open a page after that, or when the session ends. ";
+const TabTagUse = () => {
+  if (!visitReportsOn('actions')) return null;
+  const last = newsletterAudience() === 'off' ? 'or check a badge' : 'check a badge, or subscribe to the weekly email';
+  return `The tab sends them to us when you sign in, connect an agent or a key, ${last}, and we use them where there is no such cookie, to count what the post led to; for that, a new account's sign-in session holds a random number that points to the count of the sign-up. We use it for 10 minutes. It leaves the session when you next open a page after that, or when the session ends. `;
+};
 
 /** The first-touch cookie, only while the site is built to report visits. */
 const FirstTouchNote = () =>
@@ -81,10 +84,11 @@ export const COOKIES: LegalSection = {
       </li>
       <li>
         <B>In your browser for longer, to make the site work</B>: your theme, the languages and the course view you
-        picked, your time zone as you last sent it, and the day your last visit counted for daily updates, with your
-        GitHub name: these have no end date. The step you were on in Contribute&apos;s start: 30 days. The issue you
-        hold or have opened: until the hold ends, or a day. A lesson answer you gave before signing in: an hour. Each
-        goes when its page next looks at it after that time, or when you clear the site&apos;s data.
+        picked, <NewsletterAnswer />
+        your time zone as you last sent it, and the day your last visit counted for daily updates, with your GitHub
+        name: these have no end date. The step you were on in Contribute&apos;s start: 30 days. The issue you hold or
+        have opened: until the hold ends, or a day. A lesson answer you gave before signing in: an hour. Each goes when
+        its page next looks at it after that time, or when you clear the site&apos;s data.
       </li>
       <li>
         <B>In your browser for longer, to count, outside Europe only</B>: the last link to Contribute you followed and

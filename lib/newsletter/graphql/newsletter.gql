@@ -1,0 +1,20 @@
+# The weekly email: who gets it. An API that does not know these fields fails these operations alone.
+
+query NewsletterState {
+  newsletterState {
+    state
+    address
+  }
+}
+
+mutation NewsletterSubscribe($input: NewsletterSubscribeInput!) {
+  newsletterSubscribe(input: $input) {
+    state
+  }
+}
+
+mutation NewsletterUnsubscribe {
+  newsletterUnsubscribe {
+    state
+  }
+}

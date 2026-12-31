@@ -2,8 +2,11 @@ import { FaGithub } from 'react-icons/fa';
 import { FaBluesky, FaMastodon, FaXTwitter } from 'react-icons/fa6';
 
 import { Link } from '@/components/shared/link/link';
+import { newsletterAudience } from '@/lib/env.public';
+import { NEWSLETTER_PATH } from '@/lib/newsletter/newsletter-copy';
 import { packageRankingPath } from '@/lib/packages/package-paths';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
+import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 
 const SITE_LINKS = [
@@ -20,6 +23,21 @@ const SITE_LINKS = [
   { href: '/privacy', label: 'Privacy' },
 ];
 
+const LINK = 'text-muted-foreground hover:text-foreground no-underline hover:underline';
+
+/** The weekly email's page, for whom it is offered to; the root's sign-in mark picks them before the first paint. */
+const NewsletterLink = () => {
+  const audience = newsletterAudience();
+  if (audience === 'off') return null;
+  return (
+    <li className={cn({ 'hidden [html[data-has-session]_&]:list-item': audience === 'signed_in' })}>
+      <Link href={NEWSLETTER_PATH} className={LINK}>
+        Newsletter
+      </Link>
+    </li>
+  );
+};
+
 export const Footer = () => {
   return (
     <footer className="mx-auto flex w-full max-w-7xl flex-col gap-3 p-4" {...contributeSource('footer')}>
@@ -27,11 +45,12 @@ export const Footer = () => {
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {SITE_LINKS.map(({ href, label }) => (
             <li key={href}>
-              <Link href={href} className="text-muted-foreground hover:text-foreground no-underline hover:underline">
+              <Link href={href} className={LINK}>
                 {label}
               </Link>
             </li>
           ))}
+          <NewsletterLink />
         </ul>
       </nav>
       {/* Phones put the credit line under the icons: beside them it wraps to three lines at 320px. */}

@@ -5187,4 +5187,18 @@ export const GOLDEN: Record<string, GoldenRow[]> = {
       },
     },
   ],
+  // Off unless the environment says otherwise: each is the 404 of an address the site does not have.
+  'the weekly email, not offered': [
+    ...(['none', 'hint', 'session'] as const).map((who) => ({
+      path: '/newsletter',
+      who,
+      expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
+    })),
+    ...['subscribe', 'unsubscribe'].map((name) => ({
+      path: `/api/newsletter/${name}`,
+      who: 'none',
+      method: 'POST',
+      expect: { status: 200, rewrite: '/_404', cacheControl: 'private, no-store' },
+    })),
+  ],
 };

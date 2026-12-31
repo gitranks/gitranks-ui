@@ -83,6 +83,7 @@ const NAMED_PAGES = [
   // The rest
   '/following',
   '/follow/unfollow',
+  '/newsletter',
   '/hero-link/opt-out',
   '/hero-link/preview',
   '/data-removed',

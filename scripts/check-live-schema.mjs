@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { assertValidSchema, buildClientSchema, getIntrospectionQuery, parse } from 'graphql';
 import jwt from 'jsonwebtoken';
 
+import { contentHeld } from '../lib/env.public.ts';
 import { operationProblems } from './check-graphql.mjs';
 import { filesUnder } from './check-prerender-reads.mjs';
 
@@ -155,12 +156,13 @@ export function operationFiles(root) {
 /**
  * The files without what the features that are off ask, and the names left out, by switch. What is left out turns to
  * spaces, so every other line keeps its number; a file with nothing else goes. Any value counts as on, also one the site
- * does not know: then the more is checked.
+ * does not know: then the more is checked. While `CONTENT_HOLD` is set, all of them are off.
  */
 export function withoutSwitchedOff(files, env) {
+  const held = contentHeld(env);
   const switchOf = new Map();
   for (const [name, asked] of Object.entries(SWITCHED)) {
-    if (!env[name]?.trim()) for (const one of asked) switchOf.set(one, name);
+    if (held || !env[name]?.trim()) for (const one of asked) switchOf.set(one, name);
   }
   const kept = {};
   const skipped = {};
@@ -204,7 +206,8 @@ export async function run({ env, root, fetch, wait, read, say = console.log, fai
     }
     const { kept: files, skipped } = withoutSwitchedOff(found, env);
     for (const [name, asked] of Object.entries(skipped)) {
-      say(`check-live-schema: not checked, ${name} is not set and no page asks them: ${asked.join(', ')}`);
+      const why = env[name]?.trim() ? 'held by CONTENT_HOLD' : 'not set';
+      say(`check-live-schema: not checked, ${name} is ${why} and no page asks them: ${asked.join(', ')}`);
     }
     const schema = await liveSchema({
       base: env.URI_GITRANKS,

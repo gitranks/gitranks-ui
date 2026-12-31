@@ -1845,6 +1845,7 @@ type ContributeOAuthReplaces {
 }
 
 type ContributeOAuthRequest {
+  cancelUrl: String
   clientName: String
   clientWhere: ContributeOAuthClientWhere
   previewAllowed: Boolean!

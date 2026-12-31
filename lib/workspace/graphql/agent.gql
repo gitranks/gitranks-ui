@@ -90,6 +90,8 @@ query ContributeMcpSignIn {
 
 fragment ContributeOAuthRequestFields on ContributeOAuthRequest {
   status
+  # Where Cancel goes: an address of the server that asked. Null for an expired request.
+  cancelUrl
   clientName
   clientWhere {
     ...ContributeOAuthClientWhereFields

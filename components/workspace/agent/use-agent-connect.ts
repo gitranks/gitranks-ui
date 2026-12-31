@@ -40,7 +40,10 @@ export type AgentConnectProps = {
   proof?: AgentConnectProof | null;
   /** Agents sign in with GitHub: the setup leads with the sign-in, a token is the fallback. */
   signIn?: boolean;
-  /** When the server rendered the page: a sign-in used after it is the agent calling, for a user onboarded before. */
+  /**
+   * When the server rendered the page: a sign-in used after it is the agent calling, for a user onboarded before. None,
+   * for such a user, and the steps do not ask: the page around them does.
+   */
   openedAt?: string | null;
   /** The steps inside another page, which `onConnected` hears from instead of a move to Contribute. */
   embedded?: boolean;
@@ -141,6 +144,8 @@ export function useAgentConnect({
   // Whether the agent has called, asked while the tab is shown, until it has.
   useEffect(() => {
     if (!watchId && !watchSignIn) return;
+    // Onboarded before and no time to count a sign-in from: the page around asks for itself (Build's start flow).
+    if (!watchId && onboarded && !since) return;
     // Shown again (Back to a page the router kept): it may go on again.
     gone.current = false;
     let stopped = false;
@@ -274,7 +279,7 @@ export function useAgentConnect({
       startWatching();
     },
     onByHand: () => {
-      dispatch({ type: 'byHandPressed', tab: !!mcpSignInSetupOf(client, os).tabs });
+      dispatch({ type: 'byHandPressed', tab: !!(variant?.setupOf ?? mcpSignInSetupOf)(client, os).tabs });
       startWatching();
     },
     onPickInstall: () => dispatch({ type: 'installPicked' }),

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { AgentConnectProof, AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { ANTIGRAVITY_RELOAD, type McpClient, type McpOs } from '@/lib/workspace/mcp/clients';
-import type { McpSignInSetup } from '@/lib/workspace/mcp/sign-in';
+import type { McpConnectSetup } from '@/lib/workspace/mcp/sign-in';
 import { mcpTokenCheckOf, tokenInConfigOf } from '@/lib/workspace/mcp/token';
 import { GETTING_IN_PATHS, PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
@@ -89,7 +89,7 @@ export function WaitStatus({
   name: string;
   client: McpClient;
   os: McpOs;
-  signInSetup: McpSignInSetup | null;
+  signInSetup: McpConnectSetup | null;
   signInWait: boolean;
   added: boolean;
   connected: boolean;

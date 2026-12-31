@@ -2070,6 +2070,7 @@ export type ContributeOAuthReplaces = {
 
 export type ContributeOAuthRequest = {
   __typename?: 'ContributeOAuthRequest';
+  cancelUrl?: Maybe<Scalars['String']['output']>;
   clientName?: Maybe<Scalars['String']['output']>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   previewAllowed: Scalars['Boolean']['output'];

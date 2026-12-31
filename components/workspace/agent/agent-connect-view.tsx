@@ -160,9 +160,9 @@ export function AgentConnectView({
   const id = useId();
   const name = MCP_CLIENT_NAMES[client];
   const added = stage === 'added' || connected;
-  const signInSetup = signIn ? mcpSignInSetupOf(client, os) : null;
+  const signInSetup = signIn ? (variant?.setupOf ?? mcpSignInSetupOf)(client, os) : null;
   // One click instead of the file, for the clients that take an install link: the client asks before it adds anything.
-  const install = signInSetup ? mcpAgentInstallLinkOf(client) : undefined;
+  const install = signInSetup ? (variant?.installOf ?? mcpAgentInstallLinkOf)(client) : undefined;
   const connectHeading = useRef<HTMLHeadingElement>(null);
   const helloHeading = useRef<HTMLHeadingElement>(null);
   // In Learn the steps have no headings of their own: focus goes to the blocks.
@@ -178,7 +178,7 @@ export function AgentConnectView({
     if (target === 'hello') (helloHeading.current ?? helloBlock.current)?.focus();
   }, [target, n]);
 
-  const picker = <AgentPicker client={client} clients={clients} onClient={onClient} />;
+  const picker = <AgentPicker client={client} clients={clients} onClient={onClient} otherAgent={variant?.otherAgent} />;
   const nameField = (
     <TokenNameField id={id} value={tokenName ?? mcpTokenNameOf(client, os)} onChange={onTokenName} disabled={working} />
   );

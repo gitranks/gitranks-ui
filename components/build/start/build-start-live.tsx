@@ -22,8 +22,6 @@ export type BuildStartLiveProps = {
   project: BuildProjectCardFieldsFragment | null;
   /** Every live project, for the list to pick from. */
   projects: BuildProjectCardFieldsFragment[];
-  /** When the server drew the page: a sign-in after it is an agent calling, for "Connect another agent". */
-  openedAt: string;
 };
 
 /**
@@ -32,21 +30,18 @@ export type BuildStartLiveProps = {
  * place: step 2 opens when the agent calls, and says the build has started when it has. Someone whose agent connected
  * before lands on step 2. A visitor signs in first and comes back to this very address.
  */
-export function BuildStartLive({ signedIn, start: initial, project, projects, openedAt }: BuildStartLiveProps) {
+export function BuildStartLive({ signedIn, start: initial, project, projects }: BuildStartLiveProps) {
   const [start, setStart] = useState(initial);
-  // The agent picked here: named once it calls, whether this page or the connect steps hear of it first.
+  // The agent picked here: named once it calls.
   const [client, setClient] = useState<McpClient | null>(null);
-  const [connectedHere, setConnectedHere] = useState(false);
   const [another, setAnother] = useState(false);
   const [picked, setPicked] = useState<BuildProjectCardFieldsFragment | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   // A read answered nothing (signed out since, or a failure): the page stops asking and says so.
   const [lost, setLost] = useState(false);
-  // Since when a sign-in is an agent calling: the page's drawing, or the press of "Connect another agent".
-  const [since, setSince] = useState(openedAt);
   const projectHeading = useRef<HTMLHeadingElement>(null);
 
-  const stage = buildStartStageOf({ signedIn, start, connectedHere });
+  const stage = buildStartStageOf({ signedIn, start });
   const shown = picked ?? project;
   const slug = shown?.slug ?? null;
   const started = !!start?.build;
@@ -99,19 +94,13 @@ export function BuildStartLive({ signedIn, start: initial, project, projects, op
     <AgentConnect
       embedded
       signIn
-      // Never Contribute's onboarded stamp: someone onboarded with a Claude key has no agent. The wait is for a sign-in
-      // after the page opened, or after "Connect another agent"; the page's own read catches the API's word.
+      // The steps ask nothing themselves (`onboarded`, no `openedAt`): what they ask is of Contribute's connections, and
+      // an agent at work there is not connected to Build. This page's own read says when Build's agent called.
       onboarded
       tokens={[]}
       keyLink={false}
-      openedAt={since}
       variant={BUILD_AGENT_VARIANT}
       onAdded={setClient}
-      onConnected={(called) => {
-        setClient(called);
-        setConnectedHere(true);
-        setAnother(false);
-      }}
     />
   );
 
@@ -125,10 +114,7 @@ export function BuildStartLive({ signedIn, start: initial, project, projects, op
         connect={connect}
         agent={client ? MCP_CLIENT_NAMES[client] : null}
         another={another}
-        onAnother={() => {
-          if (!another) setSince(new Date().toISOString());
-          setAnother(!another);
-        }}
+        onAnother={() => setAnother(!another)}
         project={view}
         onPick={(each) => {
           setPicked(each);

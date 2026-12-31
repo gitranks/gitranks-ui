@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { BUILD_MCP_SERVER, buildAgentSetupOf, buildInstallLinkOf } from './agent-setup';
 import type { BuildMine, BuildStart } from './build-mine';
 import { durationWordsOf } from './duration';
 import type { BuildProjectCardFieldsFragment } from './graphql/projects.generated';
@@ -62,6 +63,9 @@ export const BUILD_AGENT_VARIANT: AgentConnectVariant = {
   intro: BUILD_START_WORDS.agentIntro,
   about: (name) =>
     `${name} signs in to GitRanks with your GitHub account, and you allow it in your browser. For Build it gets one step at a time, brings in the code of that step, and tells us the step works. It writes only inside the folder of your build. Disconnect it any time on the Agent page.`,
+  otherAgent: `Another agent? Add ${BUILD_MCP_SERVER.url} to it as an MCP server, and sign in when it asks.`,
+  setupOf: buildAgentSetupOf,
+  installOf: buildInstallLinkOf,
   late: {
     ms: BUILD_START_LATE_MS,
     title: (name) => `${name} has not called GitRanks after 10 minutes.`,
@@ -111,16 +115,13 @@ export type BuildStartStage = 'sign_in' | 'agent' | 'project' | 'started';
 export function buildStartStageOf({
   signedIn,
   start,
-  connectedHere,
 }: {
   signedIn: boolean;
   start: BuildStart | null;
-  /** The agent called while the page was open. */
-  connectedHere: boolean;
 }): BuildStartStage {
   if (!signedIn) return 'sign_in';
   if (start?.build) return 'started';
-  if (start?.agentConnected || connectedHere) return 'project';
+  if (start?.agentConnected) return 'project';
   return 'agent';
 }
 

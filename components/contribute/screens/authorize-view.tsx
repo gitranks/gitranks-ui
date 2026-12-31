@@ -54,7 +54,7 @@ export type AuthorizeState =
   /** Signed in, and the request waits for Allow, which also finishes Contribute's setup (the API stamps it). */
   | { kind: 'pending'; requestId: string; login: string; request: ContributeOAuthRequestFieldsFragment }
   /** The preview, and this account is not on it: Cancel alone. */
-  | { kind: 'not-open'; requestId: string }
+  | { kind: 'not-open'; requestId: string; request?: ContributeOAuthRequestFieldsFragment }
   /** A new account the sign-in could not name, read for the first time now: Refresh and Cancel; the page reads itself again. */
   | { kind: 'setting-up'; requestId: string }
   /**
@@ -81,7 +81,7 @@ export function authorizeStateFor(read: AuthorizeRead, requestId: string, login:
   if (!request) return { kind: contributeOpen ? 'no-profile' : 'not-open', requestId };
   if (request.status === 'EXPIRED') return { kind: 'expired' };
   if (request.status === 'APPROVED') return { kind: 'approved', requestId, clientName: request.clientName };
-  if (!request.previewAllowed) return { kind: 'not-open', requestId };
+  if (!request.previewAllowed) return { kind: 'not-open', requestId, request };
   return { kind: 'pending', requestId, login, request };
 }
 
@@ -222,7 +222,7 @@ function PendingCard({
         ) : null}
       </CardContent>
       <CardFooter className="flex flex-col items-stretch gap-3">
-        <AuthorizeActions requestId={requestId} clientName={named ?? undefined}>
+        <AuthorizeActions requestId={requestId} cancelUrl={request.cancelUrl} clientName={named ?? undefined}>
           <p className="text-sm text-muted-foreground">
             You can disconnect it any time on the{' '}
             <Link href={settingsPathOf('own-agent')} prefetch={false} className={LINK}>
@@ -307,7 +307,7 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
           text="GitRanks Contribute is in preview, so your agent can't connect to it yet."
         >
           <CardFooter className="flex flex-col items-start gap-4">
-            <AuthorizeCancel requestId={state.requestId} />
+            <AuthorizeCancel requestId={state.requestId} cancelUrl={state.request?.cancelUrl} />
             <AuthorizeDocsLine contact />
           </CardFooter>
         </Frame>

@@ -82,14 +82,7 @@ afterEach(() => {
 const draw = async (props: Partial<Parameters<typeof BuildStartLive>[0]> = {}) => {
   await act(async () =>
     root.render(
-      <BuildStartLive
-        signedIn
-        start={startFresh}
-        project={startProject}
-        projects={startProjects}
-        openedAt="2026-11-26T12:00:00.000Z"
-        {...props}
-      />,
+      <BuildStartLive signedIn start={startFresh} project={startProject} projects={startProjects} {...props} />,
     ),
   );
 };
@@ -165,11 +158,6 @@ describe('the start flow, live', () => {
     await draw();
     await press('Codex');
     await press('I added it');
-    expect(actions.readAgentConnected).toHaveBeenCalledWith({
-      tokenId: null,
-      onboarded: true,
-      since: '2026-11-26T12:00:00.000Z',
-    });
     expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');
     expect(container.querySelector('[data-agent-late]')).toBeNull();
 
@@ -179,7 +167,7 @@ describe('the start flow, live', () => {
     );
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
 
-    actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
+    answers = [startConnected];
     await wait(AGENT_POLL_MS);
     expect(container.querySelector('[data-build-start-agent="connected"] h2')?.textContent).toBe('Codex is connected');
     expect(projectCard()?.textContent).toContain('Say this in Codex.');
@@ -189,20 +177,13 @@ describe('the start flow, live', () => {
     expect(tracker.reportContributeConnect).not.toHaveBeenCalled();
   });
 
-  it("never takes Contribute's onboarded stamp for a call: onboarded with a Claude key, no agent, step 2 stays locked", async () => {
-    // Asked about the stamp (`onboarded: false`), the API would say yes; asked about a sign-in since the page opened, no.
-    actions.readAgentConnected.mockImplementation(async (watch?: { onboarded?: boolean }) => ({
-      ok: true,
-      data: watch?.onboarded === false,
-    }));
+  it('never takes a call to Contribute for one to Build: an agent at work there leaves step 2 locked', async () => {
+    // Asked about Contribute's connections, the API would say yes.
+    actions.readAgentConnected.mockResolvedValue({ ok: true, data: true });
     await draw();
     await press('Codex');
     await press('I added it');
     await wait(AGENT_POLL_MS * 3);
-    expect(actions.readAgentConnected).toHaveBeenCalled();
-    for (const [watch] of actions.readAgentConnected.mock.calls as unknown as [{ onboarded: boolean }][]) {
-      expect(watch.onboarded).toBe(true);
-    }
     expect(projectCard()?.getAttribute('data-build-start-project')).toBe('locked');
     expect(container.querySelector('[data-build-start-agent="connected"]')).toBeNull();
     expect(container.textContent).toContain('Waiting for Codex to call GitRanks…');

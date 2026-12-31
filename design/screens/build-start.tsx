@@ -76,6 +76,7 @@ export const BUILD_START_SCREENS: Screen[] = [
       'components/workspace/agent/connect-hello-step.tsx',
       'components/workspace/getting-in/flow-frame.tsx',
       'lib/build/start.ts',
+      'lib/build/agent-setup.ts',
     ],
     states: [
       {

@@ -16,6 +16,7 @@ const PATH = `/contribute/authorize?request=${ID}`;
 
 const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
+  cancelUrl: null,
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },
   previewAllowed: true,

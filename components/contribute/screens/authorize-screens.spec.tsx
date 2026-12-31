@@ -28,6 +28,7 @@ const ID = 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcde';
 const CANCEL = `https://mcp.gitranks.com/authorize-cancel?request=${ID}`;
 const REQUEST: ContributeOAuthRequestFieldsFragment = {
   status: 'PENDING',
+  cancelUrl: null,
   clientName: 'Claude Code',
   clientWhere: { kind: 'LOOPBACK', label: 'this computer' },
   previewAllowed: true,
@@ -77,6 +78,20 @@ describe('the consent page of an agent sign-in', () => {
     expect(plain).toContain('Only continue if you started this from agent.example.');
     expect(plain).toContain('This replaces your connection Cursor.');
     expect(html).not.toContain('data-authorize="waiting"');
+  });
+
+  it('sends Cancel to the server that asked, also where the account may not connect', () => {
+    const cancelUrl = `https://mcp-build.gitranks.com/authorize-cancel?request=${ID}`;
+    const request = { ...REQUEST, cancelUrl };
+    const notOpen = authorizeStateFor(
+      { contributeOAuthRequest: { ...request, previewAllowed: false }, contributeOpen: true },
+      ID,
+      'octocat',
+    );
+    for (const html of [pending(request).html, renderToStaticMarkup(<AuthorizeScreen state={notOpen} />)]) {
+      expect(html).toContain(`href="${cancelUrl}"`);
+      expect(html).not.toContain(CANCEL);
+    }
   });
 
   it('names a known client and an app scheme as the page should', () => {

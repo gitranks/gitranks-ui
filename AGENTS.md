@@ -33,3 +33,20 @@ Where new code goes, what each layer may import, and how big a file may grow: th
 - No source file over 500 lines (`scripts/check-max-lines.mjs`); no unused file, export or dependency (`scripts/check-knip.mjs`); no import against the layers and no import cycle (`scripts/check-deps.mjs`). All run in `pnpm lint`; files over the limit today are on a shrink-only list.
 - A new guard takes its file list from `git ls-files`, never from walking the folder tree.
 - Code that predates these rules moves in its own PRs, never inside a logic change.
+
+# Tests
+
+What gets a unit test:
+
+- Decision logic, with asserts on values: formatting, ranking, parsing, limits.
+- Security and privacy guards: who may see or do something, and what must never leave the server.
+- Contracts with the API: the fields a page reads, and what it does when one is missing or refused.
+
+What does not:
+
+- A spec that only asserts that a mock was called.
+- A spec that repeats the wording of a page, and a snapshot.
+- A second spec file for a rule that another one already covers: add the case there.
+- A test per line or branch for the sake of coverage.
+
+A change that adds no such logic needs no new spec. A spec passes alone and in any order: the pull request check runs the specs in shards.

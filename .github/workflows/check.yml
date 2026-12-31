@@ -1,4 +1,5 @@
 # Lint, types and tests on every pull request and on main. No secret, no environment, read-only token.
+# The tests run in three shards beside lint and types; the last job, `check`, is green only when all of them are.
 name: Check
 
 on:
@@ -9,14 +10,16 @@ on:
 permissions:
   contents: read
 
+# Only the newest commit of a pull request, or of main, is checked: a new push stops the run before it.
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
-  check:
+  static:
+    name: lint and types
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,5 +42,45 @@ jobs:
       - name: Types
         run: pnpm types
 
+  tests:
+    name: tests ${{ matrix.shard }}/3
+    strategy:
+      # A failed shard does not stop the others, so one run names every failing spec.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Install
+        run: |
+          npm install --global "$(node -p 'require("./package.json").packageManager')"
+          pnpm install --frozen-lockfile
+
       - name: Tests
-        run: pnpm test
+        run: pnpm test --shard=${{ matrix.shard }}/3
+
+  check:
+    needs: [static, tests]
+    # Always: a job that is skipped because another one failed does not read as red.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs passed
+        env:
+          STATIC: ${{ needs.static.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "lint and types: $STATIC, tests: $TESTS"
+          [ "$STATIC" = success ] && [ "$TESTS" = success ]

@@ -6,3 +6,14 @@
 
 /** The site's own origin as configured (`https://gitranks.com`), unchanged; undefined when not set. */
 export const publicSiteUri = (): string | undefined => process.env.NEXT_PUBLIC_URI;
+
+/** What the site reports of a visit, each its own switch. */
+export type VisitReportKind = 'visits';
+
+/**
+ * `NEXT_PUBLIC_VISIT_REPORTS`, a comma-separated list: `visits`, how a visit began (`components/infra/visit-tracker.tsx`).
+ * Unset, only the tag of a post's link is counted (`app/components/cta-click-tracker.tsx`). Read when the site is built,
+ * so a page, its script and the route it reports to always agree.
+ */
+export const visitReportsOn = (kind: VisitReportKind): boolean =>
+  (process.env.NEXT_PUBLIC_VISIT_REPORTS ?? '').split(',').some((name) => name.trim() === kind);

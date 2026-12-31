@@ -1,5 +1,6 @@
 import { mail } from './mail';
 import { A, B, type LegalSection, List, P } from '@/components/layout/legal-page';
+import { visitReportsOn } from '@/lib/env.public';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
 /**
@@ -28,6 +29,25 @@ function RemovalDeletes() {
     </>
   );
 }
+
+/** The visit records a removal keeps, only while the site is built to report visits. */
+const VisitRecordsKept = () =>
+  visitReportsOn('visits') && (
+    <li>
+      records of visits from our posts, badges and other sites to a page that names your account, such as your profile:
+      they name the page, not who opened it, and have no end date;
+    </li>
+  );
+
+/** How to have the address in them removed, with them. */
+const VisitAddressNote = () =>
+  visitReportsOn('visits') && (
+    <P>
+      The records of <A href="#visitors">visits from our posts, badges and other sites</A> don&apos;t say whose visit it
+      was, so a removal can&apos;t find yours. The IP address in them goes after 90 days. To have yours removed sooner,
+      write to {mail} and name the address. The rest of the record stays.
+    </P>
+  );
 
 export const REMOVAL: LegalSection = {
   id: 'removal',
@@ -63,6 +83,7 @@ export const REMOVAL: LegalSection = {
           counts of visits to pages that name your account (your profile, or your result on a lesson), until they expire
           after six months;
         </li>
+        <VisitRecordsKept />
         <li>
           a maintainer&apos;s block on you and their feedback on your pull requests, under your GitHub account id and
           never your username, for as long as the maintainer keeps them;
@@ -80,6 +101,7 @@ export const REMOVAL: LegalSection = {
         </li>
         <li>backups, until they are rotated out.</li>
       </List>
+      <VisitAddressNote />
       <P>
         Posts we already published on social networks stay there. Ask us and we&apos;ll delete ours, where the network
         allows it. A removal covers GitRanks only.

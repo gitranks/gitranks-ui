@@ -70,6 +70,7 @@ export const INFRASTRUCTURE = [
   'sitemap',
   'social-card',
   'text',
+  'tracking',
   'visitor-region',
 ];
 

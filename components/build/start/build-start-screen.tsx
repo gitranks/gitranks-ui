@@ -64,7 +64,7 @@ export type BuildStartScreenProps = {
   signingIn?: boolean;
   /** Step 2's heading, which takes the focus as the step opens or changes in place. */
   projectHeadingRef?: Ref<HTMLHeadingElement>;
-  /** A read of the state answered nothing: the page stopped asking, and says so in one line. */
+  /** The last read of the state answered nothing: the page says so in one line, and keeps asking. */
   lost?: boolean;
 };
 

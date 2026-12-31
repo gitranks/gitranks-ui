@@ -25,7 +25,6 @@ import {
   startedTextOf,
   stripStepOf,
 } from './start';
-import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 
 describe("the start flow's words", () => {
   it('give the sentence to say from the thing a project builds', () => {
@@ -73,10 +72,6 @@ describe("the start flow's words", () => {
       /^Claude Code signs in to GitRanks with your GitHub account, .* Disconnect it any time on the Agent page\.$/,
     );
     expect(BUILD_AGENT_VARIANT.late.title('Claude Code')).toBe('Claude Code has not called GitRanks after 10 minutes.');
-    // Claude's own check covers the connector and the plugin alike.
-    expect(BUILD_AGENT_VARIANT.late.text('claude-code', mcpSignInSetupOf('claude-code', 'mac').check)).toContain(
-      'In the Claude app, open Customize, then Plugins',
-    );
     expect(BUILD_AGENT_VARIANT.late.text('codex', 'Run codex mcp login gitranks again.')).toBe(
       'Check that it is running. Run codex mcp login gitranks again. This page moves on by itself when the call comes.',
     );
@@ -89,18 +84,21 @@ describe("the start flow's words", () => {
 
 describe("the start flow's place", () => {
   it('asks a visitor to sign in first, whatever else is known', () => {
-    expect(buildStartStageOf({ signedIn: false, start: null, connectedHere: false })).toBe('sign_in');
+    expect(buildStartStageOf({ signedIn: false, start: null })).toBe('sign_in');
   });
 
   it('starts at the agent, and lands on the project for someone whose agent connected before', () => {
-    expect(buildStartStageOf({ signedIn: true, start: startFresh, connectedHere: false })).toBe('agent');
-    expect(buildStartStageOf({ signedIn: true, start: null, connectedHere: false })).toBe('agent');
-    expect(buildStartStageOf({ signedIn: true, start: startConnected, connectedHere: false })).toBe('project');
-    expect(buildStartStageOf({ signedIn: true, start: startFresh, connectedHere: true })).toBe('project');
+    expect(buildStartStageOf({ signedIn: true, start: startFresh })).toBe('agent');
+    expect(buildStartStageOf({ signedIn: true, start: null })).toBe('agent');
+    expect(buildStartStageOf({ signedIn: true, start: startConnected })).toBe('project');
   });
 
   it('says the build has started once there is one', () => {
-    expect(buildStartStageOf({ signedIn: true, start: startStarted, connectedHere: false })).toBe('started');
+    expect(buildStartStageOf({ signedIn: true, start: startStarted })).toBe('started');
+  });
+
+  it('asks for the agent first when a build has none connected', () => {
+    expect(buildStartStageOf({ signedIn: true, start: { ...startStarted, agentConnected: false } })).toBe('agent');
   });
 
   it('marks the step at the top: the agent, the project, then both done', () => {

@@ -30,6 +30,24 @@ describe('the consent page of an agent sign-in', () => {
     expect(authorizeCancelHrefOf(ID)).toBe(`https://mcp.gitranks.com/authorize-cancel?request=${ID}`);
   });
 
+  it('cancels at the address the request came with, only on our own servers', () => {
+    const build = `https://mcp-build.gitranks.com/authorize-cancel?request=${ID}`;
+    expect(authorizeCancelHrefOf(ID, build)).toBe(build);
+    for (const url of [
+      null,
+      '',
+      'nope',
+      'javascript:alert(1)',
+      'http://mcp-build.gitranks.com/x',
+      'https://evilgitranks.com/x',
+      'https://gitranks.com.evil.example/x',
+      'https://user:pw@mcp-build.gitranks.com/x',
+      'https://mcp-build.gitranks.com:8443/x',
+    ]) {
+      expect(authorizeCancelHrefOf(ID, url), String(url)).toBe(authorizeCancelHrefOf(ID));
+    }
+  });
+
   it('lets the browser go to https, to http on this computer, or to an app of its own scheme', () => {
     for (const url of [
       'https://claude.ai/api/mcp/auth_callback?code=c',

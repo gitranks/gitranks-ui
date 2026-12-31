@@ -41,5 +41,14 @@ export function HomeLive({ projects }: { projects: readonly BuildProjectCardFiel
 
   const view = useMemo(() => homeViewOf(side, projects), [side, projects]);
   // The browser's zone was saved before the reads (`zoneSent`), so no note sends it again.
-  return <HomeView view={view} projects={projects} now={now} zone={side?.zone} reading={reading} />;
+  return (
+    <HomeView
+      view={view}
+      projects={projects}
+      connected={side?.agentConnected ?? true}
+      now={now}
+      zone={side?.zone}
+      reading={reading}
+    />
+  );
 }

@@ -111,6 +111,10 @@ describe('the words and paths of a proof', () => {
     ];
     expect(agentConnectedOf({ ownAgent: { paths: used.ownAgent.paths, tokens } })).toBe(true);
     expect(lastUsedTokenOf(tokens)?.id).toBe('T_2');
+    // One connected to GitRanks Build alone cannot take a proof.
+    const build = { ...tokens[1], audience: 'BUILD' as const };
+    expect(lastUsedTokenOf([tokens[0], build])?.id).toBe('T_1');
+    expect(agentConnectedOf({ ownAgent: { paths: used.ownAgent.paths, tokens: [build] } })).toBe(false);
   });
 
   it("gives an image the proof's own route only for a screenshot it has", () => {

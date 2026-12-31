@@ -3,12 +3,11 @@ import type { Route } from 'next';
 import type { ReactNode } from 'react';
 
 import { Actions, Box, Chip, Main, Quiet, Words } from './project-box-parts';
-import { ProjectSay } from './project-say';
+import { ProjectContinue } from './project-continue';
 import { ProjectShareActions } from './project-share';
 import { ProjectSquares } from './project-squares';
 import type { BuildMine } from '@/lib/build/build-mine';
 import type { BuildProjectPageFieldsFragment } from '@/lib/build/graphql/projects.generated';
-import { CONTINUE_SENTENCE } from '@/lib/build/home';
 import {
   dayOf,
   dayYearOf,
@@ -28,6 +27,7 @@ import { goingWordsOf, goOnLabelOf, type TestStanding } from '@/lib/build/test';
 export function BuiltBox({
   project,
   build,
+  connected,
   goldHref,
   standing,
   zone,
@@ -36,6 +36,8 @@ export function BuiltBox({
 }: {
   project: BuildProjectPageFieldsFragment;
   build: BuildMine;
+  /** Whether an agent of theirs is connected to Build. */
+  connected: boolean;
   goldHref: Route;
   /** Where the open gold test stands: a run in progress; none for a test not started. */
   standing: TestStanding | null;
@@ -109,7 +111,7 @@ export function BuiltBox({
             </span>
             <ProjectSquares squares={squaresOf(part.steps, stepMarksOf(build))} />
           </div>
-          <ProjectSay sentence={CONTINUE_SENTENCE} />
+          <ProjectContinue slug={project.slug} connected={connected} main={gold.kind !== 'open'} />
           {gold.kind === 'open' ? (
             <Quiet>Or keep building first: say this in your agent to go on with the part. The gold test waits.</Quiet>
           ) : (

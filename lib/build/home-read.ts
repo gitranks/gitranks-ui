@@ -1,6 +1,6 @@
 import type { BuildHome, BuildMine, BuildStart } from './build-mine';
 import type { BuildTestFieldsFragment } from './graphql/test.generated';
-import { type BuildHomeSide, hasBuildOf } from './home';
+import type { BuildHomeSide } from './home';
 import { BUILD_HOME_MINE_PATH, BUILD_PROJECTS_MINE_PATH, buildStartMinePath, buildTestMinePath } from './paths';
 import { readBuildZone, zoneSent } from './zone-live';
 
@@ -21,8 +21,8 @@ export async function readKeyOrNull<T>(path: string, key: string): Promise<T | n
 /**
  * The person's side of Home, once the browser's zone is saved when it is new: their home, every build they have and the
  * zone their days are counted in, read together; then the test that waits first, when one does, so the box can say a
- * run in progress or a failed try; and, only for a person with no build, whether an agent of theirs connected, for the
- * landing's main button.
+ * run in progress or a failed try; and, when no test waits, whether an agent of theirs is connected, for the landing's
+ * main button and for the build to go on with.
  */
 export async function readHomeSide(): Promise<BuildHomeSide> {
   // A zone being saved first: the home's days and the zone are read in it.
@@ -37,8 +37,7 @@ export async function readHomeSide(): Promise<BuildHomeSide> {
   if (waiting) {
     const path = buildTestMinePath(waiting.project.slug, waiting.kind, waiting.language, { plain: true });
     side.test = await readKeyOrNull<BuildTestFieldsFragment>(path, 'test');
-  }
-  if (home && !hasBuildOf(side)) {
+  } else if (home) {
     side.agentConnected = (await readKeyOrNull<BuildStart>(buildStartMinePath(), 'start'))?.agentConnected ?? null;
   }
   return side;

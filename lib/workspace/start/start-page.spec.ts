@@ -133,6 +133,12 @@ describe('step 1: connected means the agent has called', () => {
     expect(learnStartConnectionOf(undefined)).toBeNull();
   });
 
+  it('does not count an agent signed in to GitRanks Build alone', () => {
+    const build = token({ kind: 'OAUTH', audience: 'BUILD', lastUsedAt: '2026-10-28T11:00:00.000Z' });
+    expect(learnStartConnectionOf([build])).toBeNull();
+    expect(learnStartConnectionOf([{ ...build, audience: 'CONTRIBUTE' }])).not.toBeNull();
+  });
+
   it('counts a used token and an agent that signed in, naming the one used last', () => {
     expect(learnStartConnectionOf([token({ lastUsedAt: '2026-10-28T11:00:00.000Z' })])).toEqual({
       client: 'claude-code',

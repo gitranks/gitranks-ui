@@ -21,10 +21,12 @@ import {
   BUILD_MINE_PATH,
   BUILD_PROJECTS_PATH,
   buildProjectPath,
+  buildStartPath,
   buildStepPath,
   buildTestPath,
 } from '@/lib/build/paths';
 import { LANGUAGE_NAMES, numberWordsFirst } from '@/lib/build/project-card';
+import { NO_AGENT_WORDS } from '@/lib/build/start';
 import { FAILED_TEST_ACTION, FAILED_TEST_WORDS, goingWordsOf, goOnLabelOf, rightWordsOf } from '@/lib/build/test';
 import { cn } from '@/lib/utils';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
@@ -68,7 +70,17 @@ function BuiltElsewhere() {
 }
 
 /** What to do now, in one box. */
-function NowBox({ box, now, zone }: { box: BuildHomeBox; now: Date | null; zone?: string }) {
+function NowBox({
+  box,
+  connected,
+  now,
+  zone,
+}: {
+  box: BuildHomeBox;
+  connected: boolean;
+  now: Date | null;
+  zone?: string;
+}) {
   if (box.kind === 'test') {
     const { test, standing } = box;
     const href = buildTestPath(test.project.slug, test.kind, test.language);
@@ -162,7 +174,15 @@ function NowBox({ box, now, zone }: { box: BuildHomeBox; now: Date | null; zone?
             </Link>
           </span>
         </div>
+        {connected ? null : <p className="m-0 text-sm text-muted-foreground">{NO_AGENT_WORDS}</p>}
         <SayRow sentence={CONTINUE_SENTENCE} note="Say this in your agent, in any chat, on any machine." />
+        {connected ? null : (
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href={buildStartPath(build.project.slug)} className={MAIN_BUTTON}>
+              Connect your agent
+            </Link>
+          </div>
+        )}
       </Box>
     );
   }
@@ -236,10 +256,13 @@ function BuildRow({ build }: { build: BuildMine }) {
 /** The person's home: their builds first. `now` is the browser's clock once the page is up; none, no "last step". */
 export function HomeBuilder({
   view,
+  connected,
   now,
   zone,
 }: {
   view: Extract<BuildHomeView, { kind: 'home' }>;
+  /** Whether an agent of theirs is connected to Build. */
+  connected: boolean;
   now: Date | null;
   /** The zone the person's days are counted in. */
   zone?: string;
@@ -247,7 +270,7 @@ export function HomeBuilder({
   return (
     <>
       <h1 className="m-0 text-3xl font-bold tracking-tight">Your builds</h1>
-      <NowBox box={view.box} now={now} zone={zone} />
+      <NowBox box={view.box} connected={connected} now={now} zone={zone} />
       {view.others.length ? (
         <section className="flex flex-col gap-3" aria-labelledby="build-others-title">
           <h2 id="build-others-title" className="m-0 text-xl font-bold tracking-tight">

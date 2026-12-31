@@ -71,10 +71,13 @@ function Line({ line }: { line: RowLine }) {
 export function AgentRow({
   row,
   project,
+  connected = true,
   say: visitorSay,
 }: {
   row: AgentRowState;
   project: string;
+  /** Whether an agent of the person's is connected to Build; true while not known. */
+  connected?: boolean;
   /** The sentence a visitor says to start the project. */
   say: string;
 }) {
@@ -110,6 +113,13 @@ export function AgentRow({
   } else {
     label = 'This step is still to come';
     line = standingLineOf(row.standing, links);
+  }
+  // The build goes on in an agent, and none is connected: the way to connect one comes first.
+  if (!connected && (row.kind === 'current' || (row.kind !== 'visitor' && row.standing.kind === 'step'))) {
+    line = {
+      text: 'No agent of yours is connected to GitRanks Build now. Connect one, then say this in it.',
+      link: { label: 'Connect your agent', href: buildStartPath(project) },
+    };
   }
   return (
     <div className="flex flex-col gap-1.5" data-build-agent-row={row.kind}>

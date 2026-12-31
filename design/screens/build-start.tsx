@@ -5,7 +5,7 @@ import { AgentConnectView, type AgentConnectViewProps } from '@/components/works
 import { codingAgentCard } from '@/lib/build/__fixtures__/projects';
 import { startedBuild, startProject, startProjects } from '@/lib/build/__fixtures__/start';
 import { buildStartPath } from '@/lib/build/paths';
-import { BUILD_AGENT_VARIANT } from '@/lib/build/start';
+import { BUILD_AGENT_VARIANT, BUILD_ANOTHER_AGENT_VARIANT } from '@/lib/build/start';
 import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp/clients';
 
 /**
@@ -76,6 +76,7 @@ export const BUILD_START_SCREENS: Screen[] = [
       'components/workspace/agent/connect-hello-step.tsx',
       'components/workspace/getting-in/flow-frame.tsx',
       'lib/build/start.ts',
+      'lib/build/agent-setup.ts',
     ],
     states: [
       {
@@ -141,6 +142,18 @@ export const BUILD_START_SCREENS: Screen[] = [
         path: NO_PROJECT,
         height: 900,
         render: () => page({ stage: 'project', agent: null, project: pick }),
+      },
+      {
+        id: 'another-agent',
+        title: 'Another agent, with one connected: its setup, and what to do once it is added',
+        path: FROM_PROJECT,
+        height: 900,
+        render: () =>
+          page({
+            stage: 'project',
+            another: true,
+            connect: connect({ client: 'cursor', stage: 'added', variant: BUILD_ANOTHER_AGENT_VARIANT }),
+          }),
       },
       {
         id: 'phone',

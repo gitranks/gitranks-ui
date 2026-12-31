@@ -32,5 +32,7 @@ declare module 'next-auth/jwt' {
     maintainerToken?: string;
     /** When `maintainerToken` stops being used, in milliseconds. */
     maintainerTokenExpiresAt?: number;
+    /** A sign-up reported with no touch, by its random id and time: kept for minutes (`lib/tracking/sign-up-report.ts`). */
+    signUp?: { id: string; at: number };
   }
 }

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isBadgeCheckResult } from '@/lib/badge/badge-check';
 import type { BadgeCheckKind, BadgeCheckResult } from '@/lib/daily-updates/daily-updates.types';
+import { visitReportsOn } from '@/lib/env.public';
+import { readTabTouch } from '@/lib/tracking/tab-tags';
 
 const UNAVAILABLE: BadgeCheckResult = { status: 'unavailable' };
 
@@ -43,7 +45,7 @@ export function useBadgeCheck(kind: BadgeCheckKind, name: string): BadgeCheckSta
     fetch('/api/daily-updates/badge-check', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind, name }),
+      body: JSON.stringify({ kind, name, touch: visitReportsOn('actions') ? readTabTouch() : undefined }),
       cache: 'no-store',
     })
       .then((res) => (res.ok ? res.json() : UNAVAILABLE))

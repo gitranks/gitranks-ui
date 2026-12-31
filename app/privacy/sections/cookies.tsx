@@ -1,6 +1,39 @@
 import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
-import { B, type LegalSection, List } from '@/components/layout/legal-page';
+import { A, B, type LegalSection, List } from '@/components/layout/legal-page';
+import { visitReportsOn } from '@/lib/env.public';
 import { hasFollowPrompts } from '@/lib/shell/follow-prompt';
+
+/** The countries of `lib/visitor-region/europe.ts`, in words that go on from "in". */
+const IN_EUROPE =
+  'the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, in the territories of these countries, in Andorra, Monaco, San Marino and Vatican City';
+
+/** What the tab's tag is used for, only while the site is built to report what a visit led to. */
+const TabTagUse = () =>
+  visitReportsOn('actions') &&
+  "The tab sends them to us when you sign in, connect an agent or a key, or check a badge, and we use them where there is no such cookie, to count what the post led to; for that, a new account's sign-in session holds a random number that points to the count of the sign-up. We use it for 10 minutes. It leaves the session when you next open a page after that, or when the session ends. ";
+
+/** The first-touch cookie, only while the site is built to report visits. */
+const FirstTouchNote = () =>
+  visitReportsOn('visits') && (
+    <li>
+      <B>How you first came here</B>: one cookie, gr_ft, for 30 days. It keeps the tag of the post you followed, or the
+      site or the campaign you came from, the page you opened and when, so we know which posts bring people. That page
+      can be one that names you, such as your own profile. We don&apos;t set it in {IN_EUROPE}, where we can&apos;t tell
+      the country, or when your browser sends a privacy signal (Global Privacy Control or Do Not Track). The post&apos;s
+      tag and the time also stay in the open tab until you close it, wherever you are. <TabTagUse />
+      The visit itself is still counted, as described under <A href="#visitors">Visiting the site</A>. A cookie set
+      before you turned the signal on stays until it ends. One set before you came to one of those countries isn&apos;t
+      used there, and is removed when you next come from a link to us. You can delete or block the cookie in your
+      browser, and the site works the same.
+    </li>
+  );
+
+/** What the open tab notes of its visit: more while visits are reported, and more again with what they lead to. */
+const TabVisitNotes = () => {
+  if (!visitReportsOn('visits')) return 'which post links have already been counted';
+  const signedOut = visitReportsOn('actions') ? ', that you were signed out then (until you sign in)' : '';
+  return `which post links have already been counted and when, whether the tab's first page was counted${signedOut}`;
+};
 
 /** The note of the line that links our Telegram channel, only while some page draws that line. */
 const FollowPromptNote = () =>
@@ -31,6 +64,7 @@ export const COOKIES: LegalSection = {
         either bar. For a year, one cookie notes that you opened your Skills tab, so it isn&apos;t marked as new again.
         For 7 days, one notes your GitHub name while you have an open Unsung hero application.
       </li>
+      <FirstTouchNote />
       <li>
         <B>Links in our emails</B>: when you open one that changes what we send you or show, one cookie keeps the
         link&apos;s key for 15 minutes, so the page&apos;s buttons work.
@@ -41,9 +75,9 @@ export const COOKIES: LegalSection = {
         when you next open the site.
       </li>
       <li>
-        <B>In your browser, for the open tab</B>: which post links have already been counted, how the tab&apos;s visit
-        began, the last link to Contribute you followed, which setup steps were counted, whether you visit from Europe,
-        and what lets a page go on after a sign-in, a refresh or a reload.
+        <B>In your browser, for the open tab</B>: <TabVisitNotes />, how the tab&apos;s visit began, the last link to
+        Contribute you followed, which setup steps were counted, whether you visit from Europe, and what lets a page go
+        on after a sign-in, a refresh or a reload.
       </li>
       <li>
         <B>In your browser for longer, to make the site work</B>: your theme, the languages and the course view you
@@ -55,9 +89,8 @@ export const COOKIES: LegalSection = {
       <li>
         <B>In your browser for longer, to count, outside Europe only</B>: the last link to Contribute you followed and
         the first site or campaign that brought you (for 30 days, to count a connect), and which setup steps were
-        counted (no end date). In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we
-        can&apos;t tell the country, nothing we keep in your browser to learn what brings people here outlives the open
-        tab.
+        counted (no end date). In {IN_EUROPE}, and where we can&apos;t tell the country, nothing we keep in your browser
+        to learn what brings people here outlives the open tab.
       </li>
       <FollowPromptNote />
     </List>

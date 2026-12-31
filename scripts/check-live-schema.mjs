@@ -6,6 +6,9 @@
 // hold what the request is signed with; they are read here alone, so no other step of the build is given either value.
 // Any other build (a local one, a check on a pull request) names neither: the check says it was skipped and passes.
 //
+// What only a switched-off feature asks is left out and named in the log (`SWITCHED`): no page asks it, and the API may
+// not serve it yet. The deploy that turns the switch on checks it.
+//
 // In a deploy build both outcomes that are not a pass stop the build, and the log says which it was:
 // - an operation does not fit the schema: exit 1, with the file, line, operation and field;
 // - the schema could not be read, so nothing was checked: exit 2, with why.
@@ -14,11 +17,31 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertValidSchema, buildClientSchema, getIntrospectionQuery } from 'graphql';
+import { assertValidSchema, buildClientSchema, getIntrospectionQuery, parse } from 'graphql';
 import jwt from 'jsonwebtoken';
 
+import { contentHeld } from '../lib/env.public.ts';
 import { operationProblems } from './check-graphql.mjs';
 import { filesUnder } from './check-prerender-reads.mjs';
+
+/**
+ * The features behind a switch, each with the names of the operations and fragments nothing else uses. By name, never by
+ * folder: one that is not here is always checked. The build has to be given the switch (`Dockerfile`, the deploy's
+ * `build-args`): one it is not given reads as off here.
+ */
+export const SWITCHED = {
+  NEXT_PUBLIC_NEWSLETTER: ['NewsletterState', 'NewsletterSubscribe', 'NewsletterUnsubscribe'],
+  FINDINGS_PAGES: [
+    'FindingsAddress',
+    'FindingsDraftThere',
+    'FindingsPage',
+    'FindingsDraft',
+    'FindingsList',
+    'FindingsListItemFields',
+    'FindingsPageFields',
+    'FindingsPictureFields',
+  ],
+};
 
 /** The attempts at the schema: a passing gateway answer or a dropped connection must not stop a deploy. */
 export const ATTEMPTS = 4;
@@ -130,6 +153,44 @@ export function operationFiles(root) {
   return Object.fromEntries(paths.map((path) => [path, readFileSync(join(root, path), 'utf8')]));
 }
 
+/**
+ * The files without what the features that are off ask, and the names left out, by switch. What is left out turns to
+ * spaces, so every other line keeps its number; a file with nothing else goes. Any value counts as on, also one the site
+ * does not know: then the more is checked. While `CONTENT_HOLD` is set, all of them are off.
+ */
+export function withoutSwitchedOff(files, env) {
+  const held = contentHeld(env);
+  const switchOf = new Map();
+  for (const [name, asked] of Object.entries(SWITCHED)) {
+    if (held || !env[name]?.trim()) for (const one of asked) switchOf.set(one, name);
+  }
+  const kept = {};
+  const skipped = {};
+  for (const [path, text] of Object.entries(files)) {
+    let definitions;
+    try {
+      ({ definitions } = parse(text));
+    } catch {
+      // The check itself says what is wrong with the file.
+      kept[path] = text;
+      continue;
+    }
+    const out = definitions.filter(({ name }) => switchOf.has(name?.value));
+    for (const { name } of out) {
+      const by = switchOf.get(name.value);
+      skipped[by] ??= [];
+      skipped[by].push(name.value);
+    }
+    if (out.length && out.length === definitions.length) continue;
+    kept[path] = out.reduce(
+      (rest, { loc: { start, end } }) =>
+        `${rest.slice(0, start)}${rest.slice(start, end).replace(/[^\n]/g, ' ')}${rest.slice(end)}`,
+      text,
+    );
+  }
+  return { kept, skipped };
+}
+
 /** Runs the check; the exit code. */
 export async function run({ env, root, fetch, wait, read, say = console.log, fail = console.error }) {
   try {
@@ -138,11 +199,15 @@ export async function run({ env, root, fetch, wait, read, say = console.log, fai
       say('check-live-schema: skipped, not a deploy build: no operation was checked against the running API');
       return 0;
     }
-    const files = operationFiles(root);
-    const count = Object.keys(files).length;
-    if (!count) {
+    const found = operationFiles(root);
+    if (!Object.keys(found).length) {
       fail('check-live-schema: found no .gql file: nothing was checked');
       return 1;
+    }
+    const { kept: files, skipped } = withoutSwitchedOff(found, env);
+    for (const [name, asked] of Object.entries(skipped)) {
+      const why = env[name]?.trim() ? 'held by CONTENT_HOLD' : 'not set';
+      say(`check-live-schema: not checked, ${name} is ${why} and no page asks them: ${asked.join(', ')}`);
     }
     const schema = await liveSchema({
       base: env.URI_GITRANKS,
@@ -158,7 +223,7 @@ export async function run({ env, root, fetch, wait, read, say = console.log, fai
       fail(`check-live-schema: ${problems.length} problem${problems.length > 1 ? 's' : ''}: the running API does not serve what the site asks`);
       return 1;
     }
-    say(`check-live-schema: ${count} .gql files fit the running API`);
+    say(`check-live-schema: ${Object.keys(files).length} .gql files fit the running API`);
     return 0;
   } catch (error) {
     if (!(error instanceof SchemaUnread)) throw error;

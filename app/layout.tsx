@@ -14,12 +14,13 @@ import { NotOnDrafts } from '@/components/infra/not-on-drafts';
 import { OldAnalyticsCookies } from '@/components/infra/old-analytics-cookies';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
+import { VisitTracker } from '@/components/infra/visit-tracker';
 import { WebAnalytics } from '@/components/infra/web-analytics';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from '@/components/ui/sonner';
 import { WorkspaceBarGuess } from '@/components/workspace/shell/workspace-bar-guess';
 import { SESSION_HINT_SCRIPT } from '@/lib/auth/session-hint';
-import { publicSiteUri } from '@/lib/env.public';
+import { publicSiteUri, visitReportsOn } from '@/lib/env.public';
 import { buildSiteJsonLd } from '@/lib/seo/json-ld';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_X_HANDLE } from '@/lib/seo/site';
 import { FEDIVERSE_CREATOR } from '@/lib/seo/social-accounts';
@@ -87,7 +88,8 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
               {/* They read the pathname, which can suspend on routes rendered on request. */}
               <Suspense fallback={null}>
                 <NotOnDrafts>
-                  <CtaClickTracker />
+                  {/* Before the Contribute tracker: both read the address, and this one takes our own marks out of it. */}
+                  {visitReportsOn('visits') ? <VisitTracker /> : <CtaClickTracker />}
                   <ContributeClickTracker />
                   <DailyUpdatesVisit />
                 </NotOnDrafts>

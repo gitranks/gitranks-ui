@@ -20,9 +20,11 @@ beforeEach(() => {
   vi.stubGlobal('fetch', edge);
 });
 
-it('Europe is the EU with its parts of their own code, the rest of the EEA, Switzerland and the UK', () => {
-  for (const country of ['DE', 'FR', 'IE', 'HR', 'NO', 'IS', 'LI', 'CH', 'GB', 'RE', 'AX'])
-    expect(isOutsideEuropeCode(country), country).toBe(false);
+it('Europe is the EU, the rest of the EEA, Switzerland, the UK, their territories and the small states', () => {
+  const listed =
+    'AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO CH GB ' +
+    'AX BL GF GP MF MQ NC PF PM RE TF WF YT FO GL AW BQ CW SX BV SJ GG GI IM JE AI BM FK GS IO KY MS PN SH TC VG AD MC SM VA';
+  expect(listed.split(' ').filter(isOutsideEuropeCode)).toEqual([]);
   for (const country of ['US', 'UA', 'TR', 'RS', 'BR', 'IN']) expect(isOutsideEuropeCode(country), country).toBe(true);
 });
 

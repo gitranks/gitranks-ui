@@ -7,6 +7,8 @@ import {
   type Entry,
   type LearnEvent,
 } from './click-tracking';
+import { visitReportsOn } from '@/lib/env.public';
+import { readTabTouch } from '@/lib/tracking/tab-tags';
 
 /** This tab's entry (campaign tags, referrer), kept for the tab so later clicks carry it. */
 export const ENTRY_KEY = 'contribute_entry_v1';
@@ -45,12 +47,14 @@ export const entryNow = (): Entry => {
 export function reportContributeConnect(way: ConnectWay, from?: ContributeSource) {
   const { source, first } = takeNotes();
   // The channel of the first visit that named one, else this tab's.
+  const touch = visitReportsOn('actions') ? readTabTouch() : undefined;
   send({
     kind: 'connect',
     path: window.location.pathname,
     target: way,
     source: from ?? source,
     ...(first ?? entryNow()),
+    touch,
   });
 }
 

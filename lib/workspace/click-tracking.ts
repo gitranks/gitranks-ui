@@ -193,6 +193,8 @@ export type ClickReport = Entry & {
   event?: string;
   detail?: string;
   lesson?: string;
+  /** A connect: the tag this tab came with, and when. */
+  touch?: { tag: string; landedAt: string };
 };
 
 /** The link's path when it stays on this site, without query or hash. */

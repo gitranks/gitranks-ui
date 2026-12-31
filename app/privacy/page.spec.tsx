@@ -89,6 +89,22 @@ describe('the Privacy policy', () => {
     );
   });
 
+  it('says that our messages may link the Telegram channel, and on what basis, only while the site links it', () => {
+    expect(html).not.toContain('message-links');
+    expect(plain).toContain('We use what you gave us only to send the updates you asked for; every email lets you');
+    vi.stubEnv('FOLLOW_PROMPTS', 'repo_page');
+    const linked = renderToStaticMarkup(<Privacy />);
+    vi.unstubAllEnvs();
+    expect(linked.indexOf('id="message-links"')).toBeGreaterThan(linked.indexOf('id="following"'));
+    expect(linked.indexOf('id="message-links"')).toBeLessThan(linked.indexOf('id="visitors"'));
+    expect(text(linked)).toMatch(
+      /asked for ?, which may end with a link to our other updates \(see Links at the end of our messages ?\) ?; every email lets you unfollow/,
+    );
+    expect(text(linked)).toContain(
+      'The monthly email about the packages you follow, and at most once a month a rank update our Telegram bot sends you, may end with a line that links our Telegram channel. Basis: legitimate interests (Article 6(1)(f)), in telling people who get updates from us about our other updates.',
+    );
+  });
+
   it('names the one record that keeps the GitHub account id after a delete, and what goes', () => {
     expect(plain).toContain(
       "A maintainer's block on you and their feedback on your pull requests stay under your GitHub account id, never your username, for as long as the maintainer keeps them, so the block still holds.",
@@ -131,7 +147,7 @@ describe('the Privacy policy', () => {
     );
     expect(plain).not.toMatch(/Bluesky|Mastodon/);
     expect(plain).toContain(
-      'our own copies of the posts we sent to social networks, with their text and links, including posts that name you;',
+      'our own copies of posts that named you, in the system that sends them to social networks: the text, the links, the numbers and the dates;',
     );
   });
 

@@ -1,5 +1,6 @@
 import { GOOGLE_ANALYTICS_UNTIL } from '../privacy-updated';
 import { A, type LegalSection, List } from '@/components/layout/legal-page';
+import { visitReportsOn } from '@/lib/env.public';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 
 /** "How long we keep it": the Interviews line, drawn only once Interviews is open to everyone. */
@@ -12,6 +13,30 @@ function InterviewsKept() {
     </li>
   );
 }
+
+/** The clicks on our posts, while the site is built without the visit reports that take their place. */
+const PostClicks = () =>
+  !visitReportsOn('visits') &&
+  'Clicks on links in our posts: until the statistics about those posts no longer need them. ';
+
+const VisitRecords = () =>
+  visitReportsOn('visits') && (
+    <li>
+      Records of visits from our posts, badges and other sites: your IP address for 90 days, and not at all when your
+      browser sends a privacy signal. The rest has no end date: the country of the address, the browser, the page, the
+      site you came from, the campaign, the time, and a code that told that day&apos;s visitors apart, which can&apos;t
+      be traced back once its key is gone, after two days. You can have your IP address removed sooner (see{' '}
+      <A href="#removal">Removing your data</A>).
+    </li>
+  );
+
+const OutcomeCounts = () =>
+  visitReportsOn('actions') && (
+    <li>
+      Counts of sign-ups and of agents, keys and badges added: we have set no end date. We don&apos;t add whose they
+      are.
+    </li>
+  );
 
 export const RETENTION: LegalSection = {
   id: 'retention',
@@ -40,19 +65,11 @@ export const RETENTION: LegalSection = {
       <li>Logs and security data: deleted automatically after a fixed rotation period.</li>
       <li>
         Page counts in Cloudflare Web Analytics: for as long as Cloudflare shows them to us. What Google Analytics
-        collected until {GOOGLE_ANALYTICS_UNTIL}: as set in our settings there. Ways into Contribute and Learn pages:
-        six months.
+        collected until {GOOGLE_ANALYTICS_UNTIL}: as set in our settings there. <PostClicks />
+        Ways into Contribute and Learn pages: six months.
       </li>
-      <li>
-        Records of visits from our posts, badges and other sites: your IP address for 90 days, and not at all when your
-        browser sends a privacy signal. The rest has no end date: the country of the address, the browser, the page, the
-        site you came from, the campaign and the time. You can have your IP address removed sooner (see{' '}
-        <A href="#removal">Removing your data</A>).
-      </li>
-      <li>
-        Counts of sign-ups and of agents, keys and badges added: we have set no end date. We don&apos;t add whose they
-        are.
-      </li>
+      <VisitRecords />
+      <OutcomeCounts />
       <li>
         Backups: deleted automatically at the end of a fixed rotation. Removed data leaves the backups when the last
         backup holding it is deleted.

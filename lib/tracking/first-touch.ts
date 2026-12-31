@@ -61,7 +61,7 @@ export const firstTouchCookieOf = ({ touch, strength }: KeptTouch): string => JS
 export const replacesTouch = (stored: KeptTouch | null, next: KeptTouch) => !stored || next.strength > stored.strength;
 
 /** Global Privacy Control, or Do Not Track. */
-const hasPrivacySignal = (headers: Headers) => headers.get('sec-gpc') === '1' || headers.get('dnt') === '1';
+export const hasPrivacySignal = (headers: Headers) => headers.get('sec-gpc') === '1' || headers.get('dnt') === '1';
 
 /** Whether a request comes from Europe, or from a country the edge in front of the site did not name. */
 export const isFromEurope = (headers: Headers) => !isOutsideEuropeCode(headers.get('cf-ipcountry'));

@@ -156,11 +156,25 @@ describe('with visit reports on', () => {
     expect(touchOf(await post({ t: 'nope!', path: '/' }))).toBeNull();
   });
 
-  it.each(['sec-gpc', 'dnt'])('with %s: 1 the visit counts and no cookie is set', async (signal) => {
-    const response = await post({ t: TAG, path: '/' }, { [signal]: '1' });
-    expect(signedFetch).toHaveBeenCalledOnce();
-    expect(response.headers.getSetCookie()).toEqual([]);
-  });
+  it.each(['sec-gpc', 'dnt'])(
+    'with %s: 1 the visit counts, its address is sent as one not to store, and no cookie is set',
+    async (signal) => {
+      await post({ t: TAG, path: '/' });
+      const response = await post({ t: TAG, path: '/' }, { [signal]: '1' });
+      expect(response.headers.getSetCookie()).toEqual([]);
+      const [{ ip, ...ordinary }, { addressOnce, ...signalled }] = sent();
+      expect(signalled).toEqual(ordinary);
+      expect([ip, addressOnce]).toEqual([`203.0.113.${visitor}`, `203.0.113.${visitor}`]);
+    },
+  );
+
+  it.each<Record<string, string>>([{ 'sec-gpc': '0', dnt: '0' }, {}])(
+    'without a signal (%j) it sends no `addressOnce`',
+    async (headers) => {
+      await post({ t: TAG, path: '/' }, headers);
+      expect(sent()[0]).not.toHaveProperty('addressOnce');
+    },
+  );
 
   it.each(['DE', 'GB', 'XX', ''])(
     'from %j the visit counts, no cookie is set, and one set elsewhere goes',

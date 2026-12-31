@@ -7,6 +7,7 @@ import {
   FIRST_TOUCH_COOKIE,
   firstTouchCookieOf,
   firstTouchCookieOptions,
+  hasPrivacySignal,
   isFromEurope,
   type KeptTouch,
   keepsNoFirstTouch,
@@ -83,10 +84,11 @@ const isSignInReturn = (req: NextRequest, referrerHost: string | undefined) =>
 
 /**
  * How a visit began, reported by the page (`components/infra/visit-tracker.tsx`): passed on with the visitor's address,
- * its country and the browser. The answer sets the first-touch cookie from what the API kept of the report, never from
- * the browser's own text; a browser in Europe or with a privacy signal gets none, and in Europe one set elsewhere goes. A
- * report from another site's page is not taken, and an agent that opens its sign-in is no visit. `?own=` marks the
- * browser as ours for a year (`0` ends it), and its reports say so. Always 204: nothing here is the page's concern.
+ * its country and the browser; with a privacy signal the address goes as `addressOnce`. The answer sets the first-touch
+ * cookie from what the API kept of the report, never from the browser's own text; a browser in Europe or with a privacy
+ * signal gets none, and in Europe one set elsewhere goes. A report from another site's page is not taken, and an agent
+ * that opens its sign-in is no visit. `?own=` marks the browser as ours for a year (`0` ends it), and its reports say
+ * so. Always 204: nothing here is the page's concern.
  */
 export async function answerVisitReport(req: NextRequest, now: Date): Promise<NextResponse> {
   const done = new NextResponse(null, { status: 204, headers: NO_STORE });
@@ -129,7 +131,8 @@ export async function answerVisitReport(req: NextRequest, now: Date): Promise<Ne
           ...page,
           own: own || undefined,
           webdriver: report.webdriver === true || undefined,
-          ip: address || undefined,
+          // Under this name the address is counted by and never stored; it is sent under one of the two.
+          [hasPrivacySignal(req.headers) ? 'addressOnce' : 'ip']: address || undefined,
           country: req.headers.get('cf-ipcountry') || undefined,
           userAgent: req.headers.get('user-agent')?.slice(0, MAX_BROWSER) || undefined,
         }),

@@ -21,6 +21,9 @@ describe('the query a page drawn for several visitors is asked for with', () => 
       '/contribute/pr/acme/rocket/7',
       '/build/some-project/first-step',
       '/interviews/acme',
+      '/findings',
+      '/findings/rust-stars-2026-11-k3f7q2ma',
+      '/findings/monthly/2026-11',
     ]) {
       expect(searchOf(`${path}?email=someone&utm_source=x&t=9`), path).toBe('');
       expect(searchOf(path), path).toBeNull();
@@ -53,6 +56,8 @@ describe('the query a page drawn for several visitors is asked for with', () => 
       '/build/some-project/card.png',
       '/interviews/index.json',
       '/interviews/acme/copy.md',
+      '/findings/feed.xml',
+      '/findings/draft/0123456789abcdef0123456789abcdef',
       '/profile/torvalds/card.png',
       '/profile/torvalds/skills/card.png',
       '/api/me/rank-card',

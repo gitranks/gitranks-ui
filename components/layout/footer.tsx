@@ -3,11 +3,18 @@ import { FaBluesky, FaMastodon, FaXTwitter } from 'react-icons/fa6';
 
 import { Link } from '@/components/shared/link/link';
 import { newsletterAudience } from '@/lib/env.public';
+import { FINDINGS_INDEX_PATH } from '@/lib/findings/paths';
 import { NEWSLETTER_PATH } from '@/lib/newsletter/newsletter-copy';
 import { packageRankingPath } from '@/lib/packages/package-paths';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
 import { cn } from '@/lib/utils';
 import { contributeSource } from '@/lib/workspace/click-tracking';
+
+/**
+ * Whether the footer links to the findings. In the code, not in the environment: the build draws the footer of most
+ * pages, and what it drew stays until the next one. Set it once `/findings` answers.
+ */
+const FINDINGS_LINKED: boolean = false;
 
 const SITE_LINKS = [
   { href: '/by/stars/1', label: 'Developer Rankings' },
@@ -17,6 +24,7 @@ const SITE_LINKS = [
   { href: '/repos/1', label: 'Repository Rankings' },
   { href: packageRankingPath('downloads'), label: 'Package Rankings' },
   { href: '/insights', label: 'Insights' },
+  ...(FINDINGS_LINKED ? [{ href: FINDINGS_INDEX_PATH, label: 'Findings' }] : []),
   { href: '/badge/gallery', label: 'Badges' },
   { href: '/methodology', label: 'How Rankings Work' },
   { href: '/terms', label: 'Terms' },

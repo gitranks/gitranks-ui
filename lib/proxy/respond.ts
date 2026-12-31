@@ -6,7 +6,7 @@ import type { PageHeaders, RouteState } from './rules';
 const NOT_FOUND_PATH = '/_404';
 
 /** When search engines may ask again for a paused page, so it keeps its place: an hour, in seconds. */
-const PAUSED_RETRY_AFTER_SECONDS = '3600';
+const PAUSED_RETRY_AFTER_SECONDS = 3600;
 
 const NO_STORE = 'private, no-store';
 
@@ -26,7 +26,9 @@ export function respond(state: Exclude<RouteState, { kind: 'page' }>, request: N
     case 'gone': {
       const response = NextResponse.rewrite(to(state.path), { status: state.status });
       response.headers.set('Cache-Control', NO_STORE);
-      if (state.status === 503) response.headers.set('Retry-After', PAUSED_RETRY_AFTER_SECONDS);
+      if (state.status === 503) {
+        response.headers.set('Retry-After', String(state.retryAfter ?? PAUSED_RETRY_AFTER_SECONDS));
+      }
       return response;
     }
     case 'moved': {

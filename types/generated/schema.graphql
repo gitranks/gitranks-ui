@@ -277,6 +277,95 @@ type BuildWaitingTest {
   project: BuildLink!
 }
 
+type ContentPage {
+  blocks: [ContentPageBlock!]!
+  card: ContentPagePicture
+  chart: ContentPagePicture
+  charts: [ContentPageChart!]!
+  dataDate: String
+  file: ContentPageFile
+  kind: ContentPageKind!
+  path: String!
+  publicAt: String
+  tag: String
+  updatedAt: String!
+}
+
+enum ContentPageAddressState {
+  list
+  none
+  public
+  withdrawn
+}
+
+type ContentPageBlock {
+  href: String
+  of: String
+  role: ContentPageRole!
+  text: String!
+}
+
+type ContentPageChart {
+  alt: String!
+  bytes: Int!
+  height: Int!
+  mime: String!
+  of: String!
+  sha256: String!
+  url: String!
+  width: Int!
+}
+
+type ContentPageFile {
+  bytes: Int!
+  name: String!
+  url: String!
+}
+
+enum ContentPageKind {
+  finding
+  report
+}
+
+type ContentPageListItem {
+  chart: ContentPagePicture
+  description: String!
+  kind: ContentPageKind!
+  path: String!
+  publicAt: String!
+  title: String!
+  updatedAt: String!
+}
+
+type ContentPagePicture {
+  alt: String!
+  bytes: Int!
+  height: Int!
+  mime: String!
+  sha256: String!
+  url: String!
+  width: Int!
+}
+
+enum ContentPageRole {
+  date
+  description
+  entity
+  fact
+  file
+  lead
+  member
+  method
+  sample
+  title
+}
+
+type ContentPageState {
+  selfCanonical: [String!]!
+  state: ContentPageAddressState!
+  withdrawnAt: String
+}
+
 type Contribute {
   contributor: Contributor
   grant: ContributeGrant
@@ -5725,6 +5814,10 @@ type Query {
   buildStep(project: String!, step: String!): BuildStepPage
   buildStepMine(project: String!, step: String!): BuildStepMine
   buildTest(kind: String!, language: String, project: String!): BuildTest
+  contentPage(path: String!): ContentPage
+  contentPageDraft(key: String!): ContentPage
+  contentPageState(path: String!): ContentPageState!
+  contentPages(before: DateTime, limit: Int! = 100): [ContentPageListItem!]!
   contribute: Contribute
   contributeActivity: ContributeActivity
   contributeAgentConnected(since: DateTime, tokenId: ID): ContributeAgentConnected

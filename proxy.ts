@@ -25,11 +25,11 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
   const session = sessionStateOf(request);
   const state = await routeStateOf(request, GLOBAL_RULES, SECTIONS);
 
-  // A page drawn once for several visitors never sees one visitor's query. The same request comes back without it, and
+  // A page drawn once for several visitors, a notice at its address too, never sees one visitor's query. The same request comes back without it, and
   // goes through everything below then.
   if (
     READ.includes(request.method) &&
-    (state.kind === 'page' || (state.kind === 'show' && state.cache === 'session'))
+    (state.kind === 'page' || state.kind === 'gone' || (state.kind === 'show' && state.cache === 'session'))
   ) {
     const search = sharedSearchOf(request.nextUrl);
     const response = search === null ? null : askedWithout(request, search);
@@ -40,7 +40,7 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
     const response = respond(state, request);
     if (state.kind !== 'show' || state.cache !== 'session') return response;
     // The session cookie is renewed by the next request that passes Auth.js.
-    return withPolicy(response, responsePolicyOf({ pathname, session }));
+    return withPolicy(response, responsePolicyOf({ pathname, session, pageHeaders: state.headers }));
   }
 
   // Auth.js sets its CSRF and callback-url cookies on every response it touches, and a shared
@@ -54,6 +54,6 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
 /** Static assets and the always-anonymous routes never need the proxy. */
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|api/avatar|api/badge|badges|badge/(?:user|org|repo|package)/|repo-badges|sitemap\\.xml|sitemaps|robots\\.txt|\\.well-known/ai-catalog\\.json|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons|fonts|media/|pictures/|logo-|mark\\.svg|mark-mono\\.svg).*)',
+    '/((?!_next/static|_next/image|api/avatar|api/badge|badges|badge/(?:user|org|repo|package)/|repo-badges|sitemap\\.xml|sitemaps(?!/findings/)|robots\\.txt|\\.well-known/ai-catalog\\.json|favicon\\.ico|icon\\.svg|apple-icon\\.png|icons|fonts|media/|pictures/|logo-|mark\\.svg|mark-mono\\.svg).*)',
   ],
 };

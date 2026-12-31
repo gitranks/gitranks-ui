@@ -10,6 +10,7 @@ import { BrowserCheck } from '@/components/infra/browser-check';
 import { ContributeClickTracker } from '@/components/infra/contribute-click-tracker';
 import { JsonLd } from '@/components/infra/json-ld';
 import { NavigationProgress } from '@/components/infra/navigation-progress';
+import { NotOnDrafts } from '@/components/infra/not-on-drafts';
 import { OldAnalyticsCookies } from '@/components/infra/old-analytics-cookies';
 import { SessionProvider } from '@/components/infra/session-provider';
 import { ThemeProvider } from '@/components/infra/theme-provider';
@@ -84,12 +85,14 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
               <NavigationProgress />
               <OldAnalyticsCookies />
               <FlagEmojiPolyfill />
-              {/* Before the Contribute tracker: both read the address, and this one takes our own marks out of it. */}
-              {visitReportsOn('visits') ? <VisitTracker /> : <CtaClickTracker />}
-              <ContributeClickTracker />
-              {/* Reads the pathname, which can suspend on routes rendered on request. */}
+              {/* They read the pathname, which can suspend on routes rendered on request. */}
               <Suspense fallback={null}>
-                <DailyUpdatesVisit />
+                <NotOnDrafts>
+                  {/* Before the Contribute tracker: both read the address, and this one takes our own marks out of it. */}
+                  {visitReportsOn('visits') ? <VisitTracker /> : <CtaClickTracker />}
+                  <ContributeClickTracker />
+                  <DailyUpdatesVisit />
+                </NotOnDrafts>
               </Suspense>
               {/* The guess of the workspace's bar, made again on each move: it reads the path and the query. */}
               <Suspense fallback={null}>
@@ -107,8 +110,12 @@ export default function RootLayout({ children, modal }: RootLayoutProps) {
             </ThemeProvider>
           </NuqsAdapter>
         </SessionProvider>
+        <Suspense fallback={null}>
+          <NotOnDrafts>
+            <WebAnalytics />
+          </NotOnDrafts>
+        </Suspense>
       </body>
-      <WebAnalytics />
     </html>
   );
 }

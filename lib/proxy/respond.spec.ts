@@ -38,6 +38,8 @@ describe('respond', () => {
     const gone = (status: 410 | 503) => responseTo({ kind: 'gone', path: '/learn/lessons/_gone/sets', status });
     expect(gone(503)).toEqual({ ...NONE, status: 503, rewrite, cache: NO_STORE, retryAfter: '3600' });
     expect(gone(410)).toEqual({ ...NONE, status: 410, rewrite, cache: NO_STORE });
+    const soon = responseTo({ kind: 'gone', path: '/learn/lessons/_gone/sets', status: 503, retryAfter: 60 });
+    expect(soon).toEqual({ ...NONE, status: 503, rewrite, cache: NO_STORE, retryAfter: '60' });
   });
 
   it("answers `moved` with a redirect, with the request's query only when asked to keep it", () => {

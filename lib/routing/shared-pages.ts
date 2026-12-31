@@ -71,6 +71,17 @@ export const SHARED_PAGES: readonly (readonly [route: string, sees: Sees])[] = [
   ['/insights', nothing],
   ['/insights/[id]', nothing],
 
+  // Drawn at its `/list/all`; the other views are the proxy's own too, and nobody asks for them by themselves.
+  ['/findings', nothing],
+  ['/findings/list/[view]', nothing],
+  ['/findings/self/[slug]/[ending]', nothing],
+  ['/findings/gone/[day]/[key]', nothing],
+  ['/findings/feed.xml', everything],
+  // The build's own page, the same at every address whose state could not be read.
+  ['/findings/wait', everything],
+  ['/findings/monthly/[month]', nothing],
+  ['/findings/[slug]', nothing],
+
   ['/contribute/maintainers', only('from')],
   ['/contribute/pr/[owner]/[repo]/[number]', nothing],
 

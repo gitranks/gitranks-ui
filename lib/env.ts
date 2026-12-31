@@ -23,6 +23,9 @@ export const signingKeyEnv = (): { key: string | undefined; kid: string | undefi
 /** The value of `?own=` that marks a browser as one of ours (`lib/tracking/visit-route.ts`); unset, none can be. */
 export const ownBrowserKey = (): string | undefined => process.env.OWN_BROWSER_KEY?.trim() || undefined;
 
+/** `FINDINGS_PAGES`: what of the findings' pages is on, a comma-separated list (`lib/findings/switch.ts`); unset, nothing. */
+export const findingsPagesEnv = (): string | undefined => unlessHeld('FINDINGS_PAGES', process.env.FINDINGS_PAGES);
+
 /**
  * The base address of the sign-in store's routes (`lib/auth/http-adapter.ts`), without a trailing slash; unset, no
  * sign-in can be kept. Read per call, so a spec can set it.

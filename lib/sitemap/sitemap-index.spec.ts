@@ -19,6 +19,7 @@ vi.mock('@/lib/interviews/interviews-parts', () => ({
   },
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('@/graphql/helpers/fetch-repo-sitemap-parts', () => ({ fetchRepoSitemapParts: vi.fn() }));
 vi.mock('@/graphql/helpers/fetch-org-sitemap-parts', () => ({ fetchOrgSitemapParts: vi.fn() }));
 const changed = vi.hoisted(() => ({ value: {} as Record<string, string> }));
@@ -261,6 +262,17 @@ describe('sitemap index', () => {
       </sitemapindex>
       "
     `);
+  });
+
+  it("lists the findings' sitemap while it answers, and says no time for it", async () => {
+    const file = '<loc>https://example.test/sitemaps/findings/sitemap.xml</loc>';
+    for (const off of ['', 'pages', 'lists']) {
+      vi.stubEnv('FINDINGS_PAGES', off);
+      expect(await (await sitemapIndexResponse()).text(), off).not.toContain('findings');
+    }
+    vi.stubEnv('FINDINGS_PAGES', 'pages,lists');
+    expect(await (await sitemapIndexResponse()).text()).toContain(`${file}\n  </sitemap>`);
+    vi.stubEnv('FINDINGS_PAGES', '');
   });
 
   it('lists the package sitemaps after the others', async () => {

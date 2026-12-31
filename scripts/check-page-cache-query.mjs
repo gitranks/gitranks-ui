@@ -23,21 +23,30 @@ import { fileURLToPath } from 'node:url';
 
 import { buildSchema, graphql, isEnumType, isListType, isNonNullType, isScalarType } from 'graphql';
 
+import { contentHeld } from '../lib/env.public.ts';
+
 const { isKept } = createRequire(import.meta.url)('../lib/cache/page-cache-handler.cjs');
 
 /** What is asked for in the query, and must be in nobody else's answer. */
 const MARK = 'query-of-one-visitor';
+/** Findings' pages the stand-in API says are withdrawn. */
+const WITHDRAWN = ['withdrawn-stars-2026-11-k3f7q2ma', 'withdrawn-forks-2026-11-k3f7q2mb'];
 const START_MS = 60_000;
 const ANSWER_MS = 30_000;
 
 /**
  * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `atOnce`: another
  * address of its route, never asked before, for two visitors at the same moment. `holdsQuery`: the page sees this query.
+ * `status`: what the address answers when it is not a 200.
  */
 export const PAGES = [
   // Drawn once for several visitors, so its own query is not in it either. In memory alone, and on disk too.
   { path: '/profile/octocat', kept: true, atOnce: '/profile/octocat/ranks' },
   { path: '/by/stars/7', kept: true, atOnce: '/by/stars/9' },
+  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true, atOnce: '/findings/monthly/2026-11' },
+  // Shown through a rewrite, the last ones as gone.
+  { path: '/findings', kept: true },
+  { path: `/findings/${WITHDRAWN[0]}`, kept: true, atOnce: `/findings/${WITHDRAWN[1]}`, status: 410 },
   // Partly static: what is kept is a shell, and the data a prefetch is sent.
   { path: '/contribute/pr/x/x/5', kept: false, atOnce: '/contribute/pr/x/x/6' },
   // Partly static too, and it reads this part of the query itself.
@@ -46,6 +55,9 @@ export const PAGES = [
   // Rendered per request.
   { path: '/learn/lessons/sets', holdsQuery: true, kept: false },
 ];
+
+/** The pages to ask: all, but in a build `CONTENT_HOLD` holds not the findings', whose addresses answer 404 in it. */
+export const pagesOf = (held) => PAGES.filter(({ path }) => !(held && path.startsWith('/findings')));
 
 /** Pages first asked for by a prefetch, whose address holds a query of Next's own: kept like any other. */
 export const PREFETCHED = ['/by/stars/8'];
@@ -99,17 +111,18 @@ export function sharedPageProblems({ shared, listed, others, searchOf }) {
 /** What is wrong with the answers of a running site. `ask(address, headers)` gives `{ status, cache, bytes }`. */
 export async function servedPageProblems(ask, filesHolding, pages = PAGES, prefetched = PREFETCHED) {
   const problems = [];
-  for (const { path, query = 'email', holdsQuery = false, kept, atOnce } of pages) {
+  for (const { path, query = 'email', holdsQuery = false, kept, atOnce, status = 200 } of pages) {
     const address = `${path}?${query}=${MARK}`;
     const own = await ask(address);
-    if (own.status !== 200) problems.push(`${path}: answered ${own.status} for an address with a query, not 200`);
+    if (own.status !== status)
+      problems.push(`${path}: answered ${own.status} for an address with a query, not ${status}`);
     // Without this the check would see nothing on a site whose pages no longer hold their address.
     if (holdsQuery && !own.bytes.includes(MARK))
       problems.push(`${path}: its own query is not in the page, so this check proves nothing`);
     if (!holdsQuery && own.bytes.includes(MARK)) problems.push(`${path}: a page drawn for several visitors holds a query`);
 
     const plain = await ask(path);
-    if (plain.status !== 200) problems.push(`${path}: answered ${plain.status}, not 200`);
+    if (plain.status !== status) problems.push(`${path}: answered ${plain.status}, not ${status}`);
     if (plain.bytes.includes(MARK)) problems.push(`${path}: the query of one visitor is in the answer to the next`);
     const again = await ask(path);
     if (again.bytes.includes(MARK)) problems.push(`${path}: the query of one visitor is in the page that is kept`);
@@ -142,6 +155,16 @@ export async function servedPageProblems(ask, filesHolding, pages = PAGES, prefe
 /** The names a page checks against its own address. */
 const VALUES = { login: 'octocat', githubLogin: 'octocat' };
 
+/** The fields whose made-up value would say that nothing is there. */
+const ANSWERS = {
+  contentPageState: ({ path }) => ({
+    state: path === '/findings' ? 'list' : WITHDRAWN.some((slug) => path.endsWith(slug)) ? 'withdrawn' : 'public',
+    selfCanonical: [],
+    withdrawnAt: '2026-01-02T00:00:00.000Z',
+  }),
+  contentPages: () => [],
+};
+
 /** A made-up value of a field's type; lists hold one item, and none far down, where types hold each other. */
 function valueOf(type, field, depth) {
   if (isNonNullType(type)) return valueOf(type.ofType, field, depth);
@@ -158,7 +181,9 @@ function valueOf(type, field, depth) {
 /** The stand-in API: its address and `close`. */
 async function startApi(root) {
   const schema = buildSchema(readFileSync(join(root, 'types/generated/schema.graphql'), 'utf8'));
-  const fieldResolver = (source, _args, _context, info) =>
+  const fieldResolver = (source, args, _context, info) =>
+    source?.[info.fieldName] ??
+    ANSWERS[info.fieldName]?.(args) ??
     valueOf(info.returnType, info.fieldName, (source?.depth ?? 0) + 1);
   const typeResolver = (_value, _context, _info, type) => schema.getPossibleTypes(type)[0].name;
   const server = createServer(async (request, response) => {
@@ -206,6 +231,7 @@ async function startSite(root, api) {
       INTERNAL_JWT_SECRET: placeholder,
       AUTH_SECRET: placeholder,
       AUTH_TRUST_HOST: 'true',
+      FINDINGS_PAGES: 'pages,lists',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -280,13 +306,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const filesHolding = (text) => filesUnder(pageCache).filter((file) => readFileSync(file).includes(text));
   const pages = builtPages(root);
   const sharedPages = await sharedPagesOf(root);
+  const asked = pagesOf(contentHeld());
   const problems = [...builtPageProblems(pages), ...sharedPageProblems(sharedPages)];
 
   const api = await startApi(root);
   try {
     const site = await startSite(root, api.url);
     try {
-      problems.push(...(await servedPageProblems(site.ask, filesHolding)));
+      problems.push(...(await servedPageProblems(site.ask, filesHolding, asked)));
     } finally {
       await site.stop();
     }
@@ -298,7 +325,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   for (const problem of problems) console.error(`check-page-cache-query: ${problem}`);
   console.log(
-    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${PAGES.length} pages asked with a query and without: ${problems.length ? 'FAILED' : 'ok'}`,
+    `check-page-cache-query: ${pages.length} built pages, ${sharedPages.shared.length} shared routes, ${asked.length} pages asked with a query and without${asked.length < PAGES.length ? ` (${PAGES.length - asked.length} left out, held by CONTENT_HOLD)` : ''}: ${problems.length ? 'FAILED' : 'ok'}`,
   );
   if (problems.length) process.exitCode = 1;
 }

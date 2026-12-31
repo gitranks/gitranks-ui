@@ -20,7 +20,7 @@
 
 1. The global rules, in order: old builder links, a package's scope spelled `%40`, addresses that can name nothing.
 2. The rules of the one section that owns the address, in order. A rule that answers `page` lets the next one run, and the headers those answers carry add up. The first other answer is the response, given before Auth.js runs.
-3. A page drawn once for several visitors, asked for with a query it does not read: the server asks itself for the same page without it (`askedWithout`) and passes the answer on. Next writes the address asked for into the page and sends that page to everyone who asks for the path while it is drawn, so one visitor's query must be gone before. The second request goes through these steps from the start. A site started as `localhost`, as `next dev` is, skips this step. The browser's address stays as it was: a script reads its `utm_*` or `t` there.
+3. A page drawn once for several visitors, or a `gone` notice at its address, asked for with a query it does not read: the server asks itself for the same page without it (`askedWithout`) and passes the answer on. Next writes the address asked for into the page and sends that page to everyone who asks for the path while it is drawn, so one visitor's query must be gone before. The second request goes through these steps from the start. A site started as `localhost`, as `next dev` is, skips this step. The browser's address stays as it was: a script reads its `utm_*` or `t` there.
 4. For a page: Auth.js for a visitor with a session cookie, then the response policy. A route shown as a page (`cache: 'session'`) gets the policy alone, never Auth.js, which would turn the rewrite into an external one.
 
 ## Adding or changing an answer

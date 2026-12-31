@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   builtPageProblems,
+  pagesOf,
   servedPageProblems,
   sharedPageProblems,
   sharedRoutesOf,
@@ -114,6 +115,19 @@ describe('the pages a running site answers', () => {
     expect(problems).toContain('/at-once: the query of one visitor is in an answer to another at the same moment');
   });
 
+  it('fail when an address answers another status than the one it should', async () => {
+    const gone = [{ path: '/kept', kept: true, atOnce: '/at-once', status: 410 }];
+    const answers = (status: number) => {
+      const site = siteThat({ isStored: isPlain });
+      return async (address: string) => ({ ...(await site(address)), status });
+    };
+    expect(await servedPageProblems(answers(410), noFiles, gone, [])).toEqual([]);
+    expect(await servedPageProblems(answers(200), noFiles, gone, [])).toEqual([
+      '/kept: answered 200 for an address with a query, not 410',
+      '/kept: answered 200, not 410',
+    ]);
+  });
+
   it('fail when it is in a file, when nothing is kept, and when a page no longer holds its address', async () => {
     expect(await servedPageProblems(siteThat({ isStored: isPlain }), () => ['kept.html'], PAGES, [])).toEqual([
       'kept.html: the query is in a file of the page cache',
@@ -127,4 +141,11 @@ describe('the pages a running site answers', () => {
       '/asked: its own query is not in the page, so this check proves nothing',
     ]);
   });
+});
+
+it('asks every page, and in a held build all but those that wait for the release', () => {
+  const paths = (held: boolean) => pagesOf(held).map(({ path }) => path);
+  const waiting = paths(false).filter((path) => path.startsWith('/findings'));
+  expect(waiting).toHaveLength(3);
+  expect(paths(true)).toEqual(paths(false).filter((path) => !waiting.includes(path)));
 });

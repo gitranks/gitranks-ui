@@ -3,8 +3,8 @@ import { FaBluesky, FaMastodon, FaXTwitter } from 'react-icons/fa6';
 
 import { Link } from '@/components/shared/link/link';
 import { newsletterAudience } from '@/lib/env.public';
-import { NEWSLETTER_PATH } from '@/lib/newsletter/newsletter-copy';
 import { FINDINGS_INDEX_PATH } from '@/lib/findings/paths';
+import { NEWSLETTER_PATH } from '@/lib/newsletter/newsletter-copy';
 import { packageRankingPath } from '@/lib/packages/package-paths';
 import { SITE_SOCIAL_LINKS } from '@/lib/seo/site';
 import { cn } from '@/lib/utils';

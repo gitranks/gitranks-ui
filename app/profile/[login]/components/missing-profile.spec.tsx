@@ -11,7 +11,6 @@ const params = vi.hoisted(() => ({ login: 'octo-dev' }));
 
 vi.mock('next-auth/react', () => ({ useSession: () => ({ data: null, status: 'unauthenticated' }), signIn: vi.fn() }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ ...params }), useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 
 describe('MissingProfile', () => {
   let container: HTMLDivElement;

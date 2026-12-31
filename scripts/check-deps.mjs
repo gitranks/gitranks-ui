@@ -72,6 +72,7 @@ export const INFRASTRUCTURE = [
   'social-card',
   'text',
   'tracking',
+  'visitor-region',
 ];
 
 export const AGGREGATORS = ['routing', 'seo', 'sitemap'];

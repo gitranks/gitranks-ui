@@ -2,6 +2,7 @@ import type { Metadata, Route } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/infra/json-ld';
+import { InterviewFollowPrompt } from '@/components/interviews/interview-follow-prompt';
 import { PlanGone } from '@/components/interviews/plan/plan-gone';
 import { PlanLive } from '@/components/interviews/plan/plan-live';
 import { interviewPlanJsonLd } from '@/lib/interviews/json-ld';
@@ -46,6 +47,7 @@ export default async function InterviewPlanPage({ params }: PageProps<'/intervie
       <>
         <JsonLd payloads={interviewPlanJsonLd(plan)} />
         <PlanLive plan={plan} />
+        <InterviewFollowPrompt />
       </>
     );
   }

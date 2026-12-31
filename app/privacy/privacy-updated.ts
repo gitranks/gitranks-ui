@@ -4,6 +4,9 @@
  */
 export const PRIVACY_UPDATED = '2026-12-30';
 
+/** The last day the site used Google Analytics, as the policy names it: the day the change went live. */
+export const GOOGLE_ANALYTICS_UNTIL = '30 December 2026';
+
 /**
  * The day the policy last changed for a site that offers the weekly email: its section and its words under "Cookies"
  * show from then. Set it on the day the email is first offered, and never earlier than `PRIVACY_UPDATED`.

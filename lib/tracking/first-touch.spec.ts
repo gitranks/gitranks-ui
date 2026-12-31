@@ -4,8 +4,8 @@ import {
   answeredTouchOf,
   firstTouchCookieOf,
   firstTouchCookieOptions,
-  hasPrivacySignal,
   type KeptTouch,
+  keepsNoFirstTouch,
   keptTouchOf,
   replacesTouch,
 } from './first-touch';
@@ -67,9 +67,13 @@ it('a stored touch gives way only to a stronger one', () => {
   expect(replacesTouch(null, kept(1))).toBe(true);
 });
 
-it('hasPrivacySignal: Global Privacy Control or Do Not Track', () => {
-  expect(hasPrivacySignal(new Headers({ 'sec-gpc': '1' }))).toBe(true);
-  expect(hasPrivacySignal(new Headers({ dnt: '1' }))).toBe(true);
-  expect(hasPrivacySignal(new Headers({ dnt: '0' }))).toBe(false);
-  expect(hasPrivacySignal(new Headers())).toBe(false);
+it('keepsNoFirstTouch: a privacy signal anywhere, and anyone in Europe or in a country nobody named', () => {
+  const at = (headers: Record<string, string>) => keepsNoFirstTouch(new Headers(headers));
+  expect(at({ 'cf-ipcountry': 'US' })).toBe(false);
+  expect(at({ 'cf-ipcountry': 'US', dnt: '0' })).toBe(false);
+  expect(at({ 'cf-ipcountry': 'US', 'sec-gpc': '1' })).toBe(true);
+  expect(at({ 'cf-ipcountry': 'US', dnt: '1' })).toBe(true);
+  for (const country of ['DE', 'NO', 'CH', 'GB', 'XX', 'T1'])
+    expect(at({ 'cf-ipcountry': country }), country).toBe(true);
+  expect(at({})).toBe(true);
 });

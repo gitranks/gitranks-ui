@@ -168,10 +168,13 @@ describe('with visit reports on', () => {
     },
   );
 
-  it.each([{ 'sec-gpc': '0', dnt: '0' }, {}])('without a signal (%j) it sends no `addressOnce`', async (headers) => {
-    await post({ t: TAG, path: '/' }, headers);
-    expect(sent()[0]).not.toHaveProperty('addressOnce');
-  });
+  it.each<Record<string, string>>([{ 'sec-gpc': '0', dnt: '0' }, {}])(
+    'without a signal (%j) it sends no `addressOnce`',
+    async (headers) => {
+      await post({ t: TAG, path: '/' }, headers);
+      expect(sent()[0]).not.toHaveProperty('addressOnce');
+    },
+  );
 
   it.each(['DE', 'GB', 'XX', ''])(
     'from %j the visit counts, no cookie is set, and one set elsewhere goes',

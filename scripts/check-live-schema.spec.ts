@@ -9,7 +9,7 @@ import { buildSchema, graphqlSync } from 'graphql';
 import jwt from 'jsonwebtoken';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ATTEMPTS, operationFiles, run } from './check-live-schema.mjs';
+import { ATTEMPTS, operationFiles, run, SWITCHED } from './check-live-schema.mjs';
 
 const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const KEY = privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64');
@@ -213,6 +213,82 @@ describe('check-live-schema', () => {
     mkdirSync(empty, { recursive: true });
     expect(await check(answering(API), DEPLOY, empty)).toBe(1);
     expect(said).toEqual(['check-live-schema: found no .gql file: nothing was checked']);
+  });
+
+  describe('with features behind a switch', () => {
+    // The newsletter in a file with a live operation, the findings in a file of their own.
+    const site = join(root, 'switched');
+    mkdirSync(join(site, 'lib/a/graphql'), { recursive: true });
+    writeFileSync(
+      join(site, 'lib/a/graphql/a.gql'),
+      'query NewsletterState {\n  newsletterState\n}\n\nquery RepoStars {\n  repo(id: "1") {\n    stars\n  }\n}\n',
+    );
+    writeFileSync(
+      join(site, 'lib/a/graphql/b.gql'),
+      'query FindingsPage {\n  page {\n    ...FindingsPageFields\n  }\n}\n\nfragment FindingsPageFields on Page {\n  title\n}\n',
+    );
+
+    const NEWSLETTER_OFF =
+      'check-live-schema: not checked, NEXT_PUBLIC_NEWSLETTER is not set and no page asks them: NewsletterState';
+    const FINDINGS_OFF =
+      'check-live-schema: not checked, FINDINGS_PAGES is not set and no page asks them: FindingsPage, FindingsPageFields';
+    const problems = (count: number) =>
+      `check-live-schema: ${count} problem${count > 1 ? 's' : ''}: the running API does not serve what the site asks`;
+
+    it.each<[string, Record<string, string>]>([
+      ['unset', {}],
+      ['empty, as a deploy passes a variable that is not set', { NEXT_PUBLIC_NEWSLETTER: '', FINDINGS_PAGES: ' ' }],
+    ])('passes with both %s, on an API that knows neither, and names what it left out', async (_name, env) => {
+      expect(await check(answering(API), { ...DEPLOY, ...env }, site)).toBe(0);
+      expect(said).toEqual([NEWSLETTER_OFF, FINDINGS_OFF, 'check-live-schema: 1 .gql files fit the running API']);
+    });
+
+    it('checks the newsletter once its switch is set, and stops the build at a field the API does not have', async () => {
+      expect(await check(answering(API), { ...DEPLOY, NEXT_PUBLIC_NEWSLETTER: 'signed_in' }, site)).toBe(1);
+      expect(said).toEqual([
+        FINDINGS_OFF,
+        'check-live-schema: lib/a/graphql/a.gql:2, NewsletterState: Cannot query field "newsletterState" on type "Query".',
+        problems(1),
+      ]);
+    });
+
+    it('checks the findings once their switch is set, and stops the build at a field the API does not have', async () => {
+      expect(await check(answering(API), { ...DEPLOY, FINDINGS_PAGES: 'pages' }, site)).toBe(1);
+      expect(said).toEqual([
+        NEWSLETTER_OFF,
+        'check-live-schema: lib/a/graphql/b.gql:2, FindingsPage: Cannot query field "page" on type "Query".',
+        'check-live-schema: lib/a/graphql/b.gql:7, FindingsPageFields: Unknown type "Page".',
+        problems(2),
+      ]);
+    });
+
+    it('passes with both set once the API serves them', async () => {
+      const api = `${API.replace('Query {', 'Query { newsletterState: String page: Page')} type Page { title: String }`;
+      const on = { ...DEPLOY, NEXT_PUBLIC_NEWSLETTER: 'all', FINDINGS_PAGES: 'pages,lists' };
+      expect(await check(answering(api), on, site)).toBe(0);
+      expect(said).toEqual(['check-live-schema: 2 .gql files fit the running API']);
+    });
+
+    it('still stops at a live operation, by its line, in a file it left something out of', async () => {
+      expect(await check(answering(API.replace(' stars: Int', '')), DEPLOY, site)).toBe(1);
+      expect(said).toEqual([
+        NEWSLETTER_OFF,
+        FINDINGS_OFF,
+        'check-live-schema: lib/a/graphql/a.gql:7, RepoStars: Cannot query field "stars" on type "Repo".',
+        problems(1),
+      ]);
+    });
+
+    it('is given each switch by the image build and by the deploy, before the build runs', () => {
+      const dockerfile = readFileSync('Dockerfile', 'utf8').replaceAll('\r\n', '\n');
+      const workflow = readFileSync('.github/workflows/hz-deploy.yml', 'utf8');
+      for (const name of Object.keys(SWITCHED)) {
+        const given = dockerfile.indexOf(`ARG ${name}\nENV ${name}=$${name}\n`);
+        expect(given, name).toBeGreaterThan(-1);
+        expect(given, name).toBeLessThan(dockerfile.indexOf('    pnpm build'));
+        expect(workflow).toContain(`            ${name}=\${{ vars.${name} }}`);
+      }
+    });
   });
 
   it("finds this repository's operations", () => {

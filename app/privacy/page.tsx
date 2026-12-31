@@ -11,6 +11,7 @@ import { DEVELOPERS } from './sections/developers';
 import { FOLLOWING } from './sections/following';
 import { INTERVIEWS } from './sections/interviews';
 import { LEARN } from './sections/learn';
+import { MESSAGE_LINKS } from './sections/message-links';
 import { RECIPIENTS } from './sections/recipients';
 import { REMOVAL } from './sections/removal';
 import { RETENTION } from './sections/retention';
@@ -21,6 +22,7 @@ import { WHO } from './sections/who';
 import { LegalPage, type LegalSection } from '@/components/layout/legal-page';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { pageMetadata } from '@/lib/seo/page-metadata';
+import { hasFollowPrompts } from '@/lib/shell/follow-prompt';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy policy',
@@ -46,6 +48,7 @@ const sections: LegalSection[] = [
   LEARN,
   INTERVIEWS,
   FOLLOWING,
+  MESSAGE_LINKS,
   VISITORS,
   AI,
   RECIPIENTS,
@@ -60,6 +63,15 @@ const sections: LegalSection[] = [
 
 export default function Privacy() {
   // Interviews' section waits until Interviews is open to everyone; the page stays today's, byte for byte, till then.
-  const shown = INTERVIEWS_OPEN_TO_EVERYONE ? sections : sections.filter((section) => section.id !== 'interviews');
-  return <LegalPage title="Privacy policy" sections={shown} updated={privacyUpdated(INTERVIEWS_OPEN_TO_EVERYONE)} />;
+  // The one on links in our messages waits the same way, until the site links our Telegram channel.
+  const waiting = new Set<string>();
+  if (!INTERVIEWS_OPEN_TO_EVERYONE) waiting.add('interviews');
+  if (!hasFollowPrompts()) waiting.add('message-links');
+  return (
+    <LegalPage
+      title="Privacy policy"
+      sections={sections.filter((section) => !waiting.has(section.id))}
+      updated={privacyUpdated(INTERVIEWS_OPEN_TO_EVERYONE)}
+    />
+  );
 }

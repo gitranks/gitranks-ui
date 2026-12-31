@@ -163,37 +163,59 @@ describe('the Privacy policy', () => {
     );
   });
 
-  it('says what a visit record holds, how long each part stays, and what a privacy signal leaves out', () => {
-    expect(plain).toContain(
-      'we keep a record of the visit: your IP address, the country of that address, your browser and whether a program drives it, the page you opened, the site you came from, the campaign named in the link, and the time.',
-    );
-    expect(plain).toContain('The IP address goes after 90 days, the rest stays.');
-    expect(plain).toContain(
-      "With a signal we don't store your IP address: we read its country from it, use it to count you once a day, and drop it.",
-    );
-    expect(plain).toContain('your IP address for 90 days, and not at all when your browser sends a privacy signal.');
-    expect(plain).toContain('The rest has no end date:');
-    expect(plain).toContain('That page can be one that names you, such as your own profile.');
-    expect(plain).toContain('they name the page, not who opened it, and have no end date;');
-    expect(plain).toContain('The IP address in them goes after 90 days. To have yours removed sooner, write to');
-    expect(plain).not.toContain('holds nothing that names you');
-  });
+  describe('on visits from our posts, badges and other sites', () => {
+    const pageWith = (reports: string | undefined) => {
+      vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', reports);
+      const shown = text(renderToStaticMarkup(<Privacy />));
+      vi.unstubAllEnvs();
+      return shown;
+    };
+    const reported = pageWith('visits');
 
-  it('says where the first-touch cookie is not set, and what the tab keeps everywhere', () => {
-    expect(plain).toContain(
-      "We don't set it in the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, where we can't tell the country, or when your browser sends a privacy signal",
-    );
-    expect(plain).toContain(
-      "The post's tag and the time also stay in the open tab until you close it, wherever you are.",
-    );
-    expect(plain).toContain('The visit itself is still counted');
+    it('says what a record holds, how long each part stays, and what a privacy signal leaves out', () => {
+      for (const words of [
+        'we keep a record of the visit: your IP address, the country of that address, your browser and whether a program drives it, the page you opened, the site you came from, the campaign named in the link, and the time.',
+        'The IP address goes after 90 days, the rest stays.',
+        "With a signal we don't store your IP address: we read its country from it, use it to count you once a day, and drop it.",
+        'your IP address for 90 days, and not at all when your browser sends a privacy signal.',
+        "and a code that told that day's visitors apart, which can't be traced back once its key is gone, after two days.",
+        'they name the page, not who opened it, and have no end date;',
+        'The IP address in them goes after 90 days. To have yours removed sooner, write to',
+      ])
+        expect(reported).toContain(words);
+    });
+
+    it('says where the first-touch cookie is not set, and what the tab keeps everywhere', () => {
+      for (const words of [
+        'That page can be one that names you, such as your own profile.',
+        "We don't set it in the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, in the territories of these countries, in Andorra, Monaco, San Marino and Vatican City, where we can't tell the country, or when your browser sends a privacy signal",
+        "The post's tag and the time also stay in the open tab until you close it, wherever you are.",
+        'The visit itself is still counted',
+        "which post links have already been counted and when, whether the tab's first page was counted, how the tab's visit began",
+      ])
+        expect(reported).toContain(words);
+    });
+
+    it('says none of it while the site is built without the reports, and the words of today instead', () => {
+      const today = pageWith(undefined);
+      for (const words of ['gr_ft', '90 days, and not', '90 days, the rest', 'records of visits', 'Records of visits'])
+        expect(today).not.toContain(words);
+      for (const words of [
+        'Links in our posts : when you open GitRanks from a link in one of our social posts, we count the click with your IP address, browser and the page you came from.',
+        'as set in our settings there. Clicks on links in our posts: until the statistics about those posts no longer need them. Ways into Contribute and Learn pages: six months.',
+        "which post links have already been counted, how the tab's visit began",
+      ])
+        expect(today).toContain(words);
+      expect(reported).not.toContain('Links in our posts');
+      expect(reported).not.toContain('Clicks on links in our posts');
+    });
   });
 
   it('says that visits are counted without cookies, and that in Europe nothing outlives the tab', () => {
     expect(plain).toContain('Cloudflare Web Analytics, which sets no cookies and keeps nothing in your browser');
     expect(plain).toContain('Until 30 December 2026 the site used Google Analytics');
     expect(plain).toContain(
-      "In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, and where we can't tell the country, nothing we keep in your browser to learn what brings people here outlives the open tab.",
+      "In the EU, Iceland, Liechtenstein, Norway, Switzerland and the UK, in the territories of these countries, in Andorra, Monaco, San Marino and Vatican City, and where we can't tell the country, nothing we keep in your browser to learn what brings people here outlives the open tab.",
     );
   });
 

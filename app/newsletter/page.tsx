@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
   path: NEWSLETTER_PATH,
 });
 
-/** What the weekly email is, and its form. No page while the site does not offer it. */
+/** What the weekly email is, and its form. While the site does not offer it the proxy answers for this address. */
 export default function NewsletterPage() {
   if (newsletterAudience() === 'off') notFound();
   return (

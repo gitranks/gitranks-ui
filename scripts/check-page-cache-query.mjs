@@ -37,18 +37,16 @@ const ANSWER_MS = 30_000;
 /**
  * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `atOnce`: another
  * address of its route, never asked before, for two visitors at the same moment. `holdsQuery`: the page sees this query.
- * `status`: what the address answers when it is not a 200. `waits`: it answers 404 in a build `CONTENT_HOLD` holds.
- *
- * @type {{ path: string, kept: boolean, atOnce?: string, query?: string, holdsQuery?: boolean, status?: number, waits?: boolean }[]}
+ * `status`: what the address answers when it is not a 200.
  */
 export const PAGES = [
   // Drawn once for several visitors, so its own query is not in it either. In memory alone, and on disk too.
   { path: '/profile/octocat', kept: true, atOnce: '/profile/octocat/ranks' },
   { path: '/by/stars/7', kept: true, atOnce: '/by/stars/9' },
-  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true, atOnce: '/findings/monthly/2026-11', waits: true },
+  { path: '/findings/rust-stars-2026-11-k3f7q2ma', kept: true, atOnce: '/findings/monthly/2026-11' },
   // Shown through a rewrite, the last ones as gone.
-  { path: '/findings', kept: true, waits: true },
-  { path: `/findings/${WITHDRAWN[0]}`, kept: true, atOnce: `/findings/${WITHDRAWN[1]}`, status: 410, waits: true },
+  { path: '/findings', kept: true },
+  { path: `/findings/${WITHDRAWN[0]}`, kept: true, atOnce: `/findings/${WITHDRAWN[1]}`, status: 410 },
   // Partly static: what is kept is a shell, and the data a prefetch is sent.
   { path: '/contribute/pr/x/x/5', kept: false, atOnce: '/contribute/pr/x/x/6' },
   // Partly static too, and it reads this part of the query itself.
@@ -58,8 +56,8 @@ export const PAGES = [
   { path: '/learn/lessons/sets', holdsQuery: true, kept: false },
 ];
 
-/** The pages to ask: in a held build not those that wait for the release, whose addresses answer 404 in it. */
-export const pagesOf = (held) => PAGES.filter(({ waits }) => !(held && waits));
+/** The pages to ask: all, but in a build `CONTENT_HOLD` holds not the findings', whose addresses answer 404 in it. */
+export const pagesOf = (held) => PAGES.filter(({ path }) => !(held && path.startsWith('/findings')));
 
 /** Pages first asked for by a prefetch, whose address holds a query of Next's own: kept like any other. */
 export const PREFETCHED = ['/by/stars/8'];

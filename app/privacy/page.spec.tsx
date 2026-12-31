@@ -222,6 +222,20 @@ describe('the Privacy policy', () => {
         expect(reported).toContain(words);
     });
 
+    it('says that every sign-up is counted, with what, and what the tab sends, only with the reports of actions', () => {
+      const acted = pageWith('visits,actions');
+      for (const words of [
+        'we count every new sign-up, and each agent, key or badge added by a visitor whose first visit we know',
+        'the post, the site or the campaign that first brought you, the first page you opened and when.',
+        "The tab sends them to us when you sign in, connect an agent or a key, or check a badge, and we use them where there is no such cookie, to count what the post led to; for that, a new account's sign-in session holds a random number that points to the count of the sign-up. We use it for 10 minutes. It leaves the session when you next open a page after that, or when the session ends. The visit itself is still counted",
+        "whether the tab's first page was counted, that you were signed out then (until you sign in), how the tab's visit began",
+        'Counts of sign-ups and of agents, keys and badges added: we have set no end date.',
+      ])
+        expect(acted).toContain(words);
+      for (const words of ['every new sign-up', 'The tab sends them', 'signed out then', 'Counts of sign-ups'])
+        expect(reported).not.toContain(words);
+    });
+
     it('says none of it while the site is built without the reports, and the words of today instead', () => {
       const today = pageWith(undefined);
       for (const words of ['gr_ft', '90 days, and not', '90 days, the rest', 'records of visits', 'Records of visits'])

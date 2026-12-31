@@ -2,6 +2,8 @@ import { isLinkTag, pathTagOf, TAG_PARAM } from './link-tag';
 
 /** Where the page sends its report, and what answers with the first-touch cookie (`visit-route.ts`). */
 export const VISIT_REPORT_PATH = '/api/insight/cta/log';
+/** Where a tab adds its tag to the sign-up it led to (`sign-up-report.ts`). */
+export const SIGN_UP_TOUCH_PATH = '/api/insight/sign-up';
 
 /** How a visit began. Only the site it came from is named, never the address there, and the page without its query. */
 export type VisitReport = {

@@ -22,6 +22,17 @@ const PostVisits = () =>
     </li>
   );
 
+/** The counts of what a visit led to, only while the site is built to report them. */
+const VisitOutcomes = () =>
+  visitReportsOn('actions') && (
+    <li>
+      <B>What a visit leads to</B>: we count every new sign-up, and each agent, key or badge added by a visitor whose
+      first visit we know. The count holds the day and, when we know them, the post, the site or the campaign that first
+      brought you, the first page you opened and when. We don&apos;t add your name or your account to it. Basis:
+      legitimate interests, in knowing which posts work.
+    </li>
+  );
+
 export const VISITORS: LegalSection = {
   id: 'visitors',
   title: 'Visiting the site',
@@ -37,6 +48,7 @@ export const VISITORS: LegalSection = {
         <A href="#cookies">Cookies</A>). Basis: legitimate interests, in knowing how the site is used.
       </li>
       <PostVisits />
+      <VisitOutcomes />
       <li>
         <B>Ways into Contribute</B>: when you follow a link to GitRanks Contribute on our site, or a visit starts on one
         of its pages, we count it with the page, which link it was (and the profile, on a profile page), whether you

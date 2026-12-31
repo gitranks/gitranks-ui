@@ -11,6 +11,7 @@ import { DEVELOPERS } from './sections/developers';
 import { FOLLOWING } from './sections/following';
 import { INTERVIEWS } from './sections/interviews';
 import { LEARN } from './sections/learn';
+import { MESSAGE_LINKS } from './sections/message-links';
 import { NEWSLETTER } from './sections/newsletter';
 import { RECIPIENTS } from './sections/recipients';
 import { REMOVAL } from './sections/removal';
@@ -23,6 +24,7 @@ import { LegalPage, type LegalSection } from '@/components/layout/legal-page';
 import { newsletterAudience } from '@/lib/env.public';
 import { INTERVIEWS_OPEN_TO_EVERYONE } from '@/lib/interviews/interviews-parts';
 import { pageMetadata } from '@/lib/seo/page-metadata';
+import { hasFollowPrompts } from '@/lib/shell/follow-prompt';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Privacy policy',
@@ -48,6 +50,7 @@ const sections: LegalSection[] = [
   LEARN,
   INTERVIEWS,
   FOLLOWING,
+  MESSAGE_LINKS,
   NEWSLETTER,
   VISITORS,
   AI,
@@ -63,10 +66,12 @@ const sections: LegalSection[] = [
 
 export default function Privacy() {
   // Interviews' section waits until Interviews is open to everyone; the page stays today's, byte for byte, till then.
-  // The weekly email's waits the same way, until the site offers the email to anyone.
+  // The one on links in our messages waits the same way, until the site links our Telegram channel, and the weekly
+  // email's until the site offers the email to anyone.
   const newsletter = newsletterAudience() !== 'off';
   const waiting = new Set<string>();
   if (!INTERVIEWS_OPEN_TO_EVERYONE) waiting.add('interviews');
+  if (!hasFollowPrompts()) waiting.add('message-links');
   if (!newsletter) waiting.add('newsletter');
   return (
     <LegalPage

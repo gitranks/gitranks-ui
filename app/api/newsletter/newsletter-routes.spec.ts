@@ -136,7 +136,7 @@ describe('POST /api/newsletter/subscribe', () => {
     });
   });
 
-  it('takes what brought the visit from the cookie, and from the tab only under a privacy signal', async () => {
+  it('takes what brought the visit from the cookie where one may be read, else from the tab', async () => {
     const landedAt = '2026-12-01T00:00:00.000Z';
     const touch = { tag: 'Qw7kLm2P', landedAt };
     const cookie = `gr_ft=${encodeURIComponent(JSON.stringify({ tag: 'Rt5nBv8X', landedAt, strength: 3 }))}; gr_own=1`;
@@ -145,9 +145,11 @@ describe('POST /api/newsletter/subscribe', () => {
       const [, { touch: kept, own }] = api.subscribeToNewsletter.mock.lastCall ?? [];
       return [kept, own];
     };
-    expect(await sentTouch({ cookie })).toEqual([{ tag: 'Rt5nBv8X', landedAt }, true]);
-    expect(await sentTouch({})).toEqual([undefined, undefined]);
-    expect(await sentTouch({ 'sec-gpc': '1' })).toEqual([touch, undefined]);
+    expect(await sentTouch({ cookie, 'cf-ipcountry': 'US' })).toEqual([{ tag: 'Rt5nBv8X', landedAt }, true]);
+    expect(await sentTouch({ 'cf-ipcountry': 'US' })).toEqual([touch, undefined]);
+    expect(await sentTouch({ 'cf-ipcountry': 'US', 'sec-gpc': '1' })).toEqual([touch, undefined]);
+    for (const country of ['DE', 'XX', ''])
+      expect(await sentTouch({ cookie, 'cf-ipcountry': country })).toEqual([touch, true]);
   });
 });
 

@@ -36,17 +36,51 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
-  it('describes the weekly email, and what the browser keeps of it, only while the site offers it', () => {
-    expect(plain).not.toMatch(/weekly email/i);
-    for (const audience of ['signed_in', 'all']) {
-      vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', audience);
+  describe('on the weekly email', () => {
+    const offeredWith = (env: Record<string, string>) => {
+      for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
       const offered = renderToStaticMarkup(<Privacy />);
       vi.unstubAllEnvs();
+      return offered;
+    };
+
+    it('says nothing of it while the site does not offer it', () => {
+      expect(plain).not.toMatch(/weekly email/i);
+      expect(plain).toContain('We use what you gave us only to send the updates you asked for; every email lets you');
+    });
+
+    it.each(['signed_in', 'all'])('describes it, and what the browser keeps of it, for %s', (audience) => {
+      const offered = offeredWith({ NEXT_PUBLIC_NEWSLETTER: audience });
       expect(offered.indexOf('id="newsletter"')).toBeGreaterThan(offered.indexOf('id="following"'));
       expect(offered.indexOf('id="newsletter"')).toBeLessThan(offered.indexOf('id="visitors"'));
-      expect(text(offered)).toContain('Basis: your consent (Article 6(1)(a))');
-      expect(text(offered)).toContain('and whether you answered the question about the weekly email');
-    }
+      const words = text(offered);
+      expect(words).toContain('Basis: your consent (Article 6(1)(a))');
+      expect(words).toContain('whether you answered the question about the weekly email, your time zone');
+      expect(words).toContain(
+        'We use the address to send the weekly email, and to see that our other emails need not offer it to you at that address.',
+      );
+      expect(words).toContain('Beside each we note that we do not offer you the weekly email there.');
+      expect(words).not.toContain('the tab sends us that tag with the form');
+    });
+
+    it('says that followers are compared with its list, and on what basis', () => {
+      const words = text(offeredWith({ NEXT_PUBLIC_NEWSLETTER: 'signed_in' }));
+      expect(words).toContain(
+        'We use what you gave us to send the updates you asked for. If you follow by email, we also check, by your address and your GitHub login, whether you get our weekly email at that address or have left it, so that we do not offer it to you then',
+      );
+      expect(words).toContain(
+        'Basis: contract (Article 6(1)(b)), to provide what you ask for. For the check against the weekly email: legitimate interests (Article 6(1)(f)), in not offering it to people who get it or have left it.',
+      );
+      expect(words).not.toContain('only to send the updates you asked for');
+    });
+
+    it('says what the tab sends with the form, only with the reports of visits', () => {
+      const words = text(offeredWith({ NEXT_PUBLIC_NEWSLETTER: 'all', NEXT_PUBLIC_VISIT_REPORTS: 'visits,actions' }));
+      expect(words).toContain(
+        'If you came to us by such a link and subscribe, the tab sends us that tag with the form',
+      );
+      expect(words).toContain('connect an agent or a key, check a badge, or subscribe to the weekly email, and we use');
+    });
   });
 
   it('is dated 30 December 2026', () => {
@@ -102,6 +136,22 @@ describe('the Privacy policy', () => {
     );
   });
 
+  it('says that our messages may link the Telegram channel, and on what basis, only while the site links it', () => {
+    expect(html).not.toContain('message-links');
+    expect(plain).toContain('We use what you gave us only to send the updates you asked for; every email lets you');
+    vi.stubEnv('FOLLOW_PROMPTS', 'repo_page');
+    const linked = renderToStaticMarkup(<Privacy />);
+    vi.unstubAllEnvs();
+    expect(linked.indexOf('id="message-links"')).toBeGreaterThan(linked.indexOf('id="following"'));
+    expect(linked.indexOf('id="message-links"')).toBeLessThan(linked.indexOf('id="visitors"'));
+    expect(text(linked)).toMatch(
+      /asked for ?, which may end with a link to our other updates \(see Links at the end of our messages ?\) ?; every email lets you unfollow/,
+    );
+    expect(text(linked)).toContain(
+      'The monthly email about the packages you follow, and at most once a month a rank update our Telegram bot sends you, may end with a line that links our Telegram channel. Basis: legitimate interests (Article 6(1)(f)), in telling people who get updates from us about our other updates.',
+    );
+  });
+
   it('names the one record that keeps the GitHub account id after a delete, and what goes', () => {
     expect(plain).toContain(
       "A maintainer's block on you and their feedback on your pull requests stay under your GitHub account id, never your username, for as long as the maintainer keeps them, so the block still holds.",
@@ -136,6 +186,16 @@ describe('the Privacy policy', () => {
     expect(renderToStaticMarkup(await ShownTermsRulesLink())).toContain('href="/terms"');
     contributeShown.mockResolvedValueOnce(true);
     expect(renderToStaticMarkup(await ShownTermsRulesLink())).toContain('href="/terms#contribute-rules"');
+  });
+
+  it('names no network our posts go to, and says that our own copies of them stay after a removal', () => {
+    expect(plain).toContain(
+      'our posts on social networks, messengers and video sites may name an account, show its picture and name the social handles its profile links to.',
+    );
+    expect(plain).not.toMatch(/Bluesky|Mastodon/);
+    expect(plain).toContain(
+      'our own copies of posts that named you, in the system that sends them to social networks: the text, the links, the numbers and the dates;',
+    );
   });
 
   it('says what the record of issues taken holds, why, and that it stays without the name after a delete', () => {

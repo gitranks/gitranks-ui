@@ -25,6 +25,9 @@ COPY . .
 RUN npm install -g corepack@latest
 RUN corepack enable && corepack prepare pnpm@10 --activate
 
+# Optional (`lib/env.public.ts`): set, every switch that waits for the common release reads as off.
+ARG CONTENT_HOLD
+ENV CONTENT_HOLD=$CONTENT_HOLD
 # Optional (`lib/env.ts`): the pages drawn by the build follow the same setting as the running site.
 ARG FOLLOW_PROMPTS
 ENV FOLLOW_PROMPTS=$FOLLOW_PROMPTS

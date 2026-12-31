@@ -44,6 +44,8 @@ const CACHE_LIVES = {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // The build's own `CONTENT_HOLD`, for the pages' script (`lib/env.public.ts`).
+  env: { NEXT_PUBLIC_CONTENT_HOLD: process.env.CONTENT_HOLD ?? '' },
   // Next's file-system page cache, but the pages of one developer, organization, repository or post stay in memory:
   // they render per URL, and a crawl would otherwise write each URL to disk. See the handler.
   cacheHandler: fileURLToPath(new URL('./lib/cache/page-cache-handler.cjs', import.meta.url)),

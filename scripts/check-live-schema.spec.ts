@@ -269,6 +269,16 @@ describe('check-live-schema', () => {
       expect(said).toEqual(['check-live-schema: 2 .gql files fit the running API']);
     });
 
+    it('leaves both out while CONTENT_HOLD is set, whatever their switches say', async () => {
+      const held = { ...DEPLOY, NEXT_PUBLIC_NEWSLETTER: 'all', FINDINGS_PAGES: 'pages', CONTENT_HOLD: 'on' };
+      expect(await check(answering(API), held, site)).toBe(0);
+      expect(said).toEqual([
+        NEWSLETTER_OFF.replace('not set', 'held by CONTENT_HOLD'),
+        FINDINGS_OFF.replace('not set', 'held by CONTENT_HOLD'),
+        'check-live-schema: 1 .gql files fit the running API',
+      ]);
+    });
+
     it('still stops at a live operation, by its line, in a file it left something out of', async () => {
       expect(await check(answering(API.replace(' stars: Int', '')), DEPLOY, site)).toBe(1);
       expect(said).toEqual([
@@ -282,7 +292,7 @@ describe('check-live-schema', () => {
     it('is given each switch by the image build and by the deploy, before the build runs', () => {
       const dockerfile = readFileSync('Dockerfile', 'utf8').replaceAll('\r\n', '\n');
       const workflow = readFileSync('.github/workflows/hz-deploy.yml', 'utf8');
-      for (const name of Object.keys(SWITCHED)) {
+      for (const name of [...Object.keys(SWITCHED), 'CONTENT_HOLD']) {
         const given = dockerfile.indexOf(`ARG ${name}\nENV ${name}=$${name}\n`);
         expect(given, name).toBeGreaterThan(-1);
         expect(given, name).toBeLessThan(dockerfile.indexOf('    pnpm build'));

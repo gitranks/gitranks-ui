@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { unlessHeld } from './env.public';
+
 /*
  * The server's environment: every variable code on the server reads, here and nowhere else but the files still on
  * `scripts/process-env-ratchet.json` (`scripts/check-process-env.mjs` in `pnpm lint`). Each read keeps the default and the failure its caller had. Names a browser may see are in
@@ -31,4 +33,4 @@ export const authStoreUrl = (): string | undefined => process.env.URI_AUTH?.trim
  * `FOLLOW_PROMPTS`: the pages that draw the follow prompt, a comma-separated list (`lib/shell/follow-prompt.ts` reads
  * it); unset, none does.
  */
-export const followPromptsEnv = (): string | undefined => process.env.FOLLOW_PROMPTS;
+export const followPromptsEnv = (): string | undefined => unlessHeld('FOLLOW_PROMPTS', process.env.FOLLOW_PROMPTS);

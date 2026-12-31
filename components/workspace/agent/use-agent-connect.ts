@@ -190,7 +190,7 @@ export function useAgentConnect({
   }, [waitingOn]);
 
   // With a variant, longer still: the late line, until the setup is shown again.
-  const lateMs = variant?.late.ms ?? null;
+  const lateMs = variant && !variant.unseen ? variant.late.ms : null;
   useEffect(() => {
     if (!waitingOn || lateMs === null) return;
     const timer = setTimeout(() => dispatch({ type: 'late', on: true }), lateMs);

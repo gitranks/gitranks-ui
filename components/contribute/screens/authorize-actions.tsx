@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { FaGithub } from 'react-icons/fa';
 
-import { AuthorizeNextStep } from './authorize-next-step';
+import { AuthorizeBuildNextStep, AuthorizeNextStep } from './authorize-next-step';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,12 +64,15 @@ export function AuthorizeActions({
   requestId,
   cancelUrl,
   clientName,
+  nextStep = true,
   children,
 }: {
   requestId: string;
   cancelUrl?: string | null;
   /** The name the app gave itself; none, and the page says "the app". */
   clientName?: string;
+  /** Whether what comes next, once allowed, is Contribute's: the prompt to ask the agent. If not, it is Build's. */
+  nextStep?: boolean;
   /** The card's lines under the buttons: they stay where they are when Allow goes through. */
   children?: ReactNode;
 }) {
@@ -116,7 +119,7 @@ export function AuthorizeActions({
           <p role="status" className="text-sm font-medium">
             Allowed. Go back to {clientName ?? 'the app'}: it is connected.
           </p>
-          <AuthorizeNextStep clientName={clientName} />
+          {nextStep ? <AuthorizeNextStep clientName={clientName} /> : <AuthorizeBuildNextStep />}
         </>
       ) : null}
     </div>

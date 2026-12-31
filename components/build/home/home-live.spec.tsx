@@ -88,7 +88,7 @@ describe("Build's home in the browser", () => {
       '/api/me/build/projects': { builds: sideBuilder.builds },
     });
     await act(async () => root.render(<HomeLive projects={buildProjectsFew} />));
-    expect(asked.sort()).toEqual(['/api/me/build/home', '/api/me/build/projects']);
+    expect(asked.sort()).toEqual(['/api/me/build/home', '/api/me/build/projects', '/api/me/build/start']);
     expect(kind()).toBe('home');
     expect(container.textContent).toContain('last step');
     expect(container.querySelector('main')?.getAttribute('aria-busy')).toBeNull();
@@ -109,7 +109,7 @@ describe("Build's home in the browser", () => {
       await act(async () => root.render(<HomeLive projects={buildProjectsFew} />));
       expect(asked).toEqual([]);
       await act(async () => saved());
-      expect(asked.sort()).toEqual(['/api/me/build/home', '/api/me/build/projects']);
+      expect(asked.sort()).toEqual(['/api/me/build/home', '/api/me/build/projects', '/api/me/build/start']);
       expect(kind()).toBe('home');
     } finally {
       zoneSave.held = null;
@@ -136,7 +136,26 @@ describe("Build's home in the browser", () => {
     expect(container.querySelector('[data-home-box="test"]')).not.toBeNull();
   });
 
-  it('reads whether an agent connected only for a person with no build', async () => {
+  it('offers to connect an agent with the build to go on with, only when it is known that none is', async () => {
+    const answers = {
+      '/api/me/build/home': { home: sideBuilder.home },
+      '/api/me/build/projects': { builds: sideBuilder.builds },
+    };
+    const connect = () =>
+      container.querySelector('[data-home-box="build"] a[href^="/build/start"]')?.getAttribute('href') ?? null;
+    serve({ ...answers, '/api/me/build/start': { start: { agentConnected: false, build: null } } });
+    await act(async () => root.render(<HomeLive projects={buildProjectsFew} />));
+    expect(connect()).toBe('/build/start?project=mcp-server');
+    // The read failed: nothing is said of the agent.
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    serve(answers);
+    await act(async () => root.render(<HomeLive projects={buildProjectsFew} />));
+    expect(kind()).toBe('home');
+    expect(connect()).toBeNull();
+  });
+
+  it('reads whether an agent connected for a person with no build', async () => {
     const asked = serve({
       '/api/me/build/home': { home: sideNoBuild.home },
       '/api/me/build/projects': { builds: [] },

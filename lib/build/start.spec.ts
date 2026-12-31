@@ -97,6 +97,10 @@ describe("the start flow's place", () => {
     expect(buildStartStageOf({ signedIn: true, start: startStarted })).toBe('started');
   });
 
+  it('asks for the agent first when a build has none connected', () => {
+    expect(buildStartStageOf({ signedIn: true, start: { ...startStarted, agentConnected: false } })).toBe('agent');
+  });
+
   it('marks the step at the top: the agent, the project, then both done', () => {
     expect(stripStepOf('sign_in')).toBe(1);
     expect(stripStepOf('agent')).toBe(1);

@@ -42,6 +42,7 @@ describe('the consent page of an agent sign-in', () => {
       'https://evilgitranks.com/x',
       'https://gitranks.com.evil.example/x',
       'https://user:pw@mcp-build.gitranks.com/x',
+      'https://mcp-build.gitranks.com:8443/x',
     ]) {
       expect(authorizeCancelHrefOf(ID, url), String(url)).toBe(authorizeCancelHrefOf(ID));
     }

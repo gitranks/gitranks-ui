@@ -60,6 +60,9 @@ fragment ContributeOAuthClientWhereFields on ContributeOAuthClientWhere {
 fragment ContributeMcpConnectionFields on ContributeMcpToken {
   id
   kind
+  # The product an agent that signed in is connected to; both null for a personal token, which opens each product.
+  audience
+  serverName
   clientWhere {
     ...ContributeOAuthClientWhereFields
   }
@@ -90,7 +93,10 @@ query ContributeMcpSignIn {
 
 fragment ContributeOAuthRequestFields on ContributeOAuthRequest {
   status
-  # Where Cancel goes: an address of the server that asked. Null for an expired request.
+  # The product that asks, by name ("GitRanks Contribute", "GitRanks Build") and by kind, and where Cancel goes: an address
+  # of the server that asked. All null for an expired request.
+  serverName
+  audience
   cancelUrl
   clientName
   clientWhere {

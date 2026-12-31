@@ -15,6 +15,10 @@ import { AUTHORIZE_PATH } from '@/lib/workspace/paths';
 /** Whether the connection is an agent that signed in, not a personal token. */
 export const isSignedInAgent = (token: Pick<ContributeMcpToken, 'kind'>): boolean => token.kind === 'OAUTH';
 
+/** Whether the connection, or a request for one, reaches Contribute: any but an agent signed in to GitRanks Build alone. */
+export const reachesContribute = (connection: { audience?: 'CONTRIBUTE' | 'BUILD' | null }): boolean =>
+  connection.audience !== 'BUILD';
+
 /** The personal tokens alone: their cap counts only them. */
 export const personalTokensOf = (tokens: ContributeMcpToken[] | undefined): ContributeMcpToken[] =>
   (tokens ?? []).filter((token) => !isSignedInAgent(token));
@@ -66,9 +70,13 @@ export const authorizeCancelHrefOf = (requestId: string, cancelUrl?: string | nu
 /** An `https:` address on a subdomain of gitranks.com, where the MCP servers answer. */
 function isOurServerUrl(value: string | null | undefined): value is string {
   if (!value || !URL.canParse(value)) return false;
-  const { protocol, hostname, username, password } = new URL(value);
-  return protocol === 'https:' && hostname.endsWith('.gitranks.com') && !username && !password;
+  const { protocol, hostname, port, username, password } = new URL(value);
+  return protocol === 'https:' && hostname.endsWith('.gitranks.com') && !port && !username && !password;
 }
+
+/** The product a request asks to connect to, by name; Contribute when it does not say. */
+export const productNameOf = (request: { serverName?: string | null } | null | undefined): string =>
+  request?.serverName?.trim() || 'GitRanks Contribute';
 
 /** Schemes that are never an app's own (private-use) scheme. */
 const NOT_PRIVATE_USE = new Set([

@@ -10,7 +10,12 @@ import { IDENTITY_PROVIDER } from '@/lib/auth/auth-providers';
 import type { BuildStart } from '@/lib/build/build-mine';
 import type { BuildProjectCardFieldsFragment } from '@/lib/build/graphql/projects.generated';
 import { buildStartMinePath } from '@/lib/build/paths';
-import { BUILD_AGENT_VARIANT, buildStartStageOf, mergeBuildStart } from '@/lib/build/start';
+import {
+  BUILD_AGENT_VARIANT,
+  BUILD_ANOTHER_AGENT_VARIANT,
+  buildStartStageOf,
+  mergeBuildStart,
+} from '@/lib/build/start';
 import { AGENT_POLL_MS } from '@/lib/workspace/agent/agent-connect';
 import { MCP_CLIENT_NAMES, type McpClient } from '@/lib/workspace/mcp/clients';
 
@@ -37,18 +42,18 @@ export function BuildStartLive({ signedIn, start: initial, project, projects }: 
   const [another, setAnother] = useState(false);
   const [picked, setPicked] = useState<BuildProjectCardFieldsFragment | null>(null);
   const [signingIn, setSigningIn] = useState(false);
-  // A read answered nothing (signed out since, or a failure): the page stops asking and says so.
+  // The last read answered nothing (signed out since, or a failure): the page says so, and keeps asking.
   const [lost, setLost] = useState(false);
   const projectHeading = useRef<HTMLHeadingElement>(null);
 
   const stage = buildStartStageOf({ signedIn, start });
   const shown = picked ?? project;
   const slug = shown?.slug ?? null;
-  const started = !!start?.build;
+  const started = stage === 'started';
 
   // The flow's state, read again while the page is shown, until the build has started.
   useEffect(() => {
-    if (!signedIn || started || lost) return;
+    if (!signedIn || started) return;
     let stopped = false;
     let asking = false;
     const ask = async () => {
@@ -62,9 +67,8 @@ export function BuildStartLive({ signedIn, start: initial, project, projects }: 
         }
         const { start: read } = (await response.json()) as { start: BuildStart | null };
         if (stopped) return;
-        // Signed out since, or the state could not be read: stop asking, and say so.
-        if (!read) setLost(true);
-        else setStart((held) => mergeBuildStart(held, read));
+        setLost(!read);
+        if (read) setStart((held) => mergeBuildStart(held, read));
       } catch {
         // Offline, or a deploy under way: the next read tries again.
       } finally {
@@ -76,7 +80,7 @@ export function BuildStartLive({ signedIn, start: initial, project, projects }: 
       stopped = true;
       clearInterval(timer);
     };
-  }, [signedIn, started, lost, slug]);
+  }, [signedIn, started, slug]);
 
   // Step 2 takes the focus as it opens, and as it changes in place.
   const moved = useRef(stage);
@@ -99,8 +103,9 @@ export function BuildStartLive({ signedIn, start: initial, project, projects }: 
       onboarded
       tokens={[]}
       keyLink={false}
-      variant={BUILD_AGENT_VARIANT}
-      onAdded={setClient}
+      variant={another ? BUILD_ANOTHER_AGENT_VARIANT : BUILD_AGENT_VARIANT}
+      // Another agent is not the one that connected: step 1 keeps its name.
+      onAdded={another ? undefined : setClient}
     />
   );
 

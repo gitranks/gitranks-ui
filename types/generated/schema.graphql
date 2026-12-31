@@ -1540,6 +1540,7 @@ type ContributeMaintainerRepos {
 }
 
 type ContributeMcpToken {
+  audience: ContributeOAuthAudience
   clientWhere: ContributeOAuthClientWhere
   createdAt: String!
   id: ID!
@@ -1548,6 +1549,7 @@ type ContributeMcpToken {
   lastUsedAt: String
   learnListed: Boolean!
   name: String!
+  serverName: String
 }
 
 type ContributeMcpTokenCreated {
@@ -1828,6 +1830,11 @@ type ContributeOAuthApproval {
   redirectTo: String!
 }
 
+enum ContributeOAuthAudience {
+  BUILD
+  CONTRIBUTE
+}
+
 type ContributeOAuthClientWhere {
   kind: ContributeOAuthClientWhereKind!
   label: String!
@@ -1845,12 +1852,14 @@ type ContributeOAuthReplaces {
 }
 
 type ContributeOAuthRequest {
+  audience: ContributeOAuthAudience
   cancelUrl: String
   clientName: String
   clientWhere: ContributeOAuthClientWhere
   previewAllowed: Boolean!
   replaces: ContributeOAuthReplaces
   reusesConnection: Boolean!
+  serverName: String
   status: ContributeOAuthRequestStatus!
   waiting: ContributeOAuthWaiting!
 }

@@ -55,7 +55,8 @@ export const BUILD_START_WORDS = {
   openProject: 'Open the project',
   home: 'Build home',
   startedFoot: 'Your place shows on the project’s page and on Build home from now on.',
-  lost: 'This page stopped checking: we could not read where you stand. Reload it to check again.',
+  lost: 'We could not read where you stand. This page keeps checking; if this line stays, reload it.',
+  anotherAdded: 'Added? Say the sentence in it.',
 } as const;
 
 /** The agent's part of step 1: Build's own words in the shared connect steps, where signing in is the one way. */
@@ -72,6 +73,19 @@ export const BUILD_AGENT_VARIANT: AgentConnectVariant = {
     text: (_client, check) => `Check that it is running. ${check} This page moves on by itself when the call comes.`,
   },
 };
+
+/**
+ * "Connect another agent", with one connected already: the page can't tell whose call it hears, so it waits for none and
+ * says what to do next.
+ */
+export const BUILD_ANOTHER_AGENT_VARIANT: AgentConnectVariant = {
+  ...BUILD_AGENT_VARIANT,
+  unseen: BUILD_START_WORDS.anotherAdded,
+};
+
+/** Over "Continue my build" for a person whose build has no agent to go on in. */
+export const NO_AGENT_WORDS =
+  'No agent of yours is connected to GitRanks Build now. Connecting one takes about a minute. Then say this in it:';
 
 /** "Claude Code is connected"; "Your agent is connected" when the page does not know which agent called. */
 export const connectedTitleOf = (agent: string | null) => `${agent ?? 'Your agent'} is connected`;
@@ -109,7 +123,10 @@ export function startedTextOf(build: Pick<BuildMine, 'project' | 'language' | 's
   return `${build.project.name}, in ${languageNameOf(build.language)}.${place} Go on there: it brings in each step, and you try it.`;
 }
 
-/** Where the flow stands: a visitor signs in; then the agent; then the project; then the build has started. */
+/**
+ * Where the flow stands: a visitor signs in; then the agent; then the project; then the build has started. A build with
+ * no agent connected (disconnected since, or connected to another product) is at the agent's step again.
+ */
 export type BuildStartStage = 'sign_in' | 'agent' | 'project' | 'started';
 
 export function buildStartStageOf({
@@ -120,9 +137,8 @@ export function buildStartStageOf({
   start: BuildStart | null;
 }): BuildStartStage {
   if (!signedIn) return 'sign_in';
-  if (start?.build) return 'started';
-  if (start?.agentConnected) return 'project';
-  return 'agent';
+  if (!start?.agentConnected) return 'agent';
+  return start.build ? 'started' : 'project';
 }
 
 /** The step the line at the top marks: the agent's, the project's, or both done once the build started. */

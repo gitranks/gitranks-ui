@@ -1731,6 +1731,7 @@ export type ContributeMaintainerRepos = {
 
 export type ContributeMcpToken = {
   __typename?: 'ContributeMcpToken';
+  audience?: Maybe<ContributeOAuthAudience>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
@@ -1739,6 +1740,7 @@ export type ContributeMcpToken = {
   lastUsedAt?: Maybe<Scalars['String']['output']>;
   learnListed: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeMcpTokenCreated = {
@@ -2049,6 +2051,12 @@ export type ContributeOAuthApproval = {
   redirectTo: Scalars['String']['output'];
 };
 
+export const ContributeOAuthAudience = {
+  Build: 'BUILD',
+  Contribute: 'CONTRIBUTE'
+} as const;
+
+export type ContributeOAuthAudience = typeof ContributeOAuthAudience[keyof typeof ContributeOAuthAudience];
 export type ContributeOAuthClientWhere = {
   __typename?: 'ContributeOAuthClientWhere';
   kind: ContributeOAuthClientWhereKind;
@@ -2070,12 +2078,14 @@ export type ContributeOAuthReplaces = {
 
 export type ContributeOAuthRequest = {
   __typename?: 'ContributeOAuthRequest';
+  audience?: Maybe<ContributeOAuthAudience>;
   cancelUrl?: Maybe<Scalars['String']['output']>;
   clientName?: Maybe<Scalars['String']['output']>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   previewAllowed: Scalars['Boolean']['output'];
   replaces?: Maybe<ContributeOAuthReplaces>;
   reusesConnection: Scalars['Boolean']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
   status: ContributeOAuthRequestStatus;
   waiting: ContributeOAuthWaiting;
 };

@@ -30,6 +30,8 @@ export type AgentConnectVariant = {
   installOf: (client: McpClient) => McpInstallLink | undefined;
   /** After `ms` with no call, the waiting line says so in its place, with a warning dot. */
   late: { ms: number; title: (name: string) => string; text: (client: McpClient, check: string) => string };
+  /** For a page that can't see this agent's call: the one line in place of the waiting and the late ones. */
+  unseen?: string;
 };
 
 /** Where step 2 stands: no token yet, the token shown with its setup, or the setup done. */

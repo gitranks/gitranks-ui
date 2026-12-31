@@ -13,6 +13,7 @@ const { AuthorizeScreen, authorizeSignInAgainOf, authorizeStateFor, authorizeWit
 const { AuthorizeNextStep } = await import('./authorize-next-step');
 const { AGENT_FIRST_PROMPT } = await import('@/lib/workspace/mcp/clients');
 const { CONTACT_EMAIL } = await import('@/lib/legal');
+const { BUILD_AGENT_VARIANT } = await import('@/lib/build/start');
 
 import type { ContributeOAuthRequestFieldsFragment } from '@/lib/workspace/graphql/agent.generated';
 
@@ -80,18 +81,37 @@ describe('the consent page of an agent sign-in', () => {
     expect(html).not.toContain('data-authorize="waiting"');
   });
 
-  it('sends Cancel to the server that asked, also where the account may not connect', () => {
+  it('names the product that asks, and Cancel goes back to its server', () => {
     const cancelUrl = `https://mcp-build.gitranks.com/authorize-cancel?request=${ID}`;
-    const request = { ...REQUEST, cancelUrl };
-    const notOpen = authorizeStateFor(
-      { contributeOAuthRequest: { ...request, previewAllowed: false }, contributeOpen: true },
-      ID,
-      'octocat',
+    const { html, plain } = pending({ serverName: 'GitRanks Build', audience: 'BUILD', cancelUrl });
+    expect(plain).toContain('Connect Claude Code to GitRanks Build');
+    expect(plain).toContain('asks to work on Build as @octocat');
+    expect(html).toContain(`href="${cancelUrl}"`);
+    expect(html).not.toContain(CANCEL);
+    // Build's own paragraph, and none of Contribute's terms.
+    expect(plain).toContain(BUILD_AGENT_VARIANT.about('Claude Code'));
+    expect(plain).not.toMatch(/It will be able to|issue|pull request/i);
+
+    const notOpen = renderToStaticMarkup(
+      <AuthorizeScreen
+        state={{ kind: 'not-open', requestId: ID, request: { ...REQUEST, serverName: 'GitRanks Build', cancelUrl } }}
+      />,
     );
-    for (const html of [pending(request).html, renderToStaticMarkup(<AuthorizeScreen state={notOpen} />)]) {
-      expect(html).toContain(`href="${cancelUrl}"`);
-      expect(html).not.toContain(CANCEL);
-    }
+    expect(text(notOpen)).toContain("Build isn't open for your account yet");
+    expect(notOpen).toContain(`href="${cancelUrl}"`);
+
+    const request = {
+      ...REQUEST,
+      status: 'APPROVED' as const,
+      serverName: 'GitRanks Build',
+      audience: 'BUILD' as const,
+    };
+    const allowed = text(
+      renderToStaticMarkup(<AuthorizeScreen state={{ kind: 'approved', requestId: ID, request }} />),
+    );
+    expect(allowed).toContain('GitRanks Build Already allowed');
+    expect(allowed).not.toContain(AGENT_FIRST_PROMPT);
+    expect(allowed).toContain("Build's start page says what to do next");
   });
 
   it('names a known client and an app scheme as the page should', () => {
@@ -199,7 +219,9 @@ describe('the consent page of an agent sign-in', () => {
 
   it('says an allowed sign-in is allowed already', () => {
     const html = renderToStaticMarkup(
-      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex' }} />,
+      <AuthorizeScreen
+        state={{ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED', clientName: 'Codex' } }}
+      />,
     );
     expect(text(html)).toContain('You allowed Codex already');
     expect(html).not.toContain('data-authorize="allow"');
@@ -207,7 +229,9 @@ describe('the consent page of an agent sign-in', () => {
 
   it('tells a user who allowed already what to ask the agent, where pull requests wait, and the docs', () => {
     const html = renderToStaticMarkup(
-      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex' }} />,
+      <AuthorizeScreen
+        state={{ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED', clientName: 'Codex' } }}
+      />,
     );
     const plain = text(html);
     expect(plain).toContain('Prompt for Codex');
@@ -303,7 +327,9 @@ describe('the Authorize page: how it works, and after Allow', () => {
 
   it('"Already allowed": what to ask the agent, never a setup step (Allow finished it)', () => {
     const html = renderToStaticMarkup(
-      <AuthorizeScreen state={{ kind: 'approved', requestId: ID, clientName: 'Codex' }} />,
+      <AuthorizeScreen
+        state={{ kind: 'approved', requestId: ID, request: { ...REQUEST, status: 'APPROVED', clientName: 'Codex' } }}
+      />,
     );
     expect(html).toContain('data-authorize-next');
     expect(html).not.toContain('Finish setting up');

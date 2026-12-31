@@ -255,11 +255,11 @@ describe("the start flow's screens", () => {
     expect(host.querySelector('[data-build-start-agent="connected"]')).not.toBeNull();
   });
 
-  it('says in one line that it stopped checking, under the cards', () => {
+  it('says in one line that a read answered nothing, under the cards', () => {
     expect(screen({ stage: 'project', agent: 'Claude' }).querySelector('[data-build-start-lost]')).toBeNull();
     const host = screen({ stage: 'project', agent: 'Claude', lost: true });
     expect(host.querySelector('[data-build-start-lost]')?.textContent).toBe(
-      'This page stopped checking: we could not read where you stand. Reload it to check again.',
+      'We could not read where you stand. This page keeps checking; if this line stays, reload it.',
     );
   });
 

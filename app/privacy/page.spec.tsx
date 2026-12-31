@@ -83,9 +83,9 @@ describe('the Privacy policy', () => {
     });
   });
 
-  it('is dated 30 December 2026', () => {
-    expect(plain).toContain('Last updated 30 December 2026');
-    expect(html).toContain('dateTime="2026-12-30"');
+  it('is dated 31 December 2026', () => {
+    expect(plain).toContain('Last updated 31 December 2026');
+    expect(html).toContain('dateTime="2026-12-31"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {

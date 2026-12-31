@@ -7,6 +7,7 @@ import { buildPackageRankingMetadata } from './seo';
 import { PackagesSection } from '@/app/components/landing/packages-section';
 import type { PackageRankRows } from '@/graphql/helpers/fetch-package-rankings';
 
+vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({
   ClickableRow: ({ children, href }: { children: React.ReactNode; href: string }) => (

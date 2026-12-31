@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { FOLLOW_PROMPT_CLOSED_KEY } from '@/lib/shell/follow-prompt-closed';
+
+vi.mock('server-only', () => ({}));
 // Interviews closed to everyone, as these cases were written for; a case that needs it open sets `interviewsParts.everyone`.
 const interviewsParts = vi.hoisted(() => ({ everyone: false }));
 vi.mock('@/lib/interviews/interviews-parts', () => ({
@@ -74,6 +77,16 @@ describe('the Privacy policy', () => {
       'What our earlier checks found is kept for up to 180 days after its last change. When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it. Basis: legitimate interests, in keeping Contribute fair.',
     );
     expect(plain).not.toContain('with the messages we sent you about it and your answers');
+  });
+
+  it('names what closing the Telegram line keeps in the browser, only while a page draws that line', () => {
+    expect(plain).not.toMatch(/Telegram line|follow-prompt/);
+    vi.stubEnv('FOLLOW_PROMPTS', 'repo_page');
+    const drawn = text(renderToStaticMarkup(<Privacy />));
+    vi.unstubAllEnvs();
+    expect(drawn).toContain(
+      `one entry, ${FOLLOW_PROMPT_CLOSED_KEY}, stays in this browser's local storage until you clear the site's data, so the line doesn't come back; it never leaves your browser.`,
+    );
   });
 
   it('names the one record that keeps the GitHub account id after a delete, and what goes', () => {

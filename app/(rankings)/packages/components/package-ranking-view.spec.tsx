@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { downloadsRanking, packageRankingFacts } from '../__fixtures__/package-rankings';
 import { PackageRankingFrame, PackageRankingScreen, registryTabOrderOf } from './package-ranking-view';
 
+vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/packages' }));
 vi.mock('@/components/layout/header/header', () => ({ Header: () => null }));
 vi.mock('@/components/rankings/ranking-table/clickable-row', () => ({

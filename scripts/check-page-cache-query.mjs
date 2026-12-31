@@ -38,6 +38,8 @@ const ANSWER_MS = 30_000;
  * `kept`: whether the page cache holds the page, so a second plain request is answered from it. `atOnce`: another
  * address of its route, never asked before, for two visitors at the same moment. `holdsQuery`: the page sees this query.
  * `status`: what the address answers when it is not a 200. `waits`: it answers 404 in a build `CONTENT_HOLD` holds.
+ *
+ * @type {{ path: string, kept: boolean, atOnce?: string, query?: string, holdsQuery?: boolean, status?: number, waits?: boolean }[]}
  */
 export const PAGES = [
   // Drawn once for several visitors, so its own query is not in it either. In memory alone, and on disk too.

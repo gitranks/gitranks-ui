@@ -33,6 +33,7 @@ const NAMED_PAGES = [
   // What we publish. A post's id names the post alone.
   '/findings',
   '/findings/*',
+  '/findings/monthly/*',
   '/insights',
   '/insights/*',
   '/unsung-heroes',

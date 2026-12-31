@@ -15,17 +15,26 @@ const pages = globSync('app/**/page.tsx')
   });
 
 const PERSONAL = /^\/(?:my|admin|contribute\/answer)(?:\/|$)/;
+/** A draft, whose address is its only lock, and the views the proxy alone shows: no visitor's address is one of theirs. */
+const FINDINGS_INNER = /^\/findings\/(?:draft|gone|list|self|wait)(?:\/|$)/;
 
 describe('the page a report names', () => {
   it('is every page of the site with its whole path, but those of one person', () => {
     expect(pages.length).toBeGreaterThan(90);
-    for (const page of pages.filter((path) => !PERSONAL.test(path))) expect(reportedPathOf(page), page).toBe(page);
+    for (const page of pages.filter((path) => !PERSONAL.test(path) && !FINDINGS_INNER.test(path)))
+      expect(reportedPathOf(page), page).toBe(page);
   });
 
   it('is the group alone for a page of one person', () => {
     const personal = pages.filter((path) => PERSONAL.test(path));
     expect(personal.length).toBeGreaterThan(10);
     for (const page of personal) expect(reportedPathOf(page), page).not.toContain('x1');
+  });
+
+  it('never holds the key of a draft or of a view of the findings', () => {
+    const inner = pages.filter((path) => FINDINGS_INNER.test(path));
+    expect(inner.length).toBe(5);
+    for (const page of inner) expect(reportedPathOf(page), page).not.toContain('x1');
   });
 
   it.each([
@@ -38,6 +47,8 @@ describe('the page a report names', () => {
     ['a ranking', '/country/poland/stars/2', '/country/poland/stars/2'],
     ['a post', '/insights/0123456789abcdef01234567', '/insights/0123456789abcdef01234567'],
     ['a finding', '/findings/react-rising', '/findings/react-rising'],
+    ["a month's report", '/findings/monthly/2026-11', '/findings/monthly/2026-11'],
+    ['a draft', '/findings/draft/0123456789abcdef0123456789abcdef', '/findings'],
     ['a badge page', '/badge/builder/octocat', '/badge'],
     ['a lesson', '/learn/lessons/a-lesson', '/learn/lessons/a-lesson'],
     ['a fix', '/learn/fixes/a/b/12/walkthrough', '/learn/fixes/a/b/12/walkthrough'],

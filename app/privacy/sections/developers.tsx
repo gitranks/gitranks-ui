@@ -37,8 +37,9 @@ export const DEVELOPERS: LegalSection = {
         </li>
         <li>
           <B>Recipients</B>: everyone. Profiles, rankings and badges are public web pages that search engines index, and
-          our posts on X, Bluesky and Mastodon may name an account and the social handles its profile links to. Also our
-          service providers (see <A href="#recipients">Who receives data</A>).
+          our posts on social networks, messengers and video sites may name an account, show its picture and name the
+          social handles its profile links to. Also our service providers (see{' '}
+          <A href="#recipients">Who receives data</A>).
         </li>
         <li>
           <B>Retention</B>: while the account is public on GitHub. An account GitHub no longer returns is removed after

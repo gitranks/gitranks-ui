@@ -52,3 +52,15 @@ export const visitReportsOn = (kind: VisitReportKind): boolean => {
     .map((name) => name.trim());
   return named.includes('visits') && named.includes(kind);
 };
+
+/** Who the weekly email is offered to: nobody, signed-in people alone, or everyone. */
+export type NewsletterAudience = 'off' | 'signed_in' | 'all';
+
+/**
+ * `NEXT_PUBLIC_NEWSLETTER`: `signed_in` or `all`; unset or anything else, `off`, and the site draws nothing of the
+ * weekly email. Read when the site is built, so a page, its script and the routes behind it always agree.
+ */
+export const newsletterAudience = (): NewsletterAudience => {
+  const value = unlessHeld('NEXT_PUBLIC_NEWSLETTER', process.env.NEXT_PUBLIC_NEWSLETTER)?.trim();
+  return value === 'signed_in' || value === 'all' ? value : 'off';
+};

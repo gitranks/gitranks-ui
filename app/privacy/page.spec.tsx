@@ -36,6 +36,53 @@ describe('the Privacy policy', () => {
     expect(html).toContain('href="#learn"');
   });
 
+  describe('on the weekly email', () => {
+    const offeredWith = (env: Record<string, string>) => {
+      for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+      const offered = renderToStaticMarkup(<Privacy />);
+      vi.unstubAllEnvs();
+      return offered;
+    };
+
+    it('says nothing of it while the site does not offer it', () => {
+      expect(plain).not.toMatch(/weekly email/i);
+      expect(plain).toContain('We use what you gave us only to send the updates you asked for; every email lets you');
+    });
+
+    it.each(['signed_in', 'all'])('describes it, and what the browser keeps of it, for %s', (audience) => {
+      const offered = offeredWith({ NEXT_PUBLIC_NEWSLETTER: audience });
+      expect(offered.indexOf('id="newsletter"')).toBeGreaterThan(offered.indexOf('id="following"'));
+      expect(offered.indexOf('id="newsletter"')).toBeLessThan(offered.indexOf('id="visitors"'));
+      const words = text(offered);
+      expect(words).toContain('Basis: your consent (Article 6(1)(a))');
+      expect(words).toContain('whether you answered the question about the weekly email, your time zone');
+      expect(words).toContain(
+        'We use the address to send the weekly email, and to see that our other emails need not offer it to you at that address.',
+      );
+      expect(words).toContain('Beside each we note that we do not offer you the weekly email there.');
+      expect(words).not.toContain('the tab sends us that tag with the form');
+    });
+
+    it('says that followers are compared with its list, and on what basis', () => {
+      const words = text(offeredWith({ NEXT_PUBLIC_NEWSLETTER: 'signed_in' }));
+      expect(words).toContain(
+        'We use what you gave us to send the updates you asked for. If you follow by email, we also check, by your address and your GitHub login, whether you get our weekly email at that address or have left it, so that we do not offer it to you then',
+      );
+      expect(words).toContain(
+        'Basis: contract (Article 6(1)(b)), to provide what you ask for. For the check against the weekly email: legitimate interests (Article 6(1)(f)), in not offering it to people who get it or have left it.',
+      );
+      expect(words).not.toContain('only to send the updates you asked for');
+    });
+
+    it('says what the tab sends with the form, only with the reports of visits', () => {
+      const words = text(offeredWith({ NEXT_PUBLIC_NEWSLETTER: 'all', NEXT_PUBLIC_VISIT_REPORTS: 'visits,actions' }));
+      expect(words).toContain(
+        'If you came to us by such a link and subscribe, the tab sends us that tag with the form',
+      );
+      expect(words).toContain('connect an agent or a key, check a badge, or subscribe to the weekly email, and we use');
+    });
+  });
+
   it('is dated 30 December 2026', () => {
     expect(plain).toContain('Last updated 30 December 2026');
     expect(html).toContain('dateTime="2026-12-30"');

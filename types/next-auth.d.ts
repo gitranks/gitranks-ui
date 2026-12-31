@@ -9,6 +9,8 @@ declare module 'next-auth' {
 
   interface Session extends DefaultSession {
     error?: string;
+    /** Set for the first minutes after the person's first sign-in (`lib/auth/new-here.ts`). */
+    newHere?: true;
     user: {
       githubLogin?: string;
       authMode?: AuthMode;
@@ -34,5 +36,7 @@ declare module 'next-auth/jwt' {
     maintainerTokenExpiresAt?: number;
     /** A sign-up reported with no touch, by its random id and time: kept for minutes (`lib/tracking/sign-up-report.ts`). */
     signUp?: { id: string; at: number };
+    /** When the person first signed in, in milliseconds: only while the weekly email is offered (`lib/auth/new-here.ts`). */
+    newHereAt?: number;
   }
 }

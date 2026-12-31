@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { holdLine } from '../scripts/say-content-hold.mjs';
-import { contentHeld, HELD_SWITCHES, visitReportsOn } from './env.public';
+import { contentHeld, HELD_SWITCHES, newsletterAudience, visitReportsOn } from './env.public';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -44,7 +44,9 @@ describe('CONTENT_HOLD', () => {
     vi.stubEnv('CONTENT_HOLD', value);
     vi.stubEnv('NEXT_PUBLIC_CONTENT_HOLD', built);
     vi.stubEnv('NEXT_PUBLIC_VISIT_REPORTS', 'visits,actions');
+    vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', 'all');
     expect(contentHeld()).toBe(held);
+    expect(newsletterAudience()).toBe(held ? 'off' : 'all');
     expect(visitReportsOn('visits')).toBe(!held);
     expect(visitReportsOn('actions')).toBe(!held);
   });

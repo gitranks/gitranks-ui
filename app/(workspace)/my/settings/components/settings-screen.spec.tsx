@@ -56,6 +56,7 @@ vi.mock('@/lib/learn/learn.data', () => ({}));
 const buildReads = vi.hoisted(() => ({ loadBuildSettings: vi.fn(async (): Promise<unknown> => null) }));
 vi.mock('@/lib/build/settings.data', () => buildReads);
 const skillsReads = vi.hoisted(() => ({ loadSkillsMine: vi.fn(async (): Promise<unknown> => null) }));
+vi.mock('@/lib/newsletter/newsletter-row.data', () => ({ loadNewsletterRow: async () => null }));
 vi.mock('@/lib/skills/skills.data', () => skillsReads);
 vi.mock('@/lib/profile/skills-hidden.actions', () => ({ setSkillsHiddenAction: vi.fn() }));
 
@@ -131,6 +132,14 @@ describe('the Settings page', () => {
       'contribute-preferences',
     ]);
     expect(emailRowsOf(html)).toEqual(['lessons-to-repeat', 'needs-you', 'ended', 'time-zone']);
+  });
+
+  it('draws the weekly email last before the time zone when its read answered, and no row when it did not', () => {
+    const newsletter = { state: 'none', address: 'd•••@example.org' } as const;
+    for (const bar of ['contribute', 'learn'] as const) {
+      expect(emailRowsOf(render({ bar, newsletter }).html).slice(-2)).toEqual(['weekly-email', 'time-zone']);
+      expect(emailRowsOf(render({ bar }).html)).not.toContain('weekly-email');
+    }
   });
 
   it('draws New issues for you under Lessons to repeat when its read answered, and no row when it did not', () => {

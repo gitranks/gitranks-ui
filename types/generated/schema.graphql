@@ -5080,6 +5080,8 @@ type Mutation {
   markPullRequestRoundNotNeeded(note: String, reason: PullRequestRoundNotNeeded!, ref: PullRequestRef!, round: Int!): PullRequestPage
   markSkillsSeen: Boolean!
   markStepShown(runId: ID!, stepId: ID!): Boolean!
+  newsletterSubscribe(input: NewsletterSubscribeInput!): NewsletterSubscribeResult
+  newsletterUnsubscribe: NewsletterUnsubscribeResult
   noteProviderInterest(provider: ContributeComingSoonProvider!): Boolean!
   optInRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
   optOutRepos(repoIds: [ID!]!, token: String!): [ContributeOptOutResult!]!
@@ -5168,6 +5170,60 @@ type MyLearnAttempt {
 type MyLearnAttempts {
   current: MyLearnAttempt
   lastPullRequest: MyLearnAttempt
+}
+
+enum NewsletterFormSource {
+  FINDING
+  INSIGHTS
+  NEWSLETTER_PAGE
+  SETTINGS
+  SIGNUP_LINE
+}
+
+input NewsletterSubscribeInput {
+  email: String
+  landedAt: String
+  own: Boolean
+  source: NewsletterFormSource!
+  tag: String
+  visitorAddress: String
+}
+
+type NewsletterSubscribeResult {
+  state: NewsletterSubscribeState!
+}
+
+enum NewsletterSubscribeState {
+  CONFIRM_SENT
+  FULL
+  INVALID
+  LIMITED
+  NO_EMAIL
+  OFF
+  SUBSCRIBED
+}
+
+type NewsletterUnsubscribeResult {
+  state: NewsletterUnsubscribeState!
+}
+
+enum NewsletterUnsubscribeState {
+  NONE
+  OFF
+  UNSUBSCRIBED
+}
+
+type NewsletterViewerResult {
+  address: String
+  state: NewsletterViewerState!
+}
+
+enum NewsletterViewerState {
+  FULL
+  NONE
+  OFF
+  PAUSED
+  SUBSCRIBED
 }
 
 enum OrgActivityGroupBy {
@@ -5862,6 +5918,7 @@ type Query {
   learnWalkthroughAnswers(login: String!, ref: LearnFixRef!): LearnWalkthroughAnswers
   maintainerRepos(token: String!): ContributeMaintainerRepos!
   myLearnAttempts: MyLearnAttempts!
+  newsletterState: NewsletterViewerResult
   orgRankTotal: Int!
   orgRankings(limit: Int! = 100, offset: Int! = 0): [RankOrg!]!
   orgSitemapParts: Int!

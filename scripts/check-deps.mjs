@@ -43,6 +43,7 @@ export const DOMAINS = [
   'interviews',
   'learn',
   'link-token',
+  'newsletter',
   'packages',
   'profile',
   'profile-share',

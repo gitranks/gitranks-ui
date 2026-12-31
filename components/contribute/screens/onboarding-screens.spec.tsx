@@ -57,6 +57,7 @@ vi.mock('@/lib/learn/settings.data', () => ({
   loadLearnIssuesEmail: vi.fn(async () => null),
   loadLearnLessonIssuesEmail: vi.fn(async () => null),
 }));
+vi.mock('@/lib/newsletter/newsletter-row.data', () => ({ loadNewsletterRow: async () => null }));
 vi.mock('@/lib/skills/skills.data', () => ({ loadSkillsMine: async () => undefined }));
 vi.mock('@/lib/learn/settings.actions', () => ({}));
 vi.mock('@/lib/learn/learn.data', () => ({ loadAttemptLesson: vi.fn(async () => null) }));

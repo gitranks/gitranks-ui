@@ -45,8 +45,9 @@ What gets a unit test:
 What does not:
 
 - A spec that only asserts that a mock was called.
-- A spec that repeats the wording of a page, and a snapshot.
-- A second spec file for a rule that another one already covers: add the case there.
+- A spec that repeats the wording of a page.
+- A snapshot of a page's markup or text. A snapshot that pins an output others depend on, such as the badges at their old addresses, stays.
+- A second spec file for a rule that another one already covers, unless the architecture skill asks for both, as for a proxy rule. Add the case to the first one.
 - A test per line or branch for the sake of coverage.
 
 A change that adds no such logic needs no new spec. A spec passes alone and in any order: the pull request check runs the specs in shards.

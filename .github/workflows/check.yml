@@ -10,10 +10,10 @@ on:
 permissions:
   contents: read
 
-# Only the newest commit of a pull request, or of main, is checked: a new push stops the run before it.
+# A new push to a pull request stops the run before it. A run on main is never cancelled once it has started.
 concurrency:
   group: check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static:

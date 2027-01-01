@@ -37,18 +37,18 @@ describe('still kept now', () => {
 describe('what the page says of it', () => {
   it('says it is kept, or kept for now', () => {
     expect(keptLineOf({ until: null })).toBe(KEPT_LINE);
-    expect(KEPT_LINE).toBe('This issue is kept for learners.');
+    expect(KEPT_LINE).toBe(
+      "The project keeps this issue for people who are learning, so it can't be started on GitRanks.",
+    );
     expect(keptLineOf({ until: '2026-10-28T14:30:00.000Z' })).toBe(KEPT_FOR_NOW_LINE);
-    expect(KEPT_FOR_NOW_LINE).toBe('This issue is kept for learners for now.');
+    expect(KEPT_FOR_NOW_LINE).toBe("This issue can't be started yet.");
   });
 
-  it('says when it opens to Contribute: the time the same day, else the day too, in the zone given', () => {
-    expect(keptOpensLineOf('2026-10-28T14:30:00.000Z', NOW, 'UTC')).toBe('It opens to Contribute at 14:30.');
-    expect(keptOpensLineOf('2026-10-29T09:05:00.000Z', NOW, 'UTC')).toBe('It opens to Contribute on 29 Oct at 09:05.');
+  it('says when it opens: the time the same day, else the day too, in the zone given', () => {
+    expect(keptOpensLineOf('2026-10-28T14:30:00.000Z', NOW, 'UTC')).toBe('It opens at 14:30.');
+    expect(keptOpensLineOf('2026-10-29T09:05:00.000Z', NOW, 'UTC')).toBe('It opens on 29 Oct at 09:05.');
     // 23:30 UTC is the next morning in Tokyo.
-    expect(keptOpensLineOf('2026-10-28T23:30:00.000Z', NOW, 'Asia/Tokyo')).toBe(
-      'It opens to Contribute on 29 Oct at 08:30.',
-    );
+    expect(keptOpensLineOf('2026-10-28T23:30:00.000Z', NOW, 'Asia/Tokyo')).toBe('It opens on 29 Oct at 08:30.');
   });
 
   it('says no time once it is past, or for a time that is not one', () => {

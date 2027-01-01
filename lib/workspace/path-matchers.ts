@@ -272,7 +272,7 @@ const START_PAGE = /^\/my\/start\/[^/]+\/[^/]+\/\d+\/?$/;
  * may lead to. Only a path of this site is taken, and only one of:
  * - a Learn page (`/learn` and under it), but not `/learn/setup` itself, nor an old address redirected there;
  * - the page of one issue opened from Learn (`/my/issues/<id>?from=learn`);
- * - a Start page opened from Learn (`?from=learn` or `?lesson=1`);
+ * - a Start page opened from Learn (`?from=learn`), or its old link with `?lesson=1`, which goes on to that page;
  * - Settings, the pull requests and the Agent tab opened from Learn (`?from=learn`).
  *
  * An outside address, a protocol-relative one, a backslash, an encoded slash or backslash, a dot segment and a control
@@ -305,12 +305,11 @@ export function learnBackOf(back: unknown): Route | null {
   // The page as the router reads it: `/learn/%73etup` is `/learn/setup`.
   const page = decodeURIComponent(path);
   if (isSetupPage(page)) return null;
-  const query = url.searchParams;
-  const fromLearn = query.get('from') === 'learn';
+  const fromLearn = url.searchParams.get('from') === 'learn';
   const ok =
     /^\/learn(?:\/|$)/.test(page) ||
     (ISSUE_PAGE.test(page) && fromLearn) ||
-    (START_PAGE.test(page) && (fromLearn || query.get('lesson') === '1')) ||
+    (START_PAGE.test(page) && (fromLearn || url.searchParams.has('lesson'))) ||
     (SHARED_FROM_LEARN.test(page) && fromLearn);
   return ok ? (`${path}${url.search}` as Route) : null;
 }

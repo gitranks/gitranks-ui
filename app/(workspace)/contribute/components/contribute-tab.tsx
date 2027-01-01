@@ -118,7 +118,12 @@ export function ContributeTabScreen({
   const limit = held ? null : limitReachedOf(counts, settings, limits);
   const key = claudeKeyOf(view);
   const keyWaiting = key?.state === 'EXHAUSTED' || key?.state === 'LIMIT_REACHED' ? key.state : null;
-  const askAgent = askAgentOf({ own: home.agent.own, held, limited: !!limit, issues: page?.items.length ?? 0 });
+  const askAgent = askAgentOf({
+    own: home.agent.own,
+    held,
+    limited: !!limit && !limit.ownGoesOn,
+    issues: page?.items.length ?? 0,
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-7 pb-16" data-contribute-tab="">
@@ -159,11 +164,11 @@ export function ContributeTabScreen({
 
       <div className="flex flex-col gap-2" data-home-foot="">
         <p className="m-0 text-sm text-muted-foreground">
-          Want to understand the fixes your agent makes?{' '}
+          Want to learn the ideas behind the fixes?{' '}
           <Link href={WORKSPACE_PATHS.learnHome} prefetch={false} className={LINK}>
             GitRanks Learn
           </Link>{' '}
-          teaches what each fix uses, a lesson at a time.
+          has short lessons, one idea at a time.
         </p>
         <p className="m-0 text-xs text-muted-foreground">
           The model, the spend caps and the key are on{' '}

@@ -69,7 +69,7 @@ describe("the owner's box on their own profile", () => {
     expect(html).toContain('Only you see this');
     expect(html).toContain('Issues picked for you');
     expect(html).toMatch(
-      /Picked for your TypeScript, Rust and Go from <span[^>]*>2,500<\/span> open-source issues ready to fix today\. Fix one with your AI agent, or learn from one\./,
+      /Picked for your TypeScript, Rust and Go from <span[^>]*>2,500<\/span> open-source issues ready to fix today\. Fix one with your AI agent\./,
     );
     expect(html).toContain('href="/contribute/about"');
     expect(html).toContain('See GitRanks Contribute');
@@ -99,9 +99,7 @@ describe("the owner's box on their own profile", () => {
     expect(html).toContain('data-owner-box="learn"');
     expect(html).toContain('GitRanks Learn · Only you see this');
     expect(html).toContain('Issues for you to learn on');
-    expect(html).toContain(
-      'From your own list, best first. Your agent fixes one, and its walkthrough teaches you the change.',
-    );
+    expect(html).toContain('From your own list, best first. Your agent fixes one, and you review the change.');
     expect(html).toContain('href="/learn/issues"');
     expect(html).toContain('All my issues');
     expect(html.match(/data-masked-row=/g)).toHaveLength(3);

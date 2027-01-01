@@ -14,21 +14,14 @@ import { saveContributeSettings } from '@/lib/workspace/settings/key-settings.ac
 import { changesPollRunning } from '@/lib/workspace/shell/changes-bus';
 import { useChanges, useFastChanges } from '@/lib/workspace/shell/use-changes';
 import type { PlacesWords } from '@/lib/workspace/start/places-words';
-import {
-  learnStartFixOf,
-  startClaimOf,
-  startPullRequestPathOf,
-  startStepsOpen,
-  startYoursOf,
-} from '@/lib/workspace/start/start-page';
+import { startPullRequestPathOf, startStepsOpen } from '@/lib/workspace/start/start-page';
 import { readStartPageAttempt, readStartPageIssue } from '@/lib/workspace/start/start-page.actions';
-import type { StartMode, StartPageView } from '@/lib/workspace/start/start-page.types';
+import type { StartPageView } from '@/lib/workspace/start/start-page.types';
 import { startShownWait } from '@/lib/workspace/start/start-watch';
 
 export type StartPageBodyProps = {
   /** The issue: `owner/name` and its number. */
   issueRef: { repo: string; issue: number };
-  mode: StartMode;
   /**
    * What the page read on the server. Null: nothing was read (a visitor); the body then asks nothing either, and the
    * card draws from `card`.
@@ -50,10 +43,10 @@ export type StartPageBodyProps = {
 };
 
 /**
- * The Start page's body, both modes: the issue and its three steps. With a read (`view`) and not `locked`, it follows
+ * The Start page's body: the issue and its three steps. With a read (`view`) and not `locked`, it follows
  * the issue: once the agent connects it asks again whether the issue can be started, and while it waits it holds the
  * workspace's one poll fast and asks for the viewer's attempt on the issue on each change of their attempts (and when
- * the page is shown again). An attempt opens its pull request's page; in lesson mode a Fix attempt is worded instead.
+ * the page is shown again). An attempt opens its pull request's page.
  * After 30 minutes of the page shown with nothing, it stops and offers Check again. Without a read, or locked, it
  * draws the same page and asks nothing.
  */
@@ -63,13 +56,10 @@ export function StartPageBody(props: StartPageBodyProps) {
     return (
       <StartPageScreen
         issueRef={props.issueRef}
-        mode={props.mode}
         issue={view?.issue ?? null}
         card={props.card}
         connection={view?.connection ?? null}
         connect={null}
-        fix={null}
-        restartHint={view?.restartHint}
         firstSection={props.firstSection}
         locked={locked}
         back={{ href: props.backHref, label: props.backLabel }}
@@ -81,18 +71,8 @@ export function StartPageBody(props: StartPageBodyProps) {
   return <LiveStartPage {...props} view={view} />;
 }
 
-/** The refusals the viewer's own attempts clear, which the page asks about again as they move. */
-const clearsByItself = (refusal: string | null) => refusal === 'LIMIT_REACHED' || refusal === 'OWN_IN_PROGRESS';
-
-/** The events each mode reports: the page shown, and its move on to the issue's page. */
-const EVENTS = {
-  fix: { source: 'contribute_start', view: 'contribute_start_view', claimed: 'contribute_start_claimed' },
-  lesson: { source: 'learn_start', view: 'learn_start_view', claimed: 'learn_start_claimed' },
-} as const;
-
 function LiveStartPage({
   issueRef,
-  mode,
   view: initial,
   card,
   firstSection,
@@ -105,10 +85,6 @@ function LiveStartPage({
   const { repo, issue: number } = issueRef;
   const [issue, setIssue] = useState(initial.issue);
   const [connection, setConnection] = useState(initial.connection);
-  const [fix, setFix] = useState<StartPageAttemptFieldsFragment | null>(() => {
-    const yours = startYoursOf(initial.issue, mode);
-    return yours?.kind === 'fix' ? yours.attempt : null;
-  });
   const [timedOut, setTimedOut] = useState(false);
   // A new wait, with its 30 minutes, after each ask of the issue.
   const [round, setRound] = useState(0);
@@ -126,35 +102,29 @@ function LiveStartPage({
   routerRef.current = router;
   const leave = useRef(onLeave);
   leave.current = onLeave;
-  const events = EVENTS[mode];
 
   useEffect(() => {
-    reportLearnEvent({ kind: 'learn_view', event: events.view, source: events.source });
-  }, [events]);
+    reportLearnEvent({ kind: 'learn_view', event: 'contribute_start_view', source: 'contribute_start' });
+  }, []);
 
-  /** The viewer's attempt on the issue: its pull request's page, or (lesson mode, a Fix attempt) the words for it. */
+  /** The viewer's attempt on the issue: the page goes on to its pull request's page. */
   const onAttempt = useCallback(
     (attempt: StartPageAttemptFieldsFragment | null) => {
-      const claim = startClaimOf(attempt, mode);
-      if (claim?.kind === 'open') {
-        if (gone.current) return;
-        gone.current = true;
-        reportLearnEvent({ kind: 'learn_view', event: events.claimed, source: events.source });
-        leave.current?.();
-        // In place of this page: Back returns to the list, not to a page that would move on again.
-        routerRef.current.replace(startPullRequestPathOf({ repo, issue: number }, issueRead.current));
-        return;
-      }
-      setFix(claim?.kind === 'fix' ? claim.attempt : null);
+      if (!attempt || gone.current) return;
+      gone.current = true;
+      reportLearnEvent({ kind: 'learn_view', event: 'contribute_start_claimed', source: 'contribute_start' });
+      leave.current?.();
+      // In place of this page: Back returns to the list, not to a page that would move on again.
+      routerRef.current.replace(startPullRequestPathOf({ repo, issue: number }, issueRead.current));
     },
-    [mode, events, repo, number],
+    [repo, number],
   );
 
   const askIssue = useCallback(
     () =>
       startChecking(async () => {
         // Offline, or a deploy under way: the page stays as it was, and the wait starts again.
-        const result = await readStartPageIssue(repo, number, mode).catch(() => null);
+        const result = await readStartPageIssue(repo, number).catch(() => null);
         if (result?.ok) {
           setIssue(result.data);
           issueRead.current = result.data;
@@ -163,7 +133,7 @@ function LiveStartPage({
         setTimedOut(false);
         setRound((count) => count + 1);
       }),
-    [repo, number, mode, onAttempt],
+    [repo, number, onAttempt],
   );
 
   const askAttempt = useCallback(async () => {
@@ -182,7 +152,7 @@ function LiveStartPage({
     });
   }, [issue]);
 
-  // One more place, saved at once (attempts at a time, shared by both agents); the issue is then asked again.
+  // One more place, saved at once (attempts at a time); the issue is then asked again.
   const onAllow = useCallback(
     (words: PlacesWords) => {
       const next = words.allow;
@@ -208,14 +178,12 @@ function LiveStartPage({
     [askIssue],
   );
 
-  // Nothing to wait for once the agent's regular pull request is open: the page says to pick another issue.
-  const fixDone = !!fix && learnStartFixOf(fix.state).pickAnother;
-  const waits = startStepsOpen(issue) && (!!connection || !!fix) && !fixDone && !timedOut;
+  const waits = startStepsOpen(issue) && !!connection && !timedOut;
   useFastChanges(waits);
   useChanges(['ATTEMPTS'], () => void askAttempt(), waits);
-  // A refusal the viewer's own attempts clear (a run ends, a lesson is done, a pull request closes): asked again on each
-  // change of their attempts, and the steps come back once it no longer holds.
-  useChanges(['ATTEMPTS'], askIssue, clearsByItself(issue.start.refusal ?? null));
+  // The refusal the viewer's own attempts clear (a run ends, a pull request closes): asked again on each change of their
+  // attempts, and the steps come back once it no longer holds.
+  useChanges(['ATTEMPTS'], askIssue, issue.start.refusal === 'LIMIT_REACHED');
   // biome-ignore lint/correctness/useExhaustiveDependencies: `round` starts a new wait after each ask of the issue.
   useEffect(() => {
     if (!waits) return;
@@ -237,7 +205,6 @@ function LiveStartPage({
   return (
     <StartPageScreen
       issueRef={issueRef}
-      mode={mode}
       issue={issue}
       card={card}
       connection={connection}
@@ -250,11 +217,9 @@ function LiveStartPage({
           signIn={agent.signIn}
           openedAt={initial.openedAt}
           onConnected={onConnected}
-          connectSource={events.source}
+          connectSource="contribute_start"
         />
       }
-      fix={fix}
-      restartHint={initial.restartHint}
       timedOut={timedOut}
       checking={checking}
       onCheckAgain={askIssue}

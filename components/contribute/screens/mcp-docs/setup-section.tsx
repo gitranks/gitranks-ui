@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 
 import { DocClient, MoreClient } from './client-setup';
+import { TokenFold } from './token-section';
 import { DocSection } from '@/components/contribute/screens/public-pages';
 import { CodeBlock } from '@/components/workspace/ui/code-block';
 import { InstallButton } from '@/components/workspace/ui/install-button';
@@ -30,9 +31,13 @@ const MORE_CLIENT_NAMES = andList(MCP_DOC_MORE_CLIENTS.map(({ name }) => name));
 const INSTALL_LINK_NAMES = andList(MCP_INSTALL_LINKS.map(({ label }) => label.replace(/^Add to /, '')));
 
 /** Each client's setup, the first ones open, the rest behind a fold; last, what any other client needs. */
-export function SetupSection({ plugin }: { plugin: boolean }) {
+export function SetupSection() {
   return (
-    <DocSection id="setup" title="Add it to your agent" text="Pick your agent:">
+    <DocSection
+      id="setup"
+      title="Another tool: add the server"
+      text="Without the plugin, any agent that takes an MCP server works. Add ours, sign in, and say the same word. Pick your agent:"
+    >
       <ul className="flex flex-wrap gap-1.5">
         {CLIENTS.map(({ id, name }) => (
           <li key={id}>
@@ -65,8 +70,9 @@ export function SetupSection({ plugin }: { plugin: boolean }) {
           ))}
         </ul>
       </div>
+      <TokenFold />
       {CLIENTS.map((client) => (
-        <DocClient key={client.id} client={client} plugin={plugin} />
+        <DocClient key={client.id} client={client} />
       ))}
       <details id="more-clients" className="group scroll-mt-6" data-more-clients>
         <summary className="flex cursor-pointer items-center gap-1.5 text-base font-semibold hover:text-link max-sm:min-h-11">

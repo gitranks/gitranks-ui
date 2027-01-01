@@ -470,6 +470,11 @@ describe("the API's answers as the pages read them", () => {
     expect(issuesListPublicOf(null)).toBeNull();
   });
 
+  it('leaves out an issue its project keeps for learners alone: no fix of it can start', () => {
+    const kept = { ...issueRows[0], learnOnly: true };
+    expect(issuesListPublicOf({ rows: [kept, issueRows[1]] })).toEqual({ rows: [issueRows[1]] });
+  });
+
   it('reads a page of merged fixes, its total never under its rows', () => {
     expect(learnFixesOf(learnFixes)).toEqual(learnFixes);
     expect(learnFixesOf({ rows: learnFixes.rows, total: 0 })).toEqual({

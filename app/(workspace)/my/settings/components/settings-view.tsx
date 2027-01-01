@@ -200,7 +200,7 @@ function ContributePreferencesGroup({
 }
 
 /**
- * The agent that does the work, GitHub's access and the sign-off: both agents', read from the stored settings always.
+ * The agent that does the work, GitHub's access and the sign-off, read from the stored settings always.
  * With no agent yet, the agent's row opens the connect steps.
  */
 export function AgentGithubGroup({ view }: { view: ContributeView }) {
@@ -241,7 +241,7 @@ export function AgentGithubGroup({ view }: { view: ContributeView }) {
 }
 
 /**
- * The limits on pull requests and attempts, which bind both agents: read from the stored settings always, even for an
+ * The limits on pull requests and attempts, for the hosted agent: read from the stored settings always, even for an
  * account with its own agent alone (the hosted agent's settings hide behind a key on the Agent tab; these do not).
  */
 function LimitsGroup({ view, openPrs }: { view: ContributeView; openPrs?: number }) {

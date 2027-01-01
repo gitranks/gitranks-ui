@@ -16,7 +16,7 @@ import type { ContributeIssueSize, IssueOutReason } from '@/types/generated/grap
  * page and their specs read the same sentences.
  */
 
-/** How long a full issue is held for the person who pressed "See the full issue". */
+/** How long a full issue is held for the person who pressed "See the full issue" on Learn's pages. */
 export const HOLD_MINUTES = 15;
 /** The longest note the page takes after giving an issue back. */
 export const OUT_NOTE_MAX = 1_000;
@@ -303,12 +303,24 @@ export function beforePressLineOf(
 }
 
 /**
+ * The line under the buttons before the press on Contribute's page, where seeing an issue holds nothing: "Uses 1 of
+ * your 17 full issues left today. It stays in full on your list after that." Without the day's count, its second
+ * sentence alone.
+ */
+export function viewLineOf(looks: IssueLooksTodayFieldsFragment | null): string {
+  const uses = looks && looks.left > 0 ? `Uses 1 of your ${count.format(looks.left)} full issues left today. ` : '';
+  return `${uses}It stays in full on your list after that.`;
+}
+
+/**
  * The strip over an issue shown in full that the person does not hold: its line and the words after it. `seen`: free,
- * not held; `taken`: someone else works on it; `gone`: it left the pool; `out`: not on the person's list (skipped, given
- * back, or the project is not open to them); `skipped`: skipped on this page just now.
+ * not held; `free`: the same from Contribute, where seeing it holds nothing; `taken`: someone else works on it;
+ * `gone`: it left the pool; `out`: not on the person's list (skipped, given back, or the project is not open to them);
+ * `skipped`: skipped on this page just now.
  */
 export const ISSUE_STRIPS = {
   seen: { title: 'Not held now', text: 'Someone else may take it before you start.' },
+  free: { title: 'Free to start', text: 'Someone else may start it before you do.' },
   taken: { title: 'Someone else is working on this issue now', text: 'If they give it up, you can start it here.' },
   gone: {
     title: 'This issue is no longer open for a fix',
@@ -333,6 +345,8 @@ export const notForMeLineOf = (held: boolean): string =>
 export const HOLDING_NOTE = 'Seeing this one gives back the issue you hold now.';
 /** The row's note when someone pressed a moment before. */
 export const TAKEN_NOTE = 'Someone else is looking at this one right now.';
+/** The same from Contribute, where seeing an issue holds nothing: someone started it. */
+export const STARTED_NOTE = 'Someone else is on this issue.';
 
 /** The reasons offered after giving an issue back, in their order, and their words. */
 export const GIVE_BACK_REASONS: { reason: IssueOutReason; text: string }[] = [
@@ -384,7 +398,7 @@ export const WHY_HIDDEN_REASONS = [
   {
     id: 'promise',
     title: 'We made a promise to maintainers',
-    text: 'One pull request at a time in a project. Bots with the cheapest models send junk nobody reviewed to the same issues, and then we cannot keep it.',
+    text: 'We stop handing out a project’s issues at about 10 pull requests a month. Bots with the cheapest models send junk nobody reviewed to the same issues, and then we cannot keep it.',
   },
   {
     id: 'fair',
@@ -393,8 +407,12 @@ export const WHY_HIDDEN_REASONS = [
   },
 ] as const;
 
-/** The window's closing sentence. */
-export const WHY_HIDDEN_CLOSING = `So you see the project and the real issue only when you ask for it. It is then held for you for ${HOLD_MINUTES} minutes while you decide. Seeing it costs no money, and it counts toward the full issues you can see in a day.`;
+/** The window's closing sentence, by the side: seeing an issue holds it on Learn, and holds nothing on Contribute. */
+export const WHY_HIDDEN_CLOSING = {
+  learn: `So you see the project and the real issue only when you ask for it. It is then held for you for ${HOLD_MINUTES} minutes while you decide. Seeing it costs no money, and it counts toward the full issues you can see in a day.`,
+  contribute:
+    'So you see the project and the real issue only when you ask for it. Seeing it costs no money, and it counts toward the full issues you can see in a day.',
+} as const;
 
 /** The words of a closed access, which the request to look again sits under. */
 export const BAN_TEXT =

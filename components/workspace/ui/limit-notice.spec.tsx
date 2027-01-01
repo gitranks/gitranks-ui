@@ -22,6 +22,12 @@ describe('LimitNotice', () => {
     expect(html).toContain('href="/my/settings/pull-requests#open"');
   });
 
+  it("says on Contribute's list that the person's own agent can go on", () => {
+    expect(text(renderToStaticMarkup(<LimitNotice count={8} limit={8} ownAgent />))).toContain(
+      'when one is merged or closed. Your own agent can go on up to 20. Pull requests',
+    );
+  });
+
   it('says which wait on the user when some are not open yet', () => {
     expect(text(renderToStaticMarkup(<LimitNotice count={8} limit={8} open={6} />))).toContain(
       '8 of your pull requests are open or on their way. 6 wait on maintainers, 2 on you.',

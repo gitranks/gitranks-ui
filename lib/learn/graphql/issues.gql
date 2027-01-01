@@ -3,7 +3,8 @@
 # fails that read alone.
 
 # A row of the list: the masked issue, the full one only where the viewer named its project, its lesson and `why`, what
-# the row says of the lesson: it uses one they learned, it teaches a new one, or no line.
+# the row says of the lesson: it uses one they learned, it teaches a new one, or no line. `learnOnly`: the project keeps
+# it for learners alone, so no fix of it can start.
 fragment LearnQueueIssueFields on LearnQueueIssue {
   issue {
     ...MaskedIssueFields
@@ -127,6 +128,7 @@ fragment LearnQueueTopRowFields on LearnQueueIssue {
     url
     title
   }
+  learnOnly
 }
 
 # The learner's own list with "For you" on, its rows masked; null when Learn is not open to them. Asked without the

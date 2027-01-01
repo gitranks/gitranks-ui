@@ -5777,6 +5777,7 @@ export type Mutation = {
   unsungHeroSchedule: UnsungHeroActionResult;
   unsungHeroSkip: UnsungHeroActionResult;
   vetoAutopilot: ContributeAttempt;
+  viewIssue: IssueLooked;
   withdrawProviderInterest: Scalars['Boolean']['output'];
 };
 
@@ -6422,6 +6423,11 @@ export type MutationUnsungHeroSkipArgs = {
 
 export type MutationVetoAutopilotArgs = {
   attemptId: Scalars['ID']['input'];
+};
+
+
+export type MutationViewIssueArgs = {
+  id: Scalars['ID']['input'];
 };
 
 

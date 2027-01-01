@@ -103,7 +103,7 @@ export const WORKSPACE_ISSUE_PAGE_SCREENS: Screen[] = [
       },
       {
         id: 'not-held',
-        title: 'Seen before, or the hold ran out: the same page, the strip says "Not held now"; a start holds it first',
+        title: 'Seen in full: the same page, the strip says "Free to start"; someone else may start it first',
         path: PATH,
         height: 1300,
         render: () => draw({ page: inFull('SEEN') }),

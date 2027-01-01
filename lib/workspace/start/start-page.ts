@@ -1,13 +1,11 @@
 import type { Route } from 'next';
 
-import type { LearnStartConnection, StartMode, StartPageIssueView } from './start-page.types';
+import type { LearnStartConnection, StartPageIssueView } from './start-page.types';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
-import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS_WITH_VS_CODE, type McpClient } from '@/lib/workspace/mcp/clients';
 import { isSignedInAgent, reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 import { PICK_ISSUE_PATHS, pullRequestPath } from '@/lib/workspace/paths';
-import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 /**
  * The Start page for one issue, `/my/start/<owner>/<repo>/<issue>`: the address it names, the agent that is connected,
@@ -44,25 +42,14 @@ export function learnStartRepoOf(repo: unknown): string | null {
 export const learnStartNumberOf = (number: unknown): number | null =>
   typeof number === 'number' && Number.isInteger(number) && number > 0 && number <= NUMBER_MAX ? number : null;
 
-/** The page's mode from its query: `?lesson=1` asks for a lesson, anything else is Fix it. */
-export const startModeOf = (lesson: unknown): StartMode => (lesson === '1' ? 'lesson' : 'fix');
-
 /**
- * Where the back link, and every refusal's "back to the issues", lead: Issues for you in Fix mode, or Learn's Issues
- * page when the person came from Learn (`?from=learn`); in lesson mode the tab the person came from
- * (`?from=contribute`), else Learn's Issues page.
+ * Where the back link, and every refusal's "back to the issues", lead: Issues for you, or Learn's Issues page when the
+ * person came from Learn (`?from=learn`).
  */
-export function startBackOf(mode: StartMode, from?: unknown): { href: Route; label: string } {
-  if (mode === 'fix') {
-    return from === 'learn'
-      ? { href: PICK_ISSUE_PATHS.learn, label: 'Back to the issues' }
-      : { href: PICK_ISSUE_PATHS.fix, label: 'Issues for you' };
-  }
-  return {
-    href: from === 'contribute' ? PICK_ISSUE_PATHS.fix : PICK_ISSUE_PATHS.learn,
-    label: 'Back to the issues',
-  };
-}
+export const startBackOf = (from?: unknown): { href: Route; label: string } =>
+  from === 'learn'
+    ? { href: PICK_ISSUE_PATHS.learn, label: 'Back to the issues' }
+    : { href: PICK_ISSUE_PATHS.fix, label: 'Issues for you' };
 
 /** The issue on GitHub. */
 export const githubIssueUrlOf = (repo: string, number: number) => `https://github.com/${repo}/issues/${number}`;
@@ -122,23 +109,6 @@ export function learnStartConnectionOf(tokens: ContributeMcpToken[] | undefined)
   return { client: mcpClientOfName(last.name), lastCallAt: last.lastUsedAt ?? null };
 }
 
-/** How far back a connection's use counts for the restart sentence. */
-export const RESTART_HINT_DAYS = 30;
-
-/**
- * Lesson mode's restart sentence: a connection used in the last 30 days whose tool list was last seen without GitRanks
- * Learn (`learnListed: false`). A connection the API says nothing about (an API without the field) never counts.
- */
-export function restartHintOf(
-  tokens: readonly { lastUsedAt?: string | null; learnListed?: boolean | null }[] | null | undefined,
-  now: Date,
-): boolean {
-  const since = now.getTime() - RESTART_HINT_DAYS * 86_400_000;
-  return (tokens ?? []).some(
-    (token) => token.learnListed === false && !!token.lastUsedAt && Date.parse(token.lastUsedAt) >= since,
-  );
-}
-
 /** The agent in running text: its name, else "your agent". */
 export const agentNameOf = (client: McpClient | null | undefined) => (client ? MCP_CLIENT_NAMES[client] : 'your agent');
 
@@ -148,61 +118,13 @@ export function lastCallLabel(iso: string, now: Date): string {
   return Number.isFinite(age) && age < 60_000 ? 'a moment ago' : relativeLabel(iso, now);
 }
 
-/**
- * Lesson mode: what step 3 says of a Fix attempt on the issue, by its state. From `SUBMITTING` on, its pull request is
- * a regular one, so the issue can't be a lesson: pick another.
- */
-export function learnStartFixOf(state: ContributeAttemptState): { text: string; pickAnother: boolean } {
-  switch (state) {
-    case 'QUEUED':
-    case 'CLAIMING':
-      return { text: "Wait a moment: we're checking the issue.", pickAnother: false };
-    case 'RUNNING':
-      return { text: 'Ask your agent to release it, then paste the prompt again.', pickAnother: false };
-    case 'CHECKS':
-      return { text: 'Wait for its checks, then discard it on its page.', pickAnother: false };
-    case 'REVIEW':
-    case 'PENDING_AUTOSUBMIT':
-      return { text: 'Discard it on its page, then paste the prompt again.', pickAnother: false };
-    case 'SUBMITTING':
-    case 'PR_OPEN':
-    case 'FOLLOW_UP':
-      return {
-        text: "Your agent opened a regular pull request for this issue, so it can't be a lesson. Pick another issue.",
-        pickAnother: true,
-      };
-    default:
-      // An ended attempt is never answered here; a state this page doesn't know is said plainly.
-      return { text: 'See where it is on its page.', pickAnother: false };
-  }
-}
-
 /** Whether a refusal's limit is the one on open pull requests, which `LimitNotice` says. */
 export const isOpenPrsLimit = (limit: string | null | undefined): boolean =>
   limit?.toLowerCase() === 'open_prs_at_a_time';
 
-/** Steps 2 and 3 show with no refusal, and with `YOURS` (lesson mode words its Fix attempt in step 3). */
+/** Steps 2 and 3 show with no refusal, and with `YOURS`, which the page goes on from. */
 export const startStepsOpen = ({ start }: Pick<StartPageIssueView, 'start'>) =>
   !start.refusal || start.refusal === 'YOURS';
-
-/**
- * What the page does with the viewer's attempt on the issue: open its pull request's page (`open`; a lesson's shows its
- * lesson), or, in lesson mode, stay and word a Fix attempt (`fix`). Null: no attempt.
- */
-export type StartClaim = { kind: 'open' | 'fix'; attempt: StartPageAttemptFieldsFragment };
-
-export function startClaimOf(
-  attempt: StartPageAttemptFieldsFragment | null | undefined,
-  mode: StartMode,
-): StartClaim | null {
-  if (!attempt) return null;
-  if (mode === 'lesson' && attempt.mode === 'FIX') return { kind: 'fix', attempt };
-  return { kind: 'open', attempt };
-}
-
-/** The claim the answer names (`YOURS`), as `startClaimOf` decides it. */
-export const startYoursOf = ({ start }: Pick<StartPageIssueView, 'start'>, mode: StartMode): StartClaim | null =>
-  start.refusal === 'YOURS' ? startClaimOf(start.attempt, mode) : null;
 
 /**
  * The pull request's page of the viewer's attempt on the issue, by repo and issue (the newest attempt's, which is the

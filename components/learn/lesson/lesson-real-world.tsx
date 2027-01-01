@@ -134,7 +134,7 @@ function IssuesPart({
       <MaskedList from="learn" pageFrom="learn" reads={reads ?? NO_MASKED_READS} foot={false}>
         <ul className={LIST}>
           {rows.map((row) => (
-            <li key={row.issue.id} data-real-issue="" data-learn-only={row.learnOnly ? '' : undefined}>
+            <li key={row.issue.id} data-real-issue="">
               <MaskedListRow
                 issue={row.issue}
                 full={row.full}

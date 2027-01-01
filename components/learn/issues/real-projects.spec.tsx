@@ -38,7 +38,7 @@ describe('a lesson in real projects', () => {
     );
     expect(text(page.querySelector('h2'))).toBe('Fixed');
     expect(text(page.querySelector('[data-real-projects-end]'))).toBe(
-      'No fix yet When someone fixes a real issue with this lesson and the fix is merged, it shows here.',
+      'No merged fix here No merged fix with a walkthrough used this lesson.',
     );
   });
 

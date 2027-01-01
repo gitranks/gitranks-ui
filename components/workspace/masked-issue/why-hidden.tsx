@@ -30,6 +30,7 @@ import type {
   IssueNumbersFieldsFragment,
 } from '@/lib/workspace/graphql/issue-page.generated';
 import {
+  type IssueLookFrom,
   looksLineOf,
   numbersLineOf,
   VISITOR_LOOKS_LINE,
@@ -42,7 +43,13 @@ export const WHY_HIDDEN_TITLE = 'Why we hide issue details';
 const REASON_ICONS = { cost: Coins, promise: Handshake, fair: Scale } as const;
 
 /** The window's words: our numbers first, then why, then what seeing an issue costs, then the Terms. */
-export function WhyHiddenBody({ numbers }: { numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null }) {
+export function WhyHiddenBody({
+  numbers,
+  from,
+}: {
+  numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
+  from: IssueLookFrom;
+}) {
   return (
     <div className="flex flex-col gap-4 text-sm" data-why-hidden="">
       <p className="m-0">{numbersLineOf(numbers)}</p>
@@ -62,7 +69,7 @@ export function WhyHiddenBody({ numbers }: { numbers: Pick<IssueNumbersFieldsFra
           );
         })}
       </ul>
-      <p className="m-0">{WHY_HIDDEN_CLOSING}</p>
+      <p className="m-0">{WHY_HIDDEN_CLOSING[from === 'learn' ? 'learn' : 'contribute']}</p>
       <Link href={CONTRIBUTE_RULES_PATH} prefetch={false} className="self-start font-medium text-link hover:underline">
         How you may use issues from GitRanks: our Terms →
       </Link>
@@ -91,9 +98,12 @@ function WhyHiddenTrigger({ onOpen }: { onOpen: () => void }) {
  */
 export function WhyHiddenDialog({
   numbers,
+  from,
   defaultOpen = false,
 }: {
   numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
+  /** The side it opens from: what seeing an issue does there. */
+  from: IssueLookFrom;
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -113,7 +123,7 @@ export function WhyHiddenDialog({
               <DrawerDescription className="sr-only">Why a list shows issues without their details</DrawerDescription>
             </DrawerHeader>
             <div className="overflow-y-auto px-4 pb-2">
-              <WhyHiddenBody numbers={numbers} />
+              <WhyHiddenBody numbers={numbers} from={from} />
             </div>
             <DrawerFooter>
               <DrawerClose asChild>
@@ -132,7 +142,7 @@ export function WhyHiddenDialog({
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[520px]" data-why-hidden-dialog="">
           <DialogTitle>{WHY_HIDDEN_TITLE}</DialogTitle>
           <DialogDescription className="sr-only">Why a list shows issues without their details</DialogDescription>
-          <WhyHiddenBody numbers={numbers} />
+          <WhyHiddenBody numbers={numbers} from={from} />
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline" className="min-h-10 px-4 font-semibold">
@@ -190,12 +200,14 @@ export function LooksLine({
  * the list's one status line, where a row says what changed in it.
  */
 export function MaskedListFoot({
+  from,
   looks,
   visitor = false,
   numbers,
   status,
   className,
 }: {
+  from: IssueLookFrom;
   /** The day's full issues; null while not known. */
   looks: IssueLooksTodayFieldsFragment | null;
   /** A visitor, who is not signed in. */
@@ -209,7 +221,7 @@ export function MaskedListFoot({
     <div className={cn('flex flex-col gap-2', className)} data-masked-foot="">
       {status === undefined ? null : <MaskedListStatus text={status} />}
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <WhyHiddenDialog numbers={numbers} />
+        <WhyHiddenDialog numbers={numbers} from={from} />
         <LooksLine looks={looks} visitor={visitor} />
       </div>
     </div>

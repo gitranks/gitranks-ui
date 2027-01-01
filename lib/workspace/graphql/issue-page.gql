@@ -151,9 +151,17 @@ fragment IssueLookedFields on IssueLooked {
   }
 }
 
-# "See the full issue": holds it for the viewer and answers the page, or why not.
+# "See the full issue" on Learn's pages: holds it for the viewer and answers the page, or why not.
 mutation LookAtIssue($id: ID!, $surface: IssueSurface!, $channel: IssueLookChannel) {
   lookAtIssue(id: $id, surface: $surface, channel: $channel) {
+    ...IssueLookedFields
+  }
+}
+
+# "See the full issue" on Contribute's pages: a plain view, held for nobody (`until` is null), or why not. The first view
+# of an issue takes one of the day's full issues, a later one is free.
+mutation ViewIssue($id: ID!) {
+  viewIssue(id: $id) {
     ...IssueLookedFields
   }
 }
@@ -230,8 +238,8 @@ query IssuePageKept($id: ID!) {
   }
 }
 
-# Learn's parts of the page of one issue, in an operation of their own beside the page's read: the lesson and why,
-# whether it is kept for learners, and how the work started. Personal, read per request.
+# Learn's parts of the page of one issue, in an operation of their own beside the page's read: the lesson and why, and
+# how the work started. Personal, read per request.
 query IssuePageLearn($id: ID!) {
   issuePage(id: $id) {
     lesson {
@@ -239,7 +247,6 @@ query IssuePageLearn($id: ID!) {
       title
     }
     why
-    learnOnly
     started {
       agent
       at

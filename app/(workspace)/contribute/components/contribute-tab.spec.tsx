@@ -144,7 +144,7 @@ describe('Contribute home', () => {
     const { html } = render();
     const foot = html.slice(html.lastIndexOf('<', html.indexOf('data-home-foot')));
     expect(text(foot)).toBe(
-      'Want to understand the fixes your agent makes? GitRanks Learn teaches what each fix uses, a lesson at a time. The model, the spend caps and the key are on the Agent tab . What you work on and your limits are in Settings . How Contribute works',
+      'Want to learn the ideas behind the fixes? GitRanks Learn has short lessons, one idea at a time. The model, the spend caps and the key are on the Agent tab . What you work on and your limits are in Settings . How Contribute works',
     );
     expect(foot).toContain('href="/learn"');
     expect(foot).toContain('href="/my/agent"');

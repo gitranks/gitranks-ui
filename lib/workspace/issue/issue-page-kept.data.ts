@@ -14,7 +14,7 @@ export type IssueKeptRead = { kept: IssueKeptForLearners | null };
 
 /**
  * Whether the issue is kept for learners from the viewer, by its mask id: from the page's render (`ssr`), or again
- * after a press Contribute refused (`client`). Null when it could not be read: signed out, a failed or slow read (an
+ * after a refused press (`client`). Null when it could not be read: signed out, a failed or slow read (an
  * API that does not answer the field yet among them), so a caller keeps what it showed.
  */
 export async function readIssuePageKept(

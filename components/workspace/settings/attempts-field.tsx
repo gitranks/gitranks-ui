@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 
-/** What the setting says once: it binds both agents, and its range. */
-const ATTEMPTS_HELP = 'Both agents count: the hosted agent and your own. From 1 to 3.';
+/** What the setting says once: whom it binds, and its range. */
+const ATTEMPTS_HELP = 'For the hosted agent. From 1 to 3.';
 
 /**
  * Attempts at a time, the row other pages link to (`#attempts`): its input (`children`, described by `${id}-help`) and
- * the line that says both agents share it.
+ * the line that says whom it binds.
  */
 export function AttemptsAtATimeField({ id, children }: { id: string; children: ReactNode }) {
   return (

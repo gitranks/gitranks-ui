@@ -1,15 +1,9 @@
 import type { LimitCounts } from './limit-words';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
-import type {
-  StartPageCurrentFieldsFragment,
-  StartPageIssueFieldsFragment,
-} from '@/lib/workspace/graphql/start-page.generated';
+import type { StartPageIssueFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import type { McpClient } from '@/lib/workspace/mcp/clients';
 
 /** The Start page for one issue, as the API answers it: `startPageIssue` and `startPageAttempt`. */
-
-/** Fix it (the default), or with a lesson (`?lesson=1`). */
-export type StartMode = 'fix' | 'lesson';
 
 /** The issue's answer; the page's address names the repo and the number where the answer leaves them out. */
 export type StartPageIssue = StartPageIssueFieldsFragment & { repo: string; number: number };
@@ -22,11 +16,9 @@ export type StartPageLimits = {
   attempts: number | null;
 };
 
-/** The issue's answer, and what its refusal links or counts, read only for that refusal. */
+/** The issue's answer, and what its refusal counts, read only for that refusal. */
 export type StartPageIssueView = {
   start: StartPageIssue;
-  /** `OWN_IN_PROGRESS`: the lesson in progress; null when it could not be read. */
-  current: StartPageCurrentFieldsFragment | null;
   limits: StartPageLimits;
 };
 
@@ -48,8 +40,6 @@ export type StartPageView = {
   /** The agent has called already: step 1 is done. Null until it has. */
   connection: LearnStartConnection | null;
   agent: StartPageAgent;
-  /** Lesson mode: a connection used lately still has the tool list from before Learn opened for the account. */
-  restartHint: boolean;
   /** When the server rendered the page. */
   openedAt: string;
 };

@@ -2,8 +2,8 @@ import 'server-only';
 
 import type { Route } from 'next';
 
-import { learnStartConnectionOf, restartHintOf, startPullRequestPathOf, startYoursOf } from './start-page';
-import type { StartMode, StartPageIssueView, StartPageLimits, StartPageView } from './start-page.types';
+import { learnStartConnectionOf, startPullRequestPathOf } from './start-page';
+import type { StartPageIssueView, StartPageLimits, StartPageView } from './start-page.types';
 import { viewerLogin } from '@/lib/auth/viewer';
 import { graphqlDirect } from '@/lib/graphql/graphql-direct';
 import type { RequestSource } from '@/lib/signed-fetch';
@@ -13,12 +13,12 @@ import { ContributeOnboardingDocument } from '@/lib/workspace/graphql/setup.gene
 import {
   StartPageAttemptDocument,
   type StartPageAttemptFieldsFragment,
-  StartPageCurrentDocument,
   StartPageIssueDocument,
   StartPageLimitsDocument,
 } from '@/lib/workspace/graphql/start-page.generated';
 import { contributeMcpSignIn } from '@/lib/workspace/mcp/mcp-sign-in';
 import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
+import { ownGoesOnOf } from '@/lib/workspace/start/limit-words';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
 type Reader = { source: RequestSource; githubLogin: string };
@@ -40,10 +40,11 @@ export async function limitsOf(reader: Reader): Promise<StartPageLimits> {
           : null;
     const prBound = contributor?.scheduleCounts?.prBound;
     const openLimit = held('openPrsAtATime');
+    const count = typeof prBound === 'number' ? prBound : openLimit;
     return {
       openPrs:
-        typeof openLimit === 'number'
-          ? { count: typeof prBound === 'number' ? prBound : openLimit, limit: openLimit }
+        typeof openLimit === 'number' && typeof count === 'number'
+          ? { count, limit: openLimit, ownGoesOn: ownGoesOnOf(count, limits) }
           : null,
       attempts: held('attemptsAtATime'),
     };
@@ -53,16 +54,14 @@ export async function limitsOf(reader: Reader): Promise<StartPageLimits> {
 }
 
 /**
- * The Start page's answer for an issue in `mode`, as `githubLogin`: whether it can be started, and what the refusal
- * links (`OWN_IN_PROGRESS`: the lesson in progress) or counts (`LIMIT_REACHED`: the limit), read only then. A failed
- * read of those leaves them null; a failed `startPageIssue` is the error. `answered`: the answer read already (with the
- * issue's mask, on an old address), which is then not asked again.
+ * The Start page's answer for an issue, as `githubLogin`: whether it can be started, and the limit a `LIMIT_REACHED`
+ * counts, read only then. A failed read of the limit leaves it null; a failed `startPageIssue` is the error. `answered`:
+ * the answer read already (with the issue's mask, on an old address), which is then not asked again.
  */
 export async function startPageViewOf(
   reader: Reader,
   repo: string,
   number: number,
-  mode: StartMode,
   answered?: ContributeActionResult<StartPageIssueView['start']>,
 ): Promise<ContributeActionResult<StartPageIssueView>> {
   let start: StartPageIssueView['start'];
@@ -71,25 +70,14 @@ export async function startPageViewOf(
     start = answered.data;
   } else {
     try {
-      const { startPageIssue } = await graphqlDirect(
-        StartPageIssueDocument,
-        { repo, number, mode: mode === 'lesson' ? 'LEARN' : 'FIX' },
-        reader,
-      );
+      const { startPageIssue } = await graphqlDirect(StartPageIssueDocument, { repo, number }, reader);
       start = { ...startPageIssue, repo: startPageIssue.repo ?? repo, number: startPageIssue.number ?? number };
     } catch (failure) {
       return { ok: false, ...contributeErrorOf(failure) };
     }
   }
-  const [current, limits] = await Promise.all([
-    start.refusal === 'OWN_IN_PROGRESS'
-      ? graphqlDirect(StartPageCurrentDocument, undefined, reader)
-          .then((data) => data.myLearnAttempts?.current ?? null)
-          .catch(() => null)
-      : null,
-    start.refusal === 'LIMIT_REACHED' ? limitsOf(reader) : NO_LIMITS,
-  ]);
-  return { ok: true, data: { start, current, limits } };
+  const limits = start.refusal === 'LIMIT_REACHED' ? await limitsOf(reader) : NO_LIMITS;
+  return { ok: true, data: { start, limits } };
 }
 
 /** The viewer's newest live attempt on the issue, any mode, as `githubLogin`; null while there is none. */
@@ -120,7 +108,7 @@ export async function startPageOnboarded(reader: Reader): Promise<boolean> {
   }
 }
 
-/** What the Start page renders: its view; the 404 (signed out, or closed to the viewer in this mode); or a move on. */
+/** What the Start page renders: its view; the 404 (signed out, or closed to the viewer); or a move on. */
 export type StartPageLoad =
   | { kind: 'view'; view: StartPageView }
   | { kind: 'not-found' }
@@ -129,56 +117,47 @@ export type StartPageLoad =
 /** An issue the API would not take as named: the page says it can't be started here, as for one it won't show. */
 const unavailable = (repo: string, number: number): StartPageIssueView => ({
   start: { repo, number, issue: null, refusal: 'UNAVAILABLE', limit: null, places: null, attempt: null },
-  current: null,
   limits: NO_LIMITS,
 });
 
 /**
- * The Start page's reads for the viewer, once per request: the issue in `mode` and what its refusal names, the agent
- * (connected, and step 1's connect steps), and in lesson mode the restart sentence. The viewer's own attempt on the
- * issue moves the page on to its pull request's page (`claimed`), unless it is a Fix attempt in lesson mode, which the
- * page words. A failed read of the issue is the outage the page's error says; `answered` is the issue's answer when the
- * caller read it already.
+ * The Start page's reads for the viewer, once per request: the issue and what its refusal names, and the agent
+ * (connected, and step 1's connect steps). The viewer's own attempt on the issue moves the page on to its pull request's
+ * page (`claimed`). A failed read of the issue is the outage the page's error says; `answered` is the issue's answer
+ * when the caller read it already.
  */
 export async function loadStartPageView(
   ref: { repo: string; issue: number },
-  mode: StartMode,
   answered?: ContributeActionResult<StartPageIssueView['start']>,
 ): Promise<StartPageLoad> {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return { kind: 'not-found' };
   const reader = { source: 'ssr' as const, githubLogin };
   const [answer, ownAgent, onboarded, signIn] = await Promise.all([
-    startPageViewOf(reader, ref.repo, ref.issue, mode, answered),
+    startPageViewOf(reader, ref.repo, ref.issue, answered),
     loadOwnAgent(),
     startPageOnboarded(reader),
     contributeMcpSignIn(Date.now()),
   ]);
   if (!answer.ok) {
-    // Closed to the viewer in this mode, or an API that doesn't answer it yet: as Learn's other reads do, no page.
+    // Closed to the viewer, or an API that doesn't answer it yet: as Learn's other reads do, no page.
     if (answer.error === 'NOT_FOUND' || answer.error === 'SIGNED_OUT' || answer.error === 'NOT_AVAILABLE_YET') {
       return { kind: 'not-found' };
     }
     if (answer.error !== 'INVALID') throw new ContributeUnavailableError();
   }
   const issue = answer.ok ? answer.data : unavailable(ref.repo, ref.issue);
-  const claim = startYoursOf(issue, mode);
-  if (claim?.kind === 'open') {
-    return {
-      kind: 'claimed',
-      href: startPullRequestPathOf(ref, issue),
-    };
+  if (issue.start.refusal === 'YOURS' && issue.start.attempt) {
+    return { kind: 'claimed', href: startPullRequestPathOf(ref, issue) };
   }
   const tokens = ownAgent?.tokens;
-  const now = new Date();
   return {
     kind: 'view',
     view: {
       issue,
       connection: learnStartConnectionOf(tokens),
       agent: { onboarded, tokens, signIn },
-      restartHint: mode === 'lesson' && restartHintOf(tokens, now),
-      openedAt: now.toISOString(),
+      openedAt: new Date().toISOString(),
     },
   };
 }

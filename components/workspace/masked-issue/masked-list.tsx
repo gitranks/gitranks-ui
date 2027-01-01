@@ -35,12 +35,15 @@ import {
   issuePageHrefOf,
   type MaskedListReads,
   NO_MASKED_READS,
+  STARTED_NOTE,
+  TAKEN_NOTE,
 } from '@/lib/workspace/issue/masked-issue';
 import {
   lookAtIssue,
   signInToSeeIssue,
   skipIssueOut,
   skipMaskedIssue,
+  viewIssue,
 } from '@/lib/workspace/issue/masked-issue.actions';
 import type { IssueOutReason } from '@/types/generated/graphql';
 
@@ -147,7 +150,8 @@ export function MaskedList({
       },
       say: setStatus,
       shown,
-      held: visitor ? null : held,
+      // From Contribute, seeing an issue holds nothing and gives nothing back.
+      held: visitor || pageFrom === 'contribute' ? null : held,
     }),
     [from, pageFrom, pageView, visitor, colors, looks, limited, closed, shown, held],
   );
@@ -156,7 +160,9 @@ export function MaskedList({
     <MaskedListContext.Provider value={api}>
       <div className={cn('flex flex-col gap-3', className)} data-masked-list={from}>
         {children}
-        {foot ? <MaskedListFoot looks={looks} visitor={visitor} numbers={reads.numbers} status={status} /> : null}
+        {foot ? (
+          <MaskedListFoot from={from} looks={looks} visitor={visitor} numbers={reads.numbers} status={status} />
+        ) : null}
       </div>
     </MaskedListContext.Provider>
   );
@@ -191,10 +197,10 @@ export type MaskedListRowProps = {
 };
 
 /**
- * One masked row in a `MaskedList`: "See the full issue" holds it and opens its page, or says why not in the row
- * (someone else holds it, the day's limit); a visitor's press is the GitHub sign-in, back to the issue's page. While
- * the person holds another issue open, the row says that seeing it gives that one back; the held issue's own row opens
- * its page without a new press. Skip leaves the issue out for good.
+ * One masked row in a `MaskedList`: "See the full issue" opens its page, or says why not in the row (someone else holds
+ * it, the day's limit); a visitor's press is the GitHub sign-in, back to the issue's page. From Learn the press also
+ * holds the issue: while the person holds another one open, the row says that seeing it gives that one back, and the
+ * held issue's own row opens its page without a new press. Skip leaves the issue out for good.
  */
 export function MaskedListRow({
   issue,
@@ -263,7 +269,8 @@ export function MaskedListRow({
       return;
     }
     setState('opening');
-    const result = await lookAtIssue(issue.id, from).catch(() => null);
+    const press = pageFrom === 'contribute' ? viewIssue(issue.id) : lookAtIssue(issue.id, from);
+    const result = await press.catch(() => null);
     if (!result?.ok) {
       setState('masked');
       say(MASKED_LIST_NOTICES.look);
@@ -371,6 +378,7 @@ export function MaskedListRow({
       onSkip={visitor ? undefined : skip}
       onNext={leave}
       onStatus={say}
+      takenNote={pageFrom === 'learn' ? TAKEN_NOTE : STARTED_NOTE}
       controls={controls}
       href={controls ? issuePageHrefOf(issue.id, pageFrom, false, pageView) : undefined}
       notice={notice}

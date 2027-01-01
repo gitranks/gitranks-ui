@@ -17,8 +17,8 @@ import {
 import { BAN_TEXT } from './masked-issue';
 import type { IssueLookedFieldsFragment } from '@/lib/workspace/graphql/issue-page.generated';
 
-const looked = (outcome: IssueLookedFieldsFragment['outcome'], until: string | null = null) =>
-  ({ ok: true, data: { outcome, page: until ? { until } : null } }) as never;
+const looked = (outcome: IssueLookedFieldsFragment['outcome']) =>
+  ({ ok: true, data: { outcome, page: null } }) as never;
 
 describe("a row's Starts", () => {
   it('offers one Start for each agent connected, and "Start" to the page with none', () => {
@@ -36,11 +36,8 @@ describe("a row's Starts", () => {
 });
 
 describe('the press before a start', () => {
-  it('goes on once held, turns the row taken, says the limit or a closed access, and folds a gone issue', () => {
-    expect(rowPressOutcomeOf(looked('OK', '2026-10-28T12:14:00.000Z'))).toEqual({
-      kind: 'held',
-      until: '2026-10-28T12:14:00.000Z',
-    });
+  it('goes on once seen, turns the row taken, says the limit or a closed access, and folds a gone issue', () => {
+    expect(rowPressOutcomeOf(looked('OK'))).toEqual({ kind: 'seen' });
     expect(rowPressOutcomeOf(looked('TAKEN'))).toEqual({ kind: 'taken' });
     expect(rowPressOutcomeOf(looked('LIMIT'))).toEqual({ kind: 'line', line: ROW_PRESS_LINES.limit });
     expect(rowPressOutcomeOf(looked('SUSPENDED'))).toEqual({ kind: 'line', line: BAN_TEXT });

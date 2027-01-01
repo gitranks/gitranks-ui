@@ -47,15 +47,12 @@ export function rememberBar(bar: ProductBar): void {
 }
 
 /**
- * The workspace's pages Learn owns: a Start page for a lesson (`?lesson=1`), and any page Learn opened (`?from=learn`:
- * Learn's "Pull requests", an issue's page from Learn's Issues). Where the workspace's tabs show on them, they do not
- * record themselves as the bar seen last, so a person who uses both keeps the bar they came from on Settings, in the
- * player's header and on the empty list of pull requests.
+ * The workspace's pages Learn owns: any page Learn opened (`?from=learn`: Learn's "Pull requests", an issue's page from
+ * Learn's Issues). Where the workspace's tabs show on them, they do not record themselves as the bar seen last, so a
+ * person who uses both keeps the bar they came from on Settings, in the player's header and on the empty list of pull
+ * requests.
  */
-export function learnOwnsPage(pathname: string, search: Pick<URLSearchParams, 'get'>): boolean {
-  if (/^\/my\/start\//.test(pathname) && search.get('lesson') === '1') return true;
-  return search.get('from') === 'learn';
-}
+export const learnOwnsPage = (search: Pick<URLSearchParams, 'get'>): boolean => search.get('from') === 'learn';
 
 /** The query a link from Build adds to a page every product shares, so the page shows Build's bar. */
 export const FROM_BUILD = 'build';

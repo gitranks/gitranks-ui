@@ -1,5 +1,6 @@
 /**
- * Contribute's landing in words: the head, the two ways, the steps, the defaults, the band and the footer it quotes.
+ * Contribute's landing in words: the head with the plugin's install, the hosted agent, the steps, the defaults, the band
+ * and the footer it quotes.
  * The page (`landing.tsx`) and its Markdown copy (`landing-doc.ts`) both read them, so the two say the same. The proof
  * (the top card and "Merged through GitRanks") is live data and is not here.
  */
@@ -9,50 +10,30 @@ export const LANDING_SEARCH_TITLE = 'GitRanks Contribute: fix real open-source i
 
 export const LANDING_HERO = {
   title: 'Fix real open-source issues with the AI you already pay for',
-  lead: 'We find issues maintainers want solved and match them to what you know. An AI agent writes the fix, you review it, and the pull request opens in your name.',
+  lead: 'We find issues maintainers want solved and match them to what you know. Your own agent makes the fix on your computer and opens the pull request from your GitHub account, after you say yes.',
   terms: 'Free to use. Nothing reaches GitHub without your OK. Leave any time.',
 };
 
-export const LANDING_WAYS_HEAD = {
-  title: 'Two ways to contribute. Pick either, add the other later.',
-  text: 'Both get the same issues, the same review before anything is sent, and the same pull request in your name.',
+/** The head's install: the plugin, in the tool a person already has. */
+export const LANDING_INSTALL = {
+  title: 'Add GitRanks to your agent',
+  /** Under it, for a person with no agent of their own: the way to the hosted one. */
+  noAgent: 'No coding agent?',
+  hosted: 'GitRanks can run one for you',
 };
 
-/** One way to contribute, as the landing's two boxes say it: the same parts in the same places. */
-export type LandingWay = {
-  /** The small line on top: who does the work. */
-  top: string;
-  title: string;
-  text: string;
-  /** Four facts, label then value, one line each. */
-  facts: readonly { label: string; value: string }[];
-};
-
-/** "Two ways to contribute": the hosted agent first, then the person's own. */
-export const LANDING_WAYS: readonly LandingWay[] = [
-  {
-    top: 'We run the agent',
-    title: 'On your Claude key',
-    text: 'Best if your Claude plan has API credits that expire unused. We pick an issue, run Claude in a hosted sandbox, and bring you a tested change to review. You never touch a terminal.',
-    facts: [
-      { label: 'You bring', value: 'A Claude API key with its own spend limit' },
-      { label: 'It spends', value: 'Your API credits, up to the caps you set' },
-      { label: 'The pace', value: 'Spread across your billing cycle' },
-      { label: 'Setup', value: 'One step, about two minutes' },
-    ],
-  },
-  {
-    top: 'Your agent does the work',
-    title: 'With your own agent',
-    text: 'Best if you already work with Claude Code, Codex, Cursor, Gemini CLI, VS Code or Antigravity. It asks GitRanks for an issue, fixes it on your machine, and hands the change back for your review.',
-    facts: [
-      { label: 'You bring', value: 'A coding agent that speaks MCP' },
-      { label: 'It spends', value: 'Nothing through us: your agent, your plan' },
-      { label: 'The pace', value: 'Whenever you ask your agent' },
-      { label: 'Setup', value: 'Add GitRanks and allow it, about a minute' },
-    ],
-  },
-];
+/** The hosted agent, the second and smaller way: what it is, and four facts, label then value. */
+export const LANDING_HOSTED = {
+  title: 'No coding agent? GitRanks can run one for you',
+  text: 'Best if your Claude plan has API credits that expire unused. We pick an issue, run Claude in a hosted sandbox, and bring you a tested change. You review it on GitRanks, and once you approve it we open the pull request in your name. You never touch a terminal.',
+  action: 'Set up the hosted agent',
+  facts: [
+    { label: 'You bring', value: 'A Claude API key with its own spend limit' },
+    { label: 'It spends', value: 'Your API credits, up to the caps you set' },
+    { label: 'The pace', value: 'Spread across your billing cycle' },
+    { label: 'Setup', value: 'One step, about two minutes' },
+  ],
+} as const;
 
 export const LANDING_STEPS_TITLE = 'From an issue to a merged pull request';
 
@@ -66,17 +47,17 @@ export const LANDING_STEPS: readonly { who: string; title: string; text: string 
   {
     who: 'fix',
     title: 'Your agent writes the change',
-    text: 'It reads the project, writes the fix and runs the tests. Nothing reaches GitHub yet.',
+    text: 'It reads the thread and the project, makes the fix on your computer and runs the tests. Nothing reaches GitHub yet.',
   },
   {
     who: 'approve',
-    title: 'You read it and send it',
-    text: 'Send it, send it back with a note, or drop it. The pull request opens in your name.',
+    title: 'You say yes',
+    text: 'Your agent shows you the result and asks. Say yes, say what to change, or drop it. After your yes, it opens the pull request from your GitHub account.',
   },
   {
     who: 'review',
     title: 'Maintainers answer',
-    text: 'When they ask for a change, your agent prepares the answer and you send it. Then it is merged.',
+    text: 'Say "gitranks" again, and your agent shows what your pull requests need: a review, a failing check, a conflict. It helps you with each one until the merge.',
   },
 ];
 
@@ -100,12 +81,12 @@ export const LANDING_DEFAULTS: readonly { title: string; text: string }[] = [
   },
   {
     title: 'Pacing',
-    text: 'Attempts spread across your billing cycle, so the credits last until they renew. Speed it up or pause any time.',
+    text: 'The hosted agent spreads its attempts across your billing cycle, so the credits last until they renew. Speed it up or pause any time.',
   },
-  { title: 'The agent', text: 'Which models it uses and how large a pull request may get.' },
+  { title: 'The hosted agent', text: 'Which models it uses and how large a pull request may get.' },
   {
-    title: 'Your review',
-    text: 'Every pull request waits for you. Autopilot opens about a month after launch, and only if you turn it on.',
+    title: 'Your yes',
+    text: 'Every pull request waits for it, with your own agent and with the hosted one.',
   },
   {
     title: 'Leaving',
@@ -115,24 +96,4 @@ export const LANDING_DEFAULTS: readonly { title: string; text: string }[] = [
 
 /** "Honest with maintainers": what Contribute promises the projects it sends pull requests to. */
 export const LANDING_BAND_TEXT =
-  "Every pull request says an AI agent wrote the fix and who reviewed it. We open one pull request in a project at a time, follow each project's rules on AI, and stay out of projects that ask us to.";
-
-/** One line of a pull request's footer: its words, with the part that is a link on GitHub. */
-export type PrFooterLine = { before: string; link: string; after: string };
-
-/**
- * The footer a pull request sent with a person's own agent ends with, as GitHub shows it, for the band beside
- * "Honest with maintainers": an example sender and agent. The pull requests' own footer is written elsewhere; this
- * copy is kept to its words by `landing-copy.spec.ts`.
- */
-export const LANDING_PR_FOOTER: readonly [PrFooterLine, PrFooterLine] = [
-  {
-    before: 'Made with ',
-    link: 'GitRanks Contribute',
-    after: ' and Claude Code (Opus) · Reviewed and submitted by @mira-dev',
-  },
-  { before: 'Something off? ', link: 'Tell us or opt out in one step', after: '. Maintainers are always in control.' },
-];
-
-/** A footer line as a person reads it, its link as plain words. */
-export const prFooterTextOf = ({ before, link, after }: PrFooterLine) => `${before}${link}${after}`;
+  "Every pull request says which AI agent wrote the fix and who opened it. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.";

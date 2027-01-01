@@ -8,17 +8,15 @@ import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-na
 import { fullPage, issueNumbers, issuePage, MASKED_NOW } from '@/lib/workspace/__fixtures__/masked-issue';
 import { issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
 import { ISSUE_SETUP_LINES } from '@/lib/workspace/issue/issue-page-signs';
-import { issuePageHrefOf } from '@/lib/workspace/issue/masked-issue';
 import { MCP_CLIENTS_WITH_VS_CODE } from '@/lib/workspace/mcp/clients';
 import { PICK_ISSUE_PATHS } from '@/lib/workspace/paths';
 
 /**
- * The page of one issue from Learn, with Learn's parts: the lesson and why, an issue kept for learners with no "How"
- * step, the line of the started state, and VS Code among the agents to connect. Then the same issue kept for learners
- * as Contribute's page says it: one line in place of the press, the way to it in Learn for a person who uses Learn,
- * and the line in place of the plain end of a refused press. Then the page without the sign the fix needs: one button
- * into the onboarding and its line, from Contribute and from Learn, and Learn's form without "Just fix it" for a person
- * without the Contribute sign. Held back from the export (`exported: false`): the export is at its file limit.
+ * The page of one issue from Learn, with Learn's parts: the lesson and why, the line of the started state (a fix
+ * begun earlier, with its walkthrough), and VS Code among the agents to connect. Then an issue kept for learners: one
+ * line in place of the press, and in place of the plain end of a refused press. Then the page without the sign the fix
+ * needs: one button into the onboarding and its line, from Contribute and from Learn. Held back from the export
+ * (`exported: false`): the export is at its file limit.
  */
 
 const PATH = '/my/issues/q7k2m9xa?from=learn';
@@ -77,8 +75,6 @@ const vsCodeConnect = (
 
 const STARTED_PAGE = issuePage({ state: 'STARTED', startPath: '/my/pull-requests/acme/notebook/1290' });
 
-/** The same issue's page from Learn, for "Open it in Learn". */
-const LEARN_HREF = issuePageHrefOf('q7k2m9xa', 'learn');
 /** Kept for learners until 14:30, two and a half hours after the catalogue's clock. */
 const KEPT_FOR_NOW = { until: '2026-10-28T14:30:00.000Z' };
 
@@ -89,7 +85,7 @@ const drawKept = (props: Partial<IssuePageScreenProps> & Pick<IssuePageScreenPro
 export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
   {
     id: 'issue-page-learn',
-    title: 'The page of one issue, from Learn, and kept for learners from Contribute',
+    title: 'The page of one issue, from Learn, and kept for learners',
     area: 'workspace',
     route: '/my/issues/[id]',
     exported: false,
@@ -133,13 +129,6 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
         render: () => draw({ page: fullPage(), lesson: uses, readAt: '2026-10-28T11:58:00.000Z' }),
       },
       {
-        id: 'learn-only',
-        title: 'An issue kept for learners: no "How" step, the walkthrough always on',
-        path: PATH,
-        height: 1080,
-        render: () => draw({ page: fullPage(), lesson: teaches, learnOnly: true }),
-      },
-      {
         id: 'connect-vs-code',
         title: 'No agent connected yet: VS Code is one of the agents to pick',
         path: PATH,
@@ -164,14 +153,14 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
       },
       {
         id: 'kept-for-learners',
-        title: 'From Contribute, kept for learners: one line in place of the press, and the way to it in Learn',
+        title: 'From Contribute, kept for learners: one line in place of the press',
         path: CONTRIBUTE_PATH,
         height: 720,
-        render: () => drawKept({ page: issuePage(), kept: { until: null }, learnHref: LEARN_HREF }),
+        render: () => drawKept({ page: issuePage(), kept: { until: null } }),
       },
       {
         id: 'kept-for-now',
-        title: 'From Contribute, kept for learners for now: when it opens to Contribute, for a person without Learn',
+        title: 'From Contribute, kept for learners for now: when it opens',
         path: CONTRIBUTE_PATH,
         height: 680,
         render: () => drawKept({ page: issuePage(), kept: KEPT_FOR_NOW }),
@@ -185,7 +174,6 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
           drawKept({
             page: issuePage({ state: 'NOT_AVAILABLE' }),
             kept: KEPT_FOR_NOW,
-            learnHref: LEARN_HREF,
             keptOnRefusal: true,
           }),
       },
@@ -207,13 +195,6 @@ export const WORKSPACE_ISSUE_LEARN_SCREENS: Screen[] = [
         height: 1000,
         render: () =>
           draw({ page: fullPage(), lesson: teaches, setup: { line: ISSUE_SETUP_LINES.learn, onPress: noop } }),
-      },
-      {
-        id: 'learn-without-contribute-sign',
-        title: 'From Learn without the Contribute sign: no "Just fix it", the fix comes with its walkthrough',
-        path: PATH,
-        height: 1040,
-        render: () => draw({ page: fullPage(), lesson: uses, start: { ...OWN, justFix: false } }),
       },
     ],
   },

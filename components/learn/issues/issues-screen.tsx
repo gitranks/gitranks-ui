@@ -230,7 +230,7 @@ function IssueRows({
       >
         <ul className="m-0 list-none divide-y overflow-hidden rounded-xl border bg-card p-0">
           {rows.map((row) => (
-            <li key={row.issue.id} data-learn-only={row.learnOnly ? '' : undefined}>
+            <li key={row.issue.id}>
               <MaskedListRow
                 issue={row.issue}
                 full={visitor ? null : row.full}

@@ -86,7 +86,7 @@ describe("Issues' Markdown copies", () => {
     expect(copy).toMatch(/^# Algorithms and data structures: in real projects\n/);
     expect(copy).toContain('## Open\n\nNo open issue needs this course right now. New issues come in every day.\n');
     expect(copy).toContain(
-      '## Fixed\n\nNo fix yet. When someone fixes a real issue with a lesson of this course and the fix is merged, it shows here.\n',
+      '## Fixed\n\nNo merged fix here. No merged fix with a walkthrough used a lesson of this course.\n',
     );
     const unread = learnIssuesMarkdownOf(views.lesson, null, { at: 'lesson', names: issuesNames, fixes: null });
     expect(unread).toContain('## Open\n\nThe list of real issues to learn from is not available right now.');

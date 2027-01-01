@@ -79,7 +79,7 @@ export function HomeRealIssues({
             </li>
           ) : null}
           {issues.map((row) => (
-            <li key={row.issue.id} data-home-issue="" data-learn-only={row.learnOnly ? '' : undefined}>
+            <li key={row.issue.id} data-home-issue="">
               <MaskedListRow
                 issue={row.issue}
                 full={row.full}

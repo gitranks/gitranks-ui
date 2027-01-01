@@ -168,7 +168,8 @@ describe('the sign-in setups', () => {
     for (const os of ['mac', 'linux', 'windows'] as const) {
       for (const client of MCP_CLIENTS) {
         const setup = mcpSignInSetupOf(client, os);
-        expect(setup.lines, `${client} ${os}`).toContain(MCP_URL);
+        // Codex's lines install the plugin, which holds the address.
+        expect(setup.lines, `${client} ${os}`).toContain(client === 'codex' ? 'gitranks/contribute' : MCP_URL);
         expect(setup.lines, `${client} ${os}`).not.toMatch(/Authorization|Bearer|GITRANKS_MCP_TOKEN|header/i);
         expect(setup.where, `${client} ${os}`).toContain('your browser opens GitRanks');
         expect(setup.check.length, `${client} ${os}`).toBeGreaterThan(0);
@@ -181,16 +182,12 @@ describe('the sign-in setups', () => {
       `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
     );
     expect(mcpSignInSetupOf('claude-code', 'mac').where).toContain('/mcp');
-    // Adding it signs in by itself; the login stays the way back when no browser opens.
-    expect(mcpSignInSetupOf('codex', 'mac').lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
-    // The Codex app installs the plugin from the OpenAI directory; the Terminal tab adds the server, as before.
-    const codex = mcpSignInSetupOf('codex', 'mac');
-    expect(codex.tabs).toEqual({ install: 'Codex app', byHand: 'Terminal' });
-    expect(codex.steps[0]).toBe('In the Codex app, open **Plugins** and search for `GitRanks Contribute`.');
-    expect(codex.byHand?.lines).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
-    expect(codex.byHand?.note).toBe(
-      'Without the plugin, or in the IDE extension, which has no plugins. No browser opened? Run `codex mcp login gitranks`.',
-    );
+    // The plugin from our repository: installing it opens no browser, so the last line signs in.
+    expect(mcpSignInSetupOf('codex', 'mac').lines.split('\n')).toEqual([
+      'codex plugin marketplace add gitranks/contribute',
+      'codex plugin add gitranks-contribute@gitranks',
+      'codex mcp login gitranks',
+    ]);
     expect(JSON.parse(mcpSignInSetupOf('cursor', 'mac').lines ?? '{}')).toEqual({
       mcpServers: { gitranks: { url: MCP_URL } },
     });
@@ -265,9 +262,7 @@ describe('VS Code, where a picker offers it', () => {
       const setup = mcpSignInSetupOf(client, 'mac');
       expect(setup.steps.length).toBeGreaterThan(1);
       expect(setup.steps.at(-1)).toMatch(/\*\*Allow\*\* on the GitRanks page/);
-      expect(Boolean(setup.byHand)).toBe(
-        client === 'claude-code' || client === 'cursor' || client === 'vscode' || client === 'codex',
-      );
+      expect(Boolean(setup.byHand)).toBe(client === 'claude-code' || client === 'cursor' || client === 'vscode');
       // Every mark is closed: the page shows no stray ** or `.
       const notes = [setup.note, setup.byHand?.note, setup.web?.text].filter((note) => note !== undefined);
       for (const step of [...setup.steps, ...(setup.byHand?.steps ?? []), ...(setup.web?.steps ?? []), ...notes]) {

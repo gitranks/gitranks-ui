@@ -120,7 +120,7 @@ export const PRODUCT_BOX: Record<
     who: 'For developers who want to get better at what they do, or learn a new area.',
     points: [
       'Short lessons, each with one question to answer.',
-      'Then a fix in a real project, with a walkthrough that teaches you the change.',
+      'Then real issues that use what you learned, for your AI agent to fix.',
     ],
     promo: { label: 'See GitRanks Learn', href: LEARN_HOME_PATH },
     step: {

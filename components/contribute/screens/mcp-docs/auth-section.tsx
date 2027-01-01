@@ -8,12 +8,12 @@ export function AuthSection() {
       <h3 className="text-base font-semibold">An agent that signs in</h3>
       <ul className="flex list-disc flex-col gap-2 pl-5">
         <li>
-          You allow it on GitRanks, signed in with GitHub. It can see the issues picked for you and take one, hand back
-          changes for your review, and see the issues you took and your pull requests.
+          You allow it on GitRanks, signed in with GitHub. It can show you issues and start one for you, follow your
+          pull requests, and change your settings.
         </li>
         <li>
-          It can&apos;t open a pull request, push or post on GitHub (you approve each pull request on GitRanks), or see
-          your Claude key, settings or GitHub access.
+          The sign-in gives GitRanks no way to write to GitHub: your agent pushes and opens the pull request itself,
+          with the GitHub access it already has on your computer. It can&apos;t see your Claude key.
         </li>
         <li>
           Its access lasts an hour, and the agent renews it by itself. Unused for 30 days, it has to sign in again.
@@ -32,8 +32,8 @@ export function AuthSection() {
           once; each has a name you can see on the Agent tab.
         </li>
         <li>
-          It lets an agent find, take and hand back work for you. It can&apos;t open a pull request, read your GitHub
-          account or spend money.
+          It lets an agent do on GitRanks what one that signs in can. It gives no access to your GitHub account, and
+          can&apos;t spend money.
         </li>
         <li>
           We keep a hash of it, its last 4 characters, its name and when it was last used, never the token. Our proxy

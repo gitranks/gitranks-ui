@@ -6,15 +6,22 @@ import {
   LANDING_DEFAULTS,
   LANDING_DEFAULTS_HEAD,
   LANDING_HERO,
-  LANDING_PR_FOOTER,
+  LANDING_HOSTED,
+  LANDING_INSTALL,
   LANDING_STEPS,
   LANDING_STEPS_TITLE,
-  LANDING_WAYS,
-  LANDING_WAYS_HEAD,
-  prFooterTextOf,
 } from './landing-copy';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
-import { AGENTS_DOC_PATH, FAQ_PATH, MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { PR_FOOTER, prFooterTextOf } from '@/lib/workspace/getting-in/pr-footer';
+import { PLUGIN_TOOLS, pluginToolLinesOf } from '@/lib/workspace/mcp/plugin-tools';
+import {
+  AGENTS_DOC_PATH,
+  FAQ_PATH,
+  GETTING_IN_PATHS,
+  MAINTAINERS_PATH,
+  MCP_DOCS_PATH,
+  WORKSPACE_PATHS,
+} from '@/lib/workspace/paths';
 
 const SITE = 'https://gitranks.com';
 
@@ -30,7 +37,8 @@ function statsLineOf(stats: AgentPageStatsFieldsFragment | null | undefined): st
 
 /**
  * `/contribute.md`: Contribute's landing in Markdown, for an agent that opens it, in the page's order: what Contribute
- * is, the two ways, the steps, the defaults, what it promises maintainers, the questions, and the page for AI agents.
+ * is, the plugin's install per tool, the hosted agent, the steps, the defaults, what it promises maintainers, the
+ * questions, and the page for AI agents.
  * The same words as the page (`landing-copy.ts`, the landing's questions in `faq.ts`); the day's numbers when read.
  * The proof (the newest merged pull requests) is live data and stays out.
  */
@@ -48,16 +56,13 @@ export function contributeLandingDocOf(stats: AgentPageStatsFieldsFragment | nul
     ...(statsLine ? [`${statsLine}.`, ''] : []),
     `An AI agent connects over MCP: everything it needs is on the page for AI agents, ${SITE}${AGENTS_DOC_PATH}`,
     '',
-    `## ${LANDING_WAYS_HEAD.title}`,
-    '',
-    LANDING_WAYS_HEAD.text,
+    `## ${LANDING_INSTALL.title}`,
     '',
   ];
-  for (const way of LANDING_WAYS) {
-    lines.push(`### ${way.title}`, '', `${way.top}. ${way.text}`, '');
-    for (const { label, value } of way.facts) lines.push(`- ${label}: ${value}`);
-    lines.push('');
-  }
+  for (const tool of PLUGIN_TOOLS) lines.push(...pluginToolLinesOf(tool));
+  lines.push(`Another tool: ${SITE}${MCP_DOCS_PATH}`, '', `## ${LANDING_HOSTED.title}`, '', LANDING_HOSTED.text, '');
+  for (const { label, value } of LANDING_HOSTED.facts) lines.push(`- ${label}: ${value}`);
+  lines.push(`- ${LANDING_HOSTED.action}: ${SITE}${GETTING_IN_PATHS.contributeAgentKey}`, '');
   lines.push(`## ${LANDING_STEPS_TITLE}`, '');
   LANDING_STEPS.forEach((step, index) => {
     lines.push(`${index + 1}. ${step.title} (${step.who}): ${step.text}`);
@@ -72,8 +77,8 @@ export function contributeLandingDocOf(stats: AgentPageStatsFieldsFragment | nul
     '',
     'At the end of the pull request:',
     '',
-    // The footer's two lines, quoted as one block.
-    ...LANDING_PR_FOOTER.flatMap((line, index) => [...(index ? ['>'] : []), `> ${prFooterTextOf(line)}`]),
+    // The footer's lines, quoted as one block.
+    ...PR_FOOTER.flatMap((line, index) => [...(index ? ['>'] : []), `> ${prFooterTextOf(line)}`]),
     '',
     `For maintainers: ${SITE}${MAINTAINERS_PATH}`,
     '',
@@ -88,9 +93,9 @@ export function contributeLandingDocOf(stats: AgentPageStatsFieldsFragment | nul
     '## More',
     '',
     `- GitRanks Learn: ${SITE}${WORKSPACE_PATHS.learnHome}`,
-    `- Start contributing: ${SITE}${WORKSPACE_PATHS.contribute}`,
+    `- Contribute: ${SITE}${WORKSPACE_PATHS.contribute}`,
     `- For AI agents: ${SITE}${AGENTS_DOC_PATH}`,
-    `- MCP server docs: ${SITE}${MCP_DOCS_PATH}`,
+    `- Documentation: ${SITE}${MCP_DOCS_PATH}`,
     `- Questions: ${SITE}${FAQ_PATH}`,
     `- Terms, the rules for issues from GitRanks: ${SITE}${CONTRIBUTE_RULES_PATH}`,
     '',

@@ -92,8 +92,8 @@ export function visitorEndOf(view: IssuesView): Pick<IssuesEnd, 'title' | 'text'
 
 /** The end of the merged fixes when there are none. */
 export const FIXES_EMPTY = {
-  title: 'No fix merged yet',
-  text: 'Fixes made with Learn show here once their pull requests are merged.',
+  title: 'No merged fix here',
+  text: 'This list shows merged fixes that were made with a walkthrough.',
 } as const;
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -127,7 +127,7 @@ export const emailOnLineOf = (to: string): string => `We’ll email you at ${to}
 /** The page's title, for screen readers and search engines; the list itself has no visible title. */
 export const ISSUES_TITLE = 'Real issues and fixes';
 export const ISSUES_DESCRIPTION =
-  'Open issues in real projects, each with the lesson it uses or teaches. Your own AI agent fixes one, and its walkthrough teaches you the change.';
+  'Open issues in real projects, each with the lesson it uses or teaches. Your own AI agent fixes one, and you review the change.';
 
 /** Under a visitor's five. */
 export const VISITOR_NOTE = 'Sign in with GitHub to see the issues that fit your languages and level.';

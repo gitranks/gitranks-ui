@@ -232,10 +232,10 @@ export function SignInSetup({
               What {name} can do on GitRanks
             </summary>
             <p className="mt-2 max-w-2xl pl-5 text-muted-foreground">
-              {name} signs in with your GitHub account. It can see the issues picked for you and take one, hand back
-              changes for your review, and see the issues you took and your pull requests. It can&apos;t open a pull
-              request, push or post on GitHub, or see your Claude key, settings or GitHub access. Disconnect it any time
-              on the Agent tab.
+              {name} signs in with your GitHub account. It can see the issues picked for you, start one, follow your
+              pull requests, and see and change your GitRanks settings. It makes the fix on your computer and opens the
+              pull request from your GitHub account, after you say yes. The sign-in gives GitRanks no way to write to
+              your GitHub account, and {name} can&apos;t see your Claude key. Disconnect it any time on the Agent tab.
             </p>
           </details>
           <details className="group text-sm" data-token-fold>

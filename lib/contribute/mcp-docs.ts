@@ -1,7 +1,6 @@
 import { VS_CODE_TOKEN_FILE, VS_CODE_TOKEN_LINES, VS_CODE_TOKEN_WHERE } from './own-agent-setups';
 import {
-  AGENT_FIRST_PROMPT,
-  CLAUDE_PLUGIN_INSTALL,
+  AGENT_SAY,
   CLAUDE_PLUGIN_INSTALL_OLDER,
   CLAUDE_PLUGIN_ONE_LINE_FROM,
   MCP_CLIENT_FULL_NAMES,
@@ -12,8 +11,10 @@ import {
   MCP_PLUGIN_REPO,
   MCP_URL,
   type McpClient,
+  OWN_AGENT_OPEN_PRS,
 } from '@/lib/workspace/mcp/clients';
-import { CHATGPT_PLUGIN_PAGE, MCP_CONNECTOR_NAME } from '@/lib/workspace/mcp/mcp-install-links';
+import { MCP_SERVER_NAME } from '@/lib/workspace/mcp/mcp-install-links';
+import { mcpServerLinesOf } from '@/lib/workspace/mcp/server-lines';
 import { mcpSignInSetupOf } from '@/lib/workspace/mcp/sign-in';
 import {
   MCP_TOKEN_ENV,
@@ -22,7 +23,7 @@ import {
   mcpClientSetupOf,
   mcpTokenSaveOf,
 } from '@/lib/workspace/mcp/token';
-import { GETTING_IN_PATHS, settingsPathOf } from '@/lib/workspace/paths';
+import { CONTINUE_PATH, settingsPathOf } from '@/lib/workspace/paths';
 
 /** What the docs put where a token goes: never a real one. The setup's own placeholder. */
 export const TOKEN_PLACEHOLDER = MCP_TOKEN_PLACEHOLDER;
@@ -93,19 +94,23 @@ function connectSignInOf(client: McpClient): McpDocSignIn {
   };
 }
 
-/**
- * The Codex app installs our plugin from the OpenAI plugin directory (listed since 2026-12-04), the CLI the same way
- * from /plugins; the IDE extension has no plugins and adds a server in its settings (checked 2026-11-14).
- */
-const CODEX_APP = `In the Codex app: open Plugins, search for GitRanks Contribute and press +. When Codex asks you to connect GitRanks, your browser opens GitRanks, where you allow it. The plugin brings the GitRanks skills too; in the Codex CLI, /plugins installs it the same way. In the IDE extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter ${MCP_URL}, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.`;
+/** Codex's server alone: its plugin's lines stand under "Install the plugin". Adding it signs in by itself. */
+const CODEX_SERVER = {
+  where:
+    'Run this once. It signs in right away: your browser opens GitRanks, where you allow it. If no browser opens, run codex mcp login gitranks.',
+  lines: mcpServerLinesOf('codex', { name: MCP_SERVER_NAME, url: MCP_URL }),
+};
 
-export { CHATGPT_PLUGIN_PAGE };
+/** Codex's editor extension has no plugins: a server in its settings, by hand (checked 2026-11-14). */
+const CODEX_EXTENSION = `In the Codex editor extension, which has no plugins: Settings → MCP servers → Add server → Streamable HTTP, enter ${MCP_URL}, then restart Codex. If it asks you to sign in, your browser opens GitRanks, where you allow it.`;
 
 /** Each client's sign-in setup by its id. */
 export const MCP_DOC_SIGN_INS: Readonly<Record<string, McpDocSignIn>> = Object.fromEntries([
   ...MCP_CLIENTS.map((client) => {
     const setup = connectSignInOf(client);
-    return [client, client === 'codex' ? { ...setup, after: CODEX_APP } : setup] as const;
+    if (client !== 'codex') return [client, setup] as const;
+    const windows = setup.windows && { ...setup.windows, ...CODEX_SERVER };
+    return [client, { ...setup, ...CODEX_SERVER, windows, after: CODEX_EXTENSION }] as const;
   }),
   [VS_CODE.id, connectSignInOf('vscode')],
 ]);
@@ -121,71 +126,33 @@ export const CLAUDE_APP_DOC: McpDocClient = {
   lines: MCP_URL,
 };
 
-/**
- * Whether the docs show the plugin for Claude Code and the extension for Gemini CLI. On since 2026-11-14, when the
- * plugin's repository went public and its install commands started to work.
- */
-export const MCP_PLUGIN_DOCS_SHOWN = true;
-
 /** Where the plugin lives, for the links to it. */
 export const MCP_PLUGIN_REPO_URL = `https://github.com/${MCP_PLUGIN_REPO}`;
 /** Where a problem with the plugin or a client's setup is reported. */
 export const MCP_PLUGIN_ISSUES_URL = `${MCP_PLUGIN_REPO_URL}/issues`;
 
-/** The plugin's install for one client: the lines, an older client's lines where they differ, and what comes after. */
-export type McpDocPlugin = {
-  where: string;
-  label: string;
-  lines: string;
-  /** For an older version of the client. */
-  older?: { where: string; lines: string };
-  /** How it signs in, and what the plugin adds. */
-  after: string;
+/** An older Claude Code's install, under the plugin's own (`PLUGIN_TOOLS`). */
+export const CLAUDE_CODE_OLDER = {
+  where: `On a Claude Code before ${CLAUDE_PLUGIN_ONE_LINE_FROM}, run these two instead:`,
+  lines: CLAUDE_PLUGIN_INSTALL_OLDER,
 };
 
-/** The plugin installs, by client id: the server plus the contribute skill. */
-export const MCP_DOC_PLUGINS: Readonly<Record<string, McpDocPlugin>> = {
-  'claude-code': {
-    where: `Run this once (Claude Code ${CLAUDE_PLUGIN_ONE_LINE_FROM} or later).`,
-    label: 'Terminal',
-    lines: CLAUDE_PLUGIN_INSTALL,
-    older: {
-      where: 'On an older Claude Code:',
-      lines: CLAUDE_PLUGIN_INSTALL_OLDER,
-    },
-    after:
-      'Then type /mcp, pick plugin:gitranks-contribute:gitranks and choose Authenticate: your browser opens GitRanks, where you allow it. The plugin adds the contribute skill and the /gitranks-contribute:find and /gitranks-contribute:status commands.',
-  },
-  'gemini-cli': {
-    where: 'Run this once.',
-    label: 'Terminal',
-    lines: `gemini extensions install ${MCP_PLUGIN_REPO_URL}`,
-    after: 'In Gemini CLI, run /mcp auth gitranks: your browser opens GitRanks, where you allow it.',
-  },
+/** Gemini CLI takes the plugin's repository as an extension: the server and the skill. */
+export const GEMINI_EXTENSION = {
+  id: 'gemini-extension',
+  name: 'Gemini CLI',
+  where: `Run this once, then type /mcp auth gitranks in Gemini CLI: your browser opens GitRanks, where you allow it. Then say: ${AGENT_SAY}`,
+  lines: `gemini extensions install ${MCP_PLUGIN_REPO_URL}`,
 };
-
-/** The fold that holds a client's plugin install, under its setup. */
-export const OR_INSTALL_THE_PLUGIN = 'Or install the plugin';
 
 /** Where the browser goes the first time a client signs in. */
 const ALLOW = 'your browser opens GitRanks, where you allow it.';
 
 /**
  * More clients that sign in, docs only (the connect flow does not offer them), each as its own docs say
- * (checked 2026-11-11). No token setup: a client here that can't sign in uses "Other clients". ChatGPT installs our
- * listing from its plugin directory.
+ * (checked 2026-11-11). No token setup: a client here that can't sign in uses "Other clients".
  */
 export const MCP_DOC_MORE_CLIENTS: readonly McpDocClient[] = [
-  {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    where: `Open ${MCP_CONNECTOR_NAME} in the ChatGPT plugin directory and press Install plugin. ChatGPT asks you to sign in: ${ALLOW} Then start a new chat and pick it with @.`,
-    label: 'Plugin page',
-    file: false,
-    lines: CHATGPT_PLUGIN_PAGE,
-    after:
-      'In ChatGPT, on the web, desktop or your phone, you can find, take and track issues. The fix needs Codex or another agent that can run a shell, signed in to the same account: it picks up the issue you took. How, step by step: gitranks.com/contribute/continue.',
-  },
   {
     id: 'copilot-cli',
     name: 'GitHub Copilot CLI',
@@ -258,65 +225,110 @@ export const MCP_DOC_SAVES = MCP_OSES.map((os) => ({
   ...mcpTokenSaveOf(os, TOKEN_PLACEHOLDER),
 }));
 
-export { AGENT_FIRST_PROMPT, MCP_TOKEN_ENV, MCP_TOKENS_MAX, MCP_URL };
+export { AGENT_SAY, MCP_TOKEN_ENV, MCP_TOKENS_MAX, MCP_URL };
+
+/** What to say, how each tool is told by name, and what else the agent understands. */
+export const MCP_DOC_SAY_NAMES: readonly { name: string; text: string }[] = [
+  { name: 'Claude Code', text: '/gitranks-contribute:gitranks' },
+  { name: 'Codex', text: '@GitRanks Contribute' },
+  { name: 'GitHub Copilot CLI', text: '/gitranks' },
+  { name: 'VS Code', text: '/gitranks-contribute:gitranks' },
+];
+export const MCP_DOC_SAY_MORE: readonly string[] = [
+  'Find me an open-source issue to fix',
+  'What do my pull requests need?',
+  'Fix https://github.com/owner/repo/issues/123 with GitRanks',
+  'Show my GitRanks settings',
+];
+
+/** What happens once the person said "gitranks", in order. */
+export const MCP_DOC_NEXT_STEPS: readonly string[] = [
+  'Your agent shows you one issue: the project, what is wrong, and why it suits you. Start it, ask for another one, or ask for a list.',
+  'It reads the thread, makes the fix on your computer and runs the tests.',
+  'It shows you the result and asks. After you say yes, it opens the pull request from your GitHub account.',
+  'Say it again any time: your agent shows what your open pull requests need, such as a review, a failing check or a conflict, and helps you with each.',
+];
+
+/** What a tool can't do, or does in its own way. */
+export const MCP_DOC_TOOL_LIMITS: readonly McpDocTrouble[] = [
+  {
+    title: 'Claude Code',
+    text: 'It opens no browser by itself after the install: sign in from /mcp. If the plugin does not show, run /reload-plugins.',
+  },
+  {
+    title: 'Codex',
+    text: 'Installing opens no browser: sign in with codex mcp login gitranks. The plugin works from the next session on. Codex asks before it clones, pushes and opens the pull request. The editor extension takes no plugins: add the server by hand there, and say the same word.',
+  },
+  {
+    title: 'GitHub Copilot CLI',
+    text: 'It opens no browser by itself: sign in with /mcp auth gitranks.',
+  },
+  {
+    title: 'VS Code',
+    text: 'The server waits for Start, or shows Authenticate in the chat, the first time.',
+  },
+  {
+    title: 'ChatGPT, claude.ai and Claude Desktop',
+    text: `In a chat you can see issues, your pull requests and your settings. Fixing needs a coding agent on your computer, such as Claude Code, Codex or Copilot, with GitRanks Contribute installed: gitranks.com${CONTINUE_PATH} says how to go on there. ChatGPT takes GitRanks from its own directory, which can serve a new version some days later.`,
+  },
+  {
+    title: 'Every tool',
+    text: 'Your agent needs git, and a way to push to GitHub and open a pull request, such as the GitHub CLI (gh), signed in as you. It checks this before it starts.',
+  },
+];
 
 /** A tool the server offers, as an agent's tool list names it. `changes`: it changes something on GitRanks. */
 export type McpDocTool = { name: string; text: string; changes: boolean };
 
 export const MCP_DOC_TOOLS: readonly McpDocTool[] = [
   {
-    name: 'find_issues',
-    text: 'Open-source issues picked for you, best first, filtered as you ask. Each says whether it can be taken now.',
+    name: 'home',
+    text: 'What matters now: pull requests that need you, issues you are working on, and one issue to start next.',
+    changes: false,
+  },
+  { name: 'list_issues', text: '10 issues picked for you, to choose from yourself.', changes: false },
+  {
+    name: 'get_issue',
+    text: 'One issue in full: what to change, why it is a good one, and what the project asks of a pull request.',
     changes: false,
   },
   {
-    name: 'claim_issue',
-    text: "Holds an issue for you after checking it is still free on GitHub, and answers its brief: the repo's rules, what to change and how to test it.",
+    name: 'start_issue',
+    text: 'Holds an issue for you and answers everything needed to fix it. Your agent calls it before any work.',
+    changes: true,
+  },
+  { name: 'skip_issue', text: 'Passes over an issue you were shown, and shows another one.', changes: true },
+  { name: 'release_issue', text: 'Gives back an issue you started, with the reason.', changes: true },
+  {
+    name: 'prepare_pull_request',
+    text: 'The check before the pull request: its title, the names of the changed files, how many lines changed, and the commands and tests that ran. It sends no code, and answers what your agent shows you before it asks for your yes. When the push or the pull request is refused, your agent calls it again with the step and the words of the refusal.',
     changes: true,
   },
   {
-    name: 'submit_patch',
-    text: 'Hands back your commits as a patch, with a short report. Our checks run at once; then you review and approve the pull request on GitRanks.',
+    name: 'report_pull_request',
+    text: 'Tells GitRanks the address of the pull request your agent opened, so it can follow the reviews and checks.',
     changes: true,
   },
+  { name: 'my_pull_requests', text: 'Your pull requests from GitRanks issues, with their status.', changes: false },
   {
-    name: 'submit_lesson',
-    text: 'With GitRanks Learn: hands back the lesson your agent wrote on its fix. You take the lesson on GitRanks, then approve the pull request.',
-    changes: true,
-  },
-  {
-    name: 'release_issue',
-    text: 'Gives back an issue you took, with why. It is not offered to you again.',
-    changes: true,
-  },
-  {
-    name: 'my_contributions',
-    text: 'The issues you are working on (the call renews your hold on them), the changes waiting for your review, and your pull requests with their follow-ups.',
+    name: 'get_pull_request',
+    text: 'What one pull request needs now: comments, failing checks, conflicts.',
     changes: false,
   },
   {
-    name: 'start_follow_up',
-    text: 'Starts work on reviews, comments or failing checks on one of your open pull requests.',
+    name: 'report_resolution',
+    text: 'What your agent did on a pull request, or that you chose to wait, skip or close. It sends counts, never code.',
     changes: true,
   },
   {
-    name: 'report_readiness',
-    text: 'Records how a repo builds, tests and lints, as your agent found it, for your later briefs alone.',
-    changes: true,
+    name: 'get_settings',
+    text: 'Your languages, kinds of issue, kind of project, reply language and emails.',
+    changes: false,
   },
+  { name: 'update_settings', text: 'Changes those settings.', changes: true },
   {
-    name: 'start_proof',
-    text: 'When a review bot asks one of your pull requests for proof that it works (logs, screenshots), holds the proof and answers what to capture.',
-    changes: true,
-  },
-  {
-    name: 'submit_proof',
-    text: 'Hands back the proof, or why it cannot be proved, with upload links for screenshots.',
-    changes: true,
-  },
-  {
-    name: 'finish_proof',
-    text: 'Once the screenshots are uploaded: we check them and you see the proof on GitRanks.',
+    name: 'answer_fair_use',
+    text: 'Sends your own words in answer to a message from GitRanks about fair use.',
     changes: true,
   },
 ];
@@ -325,46 +337,92 @@ export const MCP_DOC_TOOLS: readonly McpDocTool[] = [
 export const MCP_DOC_LIMITS: readonly { what: string; limit: string }[] = [
   { what: 'Requests', limit: '300 a minute, every message counted' },
   { what: 'Tool calls', limit: '60 a minute, 1,000 a day' },
-  { what: 'find_issues', limit: '20 a minute' },
   {
     what: 'Full issues a day',
     limit:
-      'From your GitRanks tier, 10 to 70, plus 5 for each pull request merged through GitRanks, up to 100. Every issue your agent takes counts, refused ones included, together with the issues you see in full on GitRanks and runs on your Claude key',
+      'From your GitRanks tier, 10 to 70, plus 5 for each pull request merged through GitRanks, up to 100. Every issue you see in full for the first time counts, in your agent and on GitRanks together',
   },
-  { what: 'submit_patch calls', limit: '30 a day, refused ones included, shared with submit_lesson' },
-  { what: 'start_proof calls', limit: '20 an hour, renewals included; 3 accepted submissions a day per pull request' },
   {
-    what: 'An issue stays held',
-    limit:
-      '24 hours from the last call that names it; it lapses after 48 hours without a passing patch; 7 days at most',
+    what: 'An issue you start',
+    limit: 'Yours for 24 hours from the last time your agent names it, 7 days at most',
   },
+  { what: 'Issues you start', limit: '3 held at once, 10 a day' },
+  { what: 'Issues you skip', limit: '30 a day' },
+  { what: 'Pull requests your agent reports', limit: '20 a day' },
+  { what: 'Changes to your settings through your agent', limit: '10 a day' },
+  { what: 'Open pull requests', limit: `${OWN_AGENT_OPEN_PRS} at once with your own agent` },
+  { what: 'One project', limit: 'About 10 pull requests through GitRanks in 30 days, from everyone together' },
   { what: 'Personal tokens', limit: `${MCP_TOKENS_MAX} live at once; agents that sign in don't count` },
 ];
-
-/** The setup a person finishes once before their agent takes a first issue, as the questions say it. */
-export const SETUP_FIRST_LINE =
-  'Before your agent takes its first issue, you finish a 2-minute setup on GitRanks once: it shows how you approve each pull request and the daily limits. Your agent gives you the link.';
-
-/** The same on the MCP docs, ending with the address of the setup, which the page links. */
-export const MCP_DOC_SETUP_FIRST = `${SETUP_FIRST_LINE.slice(0, -1)}: gitranks.com${GETTING_IN_PATHS.contributeStart}`;
-
-/** The setup for an agent (`/contribute/agents.md`, `/llms.txt`), with the full address on `site`. */
-export const agentSetupLineOf = (site: string) =>
-  `Before you can take an issue, your person finishes a 2-minute setup on GitRanks once. If an answer says setup is not finished, give them the link it names: ${site}${GETTING_IN_PATHS.contributeStart}`;
 
 /** The line under the limits. */
 export const MCP_DOC_LIMITS_NOTE = 'Under a fair-use warning you can see 5 full issues a day. These limits may change.';
 
-/**
- * What happens once the agent is connected and asked the first prompt (`AGENT_FIRST_PROMPT`), in order. The docs link
- * gitranks.com/contribute in them.
- */
-export const MCP_DOC_NEXT_STEPS: readonly string[] = [
-  'Your agent shows you a few issues, and you choose one.',
-  'It takes the issue, fixes it and submits the patch.',
-  'You review and approve the pull request at gitranks.com/contribute. While autopilot is off, nothing reaches GitHub before you approve it.',
-  'The first time you approve one, GitHub asks you for one permission.',
+/** What reaches GitRanks from a person's own agent, and what of it is not kept: the Privacy policy says the same. */
+export const MCP_DOC_RECEIVES: readonly string[] = [
+  "At the sign-in: your GitHub login, profile and verified email, and your tool's name.",
+  'With each request: a token from that sign-in, the name and version of your tool, and, as for any server, your IP address.',
+  'When you look for an issue: what you ask for, the programming languages of the project open in your tool, and the version of the GitRanks skill.',
+  'The issues you are shown, open, start, skip and give back, and the reason and the sentence you give.',
+  'When you start an issue or work on an open pull request: the GitHub login your computer uses. When you start an issue: also how it can push and open a pull request.',
+  'Before a pull request: its title, the names of the changed files, how many lines changed in each, and the commands and tests that ran, with their results. We keep how many files and lines changed, not the names. Never the code.',
+  'When a check could not run, or GitHub or your tool refused to send the pull request: the step, and the words of the refusal. We show you those words again and do not store them. We count the step, without your name.',
+  "The pull request's address. We read the rest from GitHub, where it is public.",
+  "What your agent did about a review, a failing check or a conflict: what it dealt with, how many commits and replies it sent, the last commit's id, and, for a check that fails for another reason, its name and one sentence on why. A sentence on what it could not do is shown to you again, not stored.",
+  'Your own words when you answer a message from us.',
+  'The settings you change, the email address and the emails you choose among them.',
 ];
+
+/** What GitRanks never does or asks for. */
+export const MCP_DOC_NEVER: readonly string[] = [
+  'It does not write to GitHub: no fork, no push, no pull request, no comment. Your own agent does that, after you say yes.',
+  'It asks GitHub for no access to your repositories.',
+  'It runs nothing on your computer, and sees no other file on it.',
+  "It never asks for your conversation with your agent, or for your model provider's key or bill.",
+];
+
+/** One tool's way to the newest plugin: what to do, and the lines to run, when there are any. */
+export type McpDocUpdate = { name: string; text: string; lines?: string };
+
+/**
+ * For a person whose plugin is from before version 1.0: its tools answer only with how to update. As the plugin's own
+ * install guide says it.
+ */
+export const MCP_DOC_UPDATE: { title: string; text: string; tools: readonly McpDocUpdate[]; after: string } = {
+  title: 'Update an older version',
+  text: 'Since version 1.0 your agent opens the pull request itself. A plugin from before that no longer works: when you use it, it only tells you to update. Your pull requests and settings stay as they are. Update it once:',
+  tools: [
+    {
+      name: 'Claude Code',
+      text: 'Run this in a terminal. Then type /reload-plugins in an open session.',
+      lines: 'claude plugin update gitranks-contribute@gitranks',
+    },
+    {
+      name: 'Codex',
+      text: 'Run these in a terminal, then start a new session. Does it say that gitranks is not configured? Then you installed it inside Codex: remove GitRanks Contribute in /plugins, install it as under "Install the plugin", and start a new session.',
+      lines: ['codex plugin marketplace upgrade gitranks', 'codex plugin add gitranks-contribute@gitranks'].join('\n'),
+    },
+    {
+      name: 'GitHub Copilot CLI',
+      text: 'Run this in a terminal, then start a new session.',
+      lines: 'copilot plugin update gitranks-contribute',
+    },
+    {
+      name: 'Gemini CLI',
+      text: 'Run this in a terminal, then start a new session.',
+      lines: 'gemini extensions update gitranks-contribute',
+    },
+    {
+      name: 'ChatGPT, claude.ai and Claude Desktop',
+      text: 'There is nothing to install: start a new chat. ChatGPT gets the new version once its directory has it.',
+    },
+    {
+      name: 'Any other tool',
+      text: 'If you installed the plugin, install it again. If you added only the server, start a new session.',
+    },
+  ],
+  after: `Then say: ${AGENT_SAY}. GitRanks Learn no longer works inside your agent. It stays on gitranks.com/learn.`,
+};
 
 /** One problem and what to do about it. */
 export type McpDocTrouble = { title: string; text: string };
@@ -392,6 +450,6 @@ export const MCP_DOC_TROUBLES: readonly McpDocTrouble[] = [
   },
   {
     title: 'Your agent finds no issues',
-    text: `Your first picks take a minute or two after you join. If you picked languages, widen them at gitranks.com${settingsPathOf('work')}.`,
+    text: `Your first picks take a minute or two after you join. If you picked languages, widen them: say it to your agent, or change them at gitranks.com${settingsPathOf('work')}.`,
   },
 ];

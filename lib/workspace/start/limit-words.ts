@@ -3,15 +3,26 @@ import type {
   ContributeScheduleCountsFieldsFragment,
   ContributeSettingsFieldsFragment,
 } from '@/lib/workspace/graphql/overview.generated';
-import { effectiveSettingOf } from '@/lib/workspace/settings/access-limits';
+import { OWN_AGENT_OPEN_PRS } from '@/lib/workspace/mcp/clients';
+import { effectiveSettingOf, openPrsOverrideOf } from '@/lib/workspace/settings/access-limits';
 
 /**
  * The one sentence for the limit on open pull requests (decision 7), wherever a page says it: the Pull requests tab,
  * the front tabs, Learn home and the Learn start page. `count`: what the limit counts (the pull requests open and those
  * on their way to one, both sides); `limit`: the limit that holds now; `open`: the open ones, when known. A page never
- * writes its own.
+ * writes its own. `ownGoesOn`: the person's own agent can start another all the same (`ownGoesOnOf`).
  */
-export type LimitCounts = { count: number; limit: number; open?: number | null };
+export type LimitCounts = { count: number; limit: number; open?: number | null; ownGoesOn?: boolean };
+
+/**
+ * Whether the person's own agent can start another fix at the limit of the settings: they bind the hosted agent. It has
+ * its own number, which a limit GitRanks sets for the account replaces.
+ */
+export const ownGoesOnOf = (count: number, limits: ContributeLimitsFieldsFragment | null | undefined): boolean =>
+  openPrsOverrideOf(limits) === null && count < OWN_AGENT_OPEN_PRS;
+
+/** Whom the limit does not hold, said beside it. */
+export const OWN_AGENT_LIMIT_LINE = `Your own agent can go on up to ${OWN_AGENT_OPEN_PRS}.`;
 
 /** The sentence in two parts: its lead (set in bold) and the rest. */
 export function limitWordsOf({ count, open }: LimitCounts): { lead: string; rest: string } {
@@ -31,6 +42,12 @@ export function limitWordsOf({ count, open }: LimitCounts): { lead: string; rest
     lead: `${count} of your pull requests ${count === 1 ? 'is' : 'are'} waiting on maintainers.`,
     rest: 'A new one can start when one is merged or closed.',
   };
+}
+
+/** The sentence as one text; `own`: that the person's own agent can go on, after it. */
+export function limitTextOf(counts: LimitCounts, own: boolean): string {
+  const { lead, rest } = limitWordsOf(counts);
+  return `${lead} ${rest}${own ? ` ${OWN_AGENT_LIMIT_LINE}` : ''}`;
 }
 
 /** The Pull requests tab's line under its title: "3 of 8 open at a time", "8 of 8 open or on their way". */
@@ -55,5 +72,7 @@ export function limitReachedOf(
       ? limits.openPrsEffective
       : null;
   if (typeof counts?.prBound !== 'number' || typeof limit !== 'number') return null;
-  return counts.prBound >= limit ? { count: counts.prBound, limit } : null;
+  return counts.prBound >= limit
+    ? { count: counts.prBound, limit, ownGoesOn: ownGoesOnOf(counts.prBound, limits) }
+    : null;
 }

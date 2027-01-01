@@ -11,19 +11,20 @@ import type { IssuePageState } from '@/types/generated/graphql';
 
 /**
  * The page of one issue in the states that are one sentence and one way on (a look that ended, the day's limit, an
- * issue that is not open to the person, the start), and an issue kept for learners from Contribute.
+ * issue that is not open to the person, the start), and an issue kept for learners.
  */
 
 /** What an end reads of the page. */
 export type EndProps = {
   page: IssuePageFieldsFragment;
+  /** Whose page it is: from Contribute nobody holds an issue by looking at it. */
+  from: 'learn' | 'contribute';
   back: { href: Route; label: string };
   numbers: Pick<IssueNumbersFieldsFragment, 'read' | 'kept'> | null;
   now: Date;
   pressing?: boolean;
   onSee?: () => void;
   started?: IssueStarted | null;
-  learnHref?: Route | null;
 };
 
 /** One end of a look: one sentence that says what happened, and one way on. */
@@ -68,49 +69,33 @@ export function BackToIssues({ href, primary }: { href: Route; primary: boolean 
   );
 }
 
-/** What the page says of an issue kept for learners: the line, and when it opens to Contribute once that is known. */
+/** What the page says of an issue kept for learners: the line, and when it opens once that is known. */
 export type KeptWords = { line: string; opens: string | null };
 
-/** "Open it in Learn", to the same issue's page from Learn, where the person can take it. */
-function OpenInLearn({ href }: { href: Route }) {
+/** In place of the press (or the start form): the line. */
+export function KeptForLearners({ words }: { words: KeptWords }) {
   return (
-    <Button asChild className={PRIMARY}>
-      <Link href={href} prefetch={false} data-primary-action="" data-open-in-learn="">
-        Open it in Learn
-      </Link>
-    </Button>
-  );
-}
-
-/** In place of the press (or the start form): the line, and the way to it in Learn for a person who uses Learn. */
-export function KeptForLearners({ words, learnHref }: { words: KeptWords; learnHref: Route | null }) {
-  return (
-    <div className="flex flex-col items-start gap-2.5" data-kept="">
-      <p className="m-0 text-sm font-medium" data-kept-line="">
-        {words.opens ? `${words.line} ${words.opens}` : words.line}
-      </p>
-      {learnHref ? <OpenInLearn href={learnHref} /> : null}
-    </div>
+    <p className="m-0 text-sm font-medium" data-kept="">
+      {words.opens ? `${words.line} ${words.opens}` : words.line}
+    </p>
   );
 }
 
 /**
  * An end that would offer the press again (or says the issue is not on the list), for an issue kept for learners: the
- * line as its heading, when it opens to Contribute, the way to it in Learn and the way back.
+ * line as its heading, when it opens, and the way back.
  */
 export function keptEndOf(state: IssuePageState, words: KeptWords, props: EndProps): ReactNode {
-  const learnHref = props.learnHref ?? null;
   return (
     <End state={state} title={words.line.slice(0, -1)} text={words.opens} kept>
-      {learnHref ? <OpenInLearn href={learnHref} /> : null}
-      <BackToIssues href={props.back.href} primary={!learnHref} />
+      <BackToIssues href={props.back.href} primary />
     </End>
   );
 }
 
 /**
- * The ends that offer the press again or say the issue is not on the list: from Contribute, said as kept instead. Not
- * on the list only after a refused press (`keptOnRefusal`).
+ * The ends that offer the press again or say the issue is not on the list: said as kept instead. Not on the list only
+ * after a refused press (`keptOnRefusal`).
  */
 export const KEPT_ENDS: ReadonlySet<IssuePageState> = new Set(['EXPIRED', 'REPLACED', 'NOT_AVAILABLE']);
 
@@ -159,8 +144,14 @@ export function endOf(
       return (
         <End
           state={state}
-          title="Someone else is looking at this issue"
-          text="They hold it for up to 15 minutes. If they give it back, it returns to your list."
+          title={
+            props.from === 'contribute' ? 'Someone else is on this issue' : 'Someone else is looking at this issue'
+          }
+          text={
+            props.from === 'contribute'
+              ? 'If they give it up, it returns to your list.'
+              : 'They hold it for up to 15 minutes. If they give it back, it returns to your list.'
+          }
         >
           {back(true)}
         </End>
@@ -172,7 +163,7 @@ export function endOf(
       return (
         <End state={state} title={words.title} text={words.text}>
           {back(true)}
-          <WhyHiddenDialog numbers={props.numbers} />
+          <WhyHiddenDialog numbers={props.numbers} from={props.from} />
         </End>
       );
     }

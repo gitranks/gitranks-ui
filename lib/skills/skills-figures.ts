@@ -107,7 +107,7 @@ export function figureWordsOf(
     case 'PRACTISED':
       return number('practised', 'right again, days later');
     case 'MASTERED':
-      return number('mastered', 'right once more, or a merged fix');
+      return number('mastered', 'right once more, or a merged fix with a walkthrough');
     case 'DAYS_ACTIVE':
       return number(
         value === 1 ? 'day active' : 'days active',

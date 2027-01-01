@@ -54,7 +54,7 @@ export function busyText(limit: number | null): string {
 
 /** What the page says for the refusal of `view`; null for none, and for `YOURS`, which the page acts on. */
 export function startRefusalOf(
-  { start, current, limits }: StartPageIssueView,
+  { start, limits }: StartPageIssueView,
   back: StartRefusalAction,
 ): StartRefusalCopy | null {
   const notice = (text: string, action: StartRefusalAction | null = back): StartRefusalCopy => ({
@@ -67,15 +67,6 @@ export function startRefusalOf(
     case undefined:
     case 'YOURS':
       return null;
-    case 'OWN_IN_PROGRESS': {
-      const name = current?.title ?? (current?.repo ? `${current.repo}#${current.issueNumber}` : null);
-      return notice(
-        `${name ? `Your lesson on “${name}” is` : 'Another lesson of yours is'} in progress. One lesson of your own at a time: this one can start once that one is done.`,
-        current
-          ? { href: pullRequestByAttemptPath(current.attemptId, { view: 'lesson' }), label: 'Back to your lesson' }
-          : { href: WORKSPACE_PATHS.pullRequests, label: 'Pull requests' },
-      );
-    }
     case 'ACCOUNT_PAUSED':
       return notice("This account can't start issues right now.", {
         href: `mailto:${CONTACT_EMAIL}`,

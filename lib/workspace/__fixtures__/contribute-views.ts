@@ -121,7 +121,6 @@ export const mcpToken = (patch: Partial<ContributeMcpToken> = {}): ContributeMcp
   last4: 'Qx9z',
   createdAt: '2026-10-28T11:00:00.000Z',
   lastUsedAt: null,
-  learnListed: true,
   ...patch,
 });
 

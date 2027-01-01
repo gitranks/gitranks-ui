@@ -16,7 +16,7 @@ import type {
 } from './graphql/real-issues.generated';
 import { issuesCountTextOf } from './issues-chips';
 import { mergedOnOf } from './issues-ends';
-import { issueLessonOf, issuesRowOf, shownCountOf } from './issues-read';
+import { issueLessonOf, issuesRowsOf, shownCountOf } from './issues-read';
 import { ISSUES_VIEW, issuesHrefOf } from './issues-view';
 import { fromLearn, LEARN_ISSUES_PATH } from './learn-links';
 import { learnLessonRealWorldPath } from './paths';
@@ -97,7 +97,7 @@ export function mergedFixOf(fix: LearnMergedFixFieldsFragment | null | undefined
 /** A lesson's personal side; null when there is none (Learn not open to the person). */
 export function lessonRealOf(read: LessonRealFieldsFragment | null | undefined): LessonRealFieldsFragment | null {
   if (!read) return null;
-  return { fix: myFixOf(read.fix), fixAnIssue: read.fixAnIssue ? issuesRowOf(read.fixAnIssue) : null };
+  return { fix: myFixOf(read.fix), fixAnIssue: read.fixAnIssue ? (issuesRowsOf([read.fixAnIssue])[0] ?? null) : null };
 }
 
 /** The email for a new issue on the person's list, as Learn home's issues read answers it; null when it does not. */
@@ -156,7 +156,7 @@ export function homeRealOf(
   return {
     box,
     fixes: allFixes.filter((row) => row.group !== 'ENDED'),
-    issues: issuesHome?.issues?.rows.map(issuesRowOf) ?? [],
+    issues: issuesRowsOf(issuesHome?.issues?.rows ?? []),
   };
 }
 
@@ -197,7 +197,7 @@ export function openIssuesWordsOf(count: number | null | undefined): string | nu
 export function issuesBoxWordsOf(count: number): { title: string; text: string; button: string } {
   return {
     title: `${openIssuesWordsOf(count) ?? 'Open issues'} for you`,
-    text: 'In your languages, at your level or one above. A merged fix moves a lesson to Mastered.',
+    text: 'In your languages, at your level or one above.',
     button: 'See the issues',
   };
 }
@@ -310,7 +310,7 @@ export const NO_ISSUES_BOX_WORDS = {
 export function courseIssuesBoxWordsOf(count: number): { title: string; text: string; button: string } {
   return {
     title: `${openIssuesWordsOf(count) ?? 'Open issues'} for this course`,
-    text: 'From your list, each linked to a lesson of this course. A merged fix moves its lesson to Mastered.',
+    text: 'From your list, each linked to a lesson of this course.',
     button: 'See the issues',
   };
 }
@@ -378,7 +378,7 @@ export const REAL_WORLD_WORDS = {
   yourFix: 'Your fix',
   fixes: 'Fixes that used it',
   issues: 'Fix one yourself',
-  issuesNote: 'Likely about this lesson. A merged fix that uses this idea moves the lesson to Mastered.',
+  issuesNote: 'Likely about this lesson.',
   openFix: 'Open your contribution',
   issuesLink: 'Open issues for this lesson',
 } as const;

@@ -83,40 +83,56 @@ describe('the Privacy policy', () => {
     });
   });
 
-  it('is dated 31 December 2026', () => {
-    expect(plain).toContain('Last updated 31 December 2026');
-    expect(html).toContain('dateTime="2026-12-31"');
+  it('is dated 1 January 2027', () => {
+    expect(plain).toContain('Last updated 1 January 2027');
+    expect(html).toContain('dateTime="2027-01-01"');
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
-    expect(plain).toContain('the lesson becomes public under your GitHub username');
-    expect(plain).toContain('never the options you got wrong');
-    expect(plain).toContain('Its form for machines also gives your GitHub account id');
     expect(plain).toContain(
-      'Your public results also count on the Skills page of your GitRanks profile (lessons, the topics they cover, days active, and the Learn pull requests that were merged), and in the image a link to that page shows when it is posted.',
+      'Your result becomes public with it: the day you passed and how many tries each question took, never what you picked.',
     );
-    expect(plain).toContain('search engines may list it once it shows 5 lessons or a merged fix');
+    expect(plain).toContain('we ask them not to list your result.');
+    expect(plain).toContain('a link to your result unless you stop sharing it');
+    expect(plain).toContain("If you take someone else's lesson, your result is private");
+    expect(plain).not.toMatch(/how long it took, and the questions|form for machines|when you choose to share/);
+    expect(plain).toContain('your GitRanks profile gets a Skills page that anyone can see once you learn a lesson');
+    expect(plain).toContain('You can hide the page, on the page itself or in Settings');
+    expect(plain).toContain('once it shows 5 lessons, a merged fix or a built project');
     expect(plain).not.toContain('Learn record');
     expect(plain).toContain(
       'on the maintainers page, anyone signed in with GitHub can say that a pull request made with Contribute or Learn helped.',
     );
     expect(plain).toContain('others are counted and never named');
     expect(plain).toContain(
-      'a pull request Contribute or Learn opens for you has a public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page.',
+      'a pull request made through Contribute or Learn, opened by us or by your own agent, has a public page about how it was made. A pull request sent before 24 November 2026 can be hidden from its page.',
     );
     expect(plain).not.toContain('lesson result pages');
-    expect(plain).toContain('the pull request links to its public page, where your answers can be read.');
     expect(plain).toContain('any reactions left before 24 November 2026 by you or on your results');
     expect(plain).toContain(
       'when a Learn page is opened or a block about Learn is shown, clicked or closed, we count it with the page, the lesson, and whether you were signed in;',
     );
     expect(plain).toContain("short-lived security cookies during sign-in, and Cloudflare's security cookies");
-    expect(plain).not.toContain('links to your result');
     expect(plain).not.toMatch(/for a reaction|carries a reaction|reactions others left/);
     expect(plain).toContain('counts of visits to pages that name your account');
     expect(plain).toContain("other people's results on them included");
     expect(plain).toContain('Learn data: until you delete it or remove your data');
     expect(plain).toContain('Ways into Contribute and Learn pages: six months');
+  });
+
+  it('says what your own agent sends, that it is never the code, and that its sign-in gives no access to repositories', () => {
+    expect(plain).toContain('This sign-in asks GitHub for no access to your repositories.');
+    expect(plain).toContain('Of the changed files we keep only how many files and lines changed, not their names.');
+    expect(plain).toContain('It does not send us the code it writes.');
+    expect(plain).toContain(
+      'your own agent opens pull requests with the GitHub access it has on your computer, and we ask you for none.',
+    );
+  });
+
+  it('says that the words of a refused send are not stored, and how long the issues shown and skipped are kept', () => {
+    expect(plain).toContain('to show you what happened and what you can do, and do not store them.');
+    const shown = plain.slice(plain.indexOf('Issues you were shown and skipped'), plain.indexOf('Issues you take'));
+    expect(shown).toContain('We keep these records until you delete your Contribute data.');
   });
 
   it('says how long Contribute keeps what its fair-use checks find, and that deleting deletes it', () => {
@@ -200,7 +216,7 @@ describe('the Privacy policy', () => {
 
   it('says what the record of issues taken holds, why, and that it stays without the name after a delete', () => {
     expect(plain).toContain(
-      'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full on GitRanks, when your agent takes one, when you start one, or when the hosted agent picks one for you.',
+      'Issues you take : we keep a record of every request to take an issue, granted or refused: when you see one in full and it is held for you, when your agent takes or starts one, when you start one, or when the hosted agent picks one for you.',
     );
     expect(plain).toContain(
       'We keep it for as long as GitRanks runs Contribute; when you delete your Contribute data, it stays without your username and account id.',
@@ -214,7 +230,7 @@ describe('the Privacy policy', () => {
 
   it('says how the rules about full issues a day count and keep', () => {
     expect(plain).toContain(
-      'Once a day we compare the issues you took with the pull requests you open, on GitRanks or outside it, and count the issues you took against the pull requests you opened through GitRanks.',
+      'Once a day we compare the issues you saw in full or took with the pull requests you open, through GitRanks or outside it, including one opened from another GitHub account that your agent named, and count the issues you took against the pull requests you opened through GitRanks.',
     );
     expect(plain).toContain(
       'When you delete your Contribute data, all of it is deleted at once, and a lower limit or a closed access ends with it.',

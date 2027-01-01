@@ -6,7 +6,7 @@ import { ContributePageSkeleton } from '@/components/workspace/ui/page-skeleton'
 
 export const metadata: Metadata = { title: 'Pull requests' };
 
-/** The limits on pull requests and attempts, which bind both agents. */
+/** The limits on pull requests and attempts, for the hosted agent. */
 export default function PullRequestsSettingsPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-8 pb-16">

@@ -23,7 +23,7 @@ export const LANDING_TITLE = 'Learn one idea in two minutes. Then fix a real iss
 
 /** The words under the landing's title, naming the live courses. */
 export const landingTextOf = (courses: readonly CourseInLine[]) =>
-  `${landingCoursesLineOf(courses)}. When you are ready, your coding agent fixes a real open-source issue that uses what you learned, and you learn from the fix.`;
+  `${landingCoursesLineOf(courses)}. When you are ready, your coding agent fixes a real open-source issue that uses what you learned.`;
 
 /** The title search engines show for `/learn`. */
 export const LANDING_SEARCH_TITLE = 'GitRanks Learn: two-minute programming lessons and real issues to use them on';
@@ -45,8 +45,8 @@ export const LANDING_STEPS = [
   {
     depth: 'mastered',
     label: 'Mastered',
-    title: 'Use it on a real issue',
-    text: 'Your coding agent fixes an open-source issue that uses the idea. You answer questions about the fix, and the pull request opens in your name.',
+    title: 'Keep it, then use it',
+    text: 'We ask once more, ten days after that. Then your coding agent can fix an open-source issue that uses the idea, and you review the change.',
   },
 ] as const;
 
@@ -62,13 +62,13 @@ export const LANDING_GAINS = [
   },
   {
     title: 'Pull requests in your name',
-    text: 'Merged fixes in real projects, on your GitHub profile, each one you can explain.',
+    text: 'Merged fixes in real projects, on your GitHub profile.',
   },
 ] as const;
 
 /** Honest with maintainers. */
 export const LANDING_MAINTAINERS_TEXT =
-  'Every pull request made through Learn says an agent wrote the fix and that you studied it. Learn follows each project’s rules on AI, and stays out of projects that ask it to.';
+  'Every pull request says which AI agent wrote the fix and who opened it. We follow each project’s rules on AI, and stay out of projects that ask us to.';
 
 /** The questions, on the landing, on How Learn works and in the Markdown copy. */
 export const LANDING_QUESTIONS = [
@@ -95,12 +95,12 @@ export const LANDING_QUESTIONS = [
   {
     question: 'Who writes the code in a real fix?',
     answer:
-      'Your agent. You learn what it did and why, answer questions about it, and then decide whether to submit it.',
+      'Your agent. It shows you the change, and opens the pull request from your GitHub account after you say yes.',
   },
   {
     question: 'How is it different from GitRanks Contribute?',
     answer:
-      'Contribute is for fixing: your agent writes the fix and you review it. Learn teaches first: short lessons, and when you fix an issue, a few questions on what went wrong before the pull request can be sent.',
+      'Contribute is for fixing: your agent writes the fix and you review it. Learn is for learning: short lessons, each with one question, which we ask again days later so it stays.',
   },
 ] as const;
 

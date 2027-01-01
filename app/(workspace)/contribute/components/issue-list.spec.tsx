@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
+
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { LimitCounts } from '@/lib/workspace/start/limit-words';
+
 const actions = vi.hoisted(() => ({
   lookAtIssue: vi.fn(),
+  viewIssue: vi.fn(),
   signInToSeeIssue: vi.fn(),
   skipMaskedIssue: vi.fn(),
   skipIssueOut: vi.fn(),
@@ -129,7 +133,7 @@ describe("Contribute's list with masked issues", () => {
   });
 
   it('takes a masked row out of the feed when its issue is gone', async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'LEFT_POOL', page: null } });
+    actions.viewIssue.mockResolvedValue({ ok: true, data: { outcome: 'LEFT_POOL', page: null } });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     await render(<ContributeIssueList page={PAGE} agents={AGENTS} masked={LIVE} />);
     await fromMenu('See the full issue', '[data-masked-row="q7k2m9xa"]');
@@ -265,5 +269,30 @@ describe("Contribute's issue list", () => {
     expect(container.querySelector('[data-limit-notice="3"]')).not.toBeNull();
     expect(container.querySelector('[data-start-control]')).toBeNull();
     expect(container.querySelectorAll('[data-row-menu]')).toHaveLength(2);
+  });
+
+  it("keeps the own agent's Start at the limit, to the issue's page, where the prompt is", async () => {
+    const [named, noPage] = picks(1, 2);
+    const page = {
+      items: [
+        { ...named, maskId: 'q7k2m9xa' },
+        { ...noPage, maskId: null },
+      ],
+      next: null,
+      total: 2,
+      computedAt: null,
+    };
+    const agents = { hosted: true, own: true };
+    const at = (limit: LimitCounts) =>
+      render(<ContributeIssueList page={page} agents={agents} menu={false} limit={limit} />);
+    await at({ count: 3, limit: 3, ownGoesOn: true });
+    expect(container.querySelector('[data-limit-notice="3"]')?.textContent).toContain('Your own agent');
+    // The Start page would refuse it: a row with no page of its own has no Start.
+    const starts = [...container.querySelectorAll('[data-start-control]')];
+    expect(starts.map((each) => each.getAttribute('href'))).toEqual(['/my/issues/q7k2m9xa?from=contribute']);
+    // A limit set for the account binds the own agent too.
+    await at({ count: 3, limit: 3, ownGoesOn: false });
+    expect(container.querySelector('[data-limit-notice="3"]')?.textContent).not.toContain('Your own agent');
+    expect(container.querySelector('[data-start-control]')).toBeNull();
   });
 });

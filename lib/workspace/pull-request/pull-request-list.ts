@@ -179,7 +179,7 @@ export function rowWordsOf(row: PullRequestListRow, now: Date): RowWords {
 /** The line about the limit at the top of the list. */
 export function limitLineOf(list: Pick<PullRequestList, 'open' | 'limit' | 'atLimit'>): string {
   return list.atLimit
-    ? `${list.open} of ${list.limit} open: no new fix can start until one is merged or closed.`
+    ? `${list.open} of ${list.limit} open: until one is merged or closed, no new fix starts with the hosted agent.`
     : `${list.open} of ${list.limit} open at a time`;
 }
 
@@ -187,7 +187,7 @@ export function limitLineOf(list: Pick<PullRequestList, 'open' | 'limit' | 'atLi
 export const EMPTY_LIST: Record<'learn' | 'contribute', { title: string; text: string; button: string }> = {
   learn: {
     title: 'No pull request yet',
-    text: 'A fix starts from an issue: your agent fixes it, you answer a few questions about the fix, then you send the pull request.',
+    text: 'A fix starts from an issue: your agent fixes it, you read the change, and it opens the pull request after you say yes.',
     button: 'See the issues for you',
   },
   contribute: {

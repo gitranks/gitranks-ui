@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { OwnAgentSettingsRow } from '@/components/workspace/settings/own-agent-settings-row';
 import { SettingsGroup, SettingsList, SettingsRow } from '@/components/workspace/settings/settings-rows';
 import { useHashOpen } from '@/components/workspace/ui/use-hash-open';
 import { listSummaryOf } from '@/lib/contribute/work-summary';
@@ -67,6 +68,7 @@ export function SettingsWorkGroup({
           />
         )}
         <PreferencesSection preferences={preferences} modes />
+        <OwnAgentSettingsRow />
         <IgnoredRow set={set} write={write} />
       </SettingsList>
       {set.mode === 'ALL' ? null : list}

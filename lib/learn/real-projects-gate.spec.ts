@@ -87,6 +87,15 @@ describe('realProjectsGateOf', () => {
     }
   });
 
+  it('lets the page answer when every row that came back is kept for learners: others may follow them', async () => {
+    graphqlDirect.mockImplementation(async (document: unknown) =>
+      document === RealProjectsFixesTotalDocument
+        ? { learnFixes: { total: 0 } }
+        : { learnQueuePublic: { rows: [{ issue: { id: 'i0' }, learnOnly: true }] } },
+    );
+    expect(await realProjectsGateOf(lesson)).toBeNull();
+  });
+
   it('waits no longer than the limit, then lets the page answer and stops the reads', async () => {
     vi.useFakeTimers();
     try {

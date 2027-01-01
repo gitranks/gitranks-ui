@@ -1,24 +1,18 @@
 import type { Route } from 'next';
 
-import { SETUP_FIRST_LINE } from './mcp-docs';
 import { CONTACT_EMAIL } from '@/lib/legal';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
-import { AUTOPILOT_UNLOCK_AT } from '@/lib/workspace/format';
-import { GETTING_IN_PATHS, MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
+import { MAINTAINERS_PATH, MCP_DOCS_PATH, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
 /** A question, its answer, and where to read more. The id is its anchor on the questions page. */
 export type FaqEntry = { id: string; question: string; answer: string; more?: { href: Route; label: string } };
 
 export type FaqGroup = { id: string; title: string; entries: FaqEntry[] };
 
-/** Autopilot's launch line, as Settings says it (manual-vs-autopilot, agreed 2026-11-03). */
-export const AUTOPILOT_LAUNCH_LINE =
-  'Autopilot opens about a month after launch. Until then every pull request waits for your review, and your record keeps counting.';
-
 const CHANGES: FaqEntry = {
   id: 'changes',
   question: 'Will Contribute change?',
-  answer: `Yes, as we learn from it. It is free, its limits may change, and every pull request waits for your review while autopilot is off. We read how every pull request turns out, to tune what we pick and how the agent works. Tell us what to fix at ${CONTACT_EMAIL}.`,
+  answer: `Yes, as we learn from it. It is free, its limits may change, and every pull request waits for your yes. We read how every pull request turns out, to tune what we pick and how the agent works. Tell us what to fix at ${CONTACT_EMAIL}.`,
 };
 
 const COST: FaqEntry = {
@@ -32,27 +26,27 @@ const GITHUB: FaqEntry = {
   id: 'github',
   question: 'What can you do on my GitHub account?',
   answer:
-    'Only after your first submit, and only public_repo: fork a repo and keep the fork in step, push a branch to it, open the PR, and post the replies you approve (resolving their threads, or as a PR comment where a thread reply is refused). When you ask on GitRanks, we edit the PR title and text, fix its changelog or sign off its commits; for a proof you approve, we commit its screenshots to a branch in your fork, add it to the PR text and ask the review bot to check again. Nothing on private repos, never workflow files. Revoke it any time.',
+    'With your own agent, nothing: signing in shares your public profile and email only, and your agent opens the pull request itself, with the GitHub access it has on your computer. With the hosted agent, we ask for access only after your first submit, and only public_repo: fork a repo and keep the fork in step, push a branch to it, open the PR, and post the replies you approve (resolving their threads, or as a PR comment where a thread reply is refused). When you ask on GitRanks, we edit the PR title and text, fix its changelog or sign off its commits; for a proof you approve, we commit its screenshots to a branch in your fork, add it to the PR text and ask the review bot to check again. Nothing on private repos, never workflow files. Revoke it any time.',
 };
 
 const BILL: FaqEntry = {
   id: 'bill',
   question: 'Do you see my Claude bill or my code?',
   answer:
-    'No. Your key is encrypted and used only for your attempts. Your own agent works on your machine and sends us only what it passes our tools: the patch, its report and the pull request text.',
+    'No. Your key is encrypted and used only for your attempts. Your own agent works on your computer. Before a pull request it tells us the title, the names of the changed files, how many lines changed and which tests ran, never the code.',
 };
 
 const NOT_GOOD: FaqEntry = {
   id: 'not-good',
   question: "What if a fix isn't good?",
-  answer: 'Discard it, or send it back with a note. Nothing reaches the maintainers until you submit.',
+  answer: 'Say no, or say what to change. Nothing reaches the maintainers until you say yes.',
 };
 
 const FAIR: FaqEntry = {
   id: 'fair',
   question: 'Is it fair to maintainers?',
   answer:
-    'We open at most one PR in a repo at a time, never more than four a month, and take a repo out of the shared pool for 90 days after two misses there within 90 days: a PR no one answers for 30 days, or one closed as wrong, low quality or harshly. Every PR says it was made with AI. Maintainers can opt their repo out.',
+    'We stop handing out a repo’s issues once about 10 PRs were opened there through GitRanks in 30 days, and take a repo out of the shared pool for 90 days after two misses there within 90 days: a PR no one answers for 30 days, or one closed as wrong, low quality or harshly. Every PR says which AI agent wrote it. Maintainers can opt their repo out.',
   more: { href: MAINTAINERS_PATH as Route, label: 'The rules for maintainers' },
 };
 
@@ -64,7 +58,7 @@ export const fullIssuesADayOf = (whose: 'your' | 'their') =>
 const FULL_ISSUES: FaqEntry = {
   id: 'full-issues',
   question: 'Why are issue details hidden, and how many issues can I see in full?',
-  answer: `Finding issues worth working on costs us a lot, and an open list gets copied by bots. So a list shows each issue without the details that name it. Press "See the full issue" and it is held for you alone for 15 minutes while you decide. You can see ${fullIssuesADayOf('your')}. Seeing one costs no money, and it counts toward the day, given back or not.`,
+  answer: `Finding issues worth working on costs us a lot, and an open list gets copied by bots. So a list shows each issue without the details that name it. Press "See the full issue" and it opens, and stays in full on your list. That holds nothing: someone else may start it before you do. You can see ${fullIssuesADayOf('your')}. Seeing one costs no money, and it counts toward the day, given back or not.`,
   more: { href: CONTRIBUTE_RULES_PATH, label: 'How you may use issues from GitRanks' },
 };
 
@@ -72,7 +66,7 @@ const FULL_ISSUES: FaqEntry = {
 const GITHUB_SHORT: FaqEntry = {
   ...GITHUB,
   answer:
-    'Only after you send your first pull request, and only on public repositories: we copy the project to your account, push your change, open the pull request, and post the replies you approve. Nothing on private repositories, never workflow files. You can take the access back at any time.',
+    'With your own agent, nothing: signing in shares your public profile and email only, and your agent uses the GitHub access it has on your computer. With the hosted agent, only after you send your first pull request, and only on public repositories: we copy the project to your account, push your change, open the pull request, and post the replies you approve. Nothing on private repositories, never workflow files. You can take the access back at any time.',
 };
 
 /** How Contribute differs from Learn, on the landing only. */
@@ -80,7 +74,7 @@ const LEARN: FaqEntry = {
   id: 'learn',
   question: 'How is it different from GitRanks Learn?',
   answer:
-    'Contribute is for fixing: your agent writes the fix and you review it. Learn teaches first: short lessons, and when you fix an issue, a few questions on what the fix does before the pull request can be sent.',
+    'Contribute is for fixing: your agent writes the fix and you review it. Learn is for learning: short lessons, each with one question, which we ask again days later so it stays.',
   more: { href: WORKSPACE_PATHS.learnHome, label: 'GitRanks Learn' },
 };
 
@@ -100,26 +94,27 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         id: 'who-runs',
         question: 'Who runs the agent?',
         answer:
-          "You choose. Your own agent (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, VS Code or another MCP client) works on your machine and hands the change back through our MCP server. Or ours: Claude on Claude Managed Agents, a hosted agent service Anthropic offers in beta, running in a sandbox in your own Anthropic organization on your API key. Your key serves only your attempts, never anyone else's.",
-        more: { href: MCP_DOCS_PATH, label: 'Connect your own agent' },
+          "You choose. Your own agent (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, VS Code or another MCP client) works on your computer and opens the pull request from your GitHub account, after you say yes. Or ours: Claude on Claude Managed Agents, a hosted agent service Anthropic offers in beta, running in a sandbox in your own Anthropic organization on your API key. Your key serves only your attempts, never anyone else's.",
+        more: { href: MCP_DOCS_PATH, label: 'Install the plugin' },
       },
       {
         id: 'agent-sign-in',
         question: 'How does my own agent connect?',
-        answer: `It signs in with your GitHub account. Add our MCP server to your agent and sign in as its setup says: your browser opens GitRanks, where you press Allow. It can then see the issues picked for you and take one, hand back changes for your review, and see the issues you took and your pull requests. It can't open a pull request, push or post on GitHub, or see your Claude key, settings or GitHub access. The Agent tab lists every agent you connected, each with Disconnect. A client that can't sign in, or a script, uses a personal token: make one under Connect another agent there. ${SETUP_FIRST_LINE}`,
-        more: { href: GETTING_IN_PATHS.contributeStart, label: `gitranks.com${GETTING_IN_PATHS.contributeStart}` },
+        answer:
+          "It signs in with your GitHub account. Install our plugin, or add our MCP server, and sign in as its setup says: your browser opens GitRanks, where you press Allow. Then say “gitranks”. Your agent can show you issues, start one for you, follow your pull requests and change what you are offered. The sign-in gives GitRanks no way to write to GitHub, and your agent can't see your Claude key. The Agent tab lists every agent you connected, each with Disconnect. A client that can't sign in, or a script, uses a personal token: make one under Connect another agent there.",
+        more: { href: MCP_DOCS_PATH, label: 'How to install it, per tool' },
       },
       {
         id: 'whose-name',
         question: 'Whose name is on the pull request?',
         answer:
-          'Yours. While autopilot is off, nothing reaches GitHub until you approve it. The pull request opens from your fork, under your GitHub account, and you answer the review. Its text says it was made with AI and that you reviewed and submitted it. The agent drafts replies to reviews; only the ones you approve are posted.',
+          'Yours. Your own agent opens it from your GitHub account, after you say yes. With the hosted agent, GitRanks opens it in your name once you approve it, and nothing is sent before that. Its text says which AI agent wrote it and that it came through GitRanks. You answer the review: an agent drafts the replies, and only the ones you agree to are posted.',
       },
       {
         id: 'maintainers-themselves',
         question: "Why don't maintainers just run an agent themselves?",
         answer:
-          "Some do. Most issues wait for time, not for an agent: someone has to pick the issue, check the change on a real setup, read the diff and answer the review. You bring that time, and the credits. The maintainer gets a pull request a person has checked and answers for, one at a time per repo. Maintainers who'd rather do it themselves can opt their repo out.",
+          "Some do. Most issues wait for time, not for an agent: someone has to pick the issue, check the change on a real setup, read the diff and answer the review. You bring that time, and the credits. The maintainer gets a pull request a person said yes to and answers for, and about 10 a month in one repo. Maintainers who'd rather do it themselves can opt their repo out.",
         more: { href: MAINTAINERS_PATH as Route, label: 'For maintainers' },
       },
     ],
@@ -132,15 +127,10 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
         id: 'agent-wrong',
         question: 'What happens when the agent is wrong?',
         answer:
-          "Usually you find out first. Every change goes through our checks (it stays within your size limits, touches no workflow, CI or license file, adds nothing that looks like a secret, and the tests your agent ran passed) and then waits for you: discard it, or send it back with a note. If a maintainer asks for changes, you or your agent can follow up on the same pull request; if they close it, that's the end of it. A pull request no one answers for 30 days gets you a warning, and we close it at 45 days, at least 15 days after the warning, unless you keep it open. Two misses in one repo within 90 days (no answer for 30 days, or closed as wrong, low quality or harshly) take it out of the shared pool for 90 days; a merge cancels its own miss. A maintainer who closes one saying the project takes no AI-made pull requests takes the repo out of Contribute for 90 days, one who asks us to stay away for 365. You answer for what you submit, so review it as you would anyone's code.",
+          "Usually you find out first. Your own agent shows you the change and the tests it ran, says what deserves a second look, and asks before it opens anything. With the hosted agent, every change goes through our checks (it stays within your size limits, touches no workflow, CI or license file, adds nothing that looks like a secret, and the tests the agent ran passed) and then waits for you: discard it, or send it back with a note. If a maintainer asks for changes, you or your agent can follow up on the same pull request; if they close it, that's the end of it. A pull request no one answers for 30 days gets you a warning. One your own agent opened stays yours to close; one we opened for you we close at 45 days, at least 15 days after the warning, unless you keep it open. Two misses in one repo within 90 days (no answer for 30 days, or closed as wrong, low quality or harshly) take it out of the shared pool for 90 days; a merge cancels its own miss. A maintainer who closes one saying the project takes no AI-made pull requests takes the repo out of Contribute for 90 days, one who asks us to stay away for 365. You answer for what you submit, so review it as you would anyone's code.",
       },
       FAIR,
       FULL_ISSUES,
-      {
-        id: 'autopilot',
-        question: 'Is there an autopilot?',
-        answer: `Not yet. ${AUTOPILOT_LAUNCH_LINE} When it opens, it stays off until you turn it on, unlocks after ${AUTOPILOT_UNLOCK_AT} of your pull requests are merged through GitRanks, never submits on beginner issues or in repos that don't allow it, and emails you an hour before each submission so you can stop it.`,
-      },
       GITHUB,
     ],
   },

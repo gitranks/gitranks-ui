@@ -41,7 +41,7 @@ export function LedgerScreen({ ledger }: { ledger: ContributeLedgerFieldsFragmen
       {ledger.preview ? <PreviewBanner preview={ledger.preview} /> : null}
       <PageTitle
         title="Contribute ledger"
-        text="Every pull request GitRanks Contribute users opened in other people’s repositories, and how it ended, closed ones included. Each was reviewed and submitted by a person, under their own name."
+        text="Every pull request GitRanks Contribute users opened in other people’s repositories, and how it ended, closed ones included. Each was opened under a person’s own name, after they said yes."
       />
       {totals.opened ? (
         <>
@@ -479,9 +479,9 @@ function SaidNo({ saidNo }: { saidNo: ContributeLedgerSaidNoFieldsFragment }) {
 
 function HowWeCount({ readAt }: { readAt: string }) {
   const lines = [
-    'A pull request counts once, when its user submits it from their own fork. Follow-up pushes to it are not new pull requests.',
+    'A pull request counts once, when it is opened: by its user’s own agent, or by GitRanks once they approve it. Follow-up pushes to it are not new pull requests.',
     'Merge rate = merged ÷ (merged + closed without a merge). Open ones wait.',
-    'Not counted: pull requests to a user’s own repositories or to our test repository, and ones opened outside our submit flow.',
+    'Not counted: pull requests to a user’s own repositories or to our test repository, and ones GitRanks was not told about or did not find.',
     'A pull request GitHub no longer shows counts as closed and is not listed. A user who deletes their GitRanks data leaves this page within minutes.',
     'Never shown: who opened how many, or what anyone spent. This page is about outcomes in repositories, not about people.',
     `Open pull requests are read from GitHub every 2 hours, the newest within a minute; an ended one is not read again. These numbers are from ${dayLabel(readAt)}.`,

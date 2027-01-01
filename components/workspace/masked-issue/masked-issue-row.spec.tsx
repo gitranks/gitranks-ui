@@ -264,8 +264,8 @@ describe('the issue row', () => {
     const agents = { hosted: true, own: false };
     await render(
       <IssueStartsProvider>
-        <IssueRow issue={{ ...named, masked: maskedIssue() }} side="contribute" agents={agents} />
-        <IssueRow issue={named} side="contribute" agents={agents} />
+        <IssueRow issue={{ ...named, masked: maskedIssue() }} agents={agents} />
+        <IssueRow issue={named} agents={agents} />
       </IssueStartsProvider>,
     );
     expect(container.querySelectorAll('[data-masked-row]')).toHaveLength(1);

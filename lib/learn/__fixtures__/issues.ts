@@ -36,7 +36,7 @@ export const issueRows: LearnQueueIssueFieldsFragment[] = [
     full: null,
     lesson: lesson('a-stack-last-in-first-out', 'A stack: last in, first out'),
     why: 'TEACHES_NEW',
-    learnOnly: true,
+    learnOnly: false,
   },
   {
     issue: maskedIssue({

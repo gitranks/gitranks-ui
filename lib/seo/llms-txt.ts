@@ -1,5 +1,4 @@
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
-import { agentSetupLineOf } from '@/lib/contribute/mcp-docs';
 import { FINDINGS_FEED_PATH, FINDINGS_INDEX_PATH, findingsTextPath } from '@/lib/findings/paths';
 import type { InterviewsHomeFieldsFragment } from '@/lib/interviews/graphql/public.generated';
 import { interviewsLlmsLinesOf } from '@/lib/interviews/llms-lines';
@@ -17,7 +16,8 @@ import {
   registryOf,
 } from '@/lib/packages/registries';
 import { linkSafeLine } from '@/lib/text/words';
-import { CONTINUE_PATH, CONTRIBUTE_LANDING_MARKDOWN_PATH } from '@/lib/workspace/paths';
+import { AGENT_SAY } from '@/lib/workspace/mcp/clients';
+import { CONTRIBUTE_LANDING_MARKDOWN_PATH } from '@/lib/workspace/paths';
 
 /**
  * A registry's lines in the packages section: its rankings (by downloads in each calendar month; by dependents alone where it
@@ -41,7 +41,8 @@ function registryPackageLines(registry: RegistryId, url: (path: string) => strin
 
 /**
  * The site's llms.txt (llmstxt.org): an H1, a one-line summary, then link sections. Top-level pages, and the address
- * patterns of per-item pages (never one person's or one project's own URL). `contribute`: Contribute is launched, so its pages for agents, the setup a person finishes before their agent takes an issue, and its pull request timelines are listed. The packages section
+ * patterns of per-item pages (never one person's or one project's own URL). `contribute`: Contribute is launched, so its pages for agents,
+ * the word that starts it, and its pull request timelines are listed. The packages section
  * lists the package rankings, the address patterns of a package's page and a repository's Used by tab, and the Unsung
  * heroes archive. Learn's pages are listed with its courses (`learnCourses`, each with its Markdown copy), and its page
  * for maintainers with Contribute. Interviews' pages are listed only when `interviews` is given, which the route does
@@ -69,20 +70,19 @@ export function llmsTxtOf({
     lines.push(
       '## Contribute',
       '',
-      `- [For AI agents](${url('/contribute/agents.md')}): open-source issues ready to work on, for your agent over MCP; your person approves every pull request`,
-      `- [MCP server docs](${url('/contribute/mcp')}): sign in with GitHub from Claude Code, Codex, ChatGPT, Cursor, Gemini CLI, Antigravity, VS Code, claude.ai, Kiro and more, or use a token`,
+      `- [For AI agents](${url('/contribute/agents.md')}): open-source issues worth fixing, for your agent over MCP; you open the pull request from your person’s GitHub account, after their yes`,
+      `- [Documentation](${url('/contribute/mcp')}): install the plugin in Claude Code, Codex, GitHub Copilot or VS Code, or add the server to Cursor, Gemini CLI, Antigravity, claude.ai, Kiro and more; what to say, what GitRanks receives, and the limits`,
       `- [Questions](${url('/contribute/faq')})`,
-      `- [Continue in another agent](${url(CONTINUE_PATH)}): for a client with no terminal, how to go on in Claude Code or Codex`,
-      `- [Contribute in Markdown](${url(CONTRIBUTE_LANDING_MARKDOWN_PATH)}): what Contribute is, its two ways and its steps`,
+      `- [Contribute in Markdown](${url(CONTRIBUTE_LANDING_MARKDOWN_PATH)}): what Contribute is, how to install it and its steps`,
       '',
-      agentSetupLineOf(SITE_URL),
+      `To start, your person says: ${AGENT_SAY}`,
       '',
     );
     // Its pull request timelines: what one is, its address, its Markdown and its sitemap.
     lines.push(
       '## Pull request timelines',
       '',
-      "Every pull request opened with GitRanks Contribute or GitRanks Learn can have a public page of how it was made: the fix, our checks, the approval, the maintainers' review rounds, and the merge or close. No conversation with the agent, no costs. A Learn fix has a second view, Learn from it: its walkthrough and the lesson it used.",
+      "Every pull request opened with GitRanks Contribute or GitRanks Learn can have a public page of how it was made: the fix, our checks and the approval when there are any, the maintainers' review rounds, and the merge or close. No conversation with the agent, no costs. A Learn fix has a second view, Learn from it: its walkthrough and the lesson it used.",
       '',
       `- How it was made: ${url('/contribute/pr/<owner>/<repo>/<number>')}`,
       `- Learn from it: ${url('/learn/fixes/<owner>/<repo>/<number>')}`,

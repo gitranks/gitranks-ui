@@ -75,27 +75,17 @@ describe('the bar Settings shows', () => {
 });
 
 describe('the pages Learn owns', () => {
-  const owns = (pathname: string, search = '') => learnOwnsPage(pathname, new URLSearchParams(search));
+  const owns = (search: string) => learnOwnsPage(new URLSearchParams(search));
 
-  it("are a lesson's Start page and every page Learn opened", () => {
-    expect(owns('/my/start/acme/widgets/42', 'lesson=1')).toBe(true);
-    expect(owns('/my/start/acme/widgets/42', 'lesson=1&from=contribute')).toBe(true);
-    // Learn's "Pull requests", a pull request and an issue's page, opened from Learn.
-    expect(owns('/my/pull-requests', 'from=learn')).toBe(true);
-    expect(owns('/my/pull-requests/acme/widgets/42', 'from=learn')).toBe(true);
-    expect(owns('/my/issues/M_1', 'from=learn')).toBe(true);
-    expect(owns('/my/settings', 'from=learn')).toBe(true);
+  it('are the pages Learn opened', () => {
+    expect(owns('from=learn')).toBe(true);
+    expect(owns('repo=acme%2Fwidgets&from=learn')).toBe(true);
   });
 
   it("are none of the workspace's own pages", () => {
-    expect(owns('/contribute')).toBe(false);
-    expect(owns('/my/start/acme/widgets/42')).toBe(false);
-    expect(owns('/my/start/acme/widgets/42', 'from=contribute')).toBe(false);
-    expect(owns('/my/pull-requests')).toBe(false);
-    expect(owns('/my/issues/M_1', 'from=contribute')).toBe(false);
-    expect(owns('/my/agent')).toBe(false);
-    expect(owns('/my/settings')).toBe(false);
-    // `lesson` names a lesson only on a Start page.
-    expect(owns('/my/pull-requests', 'lesson=1')).toBe(false);
+    expect(owns('')).toBe(false);
+    expect(owns('from=contribute')).toBe(false);
+    // An old link's `lesson` says nothing of the bar: the page sends it on first.
+    expect(owns('lesson=1')).toBe(false);
   });
 });

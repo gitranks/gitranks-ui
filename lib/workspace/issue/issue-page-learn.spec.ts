@@ -11,19 +11,17 @@ describe("Learn's parts of the page of one issue, as the API answers them", () =
   it('keeps what the page can draw', () => {
     const started = { agent: 'Claude Code', at: '2026-10-28T11:48:00.000Z', walkthrough: true };
     const lesson = { ...LESSON, course: 'go', courseName: 'Go' };
-    expect(issuePageLearnOf({ lesson, why: 'TEACHES_NEW', learnOnly: true, started })).toEqual({
+    expect(issuePageLearnOf({ lesson, why: 'TEACHES_NEW', started })).toEqual({
       lesson: LESSON,
       why: 'TEACHES_NEW',
-      learnOnly: true,
       started,
     });
   });
 
   it('drops what it cannot: an unknown why, a lesson or a start of another shape', () => {
-    expect(issuePageLearnOf({ lesson: { slug: 1 }, why: 'MAYBE', learnOnly: 'yes', started: { agent: 'x' } })).toEqual({
+    expect(issuePageLearnOf({ lesson: { slug: 1 }, why: 'MAYBE', started: { agent: 'x' } })).toEqual({
       lesson: null,
       why: null,
-      learnOnly: false,
       started: null,
     });
     expect(issuePageLearnOf(null)).toBeNull();

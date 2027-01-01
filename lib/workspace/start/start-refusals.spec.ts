@@ -31,19 +31,6 @@ describe("the Start page's refusals", () => {
     });
   });
 
-  it('links the lesson in progress, or the Pull requests tab when it was not read', () => {
-    expect(words(startViews.ownInProgress)).toEqual({
-      kind: 'notice',
-      text: 'Your lesson on “Keep trailing comments when formatting match arms” is in progress. One lesson of your own at a time: this one can start once that one is done.',
-      action: { href: '/my/pull-requests/by-attempt/A_3?view=lesson', label: 'Back to your lesson' },
-    });
-    expect(words(startViewOf({ refusal: 'OWN_IN_PROGRESS' }))).toEqual({
-      kind: 'notice',
-      text: 'Another lesson of yours is in progress. One lesson of your own at a time: this one can start once that one is done.',
-      action: { href: '/my/pull-requests', label: 'Pull requests' },
-    });
-  });
-
   it('words an account GitRanks holds with a note to us', () => {
     expect(words(startViews.accountPaused)).toEqual({
       kind: 'notice',
@@ -118,7 +105,7 @@ describe("an issue row's refused hosted Start", () => {
       most: 3,
     };
     expect(words({ refusal: 'AGENT_BUSY', value: 1, places })).toMatchObject({
-      text: 'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time, and both agents share it.',
+      text: 'Your hosted agent is working on acme/widgets#7. You run 1 issue at a time with the hosted agent.',
       action: { href: '/my/settings/pull-requests#attempts', label: 'Allow 2 at a time' },
       row: 'stays',
     });

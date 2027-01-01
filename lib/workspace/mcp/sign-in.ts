@@ -2,6 +2,8 @@ import {
   AGENT_FIRST_PROMPT,
   ANTIGRAVITY_RAW_CONFIG,
   CLAUDE_PLUGIN_INSTALL,
+  CODEX_PLUGIN_INSTALL,
+  CODEX_REMOVE_FIRST,
   CONFIG_FILES,
   homePathOf,
   MCP_CLIENT_NAMES,
@@ -52,7 +54,7 @@ export type McpSignInSetup = {
   web?: McpWebInstall;
   /**
    * The two ways as tabs, by these names, in place of two buttons: each tab's first step holds its action (the install
-   * link's button, the lines to copy). A client with no install link (Codex) has steps alone in its first tab.
+   * link's button, the lines to copy). A client with no install link has steps alone in its first tab.
    */
   tabs?: { install: string; byHand: string };
 };
@@ -130,7 +132,7 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
             'In Claude Code, type `/mcp`, pick **plugin:gitranks-contribute:gitranks** and choose **Authenticate**.',
             ALLOW_STEP,
           ],
-          note: 'The plugin brings the same connection, plus the `/gitranks-contribute:find` and `/gitranks-contribute:status` commands.',
+          note: 'The plugin brings the same connection, and the skill that starts when you say `gitranks`.',
         },
         tabs: { install: 'Claude app', byHand: 'Terminal' },
         web: {
@@ -150,29 +152,17 @@ export function mcpSignInSetupOf(client: McpClient, os: McpOs): McpSignInSetup {
         name,
         label: shell,
         file: false,
-        // Adding it signs in when the server offers OAuth, as ours does (codex-rs/cli/src/mcp_cmd.rs, 0.172.0).
-        where: `Run this once. It signs in right away: ${ALLOW_IN_BROWSER} If no browser opens, run codex mcp login gitranks.`,
-        lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
+        where: `Run this once. The last line signs in: ${ALLOW_IN_BROWSER} Then start a new Codex session.`,
+        // The plugin from our repository: the server and the skill. The directory inside Codex can hold an older one.
+        lines: CODEX_PLUGIN_INSTALL,
         check:
-          'In the Codex app, open a new chat: if GitRanks Contribute asks to connect, allow it in your browser. In a terminal, run codex mcp login gitranks and allow it, then start Codex again.',
-        added: 'Start a new chat in Codex. Added in a terminal and no browser opened? Run codex mcp login gitranks.',
-        // The Codex app (in the ChatGPT desktop app) installs our plugin from the OpenAI plugin directory, where it is
-        // listed since 2026-12-04: the server and the skills, signed in when Codex asks. The IDE extension has no
-        // plugins: the Terminal tab's server works there too.
+          'In a terminal, run codex mcp login gitranks and allow it in your browser, then start a new Codex session.',
+        added: 'Start a new Codex session. No browser opened? Run codex mcp login gitranks.',
         steps: [
-          'In the Codex app, open **Plugins** and search for `GitRanks Contribute`.',
-          'Press **+** to install it.',
-          'When Codex asks you to connect GitRanks, press **Allow** on the GitRanks page that opens.',
+          `${CODEX_REMOVE_FIRST} Then run the lines above in a terminal.`,
+          'The last line opens your browser: press **Allow** on the GitRanks page.',
         ],
-        note: 'Then start a new chat. The plugin brings the GitRanks skills too. In the Codex CLI, type `/plugins` to install it the same way.',
-        byHand: {
-          label: shell,
-          file: false,
-          lines: mcpServerLinesOf(client, CONTRIBUTE_SERVER),
-          steps: [RUN_ONCE, 'It opens GitRanks in your browser: press **Allow**.'],
-          note: 'Without the plugin, or in the IDE extension, which has no plugins. No browser opened? Run `codex mcp login gitranks`.',
-        },
-        tabs: { install: 'Codex app', byHand: 'Terminal' },
+        note: 'Then start a new Codex session. The IDE extension has no plugins: there, add the server in its settings, as the MCP docs show.',
       };
     case 'cursor': {
       const label = homePathOf(os, CONFIG_FILES.cursor);

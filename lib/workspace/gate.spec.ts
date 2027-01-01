@@ -224,15 +224,13 @@ describe('where a page under /my sends a person by their signs', () => {
   });
 
   it("opens a Start page from Learn with the Learn sign (or one not known), else Learn's onboarding with the way back", () => {
-    for (const query of ['from=learn', 'lesson=1', 'lesson=1&from=contribute']) {
-      for (const state of ['learn', 'both', 'unknown', 'unknownSetUp'] as const) {
-        expect(target('/my/start/acme/widgets/42', state, query), `${state} ${query}`).toBeNull();
-      }
-      for (const state of ['none', 'contribute'] as const) {
-        expect(target('/my/start/acme/widgets/42/', state, query), `${state} ${query}`).toBe(
-          `/learn/setup?back=${encodeURIComponent(`/my/start/acme/widgets/42?${query}`)}`,
-        );
-      }
+    for (const state of ['learn', 'both', 'unknown', 'unknownSetUp'] as const) {
+      expect(target('/my/start/acme/widgets/42', state, 'from=learn'), state).toBeNull();
+    }
+    for (const state of ['none', 'contribute'] as const) {
+      expect(target('/my/start/acme/widgets/42/', state, 'from=learn'), state).toBe(
+        `/learn/setup?back=${encodeURIComponent('/my/start/acme/widgets/42?from=learn')}`,
+      );
     }
   });
 

@@ -16,7 +16,7 @@ import {
 /** The landing's foot: the pages open to every visitor. `plain`: a file, not a page (a plain link, no router). */
 const FOOT_LINKS: { href: Route; label: string; plain?: boolean }[] = [
   { href: WORKSPACE_PATHS.learnHome, label: 'GitRanks Learn' },
-  { href: MCP_DOCS_PATH, label: 'MCP server docs' },
+  { href: MCP_DOCS_PATH, label: 'Documentation' },
   { href: AGENTS_DOC_PATH as Route, label: 'For AI agents', plain: true },
   { href: FAQ_PATH, label: 'Questions' },
   { href: CONTRIBUTE_TERMS_PATH, label: 'Terms' },

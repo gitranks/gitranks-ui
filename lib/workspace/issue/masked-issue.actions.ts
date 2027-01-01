@@ -26,6 +26,7 @@ import {
   SkipIssueOutDocument,
   SkipMaskedIssueDocument,
   StartMaskedIssueDocument,
+  ViewIssueDocument,
 } from '@/lib/workspace/graphql/issue-page.generated';
 import { learnSetupHrefOf } from '@/lib/workspace/path-matchers';
 import type { IssueStart } from '@/lib/workspace/start/start-refusals';
@@ -47,8 +48,8 @@ export async function readIssuePage(id: string): Promise<ContributeActionResult<
 }
 
 /**
- * "See the full issue", on the page of one issue or in a list (`from`: where it was pressed, which the API counts it
- * under): holds it for 15 minutes and shows it in full, or says why not. Counts toward the day.
+ * "See the full issue" on Learn's pages and lists (`from`: where it was pressed, which the API counts it under): holds
+ * it for 15 minutes and shows it in full, or says why not. Counts toward the day. Contribute's pages use `viewIssue`.
  */
 export async function lookAtIssue(
   id: string,
@@ -64,6 +65,16 @@ export async function lookAtIssue(
 }
 
 /**
+ * "See the full issue" on Contribute's pages and lists: shows it in full and holds it for nobody, or says why not. The
+ * first view of an issue counts toward the day, a later one is free.
+ */
+export async function viewIssue(id: string): Promise<ContributeActionResult<IssueLookedFieldsFragment>> {
+  const maskId = maskIdOf(id);
+  if (!maskId) return invalid();
+  return run(ViewIssueDocument, { id: maskId }, (data) => data.viewIssue);
+}
+
+/**
  * The press a visitor made before signing in, made on their return: only when this browser started that sign-in for
  * this issue, so a link carrying `?look=1` counts nothing by itself, and only while the details are still hidden
  * (`masked`). The mark is used up on every return. Null: no press to make.
@@ -76,11 +87,8 @@ export async function lookOnReturn(
   const maskId = maskIdOf(id);
   if (!maskId) return null;
   if (!(await takeIssueLookMark(maskId)) || masked !== true) return null;
-  return run(
-    LookAtIssueDocument,
-    { id: maskId, surface: issueSurfaceOf(fromOf(from)), channel: 'SIGN_IN' },
-    (data) => data.lookAtIssue,
-  );
+  if (fromOf(from) === 'contribute') return viewIssue(maskId);
+  return run(LookAtIssueDocument, { id: maskId, surface: 'LEARN', channel: 'SIGN_IN' }, (data) => data.lookAtIssue);
 }
 
 /**
@@ -145,14 +153,14 @@ export async function saveIssueOutNote(
   return run(SaveIssueOutNoteDocument, { id: maskId, note }, (data) => data.saveIssueOutNote);
 }
 
-/** Holds the issue 30 minutes from now, once: the prompt copied, or "I added it" pressed. */
+/** From Learn: holds the issue 30 minutes from now, once: the prompt copied, or "I added it" pressed. */
 export async function extendIssueLook(id: string): Promise<ContributeActionResult<IssuePageFieldsFragment>> {
   const maskId = maskIdOf(id);
   if (!maskId) return invalid();
   return run(ExtendIssueLookDocument, { id: maskId }, (data) => data.extendIssueLook);
 }
 
-/** "Start with the hosted agent", on the issue the person holds. The API waits up to 30 seconds for the start. */
+/** "Start with the hosted agent", on the issue the person sees in full. The API waits up to 30 seconds for the start. */
 export async function startHeldIssue(id: string): Promise<ContributeActionResult<IssueStart>> {
   const maskId = maskIdOf(id);
   if (!maskId) return invalid();

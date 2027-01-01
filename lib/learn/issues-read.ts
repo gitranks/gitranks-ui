@@ -79,11 +79,18 @@ export function issuesRowOf(row: LearnQueueIssueFieldsFragment): LearnQueueIssue
   return { ...row, full: row.full ?? null, lesson, why: lesson && isWhy(row.why) ? row.why : 'NO_LESSON' };
 }
 
+/**
+ * A list's rows, without the issues a project keeps for learners alone (`learnOnly`): no fix of one can start, and its
+ * row would spend one of the day's full issues for nothing.
+ */
+export const issuesRowsOf = (rows: readonly LearnQueueIssueFieldsFragment[]): LearnQueueIssueFieldsFragment[] =>
+  rows.filter((row) => !row.learnOnly).map(issuesRowOf);
+
 /** The person's list; null when Learn is not open to them. */
 export function issuesListOf(list: LearnQueueFieldsFragment | null | undefined): LearnQueueFieldsFragment | null {
   if (!list) return null;
   return {
-    rows: list.rows.map(issuesRowOf),
+    rows: issuesRowsOf(list.rows),
     forYouCount: shownCountOf(list.forYouCount),
     learnedCount: shownCountOf(list.learnedCount),
     emptyEnd: list.emptyEnd ?? null,
@@ -98,7 +105,7 @@ export function issuesListOf(list: LearnQueueFieldsFragment | null | undefined):
 /** A visitor's list; null when the API answers none. */
 export const issuesListPublicOf = (
   list: LearnQueuePublicFieldsFragment | null | undefined,
-): LearnQueuePublicFieldsFragment | null => (list ? { rows: list.rows.map(issuesRowOf) } : null);
+): LearnQueuePublicFieldsFragment | null => (list ? { rows: issuesRowsOf(list.rows) } : null);
 
 /** A page of merged fixes, its total never under the rows it holds; null when the API answers none. */
 export const learnFixesOf = (fixes: LearnFixesFieldsFragment | null | undefined): LearnFixesFieldsFragment | null =>

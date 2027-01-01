@@ -36,10 +36,17 @@ async function readFixes(input: { lesson: string | null; course: string | null }
   }
 }
 
+/**
+ * How many issues of the shared list a fix can start on. The list is short, so when all it answered are kept for
+ * learners alone, others may follow them: not known.
+ */
 async function readOpen(input: { lesson: string | null; course: string | null }, signal: AbortSignal) {
   try {
     const { learnQueuePublic } = await graphqlDirect(RealProjectsOpenDocument, { input }, { source: 'ssr', signal });
-    return learnQueuePublic?.rows.length ?? null;
+    if (!learnQueuePublic) return null;
+    const { rows } = learnQueuePublic;
+    const open = rows.filter((row) => !row.learnOnly).length;
+    return rows.length && !open ? null : open;
   } catch {
     return null;
   }

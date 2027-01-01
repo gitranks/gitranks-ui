@@ -3,12 +3,12 @@ import { SMALL } from './section';
 /** The part about Learn, under the four steps: where a Learn pull request's footer and "What that means" lead. */
 export const LEARN_PART_ID = 'learn';
 
-/** What a Learn pull request adds to the four steps: the author's answers, and that nothing else differs. */
+/** What a pull request made with Learn added to the four steps: the author's answers, and that nothing else differed. */
 export function LearnPart() {
   const facts = [
     {
-      title: 'The author answers questions first',
-      text: 'On what was wrong and why the fix works. Until they are answered, the pull request cannot be sent.',
+      title: 'The author answered questions first',
+      text: 'On what was wrong and why the fix works. Until they were answered, the pull request could not be sent.',
     },
     {
       title: 'You can read their answers',
@@ -26,8 +26,8 @@ export function LearnPart() {
           A pull request made with GitRanks Learn
         </h3>
         <p className="text-[15px] text-muted-foreground">
-          GitRanks Learn teaches developers on real issues. Its pull requests are made the same way, with one step added
-          before sending.
+          Some pull requests were made with GitRanks Learn, where the author learned from the fix. They follow the same
+          rules, with one step added before sending.
         </p>
       </div>
       <ul className="grid gap-x-8 gap-y-4 md:grid-cols-3">
@@ -39,13 +39,7 @@ export function LearnPart() {
         ))}
         <li className="flex min-w-0 flex-col gap-1">
           <strong className="text-[15px] font-semibold">Your rules and our limits are the same</strong>
-          <span className={SMALL}>
-            GitRanks stays away from issues you keep for first-time contributors. If you want learners on them, add{' '}
-            <code className="font-mono text-foreground">learn: welcome</code> to{' '}
-            <a href="#work-with-us" className="font-medium text-link hover:underline">
-              your rules file <span aria-hidden="true">↓</span>
-            </a>
-          </span>
+          <span className={SMALL}>GitRanks stays away from issues you keep for first-time contributors.</span>
         </li>
       </ul>
     </section>

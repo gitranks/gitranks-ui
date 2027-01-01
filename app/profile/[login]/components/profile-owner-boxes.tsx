@@ -79,7 +79,7 @@ export const ProfilePickedBox: FC<{
         <>
           Picked for your {matchedTo ?? 'languages'} from{' '}
           {readyIssues && readyIssues > 0 ? <>{n(readyIssues)} </> : null}open-source issues ready to fix today. Fix one
-          with your AI agent, or learn from one.
+          with your AI agent.
         </>
       }
       links={
@@ -128,7 +128,7 @@ export const ProfileLearnListBox: FC<{ rows: LearnQueueTopRow[]; colors?: Readon
       box="learn"
       label="GitRanks Learn · Only you see this"
       title="Issues for you to learn on"
-      lead="From your own list, best first. Your agent fixes one, and its walkthrough teaches you the change."
+      lead="From your own list, best first. Your agent fixes one, and you review the change."
       links={
         LEARN_ISSUES_PAGE_BUILT ? (
           <Link href={LEARN_ISSUES_PATH} prefetch={false} className={linkClass(true)}>

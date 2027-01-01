@@ -51,8 +51,7 @@ fragment StartPageIssueFields on StartPageIssue {
     ...StartIssueRowFields
   }
   # Why it can't be started now: the first check that refuses it, in the API's order.
-  # `YOURS`: the viewer's own live attempt on it; the page goes on to its pull request's page (in lesson mode, a Fix
-  # attempt is worded). `OWN_IN_PROGRESS`: lesson mode, and another lesson of the viewer's own is in progress.
+  # `YOURS`: the viewer's own live attempt on it; the page goes on to its pull request's page.
   # `ACCOUNT_PAUSED`: GitRanks holds the account. `LIMIT_REACHED`: no room for a new claim (`limit` names which).
   # `DAILY_LIMIT`: the day's claims are taken. `UNAVAILABLE`: not an issue this viewer can start here; the answer says
   # nothing more. `TAKEN`: someone else's agent took it. `CLOSED`: closed on GitHub meanwhile. `REPO_UNAVAILABLE`: the
@@ -72,8 +71,8 @@ fragment StartPageIssueFields on StartPageIssue {
 
 # The Start page's answer for an old address with the issue's mask, for the viewer: the mask is null when they named its
 # project or hold it. The page reads the issue's answer once, with its mask.
-query StartPageMask($repo: String!, $number: Int!, $mode: ContributeAttemptMode) {
-  startPageIssue(repo: $repo, number: $number, mode: $mode) {
+query StartPageMask($repo: String!, $number: Int!) {
+  startPageIssue(repo: $repo, number: $number, mode: FIX) {
     ...StartPageIssueFields
     masked {
       id
@@ -81,9 +80,9 @@ query StartPageMask($repo: String!, $number: Int!, $mode: ContributeAttemptMode)
   }
 }
 
-# Whether the viewer can start the issue now in the page's mode, and the issue as the lists show it. Claims nothing.
-query StartPageIssue($repo: String!, $number: Int!, $mode: ContributeAttemptMode) {
-  startPageIssue(repo: $repo, number: $number, mode: $mode) {
+# Whether the viewer can start the issue now, and the issue as the lists show it. Claims nothing.
+query StartPageIssue($repo: String!, $number: Int!) {
+  startPageIssue(repo: $repo, number: $number, mode: FIX) {
     ...StartPageIssueFields
   }
 }
@@ -92,22 +91,6 @@ query StartPageIssue($repo: String!, $number: Int!, $mode: ContributeAttemptMode
 query StartPageAttempt($repo: String!, $number: Int!) {
   startPageAttempt(repo: $repo, number: $number) {
     ...StartPageAttemptFields
-  }
-}
-
-fragment StartPageCurrentFields on MyLearnAttempt {
-  attemptId
-  repo
-  issueNumber
-  title
-}
-
-# The viewer's own lesson in progress, for the link of `OWN_IN_PROGRESS`.
-query StartPageCurrent {
-  myLearnAttempts {
-    current {
-      ...StartPageCurrentFields
-    }
   }
 }
 

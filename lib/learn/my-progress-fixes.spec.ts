@@ -138,7 +138,9 @@ describe('Your fixes: what the view says', () => {
   });
 
   it('with no fix yet, says how many open issues fit, or that none does', () => {
-    expect(noFixLineOf(12)).toBe('A merged fix of your own moves a lesson to Mastered. 12 open issues fit you now.');
+    expect(noFixLineOf(12)).toBe(
+      'This list shows the fixes you made with a walkthrough. A new fix shows on Pull requests. 12 open issues fit you now.',
+    );
     expect(noFixLineOf(1)).toContain('1 open issue fits you now.');
     expect(noFixLineOf(4000)).toContain('1,000+ open issues fit you now.');
     expect(noFixLineOf(0)).toContain('No open issue fits you right now.');
@@ -162,7 +164,7 @@ describe('Walkthroughs: what the view says', () => {
       'A walkthrough is a few questions about one real fix that was merged. 5 fixes have one.',
     );
     expect(noWalkthroughLineOf(1)).toContain('1 fix has one.');
-    expect(noWalkthroughLineOf(null)).toContain('The first ones appear as fixes get merged.');
+    expect(noWalkthroughLineOf(null)).toBe('A walkthrough is a few questions about one real fix that was merged.');
   });
 });
 

@@ -180,7 +180,7 @@ describe('the Learn part of "How it was made"', () => {
   it('says what the fixer answered, where to read it, and the lesson behind it', () => {
     expect(fixLearnBlockOf(FIX_PR, learnFix)).toEqual({
       title: 'mira-dev answered 4 questions about this change before sending it',
-      text: 'In GitRanks Learn the agent that writes a fix also has to teach it. The questions are about this change only, and the pull request cannot be sent until the person answers them.',
+      text: 'The agent that wrote this fix also had to teach it. The questions are about this change only, and the pull request could not be sent until they were answered.',
       answers: {
         text: 'See the questions and mira-dev’s answers',
         href: '/learn/fixes/driftwood-js/driftwood/1419/walkthrough/by/mira-dev',

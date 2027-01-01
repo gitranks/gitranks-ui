@@ -23,8 +23,8 @@ describe('WhoDoesTheWork', () => {
   it('draws how Contribute works, the head, the two boxes with their facts, and "More about Contribute"', () => {
     const page = draw({});
     expect([...page.querySelectorAll('[data-how-contribute-works] li')].map(text)).toEqual([
-      '1 Your agent does the work. It takes an issue we picked for you, fixes it on its own copy of the project, and hands the change back.',
-      '2 You approve every pull request. Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
+      '1 Your agent does the work. It takes an issue we picked for you, fixes it on its own copy of the project, and shows you the change.',
+      '2 You say yes to every pull request. Nothing reaches GitHub before that. Your own agent asks you in your tool. With the hosted agent, you approve on GitRanks.',
       '3 It is fair to maintainers. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',
     ]);
     expect(text(page.querySelector('h2'))).toBe('Who does the work?');

@@ -181,7 +181,7 @@ describe('the bar on the workspace pages', () => {
 
   it.each([
     ['the page of one issue', '/my/issues/q7k2m9xa', 'from=learn'],
-    ['a Start page', '/my/start/acme/widgets/42', 'lesson=1'],
+    ['a Start page', '/my/start/acme/widgets/42', 'from=learn'],
     ["a pull request's page", '/my/pull-requests/acme/widgets/42', 'from=learn'],
   ])(
     'runs the poll alone, with no tabs and no bar, on %s for a person with the Learn sign only',
@@ -224,7 +224,7 @@ describe('the bar on the workspace pages', () => {
     settingsBarOf({ from: null, lastBar: lastBarInCookies(document.cookie), audience: 'both' });
 
   it.each([
-    ["a lesson's Start page", '/my/start/acme/widgets/42', 'lesson=1'],
+    ['a Start page opened from Learn', '/my/start/acme/widgets/42', 'from=learn'],
     ["Learn's Pull requests", '/my/pull-requests', 'from=learn'],
     ['a pull request opened from Learn', '/my/pull-requests/acme/widgets/42', 'from=learn'],
     ["an issue's page opened from Learn", '/my/issues/M_1', 'from=learn'],

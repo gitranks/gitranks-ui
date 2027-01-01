@@ -55,11 +55,12 @@ function runsOf(holders: ContributePlaceHolderFieldsFragment[]): PlacesWords['ru
   return { href: hostedOnly ? WORKSPACE_PATHS.agentRuns : WORKSPACE_PATHS.pullRequests, label: 'See the runs' };
 }
 
-/** "You run 1 issue at a time, and both agents share it.", "You run 2 issues at a time across both agents." */
-const limitText = (limit: number) =>
-  limit === 1
-    ? 'You run 1 issue at a time, and both agents share it.'
-    : `You run ${limit} issues at a time across both agents.`;
+/** Whom the limit counts: the hosted agent, which the words name where it holds every place. */
+const withWhom = (holders: ContributePlaceHolderFieldsFragment[]) =>
+  holders.every((holder) => holder.agent === 'HOSTED') ? ' with the hosted agent' : '';
+
+const limitText = (limit: number, holders: ContributePlaceHolderFieldsFragment[]) =>
+  `You run ${limit} ${limit === 1 ? 'issue' : 'issues'} at a time${withWhom(holders)}.`;
 
 /**
  * The words for `places`; null when no holder is named (the page then says the limit alone). The next limit to allow
@@ -82,8 +83,8 @@ export function placesWordsOf(places: ContributePlacesFieldsFragment | null | un
   ];
   const rest =
     allow === null
-      ? `You run ${limit} issues at a time, the most, across both agents. You can ${ends}.`
-      : `${limitText(limit)} Allow ${allow} to start this one now, or ${ends}.`;
+      ? `You run ${limit} issues at a time, the most${withWhom(holders) && `,${withWhom(holders)}`}. You can ${ends}.`
+      : `${limitText(limit, holders)} Allow ${allow} to start this one now, or ${ends}.`;
   return { lead, rest: [rest], allow, runs: runsOf(holders) };
 }
 
@@ -103,7 +104,7 @@ export function placesRowOf(
   if (words.allow === null)
     return { text: `${placesTextOf(words.lead)} ${placesTextOf(words.rest)}`, action: words.runs };
   return {
-    text: `${placesTextOf(words.lead)} ${limitText(places.limit)}`,
+    text: `${placesTextOf(words.lead)} ${limitText(places.limit, places.holders)}`,
     action: { href: WORKSPACE_ANCHORS.attemptsRow, label: `Allow ${words.allow} at a time` },
   };
 }

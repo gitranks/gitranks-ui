@@ -5175,6 +5175,7 @@ type Mutation {
   unsungHeroSchedule(input: UnsungHeroScheduleInput!): UnsungHeroActionResult!
   unsungHeroSkip(repoGithubId: String!): UnsungHeroActionResult!
   vetoAutopilot(attemptId: ID!): ContributeAttempt!
+  viewIssue(id: ID!): IssueLooked!
   withdrawProviderInterest(provider: ContributeComingSoonProvider!): Boolean!
 }
 

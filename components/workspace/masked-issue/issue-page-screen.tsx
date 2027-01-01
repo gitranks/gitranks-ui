@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleSlash, Clock, User } from 'lucide-react';
+import { CircleSlash, Clock, Eye, User } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -51,6 +51,7 @@ import {
   ISSUE_STRIPS,
   type IssueStrip,
   minutesLeftOf,
+  viewLineOf,
 } from '@/lib/workspace/issue/masked-issue';
 import type { StartRefusalAction } from '@/lib/workspace/start/start-refusals';
 import type { IssuePageState } from '@/types/generated/graphql';
@@ -100,19 +101,14 @@ export type IssuePageScreenProps = {
   lesson?: MaskedIssueLesson | null;
   /** Build's line for the lesson, drawn last while the issue can be started. */
   buildDoor?: ReactNode;
-  /** From Learn, an issue kept for people who are learning: the start form has no choice of how. */
-  learnOnly?: boolean;
   /** With the started state, from Learn: how the work started, said in one line. */
   started?: IssueStarted | null;
   /**
-   * From Contribute, an issue kept for learners: no "See the full issue" and no start, one line instead (the press
-   * would be refused). Shown only from Contribute.
+   * An issue kept for learners: no "See the full issue" and no start, one line instead (nothing could start).
    */
   kept?: IssueKeptForLearners | null;
-  /** With `kept`, for a person who uses Learn: the same issue's page from Learn ("Open it in Learn"). */
-  learnHref?: Route | null;
   /**
-   * With `kept`: it was read again after a press Contribute refused as not available, so it stands in for that plain
+   * With `kept`: it was read again after a press refused as not available, so it stands in for that plain
    * end. A not available page read before any press is the person's own skip or give-back: it keeps its plain end.
    */
   keptOnRefusal?: boolean;
@@ -129,7 +125,7 @@ export type IssuePageScreenProps = {
   /** "Read the issue on GitHub". */
   onRead?: () => void;
   /** "Start fixing it": the agents and what its buttons do. */
-  start: Omit<IssueStartFormProps, 'from' | 'issueUrl' | 'learnOnly'>;
+  start: Omit<IssueStartFormProps, 'from' | 'issueUrl'>;
   /**
    * The person has not gone through the onboarding the fix needs: in the start form's place, one button into it and
    * one line. Null or left out: the start form.
@@ -210,6 +206,7 @@ const STRIP_OF: Partial<Record<IssuePageState, IssueStrip>> = {
 };
 const STRIP_ICONS: Record<IssueStrip, typeof Clock> = {
   seen: Clock,
+  free: Eye,
   taken: User,
   gone: CircleSlash,
   out: CircleSlash,
@@ -239,18 +236,18 @@ function Strip({ strip }: { strip: IssueStrip }) {
  * window and the day's count. Shown in full (held, seen before, taken by someone else, gone, not on the list): the same
  * page, with only the strip at the top changing in place: the hold's end and its minutes, "Not held now", and so on.
  * Then two steps: 1 the issue in full with "Read the issue on GitHub", 2 "Start fixing it" (held or free); the main one
- * is the first until the issue is opened, then the second. Under them "Not for me" with "Skip this issue", which turns
+ * is the first until the issue is opened, then the second. From Contribute seeing an issue holds it for nobody: the
+ * strip says it is free to start. Under them "Not for me" with "Skip this issue", which turns
  * to the reasons and the note in place. Once the hold's minutes run out, the page shows what the server says the issue
- * is now (the strip says "Not held now" for an issue seen before). The
- * other ends are one sentence and one way on. A closed access shows its words and the request to look again. From
- * Contribute, an issue kept for learners offers no press and no start: one line says so in their place (and in place of
- * the ends that would offer the press again), with "Open it in Learn" for a person who uses Learn.
+ * is now (the strip says "Not held now" for an issue seen before). The other ends are one sentence and one way on. A
+ * closed access shows its words and the request to look again. An issue kept for learners offers no press and no start:
+ * one line says so in their place (and in place of the ends that would offer the press again).
  */
 export function IssuePageScreen(props: IssuePageScreenProps) {
   const { page, from, back, numbers, visitor = false, timeZone, lesson = null, colors, pressing = false } = props;
   const until = page.state === 'FULL' ? (page.until ?? null) : null;
-  // From Contribute, an issue kept for learners until a time to come: the clock moves so the press comes back then.
-  const keptUntil = from === 'contribute' ? (props.kept?.until ?? null) : null;
+  // An issue kept for learners until a time to come: the clock moves so the press comes back then.
+  const keptUntil = props.kept?.until ?? null;
   const now = useHoldClock(props.now, until, page.state === 'STARTED' && Boolean(props.started), keptUntil);
   const over = until !== null && minutesLeftOf(until, now) === 0;
   // A hold that ran out while the page is open: the page shows what the server says the issue is now (no state is
@@ -269,16 +266,15 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // From Contribute, an issue kept for learners: the line in place of the press. When it opens to Contribute is written
-  // in the browser's zone, so only once the page is there (or in the zone given).
-  const kept = from === 'contribute' ? keptNowOf(props.kept ?? null, now) : null;
+  // An issue kept for learners: the line in place of the press. When it opens is written in the browser's zone, so only
+  // once the page is there (or in the zone given).
+  const kept = keptNowOf(props.kept ?? null, now);
   const keptWords: KeptWords | null = kept
     ? {
         line: keptLineOf(kept),
         opens: kept.until && (timeZone || mounted) ? keptOpensLineOf(kept.until, now, timeZone) : null,
       }
     : null;
-  const learnHref = props.learnHref ?? null;
 
   // Free to start (held, or seen and not held): the start form. In full, Enter opens the issue until it is read; after
   // that it is the start form's own.
@@ -326,7 +322,7 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
         {skipped ? (
           outReasons(skipped)
         ) : keptWords ? (
-          <KeptForLearners words={keptWords} learnHref={learnHref} />
+          <KeptForLearners words={keptWords} />
         ) : (
           <div className="flex flex-col items-start gap-2.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -354,15 +350,24 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
               )}
             </div>
             <span className="text-sm text-muted-foreground" data-press-line="">
-              {beforePressLineOf(page.holding ?? null, page.looks ?? null)}
+              {from === 'contribute'
+                ? viewLineOf(page.looks ?? null)
+                : beforePressLineOf(page.holding ?? null, page.looks ?? null)}
             </span>
           </div>
         )}
-        <MaskedListFoot looks={page.looks ?? null} visitor={visitor} numbers={numbers} className="border-t pt-4" />
+        <MaskedListFoot
+          from={from}
+          looks={page.looks ?? null}
+          visitor={visitor}
+          numbers={numbers}
+          className="border-t pt-4"
+        />
       </>
     );
   } else if (full) {
-    const strip: IssueStrip | null = skipped ? 'skipped' : (STRIP_OF[state] ?? null);
+    const seen = state === 'SEEN' && from === 'contribute';
+    const strip: IssueStrip | null = skipped ? 'skipped' : seen ? 'free' : (STRIP_OF[state] ?? null);
     body = (
       <>
         {strip ? (
@@ -393,18 +398,11 @@ export function IssuePageScreen(props: IssuePageScreenProps) {
           readLine={state === 'LEFT_POOL' ? 'Opens in a new tab.' : undefined}
         />
         {!startable ? null : keptWords ? (
-          <KeptForLearners words={keptWords} learnHref={learnHref} />
+          <KeptForLearners words={keptWords} />
         ) : props.setup ? (
           <IssueSetupForm {...props.setup} later={unread} />
         ) : (
-          <IssueStartForm
-            from={from}
-            issueUrl={full.url}
-            learnOnly={props.learnOnly}
-            timeZone={timeZone}
-            later={unread}
-            {...props.start}
-          />
+          <IssueStartForm from={from} issueUrl={full.url} timeZone={timeZone} later={unread} {...props.start} />
         )}
         {skipped ? (
           outReasons(skipped)

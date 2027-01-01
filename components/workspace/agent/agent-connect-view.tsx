@@ -299,8 +299,8 @@ export function AgentConnectView({
         <span className="text-xs font-semibold text-primary">About a minute · once per computer</span>
         <h1 className={HEADING.page}>Connect your own agent</h1>
         <p className="text-foreground/80">
-          Your agent fixes issues on your computer, with the plan you already pay for, and hands each change back.
-          Nothing reaches GitHub before you approve it. One connection serves Contribute and Learn.
+          Your agent fixes issues on your computer, with the plan you already pay for. It opens each pull request from
+          your GitHub account, after you say yes.
         </p>
         {keyLink ? (
           <p className="text-sm text-muted-foreground" data-key-link="">

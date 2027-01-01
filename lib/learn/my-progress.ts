@@ -162,7 +162,7 @@ export type DepthRow = {
 const DEPTH_ROWS: Omit<DepthRow, 'count' | 'share'>[] = [
   { kind: 'learned', label: 'Learned', hint: 'you passed the lesson' },
   { kind: 'practised', label: 'Practised', hint: 'right again in a review, days later' },
-  { kind: 'mastered', label: 'Mastered', hint: 'right again 10 days later, or a merged fix of yours' },
+  { kind: 'mastered', label: 'Mastered', hint: 'right again 10 days later, or a merged fix with a walkthrough' },
 ];
 const KNOWN_ROW: Omit<DepthRow, 'count' | 'share'> = {
   kind: 'known',

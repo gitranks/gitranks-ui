@@ -1,7 +1,6 @@
 import { CARD, Mark, MUTED } from './section';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import type { ContributeMaintainerFactsFieldsFragment } from '@/lib/workspace/graphql/maintainer.generated';
 
 /** The page's sections, in order, as "On this page" lists them; the ids are the sections' in `MaintainersScreen`. */
 export const MAINTAINER_SECTIONS = [
@@ -12,7 +11,7 @@ export const MAINTAINER_SECTIONS = [
 ] as const;
 
 /** Hero A: the AI PRs maintainers are used to, beside a GitRanks PR, then the page's sections. */
-export function Hero({ facts }: { facts: ContributeMaintainerFactsFieldsFragment | null }) {
+export function Hero() {
   const bad = [
     'Whatever model is cheapest',
     'Nobody read the change before you did',
@@ -22,11 +21,11 @@ export function Hero({ facts }: { facts: ContributeMaintainerFactsFieldsFragment
   ];
   const good = [
     'An AI agent reads the thread and writes the fix',
-    'A person reviewed the change and submitted it',
-    facts && `${facts.attemptsPerRepo} at a time in your repo, ${facts.prsPerMonth} in ${facts.monthDays} days at most`,
+    'A person said yes to it, and it comes from their own account',
+    'About 10 a month in your repo, then we stop handing out its issues',
     'Your rules first: a “no AI” keeps us out',
     'The author approves every reply to your review',
-  ].filter((item): item is string => !!item);
+  ];
   return (
     <section aria-labelledby="maintainers-title" className="flex flex-col gap-6">
       <div className="flex max-w-[52rem] flex-col gap-3.5">

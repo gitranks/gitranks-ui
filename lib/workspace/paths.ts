@@ -25,7 +25,7 @@ export const WORKSPACE_PATHS = {
   settings: '/my/settings' as Route,
   /** GitHub's permission to open pull requests, for every account. */
   settingsGithub: '/my/settings/github' as Route,
-  /** The limits on pull requests and attempts, which bind both agents. */
+  /** The limits on pull requests and attempts, for the hosted agent. */
   settingsPullRequests: '/my/settings/pull-requests' as Route,
   settingsWork: '/my/settings/work' as Route,
 } as const;
@@ -76,7 +76,7 @@ export const AUTHORIZE_PATH = '/contribute/authorize';
 /** The Contribute ledger (ledger design 2026-11-03): its own switch, not the preview's. */
 export const LEDGER_PATH: Route = '/contribute/ledger';
 
-/** The MCP server's docs: setup per client, the tools, sign-in and tokens, the limits, what is sent. Everyone's once launched. */
+/** Contribute's documentation: the plugin per tool, what to say, what is sent, the known limits, the server by hand. */
 export const MCP_DOCS_PATH = '/contribute/mcp' as Route;
 
 /** The questions people ask before they start. Everyone's once launched. */
@@ -239,20 +239,11 @@ export const PICK_ISSUE_PATHS = {
 export const issueLessonPath = (slug: string): Route => `/learn/lessons/${encodeURIComponent(slug)}` as Route;
 
 /**
- * The Start page for one issue: `/my/start/<owner>/<repo>/<issue>`. `lesson` asks for its lesson mode (`?lesson=1`);
- * `from: 'contribute'` sends lesson mode's back link to Contribute's issues instead of Learn's; `from: 'learn'` names
- * Learn as where the person came from (an old Learn address for the issue).
+ * The Start page for one issue: `/my/start/<owner>/<repo>/<issue>`. `from: 'learn'` names Learn as where the person
+ * came from (an old Learn address for the issue).
  */
-export function startPath(
-  ref: Pick<IssueRef, 'repo' | 'issue'>,
-  opts: { lesson?: boolean; from?: 'contribute' | 'learn' } = {},
-): Route {
+export function startPath(ref: Pick<IssueRef, 'repo' | 'issue'>, opts: { from?: 'learn' } = {}): Route {
   const [owner = '', name = ''] = ref.repo.split('/');
   const path = `/my/start/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/${ref.issue}`;
-  const query = new URLSearchParams({
-    ...(opts.lesson ? { lesson: '1' } : {}),
-    ...(opts.from ? { from: opts.from } : {}),
-  });
-  const text = query.toString();
-  return (text ? `${path}?${text}` : path) as Route;
+  return (opts.from ? `${path}?from=${opts.from}` : path) as Route;
 }

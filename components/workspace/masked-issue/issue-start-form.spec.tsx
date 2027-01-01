@@ -63,21 +63,18 @@ const enter = () =>
   });
 
 describe('Start fixing it, from Learn', () => {
-  it('chooses how first, with the walkthrough, and the prompt changes in place', async () => {
+  it('gives the connected agent one prompt for the fix', async () => {
     await form();
-    expect(steps()).toEqual(['How', 'Your agent', 'Paste this in Claude Code']);
-    expect(radio('Fix it and teach me')?.getAttribute('aria-checked')).toBe('true');
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks Learn and teach me`);
+    expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
     expect(container.textContent).toContain('Claude Code is connected. Change');
-    await press(radio('Just fix it'));
     expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
   });
 
   it('never offers the hosted agent: with it alone, the agent is connected first', async () => {
     await form({ agents: { own: false, hosted: true }, connect: <p data-connect="">connect steps</p> });
-    expect(steps()).toEqual(['How', 'Connect your agent', 'Paste one prompt in your agent']);
+    expect(steps()).toEqual(['Connect your agent', 'Paste one prompt in your agent']);
     expect(container.querySelector('[data-connect]')).not.toBeNull();
-    expect(container.querySelector('[data-step="3"]')?.getAttribute('aria-disabled')).toBe('true');
+    expect(container.querySelector('[data-step="2"]')?.getAttribute('aria-disabled')).toBe('true');
     expect(container.textContent).toContain('Shows when your agent is connected.');
     expect(button('Start with the hosted agent')).toBeNull();
   });
@@ -86,7 +83,7 @@ describe('Start fixing it, from Learn', () => {
     const onCopy = vi.fn();
     await form({ onCopy });
     await press(button('Copy the prompt'));
-    expect(writeText).toHaveBeenCalledWith(`Fix ${URL} with GitRanks Learn and teach me`);
+    expect(writeText).toHaveBeenCalledWith(`Fix ${URL} with GitRanks`);
     expect(onCopy).toHaveBeenCalledOnce();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
       'Copied. Waiting for Claude Code. The issue is now held for 30 minutes.',
@@ -106,22 +103,10 @@ describe('Start fixing it, from Learn', () => {
 });
 
 describe('Start fixing it, from Contribute', () => {
-  it('has no choice of how and no word about the walkthrough', async () => {
+  it('gives the connected agent the same prompt', async () => {
     await form({ from: 'contribute' });
     expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
     expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
-    expect(container.textContent).not.toMatch(/walkthrough/i);
-  });
-
-  it('offers the walkthrough in one quiet line to a person who also uses Learn', async () => {
-    await form({ from: 'contribute', alsoLearn: true });
-    const line = container.querySelector('[data-walkthrough-line]');
-    expect(line?.textContent).toBe('You also use GitRanks Learn. Add the walkthrough to this fix');
-    await press(button('Add the walkthrough to this fix'));
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks Learn and teach me`);
-    expect(container.querySelector('[data-walkthrough-line]')?.textContent).toBe(
-      'The walkthrough is added to this fix. Leave it out',
-    );
   });
 
   it('starts the hosted agent with one button when it is the only one', async () => {
@@ -148,65 +133,47 @@ describe('Start fixing it, from Contribute', () => {
     expect(steps()).toEqual(['Connect your agent', 'Paste one prompt in your agent']);
   });
 
-  it('says so when too many pull requests wait, with nothing to paste', async () => {
-    await form({ from: 'contribute', waitingPrs: 3 });
+  it('says so when too many pull requests wait for the hosted agent to start another', async () => {
+    await form({ from: 'contribute', agents: { own: true, hosted: true }, waitingPrs: 3 });
+    await press(radio('The hosted agent'));
     expect(prompt()).toBeUndefined();
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Change the limit in Settings',
+      '3 of your pull requests are waiting on maintainers. A new one can start when one is merged or closed. Your own agent can go on up to 20. Change the limit in Settings',
     );
     expect(button('Change the limit in Settings')?.getAttribute('href')).toBe('/my/settings/pull-requests#open');
     await enter();
     expect(writeText).not.toHaveBeenCalled();
   });
 
+  it.each(['learn', 'contribute'] as const)(
+    'holds back no fix by the own agent for the pull requests that wait, from %s',
+    async (from) => {
+      await form({ from, waitingPrs: 3 });
+      expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
+    },
+  );
+
+  it('holds back the own agent too at a limit set for the account', async () => {
+    await form({ from: 'contribute', waitingPrs: 3, ownGoesOn: false });
+    expect(prompt()).toBeUndefined();
+    expect(container.textContent).not.toContain('can go on up to');
+  });
+
+  it('says who opens the pull request, and that the issue is taken once the agent starts', async () => {
+    await form({ from: 'contribute' });
+    expect(container.textContent).toContain('Nothing reaches GitHub before you say yes.');
+    expect(container.textContent).not.toContain('before you approve');
+    await press(button('Copy the prompt'));
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(
+      'Copied. Waiting for Claude Code. The issue is yours once it starts.',
+    );
+  });
+
   it('says it of one pull request in the singular', async () => {
-    await form({ from: 'contribute', waitingPrs: 1 });
+    await form({ from: 'contribute', agents: { own: false, hosted: true }, waitingPrs: 1 });
     expect(container.querySelector('[role="status"]')?.textContent).toBe(
       'Your pull request is waiting on maintainers. A new one can start when it is merged or closed. Change the limit in Settings',
     );
-  });
-});
-
-describe('Start fixing it, an issue kept for people who are learning', () => {
-  it('from Learn, has no "How" step: the walkthrough is always on, and one line says so', async () => {
-    await form({ learnOnly: true });
-    expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
-    expect(radio('Just fix it')).toBeNull();
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks Learn and teach me`);
-    expect(container.querySelector('[data-learn-only]')?.textContent).toBe(
-      'Your agent fixes it and writes the walkthrough. You answer a few questions, then send the pull request. This issue is kept for people who are learning, so it always comes with its walkthrough.',
-    );
-    await enter();
-    expect(writeText).toHaveBeenCalledWith(`Fix ${URL} with GitRanks Learn and teach me`);
-  });
-
-  it('from Learn with no agent connected, the connect step comes first', async () => {
-    await form({ learnOnly: true, agents: { own: false, hosted: false } });
-    expect(steps()).toEqual(['Connect your agent', 'Paste one prompt in your agent']);
-  });
-
-  it('from Contribute, changes nothing', async () => {
-    await form({ from: 'contribute', learnOnly: true });
-    expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
-    expect(container.querySelector('[data-learn-only]')).toBeNull();
-    expect(container.textContent).not.toMatch(/walkthrough/i);
-  });
-});
-
-describe('Start fixing it, from Learn, without the Contribute sign', () => {
-  it('offers no "Just fix it": no "How" step, the fix comes with its walkthrough, and no kept-for-learners line', async () => {
-    await form({ justFix: false });
-    expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
-    expect(radio('Just fix it')).toBeNull();
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks Learn and teach me`);
-    expect(container.querySelector('[data-learn-only]')).toBeNull();
-  });
-
-  it('from Contribute, changes nothing', async () => {
-    await form({ from: 'contribute', justFix: false });
-    expect(steps()).toEqual(['Your agent', 'Paste this in Claude Code']);
-    expect(prompt()).toBe(`Fix ${URL} with GitRanks`);
   });
 });
 

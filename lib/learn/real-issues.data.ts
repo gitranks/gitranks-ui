@@ -10,7 +10,7 @@ import {
   RealIssuesListDocument,
 } from './graphql/real-issues.generated';
 import { fixesCached } from './issues.data';
-import { issuesRowOf, shownCountOf } from './issues-read';
+import { issuesRowsOf, shownCountOf } from './issues-read';
 import {
   type HomeReal,
   homeIssuesEmailOf,
@@ -62,7 +62,7 @@ export async function loadLessonRealMine(slug: string, githubLogin: string): Pro
     quietly(graphqlDirect(RealIssuesListDocument, { lesson: slug, course: null }, as)),
   ]);
   const real = lessonRealOf(mine?.learnLessonMine);
-  const rows = list?.learnQueue?.rows.map(issuesRowOf) ?? null;
+  const rows = list?.learnQueue ? issuesRowsOf(list.learnQueue.rows) : null;
   if (!real && !rows) return NO_LESSON_REAL;
   const [reads, fixes] = await Promise.all([
     rows?.length ? loadMaskedListReads().catch(() => null) : null,

@@ -16,13 +16,13 @@ describe('ContinueScreen', () => {
     expect(text('main')).toContain('they have no terminal to fix one');
   });
 
-  it('sets up Claude Code and Codex with one line each, and the Claude app with its install link', () => {
+  it('sets up Claude Code and Codex in a terminal, and the Claude app with its install link', () => {
     const claude = document.querySelector('[data-continue-agent="Claude Code"]');
     const codex = document.querySelector('[data-continue-agent="Codex"]');
     expect(claude?.querySelector('pre')?.textContent).toBe(
       `claude mcp add --scope user --transport http gitranks ${MCP_URL}`,
     );
-    expect(codex?.querySelector('pre')?.textContent).toBe(`codex mcp add gitranks --url ${MCP_URL}`);
+    expect(codex?.querySelector('pre')?.textContent).toContain('codex plugin add gitranks-contribute@gitranks');
     expect(claude?.querySelector('[data-install-link]')?.getAttribute('href')).toMatch(/^claude:\/\//);
     expect(codex?.querySelector('[data-install-link]')).toBeNull();
     expect(claude?.textContent).toContain('press Sync, then Add to this computer, then Connect');

@@ -89,7 +89,7 @@ describe('/contribute/agents.md', () => {
       m.loadAgentPage.mockResolvedValue({ ...MASKED_SAMPLE_PAGE, sample });
       const bad = await GET();
       expect(bad.status).toBe(200);
-      expect(await bad.text()).toContain('## The one human step');
+      expect(await bad.text()).toContain('## What your person does');
     }
   });
 
@@ -99,7 +99,7 @@ describe('/contribute/agents.md', () => {
     const response = await GET();
     expect(response.status).toBe(200);
     const doc = await response.text();
-    expect(doc).toContain('## The one human step');
+    expect(doc).toContain('## What your person does');
     expect(doc).not.toContain('## Ready right now');
   });
 

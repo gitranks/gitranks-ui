@@ -96,19 +96,6 @@ function MergedFixes({ fixes }: { fixes: LearnFixesFieldsFragment | null }) {
   );
 }
 
-/** The footer every Learn pull request ends with, as a maintainer reads it. */
-function FooterLines() {
-  return (
-    <>
-      Made with <span className="text-link">GitRanks Learn</span>, where developers learn on real issues · Claude Code
-      (Opus) wrote this fix and taught it to @octocat, who passed a check on it and submitted it
-      <br />
-      Something off? <span className="text-link">Tell us or opt out in one step</span>. Maintainers are always in
-      control.
-    </>
-  );
-}
-
 export type LearnLandingViewProps = {
   viewer: LandingViewer;
   /** Every live course, for the columns; none leaves the section out. */
@@ -205,7 +192,7 @@ export function LearnLandingView({ viewer, courses, lessons, fixes = null, tryDr
         </div>
       </section>
 
-      <LandingBand text={LANDING_MAINTAINERS_TEXT} href={LEARN_MAINTAINERS_PATH} footer={<FooterLines />} />
+      <LandingBand text={LANDING_MAINTAINERS_TEXT} href={LEARN_MAINTAINERS_PATH} />
 
       <section className={MUTED_SECTION}>
         <div className={cn(WIDTH, 'flex flex-wrap gap-12 py-11 sm:py-16')}>

@@ -113,8 +113,8 @@ async function ContributeFirstIssue({ searchParams }: Pick<PageProps<'/contribut
       nothingConnected={startWaysOf({ ...read, own: null, key: 'none', sign: false })}
       picking={<StillRanking reads={false} />}
       prompt={
-        // The own agent has something to start on now: issues listed, not held, not at the limit.
-        facts.connected.own && !held && !limit && state === 'list' && page?.items.length ? (
+        // The own agent has something to start on now: issues listed, not held, not at a limit that binds it.
+        facts.connected.own && !held && (!limit || limit.ownGoesOn) && state === 'list' && page?.items.length ? (
           <AgentPromptCard agent={client ? MCP_CLIENT_NAMES[client] : null} source="contribute_flow_copy" />
         ) : null
       }

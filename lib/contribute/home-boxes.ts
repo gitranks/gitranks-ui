@@ -354,7 +354,7 @@ export function askAgentBoxOf(own: string): HomeBoxWords {
 
 /**
  * Whether Contribute home draws the prompt for the own agent: one is connected, and it has something to start on now,
- * so not held, not at the limit of open pull requests, and with issues picked and listed.
+ * so not held, not at a limit on open pull requests that binds it, and with issues picked and listed.
  */
 export function askAgentOf({
   own,

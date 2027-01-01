@@ -153,7 +153,7 @@ export function entityRowsOf(card: LearnEntityCardFieldsFragment | null, entity:
     rows.push({
       id: 'issues',
       title: [{ figure: open }, one ? ' open issue to fix' : ' open issues to fix'],
-      text: 'Picked as ready for a fix with your own AI agent. Fix one, and learn from it.',
+      text: 'Picked as ready for a fix with your own AI agent.',
       action: one ? 'See the issue' : 'See the issues',
       href: openHref,
     });

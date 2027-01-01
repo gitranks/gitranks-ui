@@ -10,13 +10,15 @@ describe('llms.txt', () => {
   it('lists Contribute for agents once launched, and never before', () => {
     expect(llmsTxtOf({ contribute: true })).toMatch(/^# GitRanks\n\n> .+\n\n## Contribute\n/);
     expect(llmsTxtOf({ contribute: true })).toContain('/contribute/agents.md');
-    expect(llmsTxtOf({ contribute: true })).toContain('Claude Code, Codex, ChatGPT, Cursor');
+    expect(llmsTxtOf({ contribute: true })).toContain(
+      'install the plugin in Claude Code, Codex, GitHub Copilot or VS Code, or add the server to Cursor',
+    );
     expect(llmsTxtOf({ contribute: false })).not.toContain('/contribute');
   });
 
   it("lists Contribute's landing in Markdown with Contribute, and the Skills page's Markdown with the rankings", () => {
     expect(llmsTxtOf({ contribute: true })).toContain(
-      '- [Contribute in Markdown](https://example.test/contribute.md): what Contribute is, its two ways and its steps\n',
+      '- [Contribute in Markdown](https://example.test/contribute.md): what Contribute is, how to install it and its steps\n',
     );
     const skills =
       "- A person's Skills page, in Markdown: https://example.test/profile/<login>/skills.md — lessons learned and fixes merged through GitRanks, when the person shows the page\n";
@@ -26,14 +28,14 @@ describe('llms.txt', () => {
     }
   });
 
-  it("tells an agent, with Contribute's lines, that its person finishes a 2-minute setup first, and never before launch", () => {
-    const setup =
-      'Before you can take an issue, your person finishes a 2-minute setup on GitRanks once. If an answer says setup is not finished, give them the link it names: https://example.test/contribute/start';
+  it("tells an agent, with Contribute's lines, the one word that starts it, and never before launch", () => {
+    const start = 'To start, your person says: gitranks';
     const open = llmsTxtOf({ contribute: true });
     const contribute = open.slice(open.indexOf('## Contribute'), open.indexOf('## Pull request timelines'));
-    expect(contribute).toContain(`\n\n${setup}\n\n`);
-    expect(contribute.indexOf('- [Contribute in Markdown]')).toBeLessThan(contribute.indexOf(setup));
-    expect(llmsTxtOf({ contribute: false })).not.toContain('2-minute setup');
+    expect(contribute).toContain(`\n\n${start}\n\n`);
+    expect(contribute.indexOf('- [Contribute in Markdown]')).toBeLessThan(contribute.indexOf(start));
+    expect(llmsTxtOf({ contribute: false })).not.toContain(start);
+    expect(open).not.toContain('2-minute setup');
   });
 
   it('lists the packages after the rankings', () => {

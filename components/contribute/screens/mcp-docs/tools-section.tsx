@@ -8,7 +8,7 @@ export function ToolsSection() {
     <DocSection
       id="tools"
       title="Tools"
-      text="Your agent sees these in its tool list. None of them opens a pull request: you approve each one on GitRanks."
+      text="Your agent sees these in its tool list. None of them writes to GitHub: your agent opens the pull request itself, after you say yes."
     >
       <div className="overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">

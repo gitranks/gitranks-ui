@@ -30,6 +30,7 @@ const { launchCourses, tryLessons } = await import('@/lib/learn/__fixtures__/lea
 const { setAnswerRight, setAnswerWrong } = await import('@/lib/learn/__fixtures__/lesson-page');
 const { LANDING_QUESTIONS, LANDING_TITLE, landingTextOf } = await import('@/lib/learn/landing');
 const { learnFixes } = await import('@/lib/learn/__fixtures__/issues');
+const { PR_FOOTER, prFooterTextOf } = await import('@/lib/workspace/getting-in/pr-footer');
 const { landingFixes } = await import('@/lib/learn/__fixtures__/real-issues');
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -127,9 +128,8 @@ describe('the landing for a visitor', () => {
     for (const link of links) expect(link?.className, link?.textContent ?? '').toContain('max-sm:min-h-11');
   });
 
-  it("quotes the pull request's footer as it is written now, its second line in two sentences", () => {
-    expect(words(page)).toContain('Something off? Tell us or opt out in one step. Maintainers are always in control.');
-    expect(words(page)).not.toContain('in one step - maintainers');
+  it("quotes the footer a pull request opened by a person's own agent ends with", () => {
+    for (const line of PR_FOOTER) expect(words(page)).toContain(prFooterTextOf(line));
   });
 
   it('shows a course without numbers on launch day by its lessons alone', () => {

@@ -39,10 +39,10 @@ export const OPEN_NONE = {
   text: 'New issues come in every day.',
 } as const;
 
-/** The dashed box in the place of the fixes when none is merged yet. */
+/** The dashed box in the place of the fixes when there is none. */
 export const FIXED_NONE = {
-  title: 'No fix yet',
-  text: 'When someone fixes a real issue with this lesson and the fix is merged, it shows here.',
+  title: 'No merged fix here',
+  text: 'No merged fix with a walkthrough used this lesson.',
 } as const;
 
 /** A course's dashed boxes, in the same places. */
@@ -53,7 +53,7 @@ export const OPEN_NONE_COURSE = {
 
 export const FIXED_NONE_COURSE = {
   title: FIXED_NONE.title,
-  text: 'When someone fixes a real issue with a lesson of this course and the fix is merged, it shows here.',
+  text: 'No merged fix with a walkthrough used a lesson of this course.',
 } as const;
 
 /** How many fixes the group shows at a time. */

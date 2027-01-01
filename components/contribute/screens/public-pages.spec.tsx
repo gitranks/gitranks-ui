@@ -344,7 +344,7 @@ describe('the Terms', () => {
     const plain = text(learn);
     expect(learn).toContain('id="learn"');
     expect(plain).toContain('the lesson becomes public under your GitHub username');
-    expect(plain).toContain('the goal and level it was written for');
+    expect(plain).toContain('the issue, the pull request and the agent that wrote it. So does your result');
     expect(plain).toContain('search engines may list them');
     expect(plain).toContain('The pull request links to its public page, where your answers can be read;');
     expect(plain).not.toContain('links to your result');

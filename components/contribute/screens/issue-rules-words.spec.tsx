@@ -39,7 +39,7 @@ describe('the Terms', () => {
       'With your own agent: start the issue on GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let your agent tell us about it.',
     );
     expect(plain).toContain(
-      'With the hosted agent or an earlier fix on GitRanks Learn: GitRanks opens it once you approve it',
+      'With the hosted agent or an earlier fix on GitRanks Learn (one begun before version 1.0 of our plugin): GitRanks opens it once you approve it',
     );
     expect(plain).toContain('Signing in gives GitRanks no permission to write to GitHub');
     expect(plain).toContain('Do not copy, pass on or publish what you saw.');

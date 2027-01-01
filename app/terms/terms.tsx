@@ -34,9 +34,10 @@ const ISSUE_RULES = (
       <li>
         A pull request for an issue you found on GitRanks goes through GitRanks. With your own agent: start the issue on
         GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let
-        your agent tell us about it. With the hosted agent or an earlier fix on GitRanks Learn: GitRanks opens it once
-        you approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
-        GitRanks. That link is how other developers find us. Do not copy, pass on or publish what you saw.
+        your agent tell us about it. With the hosted agent or an earlier fix on GitRanks Learn (one begun before version
+        1.0 of our plugin): GitRanks opens it once you approve it, never you by hand or with another tool. Either way it
+        carries a small footer with a link to GitRanks. That link is how other developers find us. Do not copy, pass on
+        or publish what you saw.
       </li>
       <li>
         You can see a number of full issues a day. It comes from your GitRanks tier and the pull requests merged through
@@ -164,10 +165,10 @@ const LEARN: LegalSection = {
   body: (
     <>
       <P>
-        GitRanks Learn gives you short lessons, and issues to use them on. In an earlier fix on GitRanks Learn, your
-        agent also writes a short lesson on its fix, you take the lesson on GitRanks, and the pull request can be
-        approved only after you pass it. The terms of <A href="#contribute">GitRanks Contribute</A> apply to Learn too.
-        Learn may change or stop.
+        GitRanks Learn gives you short lessons, and issues to use them on. In an earlier fix on GitRanks Learn (one
+        begun before version 1.0 of our plugin), your agent also writes a short lesson on its fix, you take the lesson
+        on GitRanks, and the pull request can be approved only after you pass it. The terms of{' '}
+        <A href="#contribute">GitRanks Contribute</A> apply to Learn too. Learn may change or stop.
       </P>
       <List>
         <li>
@@ -177,13 +178,13 @@ const LEARN: LegalSection = {
         </li>
         <li>
           <B>What goes public.</B> When GitRanks opens the pull request, the lesson becomes public under your GitHub
-          username, with the issue, the pull request, the agent that wrote it and the goal and level it was written for.
-          So does your result: how each step went, when you passed and how long it took, and the questions you were
-          asked with their right answers, never the options you got wrong. The pull request links to its public page,
-          where your answers can be read; anyone can read both, and search engines may list them. Your public results
-          also count on the Skills page of your GitRanks profile (lessons, topics and merged pull requests), which you
-          can hide. A lesson whose pull request never opens stays private. You let us store, show and publish the lesson
-          and your results this way. The <A href="/privacy">Privacy policy</A> says what data GitRanks uses.
+          username, with the issue, the pull request and the agent that wrote it. So does your result: how each step
+          went, when you passed and how long it took, and the questions you were asked with their right answers, never
+          the options you got wrong. The pull request links to its public page, where your answers can be read; anyone
+          can read both, and search engines may list them. Your public results also count on the Skills page of your
+          GitRanks profile (lessons, topics and merged pull requests), which you can hide. A lesson whose pull request
+          never opens stays private. You let us store, show and publish the lesson and your results this way. The{' '}
+          <A href="/privacy">Privacy policy</A> says what data GitRanks uses.
         </li>
         <li>
           <B>Taking it down.</B> You can take a public lesson down from its attempt page, or by writing to {mail}. Its

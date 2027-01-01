@@ -6,10 +6,11 @@ export const LEARN: LegalSection = {
   body: (
     <>
       <P>
-        GitRanks Learn gives you short lessons, and issues to use them on. In an earlier fix on GitRanks Learn, your
-        agent also writes a short lesson on its fix, you take the lesson on GitRanks, and the pull request can be
-        approved after you pass it. This section covers what Learn adds to <A href="#contribute">GitRanks Contribute</A>
-        . Basis: contract (Article 6(1)(b)), to provide what you ask for, unless stated otherwise.
+        GitRanks Learn gives you short lessons, and issues to use them on. In an earlier fix on GitRanks Learn (one
+        begun before version 1.0 of our plugin), your agent also writes a short lesson on its fix, you take the lesson
+        on GitRanks, and the pull request can be approved after you pass it. This section covers what Learn adds to{' '}
+        <A href="#contribute">GitRanks Contribute</A>. Basis: contract (Article 6(1)(b)), to provide what you ask for,
+        unless stated otherwise.
       </P>
       <List>
         <li>
@@ -35,15 +36,15 @@ export const LEARN: LegalSection = {
         </li>
         <li>
           <B>What becomes public</B>: when GitRanks opens a lesson&apos;s pull request, the lesson becomes public under
-          your GitHub username, with the issue, the pull request, the agent that wrote it, and the goal and level it was
-          written for. So does your result: how each step went, when you passed and how long it took, and the questions
-          you were asked with their right answers, never the options you got wrong. Its form for machines also gives
-          your GitHub account id. Anyone can read them, search engines may list them, and the pull request links to its
-          public page, where your answers can be read. Your public results also count on the Skills page of your
-          GitRanks profile (lessons, the topics they cover, days active, and the Learn pull requests that were merged),
-          and in the image a link to that page shows when it is posted. You can hide your Skills page from the page
-          itself; search engines may list it once it shows 5 lessons or a merged fix. If you take someone else&apos;s
-          lesson, your result stays private unless you share it.
+          your GitHub username, with the issue, the pull request and the agent that wrote it. So does your result: how
+          each step went, when you passed and how long it took, and the questions you were asked with their right
+          answers, never the options you got wrong. Its form for machines also gives your GitHub account id. Anyone can
+          read them, search engines may list them, and the pull request links to its public page, where your answers can
+          be read. Your public results also count on the Skills page of your GitRanks profile (lessons, the topics they
+          cover, days active, and the Learn pull requests that were merged), and in the image a link to that page shows
+          when it is posted. You can hide your Skills page from the page itself; search engines may list it once it
+          shows 5 lessons or a merged fix. If you take someone else&apos;s lesson, your result stays private unless you
+          share it.
         </li>
         <li>
           <B>Said it helped</B>: on the maintainers page, anyone signed in with GitHub can say that a pull request made

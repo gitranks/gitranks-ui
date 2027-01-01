@@ -89,7 +89,9 @@ describe('the Privacy policy', () => {
   });
 
   it('says what Learn makes public, under whose name, and what deleting removes', () => {
-    expect(plain).toContain('the lesson becomes public under your GitHub username');
+    expect(plain).toContain(
+      'the lesson becomes public under your GitHub username, with the issue, the pull request and the agent that wrote it. So does your result',
+    );
     expect(plain).toContain('never the options you got wrong');
     expect(plain).toContain('Its form for machines also gives your GitHub account id');
     expect(plain).toContain(

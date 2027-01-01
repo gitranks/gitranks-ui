@@ -20,6 +20,15 @@ export const signingKeyEnv = (): { key: string | undefined; kid: string | undefi
   kid: process.env.JWT_SIGNING_KID,
 });
 
+/**
+ * The files a deploy build names in place of the two values above, `JWT_SIGNING_KEY_FILE` and `JWT_SIGNING_KID_FILE`, so
+ * that neither value is in the build's environment. Both unset in the running server and in any other build.
+ */
+export const signingKeyFilesEnv = (): { key: string | undefined; kid: string | undefined } => ({
+  key: process.env.JWT_SIGNING_KEY_FILE?.trim() || undefined,
+  kid: process.env.JWT_SIGNING_KID_FILE?.trim() || undefined,
+});
+
 /** The value of `?own=` that marks a browser as one of ours (`lib/tracking/visit-route.ts`); unset, none can be. */
 export const ownBrowserKey = (): string | undefined => process.env.OWN_BROWSER_KEY?.trim() || undefined;
 

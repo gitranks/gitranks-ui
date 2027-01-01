@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { signServiceToken, signWithSharedSecret } from '@/lib/service-token';
+import { signBuildToken, signServiceToken } from '@/lib/service-token';
 
 /**
  * Which surface issued the call, so the API can bucket traffic. Defaults to page renders. `browser` is the GraphQL
@@ -65,10 +65,8 @@ export async function signedFetch(
   accountGithubNodeId?: string,
 ) {
   const claims = resolveClaims(source, githubLogin, accountEmail, accountEmailVerified, accountGithubNodeId);
-  // `next build` signs with the shared secret: its `build` source is no request surface, and the build holds no key.
-  const token = isBuildPhase()
-    ? signWithSharedSecret(claims, process.env.INTERNAL_JWT_SECRET)
-    : signServiceToken(claims, { audience: API_AUDIENCE, surface: claims.source }, process.env.INTERNAL_JWT_SECRET);
+  const sign = isBuildPhase() ? signBuildToken : signServiceToken;
+  const token = sign(claims, { audience: API_AUDIENCE, surface: claims.source }, process.env.INTERNAL_JWT_SECRET);
 
   const headers = new Headers(init.headers);
   headers.set('Authorization', `Bearer ${token}`);

@@ -1,4 +1,7 @@
 import { createPublicKey } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import jwt from 'jsonwebtoken';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -94,18 +97,53 @@ describe('signedFetch', () => {
 
       expect(jwt.decode(sentToken())).toMatchObject({ surface: 'ssr', source: 'ssr' });
     });
+  });
 
-    it('signs the build HS256 with the shared secret, its source and no surface, even with a key', async () => {
+  describe('during a build', () => {
+    let dir: string;
+    const named = (key: string, kid = 'gitranks-ui-1') => {
+      writeFileSync(join(dir, 'key'), `${key}\n`);
+      writeFileSync(join(dir, 'kid'), `${kid}\n`);
+      vi.stubEnv('JWT_SIGNING_KEY_FILE', join(dir, 'key'));
+      vi.stubEnv('JWT_SIGNING_KID_FILE', join(dir, 'kid'));
+    };
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'build-key-'));
       vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+    afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('signs with the key in the files it names, as the surface `build`, for nobody', async () => {
+      named(KEY);
       const signedFetch = await load();
-      await signedFetch('/graphql', {}, 'ssr', 'octocat');
+      await signedFetch('/graphql', {}, 'ssr', 'octocat', 'octo@example.com', true, 'U_kgDOAAjmPw');
 
       const token = sentToken();
-      expect(jwt.decode(token, { complete: true })?.header.alg).toBe('HS256');
-      const payload = jwt.verify(token, SECRET, { algorithms: ['HS256'] }) as jwt.JwtPayload;
-      expect(payload.source).toBe('build');
-      expect(payload).not.toHaveProperty('surface');
-      expect(payload).not.toHaveProperty('githubLogin');
+      expect(jwt.decode(token, { complete: true })?.header).toMatchObject({ alg: 'ES256', kid: 'gitranks-ui-1' });
+      const { iat, exp, ...claims } = jwt.verify(token, PUBLIC, { algorithms: ['ES256'] }) as jwt.JwtPayload;
+      expect(claims).toEqual({ iss: 'gitranks-ui', aud: 'gitranks', surface: 'build', source: 'build' });
+      expect(exp! - iat!).toBe(300);
+    });
+
+    it.each([
+      ['a key that is not one', () => named('no-key')],
+      ['a kid with no pinned key', () => named(KEY, 'gitranks-ui-2')],
+      ['a file that is not there', () => vi.stubEnv('JWT_SIGNING_KEY_FILE', join(dir, 'none'))],
+      ['one file named without the other', () => [named(KEY), vi.stubEnv('JWT_SIGNING_KID_FILE', '')]],
+    ])('sends nothing, and never falls back to the shared secret: %s', async (_what, given) => {
+      given();
+      const signedFetch = await load();
+      await expect(signedFetch('/graphql')).rejects.toThrow(/signing/);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('signs HS256 with the shared secret when it names no files', async () => {
+      const signedFetch = await load();
+      await signedFetch('/graphql', {}, 'ssr', 'octocat');
+      expect(jwt.verify(sentToken(), SECRET, { algorithms: ['HS256'] })).toMatchObject({ source: 'build' });
+      expect(jwt.decode(sentToken())).not.toHaveProperty('githubLogin');
     });
   });
 

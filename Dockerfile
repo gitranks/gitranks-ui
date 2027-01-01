@@ -39,7 +39,7 @@ ENV FINDINGS_PAGES=$FINDINGS_PAGES
 # (and its children) without being written into any image layer. required=true
 # fails the build outright rather than letting it succeed with empty values.
 # The signing key and its id are given as the files' paths, never their values: the
-# schema check, the first step of `pnpm build`, reads them, and nothing after it does.
+# schema check and the pages' own calls read them, and no step has them in its environment.
 RUN --mount=type=secret,id=uri_gitranks,required=true \
     --mount=type=secret,id=internal_jwt_secret,required=true \
     --mount=type=secret,id=cf_build_bypass_token,required=true \

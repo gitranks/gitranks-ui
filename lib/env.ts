@@ -13,11 +13,21 @@ export const githubIdentityClientId = (): string | undefined => process.env.AUTH
 
 /**
  * This server's signing key for its calls to the API: `JWT_SIGNING_KEY` (one line, the base64 of a P-256 private key's
- * PKCS#8 DER) and `JWT_SIGNING_KID` (its key id). Both unset: no key, and calls are signed with the shared secret.
+ * PKCS#8 DER) and `JWT_SIGNING_KID` (its key id). Both unset: no key, and calls are signed with the shared secret,
+ * unless a deploy build names the files below.
  */
 export const signingKeyEnv = (): { key: string | undefined; kid: string | undefined } => ({
   key: process.env.JWT_SIGNING_KEY,
   kid: process.env.JWT_SIGNING_KID,
+});
+
+/**
+ * The files a deploy build names in place of the two values above, `JWT_SIGNING_KEY_FILE` and `JWT_SIGNING_KID_FILE`, so
+ * that neither value is in the build's environment. Both unset in the running server and in any other build.
+ */
+export const signingKeyFilesEnv = (): { key: string | undefined; kid: string | undefined } => ({
+  key: process.env.JWT_SIGNING_KEY_FILE?.trim() || undefined,
+  kid: process.env.JWT_SIGNING_KID_FILE?.trim() || undefined,
 });
 
 /** The value of `?own=` that marks a browser as one of ours (`lib/tracking/visit-route.ts`); unset, none can be. */

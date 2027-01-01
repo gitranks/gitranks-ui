@@ -39,14 +39,12 @@ ENV FINDINGS_PAGES=$FINDINGS_PAGES
 # (and its children) without being written into any image layer. required=true
 # fails the build outright rather than letting it succeed with empty values.
 # The signing key and its id are given as the files' paths, never their values: the
-# schema check, the first step of `pnpm build`, reads them, and nothing after it does.
+# schema check and the pages' own calls read them, and no step has them in its environment.
 RUN --mount=type=secret,id=uri_gitranks,required=true \
-    --mount=type=secret,id=internal_jwt_secret,required=true \
     --mount=type=secret,id=cf_build_bypass_token,required=true \
     --mount=type=secret,id=jwt_signing_key,required=true \
     --mount=type=secret,id=jwt_signing_kid,required=true \
     URI_GITRANKS="$(cat /run/secrets/uri_gitranks)" \
-    INTERNAL_JWT_SECRET="$(cat /run/secrets/internal_jwt_secret)" \
     CF_BUILD_BYPASS_TOKEN="$(cat /run/secrets/cf_build_bypass_token)" \
     JWT_SIGNING_KEY_FILE=/run/secrets/jwt_signing_key \
     JWT_SIGNING_KID_FILE=/run/secrets/jwt_signing_kid \

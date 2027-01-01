@@ -3,7 +3,8 @@
 // operation that asks it for a field it does not have fails here, not on a page.
 //
 // It runs first in `pnpm build`. A deploy build names two files, `JWT_SIGNING_KEY_FILE` and `JWT_SIGNING_KID_FILE`, that
-// hold what the request is signed with; they are read here alone, so no other step of the build is given either value.
+// hold what the request is signed with; `next build` reads the same two (`lib/service-token.ts`), and neither value is
+// ever in the environment.
 // Any other build (a local one, a check on a pull request) names neither: the check says it was skipped and passes.
 //
 // What only a switched-off feature asks is left out and named in the log (`SWITCHED`): no page asks it, and the API may

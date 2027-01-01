@@ -1,3 +1,5 @@
+/** What a person says to their own agent to start: one word, everywhere the plugin is shown. */
+export const AGENT_SAY = 'gitranks';
 /**
  * What the user asks their own agent first, once it is connected: one prompt everywhere we show one (the connect step,
  * the consent page, Overview, the MCP docs).

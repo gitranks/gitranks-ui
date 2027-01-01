@@ -10,6 +10,7 @@ import {
   AuthorizeSignInAgain,
 } from './authorize-actions';
 import { AuthorizeBuildNextStep, AuthorizeDocsLine, AuthorizeNextStep } from './authorize-next-step';
+import { AfterAllow, AgentAsk, AgentAskLead } from './authorize-words';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ManagedSignOut } from '@/components/workspace/setup/managed-sign-out';
 import {
@@ -29,11 +30,13 @@ import type {
   ContributeOAuthRequestFieldsFragment,
   ContributeOAuthRequestQuery,
 } from '@/lib/workspace/graphql/agent.generated';
+import { opensPullRequestsItself } from '@/lib/workspace/mcp/consent-words';
 import {
   AGENT_CAN,
   AGENT_CANNOT,
   authorizeHrefOf,
   authorizeReviewHrefOf,
+  clientNameOf,
   clientWhereTextOf,
   productNameOf,
   REVIEW_SIGN_IN_SHOWN,
@@ -218,7 +221,18 @@ function PendingCard({
   login: string;
   request: ContributeOAuthRequestFieldsFragment;
 }) {
-  const named = request.clientName?.trim() || null;
+  const named = clientNameOf(request);
+  if (opensPullRequestsItself(request)) {
+    return (
+      <Frame
+        product={productNameOf(request)}
+        title={`Connect ${named ?? 'your tool'} to ${productNameOf(request)}`}
+        text={<AgentAskLead login={login} />}
+      >
+        <AgentAsk requestId={requestId} request={request} />
+      </Frame>
+    );
+  }
   const where = clientWhereTextOf(request.clientWhere);
   const waiting = reachesContribute(request) ? waitingLineOf(request.waiting) : null;
   const product = productNameOf(request);
@@ -258,7 +272,7 @@ function PendingCard({
           requestId={requestId}
           cancelUrl={request.cancelUrl}
           clientName={named ?? undefined}
-          nextStep={reachesContribute(request)}
+          next={reachesContribute(request) ? 'contribute' : 'build'}
         >
           <p className="text-sm text-muted-foreground">
             You can disconnect it any time on the{' '}
@@ -291,7 +305,7 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
       return (
         <Frame
           title="Sign in with GitHub to connect your agent"
-          text="Your agent asks to work on GitRanks Contribute as you. Sign in first; you come straight back here to allow it. GitHub shares your public profile and email with us, read-only."
+          text="Your agent wants to connect to GitRanks. Sign in, then you come back here to allow it. GitHub shares your public profile and email, and no access to your repositories."
         >
           <CardFooter className="flex flex-col items-start gap-4">
             <AuthorizeSignIn requestId={state.requestId} />
@@ -398,15 +412,28 @@ export function AuthorizeScreen({ state }: { state: AuthorizeState }) {
         </Frame>
       );
     case 'approved':
+      if (opensPullRequestsItself(state.request)) {
+        return (
+          <Frame
+            product={productNameOf(state.request)}
+            title="Already allowed"
+            text={`${clientNameOf(state.request) ?? 'Your tool'} is connected. If it asks you to sign in again, do so.`}
+          >
+            <CardFooter>
+              <AfterAllow lead="Now" clientName={clientNameOf(state.request)} />
+            </CardFooter>
+          </Frame>
+        );
+      }
       return (
         <Frame
           product={productNameOf(state.request)}
           title="Already allowed"
-          text={`You allowed ${state.request.clientName?.trim() || 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
+          text={`You allowed ${clientNameOf(state.request) ?? 'this app'} already. Go back to it: it is connected, or it starts the sign-in again.`}
         >
           <CardFooter className="flex flex-col items-stretch">
             {reachesContribute(state.request) ? (
-              <AuthorizeNextStep clientName={state.request.clientName?.trim() || undefined} />
+              <AuthorizeNextStep clientName={clientNameOf(state.request) ?? undefined} />
             ) : (
               <AuthorizeBuildNextStep />
             )}

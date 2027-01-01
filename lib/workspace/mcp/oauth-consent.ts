@@ -87,6 +87,13 @@ function isOurServerUrl(value: string | null | undefined): value is string {
 export const productNameOf = (request: { serverName?: string | null } | null | undefined): string =>
   request?.serverName?.trim() || 'GitRanks Contribute';
 
+/**
+ * The name an app gave itself, as the page shows it: a trailing "(plugin:…)", which a tool adds for itself, is left out.
+ * Null when it gave none.
+ */
+export const clientNameOf = (request: { clientName?: string | null }): string | null =>
+  request.clientName?.replace(/\s*\(plugin:[^)]*\)\s*$/i, '').trim() || null;
+
 /** Schemes that are never an app's own (private-use) scheme. */
 const NOT_PRIVATE_USE = new Set([
   'http',

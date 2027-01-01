@@ -34,6 +34,13 @@ const BUILD_REQUEST: ContributeOAuthRequestFieldsFragment = {
   audience: 'BUILD',
 };
 
+/** The same agent, where the agent opens the pull request itself. The name is the one Claude Code gives with the plugin. */
+const DIRECT_REQUEST: ContributeOAuthRequestFieldsFragment = {
+  ...REQUEST,
+  words: 'DIRECT',
+  clientName: 'Claude Code (plugin:gitranks-contribute:gitranks)',
+};
+
 /** The page as it is drawn: the site header, then the card in its column. */
 const frame = (children: ReactNode) => (
   <>
@@ -55,6 +62,8 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
       'components/contribute/screens/authorize-view.tsx',
       'components/contribute/screens/authorize-actions.tsx',
       'components/contribute/screens/authorize-next-step.tsx',
+      'components/contribute/screens/authorize-words.tsx',
+      'lib/workspace/mcp/consent-words.ts',
       'lib/workspace/mcp/oauth-consent.ts',
     ],
     states: [
@@ -85,6 +94,40 @@ export const CONTRIBUTE_AUTHORIZE_SCREENS: Screen[] = [
         path: PATH,
         height: 420,
         render: () => draw({ kind: 'approved', requestId: ID, request: { ...BUILD_REQUEST, status: 'APPROVED' } }),
+      },
+      {
+        id: 'ask-direct',
+        title: 'The ask of an agent that opens the pull request itself: what GitRanks will and will not do',
+        path: PATH,
+        height: 900,
+        render: () => draw({ kind: 'pending', requestId: ID, login: 'octocat', request: DIRECT_REQUEST }),
+      },
+      {
+        id: 'ask-direct-codex',
+        title:
+          'The same from Codex, for a long account name, a web address we do not know, and a connection it replaces',
+        path: PATH,
+        height: 1000,
+        render: () =>
+          draw({
+            kind: 'pending',
+            requestId: ID,
+            login: 'averyveryverylongaccountnameof39letters',
+            request: {
+              ...DIRECT_REQUEST,
+              words: 'BOTH',
+              clientName: 'Codex',
+              clientWhere: { kind: 'WEB', label: 'agent.example' },
+              replaces: { name: 'Codex, May' },
+            },
+          }),
+      },
+      {
+        id: 'allowed-direct',
+        title: 'Already allowed, an agent that opens the pull request itself: the word to say',
+        path: PATH,
+        height: 420,
+        render: () => draw({ kind: 'approved', requestId: ID, request: { ...DIRECT_REQUEST, status: 'APPROVED' } }),
       },
     ],
   },

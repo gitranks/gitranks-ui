@@ -98,6 +98,8 @@ describe('the MCP docs', () => {
       'An issue you start',
       'Issues you start',
       'Issues you skip',
+      'Pull requests your agent reports',
+      'Changes to your settings through your agent',
       'Open pull requests',
       'One project',
       'Personal tokens',

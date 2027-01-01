@@ -49,7 +49,7 @@ const WORDS: Record<
     intro:
       'Your agent fixes this issue on your computer and shows you the change. After you say yes, it opens the pull request from your GitHub account.',
     connect: 'Once per computer. Your agent works with the plan you already have.',
-    prompt: 'In a terminal, in any folder. Your agent forks the project and fixes the issue.',
+    prompt: 'In a terminal, in any folder. Your agent copies the project to your computer and fixes the issue.',
     opens: 'This issue’s page opens',
     closeIt: 'You can close it: the work shows under Right now on the Contribute tab.',
   },

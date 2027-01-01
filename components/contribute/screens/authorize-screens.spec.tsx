@@ -311,10 +311,10 @@ describe('the Authorize page: how it works, and after Allow', () => {
     expect(plain).toContain('How it works');
     // The setup's own lines, as Allow finishes it: each pull request approved here, the full issues a day.
     expect(plain).toContain(
-      '1 Your agent does the work. It takes an issue we picked for you, fixes it on its own copy of the project, and hands the change back.',
+      '1 Your agent does the work. It takes an issue we picked for you, fixes it on its own copy of the project, and shows you the change.',
     );
     expect(plain).toContain(
-      '2 You approve every pull request. Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
+      '2 You say yes to every pull request. Nothing reaches GitHub before that. Your own agent asks you in your tool. With the hosted agent, you approve on GitRanks.',
     );
     expect(plain).toContain(
       '3 It is fair to maintainers. You can see 10 to 70 full issues a day, by your GitRanks tier, and 5 more for each pull request merged through GitRanks, up to 100. Every pull request says it was made with GitRanks and your agent.',

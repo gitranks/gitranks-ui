@@ -15,11 +15,11 @@ import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 export const HOW_CONTRIBUTE_WORKS = [
   {
     lead: 'Your agent does the work.',
-    rest: 'It takes an issue we picked for you, fixes it on its own copy of the project, and hands the change back.',
+    rest: 'It takes an issue we picked for you, fixes it on its own copy of the project, and shows you the change.',
   },
   {
-    lead: 'You approve every pull request.',
-    rest: 'Nothing reaches GitHub until you read the change and press Approve on GitRanks. The pull request opens in your name.',
+    lead: 'You say yes to every pull request.',
+    rest: 'Nothing reaches GitHub before that. Your own agent asks you in your tool. With the hosted agent, you approve on GitRanks.',
   },
   {
     lead: 'It is fair to maintainers.',
@@ -46,7 +46,7 @@ export const START_WAYS: Record<
   own: {
     top: 'Recommended',
     title: 'Your own agent',
-    text: 'Claude, Codex, Cursor, Gemini, VS Code or Antigravity takes an issue, fixes it on your computer and hands the change back for you to read here.',
+    text: 'Claude, Codex, Cursor, Gemini, VS Code or Antigravity takes an issue, fixes it on your computer and opens the pull request after you say yes.',
     facts: [
       { label: 'You bring', value: 'A coding agent that speaks MCP' },
       { label: 'It spends', value: 'Nothing through us' },

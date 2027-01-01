@@ -18,10 +18,11 @@ export const CONTRIBUTE: LegalSection = {
           shared it, your Contribute settings and preferences (such as languages, topics, the kinds and size of issues,
           and the repositories you choose or ignore), the providers you asked to hear about, and the feedback you send
           us (we also receive it as a message). We use your email address for the emails you ask for, such as the one
-          telling you that a provider you asked to hear about is open, for the ones about your pull requests, which you
-          can turn off in Settings, and to tell you when Contribute changes in a way that affects you. Each one lets you
-          unsubscribe. To suggest issues, we also use what we know and work out from your public work, such as topics,
-          languages and seniority (see <A href="#developers">Developers on GitRanks</A>).
+          telling you that a provider you asked to hear about is open, for the ones about your first issue and your pull
+          requests, which you can turn off in Settings, to tell you when Contribute changes in a way that affects you,
+          to check a new address with a code, and to write to you about fair use. Each one lets you unsubscribe, except
+          the code and the messages about fair use. To suggest issues, we also use what we know and work out from your
+          public work, such as topics, languages and seniority (see <A href="#developers">Developers on GitRanks</A>).
         </li>
         <li>
           <B>Your AI provider key</B>: if you connect one, we store it encrypted and show only its last four characters.
@@ -49,19 +50,21 @@ export const CONTRIBUTE: LegalSection = {
           connected with one, we kept a keyed hash of its network address for 7 days, never the address itself.
         </li>
         <li>
-          <B>What your own agent sends us</B>: its name and model, and the version of our plugin&apos;s instructions it
-          follows; the programming languages of the project open in it; when you start an issue, the GitHub username
-          your computer uses and how it can push and open a pull request; before a pull request, its title, the names of
-          the changed files, how many lines changed in each, and the commands and tests it ran, with their results; the
-          address of the pull request; your words when you answer a message from us; and the settings it changes for
-          you, such as the email address and the emails you choose. We keep this, except the names of the changed files:
-          of those we keep only how many files and lines changed. We keep it until you delete your Contribute data, and
-          your answers to our messages for 180 days (see Fair use below). We use it to show you what is sent, to follow
-          your pull requests, to help you with the next one in the same project, and, as counts of which tools were used
-          on which days, to see how Contribute is used. It does not send us the code it writes. Your agent and the AI it
-          uses are yours; we receive only what your agent sends us. Until version 1.0 of our plugin, your agent sent us
-          the change itself, and GitRanks opened the pull request once you approved it; we keep those changes until you
-          delete your Contribute data too.
+          <B>What your own agent sends us</B>: its name and version, and the version of our plugin&apos;s instructions
+          it follows; the programming languages of the project open in it; when you start an issue or work on an open
+          pull request, the GitHub username your computer uses; when you start an issue, how it can push and open a pull
+          request; before a pull request, its title, the names of the changed files, how many lines changed in each, and
+          the commands and tests it ran, with their results; the address of the pull request; your words when you answer
+          a message from us; and the settings it changes for you, such as the email address and the emails you choose.
+          We keep this, with two exceptions. We use the programming languages once, to choose an issue, and keep at most
+          one of them: the one we picked your first issue by. Of the changed files we keep only how many files and lines
+          changed, not their names. We keep it until you delete your Contribute data, and your answers to our messages
+          for 180 days (see Fair use below). We use it to show you what is sent, to follow your pull requests, to help
+          you with the next one in the same project, and, as counts of which tools were used on which days, to see how
+          Contribute is used. It does not send us the code it writes. Your agent and the AI it uses are yours; we
+          receive only what your agent sends us. Until version 1.0 of our plugin, your agent sent us the change itself,
+          and GitRanks opened the pull request once you approved it; we keep those changes until you delete your
+          Contribute data too.
         </li>
         <li>
           <B>When a pull request could not be sent, or a check could not run</B>: your agent sends us the step that was
@@ -90,9 +93,8 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>AI-assisted work</B>: pull requests Contribute opens for you say in their text that they were made with AI.
-          We ask your own agent to say the same in the ones it opens, unless the repository forbids such a line. We mark
-          both as AI-assisted in our data, and may show or weigh them apart from the rest of your work wherever we show
-          or score it.
+          We ask your own agent to say the same in the ones it opens. We mark both as AI-assisted in our data, and may
+          show or weigh them apart from the rest of your work wherever we show or score it.
         </li>
         <li>
           <B>Public pages</B>: a pull request made through Contribute or Learn, opened by us or by your own agent, has a

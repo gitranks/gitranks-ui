@@ -166,7 +166,7 @@ describe('agents.md', () => {
 
   it('names the person’s two parts, the sign-in and the yes, with no setup to finish', () => {
     const human = doc.slice(doc.indexOf('## What your person does'), doc.indexOf('## Install the plugin'));
-    expect(human).toContain('they sign in with GitHub and press Allow. Nothing to copy, and nothing else to set up.');
+    expect(human).toContain('they sign in with GitHub and press Allow. There is nothing secret to copy.');
     expect(human).toContain('And they say yes before each pull request.');
     expect(human).toContain('GitRanks never writes to GitHub on this path.');
     expect(human).not.toContain('2-minute setup');

@@ -60,7 +60,8 @@ export function InstallSection() {
       </div>
       <p className="text-sm text-muted-foreground">
         Your agent opens GitRanks in your browser: sign in with GitHub, press Allow, and go back to your tool. There is
-        nothing else to set up, and nothing secret to copy.
+        nothing secret to copy. To make a fix, your agent also needs git and a way to open a pull request from the same
+        GitHub account. The GitHub CLI, signed in with <code className="font-mono">gh auth login</code>, is the easiest.
       </p>
     </DocSection>
   );

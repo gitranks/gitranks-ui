@@ -348,6 +348,8 @@ export const MCP_DOC_LIMITS: readonly { what: string; limit: string }[] = [
   },
   { what: 'Issues you start', limit: '3 held at once, 10 a day' },
   { what: 'Issues you skip', limit: '30 a day' },
+  { what: 'Pull requests your agent reports', limit: '20 a day' },
+  { what: 'Changes to your settings through your agent', limit: '10 a day' },
   { what: 'Open pull requests', limit: `${OWN_AGENT_OPEN_PRS} at once with your own agent` },
   { what: 'One project', limit: 'About 10 pull requests through GitRanks in 30 days, from everyone together' },
   { what: 'Personal tokens', limit: `${MCP_TOKENS_MAX} live at once; agents that sign in don't count` },
@@ -362,7 +364,7 @@ export const MCP_DOC_RECEIVES: readonly string[] = [
   'With each request: a token from that sign-in, the name and version of your tool, and, as for any server, your IP address.',
   'When you look for an issue: what you ask for, the programming languages of the project open in your tool, and the version of the GitRanks skill.',
   'The issues you are shown, open, start, skip and give back, and the reason and the sentence you give.',
-  'When you start an issue: the GitHub login your computer uses, and how it can push and open a pull request.',
+  'When you start an issue or work on an open pull request: the GitHub login your computer uses. When you start an issue: also how it can push and open a pull request.',
   'Before a pull request: its title, the names of the changed files, how many lines changed in each, and the commands and tests that ran, with their results. We keep how many files and lines changed, not the names. Never the code.',
   'When a check could not run, or GitHub or your tool refused to send the pull request: the step, and the words of the refusal. We show you those words again and do not store them. We count the step, without your name.',
   "The pull request's address. We read the rest from GitHub, where it is public.",
@@ -402,14 +404,22 @@ export const MCP_DOC_UPDATE: { title: string; text: string; tools: readonly McpD
     },
     {
       name: 'GitHub Copilot CLI',
-      text: 'Run this in a terminal.',
+      text: 'Run this in a terminal, then start a new session.',
       lines: 'copilot plugin update gitranks-contribute',
+    },
+    {
+      name: 'Gemini CLI',
+      text: 'Run this in a terminal, then start a new session.',
+      lines: 'gemini extensions update gitranks-contribute',
     },
     {
       name: 'ChatGPT, claude.ai and Claude Desktop',
       text: 'There is nothing to install: start a new chat. ChatGPT gets the new version once its directory has it.',
     },
-    { name: 'Any other tool', text: 'Install it again, as under "Install the plugin".' },
+    {
+      name: 'Any other tool',
+      text: 'If you installed the plugin, install it again. If you added only the server, start a new session.',
+    },
   ],
   after: `Then say: ${AGENT_SAY}. GitRanks Learn no longer works inside your agent. It stays on gitranks.com/learn.`,
 };

@@ -104,7 +104,7 @@ const INSTALL_LINK_NAMES: Record<McpInstallClient, string> = {
 
 /** The page's two human steps: the person allows the agent's sign-in in the browser, and says yes to each pull request. */
 const HUMAN_STEP = [
-  "Two things are your person's. They sign in: your client opens GitRanks in the browser, where they sign in with GitHub and press Allow. Nothing to copy, and nothing else to set up. And they say yes before each pull request.",
+  "Two things are your person's. They sign in: your client opens GitRanks in the browser, where they sign in with GitHub and press Allow. There is nothing secret to copy. And they say yes before each pull request. To make a fix, you also need git and a way to open a pull request from the same GitHub account. The GitHub CLI, signed in with `gh auth login`, is the easiest.",
   '',
   `A client that cannot sign in uses a personal token, which your person creates on GitRanks: ${SITE}${START_AGENT_PATH}?from=agent`,
   '',

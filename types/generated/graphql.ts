@@ -333,6 +333,105 @@ export type BuildWaitingTest = {
   project: BuildLink;
 };
 
+export type ContentPage = {
+  __typename?: 'ContentPage';
+  blocks: Array<ContentPageBlock>;
+  card?: Maybe<ContentPagePicture>;
+  chart?: Maybe<ContentPagePicture>;
+  charts: Array<ContentPageChart>;
+  dataDate?: Maybe<Scalars['String']['output']>;
+  file?: Maybe<ContentPageFile>;
+  kind: ContentPageKind;
+  path: Scalars['String']['output'];
+  publicAt?: Maybe<Scalars['String']['output']>;
+  tag?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['String']['output'];
+};
+
+export const ContentPageAddressState = {
+  List: 'list',
+  None: 'none',
+  Public: 'public',
+  Withdrawn: 'withdrawn'
+} as const;
+
+export type ContentPageAddressState = typeof ContentPageAddressState[keyof typeof ContentPageAddressState];
+export type ContentPageBlock = {
+  __typename?: 'ContentPageBlock';
+  href?: Maybe<Scalars['String']['output']>;
+  of?: Maybe<Scalars['String']['output']>;
+  role: ContentPageRole;
+  text: Scalars['String']['output'];
+};
+
+export type ContentPageChart = {
+  __typename?: 'ContentPageChart';
+  alt: Scalars['String']['output'];
+  bytes: Scalars['Int']['output'];
+  height: Scalars['Int']['output'];
+  mime: Scalars['String']['output'];
+  of: Scalars['String']['output'];
+  sha256: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+  width: Scalars['Int']['output'];
+};
+
+export type ContentPageFile = {
+  __typename?: 'ContentPageFile';
+  bytes: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+};
+
+export const ContentPageKind = {
+  Finding: 'finding',
+  Report: 'report'
+} as const;
+
+export type ContentPageKind = typeof ContentPageKind[keyof typeof ContentPageKind];
+export type ContentPageListItem = {
+  __typename?: 'ContentPageListItem';
+  chart?: Maybe<ContentPagePicture>;
+  description: Scalars['String']['output'];
+  kind: ContentPageKind;
+  path: Scalars['String']['output'];
+  publicAt: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['String']['output'];
+};
+
+export type ContentPagePicture = {
+  __typename?: 'ContentPagePicture';
+  alt: Scalars['String']['output'];
+  bytes: Scalars['Int']['output'];
+  height: Scalars['Int']['output'];
+  mime: Scalars['String']['output'];
+  sha256: Scalars['String']['output'];
+  url: Scalars['String']['output'];
+  width: Scalars['Int']['output'];
+};
+
+export const ContentPageRole = {
+  Date: 'date',
+  Description: 'description',
+  Entity: 'entity',
+  Fact: 'fact',
+  File: 'file',
+  Lead: 'lead',
+  Member: 'member',
+  Method: 'method',
+  Sample: 'sample',
+  Title: 'title'
+} as const;
+
+export type ContentPageRole = typeof ContentPageRole[keyof typeof ContentPageRole];
+export type ContentPageState = {
+  __typename?: 'ContentPageState';
+  selfCanonical: Array<Scalars['String']['output']>;
+  state: ContentPageAddressState;
+  withdrawnAt?: Maybe<Scalars['String']['output']>;
+};
+
 export type Contribute = {
   __typename?: 'Contribute';
   contributor?: Maybe<Contributor>;
@@ -1632,6 +1731,7 @@ export type ContributeMaintainerRepos = {
 
 export type ContributeMcpToken = {
   __typename?: 'ContributeMcpToken';
+  audience?: Maybe<ContributeOAuthAudience>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   createdAt: Scalars['String']['output'];
   id: Scalars['ID']['output'];
@@ -1640,6 +1740,7 @@ export type ContributeMcpToken = {
   lastUsedAt?: Maybe<Scalars['String']['output']>;
   learnListed: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
 };
 
 export type ContributeMcpTokenCreated = {
@@ -1950,6 +2051,12 @@ export type ContributeOAuthApproval = {
   redirectTo: Scalars['String']['output'];
 };
 
+export const ContributeOAuthAudience = {
+  Build: 'BUILD',
+  Contribute: 'CONTRIBUTE'
+} as const;
+
+export type ContributeOAuthAudience = typeof ContributeOAuthAudience[keyof typeof ContributeOAuthAudience];
 export type ContributeOAuthClientWhere = {
   __typename?: 'ContributeOAuthClientWhere';
   kind: ContributeOAuthClientWhereKind;
@@ -1971,11 +2078,14 @@ export type ContributeOAuthReplaces = {
 
 export type ContributeOAuthRequest = {
   __typename?: 'ContributeOAuthRequest';
+  audience?: Maybe<ContributeOAuthAudience>;
+  cancelUrl?: Maybe<Scalars['String']['output']>;
   clientName?: Maybe<Scalars['String']['output']>;
   clientWhere?: Maybe<ContributeOAuthClientWhere>;
   previewAllowed: Scalars['Boolean']['output'];
   replaces?: Maybe<ContributeOAuthReplaces>;
   reusesConnection: Scalars['Boolean']['output'];
+  serverName?: Maybe<Scalars['String']['output']>;
   status: ContributeOAuthRequestStatus;
   waiting: ContributeOAuthWaiting;
 };
@@ -4150,6 +4260,7 @@ export type InterviewSource = {
   how: InterviewSourceHow;
   id: Scalars['String']['output'];
   kind: InterviewSourceKind;
+  prepSite?: Maybe<Scalars['Boolean']['output']>;
   published?: Maybe<Scalars['String']['output']>;
   readAt: Scalars['String']['output'];
   says?: Maybe<Scalars['String']['output']>;
@@ -5579,6 +5690,8 @@ export type Mutation = {
   markPullRequestRoundNotNeeded?: Maybe<PullRequestPage>;
   markSkillsSeen: Scalars['Boolean']['output'];
   markStepShown: Scalars['Boolean']['output'];
+  newsletterSubscribe?: Maybe<NewsletterSubscribeResult>;
+  newsletterUnsubscribe?: Maybe<NewsletterUnsubscribeResult>;
   noteProviderInterest: Scalars['Boolean']['output'];
   optInRepos: Array<ContributeOptOutResult>;
   optOutRepos: Array<ContributeOptOutResult>;
@@ -5915,6 +6028,11 @@ export type MutationMarkPullRequestRoundNotNeededArgs = {
 export type MutationMarkStepShownArgs = {
   runId: Scalars['ID']['input'];
   stepId: Scalars['ID']['input'];
+};
+
+
+export type MutationNewsletterSubscribeArgs = {
+  input: NewsletterSubscribeInput;
 };
 
 
@@ -6315,6 +6433,67 @@ export type MyLearnAttempts = {
   lastPullRequest?: Maybe<MyLearnAttempt>;
 };
 
+export const NewsletterFormSource = {
+  Finding: 'FINDING',
+  Insights: 'INSIGHTS',
+  NewsletterPage: 'NEWSLETTER_PAGE',
+  Settings: 'SETTINGS',
+  SignupLine: 'SIGNUP_LINE'
+} as const;
+
+export type NewsletterFormSource = typeof NewsletterFormSource[keyof typeof NewsletterFormSource];
+export type NewsletterSubscribeInput = {
+  email?: InputMaybe<Scalars['String']['input']>;
+  landedAt?: InputMaybe<Scalars['String']['input']>;
+  own?: InputMaybe<Scalars['Boolean']['input']>;
+  source: NewsletterFormSource;
+  tag?: InputMaybe<Scalars['String']['input']>;
+  visitorAddress?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type NewsletterSubscribeResult = {
+  __typename?: 'NewsletterSubscribeResult';
+  state: NewsletterSubscribeState;
+};
+
+export const NewsletterSubscribeState = {
+  ConfirmSent: 'CONFIRM_SENT',
+  Full: 'FULL',
+  Invalid: 'INVALID',
+  Limited: 'LIMITED',
+  NoEmail: 'NO_EMAIL',
+  Off: 'OFF',
+  Subscribed: 'SUBSCRIBED'
+} as const;
+
+export type NewsletterSubscribeState = typeof NewsletterSubscribeState[keyof typeof NewsletterSubscribeState];
+export type NewsletterUnsubscribeResult = {
+  __typename?: 'NewsletterUnsubscribeResult';
+  state: NewsletterUnsubscribeState;
+};
+
+export const NewsletterUnsubscribeState = {
+  None: 'NONE',
+  Off: 'OFF',
+  Unsubscribed: 'UNSUBSCRIBED'
+} as const;
+
+export type NewsletterUnsubscribeState = typeof NewsletterUnsubscribeState[keyof typeof NewsletterUnsubscribeState];
+export type NewsletterViewerResult = {
+  __typename?: 'NewsletterViewerResult';
+  address?: Maybe<Scalars['String']['output']>;
+  state: NewsletterViewerState;
+};
+
+export const NewsletterViewerState = {
+  Full: 'FULL',
+  None: 'NONE',
+  Off: 'OFF',
+  Paused: 'PAUSED',
+  Subscribed: 'SUBSCRIBED'
+} as const;
+
+export type NewsletterViewerState = typeof NewsletterViewerState[keyof typeof NewsletterViewerState];
 export const OrgActivityGroupBy = {
   Kind: 'KIND',
   Language: 'LANGUAGE',
@@ -6992,6 +7171,10 @@ export type Query = {
   buildStep?: Maybe<BuildStepPage>;
   buildStepMine?: Maybe<BuildStepMine>;
   buildTest?: Maybe<BuildTest>;
+  contentPage?: Maybe<ContentPage>;
+  contentPageDraft?: Maybe<ContentPage>;
+  contentPageState: ContentPageState;
+  contentPages: Array<ContentPageListItem>;
   contribute?: Maybe<Contribute>;
   contributeActivity?: Maybe<ContributeActivity>;
   contributeAgentConnected?: Maybe<ContributeAgentConnected>;
@@ -7092,6 +7275,7 @@ export type Query = {
   learnWalkthroughAnswers?: Maybe<LearnWalkthroughAnswers>;
   maintainerRepos: ContributeMaintainerRepos;
   myLearnAttempts: MyLearnAttempts;
+  newsletterState?: Maybe<NewsletterViewerResult>;
   orgRankTotal: Scalars['Int']['output'];
   orgRankings: Array<RankOrg>;
   orgSitemapParts: Scalars['Int']['output'];
@@ -7179,6 +7363,27 @@ export type QueryBuildTestArgs = {
   kind: Scalars['String']['input'];
   language?: InputMaybe<Scalars['String']['input']>;
   project: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageArgs = {
+  path: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageDraftArgs = {
+  key: Scalars['String']['input'];
+};
+
+
+export type QueryContentPageStateArgs = {
+  path: Scalars['String']['input'];
+};
+
+
+export type QueryContentPagesArgs = {
+  before?: InputMaybe<Scalars['DateTime']['input']>;
+  limit?: Scalars['Int']['input'];
 };
 
 

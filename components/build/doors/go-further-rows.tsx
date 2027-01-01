@@ -89,7 +89,7 @@ export function GoFurtherRows({
       {rows.map((row) => (
         <li key={row.mark} data-further-row={row.mark}>
           {row.external ? (
-            <a href={row.href} rel="noreferrer" target="_blank" className={ROW}>
+            <a href={row.href} rel="noopener" target="_blank" className={ROW}>
               <RowBody row={row} />
             </a>
           ) : (

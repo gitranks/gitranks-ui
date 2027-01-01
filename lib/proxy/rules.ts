@@ -26,12 +26,15 @@ export type RouteState =
   | { kind: 'page'; headers?: PageHeaders }
   /** A real 404: the site's own, or the section's 404 page at `path`. `store`: the same for everyone. */
   | { kind: 'missing'; path?: string; store?: true }
-  /** The page's own "removed" (410) or "paused" (503) view. */
-  | { kind: 'gone'; path: string; status: 410 | 503 }
+  /**
+   * The page's own "removed" (410) or "paused" (503) view. `retryAfter`: when a paused one may be asked for again, in
+   * seconds; an hour when it is left out.
+   */
+  | { kind: 'gone'; path: string; status: 410 | 503; retryAfter?: number }
   /** Another address; `keepSearch` carries the request's query along. `store`: the same for everyone. */
   | { kind: 'moved'; path: string; status: 307 | 308; keepSearch: boolean; store?: true }
-  /** Another route's answer at this address. */
-  | { kind: 'show'; path: string; cache: RewriteCache };
+  /** Another route's answer at this address. `headers`: what it asks for as a passing page does, with `session` alone. */
+  | { kind: 'show'; path: string; cache: RewriteCache; headers?: PageHeaders };
 
 /** The methods a rule answers: every one, or those named. */
 export const ALL = 'all';

@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import type { AgentConnectProof, AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
 import { contributeSource } from '@/lib/workspace/click-tracking';
 import { ANTIGRAVITY_RELOAD, type McpClient, type McpOs } from '@/lib/workspace/mcp/clients';
-import type { McpSignInSetup } from '@/lib/workspace/mcp/sign-in';
+import type { McpConnectSetup } from '@/lib/workspace/mcp/sign-in';
 import { mcpTokenCheckOf, tokenInConfigOf } from '@/lib/workspace/mcp/token';
 import { GETTING_IN_PATHS, PICK_ISSUE_PATHS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 
@@ -89,7 +89,7 @@ export function WaitStatus({
   name: string;
   client: McpClient;
   os: McpOs;
-  signInSetup: McpSignInSetup | null;
+  signInSetup: McpConnectSetup | null;
   signInWait: boolean;
   added: boolean;
   connected: boolean;
@@ -129,9 +129,12 @@ export function WaitStatus({
       </>
     );
 
+  // The page can't see this agent's call: nothing is waited for, so no pulse and no hint.
+  const unseen = connected ? undefined : variant?.unseen;
+
   // With a variant, long without a call: the line says so in its place, and its dot turns to a warning.
   const lateText =
-    variant && late && signInSetup && !connected ? (
+    variant && late && signInSetup && !connected && !unseen ? (
       <>
         <span className="font-semibold">{variant.late.title(name)}</span>{' '}
         <span className="text-muted-foreground">{variant.late.text(client, signInSetup.check)}</span>
@@ -151,7 +154,7 @@ export function WaitStatus({
             className={cn(
               'absolute inset-0 rounded-full',
               lateText ? 'bg-warning' : 'bg-primary',
-              !connected && !lateText && 'motion-safe:animate-contribute-pulse',
+              !connected && !lateText && !unseen && 'motion-safe:animate-contribute-pulse',
             )}
           />
           <span className={cn('absolute inset-0 rounded-full', lateText ? 'bg-warning' : 'bg-primary')} />
@@ -165,11 +168,13 @@ export function WaitStatus({
                 : 'Your agent is connected. Taking you on…'}
           </span>
         ) : (
-          <span className="text-sm">{lateText ?? waitingText}</span>
+          <span className="text-sm">
+            {unseen ? <span className="font-semibold">{unseen}</span> : (lateText ?? waitingText)}
+          </span>
         )}
       </div>
       {/* The embedded sign-in says how to check it already, but beside an install link. */}
-      {hint && !connected && !(embedded && signInSetup && !signInWait) ? (
+      {hint && !connected && !unseen && !(embedded && signInSetup && !signInWait) ? (
         // In the status region, so it is announced when it appears.
         <span className="text-xs text-muted-foreground" data-agent-hint>
           {signInSetup ? (

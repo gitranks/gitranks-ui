@@ -11,7 +11,7 @@ import { INSTALL_BUTTON_CLASS, InstallButton } from '@/components/workspace/ui/i
 import { cn } from '@/lib/utils';
 import type { AgentConnectVariant } from '@/lib/workspace/agent/agent-connect';
 import { type McpInstallLink, mcpInstallLinkOf } from '@/lib/workspace/mcp/mcp-install-links';
-import { type McpSignInSetup, SET_IT_UP_BY_HAND, USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
+import { type McpConnectSetup, SET_IT_UP_BY_HAND, USE_A_TOKEN_INSTEAD } from '@/lib/workspace/mcp/sign-in';
 import { MCP_TOKENS_MAX } from '@/lib/workspace/mcp/token';
 import { settingsPathOf } from '@/lib/workspace/paths';
 
@@ -27,7 +27,7 @@ export function SignInAdded({
   onReopen,
 }: {
   name: string;
-  setup: McpSignInSetup;
+  setup: McpConnectSetup;
   connected: boolean;
   onReopen: () => void;
 }) {
@@ -76,7 +76,7 @@ export function SignInSetup({
   onWeb,
 }: {
   name: string;
-  setup: McpSignInSetup;
+  setup: McpConnectSetup;
   /** One click instead of the file, for the clients that take an install link. */
   install?: McpInstallLink;
   variant: AgentConnectVariant | null;

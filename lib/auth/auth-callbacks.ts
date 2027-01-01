@@ -4,8 +4,10 @@ import type { JWT } from 'next-auth/jwt';
 import { authModeOf, CONTRIBUTE_PROVIDER, IDENTITY_PROVIDER, TOKEN_PROVIDER } from './auth-providers';
 import { githubSignedIn } from './http-adapter';
 import { dropExpiredMaintainerToken, lightSignInSession } from './light-sign-in';
+import { isNewHere, newHereOf } from './new-here';
 import { currentSessionToken } from './session-token';
 import { verifiedEmailOf } from '@/lib/follow/verified-email';
+import { dropExpiredSignUp, reportSignUp } from '@/lib/tracking/sign-up-report';
 import { grantSignInAllowed } from '@/lib/workspace/grant/grant-adapter';
 
 /** The GitHub tokens a token sign-in's session held, left out: the sign-in store keeps them, the session none. */
@@ -20,6 +22,12 @@ const withoutGithubTokens = (token: JWT): JWT => ({
 const nodeIdOf = (profile: Record<string, unknown>): string | undefined =>
   typeof profile.node_id === 'string' && profile.node_id ? profile.node_id : undefined;
 
+/** A new user is reported here and not in an event: what the report leaves for the session has to go into the token. */
+const signUpOf = async (isNewUser: boolean | undefined, githubLogin: unknown): Promise<Pick<JWT, 'signUp'>> => {
+  const signUp = isNewUser ? await reportSignUp(new Date(), githubLogin) : undefined;
+  return signUp ? { signUp } : {};
+};
+
 /**
  * Auth.js's callbacks for `auth.ts`: who may sign in, what the session token keeps, and what the browser is given.
  * Kept here, apart from the adapter and its store, so they can be tested on their own.
@@ -29,7 +37,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
   signIn: ({ account, profile }) =>
     account?.provider === CONTRIBUTE_PROVIDER ? grantSignInAllowed(profile, currentSessionToken) : true,
 
-  async jwt({ token, profile, account }) {
+  async jwt({ token, profile, account, isNewUser }) {
     // token:   the existing token (an object you can modify)
     // user:    only present on first sign-in (the returned user object)
     // account: only on first sign-in (OAuth/account info)
@@ -43,8 +51,11 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
 
     token.error = undefined;
     dropExpiredMaintainerToken(token, Date.now());
+    dropExpiredSignUp(token, Date.now());
 
     if (account && profile) {
+      // First: the user is there by now, and is new only this once, also when what follows fails the sign-in.
+      const signUp = await signUpOf(isNewUser, profile.login);
       // At every sign-in, whether GitHub marks the session's email verified now (the scope both sign-ins ask for). Kept
       // as that address, so a session whose email changes later never counts as verified; unset when it is not.
       const verifiedEmail = await verifiedEmailOf(token.email, account.access_token);
@@ -66,7 +77,13 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
         // That sign-in may keep the session the person already had: this sign-in's read of the email and the node id
         // replaces its own.
         const signedIn = await lightSignInSession(identity, account);
-        return { ...signedIn, verifiedEmail, githubNodeId };
+        return {
+          ...signedIn,
+          verifiedEmail,
+          githubNodeId,
+          ...signUp,
+          ...newHereOf(isNewUser, Date.now()),
+        };
       }
 
       // The sign-in store keeps the tokens; the session holds none, as the light one. Sent here, not in an event:
@@ -78,6 +95,8 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
         githubNodeId,
         githubLogin: profile.login as string,
         authMode: 'token',
+        ...signUp,
+        ...newHereOf(isNewUser, Date.now()),
       });
     }
     if (authModeOf(token) === 'identity') return token;
@@ -96,6 +115,7 @@ export const createAuthCallbacks = (): NonNullable<NextAuthConfig['callbacks']> 
     // The sign-in's own user row, which a data removal deletes (`app/api/me/data-removal`).
     session.user.id = token.sub as string;
     session.user.authMode = authModeOf(token);
+    if (isNewHere(token, Date.now())) session.newHere = true;
     return session;
   },
 });

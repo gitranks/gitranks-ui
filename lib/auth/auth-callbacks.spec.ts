@@ -2,7 +2,8 @@ import type { Session } from 'next-auth';
 import type { JWT } from 'next-auth/jwt';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { jar, currentSessionToken, lightSignInSession, githubSignedIn } = vi.hoisted(() => ({
+const { jar, currentSessionToken, lightSignInSession, githubSignedIn, reportSignUp } = vi.hoisted(() => ({
+  reportSignUp: vi.fn(),
   jar: { get: vi.fn(), set: vi.fn() },
   currentSessionToken: vi.fn(),
   lightSignInSession: vi.fn(),
@@ -12,6 +13,10 @@ vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: async () => jar }));
 vi.mock('./session-token', () => ({ currentSessionToken }));
 vi.mock('./http-adapter', () => ({ githubSignedIn }));
+vi.mock('@/lib/tracking/sign-up-report', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/tracking/sign-up-report')>()),
+  reportSignUp,
+}));
 vi.mock('./light-sign-in', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./light-sign-in')>();
   return { ...actual, lightSignInSession: lightSignInSession.mockImplementation(actual.lightSignInSession) };
@@ -40,6 +45,7 @@ describe('the Auth.js callbacks', () => {
     currentSessionToken.mockReset();
     currentSessionToken.mockResolvedValue(null);
     lightSignInSession.mockClear();
+    reportSignUp.mockReset();
     githubSignedIn.mockReset();
     githubSignedIn.mockResolvedValue(undefined);
     // GitHub's email list, refused unless a test says otherwise: no spec reaches the network.
@@ -64,6 +70,47 @@ describe('the Auth.js callbacks', () => {
     expect(JSON.stringify(session)).not.toContain(TOKEN);
     expect(JSON.stringify(session)).not.toContain('maintainerToken');
     expect(session.user).toEqual({ githubLogin: 'octocat', id: 'user-1', authMode: 'identity' });
+  });
+
+  it('report a new user of either sign-in once, and keep its mark in the token alone', async () => {
+    const mark = { id: 'event-1', at: Date.now() };
+    for (const provider of ['github-basic', 'github']) {
+      reportSignUp.mockClear();
+      reportSignUp.mockResolvedValue(mark);
+      expect((await callbacks.jwt({ ...signInWith(provider), isNewUser: false })).signUp, provider).toBeUndefined();
+      expect(reportSignUp).not.toHaveBeenCalled();
+      const token = await callbacks.jwt({ ...signInWith(provider), isNewUser: true });
+      expect(token.signUp, provider).toEqual(mark);
+      expect((await callbacks.jwt({ token })).signUp, provider).toEqual(mark);
+      expect(reportSignUp).toHaveBeenCalledOnce();
+      const session = await callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token });
+      expect(JSON.stringify(session)).not.toContain('event-1');
+    }
+    await callbacks.jwt({ ...signInWith('github-contribute'), isNewUser: true });
+    expect(reportSignUp).toHaveBeenCalledOnce();
+  });
+
+  it('report a new user whose sign-in then fails: the next one finds the user there', async () => {
+    githubSignedIn.mockRejectedValue(new Error('down'));
+    await expect(callbacks.jwt({ ...signInWith('github'), isNewUser: true })).rejects.toThrow('down');
+    expect(reportSignUp).toHaveBeenCalledExactlyOnceWith(expect.any(Date), 'octocat');
+  });
+
+  it('tell the browser of a first sign-in for its first minutes, only while the weekly email is offered', async () => {
+    const newHereOf = async (token: JWT) =>
+      (await callbacks.session({ session: { user: {}, expires: '2099-01-01T00:00:00.000Z' }, token })).newHere;
+    for (const provider of ['github-basic', 'github']) {
+      const unoffered = await callbacks.jwt({ ...signInWith(provider), isNewUser: true });
+      expect([unoffered.newHereAt, await newHereOf(unoffered)], provider).toEqual([undefined, undefined]);
+
+      vi.stubEnv('NEXT_PUBLIC_NEWSLETTER', 'signed_in');
+      const returning = await callbacks.jwt({ ...signInWith(provider), isNewUser: false });
+      expect(await newHereOf(returning), provider).toBeUndefined();
+      const joined = await callbacks.jwt({ ...signInWith(provider), isNewUser: true });
+      expect(await newHereOf(joined), provider).toBe(true);
+      expect(await newHereOf({ ...joined, newHereAt: Date.now() - 10 * 60 * 1000 }), provider).toBeUndefined();
+      vi.unstubAllEnvs();
+    }
   });
 
   it('keep the light sign-in as it always was without the page sign-in', async () => {

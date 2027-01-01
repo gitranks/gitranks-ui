@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { isBuildTag } from '@/lib/build/paths';
 import { isApiToken } from '@/lib/cache/api-token';
 import { insightsTag, isOrgTag } from '@/lib/cache/tags';
+import { isFindingsTag } from '@/lib/findings/paths';
 import { isInterviewsTag } from '@/lib/interviews/paths';
 import { isLearnTag, learnFixTagOf } from '@/lib/learn/tags';
 import { packageCacheTag } from '@/lib/packages/package-paths';
@@ -43,6 +44,7 @@ const isTag = (tag: unknown) =>
     isBuildTag(tag) ||
     isInterviewsTag(tag) ||
     isSkillsTag(tag) ||
+    isFindingsTag(tag) ||
     PLAIN_TAGS.has(tag));
 
 const MAX_TAGS = 100;
@@ -74,13 +76,14 @@ const isTagList = (value: unknown): value is string[] =>
 
 /**
  * Expires the cached data of repositories, profiles, organizations, packages, Learn's courses, lessons, fixes and
- * project cards, Build's projects and steps, Interviews' pages, and Skills pages whose data changed, of the Unsung
+ * project cards, Build's projects and steps, Interviews' pages, Skills pages and findings' pages whose data changed, of the Unsung
  * heroes and of the lists of GitRanks' posts: `{ tags }`, 1 to `MAX_TAGS` tags of a repository, a profile, an organization
  * (`org:<login>`), a package, a Learn page (`learn:courses`, `learn:course:<slug>`, `learn:lesson:<slug>`,
  * `learn:fixes`, `learn:fix:<owner>/<repo>#<number>`, `learn:entity:repo:<owner>/<name>`, `learn:entity:org:<login>`),
  * a Build page (`build:projects`, `build:project:<slug>`, `build:step:<project>:<step>`), an Interviews page
  * (`interviews:home`, `interviews:company:<slug>`, `interviews:plan:<company>:<plan>`, `interviews:courses`,
- * `interviews:course:<slug>`), a Skills page (`skills:<login>`), `unsung-hero` or `insights`. Only the API's call is
+ * `interviews:course:<slug>`), a Skills page (`skills:<login>`), the findings' lists
+ * and pages (`findings`, `findings:<slug>`, `findings:<yyyy-mm>`), `unsung-hero` or `insights`. Only the API's call is
  * served: one signed with its own key (`isApiToken`). A visitor's own refresh goes through `/api/revalidate` instead.
  */
 export async function POST(request: NextRequest) {
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
   if (!isTagList(tags)) {
     return refuse(
       400,
-      `Expected 1 to ${MAX_TAGS} repository, profile, organization, package, Learn, Build, Interviews, Skills, Unsung hero or posts tags`,
+      `Expected 1 to ${MAX_TAGS} repository, profile, organization, package, Learn, Build, Interviews, Skills, findings, Unsung hero or posts tags`,
     );
   }
 

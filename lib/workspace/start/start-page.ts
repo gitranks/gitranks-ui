@@ -5,7 +5,7 @@ import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { relativeLabel } from '@/lib/workspace/format';
 import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
 import { MCP_CLIENT_NAMES, MCP_CLIENTS_WITH_VS_CODE, type McpClient } from '@/lib/workspace/mcp/clients';
-import { isSignedInAgent } from '@/lib/workspace/mcp/oauth-consent';
+import { isSignedInAgent, reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 import { PICK_ISSUE_PATHS, pullRequestPath } from '@/lib/workspace/paths';
 import type { ContributeAttemptState } from '@/types/generated/graphql';
 
@@ -110,10 +110,12 @@ export function mcpClientOfName(name: string | null | undefined): McpClient | nu
 
 /**
  * Whether the viewer's agent has called: an agent that signed in, or a personal token with a last use. A token made and
- * never used doesn't count. The connection named is the one used last.
+ * never used doesn't count, nor an agent signed in to GitRanks Build alone. The connection named is the one used last.
  */
 export function learnStartConnectionOf(tokens: ContributeMcpToken[] | undefined): LearnStartConnection | null {
-  const live = (tokens ?? []).filter((token) => isSignedInAgent(token) || token.lastUsedAt);
+  const live = (tokens ?? []).filter(
+    (token) => reachesContribute(token) && (isSignedInAgent(token) || token.lastUsedAt),
+  );
   if (!live.length) return null;
   const at = (token: ContributeMcpToken) => (token.lastUsedAt ? Date.parse(token.lastUsedAt) || 0 : -1);
   const last = live.reduce((best, token) => (at(token) > at(best) ? token : best));

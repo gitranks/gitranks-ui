@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 
 import { JsonLd } from '@/components/infra/json-ld';
 import { CompanyLive } from '@/components/interviews/company/company-live';
+import { InterviewFollowPrompt } from '@/components/interviews/interview-follow-prompt';
 import { movedPathOf } from '@/lib/interviews/address';
 import { loadInterviewAddress } from '@/lib/interviews/address.data';
 import { loadInterviewCompany } from '@/lib/interviews/company.data';
@@ -40,6 +41,7 @@ export default async function InterviewCompanyPage({ params }: PageProps<'/inter
       <>
         <JsonLd payloads={interviewCompanyJsonLd(page)} />
         <CompanyLive page={page} />
+        <InterviewFollowPrompt />
       </>
     );
   }

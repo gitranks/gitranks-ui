@@ -28,7 +28,7 @@ export type BuildHomeSide = {
   home: BuildHome | null;
   /** Every build of every project they touched, the built ones included. */
   builds: BuildMine[] | null;
-  /** Whether an agent of theirs ever connected; read only for a person with no build. */
+  /** Whether an agent of theirs is connected to Build; read only when no test waits. */
   agentConnected: boolean | null;
   /** The test that waits first, as read: a run in progress or a failed try changes what the box says. */
   test?: BuildTestFieldsFragment | null;

@@ -32,6 +32,7 @@ vi.mock('@/lib/workspace/gate.data', () => ({}));
 vi.mock('@/lib/learn/actions', () => ({}));
 vi.mock('@/lib/build/settings.data', () => ({ loadBuildSettings: vi.fn(async () => null) }));
 vi.mock('@/lib/learn/settings.data', () => ({}));
+vi.mock('@/lib/newsletter/newsletter-row.data', () => ({ loadNewsletterRow: async () => null }));
 vi.mock('@/lib/skills/skills.data', () => ({}));
 vi.mock('@/lib/learn/settings.actions', () => ({}));
 vi.mock('@/lib/learn/learn.data', () => ({}));

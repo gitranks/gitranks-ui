@@ -1,9 +1,15 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { visitReportsOn } from '@/lib/env.public';
 import { signedFetch } from '@/lib/signed-fetch';
+import { answerVisitReport } from '@/lib/tracking/visit-route';
 
 export async function POST(req: NextRequest) {
-  const { shortId } = (await req.json()) as { shortId?: string };
+  if (visitReportsOn('visits')) return answerVisitReport(req, new Date());
+
+  // `t`: a page kept from a time when visit reports were on sends its tag under that name.
+  const { shortId: given, t } = (await req.json()) as { shortId?: string; t?: string };
+  const shortId = given || t;
   if (!shortId) {
     return NextResponse.json({ message: 'shortId is required' }, { status: 400 });
   }

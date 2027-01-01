@@ -29,7 +29,6 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => '/profile/octo-dev',
 }));
-vi.mock('@next/third-parties/google', () => ({ sendGAEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/graphql/graphql-client', () => ({
   graphqlClient: vi.fn(async () => ({ user: { fetchingStatus: 'FETCHING' } })),

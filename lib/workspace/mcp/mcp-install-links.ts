@@ -53,8 +53,11 @@ const CLAUDE_APP_LINK: McpInstallLink = {
  * - ChatGPT: our plugin's page in the OpenAI plugin directory, where the person presses Install plugin.
  * Every value is URL-encoded on its own (`encodeURIComponent`, so a space is %20, never +).
  */
-export function mcpInstallLinksOf(url: string = MCP_URL): McpInstallLink<McpInstallClient>[] {
-  const name = encodeURIComponent(MCP_SERVER_NAME);
+export function mcpInstallLinksOf(
+  url: string = MCP_URL,
+  serverName: string = MCP_SERVER_NAME,
+): McpInstallLink<McpInstallClient>[] {
+  const name = encodeURIComponent(serverName);
   const json = (config: object) => encodeURIComponent(JSON.stringify(config));
   return [
     {

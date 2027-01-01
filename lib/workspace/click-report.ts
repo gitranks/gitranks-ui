@@ -1,22 +1,17 @@
+import { firstTimeFor, takeNotes } from './click-notes';
 import {
   CLICK_REPORT_PATH,
   type ClickReport,
   type ConnectWay,
   type ContributeSource,
   type Entry,
-  firstEntryOf,
   type LearnEvent,
-  lastClickOf,
 } from './click-tracking';
+import { visitReportsOn } from '@/lib/env.public';
+import { readTabTouch } from '@/lib/tracking/tab-tags';
 
 /** This tab's entry (campaign tags, referrer), kept for the tab so later clicks carry it. */
 export const ENTRY_KEY = 'contribute_entry_v1';
-/** The last click into Contribute, kept in this browser so a later connect can name it. */
-export const LAST_CLICK_KEY = 'contribute_last_click_v1';
-/** The steps counted once for this browser (`reportContributeStepOnce`). */
-const ONCE_KEY = 'contribute_steps_once_v1';
-/** The first visit that came from a channel (tags or another site), kept so a later connect can name it. */
-export const FIRST_ENTRY_KEY = 'contribute_first_entry_v1';
 
 /** Sends one report. */
 export function send(report: ClickReport) {
@@ -50,18 +45,17 @@ export const entryNow = (): Entry => {
  * connect on Learn's start page, not the Start that led there).
  */
 export function reportContributeConnect(way: ConnectWay, from?: ContributeSource) {
-  let source: string | undefined = from;
-  let first: Entry | null = null;
-  try {
-    source ??= lastClickOf(window.localStorage.getItem(LAST_CLICK_KEY), Date.now())?.source;
-    first = firstEntryOf(window.localStorage.getItem(FIRST_ENTRY_KEY), Date.now());
-    window.localStorage.removeItem(LAST_CLICK_KEY);
-    window.localStorage.removeItem(FIRST_ENTRY_KEY);
-  } catch {
-    // Storage is off: a connect with no click or first visit on record.
-  }
+  const { source, first } = takeNotes();
   // The channel of the first visit that named one, else this tab's.
-  send({ kind: 'connect', path: window.location.pathname, target: way, source, ...(first ?? entryNow()) });
+  const touch = visitReportsOn('actions') ? readTabTouch() : undefined;
+  send({
+    kind: 'connect',
+    path: window.location.pathname,
+    target: way,
+    source: from ?? source,
+    ...(first ?? entryNow()),
+    touch,
+  });
 }
 
 /**
@@ -75,18 +69,10 @@ export function reportContributeStep(source: ContributeSource) {
 
 /**
  * A step counted once for this browser (the Contribute sign set): a page drawn again from stale data, or open in two
- * tabs, does not count it again. With storage off it is counted each time.
+ * tabs, does not count it again. From Europe it is once for the tab. With storage off it is counted each time.
  */
-export function reportContributeStepOnce(source: ContributeSource) {
-  try {
-    const done: unknown = JSON.parse(window.localStorage.getItem(ONCE_KEY) ?? '[]');
-    const list = Array.isArray(done) ? done.filter((item): item is string => typeof item === 'string') : [];
-    if (list.includes(source)) return;
-    window.localStorage.setItem(ONCE_KEY, JSON.stringify([...list, source]));
-  } catch {
-    // Storage is off: counted each time.
-  }
-  reportContributeStep(source);
+export async function reportContributeStepOnce(source: ContributeSource): Promise<void> {
+  if (await firstTimeFor(source)) reportContributeStep(source);
 }
 
 /**

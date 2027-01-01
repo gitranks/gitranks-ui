@@ -10,8 +10,8 @@ The placement rule decides where new code goes; the reference files say the rest
 ## Placement rule
 
 - `app/` holds routes. `app/**/components` is private to its route: nothing outside that route imports it.
-- `components/ui` holds the stock shadcn primitives (DESIGN.md names what of ours sits beside them). `components/shared` holds the site's own primitives and the composites more than one domain uses. `components/<domain>` holds one domain's components, or one feature's that several routes draw (`dependents`, `insight`, `package-follow`, `pulse`). `components/layout` holds the site's frame: the header, the footer, the logo, the sign-in button and the legal pages' frame. `components/infra` holds what the site mounts around its pages, not in them (providers, JSON-LD, analytics, the navigation bar).
-- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `badge`, `build`, `contribute`, `daily-updates`, `follow`, `home`, `interviews`, `learn`, `link-token`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
+- `components/ui` holds the stock shadcn primitives (DESIGN.md names what of ours sits beside them). `components/shared` holds the site's own primitives and the composites more than one domain uses. `components/<domain>` holds one domain's components, or one feature's that several routes draw (`dependents`, `insight`, `newsletter`, `package-follow`, `pulse`). `components/layout` holds the site's frame: the header, the footer, the logo, the sign-in button and the legal pages' frame. `components/infra` holds what the site mounts around its pages, not in them (providers, JSON-LD, analytics, the navigation bar).
+- `lib/<domain>` holds data reads, actions, paths, cache tags and pure logic. The domains: `badge`, `build`, `contribute`, `daily-updates`, `findings`, `follow`, `home`, `interviews`, `learn`, `link-token`, `newsletter`, `packages`, `profile`, `profile-share`, `rankings`, `repo`, `skills`, `unsung-hero`, `workspace`.
 - A GraphQL operation is a `.gql` file in `lib/<domain>/graphql/`, typed by codegen; no document and no API type is written by hand (`references/graphql.md`).
 - The other folders under `lib/` are shared infrastructure and import no domain. Three are aggregators and may import every domain's paths and reads, because their job is to list every domain's pages: `sitemap`, `seo` and `routing`.
 - `utils/` holds pure, domain-free formatters. `types/` holds generated and ambient types, and the two files those read (`auth-mode.types.ts`, `typed-document-node.ts`).
@@ -36,6 +36,8 @@ All run in `pnpm lint`, so in the PR check. A new guard takes its file list from
 | `scripts/check-process-env.mjs` | a read of `process.env` outside `lib/env.ts` and `lib/env.public.ts` (tooling, specs, `NODE_ENV` and `NEXT_PHASE` aside); the files that still read it are on `scripts/process-env-ratchet.json` with the names each reads |
 
 Each list only shrinks: an entry that no longer applies fails until it is removed.
+
+`pnpm build` runs two more on what it built: `scripts/check-blocking-routes.mjs` (`references/layers.md`) and `scripts/check-page-cache-query.mjs`, which starts the built site on a stand-in API and fails when one visitor's query is in another's answer: a page made for an address with a query is kept (`lib/cache/page-cache-handler.cjs`) or shared while it is drawn, a page drawn for several visitors is not on the proxy's list (`lib/routing/shared-pages.ts`), or Next writes a page's address where the page cache does not read it.
 
 ## Reference files
 

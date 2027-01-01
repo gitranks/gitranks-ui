@@ -2,6 +2,7 @@ import type { Route } from 'next';
 
 import type { ContributeMcpToken, ContributeProofBrief, ContributeView } from '@/lib/workspace/contribute.types';
 import type { ContributeProofFieldsFragment } from '@/lib/workspace/graphql/proof.generated';
+import { reachesContribute } from '@/lib/workspace/mcp/oauth-consent';
 import { WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import type { ContributeProofState } from '@/types/generated/graphql';
 
@@ -122,14 +123,14 @@ export function proofTellsBlock(
   return blocked === null || moved === null || blocked <= moved;
 }
 
-/** Whether the user's agent has ever called GitRanks: a token of theirs was used. */
+/** Whether the user's agent has ever called Contribute: a connection of theirs that reaches it was used. */
 export const agentConnectedOf = (view: Pick<ContributeView, 'ownAgent'> | null | undefined): boolean =>
-  !!view?.ownAgent?.tokens.some((token) => token.lastUsedAt);
+  !!view?.ownAgent?.tokens.some((token) => reachesContribute(token) && token.lastUsedAt);
 
 /** The token the user's agent used last, for "Claude Code on macOS · last used 2 hours ago". */
 export const lastUsedTokenOf = (tokens: ContributeMcpToken[] | undefined): ContributeMcpToken | undefined =>
   (tokens ?? [])
-    .filter((token) => token.lastUsedAt)
+    .filter((token) => reachesContribute(token) && token.lastUsedAt)
     .sort((a, b) => (timeOf(b.lastUsedAt) ?? 0) - (timeOf(a.lastUsedAt) ?? 0))[0];
 
 /** The one line the user gives their agent: it reads the full brief from GitRanks. */

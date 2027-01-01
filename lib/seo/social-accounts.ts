@@ -4,7 +4,7 @@
  */
 
 /** The permanent id of the project's Bluesky account; null until it is known, and then the handle is linked. */
-export const BLUESKY_ACCOUNT_ID: string | null = null;
+export const BLUESKY_ACCOUNT_ID: string | null = 'did:plc:ua3a5aip36pfprlorqzdp2cr';
 
 const BLUESKY_HANDLE = 'gitranks.bsky.social';
 const BLUESKY_PROFILES = 'https://bsky.app/profile';

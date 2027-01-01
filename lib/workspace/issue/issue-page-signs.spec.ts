@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  ISSUE_SETUP_LINES,
-  issuePageProductOf,
-  issueSetupHrefOf,
-  issueSetupOf,
-  issueStartSignsOf,
-} from './issue-page-signs';
+import { ISSUE_SETUP_LINES, issuePageProductOf, issueSetupHrefOf, issueSetupOf } from './issue-page-signs';
 import { learnBackOf } from '@/lib/workspace/path-matchers';
 
 const NONE = { contribute: false, learn: false };
@@ -51,23 +45,6 @@ describe('the onboarding a fix needs first', () => {
     expect(issueSetupOf('learn', LEARN)).toBeNull();
     expect(issueSetupOf('learn', BOTH)).toBeNull();
     expect(issueSetupOf('learn', UNKNOWN)).toBeNull();
-  });
-});
-
-describe('what the start form offers by the signs', () => {
-  it('"Just fix it" only with the Contribute sign, or while it is not known', () => {
-    expect(issueStartSignsOf(BOTH, false).justFix).toBe(true);
-    expect(issueStartSignsOf(CONTRIBUTE, false).justFix).toBe(true);
-    expect(issueStartSignsOf(LEARN, false).justFix).toBe(false);
-    expect(issueStartSignsOf(UNKNOWN, true).justFix).toBe(true);
-    expect(issueStartSignsOf(NONE, false).justFix).toBe(false);
-  });
-
-  it('the walkthrough line by the Learn sign, today’s rule only while it is not known', () => {
-    expect(issueStartSignsOf(BOTH, false).walkthrough).toBe(true);
-    expect(issueStartSignsOf(CONTRIBUTE, true).walkthrough).toBe(false);
-    expect(issueStartSignsOf(UNKNOWN, true).walkthrough).toBe(true);
-    expect(issueStartSignsOf(UNKNOWN, false).walkthrough).toBe(false);
   });
 });
 

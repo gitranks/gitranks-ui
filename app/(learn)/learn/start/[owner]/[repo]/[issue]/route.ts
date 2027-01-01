@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: RouteContext<'/learn/sta
   const named = learnStartIssueOf(owner, repo, issue);
   if (!named) return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } });
   const ref = { repo: named.repo, issue: named.number };
-  const read = await loadStartPageWithMask(ref, 'fix').catch(() => null);
+  const read = await loadStartPageWithMask(ref).catch(() => null);
   // Worked on by the person (an attempt of theirs), or held or named by them (the read gives no mask): theirs. An issue
   // with a mask and no attempt of theirs is uncovered by nobody, so its address is not followed.
   const answer = read?.answer;

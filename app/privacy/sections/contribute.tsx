@@ -82,14 +82,14 @@ export const CONTRIBUTE: LegalSection = {
         </li>
         <li>
           <B>GitHub access for pull requests</B>: your own agent opens pull requests with the GitHub access it has on
-          your computer, and we ask you for none. The hosted agent and a fix on GitRanks Learn need it, as does a change
-          your agent sent us with our plugin before version 1.0. If you allow it, GitHub gives us a token that can act
-          for you on public repositories, including ones you can write to (GitHub&apos;s <B>public_repo</B> permission).
-          We store it encrypted and use it to fork repositories, push branches, open pull requests, and post and resolve
-          comments on them, as you approve or as your Contribute settings allow. Forks, commits, pull requests and
-          comments are made under your GitHub account and are public on GitHub. We record the pull requests opened
-          through Contribute, by us or by your own agent, and read their status, reviews, comments and checks from
-          GitHub. You can revoke this access at any time in your GitHub settings, under Applications.
+          your computer, and we ask you for none. The hosted agent and an earlier fix on GitRanks Learn need it, as does
+          a change your agent sent us with our plugin before version 1.0. If you allow it, GitHub gives us a token that
+          can act for you on public repositories, including ones you can write to (GitHub&apos;s <B>public_repo</B>{' '}
+          permission). We store it encrypted and use it to fork repositories, push branches, open pull requests, and
+          post and resolve comments on them, as you approve or as your Contribute settings allow. Forks, commits, pull
+          requests and comments are made under your GitHub account and are public on GitHub. We record the pull requests
+          opened through Contribute, by us or by your own agent, and read their status, reviews, comments and checks
+          from GitHub. You can revoke this access at any time in your GitHub settings, under Applications.
         </li>
         <li>
           <B>AI-assisted work</B>: pull requests Contribute opens for you say in their text that they were made with AI.

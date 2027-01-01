@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  reportContributeConnect,
-  reportContributeStep,
-  reportContributeStepOnce,
-  reportLearnEvent,
-} from './click-report';
+import { reportContributeConnect, reportContributeStep, reportContributeStepOnce } from './click-report';
 
 const { region } = vi.hoisted(() => ({ region: { outside: true } }));
 vi.mock('@/lib/visitor-region/browser-region', () => ({ isOutsideEurope: async () => region.outside }));
@@ -68,15 +63,6 @@ describe('reports from the browser', () => {
       { kind: 'connect', path: '/my/start/driftwood-js/driftwood/934', target: 'agent', source: 'learn_start' },
     ]);
     expect(stored.has('contribute_last_click_v1')).toBe(false);
-  });
-
-  it("counts the start page's views and its move to the lesson page", async () => {
-    reportLearnEvent({ kind: 'learn_view', event: 'learn_start_view', source: 'learn_start' });
-    reportLearnEvent({ kind: 'learn_view', event: 'learn_start_claimed', source: 'learn_start' });
-    expect((await sent(beacon)).map(({ event, source, path }) => [event, source, path])).toEqual([
-      ['learn_start_view', 'learn_start', '/my/start/driftwood-js/driftwood/934'],
-      ['learn_start_claimed', 'learn_start', '/my/start/driftwood-js/driftwood/934'],
-    ]);
   });
 
   it('counts a step that is no click as a click from its source, and keeps the click a connect names', async () => {

@@ -10,8 +10,6 @@ fragment ContributeMcpTokenFields on ContributeMcpToken {
   last4
   createdAt
   lastUsedAt
-  # Whether its tool list was last seen holding GitRanks Learn: false for one that keeps a list from before.
-  learnListed
 }
 
 # Which ways of contributing the user has set up: a Claude key, a token for their own agent.

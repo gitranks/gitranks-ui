@@ -1,7 +1,6 @@
 'use client';
 
 import { Clock } from 'lucide-react';
-import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type RefObject, useEffect, useRef, useState } from 'react';
@@ -26,7 +25,6 @@ import { issueWordOf } from '@/lib/workspace/issue/issue-class';
 import { type IssueLive, isGone } from '@/lib/workspace/issue/issue-live';
 import {
   type IssueRowIssue,
-  type IssueRowSide,
   labelOf,
   sizeTextOf,
   skipOutcomeOf,
@@ -113,7 +111,6 @@ export function HeldPill({ until, timeZone }: { until: string; timeZone?: string
 
 export type IssueRowProps = {
   issue: IssueRowIssue;
-  side: IssueRowSide;
   /** The agents connected now (the gate's). */
   agents: ConnectedAgents;
   /** A row without the menu: its Start is the view's primary button. */
@@ -126,14 +123,12 @@ export type IssueRowProps = {
    */
   atLimit?: boolean;
   /**
-   * The "⋯" (Contribute rows), the row's one control. False leaves it out, and the row keeps its own Start button (the
-   * flow's first issue, a Learn row).
+   * The "⋯", the row's one control. False leaves it out, and the row keeps its own Start button (the flow's first
+   * issue).
    */
   menu?: boolean;
   /** Where the issue stands now, and what the row tells its list; none: nothing is followed (a visitor's list). */
   live?: IssueLive;
-  /** A Learn row's Start a lesson, where the page that places the list sends it. */
-  startHref?: Route;
   /** For a refused hosted Start's words: the run's cap, which way the key waits. */
   facts?: IssueStartFacts;
   /** A refused Start the row shows from the start (the catalogue's states). */
@@ -164,23 +159,21 @@ export function IssueRow({ maskedRow, ...props }: IssueRowProps) {
 
 /**
  * One issue picked for the person: the repo and its Issue chip (GitHub), language, size, and the class and the score
- * where the API gives them; the title; why it was picked; one label; on Contribute rows the first-timers note and the rules a repo sets, closed. A Contribute row's
- * title opens the issue's page (its Start page for an issue with no page), and its one control is the "⋯": the
- * Starts, Fix it and teach me, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it.
- * A Start presses "See the full issue" first, then starts. Without the menu (the flow's first
- * issue, a Learn row) the row keeps its plain title and its Start button. A Start that is refused says why under the title; one that the
- * issue is gone for folds the row away.
+ * where the API gives them; the title; why it was picked; one label; the first-timers note and the rules a repo sets,
+ * closed. The title opens the issue's page (its Start page for an issue with no page), and the row's one control is the
+ * "⋯": the Starts, and Skip with its reasons; the issue the person holds shows "Held until 12:14" beside it. A Start
+ * presses "See the full issue" first, then starts. Without the menu (the flow's first issue) the row keeps its plain
+ * title and its Start button. A Start that is refused says why under the title; one that the issue is gone for folds
+ * the row away.
  */
 function NamedIssueRow({
   issue,
-  side,
   agents,
   primary = false,
   control = true,
   atLimit = false,
   menu = true,
   live,
-  startHref,
   facts,
   initialRefusal = null,
   onRefused,
@@ -260,7 +253,6 @@ function NamedIssueRow({
     );
   }
 
-  const contribute = side === 'contribute';
   const page = maskId ? issuePageHrefOf(maskId, 'contribute') : startPath(ref);
 
   /** The press before a start: true once the person has seen the issue in full. */
@@ -319,31 +311,20 @@ function NamedIssueRow({
   const busy = pressing || hosted.sending || hosted.blocked;
   const sourceMark = startSource ? contributeSource(startSource) : {};
   const entries: RowMenuEntry[] = showControl
-    ? [
-        ...(atLimit ? (['own'] as const) : rowStartsOf(agents)).map((kind): RowMenuEntry => {
-          const attrs = { 'data-start-control': `menu-${kind}`, ...sourceMark };
-          // Nothing to press first: the page (or, with no mask id, the Start page) is a plain link.
-          if (kind === 'page' || (kind === 'own' && !maskId)) {
-            return { key: kind, label: ROW_START_LABELS[kind], href: page, attrs };
-          }
-          return {
-            key: kind,
-            label: ROW_START_LABELS[kind],
-            disabled: busy,
-            onSelect: () => void startWith(kind),
-            attrs,
-          };
-        }),
-        ...(atLimit
-          ? []
-          : [
-              {
-                key: 'teach',
-                label: 'Fix it and teach me',
-                href: startPath(ref, { lesson: true, from: 'contribute' }),
-              },
-            ]),
-      ]
+    ? (atLimit ? (['own'] as const) : rowStartsOf(agents)).map((kind): RowMenuEntry => {
+        const attrs = { 'data-start-control': `menu-${kind}`, ...sourceMark };
+        // Nothing to press first: the page (or, with no mask id, the Start page) is a plain link.
+        if (kind === 'page' || (kind === 'own' && !maskId)) {
+          return { key: kind, label: ROW_START_LABELS[kind], href: page, attrs };
+        }
+        return {
+          key: kind,
+          label: ROW_START_LABELS[kind],
+          disabled: busy,
+          onSelect: () => void startWith(kind),
+          attrs,
+        };
+      })
     : [];
   const title = issue.title?.trim() || `Issue #${issue.number}`;
   const working = pressing ? 'Opening the issue…' : hosted.sending ? 'Starting…' : null;
@@ -352,7 +333,6 @@ function NamedIssueRow({
     <article
       ref={row}
       data-issue={issue.issueId}
-      data-side={side}
       data-gone={gone || undefined}
       {...(live ? { 'data-live-focus': '', tabIndex: -1 } : {})}
       className={cn(
@@ -373,7 +353,7 @@ function NamedIssueRow({
             </span>
           ) : null}
         </div>
-        {contribute && menu ? (
+        {menu ? (
           <Link
             href={page}
             prefetch={false}
@@ -409,12 +389,12 @@ function NamedIssueRow({
             ) : null}
           </div>
         ) : null}
-        {contribute && issue.forNewcomers ? (
+        {issue.forNewcomers ? (
           <p data-first-timers="" className={cn('text-sm text-muted-foreground', gone && GONE)}>
             For first-time contributors: the maintainers keep it for people new to the project.
           </p>
         ) : null}
-        {contribute ? <IssueRepoRules rules={issue.repoRules} className={cn(gone && GONE)} /> : null}
+        <IssueRepoRules rules={issue.repoRules} className={cn(gone && GONE)} />
         {working ? (
           <p role="status" className="m-0 text-sm text-muted-foreground" data-row-working="">
             {working}
@@ -436,7 +416,7 @@ function NamedIssueRow({
           <IssueLiveStatus ref={line} status={status} attemptId={live?.attemptId ?? null} />
         ) : null}
       </div>
-      {contribute && menu ? (
+      {menu ? (
         <div className="flex flex-none items-center gap-2 self-end sm:self-start">
           {heldUntil && !gone ? <HeldPill until={heldUntil} timeZone={timeZone} /> : null}
           <IssueRowMenu
@@ -450,9 +430,7 @@ function NamedIssueRow({
       ) : showControl ? (
         <div className="flex flex-none items-center gap-1 max-sm:[&>*:first-child]:flex-1">
           <StartControl
-            control={
-              atLimit ? { kind: 'link', label: 'Start', href: page } : startControlOf(side, ref, agents, startHref)
-            }
+            control={atLimit ? { kind: 'link', label: 'Start', href: page } : startControlOf(ref, agents)}
             primary={primary}
             sending={hosted.sending}
             disabled={hosted.blocked}

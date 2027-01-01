@@ -122,7 +122,7 @@ describe('My progress: Walkthroughs', () => {
     expect(some.textContent).toContain('5 fixes have one.');
     expect(some.querySelectorAll('[data-view-empty] a')).toHaveLength(1);
     const none = body({ view: 'walkthroughs', walkthroughs: ready({ walkthroughs: [], fixes: null }) });
-    expect(none.textContent).toContain('The first ones appear as fixes get merged.');
+    expect(none.textContent).toContain('A walkthrough is a few questions about one real fix that was merged.');
     expect(none.querySelectorAll('[data-view-empty] a')).toHaveLength(0);
   });
 

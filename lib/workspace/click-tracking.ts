@@ -40,13 +40,11 @@ export const CONTRIBUTE_SOURCES = [
   /** A practice lesson: Skip it, pick your issue; Start on an issue once it is passed. */
   'learn_practice_skip',
   'learn_practice_passed_issue',
-  /** The Start page for one issue with a lesson (and Learn's older address of it): a connect made there, and its views. */
+  /** An issue's page opened from Learn: a connect made there. */
   'learn_start',
-  /** Copy the prompt, on the Start page with a lesson. */
-  'learn_start_copy',
-  /** The Start page for one issue, Fix it: a connect made there, and its views. */
+  /** The Start page for one issue: a connect made there, and its views. */
   'contribute_start',
-  /** Copy the prompt, on the Start page, Fix it. */
+  /** Copy the prompt, on the Start page. */
   'contribute_start_copy',
   /**
    * The flow that starts Contribute: Sign in with GitHub on a box of Your agent, Connect your agent and Use a Claude
@@ -110,7 +108,6 @@ const INSIDE_SOURCES: ReadonlySet<string> = new Set<ContributeSource>([
   'contribute_flow_issue',
   'contribute_flow_skip',
   'learn_menu',
-  'learn_start_copy',
   'contribute_start_copy',
   'contribute_finish_setup',
   'contribute_home_copy',
@@ -152,7 +149,7 @@ const TAB_SOURCE: ContributeSource = 'workspace_tab';
 export type ClickKind = 'click' | 'landing' | 'connect' | 'learn_view' | 'learn_click';
 export type ConnectWay = 'key' | 'agent';
 
-/** Where a Learn event happened: one of Learn's pages, or one of its suggestions; or the Start page in Fix mode. */
+/** Where a Learn event happened: one of Learn's pages, or one of its suggestions; or the Start page. */
 export type LearnSource = Extract<ContributeSource, `learn_${string}`> | 'contribute_start';
 
 /**
@@ -163,15 +160,9 @@ export type LearnEvent =
   | {
       kind: 'learn_view';
       /**
-       * `learn_start_view`: the Start page with a lesson shown; `learn_start_claimed`: it went on to the lesson. The
-       * Start page in Fix mode sends `contribute_start_view` and `contribute_start_claimed` the same way.
+       * `contribute_start_view`: the Start page shown; `contribute_start_claimed`: it went on to the pull request's page.
        */
-      event:
-        | 'promo_shown'
-        | 'learn_start_view'
-        | 'learn_start_claimed'
-        | 'contribute_start_view'
-        | 'contribute_start_claimed';
+      event: 'promo_shown' | 'contribute_start_view' | 'contribute_start_claimed';
       source: LearnSource;
     }
   | {

@@ -2,7 +2,7 @@ import type { Route } from 'next';
 
 import type { LearnFixMarksFieldsFragment, LearnFixPageFieldsFragment } from './graphql/fix-page.generated';
 import type { LearnQueueIssueFieldsFragment } from './graphql/issues.generated';
-import { issueLessonOf, issuesRowOf, shownCountOf } from './issues-read';
+import { issueLessonOf, issuesRowsOf, shownCountOf } from './issues-read';
 import { learnFixAnswersPath, learnFixPath, learnFixWalkthroughPath, learnLessonPath } from './learn-links';
 import { coursePath } from './paths';
 import { lessonFixesPathOf } from './real-issues';
@@ -85,7 +85,7 @@ export function fixMarksOf(read: LearnFixMarksFieldsFragment | null | undefined)
     similar: read.similar
       .flatMap(({ issue, because }): FixSimilar[] => {
         const known = BECAUSE.find((one) => one === because);
-        return known ? [{ row: issuesRowOf(issue), because: known }] : [];
+        return known ? issuesRowsOf([issue]).map((row) => ({ row, because: known })) : [];
       })
       .slice(0, FIX_SIMILAR_SHOWN),
   };
@@ -212,7 +212,7 @@ export function fixLearnBlockOf(pr: PrRef, fix: LearnFixPageFieldsFragment | nul
       ? `${fix.fixer} answered ${pluralToLocaleOrS(questions, 'question')} about this change before sending it`
       : null,
     text: questions
-      ? 'In GitRanks Learn the agent that writes a fix also has to teach it. The questions are about this change only, and the pull request cannot be sent until the person answers them.'
+      ? 'The agent that wrote this fix also had to teach it. The questions are about this change only, and the pull request could not be sent until they were answered.'
       : null,
     answers: questions
       ? fix.answersShared

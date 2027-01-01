@@ -193,7 +193,7 @@ describe('the Start controls wait for the sign too', () => {
       step({
         children: (
           <StartControl
-            control={startControlOf('contribute', REF, { hosted: true, own: false })}
+            control={startControlOf(REF, { hosted: true, own: false })}
             onHosted={onHosted}
             label="acme/widgets #42"
           />
@@ -212,7 +212,7 @@ describe('the Start controls wait for the sign too', () => {
       step({
         children: (
           <StartControl
-            control={startControlOf('contribute', REF, { hosted: true, own: true })}
+            control={startControlOf(REF, { hosted: true, own: true })}
             onHosted={onHosted}
             label="acme/widgets #42"
           />

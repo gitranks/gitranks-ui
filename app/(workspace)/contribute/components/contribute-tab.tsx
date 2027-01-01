@@ -164,11 +164,11 @@ export function ContributeTabScreen({
 
       <div className="flex flex-col gap-2" data-home-foot="">
         <p className="m-0 text-sm text-muted-foreground">
-          Want to understand the fixes your agent makes?{' '}
+          Want to learn the ideas behind the fixes?{' '}
           <Link href={WORKSPACE_PATHS.learnHome} prefetch={false} className={LINK}>
             GitRanks Learn
           </Link>{' '}
-          teaches what each fix uses, a lesson at a time.
+          has short lessons, one idea at a time.
         </p>
         <p className="m-0 text-xs text-muted-foreground">
           The model, the spend caps and the key are on{' '}

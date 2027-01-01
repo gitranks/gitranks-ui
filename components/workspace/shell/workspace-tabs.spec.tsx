@@ -203,9 +203,6 @@ describe('the tab bar', () => {
     ['/contribute', '', 'contribute'],
     ['/contribute/', '', 'contribute'],
     ['/my/start/acme/widgets/42', '', 'contribute'],
-    // A lesson's Start page is Learn's: the four tabs, none current.
-    ['/my/start/acme/widgets/42', 'lesson=1', null],
-    ['/my/start/acme/widgets/42', 'lesson=1&from=contribute', null],
     ['/my/pull-requests', 'from=learn', 'pull-requests'],
     ['/my/issues/M_1', 'from=learn', null],
     ['/learn/earlier', '', null],
@@ -230,12 +227,12 @@ describe('the tab bar', () => {
     ['/my/settings/work', '', 'settings'],
     ['/my/settings/work/switch/stack', '', 'settings'],
   ])('marks the tab of %s?%s: %s', (pathname, search, tab) => {
-    expect(activeTabOf(pathname, new URLSearchParams(search))).toBe(tab);
+    expect(activeTabOf(pathname)).toBe(tab);
     expect(currentTab(tabsAt(pathname, search))).toEqual(tab ? [tab] : []);
   });
 
   it('marks no tab on a page of no tab', () => {
-    expect(activeTabOf('/my/agentx', new URLSearchParams())).toBeNull();
+    expect(activeTabOf('/my/agentx')).toBeNull();
     expect(currentTab(tabsAt('/my/elsewhere'))).toEqual([]);
   });
 

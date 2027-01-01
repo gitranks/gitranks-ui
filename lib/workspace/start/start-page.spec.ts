@@ -1,28 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { fixAttemptOf, lessonAttempt, startViewOf, startViews } from './__fixtures__/start-page';
+import { startViewOf, startViews } from './__fixtures__/start-page';
 import { startPromptOf } from './prompt';
 import {
   agentNameOf,
   lastCallLabel,
   learnStartConnectionOf,
-  learnStartFixOf,
   learnStartIssueOf,
   learnStartNumberOf,
   learnStartRepoOf,
   mcpClientOfName,
-  restartHintOf,
   startBackOf,
-  startClaimOf,
   startIssueUrlOf,
-  startModeOf,
   startPullRequestPathOf,
   startStepsOpen,
-  startYoursOf,
 } from './start-page';
 import type { ContributeMcpToken } from '@/lib/workspace/contribute.types';
 import { startPath } from '@/lib/workspace/paths';
-import type { ContributeAttemptState } from '@/types/generated/graphql';
 
 describe("the Start page's address", () => {
   it('names an issue by owner, repository and number, and nothing else', () => {
@@ -57,32 +51,21 @@ describe("the Start page's address", () => {
     expect(learnStartNumberOf('12')).toBeNull();
     const ref = { repo: 'driftwood-js/driftwood', issue: 934 };
     expect(startPath(ref)).toBe('/my/start/driftwood-js/driftwood/934');
-    expect(startPath(ref, { lesson: true })).toBe('/my/start/driftwood-js/driftwood/934?lesson=1');
-    expect(startPath(ref, { lesson: true, from: 'contribute' })).toBe(
-      '/my/start/driftwood-js/driftwood/934?lesson=1&from=contribute',
-    );
     expect(startPath(ref, { from: 'learn' })).toBe('/my/start/driftwood-js/driftwood/934?from=learn');
     expect(startPath({ repo: 'a b/c', issue: 1 })).toBe('/my/start/a%20b/c/1');
   });
 
-  it('is in lesson mode for ?lesson=1 alone, and leads back to the issues the mode came from', () => {
-    expect(startModeOf('1')).toBe('lesson');
-    for (const other of [undefined, '', '0', 'true', ['1']]) expect(startModeOf(other)).toBe('fix');
-    expect(startBackOf('fix')).toEqual({ href: '/contribute#issues', label: 'Issues for you' });
-    expect(startBackOf('fix', 'contribute')).toEqual(startBackOf('fix'));
-    expect(startBackOf('fix', 'learn')).toEqual({ href: '/learn/issues', label: 'Back to the issues' });
-    expect(startBackOf('lesson')).toEqual({ href: '/learn/issues', label: 'Back to the issues' });
-    expect(startBackOf('lesson', 'contribute')).toEqual({ href: '/contribute#issues', label: 'Back to the issues' });
+  it('leads back to the issues the person came from', () => {
+    expect(startBackOf()).toEqual({ href: '/contribute#issues', label: 'Issues for you' });
+    expect(startBackOf('contribute')).toEqual(startBackOf());
+    expect(startBackOf('learn')).toEqual({ href: '/learn/issues', label: 'Back to the issues' });
   });
 });
 
-describe('step 2: one prompt per mode', () => {
-  it('gives the agent the issue and "with GitRanks", and asks for a lesson in lesson mode', () => {
+describe('step 2: the prompt', () => {
+  it('gives the agent the issue and "with GitRanks"', () => {
     const url = startIssueUrlOf(startViews.open);
-    expect(startPromptOf(url, 'fix')).toBe('Fix https://github.com/driftwood-js/driftwood/issues/934 with GitRanks');
-    expect(startPromptOf(url, 'lesson')).toBe(
-      'Fix https://github.com/driftwood-js/driftwood/issues/934 with GitRanks Learn and teach me',
-    );
+    expect(startPromptOf(url)).toBe('Fix https://github.com/driftwood-js/driftwood/issues/934 with GitRanks');
   });
 
   it("names the issue as GitHub's read spells it, else as the address does", () => {
@@ -98,21 +81,6 @@ describe('step 2: one prompt per mode', () => {
     });
     expect(startIssueUrlOf(other)).toBe('https://github.com/driftwood-js/driftwood/issues/934');
   });
-
-  it('says to restart an agent used in the last 30 days whose tool list was seen without Learn, and nothing else', () => {
-    const now = new Date('2026-10-28T12:00:00.000Z');
-    const used = (lastUsedAt: string | null, learnListed?: boolean | null) => ({ lastUsedAt, learnListed });
-    expect(restartHintOf([used('2026-10-27T00:00:00.000Z', false)], now)).toBe(true);
-    expect(restartHintOf([used('2026-10-27T00:00:00.000Z', true), used('2026-10-01T00:00:00.000Z', false)], now)).toBe(
-      true,
-    );
-    // Older than 30 days, never used, listed, or an API without the field.
-    expect(restartHintOf([used('2026-09-20T00:00:00.000Z', false)], now)).toBe(false);
-    expect(restartHintOf([used(null, false)], now)).toBe(false);
-    expect(restartHintOf([used('2026-10-27T00:00:00.000Z', true)], now)).toBe(false);
-    expect(restartHintOf([used('2026-10-27T00:00:00.000Z')], now)).toBe(false);
-    expect(restartHintOf(null, now)).toBe(false);
-  });
 });
 
 describe('step 1: connected means the agent has called', () => {
@@ -123,7 +91,6 @@ describe('step 1: connected means the agent has called', () => {
     last4: 'Qx9z',
     createdAt: '2026-10-28T10:00:00.000Z',
     lastUsedAt: null,
-    learnListed: true,
     ...patch,
   });
 
@@ -189,21 +156,7 @@ describe('step 1: connected means the agent has called', () => {
 });
 
 describe("step 3: the viewer's attempt on the issue", () => {
-  const words = (state: ContributeAttemptState) => learnStartFixOf(state);
-
-  it("opens the pull request's page for any attempt in Fix mode, and for a lesson in lesson mode", () => {
-    expect(startClaimOf(fixAttemptOf(), 'fix')).toEqual({ kind: 'open', attempt: fixAttemptOf() });
-    expect(startClaimOf(lessonAttempt, 'fix')).toEqual({ kind: 'open', attempt: lessonAttempt });
-    expect(startClaimOf(lessonAttempt, 'lesson')).toEqual({ kind: 'open', attempt: lessonAttempt });
-    expect(startClaimOf(fixAttemptOf(), 'lesson')).toEqual({ kind: 'fix', attempt: fixAttemptOf() });
-    expect(startClaimOf(null, 'fix')).toBeNull();
-  });
-
-  it('is the attempt a YOURS answer names, and nothing for any other answer', () => {
-    expect(startYoursOf(startViews.yoursFix, 'lesson')).toEqual({ kind: 'fix', attempt: fixAttemptOf('RUNNING') });
-    expect(startYoursOf(startViews.yoursLesson, 'lesson')?.kind).toBe('open');
-    expect(startYoursOf(startViews.open, 'fix')).toBeNull();
-    expect(startYoursOf(startViews.taken, 'fix')).toBeNull();
+  it('keeps the steps open for an issue that is theirs, and closes them for a refusal', () => {
     expect(startStepsOpen(startViews.open)).toBe(true);
     expect(startStepsOpen(startViews.yoursFix)).toBe(true);
     expect(startStepsOpen(startViews.taken)).toBe(false);
@@ -216,21 +169,5 @@ describe("step 3: the viewer's attempt on the issue", () => {
     expect(startPullRequestPathOf(ref, typed)).toBe('/my/pull-requests/Driftwood-JS/Driftwood/934');
     expect(startPullRequestPathOf(ref, startViews.untitled)).toBe('/my/pull-requests/driftwood-js/driftwood/934');
     expect(startPullRequestPathOf(ref, null)).toBe('/my/pull-requests/driftwood-js/driftwood/934');
-  });
-
-  it('words a Fix attempt in lesson mode by its state: wait, release, discard, or pick another', () => {
-    expect(words('QUEUED')).toEqual({ text: "Wait a moment: we're checking the issue.", pickAnother: false });
-    expect(words('CLAIMING')).toEqual(words('QUEUED'));
-    expect(words('RUNNING').text).toBe('Ask your agent to release it, then paste the prompt again.');
-    expect(words('CHECKS').text).toBe('Wait for its checks, then discard it on its page.');
-    expect(words('REVIEW').text).toBe('Discard it on its page, then paste the prompt again.');
-    expect(words('PENDING_AUTOSUBMIT')).toEqual(words('REVIEW'));
-    for (const state of ['SUBMITTING', 'PR_OPEN', 'FOLLOW_UP'] as const) {
-      expect(words(state)).toEqual({
-        text: "Your agent opened a regular pull request for this issue, so it can't be a lesson. Pick another issue.",
-        pickAnother: true,
-      });
-    }
-    expect(words('MERGED')).toEqual({ text: 'See where it is on its page.', pickAnother: false });
   });
 });

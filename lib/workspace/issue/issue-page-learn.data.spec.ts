@@ -12,7 +12,6 @@ const { print } = await import('graphql');
 const PARTS = {
   lesson: { slug: 'a-queue', title: 'A queue: first in, first out' },
   why: 'TEACHES_NEW',
-  learnOnly: false,
   started: null,
 };
 
@@ -39,7 +38,7 @@ describe("Learn's parts of the page of one issue", () => {
     expect(graphqlDirect).not.toHaveBeenCalled();
     graphqlDirect.mockResolvedValueOnce({ issuePage: null });
     expect(await loadIssuePageLearn('q7k2m9xa')).toBeNull();
-    graphqlDirect.mockRejectedValueOnce(new Error('Cannot query field "learnOnly" on type "IssuePage".'));
+    graphqlDirect.mockRejectedValueOnce(new Error('Cannot query field "started" on type "IssuePage".'));
     expect(await loadIssuePageLearn('q7k2m9xa')).toBeNull();
   });
 });

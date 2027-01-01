@@ -16,13 +16,10 @@ export const WORKSPACE_TABS: Record<WorkspaceTab, { label: string; href: Route }
 /** Whether `path` is `prefix` or a page under it. */
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
-/**
- * The tab a page belongs to; null for none. An attempt's page is the pull requests'. A Start page is Contribute's, but
- * for a lesson (`?lesson=1`), which is Learn's and marks no tab.
- */
-export function activeTabOf(pathname: string, search: Pick<URLSearchParams, 'get'>): WorkspaceTab | null {
+/** The tab a page belongs to; null for none. An attempt's page is the pull requests'. A Start page is Contribute's. */
+export function activeTabOf(pathname: string): WorkspaceTab | null {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path.startsWith('/my/start/')) return search.get('lesson') === '1' ? null : 'contribute';
+  if (path.startsWith('/my/start/')) return 'contribute';
   if (path === '/contribute') return 'contribute';
   if (under(path, WORKSPACE_PATHS.pullRequests)) return 'pull-requests';
   if (under(path, WORKSPACE_PATHS.agent)) return 'agent';

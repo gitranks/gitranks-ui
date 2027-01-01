@@ -74,7 +74,7 @@ const LEARN: FaqEntry = {
   id: 'learn',
   question: 'How is it different from GitRanks Learn?',
   answer:
-    'Contribute is for fixing: your agent writes the fix and you review it. Learn teaches first: short lessons, and when you fix an issue, a few questions on what the fix does before the pull request can be sent.',
+    'Contribute is for fixing: your agent writes the fix and you review it. Learn is for learning: short lessons, each with one question, which we ask again days later so it stays.',
   more: { href: WORKSPACE_PATHS.learnHome, label: 'GitRanks Learn' },
 };
 

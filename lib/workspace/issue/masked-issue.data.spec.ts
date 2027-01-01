@@ -112,42 +112,42 @@ describe("an old Start page address's answer, with its mask", () => {
   const REF = { repo: 'driftwood-js/driftwood', issue: 934 };
   const START = startViews.open.start;
 
-  it('is read once, in an operation of its own that asks the Start page answer with the mask, in its mode', async () => {
+  it('is read once, in an operation of its own that asks the Start page answer with the mask', async () => {
     answer({ StartPageMask: { startPageIssue: { ...START, masked: { id: 'q7k2m9xa' } } } });
-    expect(await loadStartPageWithMask(REF, 'lesson')).toEqual({
+    expect(await loadStartPageWithMask(REF)).toEqual({
       answer: { ok: true, data: START },
       maskId: 'q7k2m9xa',
     });
     expect(asked()).toEqual(['StartPageMask']);
-    expect(graphqlDirect.mock.calls[0][1]).toEqual({ repo: REF.repo, number: 934, mode: 'LEARN' });
+    expect(graphqlDirect.mock.calls[0][1]).toEqual({ repo: REF.repo, number: 934 });
   });
 
   it('has no mask when the viewer named or holds the issue', async () => {
     answer({ StartPageMask: { startPageIssue: { ...START, masked: null } } });
-    expect(await loadStartPageWithMask(REF, 'fix')).toEqual({ answer: { ok: true, data: START }, maskId: null });
+    expect(await loadStartPageWithMask(REF)).toEqual({ answer: { ok: true, data: START }, maskId: null });
   });
 
   it("takes the repo and the number from the page's address when the answer leaves them out", async () => {
     answer({ StartPageMask: { startPageIssue: { ...START, repo: null, number: null, masked: { id: 'q7k2m9xa' } } } });
-    expect(await loadStartPageWithMask(REF, 'fix')).toMatchObject({
+    expect(await loadStartPageWithMask(REF)).toMatchObject({
       answer: { ok: true, data: { repo: REF.repo, number: REF.issue } },
     });
   });
 
   it('is not read for a viewer signed out: the page reads its answer itself', async () => {
     contribute.viewerLogin.mockResolvedValueOnce(null);
-    expect(await loadStartPageWithMask(REF, 'fix')).toBeNull();
+    expect(await loadStartPageWithMask(REF)).toBeNull();
     expect(graphqlDirect).not.toHaveBeenCalled();
   });
 
   it("passes on an issue it cannot show as the Start page's own answer, and is the error page in an outage", async () => {
     answer({ StartPageMask: new Error(JSON.stringify([{ message: 'nope', extensions: { code: 'NOT_FOUND' } }])) });
-    expect(await loadStartPageWithMask(REF, 'fix')).toEqual({
+    expect(await loadStartPageWithMask(REF)).toEqual({
       answer: { ok: false, error: 'NOT_FOUND' },
       maskId: null,
     });
     answer({ StartPageMask: outage() });
-    await expect(loadStartPageWithMask(REF, 'fix')).rejects.toBeInstanceOf(contribute.ContributeUnavailableError);
+    await expect(loadStartPageWithMask(REF)).rejects.toBeInstanceOf(contribute.ContributeUnavailableError);
   });
 });
 

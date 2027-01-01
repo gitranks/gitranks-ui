@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -15,32 +15,18 @@ import { WORKSPACE_ANCHORS, WORKSPACE_PATHS } from '@/lib/workspace/paths';
 import { OWN_AGENT_LIMIT_LINE } from '@/lib/workspace/start/limit-words';
 import { issuePromptLineOf, startPromptOf } from '@/lib/workspace/start/prompt';
 
-/** How the fix is made, from Learn: with the walkthrough, or the fix alone. */
-export type StartWay = 'teach' | 'fix';
 /** Which agent makes it, when the person has both. */
 export type StartAgent = 'own' | 'hosted';
 
 export type IssueStartFormProps = {
-  /** Where the person came from: Learn offers the choice of how; Contribute does not. */
+  /** Where the person came from: Learn holds the issue for them, Contribute does not and offers the hosted agent too. */
   from: 'learn' | 'contribute';
   /** The issue's page on GitHub, which the prompt names. */
   issueUrl: string;
-  /**
-   * From Learn, an issue kept for people who are learning: no "How" step, the walkthrough is always on, and one line
-   * says so. From Contribute it changes nothing.
-   */
-  learnOnly?: boolean;
   /** The agents connected now. */
   agents: { own: boolean; hosted: boolean };
   /** The own agent's name, "Claude Code"; null: "your agent". */
   ownName?: string | null;
-  /** From Contribute: the person also uses Learn, so one quiet line offers the walkthrough. */
-  alsoLearn?: boolean;
-  /**
-   * From Learn: "Just fix it" is offered (a fix made with Contribute, for a person who went through its onboarding).
-   * Without it there is no "How" step: the fix comes with its walkthrough.
-   */
-  justFix?: boolean;
   /**
    * The look was held longer already (on the way into an onboarding): when the hold ends, said after the copy in place
    * of the 30 minutes a first copy holds it for. Null: today's words.
@@ -52,7 +38,7 @@ export type IssueStartFormProps = {
   connect?: ReactNode;
   /** Pull requests waiting on maintainers, when they are too many to start another; null: room to start. */
   waitingPrs?: number | null;
-  /** The person's own agent can start a plain fix all the same: the limit is the hosted agent's and a walkthrough's. */
+  /** The person's own agent can start a fix all the same: the limit is the hosted agent's. */
   ownGoesOn?: boolean;
   /**
    * The issue is not read yet: the form waits as the page's second step, quiet (a plain border, its button outlined,
@@ -61,7 +47,6 @@ export type IssueStartFormProps = {
   later?: boolean;
   /** The prompt was copied already (the catalogue's state). */
   initialCopied?: boolean;
-  initialWay?: StartWay;
   initialAgent?: StartAgent;
   /** Each copy of the prompt: the page holds the issue longer, once. */
   onCopy?: () => void;
@@ -144,7 +129,6 @@ function PromptBox({
   timeZone,
   later,
   holds,
-  ownPr,
 }: {
   prompt: string;
   /** The line over it: the prompt names this issue. */
@@ -158,8 +142,6 @@ function PromptBox({
   later: boolean;
   /** From Learn: a copy holds the issue 30 minutes. From Contribute nothing is held until the agent starts. */
   holds: boolean;
-  /** A plain fix from Contribute: the person says yes in their agent, not on the site. */
-  ownPr: boolean;
 }) {
   return (
     <>
@@ -191,8 +173,7 @@ function PromptBox({
         </p>
       ) : (
         <p className="m-0 text-xs text-muted-foreground">
-          This page moves on by itself when your agent starts.{' '}
-          {ownPr ? 'Nothing reaches GitHub before you say yes.' : 'Nothing reaches GitHub before you approve.'}
+          This page moves on by itself when your agent starts. Nothing reaches GitHub before you say yes.
         </p>
       )}
     </>
@@ -214,27 +195,22 @@ function StartHead({ later, className }: { later: boolean; className?: string })
 
 /**
  * "Start fixing it": the page's step 2, under the issue, full width. With the brand's border and the filled button once
- * the issue is read; quiet before (`later`), though it works the same. Its parts follow where the person came from and
- * which agent they have. From Learn the first part is how (with the walkthrough or not), and the hosted agent is not
- * offered, since it has no Learn mode. From Contribute there is no choice of how; a person who also uses Learn gets one
- * quiet line that adds the walkthrough. With no agent connected the first part connects one, and the prompt waits
- * dimmed. When too many pull requests wait for maintainers, the last part says so, with nothing to paste.
+ * the issue is read; quiet before (`later`), though it works the same. Its parts follow which agent the person has; from
+ * Learn the hosted agent is not offered, since it works for Contribute only. With no agent connected the first part
+ * connects one, and the prompt waits dimmed. When too many pull requests wait for maintainers, the last part says so,
+ * with nothing to paste.
  */
 export function IssueStartForm({
   from,
   issueUrl,
-  learnOnly = false,
   agents,
   ownName = null,
-  alsoLearn = false,
-  justFix = true,
   heldUntil = null,
   timeZone,
   connect = null,
   waitingPrs = null,
   ownGoesOn = true,
   initialCopied = false,
-  initialWay,
   initialAgent,
   onCopy,
   onHostedStart,
@@ -242,16 +218,12 @@ export function IssueStartForm({
   later = false,
 }: IssueStartFormProps) {
   const learn = from === 'learn';
-  // Kept for learners from Learn, or "Just fix it" not offered: the walkthrough is always on, with nothing to choose.
-  const teachOnly = learn && (learnOnly || !justFix);
-  const [chosenWay, setWay] = useState<StartWay>(initialWay ?? (learn ? 'teach' : 'fix'));
-  const way: StartWay = teachOnly ? 'teach' : chosenWay;
   const hosted = agents.hosted && !learn;
   const own = agents.own;
   const [agent, setAgent] = useState<StartAgent>(initialAgent ?? (own ? 'own' : 'hosted'));
   const [copied, setCopied] = useState(initialCopied);
   const agentName = ownName ?? 'your agent';
-  const prompt = startPromptOf(issueUrl, way === 'teach' ? 'lesson' : 'fix');
+  const prompt = startPromptOf(issueUrl);
   const chosen: StartAgent | null = own && hosted ? agent : own ? 'own' : hosted ? 'hosted' : null;
 
   // The first copy starts the 30 minutes; a copy after it changes nothing.
@@ -269,19 +241,10 @@ export function IssueStartForm({
       })
       .catch(() => {});
   };
-  // The limit on open pull requests is GitRanks' own agent's, and a walkthrough's: a plain fix by the person's own agent
-  // from Contribute is not held by it.
-  const waiting = !learn && chosen === 'own' && way === 'fix' && ownGoesOn ? null : waitingPrs;
+  // The limit on open pull requests is the hosted agent's: a fix by the person's own agent is not held by it.
+  const waiting = chosen === 'own' && ownGoesOn ? null : waitingPrs;
   const ready = !waiting && chosen !== null;
   useEnterKey(!ready || later ? null : chosen === 'own' ? copy : hostedSending ? null : (onHostedStart ?? null));
-
-  // A new prompt (the way changed) has not been copied yet.
-  const shownPrompt = useRef(prompt);
-  useEffect(() => {
-    if (shownPrompt.current === prompt) return;
-    shownPrompt.current = prompt;
-    setCopied(false);
-  }, [prompt]);
 
   const steps: ReactNode[] = [];
   let count = 0;
@@ -294,30 +257,6 @@ export function IssueStartForm({
       Change
     </Link>
   );
-
-  if (learn && !teachOnly) {
-    steps.push(
-      <Step key="how" n={next()} title="How">
-        <Tiles
-          label="How"
-          value={way}
-          onChange={setWay}
-          tiles={[
-            {
-              value: 'teach',
-              title: 'Fix it and teach me',
-              text: 'Your agent fixes it and writes the walkthrough. You answer a few questions, then send the pull request.',
-            },
-            {
-              value: 'fix',
-              title: 'Just fix it',
-              text: 'Your agent fixes it. You read the change, then send the pull request.',
-            },
-          ]}
-        />
-      </Step>,
-    );
-  }
 
   if (!chosen) {
     steps.push(
@@ -371,7 +310,7 @@ export function IssueStartForm({
             {waiting === 1
               ? 'Your pull request is waiting on maintainers. A new one can start when it is merged or closed.'
               : `${waiting} of your pull requests are waiting on maintainers. A new one can start when one is merged or closed.`}{' '}
-            {!learn && own && ownGoesOn && chosen === 'hosted' ? `${OWN_AGENT_LIMIT_LINE} ` : null}
+            {own && ownGoesOn && chosen === 'hosted' ? `${OWN_AGENT_LIMIT_LINE} ` : null}
             <Link href={WORKSPACE_ANCHORS.limitRow} prefetch={false} className={LINK}>
               Change the limit in Settings
             </Link>
@@ -379,7 +318,7 @@ export function IssueStartForm({
         ) : chosen === 'own' ? (
           <PromptBox
             prompt={prompt}
-            line={issuePromptLineOf(agentName, way === 'teach' ? 'lesson' : 'fix')}
+            line={issuePromptLineOf(agentName)}
             agentName={agentName}
             copied={copied}
             onCopy={copy}
@@ -387,7 +326,6 @@ export function IssueStartForm({
             timeZone={timeZone}
             later={later}
             holds={learn}
-            ownPr={!learn && way === 'fix'}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
@@ -418,21 +356,7 @@ export function IssueStartForm({
       data-later={later ? '' : undefined}
     >
       <StartHead later={later} />
-      {learn && learnOnly ? (
-        <p className="m-0 max-w-[70ch] text-sm text-muted-foreground sm:pl-9" data-learn-only="">
-          Your agent fixes it and writes the walkthrough. You answer a few questions, then send the pull request. This
-          issue is kept for people who are learning, so it always comes with its walkthrough.
-        </p>
-      ) : null}
       <ol className="m-0 flex list-none flex-col gap-5 p-0 sm:pl-9">{steps}</ol>
-      {!learn && alsoLearn && chosen === 'own' ? (
-        <p className="m-0 border-t pt-3 text-sm text-muted-foreground sm:ml-9" data-walkthrough-line="">
-          {way === 'teach' ? 'The walkthrough is added to this fix. ' : 'You also use GitRanks Learn. '}
-          <button type="button" className={LINK} onClick={() => setWay(way === 'teach' ? 'fix' : 'teach')}>
-            {way === 'teach' ? 'Leave it out' : 'Add the walkthrough to this fix'}
-          </button>
-        </p>
-      ) : null}
     </section>
   );
 }

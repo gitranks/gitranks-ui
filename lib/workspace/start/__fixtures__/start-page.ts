@@ -36,12 +36,11 @@ export const startViewOf = (
     attempt: null,
     ...patch,
   },
-  current: null,
   limits: { openPrs: null, attempts: null },
   ...extra,
 });
 
-/** The viewer's own attempt on the issue, taken as a regular fix. */
+/** The viewer's own attempt on the issue. */
 export const fixAttemptOf = (
   state: StartPageAttemptFieldsFragment['state'] = 'RUNNING',
 ): StartPageAttemptFieldsFragment => ({
@@ -50,7 +49,7 @@ export const fixAttemptOf = (
   state,
 });
 
-/** The viewer's own attempt on the issue, taken as a lesson. */
+/** The viewer's own attempt on the issue, taken as a lesson before. */
 export const lessonAttempt: StartPageAttemptFieldsFragment = { id: 'A_7', mode: 'LEARN', state: 'RUNNING' };
 
 export const startViews = {
@@ -68,17 +67,6 @@ export const startViews = {
     { refusal: 'LIMIT_REACHED', limit: 'attempts_at_a_time' },
     { limits: { openPrs: null, attempts: 2 } },
   ),
-  ownInProgress: startViewOf(
-    { refusal: 'OWN_IN_PROGRESS' },
-    {
-      current: {
-        attemptId: 'A_3',
-        repo: 'fern-lang/fern',
-        issueNumber: 212,
-        title: 'Keep trailing comments when formatting match arms',
-      },
-    },
-  ),
   accountPaused: startViewOf({ refusal: 'ACCOUNT_PAUSED' }),
   daily: startViewOf({ refusal: 'DAILY_LIMIT' }),
   repoUnavailable: startViewOf({ refusal: 'REPO_UNAVAILABLE' }),
@@ -94,7 +82,6 @@ export const startPageViewOf = (patch: Partial<StartPageView> = {}): StartPageVi
   issue: startViews.open,
   connection: startConnection,
   agent: { onboarded: true, tokens: [], signIn: false },
-  restartHint: false,
   openedAt: '2026-10-28T12:00:00.000Z',
   ...patch,
 });

@@ -20,7 +20,7 @@ export const HOW_LEARN_WORKS: readonly { title: string; text: string }[] = [
   { title: 'Lessons come back.', text: 'We ask again after a few days, so you keep what you learned.' },
   {
     title: 'Then fix a real issue.',
-    text: 'Your agent fixes an open-source issue and writes a lesson on the fix. You answer its questions before the pull request opens.',
+    text: 'Your agent fixes an open-source issue that uses what you learned. It opens the pull request after you say yes.',
   },
 ];
 

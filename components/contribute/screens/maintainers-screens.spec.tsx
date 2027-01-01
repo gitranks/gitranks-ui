@@ -85,21 +85,17 @@ describe('the maintainers page', () => {
     expect(html).not.toMatch(/track record|pull requests opened|Tell us how a PR went|Questions, ideas/i);
   });
 
-  it('tells what a Learn pull request adds, at #learn under the four steps, with the key that lets learners in', () => {
+  it('tells what a Learn pull request added, at #learn under the four steps', () => {
     const html = page();
     const part = html.split('id="learn"')[1].split('</section>')[0];
 
     expect(html.indexOf('id="learn"')).toBeGreaterThan(html.indexOf('id="how-it-works"'));
     expect(html.indexOf('id="learn"')).toBeLessThan(html.indexOf('id="checks"'));
     expect(text(part)).toContain(
-      'The author answers questions first On what was wrong and why the fix works. Until they are answered, the pull request cannot be sent.',
+      'The author answered questions first On what was wrong and why the fix works. Until they were answered, the pull request could not be sent.',
     );
     expect(text(part)).toContain('You can read their answers');
-    expect(text(part)).toContain(
-      'GitRanks stays away from issues you keep for first-time contributors. If you want learners on them, add learn: welcome to your rules file ↓',
-    );
-    expect(part).toContain('href="#work-with-us"');
-    expect(part).toContain('your rules file <span aria-hidden="true">↓</span>');
+    expect(text(part)).toContain('GitRanks stays away from issues you keep for first-time contributors.');
   });
 
   it('lists the learn key in the rules file’s keys, with what the API says it does, and never in the example', () => {

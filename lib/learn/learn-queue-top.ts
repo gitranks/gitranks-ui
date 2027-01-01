@@ -21,6 +21,12 @@ export function learnQueueTopRowOf(row: LearnQueueTopRowFieldsFragment): LearnQu
   return { kind: 'named', repo, number, url, title, language: row.issue.language ?? null };
 }
 
-/** The first rows of the list, each as `learnQueueTopRowOf` hands it on. */
+/**
+ * The first rows of the list, each as `learnQueueTopRowOf` hands it on; an issue a project keeps for learners alone is
+ * left out, since no fix of it can start.
+ */
 export const learnQueueTopOf = (rows: readonly LearnQueueTopRowFieldsFragment[]): LearnQueueTopRow[] =>
-  rows.slice(0, LEARN_QUEUE_TOP).map(learnQueueTopRowOf);
+  rows
+    .filter((row) => !row.learnOnly)
+    .slice(0, LEARN_QUEUE_TOP)
+    .map(learnQueueTopRowOf);

@@ -9,24 +9,20 @@ import { type PlacesAllow, PlacesNotice } from '@/components/workspace/start/pla
 import { StartRefusal } from '@/components/workspace/start/start-refusal';
 import { CodeBlock } from '@/components/workspace/ui/code-block';
 import { CopyButton } from '@/components/workspace/ui/copy-button';
-import { LearnPill } from '@/components/workspace/ui/learn-pill';
 import { HEADING } from '@/components/workspace/ui/primitives';
 import { RefChips } from '@/components/workspace/ui/ref-chips';
 import { cn } from '@/lib/utils';
 import { SIZES } from '@/lib/workspace/format';
-import type { StartPageAttemptFieldsFragment } from '@/lib/workspace/graphql/start-page.generated';
-import { settingsPathOf, startPath } from '@/lib/workspace/paths';
+import { settingsPathOf } from '@/lib/workspace/paths';
 import { startPromptOf } from '@/lib/workspace/start/prompt';
 import {
   agentNameOf,
   githubIssueUrlOf,
   lastCallLabel,
-  learnStartFixOf,
   startIssueUrlOf,
-  startPullRequestPathOf,
   startStepsOpen,
 } from '@/lib/workspace/start/start-page';
-import type { LearnStartConnection, StartMode, StartPageIssueView } from '@/lib/workspace/start/start-page.types';
+import type { LearnStartConnection, StartPageIssueView } from '@/lib/workspace/start/start-page.types';
 import { startRefusalOf } from '@/lib/workspace/start/start-refusals';
 import type { ContributeIssueSize } from '@/types/generated/graphql';
 
@@ -39,39 +35,10 @@ const link = 'font-semibold text-link hover:underline';
 /** A link on its own line: 44px tall on phones. */
 const phoneTarget = 'inline-flex items-center max-sm:min-h-11';
 
-/** Each mode's words. */
-const WORDS: Record<
-  StartMode,
-  { title: string; intro: string; connect: string; prompt: string; opens: string; closeIt: string }
-> = {
-  fix: {
-    title: 'Fix this issue',
-    intro:
-      'Your agent fixes this issue on your computer and shows you the change. After you say yes, it opens the pull request from your GitHub account.',
-    connect: 'Once per computer. Your agent works with the plan you already have.',
-    prompt: 'In a terminal, in any folder. Your agent copies the project to your computer and fixes the issue.',
-    opens: 'This issue’s page opens',
-    closeIt: 'You can close it: the work shows under Right now on the Contribute tab.',
-  },
-  lesson: {
-    title: 'Fix this issue and learn from it',
-    intro:
-      'Your agent fixes this issue on your computer and also writes a lesson on the fix. You pass the lesson here, then the pull request opens in your name. Nothing reaches GitHub before you approve.',
-    connect: 'Once per computer. Learn works with your own agent and the plan you already have.',
-    prompt: 'In a terminal, in any folder. Your agent forks the project, fixes the issue and writes your lesson.',
-    opens: 'Your lesson page opens',
-    closeIt:
-      'You can close it: once your agent takes the issue, your fix shows on Learn home, and its fix walkthrough opens from there when it is ready.',
-  },
-};
-
+/** Where the prompt goes, and what the agent then does. */
+const PROMPT_LINE = 'In a terminal, in any folder. Your agent copies the project to your computer and fixes the issue.';
 /** VS Code takes the prompt in its chat, not in a terminal. */
-const promptInVsCodeOf = (prompt: string) =>
-  prompt.replace('In a terminal, in any folder.', "In VS Code's chat, in Agent mode.");
-
-/** The sentence for an agent that may still hold the tool list from before Learn opened for the account. */
-export const RESTART_HINT =
-  'Your agent may still have the tool list from before Learn opened for you. If it starts a plain fix, restart it, or reconnect GitRanks in it, then paste the prompt again.';
+const PROMPT_LINE_VS_CODE = PROMPT_LINE.replace('In a terminal, in any folder.', "In VS Code's chat, in Agent mode.");
 
 /** "Small", "Medium": an issue's size as the rows word it; nothing for a size we don't know. */
 const sizeNameOf = (size: string | null | undefined): string | null =>
@@ -80,15 +47,13 @@ const sizeNameOf = (size: string | null | undefined): string | null =>
 /** What the issue card shows in place of a read, or over it: a repo and title it knows. */
 export type StartPageCard = { repo?: string; title?: string };
 
-/** The issue: the repo and its Issue chip, language and size, the title, and why it was picked or what for. */
+/** The issue: the repo and its Issue chip, language and size, the title, and why it was picked. */
 function IssueCard({
   issueRef,
-  mode,
   issue,
   card: given,
 }: {
   issueRef: { repo: string; issue: number };
-  mode: StartMode;
   issue: StartPageIssueView | null;
   card?: StartPageCard;
 }) {
@@ -121,7 +86,7 @@ function IssueCard({
           {repo}#{issueRef.issue}
         </span>
       ) : null}
-      {mode === 'fix' && why ? (
+      {why ? (
         <span className="text-sm text-muted-foreground" data-why="">
           <span className="sr-only">Why it was picked: </span>
           {why}
@@ -131,50 +96,15 @@ function IssueCard({
   );
 }
 
-/** Lesson mode, when the agent took the issue as a regular fix: what to do, by the attempt's state, and its page. */
-function FixMessage({
-  attempt,
-  href,
-  back,
-}: {
-  attempt: StartPageAttemptFieldsFragment;
-  /** Its pull request's page. */
-  href: Route;
-  back: { href: Route; label: string };
-}) {
-  const { text, pickAnother } = learnStartFixOf(attempt.state);
-  return (
-    <div
-      className="flex flex-col gap-2 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3"
-      data-start-fix={attempt.state}
-    >
-      <p className="text-sm">
-        <span className="font-semibold">Your agent took it as a regular fix, without a lesson.</span> {text}
-      </p>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {pickAnother ? (
-          <Link href={back.href} prefetch={false} className={cn(link, phoneTarget)}>
-            Pick another issue →
-          </Link>
-        ) : null}
-        <Link href={href} prefetch={false} className={cn(link, phoneTarget)}>
-          Open it →
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** What step 3 shows: the connect step first, the wait, a lesson's Fix attempt, the 30 minutes up, or a refusal. */
-export type StartPageStage = 'connect' | 'waiting' | 'fix' | 'timeout' | 'refused';
+/** What step 3 shows: the connect step first, the wait, the 30 minutes up, or a refusal. */
+export type StartPageStage = 'connect' | 'waiting' | 'timeout' | 'refused';
 
 export type StartPageScreenProps = {
   issueRef: { repo: string; issue: number };
   /** Attempts at a time full: one more place, saved from the notice, which stays once the steps open. */
   allow?: PlacesAllow;
-  mode: StartMode;
   /** The issue's answer; null: nothing was read (a visitor), and the card draws from `card`. */
   issue: StartPageIssueView | null;
   card?: StartPageCard;
@@ -182,10 +112,6 @@ export type StartPageScreenProps = {
   connection: LearnStartConnection | null;
   /** Step 1's connect steps, while no agent has called. */
   connect: ReactNode;
-  /** Lesson mode: the viewer's Fix attempt on the issue, worded in step 3. */
-  fix: StartPageAttemptFieldsFragment | null;
-  /** Lesson mode: the restart sentence under the prompt. */
-  restartHint?: boolean;
   /** 30 minutes of the page shown and nothing from the agent. */
   timedOut?: boolean;
   checking?: boolean;
@@ -203,17 +129,14 @@ export type StartPageScreenProps = {
 /**
  * The Start page for one issue: the issue, then three steps. Connect the agent (once), paste one prompt, and the page
  * goes on to the issue's page when the agent takes it. A refusal says why the issue can't be started now and leaves
- * only step 1. In lesson mode the agent also writes a lesson on the fix.
+ * only step 1.
  */
 export function StartPageScreen({
   issueRef,
-  mode,
   issue,
   card: given,
   connection,
   connect,
-  fix,
-  restartHint = false,
   timedOut = false,
   checking = false,
   onCheckAgain,
@@ -225,27 +148,15 @@ export function StartPageScreen({
   allow,
 }: StartPageScreenProps) {
   const id = useId();
-  const words = WORDS[mode];
   const refusal = issue ? startRefusalOf(issue, back) : null;
   // Every place taken, or a place just allowed here and now free: the notice that names the places.
   const places = refusal?.kind === 'places' ? refusal.words : !refusal && allow?.saved != null ? allow.kept : null;
   const open = issue ? startStepsOpen(issue) : true;
   const agent = agentNameOf(connection?.client);
-  const waits = !!issue && open && (!!connection || !!fix);
+  const waits = !!issue && open && !!connection;
   const issueUrl = issue ? startIssueUrlOf(issue) : githubIssueUrlOf(issueRef.repo, issueRef.issue);
-  // A Fix attempt whose pull request is open: no prompt to paste again for this issue.
-  const fixDone = !!fix && learnStartFixOf(fix.state).pickAnother;
-  const stage: StartPageStage = !open
-    ? 'refused'
-    : fix
-      ? 'fix'
-      : waits && timedOut
-        ? 'timeout'
-        : waits
-          ? 'waiting'
-          : 'connect';
+  const stage: StartPageStage = !open ? 'refused' : waits && timedOut ? 'timeout' : waits ? 'waiting' : 'connect';
   const first = firstSection ? 2 : 1;
-  const restart = mode === 'lesson' && restartHint;
 
   const steps = (
     <>
@@ -278,7 +189,9 @@ export function StartPageScreen({
           </div>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground">{words.connect}</p>
+            <p className="text-sm text-muted-foreground">
+              Once per computer. Your agent works with the plan you already have.
+            </p>
             {connect}
           </>
         )}
@@ -286,7 +199,7 @@ export function StartPageScreen({
 
       {open ? (
         <>
-          {connection && !fixDone ? (
+          {connection ? (
             <section
               aria-labelledby={`${id}-s2`}
               className={cn(card, stage === 'waiting' ? activeCard : idleCard)}
@@ -296,53 +209,38 @@ export function StartPageScreen({
                 {first + 1} · Paste this in {agent}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {connection.client === 'vscode' ? promptInVsCodeOf(words.prompt) : words.prompt}
+                {connection.client === 'vscode' ? PROMPT_LINE_VS_CODE : PROMPT_LINE}
               </p>
               {/* The page's one copy control is the button under it. */}
               <CodeBlock label="Ask your agent" wrap>
-                {startPromptOf(issueUrl, mode)}
+                {startPromptOf(issueUrl)}
               </CodeBlock>
               <CopyButton
-                text={startPromptOf(issueUrl, mode)}
+                text={startPromptOf(issueUrl)}
                 label="Copy the prompt"
                 variant="default"
-                source={mode === 'lesson' ? 'learn_start_copy' : 'contribute_start_copy'}
+                source="contribute_start_copy"
                 className="self-start px-4 font-semibold max-sm:w-full"
               />
-              {restart && !fix ? (
-                <p className="max-w-prose text-sm text-muted-foreground" data-start-restart="">
-                  {RESTART_HINT}
-                </p>
-              ) : null}
-              {mode === 'lesson' ? (
-                <p className="border-t pt-3.5 text-sm text-muted-foreground">
-                  Only want the pull request?{' '}
-                  <Link href={startPath(issueRef)} prefetch={false} className={link}>
-                    Just fix it, no lesson
-                  </Link>
-                </p>
-              ) : null}
             </section>
           ) : (
             <section aria-labelledby={`${id}-s2`} aria-disabled="true" className={cn(card, laterCard)}>
               <h2 id={`${id}-s2`} className={HEADING.card}>
                 {first + 1} · Paste one prompt in your agent
               </h2>
-              <p className="text-sm text-muted-foreground">
-                {fixDone ? 'Not for this issue: pick another one.' : 'Shows when your agent is connected.'}
-              </p>
+              <p className="text-sm text-muted-foreground">Shows when your agent is connected.</p>
             </section>
           )}
 
           <section
             aria-labelledby={`${id}-s3`}
             aria-disabled={waits ? undefined : 'true'}
-            className={cn(card, !waits ? laterCard : stage === 'fix' || stage === 'timeout' ? activeCard : idleCard)}
+            className={cn(card, !waits ? laterCard : stage === 'timeout' ? activeCard : idleCard)}
             data-start-step="opens"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id={`${id}-s3`} className={HEADING.card}>
-                {first + 2} · {words.opens}
+                {first + 2} · This issue’s page opens
               </h2>
               {stage === 'waiting' ? (
                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -351,19 +249,10 @@ export function StartPageScreen({
                 </span>
               ) : null}
             </div>
-            {/* Announced as it changes: the agent took it as a fix, or the wait ran out. */}
+            {/* Announced as it changes: the wait ran out. */}
             <div aria-live="polite" className="flex flex-col gap-3.5">
               {!waits ? (
                 <p className="text-sm text-muted-foreground">As soon as your agent takes the issue.</p>
-              ) : stage === 'fix' && fix ? (
-                <>
-                  <FixMessage attempt={fix} href={startPullRequestPathOf(issueRef, issue)} back={back} />
-                  {restart ? (
-                    <p className="max-w-prose text-sm text-muted-foreground" data-start-restart="">
-                      {RESTART_HINT}
-                    </p>
-                  ) : null}
-                </>
               ) : stage === 'timeout' ? (
                 <p className="text-sm" data-start-timeout="">
                   Nothing from your agent yet. Check that it is connected, or paste the prompt again.
@@ -372,7 +261,7 @@ export function StartPageScreen({
                 <>
                   <p className="max-w-prose text-sm text-muted-foreground">
                     This page moves on by itself when your agent takes the issue, usually within a minute of the prompt.{' '}
-                    {words.closeIt}
+                    You can close it: the work shows under Right now on the Contribute tab.
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Nothing after a few minutes?{' '}
@@ -404,11 +293,7 @@ export function StartPageScreen({
   );
 
   return (
-    <div
-      className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5"
-      data-start-page={stage}
-      data-start-mode={mode}
-    >
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5" data-start-page={stage}>
       {frame === 'tabs' ? (
         <Link
           href={back.href}
@@ -420,12 +305,14 @@ export function StartPageScreen({
         </Link>
       ) : null}
       <div className="flex flex-col items-start gap-2 pb-1">
-        {mode === 'lesson' ? <LearnPill /> : null}
-        <h1 className={HEADING.page}>{words.title}</h1>
-        <p className="max-w-prose text-foreground/80">{words.intro}</p>
+        <h1 className={HEADING.page}>Fix this issue</h1>
+        <p className="max-w-prose text-foreground/80">
+          Your agent fixes this issue on your computer and shows you the change. After you say yes, it opens the pull
+          request from your GitHub account.
+        </p>
       </div>
 
-      <IssueCard issueRef={issueRef} mode={mode} issue={issue} card={given} />
+      <IssueCard issueRef={issueRef} issue={issue} card={given} />
 
       {places ? (
         // The places' notice in one place, before a save and after it: it changes in place.

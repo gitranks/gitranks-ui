@@ -147,8 +147,8 @@ export function fixPillOf(fix: Pick<MyFixRow, 'state' | 'at'>, today: string): {
 export type NoFixEnd = { openIssues: number | null; email: { emailOn: boolean; emailTo: string | null } | null };
 
 /** "Your fixes" with nothing in it: the line, and the one way on (the issues that fit, else the email for one). */
-export const NO_FIX_TITLE = 'No fix of yours yet';
-export const NO_FIX_LEAD = 'A merged fix of your own moves a lesson to Mastered.';
+export const NO_FIX_TITLE = 'No fix here';
+export const NO_FIX_LEAD = 'This list shows the fixes you made with a walkthrough. A new fix shows on Pull requests.';
 
 export function noFixLineOf(openIssues: number | null): string {
   if (!openIssues) return `${NO_FIX_LEAD} No open issue fits you right now.`;
@@ -178,7 +178,7 @@ export const NO_WALKTHROUGH_TITLE = 'No walkthrough passed yet';
 export const NO_WALKTHROUGH_LEAD = 'A walkthrough is a few questions about one real fix that was merged.';
 
 export function noWalkthroughLineOf(fixes: number | null): string {
-  if (!fixes) return `${NO_WALKTHROUGH_LEAD} The first ones appear as fixes get merged.`;
+  if (!fixes) return NO_WALKTHROUGH_LEAD;
   return `${NO_WALKTHROUGH_LEAD} ${countWords(fixes)} ${fixes === 1 ? 'fix has' : 'fixes have'} one.`;
 }
 

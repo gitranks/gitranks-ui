@@ -11,13 +11,9 @@ import { startPath } from '@/lib/workspace/paths';
 import type { ContributeIssueSize, IssueClass } from '@/types/generated/graphql';
 
 /**
- * One issue row, the same on both front tabs: what it shows of the issue, and what its Start does. A Contribute row
- * starts a fix (on the hosted agent, or on the Start page); a Learn row starts a lesson, always on the person's own
- * agent.
+ * One issue row of Contribute's lists: what it shows of the issue, and what its Start does, a fix on the hosted agent or
+ * on the Start page.
  */
-
-/** Which list a row is in. */
-export type IssueRowSide = 'contribute' | 'learn';
 
 /** The issue as a row shows it, whichever list read it. */
 export type IssueRowIssue = {
@@ -35,13 +31,13 @@ export type IssueRowIssue = {
   /** The language's name, as people write it ("TypeScript"). */
   language: string | null;
   size: ContributeIssueSize | null;
-  /** Contribute's rows: the issue's class and its score, where the API gives them. */
+  /** The issue's class and its score, where the API gives them. */
   issueClass?: IssueClass | null;
   score?: { value: number } | null;
   /** One line on why it was picked. */
   why: string | null;
   labels: string[];
-  /** Contribute's rows: kept for first-time contributors, and its repo's rules (null: not known). */
+  /** Kept for first-time contributors, and its repo's rules (null: not known). */
   forNewcomers?: boolean;
   repoRules?: ContributeIssueRepoRulesFieldsFragment | null;
   /** The issue masked, when the list sends it so: the row then shows this alone. */
@@ -77,24 +73,16 @@ export const labelOf = (labels: readonly string[]) => labels.find((label) => GOO
 /**
  * What a row's Start is:
  * - `hosted`: a button that starts the hosted agent now;
- * - `link`: a link to the Start page (Fix it, or a lesson);
+ * - `link`: a link to the Start page;
  * - `menu`: Start with a chevron, the hosted agent and the person's own agent (both connected).
- * A Contribute row with nothing connected now links the Start page, whose first step connects the own agent. A Learn
- * row is always a link: Learn runs on the person's own agent only.
+ * A row with nothing connected now links the Start page, whose first step connects the own agent.
  */
 export type StartControlKind =
   | { kind: 'hosted'; label: 'Start' }
-  | { kind: 'link'; label: 'Start' | 'Start a lesson'; href: Route }
+  | { kind: 'link'; label: 'Start'; href: Route }
   | { kind: 'menu'; label: 'Start'; ownHref: Route };
 
-export function startControlOf(
-  side: IssueRowSide,
-  ref: { repo: string; issue: number },
-  agents: ConnectedAgents,
-  startHref?: Route,
-): StartControlKind {
-  if (side === 'learn')
-    return { kind: 'link', label: 'Start a lesson', href: startHref ?? startPath(ref, { lesson: true }) };
+export function startControlOf(ref: { repo: string; issue: number }, agents: ConnectedAgents): StartControlKind {
   const own = startPath(ref);
   if (agents.hosted && agents.own) return { kind: 'menu', label: 'Start', ownHref: own };
   if (agents.hosted) return { kind: 'hosted', label: 'Start' };

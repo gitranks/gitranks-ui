@@ -67,28 +67,23 @@ beforeEach(() => {
 describe('the Start page at /my/start', () => {
   const REF = { repo: 'driftwood-js/driftwood', issue: 934 };
 
-  it('is Fix it by default', async () => {
+  it('draws the page, leading back to the list the person came from', async () => {
     const html = await startPage();
-    expect(start.loadStartPageView).toHaveBeenCalledWith(REF, 'fix', undefined);
-    expect(html).toContain('data-start-mode="fix"');
+    expect(start.loadStartPageView).toHaveBeenCalledWith(REF, undefined);
+    expect(html).toContain('data-start-page="waiting"');
     expect(text(html)).toContain('Fix this issue');
+    expect(html).toContain('href="/contribute#issues"');
+    expect(await startPage({ from: 'learn' })).toContain('href="/learn/issues"');
   });
 
-  it('is lesson mode for ?lesson=1, back to the tab it came from', async () => {
-    const html = await startPage({ lesson: '1' });
-    expect(start.loadStartPageView).toHaveBeenCalledWith(REF, 'lesson', undefined);
-    expect(html).toContain('data-start-mode="lesson"');
-    expect(html).toContain('href="/learn/issues"');
-    expect(await startPage({ lesson: '1', from: 'contribute' })).toContain('href="/contribute#issues"');
-    expect(text(await startPage({ lesson: '1' }))).not.toContain('Your lesson will be written for');
+  it('sends an old link to a lesson to the same page without one, from Learn unless it came from Contribute', async () => {
+    const PAGE = '/my/start/driftwood-js/driftwood/934';
+    await expect(startPage({ lesson: '1' })).rejects.toThrow(`NEXT_REDIRECT ${PAGE}?from=learn`);
+    await expect(startPage({ lesson: '1', from: 'contribute' })).rejects.toThrow(new RegExp(`^NEXT_REDIRECT ${PAGE}$`));
+    expect(start.loadStartPageView).not.toHaveBeenCalled();
   });
 
-  it('sends lesson mode to Fix mode when the API has no lesson page for the issue', async () => {
-    start.loadStartPageView.mockResolvedValueOnce({ kind: 'not-found' });
-    await expect(startPage({ lesson: '1' })).rejects.toThrow('NEXT_REDIRECT /my/start/driftwood-js/driftwood/934');
-  });
-
-  it('is not found for an address that names no issue, and where the API has no page in Fix mode', async () => {
+  it('is not found for an address that names no issue, and where the API has no page', async () => {
     await expect(startPage({}, { ...ROUTE, issue: 'x' })).rejects.toThrow('NEXT_NOT_FOUND');
     await expect(startPage({}, { ...ROUTE, owner: '-acme' })).rejects.toThrow('NEXT_NOT_FOUND');
     start.loadStartPageView.mockResolvedValueOnce({ kind: 'not-found' });
@@ -96,8 +91,7 @@ describe('the Start page at /my/start', () => {
   });
 
   describe('by the sign the page needs', () => {
-    const LEARN_BACK = (query: string) =>
-      `NEXT_REDIRECT /learn/setup?back=${encodeURIComponent(`/my/start/driftwood-js/driftwood/934?${query}`)}`;
+    const LEARN_BACK = `NEXT_REDIRECT /learn/setup?back=${encodeURIComponent('/my/start/driftwood-js/driftwood/934?from=learn')}`;
 
     it.each<[string, boolean | null, boolean | null, boolean]>([
       ['no sign', false, false, false],
@@ -108,7 +102,7 @@ describe('the Start page at /my/start', () => {
     ])('from Contribute, %s: opens %s, else the flow’s first step', async (_who, contribute, learn, opens) => {
       for (const search of [{}, { from: 'contribute' }] as Record<string, string>[]) {
         gate.loadWorkspaceGate.mockResolvedValueOnce(openWith(contribute, learn));
-        if (opens) expect(await startPage(search)).toContain('data-start-mode="fix"');
+        if (opens) expect(await startPage(search)).toContain('data-start-page="waiting"');
         else await expect(startPage(search)).rejects.toThrow(/^NEXT_REDIRECT \/contribute\/start$/);
       }
     });
@@ -122,20 +116,14 @@ describe('the Start page at /my/start', () => {
     ])(
       "from Learn, %s: opens %s, else Learn's onboarding with the way back",
       async (_who, contribute, learn, opens) => {
-        for (const search of [{ from: 'learn' }, { lesson: '1' }, { lesson: '1', from: 'contribute' }] as Record<
-          string,
-          string
-        >[]) {
-          gate.loadWorkspaceGate.mockResolvedValueOnce(openWith(contribute, learn));
-          const query = new URLSearchParams(search).toString();
-          if (opens) expect(await startPage(search)).toContain('data-start-mode');
-          else await expect(startPage(search)).rejects.toThrow(LEARN_BACK(query));
-        }
+        gate.loadWorkspaceGate.mockResolvedValueOnce(openWith(contribute, learn));
+        if (opens) expect(await startPage({ from: 'learn' })).toContain('data-start-page');
+        else await expect(startPage({ from: 'learn' })).rejects.toThrow(LEARN_BACK);
       },
     );
 
     it("moves on to the viewer's own attempt first, whatever sign they have", async () => {
-      for (const search of [{}, { from: 'learn' }, { lesson: '1' }] as Record<string, string>[]) {
+      for (const search of [{}, { from: 'learn' }] as Record<string, string>[]) {
         gate.loadWorkspaceGate.mockResolvedValueOnce(openWith(false, false));
         start.loadStartPageView.mockResolvedValueOnce({ kind: 'claimed', href: '/my/pull-requests/by-attempt/A_9' });
         await expect(startPage(search)).rejects.toThrow('NEXT_REDIRECT /my/pull-requests/by-attempt/A_9');
@@ -162,18 +150,18 @@ describe('the Start page at /my/start', () => {
     it('is not found for an issue the viewer neither named nor holds', async () => {
       masks.loadStartPageWithMask.mockResolvedValue({ answer: ANSWER, maskId: 'q7k2m9xa' });
       await expect(startPage()).rejects.toThrow('NEXT_NOT_FOUND');
-      expect(masks.loadStartPageWithMask).toHaveBeenCalledWith(REF, 'fix');
+      expect(masks.loadStartPageWithMask).toHaveBeenCalledWith(REF);
     });
 
     it('reads the issue once: the answer with the mask goes on to the page, which asks it no more', async () => {
       masks.loadStartPageWithMask.mockResolvedValue({ answer: ANSWER, maskId: null });
-      expect(await startPage()).toContain('data-start-mode="fix"');
-      expect(start.loadStartPageView).toHaveBeenCalledWith(REF, 'fix', ANSWER);
+      expect(await startPage()).toContain('data-start-page="waiting"');
+      expect(start.loadStartPageView).toHaveBeenCalledWith(REF, ANSWER);
     });
 
     it('keeps working for an issue the viewer named or holds, and one they work on', async () => {
       masks.loadStartPageWithMask.mockResolvedValue({ answer: ANSWER, maskId: null });
-      expect(await startPage()).toContain('data-start-mode="fix"');
+      expect(await startPage()).toContain('data-start-page="waiting"');
       masks.loadStartPageWithMask.mockResolvedValue({ answer: ANSWER, maskId: 'q7k2m9xa' });
       start.loadStartPageView.mockResolvedValueOnce({ kind: 'claimed', href: '/my/pull-requests/by-attempt/A_9' });
       await expect(startPage()).rejects.toThrow('NEXT_REDIRECT /my/pull-requests/by-attempt/A_9');
@@ -181,9 +169,9 @@ describe('the Start page at /my/start', () => {
 
     it('leaves the page to read the issue itself when the mask read answers nothing', async () => {
       masks.loadStartPageWithMask.mockResolvedValue(null);
-      expect(await startPage()).toContain('data-start-mode="fix"');
-      expect(masks.loadStartPageWithMask).toHaveBeenCalledWith(REF, 'fix');
-      expect(start.loadStartPageView).toHaveBeenCalledWith(REF, 'fix', undefined);
+      expect(await startPage()).toContain('data-start-page="waiting"');
+      expect(masks.loadStartPageWithMask).toHaveBeenCalledWith(REF);
+      expect(start.loadStartPageView).toHaveBeenCalledWith(REF, undefined);
     });
   });
 });

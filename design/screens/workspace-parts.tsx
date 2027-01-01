@@ -67,15 +67,14 @@ const contributeRows = (props: Partial<IssueRowProps> = {}, skipped = false) =>
           <MaskedListRow issue={maskedIssues[0]} menu />
           <IssueRow
             issue={{ ...PICKS[0], maskId: 'h4ld9xyz' }}
-            side="contribute"
             agents={BOTH}
             heldUntil={HELD_UNTIL}
             timeZone="UTC"
             {...props}
           />
-          <IssueRow issue={{ ...PICKS[1], maskId: 'w2n5c8qd' }} side="contribute" agents={BOTH} {...props} />
+          <IssueRow issue={{ ...PICKS[1], maskId: 'w2n5c8qd' }} agents={BOTH} {...props} />
           <MaskedListRow issue={maskedIssues[1]} menu initialSkipped={skipped} />
-          <IssueRow issue={{ ...PICKS[2], maskId: 'z6p1t4re' }} side="contribute" agents={BOTH} {...props} />
+          <IssueRow issue={{ ...PICKS[2], maskId: 'z6p1t4re' }} agents={BOTH} {...props} />
         </>,
       )}
     </MaskedList>,
@@ -91,12 +90,10 @@ const scoredRows = () =>
           <MaskedListRow issue={{ ...maskedIssues[1], issueClass: 'IMPROVEMENT' }} score={{ value: 62 }} menu />
           <IssueRow
             issue={{ ...PICKS[0], maskId: 'h4ld9xyz', issueClass: 'BUG', score: { value: 58 } }}
-            side="contribute"
             agents={BOTH}
           />
           <IssueRow
             issue={{ ...PICKS[2], maskId: 'z6p1t4re', issueClass: 'OTHER', score: { value: 40 } }}
-            side="contribute"
             agents={BOTH}
           />
         </>,
@@ -104,12 +101,8 @@ const scoredRows = () =>
     </MaskedList>,
   );
 
-/** The "⋯" of the issue held, open with Skip's reasons: the Starts and "Fix it and teach me" above Skip. */
-const FULL_MENU = [
-  { label: ROW_START_LABELS.hosted },
-  { label: ROW_START_LABELS.own },
-  { label: 'Fix it and teach me' },
-];
+/** The "⋯" of the issue held, open with Skip's reasons: the Starts above Skip. */
+const FULL_MENU = [{ label: ROW_START_LABELS.hosted }, { label: ROW_START_LABELS.own }];
 /** The "⋯" of a masked row: "See the full issue", with what it uses of the day. */
 const HIDDEN_MENU = [{ label: 'See the full issue', note: seeNoteOf(LOOKS.looks) }];
 
@@ -156,7 +149,7 @@ export const WORKSPACE_PART_SCREENS: Screen[] = [
       },
       {
         id: 'menu-full',
-        title: 'The "⋯" of an issue shown by name: the Starts, Fix it and teach me, then Skip with its reasons',
+        title: 'The "⋯" of an issue shown by name: the Starts, then Skip with its reasons',
         path: '/contribute',
         height: 760,
         render: () => OpenRowMenu({ page: contributeRows(), entries: FULL_MENU, reasons: FULL_SKIP_REASONS, top: 179 }),
@@ -189,7 +182,6 @@ export const WORKSPACE_PART_SCREENS: Screen[] = [
                 <IssueRow
                   key={refusal?.code}
                   issue={{ ...PICKS[0], issueId: `I_${index}` }}
-                  side="contribute"
                   agents={{ hosted: true, own: false }}
                   initialRefusal={refusal}
                 />

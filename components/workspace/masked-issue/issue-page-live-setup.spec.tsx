@@ -95,7 +95,6 @@ const pageOf = (props: Partial<Parameters<typeof IssuePageLive>[0]> = {}) => (
     openedAt={MASKED_NOW.toISOString()}
     hosted={false}
     start={START}
-    alsoLearn={false}
     returning={false}
     {...props}
   />
@@ -276,20 +275,5 @@ describe('the way back from the onboarding', () => {
     await kept('visible', props);
     expect(setupPart()).toBeNull();
     expect(startForm()).not.toBeNull();
-  });
-});
-
-describe('the start form by the signs', () => {
-  it('from Learn without the Contribute sign: no "Just fix it"', async () => {
-    await live({ page: fullPage(), from: 'learn', justFix: false });
-    expect(container.textContent).not.toContain('Just fix it');
-    expect(container.querySelector('[data-prompt]')?.textContent).toContain('with GitRanks Learn and teach me');
-  });
-
-  it('from Contribute: the walkthrough line by the Learn sign, not by the use of Learn', async () => {
-    await live({ page: fullPage(), from: 'contribute', alsoLearn: true, walkthrough: false });
-    expect(container.querySelector('[data-walkthrough-line]')).toBeNull();
-    await live({ page: fullPage(), from: 'contribute', alsoLearn: false, walkthrough: true });
-    expect(container.querySelector('[data-walkthrough-line]')?.textContent).toContain('You also use GitRanks Learn.');
   });
 });

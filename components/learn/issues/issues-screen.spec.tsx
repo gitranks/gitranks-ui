@@ -124,7 +124,6 @@ describe('Issues', () => {
     expect(hrefs('[data-for-you-line] a')).toEqual(['/learn/setup']);
     expect(text()).toContain('Find duplicates in one pass with a set, which you learned.');
     expect(text()).toContain('A stack: last in, first out, which is new for you.');
-    expect($$('[data-learn-only]')).toHaveLength(1);
     expect($('[data-learn-masked-line]')?.textContent).toContain('Five open issues at a time');
     expect($('[data-issues-chip]')).toBeNull();
     expect($('[data-issues-clear]')).toBeNull();
@@ -265,7 +264,7 @@ describe('Issues', () => {
       'New issues come in every day.',
     ]);
     expect($('[data-real-projects-group="fixed"] [data-real-projects-end="fixed-none"]')?.textContent).toBe(
-      'No fix yetWhen someone fixes a real issue with this lesson and the fix is merged, it shows here.',
+      'No merged fix hereNo merged fix with a walkthrough used this lesson.',
     );
     // Under its words, the email of issues for the person's lessons; never the new-issue email's own button.
     expect(none?.querySelector('[data-lesson-issues-email]')?.getAttribute('data-lesson-issues-email')).toBe('visitor');
@@ -474,7 +473,7 @@ describe('Issues', () => {
     await render(
       <IssuesScreen view={views.courseFixed} layer={{ kind: 'fixed', fixes: { rows: [], total: 0, next: null } }} />,
     );
-    expect($('[data-issues-box="fixes-end"] h2')?.textContent).toBe('No fix merged yet');
+    expect($('[data-issues-box="fixes-end"] h2')?.textContent).toBe('No merged fix here');
   });
 
   it("says a visitor's empty view plainly", async () => {

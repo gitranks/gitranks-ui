@@ -34,8 +34,8 @@ const ISSUE_RULES = (
       <li>
         A pull request for an issue you found on GitRanks goes through GitRanks. With your own agent: start the issue on
         GitRanks before you work on it, open the pull request from the GitHub account you sign in with here, and let
-        your agent tell us about it. With the hosted agent or a fix on GitRanks Learn: GitRanks opens it once you
-        approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
+        your agent tell us about it. With the hosted agent or an earlier fix on GitRanks Learn: GitRanks opens it once
+        you approve it, never you by hand or with another tool. Either way it carries a small footer with a link to
         GitRanks. That link is how other developers find us. Do not copy, pass on or publish what you saw.
       </li>
       <li>
@@ -97,18 +97,19 @@ const CONTRIBUTE: LegalSection = {
         <li>
           <B>What you let us do.</B> You let us store and process what you and your agent send us (such as a pull
           request&apos;s title, the names of changed files, test results, reports and notes and, with the hosted agent
-          or a fix on GitRanks Learn, changes, pull request text, replies and screenshots) to run Contribute for you. If
-          you grant GitHub access, which your own agent does not need, you also let us act on GitHub for you, including:
-          forking repositories and keeping forks in step, pushing commits and branches in your name, opening pull
-          requests, posting and resolving the replies you approve, and the other changes to your pull requests you ask
-          for on GitRanks, such as editing their text, signing off their commits or adding a proof you approve.
+          or an earlier fix on GitRanks Learn, changes, pull request text, replies and screenshots) to run Contribute
+          for you. If you grant GitHub access, which your own agent does not need, you also let us act on GitHub for
+          you, including: forking repositories and keeping forks in step, pushing commits and branches in your name,
+          opening pull requests, posting and resolving the replies you approve, and the other changes to your pull
+          requests you ask for on GitRanks, such as editing their text, signing off their commits or adding a proof you
+          approve.
         </li>
         <li>
           <B>Your pull requests.</B> Every pull request is opened under your own GitHub account. Your own agent opens it
-          after you say yes. With the hosted agent or a fix on GitRanks Learn, we send nothing to GitHub until you
-          approve it, while autopilot is off. If you turn autopilot, for the hosted agent, on, it submits for you under
-          the rules shown in Settings. Either way, each pull request is your contribution: you are responsible for it as
-          for any pull request you open, including your right to submit it under the repository&apos;s license and
+          after you say yes. With the hosted agent or an earlier fix on GitRanks Learn, we send nothing to GitHub until
+          you approve it, while autopilot is off. If you turn autopilot, for the hosted agent, on, it submits for you
+          under the rules shown in Settings. Either way, each pull request is your contribution: you are responsible for
+          it as for any pull request you open, including your right to submit it under the repository&apos;s license and
           contribution rules. AI-written code can be wrong; review it as you would anyone else&apos;s.
         </li>
         <li>
@@ -163,15 +164,16 @@ const LEARN: LegalSection = {
   body: (
     <>
       <P>
-        GitRanks Learn is a way of working with Contribute: your agent fixes an issue and writes a short lesson on its
-        fix, you take the lesson on GitRanks, and the pull request can be approved only after you pass it. The terms of{' '}
-        <A href="#contribute">GitRanks Contribute</A> apply to Learn too. Learn may change or stop.
+        GitRanks Learn gives you short lessons, and issues to use them on. In an earlier fix on GitRanks Learn, your
+        agent also writes a short lesson on its fix, you take the lesson on GitRanks, and the pull request can be
+        approved only after you pass it. The terms of <A href="#contribute">GitRanks Contribute</A> apply to Learn too.
+        Learn may change or stop.
       </P>
       <List>
         <li>
-          <B>Lessons are written by AI.</B> Your agent writes each lesson and its questions, and we check them with AI.
-          A lesson can be wrong or incomplete. Passing one shows that you answered its questions; it doesn&apos;t mean
-          the change is correct, and you stay responsible for the pull request as for any other.
+          <B>Lessons are written by AI.</B> In an earlier fix, your agent writes the lesson and its questions, and we
+          check them with AI. A lesson can be wrong or incomplete. Passing one shows that you answered its questions; it
+          doesn&apos;t mean the change is correct, and you stay responsible for the pull request as for any other.
         </li>
         <li>
           <B>What goes public.</B> When GitRanks opens the pull request, the lesson becomes public under your GitHub

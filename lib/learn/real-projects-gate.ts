@@ -39,7 +39,7 @@ async function readFixes(input: { lesson: string | null; course: string | null }
 async function readOpen(input: { lesson: string | null; course: string | null }, signal: AbortSignal) {
   try {
     const { learnQueuePublic } = await graphqlDirect(RealProjectsOpenDocument, { input }, { source: 'ssr', signal });
-    return learnQueuePublic?.rows.length ?? null;
+    return learnQueuePublic?.rows.filter((row) => !row.learnOnly).length ?? null;
   } catch {
     return null;
   }

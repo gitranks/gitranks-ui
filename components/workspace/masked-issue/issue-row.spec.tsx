@@ -61,11 +61,11 @@ const HOSTED = { hosted: true, own: false };
 const render = (node: ReactNode) => act(async () => root.render(<IssueStartsProvider>{node}</IssueStartsProvider>));
 /** A row without the "⋯" (the flow's first issue): it keeps its own Start button. */
 const row = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
-  <IssueRow key={which.issueId} issue={which} side="contribute" agents={HOSTED} menu={false} {...props} />
+  <IssueRow key={which.issueId} issue={which} agents={HOSTED} menu={false} {...props} />
 );
 /** A Contribute list's row, with the "⋯". */
 const menuRow = (props: Partial<IssueRowProps> = {}, which = ROW_A) => (
-  <IssueRow key={which.issueId} issue={which} side="contribute" agents={HOSTED} {...props} />
+  <IssueRow key={which.issueId} issue={which} agents={HOSTED} {...props} />
 );
 /** A row the list sends with its page's id: named, with an issue page all the same. */
 const WITH_MASK = issueRowOfContribute(issue({ maskId: 'q7k2m9xa' }));
@@ -214,7 +214,7 @@ describe("an issue row's hosted Start", () => {
     expect(startOf('I_1')).toBeNull();
   });
 
-  it('drops the Start and "Fix it and teach me" for a repo closed to us; the skip stays in the menu', async () => {
+  it('drops the Start for a repo closed to us; the skip stays in the menu', async () => {
     issues.startIssue.mockResolvedValueOnce({ ok: true, data: answer({ refusal: 'REPO_UNAVAILABLE' }) });
     await render(menuRow());
     await openMenu();
@@ -242,7 +242,7 @@ describe("a Contribute row's menu", () => {
     expect(container.querySelector('[data-issue-title]')?.getAttribute('href')).toBe('/my/start/quill-rs/quill/1204');
   });
 
-  it('holds the Starts, "Fix it and teach me" and Skip, and no Start button on the row', async () => {
+  it('holds the Starts and Skip, and no Start button on the row', async () => {
     await render(menuRow({ agents: { hosted: true, own: true } }, WITH_MASK));
     expect(container.querySelector('[data-issue="I_1"] [data-start-control]')).toBeNull();
     expect(container.querySelector('[data-row-menu]')?.textContent).toBe('More for quill-rs/quill #1204');
@@ -250,12 +250,8 @@ describe("a Contribute row's menu", () => {
     expect(items().map((each) => each.textContent)).toEqual([
       'Start with the hosted agent',
       'Start with my own agent',
-      'Fix it and teach me',
       'Skip',
     ]);
-    expect(item('Fix it and teach me')?.getAttribute('href')).toBe(
-      '/my/start/quill-rs/quill/1204?lesson=1&from=contribute',
-    );
   });
 
   it('offers "Start", to the issue\'s page, when no agent is connected', async () => {
@@ -318,11 +314,7 @@ describe("a Contribute row's menu", () => {
     issues.skipIssue.mockResolvedValueOnce({ ok: true, data: true });
     await render(menuRow());
     await openMenu();
-    expect(items().map((each) => each.textContent)).toEqual([
-      'Start with the hosted agent',
-      'Fix it and teach me',
-      'Just skip it',
-    ]);
+    expect(items().map((each) => each.textContent)).toEqual(['Start with the hosted agent', 'Just skip it']);
     await press(item('Just skip it'));
     expect(issues.skipIssue).toHaveBeenCalledWith('I_1');
     expect(container.querySelector('[data-skipped]')).not.toBeNull();

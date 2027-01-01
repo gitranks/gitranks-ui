@@ -80,7 +80,6 @@ describe('the rules on an issue card', () => {
     const html = renderToStaticMarkup(
       <IssueRow
         issue={issueRowOfContribute(issue({ repoRules: issueRules() }))}
-        side="contribute"
         agents={{ hosted: true, own: false }}
       />,
     );

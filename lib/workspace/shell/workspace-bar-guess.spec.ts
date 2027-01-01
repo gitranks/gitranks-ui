@@ -30,8 +30,6 @@ const ADDRESSES: [address: string, guess: WorkspaceTab | null | 'none'][] = [
   ['/my/settings?from=learn', 'none'],
   ['/my/settings/work?from=learn', 'none'],
   ['/my/start/acme/widgets/42', 'contribute'],
-  // A lesson's Start page: the four tabs, none current.
-  ['/my/start/acme/widgets/42?lesson=1', null],
   // The player's pages under /my draw no bar.
   ['/my/pull-requests/acme/widgets/42/approve', 'none'],
   ['/my/pull-requests/acme/widgets/42/walkthrough', 'none'],

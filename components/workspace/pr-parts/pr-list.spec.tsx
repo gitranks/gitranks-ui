@@ -150,7 +150,7 @@ describe('the list of pull requests', () => {
   it('says at the limit which fixes wait', async () => {
     await view({ list: prLists.atLimit });
     expect(container.querySelector('[data-limit-line]')?.textContent).toBe(
-      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent or on GitRanks Learn. Change in Settings',
+      '8 of 8 open: until one is merged or closed, no new fix starts with the hosted agent. Change in Settings',
     );
   });
 
@@ -158,7 +158,7 @@ describe('the list of pull requests', () => {
     await view({ list: prLists.empty, side: 'learn', issuesHref: '/learn/issues' as Route });
     expect(container.querySelector('[data-limit-line]')).toBeNull();
     const box = container.querySelector('[data-pr-empty="learn"]');
-    expect(box?.textContent).toContain('you answer a few questions about the fix');
+    expect(box?.textContent).toContain('it opens the pull request after you say yes');
     expect(box?.querySelector('a')?.textContent).toBe('See the issues for you');
     expect(box?.querySelector('a')?.getAttribute('href')).toBe('/learn/issues');
     await view({ list: prLists.empty });

@@ -4,7 +4,6 @@ import { LandingDefaults } from './landing-parts/defaults';
 import { LandingFoot } from './landing-parts/foot';
 import { LandingHead } from './landing-parts/head';
 import { LandingHosted } from './landing-parts/hosted';
-import { LandingPrFooter } from './landing-parts/pr-footer';
 import { LandingProofRows } from './landing-parts/proof-rows';
 import { LandingQuestions } from './landing-parts/questions';
 import { LandingSteps } from './landing-parts/steps';
@@ -52,7 +51,7 @@ export function Landing({
       <LandingSteps />
       {proof.rows ? <LandingProofRows rows={proof.rows} ledgerOpen={ledgerOpen} /> : null}
       <LandingDefaults />
-      <LandingBand text={LANDING_BAND_TEXT} href={MAINTAINERS_PATH as Route} footer={<LandingPrFooter />} muted />
+      <LandingBand text={LANDING_BAND_TEXT} href={MAINTAINERS_PATH as Route} muted />
       <LandingQuestions />
       <LandingFoot start={start} />
     </main>

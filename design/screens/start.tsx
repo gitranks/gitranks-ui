@@ -6,20 +6,12 @@ import { AgentConnectView, type AgentConnectViewProps } from '@/components/works
 import { WorkspaceTabsNav } from '@/components/workspace/shell/workspace-tabs-nav';
 import { StartPageScreen, type StartPageScreenProps } from '@/components/workspace/start/start-page-screen';
 import { NOW } from '@/lib/workspace/__fixtures__/contribute-views';
-import {
-  fixAttemptOf,
-  START_PATH,
-  START_REF,
-  startConnection,
-  startViews,
-} from '@/lib/workspace/start/__fixtures__/start-page';
+import { START_PATH, START_REF, startConnection, startViews } from '@/lib/workspace/start/__fixtures__/start-page';
 import { startBackOf } from '@/lib/workspace/start/start-page';
-import type { StartMode } from '@/lib/workspace/start/start-page.types';
 
 /** The page's own container, as its `page.tsx` draws it. */
 const MAIN = 'mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-7 pb-16';
 const SHOWN_TOKEN = 'gr_8Kq2vN4tXb7RwL1mZc9HpYe3Ud6SfA0jQg5Ko2Ti8Lm';
-const LESSON_PATH = `${START_PATH}?lesson=1`;
 const noop = () => {};
 
 /** Every tab, as a signed-in account sees them. */
@@ -53,17 +45,15 @@ const connectSteps = (props: Partial<AgentConnectViewProps> = {}) => (
   />
 );
 
-const page = (mode: StartMode, props: Partial<StartPageScreenProps> = {}) =>
+const page = (props: Partial<StartPageScreenProps> = {}) =>
   frame(
     <StartPageScreen
       issueRef={START_REF}
-      mode={mode}
       issue={startViews.open}
       connection={startConnection}
       connect={connectSteps()}
-      fix={null}
       onCheckAgain={noop}
-      back={startBackOf(mode)}
+      back={startBackOf()}
       frame="tabs"
       now={NOW}
       {...props}
@@ -95,71 +85,42 @@ export const START_SCREENS: Screen[] = [
         title: 'Fix it, connected: one prompt to paste, the page waits for the agent to take the issue',
         path: START_PATH,
         height: 1080,
-        render: () => page('fix'),
+        render: () => page(),
       },
       {
         id: 'fix-connect',
         title: 'Fix it, no agent has called yet: step 1 is the connect steps, the token and its setup',
         path: START_PATH,
         height: 1660,
-        render: () => page('fix', { connection: null }),
+        render: () => page({ connection: null }),
       },
       {
         id: 'fix-timeout',
         title: 'Fix it, 30 minutes and nothing from the agent: Check again',
         path: START_PATH,
         height: 1060,
-        render: () => page('fix', { timedOut: true }),
+        render: () => page({ timedOut: true }),
       },
       {
         id: 'fix-limit-prs',
         title: 'Fix it, the open pull request limit reached: its one notice',
         path: START_PATH,
         height: 760,
-        render: () => page('fix', { issue: startViews.limitPrs }),
+        render: () => page({ issue: startViews.limitPrs }),
       },
       {
         id: 'fix-taken',
         title: "Fix it, someone else's agent took the issue",
         path: START_PATH,
         height: 760,
-        render: () => page('fix', { issue: startViews.taken }),
+        render: () => page({ issue: startViews.taken }),
       },
       {
         id: 'fix-untitled',
         title: "Fix it, an issue that can't be started here, its title unread: owner/repo#n",
         path: START_PATH,
         height: 720,
-        render: () => page('fix', { issue: startViews.unavailable }),
-      },
-      {
-        id: 'lesson-restart',
-        title: 'With a lesson, an agent with the tool list from before Learn opened: the restart sentence',
-        path: LESSON_PATH,
-        height: 1240,
-        render: () => page('lesson', { restartHint: true }),
-      },
-      {
-        id: 'lesson-fix',
-        title:
-          'With a lesson, the agent took it as a regular fix while it runs: release it, then paste the prompt again',
-        path: LESSON_PATH,
-        height: 1180,
-        render: () => page('lesson', { fix: fixAttemptOf('RUNNING') }),
-      },
-      {
-        id: 'lesson-fix-pr-open',
-        title: 'With a lesson, the agent opened a regular pull request for it: pick another issue',
-        path: LESSON_PATH,
-        height: 1040,
-        render: () => page('lesson', { fix: fixAttemptOf('PR_OPEN') }),
-      },
-      {
-        id: 'lesson-own-in-progress',
-        title: 'With a lesson, another lesson of the person is in progress',
-        path: LESSON_PATH,
-        height: 820,
-        render: () => page('lesson', { issue: startViews.ownInProgress }),
+        render: () => page({ issue: startViews.unavailable }),
       },
       {
         id: 'phone',
@@ -167,7 +128,7 @@ export const START_SCREENS: Screen[] = [
         path: START_PATH,
         width: 390,
         height: 1360,
-        render: () => page('fix'),
+        render: () => page(),
       },
     ],
   },

@@ -416,7 +416,7 @@ describe('the launch gate', () => {
     shown.mockResolvedValue(true);
     const maintainers = renderToStaticMarkup(await LaunchedMorePages({ current: 'maintainers' }));
     expect(text(maintainers)).toContain(
-      'More about Contribute and Learn GitRanks Contribute → What it does, from an issue to a merged pull request. GitRanks Learn → Short lessons, and what a person answers before a fix is sent. Documentation →',
+      'More about Contribute and Learn GitRanks Contribute → What it does, from an issue to a merged pull request. GitRanks Learn → Short lessons, one idea at a time. Documentation →',
     );
     expect(maintainers).toContain('href="/learn"');
 

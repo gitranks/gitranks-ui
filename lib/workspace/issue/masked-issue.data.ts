@@ -17,12 +17,7 @@ import { StartPageMaskDocument } from '@/lib/workspace/graphql/start-page.genera
 import { contributeMcpSignIn } from '@/lib/workspace/mcp/mcp-sign-in';
 import { learnStartConnectionOf } from '@/lib/workspace/start/start-page';
 import { limitsOf, startPageOnboarded } from '@/lib/workspace/start/start-page.data';
-import type {
-  LearnStartConnection,
-  StartMode,
-  StartPageAgent,
-  StartPageIssue,
-} from '@/lib/workspace/start/start-page.types';
+import type { LearnStartConnection, StartPageAgent, StartPageIssue } from '@/lib/workspace/start/start-page.types';
 import { ContributeUnavailableError } from '@/lib/workspace/unavailable';
 
 /** The page of one issue, or none: an id no issue has, or a viewer it is not open to. */
@@ -60,16 +55,13 @@ export async function loadIssueNumbers(): Promise<IssueNumbersFieldsFragment | n
  */
 export type StartPageWithMask = { answer: ContributeActionResult<StartPageIssue>; maskId: string | null };
 
-export async function loadStartPageWithMask(
-  ref: { repo: string; issue: number },
-  mode: StartMode,
-): Promise<StartPageWithMask | null> {
+export async function loadStartPageWithMask(ref: { repo: string; issue: number }): Promise<StartPageWithMask | null> {
   const githubLogin = await viewerLogin();
   if (!githubLogin) return null;
   try {
     const { startPageIssue } = await graphqlDirect(
       StartPageMaskDocument,
-      { repo: ref.repo, number: ref.issue, mode: mode === 'lesson' ? 'LEARN' : 'FIX' },
+      { repo: ref.repo, number: ref.issue },
       { source: 'ssr', githubLogin },
     );
     const { masked, ...start } = startPageIssue;

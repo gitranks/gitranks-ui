@@ -124,7 +124,6 @@ describe('the consent page of an agent sign-in', () => {
       last4: null,
       createdAt: '',
       lastUsedAt: null,
-      learnListed: true,
       ...each,
     }));
     expect(tokens.map(isSignedInAgent)).toEqual([false, true, false]);

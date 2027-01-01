@@ -95,7 +95,7 @@ describe('the line over the first step', () => {
     expect(onboardingLineOf('/my/issues/q7k2m9xa?from=learn&look=1', false)).toBe(
       'After this you go back to the issue.',
     );
-    expect(onboardingLineOf('/my/start/octo/app/12?lesson=1', false)).toBe('After this you go back to the issue.');
+    expect(onboardingLineOf('/my/start/octo/app/12?from=learn', false)).toBe('After this you go back to the issue.');
   });
 
   it('says nothing for any other way back, or none', () => {

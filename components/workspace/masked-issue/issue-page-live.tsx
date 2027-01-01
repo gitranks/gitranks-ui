@@ -66,15 +66,6 @@ export type IssuePageLiveProps = {
   hosted: boolean;
   /** The start form's reads: the own agent, its connect steps, the pull requests that wait. */
   start: IssueStartReads;
-  /** From Contribute: the person also uses Learn (a saved setup of Learn, or a Learn attempt of theirs). */
-  alsoLearn: boolean;
-  /**
-   * From Contribute, the line that adds the walkthrough to the fix: by the Learn sign (`issueStartSignsOf`). Left out,
-   * `alsoLearn`.
-   */
-  walkthrough?: boolean;
-  /** From Learn, "Just fix it" is offered: the person has the Contribute sign. Left out, it is. */
-  justFix?: boolean;
   /**
    * The onboarding the fix needs first (`issueSetupOf`): "Start fixing it" holds the issue longer and leads into it,
    * with the way back here. Null or left out: the start form.
@@ -83,15 +74,15 @@ export type IssuePageLiveProps = {
   /** Back from the sign-in with a press made before it (`?look=1`): the press is made now, once. */
   returning: boolean;
   /**
-   * From Learn: Learn's parts, read on their own (the lesson and why, kept for learners, how the work started). Null or
-   * left out, the page draws none of them.
+   * From Learn: Learn's parts, read on their own (the lesson and why, how the work started). Null or left out, the page
+   * draws none of them.
    */
   learn?: IssuePageLearn | null;
   /** Build's line for the lesson, which the route fills: the workspace imports nothing of Build. */
   buildDoor?: ReactNode;
   /**
-   * From Contribute: the issue is kept for learners from the person, read on its own. The page then offers no press and
-   * no start, and says so (with the way to it in Learn for a person who uses Learn). Null or left out: today's page.
+   * The issue is kept for learners, read on its own. The page then offers no press and no start, and says so. Null or
+   * left out: today's page.
    */
   kept?: IssueKeptForLearners | null;
 };
@@ -131,7 +122,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   const [hostedSending, setHostedSending] = useState(false);
   const [connection, setConnection] = useState(props.start.connection);
   const [kept, setKept] = useState(props.kept ?? null);
-  // The kept answer was read again after a press Contribute refused as not available: only then does it stand in for
+  // The kept answer was read again after a press refused as not available: only then does it stand in for
   // that plain end (one read before any press is the person's own skip or give-back).
   const [keptOnRefusal, setKeptOnRefusal] = useState(false);
   const keptRef = useRef(kept);
@@ -173,7 +164,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   }, [id, page.state, page.until, page.holding]);
 
   /**
-   * The page after a press: in full, one of the ends, or the closed access. A press Contribute refuses as not available
+   * The page after a press: in full, one of the ends, or the closed access. A press refused as not available
    * asks again, on its own, whether the issue is kept for learners (a read made before it was, or none), so the end
    * says so in place of its plain words.
    */
@@ -188,7 +179,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         setSuspended(true);
         return;
       }
-      if (outcome === 'NOT_AVAILABLE' && from === 'contribute') {
+      if (outcome === 'NOT_AVAILABLE') {
         // A read that worked sets the answer, "not kept" included; one that failed keeps what the page showed.
         const again = await readIssueKept(id).catch(() => null);
         const next = again ? again.kept : keptRef.current;
@@ -201,7 +192,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
         if (state) setPage((current) => ({ ...current, state }));
       }
     },
-    [id, from, setPage],
+    [id, setPage],
   );
 
   /** "See the full issue": a plain view from Contribute, a look that holds the issue from Learn. */
@@ -275,9 +266,8 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
     if (!props.returning || returned.current) return;
     returned.current = true;
     routerRef.current.replace(issuePageHrefOf(id, from, false, view));
-    // An issue kept for learners from Contribute: the sign-in's mark is used up, and no press is made (it would be
-    // refused).
-    const keptNow = from === 'contribute' && keptNowOf(keptRef.current, new Date()) !== null;
+    // An issue kept for learners: the sign-in's mark is used up, and no press is made (nothing could start after it).
+    const keptNow = keptNowOf(keptRef.current, new Date()) !== null;
     const masked = props.page.state === 'MASKED' && !keptNow;
     if (masked) setPressing(true);
     void lookOnReturn(id, from, masked)
@@ -289,20 +279,18 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
   }, [props.returning, props.page.state, id, from, view, onLooked]);
 
   // Waiting for the agent: the workspace's poll runs fast, and each change of the person's attempts asks again.
-  // Kept for learners shows only from Contribute, where it cannot be taken (the way to it in Learn only to a person who
-  // uses Learn). Nothing can start there: no wait while it is kept.
-  const keptHere = from === 'contribute' ? kept : null;
-  // A started issue shown here (read again on the way back from its run) waits for nothing: no bounce forward.
-  const waitingNow = waiting && page.state !== 'STARTED' && keptHere === null && setup === null;
+  // Nothing can start on an issue kept for learners: no wait while it is kept. A started issue shown here
+  // (read again on the way back from its run) waits for nothing: no bounce forward.
+  const waitingNow = waiting && page.state !== 'STARTED' && kept === null && setup === null;
   useFastChanges(waitingNow);
   // From Contribute, a page opened again in full holds nothing and so waits for nothing fast; it still moves on when the
   // person's connected agent starts the issue.
-  const listening = plain && page.state === 'SEEN' && !!connection && keptHere === null && setup === null;
+  const listening = plain && page.state === 'SEEN' && !!connection && kept === null && setup === null;
   useChanges(['ATTEMPTS'], () => void reread(true), waitingNow || listening);
 
   // An issue kept until a time: once it passes, it is no longer kept, and the press (or the wait) comes back.
   useEffect(() => {
-    const until = keptHere?.until;
+    const until = kept?.until;
     if (!until) return;
     const left = Date.parse(until) - Date.now();
     // Checked again at the time (a new answer object, so a time still to come is waited for once more).
@@ -315,7 +303,7 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       Math.min(Math.max(left, 0), MAX_TIMEOUT_MS),
     );
     return () => clearTimeout(timer);
-  }, [keptHere]);
+  }, [kept]);
 
   /**
    * The issue held 30 minutes, once (not again once held longer); then the page waits for the agent. Not held now: the
@@ -445,11 +433,9 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       from={from}
       lesson={issueLessonLineOf(learn)}
       buildDoor={props.buildDoor}
-      learnOnly={learn?.learnOnly ?? false}
       started={learn?.started ?? null}
-      kept={keptHere}
+      kept={kept}
       keptOnRefusal={keptOnRefusal}
-      learnHref={keptHere && props.alsoLearn ? issuePageHrefOf(id, 'learn') : null}
       back={props.back}
       numbers={props.numbers}
       now={new Date(props.openedAt)}
@@ -464,8 +450,6 @@ function IssuePageLiveOnce(props: IssuePageLiveProps) {
       start={{
         agents: { own: !!connection, hosted: props.hosted },
         ownName,
-        alsoLearn: props.walkthrough ?? props.alsoLearn,
-        justFix: props.justFix ?? true,
         heldUntil: extended && page.state === 'FULL' ? (page.until ?? null) : null,
         waitingPrs: props.start.waitingPrs,
         ownGoesOn: props.start.ownGoesOn,

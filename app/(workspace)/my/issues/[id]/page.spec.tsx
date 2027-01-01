@@ -140,7 +140,7 @@ describe('the page of one issue at /my/issues/[id]', () => {
 
   it("draws Build's door for the lesson of an issue opened from Learn, and none without one or from Contribute", async () => {
     const lesson = { slug: 'a-queue', title: 'A queue: first in, first out' };
-    const parts = { lesson, why: 'TEACHES_NEW', learnOnly: false, started: null };
+    const parts = { lesson, why: 'TEACHES_NEW', started: null };
     data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
     learnParts.loadIssuePageLearn.mockResolvedValue(parts);
     expect(await issuePageAt({ from: 'learn' })).toContain('data-build-door="a-queue"');
@@ -218,19 +218,6 @@ describe('the page of one issue at /my/issues/[id]', () => {
     await expect(issuePageAt()).rejects.toThrow('NEXT_NOT_FOUND');
   });
 
-  it('names Learn in the start form, from Contribute, while the Learn sign is not known, by a saved setup', async () => {
-    gate.loadWorkspaceGate.mockResolvedValue({ ...OPEN, signs: { contribute: true, learn: null } });
-    data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
-    expect(text(await issuePageAt())).not.toContain('You also use GitRanks Learn');
-    learn.loadLearnSetupOfMine.mockResolvedValue(SETUP_SAVED);
-    expect(text(await issuePageAt())).toContain('You also use GitRanks Learn');
-    learn.loadLearnSetupOfMine.mockRejectedValue(new Error('down'));
-    expect(text(await issuePageAt())).not.toContain('You also use GitRanks Learn');
-    learn.loadLearnSetupOfMine.mockClear();
-    await issuePageAt({ from: 'learn' });
-    expect(learn.loadLearnSetupOfMine).not.toHaveBeenCalled();
-  });
-
   it('shows the window without numbers when they cannot be read', async () => {
     data.loadIssueNumbers.mockResolvedValue(null);
     expect(stateOf(await issuePageAt())).toBe('MASKED');
@@ -269,48 +256,41 @@ describe('the page of one issue by the signs', () => {
     expect(text(await issuePageAt({ from: 'contribute' }))).toContain('See the full issue');
   });
 
-  it('the Contribute sign only: today’s form from Contribute with no walkthrough line, Learn’s setup from Learn', async () => {
+  it('the Contribute sign only: the form from Contribute, Learn’s setup from Learn', async () => {
     signed(true, false);
-    learn.loadLearnSetupOfMine.mockResolvedValue(SETUP_SAVED);
     const contribute = await issuePageAt({ from: 'contribute' });
     expect(form(contribute)).toBe('contribute');
     expect(setupLine(contribute)).toBeNull();
-    expect(text(contribute)).not.toContain('You also use GitRanks Learn');
     expect(setupLine(await issuePageAt({ from: 'learn' }))).toBe(LEARN_LINE);
     expect(form(await issuePageAt({ from: 'email' }))).toBe('contribute');
   });
 
-  it('the Learn sign only: Learn’s form with no "Just fix it", from Learn and from no product; Contribute’s setup from Contribute', async () => {
+  it('the Learn sign only: Learn’s form, from Learn and from no product; Contribute’s setup from Contribute', async () => {
     signed(false, true);
     const fromLearn = await issuePageAt({ from: 'learn' });
     expect(form(fromLearn)).toBe('learn');
-    expect(text(fromLearn)).not.toContain('Just fix it');
-    expect(text(fromLearn)).toContain('with GitRanks Learn and teach me');
     const fromEmail = await issuePageAt({ from: 'email' });
     expect(form(fromEmail)).toBe('learn');
     expect(fromEmail).toContain('href="/learn/issues"');
     expect(setupLine(await issuePageAt({ from: 'contribute' }))).toBe(CONTRIBUTE_LINE);
   });
 
-  it('both signs: "Just fix it" from Learn, and the walkthrough line from Contribute', async () => {
+  it('both signs: the form of the side the person came from, with the same prompt', async () => {
     signed(true, true);
-    const fromLearn = await issuePageAt({ from: 'learn' });
-    expect(form(fromLearn)).toBe('learn');
-    expect(text(fromLearn)).toContain('Just fix it');
-    const fromContribute = await issuePageAt({ from: 'contribute' });
-    expect(form(fromContribute)).toBe('contribute');
-    expect(text(fromContribute)).toContain('You also use GitRanks Learn');
+    for (const from of ['learn', 'contribute']) {
+      const html = await issuePageAt({ from });
+      expect(form(html)).toBe(from);
+      expect(text(html)).toContain('Fix https://github.com/acme/notebook/issues/1290 with GitRanks Copy the prompt');
+    }
   });
 
-  it('the signs unreadable: today’s page, no setup, the walkthrough line by a saved setup', async () => {
+  it('the signs unreadable: today’s page, no setup', async () => {
     signed(null, null);
-    learn.loadLearnSetupOfMine.mockResolvedValue(SETUP_SAVED);
     for (const from of ['contribute', 'learn', 'email']) {
       const html = await issuePageAt({ from });
       expect(setupLine(html)).toBeNull();
       expect(form(html)).toBe(from === 'learn' ? 'learn' : 'contribute');
     }
-    expect(text(await issuePageAt({ from: 'contribute' }))).toContain('You also use GitRanks Learn');
   });
 });
 
@@ -318,7 +298,6 @@ describe("the page of one issue from Learn: Learn's parts", () => {
   const PARTS = {
     lesson: { slug: 'a-queue', title: 'A queue: first in, first out' },
     why: 'USES_LEARNED',
-    learnOnly: true,
     started: null,
   };
 
@@ -340,55 +319,44 @@ describe("the page of one issue from Learn: Learn's parts", () => {
     const html = await issuePageAt({ from: 'learn' });
     expect(stateOf(html)).toBe('FULL');
     expect(html).not.toContain('data-lesson');
-    expect(text(html)).toContain('Fix it and teach me');
+    expect(text(html)).toContain('Copy the prompt');
   });
 });
 
-describe('the page of one issue from Contribute: an issue kept for learners', () => {
+describe('the page of one issue: an issue kept for learners', () => {
+  const KEPT = "The project keeps this issue for people who are learning, so it can't be started on GitRanks.";
   const ALWAYS = { until: null };
 
-  it('reads it on its own from Contribute or a side the address does not name, never from Learn', async () => {
-    await issuePageAt({ from: 'contribute' });
-    expect(keptRead.loadIssuePageKept).toHaveBeenCalledWith('q7k2m9xa');
-    keptRead.loadIssuePageKept.mockClear();
-    await issuePageAt();
-    expect(keptRead.loadIssuePageKept).toHaveBeenCalledOnce();
-    keptRead.loadIssuePageKept.mockClear();
-    await issuePageAt({ from: 'learn' });
-    expect(keptRead.loadIssuePageKept).not.toHaveBeenCalled();
-  });
-
-  it('says it is kept in one line, with no "See the full issue", and the way back as it is', async () => {
-    keptRead.loadIssuePageKept.mockResolvedValue(ALWAYS);
-    const html = await issuePageAt({ from: 'contribute' });
-    expect(stateOf(html)).toBe('MASKED');
-    expect(text(html)).toContain('This issue is kept for learners.');
-    expect(text(html)).not.toContain('See the full issue');
-    expect(html).toContain('href="/contribute#issues"');
-    expect(text(html)).not.toMatch(/acme|#1290|—/);
-  });
+  it.each([
+    ['contribute', '/contribute#issues'],
+    ['learn', '/learn/issues'],
+  ])(
+    'says it is kept in one line from %s, with no "See the full issue", and the way back as it is',
+    async (from, back) => {
+      keptRead.loadIssuePageKept.mockResolvedValue(ALWAYS);
+      const html = await issuePageAt({ from });
+      expect(keptRead.loadIssuePageKept).toHaveBeenCalledWith('q7k2m9xa');
+      expect(stateOf(html)).toBe('MASKED');
+      expect(text(html)).toContain(KEPT);
+      expect(text(html)).not.toContain('See the full issue');
+      expect(html).toContain(`href="${back}"`);
+      expect(text(html)).not.toMatch(/acme|#1290|—/);
+    },
+  );
 
   it('says it is kept for now, writing when it opens only in the browser', async () => {
     keptRead.loadIssuePageKept.mockResolvedValue({ until: '2026-10-28T14:30:00.000Z' });
     const html = text(await issuePageAt({ from: 'contribute' }));
-    expect(html).toContain('This issue is kept for learners for now.');
-    expect(html).not.toContain('It opens to Contribute');
+    expect(html).toContain("This issue can't be started yet.");
+    expect(html).not.toContain('It opens');
   });
 
   it('offers no start on an issue held in full', async () => {
     keptRead.loadIssuePageKept.mockResolvedValue(ALWAYS);
     data.loadIssuePage.mockResolvedValue({ kind: 'page', page: fullPage() });
     const html = text(await issuePageAt({ from: 'contribute' }));
-    expect(html).toContain('This issue is kept for learners.');
+    expect(html).toContain(KEPT);
     expect(html).not.toContain('Claude is connected');
-  });
-
-  it('leads a person who uses Learn to the same issue in Learn; others get no such link', async () => {
-    keptRead.loadIssuePageKept.mockResolvedValue(ALWAYS);
-    expect(await issuePageAt({ from: 'contribute' })).not.toContain('Open it in Learn');
-    learn.loadLearnSetupOfMine.mockResolvedValue(SETUP_SAVED);
-    const html = await issuePageAt({ from: 'contribute' });
-    expect(/href="([^"]*)"[^>]*>Open it in Learn/.exec(html)?.[1]).toBe('/my/issues/q7k2m9xa?from=learn');
   });
 
   it("keeps the plain end of a not available page: the person's own skip or give-back, before any press", async () => {
@@ -397,30 +365,22 @@ describe('the page of one issue from Contribute: an issue kept for learners', ()
     data.loadIssuePage.mockResolvedValue({ kind: 'page', page: issuePage({ state: 'NOT_AVAILABLE' }) });
     const html = await issuePageAt({ from: 'contribute' });
     expect(text(html)).toContain('This issue is not on your list');
-    expect(text(html)).not.toContain('kept for learners');
-    expect(html).not.toContain('Open it in Learn');
+    expect(html).not.toContain('data-kept');
   });
 
   it('draws the press when the kept time has already passed', async () => {
     keptRead.loadIssuePageKept.mockResolvedValue({ until: '2026-10-28T11:00:00.000Z' });
-    const html = text(await issuePageAt({ from: 'contribute' }));
-    expect(html).toContain('See the full issue');
-    expect(html).not.toContain('kept for learners');
-  });
-
-  it("draws Learn's page as it is: the read is not made, and a kept answer is not shown", async () => {
-    keptRead.loadIssuePageKept.mockResolvedValue(ALWAYS);
-    const html = text(await issuePageAt({ from: 'learn' }));
-    expect(html).toContain('See the full issue');
-    expect(html).not.toContain('kept for learners');
+    const html = await issuePageAt({ from: 'contribute' });
+    expect(text(html)).toContain('See the full issue');
+    expect(html).not.toContain('data-kept');
   });
 
   it("draws today's page when the API does not answer it or the read fails", async () => {
     keptRead.loadIssuePageKept.mockResolvedValue(null);
     expect(text(await issuePageAt({ from: 'contribute' }))).toContain('See the full issue');
     keptRead.loadIssuePageKept.mockRejectedValue(new Error('down'));
-    const html = text(await issuePageAt({ from: 'contribute' }));
-    expect(html).toContain('See the full issue');
-    expect(html).not.toContain('kept for learners');
+    const html = await issuePageAt({ from: 'contribute' });
+    expect(text(html)).toContain('See the full issue');
+    expect(html).not.toContain('data-kept');
   });
 });

@@ -97,27 +97,3 @@ export const LANDING_DEFAULTS: readonly { title: string; text: string }[] = [
 /** "Honest with maintainers": what Contribute promises the projects it sends pull requests to. */
 export const LANDING_BAND_TEXT =
   "Every pull request says which AI agent wrote the fix and who opened it. We stop handing out a project's issues once about 10 pull requests were opened there in 30 days, follow each project's rules on AI, and stay out of projects that ask us to.";
-
-/** One line of a pull request's footer: its words, with the part that is a link on GitHub. */
-export type PrFooterLine = { before: string; link: string; after: string };
-
-/**
- * The line that ends a pull request opened by a person's own agent, as GitHub shows it, for the band beside "Honest with
- * maintainers": an example person and agent. The pull requests' own line is written elsewhere; this copy is kept to its
- * words by `landing-copy.spec.ts`.
- */
-export const LANDING_PR_FOOTER: readonly PrFooterLine[] = [
-  {
-    before: 'Found with GitRanks Contribute. Written with Claude Code and opened by @mira-dev from their own account.',
-    link: '',
-    after: '',
-  },
-  {
-    before: 'Something off, or would you rather not get these? ',
-    link: 'https://gitranks.com/contribute/maintainers',
-    after: '',
-  },
-];
-
-/** A footer line as a person reads it, its link as plain words. */
-export const prFooterTextOf = ({ before, link, after }: PrFooterLine) => `${before}${link}${after}`;

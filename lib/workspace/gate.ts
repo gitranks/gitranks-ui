@@ -126,7 +126,7 @@ export function closedPageTargetOf(path: string, search?: URLSearchParams): Rout
  * - The Agent tab's runs and the pull requests open with either sign; without one, `closedPageTargetOf`.
  * - The rest of the Agent tab, Settings and the page of one issue open to anyone with an account, so a person part way
  *   through can revoke a token or delete their data.
- * - A Start page from Learn (`?from=learn` or `?lesson=1`) opens with the Learn sign (or one not known), else Learn's
+ * - A Start page from Learn (`?from=learn`) opens with the Learn sign (or one not known), else Learn's
  *   onboarding with the way back to it. From Contribute it opens with the Contribute sign, else the flow's first step.
  * - Any other page opens with either sign, else `/contribute`.
  */
@@ -148,7 +148,7 @@ export function signTargetOf(
   if (SHARED_PAGE.test(path)) return either ? null : closedPageTargetOf(path, search);
   if (OPEN_PAGE.test(path)) return null;
   if (START_PAGE.test(path)) {
-    if (search?.get('from') === 'learn' || search?.get('lesson') === '1') {
+    if (search?.get('from') === 'learn') {
       return signs.learn === false ? learnSetupHrefOf(withSearch(path, search)) : null;
     }
     return signs.contribute === true ? null : GETTING_IN_PATHS.contributeStart;

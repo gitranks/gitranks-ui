@@ -98,7 +98,6 @@ const live = (props: Partial<Parameters<typeof IssuePageLive>[0]> = {}, strict =
       openedAt={MASKED_NOW.toISOString()}
       hosted={false}
       start={START}
-      alsoLearn={false}
       returning={false}
       {...props}
     />
@@ -709,10 +708,8 @@ describe("the page of one issue, live: Learn's parts", () => {
   const LEARN = {
     lesson: { slug: 'a-queue', title: 'A queue: first in, first out' },
     why: 'TEACHES_NEW' as const,
-    learnOnly: true,
     started: { agent: 'Claude Code', at: '2026-10-28T11:48:00.000Z', walkthrough: true },
   };
-  const NO_AGENT = { ...START, connection: null };
   const lessonLine = () => container.querySelector('[data-lesson]')?.textContent;
   /** The page keeps the page it was first given: a new one is drawn on a new root. */
   const fresh = () => {
@@ -720,12 +717,9 @@ describe("the page of one issue, live: Learn's parts", () => {
     root = createRoot(container);
   };
 
-  it('from Learn, says the lesson and why, has no "How" step for an issue kept for learners', async () => {
+  it('from Learn, says the lesson and why', async () => {
     await live({ learn: LEARN });
     expect(lessonLine()).toBe('Teaches A queue: first in, first out, which is new for you.');
-    fresh();
-    await live({ learn: LEARN, page: fullPage(), start: NO_AGENT });
-    expect(container.querySelector('[data-learn-only]')).not.toBeNull();
   });
 
   it('from Learn, says how the work started', async () => {
@@ -739,16 +733,12 @@ describe("the page of one issue, live: Learn's parts", () => {
   it('from Learn without the parts (their read failed), draws the page as before', async () => {
     await live({ learn: null, page: fullPage() });
     expect(container.querySelector('[data-lesson]')).toBeNull();
-    expect(container.querySelector('[data-learn-only]')).toBeNull();
-    expect([...container.querySelectorAll('[data-step] h3')].map((each) => each.textContent)[0]).toBe('How');
+    expect(container.querySelector('[data-start-form]')).not.toBeNull();
   });
 
-  it("from Contribute, shows none of Learn's parts, and offers the same agents", async () => {
+  it("from Contribute, shows none of Learn's parts", async () => {
     await live({ from: 'contribute', learn: LEARN, back: { href: '/contribute#issues', label: 'Issues' } });
     expect(container.querySelector('[data-lesson]')).toBeNull();
-    fresh();
-    await live({ from: 'contribute', learn: LEARN, page: fullPage(), start: NO_AGENT });
-    expect(container.querySelector('[data-learn-only]')).toBeNull();
     fresh();
     await live({
       from: 'contribute',
@@ -760,9 +750,10 @@ describe("the page of one issue, live: Learn's parts", () => {
   });
 });
 
-describe('the page of one issue, live: an issue kept for learners, from Contribute', () => {
+describe('the page of one issue, live: an issue kept for learners', () => {
+  const KEPT_TITLE = "The project keeps this issue for people who are learning, so it can't be started on GitRanks";
   const CONTRIBUTE = { from: 'contribute', back: { href: '/contribute#issues', label: 'Issues' } } as const;
-  const keptLine = () => container.querySelector('[data-kept-line]')?.textContent;
+  const keptLine = () => container.querySelector('[data-kept]')?.textContent;
   /** Kept until 14:30, two and a half hours after the fixtures' clock. */
   const FOR_NOW = { until: '2026-10-28T14:30:00.000Z' };
   /** A fresh page: the one before keeps its state through a render with new props. */
@@ -776,24 +767,23 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       data: { outcome: 'NOT_AVAILABLE', page: issuePage({ state: 'NOT_AVAILABLE' }) },
     });
 
-  it('offers no press when the read says it is kept, and the way to it in Learn to a person who uses Learn', async () => {
-    await live({ ...CONTRIBUTE, kept: { until: null }, alsoLearn: true });
-    expect(keptLine()).toBe('This issue is kept for learners.');
+  it.each([
+    ['Contribute', CONTRIBUTE],
+    ['Learn', {}],
+  ] as const)('offers no press when the read says it is kept, from %s', async (_name, from) => {
+    await live({ ...from, kept: { until: null } });
+    expect(keptLine()).toBe(`${KEPT_TITLE}.`);
     expect(button('See the full issue')).toBeNull();
-    expect(button('Open it in Learn')?.getAttribute('href')).toBe('/my/issues/q7k2m9xa?from=learn');
-    await live({ ...CONTRIBUTE, kept: { until: null }, alsoLearn: false });
-    expect(button('Open it in Learn')).toBeNull();
   });
 
   it('says the kept line in place of the plain end when a press is refused and the read again says kept', async () => {
     refusedNotAvailable();
     keptActions.readIssueKept.mockResolvedValueOnce({ kept: { until: null } });
-    await live({ ...CONTRIBUTE, alsoLearn: true });
+    await live({ ...CONTRIBUTE });
     await press('See the full issue');
     expect(keptActions.readIssueKept).toHaveBeenCalledExactlyOnceWith('q7k2m9xa');
     expect(state()).toBe('NOT_AVAILABLE');
-    expect(h1()).toBe('This issue is kept for learners');
-    expect(button('Open it in Learn')).not.toBeNull();
+    expect(h1()).toBe(KEPT_TITLE);
     expect(container.textContent).not.toContain('This issue is not on your list');
   });
 
@@ -835,22 +825,13 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       data: { outcome: 'NOT_AVAILABLE', page: issuePage({ state: 'NOT_AVAILABLE' }) },
     });
     await live({ ...CONTRIBUTE, kept: { until: null }, page: issuePage({ state: 'EXPIRED' }), returning: true });
-    expect(h1()).toBe('This issue is kept for learners');
+    expect(h1()).toBe(KEPT_TITLE);
   });
 
   it("says the person's own skip or give-back as today: a not available page read before any press", async () => {
-    await live({ ...CONTRIBUTE, kept: FOR_NOW, alsoLearn: true, page: issuePage({ state: 'NOT_AVAILABLE' }) });
+    await live({ ...CONTRIBUTE, kept: FOR_NOW, page: issuePage({ state: 'NOT_AVAILABLE' }) });
     expect(h1()).toBe('This issue is not on your list');
-    expect(button('Open it in Learn')).toBeNull();
     expect(container.querySelector('[data-kept]')).toBeNull();
-  });
-
-  it("asks nothing again on Learn's page, where the person can take it", async () => {
-    actions.lookAtIssue.mockResolvedValue({ ok: true, data: { outcome: 'NOT_AVAILABLE', page: null } });
-    await live();
-    await press('See the full issue');
-    expect(keptActions.readIssueKept).not.toHaveBeenCalled();
-    expect(h1()).toBe('This issue is not on your list');
   });
 
   it('asks nothing again for any other refusal', async () => {
@@ -861,19 +842,13 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
     expect(h1()).toBe('Someone else is on this issue');
   });
 
-  it('is not said from Learn, even with the read', async () => {
-    await live({ kept: { until: null }, alsoLearn: true });
-    expect(container.querySelector('[data-kept]')).toBeNull();
-    expect(button('See the full issue')).not.toBeNull();
-  });
-
   it('makes no press back from the sign-in when the issue is kept, and uses the mark up', async () => {
     actions.lookOnReturn.mockResolvedValue(null);
     await live({ ...CONTRIBUTE, kept: FOR_NOW, returning: true });
     expect(actions.lookOnReturn).toHaveBeenCalledExactlyOnceWith('q7k2m9xa', 'contribute', false);
     expect(router.replace).toHaveBeenCalledWith('/my/issues/q7k2m9xa?from=contribute');
     expect(state()).toBe('MASKED');
-    expect(keptLine()).toBe('This issue is kept for learners for now. It opens to Contribute at 14:30.');
+    expect(keptLine()).toBe("This issue can't be started yet. It opens at 14:30.");
   });
 
   it('makes the press back from the sign-in once a kept time has passed', async () => {
@@ -885,7 +860,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
 
   it('does not wait for the agent while the issue is kept, held in full with an agent connected', async () => {
     await live({ ...CONTRIBUTE, kept: { until: null }, page: fullPage() });
-    expect(keptLine()).toBe('This issue is kept for learners.');
+    expect(keptLine()).toBe(`${KEPT_TITLE}.`);
     expect(waiting()).toBe(false);
     remount();
     await live({ ...CONTRIBUTE, page: fullPage() });
@@ -902,7 +877,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       await live({ ...CONTRIBUTE, kept: FOR_NOW });
       expect(button('See the full issue')).toBeNull();
       await act(async () => vi.advanceTimersByTime(2 * 60 * 60 * 1000 + 29 * 60 * 1000));
-      expect(keptLine()).toBe('This issue is kept for learners for now. It opens to Contribute at 14:30.');
+      expect(keptLine()).toBe("This issue can't be started yet. It opens at 14:30.");
       await act(async () => vi.advanceTimersByTime(60 * 1000));
       expect(container.querySelector('[data-kept]')).toBeNull();
       expect(button('See the full issue')).not.toBeNull();
@@ -912,7 +887,7 @@ describe('the page of one issue, live: an issue kept for learners, from Contribu
       actions.readIssuePage.mockResolvedValue({ ok: true, data: fullPage({ state: 'SEEN', until: null }) });
       // Kept until 12:05; the hold ends at 12:14.
       await live({ ...CONTRIBUTE, kept: { until: '2026-10-28T12:05:00.000Z' }, page: fullPage() });
-      expect(keptLine()).toBe('This issue is kept for learners for now. It opens to Contribute at 12:05.');
+      expect(keptLine()).toBe("This issue can't be started yet. It opens at 12:05.");
       expect(waiting()).toBe(false);
       await act(async () => vi.advanceTimersByTime(5 * 60 * 1000));
       expect(container.querySelector('[data-kept]')).toBeNull();

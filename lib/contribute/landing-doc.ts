@@ -8,12 +8,11 @@ import {
   LANDING_HERO,
   LANDING_HOSTED,
   LANDING_INSTALL,
-  LANDING_PR_FOOTER,
   LANDING_STEPS,
   LANDING_STEPS_TITLE,
-  prFooterTextOf,
 } from './landing-copy';
 import { CONTRIBUTE_RULES_PATH } from '@/lib/workspace/fair-use/fair-use';
+import { PR_FOOTER, prFooterTextOf } from '@/lib/workspace/getting-in/pr-footer';
 import { PLUGIN_TOOLS, pluginToolLinesOf } from '@/lib/workspace/mcp/plugin-tools';
 import {
   AGENTS_DOC_PATH,
@@ -79,7 +78,7 @@ export function contributeLandingDocOf(stats: AgentPageStatsFieldsFragment | nul
     'At the end of the pull request:',
     '',
     // The footer's lines, quoted as one block.
-    ...LANDING_PR_FOOTER.flatMap((line, index) => [...(index ? ['>'] : []), `> ${prFooterTextOf(line)}`]),
+    ...PR_FOOTER.flatMap((line, index) => [...(index ? ['>'] : []), `> ${prFooterTextOf(line)}`]),
     '',
     `For maintainers: ${SITE}${MAINTAINERS_PATH}`,
     '',

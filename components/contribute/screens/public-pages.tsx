@@ -33,7 +33,7 @@ const PUBLIC_PAGES: { page: FootPage; href: Route; title: string; text: string }
     page: 'learn',
     href: WORKSPACE_PATHS.learnHome,
     title: 'GitRanks Learn',
-    text: 'Short lessons, and what a person answers before a fix is sent.',
+    text: 'Short lessons, one idea at a time.',
   },
   {
     page: 'mcp',

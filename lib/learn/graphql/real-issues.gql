@@ -137,6 +137,7 @@ query RealProjectsOpen($input: LearnQueuePublicInput!) {
       issue {
         id
       }
+      learnOnly
     }
   }
 }

@@ -69,8 +69,8 @@ describe("a lesson's view and a course's", () => {
         'Open issues in real open-source projects that this lesson helps you fix, and merged fixes that used it.',
       openNone: { title: 'No open issue needs this lesson right now', text: 'New issues come in every day.' },
       fixedNone: {
-        title: 'No fix yet',
-        text: 'When someone fixes a real issue with this lesson and the fix is merged, it shows here.',
+        title: 'No merged fix here',
+        text: 'No merged fix with a walkthrough used this lesson.',
       },
     });
   });
@@ -82,8 +82,8 @@ describe("a lesson's view and a course's", () => {
         'Open issues in real open-source projects that this course helps you fix, and merged fixes that used its lessons.',
       openNone: { title: 'No open issue needs this course right now', text: 'New issues come in every day.' },
       fixedNone: {
-        title: 'No fix yet',
-        text: 'When someone fixes a real issue with a lesson of this course and the fix is merged, it shows here.',
+        title: 'No merged fix here',
+        text: 'No merged fix with a walkthrough used a lesson of this course.',
       },
     });
   });

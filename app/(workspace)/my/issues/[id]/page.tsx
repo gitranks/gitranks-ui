@@ -10,7 +10,7 @@ import { loadWorkspaceGate } from '@/lib/workspace/gate.data';
 import { loadIssuePageKept } from '@/lib/workspace/issue/issue-page-kept.data';
 import { issueLessonLineOf } from '@/lib/workspace/issue/issue-page-learn';
 import { loadIssuePageLearn } from '@/lib/workspace/issue/issue-page-learn.data';
-import { issuePageProductOf, issueSetupOf, issueStartSignsOf } from '@/lib/workspace/issue/issue-page-signs';
+import { issuePageProductOf, issueSetupOf } from '@/lib/workspace/issue/issue-page-signs';
 import { ISSUE_LOOK_PARAM, issuePageBackOf, maskIdOf, usesLearnOf } from '@/lib/workspace/issue/masked-issue';
 import { loadIssueNumbers, loadIssuePage, loadIssueStartReads } from '@/lib/workspace/issue/masked-issue.data';
 import { learnIssuesViewOf, searchParamsOf } from '@/lib/workspace/path-matchers';
@@ -50,22 +50,20 @@ async function IssueView({ params, searchParams }: Pick<Params, 'params' | 'sear
   const query = searchParamsOf(search);
 
   // From Contribute, whether the person uses Learn: their setup of Learn saved (`usesLearnOf`), or the API counting them
-  // on Learn's side (a Learn attempt of theirs). The start form's walkthrough line reads the Learn sign, and these only
-  // while it is not known; with no side in the address, the same reads send the way back to Learn's Issues for them.
-  // A read that fails says no: Contribute's words and list.
+  // on Learn's side (a Learn attempt of theirs). With no side in the address, it sends the way back to Learn's Issues.
+  // A read that fails says no: Contribute's list.
   const learnUse =
     from === 'contribute'
       ? Promise.all([loadLearnSetupOfMine().then(usesLearnOf, () => false), loadUsesLearnSide()]).then(
           ([saved, side]) => saved || side,
         )
       : false;
-  // From Learn, Learn's parts (the lesson and why, kept for learners, how the work started), in a read of their own:
-  // without them the page draws what it draws today.
+  // From Learn, Learn's parts (the lesson and why, how the work started), in a read of their own: without them the page
+  // draws what it draws today.
   const learnParts = from === 'learn' ? loadIssuePageLearn(id).catch(() => null) : null;
-  // From Contribute (or a side the address does not name), whether the issue is kept for learners, in a read of its
-  // own: Contribute does not let the person take it, so the page says so in place of the press. Without it (an API
-  // that does not answer it yet, a failed or slow read) the page draws what it draws today.
-  const keptRead = from === 'contribute' ? loadIssuePageKept(id).catch(() => null) : null;
+  // Whether the issue is kept for learners, in a read of its own: no fix of it can start, so the page says so in place of
+  // the press. Without it (an API that does not answer it yet, a failed or slow read) the page draws what it draws today.
+  const keptRead = loadIssuePageKept(id).catch(() => null);
   const [load, numbers, start, usesLearn, learn, kept] = await Promise.all([
     loadIssuePage(id),
     loadIssueNumbers(),
@@ -76,7 +74,6 @@ async function IssueView({ params, searchParams }: Pick<Params, 'params' | 'sear
   ]);
   if (load.kind === 'not-found') notFound();
   const lesson = issueLessonLineOf(learn);
-  const { justFix, walkthrough } = issueStartSignsOf(gate.signs, usesLearn);
   return (
     <IssuePageLive
       id={id}
@@ -88,9 +85,6 @@ async function IssueView({ params, searchParams }: Pick<Params, 'params' | 'sear
       openedAt={new Date().toISOString()}
       hosted={gate.agents.hosted}
       start={start}
-      alsoLearn={usesLearn}
-      walkthrough={walkthrough}
-      justFix={justFix}
       setup={issueSetupOf(from, gate.signs)}
       returning={search[ISSUE_LOOK_PARAM] === '1'}
       learn={learn}

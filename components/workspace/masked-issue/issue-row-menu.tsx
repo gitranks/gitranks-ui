@@ -44,8 +44,8 @@ export type IssueRowMenuProps = {
 };
 
 /**
- * A Contribute row's one control, the quiet "⋯": its entries (Start, Fix it and teach me; or See the full issue), then
- * Skip, which opens the reasons with "Just skip it" last. A reason or "Just skip it" skips at once, with no dialog.
+ * A Contribute row's one control, the quiet "⋯": its entries (Start, or See the full issue), then Skip, which opens the
+ * reasons with "Just skip it" last. A reason or "Just skip it" skips at once, with no dialog.
  */
 export function IssueRowMenu({ label, entries, reasons, onSkip, disabled = false }: IssueRowMenuProps) {
   return (

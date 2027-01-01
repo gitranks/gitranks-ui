@@ -4,9 +4,8 @@ import { relativeLabel } from '@/lib/workspace/format';
 import { issueLessonPath } from '@/lib/workspace/paths';
 
 /*
- * Learn's parts on the page of one issue: the lesson the issue uses or teaches and why, whether it is kept for people
- * who are learning (no choice of how: the walkthrough is always on), and how the person's work on it started. They are
- * read in a request of their own, so the page draws what it drew without them when that read fails.
+ * Learn's parts on the page of one issue: the lesson the issue uses or teaches and why, and how the person's work on it
+ * started. They are read in a request of their own, so the page draws what it drew without them when that read fails.
  */
 
 /** What the lesson line says: "Uses …, which you learned", "Teaches …, which is new for you", or no line. */
@@ -18,7 +17,7 @@ export type IssueStarted = {
   agent: string;
   /** When it was taken (ISO). */
   at: string;
-  /** With the walkthrough (a Learn fix). */
+  /** With the walkthrough (an earlier Learn fix). */
   walkthrough: boolean;
 };
 
@@ -27,8 +26,6 @@ export type IssuePageLearn = {
   /** The lesson the issue is linked to; null for none. */
   lesson: { slug: string; title: string } | null;
   why: IssueLessonWhy | null;
-  /** Kept for people who are learning: no choice of how, the walkthrough is always on. */
-  learnOnly: boolean;
   /** With the page's started state: how the work started; null before, or when it cannot be read. */
   started: IssueStarted | null;
 };
@@ -38,7 +35,7 @@ const WHYS: readonly string[] = ['USES_LEARNED', 'TEACHES_NEW', 'NO_LESSON'];
 /** The answer as the page uses it, or null when it is not one it can draw. */
 export function issuePageLearnOf(answer: unknown): IssuePageLearn | null {
   if (!answer || typeof answer !== 'object') return null;
-  const { lesson, why, learnOnly, started } = answer as Record<string, unknown>;
+  const { lesson, why, started } = answer as Record<string, unknown>;
   const lessonOk =
     !!lesson &&
     typeof lesson === 'object' &&
@@ -53,7 +50,6 @@ export function issuePageLearnOf(answer: unknown): IssuePageLearn | null {
   return {
     lesson: lessonOk ? { slug: (lesson as { slug: string }).slug, title: (lesson as { title: string }).title } : null,
     why: typeof why === 'string' && WHYS.includes(why) ? (why as IssueLessonWhy) : null,
-    learnOnly: learnOnly === true,
     started: startedOk ? (started as IssueStarted) : null,
   };
 }

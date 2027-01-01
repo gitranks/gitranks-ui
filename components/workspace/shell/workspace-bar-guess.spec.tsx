@@ -90,12 +90,6 @@ describe('the guess, made again on each move', () => {
     expect(moveTo('/contribute', 'as=visitor')).toEqual({ shown: false, tab: null });
   });
 
-  it("a lesson's Start page: the tabs, none current", () => {
-    setCookies('contribute');
-    expect(moveTo('/my/start/acme/widgets/42')).toEqual({ shown: true, tab: 'contribute' });
-    expect(moveTo('/my/start/acme/widgets/42', 'lesson=1')).toEqual({ shown: true, tab: null });
-  });
-
   it('signed out: nothing, wherever the page is', () => {
     setCookies('contribute', false);
     expect(moveTo('/my/agent')).toEqual({ shown: false, tab: null });

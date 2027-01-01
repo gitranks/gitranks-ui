@@ -239,20 +239,11 @@ export const PICK_ISSUE_PATHS = {
 export const issueLessonPath = (slug: string): Route => `/learn/lessons/${encodeURIComponent(slug)}` as Route;
 
 /**
- * The Start page for one issue: `/my/start/<owner>/<repo>/<issue>`. `lesson` asks for its lesson mode (`?lesson=1`);
- * `from: 'contribute'` sends lesson mode's back link to Contribute's issues instead of Learn's; `from: 'learn'` names
- * Learn as where the person came from (an old Learn address for the issue).
+ * The Start page for one issue: `/my/start/<owner>/<repo>/<issue>`. `from: 'learn'` names Learn as where the person
+ * came from (an old Learn address for the issue).
  */
-export function startPath(
-  ref: Pick<IssueRef, 'repo' | 'issue'>,
-  opts: { lesson?: boolean; from?: 'contribute' | 'learn' } = {},
-): Route {
+export function startPath(ref: Pick<IssueRef, 'repo' | 'issue'>, opts: { from?: 'learn' } = {}): Route {
   const [owner = '', name = ''] = ref.repo.split('/');
   const path = `/my/start/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/${ref.issue}`;
-  const query = new URLSearchParams({
-    ...(opts.lesson ? { lesson: '1' } : {}),
-    ...(opts.from ? { from: opts.from } : {}),
-  });
-  const text = query.toString();
-  return (text ? `${path}?${text}` : path) as Route;
+  return (opts.from ? `${path}?from=${opts.from}` : path) as Route;
 }

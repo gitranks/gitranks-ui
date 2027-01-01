@@ -29,7 +29,7 @@ describe("an issue's old start address under Learn's flow", () => {
       expect(response.headers.get('location')).toBe('https://gitranks.com/my/start/acme/widgets/42?from=learn');
       expect(response.headers.get('cache-control')).toBe('private, no-store');
     }
-    expect(loadStartPageWithMask).toHaveBeenCalledWith(REF, 'fix');
+    expect(loadStartPageWithMask).toHaveBeenCalledWith(REF);
   });
 
   it("sends any other issue to Learn's Issues, naming none: masked, closed to them, signed out, or a failed read", async () => {

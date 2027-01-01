@@ -104,12 +104,7 @@ export function WorkspaceTabsNav({
   return (
     <ChangesProvider version={version} activity={activity} needsYou={needsYou}>
       {productBar ?? (
-        <WorkspaceTabsBar
-          tabs={tabs}
-          active={activeTabOf(pathname, search)}
-          learnPage={learnOwnsPage(pathname, search)}
-          door={door}
-        />
+        <WorkspaceTabsBar tabs={tabs} active={activeTabOf(pathname)} learnPage={learnOwnsPage(search)} door={door} />
       )}
       <ActivityBar />
     </ChangesProvider>

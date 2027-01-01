@@ -238,8 +238,8 @@ query IssuePageKept($id: ID!) {
   }
 }
 
-# Learn's parts of the page of one issue, in an operation of their own beside the page's read: the lesson and why,
-# whether it is kept for learners, and how the work started. Personal, read per request.
+# Learn's parts of the page of one issue, in an operation of their own beside the page's read: the lesson and why, and
+# how the work started. Personal, read per request.
 query IssuePageLearn($id: ID!) {
   issuePage(id: $id) {
     lesson {
@@ -247,7 +247,6 @@ query IssuePageLearn($id: ID!) {
       title
     }
     why
-    learnOnly
     started {
       agent
       at

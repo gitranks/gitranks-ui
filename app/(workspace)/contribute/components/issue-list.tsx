@@ -235,7 +235,6 @@ function LiveRows({
               ) : (
                 <IssueRow
                   issue={issueRowOfContribute(row.issue)}
-                  side="contribute"
                   agents={agents}
                   primary={issueId === first}
                   control={!limit || (agents.own && !!limit.ownGoesOn)}
